@@ -2535,15 +2535,210 @@ d6c0c7358033c99785dc6ddbde6d4880d26f029a on m63w-turned-down-answers-kept-batch-
 - Verifier note on T1: the question-round and plan tests assert the reason is the text fed back in the retry message, not equality with a named detail string; checks and fix-up assert equality with the record's detail.
 - Review tier note: T1 Mid; T2, T3 Cheap.
 
+## M63x — A feature job's scenario proposal always holds its approved checks, put in by code, and model steps with / ( ) { } \ are quoted instead of refused
+
+Status: TODO
+
+### Outcome
+
+FR125 and FR126 on the server (AC124 copied-checks, quoting and refusal-note part). Before a feature job's scenario proposal call (FR66), code puts that job's saved feature checks (FR112) into the proposal exactly as approved, labelled *new*; the model is shown them as already included and asked only for other scenarios of its own (it may add none); a model scenario with an approved check's name is dropped and the approved one kept; the total stays within FR66's limit of 3; FR113's leave-out/change refusal no longer arises; a job with no feature checks proposes as FR66 says. When a model-written step (job proposal, feature checks call, its fix-up, a re-plan's checks call) holds any of ( ) { } / \ outside double quotes, code wraps each such whitespace-separated word in double quotes instead of refusing; a word already holding a double quote is still refused. Any other proposal or checks refusal gives the next attempt a note naming the scenario and the step and quoting the fixed text it had to match. Cause of the live failure: job 1 (86c0f29e) of feature a32f6a77 refused 3 times (.harness/evidence/M64/owner-session-2026-10-30/improvements.md). Existing tests (AC126): an existing test may be updated only where it pins the behaviour this batch replaces (owner OK 2026-10-30 "Yes, update them (Recommended)", recorded in AC126) - here: the model copying feature checks and FR113's leave-out/change refusal; refusing / ( ) { } \ in model-written steps - and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Every source-changing task is itself built red, green, refactor. Focused tests only in this milestone (owner 2026-10-18); server and mobile typecheck and the full suites run once, at the end of the batch (AC126, M63zb). Server only (C4, C7, C16). Signals: MULTIPLE_OUTCOMES (copied checks and quoting are separable) - one signal, seam check done: kept together because both are needed to get the one live proposal through (try 1 failed on '/', tries 2-3 on the copied check) and both live in the same proposal/validation path (server/src/jobs/scenarios.ts, jobs.ts proposal call, the feature checks validation); about 3-4 production files, 3-4 worker tasks.
+
+Owns: FR125, FR126. Traces to: FR125, FR126, FR66, FR112, FR113, FR116, FR106, AC124, AC126.
+
+### Architecture
+
+C4, C7, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63x-AC1**: Server tests with a scripted fake Ollama through the real job and feature HTTP routes show a feature job's scenario proposal holds its saved feature checks exactly as approved, labelled new, even when the scripted model answer leaves them out, changes their Given steps or sends no scenarios of its own; a model scenario named like an approved check is dropped and the approved one kept; the proposal's total stays within 3; a job with no feature checks proposes as FR66 says (AC124).
+- [ ] **M63x-AC2**: Server tests show the proposal call's prompt shows the model the job's approved checks as already included and asks only for any other scenarios of its own, and that no FR113 leave-out/change refusal is raised for a feature job's proposal (FR125, AC124).
+- [ ] **M63x-AC3**: Server tests show a model-written step containing / ( ) { } or \ outside double quotes is accepted with each such whitespace-separated word wrapped in double quotes (for example @vitejs/plugin-react becomes "@vitejs/plugin-react"), in a job's scenario proposal and in a feature checks answer (and its fix-up and a re-plan's checks call), and a word that already holds a double quote is still refused (FR126, AC124).
+- [ ] **M63x-AC4**: Server tests show that when a proposal or checks answer is refused for any other reason, the note given to the next attempt names the scenario and the step that was wrong and, where the answer had to match fixed text, quotes that text (FR126, AC124).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 4 criteria (run it); shape OK (server tests through the real job and feature HTTP routes with a scripted fake Ollama). Operational signals: MULTIPLE_OUTCOMES only - seam check recorded in Outcome, not split.
+- Ordering: Planned 2026-10-30 after requirements commit 0db8b0ef (FR121-FR128, AC124-AC126, AC105 amended), inserted before M64 (suffixed after M63w, not renumbered). Order M63x (server: a feature job's approved checks put into its scenario proposal by code before the model call, the model asked only for other scenarios, same-named model scenarios dropped, total within 3; words holding / ( ) { } \ in model-written steps quoted by code instead of refused; refusal notes name the scenario and step and quote fixed text; FR125-FR126, AC124 part) -> M63y (server and phone: a job screen offers only actions the Mac would accept, a failed action shows the Mac's reason, a feature job stuck before its work started offers Delete job and a link to its feature; FR127, AC124 stuck-job part, AC125 part) -> M63z (server and phone: try again on a paused feature takes an optional note given to the retried step's calls for that try only and kept in the record; FR128, AC124 note part, AC125 part) -> M63za (phone: Given/When/Then/And in theme colours, the feature pop-up live part only, one tap opens a feature card with a boxed arrow for its jobs; FR121-FR123, AC125 part) -> M63zb (phone: text boxes stay above the keyboard on every screen; FR124, AC125 part; then the batch's server and mobile typecheck and full suites, AC126) -> M64 (Mac readiness re-check; a server restart is needed because M63x-M63z change server code and is asked for first and done only with the owner's OK; then the live phone redo starting with try again on paused feature a32f6a77 in test-frontend-4, with an optional note, AC105 amended 2026-10-30). The copied checks and quoting come first because they remove the exact live failure (job 1 of a32f6a77 refused 3 times: a '/' in an invented Given step, then the approved check left out or changed); the stuck-job screen and the try-again note are the way on when a job still sticks, and the note box sits on the feature screen the stuck job links to, so FR127 precedes FR128; the look-only phone changes follow, and the keyboard fix touches every text-box screen and so goes last with the batch-closing suites, as M63t and M63w did.
+
+## M63y — A job screen offers only actions the Mac would accept, a failed action shows the Mac's reason, and a feature job stuck before its work started offers Delete job and a link to its feature
+
+Status: TODO
+
+### Outcome
+
+FR127 on the server and the phone (AC124 stuck-job part, AC125 job-screen part). A job screen shows an action (send back, throw away, delete and the rest) only when the Mac would accept it for that job as it stands now (its state, whether its work space exists, whether its checks are locked). If an action still fails, the phone shows the Mac's reason in plain words, not "That job has moved on, so this can't be done now." (mobile/src/api/errorMessages.ts). The Mac refuses send back and throw away for a job stuck before its work space exists with a reason saying why, and delete works. A feature job stuck before its work started (for example job 86c0f29e at its scenario proposal: worktree null, frozen_checks null) shows **Delete job** and a line saying it belongs to its feature, with a link that opens the feature screen, where try again is offered. Existing tests (AC126): an existing test may be updated only where it pins the behaviour this batch replaces (owner OK 2026-10-30 "Yes, update them (Recommended)", recorded in AC126) - here: send back and throw away offered for every stuck job and the "moved on" message - and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Every source-changing task is itself built red, green, refactor. Focused tests only in this milestone (owner 2026-10-18); server and mobile typecheck and the full suites run once, at the end of the batch (AC126, M63zb). Server C4, C16; phone C1, C2. Signals: none (about 4-5 production files: server/src/jobs/jobs.ts and jobRoutes.ts refusal reasons, mobile/src/app/job/[id].tsx, mobile/src/ui/jobsScreen.ts or its action helper, mobile/src/api/errorMessages.ts; 3 worker tasks; one outcome).
+
+Owns: FR127. Traces to: FR127, FR65, FR116, AC124, AC125, AC126.
+
+### Architecture
+
+C1, C2, C4, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63y-AC1**: Server tests through the real job HTTP routes show a job stuck before its work space exists (as at its scenario proposal) is refused send back and throw away with a plain-words reason saying why, and delete works (FR127, AC124).
+- [ ] **M63y-AC2**: Mobile tests show a job screen offers each action only when the Mac would accept it for that job as it stands (its state, whether its work space exists, whether its checks are locked), and a feature job stuck before its work started shows only Delete job plus a line saying it belongs to its feature with a link that opens the feature screen (FR127, AC125).
+- [ ] **M63y-AC3**: Mobile tests show that when an action still fails, the job screen shows the Mac's reason in plain words, not "That job has moved on, so this can't be done now." (FR127, AC125).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 3 criteria (run it); shape OK (server tests through the real job HTTP routes, mobile tests over the real job screen calling the real client). Operational signals: none.
+- Ordering: Planned 2026-10-30 after requirements commit 0db8b0ef (FR121-FR128, AC124-AC126, AC105 amended), inserted before M64 (suffixed after M63w, not renumbered). Order M63x (server: a feature job's approved checks put into its scenario proposal by code before the model call, the model asked only for other scenarios, same-named model scenarios dropped, total within 3; words holding / ( ) { } \ in model-written steps quoted by code instead of refused; refusal notes name the scenario and step and quote fixed text; FR125-FR126, AC124 part) -> M63y (server and phone: a job screen offers only actions the Mac would accept, a failed action shows the Mac's reason, a feature job stuck before its work started offers Delete job and a link to its feature; FR127, AC124 stuck-job part, AC125 part) -> M63z (server and phone: try again on a paused feature takes an optional note given to the retried step's calls for that try only and kept in the record; FR128, AC124 note part, AC125 part) -> M63za (phone: Given/When/Then/And in theme colours, the feature pop-up live part only, one tap opens a feature card with a boxed arrow for its jobs; FR121-FR123, AC125 part) -> M63zb (phone: text boxes stay above the keyboard on every screen; FR124, AC125 part; then the batch's server and mobile typecheck and full suites, AC126) -> M64 (Mac readiness re-check; a server restart is needed because M63x-M63z change server code and is asked for first and done only with the owner's OK; then the live phone redo starting with try again on paused feature a32f6a77 in test-frontend-4, with an optional note, AC105 amended 2026-10-30). The copied checks and quoting come first because they remove the exact live failure (job 1 of a32f6a77 refused 3 times: a '/' in an invented Given step, then the approved check left out or changed); the stuck-job screen and the try-again note are the way on when a job still sticks, and the note box sits on the feature screen the stuck job links to, so FR127 precedes FR128; the look-only phone changes follow, and the keyboard fix touches every text-box screen and so goes last with the batch-closing suites, as M63t and M63w did.
+
+## M63z — Try again on a paused feature takes an optional note that only the retried step's model calls are given, and the feature record keeps it
+
+Status: TODO
+
+### Outcome
+
+FR128 on the server and the phone (AC124 note part, AC125 note part). Where a paused feature offers **try again** (FR116), the feature screen also shows an optional "What should change?" box. A note typed there is sent with try again and given to every model call of the step that is tried again, for that try only (for a feature job, the remade job's calls), and is not shown to later steps or jobs. The feature record (FR108) keeps the note with the choice. Try again with no note behaves as today. Existing tests (AC126): an existing test may be updated only where it pins the behaviour this batch replaces (owner OK 2026-10-30 "Yes, update them (Recommended)", recorded in AC126) - here: none expected (try again's request body and record entry gain an optional field; tests pinning try again with no note must keep passing unchanged) - and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Every source-changing task is itself built red, green, refactor. Focused tests only in this milestone (owner 2026-10-18); server and mobile typecheck and the full suites run once, at the end of the batch (AC126, M63zb). Server C4, C16; phone C1, C2. Signals: none (about 4 production files: server/src/http/featureRoutes.ts try-again route and the retried step's call sites, the feature record store, mobile/src/app/feature/[id].tsx with mobile/src/ui/featureFinish.ts, mobile/src/api/client.ts; 2-3 worker tasks; one outcome).
+
+Owns: FR128. Traces to: FR128, FR116, FR108, FR113, AC124, AC125, AC126.
+
+### Architecture
+
+C1, C2, C4, C7, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63z-AC1**: Server tests with a scripted fake Ollama through the real feature HTTP routes show try again with a note gives that note to every model call of the retried step for that try only (for a feature job, the remade job's calls), not to later steps or jobs, and the feature record keeps the note with the choice (FR128, AC124).
+- [ ] **M63z-AC2**: Server tests show try again without a note behaves as before: the retried calls carry no note and the record entry is unchanged (FR128, AC124).
+- [ ] **M63z-AC3**: Mobile tests show a paused feature that offers try again shows an optional "What should change?" box on the feature screen, and try again sends the typed note through the real client (and no note when the box is empty) (FR128, AC125).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 3 criteria (run it); shape OK (server tests through the real feature HTTP routes, mobile tests over the real feature screen calling the real client). Operational signals: none.
+- Ordering: Planned 2026-10-30 after requirements commit 0db8b0ef (FR121-FR128, AC124-AC126, AC105 amended), inserted before M64 (suffixed after M63w, not renumbered). Order M63x (server: a feature job's approved checks put into its scenario proposal by code before the model call, the model asked only for other scenarios, same-named model scenarios dropped, total within 3; words holding / ( ) { } \ in model-written steps quoted by code instead of refused; refusal notes name the scenario and step and quote fixed text; FR125-FR126, AC124 part) -> M63y (server and phone: a job screen offers only actions the Mac would accept, a failed action shows the Mac's reason, a feature job stuck before its work started offers Delete job and a link to its feature; FR127, AC124 stuck-job part, AC125 part) -> M63z (server and phone: try again on a paused feature takes an optional note given to the retried step's calls for that try only and kept in the record; FR128, AC124 note part, AC125 part) -> M63za (phone: Given/When/Then/And in theme colours, the feature pop-up live part only, one tap opens a feature card with a boxed arrow for its jobs; FR121-FR123, AC125 part) -> M63zb (phone: text boxes stay above the keyboard on every screen; FR124, AC125 part; then the batch's server and mobile typecheck and full suites, AC126) -> M64 (Mac readiness re-check; a server restart is needed because M63x-M63z change server code and is asked for first and done only with the owner's OK; then the live phone redo starting with try again on paused feature a32f6a77 in test-frontend-4, with an optional note, AC105 amended 2026-10-30). The copied checks and quoting come first because they remove the exact live failure (job 1 of a32f6a77 refused 3 times: a '/' in an invented Given step, then the approved check left out or changed); the stuck-job screen and the try-again note are the way on when a job still sticks, and the note box sits on the feature screen the stuck job links to, so FR127 precedes FR128; the look-only phone changes follow, and the keyboard fix touches every text-box screen and so goes last with the batch-closing suites, as M63t and M63w did.
+
+## M63za — On the phone Given, When, Then and And show in theme colours, the feature pop-up shows only its live part, and one tap on a feature card opens the feature
+
+Status: TODO
+
+### Outcome
+
+FR121, FR122 and FR123 on the phone (AC125 colours, pop-up and card part). Everywhere the phone shows a check's steps (plan approval, feature screen, a job's checks, its scenario approval), the step words Given, When, Then and And are each drawn in their own colour from the app's existing theme colours; the rest of each line and the check's name are unchanged. FR117's feature pop-up shows only its lower part - the words a feature-model call is writing live, a running feature job's FR94 live words, and between calls the plain-words line - with no commentary list and no divider; the feature record on the Mac still keeps every entry; a job's own pop-up (FR93, FR118) is unchanged. On the Features tab a tap anywhere on a feature card opens its feature screen; the **Open feature ›** button and the "Tap to hide its jobs" / "Tap to show its jobs" line go; the card's state words are plain text, not a button; the feature screen's state line stays a button that opens the pop-up; a small arrow in the card's corner, drawn inside a visible box so it reads as a button, shows and hides the card's job list, which otherwise behaves as FR109 says. Existing tests (AC126): an existing test may be updated only where it pins the behaviour this batch replaces (owner OK 2026-10-30 "Yes, update them (Recommended)", recorded in AC126) - here: the feature pop-up's commentary list; a card tap opening and closing the card, the Open feature button and tappable card state - and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Every source-changing task is itself built red, green, refactor. Focused tests only in this milestone (owner 2026-10-18); server and mobile typecheck and the full suites run once, at the end of the batch (AC126, M63zb). Phone only (C1). Signals: MULTIPLE_OUTCOMES (colours, pop-up and card are separately visible) - one signal, seam check done: kept together because each is a small look-only change on the same feature screens (about 5-6 production files: mobile/src/ui/featureCards.ts, mobile/src/app/jobs.tsx, mobile/src/ui/FeatureProgressPopupView.tsx, mobile/src/app/feature/[id].tsx, a shared step-colour helper used by the plan, feature and job screens), 3 worker tasks; FR122 and FR123 share the state-line pop-up entry point.
+
+Owns: FR121, FR122, FR123. Traces to: FR121, FR122, FR123, FR117, FR109, FR93, FR118, AC125, AC126.
+
+### Architecture
+
+C1
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63za-AC1**: Mobile tests show the words Given, When, Then and And are each drawn in their own colour from the app's existing theme colours wherever a check's steps show (plan approval, feature screen, a job's checks, its scenario approval), with the rest of each line and the check's name unchanged (FR121, AC125).
+- [ ] **M63za-AC2**: Mobile tests show the feature pop-up shows only its live part - a feature-model call's live words, a running feature job's live words, or between calls the plain-words line - with no commentary list and no divider, and a job's own pop-up is unchanged (FR122, AC125).
+- [ ] **M63za-AC3**: Mobile tests on the Features tab show a tap anywhere on a feature card opens its feature screen, there is no Open feature button and no "Tap to show/hide its jobs" line, the card's state words are not a button, a boxed arrow in the card's corner shows and hides its job list, and the feature screen's state line is a button that opens the pop-up (FR123, AC125).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 3 criteria (run it); shape OK (mobile tests over the real Jobs, feature and job screens). Operational signals: MULTIPLE_OUTCOMES only - seam check recorded in Outcome, not split.
+- Ordering: Planned 2026-10-30 after requirements commit 0db8b0ef (FR121-FR128, AC124-AC126, AC105 amended), inserted before M64 (suffixed after M63w, not renumbered). Order M63x (server: a feature job's approved checks put into its scenario proposal by code before the model call, the model asked only for other scenarios, same-named model scenarios dropped, total within 3; words holding / ( ) { } \ in model-written steps quoted by code instead of refused; refusal notes name the scenario and step and quote fixed text; FR125-FR126, AC124 part) -> M63y (server and phone: a job screen offers only actions the Mac would accept, a failed action shows the Mac's reason, a feature job stuck before its work started offers Delete job and a link to its feature; FR127, AC124 stuck-job part, AC125 part) -> M63z (server and phone: try again on a paused feature takes an optional note given to the retried step's calls for that try only and kept in the record; FR128, AC124 note part, AC125 part) -> M63za (phone: Given/When/Then/And in theme colours, the feature pop-up live part only, one tap opens a feature card with a boxed arrow for its jobs; FR121-FR123, AC125 part) -> M63zb (phone: text boxes stay above the keyboard on every screen; FR124, AC125 part; then the batch's server and mobile typecheck and full suites, AC126) -> M64 (Mac readiness re-check; a server restart is needed because M63x-M63z change server code and is asked for first and done only with the owner's OK; then the live phone redo starting with try again on paused feature a32f6a77 in test-frontend-4, with an optional note, AC105 amended 2026-10-30). The copied checks and quoting come first because they remove the exact live failure (job 1 of a32f6a77 refused 3 times: a '/' in an invented Given step, then the approved check left out or changed); the stuck-job screen and the try-again note are the way on when a job still sticks, and the note box sits on the feature screen the stuck job links to, so FR127 precedes FR128; the look-only phone changes follow, and the keyboard fix touches every text-box screen and so goes last with the batch-closing suites, as M63t and M63w did.
+
+## M63zb — On every phone screen with a text box the box stays above the keyboard, and the batch's full server and mobile suites pass
+
+Status: TODO
+
+### Outcome
+
+FR124 on the phone (AC125 keyboard part), then the end of batch (AC126). On every phone screen with a box to type in (today mobile/src/app/chat.tsx, setup.tsx, settings.tsx, projects.tsx, jobs.tsx, job/[id].tsx, feature/[id].tsx - re-check the list from source), when the keyboard opens the screen moves so the box being typed into, and what is typed, stay in view above the keyboard (seen failing on a job screen: .harness/evidence/M64/owner-session-2026-10-30/job-keyboard-0715-test-frontend-4.png). Then AC126: server typecheck and the full server suite, and mobile typecheck and the full mobile suite, pass with counts recorded; every existing test edited since M63x's Baseline pins the replaced behaviour listed in AC126 (owner OK 2026-10-30 "Yes, update them (Recommended)") and is listed by file and test name in Evidence; no other existing test was edited without the owner's OK. The full server suite takes ~16 min, over the 10-minute shell limit: run it in foreground groups of files (about 19-file groups), never in the background. New tests are added freely. Every source-changing task is itself built red, green, refactor. Phone C1 (keyboard), plus the batch's server and mobile suites. Signals: none (a repetitive change across up to 7 screens, possibly through one shared keyboard-safe wrapper; 2-3 worker tasks plus the batch suites; one outcome plus its batch-closing check, as M63t and M63w).
+
+Owns: FR124. Traces to: FR124, AC125, AC126.
+
+### Architecture
+
+C1, C4, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zb-AC1**: Mobile tests show that on every phone screen with a text box, when the keyboard opens the screen keeps the box being typed into, and what is typed, in view above the keyboard (FR124, AC125).
+- [ ] **M63zb-AC2**: End of batch (AC126): `cd server && bun run typecheck` and the full server suite (run in foreground groups, never backgrounded), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63x's Baseline pins the behaviour FR121-FR128 replace (as listed in AC126) and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 2 criteria (run it); shape OK (mobile tests over the real screens, plus the batch's typecheck and full suites). Operational signals: none.
+- Ordering: Planned 2026-10-30 after requirements commit 0db8b0ef (FR121-FR128, AC124-AC126, AC105 amended), inserted before M64 (suffixed after M63w, not renumbered). Order M63x (server: a feature job's approved checks put into its scenario proposal by code before the model call, the model asked only for other scenarios, same-named model scenarios dropped, total within 3; words holding / ( ) { } \ in model-written steps quoted by code instead of refused; refusal notes name the scenario and step and quote fixed text; FR125-FR126, AC124 part) -> M63y (server and phone: a job screen offers only actions the Mac would accept, a failed action shows the Mac's reason, a feature job stuck before its work started offers Delete job and a link to its feature; FR127, AC124 stuck-job part, AC125 part) -> M63z (server and phone: try again on a paused feature takes an optional note given to the retried step's calls for that try only and kept in the record; FR128, AC124 note part, AC125 part) -> M63za (phone: Given/When/Then/And in theme colours, the feature pop-up live part only, one tap opens a feature card with a boxed arrow for its jobs; FR121-FR123, AC125 part) -> M63zb (phone: text boxes stay above the keyboard on every screen; FR124, AC125 part; then the batch's server and mobile typecheck and full suites, AC126) -> M64 (Mac readiness re-check; a server restart is needed because M63x-M63z change server code and is asked for first and done only with the owner's OK; then the live phone redo starting with try again on paused feature a32f6a77 in test-frontend-4, with an optional note, AC105 amended 2026-10-30). The copied checks and quoting come first because they remove the exact live failure (job 1 of a32f6a77 refused 3 times: a '/' in an invented Given step, then the approved check left out or changed); the stuck-job screen and the try-again note are the way on when a job still sticks, and the note box sits on the feature screen the stuck job links to, so FR127 precedes FR128; the look-only phone changes follow, and the keyboard fix touches every text-box screen and so goes last with the batch-closing suites, as M63t and M63w did.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED
 
 ### Outcome
 
-AC105. Proof only. A read-only readiness check first (server and bundle host serve the M53-M63w code, iPhone online; test-frontend-4 has no sample code); any server restart is asked for and done only with the owner's OK. Then the owner on their iPhone in Expo Go asks for a small feature of 2-3 jobs in a TypeScript project from the kit, answers its questions, approves the list and checks, approves each job's checks and signs each off, and the feature reaches *done* (pause choices may be used). Screenshots of each stage and the feature record are filed under `.harness/evidence/M64/`; a read-only check confirms the feature branch exists with every approved job and was not merged or pushed. If the feature cannot reach *done*, the run stops and the owner decides what next — a failed step is recorded and brought to the owner, not repeated until it passes. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF — one signal, proof only (no implementation), not split, as M52.
+AC105. Proof only. A read-only readiness check first (server and bundle host serve the M53-M63zb code, iPhone online; test-frontend-4 has no sample code); any server restart is asked for and done only with the owner's OK. Then the owner on their iPhone in Expo Go asks for a small feature of 2-3 jobs in a TypeScript project from the kit, answers its questions, approves the list and checks, approves each job's checks and signs each off, and the feature reaches *done* (pause choices may be used). Screenshots of each stage and the feature record are filed under `.harness/evidence/M64/`; a read-only check confirms the feature branch exists with every approved job and was not merged or pushed. If the feature cannot reach *done*, the run stops and the owner decides what next — a failed step is recorded and brought to the owner, not repeated until it passes. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF — one signal, proof only (no implementation), not split, as M52.
 
-Owns: none (traces only). Traces to: AC105, FR100-FR109, FR111, FR112-FR114, FR115-FR118, FR119-FR120.
+Owns: none (traces only). Traces to: AC105, FR100-FR109, FR111, FR112-FR114, FR115-FR118, FR119-FR120, FR121-FR128.
 
 ### Architecture
 
@@ -2553,8 +2748,8 @@ C1, C2, C4, C5, C7, C8, C9, C16
 
 ### Acceptance Criteria
 
-- [ ] **M64-AC1**: A read-only readiness check, before the phone run, records that the server and the bundle host serve the M53-M63w code, the iPhone is reachable and test-frontend-4 has no sample code; any server restart (needed, because M63u-M63w change server code) is asked for first and done only with the owner's OK (AC105).
-- [ ] **M64-AC2**: On the owner's iPhone in Expo Go, the redo (AC105 amended 2026-10-29) starts with the owner checking the stuck feature 4327e359 in test-frontend-3 (unless already done): it offers try again, carry on without it and stop, tapping its state shows the pop-up, then it is stopped; then the owner opens test-frontend-4 and taps try again on the paused feature a32f6a77, whose questions are already answered, and takes it from the plan check to *done*: at plan approval the owner checks every job has its own checks and each check is about what its job builds (if not, the run stops there and the owner decides what next), and a plan of more than 3 jobs is the owner's call (approve it or send it back with a note); the feature's closed and open card are checked against the D-Tabs mockup (if they do not match, the run stops there and the owner decides what next); its list and checks are approved, each job's checks approved and each job signed off, and the feature reaches *done* (pause choices may be used); during the run the owner uses the pop-up while the feature plans and runs, and sees red, green and refactor named for each job's tasks; screenshots of each stage and the feature record are filed under `.harness/evidence/M64/` (AC105).
+- [ ] **M64-AC1**: A read-only readiness check, before the phone run, records that the server and the bundle host serve the M53-M63zb code, the iPhone is reachable and test-frontend-4 has no sample code; any server restart (needed, because M63x-M63z change server code) is asked for first and done only with the owner's OK (AC105).
+- [ ] **M64-AC2**: On the owner's iPhone in Expo Go, the redo (AC105 amended 2026-10-30) starts, if not already done, with the owner checking the stuck feature 4327e359 in test-frontend-3: it offers try again, carry on without it and stop, tapping its state shows the pop-up, then it is stopped; then the owner opens test-frontend-4 and taps try again on the paused feature a32f6a77 (its questions answered and its 4-job plan already approved; job 1 86c0f29e stuck at its scenario proposal), optionally typing a note in the "What should change?" box, and takes it to *done*: each job's proposal holds its approved checks and each check is about what its job builds (if not, the run stops there and the owner decides what next); the feature's closed and open card are checked against the D-Tabs mockup with the boxed arrow and one-tap open (if they do not match, the run stops there and the owner decides what next); each job's checks approved and each job signed off, and the feature reaches *done* (pause choices may be used); during the run the owner uses the pop-up while the feature runs, and sees red, green and refactor named for each job's tasks; screenshots of each stage and the feature record are filed under `.harness/evidence/M64/` (AC105).
 - [ ] **M64-AC3**: A read-only check confirms the feature branch `ken-code/feature-<id>` exists holding every approved job's commit and was neither merged into the project's branch nor pushed (AC105).
 
 ### Baseline
@@ -2798,3 +2993,10 @@ c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone
   Attempts made: 1. M63u-M63w DONE (ab51a986). 2. Owner OK 2026-10-30 "Restart it once (Recommended)"; M64-T16 pre-check (nothing running), one restart (pid 45186 -> 76503), re-check Verdict READY, Sample code NONE, verifier PASS (.harness/evidence/M64/readiness-T16.md, .harness/evidence/M64-T16-verifier.log). 3. Step list rewritten 2026-10-30 (just above) to start with Try again on a32f6a77.
   Remaining issue: the owner's phone session, using the 2026-10-30 step list above. In plain words: the Mac is ready and has the fix. If you have not already done it, first look at the old stuck feature in test-frontend-3 and stop it. Then open test-frontend-4, open the paused feature and tap "Try again". This time it should write checks for all four jobs. When the plan shows, check every job has its own checks, decide whether four jobs is OK or ask for fewer, and then take it through to done, with screenshots along the way. If it pauses again or anything looks wrong, stop and tell the harness rather than pressing Try again over and over.
   Recommended decision: none needed now - run the phone session when convenient.
+- 2026-10-30 owner phone session (after the T16 restart): try again on a32f6a77 reached the plan with checks for every job; the owner approved the 4-job plan; job 1 (86c0f29e) was refused 3 times at its scenario proposal and stuck (try 1 a "/" in an invented Given step; tries 2-3 left out or changed the approved check); send back and throw away were offered but refused (no work space) and the phone showed "That job has moved on". Feature a32f6a77 left paused (Try again / Re-plan the rest / Stop offered), job 86c0f29e left stuck, untouched. Evidence and improvements list: .harness/evidence/M64/owner-session-2026-10-30/ (99104cf4). Requirements amended and AGREED 0db8b0ef (FR121-FR128, AC124-AC126, AC105 amended).
+- BLOCKED 2026-10-30, sixteenth time, updated after planning (Human Escalation Contract):
+  Problem: the live phone run cannot go on until a feature job's proposal keeps its approved checks (put in by code) and model steps with / ( ) { } \ are quoted rather than refused; the run also showed stuck-job buttons that do not work, no note with try again, and phone screen fixes the owner asked for.
+  Requirement/milestone affected: M64-AC1, M64-AC2, M64-AC3 (AC105, amended 2026-10-30 for FR121-FR128: redone after AC124-AC126 pass).
+  Attempts made: 1. Owner phone session 2026-10-30 in test-frontend-4 (feature a32f6a77): plan approved, job 1 stuck at its scenario proposal after 3 refusals (.harness/evidence/M64/owner-session-2026-10-30/). 2. Requirements amended and AGREED 0db8b0ef; M63x, M63y, M63z, M63za, M63zb planned before M64.
+  Remaining issue: build and review M63x to M63zb; then a read-only Mac re-check, the owner's OK for one server restart (ask first - M63x-M63z change server code), and the owner's phone session starting with try again (optional note) on a32f6a77 in test-frontend-4. The phone step list above (2026-10-30) must be rewritten for the new card (one tap opens, boxed arrow, no Open feature button), the live-only pop-up and the note box before the session.
+  Recommended decision: none needed now; the harness builds M63x to M63zb, re-checks the Mac, asks for the restart, and then brings the phone session back to the owner. M64 stays BLOCKED until then.
