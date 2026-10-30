@@ -87,6 +87,7 @@ import {
 } from "@/ui/jobLiveWindow";
 import { closeProgressPopup, openProgressPopup, progressPopupStillOpen } from "@/ui/jobProgressPopup";
 import { plannedRequestLine } from "@/ui/featureJobRequest";
+import { useGrowingBoxAboveKeyboard, type GrowingBox } from "@/ui/useGrowingBoxAboveKeyboard";
 
 export default function JobScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -95,6 +96,13 @@ export default function JobScreen() {
   const headerHeight = useHeaderHeight();
   const font = { fontFamily: look.fontFamily };
   const clientRef = useRef(createAPIClient());
+  const {
+    scrollRef: growingScrollRef,
+    onScroll: onGrowingScroll,
+    keepBoxAboveKeyboard,
+  } = useGrowingBoxAboveKeyboard();
+  const rejectNoteRef = useRef<GrowingBox>(null);
+  const sendBackNoteRef = useRef<GrowingBox>(null);
   const [job, setJob] = useState<JobView | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -357,6 +365,9 @@ export default function JobScreen() {
         keyboardVerticalOffset={headerHeight}
       >
       <ScrollView
+        ref={growingScrollRef}
+        onScroll={onGrowingScroll}
+        scrollEventThrottle={16}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
@@ -569,6 +580,8 @@ export default function JobScreen() {
               placeholder="What should change?"
               placeholderTextColor={look.placeholder}
               multiline
+              ref={rejectNoteRef}
+              onContentSizeChange={() => keepBoxAboveKeyboard(rejectNoteRef.current)}
               testID="job-reject-note"
             />
             <TouchableOpacity
@@ -785,6 +798,8 @@ export default function JobScreen() {
               placeholder="What should change?"
               placeholderTextColor={look.placeholder}
               multiline
+              ref={sendBackNoteRef}
+              onContentSizeChange={() => keepBoxAboveKeyboard(sendBackNoteRef.current)}
               testID="job-sendback-note"
             />
             <TouchableOpacity

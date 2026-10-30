@@ -66,6 +66,7 @@ import {
   tryAgainNote,
 } from "@/ui/featureFinish";
 import { answerFromTap, answerFromText, type Result } from "@/ui/jobsScreen";
+import { useGrowingBoxAboveKeyboard, type GrowingBox } from "@/ui/useGrowingBoxAboveKeyboard";
 
 export default function FeatureScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -74,6 +75,13 @@ export default function FeatureScreen() {
   const headerHeight = useHeaderHeight();
   const font = { fontFamily: look.fontFamily };
   const clientRef = useRef(createAPIClient());
+  const {
+    scrollRef: growingScrollRef,
+    onScroll: onGrowingScroll,
+    keepBoxAboveKeyboard,
+  } = useGrowingBoxAboveKeyboard();
+  const planNoteRef = useRef<GrowingBox>(null);
+  const tryAgainNoteRef = useRef<GrowingBox>(null);
   const [feature, setFeature] = useState<FeatureView | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -195,6 +203,9 @@ export default function FeatureScreen() {
         keyboardVerticalOffset={headerHeight}
       >
         <ScrollView
+          ref={growingScrollRef}
+          onScroll={onGrowingScroll}
+          scrollEventThrottle={16}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets
@@ -416,6 +427,8 @@ export default function FeatureScreen() {
                 placeholder="What should change?"
                 placeholderTextColor={look.placeholder}
                 multiline
+                ref={planNoteRef}
+                onContentSizeChange={() => keepBoxAboveKeyboard(planNoteRef.current)}
                 testID="feature-plan-note"
               />
               <TouchableOpacity
@@ -473,6 +486,8 @@ export default function FeatureScreen() {
                   placeholder={TRY_AGAIN_NOTE_LABEL}
                   placeholderTextColor={look.placeholder}
                   multiline
+                  ref={tryAgainNoteRef}
+                  onContentSizeChange={() => keepBoxAboveKeyboard(tryAgainNoteRef.current)}
                   testID="feature-try-again-note"
                 />
               )}
