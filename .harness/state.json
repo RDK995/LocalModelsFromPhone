@@ -45323,11 +45323,117 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63za-T1",
+          "title": "Given/When/Then/And in their own theme colours at plan approval, feature checks, per-job checks and job scenario approval",
+          "packet": ".harness/tasks/M63za-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new shared render helper plus four call sites on two screens"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "verifier: 8 focused files exit 0, 107 pass 0 fail; files allowed; no existing test edited",
+              "evidence": ".harness/evidence/M63za-T1-verifier.log"
+            }
+          ],
+          "commit": "f7ba7dff"
+        },
+        {
+          "id": "M63za-T2",
+          "title": "feature pop-up shows only its live part: no commentary list, no divider",
+          "packet": ".harness/tasks/M63za-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "remove one list and a divider from one view"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "BLOCKED",
+              "detail": "existing featureProgressPopup.structure.test.ts 'polls while open and stops on close' pins the commentary list; packet wrongly said no existing test would change; worker correctly did not edit it. Packet amended (AC126 permits the commentary-list edit)."
+            },
+            {
+              "attempt": 2,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "verifier: 4 focused files exit 0, 14 pass 0 fail; only the commentary assertions of the one permitted test edited; jobProgressPopup.ts/jobProgress.ts/featureProgressPopup.ts byte-identical to a175dd3f",
+              "evidence": ".harness/evidence/M63za-T2-verifier.log"
+            }
+          ],
+          "commit": "00755a2c (its test edit is in 53c00804, shared file)"
+        },
+        {
+          "id": "M63za-T3",
+          "title": "one tap on a feature card opens the feature; boxed corner arrow toggles jobs; no Open feature button, hint or tappable state; no pop-up on the Jobs screen",
+          "packet": ".harness/tasks/M63za-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "restructures the card's touch targets and updates existing tests under the AC126 permission"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "worker returned BLOCKED only on the shared popup test failing against T2's in-progress view; after T2 landed the verifier ran 8 focused files exit 0, 60 pass 0 fail; existing-test edits all pin replaced behaviour. Gap found by verifier: outer press does not cover the card's 13pt padding ring ('anywhere') and the arrow has no 44pt tap target -> T4.",
+              "evidence": ".harness/evidence/M63za-T3-verifier.log"
+            }
+          ],
+          "commit": "53c00804"
+        },
+        {
+          "id": "M63za-T4",
+          "title": "the whole closed card (padding ring included) is the open-feature press; corner arrow has a >=44pt tap target",
+          "packet": ".harness/tasks/M63za-T4.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "move the card's padding/border inside its press; one screen file plus a style helper"
+          },
+          "attempts": [],
+          "commit": null
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd mobile && bun test src/ui/stepKeywords.test.ts src/app-routing/stepKeywords.structure.test.ts src/app-routing/featurePlan.structure.test.ts src/app-routing/featureJobChecks.structure.test.ts src/app-routing/featureJobChecksFeature.structure.test.ts src/ui/featureJobChecks.test.ts src/ui/featureJobChecksFeature.test.ts src/ui/jobsScreen.test.ts",
+          "result": "PASS",
+          "artifact": ".harness/evidence/M63za-T1-verifier.log"
+        },
+        {
+          "command": "cd mobile && bun test src/app-routing/featurePopupLiveOnly.structure.test.ts src/app-routing/featureProgressPopup.structure.test.ts src/ui/featureProgressPopup.test.ts src/ui/jobProgressPopup.test.ts",
+          "result": "PASS",
+          "artifact": ".harness/evidence/M63za-T2-verifier.log"
+        },
+        {
+          "command": "cd mobile && bun test src/ui/featureCardOneTap.test.ts src/app-routing/featureCardOneTap.structure.test.ts src/ui/featureCards.test.ts src/ui/featureCardsLook.test.ts src/app-routing/featureCards.structure.test.ts src/app-routing/featureCardsLook.structure.test.ts src/app-routing/featureProgressPopup.structure.test.ts src/ui/jobsOneProjectCards.test.ts",
+          "result": "PASS",
+          "artifact": ".harness/evidence/M63za-T3-verifier.log"
+        }
+      ],
+      "follow_ups": [
+        "mobile/src/app/feature/[id].tsx plan-section fallback plan.checksText (free text from the server, shown only when per-job checks are absent) is left uncoloured; T1 judged it not name-then-steps text - reviewer to confirm.",
+        "hintTextStyle in mobile/src/ui/featureCards.ts is now unused by the app but still tested by featureCardsLook.test.ts 'M63e-AC1: request and hint text are grey, hint smaller'; removing it needs that test edited (outside AC126's list)."
+      ],
       "complexity_signals": [
         "MULTIPLE_OUTCOMES"
       ],
