@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63x",
+  "current_milestone": "M63y",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -44773,16 +44773,19 @@
         "FR126"
       ],
       "traces": "FR125, FR126, FR66, FR112, FR113, FR116, FR106, AC124, AC126",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "8dea6f8fcf506487833ce34bc6b8675eaca9643f on m63x-copied-checks-quoted-steps",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63x.md",
+        "result": "RECORDED: 13 of 16 files attributed, C4 + C16 observed, 4 edges, 2 claim mismatches (C7 claimed, no server/src/ollama/ file in the diff; C4's only server/src/http/ changes are 7 test files)"
+      },
       "criteria": [
         {
           "id": "M63x-AC1",
           "text": "Server tests with a scripted fake Ollama through the real job and feature HTTP routes show a feature job's scenario proposal holds its saved feature checks exactly as approved, labelled new, even when the scripted model answer leaves them out, changes their Given steps or sends no scenarios of its own; a model scenario named like an approved check is dropped and the approved one kept; the proposal's total stays within 3; a job with no feature checks proposes as FR66 says (AC124).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63x-T2-verifier.log",
             "server/src/http/featureChecksPutIn.test.ts M63x-AC1 tests (cases a-f) pass; server/src/jobs/featureJobChecks.test.ts putInFeatureChecks (FR125) unit tests"
@@ -44791,7 +44794,7 @@
         {
           "id": "M63x-AC2",
           "text": "Server tests show the proposal call's prompt shows the model the job's approved checks as already included and asks only for any other scenarios of its own, and that no FR113 leave-out/change refusal is raised for a feature job's proposal (FR125, AC124).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63x-T2-verifier.log",
             "server/src/http/featureChecksPutIn.test.ts \"the request shows the checks as already included, asks only for other scenarios, and allows 0 to 3 minus the checks\"; refusals(job) == [] in every feature case"
@@ -44800,7 +44803,7 @@
         {
           "id": "M63x-AC3",
           "text": "Server tests show a model-written step containing / ( ) { } or \\ outside double quotes is accepted with each such whitespace-separated word wrapped in double quotes (for example @vitejs/plugin-react becomes \"@vitejs/plugin-react\"), in a job's scenario proposal and in a feature checks answer (and its fix-up and a re-plan's checks call), and a word that already holds a double quote is still refused (FR126, AC124).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63x-T1-verifier.log",
             "server/src/http/stepQuoting.test.ts (8 tests: proposal, checks call, fix-up, re-plan checks; double-quote word still refused)",
@@ -44810,7 +44813,7 @@
         {
           "id": "M63x-AC4",
           "text": "Server tests show that when a proposal or checks answer is refused for any other reason, the note given to the next attempt names the scenario and the step that was wrong and, where the answer had to match fixed text, quotes that text (FR126, AC124).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63x-T1-verifier.log",
             "server/src/http/refusalNotes.test.ts (proposal and checks retry notes name scenario, step, and quote library phrase / matched pattern)"
@@ -44863,7 +44866,26 @@
           "commit": "6fbf87ca"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "FULL",
+          "diff_range": "8dea6f8fcf506487833ce34bc6b8675eaca9643f..c8209981",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63x-review.log",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "All four criteria graded PASS. Reviewer re-ran the 26 focused test files from M63x-T1 and M63x-T2, 241 pass 0 fail; no full suite or typecheck per owner rules.",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "HIGHEST_TASK_MID",
+          "tier_note": "T1 and T2 both Mid (sonnet), ORDINARY_IMPLEMENTATION."
+        }
+      ],
       "findings": [],
       "validation": [
         {

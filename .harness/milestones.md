@@ -2537,7 +2537,7 @@ d6c0c7358033c99785dc6ddbde6d4880d26f029a on m63w-turned-down-answers-kept-batch-
 
 ## M63x — A feature job's scenario proposal always holds its approved checks, put in by code, and model steps with / ( ) { } \ are quoted instead of refused
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2551,12 +2551,14 @@ C4, C7, C16
 
 ### As-Built
 
+- .harness/as-built/M63x.md - RECORDED: 13 of 16 files attributed, C4 + C16 observed, 4 edges, 2 claim mismatches (C7 claimed, no server/src/ollama/ file in the diff; C4's only server/src/http/ changes are 7 test files)
+
 ### Acceptance Criteria
 
-- [ ] **M63x-AC1**: Server tests with a scripted fake Ollama through the real job and feature HTTP routes show a feature job's scenario proposal holds its saved feature checks exactly as approved, labelled new, even when the scripted model answer leaves them out, changes their Given steps or sends no scenarios of its own; a model scenario named like an approved check is dropped and the approved one kept; the proposal's total stays within 3; a job with no feature checks proposes as FR66 says (AC124).
-- [ ] **M63x-AC2**: Server tests show the proposal call's prompt shows the model the job's approved checks as already included and asks only for any other scenarios of its own, and that no FR113 leave-out/change refusal is raised for a feature job's proposal (FR125, AC124).
-- [ ] **M63x-AC3**: Server tests show a model-written step containing / ( ) { } or \ outside double quotes is accepted with each such whitespace-separated word wrapped in double quotes (for example @vitejs/plugin-react becomes "@vitejs/plugin-react"), in a job's scenario proposal and in a feature checks answer (and its fix-up and a re-plan's checks call), and a word that already holds a double quote is still refused (FR126, AC124).
-- [ ] **M63x-AC4**: Server tests show that when a proposal or checks answer is refused for any other reason, the note given to the next attempt names the scenario and the step that was wrong and, where the answer had to match fixed text, quotes that text (FR126, AC124).
+- [x] **M63x-AC1**: Server tests with a scripted fake Ollama through the real job and feature HTTP routes show a feature job's scenario proposal holds its saved feature checks exactly as approved, labelled new, even when the scripted model answer leaves them out, changes their Given steps or sends no scenarios of its own; a model scenario named like an approved check is dropped and the approved one kept; the proposal's total stays within 3; a job with no feature checks proposes as FR66 says (AC124).
+- [x] **M63x-AC2**: Server tests show the proposal call's prompt shows the model the job's approved checks as already included and asks only for any other scenarios of its own, and that no FR113 leave-out/change refusal is raised for a feature job's proposal (FR125, AC124).
+- [x] **M63x-AC3**: Server tests show a model-written step containing / ( ) { } or \ outside double quotes is accepted with each such whitespace-separated word wrapped in double quotes (for example @vitejs/plugin-react becomes "@vitejs/plugin-react"), in a job's scenario proposal and in a feature checks answer (and its fix-up and a re-plan's checks call), and a word that already holds a double quote is still refused (FR126, AC124).
+- [x] **M63x-AC4**: Server tests show that when a proposal or checks answer is refused for any other reason, the note given to the next attempt names the scenario and the step that was wrong and, where the answer had to match fixed text, quotes that text (FR126, AC124).
 
 ### Baseline
 
@@ -2586,6 +2588,8 @@ C4, C7, C16
 - Artifacts: .harness/evidence/M63x-T1-verifier.log, .harness/evidence/M63x-T2-verifier.log, M63x-T1-worker.log, M63x-T2-worker.log.
 
 ### Review
+
+- Cycle 1 (2026-10-30): PASS, scope whole milestone, diff 8dea6f8f..c8209981, review tier Mid (sonnet; T1 and T2 both Mid, ORDINARY_IMPLEMENTATION). Per-criterion: M63x-AC1 PASS, M63x-AC2 PASS, M63x-AC3 PASS, M63x-AC4 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran the 26 focused test files of M63x-T1 and M63x-T2, 241 pass 0 fail (.harness/evidence/M63x-review.log); no full suite or typecheck (owner rules, batch end M63zb).
 
 ### Review Cycles
 
