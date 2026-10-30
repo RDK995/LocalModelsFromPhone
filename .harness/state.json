@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63za",
+  "current_milestone": "M63zb",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -45298,28 +45298,31 @@
         "FR123"
       ],
       "traces": "FR121, FR122, FR123, FR117, FR109, FR93, FR118, AC125, AC126",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "a175dd3f72fbf28e304cb12ec9de1f538c3561e4 on m63za-theme-steps-popup-card",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63za.md",
+        "result": "RECORDED: 18 of 24 files attributed, C1 observed (C2 as context only, via import edge), 1 edge, no claim mismatches"
+      },
       "criteria": [
         {
           "id": "M63za-AC1",
           "text": "Mobile tests show the words Given, When, Then and And are each drawn in their own colour from the app's existing theme colours wherever a check's steps show (plan approval, feature screen, a job's checks, its scenario approval), with the rest of each line and the check's name unchanged (FR121, AC125).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": []
         },
         {
           "id": "M63za-AC2",
           "text": "Mobile tests show the feature pop-up shows only its live part - a feature-model call's live words, a running feature job's live words, or between calls the plain-words line - with no commentary list and no divider, and a job's own pop-up is unchanged (FR122, AC125).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": []
         },
         {
           "id": "M63za-AC3",
           "text": "Mobile tests on the Features tab show a tap anywhere on a feature card opens its feature screen, there is no Open feature button and no \"Tap to show/hide its jobs\" line, the card's state words are not a button, a boxed arrow in the card's corner shows and hides its job list, and the feature screen's state line is a button that opens the pop-up (FR123, AC125).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": []
         }
       ],
@@ -45427,7 +45430,25 @@
           "commit": "b59f1ed6"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "FULL",
+          "diff_range": "a175dd3f72fbf28e304cb12ec9de1f538c3561e4..7e7d6656",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63za-review.log",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 1
+          },
+          "note": "All three criteria graded PASS. Reviewer re-ran the 21 focused test files from T1-T4, 191 pass 0 fail; mobile typecheck clean (extra); no full suite per owner rules (batch end M63zb). AC126 existing-test edits all pin replaced behaviour. OPTIONAL 1: 'And' uses look.textSecondary, the same colour as the feature screen's check lines, so it does not stand out there (stepKeywords.ts stepKeywordColour).",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "HIGHEST_TASK_MID"
+        }
+      ],
       "findings": [],
       "validation": [
         {
@@ -45455,7 +45476,8 @@
         "mobile/src/app/feature/[id].tsx plan-section fallback plan.checksText (free text from the server, shown only when per-job checks are absent) is left uncoloured; T1 judged it not name-then-steps text - reviewer to confirm.",
         "hintTextStyle in mobile/src/ui/featureCards.ts is now unused by the app but still tested by featureCardsLook.test.ts 'M63e-AC1: request and hint text are grey, hint smaller'; removing it needs that test edited (outside AC126's list).",
         "Whole-card tap and the open card's look are checked structurally (source reads of jobs.tsx and style values), not rendered; a device look at an open card is worth doing in the M64 phone session.",
-        "CARD_PADDING in mobile/src/ui/featureCards.ts is exported but used only inside that file."
+        "CARD_PADDING in mobile/src/ui/featureCards.ts is exported but used only inside that file.",
+        "Review OPTIONAL (cycle 1): 'And' is drawn in look.textSecondary (mobile/src/ui/stepKeywords.ts stepKeywordColour), the same colour as the feature screen's check lines, so it does not stand out there (it does on the job screen). Owner to judge on the phone in M64; a different theme colour is a one-line change if wanted."
       ],
       "complexity_signals": [
         "MULTIPLE_OUTCOMES"

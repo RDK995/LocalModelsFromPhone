@@ -2566,7 +2566,7 @@ C1, C2, C4, C7, C16
 
 ## M63za — On the phone Given, When, Then and And show in theme colours, the feature pop-up shows only its live part, and one tap on a feature card opens the feature
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2580,11 +2580,13 @@ C1
 
 ### As-Built
 
+- .harness/as-built/M63za.md — RECORDED: 18 of 24 files attributed, C1 observed (C2 as context only, via import edge), 1 edge, no claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M63za-AC1**: Mobile tests show the words Given, When, Then and And are each drawn in their own colour from the app's existing theme colours wherever a check's steps show (plan approval, feature screen, a job's checks, its scenario approval), with the rest of each line and the check's name unchanged (FR121, AC125).
-- [ ] **M63za-AC2**: Mobile tests show the feature pop-up shows only its live part - a feature-model call's live words, a running feature job's live words, or between calls the plain-words line - with no commentary list and no divider, and a job's own pop-up is unchanged (FR122, AC125).
-- [ ] **M63za-AC3**: Mobile tests on the Features tab show a tap anywhere on a feature card opens its feature screen, there is no Open feature button and no "Tap to show/hide its jobs" line, the card's state words are not a button, a boxed arrow in the card's corner shows and hides its job list, and the feature screen's state line is a button that opens the pop-up (FR123, AC125).
+- [x] **M63za-AC1**: Mobile tests show the words Given, When, Then and And are each drawn in their own colour from the app's existing theme colours wherever a check's steps show (plan approval, feature screen, a job's checks, its scenario approval), with the rest of each line and the check's name unchanged (FR121, AC125).
+- [x] **M63za-AC2**: Mobile tests show the feature pop-up shows only its live part - a feature-model call's live words, a running feature job's live words, or between calls the plain-words line - with no commentary list and no divider, and a job's own pop-up is unchanged (FR122, AC125).
+- [x] **M63za-AC3**: Mobile tests on the Features tab show a tap anywhere on a feature card opens its feature screen, there is no Open feature button and no "Tap to show/hide its jobs" line, the card's state words are not a button, a boxed arrow in the card's corner shows and hides its job list, and the feature screen's state line is a button that opens the pop-up (FR123, AC125).
 
 ### Baseline
 
@@ -2617,12 +2619,15 @@ a175dd3f72fbf28e304cb12ec9de1f538c3561e4 on m63za-theme-steps-popup-card
 
 ### Review
 
+- Cycle 1: PASS — tier Mid (sonnet), reason HIGHEST_TASK_MID, diff a175dd3f..7e7d6656, scope FULL; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL; log .harness/evidence/M63za-review.log. All three criteria graded PASS. Reviewer re-ran the 21 focused test files from T1-T4, 191 pass 0 fail; mobile typecheck clean; no full suite per owner rules (batch end M63zb). AC126 existing-test edits all pin replaced behaviour. OPTIONAL 1 recorded under Follow-ups.
+
 ### Review Cycles
 
 0
 
 ### Follow-ups
 
+- Review OPTIONAL (cycle 1): 'And' is drawn in look.textSecondary (mobile/src/ui/stepKeywords.ts stepKeywordColour), the same colour as the feature screen's check lines, so it does not stand out there (it does on the job screen). Owner to judge on the phone in M64; a different theme colour is a one-line change if wanted.
 - Whole-card tap and the open card's look are checked structurally (source reads of jobs.tsx and style values), not rendered; a device look at an open card is worth doing in the M64 phone session.
 - CARD_PADDING in mobile/src/ui/featureCards.ts is exported but used only inside that file.
 - Size/shape: 3 criteria (run it); shape OK (mobile tests over the real Jobs, feature and job screens). Operational signals: MULTIPLE_OUTCOMES only - seam check recorded in Outcome, not split.
