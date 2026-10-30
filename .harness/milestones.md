@@ -2554,7 +2554,7 @@ a94396a6c5cf4b4236602405b1b50c53e46b5bf7 on m63y-job-actions-that-work (tree cle
 
 ## M63z — Try again on a paused feature takes an optional note that only the retried step's model calls are given, and the feature record keeps it
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2568,11 +2568,13 @@ C1, C2, C4, C7, C16
 
 ### As-Built
 
+- .harness/as-built/M63z.md — RECORDED: 16 of 20 files attributed, C1 + C2 + C4 + C16 observed, 5 edges, 1 claim mismatch (C7 Ollama client claimed but no server/src/ollama/ file changed; only an existing C16 dependency)
+
 ### Acceptance Criteria
 
-- [ ] **M63z-AC1**: Server tests with a scripted fake Ollama through the real feature HTTP routes show try again with a note gives that note to every model call of the retried step for that try only (for a feature job, the remade job's calls), not to later steps or jobs, and the feature record keeps the note with the choice (FR128, AC124).
-- [ ] **M63z-AC2**: Server tests show try again without a note behaves as before: the retried calls carry no note and the record entry is unchanged (FR128, AC124).
-- [ ] **M63z-AC3**: Mobile tests show a paused feature that offers try again shows an optional "What should change?" box on the feature screen, and try again sends the typed note through the real client (and no note when the box is empty) (FR128, AC125).
+- [x] **M63z-AC1**: Server tests with a scripted fake Ollama through the real feature HTTP routes show try again with a note gives that note to every model call of the retried step for that try only (for a feature job, the remade job's calls), not to later steps or jobs, and the feature record keeps the note with the choice (FR128, AC124).
+- [x] **M63z-AC2**: Server tests show try again without a note behaves as before: the retried calls carry no note and the record entry is unchanged (FR128, AC124).
+- [x] **M63z-AC3**: Mobile tests show a paused feature that offers try again shows an optional "What should change?" box on the feature screen, and try again sends the typed note through the real client (and no note when the box is empty) (FR128, AC125).
 
 ### Baseline
 
@@ -2598,6 +2600,8 @@ C1, C2, C4, C7, C16
 
 ### Review
 
+- Cycle 1: PASS — tier Top (opus), reason HIGHEST_TASK_TOP, diff 2178a87c..4e282328, scope FULL; 0 BLOCKER, 0 IMPORTANT, 2 OPTIONAL; log .harness/evidence/M63z-review.log. All three criteria graded PASS. Reviewer re-ran focused server groups (T1 7 files 43 pass; T2 group + jobsStuckExits + featureJobsFullRun 23 pass) and mobile (7 files 29 pass), 0 fail; no full suite or typecheck per owner rules (batch end M63zb). No existing test edited (AC126). OPTIONAL 1: a server restart during a noted try re-runs the feature step's interrupted call without the note (featureRoutes.ts:230-238 askNext/startPlan pass none; feature-step note lives only in pause_decisions; job notes survive via the job record). OPTIONAL 2: the featureRewrite-off path (startFeatureJob -> createJob(..., note) in featureJobs.ts) has no test; all job-note tests run with featureRewrite true.
+
 ### Review Cycles
 
 0
@@ -2612,6 +2616,8 @@ C1, C2, C4, C7, C16
 - T2: a job's model-call log (sink.request) records the request with the note, which is what was sent. try_again_note is served on the job JSON (the view copies the record) but is not declared on shared/api.ts JobView. Job call types named by tests: rewrite, questions, proposal, step definitions, plan, worker; reviews, plan split and task_question are covered by the single choke point (withJobNote in chatLogged/chat) by code reading, not by a named test.
 - T3: the screen is checked by source-text structure tests only (no rendered-screen test), as the repo's mobile tests do; clearing the box after a successful try again is not covered by a test. In [id].tsx the press handler's local const note shadows the plan-note state 'note' (harmless).
 - Archiving: milestones.md was 2999 lines; M63x archived this phase (2999 -> 2940 lines; 71-line section, 70 lines to .harness/archive/M63x.md, 12-line stub left). M63y is the most recently settled and M64 is BLOCKED, so nothing else could be archived; the file stays far above 400 lines.
+- Review OPTIONAL 1: a server restart during a try with a note re-runs the feature step's interrupted call without the note (featureRoutes.ts:230-238); record as a known limit or keep the in-progress note on the feature and pass it on restart.
+- Review OPTIONAL 2: no test covers the featureRewrite-off note path (startFeatureJob -> createJob(..., note) in featureJobs.ts).
 
 ## M63za — On the phone Given, When, Then and And show in theme colours, the feature pop-up shows only its live part, and one tap on a feature card opens the feature
 
