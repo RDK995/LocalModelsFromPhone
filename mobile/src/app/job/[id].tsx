@@ -25,7 +25,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import type { JobView, SignOffView } from "@shared/api";
 import { useLook } from "@/ui/useLook";
-import { StepRow } from "@/ui/CheckStepsText";
+import { SectionLabel, StepRow } from "@/ui/CheckStepsText";
 import { getToken } from "@/api/secureStoreToken";
 import { createAPIClient } from "@/api/expoFetchClient";
 import {
@@ -51,8 +51,10 @@ import {
   refuseLibraryStep,
   refusePackage,
   reject,
+  resultMark,
   resume,
   sendBack,
+  signOffLabels,
   stop,
   stuckFeatureJobLink,
   stuckView,
@@ -720,22 +722,52 @@ export default function JobScreen() {
         {signOffModel !== null && job.state === "ready_for_sign_off" && (
           <View style={[styles.section, { borderTopColor: look.divider }]} testID="job-signoff">
             <Text style={[styles.heading, font, { color: look.text }]}>Ready for sign-off</Text>
-            {signOffModel.scenarios.map((s, i) => (
-              <Text
-                key={`s${i}`}
-                style={[styles.line, font, { color: s.passed ? look.success : look.danger }]}
-              >
-                {s.line}
-              </Text>
-            ))}
-            {signOffModel.checks.map((c, i) => (
-              <Text
-                key={`c${i}`}
-                style={[styles.line, font, { color: c.exitStatus === 0 ? look.success : look.danger }]}
-              >
-                {c.line}
-              </Text>
-            ))}
+            {signOffModel.scenarios.length > 0 && (
+              <>
+                <SectionLabel text={signOffLabels(signOffModel).scenarios} look={look} />
+                <View style={{ backgroundColor: look.surface, borderRadius: 10, padding: 12, gap: 8 }}>
+                  {signOffModel.scenarios.map((s, i) => (
+                    <View key={`s${i}`} style={{ flexDirection: "row" }}>
+                      <Text
+                        style={[font, { width: 20, color: s.passed ? look.success : look.danger }]}
+                      >
+                        {resultMark(s.passed)}
+                      </Text>
+                      <Text
+                        style={[styles.line, font, { flex: 1, color: s.passed ? look.success : look.danger }]}
+                      >
+                        {s.line}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              </>
+            )}
+            {signOffModel.checks.length > 0 && (
+              <>
+                <SectionLabel text={signOffLabels(signOffModel).checks} look={look} />
+                <View style={{ backgroundColor: look.surface, borderRadius: 10, padding: 12, gap: 8 }}>
+                  {signOffModel.checks.map((c, i) => (
+                    <View key={`c${i}`} style={{ flexDirection: "row" }}>
+                      <Text
+                        style={[font, { width: 20, color: c.exitStatus === 0 ? look.success : look.danger }]}
+                      >
+                        {resultMark(c.exitStatus === 0)}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.line,
+                          font,
+                          { flex: 1, color: c.exitStatus === 0 ? look.success : look.danger },
+                        ]}
+                      >
+                        {c.line}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              </>
+            )}
             <View testID="signoff-files">
               {signOffModel.files.map((f) => (
                 <View key={f.path}>

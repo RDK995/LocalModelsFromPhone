@@ -39,3 +39,32 @@ describe("M63zd-AC1: job check approval layout", () => {
     expect(badge).toContain("look.accent");
   });
 });
+
+const signOffStart = job.indexOf('testID="job-signoff"');
+const signOff = job.slice(signOffStart, job.indexOf('testID="signoff-approve"', signOffStart));
+
+describe("M63zd-AC2: job sign-off layout", () => {
+  it("M63zd-AC2: two SectionLabels fed by signOffLabels", () => {
+    expect(signOff).toContain("signOffLabels(");
+    expect(signOff.split("<SectionLabel").length - 1).toBe(2);
+    expect(signOff).toContain("signOffLabels(signOffModel).scenarios");
+    expect(signOff).toContain("signOffLabels(signOffModel).checks");
+  });
+  it("M63zd-AC2: two surface boxes with a borderRadius", () => {
+    expect(signOff.split("backgroundColor: look.surface").length - 1).toBe(2);
+    expect(signOff).toContain("borderRadius: 10");
+  });
+  it("M63zd-AC2: each row is a row with a mark in the same colour as its line", () => {
+    expect(signOff).toContain('flexDirection: "row"');
+    expect(signOff).toContain("resultMark(s.passed)");
+    expect(signOff).toContain("resultMark(c.exitStatus === 0)");
+    expect(signOff.split("s.passed ? look.success : look.danger").length - 1).toBe(2);
+    expect(signOff.split("c.exitStatus === 0 ? look.success : look.danger").length - 1).toBe(2);
+  });
+  it("M63zd-AC2: lines, heading and approve button are still there", () => {
+    expect(signOff).toContain("{s.line}");
+    expect(signOff).toContain("{c.line}");
+    expect(signOff).toContain("Ready for sign-off");
+    expect(job).toContain('testID="signoff-approve"');
+  });
+});

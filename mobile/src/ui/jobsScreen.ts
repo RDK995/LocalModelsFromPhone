@@ -548,6 +548,27 @@ export interface SignOffModel {
   }>;
 }
 
+export function signOffLabels(model: SignOffModel): { scenarios: string; checks: string } {
+  const count = (n: number, passed: number, name: string): string =>
+    passed === n ? `${name} \u00b7 ${n} PASSED` : `${name} \u00b7 ${passed} OF ${n} PASSED`;
+  return {
+    scenarios: count(
+      model.scenarios.length,
+      model.scenarios.filter((s) => s.passed).length,
+      "SCENARIOS",
+    ),
+    checks: count(
+      model.checks.length,
+      model.checks.filter((c) => c.exitStatus === 0).length,
+      "PROJECT CHECKS",
+    ),
+  };
+}
+
+export function resultMark(passed: boolean): string {
+  return passed ? "\u2713" : "\u2715";
+}
+
 function classifyDiffLine(text: string): "add" | "remove" | "context" | "header" {
   if (text.startsWith("+++") || text.startsWith("---") || text.startsWith("@@") || text.startsWith("diff ")) return "header";
   if (text.startsWith("+")) return "add";
