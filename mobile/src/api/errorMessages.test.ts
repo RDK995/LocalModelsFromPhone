@@ -188,7 +188,6 @@ describe("describeError for job codes (FR65, FR66)", () => {
   const cases: Array<[string, string]> = [
     ["job_not_found", "That job isn't on the Mac any more."],
     ["unknown_project", "That project isn't on the Mac's list."],
-    ["wrong_state", "That job has moved on, so this can't be done now."],
     ["invalid_answers", "Those answers didn't fit the questions. Check them and try again."],
     ["invalid_note", "The note can't be used. Check it and try again."],
     ["invalid_request", "Write what you want done, then try again."],
@@ -201,6 +200,14 @@ describe("describeError for job codes (FR65, FR66)", () => {
       expect(describeError(new ServerError(code, "server text"))).toBe(sentence);
     });
   }
+
+  // wrong_state shows the Mac's own words when it sends them (FR127), so the
+  // sentence is pinned for a bare code, with no body message.
+  it("maps a bare ServerError('wrong_state') to the wrong-state sentence", () => {
+    expect(describeError(new ServerError("wrong_state"))).toBe(
+      "The Mac didn't accept that for this job as it is now.",
+    );
+  });
 
   it("project_refused uses the server's own words when it has them", () => {
     expect(describeError(new ServerError("project_refused", "That folder is not a git repository."))).toBe(

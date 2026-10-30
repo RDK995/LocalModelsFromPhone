@@ -54,7 +54,9 @@ export const PROJECT_CREATE_FAILED_MESSAGE =
 export const JOB_NOT_FOUND_MESSAGE = "That job isn't on the Mac any more.";
 export const JOB_UNKNOWN_PROJECT_MESSAGE = "That project isn't on the Mac's list.";
 export const JOB_PROJECT_REFUSED_MESSAGE = "That project can't be used for a job right now.";
-export const JOB_WRONG_STATE_MESSAGE = "That job has moved on, so this can't be done now.";
+export const JOB_WRONG_STATE_MESSAGE = "The Mac didn't accept that for this job as it is now.";
+/** FR127: fallback for a `send_back_limit` refusal when the server sent no words of its own. */
+export const JOB_SEND_BACK_LIMIT_MESSAGE = "This job can't be sent back any more.";
 export const JOB_INVALID_ANSWERS_MESSAGE = "Those answers didn't fit the questions. Check them and try again.";
 export const JOB_INVALID_NOTE_MESSAGE = "The note can't be used. Check it and try again.";
 export const JOB_INVALID_REQUEST_MESSAGE = "Write what you want done, then try again.";
@@ -130,7 +132,10 @@ export function describeError(error: unknown, model?: string): string {
         // A ServerError with no body message carries its code as the message.
         return error.message && error.message !== error.code ? error.message : JOB_PROJECT_REFUSED_MESSAGE;
       case "wrong_state":
-        return JOB_WRONG_STATE_MESSAGE;
+        // The Mac's own reason when it sent one; a bare code carries no reason.
+        return error.message && error.message !== error.code ? error.message : JOB_WRONG_STATE_MESSAGE;
+      case "send_back_limit":
+        return error.message && error.message !== error.code ? error.message : JOB_SEND_BACK_LIMIT_MESSAGE;
       case "invalid_answers":
         return JOB_INVALID_ANSWERS_MESSAGE;
       case "invalid_note":
