@@ -139,6 +139,8 @@ job, progress is saved after every attempt, and turned-down answers are kept, FR
 stuck because its model would not copy the approved checks word for word, its Send back button
 failed with a vague message, and the owner listed screen fixes; approved checks are now put into
 each job by code, refused punctuation is quoted by code, and the screens are tidied, FR121–FR128.)
+(Amended 2026-10-30: looking at the plan screen the owner found "And" not highlighted and the check
+text bland; checks now get a clearer layout on every screen that shows them, FR129.)
 
 ## Functional Requirements
 
@@ -1445,6 +1447,30 @@ each job by code, refused punctuation is quoted by code, and the screens are tid
   tried again, for that try only (for a feature job, the remade job's calls), and is not shown to
   later steps or jobs. The feature record (FR108) keeps the note with the choice. Try again with
   no note behaves as today.
+- [FR129] **Checks laid out clearly (Option A)** (added 2026-10-30, owner on the plan screen:
+  "And is missing from highlighted key. A lot of the test now looks bland as it's all the same";
+  chose Option A of four mockups and, after seeing it drawn on all four screens, "Approved";
+  amends FR121). Mockups: canvas https://claude.ai/artifact/SWMqKt4kqQKqUeWhrUvA94, artboards
+  "A · Keyword column" and "A on 1"–"A on 4". On every phone screen that shows checks:
+  + *Steps:* each step's word (Given, When, Then, And) sits in its own narrow column in its
+    colour, and the step's text sits beside it, so a wrapped line lines up under the text, not
+    under the step word. **And** gets its own colour, a purple added to the app's theme (dark
+    look #C4B5FD; a light-look purple of at least 4.5:1 contrast), instead of the plain-text grey;
+    Given, When and Then keep FR121's colours.
+  + *Each check* sits in its own slightly lighter rounded box (the theme's surface colour), its
+    name in bold above its steps; step text is a little dimmer than the name.
+  + *Labels:* a small capital label "CHECKS · n" sits above a job's checks.
+  + *Plan approval and the feature screen* (FR107, FR109, FR117): a job's number and title are
+    bold and a little larger; its description and "Builds on" line are dimmer than the checks;
+    the feature screen's "Feature checks" use the same boxes.
+  + *A job's check approval* ("Check these scenarios", FR66, FR125): steps are grouped in one box
+    per scenario, with the scenario's name above its steps where the Mac sends one, and *new*
+    shown as a small badge instead of a word at the end of the line.
+  + *Job sign-off* (FR69): the passed and failed scenarios and project checks sit in lighter boxes
+    under small labels with counts, each line with a tick or a cross as well as its green or red.
+  + *Unchanged:* the words shown, buttons and what they do, the screens' order and data, light
+    and chat-mode looks other than the new purple, and the floating settings button (the owner
+    chose to leave it where it is, even where it covers text).
 
 ## Acceptance Criteria
 
@@ -2265,6 +2291,9 @@ All proven against the live Mac Studio and Ollama, not mocks.
     plan and its job 1 got stuck at its scenario proposal. Redone after AC124–AC126 pass, with the
     owner's OK for the server restart this needs: the owner taps try again on the paused feature
     a32f6a77 in test-frontend-4 (with a note if they wish) and takes it to *done*.)
+    (Amended 2026-10-30, FR129: the run waits until AC127–AC128 pass, so the owner sees the new
+    check layout during it; it needs no server restart (phone-only change), but the read-only
+    readiness check is repeated, including that the bundle host serves the FR129 code.)
 106. **AC106** — Tabs and cards (FR109): mobile tests show the Jobs screen opens on the Features
     tab (from the menu and from a project tap), with Features left of Jobs and the filter applying
     to both; feature cards start closed and show title, per-job bar, state, "n of m checks pass"
@@ -2408,6 +2437,19 @@ All proven against the live Mac Studio and Ollama, not mocks.
     leave-out/change refusal; refusing / ( ) { } \ in model-written steps) may be updated to
     FR121–FR128 (owner OK 2026-10-30: "Yes, update them (Recommended)"); each such edit is listed by
     file and test name in the evidence. No other existing test is edited without the owner's OK.
+127. **AC127** — Check layout (FR129): mobile tests show, on plan approval, the feature screen
+    (job checks and feature checks), a job's check approval and job sign-off, that each step's
+    word is drawn separately from its text in a fixed column, with And in the new purple role and
+    Given, When, Then in FR121's colours; each check is in a box with the surface colour and its
+    name in bold; the "CHECKS · n" label shows the job's check count; *new* is a badge; sign-off
+    lines carry a tick or cross that matches pass or fail; and the screens' words and buttons are
+    otherwise unchanged. A unit test shows the purple meets 4.5:1 contrast on the surface colour
+    in both looks.
+128. **AC128** — End of batch for AC127: mobile typecheck and the full mobile suite pass with
+    counts recorded. Existing tests that pin the replaced layout (And in the secondary grey; a
+    check's text as one text block; "new" as a trailing word) may be updated to FR129 (covered by
+    the owner's "Approved" of the Option A mockups, 2026-10-30); each such edit is listed by file
+    and test name in the evidence. No other existing test is edited without the owner's OK.
 
 ## Constraints
 
@@ -3647,6 +3689,20 @@ All proven against the live Mac Studio and Ollama, not mocks.
   its feature. Made by Claude while writing (not shown to the owner): quoting applies to every
   model-written step (proposals, checks, fix-up, re-plan checks), quotes wrap the whole
   whitespace-separated word, and a word already holding a double quote is still refused.
+
+- **2026-10-30 — Check layout, Option A (FR129, AC127–AC128, AC105 amended).** On the plan
+  screen the owner wrote: "And is missing from highlighted key. A lot of the test now looks bland
+  as it's all the same. Design a few options for this screen for me to pick from." Cause found:
+  FR121's And colour is the theme's secondary grey, the same as the step text. Four options drawn
+  (canvas https://claude.ai/artifact/SWMqKt4kqQKqUeWhrUvA94): A keyword column, B job cards with
+  step tags, C collapsed jobs with a step timeline, D mixed type with code picked out. Owner:
+  "let's go with option A" (rejected: B, C, D). Where: owner asked to see Option A drawn on all
+  four screens that show checks before deciding; after seeing them, "Approved" (rejected: feature
+  screen only). Settings button covering text: "No, leave it" (rejected: fix it too). When:
+  "Before the phone test" (rejected: after the phone test (Recommended)). Made by Claude while
+  writing (not shown to the owner): the light-look purple and its contrast rule; the tick/cross
+  marks and count labels on sign-off and the badge for *new*, as drawn in the mockups; old
+  layout tests may be updated under the owner's approval of the mockups.
 
 ## Open Questions
 
