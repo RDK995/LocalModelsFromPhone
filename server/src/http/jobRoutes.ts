@@ -6,6 +6,7 @@ import { JobError, JobService, ReplyInProgressError, type JobModelOptions, type 
 import type { JobModelConfigResult } from "../jobs/jobModel";
 import type { QueueMode } from "../jobs/jobQueue";
 import type { Job } from "../jobs/jobStore";
+import { jobActionsView } from "../jobs/jobActions";
 import type { FeatureModelChat } from "../jobs/featureQuestions";
 import { FeatureStore, featureHoldingProject, projectHeldReason } from "../jobs/featureStore";
 import { dirname, join } from "path";
@@ -50,6 +51,9 @@ export interface JobsOptions {
   /** FR107: after each approved feature job, the feature's checks run against the feature branch in the background. Off unless true; needs `featureJobs`. */
   featureChecks?: boolean;
 }
+
+/** FR127: a job as served: the stored record plus the actions it would accept now and whether its work space exists (never stored). */
+const served = (job: Job) => ({ ...job, actions: jobActionsView(job), work_started: job.worktree !== null });
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
@@ -107,7 +111,7 @@ export function buildJobRoutes(
   const decide = (run: () => Job | null): Response => {
     try {
       const job = run();
-      return job ? json(job) : notFound();
+      return job ? json(served(job)) : notFound();
     } catch (error) {
       // FR101: feature_call_running (a feature's model call waits for or holds the slot) is a 409 like wrong_state.
       if (error instanceof JobError) return fail(error.code, error.reason, error.code === "wrong_state" || error.code === "feature_call_running" ? 409 : 400);
@@ -155,7 +159,7 @@ export function buildJobRoutes(
     { method: "GET", path: "/v1/jobs", handler: (req) => {
         // FR96: deleted jobs are not listed; optional ?project=<name> keeps one project's jobs.
         const project = new URL(req.url).searchParams.get("project");
-        const jobs = service.list().filter((job) => !job.deleted_at && (project === null || job.project === project));
+        const jobs = service.list().filter((job) => !job.deleted_at && (project === null || job.project === project)).map(served);
         return json({ jobs, queue_mode: service.queueMode });
       },
     },
@@ -182,7 +186,7 @@ export function buildJobRoutes(
       handler: (_req, params) => {
         const job = service.get(params.id);
         if (job?.deleted_at) return fail("job_deleted", "This job was deleted.", 410, { deleted_at: job.deleted_at });
-        return job ? json(job) : notFound();
+        return job ? json(served(job)) : notFound();
       },
     },
     {
@@ -255,7 +259,7 @@ export function buildJobRoutes(
           const wellFormed = Array.isArray(list) && list.every((a) => typeof a === "object" && a !== null);
           // State is judged first so a wrong-state call is 409 whatever the body says.
           const job = service.answer(params.id, wellFormed ? (list as never) : [{ question: "bad" }]);
-          return job ? json(job) : notFound();
+          return job ? json(served(job)) : notFound();
         } catch (error) {
           if (error instanceof JobError) return fail(error.code, error.reason, error.code === "wrong_state" ? 409 : 400);
           throw error;
@@ -316,7 +320,7 @@ export function buildJobRoutes(
         const body = typeof raw === "object" && raw !== null ? (raw as { confirm_reply?: unknown }) : {};
         try {
           const job = await service.delete(params.id, body.confirm_reply);
-          return job ? json(job) : notFound();
+          return job ? json(served(job)) : notFound();
         } catch (error) {
           if (error instanceof ReplyInProgressError) return confirmationRequired(error);
           if (error instanceof JobError) return fail(error.code, error.reason, error.code === "wrong_state" ? 409 : 400);
@@ -388,7 +392,7 @@ export function buildJobRoutes(
       handler: async (_req, params) => {
         try {
           const job = await service.approveSignOff(params.id);
-          return job ? json({ ...job, branch: job.worktree?.branch ?? null }) : notFound();
+          return job ? json({ ...served(job), branch: job.worktree?.branch ?? null }) : notFound();
         } catch (error) {
           if (error instanceof JobError) return fail(error.code, error.reason, 409);
           throw error;
@@ -409,7 +413,7 @@ export function buildJobRoutes(
         const body = typeof raw === "object" && raw !== null ? (raw as { note?: unknown; confirm?: unknown }) : {};
         try {
           const job = service.sendBack(params.id, body.note, body.confirm);
-          return job ? json(job) : notFound();
+          return job ? json(served(job)) : notFound();
         } catch (error) {
           if (error instanceof ReplyInProgressError) return confirmationRequired(error);
           if (error instanceof JobError) return fail(error.code, error.reason, error.code === "invalid_request" ? 400 : 409);
@@ -432,7 +436,7 @@ export function buildJobRoutes(
         const body = typeof raw === "object" && raw !== null ? (raw as { confirm?: unknown; confirm_reply?: unknown }) : {};
         try {
           const job = await service.throwAway(params.id, body.confirm, body.confirm_reply);
-          return job ? json(job) : notFound();
+          return job ? json(served(job)) : notFound();
         } catch (error) {
           if (error instanceof ReplyInProgressError) return confirmationRequired(error);
           if (error instanceof JobError) return fail(error.code, error.reason, error.code === "wrong_state" ? 409 : 400);
@@ -451,7 +455,7 @@ export function buildJobRoutes(
         const confirm = await readConfirm(req);
         try {
           const job = await service.resume(params.id, confirm);
-          return job ? json(job) : notFound();
+          return job ? json(served(job)) : notFound();
         } catch (error) {
           // FR101: feature_call_running (a feature's model call waits for or holds the slot) is a 409 like wrong_state.
           if (error instanceof JobError) return fail(error.code, error.reason, error.code === "wrong_state" || error.code === "feature_call_running" ? 409 : 400);

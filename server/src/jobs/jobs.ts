@@ -49,6 +49,7 @@ import { proposalSchema, placeholderCount, NEW_STEP_EXAMPLE, NEW_STEP_PLACE, NEW
 import { SCENARIO_REVIEW_EXAMPLES, STEP_DEFINITION_REVIEW_EXAMPLES } from "./reviewExamples";
 import { handoffPromptBlock, featureCheckStepsBlock, featureChecksBlock } from "./featureHandoff";
 import { putInFeatureChecks } from "./featureJobChecks";
+import { MAX_SEND_BACKS, SETUP_LIMIT_REASON_PREFIX, jobActionRefusal, sendBackLimitRefusal, sendBackStateRefusal } from "./jobActions";
 
 export const MAX_QUESTION_ATTEMPTS = 3;
 export const MAX_PROPOSAL_ATTEMPTS = 3;
@@ -139,8 +140,7 @@ const LIBRARY_STEP_CAP_MESSAGE = `At most ${MAX_LIBRARY_STEP_REQUESTS_PER_JOB} l
 
 /** One planning attempt plus up to two re-plans: 3 attempts in total (FR68, amended 2026-10-20). */
 export const MAX_PLAN_ATTEMPTS = 3;
-/** Rounds of "send back with a note" a job may have at sign-off (FR72). */
-export const MAX_SEND_BACKS = 2;
+export { MAX_SEND_BACKS };
 const MAX_PLAN_FILES_LISTED = 200;
 /** FR71: a split and a task question each get one attempt plus one retry; then the ladder moves on. */
 const MAX_SPLIT_ATTEMPTS = 2;
@@ -397,9 +397,6 @@ const SETUP_STAGE = {
   stepDefinitionReview: "the step-definition review",
   redGate: "the red gate",
 } as const;
-
-/** FR87: the start of the stuck reason a setup-limit stop gives ("Setup took longer than N minutes"); shared by the stop and by throw-away's state check. */
-const SETUP_LIMIT_REASON_PREFIX = "Setup took longer than ";
 
 /** M51m: the one place a job becomes stuck: the state, the stuck event, and a `stuck` view whose reason is that event's detail. A richer view already set (failing check, output, steps tried) is kept. */
 function markStuck(job: Job, at: string, detail: string): void {
@@ -921,18 +918,13 @@ export class JobService {
   sendBack(id: string, note: unknown, confirm?: unknown): Job | null {
     const job = this.store.load(id);
     if (!job) return null;
-    if ((job.state !== "ready_for_sign_off" && job.state !== "stuck") || !job.worktree) {
-      throw new JobError("wrong_state", `The job is ${job.state}; it can be sent back only when it is ready for sign-off or stuck.`);
-    }
-    if (job.state === "stuck" && !job.frozen_checks) {
-      throw new JobError("wrong_state", "The job got stuck before its checks were frozen; it can only be thrown away.");
-    }
+    const stateRefusal = sendBackStateRefusal(job);
+    if (stateRefusal) throw new JobError(stateRefusal.code, stateRefusal.reason);
     if (typeof note !== "string" || note.trim() === "") {
       throw new JobError("invalid_request", "A send-back needs a note: { \"note\": \"what to change\" }.");
     }
-    if (job.decisions.filter((d) => d.kind === "send_back").length >= MAX_SEND_BACKS) {
-      throw new JobError("send_back_limit", `This job has already been sent back ${MAX_SEND_BACKS} times.`);
-    }
+    const limitRefusal = sendBackLimitRefusal(job);
+    if (limitRefusal) throw new JobError(limitRefusal.code, limitRefusal.reason);
     // FR6: the send-back queues the job and may start it at once.
     if (this.scheduler.wouldStartAdded(this.releasing)) this.confirmPastReply(confirm);
     const at = now();
@@ -1015,13 +1007,8 @@ export class JobService {
     if (!job) return null;
     // FR75 / FR73: an interrupted or stopped job holds the queue, and may not have a worktree yet.
     const holding = job.state === "interrupted" || job.state === "stopped";
-    // FR77: a job refused at its start (it never ran, so it may have no worktree) can be thrown away too.
-    const refused = job.state === "stuck" && job.events.some((e) => e.kind === "start_refused");
-    // FR87: a job stopped by the setup limit keeps its branch and worktree, and may have no worktree yet; it can be thrown away too.
-    const setupLimited = job.state === "stuck" && job.stuck?.reason.startsWith(SETUP_LIMIT_REASON_PREFIX) === true;
-    if (!holding && !refused && !setupLimited && ((job.state !== "ready_for_sign_off" && job.state !== "stuck") || !job.worktree)) {
-      throw new JobError("wrong_state", `The job is ${job.state}; it cannot be thrown away.`);
-    }
+    const refusal = jobActionRefusal(job, "throw_away");
+    if (refusal) throw new JobError(refusal.code, refusal.reason);
     if (confirm !== true) {
       throw new JobError("confirmation_required", "Throwing a job away deletes its work. Send { \"confirm\": true } to go ahead.");
     }
@@ -1079,9 +1066,8 @@ export class JobService {
   async resume(id: string, confirm?: unknown): Promise<Job | null> {
     const job = this.store.load(id);
     if (!job) return null;
-    if (job.state !== "interrupted" && job.state !== "stopped") {
-      throw new JobError("wrong_state", `The job is ${job.state}; only an interrupted or stopped job can be resumed.`);
-    }
+    const refusal = jobActionRefusal(job, "resume");
+    if (refusal) throw new JobError(refusal.code, refusal.reason);
     this.refuseWhileFeatureCall();
     this.confirmPastReply(confirm);
     this.claim(job);
@@ -1122,9 +1108,8 @@ export class JobService {
   stop(id: string): Job | null {
     const job = this.store.load(id);
     if (!job) return null;
-    if (job.state !== "running") {
-      throw new JobError("wrong_state", `The job is ${job.state}; only a running job can be stopped.`);
-    }
+    const refusal = jobActionRefusal(job, "stop");
+    if (refusal) throw new JobError(refusal.code, refusal.reason);
     const at = now();
     this.pauseSetupClock(job);
     job.state = "stopped";
@@ -1330,15 +1315,9 @@ export class JobService {
   async delete(id: string, confirmReply?: unknown): Promise<Job | null> {
     const first = this.store.load(id);
     if (!first) return null;
-    if (first.deleted_at) throw new JobError("wrong_state", "The job was already deleted.");
-    const deletable = ["clarifying", "waiting_for_you", "queued", "stuck", "stopped", "thrown_away", "not_agreed"];
-    if (!deletable.includes(first.state)) {
-      throw new JobError("wrong_state", `The job is ${first.state}; only a job that has not started or has ended can be deleted.`);
-    }
+    const refusal = jobActionRefusal(first, "delete");
+    if (refusal) throw new JobError(refusal.code, refusal.reason);
     if (first.state === "clarifying" || first.state === "waiting_for_you" || first.state === "queued") {
-      if (first.worktree) {
-        throw new JobError("wrong_state", "This job has already started work, so it cannot be deleted now. Answer what it is waiting for, or stop or throw it away once it ends.");
-      }
       this.cancel(id);
     } else if (first.state === "stopped" || (first.state === "stuck" && first.worktree)) {
       await this.throwAway(id, true, confirmReply);

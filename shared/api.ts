@@ -350,6 +350,15 @@ export interface SignOffView {
 /** 200 answer of POST /v1/jobs/{id}/sign-off/approve: the job plus the branch holding the work. */
 export type SignOffApproveResponse = JobView & { branch: string | null };
 
+/** FR127: which owner actions the Mac would accept for a job as it stands now (the same rules its refusals use). */
+export interface JobActionsView {
+  send_back: boolean;
+  throw_away: boolean;
+  delete: boolean;
+  stop: boolean;
+  resume: boolean;
+}
+
 /** The parts of the server's Job the phone reads (FR65, FR66); extra server fields are ignored. */
 export interface JobView {
   id: string;
@@ -376,6 +385,10 @@ export interface JobView {
   task_question?: JobTaskQuestion | null;
   /** FR71: set when the job became stuck through the failing-task ladder. */
   stuck?: JobStuckView | null;
+  /** FR127: the actions the Mac would accept for this job now; served on every job body, never stored. */
+  actions?: JobActionsView;
+  /** FR127: true once the job has a work space (worktree); false for a job that got stuck before one was made. */
+  work_started?: boolean;
   /** FR96: when the job was deleted; absent unless deleted. Deleted jobs are left out of GET /v1/jobs. */
   deleted_at?: string;
   /** FR104: set on a job made by a feature; its worktree starts from the feature branch. */
