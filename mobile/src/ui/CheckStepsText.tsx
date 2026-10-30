@@ -1,7 +1,7 @@
 import React from "react";
-import { Text, type StyleProp, type TextStyle } from "react-native";
+import { Text, View, type StyleProp, type TextStyle } from "react-native";
 import type { Look } from "./look";
-import { checkLines, stepKeywordColour, stepLineParts, type LineParts } from "./stepKeywords";
+import { checkLines, checkStepRow, stepKeywordColour, stepLineParts, type LineParts } from "./stepKeywords";
 
 function parts(p: LineParts, look: Look, key: number): React.ReactNode[] {
   const out: React.ReactNode[] = [];
@@ -16,7 +16,10 @@ function parts(p: LineParts, look: Look, key: number): React.ReactNode[] {
   return out;
 }
 
-/** A check's text (name, then one step per line) with each step word in its own theme colour. */
+export const STEP_WORD_COLUMN_WIDTH = 52;
+export const STEP_TEXT_OPACITY = 0.85;
+
+/** One check as its own rounded box: the name in bold, then a row per step with the step word in a fixed column. */
 export function CheckText({
   text,
   style,
@@ -24,18 +27,50 @@ export function CheckText({
   testID,
 }: {
   text: string;
-  style: StyleProp<TextStyle>;
+  style?: StyleProp<TextStyle>;
   look: Look;
   testID?: string;
 }) {
-  const children: React.ReactNode[] = [];
-  checkLines(text).forEach((p, i) => {
-    if (i > 0) children.push("\n");
-    children.push(...parts(p, look, i));
-  });
+  const [name, ...steps] = checkLines(text);
   return (
-    <Text style={style} testID={testID}>
-      {children}
+    <View
+      testID={testID}
+      style={{ backgroundColor: look.surface, borderRadius: 10, padding: 10, marginTop: 6 }}
+    >
+      <Text style={[style, { fontWeight: "700", color: look.text }]}>{name.rest}</Text>
+      {steps.map((p, i) => {
+        const row = checkStepRow((p.keyword ?? "") + p.rest, look);
+        return (
+          <View key={i} style={{ flexDirection: "row", marginTop: 4 }}>
+            <Text style={[style, { width: STEP_WORD_COLUMN_WIDTH, color: row.colour ?? look.textBody }]}>
+              {row.word ?? ""}
+            </Text>
+            <Text style={[style, { flex: 1, color: look.textBody, opacity: STEP_TEXT_OPACITY }]}>{row.text}</Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+/** A small capital label (e.g. "CHECKS · 3"); the caller writes the wording. */
+export function SectionLabel({
+  text,
+  look,
+  style,
+  testID,
+}: {
+  text: string;
+  look: Look;
+  style?: StyleProp<TextStyle>;
+  testID?: string;
+}) {
+  return (
+    <Text
+      testID={testID}
+      style={[style, { fontSize: 11, letterSpacing: 1, fontWeight: "600", color: look.textSecondary }]}
+    >
+      {text}
     </Text>
   );
 }

@@ -34,3 +34,16 @@ export function stepKeywordColour(keyword: StepKeyword, look: Look): string {
       return look.stepAnd;
   }
 }
+
+export interface CheckStepRow {
+  word: StepKeyword | null;
+  text: string;
+  colour: string | null;
+}
+
+/** A step line as a display row: the step word, its text without the one space after the word, and the word's colour. */
+export function checkStepRow(line: string, look: Look): CheckStepRow {
+  const p = stepLineParts(line);
+  if (p.keyword === null) return { word: null, text: p.rest, colour: null };
+  return { word: p.keyword, text: p.rest.slice(1), colour: stepKeywordColour(p.keyword, look) };
+}

@@ -45796,8 +45796,17 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "shared RN component; layout provable only by structure tests plus pure helper tests"
           },
-          "attempts": [],
-          "status": "IN_PROGRESS",
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "red 0/7+1 error, green 26/0, typecheck 0; verifier command exit 0 26/0, files allowed, Tests Weakened NO; verifier FAIL on coverage of 4 constraints met in source; accepted by orchestrator judgement, 3 assertions added to T3 packet",
+              "evidence": ".harness/evidence/M63zc-T2-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
           "packet_note": "amended before dispatch: SectionLabel with caller wording instead of ChecksLabel/checksLabelText"
         },
         {

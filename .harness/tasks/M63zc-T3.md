@@ -9,7 +9,7 @@ Relevant Requirements:
 FR129 (Each check; Labels; Jobs), FR107, FR109, FR117, AC127, AC128. Milestone M63zc-AC1, M63zc-AC2, M63zc-AC4.
 Mockup reference (intent only; do not fetch): artboards "A on 1"-"A on 4".
 
-Settled interfaces (from T1 and T2, already committed; read mobile/src/ui/CheckStepsText.tsx to confirm):
+Settled interfaces (from T1 and T2, already committed; read mobile/src/ui/CheckStepsText.tsx to confirm; T2 constants: STEP_WORD_COLUMN_WIDTH = 52, STEP_TEXT_OPACITY = 0.85; helper checkStepRow(line, look) in stepKeywords.ts):
 - `CheckText({ text, look, testID, style? })` now draws its own rounded surface box with the name bold and step rows; it sets its own colours, so callers pass only font family/size in `style`.
 - `SectionLabel({ text, look, style?, testID? })` draws a small capital label from the `text` it is given; the caller writes the wording.
 - `Look.stepAnd` exists.
@@ -21,6 +21,7 @@ Acceptance Criteria (current line numbers from a navigator read; re-check):
 - A job's description (`j.request`, ~368) and "Builds on" line (`j.buildsOn`, ~370) stay `look.textSecondary` and additionally get `opacity: JOB_DETAIL_OPACITY`, a new exported constant in mobile/src/ui/CheckStepsText.tsx (or stepKeywords.ts) whose value is strictly less than `STEP_TEXT_OPACITY` (e.g. 0.7 if STEP_TEXT_OPACITY is 0.85), so they read dimmer than the checks' step text. Do the same for the Jobs section's description line if one exists there.
 - The plan branch's fallback `plan.checksText` (~line 400, shown only when jobChecks === null, old plans) stays as it is.
 - NEW structure test mobile/src/app-routing/featureCheckLayout.structure.test.ts (pattern: mobile/src/app-routing/featureJobChecksFeature.structure.test.ts reads the screen as source). Tests named "M63zc-AC2: ..." / "M63zc-AC1: ..." / "M63zc-AC4: ...". Assert: SectionLabel imported and used with `CHECKS · ${` in both the plan branch (before the `feature-checks` card) and after `testID="feature-jobs"`; both label testIDs present; no "Checks:" literal remains; CheckText call sites pass no `color:` in their style; planTitle has fontWeight "700" and fontSize greater than 15; JOB_DETAIL_OPACITY applied to the request and buildsOn lines; and a pure unit assertion that JOB_DETAIL_OPACITY < STEP_TEXT_OPACITY. Also assert unchanged words and buttons (M63zc-AC4): the screen source still contains "Feature checks", "no check", and every button testID listed in mobile/src/app-routing/featurePlan.structure.test.ts "has every testID" (import or copy that list, do not edit that test).
+- Also add three assertions to mobile/src/app-routing/checkBox.structure.test.ts (a NEW file from T2 in this milestone, so freely editable; name them "M63zc-AC1: ..."/"M63zc-AC2: ..."): (i) in CheckText, the caller's `style` comes FIRST in each Text style array (e.g. `[style, {` ) so the component's colours and weights override it; (ii) the step-word Text is rendered for every step row, including a line with no step word, as `row.word ?? ""` (or equivalent) so the fixed-width column is kept; (iii) SectionLabel's body does not contain "CHECKS" (the wording comes from the caller). Read CheckStepsText.tsx to match its actual source shape; do not change CheckStepsText.tsx except to add JOB_DETAIL_OPACITY.
 - Red first: write the new test, run it, see it fail, then implement.
 
 Existing-test edit ALLOWED (exactly this one; list it in your return by file, test name and exact line):
@@ -37,6 +38,7 @@ Files Allowed To Change:
 - mobile/src/ui/CheckStepsText.tsx (only to add the exported JOB_DETAIL_OPACITY constant, if you put it there)
 - mobile/src/ui/stepKeywords.ts (only to add JOB_DETAIL_OPACITY, if you put it there instead)
 - mobile/src/app-routing/featureCheckLayout.structure.test.ts (new)
+- mobile/src/app-routing/checkBox.structure.test.ts (add the three assertions only)
 - mobile/src/app-routing/featureJobChecksFeature.structure.test.ts (the one literal only)
 
 Constraints:
