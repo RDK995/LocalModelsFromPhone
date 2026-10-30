@@ -2586,15 +2586,94 @@ Tasks:
 - Handoff after T1, T3 (turn budget); continuation ran T2 and T4 and set REVIEW.
 - Review OPTIONAL 1 (cycle 1): the inert KeyboardAvoidingView (enabled={false}, keyboardVerticalOffset with no effect) on setup/settings/job/feature could be re-enabled by a later edit and lift the box twice; leave it (the structure test pins it) or replace with a plain View and update the test (needs the owner's OK).
 
+## M63zc — On plan approval and the feature screen each check sits in its own box with its step words in a coloured column and And in a new purple
+
+Status: TODO
+
+### Outcome
+
+FR129 on the phone, first slice (AC127 plan-approval and feature-screen part, and the contrast test). Split from FR129's four screens before any work: signals MULTIPLE_OUTCOMES (four screens, each separately visible) and WORKER_TASKS_GT_6 (about 6-7 tasks for all of FR129 with the batch suites) - two signals, so split; the seam is the shared check layout on the feature screens (here) versus its reuse on the job screens plus the batch end (M63zd). A purple is added to the app's theme as the And step word's own colour (dark look #C4B5FD; a light-look purple of at least 4.5:1 contrast on the surface colour); Given, When and Then keep FR121's colours. On plan approval (FR107) and the feature screen (FR109, FR117) each step's word (Given, When, Then, And) sits in its own narrow fixed column in its colour and the step's text beside it, so a wrapped line lines up under the text; each check sits in its own slightly lighter rounded box (the theme's surface colour), its name in bold above its steps, step text a little dimmer than the name; a small capital label "CHECKS · n" sits above a job's checks; a job's number and title are bold and a little larger, its description and "Builds on" line dimmer than the checks; the feature screen's "Feature checks" use the same boxes. Likely files (re-check from source): mobile/src/ui/CheckStepsText.tsx, mobile/src/ui/stepKeywords.ts, the theme colours module, mobile/src/app/feature/[id].tsx, mobile/src/ui/featureJobChecks.ts. Existing tests (AC128): an existing test may be updated only where it pins the layout FR129 replaces (And in the secondary grey; a check's text as one text block; "new" as a trailing word), covered by the owner's "Approved" of the Option A mockups 2026-10-30, and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Every source-changing task is itself built red, green, refactor. Focused tests only in this milestone (owner 2026-10-18); mobile typecheck and the full mobile suite run once, at the end of the batch (AC128, M63zd). Mockups: canvas https://claude.ai/artifact/SWMqKt4kqQKqUeWhrUvA94, artboards "A · Keyword column" and "A on 1"-"A on 4". Unchanged (FR129): the words shown, buttons and what they do, the screens' order and data, light and chat-mode looks other than the new purple, and the floating settings button. Phone only (C1); no server change, so no server restart.
+
+Owns: none (traces only; FR129 is owned by M63zd, which completes it). Traces to: FR129, FR121, FR107, FR109, FR117, AC127, AC128.
+
+### Architecture
+
+C1
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zc-AC1**: Mobile tests show that on plan approval and on the feature screen (job checks and feature checks) each step's word is drawn separately from its text in a fixed-width column, with And in the new purple theme role and Given, When and Then in FR121's colours, so a wrapped line sits under the step text, not under the step word (FR129, AC127).
+- [ ] **M63zc-AC2**: Mobile tests show that on those two screens each check is in a rounded box with the theme's surface colour and its name in bold above its steps, step text dimmer than the name; a "CHECKS · n" label above a job's checks shows that job's check count; a job's number and title are bold and larger, its description and "Builds on" line dimmer than the checks; and the feature screen's "Feature checks" use the same boxes (FR129, AC127).
+- [ ] **M63zc-AC3**: A unit test shows the new purple meets 4.5:1 contrast on the theme's surface colour in both the dark look (#C4B5FD) and the light look (FR129, AC127).
+- [ ] **M63zc-AC4**: Mobile tests show the plan approval and feature screens' words, buttons and what the buttons do are otherwise unchanged; every existing test edited in this milestone pins the replaced layout (And in the secondary grey; a check's text as one text block) and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK (FR129, AC127, AC128).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 4 criteria (run it); shape OK (mobile tests over the real plan-approval and feature screens, as M63za). Split from FR129 at planning: signals MULTIPLE_OUTCOMES and WORKER_TASKS_GT_6 (two signals -> split into M63zc and M63zd). About 4-5 production files, 3-4 worker tasks.
+- Ordering: Planned 2026-10-30 after requirements commit 12540a84 (FR129, AC127-AC128, AC105 amended: the M64 run waits until AC127-AC128 pass), inserted before M64 after M63zb (suffixed, not renumbered). Order M63zc (phone: the shared check layout - step word in its own coloured column with And in a new theme purple, each check in a surface-colour box with its name in bold, the "CHECKS · n" label, the purple's 4.5:1 contrast test - drawn on plan approval and the feature screen; FR129, AC127 part) -> M63zd (phone: the same layout on a job's check approval, grouped one box per scenario with *new* as a badge, and on job sign-off with labelled count boxes and tick/cross lines; FR129 complete, AC127 rest; then mobile typecheck and the full mobile suite, AC128) -> M64 (read-only readiness re-check including that the bundle host serves the FR129 code, any restart only with the owner's OK; phone step list re-checked for the new layout; then the owner's phone session). The shared layout and theme role come first on the two feature screens the owner was looking at when he asked for it; the job screens reuse it and close the batch with the full mobile suite, as M63zb did.
+
+## M63zd — A job's check approval and sign-off use the same check layout, with new as a badge and a tick or cross on each line, and the batch's full mobile suite passes
+
+Status: TODO
+
+### Outcome
+
+FR129 on the phone, second slice (AC127 job check-approval and sign-off part), then the end of batch (AC128). Split from FR129 with M63zc (see M63zc's outcome). Building on M63zc's shared layout (step word column, And purple, surface-colour check box): on a job's check approval ("Check these scenarios", FR66, FR125) the steps are grouped in one box per scenario, with the scenario's name in bold above its steps where the Mac sends one, and *new* shown as a small badge instead of a word at the end of the line; on job sign-off (FR69) the passed and failed scenarios and project checks sit in lighter boxes under small labels with counts, each line with a tick or a cross as well as its green or red. Then AC128: mobile typecheck and the full mobile suite pass with counts recorded. Likely files (re-check from source): mobile/src/app/job/[id].tsx, mobile/src/ui/jobsScreen.ts or its scenario/sign-off helpers, the shared check-box component from M63zc. Existing tests (AC128): an existing test may be updated only where it pins the layout FR129 replaces (And in the secondary grey; a check's text as one text block; "new" as a trailing word), covered by the owner's "Approved" of the Option A mockups 2026-10-30, and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Every source-changing task is itself built red, green, refactor. Focused tests only in this milestone (owner 2026-10-18); mobile typecheck and the full mobile suite run once, here, at the end of the batch (AC128). Mockups: canvas https://claude.ai/artifact/SWMqKt4kqQKqUeWhrUvA94, artboards "A · Keyword column" and "A on 1"-"A on 4". Unchanged (FR129): the words shown, buttons and what they do, the screens' order and data, light and chat-mode looks other than the new purple, and the floating settings button. Phone only (C1); no server change, so no server restart.
+
+Owns: FR129. Traces to: FR129, FR66, FR69, FR125, AC127, AC128.
+
+### Architecture
+
+C1
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zd-AC1**: Mobile tests show that on a job's check approval ("Check these scenarios") the steps are grouped in one surface-colour box per scenario, with the scenario's name in bold above its steps where the Mac sends one, each step's word in its fixed coloured column (And in the new purple, Given, When, Then in FR121's colours), and *new* drawn as a small badge rather than a trailing word (FR129, AC127).
+- [ ] **M63zd-AC2**: Mobile tests show that on job sign-off the passed and failed scenarios and project checks sit in lighter boxes under small labels with counts, and each line carries a tick or a cross that matches its pass or fail as well as its green or red; the words and buttons of both job screens are otherwise unchanged (FR129, AC127).
+- [ ] **M63zd-AC3**: End of batch (AC128): `cd mobile && bun run typecheck` and the full mobile `bun test` suite pass with counts recorded; every existing test edited since M63zc's Baseline pins the layout FR129 replaces (And in the secondary grey; a check's text as one text block; "new" as a trailing word) and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK (AC128).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 3 criteria (run it); shape OK (mobile tests over the real job screen, plus the batch's mobile typecheck and full suite). Operational signals: none (about 3 production files, 3 worker tasks).
+- Ordering: Planned 2026-10-30 after requirements commit 12540a84 (FR129, AC127-AC128, AC105 amended: the M64 run waits until AC127-AC128 pass), inserted before M64 after M63zb (suffixed, not renumbered). Order M63zc (phone: the shared check layout - step word in its own coloured column with And in a new theme purple, each check in a surface-colour box with its name in bold, the "CHECKS · n" label, the purple's 4.5:1 contrast test - drawn on plan approval and the feature screen; FR129, AC127 part) -> M63zd (phone: the same layout on a job's check approval, grouped one box per scenario with *new* as a badge, and on job sign-off with labelled count boxes and tick/cross lines; FR129 complete, AC127 rest; then mobile typecheck and the full mobile suite, AC128) -> M64 (read-only readiness re-check including that the bundle host serves the FR129 code, any restart only with the owner's OK; phone step list re-checked for the new layout; then the owner's phone session). The shared layout and theme role come first on the two feature screens the owner was looking at when he asked for it; the job screens reuse it and close the batch with the full mobile suite, as M63zb did.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED
 
 ### Outcome
 
-AC105. Proof only. A read-only readiness check first (server and bundle host serve the M53-M63zb code, iPhone online; test-frontend-4 has no sample code); any server restart is asked for and done only with the owner's OK. Then the owner on their iPhone in Expo Go asks for a small feature of 2-3 jobs in a TypeScript project from the kit, answers its questions, approves the list and checks, approves each job's checks and signs each off, and the feature reaches *done* (pause choices may be used). Screenshots of each stage and the feature record are filed under `.harness/evidence/M64/`; a read-only check confirms the feature branch exists with every approved job and was not merged or pushed. If the feature cannot reach *done*, the run stops and the owner decides what next — a failed step is recorded and brought to the owner, not repeated until it passes. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF — one signal, proof only (no implementation), not split, as M52.
+AC105. Proof only. A read-only readiness check first (server and bundle host serve the M53-M63zd code, the bundle host including the FR129 check layout, iPhone online; test-frontend-4 has no sample code); any server or bundle-host restart is asked for and done only with the owner's OK. Then the owner on their iPhone in Expo Go asks for a small feature of 2-3 jobs in a TypeScript project from the kit, answers its questions, approves the list and checks, approves each job's checks and signs each off, and the feature reaches *done* (pause choices may be used). Screenshots of each stage and the feature record are filed under `.harness/evidence/M64/`; a read-only check confirms the feature branch exists with every approved job and was not merged or pushed. If the feature cannot reach *done*, the run stops and the owner decides what next — a failed step is recorded and brought to the owner, not repeated until it passes. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF — one signal, proof only (no implementation), not split, as M52.
 
-Owns: none (traces only). Traces to: AC105, FR100-FR109, FR111, FR112-FR114, FR115-FR118, FR119-FR120, FR121-FR128.
+Owns: none (traces only). Traces to: AC105, FR100-FR109, FR111, FR112-FR114, FR115-FR118, FR119-FR120, FR121-FR128, FR129.
 
 ### Architecture
 
@@ -2604,7 +2683,7 @@ C1, C2, C4, C5, C7, C8, C9, C16
 
 ### Acceptance Criteria
 
-- [ ] **M64-AC1**: A read-only readiness check, before the phone run, records that the server and the bundle host serve the M53-M63zb code, the iPhone is reachable and test-frontend-4 has no sample code; any server restart (needed, because M63x-M63z change server code) is asked for first and done only with the owner's OK (AC105).
+- [ ] **M64-AC1**: A read-only readiness check, before the phone run, records that the server and the bundle host serve the M53-M63zd code (the bundle host including M63zc-M63zd's FR129 check layout), the iPhone is reachable and test-frontend-4 has no sample code; any server or bundle-host restart is asked for first and done only with the owner's OK (AC105, amended 2026-10-30 for FR121-FR128 and FR129).
 - [ ] **M64-AC2**: On the owner's iPhone in Expo Go, the redo (AC105 amended 2026-10-30) starts, if not already done, with the owner checking the stuck feature 4327e359 in test-frontend-3: it offers try again, carry on without it and stop, tapping its state shows the pop-up, then it is stopped; then the owner opens test-frontend-4 and taps try again on the paused feature a32f6a77 (its questions answered and its 4-job plan already approved; job 1 86c0f29e stuck at its scenario proposal), optionally typing a note in the "What should change?" box, and takes it to *done*: each job's proposal holds its approved checks and each check is about what its job builds (if not, the run stops there and the owner decides what next); the feature's closed and open card are checked against the D-Tabs mockup with the boxed arrow and one-tap open (if they do not match, the run stops there and the owner decides what next); each job's checks approved and each job signed off, and the feature reaches *done* (pause choices may be used); during the run the owner uses the pop-up while the feature runs, and sees red, green and refactor named for each job's tasks; screenshots of each stage and the feature record are filed under `.harness/evidence/M64/` (AC105).
 - [ ] **M64-AC3**: A read-only check confirms the feature branch `ken-code/feature-<id>` exists holding every approved job's commit and was neither merged into the project's branch nor pushed (AC105).
 
@@ -2912,3 +2991,9 @@ c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone
   Attempts made: 1. Owner OK 2026-10-30 "Restart it once (Recommended)"; M64-T20 pre-check (nothing running), one restart (pid 76503 -> 95088), re-check Verdict READY, Sample code NONE, verifier PASS (.harness/evidence/M64/readiness-T20.md). 2. M64-T19 step list finished and verifier-checked (.harness/evidence/M64/step-list-T19.md; steps just above).
   Remaining issue: the owner's phone session from the step list just above. In plain words: the Mac now runs today's fixes and nothing was lost. Optionally stop the old stuck feature in test-frontend-3 first. Then open test-frontend-4, tap the paused feature once, and tap "Try again" (you can type a note in the box first). Take each job through: check its proposal holds its approved checks marked new, approve, watch it run, sign it off. Screenshots go into .harness/evidence/M64/owner-session-2026-10-30b/ (or any folder, and say where). If something looks wrong, stop and tell the harness rather than retrying.
   Recommended decision: none needed - run the phone session when convenient, then tell the harness it is done or where it stopped.
+- BLOCKED 2026-10-30, nineteenth time, updated after planning (Human Escalation Contract):
+  Problem: requirements commit 12540a84 (FR129, AC127-AC128, AC105 amended) makes the phone run wait until the new check layout is built and passes AC127-AC128, so the owner sees it during the run.
+  Requirement/milestone affected: M64-AC1 (readiness now includes the bundle host serving the FR129 code), M64-AC2, M64-AC3; AC105 amended 2026-10-30 for FR129.
+  Attempts made: 1. Eighteenth BLOCKED (above): Mac READY after the T20 restart (.harness/evidence/M64/readiness-T20.md), step list T19 finished; the owner's phone session had not started. 2. On the plan screen the owner asked for a clearer check layout, chose Option A and "Before the phone test"; requirements AGREED 12540a84; M63zc and M63zd planned before M64.
+  Remaining issue: build and review M63zc (check layout on plan approval and the feature screen, And purple, contrast test) and M63zd (the layout on a job's check approval and sign-off; then mobile typecheck and the full mobile suite, AC128). Then a read-only readiness re-check that also confirms the bundle host serves the FR129 code; FR129 is phone-only, so no server restart is expected, and any server or bundle-host restart is asked for first and done only with the owner's OK. Before the session, re-check the phone step list .harness/evidence/M64/step-list-T19.md (and the copy above) against the new layout: step word in its own coloured column, And in purple, each check in its own box with its name in bold, "CHECKS · n" labels, *new* as a badge instead of a trailing "new" (step 2 currently tells the owner to look for "— new" and lines ending in "  new"), and tick/cross lines on sign-off. Then the owner's phone session. In plain words: you asked for the checks to be easier to read before the phone test, so the phone test waits until that is built and checked; nothing else changes and nothing on the Mac needs restarting for it.
+  Recommended decision: none needed now; the harness builds M63zc and M63zd, re-checks the Mac and the step list, and brings the phone session back to the owner. M64 stays BLOCKED until then.
