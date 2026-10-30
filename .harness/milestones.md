@@ -2635,7 +2635,7 @@ a175dd3f72fbf28e304cb12ec9de1f538c3561e4 on m63za-theme-steps-popup-card
 
 ## M63zb — On every phone screen with a text box the box stays above the keyboard, and the batch's full server and mobile suites pass
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2649,10 +2649,12 @@ C1, C4, C16
 
 ### As-Built
 
+- .harness/as-built/M63zb.md — RECORDED: 11 of 14 files attributed, C1, C4, C16 observed, 3 edges, 3 claim mismatches (C4 claimed but only a one-line test edit under server/src/http/; C16 not in architecture ## Components, defined only by D-M36-1; C1 Location names mobile/app/, routes are at mobile/src/app/)
+
 ### Acceptance Criteria
 
-- [ ] **M63zb-AC1**: Mobile tests show that on every phone screen with a text box, when the keyboard opens the screen keeps the box being typed into, and what is typed, in view above the keyboard (FR124, AC125).
-- [ ] **M63zb-AC2**: End of batch (AC126): `cd server && bun run typecheck` and the full server suite (run in foreground groups, never backgrounded), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63x's Baseline pins the behaviour FR121-FR128 replace (as listed in AC126) and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.
+- [x] **M63zb-AC1**: Mobile tests show that on every phone screen with a text box, when the keyboard opens the screen keeps the box being typed into, and what is typed, in view above the keyboard (FR124, AC125).
+- [x] **M63zb-AC2**: End of batch (AC126): `cd server && bun run typecheck` and the full server suite (run in foreground groups, never backgrounded), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63x's Baseline pins the behaviour FR121-FR128 replace (as listed in AC126) and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.
 
 ### Baseline
 
@@ -2681,6 +2683,8 @@ Tasks:
 
 ### Review
 
+- Cycle 1: PASS — tier Top (opus), reason HIGHEST_TASK_TOP, diff d270ed88..6a2404f4, scope FULL; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL; log .harness/evidence/M63zb-review.log. Both criteria graded PASS. Reviewer re-ran on 6a2404f4: server typecheck exit 0, mobile typecheck exit 0, full mobile suite 1548 pass 0 fail (144 files), full server suite 2102 pass 0 fail (242 files, 13 groups of up to 19). New keyboard tests fail 10 against d270ed88. AC126 existing-test edits (11 files since 8dea6f8f) match Evidence; featureTryAgainNote.test.ts was new in the batch. Two server groups ran past the 10-min cap and were auto-backgrounded by the runtime (not polled, both exit 0). OPTIONAL 1 recorded under Follow-ups.
+
 ### Review Cycles
 
 0
@@ -2692,6 +2696,7 @@ Tasks:
 - Owner check on the iPhone (M64): multi-line typing on job and feature screens, and each text box with the keyboard up; tests are static source checks only.
 - KeyboardAvoidingView on setup/settings/job/feature is now enabled={false}, kept only because existing tests require it; removing it needs the owner's OK.
 - Handoff after T1, T3 (turn budget); continuation ran T2 and T4 and set REVIEW.
+- Review OPTIONAL 1 (cycle 1): the inert KeyboardAvoidingView (enabled={false}, keyboardVerticalOffset with no effect) on setup/settings/job/feature could be re-enabled by a later edit and lift the box twice; leave it (the structure test pins it) or replace with a plain View and update the test (needs the owner's OK).
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

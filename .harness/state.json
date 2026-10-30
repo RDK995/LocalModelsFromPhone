@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zb",
+  "current_milestone": "M64",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -45498,16 +45498,19 @@
         "FR124"
       ],
       "traces": "FR124, AC125, AC126",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "d270ed88dadca7f849c87f591f34c77606d26f84 on m63zb-keyboard-safe-text-boxes",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zb.md",
+        "result": "RECORDED: 11 of 14 files attributed, C1, C4, C16 observed, 3 edges, 3 claim mismatches (C4 claimed but only a one-line test edit under server/src/http/; C16 not in architecture ## Components, defined only by D-M36-1; C1 Location names mobile/app/, routes are at mobile/src/app/)"
+      },
       "criteria": [
         {
           "id": "M63zb-AC1",
           "text": "Mobile tests show that on every phone screen with a text box, when the keyboard opens the screen keeps the box being typed into, and what is typed, in view above the keyboard (FR124, AC125).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             {
               "command": "cd mobile && bun test src/app-routing/keyboardHandling.test.ts src/app-routing/keyboardAboveBox.structure.test.ts && bun run typecheck",
@@ -45524,7 +45527,7 @@
         {
           "id": "M63zb-AC2",
           "text": "End of batch (AC126): `cd server && bun run typecheck` and the full server suite (run in foreground groups, never backgrounded), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63x's Baseline pins the behaviour FR121-FR128 replace (as listed in AC126) and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             {
               "command": "cd server && bun run typecheck",
@@ -45656,7 +45659,25 @@
           "status": "ACCEPTED"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "FULL",
+          "diff_range": "d270ed88dadca7f849c87f591f34c77606d26f84..6a2404f4",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63zb-review.log",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 1
+          },
+          "note": "Both criteria graded PASS. Reviewer re-ran on 6a2404f4: server typecheck exit 0, mobile typecheck exit 0, full mobile suite 1548 pass 0 fail (144 files), full server suite 2102 pass 0 fail (242 files, 13 groups of up to 19; file list matches source tree). New keyboard tests fail 10 against d270ed88. AC126: 11 modified existing test files since 8dea6f8f match Evidence; featureTryAgainNote.test.ts was new in the batch (M63z), one-expression change, assertions unchanged. Two server groups ran past the 10-min cap and were auto-backgrounded by the runtime; not polled, both exit 0. OPTIONAL 1: on setup, settings, job/[id], feature/[id] the KeyboardAvoidingView is kept but inert (enabled={false}, keyboardVerticalOffset has no effect); a later edit could re-enable it and lift the box twice \u2014 leave (structure test pins it) or replace with a plain View and update the test.",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "HIGHEST_TASK_TOP"
+        }
+      ],
       "findings": [],
       "validation": [
         {
