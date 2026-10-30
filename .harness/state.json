@@ -45298,7 +45298,7 @@
         "FR123"
       ],
       "traces": "FR121, FR122, FR123, FR117, FR109, FR93, FR118, AC125, AC126",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "a175dd3f72fbf28e304cb12ec9de1f538c3561e4 on m63za-theme-steps-popup-card",
@@ -45407,8 +45407,24 @@
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "move the card's padding/border inside its press; one screen file plus a style helper"
           },
-          "attempts": [],
-          "commit": null
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "FAIL",
+              "detail": "moved the whole cardStyle (border and padding) onto the press, so an open card's outline no longer wrapped its jobs box; packet requires the same look closed and open. Not verified; judged against the packet Design. Previous Attempt block added to the packet with the required frame/press/open-part split."
+            },
+            {
+              "attempt": 2,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "verifier: 10 focused files exit 0, 73 pass 0 fail; files allowed; no existing test edited; cardStyle (border/radius/colour) on the wrapping View, cardPressStyle padding on the press, cardOpenPartStyle on the jobs box outside the press; arrow 20pt min box + 12pt hitSlop = 44pt; all HEAD testIDs present",
+              "evidence": ".harness/evidence/M63za-T4-verifier.log"
+            }
+          ],
+          "commit": "b59f1ed6"
         }
       ],
       "reviews": [],
@@ -45428,11 +45444,18 @@
           "command": "cd mobile && bun test src/ui/featureCardOneTap.test.ts src/app-routing/featureCardOneTap.structure.test.ts src/ui/featureCards.test.ts src/ui/featureCardsLook.test.ts src/app-routing/featureCards.structure.test.ts src/app-routing/featureCardsLook.structure.test.ts src/app-routing/featureProgressPopup.structure.test.ts src/ui/jobsOneProjectCards.test.ts",
           "result": "PASS",
           "artifact": ".harness/evidence/M63za-T3-verifier.log"
+        },
+        {
+          "command": "cd mobile && bun test src/ui/featureCardWholeTap.test.ts src/app-routing/featureCardWholeTap.structure.test.ts src/ui/featureCardOneTap.test.ts src/app-routing/featureCardOneTap.structure.test.ts src/ui/featureCards.test.ts src/ui/featureCardsLook.test.ts src/app-routing/featureCards.structure.test.ts src/app-routing/featureCardsLook.structure.test.ts src/app-routing/featureProgressPopup.structure.test.ts src/ui/jobsOneProjectCards.test.ts",
+          "result": "PASS",
+          "artifact": ".harness/evidence/M63za-T4-verifier.log"
         }
       ],
       "follow_ups": [
         "mobile/src/app/feature/[id].tsx plan-section fallback plan.checksText (free text from the server, shown only when per-job checks are absent) is left uncoloured; T1 judged it not name-then-steps text - reviewer to confirm.",
-        "hintTextStyle in mobile/src/ui/featureCards.ts is now unused by the app but still tested by featureCardsLook.test.ts 'M63e-AC1: request and hint text are grey, hint smaller'; removing it needs that test edited (outside AC126's list)."
+        "hintTextStyle in mobile/src/ui/featureCards.ts is now unused by the app but still tested by featureCardsLook.test.ts 'M63e-AC1: request and hint text are grey, hint smaller'; removing it needs that test edited (outside AC126's list).",
+        "Whole-card tap and the open card's look are checked structurally (source reads of jobs.tsx and style values), not rendered; a device look at an open card is worth doing in the M64 phone session.",
+        "CARD_PADDING in mobile/src/ui/featureCards.ts is exported but used only inside that file."
       ],
       "complexity_signals": [
         "MULTIPLE_OUTCOMES"
