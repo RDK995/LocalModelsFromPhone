@@ -135,6 +135,10 @@ FR115–FR118.)
 checks answer form had room for only 3 checks, so on a 4-job plan jobs 3 and 4 never got any; the
 job list is now saved before checks are written, a fresh checks writer gets room for 2 checks per
 job, progress is saved after every attempt, and turned-down answers are kept, FR119–FR120.)
+(Amended 2026-10-30: at the next M64 phone run the checks reached the plan, but the first job got
+stuck because its model would not copy the approved checks word for word, its Send back button
+failed with a vague message, and the owner listed screen fixes; approved checks are now put into
+each job by code, refused punctuation is quoted by code, and the screens are tidied, FR121–FR128.)
 
 ## Functional Requirements
 
@@ -1163,7 +1167,8 @@ job, progress is saved after every attempt, and turned-down answers are kept, FR
     existing job screen (for a planned job tried more than once, its latest attempt); tapping a job
     not yet started shows its planned request and what it builds on. Under the list an **Open
     feature ›** button opens the existing feature screen (FR108). When the filter has no features
-    the tab says so in words.
+    the tab says so in words. (Amended 2026-10-30 by FR123: a tap on the card opens the feature
+    screen; a boxed arrow shows and hides the jobs; the Open feature button goes.)
   * *Jobs tab:* only single jobs (jobs not made by a feature), otherwise as today (FR90, FR96,
     FR98); when the filter has no single jobs the tab says so in words.
   * *One form per tab:* the Features tab shows only the New feature form ("What feature do you
@@ -1255,6 +1260,8 @@ job, progress is saved after every attempt, and turned-down answers are kept, FR
   screen) asks for the package through the existing package request. FR107's progress run after
   each approval is unchanged (a later job's checks show as failing or *not yet runnable* until
   that job is done).
+  (Amended 2026-10-30 by FR125: the job's feature checks are put into its proposal by code; the
+  model no longer copies them.)
 - [FR114] **New projects start empty** (added 2026-10-28, owner: "This is a new project it
   shouldn't have visibility of any old code it should essentially be an empty repo"; amends
   FR64). Both starter kits keep their tools, config and FR63 commands (typecheck, lint, unit
@@ -1300,6 +1307,7 @@ job, progress is saved after every attempt, and turned-down answers are kept, FR
     without it, stop).
   The feature record keeps each fix-up call and each choice made.
   (Amended 2026-10-29 by FR119: try again carries on from the saved job list and saved checks.)
+  (Amended 2026-10-30 by FR128: try again takes an optional note for the next attempt.)
 - [FR117] **See what a feature is doing** (added 2026-10-28, owner: "When any status has anything
   eg asking questions I need to be able to click on to see what the model is doing"). On the
   feature screen the state line is a button in every state, and on a Features tab card (FR109) so
@@ -1315,6 +1323,8 @@ job, progress is saved after every attempt, and turned-down answers are kept, FR
   in plain words what is happening, including "Waiting for you" or "Waiting for the Mac". While
   open it updates within about 2 seconds of a change on the Mac. Live words are not written to
   disk; only the record's existing entries are kept.
+  (Amended 2026-10-30 by FR122 and FR123: the pop-up shows only the live part, and a Features tab
+  card's state words are no longer a button.)
 - [FR118] **Red, green, refactor in every task** (added 2026-10-28, owner: "add red green
   refactor to each job at unit test level as well"; amends FR67's unit-test rule, FR68 and FR69;
   applies to single and feature jobs). Every task (FR68) that changes a source file goes through
@@ -1370,6 +1380,71 @@ job, progress is saved after every attempt, and turned-down answers are kept, FR
   record keeps its full answer text, the model's thinking and the reason it was turned down, so a
   failure can be looked at afterwards without watching it live. Accepted answers are recorded as
   today.
+
+- [FR121] **Given, When, Then in colour** (added 2026-10-30, owner during the M64 phone run:
+  "Given when and then should be colour coded but in keeping with the theme to make them clear").
+  Everywhere the phone shows a check's steps (plan approval, feature screen, a job's checks and
+  its scenario approval), the step words Given, When, Then and And are each drawn in their own
+  colour taken from the app's existing theme colours; the rest of each line and the check's name
+  are unchanged.
+- [FR122] **The feature pop-up shows only the live part** (added 2026-10-30, owner: "This split
+  screen needs to go, the bottom part is useful the top isn't, let's remove the top"; confirmed
+  "Keep below remove above"; amends FR117). FR117's pop-up shows only its lower part: the words a
+  feature-model call is writing live, a running feature job's FR94 live words, and between calls
+  the plain-words line ("Waiting for you", "Waiting for the Mac"). The commentary list and the
+  divider are not shown. The feature record (FR108, FR120) still keeps every entry on the Mac. A
+  job's own pop-up (FR93, with FR118's red, green and refactor) is unchanged.
+- [FR123] **One tap opens a feature** (added 2026-10-30, owner: "This double click to get into a
+  feature is clunky. I want to click the feature to open it, remove the click on the 'waiting plan
+  for approval' on this screen as it can be clicked by accident and only have it clickable from
+  the feature screen"; amends FR109 and FR117). On the Features tab, a tap anywhere on a feature
+  card opens its feature screen; the **Open feature ›** button and the "Tap to hide its jobs" /
+  "Tap to show its jobs" line go. The card's state words are plain text (not a button); the state
+  line stays a button that opens FR122's pop-up on the feature screen only. A small arrow in the
+  card's corner, drawn inside a visible box so it reads as a button (owner: "Keep it as a small
+  arrow with a box around it so it's clear it is a button"), shows and hides the card's job list,
+  which otherwise behaves as FR109 says.
+- [FR124] **The keyboard never hides the text box** (added 2026-10-30, owner: "The text box blocks
+  the input field on this screen", on a job screen). On every phone screen with a box to type in,
+  when the keyboard opens the screen moves so the box being typed into, and what is typed, stay in
+  view above the keyboard.
+- [FR125] **Approved checks are put into the job by code** (added 2026-10-30, owner, after a job
+  of feature a32f6a77 got stuck because its model replaced the approved check's Given step in all
+  3 attempts: "Can we just make this step deterministic so it calls the copy programmatically
+  first before the model does anything"; amends FR113). Before a feature job's scenario proposal
+  call (FR66), code puts that job's feature checks (FR112, as saved) into the proposal exactly as
+  approved, labelled *new*. The model is shown them as already included and is asked only for any
+  other scenarios of its own; it may add none, and the proposal's total stays within FR66's limit
+  of 3. A scenario from the model with the same name as an approved check is dropped and the
+  approved one kept; the model cannot leave out or change an approved check, so FR113's "leaves
+  one out or changes it" refusal no longer arises. The rest of FR66 and FR113 (FR78's review, the
+  owner's approval, the red gate, the work, FR69's checks) is unchanged. A job with no feature
+  checks (FR116's "carry on without it") proposes as FR66 says.
+- [FR126] **Refused punctuation is quoted by code; precise refusal notes** (added 2026-10-30,
+  owner chose "Mac adds the quotes (Recommended)"; amends FR66's plain-words rule for model-written
+  steps). When a new step written by a model (a job's scenario proposal, the feature checks call,
+  its fix-up or a re-plan's checks call) contains any of ( ) { } / \ outside double quotes, code
+  puts double quotes round each whitespace-separated word that holds one (for example
+  @vitejs/plugin-react becomes "@vitejs/plugin-react") instead of refusing the answer; the step
+  then counts as plain words. A word that already contains a double quote is not changed, and the
+  answer is refused as today. When a proposal or checks answer is refused for any other reason,
+  the note given to the next attempt names the scenario and the step that was wrong and, where
+  the answer had to match fixed text, quotes that text.
+- [FR127] **A job only offers buttons that work** (added 2026-10-30, owner: "I can't add something
+  to change and send back as it just errors like this screenshot"; amends FR65's job screen and
+  FR116). A job screen shows an action (send back, throw away, delete, and the rest) only when the
+  Mac would accept it for that job as it stands now (its state, whether its work space exists,
+  whether its checks are locked). If an action still fails, the phone shows the Mac's reason in
+  plain words, not "That job has moved on, so this can't be done now." A feature job that got
+  stuck before its work started (for example at its scenario proposal) shows **Delete job** and a
+  line saying it belongs to its feature, with a link that opens the feature screen, where try
+  again (FR116, FR128) is offered.
+- [FR128] **A note with try again** (added 2026-10-30, owner chose "Next try only (Recommended)";
+  amends FR116). Where a paused feature offers **try again**, the phone also shows an optional
+  "What should change?" box. A note typed there is given to every model call of the step that is
+  tried again, for that try only (for a feature job, the remade job's calls), and is not shown to
+  later steps or jobs. The feature record (FR108) keeps the note with the choice. Try again with
+  no note behaves as today.
 
 ## Acceptance Criteria
 
@@ -2186,6 +2261,10 @@ All proven against the live Mac Studio and Ollama, not mocks.
     done), then taps try again on the paused feature a32f6a77 in test-frontend-4 and takes it from
     the plan check to *done*; its questions are already answered. A plan of more than 3 jobs is
     the owner's call at plan approval: approve it or send it back.)
+    (Amended 2026-10-30, FR121–FR128: in the 2026-10-30 run the owner approved a32f6a77's 4-job
+    plan and its job 1 got stuck at its scenario proposal. Redone after AC124–AC126 pass, with the
+    owner's OK for the server restart this needs: the owner taps try again on the paused feature
+    a32f6a77 in test-frontend-4 (with a note if they wish) and takes it to *done*.)
 106. **AC106** — Tabs and cards (FR109): mobile tests show the Jobs screen opens on the Features
     tab (from the menu and from a project tap), with Features left of Jobs and the filter applying
     to both; feature cards start closed and show title, per-job bar, state, "n of m checks pass"
@@ -2303,6 +2382,32 @@ All proven against the live Mac Studio and Ollama, not mocks.
     answer; the job list stored only with its checks) may be updated to FR119–FR120 (owner OK
     2026-10-29); each such edit is listed by file and test name in the evidence. No other existing
     test is edited without the owner's OK.
+124. **AC124** — Copied checks, quoting and notes on the Mac (FR125–FR128): server tests with a
+    scripted fake Ollama show: a feature job's proposal holds its saved feature checks exactly as
+    approved even when the scripted model answer leaves them out, changes their Given steps or
+    sends none of its own; a model scenario named like an approved check is dropped; the total
+    stays within 3; a model step containing / ( ) { } \ outside quotes is accepted with each such
+    word quoted, in a job proposal and in a feature checks answer; a word that already holds a
+    double quote is still refused; a refusal note names the scenario and step; a job stuck at its
+    proposal is refused send back and throw away with a reason saying why, and delete works; try
+    again with a note gives that note to the retried step's calls only and keeps it in the record;
+    try again without a note is unchanged.
+125. **AC125** — Phone fixes (FR121–FR124, FR127, FR128): mobile tests show Given, When, Then and
+    And in their own theme colours wherever checks show; the feature pop-up shows only the live
+    part, with no commentary list or divider; a tap on a feature card opens the feature screen,
+    the boxed arrow shows and hides the jobs, there is no Open feature button, and the card's
+    state words are not a button while the feature screen's state line is; text boxes stay above
+    the keyboard on every screen that has one; a job stuck before its work started shows only
+    Delete job and the line and link to its feature; a failed action shows the Mac's reason; a
+    paused feature's try again shows the optional note box and sends the note.
+126. **AC126** — End of batch for AC124–AC125: server typecheck and the full server suite, and
+    mobile typecheck and the full mobile suite, pass with counts recorded. Existing tests that pin
+    the replaced behaviour (the feature pop-up's commentary list; a card tap opening and closing
+    the card, the Open feature button and tappable card state; send back and throw away offered
+    for every stuck job and the "moved on" message; the model copying feature checks and FR113's
+    leave-out/change refusal; refusing / ( ) { } \ in model-written steps) may be updated to
+    FR121–FR128 (owner OK 2026-10-30: "Yes, update them (Recommended)"); each such edit is listed by
+    file and test name in the evidence. No other existing test is edited without the owner's OK.
 
 ## Constraints
 
@@ -3516,6 +3621,32 @@ All proven against the live Mac Studio and Ollama, not mocks.
   unchanged, and the server restart needing the owner's OK. Made by Claude while writing (not
   shown to the owner): the clean-retry rule applies to the checks, fix-up and re-plan checks
   calls only; the kept turned-down answers cover every feature-model call.
+
+- **2026-10-30 — Phone run fixes; approved checks put in by code (FR121–FR128, AC124–AC126,
+  AC105 amended).** In the M64 phone run (after the owner's OK "Restart it once (Recommended)")
+  try again on feature a32f6a77 in test-frontend-4 reached the plan with checks for every job; the
+  owner approved it; job 1's scenario proposal was refused 3 times and the job stuck (try 1 a "/"
+  in an invented Given step; tries 2–3 left out or changed the approved check). A read-only
+  investigation showed the model (qwen3-coder-next, no thinking) was shown the check word for word
+  and replaced its Given step with 5 invented file-level steps every time; send back and throw
+  away were offered for the stuck job but the Mac refuses both without a work space, and the
+  phone showed "That job has moved on". Improvements list and screenshots:
+  `.harness/evidence/M64/owner-session-2026-10-30/` (99104cf4). Owner's screen asks are quoted in
+  FR121–FR124. Pop-up: "Keep below remove above" (rejected: keep above; something else). Card job
+  list: "Keep it as a small arrow with a box around it so it's clear it is a button" (rejected:
+  drop it). Copying: first "Copy tool the model calls" (rejected: "Mac puts them in
+  (Recommended)", both); then, asked what happens if the tool is not called, the owner wrote "Can
+  we just make this step deterministic so it calls the copy programmatically first before the
+  model does anything" (rejected: Mac fills them in (Recommended); remind and retry) — written as
+  FR125, no model tool. Punctuation: "Mac adds the quotes (Recommended)" (rejected: warn it, keep
+  refusing). Note scope: "Next try only (Recommended)" (rejected: rest of the feature). Old tests:
+  "Yes, update them (Recommended)" (rejected: ask each time). Full interpretation shown and agreed:
+  "Yes, write it down (Recommended)". Made by Claude while writing and shown in the
+  interpretation: colours everywhere checks show; the keyboard fix on every screen with a text
+  box; refusal notes name the step; a job stuck before its work starts shows Delete and a link to
+  its feature. Made by Claude while writing (not shown to the owner): quoting applies to every
+  model-written step (proposals, checks, fix-up, re-plan checks), quotes wrap the whole
+  whitespace-separated word, and a word already holding a double quote is still refused.
 
 ## Open Questions
 
