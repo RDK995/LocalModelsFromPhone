@@ -1,0 +1,55 @@
+9418fcf21b926c9d05a87431c1ee4bf508d72ab2
+bun test v1.4.0 (1381054db)
+
+src/http/featureTryAgainNote.test.ts:
+165 | async function triesWithAndWithoutNote(id: string, step: string, fails: string[]): Promise<void> {
+166 |   const pausedAgain = (x: any) => x.state === "paused" && x.pause_step === step;
+167 |   // M63z-AC1 (c): a note that is not text is refused and nothing is recorded.
+168 |   const before = await feature(id);
+169 |   const bad = await post(`/v1/features/${id}/try-again`, { note: 5 });
+170 |   expect(bad.status).toBe(400);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 400
+Received: 200
+
+      at triesWithAndWithoutNote (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTryAgainNote.test.ts:170:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTryAgainNote.test.ts:223:11)
+(fail) try again with a note at a feature step (M63z, FR128) > M63z-AC1 / M63z-AC2: at the question step, the note reaches every question call of the try only, not the plan calls after it; no note is as before [27.99ms]
+130 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+131 |   const deadline = Date.now() + 60000;
+132 |   for (;;) {
+133 |     const v = (await (await get(path)).json()) as any;
+134 |     if (ok(v)) return v;
+135 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state} ${v.pause_reason ?? ""}, wanted ${what}`);
+                                               ^
+error: stayed undefined , wanted paused at plan
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTryAgainNote.test.ts:135:42)
+(fail) try again with a note at a feature step (M63z, FR128) > M63z-AC1 / M63z-AC2: at the plan step, the note reaches every plan and checks call of the try only, not the job request rewrite after it; no note is as before [60011.42ms]
+130 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+131 |   const deadline = Date.now() + 60000;
+132 |   for (;;) {
+133 |     const v = (await (await get(path)).json()) as any;
+134 |     if (ok(v)) return v;
+135 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state} ${v.pause_reason ?? ""}, wanted ${what}`);
+                                               ^
+error: stayed undefined , wanted paused
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTryAgainNote.test.ts:135:42)
+(fail) try again with a note at a feature step (M63z, FR128) > M63z-AC1 / M63z-AC2: at the checks fix-up, the note reaches every fix-up call of the try only, not the job request rewrite after it; no note is as before [60014.89ms]
+130 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+131 |   const deadline = Date.now() + 60000;
+132 |   for (;;) {
+133 |     const v = (await (await get(path)).json()) as any;
+134 |     if (ok(v)) return v;
+135 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state} ${v.pause_reason ?? ""}, wanted ${what}`);
+                                               ^
+error: stayed undefined , wanted waiting_for_plan_approval
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTryAgainNote.test.ts:135:42)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTryAgainNote.test.ts:273:11)
+(fail) try again with a note at a feature step (M63z, FR128) > M63z-AC1 / M63z-AC2: at the re-plan step, the note reaches every re-plan and re-plan checks call of the try only, not the job request rewrite after it; no note is as before [60017.34ms]
+
+ 1 pass
+ 4 fail
+ 1 expect() calls
+Ran 5 tests across 1 file. [181.12s]

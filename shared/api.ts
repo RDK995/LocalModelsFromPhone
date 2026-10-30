@@ -522,7 +522,7 @@ export interface FeatureView {
   /** FR116: the choice the pause suggests. */
   pause_suggested?: "try_again";
   /** FR116 / FR108: every choice the owner made about a pause, with the pause reason it answered. */
-  pause_decisions?: Array<{ at: string; step: "questions" | "plan" | "re_plan" | "fast_forward" | "make_job" | "job" | "checks_fixup"; choice: "try_again" | "carry_on" | "stop"; reason?: string }>;
+  pause_decisions?: Array<{ at: string; step: "questions" | "plan" | "re_plan" | "fast_forward" | "make_job" | "job" | "checks_fixup"; choice: "try_again" | "carry_on" | "stop"; reason?: string; note?: string }>;
   /** FR106 / FR108: the 1-based plan job numbers the owner skipped. */
   skipped_jobs?: number[];
   /** FR106: the re-plan being made or waiting for approval; jobs before `from_index` are kept, the rest replaced. */

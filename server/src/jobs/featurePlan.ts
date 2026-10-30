@@ -4,7 +4,7 @@
  * `runFeaturePlan` asks each call up to 3 times and moves the feature on.
  */
 
-import { buildFeatureQuestionPrompt, featureWaitSignal, type FeatureQuestionDeps } from "./featureQuestions";
+import { buildFeatureQuestionPrompt, featureWaitSignal, withTryAgainNote, type FeatureQuestionDeps } from "./featureQuestions";
 import { featureCallLogger, recordTurnedDown, thinkingCatcher, type Feature, type FeaturePlan, type FeaturePlanJob, type FeatureTooBigPlan } from "./featureStore";
 import { checkProposal, proposalSchema, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, type Proposal } from "./scenarios";
 import { readServerStepLibrary } from "./stepLibrary";
@@ -474,8 +474,9 @@ const FIXUP_PAUSE = { pause_step: "checks_fixup", pause_choices: ["try_again", "
  * FR116: runs the checks fix-up for a feature in `planning` that has `checks_fixup`: up to 3 calls asking for the missing jobs'
  * checks only. A good answer merged with the kept checks stores the plan and moves to `waiting_for_plan_approval`; three bad
  * answers, or an error, pause the feature (keeping `checks_fixup`). A reply that comes after the feature left `planning` is discarded.
+ * FR128: `note` (try again with a note) is given to every attempt.
  */
-export async function runFeatureChecksFixUp(deps: FeatureQuestionDeps, id: string): Promise<void> {
+export async function runFeatureChecksFixUp(deps: FeatureQuestionDeps, id: string, note?: string): Promise<void> {
   const { store } = deps;
   const { stillPlanning, pause } = planningHelpers(deps, id);
   try {
@@ -495,7 +496,7 @@ export async function runFeatureChecksFixUp(deps: FeatureQuestionDeps, id: strin
       const prompt = await buildFeatureChecksFixUpPrompt(feature, folder, deps.jobsDir, current.jobs, current.kept, asked);
       const messages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
         { role: "system", content: FEATURE_CHECKS_FIXUP_INSTRUCTION },
-        { role: "user", content: attempt === 1 ? prompt : `${prompt}\n\nThe last answer was turned down: ${detail}.` },
+        { role: "user", content: withTryAgainNote(attempt === 1 ? prompt : `${prompt}\n\nThe last answer was turned down: ${detail}.`, note) },
       ];
       const schema = featureChecksSchema(library, asked.length);
       const thought = thinkingCatcher();
@@ -560,16 +561,17 @@ export async function runFeatureChecksFixUp(deps: FeatureQuestionDeps, id: strin
 /**
  * Makes the planning call for a feature in `planning` (up to 3 attempts). A good answer stores the plan and puts the feature in
  * `waiting_for_plan_approval`; three bad answers, or an error, pause it with the reason. A reply that comes after the feature
- * has left `planning` is discarded.
+ * has left `planning` is discarded. FR128: `note` (try again with a note) is given to every attempt of the plan (or re-plan) call
+ * and of its checks call; a fix-up the checks call goes on to is a later step and does not get it.
  */
-export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Promise<void> {
+export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string, note?: string): Promise<void> {
   const { store } = deps;
   const { stillPlanning, pause } = planningHelpers(deps, id);
   try {
     const feature = stillPlanning();
     if (!feature) return;
     // FR116: a fix-up under way or paused is resumed, not re-planned.
-    if (feature.checks_fixup) return runFeatureChecksFixUp(deps, id);
+    if (feature.checks_fixup) return runFeatureChecksFixUp(deps, id, note);
     const folder = deps.projectFolder(feature.project);
     if (folder === null) return pause(`The project "${feature.project}" can no longer be found.`);
     const { library, keyedLibrary } = await loadChecksLibrary(deps, feature, folder);
@@ -610,7 +612,7 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
           schema = featureChecksSchema(library, rp ? rp.newJobs.length : list.jobs.length);
           messages = [
             { role: "system", content: instruction },
-            { role: "user", content: rp ? await buildFeatureReplanChecksPrompt(current, folder, deps.jobsDir, list.jobs, rp.kept) : await buildFeatureChecksPrompt(current, folder, deps.jobsDir, list.jobs) },
+            { role: "user", content: withTryAgainNote(rp ? await buildFeatureReplanChecksPrompt(current, folder, deps.jobsDir, list.jobs, rp.kept) : await buildFeatureChecksPrompt(current, folder, deps.jobsDir, list.jobs), note) },
           ];
           const rules = rp ? { firstJob: rp.from, keptNames } : undefined;
           validate = (value) => validateFeatureChecks(value, list.jobs, library, keyedLibrary, rules);
@@ -619,7 +621,7 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
           const base = await buildFeatureChecksFixUpPrompt(current, folder, deps.jobsDir, list.jobs, [...(rp ? rp.kept : []), ...saved], asked);
           messages = [
             { role: "system", content: instruction },
-            { role: "user", content: checksDetail === "" ? base : `${base}\n\nThe last answer was turned down: ${checksDetail}.` },
+            { role: "user", content: withTryAgainNote(checksDetail === "" ? base : `${base}\n\nThe last answer was turned down: ${checksDetail}.`, note) },
           ];
           validate = (value) => validateFeatureChecks(value, list.jobs, library, keyedLibrary, undefined, { onlyJobs: asked, keptNames: known });
         }
@@ -724,11 +726,11 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
     const messages: Array<{ role: "system" | "user" | "assistant"; content: string }> = replan
       ? [
           { role: "system", content: FEATURE_REPLAN_INSTRUCTION },
-          { role: "user", content: await buildFeatureReplanPrompt(feature, folder, deps.jobsDir) },
+          { role: "user", content: withTryAgainNote(await buildFeatureReplanPrompt(feature, folder, deps.jobsDir), note) },
         ]
       : [
           { role: "system", content: FEATURE_PLAN_INSTRUCTION },
-          { role: "user", content: await buildFeaturePlanPrompt(feature, folder, deps.jobsDir) },
+          { role: "user", content: withTryAgainNote(await buildFeaturePlanPrompt(feature, folder, deps.jobsDir), note) },
         ];
     let detail = "";
     for (let attempt = 1; attempt <= MAX_FEATURE_PLAN_ATTEMPTS; attempt++) {

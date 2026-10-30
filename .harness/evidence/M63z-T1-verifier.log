@@ -1,0 +1,32 @@
+COMMIT: 9418fcf21b926c9d05a87431c1ee4bf508d72ab2
+CMD: bun test src/http/featureTryAgainNote.test.ts src/http/featurePauseWayOn.test.ts src/http/featurePauseSteps.test.ts src/http/featureReplan.test.ts src/http/featureChecksResume.test.ts src/http/featureRetrySkip.test.ts src/http/featureStream.test.ts
+CWD: /Users/ryankenny/Projects/CodingHarnessv2/server
+---
+bun test v1.4.0 (1381054db)
+
+src/http/featureStream.test.ts:
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":441,"prompt_eval_duration":441000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":1,"wall_ms":23,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":17,"outcome":"ok"}
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":2,"wall_ms":1,"load_duration":0,"prompt_eval_count":108,"prompt_eval_duration":108000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":3,"wall_ms":0,"load_duration":0,"prompt_eval_count":108,"prompt_eval_duration":108000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":1,"wall_ms":24,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":17,"outcome":"ok"}
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":2,"wall_ms":24,"load_duration":0,"prompt_eval_count":108,"prompt_eval_duration":108000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":17,"outcome":"ok"}
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":3,"wall_ms":23,"load_duration":0,"prompt_eval_count":108,"prompt_eval_duration":108000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":17,"outcome":"ok"}
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":1,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+162 |       const stream = new ReadableStream({
+163 |         async start(controller) {
+164 |           controller.enqueue(line({ model: body.model, message: { role: "assistant", content: "", thinking: "Hmm, " }, done: false }));
+165 |           controller.enqueue(line({ model: body.model, message: { role: "assistant", content: REPLY.slice(0, 20), thinking: "let me see." }, done: false }));
+166 |           await broken;
+167 |           controller.error(new Error("connection lost mid-stream"));
+                                     ^
+error: connection lost mid-stream
+      at start (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureStream.test.ts:167:32)
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":1,"wall_ms":10,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":16,"outcome":"error"}
+
+ 43 pass
+ 0 fail
+ 634 expect() calls
+Ran 43 tests across 7 files. [169.46s]
+EXIT STATUS: 0

@@ -15,6 +15,12 @@ export const MAX_ROUND_QUESTIONS = 5;
 /** FR101: a reply that fails the check is asked again; this many tries per call. */
 export const MAX_FEATURE_QUESTION_ATTEMPTS = 3;
 
+/** FR128: the line a model call of a step tried again with the owner's note carries, followed by the note. */
+export const TRY_AGAIN_NOTE_PREFIX = "The owner's note for this try: ";
+
+/** FR128: `content` with the owner's note for this try on a line of its own at the end; unchanged without a note. */
+export const withTryAgainNote = (content: string, note?: string): string => (note ? `${content}\n\n${TRY_AGAIN_NOTE_PREFIX}${note}` : content);
+
 /** Sent to Ollama as `format`. */
 export const FEATURE_QUESTION_SCHEMA = {
   type: "object",
@@ -197,9 +203,9 @@ export async function buildFeatureQuestionPrompt(feature: Feature, folder: strin
 /**
  * Asks the feature model for the next round of questions of a feature in `asking`. A valid round puts the feature in `waiting_for_you`;
  * `enough` puts it in `planning`; three replies that fail the check, or an error, pause it with the reason. A reply that comes
- * after the feature has left `asking` is discarded.
+ * after the feature has left `asking` is discarded. FR128: `note` (try again with a note) is given to every attempt of this round's call.
  */
-export async function runFeatureQuestion(deps: FeatureQuestionDeps, id: string): Promise<void> {
+export async function runFeatureQuestion(deps: FeatureQuestionDeps, id: string, note?: string): Promise<void> {
   const { store } = deps;
   const stillAsking = (): Feature | null => {
     const f = store.get(id);
@@ -220,7 +226,7 @@ export async function runFeatureQuestion(deps: FeatureQuestionDeps, id: string):
       `\n\nThis is round ${roundNumber} of at most ${MAX_FEATURE_QUESTION_ROUNDS} rounds of questions.`;
     const messages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
       { role: "system", content: FEATURE_QUESTION_INSTRUCTION },
-      { role: "user", content: prompt },
+      { role: "user", content: withTryAgainNote(prompt, note) },
     ];
     let detail = "";
     const logger = featureCallLogger(store, id);
