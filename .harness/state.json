@@ -45907,7 +45907,7 @@
         "FR129"
       ],
       "traces": "FR129, FR66, FR69, FR125, AC127, AC128",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "11185547280cf081ce5032162d4bdf10d42939eb on m63zd-job-check-layout",
@@ -45916,34 +45916,133 @@
         {
           "id": "M63zd-AC1",
           "text": "Mobile tests show that on a job's check approval (\"Check these scenarios\") the steps are grouped in one surface-colour box per scenario, with the scenario's name in bold above its steps where the Mac sends one, each step's word in its fixed coloured column (And in the new purple, Given, When, Then in FR121's colours), and *new* drawn as a small badge rather than a trailing word (FR129, AC127).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "mobile/src/app-routing/jobCheckLayout.structure.test.ts M63zd-AC1 tests (rows look.surface with corners from proposalLineBoxes first/last; heading row fontWeight 700; step rows STEP_WORD_COLUMN_WIDTH via checkStepRow; NewBadge when line.isNew, ${line.label} suffix gone; NewBadge fontSize 11 + borderRadius); mobile/src/ui/proposalLineBoxes.test.ts (one box per scenario, no-heading, fallback shape; checkStepRow And -> look.stepAnd, Given/When/Then -> accent/warningText/danger for chatLook and codingLook); stepKeywords.structure.test.ts M63za-AC1 (edited, AC128) - .harness/evidence/M63zd-T1-verifier.log (135/0, typecheck 0)"
+          ]
         },
         {
           "id": "M63zd-AC2",
           "text": "Mobile tests show that on job sign-off the passed and failed scenarios and project checks sit in lighter boxes under small labels with counts, and each line carries a tick or a cross that matches its pass or fail as well as its green or red; the words and buttons of both job screens are otherwise unchanged (FR129, AC127).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "mobile/src/ui/signOffLabels.test.ts M63zd-AC2 (SCENARIOS · n PASSED / n OF m PASSED, PROJECT CHECKS · ..., zero-length, resultMark tick U+2713 / cross U+2715); jobCheckLayout.structure.test.ts M63zd-AC2 (two SectionLabels fed by signOffLabels, two look.surface boxes borderRadius 10, rows flexDirection row with resultMark(s.passed)/resultMark(c.exitStatus === 0) in the line's success/danger colour, {s.line} {c.line} heading and signoff-approve kept); unchanged words/buttons: jobsScreens.structure M51n-AC3, changeBoxPosition M51zzzh-AC1/AC2 (sign-off testIDs and onPress list), jobFiles, jobQuestionFlow all green unedited - .harness/evidence/M63zd-T2-verifier.log (115/0, typecheck 0)"
+          ]
         },
         {
           "id": "M63zd-AC3",
           "text": "End of batch (AC128): `cd mobile && bun run typecheck` and the full mobile `bun test` suite pass with counts recorded; every existing test edited since M63zc's Baseline pins the layout FR129 replaces (And in the secondary grey; a check's text as one text block; \"new\" as a trailing word) and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK (AC128).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "HEAD 68a08fcd: `bun run typecheck` exit 0; `bun test` exit 0, 1602 pass / 0 fail, 18068 expect() calls, 1602 tests across 151 files - .harness/evidence/M63zd-AC3-full-suite.log. Existing test files modified since M63zc Baseline fe96e0c1 (git diff --diff-filter=M): featureJobChecksFeature.structure.test.ts, stepKeywords.structure.test.ts, look.test.ts, lookDirectionD.test.ts, stepKeywords.test.ts - each edit listed under existing_test_edits / Evidence; no other existing test edited"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63zd-T1",
+          "title": "job check approval: one surface box per scenario, step word column, new as a badge",
+          "packet": ".harness/tasks/M63zd-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "RN screen layout plus pure helper, constrained by unedited structure tests"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "red 5/7+1 error, green 135/0, typecheck 0; verifier exit 0 135/0, files allowed, Tests Weakened NO; one AC128-covered existing-test edit",
+              "evidence": ".harness/evidence/M63zd-T1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "ea5757bb",
+          "existing_test_edits": [
+            "mobile/src/app-routing/stepKeywords.structure.test.ts \"M63za-AC1: job scenario approval lines use StepLineText and keep the new suffix\" -> renamed \"M63za-AC1: job scenario approval lines use StepRow and draw new as a NewBadge (FR129: new as a badge)\": <StepLineText -> <StepRow, \"  ${line.label}\" suffix -> not ${line.label} plus <NewBadge in CheckStepsText.tsx; line={line.text} kept (M63zd-T1, AC128: new as a trailing word)"
+          ]
+        },
+        {
+          "id": "M63zd-T2",
+          "title": "job sign-off: labelled count boxes and a tick or cross on each line",
+          "packet": ".harness/tasks/M63zd-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "RN screen layout plus pure helper, constrained by unedited structure tests"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "red 6/4+1 error, green 115/0, typecheck 0; verifier exit 0 115/0, files allowed, Tests Weakened NO, no existing-test edit",
+              "evidence": ".harness/evidence/M63zd-T2-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "68a08fcd",
+          "existing_test_edits": []
+        },
+        {
+          "id": "M63zd-T3",
+          "title": "AC128 end of batch: mobile typecheck and full mobile suite (validation run, no source change)",
+          "packet": null,
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run two commands in the foreground and report verbatim (navigator)"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "typecheck exit 0; bun test exit 0, 1602 pass / 0 fail across 151 files",
+              "evidence": ".harness/evidence/M63zd-AC3-full-suite.log"
+            }
+          ],
+          "status": "ACCEPTED"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/app-routing/jobCheckLayout.structure.test.ts src/ui/proposalLineBoxes.test.ts src/ui/signOffLabels.test.ts src/app-routing/stepKeywords.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/changeBoxPosition.structure.test.ts src/app-routing/jobFiles.structure.test.ts src/app-routing/jobQuestionFlow.structure.test.ts src/app-routing/checkBox.structure.test.ts src/app-routing/featureCheckLayout.structure.test.ts src/ui/jobsScreen.test.ts src/ui/checkBox.test.ts && bun run typecheck",
+          "note": "focused tests for the reviewer (owner 2026-10-18)"
+        },
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun run typecheck && bun test",
+          "note": "AC128 end-of-batch: full mobile suite, run 2026-10-30 at 68a08fcd: 1602 pass / 0 fail, typecheck 0"
+        }
+      ],
       "follow_ups": [
-        "- Owner class-level OK 2026-10-30 (recorded verbatim in M63zc's Follow-ups, \"RESOLVED 2026-10-30 (owner decision, class-level\") also applies here: existing-test edits that only add the And purple role (stepAnd) to a test's colour/role data list, or only replace an FR129-superseded literal with its FR129 replacement wording, need no further stop; no assertion logic changes; each listed by file and test name in Evidence. Anything else still stops and asks."
+        "- Owner class-level OK 2026-10-30 (recorded verbatim in M63zc's Follow-ups, \"RESOLVED 2026-10-30 (owner decision, class-level\") also applies here: existing-test edits that only add the And purple role (stepAnd) to a test's colour/role data list, or only replace an FR129-superseded literal with its FR129 replacement wording, need no further stop; no assertion logic changes; each listed by file and test name in Evidence. Anything else still stops and asks.",
+        "Owner check on the iPhone (M64): the 'new' badge is drawn on each new step line (where the old trailing word was); the mockup drew it beside the scenario name - the heading line keeps its words 'Scenario: <name> - new/keeps working' in bold.",
+        "OPTIONAL: proposalLineBoxes(proposal.lines) is recomputed per row in job/[id].tsx (O(n^2) on a handful of lines).",
+        "M63zb archived to .harness/archive/M63zb.md this phase (milestones.md 3036 -> 2983 lines; archive 64 lines = 65-line section less its trailing blank line, stub 12)."
       ],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-10-30 after requirements commit 12540a84 (FR129, AC127-AC128, AC105 amended: the M64 run waits until AC127-AC128 pass), inserted before M64 after M63zb (suffixed, not renumbered). Order M63zc (phone: the shared check layout - step word in its own coloured column with And in a new theme purple, each check in a surface-colour box with its name in bold, the \"CHECKS · n\" label, the purple's 4.5:1 contrast test - drawn on plan approval and the feature screen; FR129, AC127 part) -> M63zd (phone: the same layout on a job's check approval, grouped one box per scenario with *new* as a badge, and on job sign-off with labelled count boxes and tick/cross lines; FR129 complete, AC127 rest; then mobile typecheck and the full mobile suite, AC128) -> M64 (read-only readiness re-check including that the bundle host serves the FR129 code, any restart only with the owner's OK; phone step list re-checked for the new layout; then the owner's phone session). The shared layout and theme role come first on the two feature screens the owner was looking at when he asked for it; the job screens reuse it and close the batch with the full mobile suite, as M63zb did.",
       "plan": null,
       "planning_notes": [
         "Size/shape: 3 criteria (run it); shape OK (mobile tests over the real job screen, plus the batch's mobile typecheck and full suite). Operational signals: none (about 3 production files, 3 worker tasks)."
+      ],
+      "existing_test_edits_since_m63zc_baseline": [
+        "mobile/src/ui/lookDirectionD.test.ts \"Direction D values (M32-AC1, M32-AC2)\": TABLE + stepAnd, BOARD + #6D28D9 #C4B5FD (M63zc-T1, owner OK 1)",
+        "mobile/src/ui/look.test.ts \"chat look (M27c-AC1)\": FR59_CHAT + stepAnd, ROLES_ADDED_AFTER_INVENTORY + stepAnd (M63zc-T1, owner OK 1)",
+        "mobile/src/ui/stepKeywords.test.ts \"M63za-AC1: four different theme colours for <name>\": And textSecondary -> stepAnd (M63zc-T1, AC128: And in grey)",
+        "mobile/src/ui/look.test.ts \"coding look (M27c-AC1)\": DIRECTION_D_CODING + #C4B5FD (M63zc-T1, owner class-level OK 2)",
+        "mobile/src/app-routing/featureJobChecksFeature.structure.test.ts \"M63l-AC2: the checks label sits in the Jobs section\": \"Checks:\" -> \"CHECKS · \" (M63zc-T3, owner class-level OK 2)",
+        "mobile/src/app-routing/stepKeywords.structure.test.ts \"M63za-AC1: job scenario approval lines use StepLineText and keep the new suffix\" -> renamed \"M63za-AC1: job scenario approval lines use StepRow and draw new as a NewBadge (FR129: new as a badge)\": <StepLineText -> <StepRow, \"  ${line.label}\" suffix -> not ${line.label} plus <NewBadge in CheckStepsText.tsx; line={line.text} kept (M63zd-T1, AC128: new as a trailing word)"
       ]
     },
     "M64": {
