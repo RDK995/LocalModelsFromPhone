@@ -1,0 +1,26 @@
+# M64-T18 bundle check (GET only) 2026-10-30T14:14:38Z; bundle host: 	runs = 2 	pid = 39863 
+last mobile commit 3567f15b 2026-10-30T11:58:23Z
+manifest GET http://127.0.0.1:8081/ (expo-platform: ios) -> 200; bundle GET (curl --max-time 180) ->  4204271 bytes
+-- NEW markers (expect >=1)
+feature-try-again-note	bundle=1 (lines) occurrences=       1
+feature-card-arrow-	bundle=1 (lines) occurrences=       1
+Hide jobs	bundle=1 (lines) occurrences=       1
+Show jobs	bundle=1 (lines) occurrences=       1
+job-feature-link	bundle=1 (lines) occurrences=       1
+got stuck before its work started	bundle=1 (lines) occurrences=       1
+work_started	bundle=1 (lines) occurrences=       1
+automaticallyAdjustKeyboardInsets	bundle=7 (lines) occurrences=       7
+feature-progress-live	bundle=1 (lines) occurrences=       1
+stepKeywordColour|Given	bundle=13 (lines) occurrences=      14
+-- REMOVED markers (expect 0)
+Open feature ›	bundle=       0
+Open feature \u203a	bundle=       0
+feature-card-open-	bundle=       0
+feature-card-hint-	bundle=       0
+feature-card-state-button-	bundle=       0
+feature-progress-commentary	bundle=       0
+feature-card-toggle-	bundle=       0
+Tap to show its	bundle=       0
+Tap to hide its jobs	bundle=       0
+getFeatureCommentary	bundle=       1
+note: getFeatureCommentary=1 is the phone client method (mobile/src/api/client.ts), no longer called by the pop-up (feature-progress-commentary testID 0); not a removed UI marker. Bundle served from disk by pid 39863 (runs 2, not restarted) and holds the M63y-M63zb code.
