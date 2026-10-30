@@ -1,0 +1,47 @@
+== verifier run 2026-10-30T14:34:35Z ; HEAD 27198809
+== cmd1
+	state = running
+	runs = 32
+	pid = 95088
+		state = active
+		state = active
+exit=0
+== cmd2
+	runs = 2
+	pid = 39863
+exit=0
+== cmd3
+340c28b6 2026-10-30T12:45:10Z
+exit=0
+== cmd4
+200
+exit=0
+== cmd5
+{
+  "state": "paused",
+  "pause_step": "job",
+  "pause_choices": [
+    "try_again",
+    "replan",
+    "stop"
+  ],
+  "pause_suggested": "try_again"
+}
+exit=0
+== cmd6
+{
+  "state": "stuck",
+  "actions": {
+    "send_back": false,
+    "throw_away": false,
+    "delete": true,
+    "stop": false,
+    "resume": false
+  },
+  "work_started": false
+}
+exit=0
+== cmd7
+40:- Sample code: NONE
+45:Verdict: READY
+exit=0
