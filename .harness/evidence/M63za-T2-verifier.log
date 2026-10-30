@@ -1,0 +1,10 @@
+commit: f7ba7dff39a142288c330393428773219745d34e
+cwd: /Users/ryankenny/Projects/CodingHarnessv2/mobile
+command: bun test src/app-routing/featurePopupLiveOnly.structure.test.ts src/app-routing/featureProgressPopup.structure.test.ts src/ui/featureProgressPopup.test.ts src/ui/jobProgressPopup.test.ts
+exit status: 0
+bun test v1.4.0 (1381054db)
+
+ 14 pass
+ 0 fail
+ 85 expect() calls
+Ran 14 tests across 4 files. [31.00ms]
