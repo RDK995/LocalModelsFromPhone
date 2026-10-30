@@ -44773,7 +44773,7 @@
         "FR126"
       ],
       "traces": "FR125, FR126, FR66, FR112, FR113, FR116, FR106, AC124, AC126",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "8dea6f8fcf506487833ce34bc6b8675eaca9643f on m63x-copied-checks-quoted-steps",
@@ -44783,32 +44783,108 @@
           "id": "M63x-AC1",
           "text": "Server tests with a scripted fake Ollama through the real job and feature HTTP routes show a feature job's scenario proposal holds its saved feature checks exactly as approved, labelled new, even when the scripted model answer leaves them out, changes their Given steps or sends no scenarios of its own; a model scenario named like an approved check is dropped and the approved one kept; the proposal's total stays within 3; a job with no feature checks proposes as FR66 says (AC124).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63x-T2-verifier.log",
+            "server/src/http/featureChecksPutIn.test.ts M63x-AC1 tests (cases a-f) pass; server/src/jobs/featureJobChecks.test.ts putInFeatureChecks (FR125) unit tests"
+          ]
         },
         {
           "id": "M63x-AC2",
           "text": "Server tests show the proposal call's prompt shows the model the job's approved checks as already included and asks only for any other scenarios of its own, and that no FR113 leave-out/change refusal is raised for a feature job's proposal (FR125, AC124).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63x-T2-verifier.log",
+            "server/src/http/featureChecksPutIn.test.ts \"the request shows the checks as already included, asks only for other scenarios, and allows 0 to 3 minus the checks\"; refusals(job) == [] in every feature case"
+          ]
         },
         {
           "id": "M63x-AC3",
           "text": "Server tests show a model-written step containing / ( ) { } or \\ outside double quotes is accepted with each such whitespace-separated word wrapped in double quotes (for example @vitejs/plugin-react becomes \"@vitejs/plugin-react\"), in a job's scenario proposal and in a feature checks answer (and its fix-up and a re-plan's checks call), and a word that already holds a double quote is still refused (FR126, AC124).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63x-T1-verifier.log",
+            "server/src/http/stepQuoting.test.ts (8 tests: proposal, checks call, fix-up, re-plan checks; double-quote word still refused)",
+            ".harness/evidence/M63x-T2-verifier.log (stepQuoting.test.ts still passing after T2)"
+          ]
         },
         {
           "id": "M63x-AC4",
           "text": "Server tests show that when a proposal or checks answer is refused for any other reason, the note given to the next attempt names the scenario and the step that was wrong and, where the answer had to match fixed text, quotes that text (FR126, AC124).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63x-T1-verifier.log",
+            "server/src/http/refusalNotes.test.ts (proposal and checks retry notes name scenario, step, and quote library phrase / matched pattern)"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63x-T1",
+          "title": "words holding / ( ) { } \\ in model-written steps quoted by code instead of refused; refusal notes name scenario and step and quote fixed text",
+          "packet": ".harness/tasks/M63x-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "shared new-step validation plus refusal-note audit across proposal and feature-checks paths; HTTP-level test oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "verifier: 18 focused files exit 0, 198 pass 0 fail; files allowed; class-OK test edits only; red log empty (worker's red run not captured)",
+              "evidence": ".harness/evidence/M63x-T1-verifier.log"
+            }
+          ],
+          "commit": "17484931"
+        },
+        {
+          "id": "M63x-T2",
+          "title": "a feature job's approved checks put into its proposal by code; model asked only for other scenarios; same-named dropped; total within 3",
+          "packet": ".harness/tasks/M63x-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "replaces FR113 copy-and-check in one call path with prompt and schema changes; HTTP-level test oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "verifier: 13 focused files exit 0, 154 pass 0 fail; files allowed (refusalNotes.test.ts edit per orchestrator instruction, file new in M63x); class-OK test edits only; red log partial (4 of 7 fails recorded)",
+              "evidence": ".harness/evidence/M63x-T2-verifier.log"
+            }
+          ],
+          "commit": "6fbf87ca"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd server && bun test <18 files of .harness/tasks/M63x-T1.md Tests>",
+          "result": "PASS",
+          "artifact": ".harness/evidence/M63x-T1-verifier.log"
+        },
+        {
+          "command": "cd server && bun test <13 files of .harness/tasks/M63x-T2.md Tests>",
+          "result": "PASS",
+          "artifact": ".harness/evidence/M63x-T2-verifier.log"
+        }
+      ],
+      "follow_ups": [
+        "Feature-checks reasons \"two feature checks have the same name\" (does not name the check) and the job-level \"job N has no feature check\" / \"job N has M feature checks, more than 2\" are pinned exactly (toBe) by featureChecksCall.test.ts and featureChecksFixUp.test.ts, outside the AC126 class OK; left unchanged. Naming the repeated check needs the owner's OK to edit those pins.",
+        "FEATURE_CHECKS_LEAD (featureHandoff.ts) ends awkwardly (\"...no more than the proposal's limit of 3 scenarios in total leaves room for:\") and does not state 3 - n; the schema enforces the limit.",
+        "putInFeatureChecks passes the reply's feature title through; a reply with no feature title is refused as before (Job has no title field to fall back on).",
+        "Stale comment server/src/jobs/jobStore.ts:296 still describes FR113's word-for-word copy.",
+        "Red-run evidence: M63x-T1-red.log holds only the bun header (worker reported 5 fail / 3 pass); M63x-T2-red.log is partial (4 fail lines; run killed by the verifier after ~5 min).",
+        "Archiving: milestones.md ~3000 lines; M63w is the most recently settled and M64 is BLOCKED, everything older already archived, so nothing could be archived this phase."
+      ],
       "complexity_signals": [
         "MULTIPLE_OUTCOMES"
       ],
