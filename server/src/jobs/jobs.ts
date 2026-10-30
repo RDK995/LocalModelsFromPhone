@@ -936,7 +936,7 @@ export class JobService {
     const at = now();
     if (job.plan) job.earlier_plans.push(job.plan);
     // FR67 (amended 2026-10-24): the round starts from the branch head the owner reviewed (sign-off) or the stuck job had reached.
-    const roundBase = (job.state === "ready_for_sign_off" ? job.sign_off?.head_commit : undefined) ?? headCommitSync(job.worktree.path);
+    const roundBase = (job.state === "ready_for_sign_off" ? job.sign_off?.head_commit : undefined) ?? (job.worktree ? headCommitSync(job.worktree.path) : undefined);
     job.decisions.push({ kind: "send_back", at, note: note.trim(), ...(roundBase ? { base_commit: roundBase } : {}) });
     job.events.push({ at, kind: "sent_back", detail: note.trim() });
     job.sign_off = null;

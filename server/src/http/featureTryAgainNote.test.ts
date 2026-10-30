@@ -158,7 +158,7 @@ async function tryAgain(id: string, body: unknown, script: string[], done: (f: a
   const calls = chats().slice(from);
   expect(calls.length).toBeGreaterThan(0);
   expect(replies).toEqual([]);
-  return { calls, entry: decisions(f).at(-1), f };
+  return { calls, entry: decisions(f)[decisions(f).length - 1], f };
 }
 
 /** The round of tries every step goes through, from a pause at `step`; `fails` is a script that pauses at the step again. */
