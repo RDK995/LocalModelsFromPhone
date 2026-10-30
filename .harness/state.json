@@ -45550,8 +45550,26 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "follow-on to T1 (worker reported growing multi-line boxes are not re-scrolled); not easily verified, static tests only"
           },
-          "attempts": [],
-          "status": "IN_PROGRESS"
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS (worker)",
+              "orchestrator": "REJECTED: scrollToEnd scrolls whole screen; box with ~280 lines of content below would leave view (FR124); reverted",
+              "evidence": ".harness/evidence/M63zb-T3-attempt3-worker.log"
+            },
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "escalated": true,
+              "result": "PASS",
+              "verifier": "PASS (41 pass, tsc clean; new screen tests fail vs HEAD screens)",
+              "evidence": ".harness/evidence/M63zb-T3-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED"
         },
         {
           "id": "M63zb-T2",
@@ -45570,7 +45588,11 @@
       "reviews": [],
       "findings": [],
       "validation": [],
-      "follow_ups": [],
+      "follow_ups": [
+        "Owner check on the iPhone (M64): type several lines into a multi-line box on the job and feature screens and into the box on setup/settings/projects/jobs/chat with the keyboard up; tests are static source checks only.",
+        "On setup, settings, job and feature the KeyboardAvoidingView is now enabled={false} and kept only because existing tests (keyboardHandling.test.ts, changeBoxPosition.structure.test.ts) require it; removing it needs the owner's OK to edit those tests.",
+        "Archiving: milestones.md is ~2950 lines but every settled milestone before M63za is already archived to a stub; the stubs' long outcome text is what remains (not archivable further under the template rule)."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-10-30 after requirements commit 0db8b0ef (FR121-FR128, AC124-AC126, AC105 amended), inserted before M64 (suffixed after M63w, not renumbered). Order M63x (server: a feature job's approved checks put into its scenario proposal by code before the model call, the model asked only for other scenarios, same-named model scenarios dropped, total within 3; words holding / ( ) { } \\ in model-written steps quoted by code instead of refused; refusal notes name the scenario and step and quote fixed text; FR125-FR126, AC124 part) -> M63y (server and phone: a job screen offers only actions the Mac would accept, a failed action shows the Mac's reason, a feature job stuck before its work started offers Delete job and a link to its feature; FR127, AC124 stuck-job part, AC125 part) -> M63z (server and phone: try again on a paused feature takes an optional note given to the retried step's calls for that try only and kept in the record; FR128, AC124 note part, AC125 part) -> M63za (phone: Given/When/Then/And in theme colours, the feature pop-up live part only, one tap opens a feature card with a boxed arrow for its jobs; FR121-FR123, AC125 part) -> M63zb (phone: text boxes stay above the keyboard on every screen; FR124, AC125 part; then the batch's server and mobile typecheck and full suites, AC126) -> M64 (Mac readiness re-check; a server restart is needed because M63x-M63z change server code and is asked for first and done only with the owner's OK; then the live phone redo starting with try again on paused feature a32f6a77 in test-frontend-4, with an optional note, AC105 amended 2026-10-30). The copied checks and quoting come first because they remove the exact live failure (job 1 of a32f6a77 refused 3 times: a '/' in an invented Given step, then the approved check left out or changed); the stuck-job screen and the try-again note are the way on when a job still sticks, and the note box sits on the feature screen the stuck job links to, so FR127 precedes FR128; the look-only phone changes follow, and the keyboard fix touches every text-box screen and so goes last with the batch-closing suites, as M63t and M63w did.",
       "plan": null,

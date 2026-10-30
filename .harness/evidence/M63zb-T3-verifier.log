@@ -1,0 +1,10 @@
+COMMIT: 29c6f9d285482f393520e1499d0ae2e66fd713f9
+COMMAND: cd mobile && bun test src/app-routing/keyboardHandling.test.ts src/app-routing/keyboardAboveBox.structure.test.ts src/app-routing/keyboardGrowingBox.structure.test.ts src/ui/growingBox.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 41 pass
+ 0 fail
+ 186 expect() calls
+Ran 41 tests across 4 files. [13.00ms]
+$ tsc --noEmit
+EXIT STATUS: 0

@@ -55,3 +55,21 @@ Return:
 - Tests run
 - Test result
 - Unresolved issues
+
+Previous Attempt(s):
+- Attempt 3 (Mid, sonnet): added mobile/src/ui/growingBoxScroll.ts — a hook useGrowingBoxScroll(scrollRef)
+  giving onFocus/onBlur/onContentSizeChange; when a focused box grew it called
+  scrollRef.current.scrollToEnd({animated:true}); spread onto the two multiline boxes in job/[id].tsx
+  and feature/[id].tsx; static + unit tests passed (34 pass, typecheck clean). REJECTED by the
+  orchestrator on design: scrollToEnd scrolls to the end of the WHOLE screen, but the job screen's
+  first multiline box (~line 575) has ~280 lines of JSX below it inside the same ScrollView (ends
+  ~859), and feature's (~422) ~190 lines; growing the box would throw it above the top of the view —
+  the box being typed into would leave view, the opposite of FR124. The attempt's changes were
+  reverted; start from HEAD. The worker itself flagged this risk. Do not use scrollToEnd. The scroll
+  must target the focused box's own position (e.g. measure the box relative to the ScrollView
+  content — measureLayout / onLayout y + height — and scroll only as far as needed so the box's
+  bottom sits just above the keyboard top; or a native RN 0.86 scroll-responder API that scrolls a
+  given input to the keyboard, if one exists and works in Expo Go). Tests must pin that the scroll
+  targets the box, not the end of the content.
+
+Escalated: tier (Mid -> Top, attempt 4, opus)
