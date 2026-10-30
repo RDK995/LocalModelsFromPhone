@@ -25,7 +25,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import type { JobView, SignOffView } from "@shared/api";
 import { useLook } from "@/ui/useLook";
-import { StepLineText } from "@/ui/CheckStepsText";
+import { StepRow } from "@/ui/CheckStepsText";
 import { getToken } from "@/api/secureStoreToken";
 import { createAPIClient } from "@/api/expoFetchClient";
 import {
@@ -43,6 +43,7 @@ import {
   pendingLibraryStep,
   pendingPackage,
   pendingProposal,
+  proposalLineBoxes,
   reviewObjection,
   lockedCheckSentBackNote,
   sentBackNote,
@@ -540,11 +541,33 @@ export default function JobScreen() {
         {proposal !== null && (
           <View style={[styles.section, { borderTopColor: look.divider }]}>
             <Text style={[styles.heading, font, { color: look.text }]}>Check these scenarios</Text>
-            {proposal.lines.map((line, i) => (
-              <StepLineText key={i} line={line.text} look={look} style={[styles.line, font, { color: look.text }]}>
-                {line.isNew ? `  ${line.label}` : ""}
-              </StepLineText>
-            ))}
+            {proposal.lines.map((line, i) => {
+              const box = proposalLineBoxes(proposal.lines)[i]!;
+              const boxStyle = {
+                backgroundColor: look.surface,
+                paddingHorizontal: 12,
+                ...(box.first
+                  ? { borderTopLeftRadius: 10, borderTopRightRadius: 10, paddingTop: 12, marginTop: 8 }
+                  : { paddingTop: 4 }),
+                ...(box.last ? { borderBottomLeftRadius: 10, borderBottomRightRadius: 10, paddingBottom: 12 } : {}),
+              };
+              return box.kind === "scenario" ? (
+                <View key={i} style={boxStyle}>
+                  <Text style={[styles.line, font, { color: look.text, fontWeight: "700", marginTop: 0 }]}>
+                    {line.text}
+                  </Text>
+                </View>
+              ) : (
+                <StepRow
+                  key={i}
+                  line={line.text}
+                  isNew={line.isNew}
+                  look={look}
+                  style={boxStyle}
+                  textStyle={[styles.line, font, { marginTop: 0 }]}
+                />
+              );
+            })}
             {objection !== null && (
               <View>
                 <Text style={[styles.heading, font, { color: look.danger }]}>{objection.heading}</Text>

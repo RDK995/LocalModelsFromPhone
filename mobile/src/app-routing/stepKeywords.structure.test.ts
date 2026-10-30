@@ -28,11 +28,12 @@ describe("M63za-AC1: step words are coloured at every place steps show", () => {
     expect(s).toContain("<CheckText");
     expect(s).toContain("text={t}");
   });
-  it("M63za-AC1: job scenario approval lines use StepLineText and keep the new suffix", () => {
-    const s = after(job, "line.isNew ?");
-    expect(s).toContain("<StepLineText");
+  it("M63za-AC1: job scenario approval lines use StepRow and draw new as a NewBadge (FR129: new as a badge)", () => {
+    const s = after(job, "line.isNew");
+    expect(s).toContain("<StepRow");
     expect(s).toContain("line={line.text}");
-    expect(s).toContain("  ${line.label}");
+    expect(s).not.toContain("${line.label}");
+    expect(comp).toContain("<NewBadge");
   });
   it("M63za-AC1: both screens import the helpers", () => {
     expect(feature).toContain("@/ui/CheckStepsText");

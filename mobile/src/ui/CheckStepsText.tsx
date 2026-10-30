@@ -1,5 +1,5 @@
 import React from "react";
-import { Text, View, type StyleProp, type TextStyle } from "react-native";
+import { Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
 import type { Look } from "./look";
 import { checkLines, checkStepRow, stepKeywordColour, stepLineParts, type LineParts } from "./stepKeywords";
 
@@ -94,5 +94,55 @@ export function StepLineText({
       {parts(stepLineParts(line), look, 0)}
       {children}
     </Text>
+  );
+}
+
+/** A small "new" pill shown beside a step the job adds. */
+export function NewBadge({ look, style }: { look: Look; style?: StyleProp<TextStyle> }) {
+  return (
+    <Text
+      style={[
+        style,
+        {
+          fontSize: 11,
+          fontWeight: "700",
+          color: look.accent,
+          backgroundColor: `${look.accent}26`,
+          paddingHorizontal: 8,
+          borderRadius: 10,
+          overflow: "hidden",
+          marginLeft: 8,
+          alignSelf: "flex-start",
+        },
+      ]}
+    >
+      new
+    </Text>
+  );
+}
+
+/** One step as a row: the step word in its fixed coloured column, the text beside it, and a "new" badge when isNew. */
+export function StepRow({
+  line,
+  look,
+  style,
+  textStyle,
+  isNew,
+}: {
+  line: string;
+  look: Look;
+  style?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
+  isNew?: boolean;
+}) {
+  const row = checkStepRow(line, look);
+  return (
+    <View style={[{ flexDirection: "row" }, style]}>
+      <Text style={[textStyle, { width: STEP_WORD_COLUMN_WIDTH, color: row.colour ?? look.textBody }]}>
+        {row.word ?? ""}
+      </Text>
+      <Text style={[textStyle, { flex: 1, color: look.textBody, opacity: STEP_TEXT_OPACITY }]}>{row.text}</Text>
+      {isNew ? <NewBadge look={look} /> : null}
+    </View>
   );
 }

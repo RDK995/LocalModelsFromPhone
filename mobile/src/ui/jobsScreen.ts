@@ -251,6 +251,24 @@ export function pendingProposal(job: JobView): PendingProposal | null {
   return { n: p.n, lines: [...scenarios.map(heading), ...steps] };
 }
 
+export interface ProposalLineBox {
+  kind: "scenario" | "step";
+  first: boolean;
+  last: boolean;
+}
+
+const SCENARIO_HEADING = "Scenario: ";
+
+/** FR129: where each proposal line sits in its scenario's box (a box starts at the first line and at every scenario heading). */
+export function proposalLineBoxes(lines: PendingProposal["lines"]): ProposalLineBox[] {
+  const isHeading = (i: number) => lines[i]!.text.startsWith(SCENARIO_HEADING);
+  return lines.map((_, i) => ({
+    kind: isHeading(i) ? ("scenario" as const) : ("step" as const),
+    first: i === 0 || isHeading(i),
+    last: i === lines.length - 1 || isHeading(i + 1),
+  }));
+}
+
 export interface ReviewObjectionModel {
   heading: string;
   lines: string[];

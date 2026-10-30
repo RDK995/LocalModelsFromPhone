@@ -1,0 +1,11 @@
+COMMIT: 11185547280cf081ce5032162d4bdf10d42939eb
+COMMAND: cd mobile && bun test src/app-routing/jobCheckLayout.structure.test.ts src/ui/proposalLineBoxes.test.ts src/app-routing/stepKeywords.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/changeBoxPosition.structure.test.ts src/app-routing/jobQuestionFlow.structure.test.ts src/app-routing/checkBox.structure.test.ts src/app-routing/featureCheckLayout.structure.test.ts src/ui/jobsScreen.test.ts src/ui/checkBox.test.ts && bun run typecheck
+---
+bun test v1.4.0 (1381054db)
+
+ 135 pass
+ 0 fail
+ 943 expect() calls
+Ran 135 tests across 10 files. [34.00ms]
+$ tsc --noEmit
+EXIT_STATUS: 0

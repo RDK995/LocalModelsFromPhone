@@ -45907,10 +45907,10 @@
         "FR129"
       ],
       "traces": "FR129, FR66, FR69, FR125, AC127, AC128",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "11185547280cf081ce5032162d4bdf10d42939eb on m63zd-job-check-layout",
       "as_built": null,
       "criteria": [
         {
