@@ -2681,7 +2681,7 @@ Existing tests edited since M63zc's Baseline (all listed):
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3011,3 +3011,5 @@ c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone
   Attempts made: 1. Eighteenth BLOCKED (above): Mac READY after the T20 restart (.harness/evidence/M64/readiness-T20.md), step list T19 finished; the owner's phone session had not started. 2. On the plan screen the owner asked for a clearer check layout, chose Option A and "Before the phone test"; requirements AGREED 12540a84; M63zc and M63zd planned before M64.
   Remaining issue: build and review M63zc (check layout on plan approval and the feature screen, And purple, contrast test) and M63zd (the layout on a job's check approval and sign-off; then mobile typecheck and the full mobile suite, AC128). Then a read-only readiness re-check that also confirms the bundle host serves the FR129 code; FR129 is phone-only, so no server restart is expected, and any server or bundle-host restart is asked for first and done only with the owner's OK. Before the session, re-check the phone step list .harness/evidence/M64/step-list-T19.md (and the copy above) against the new layout: step word in its own coloured column, And in purple, each check in its own box with its name in bold, "CHECKS · n" labels, *new* as a badge instead of a trailing "new" (step 2 currently tells the owner to look for "— new" and lines ending in "  new"), and tick/cross lines on sign-off. Then the owner's phone session. In plain words: you asked for the checks to be easier to read before the phone test, so the phone test waits until that is built and checked; nothing else changes and nothing on the Mac needs restarting for it.
   Recommended decision: none needed now; the harness builds M63zc and M63zd, re-checks the Mac and the step list, and brings the phone session back to the owner. M64 stays BLOCKED until then.
+- OWNER DECISION 2026-11-03, answer verbatim to the question whether to lift the hold now that M63zc and M63zd are done and run the read-only Mac readiness re-check and the step-list re-check: "Yes, carry on (Recommended)".
+- 2026-11-03: the nineteenth BLOCKED is RESOLVED - its precondition is met: M63zc DONE (11185547) and M63zd DONE (96369215), both DONE in state.json and milestones.md. M64 lifted to IN_PROGRESS; branch m64-feature-live-phone fast-forwarded (--ff-only) fe96e0c1 -> 96369215. Next: archive M63zc detail (M64-T21), read-only Mac readiness re-check with no restart incl. the bundle host serving the FR129 check layout (M64-T22), phone step list re-check against the FR129 layout (M64-T23).
