@@ -2617,7 +2617,7 @@ Existing tests edited since M63zc's Baseline (all listed):
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2967,3 +2967,5 @@ c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone
   Attempts made: 1. T23 attempt 3 (Mid): step text right, 7 reference rows pointed at render sites (.harness/evidence/M64-T23-verifier.log). 2. T23 attempt 4 (Top): those fixed, step 0 rewritten, Tailscale line added; verifier FAIL on 2 rows - Given/When/Then/And colour lines in mobile/src/ui/stepKeywords.ts cited one line too low (:26-27.. should be :27-28, :29-30, :31-32, :33-34; confirmed by the orchestrator reading the file), and the 'Scenario: <name> — new' row missing mobile/src/ui/jobsScreen.ts:236. Saved unaccepted as .harness/evidence/M64-T23-attempt4.patch; step-list-T19.md at HEAD is the T19 version (old step 0).
   Remaining issue: the 2 line references (plus the optional 'Feature branch:' row, worktree.ts:52 -> featureFinish.ts:96), then the owner's phone session. In plain words: the new phone instructions are written and checked - what you would read and tap is right. Only two of the 'where this text comes from in the code' notes at the back point at the wrong line, one line off. The rules say after two failed tries at this, a person decides.
   Recommended decision: let the harness apply the saved version and fix those two line numbers as one small, separately checked job (minutes, no cost to you, nothing you read changes); then it hands you the phone session. Other option: skip the fix and use the saved version as it is - the instructions are correct, only two code references at the back are a line off.
+- OWNER DECISION 2026-11-03, answer verbatim to the twenty-first BLOCKED question on the M64-T23 step list (options offered: "Fix the two notes first (Recommended)" - apply the saved attempt-4 version and fix those line numbers as one small, separately checked job; "Use it as is"): "Fix the two notes first (Recommended)".
+- 2026-11-03: the twenty-first BLOCKED is RESOLVED by that answer; M64 back to IN_PROGRESS. Next: M64-T24 (Cheap, BOUNDED_LOW_RISK, packet .harness/tasks/M64-T24.md) applies .harness/evidence/M64-T23-attempt4.patch to .harness/evidence/M64/step-list-T19.md and corrects only the mis-cited Label sources references (stepKeywords.ts Given/When/Then/And lines -> :27-28, :29-30, :31-32, :33-34 and stepAnd use :34; "Scenario: <name> — new" row adds jobsScreen.ts:236; "Feature branch:" rows checked against featureFinish.ts:96). No step text change, no restart, nothing on the live Mac changed.
