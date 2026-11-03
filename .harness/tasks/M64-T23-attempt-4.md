@@ -1,0 +1,11 @@
+PREVIOUS ATTEMPT for M64-T23 (cumulative). Escalated: tier Top (attempt 4) after Mid attempt 3 failed verification.
+
+Attempt 3 (Mid, 2026-11-03): its edit is saved, unaccepted, as .harness/evidence/M64-T23-attempt3.patch (apply it first: `git apply .harness/evidence/M64-T23-attempt3.patch`). Verifier (.harness/evidence/M64-T23-verifier.log) confirmed the STEP TEXT matches source (check boxes, bold "Scenario: <name> — new" heading still rendered at jobsScreen.ts:236, step-word column, teal "new" badge CheckStepsText.tsx:101-122, purple And look.ts:110/:156, "CHECKS · <n>" feature/[id].tsx:386/:611, sign-off labels jobsScreen.ts:552-566, ✓/✕ :568-570) - keep it. It FAILED the literal Label sources criterion on these rows (cited line is a render site holding a variable, not the quoted text):
+1. "Try again (suggested)" cites feature/[id].tsx:546 (`{c.label}`); literal text is at mobile/src/ui/featureFinish.ts:48.
+2. "What should change?" cites feature/[id].tsx:495 (`placeholder={TRY_AGAIN_NOTE_LABEL}`); literal at featureFinish.ts:102.
+3. "job 1 of 4" cites feature/[id].tsx:589 (`{feature.progress}`); value built in server/src/jobs/featureJobs.ts (find the line).
+4. "Job <n>: <title> — <state>" / "Job 1: ... — Stuck" cite feature/[id].tsx:599 (`{r.label}`) and :177; template at featurePlan.ts:64 (find the exact file path).
+5. "Paused: ..." cites feature/[id].tsx:154 (`featureNotice(feature)`); "Red pause line" cites :180 (`pauseStepText(feature)`) - cite where the literal prefixes are built (e.g. featureScreen.ts).
+6. Row "new" badge sub-cites: colour look.accent is CheckStepsText.tsx:109 (not :110), fill `${look.accent}26` is :110 (not :111).
+Rule for every row: cite the file:line that holds the literal quoted text; a render site may be added as "rendered at", never alone. Then re-check EVERY row citing the six files (not a sample).
+ALSO step 0 (feature 4327e359, test-frontend-3) is out of date: readiness-T22 shows it is now running ("job 1 of 4"; owner tapped try again 2026-10-30T16:10:56Z and approved its plan 16:14:41Z; job c987393d-e855-4717-9ac3-35ed700f8f95 waiting_for_you). Rewrite step 0 per the owner's answer recorded in M64's follow-ups (the twentieth BLOCKED question), labels from source.

@@ -46073,7 +46073,7 @@
       "architecture": "C1, C2, C4, C5, C7, C8, C9, C16",
       "requirements": [],
       "traces": "AC105, FR100-FR109, FR111, FR112-FR114, FR115-FR118, FR119-FR120, FR121-FR128, FR129",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone",
@@ -46694,6 +46694,71 @@
               "commit": "64c54493"
             }
           ]
+        },
+        {
+          "id": "M64-T21",
+          "title": "archive M63zc detail",
+          "packet": ".harness/tasks/M64-T21.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of settled text, checkable by cmp and line counts"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "orchestrator cmp IDENTICAL (3015 -> 2951 lines)",
+              "commit": "fd148751"
+            }
+          ]
+        },
+        {
+          "id": "M64-T22",
+          "title": "read-only readiness re-check after M63zc-M63zd, no restart",
+          "packet": ".harness/tasks/M64-T22.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "read-only live-environment readiness across server, bundle host, iPhone, running work and one project folder; not settled by one command"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verdict": "NOT READY - iPhone offline at check time, 4327e359 running; server and bundle host fresh, no restart needed",
+              "verifier": "FAIL on its own overwrite of jobs-T22.json, features-T22.json, feature-a32f6a77-T22.json with its GET snapshots at 08:42:02Z; every readiness claim confirmed (.harness/evidence/M64-T22-verifier.log); accepted by orchestrator with that note",
+              "commit": "87183b9b"
+            }
+          ]
+        },
+        {
+          "id": "M64-T23",
+          "title": "phone step list re-check against the FR129 check layout",
+          "packet": ".harness/tasks/M64-T23.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "source-verified edit of a 179-line owner instruction list"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "FAIL",
+              "verifier": "FAIL (.harness/evidence/M64-T23-verifier.log): step text matches source; 7 Label sources rows cite render sites holding a variable, 1 row off by one",
+              "saved": ".harness/evidence/M64-T23-attempt3.patch (unaccepted, not applied)"
+            }
+          ],
+          "open": "next: Top/opus attempt 4 with .harness/tasks/M64-T23-attempt-4.md, after the owner answers the twentieth BLOCKED (step 0 rewrite)"
         }
       ],
       "reviews": [],
@@ -46761,7 +46826,8 @@
         "BLOCKED 2026-10-30, eighteenth time (Human Escalation Contract): Problem: the Mac is ready again and only the owner's phone session remains. Requirement/milestone affected: M64-AC2, then M64-AC3 (AC105 amended 2026-10-30). Attempts made: 1. Owner OK 'Restart it once (Recommended)'; M64-T20 one restart (pid 76503 -> 95088), readiness Verdict READY, verifier PASS. 2. M64-T19 step list finished and verifier-checked (.harness/evidence/M64/step-list-T19.md). Remaining issue: the owner's phone session from the new step list. Recommended decision: none needed - run the phone session when convenient, then tell the harness it is done (or where it stopped).",
         "BLOCKED 2026-10-30, nineteenth time, updated after planning (Human Escalation Contract): Problem: requirements commit 12540a84 (FR129, AC127-AC128, AC105 amended) makes the phone run wait until the new check layout is built and passes AC127-AC128, so the owner sees it during the run. Requirement/milestone affected: M64-AC1 (readiness now includes the bundle host serving the FR129 code), M64-AC2, M64-AC3; AC105 amended 2026-10-30 for FR129. Attempts made: 1. Eighteenth BLOCKED: Mac READY after the T20 restart, step list T19 finished; the owner's phone session had not started. 2. Owner chose the check layout Option A and 'Before the phone test'; requirements AGREED 12540a84; M63zc and M63zd planned before M64. Remaining issue: build and review M63zc and M63zd; then a read-only readiness re-check that also confirms the bundle host serves the FR129 code (FR129 is phone-only, so no server restart is expected; any server or bundle-host restart is asked for first and done only with the owner's OK); re-check the phone step list .harness/evidence/M64/step-list-T19.md against the new check layout (step-word column, purple And, check boxes, CHECKS · n labels, new as a badge, tick/cross sign-off lines) before the session; then the owner's phone session. Recommended decision: none needed now; the harness builds M63zc and M63zd, re-checks the Mac and the step list, and brings the phone session back to the owner. M64 stays BLOCKED until then.",
         "OWNER DECISION 2026-11-03, answer verbatim to the question whether to lift the hold now that M63zc and M63zd are done and run the read-only Mac readiness re-check and the step-list re-check: \"Yes, carry on (Recommended)\".",
-        "2026-11-03: the nineteenth BLOCKED is RESOLVED - its precondition is met: M63zc DONE (11185547) and M63zd DONE (96369215), both DONE in state.json and milestones.md. M64 lifted to IN_PROGRESS; branch m64-feature-live-phone fast-forwarded (--ff-only) fe96e0c1 -> 96369215. Next: archive M63zc detail (M64-T21), read-only Mac readiness re-check with no restart incl. the bundle host serving the FR129 check layout (M64-T22), phone step list re-check against the FR129 layout (M64-T23)."
+        "2026-11-03: the nineteenth BLOCKED is RESOLVED - its precondition is met: M63zc DONE (11185547) and M63zd DONE (96369215), both DONE in state.json and milestones.md. M64 lifted to IN_PROGRESS; branch m64-feature-live-phone fast-forwarded (--ff-only) fe96e0c1 -> 96369215. Next: archive M63zc detail (M64-T21), read-only Mac readiness re-check with no restart incl. the bundle host serving the FR129 check layout (M64-T22), phone step list re-check against the FR129 layout (M64-T23).",
+        "BLOCKED 2026-11-03, twentieth time (Human Escalation Contract):\n  Problem: the old stuck feature 4327e359 in test-frontend-3 is no longer stuck. On 2026-10-30 at 16:10Z its \"Try again\" was tapped and at 16:14Z its plan approved; it is now running (\"job 1 of 4\") and its job 1 c987393d waits for approval. M64-AC2 and step 0 of the step list expect it paused (check its three choices and the pop-up, then stop it), which can no longer be done as written. Also the iPhone was offline in Tailscale at the check (last seen 1m ago).\n  Requirement/milestone affected: M64-AC2 (step 0), then M64-AC3; M64-AC1 Mac half is READY (server fresh, bundle host serves FR129, no restart needed).\n  Attempts made: 1. M64-T22 read-only re-check (.harness/evidence/M64/readiness-T22.md, verifier confirmed): server and bundle host fresh, FR129 layout served, Sample code NONE; NOT READY only for the phone offline and 4327e359 running. 2. M64-T23 step list update for the new check layout: step text correct but source citations failed verification; saved as .harness/evidence/M64-T23-attempt3.patch, to be finished (Top, attempt 4) together with the step-0 rewrite once the owner answers.\n  Remaining issue: the owner's decision on 4327e359, then T23 attempt 4 (step list finished), then the owner's phone session. In plain words: the Mac is ready and nothing needs restarting. But the old stuck feature in your other test project is no longer stuck - on 30 October someone tapped \"Try again\" on it and approved its plan, so it has started again and its first job is waiting for you. The plan was to look at it while stuck and then stop it; that can't be done now. Your phone also looked asleep when checked - open Tailscale on it before the session.\n  Recommended decision: stop that old feature at the start of your phone session (one tap on \"Stop the feature\" on its screen), and count the stuck-screen check as already done because its \"Try again\" button was used. Other options: let it carry on and finish it too (a longer session, and it shares the Mac with the main test one job at a time), or leave it untouched (it sits waiting for you forever)."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
