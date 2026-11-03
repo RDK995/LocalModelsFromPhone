@@ -1,0 +1,22 @@
+# M64-T22 bundle check (GET only) 2026-11-03T08:40:36Z; bundle host: 	runs = 2 	pid = 39863  (T20: runs 2 pid 39863)
+last mobile commit 68a08fcd 2026-10-30T17:52:10Z
+manifest GET http://127.0.0.1:8081/ (expo-platform: ios) -> 200
+bundle GET -> 200 4213231 bytes (T20: 4204271)
+#6D28D9	occurrences=1
+#C4B5FD	occurrences=1
+PASSED	occurrences=2
+signoff-approve	occurrences=1
+job-signoff	occurrences=1
+feature-plan-job-	occurrences=2
+checks-label	occurrences=2
+feature-try-again-note	occurrences=1
+job-feature-link	occurrences=1
+feature-card-arrow-	occurrences=1
+CHECKS	occurrences=4
+CHECKS · 	occurrences=3
+REMOVED:
+"Checks:"	occurrences=0
+Checks:	occurrences=0
+Tap to show its	occurrences=0
+feature-card-open-	occurrences=0
+feature-progress-commentary	occurrences=0

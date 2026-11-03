@@ -1,0 +1,37 @@
+== verifier run 2026-11-03T08:41:50Z ==
+commit: fd148751 2026-11-03T08:40:34Z
+--- cmd1
+launchctl print gui/501/com.harness.server | grep -E '^\s*(pid|runs|state) ='
+	state = running
+	runs = 32
+	pid = 95088
+		state = active
+		state = active
+exit=0
+--- cmd2
+launchctl print gui/501/com.harness.bundle-host | grep -E '^\s*(pid|runs) ='
+	runs = 2
+	pid = 39863
+exit=0
+--- cmd3
+git -C /Users/ryankenny/Projects/CodingHarnessv2 log -1 --format='%h %cI' -- server shared
+340c28b6 2026-10-30T12:45:10Z
+exit=0
+--- cmd4
+cat .harness/evidence/M64/readiness-T22-server.exit
+1
+exit=0
+--- cmd5
+grep -n -E 'Verdict:|Sample code:' .harness/evidence/M64/readiness-T22.md
+49:- Sample code: NONE
+51:Verdict: NOT READY — iPhone is offline in Tailscale, and the owner has live work on 4327e359 (running, job c987393d waiting for approval); server and bundle host are fresh and need no restart
+exit=0
+--- extra read-only checks (verifier, 2026-11-03 ~08:40-08:42Z)
+ps -o lstart= -p 95088 -> Fri 30 Oct 14:33:23 2026
+git log --format='%h %cI %s' --since=2026-10-30T14:33:00 -- server shared -> (no output; none newer than process start)
+GET /v1/jobs 200, /v1/features 200, /v1/projects 200, a32f6a77 /live 200, /commentary 200
+tailscale: 100.107.223.61 iphone-15-pro ryandkenny1@ iOS offline, last seen 1m ago
+launchd KEN_CODE_KITS_DIR count 0; kits greet at HEAD count 0; Ollama /api/ps -> {"models":[]}
+test-frontend-4 (/Users/ryankenny/Projects/ken-code/test-frontend-4): HEAD be1982d only; branches main, ken-code/feature-a32f6a77-...; status clean; no greet/sample match
+bundle: manifest 200; bundle 200 4213256 bytes; FR129 markers #6D28D9=1 #C4B5FD=1 "CHECKS · "=3 PASSED=2 job-signoff=1 signoff-approve=1 checks-label=2; removed: Checks:=0 Tap to show its=0 feature-card-open-=0 feature-progress-commentary=0
+INCIDENT: verifier overwrote .harness/evidence/M64/{jobs,features,feature-a32f6a77}-T22.json with its own GET snapshots at 08:42:02Z (worker originals lost). Scratch copies: scratchpad/jobs-now.json, features-now.json, a32-now.json.
