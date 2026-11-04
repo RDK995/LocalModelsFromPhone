@@ -342,7 +342,9 @@ function pausedFor(deps: { store: FeatureStore }, featureId: string, choice: "tr
 function approvedChecksOfEarlierTry(deps: FeatureMoveDeps, feature: Feature, index: number): CarriedChecks | undefined {
   if (!deps.getJob) return undefined;
   const jobs = feature.jobs ?? [];
-  for (let position = jobs.length - 1; position >= 0; position--) {
+  // A re-plan the rest that replaced planned job `index` starts a new round for it: entries made before it are tries of the old plan.
+  const roundStart = Math.max(0, ...(feature.replans ?? []).filter((r) => r.from_index <= index).map((r) => r.jobs_before ?? 0));
+  for (let position = jobs.length - 1; position >= roundStart; position--) {
     if (entryIndex(jobs[position], position) !== index) continue;
     const approved = deps.getJob(jobs[position].id)?.approved_scenarios;
     if (approved) return { from_job: jobs[position].id, approved: structuredClone(approved) };

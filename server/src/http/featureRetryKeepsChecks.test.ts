@@ -425,4 +425,60 @@ describe("a retry keeps the approved checks (M63zg-T1, FR132)", () => {
     expect(made.events.some((e: any) => e.kind === "checks_carried")).toBe(false);
     expect(replies).toEqual([]);
   }, 600000);
+
+  /** M63zg-C1: re-plan the rest from the paused job 1; returns the replanned job's id once it waits for the owner's approval of fresh checks. */
+  async function replanFromPaused(id: string, n: number): Promise<string> {
+    const count = ((await feature(id)).jobs ?? []).length;
+    replies = [REPLAN_LIST, replanChecks(n)];
+    expect((await post(`/v1/features/${id}/replan`)).status).toBe(200);
+    await waitFor(`/v1/features/${id}`, (x) => x.state === "waiting_for_plan_approval", "waiting_for_plan_approval");
+    replies = [rw("Rewritten new job 1"), NO_QUESTIONS, JSON.stringify({ feature: "Greeting", scenarios: [freshCheck(n)] })];
+    expect((await post(`/v1/features/${id}/plan/approve`)).status).toBe(200);
+    const f = await waitFor(`/v1/features/${id}`, (x) => (x.jobs ?? []).length === count + 1, "the replanned job listed");
+    const newId = f.jobs[count].id as string;
+    await waitFor(`/v1/jobs/${newId}`, (j) => j.state === "waiting_for_you" && j.waiting_for === "approval", "waiting for approval");
+    return newId;
+  }
+
+  it("M63zg-C1: a try again of a replanned job that had no approved checks of its own does not carry the checks of the pre-replan job", async () => {
+    const { id, jobId } = await featureWithJob(2, 87);
+    await approveThenPause(id, jobId);
+    const approved = (await job(jobId)).approved_scenarios;
+    expect(approved).toBeTruthy();
+
+    // re-plan the rest from job 1; the replanned job is cancelled while it waits for its checks to be approved
+    const newId = await replanFromPaused(id, 87);
+    await pauseAtJob(id, newId);
+
+    // the new try proposes fresh checks and waits for approval, carrying nothing from the pre-replan job
+    const tried = await tryAgainJob(id, undefined, 87);
+    const remade = await job(tried.jobId);
+    expect(remade.state).toBe("waiting_for_you");
+    expect(remade.waiting_for).toBe("approval");
+    expect(remade.approved_scenarios ?? null).toBeNull();
+    expect(remade.approved_scenarios).not.toEqual(approved);
+    expect(remade.carried_checks).toBeUndefined();
+    expect(remade.proposals.length).toBe(1);
+    expect(remade.events.some((e: any) => e.kind === "checks_carried")).toBe(false);
+  }, 600000);
+
+  it("M63zg-C1: a try again after a re-plan still carries the checks the replanned job itself had approved", async () => {
+    const { id, jobId } = await featureWithJob(2, 88);
+    await approveThenPause(id, jobId);
+    const before = (await job(jobId)).approved_scenarios;
+
+    const newId = await replanFromPaused(id, 88);
+    await approveThenPause(id, newId);
+    const own = (await job(newId)).approved_scenarios;
+    expect(own).toBeTruthy();
+    expect(own).not.toEqual(before);
+
+    const tried = await tryAgainCarried(id, undefined);
+    const remade = await job(tried.jobId);
+    expect(remade.approved_scenarios).toEqual(own);
+    expect(remade.proposals).toEqual([]);
+    expect(remade.events.some((e: any) => e.kind === "checks_carried" && String(e.detail).includes(newId))).toBe(true);
+    // leave no queued job behind for a later test's run-queue
+    expect((await post(`/v1/jobs/${tried.jobId}/cancel`)).status).toBe(200);
+  }, 600000);
 });

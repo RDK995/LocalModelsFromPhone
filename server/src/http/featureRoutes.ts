@@ -417,7 +417,7 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
           }
           const replans = [
             ...(feature.replans ?? []),
-            { from_index: replan.from_index, replaced: feature.plan.jobs.slice(replan.from_index - 1), with: replan.proposed, ...(checksChange ?? {}), approved_at: new Date().toISOString() },
+            { from_index: replan.from_index, replaced: feature.plan.jobs.slice(replan.from_index - 1), with: replan.proposed, ...(checksChange ?? {}), approved_at: new Date().toISOString(), jobs_before: (feature.jobs ?? []).length },
           ];
           const going = store.update(feature.id, {
             state: "running",

@@ -166,6 +166,8 @@ export interface Feature {
     checks_replaced?: Proposal["scenarios"];
     checks_with?: Proposal["scenarios"];
     approved_at: string;
+    /** FR132: how many entries `jobs` held when the re-plan was approved; entries at or after this position are of the new plan round. */
+    jobs_before?: number;
   }>;
   /** FR104: the 1-based number of the job the feature is on. */
   current_job?: number;
