@@ -210,13 +210,18 @@ function mislabelSigns(failures: readonly GateFailure[]): Array<{ scenario: stri
   );
 }
 
+/** FR67 / FR132: the job's mislabel send-back notes in order: the one recorded on a carried try (no approved proposal to mark) comes first, as it precedes every proposal's. */
+function mislabelSendBacks(job: Job): Array<MislabelSendBack & { at: string }> {
+  return [...(job.carried_checks_mislabel_sent_back ? [job.carried_checks_mislabel_sent_back] : []), ...job.proposals.flatMap((p) => (p.checks_sent_back ? [p.checks_sent_back] : []))];
+}
+
 /**
  * FR67 (amended 2026-10-22): the scenario names the red gate has settled as "keeps working" - every *new* scenario that passed
  * before the work in a send-back of this job. Derived from the persisted send-back notes, so it survives a save and load.
  */
 function settledKeepsWorking(job: Job): Set<string> {
   return new Set(
-    job.proposals.flatMap((p) => (p.checks_sent_back?.reasons ?? []).filter((r) => r.sign === "new_passed").map((r) => r.scenario))
+    mislabelSendBacks(job).flatMap((n) => n.reasons.filter((r) => r.sign === "new_passed").map((r) => r.scenario))
   );
 }
 
@@ -279,7 +284,7 @@ function fixRoundBase(job: Job): string | null {
 
 /** FR67 / FR71 (amended 2026-10-23): send-backs used by the job, of both kinds; they share MAX_MISLABEL_SEND_BACKS. */
 function sendBacksUsed(job: Job): number {
-  return job.proposals.filter((p) => p.checks_sent_back).length + (job.locked_check_send_backs?.length ?? 0);
+  return mislabelSendBacks(job).length + (job.locked_check_send_backs?.length ?? 0);
 }
 
 /** FR131: the plain-words note an owner sees on a proposal offered while the untestable send-back is open. */
@@ -2120,6 +2125,8 @@ export class JobService {
     }
     job.worktree = null;
     if (approved) approved.checks_sent_back = { at, ...note };
+    // FR132: checks carried from an earlier try were approved without a proposal of this job; the send-back is recorded on the job.
+    else job.carried_checks_mislabel_sent_back = { at, ...note };
     job.approved_scenarios = null;
     job.state = "clarifying";
     job.stage = null;
@@ -3605,7 +3612,7 @@ export class JobService {
           }
           const n = job.proposals.length + 1;
           // FR67: the first proposal after a mislabel send-back is offered with the sent-back note.
-          const sentBack = job.proposals[job.proposals.length - 1]?.checks_sent_back;
+          const sentBack = job.proposals[job.proposals.length - 1]?.checks_sent_back ?? (job.proposals.length === 0 ? job.carried_checks_mislabel_sent_back : undefined);
           job.proposals.push({
             n,
             at,
@@ -3867,7 +3874,7 @@ export class JobService {
     parts.push(`The proposal to review (each scenario shows its label, "(new)" or "(keeps working)"; a step marked "(new)" is a step that does not exist yet):\n${proposalText}`);
     parts.push(library.length > 0 ? `The project's existing step library:\n${library.map((phrase) => `- "${phrase}"`).join("\n")}` : "The project's existing step library is empty.");
     // FR78 (A) (amended 2026-10-22): after a send-back the review is given the sent-back note and the labels the red gate has settled.
-    const sentBack = job.proposals.flatMap((p) => (p.checks_sent_back ? [p.checks_sent_back] : []));
+    const sentBack = mislabelSendBacks(job);
     if (sentBack.length > 0) {
       const settled = [...settledKeepsWorking(job)];
       parts.push(
@@ -3931,6 +3938,14 @@ export class JobService {
           ]
         : []
     );
+    // FR132: the same for checks carried from an earlier try, which have no proposal of this job to carry the note.
+    const carriedBack = job.carried_checks_mislabel_sent_back;
+    if (carriedBack) {
+      sentBack.unshift(
+        `The carried checks were approved, but they were sent back because a scenario's label did not match what the red gate saw:\n` +
+          `${carriedBack.reasons.map((r) => `- ${r.reason}`).join("\n")}\nThe trimmed red-gate output:\n${carriedBack.output}`
+      );
+    }
     if (untestable) {
       parts.push(
         untestable.n === 0

@@ -329,6 +329,12 @@ export interface Job {
    * `untestable_sent_back`, it opens the send-back (the feature checks are rewritable) and counts as the job's one send-back.
    */
   carried_checks_sent_back?: { at: string; reasons: string[]; feature_checks?: ProposedScenario[] };
+  /**
+   * FR132 / FR67: on a job whose checks were carried from an earlier try: the mislabel send-back (a scenario showed the same mislabel
+   * sign on two red-gate runs in a row) recorded here because there is no approved proposal of its own to mark. It is what a proposal's
+   * `checks_sent_back` is for an approved try: it counts toward MAX_MISLABEL_SEND_BACKS and feeds the next proposal and its review.
+   */
+  carried_checks_mislabel_sent_back?: MislabelSendBack & { at: string };
   /** FR118: "red_green" on a job made under the red/green rule; absent on jobs made before it (old rule). */
   task_rule?: "red_green";
   /** FR118: each stage's result for red/green tasks, oldest first (`task` is the 0-based plan index, `attempt` the FR71 attempt); absent on older records and on old-rule jobs. */
