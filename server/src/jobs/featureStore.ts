@@ -130,6 +130,8 @@ export interface Feature {
     /** FR106: the 1-based plan job number; entries without it are at position + 1. */
     index?: number;
     ended_at?: string;
+    /** FR133: in plain words, why this try stopped (stuck, not agreed or thrown away); not set on an approved job. */
+    stopped_reason?: string;
   }[];
   /**
    * FR108: every job made with the feature model's rewrite: planned and rewritten request and handoff note, with the time.

@@ -46791,7 +46791,8 @@
               "evidence": ".harness/evidence/M63zh-T1-verifier.log"
             }
           ],
-          "status": "PENDING_T1b"
+          "status": "ACCEPTED",
+          "accepted_with": "M63zh-T1b (missing tests), joint verifier .harness/evidence/M63zh-T1-T1b-verifier.log exit 0 25/0 + typecheck 0"
         },
         {
           "id": "M63zh-T1b",
@@ -46802,8 +46803,26 @@
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "tests from stated assertions over M63zh-T1's code, plus an export keyword"
           },
-          "attempts": [],
-          "status": "IN_PROGRESS"
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "FAIL",
+              "detail": "CONTINUE once, then BLOCKED: AC1 export + AC2 5 unit tests pass; AC3 approved-entry HTTP test fails (job stuck at scenario proposal in the rewrite-on server setup); moveOnFromApprovedJob fallback cannot set outcome approved",
+              "evidence": ".harness/evidence/M63zh-T1b-worker.log"
+            },
+            {
+              "n": 2,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "AC3 moved to new featureApprovedNoStoppedReason.test.ts with its own non-rewrite server; joint T1+T1b verifier exit 0, 25/0 across 5 files + server typecheck 0; files allowed; Tests Weakened NO; every T1 criterion asserted (stuck HTTP test does not pin which stuck cause; words pinned by unit tests)",
+              "evidence": ".harness/evidence/M63zh-T1-T1b-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "continuations": 1
         },
         {
           "id": "M63zh-T2",
@@ -46846,6 +46865,18 @@
             }
           ],
           "status": "ACCEPTED"
+        },
+        {
+          "id": "M63zh-T4",
+          "packet": ".harness/tasks/M63zh-T4.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run fixed typecheck and full-suite commands in foreground groups and record counts; no source change"
+          },
+          "attempts": [],
+          "status": "IN_PROGRESS"
         }
       ],
       "reviews": [],

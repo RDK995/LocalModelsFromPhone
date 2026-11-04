@@ -1,0 +1,10 @@
+COMMIT: cbfe0a4e5fc198e6cc973e9dee920e3af6dcda00
+COMMAND: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/featureTriesStoppedReason.test.ts src/http/featureRetryKeepsChecks.test.ts src/http/featureRetrySkip.test.ts src/jobs/featureStoppedWords.test.ts src/http/featureApprovedNoStoppedReason.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 25 pass
+ 0 fail
+ 289 expect() calls
+Ran 25 tests across 5 files. [59.49s]
+$ tsc --noEmit
+EXIT_STATUS: 0

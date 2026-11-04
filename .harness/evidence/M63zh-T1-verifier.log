@@ -1,0 +1,12 @@
+commit: 069c0bc3af88d7e7e34a54049ac50396940da8aa
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/featureTriesStoppedReason.test.ts src/http/featureRetryKeepsChecks.test.ts src/http/featureRetrySkip.test.ts && bun run typecheck
+started: Wed  4 Nov 2026 21:40:30 GMT
+bun test v1.4.0 (1381054db)
+
+ 18 pass
+ 0 fail
+ 270 expect() calls
+Ran 18 tests across 3 files. [54.15s]
+$ tsc --noEmit
+EXIT_STATUS=0
+finished: Wed  4 Nov 2026 21:41:27 GMT

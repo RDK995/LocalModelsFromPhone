@@ -243,8 +243,20 @@ export async function moveOnFromApprovedJob(deps: FeatureApprovalDeps, featureId
   }
 }
 
+type EndedOutcome = "stuck" | "not_agreed" | "thrown_away";
+
+/** FR106 / FR133: the plain words of why a job stopped, without the job head: starts with a capital, ends with a full stop. */
+export function stoppedWords(job: Job, outcome: EndedOutcome): string {
+  if (outcome === "stuck") {
+    const reason = job.stuck?.reason ?? "it could not finish";
+    return `Stuck: ${reason}${reason.endsWith(".") ? "" : "."}`;
+  }
+  if (outcome === "not_agreed") return "Not agreed: 3 proposals were rejected.";
+  return "Thrown away.";
+}
+
 /** FR106: the plain words of why a job paused the feature. */
-function pauseWords(index: number, title: string, job: Job, outcome: "stuck" | "not_agreed" | "thrown_away"): string {
+function pauseWords(index: number, title: string, job: Job, outcome: EndedOutcome): string {
   const head = `Job ${index} (${title})`;
   if (outcome === "stuck") return `${head} is stuck: ${job.stuck?.reason ?? "it could not finish"}`;
   if (outcome === "not_agreed") return `${head} was not agreed: 3 proposals were rejected.`;
@@ -270,7 +282,7 @@ export async function onFeatureJobEnded(deps: { store: FeatureStore }, job: Job)
     const index = entryIndex(entry, position);
     const isCurrent = currentJobId(feature) === job.id;
     const patch: Partial<Feature> = {
-      jobs: jobs.map((j, i) => (i === position ? { ...j, outcome, ended_at: new Date().toISOString() } : j)),
+      jobs: jobs.map((j, i) => (i === position ? { ...j, outcome, ended_at: new Date().toISOString(), stopped_reason: stoppedWords(job, outcome) } : j)),
     };
     if (feature.state === "running" && isCurrent && feature.plan && !feature.plan.too_big) {
       Object.assign(patch, {
