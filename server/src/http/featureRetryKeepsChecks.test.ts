@@ -233,6 +233,19 @@ async function tryAgainCarried(id: string, body: unknown, index = 1): Promise<{ 
   return { jobId, calls };
 }
 
+/** M63zg-T2: a question the carried try asks (FR66); the owner's answer is the first option. */
+const ASK_ONE = JSON.stringify({ questions: [{ text: "How loud?", options: [{ label: "Very loud", suggested: true }, { label: "Quiet", suggested: false }] }] });
+/** M63zg-T2: a fresh check for a re-planned job 1, named apart from the approved checks so it cannot be mistaken for them. */
+const freshCheck = (n: number) => ({
+  name: "Shout freshly at Ann",
+  label: "new",
+  given: [{ phrase: "the name {string}", args: ["Ann"] }],
+  when: [{ phrase: "I greet them", args: [] }],
+  then: [{ new_step: `the fresh greeting number ${n} reads "HELLO, ANN!"` }],
+});
+const REPLAN_LIST = JSON.stringify({ jobs: [{ title: "Redone job 1", request: "Do the redone change 1", builds_on: [] }] });
+const replanChecks = (n: number) => JSON.stringify({ feature: "Shout option", scenarios: [{ ...freshCheck(n), job: 1 }] });
+
 describe("a retry keeps the approved checks (M63zg-T1, FR132)", () => {
   it("setup: a ready project that is a git repo", async () => {
     writeFileSync(configFile, JSON.stringify({ projects_root: join(base, "root"), projects: [] }));
@@ -351,5 +364,65 @@ describe("a retry keeps the approved checks (M63zg-T1, FR132)", () => {
     expect(remade.waiting_for).toBe("approval");
     expect(remade.approved_scenarios).toBe(null);
     expect(remade.proposals.length).toBe(1);
+  }, 600000);
+
+  it("M63zg-AC2: a carried new try is rewritten and asks its questions first; once answered it is queued with the carried checks and makes no proposal", async () => {
+    const { id, jobId } = await featureWithJob(2, 85);
+    await approveThenPause(id, jobId);
+    const approved = (await job(jobId)).approved_scenarios;
+    expect(approved).toBeTruthy();
+
+    const count = ((await feature(id)).jobs ?? []).length;
+    const from = chats().length;
+    replies = [rw("Rewritten job 1 again"), ASK_ONE];
+    expect((await post(`/v1/features/${id}/try-again`, undefined)).status).toBe(200);
+    const f = await waitFor(`/v1/features/${id}`, (x) => (x.jobs ?? []).length === count + 1, "the remade job listed");
+    const newId = f.jobs[count].id as string;
+
+    // the questions come before anything else: the job waits for the owner's answers, with no proposal yet
+    const asking = await waitFor(`/v1/jobs/${newId}`, (j) => j.state === "waiting_for_you" && j.waiting_for === "answers", "waiting for answers");
+    expect(asking.proposals).toEqual([]);
+    expect(replies).toEqual([]);
+    const asked = chats().slice(from);
+    expect(asked.length).toBe(2);
+    expect(isRewrite(asked[0])).toBe(true);
+
+    // once answered, no proposal is made: the job is queued with the carried checks exactly
+    expect((await post(`/v1/jobs/${newId}/answers`, { answers: [{ question: 0, option: 0 }] })).status).toBe(200);
+    const queued = await waitFor(`/v1/jobs/${newId}`, (j) => j.state === "queued", "queued without a proposal");
+    expect(queued.approved_scenarios).toEqual(approved);
+    expect(queued.proposals).toEqual([]);
+    expect(queued.waiting_for).toBe(null);
+    expect(queued.request).toBe("Rewritten job 1 again");
+    expect(queued.events.some((e: any) => e.kind === "checks_carried")).toBe(true);
+    expect(chats().slice(from).length).toBe(2);
+    // leave no queued job behind for a later test's run-queue
+    expect((await post(`/v1/jobs/${newId}/cancel`)).status).toBe(200);
+  }, 600000);
+
+  it("M63zg-AC3: re-plan the rest on a paused job with approved checks makes a fresh proposal for its new job and carries no checks", async () => {
+    const { id, jobId } = await featureWithJob(2, 86);
+    await approveThenPause(id, jobId);
+    const approved = (await job(jobId)).approved_scenarios;
+    expect(approved).toBeTruthy();
+
+    const count = ((await feature(id)).jobs ?? []).length;
+    replies = [REPLAN_LIST, replanChecks(86)];
+    expect((await post(`/v1/features/${id}/replan`)).status).toBe(200);
+    await waitFor(`/v1/features/${id}`, (x) => x.state === "waiting_for_plan_approval", "waiting_for_plan_approval");
+    replies = [rw("Rewritten new job 1"), NO_QUESTIONS, JSON.stringify({ feature: "Greeting", scenarios: [freshCheck(86)] })];
+    expect((await post(`/v1/features/${id}/plan/approve`)).status).toBe(200);
+    const f = await waitFor(`/v1/features/${id}`, (x) => (x.jobs ?? []).length === count + 1, "the replanned job listed");
+    const newId = f.jobs[count].id as string;
+
+    // the replanned job proposes fresh checks and waits for the owner's approval; it carries nothing from the earlier job
+    const made = await waitFor(`/v1/jobs/${newId}`, (j) => j.state === "waiting_for_you" && j.waiting_for === "approval", "waiting for approval");
+    expect(made.id).not.toBe(jobId);
+    expect(made.approved_scenarios ?? null).toBeNull();
+    expect(made.carried_checks).toBeUndefined();
+    expect(made.proposals.length).toBe(1);
+    expect(made.request).toBe("Rewritten new job 1");
+    expect(made.events.some((e: any) => e.kind === "checks_carried")).toBe(false);
+    expect(replies).toEqual([]);
   }, 600000);
 });

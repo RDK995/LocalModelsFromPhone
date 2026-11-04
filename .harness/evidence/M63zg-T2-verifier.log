@@ -1,0 +1,10 @@
+commit: ea1eab163a9e0d84e2ff166aa46960c61d5fc1e5
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck && bun test src/http/featureRetryKeepsChecks.test.ts src/http/featureReplan.test.ts
+$ tsc --noEmit
+bun test v1.4.0 (1381054db)
+
+ 12 pass
+ 0 fail
+ 226 expect() calls
+Ran 12 tests across 2 files. [53.08s]
+exit status: 0
