@@ -46875,14 +46875,28 @@
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "run fixed typecheck and full-suite commands in foreground groups and record counts; no source change"
           },
-          "attempts": [],
-          "status": "IN_PROGRESS"
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "CONTINUE",
+              "detail": "turn budget; typecheck 0; G1 286/0, G2a 138/1, G2b 116/11+1 error, G3a 132/0, G3b1 99/3; remaining G3b2, http chunk d, other 64 files, mobile",
+              "evidence": ".harness/evidence/M63zh-T4-server-G2b.log",
+              "handoff": ".harness/tasks/M63zh-T4.md.handoff.md"
+            }
+          ],
+          "status": "IN_PROGRESS",
+          "continuations": 1
         }
       ],
       "reviews": [],
       "findings": [],
       "validation": [],
-      "follow_ups": [],
+      "follow_ups": [
+        "featureTriesStoppedReason stuck test does not pin which stuck cause occurred; words pinned by featureStoppedWords.test.ts",
+        "Architecture deviation D-M63zh-1 recorded (Material: no)"
+      ],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-11-04 after requirements commit 3680f863 (FR130-FR133, AC129-AC131, AC105 amended: the M64 phone run is redone after AC129-AC131 pass, by re-plan the rest on a32f6a77) on the owner's decision 2026-11-04 \"Yes, build the fixes (Recommended)\"; inserted before M64 after M63zd (suffixed, not renumbered). Order M63ze (server + phone: a job whose 4 step-definition attempts all fail has its checks sent back once for a rewrite with a note the owner sees and approves, then a fresh 4 attempts; a rewritten feature check replaces the feature's saved check; FR131, AC129 part) -> M63zf (server: the provable-check rule in every checks-writing request including the send-back, the scenario review turning down checks that need a server, browser, network or person, and a copied feature check it fails going straight to M63ze's send-back; FR130, AC129 rest) -> M63zg (server: try again carries the most recently approved checks of an earlier try by code, no proposal, no approval wait, fresh 4 attempts and send-back; FR132, AC130 server part) -> M63zh (phone, with any server field it needs: each planned job shown once as its latest try, 'n earlier tries' tucked away, earlier-try banner and link, counts over latest tries; FR133, AC130 rest; then the batch's server and mobile typecheck and full suites, AC131) -> M64 (readiness re-check with the server restart AC105 says this needs, asked for with the owner's OK; step list rewritten for re-plan the rest; then the owner's phone session). The send-back comes first because it is the safety net for the failure the owner saw (job 1 stuck twice at its step definitions) and the lifecycle change most likely to be wrong; the rule then feeds it, the retry then relies on both (a fresh send-back per try), and the phone change closes the batch with the full suites, as M63zd did.",
       "plan": null,

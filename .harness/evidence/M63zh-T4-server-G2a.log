@@ -1,0 +1,50 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureStream.test.ts:
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":441,"prompt_eval_duration":441000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":1,"wall_ms":23,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":17,"outcome":"ok"}
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":2,"wall_ms":0,"load_duration":0,"prompt_eval_count":108,"prompt_eval_duration":108000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":3,"wall_ms":0,"load_duration":0,"prompt_eval_count":108,"prompt_eval_duration":108000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":1,"wall_ms":25,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":17,"outcome":"ok"}
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":2,"wall_ms":23,"load_duration":0,"prompt_eval_count":108,"prompt_eval_duration":108000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":17,"outcome":"ok"}
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":3,"wall_ms":24,"load_duration":0,"prompt_eval_count":108,"prompt_eval_duration":108000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":17,"outcome":"ok"}
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":1,"wall_ms":2,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+162 |       const stream = new ReadableStream({
+163 |         async start(controller) {
+164 |           controller.enqueue(line({ model: body.model, message: { role: "assistant", content: "", thinking: "Hmm, " }, done: false }));
+165 |           controller.enqueue(line({ model: body.model, message: { role: "assistant", content: REPLY.slice(0, 20), thinking: "let me see." }, done: false }));
+166 |           await broken;
+167 |           controller.error(new Error("connection lost mid-stream"));
+                                     ^
+error: connection lost mid-stream
+      at start (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureStream.test.ts:167:32)
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":1,"wall_ms":10,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":16,"outcome":"error"}
+
+src/http/jobs.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+src/http/jobActionsServed.test.ts:
+200 |     await waitUntil(job.id, (j) => j.state === "waiting_for_you" && j.waiting_for === "approval", "approval");
+201 |     replies.push(pendingSteps, noAssertionSteps, wontCompileSteps);
+202 |     expect((await post(`/v1/jobs/${job.id}/approve`)).status).toBe(200);
+203 |     const stuck = await waitUntil(job.id, (j) => j.state === "stuck", "stuck at the red gate");
+204 |     expect(stuck.frozen_checks).toBeNull();
+205 |     expect(stuck.worktree).not.toBeNull();
+                                     ^
+error: expect(received).not.toBeNull()
+
+Received: null
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobActionsServed.test.ts:205:32)
+(fail) served job actions (FR127) > a stuck job with a work space but no frozen checks offers throw away but not send back [5142.50ms]
+
+ 138 pass
+ 1 fail
+ 1776 expect() calls
+Ran 139 tests across 24 files. [296.04s]
