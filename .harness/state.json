@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zf",
+  "current_milestone": "M63zg",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -46497,10 +46497,10 @@
         "FR132"
       ],
       "traces": "FR132, FR105, FR106, FR116, FR128, FR66, FR67, FR125, FR131, AC130, AC131",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "4bbf65edf9358410febd661f83e0c880df0d306d on m63zg-retry-keeps-checks",
       "as_built": null,
       "criteria": [
         {
@@ -46522,7 +46522,40 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63zg-T1",
+          "packet": ".harness/tasks/M63zg-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "threads one carry-over value through the try-again path and adds one lifecycle branch at the scenario-proposal entry; clear test oracle"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "FAIL",
+              "detail": "tests exit 0 (25/0) but no assertion shows the fresh 4 step-definition attempts; M60-AC2 test name stale; work uncommitted in tree",
+              "evidence": ".harness/evidence/M63zg-T1-verifier.log"
+            }
+          ],
+          "status": "RETRY_PENDING",
+          "next": "attempt 4 Top (opus) with the packet's Previous Attempt block"
+        },
+        {
+          "id": "M63zg-T2",
+          "status": "NOT_STARTED",
+          "plan": "Cheap: tests for M63zg-AC2 (request still rewritten FR105, questions still asked FR66 on a carried try; no-earlier-approval case already in featureRetryKeepsChecks.test.ts) and M63zg-AC3 (re-plan the rest still proposes fresh checks for the replanned job with the same plan index rather than carrying)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "regression tests from stated assertions over existing behaviour"
+          }
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
