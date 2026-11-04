@@ -2640,7 +2640,7 @@ Existing tests edited (owner OK 2026-11-04 "Yes, update them (Recommended)", AC1
 
 ## M63zg — Try again on a feature job keeps the checks the owner already approved on an earlier try, without asking again
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2654,11 +2654,13 @@ C4, C7, C16
 
 ### As-Built
 
+- .harness/as-built/M63zg.md — RECORDED: 9 of 15 files attributed, C4 C16 observed, 6 edges, 2 claim mismatches (C7 no file changed; C16 has no Components entry, defined only in D-M36-1)
+
 ### Acceptance Criteria
 
-- [ ] **M63zg-AC1**: Server tests through POST /v1/features/{id}/try-again show that the new try of a planned job whose earlier try had owner-approved checks (FR66 or FR131's rewrite) carries the most recently approved set exactly, with their labels, makes no scenario proposal, does not wait for the owner's check approval, and starts its step definitions with a fresh 4 attempts and a fresh FR131 send-back - both with and without a try-again note, the note not reopening the checks (FR132, AC130).
-- [ ] **M63zg-AC2**: Server tests show the new try's request is still rewritten (FR105) and it may still ask its questions (FR66), and that when no earlier try had approved checks the new try proposes as FR66 and FR125 say (FR132, AC130).
-- [ ] **M63zg-AC3**: Server tests show re-plan the rest (FR106) still rewrites the checks of the jobs it replans rather than carrying an earlier try's approved checks (FR132, AC130).
+- [x] **M63zg-AC1**: Server tests through POST /v1/features/{id}/try-again show that the new try of a planned job whose earlier try had owner-approved checks (FR66 or FR131's rewrite) carries the most recently approved set exactly, with their labels, makes no scenario proposal, does not wait for the owner's check approval, and starts its step definitions with a fresh 4 attempts and a fresh FR131 send-back - both with and without a try-again note, the note not reopening the checks (FR132, AC130).
+- [x] **M63zg-AC2**: Server tests show the new try's request is still rewritten (FR105) and it may still ask its questions (FR66), and that when no earlier try had approved checks the new try proposes as FR66 and FR125 say (FR132, AC130).
+- [x] **M63zg-AC3**: Server tests show re-plan the rest (FR106) still rewrites the checks of the jobs it replans rather than carrying an earlier try's approved checks (FR132, AC130).
 
 ### Baseline
 
@@ -2696,6 +2698,7 @@ Pre-correction: cc9a0a5c62e76d5aa24a9ef5cd26ab501af951cc
 Corrections: C1 Mid (sonnet) attempt 3 PASS (2ee513b1); C2 Mid (sonnet) attempt 3 PASS (26d36877). Both findings RESOLVED.
 Correction diff: `git diff cc9a0a5c62e76d5aa24a9ef5cd26ab501af951cc HEAD`. Files changed (excluding .harness/): server/src/http/featureRetryKeepsChecks.test.ts, server/src/http/featureRetryKeepsChecksMislabel.test.ts (new), server/src/http/featureRoutes.ts, server/src/jobs/featureJobs.ts, server/src/jobs/featureStore.ts, server/src/jobs/jobStore.ts, server/src/jobs/jobs.ts.
 Files no finding named: server/src/jobs/featureStore.ts and server/src/http/featureRoutes.ts (C1: `jobs_before` on replans entries, recorded at re-plan approve); server/src/jobs/jobStore.ts (C2: the new Job field); server/src/http/featureRetryKeepsChecksMislabel.test.ts (C2: new test file). Each is within its finding's suggested correction but not named by file.
+Cycle 2 (2026-11-04): PASS, tier Mid (sonnet, HIGHEST_TASK_MID; corrections C1, C2 both Mid), scope FULL (widened: corrections changed files no cycle-1 finding named), diff 4bbf65ed..8bb062f9, correction diff cc9a0a5c..8bb062f9. Per-criterion: AC1 PASS, AC2 PASS, AC3 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Cycle-1 findings 1 and 2 confirmed fixed. Reviewer validation log: .harness/evidence/M63zg-review-c2.log (typecheck clean, 10 focused files 56/0; full server suite deferred to M63zh AC131).
 
 ### Review Cycles
 
