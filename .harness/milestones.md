@@ -2639,7 +2639,7 @@ Existing tests edited (owner OK 2026-11-04 "Yes, update them (Recommended)", AC1
 
 ## M63zf — Every call that writes checks is told they must be provable by a test inside the project, and the scenario review turns down checks that need a server, a browser, the network or a person
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2653,11 +2653,13 @@ C4, C7, C16
 
 ### As-Built
 
+- .harness/as-built/M63zf.md — RECORDED: 8 of 14 files attributed, C4 C16 observed, 4 edges, 2 claim mismatches (C7 no file changed; C4 only test files changed)
+
 ### Acceptance Criteria
 
-- [ ] **M63zf-AC1**: Server tests with a stubbed model show the provable-check rule (prove by reading the project's files, running its own commands or calling its code; never by starting a server and leaving it running, opening or driving a browser, using the network, or a person looking at something) is in every checks-writing request: a job's scenario proposal (including FR131's send-back), the feature checks call, its fix-up and a re-plan's checks call (FR130, AC129).
-- [ ] **M63zf-AC2**: Server tests show FR78(A)'s scenario review request carries the rule, and a review that fails a scenario for needing a running server, a browser, the network or a person sends the proposal back to the proposer with a reason naming the scenario and the step; feature checks get no model review and FR112's code refusals are unchanged (FR130, AC129).
-- [ ] **M63zf-AC3**: Server tests show a feature check put in by code (FR125) that the scenario review fails for this rule is not sent to the proposer in the normal review loop but goes straight to FR131's send-back, with feature checks rewritable, before any step definition is written, and that this counts as the job's one send-back (FR130, FR131, AC129).
+- [x] **M63zf-AC1**: Server tests with a stubbed model show the provable-check rule (prove by reading the project's files, running its own commands or calling its code; never by starting a server and leaving it running, opening or driving a browser, using the network, or a person looking at something) is in every checks-writing request: a job's scenario proposal (including FR131's send-back), the feature checks call, its fix-up and a re-plan's checks call (FR130, AC129).
+- [x] **M63zf-AC2**: Server tests show FR78(A)'s scenario review request carries the rule, and a review that fails a scenario for needing a running server, a browser, the network or a person sends the proposal back to the proposer with a reason naming the scenario and the step; feature checks get no model review and FR112's code refusals are unchanged (FR130, AC129).
+- [x] **M63zf-AC3**: Server tests show a feature check put in by code (FR125) that the scenario review fails for this rule is not sent to the proposer in the normal review loop but goes straight to FR131's send-back, with feature checks rewritable, before any step definition is written, and that this counts as the job's one send-back (FR130, FR131, AC129).
 
 ### Baseline
 
@@ -2689,6 +2691,8 @@ Existing tests edited (owner OK 2026-11-04 "Yes, update them (Recommended)", AC1
   - Full server and mobile suites run once at batch end (M63zh, AC131).
 
 ### Review
+
+- Cycle 1 (2026-11-04): PASS, tier Mid (sonnet, HIGHEST_TASK_MID), scope FULL, diff 75d4433a..993c8712. Per-criterion: AC1 PASS, AC2 PASS, AC3 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer validation log: .harness/evidence/M63zf-review.log (focused 33/0, neighbouring 55/0, tsc --noEmit clean; full server suite deferred to M63zh AC131).
 
 ### Review Cycles
 

@@ -46286,16 +46286,19 @@
         "FR130"
       ],
       "traces": "FR130, FR131, FR66, FR78, FR106, FR112, FR116, FR119, FR125, AC129, AC131",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "75d4433a0539e9732d09d4781cad90de6b58c479 on m63zf-provable-checks",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zf.md",
+        "result": "RECORDED: 8 of 14 files attributed, C4 C16 observed, 4 edges, 2 claim mismatches (C7 no file changed; C4 only test files changed)"
+      },
       "criteria": [
         {
           "id": "M63zf-AC1",
           "text": "Server tests with a stubbed model show the provable-check rule (prove by reading the project's files, running its own commands or calling its code; never by starting a server and leaving it running, opening or driving a browser, using the network, or a person looking at something) is in every checks-writing request: a job's scenario proposal (including FR131's send-back), the feature checks call, its fix-up and a re-plan's checks call (FR130, AC129).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/provableCheckRule.test.ts: 'M63zf-AC1:' tests capture from the stubbed model the first job proposal, the FR131 send-back proposal, the feature checks call, the fix-up and the re-plan checks call, each carrying PROVABLE_CHECK_RULE; rule text names each part - .harness/evidence/M63zf-T1-verifier.log (exit 0, 68/0)"
           ]
@@ -46303,7 +46306,7 @@
         {
           "id": "M63zf-AC2",
           "text": "Server tests show FR78(A)'s scenario review request carries the rule, and a review that fails a scenario for needing a running server, a browser, the network or a person sends the proposal back to the proposer with a reason naming the scenario and the step; feature checks get no model review and FR112's code refusals are unchanged (FR130, AC129).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/scenarioReviewProvableRule.test.ts: review request carries condition (7) with the rule and untestable in the reason schema; an untestable fail goes back to the proposer naming scenario and step ('the development server is started'), no owner rejection; verdict keeps untestable; feature planning makes no review call; FR112 refusals: featureChecksCall.test.ts unedited, passing - .harness/evidence/M63zf-T2-verifier.log, .harness/evidence/M63zf-T4-verifier.log (exit 0, 14/0)"
           ]
@@ -46311,7 +46314,7 @@
         {
           "id": "M63zf-AC3",
           "text": "Server tests show a feature check put in by code (FR125) that the scenario review fails for this rule is not sent to the proposer in the normal review loop but goes straight to FR131's send-back, with feature checks rewritable, before any step definition is written, and that this counts as the job's one send-back (FR130, FR131, AC129).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/featureCheckReviewSendBack.test.ts: failed put-in feature check skips the normal loop, rewritable send-back, rewrite reviewed and offered with untestable_note, 0 step_definitions calls before approval, untestable_review_sent_back + one event; after approval saved check replaced, exactly 4 step_definitions calls then stuck (one send-back); 3 controls normal loop - .harness/evidence/M63zf-T3-verifier.log (exit 0, 97/0)"
           ]
@@ -46434,7 +46437,25 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "FULL",
+          "diff_range": "75d4433a0539e9732d09d4781cad90de6b58c479..993c8712",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63zf-review.log",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "All three criteria graded PASS. Reviewer re-ran: focused provableCheckRule, scenarioReviewProvableRule, featureCheckReviewSendBack, jobsReviewModel, jobsUntestableSendBack 33 pass 0 fail; neighbouring jobsScenarioReview, jobsReviewReask, jobsReviewReplay03, jobsSendBack, jobsLockedCheckSendBack, jobsMislabelSendBack 55 pass 0 fail; bunx tsc --noEmit no errors. Full server suite not run (batch end, M63zh AC131). 1 existing-test edit (jobsReviewModel.test.ts M51y-AC2) within the AC131 allowance, assertions unchanged.",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "HIGHEST_TASK_MID"
+        }
+      ],
       "findings": [],
       "validation": [
         {
