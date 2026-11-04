@@ -2640,7 +2640,7 @@ Existing tests edited (owner OK 2026-11-04 "Yes, update them (Recommended)", AC1
 
 ## M63zg — Try again on a feature job keeps the checks the owner already approved on an earlier try, without asking again
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2666,13 +2666,24 @@ C4, C7, C16
 
 ### Evidence
 
-Handoff (CONTINUE, 2026-11-04, turn budget):
-- Archived M63ze detail to `.harness/archive/M63ze.md` (milestones.md 3187 -> 3119 lines = 3187 - 80 + 12 stub).
-- T1 - retry carries approved checks (AC1, AC2 no-approval part): routed Mid (sonnet), ORDINARY_IMPLEMENTATION. Attempt 3 Mid FAIL - focused tests exit 0, typecheck clean, 25 pass 0 fail (`.harness/evidence/M63zg-T1-verifier.log`) but no assertion shows the fresh 4 step-definition attempts, and the edited featureRetrySkip.test.ts "M60-AC2: try again makes a new job ..." name is stale. Its work is UNCOMMITTED in the working tree (server/src/jobs/{jobStore,jobs,featureJobs,featureRewrite}.ts, server/src/http/featureRoutes.ts, server/src/http/featureRetrySkip.test.ts, new server/src/http/featureRetryKeepsChecks.test.ts). Next: attempt 4 Top (opus) with the packet's Previous Attempt block (packet updated), then verify and commit.
-- Remaining: T2 (Cheap) tests for AC2 (rewrite and questions still happen on a carried try) and AC3 (re-plan the rest proposes fresh checks for a replanned job with the same plan index).
-- Pending existing-test edit list (AC131): featureRetrySkip.test.ts "M60-AC2: try again makes a new job for the stuck planned job, from the feature branch's latest commit, and approving it moves the feature on" - retry no longer proposes/waits for approval (pinned replaced behaviour).
+Earlier handoff (2026-11-04): archived M63ze detail to `.harness/archive/M63ze.md` (milestones.md 3187 -> 3119 lines).
+
+Tasks:
+- T1 - try again carries the most recently approved checks (AC1, AC2 no-earlier-approval part). Routed Mid (sonnet), ORDINARY_IMPLEMENTATION. Attempt 3 Mid FAIL (25/0 but no assertion of the fresh 4 attempts; stale test name) -> attempt 4 Top (opus, Escalated: tier) PASS. `carried_checks` threaded retryFeatureJob -> makeJobOf -> makeJob (featureRoutes.ts) -> makeFeatureJobWithRewrite -> startFeatureJob -> createJob; proposeScenarios sets approved_scenarios from it, records `checks_carried`, queues the job. Red step exposed that a carried try's FR131 send-back was not recorded (no approved proposal to mark): fixed with `Job.carried_checks_sent_back`, read by openUntestableSendBack/usedUntestableSendBack. Verifier: exit 0, typecheck clean, 26/0, plus send-back regression (jobsUntestableSendBack, featureCheckReviewSendBack) 11/0; files allowed; Tests Weakened NO - `.harness/evidence/M63zg-T1-verifier-a4.log`. Commit ea1eab16.
+- T2 - tests for AC2 rest and AC3. Cheap (haiku), BOUNDED_LOW_RISK, attempt 1 PASS. Test-only (73 lines added, 0 removed). Verifier: exit 0, 12/0 - `.harness/evidence/M63zg-T2-verifier.log`. Commit 36d01644.
+
+Per criterion (all in server/src/http/featureRetryKeepsChecks.test.ts):
+- M63zg-AC1: 'M63zg-AC1:' tests - carried set toEqual the approved set with labels, proposals [], waiting_for null, queued; with a note the note reaches every call and checks stay carried; after an earlier try used its 4 attempts and its send-back, the carried try has exactly 4 step_definitions model_calls, its own one checks_sent_back_untestable event, then stuck after 4 more (8 calls, steps_tried 4).
+- M63zg-AC2: 'with no earlier try approved, the new try proposes as before and waits for approval'; 'a carried new try is rewritten and asks its questions first...' (rewrite is the first call, waits for answers with no proposal, then queued with the carried set and the rewritten request).
+- M63zg-AC3: 're-plan the rest on a paused job with approved checks makes a fresh proposal...' - waits for approval, 1 proposal, approved_scenarios null, no carried_checks, no checks_carried event.
+
+Existing-test edits (AC131, owner OK 2026-11-04 "Yes, update them (Recommended)"):
+- server/src/http/featureRetrySkip.test.ts "M60-AC2: try again makes a new job for the stuck planned job, from the feature branch's latest commit, and approving it moves the feature on" -> renamed "M60-AC2: try again makes a new job for the stuck planned job, from the feature branch's latest commit, keeping its approved checks (FR132), and signing it off moves the feature on"; proposal reply removed, waits for "queued" instead of "waiting_for_you", run-queue instead of runJob's approve. Other assertions unchanged. No other existing test edited.
 
 ### Validation
+
+- For the reviewer (focused only, owner 2026-10-18; foreground, never the full server suite), ~2 min, expected 7 files all pass (T1+T2 verifiers: 26/0, 11/0, 12/0 over overlapping subsets):
+  - `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck && bun test src/http/featureRetryKeepsChecks.test.ts src/http/featureRetrySkip.test.ts src/http/featureTryAgainJobNote.test.ts src/http/featureTryAgainNote.test.ts src/http/featureReplan.test.ts src/http/jobsUntestableSendBack.test.ts src/http/featureCheckReviewSendBack.test.ts`
 
 ### Review
 
@@ -2682,6 +2693,8 @@ Handoff (CONTINUE, 2026-11-04, turn budget):
 
 ### Follow-ups
 
+- Verifier note: in the edited M60-AC2 test a stuck retry now fails by waitFor timeout rather than runJob's fast throw (diagnostics only, no assertion lost).
+- Scope note for review: T1 added `Job.carried_checks_sent_back` so a carried try records its FR131 send-back; packet design guidance allowed minimal handling of stages that depend on proposals.
 - Size/shape: 3 criteria (run it); shape OK (server tests through POST /v1/features/{id}/try-again and re-plan the rest). Operational signals: none.
 - Ordering: Planned 2026-11-04 after requirements commit 3680f863 (FR130-FR133, AC129-AC131, AC105 amended: the M64 phone run is redone after AC129-AC131 pass, by re-plan the rest on a32f6a77) on the owner's decision 2026-11-04 "Yes, build the fixes (Recommended)"; inserted before M64 after M63zd (suffixed, not renumbered). Order M63ze (server + phone: a job whose 4 step-definition attempts all fail has its checks sent back once for a rewrite with a note the owner sees and approves, then a fresh 4 attempts; a rewritten feature check replaces the feature's saved check; FR131, AC129 part) -> M63zf (server: the provable-check rule in every checks-writing request including the send-back, the scenario review turning down checks that need a server, browser, network or person, and a copied feature check it fails going straight to M63ze's send-back; FR130, AC129 rest) -> M63zg (server: try again carries the most recently approved checks of an earlier try by code, no proposal, no approval wait, fresh 4 attempts and send-back; FR132, AC130 server part) -> M63zh (phone, with any server field it needs: each planned job shown once as its latest try, 'n earlier tries' tucked away, earlier-try banner and link, counts over latest tries; FR133, AC130 rest; then the batch's server and mobile typecheck and full suites, AC131) -> M64 (readiness re-check with the server restart AC105 says this needs, asked for with the owner's OK; step list rewritten for re-plan the rest; then the owner's phone session). The send-back comes first because it is the safety net for the failure the owner saw (job 1 stuck twice at its step definitions) and the lifecycle change most likely to be wrong; the rule then feeds it, the retry then relies on both (a fresh send-back per try), and the phone change closes the batch with the full suites, as M63zd did.
 
