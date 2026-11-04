@@ -2617,7 +2617,7 @@ Existing tests edited since M63zc's Baseline (all listed):
 
 ## M63ze — A feature job whose 4 step-definition attempts all fail has its checks sent back once for a rewrite the owner approves, then gets a fresh 4 attempts
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2635,10 +2635,10 @@ C1, C2, C4, C7, C16
 
 ### Acceptance Criteria
 
-- [ ] **M63ze-AC1**: Server tests with a stubbed model show that a job whose 4 step-definition attempts (FR67) all fail is not made *stuck* the first time: its checks go back to the scenario proposer with the reason of each of the 4 attempts, approved feature checks put in by code (FR125) given as rewritable for this send-back only; the rewrite passes FR78(A) as usual and the job waits for the owner's approval with a short plain-words note that the checks were sent back because tests could not be written for them, and why; an owner rejection here is handled as usual and this send-back is not one of the owner's 3 rejections (FR131, AC129).
-- [ ] **M63ze-AC2**: Server tests show that once the owner approves the rewrite the job gets a fresh 4 step-definition attempts, and a second exhaustion makes it *stuck* as today; at most one such send-back per job, and it does not use FR67's mislabel/locked-check cap of 2; nothing is committed to the project before the red gate passes; the job record keeps the send-back, its reasons and both versions (FR131, AC129).
-- [ ] **M63ze-AC3**: Server tests show that when an approved rewrite changes or replaces a feature check put in by code, the feature's saved check for that job (FR112) is replaced by the approved rewrite, and GET /v1/features/{id} and the later steps that use the feature's checks (FR107, FR113) show and use the new one (FR131, AC129).
-- [ ] **M63ze-AC4**: Mobile tests show a job's check approval ("Check these scenarios") shows the send-back note above the rewritten checks when the Mac sends one, and is unchanged when it does not (FR131).
+- [x] **M63ze-AC1**: Server tests with a stubbed model show that a job whose 4 step-definition attempts (FR67) all fail is not made *stuck* the first time: its checks go back to the scenario proposer with the reason of each of the 4 attempts, approved feature checks put in by code (FR125) given as rewritable for this send-back only; the rewrite passes FR78(A) as usual and the job waits for the owner's approval with a short plain-words note that the checks were sent back because tests could not be written for them, and why; an owner rejection here is handled as usual and this send-back is not one of the owner's 3 rejections (FR131, AC129).
+- [x] **M63ze-AC2**: Server tests show that once the owner approves the rewrite the job gets a fresh 4 step-definition attempts, and a second exhaustion makes it *stuck* as today; at most one such send-back per job, and it does not use FR67's mislabel/locked-check cap of 2; nothing is committed to the project before the red gate passes; the job record keeps the send-back, its reasons and both versions (FR131, AC129).
+- [x] **M63ze-AC3**: Server tests show that when an approved rewrite changes or replaces a feature check put in by code, the feature's saved check for that job (FR112) is replaced by the approved rewrite, and GET /v1/features/{id} and the later steps that use the feature's checks (FR107, FR113) show and use the new one (FR131, AC129).
+- [x] **M63ze-AC4**: Mobile tests show a job's check approval ("Check these scenarios") shows the send-back note above the rewritten checks when the Mac sends one, and is unchanged when it does not (FR131).
 
 ### Baseline
 
@@ -2678,6 +2678,8 @@ Existing tests edited (owner OK 2026-11-04 "Yes, update them (Recommended)", AC1
 
 ### Review
 
+- Cycle 1 (2026-11-04): PASS, tier Top (opus, HIGHEST_TASK_TOP), scope FULL, diff f3bff460..70dec38b. Per-criterion: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 2 OPTIONAL (recorded under Follow-ups). Reviewer validation log: .harness/evidence/M63ze-review.log (server typecheck + focused 125/0, 33/0; mobile typecheck + focused 98/0; full mobile suite 1609/0; full server suite deferred to M63zh AC131).
+
 ### Review Cycles
 
 0
@@ -2690,6 +2692,8 @@ Existing tests edited (owner OK 2026-11-04 "Yes, update them (Recommended)", AC1
 - jobsUntestableSendBack.test.ts defines expectNoWorktreeOrBranch but never calls it; worktree removal at the send-back is asserted only as worktree === null (verifier T1 note).
 - Existing first-exhaustion tests were updated by pre-marking the send-back as used (fixture), not by driving through it; assertions unchanged. Other server test files not in the focused lists may also pin first-exhaustion stuck; the full server suite at M63zh (AC131) will show them.
 - A signed-off feature job's step definitions join the project's step library, so a later test proposing the same check ends stuck; featureChecksRewritten.test.ts orders its FR113 test last for this reason (worker T2 note).
+- Review OPTIONAL 1 (cycle 1): call expectNoWorktreeOrBranch after waitForApproval(id, 2) in the first AC1 test of jobsUntestableSendBack.test.ts.
+- Review OPTIONAL 2 (cycle 1): jobs.ts sendBackUntestable writes no mark when no approved proposal lacks a checks_sent_back/untestable_sent_back mark, so the once-per-job gate never closes and no note shows; unreachable today, may matter in M63zg (retry carrying approved checks with no proposal). Fix: record the send-back on the job, or always mark the latest proposal.
 
 ## M63zf — Every call that writes checks is told they must be provable by a test inside the project, and the scenario review turns down checks that need a server, a browser, the network or a person
 

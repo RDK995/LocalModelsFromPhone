@@ -46079,7 +46079,7 @@
         "FR131"
       ],
       "traces": "FR131, FR67, FR66, FR78, FR125, FR112, FR107, FR113, AC129, AC131",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "f3bff460230494aa1dd2f33749cafaf9db3ef75b on m63ze-checks-sent-back-once",
@@ -46091,7 +46091,7 @@
         {
           "id": "M63ze-AC1",
           "text": "Server tests with a stubbed model show that a job whose 4 step-definition attempts (FR67) all fail is not made *stuck* the first time: its checks go back to the scenario proposer with the reason of each of the 4 attempts, approved feature checks put in by code (FR125) given as rewritable for this send-back only; the rewrite passes FR78(A) as usual and the job waits for the owner's approval with a short plain-words note that the checks were sent back because tests could not be written for them, and why; an owner rejection here is handled as usual and this send-back is not one of the owner's 3 rejections (FR131, AC129).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsUntestableSendBack.test.ts \"M63ze-AC1: 4 failed attempts send the checks back, not stuck...\" (waiting_for approval, stuck null, 4 reasons each in the proposer request, exact note, 1 scenario review, 0 rejections, 2 rejections keep the note, 3rd -> not_agreed) and \"M63ze-AC1: a feature job's feature checks are rewritable...\" (\"For this rewrite only\", rewritten first scenario kept labelled new, original in untestable_sent_back.feature_checks) - .harness/evidence/M63ze-T1-verifier.log (exit 0, 125/0)"
           ]
@@ -46099,7 +46099,7 @@
         {
           "id": "M63ze-AC2",
           "text": "Server tests show that once the owner approves the rewrite the job gets a fresh 4 step-definition attempts, and a second exhaustion makes it *stuck* as today; at most one such send-back per job, and it does not use FR67's mislabel/locked-check cap of 2; nothing is committed to the project before the red gate passes; the job record keeps the send-back, its reasons and both versions (FR131, AC129).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "jobsUntestableSendBack.test.ts \"M63ze-AC2: after the owner approves the rewrite...\" (8 step-definition calls, stuck with today's reason, 2 proposals, one marker, one checks_sent_back_untestable event, no 'ken-code: checks frozen' commit) and \"M63ze-AC2: this send-back does not use the mislabel/locked-check cap\" - .harness/evidence/M63ze-T1-verifier.log"
           ]
@@ -46107,7 +46107,7 @@
         {
           "id": "M63ze-AC3",
           "text": "Server tests show that when an approved rewrite changes or replaces a feature check put in by code, the feature's saved check for that job (FR112) is replaced by the approved rewrite, and GET /v1/features/{id} and the later steps that use the feature's checks (FR107, FR113) show and use the new one (FR131, AC129).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/featureChecksRewritten.test.ts: \"approving the rewrite replaces job 1's saved check, leaves job 2's...\" (GET /v1/features/{id} plan.checks.scenarios, check_jobs [1,2], checks_text/checks_feature, featureChecksOfJob), \"after the approved rewrite, job 1's sign-off approval runs the feature's checks (FR113 / FR107) with the rewrite\" (run names [Shout loudly at Ann, Shout at Bob], rewrite pass), non-feature and no-open-send-back unchanged, replaceFeatureChecksOfJob unit - .harness/evidence/M63ze-T2-verifier.log (exit 0, 38/0)"
           ]
@@ -46115,7 +46115,7 @@
         {
           "id": "M63ze-AC4",
           "text": "Mobile tests show a job's check approval (\"Check these scenarios\") shows the send-back note above the rewritten checks when the Mac sends one, and is unchanged when it does not (FR131).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/jobsScreen.test.ts 3 \"M63ze-AC4:\" untestableNote tests; mobile/src/app-routing/untestableNote.structure.test.ts (job-untestable-note inside Check these scenarios, conditional, before checks and job-approve) - .harness/evidence/M63ze-T3-verifier.log (exit 0, 98/0)"
           ]
@@ -46225,7 +46225,25 @@
           "existing_test_edits": []
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "FULL",
+          "diff_range": "f3bff460230494aa1dd2f33749cafaf9db3ef75b..70dec38b",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63ze-review.log",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 2
+          },
+          "note": "All four criteria graded PASS. Reviewer re-ran: server typecheck + 15 focused files 125 pass 0 fail; T2 7 files 33 pass (plus jobsUntestableSendBack 5 = 38); mobile typecheck + 5 files 98 pass; full mobile suite 1609 pass 0 fail. Full server suite not run (batch end, M63zh AC131). 8 existing-test edits within the AC131 allowance, assertions unchanged.",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "HIGHEST_TASK_TOP"
+        }
+      ],
       "findings": [],
       "validation": [
         {
@@ -46246,7 +46264,9 @@
         "As-built claim mismatches: C2 (mobile API client) and C7 (Ollama client) listed in Architecture but no file under them changed; the change reaches C2 only through the shared/api.ts JobProposalView type and C7 only through request content. Not a deviation.",
         "jobsUntestableSendBack.test.ts defines expectNoWorktreeOrBranch but never calls it; worktree removal at the send-back is asserted only as worktree === null (verifier T1 note).",
         "Existing first-exhaustion tests were updated by pre-marking the send-back as used (fixture), not by driving through it; assertions unchanged. Other server test files not in the focused lists may also pin first-exhaustion stuck; the full server suite at M63zh (AC131) will show them.",
-        "A signed-off feature job's step definitions join the project's step library, so a later test proposing the same check ends stuck; featureChecksRewritten.test.ts orders its FR113 test last for this reason (worker T2 note)."
+        "A signed-off feature job's step definitions join the project's step library, so a later test proposing the same check ends stuck; featureChecksRewritten.test.ts orders its FR113 test last for this reason (worker T2 note).",
+        "Review OPTIONAL 1 (M63ze cycle 1): call expectNoWorktreeOrBranch after waitForApproval(id, 2) in the first AC1 test of jobsUntestableSendBack.test.ts so branch deletion at the send-back is asserted.",
+        "Review OPTIONAL 2 (M63ze cycle 1): jobs.ts sendBackUntestable writes no mark when no approved proposal lacks a checks_sent_back/untestable_sent_back mark, so the once-per-job gate never closes and no note shows. Unreachable today; may matter once M63zg carries approved checks into a retry with no proposal. Possible fix: record the send-back on the job itself, or always mark the latest proposal."
       ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"
