@@ -10,7 +10,7 @@ import { legacyChecksFixUp, planFromChecks, runFeaturePlan } from "../jobs/featu
 import { legacyPauseStep } from "../jobs/featureLegacyPause";
 import { renderFeature, renderPlainText, type ProposedScenario } from "../jobs/scenarios";
 import { createFeatureBranch } from "../jobs/worktree";
-import { currentJobId, latestEntriesByIndex, makeJobOf, moveOnFromApprovedJob, onFeatureJobApproved, onFeatureJobEnded, retryFeatureJob, skipFeatureJob, startFeatureJob, type FeatureMoveResult } from "../jobs/featureJobs";
+import { currentJobId, latestEntriesByIndex, makeJobOf, moveOnFromApprovedJob, onFeatureJobApproved, onFeatureJobEnded, replaceFeatureChecksOfJob, retryFeatureJob, skipFeatureJob, startFeatureJob, type FeatureMoveResult } from "../jobs/featureJobs";
 import { featureCommentary } from "../jobs/featureCommentary";
 import { buildHandoffNote } from "../jobs/featureHandoff";
 import { runFeatureChecks } from "../jobs/featureChecks";
@@ -133,6 +133,10 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
   const approvalDeps = { store, projectFolder, createJob, makeJob: rewriteJobs ? makeRewrittenJob : undefined, runChecks };
   if (options.featureJobs && jobService) {
     jobService.onSignOffApproved((job) => onFeatureJobApproved(approvalDeps, job));
+    // FR131: an approved rewrite of a feature job's checks replaces the feature's saved checks for that job.
+    jobService.onFeatureChecksRewritten((job, checks) => {
+      if (job.feature) replaceFeatureChecksOfJob(store, job.feature.id, job.feature.index, checks);
+    });
     jobService.onFeatureJobEnded((job) => onFeatureJobEnded({ store }, job));
   }
   const deps = (featureModel: FeatureModelChat): FeatureQuestionDeps => ({

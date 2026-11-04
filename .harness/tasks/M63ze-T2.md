@@ -58,3 +58,9 @@ Return:
 - Files changed
 - Tests run (exact command) and test result (pass/fail counts)
 - Unresolved issues
+
+Previous Attempt(s):
+- Attempt 3 (Mid, sonnet): implemented approve() replacement + onFeatureChecksRewritten listener (jobs.ts), replaceFeatureChecksOfJob (featureJobs.ts), wiring (featureRoutes.ts), and server/src/http/featureChecksRewritten.test.ts (4 tests). Those changes are STILL IN THE WORKING TREE, uncommitted — build on them, do not redo them. Packet Tests command exit 0, 37 pass. Verifier FAILED it on coverage: no test shows that the FR113 feature-checks run (server/src/jobs/featureChecks.ts:58 `runFeatureChecks`, called from featureRoutes.ts ~123 with `plan: feature.plan`) is given / uses job 1's replaced check after the rewrite is approved — the test only checked the `featureChecksOfJob` selector. Also the unit test's "does nothing without check_jobs" assertion only checks the scenario count (weak; strengthen to toEqual the plan before).
+  What this attempt must add: in featureChecksRewritten.test.ts, a test that proves the later FR113 step uses the replaced check — e.g. register a `runChecks` stub/spy through the same options/deps the existing feature tests use (see featureChecksRun.test.ts / featuresWiring.test.ts for how the FR113 run hook is injected or observed), drive job 1 through sign-off approval after the approved rewrite, and assert the run is given a plan whose checks (and checks_feature) hold the rewrite for job 1; or, if runFeatureChecks can be called directly on a real temp project as featureChecksRun.test.ts does, call it with the plan from GET /v1/features/{id} and assert the scenario names it runs/reports include the rewrite and not the original. Strengthen the weak no-op assertion. Do not change production code unless a test shows a real defect.
+
+Escalated: tier (Top, opus, attempt 4)

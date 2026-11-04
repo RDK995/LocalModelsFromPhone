@@ -8,7 +8,7 @@ import type { FeatureCheckRun } from "@shared/api";
 import type { FeatureJobRequestRecord, Job } from "./jobStore";
 import { branchTip, fastForwardBranch } from "./worktree";
 import { FeatureStore, isFeatureEnded, type Feature, type FeaturePlan } from "./featureStore";
-import type { Proposal, ProposedScenario, Step } from "./scenarios";
+import { renderFeature, renderPlainText, type Proposal, type ProposedScenario, type Step } from "./scenarios";
 
 /** FR107: the distinct step texts of the feature checks: a new step's text, or a library step's phrase. */
 export function featureCheckSteps(checks: Proposal | undefined): string[] {
@@ -51,6 +51,36 @@ export function featureChecksOfJob(plan: FeaturePlan, index: number): ProposedSc
   const jobs = plan.check_jobs;
   if (!jobs) return [];
   return plan.checks.scenarios.filter((_, i) => jobs[i] === index);
+}
+
+/**
+ * FR131 / FR112: the owner approved job `index`'s rewritten feature checks after the untestable send-back. The feature's saved checks
+ * for that job are replaced: the job's old checks leave, the new ones go in, in order, where the first old one stood; other jobs'
+ * checks stay in place. The rendered text follows. A feature with no plan, a too-big plan or no check_jobs is left alone.
+ */
+export function replaceFeatureChecksOfJob(store: FeatureStore, featureId: string, index: number, checks: ProposedScenario[]): void {
+  const feature = store.get(featureId);
+  const plan = feature?.plan;
+  if (!feature || !plan || plan.too_big || !plan.check_jobs) return;
+  const scenarios: ProposedScenario[] = [];
+  const checkJobs: number[] = [];
+  let placed = false;
+  const put = () => {
+    for (const c of structuredClone(checks)) {
+      scenarios.push(c);
+      checkJobs.push(index);
+    }
+    placed = true;
+  };
+  plan.checks.scenarios.forEach((s, i) => {
+    if (plan.check_jobs![i] !== index) {
+      scenarios.push(s);
+      checkJobs.push(plan.check_jobs![i]);
+    } else if (!placed) put();
+  });
+  if (!placed) put();
+  const proposal: Proposal = { ...plan.checks, scenarios };
+  store.update(featureId, { plan: { ...plan, checks: proposal, check_jobs: checkJobs, checks_feature: renderFeature(proposal), checks_text: renderPlainText(proposal).text } });
 }
 
 export interface FeatureJobDeps {

@@ -525,6 +525,7 @@ function checkVerdict(content: string): { ok: true; value: { passed: boolean; re
 export class JobService {
   private readonly store: JobStore;
   /** FR104: called after a feature job's sign-off approval is saved; the feature reacts, the job stays ordinary. */
+  private featureChecksRewrittenListener: ((job: Job, checks: ProposedScenario[]) => void) | null = null;
   private signOffApprovedListener: ((job: Job) => Promise<void> | void) | null = null;
   /** FR106: called, never awaited, after a feature job is saved as stuck, not agreed or thrown away; the feature reacts (pauses). */
   private featureJobEndedListener: ((job: Job) => Promise<void> | void) | null = null;
@@ -969,6 +970,11 @@ export class JobService {
     this.featureJobEndedListener = listener;
   }
 
+  /** FR131: registers the one listener called (synchronously) when the owner approves a feature job's rewritten feature checks. */
+  onFeatureChecksRewritten(listener: (job: Job, checks: ProposedScenario[]) => void): void {
+    this.featureChecksRewrittenListener = listener;
+  }
+
   /** FR104: registers the one listener called, awaited, after a job that belongs to a feature is approved at sign-off. */
   onSignOffApproved(listener: (job: Job) => Promise<void> | void): void {
     this.signOffApprovedListener = listener;
@@ -1293,12 +1299,26 @@ export class JobService {
     const latest = this.awaitingApproval(job);
     if (this.scheduler.wouldStartAdded(this.releasing)) this.confirmPastReply(confirm);
     const at = now();
+    // FR131: approving the rewrite while the untestable send-back is open replaces the job's feature checks (the first N scenarios).
+    const rewritten = openUntestableSendBack(job) && job.feature && job.feature_checks?.length ? structuredClone(latest.proposal.scenarios.slice(0, job.feature_checks.length)) : null;
     latest.decision = { kind: "approved", at };
     job.approved_scenarios = { proposal: latest.proposal, feature: latest.feature, plain_text: latest.plain_text };
     job.updated_at = at;
     job.events.push({ at, kind: "approved", detail: `proposal ${latest.n}; queued` });
+    if (rewritten) {
+      job.feature_checks = rewritten;
+      job.events.push({ at, kind: "feature_checks_rewritten", detail: `the feature checks were replaced by the approved rewrite in proposal ${latest.n}` });
+    }
     this.scheduler.add(job);
     this.save(job);
+    if (rewritten && this.featureChecksRewrittenListener) {
+      try {
+        this.featureChecksRewrittenListener(job, structuredClone(rewritten));
+      } catch (error) {
+        job.events.push({ at: now(), kind: "feature_checks_rewrite_failed", detail: `the feature's saved checks could not be replaced: ${error instanceof Error ? error.message : String(error)}` });
+        this.save(job);
+      }
+    }
     this.scheduler.kick();
     return this.store.load(id);
   }
