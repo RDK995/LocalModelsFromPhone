@@ -2672,6 +2672,9 @@ Tasks:
 - T1 - try again carries the most recently approved checks (AC1, AC2 no-earlier-approval part). Routed Mid (sonnet), ORDINARY_IMPLEMENTATION. Attempt 3 Mid FAIL (25/0 but no assertion of the fresh 4 attempts; stale test name) -> attempt 4 Top (opus, Escalated: tier) PASS. `carried_checks` threaded retryFeatureJob -> makeJobOf -> makeJob (featureRoutes.ts) -> makeFeatureJobWithRewrite -> startFeatureJob -> createJob; proposeScenarios sets approved_scenarios from it, records `checks_carried`, queues the job. Red step exposed that a carried try's FR131 send-back was not recorded (no approved proposal to mark): fixed with `Job.carried_checks_sent_back`, read by openUntestableSendBack/usedUntestableSendBack. Verifier: exit 0, typecheck clean, 26/0, plus send-back regression (jobsUntestableSendBack, featureCheckReviewSendBack) 11/0; files allowed; Tests Weakened NO - `.harness/evidence/M63zg-T1-verifier-a4.log`. Commit ea1eab16.
 - T2 - tests for AC2 rest and AC3. Cheap (haiku), BOUNDED_LOW_RISK, attempt 1 PASS. Test-only (73 lines added, 0 removed). Verifier: exit 0, 12/0 - `.harness/evidence/M63zg-T2-verifier.log`. Commit 36d01644.
 
+- C1 (review cycle 1 finding 1) - try again carries approved checks only from tries in the current plan round. Mid (sonnet), ORDINARY_IMPLEMENTATION, attempt 3 PASS. Each `feature.replans` entry records `jobs_before` (feature.jobs length at re-plan approve, featureRoutes.ts); `approvedChecksOfEarlierTry` scans only entries at or after the latest applicable re-plan's `jobs_before` (legacy re-plans without it: 0). Tests 'M63zg-C1: a try again of a replanned job that had no approved checks of its own does not carry the checks of the pre-replan job' and 'M63zg-C1: a try again after a re-plan still carries the checks the replanned job itself had approved'. Verifier: exit 0, typecheck clean, 20/0; red confirmed by mutation (carried pre-replan checks, queued); additions only, Tests Weakened NO - `.harness/evidence/M63zg-C1-verifier.log`. Commit 2ee513b1.
+- C2 (review cycle 1 finding 2) - a carried try's FR67 mislabel send-back is recorded, counted and given to the re-proposal. Mid (sonnet), ORDINARY_IMPLEMENTATION, attempt 3 PASS. `Job.carried_checks_mislabel_sent_back` (jobStore.ts) set by sendBackMislabelled when there is no approved proposal; `mislabelSendBacks(job)` read by sendBacksUsed, settledKeepsWorking and the scenario-review sent-back block; a carried send-back block in the proposal request; the owner-facing `sent_back` on the re-offered proposal falls back to the carried note when the job has no proposals. New file server/src/http/featureRetryKeepsChecksMislabel.test.ts (re-proposal carries the mislabel reasons and red-gate output; third streak stuck with "sent back 2 times"). Verifier: exit 0, typecheck clean, 29/0; red shown for both assertions by mutation; no existing test file changed - `.harness/evidence/M63zg-C2-verifier.log`. Commit 26d36877.
+
 Per criterion (all in server/src/http/featureRetryKeepsChecks.test.ts):
 - M63zg-AC1: 'M63zg-AC1:' tests - carried set toEqual the approved set with labels, proposals [], waiting_for null, queued; with a note the note reaches every call and checks stay carried; after an earlier try used its 4 attempts and its send-back, the carried try has exactly 4 step_definitions model_calls, its own one checks_sent_back_untestable event, then stuck after 4 more (8 calls, steps_tried 4).
 - M63zg-AC2: 'with no earlier try approved, the new try proposes as before and waits for approval'; 'a carried new try is rewritten and asks its questions first...' (rewrite is the first call, waits for answers with no proposal, then queued with the carried set and the rewritten request).
@@ -2683,19 +2686,25 @@ Existing-test edits (AC131, owner OK 2026-11-04 "Yes, update them (Recommended)"
 ### Validation
 
 - For the reviewer (focused only, owner 2026-10-18; foreground, never the full server suite), ~2 min, expected 7 files all pass (T1+T2 verifiers: 26/0, 11/0, 12/0 over overlapping subsets):
-  - `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck && bun test src/http/featureRetryKeepsChecks.test.ts src/http/featureRetrySkip.test.ts src/http/featureTryAgainJobNote.test.ts src/http/featureTryAgainNote.test.ts src/http/featureReplan.test.ts src/http/jobsUntestableSendBack.test.ts src/http/featureCheckReviewSendBack.test.ts`
+  - `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck && bun test src/http/featureRetryKeepsChecks.test.ts src/http/featureRetryKeepsChecksMislabel.test.ts src/http/featureRetrySkip.test.ts src/http/featureTryAgainJobNote.test.ts src/http/featureTryAgainNote.test.ts src/http/featureReplan.test.ts src/http/jobsUntestableSendBack.test.ts src/http/featureCheckReviewSendBack.test.ts src/http/jobsMislabelSendBack.test.ts src/http/jobsSettledLabels.test.ts`
+  - After cycle 1: 10 files (C1 verifier 20/0 over 3 files, C2 verifier 29/0 over 5 files).
 
 ### Review
 
 Cycle 1 (2026-11-04): CHANGES REQUIRED, Scope SUBSTANTIVE - `.harness/reviews/M63zg-cycle1.md`, reviewer log `.harness/evidence/M63zg-review.log`. Findings: 1 IMPORTANT (try again of a replanned job carries the pre-replan job's approved checks), 2 IMPORTANT (a carried try's FR67 mislabel send-back is not recorded or counted).
 Pre-correction: cc9a0a5c62e76d5aa24a9ef5cd26ab501af951cc
+Corrections: C1 Mid (sonnet) attempt 3 PASS (2ee513b1); C2 Mid (sonnet) attempt 3 PASS (26d36877). Both findings RESOLVED.
+Correction diff: `git diff cc9a0a5c62e76d5aa24a9ef5cd26ab501af951cc HEAD`. Files changed (excluding .harness/): server/src/http/featureRetryKeepsChecks.test.ts, server/src/http/featureRetryKeepsChecksMislabel.test.ts (new), server/src/http/featureRoutes.ts, server/src/jobs/featureJobs.ts, server/src/jobs/featureStore.ts, server/src/jobs/jobStore.ts, server/src/jobs/jobs.ts.
+Files no finding named: server/src/jobs/featureStore.ts and server/src/http/featureRoutes.ts (C1: `jobs_before` on replans entries, recorded at re-plan approve); server/src/jobs/jobStore.ts (C2: the new Job field); server/src/http/featureRetryKeepsChecksMislabel.test.ts (C2: new test file). Each is within its finding's suggested correction but not named by file.
 
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 
+- Cycle 1 C1: `feature.replans` entries stored before C1 have no `jobs_before` and count as 0, so for those old re-plans the carry scan is unbounded (old behaviour). New re-plans (e.g. M64's re-plan the rest on a32f6a77) record it.
+- Cycle 1 C1 verifier: the new C1 no-carry test fails at setup (POST /v1/features 404) when run alone with `bun test -t`; it depends on file-level setup/order. Passes, and fails correctly, when the whole file runs.
 - Verifier note: in the edited M60-AC2 test a stuck retry now fails by waitFor timeout rather than runJob's fast throw (diagnostics only, no assertion lost).
 - Scope note for review: T1 added `Job.carried_checks_sent_back` so a carried try records its FR131 send-back; packet design guidance allowed minimal handling of stages that depend on proposals.
 - Size/shape: 3 criteria (run it); shape OK (server tests through POST /v1/features/{id}/try-again and re-plan the rest). Operational signals: none.

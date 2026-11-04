@@ -46498,7 +46498,7 @@
       ],
       "traces": "FR132, FR105, FR106, FR116, FR128, FR66, FR67, FR125, FR131, AC130, AC131",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "4bbf65edf9358410febd661f83e0c880df0d306d on m63zg-retry-keeps-checks",
       "as_built": null,
@@ -46579,20 +46579,128 @@
               "commit": "36d01644"
             }
           ]
+        },
+        {
+          "id": "M63zg-C1",
+          "title": "cycle 1 F1: try again carries checks only from tries in the current plan round",
+          "packet": ".harness/tasks/M63zg-C1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "narrow an existing scan to the current plan round and add one server test; clear oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "Feature.replans entries record jobs_before (feature.jobs length at re-plan approve); approvedChecksOfEarlierTry scans only entries at or after the latest applicable re-plan's jobs_before (legacy replans: 0). Verifier exit 0 20/0; red confirmed by mutation (new no-carry test fails: carried pre-replan checks, queued); additions only, Tests Weakened NO",
+              "evidence": ".harness/evidence/M63zg-C1-verifier.log"
+            }
+          ],
+          "commit": "2ee513b1",
+          "tests": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck && bun test src/http/featureRetryKeepsChecks.test.ts src/http/featureReplan.test.ts src/http/featureRetrySkip.test.ts",
+          "criteria": [
+            "M63zg-AC3",
+            "M63zg-AC1"
+          ],
+          "status": "ACCEPTED",
+          "existing_test_edits": []
+        },
+        {
+          "id": "M63zg-C2",
+          "title": "cycle 1 F2: a carried try's FR67 mislabel send-back is recorded, counted and given to the re-proposal",
+          "packet": ".harness/tasks/M63zg-C2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "record a carried try's mislabel send-back on the job, mirroring carried_checks_sent_back, read in four places; clear oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "Job.carried_checks_mislabel_sent_back; mislabelSendBacks(job) read by sendBacksUsed, settledKeepsWorking, scenario-review block; carried block in the proposal request; owner-facing sent_back falls back to the carried note when no proposals. Verifier exit 0 29/0; red shown for (a) with HEAD jobs.ts and for (b) with cap counting reverted; no existing test file changed",
+              "evidence": ".harness/evidence/M63zg-C2-verifier.log"
+            }
+          ],
+          "commit": "26d36877",
+          "tests": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck && bun test src/http/featureRetryKeepsChecksMislabel.test.ts src/http/jobsMislabelSendBack.test.ts src/http/jobsSettledLabels.test.ts src/http/jobsUntestableSendBack.test.ts src/http/featureRetryKeepsChecks.test.ts",
+          "criteria": [
+            "M63zg-AC1"
+          ],
+          "status": "ACCEPTED",
+          "existing_test_edits": []
         }
       ],
-      "reviews": [],
-      "findings": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "4bbf65edf9358410febd661f83e0c880df0d306d..cc9a0a5c62e76d5aa24a9ef5cd26ab501af951cc",
+          "artifact": ".harness/reviews/M63zg-cycle1.md",
+          "validation_log": ".harness/evidence/M63zg-review.log",
+          "pre_correction": "cc9a0a5c62e76d5aa24a9ef5cd26ab501af951cc",
+          "findings": {
+            "blocker": 0,
+            "important": 2,
+            "optional": 0
+          },
+          "note": "AC1, AC2, AC3 graded PASS (AC3 as worded). F1 IMPORTANT: try again of a replanned job carried the pre-replan job's approved checks (reviewer probe reproduced). F2 IMPORTANT: a carried try's FR67 mislabel send-back not recorded or counted. Reviewer re-ran typecheck + 7 focused files 39 pass 0 fail.",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "HIGHEST_TASK_TOP",
+          "tier_note": "Review tier not stated in the report; recorded as Top (opus), the highest task tier in M63zg (T1 attempt 4 opus).",
+          "correction_diff": "cc9a0a5c62e76d5aa24a9ef5cd26ab501af951cc..HEAD",
+          "correction_files": [
+            "server/src/http/featureRetryKeepsChecks.test.ts",
+            "server/src/http/featureRetryKeepsChecksMislabel.test.ts",
+            "server/src/http/featureRoutes.ts",
+            "server/src/jobs/featureJobs.ts",
+            "server/src/jobs/featureStore.ts",
+            "server/src/jobs/jobStore.ts",
+            "server/src/jobs/jobs.ts"
+          ],
+          "correction_tiers": [
+            "Mid",
+            "Mid"
+          ],
+          "correction_tier_note": "C1 Mid (sonnet) attempt 3 PASS; C2 Mid (sonnet) attempt 3 PASS",
+          "files_outside_findings": "Finding 1 named featureJobs.ts (approvedChecksOfEarlierTry) and featureRetryKeepsChecks.test.ts; C1 also changed server/src/jobs/featureStore.ts and server/src/http/featureRoutes.ts (jobs_before on replans entries, recorded at re-plan approve). Finding 2 named jobs.ts; C2 also changed server/src/jobs/jobStore.ts (Job.carried_checks_mislabel_sent_back) and added server/src/http/featureRetryKeepsChecksMislabel.test.ts. All within the finding's suggested correction, but not named as files."
+        }
+      ],
+      "findings": [
+        {
+          "id": "M63zg-cycle1-F1",
+          "severity": "IMPORTANT",
+          "status": "RESOLVED",
+          "resolution": "M63zg-C1, commit 2ee513b1"
+        },
+        {
+          "id": "M63zg-cycle1-F2",
+          "severity": "IMPORTANT",
+          "status": "RESOLVED",
+          "resolution": "M63zg-C2, commit 26d36877"
+        }
+      ],
       "validation": [
         {
-          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck && bun test src/http/featureRetryKeepsChecks.test.ts src/http/featureRetrySkip.test.ts src/http/featureTryAgainJobNote.test.ts src/http/featureTryAgainNote.test.ts src/http/featureReplan.test.ts src/http/jobsUntestableSendBack.test.ts src/http/featureCheckReviewSendBack.test.ts",
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck && bun test src/http/featureRetryKeepsChecks.test.ts src/http/featureRetryKeepsChecksMislabel.test.ts src/http/featureRetrySkip.test.ts src/http/featureTryAgainJobNote.test.ts src/http/featureTryAgainNote.test.ts src/http/featureReplan.test.ts src/http/jobsUntestableSendBack.test.ts src/http/featureCheckReviewSendBack.test.ts src/http/jobsMislabelSendBack.test.ts src/http/jobsSettledLabels.test.ts",
           "note": "focused, whole milestone (owner 2026-10-18); foreground, ~2 min. T1 verifier: first five files 26/0 + last two 11/0; T2 verifier: featureRetryKeepsChecks+featureReplan 12/0 (featureRetryKeepsChecks now 7 tests)"
         }
       ],
       "follow_ups": [
         "Existing-test edits (AC131, owner OK 2026-11-04 'Yes, update them (Recommended)'): server/src/http/featureRetrySkip.test.ts 'M60-AC2: try again makes a new job for the stuck planned job, from the feature branch's latest commit, and approving it moves the feature on' renamed to '... keeping its approved checks (FR132), and signing it off moves the feature on'; proposal reply removed, waits for queued, run-queue instead of runJob approve. No other existing test edited.",
         "Verifier note: in the edited M60-AC2 test a stuck retry now fails by waitFor timeout rather than runJob's fast throw (diagnostics only, no assertion lost).",
-        "Scope note for review: T1 added Job.carried_checks_sent_back so a carried try (no approved proposal of its own) records its FR131 send-back; packet design guidance allowed minimal handling of stages that depend on proposals."
+        "Scope note for review: T1 added Job.carried_checks_sent_back so a carried try (no approved proposal of its own) records its FR131 send-back; packet design guidance allowed minimal handling of stages that depend on proposals.",
+        "Cycle 1 C1: Feature.replans entries stored before C1 have no jobs_before and are treated as 0, so for those old re-plans the carry scan is unbounded (old behaviour). New re-plans (e.g. M64's re-plan the rest on a32f6a77) record it.",
+        "Cycle 1 C1 verifier: the new C1 no-carry test fails at setup (POST /v1/features 404) when run alone with bun test -t; it depends on file-level setup/order. Passes and fails correctly when the whole file runs."
       ],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-11-04 after requirements commit 3680f863 (FR130-FR133, AC129-AC131, AC105 amended: the M64 phone run is redone after AC129-AC131 pass, by re-plan the rest on a32f6a77) on the owner's decision 2026-11-04 \"Yes, build the fixes (Recommended)\"; inserted before M64 after M63zd (suffixed, not renumbered). Order M63ze (server + phone: a job whose 4 step-definition attempts all fail has its checks sent back once for a rewrite with a note the owner sees and approves, then a fresh 4 attempts; a rewritten feature check replaces the feature's saved check; FR131, AC129 part) -> M63zf (server: the provable-check rule in every checks-writing request including the send-back, the scenario review turning down checks that need a server, browser, network or person, and a copied feature check it fails going straight to M63ze's send-back; FR130, AC129 rest) -> M63zg (server: try again carries the most recently approved checks of an earlier try by code, no proposal, no approval wait, fresh 4 attempts and send-back; FR132, AC130 server part) -> M63zh (phone, with any server field it needs: each planned job shown once as its latest try, 'n earlier tries' tucked away, earlier-try banner and link, counts over latest tries; FR133, AC130 rest; then the batch's server and mobile typecheck and full suites, AC131) -> M64 (readiness re-check with the server restart AC105 says this needs, asked for with the owner's OK; step list rewritten for re-plan the rest; then the owner's phone session). The send-back comes first because it is the safety net for the failure the owner saw (job 1 stuck twice at its step definitions) and the lifecycle change most likely to be wrong; the rule then feeds it, the retry then relies on both (a fresh send-back per try), and the phone change closes the batch with the full suites, as M63zd did.",
