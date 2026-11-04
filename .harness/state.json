@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63ze",
+  "current_milestone": "M63zf",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -46286,10 +46286,10 @@
         "FR130"
       ],
       "traces": "FR130, FR131, FR66, FR78, FR106, FR112, FR116, FR119, FR125, AC129, AC131",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "75d4433a0539e9732d09d4781cad90de6b58c479 on m63zf-provable-checks",
       "as_built": null,
       "criteria": [
         {
@@ -46311,7 +46311,59 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63zf-T1",
+          "title": "server: the provable-check rule in every checks-writing request (FR130)",
+          "packet": ".harness/tasks/M63zf-T1.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one shared rule string appended to four existing instructions plus request-capture tests copied from existing harnesses"
+          },
+          "attempts": [],
+          "status": "PENDING",
+          "commit": null,
+          "criteria": [
+            "M63zf-AC1"
+          ]
+        },
+        {
+          "id": "M63zf-T2",
+          "title": "server: FR78(A) scenario review carries the rule and an untestable flag; breaking scenarios go back to the proposer (FR130)",
+          "packet": ".harness/tasks/M63zf-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "review prompt rule plus an optional machine-readable flag on the scenario review schema and verdict type, consumed by T3"
+          },
+          "attempts": [],
+          "status": "PENDING",
+          "commit": null,
+          "criteria": [
+            "M63zf-AC2"
+          ]
+        },
+        {
+          "id": "M63zf-T3",
+          "title": "server: a put-in feature check failed for the rule goes straight to FR131's send-back, counting as the one send-back (FR130, FR131)",
+          "packet": ".harness/tasks/M63zf-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new trigger for the existing M63ze untestable send-back with a job-level marker the existing helpers read; clear stubbed-model test oracle"
+          },
+          "attempts": [],
+          "status": "PENDING",
+          "commit": null,
+          "criteria": [
+            "M63zf-AC3"
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
@@ -46320,7 +46372,8 @@
       "ordering_decision": "Planned 2026-11-04 after requirements commit 3680f863 (FR130-FR133, AC129-AC131, AC105 amended: the M64 phone run is redone after AC129-AC131 pass, by re-plan the rest on a32f6a77) on the owner's decision 2026-11-04 \"Yes, build the fixes (Recommended)\"; inserted before M64 after M63zd (suffixed, not renumbered). Order M63ze (server + phone: a job whose 4 step-definition attempts all fail has its checks sent back once for a rewrite with a note the owner sees and approves, then a fresh 4 attempts; a rewritten feature check replaces the feature's saved check; FR131, AC129 part) -> M63zf (server: the provable-check rule in every checks-writing request including the send-back, the scenario review turning down checks that need a server, browser, network or person, and a copied feature check it fails going straight to M63ze's send-back; FR130, AC129 rest) -> M63zg (server: try again carries the most recently approved checks of an earlier try by code, no proposal, no approval wait, fresh 4 attempts and send-back; FR132, AC130 server part) -> M63zh (phone, with any server field it needs: each planned job shown once as its latest try, 'n earlier tries' tucked away, earlier-try banner and link, counts over latest tries; FR133, AC130 rest; then the batch's server and mobile typecheck and full suites, AC131) -> M64 (readiness re-check with the server restart AC105 says this needs, asked for with the owner's OK; step list rewritten for re-plan the rest; then the owner's phone session). The send-back comes first because it is the safety net for the failure the owner saw (job 1 stuck twice at its step definitions) and the lifecycle change most likely to be wrong; the rule then feeds it, the retry then relies on both (a fresh send-back per try), and the phone change closes the batch with the full suites, as M63zd did.",
       "plan": null,
       "planning_notes": [
-        "Size/shape: 3 criteria (run it); shape OK (server tests through the job runner and the feature plan routes with a stubbed model). Operational signals: none."
+        "Size/shape: 3 criteria (run it); shape OK (server tests through the job runner and the feature plan routes with a stubbed model). Operational signals: none.",
+        "Archived M63zd to .harness/archive/M63zd.md before planning (milestones.md 3215 -> 3157 lines; archive 69 lines = 70-line block less trailing blank; stub 12 lines). Remaining length is archived stubs of 214 settled milestones."
       ]
     },
     "M63zg": {
