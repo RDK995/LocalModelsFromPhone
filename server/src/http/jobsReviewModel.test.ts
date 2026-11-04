@@ -1,5 +1,5 @@
 import { describe, it, expect, afterAll } from "bun:test";
-import { mkdtempSync, rmSync, writeFileSync } from "fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
@@ -167,6 +167,14 @@ const awaitingApproval = (id: string) => waitUntil(id, (j) => j.state === "waiti
 const notRunning = (id: string) => waitUntil(id, (j) => j.state !== "running" && j.state !== "queued", "not running");
 
 /** One job, from its request to the proposal waiting for approval; the queues are reset first. */
+/** FR131: these tests are about the stuck record, so the job is recorded as already sent back once for untestable checks; its first exhaustion of the 4 step-definition attempts makes it stuck. */
+function alreadySentBackOnce(id: string): void {
+  const file = join(base, "jobs", `${id}.json`);
+  const stored = JSON.parse(readFileSync(file, "utf-8"));
+  stored.proposals[0].untestable_sent_back = { at: new Date().toISOString(), reasons: [] };
+  writeFileSync(file, JSON.stringify(stored));
+}
+
 async function newJob(): Promise<string> {
   for (const k of Object.keys(queues)) delete queues[k as Kind];
   const job = (await (await post("/v1/jobs", { project: "demo", request: "shout at people" })).json()) as any;
@@ -290,6 +298,7 @@ describe("a separate review model for the check reviews (M51y, FR82)", () => {
     const id = await newJob();
     queues.step_definition_review = Array.from({ length: MAX_STEP_DEFINITION_ATTEMPTS }, () => STEP_FAIL);
     const mark = fake.requests.length;
+    alreadySentBackOnce(id);
     expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
     const job = await notRunning(id);
     expect(job.state).toBe("stuck");

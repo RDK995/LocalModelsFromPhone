@@ -93,7 +93,7 @@ describe("M63zf scenario review carries the provable-check rule", () => {
     await createProject(configFile, { name: "demo", language: "typescript" });
   }, 240000);
 
-  it("M63zf-AC2: the scenario review request carries the rule as condition (7) and its schema allows untestable; the step-definition review schema does not", async () => {
+  it("M63zf-AC2: the scenario review request carries the rule as condition (7) and its reason schema allows untestable", async () => {
     const id = await start([noQuestions, proposal("First"), pass]);
     await jobWaiting(id);
     const review = requests.find(isReview);
