@@ -9,6 +9,7 @@ import { dirname, join } from "path";
 import type { OllamaChatClient } from "../generations/manager";
 import type { OllamaChatRequest, OllamaChatResponse } from "../ollama/client";
 import { TRY_AGAIN_NOTE_PREFIX, withTryAgainNote } from "./featureQuestions";
+import { PROVABLE_CHECK_RULE } from "./provableCheckRule";
 import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_JOB_MS, MAX_REFACTOR_TURNS, MAX_SETUP_MS, MAX_TASK_ATTEMPTS, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, replyRecord, requestRecord, REVIEW_REPLY_CLIP_CHARS, type JobCallLog, type ReplySink } from "./jobModel";
 import { FeatureLiveWords, LiveWords, type FeatureLiveWordsView, type LiveWordsView } from "./liveWords";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
@@ -3917,7 +3918,7 @@ export class JobService {
             NEW_STEP_OWN_VALUES + " " + NEW_STEP_PLAIN_WORDS_RULE + " " + LIBRARY_WHEN_IGNORES_DETAIL + " Label every scenario: \"new\" for behaviour this job adds (it must fail before the work is done) " +
             "or \"keeps_working\" for behaviour the project already has that must keep passing; at least one scenario must be \"new\". Fill every quoted value in a step with " +
             "concrete example values taken from the owner's request and answers (for example \"Ken\" or \"Goodbye, Ken!\"). " +
-            "Do not use parameter names such as \"name\", \"expected\" or \"value\". Reply with JSON only.",
+            "Do not use parameter names such as \"name\", \"expected\" or \"value\". " + PROVABLE_CHECK_RULE + " Reply with JSON only.",
         },
         { role: "user", content: parts.join("\n\n") },
         ...(rejected

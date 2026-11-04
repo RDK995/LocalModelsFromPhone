@@ -8,6 +8,7 @@ import { buildFeatureQuestionPrompt, featureWaitSignal, withTryAgainNote, type F
 import { featureCallLogger, recordTurnedDown, thinkingCatcher, type Feature, type FeaturePlan, type FeaturePlanJob, type FeatureTooBigPlan } from "./featureStore";
 import { checkProposal, proposalSchema, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, type Proposal } from "./scenarios";
 import { readServerStepLibrary } from "./stepLibrary";
+import { PROVABLE_CHECK_RULE } from "./provableCheckRule";
 
 /** FR103: a plan holds at most this many jobs; a bigger feature is answered "too big". */
 export const MAX_FEATURE_JOBS = 6;
@@ -266,6 +267,7 @@ export const FEATURE_CHECKS_INSTRUCTION =
   "You are writing the feature checks for a feature of a software project, from the job list below. " +
   "For EACH job write 1-2 feature checks as Given/When/Then scenarios (the scenario form), each naming in \"job\" the one job, by its 1-based number, whose visible result it checks. " +
   "Check only what the jobs build. You may use new step phrases (\"new_step\") where no library phrase fits, but you must not use a library phrase that checks something else. " +
+  PROVABLE_CHECK_RULE + " " +
   'Reply with JSON only, in the shape {"feature": "...", "scenarios": [{"name": "...", "job": 1, "label": "new", "given": [...], "when": [...], "then": [...]}]}.';
 
 /** FR112: the system message of the checks call of a re-plan: checks for the new jobs only. */
@@ -274,6 +276,7 @@ export const FEATURE_REPLAN_CHECKS_INSTRUCTION =
   "The first jobs of the list are kept, and their checks are kept unchanged: do not rewrite them and do not write checks for kept jobs. " +
   "For EACH new job write 1-2 feature checks as Given/When/Then scenarios (the scenario form), each naming in \"job\" the one job, by its 1-based number in the whole list, whose visible result it checks. " +
   "Check only what the new jobs build, and give each check a name no kept check has. You may use new step phrases (\"new_step\") where no library phrase fits, but you must not use a library phrase that checks something else. " +
+  PROVABLE_CHECK_RULE + " " +
   'Reply with JSON only, in the shape {"feature": "...", "scenarios": [{"name": "...", "job": 2, "label": "new", "given": [...], "when": [...], "then": [...]}]}.';
 
 /** FR112: the user message of the checks call: the question prompt, the job list and any rejected plans' notes. */
@@ -323,6 +326,7 @@ export const FEATURE_CHECKS_FIXUP_INSTRUCTION =
   "Some jobs already have their feature checks; those are shown below and must not be repeated, renamed or rewritten. " +
   "Write 1-2 feature checks as Given/When/Then scenarios (the scenario form) ONLY for the jobs listed as needing them, each naming in \"job\" the one job, by its 1-based number in the whole list, whose visible result it checks. " +
   "Check only what those jobs build, and give each check a name no shown check has. You may use new step phrases (\"new_step\") where no library phrase fits, but you must not use a library phrase that checks something else. " +
+  PROVABLE_CHECK_RULE + " " +
   'Reply with JSON only, in the shape {"feature": "...", "scenarios": [{"name": "...", "job": 3, "label": "new", "given": [...], "when": [...], "then": [...]}]}.';
 
 /** "job 3", "jobs 1 and 2", "jobs 1, 2 and 3". */
