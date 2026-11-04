@@ -281,6 +281,22 @@ function sendBacksUsed(job: Job): number {
   return job.proposals.filter((p) => p.checks_sent_back).length + (job.locked_check_send_backs?.length ?? 0);
 }
 
+/** FR131: the plain-words note an owner sees on a proposal offered while the untestable send-back is open. */
+const UNTESTABLE_NOTE = "These checks were sent back and rewritten because tests could not be written for them.";
+
+/**
+ * FR131: the untestable send-back is open when a proposal carries `untestable_sent_back` and no later proposal has been approved.
+ * While it is open, a feature job's feature checks are rewritable and every proposal offered carries the note. Pure.
+ */
+function openUntestableSendBack(job: Job): { n: number; reasons: string[] } | null {
+  for (let i = job.proposals.length - 1; i >= 0; i--) {
+    const p = job.proposals[i];
+    if (p.untestable_sent_back) return { n: p.n, reasons: p.untestable_sent_back.reasons };
+    if (p.decision?.kind === "approved") return null;
+  }
+  return null;
+}
+
 /** The scenarios a scenario-check failure names: the stored record, else the shared parser over its output. */
 function scenariosOf(failure: AttemptFailure, names: string[]): string[] {
   return failure.scenarios.length > 0 ? failure.scenarios : failingScenarios(failure.output, names);
@@ -2004,6 +2020,11 @@ export class JobService {
         await this.sendBackMislabelled(job, mislabelled, stepsTried);
         return;
       }
+      if (attempt === MAX_STEP_DEFINITION_ATTEMPTS && !rewrite && !job.proposals.some((p) => p.untestable_sent_back)) {
+        // FR131: the first time all the attempts fail, the checks go back once to the scenario proposer instead of the job being stuck.
+        await this.sendBackUntestable(job, stepsTried);
+        return;
+      }
       if (attempt === MAX_STEP_DEFINITION_ATTEMPTS) {
         const reason = `The step definitions failed their checks ${MAX_STEP_DEFINITION_ATTEMPTS} times; the last failure was the ${lastFailure.name}.`;
         job.stuck = { reason, failing_check: lastFailure.failing_check, output: (previous ?? "").slice(0, 4000), steps_tried: stepsTried };
@@ -2073,6 +2094,45 @@ export class JobService {
     job.waiting_for = null;
     job.updated_at = at;
     job.events.push({ at, kind: "checks_sent_back", detail: `The checks were sent back to be proposed again: ${note.reasons.map((r) => r.reason).join(" ")}` });
+    this.save(job);
+    this.enqueue(job.id, () => this.proposeScenarios(job.id));
+  }
+
+  /**
+   * FR131: all MAX_STEP_DEFINITION_ATTEMPTS step-definition attempts failed and the job has not been sent back this way before. The
+   * approved proposal is marked `untestable_sent_back` (its decision stays "approved"; it is not an owner rejection and does not use
+   * MAX_MISLABEL_SEND_BACKS) and the job goes back to the scenario proposer; the worktree and branch are deleted as in
+   * sendBackMislabelled. Nothing was committed (checks are committed only once the red gate passes). A second exhaustion makes the job stuck.
+   */
+  private async sendBackUntestable(job: Job, stepsTried: string[]): Promise<void> {
+    const at = now();
+    const project = this.resolveProject(job.project);
+    if (project && job.worktree) {
+      try {
+        await (this.limits.worktreeRemover ?? removeJobWorktree)(project.folder, job.worktree.path);
+        await deleteJobBranch(project.folder, job.id, job.worktree.branch);
+      } catch (error) {
+        const reason = `Could not remove the job's worktree for the send-back: ${error instanceof Error ? error.message : String(error)}`;
+        // FR87: setup ends here.
+        this.pauseSetupClock(job);
+        markStuck(job, at, reason);
+        job.waiting_for = null;
+        job.updated_at = at;
+        this.save(job);
+        return;
+      }
+    }
+    job.worktree = null;
+    const approved = [...job.proposals].reverse().find((p) => p.decision?.kind === "approved" && !p.checks_sent_back && !p.untestable_sent_back);
+    const reasons = [...stepsTried];
+    if (approved) approved.untestable_sent_back = { at, reasons, ...(job.feature_checks?.length ? { feature_checks: structuredClone(job.feature_checks) } : {}) };
+    job.approved_scenarios = null;
+    job.state = "clarifying";
+    job.stage = null;
+    job.current_task = null;
+    job.waiting_for = null;
+    job.updated_at = at;
+    job.events.push({ at, kind: "checks_sent_back_untestable", detail: `The checks were sent back to be rewritten because tests could not be written for them: ${reasons.join("; ")}` });
     this.save(job);
     this.enqueue(job.id, () => this.proposeScenarios(job.id));
   }
@@ -3365,7 +3425,21 @@ export class JobService {
           }
           if (parsed !== undefined) {
             // FR125: a feature job's saved feature checks are put into the proposal by code, exactly as approved, before it is checked.
-            if (job.feature && job.feature_checks?.length) parsed = putInFeatureChecks(parsed, job.feature_checks, MAX_SCENARIOS);
+            // FR131: while the untestable send-back is open the feature checks are rewritable: the reply's first N scenarios are their rewrites, labelled new by code.
+            const rewritable = openUntestableSendBack(job) && job.feature && job.feature_checks?.length ? job.feature_checks.length : 0;
+            if (rewritable > 0) {
+              const own = typeof parsed === "object" && parsed !== null ? (parsed as { scenarios?: unknown }).scenarios : undefined;
+              if (!Array.isArray(own) || own.length < rewritable) {
+                detail = `The answer must start with the ${rewritable} rewritten feature check${rewritable === 1 ? "" : "s"}, in the same order.`;
+                parsed = undefined;
+              } else {
+                (own as Array<Record<string, unknown>>).slice(0, rewritable).forEach((s) => {
+                  if (typeof s === "object" && s !== null) s.label = "new";
+                });
+              }
+            } else if (job.feature && job.feature_checks?.length && !openUntestableSendBack(job)) parsed = putInFeatureChecks(parsed, job.feature_checks, MAX_SCENARIOS);
+          }
+          if (parsed !== undefined) {
             // FR67 (amended 2026-10-22): a scenario the red gate settled as keeps working is set so by code, whatever the proposer wrote.
             relabelled = applySettledLabels(parsed, settledKeepsWorking(job));
             const checked = checkProposal(parsed, library, keyedLibrary, true);
@@ -3464,6 +3538,7 @@ export class JobService {
             plain_text: plainText,
             decision: null,
             ...(objection ? { review_objection: objection } : {}),
+            ...(openUntestableSendBack(job) ? { untestable_note: { note: UNTESTABLE_NOTE, reasons: openUntestableSendBack(job)!.reasons } } : {}),
             ...(sentBack
               ? {
                   sent_back: {
@@ -3761,7 +3836,10 @@ export class JobService {
     const parts = this.requestParts(job, language);
     if (job.handoff_note) parts.push(handoffPromptBlock(job.handoff_note));
     if (job.feature && job.feature_check_steps?.length) parts.push(featureCheckStepsBlock(job.feature_check_steps));
-    if (job.feature && job.feature_checks?.length) parts.push(featureChecksBlock(job.feature_checks));
+    // FR131: while the untestable send-back is open the feature checks are offered as rewritable instead of as fixed.
+    const untestable = openUntestableSendBack(job);
+    const rewritable = untestable && job.feature && job.feature_checks?.length ? job.feature_checks : null;
+    if (job.feature && job.feature_checks?.length && !rewritable) parts.push(featureChecksBlock(job.feature_checks));
     if (notes.length > 0) {
       parts.push(`Earlier proposals the owner rejected (propose again, taking every note into account):\n${notes.join("\n")}`);
     }
@@ -3774,6 +3852,19 @@ export class JobService {
           ]
         : []
     );
+    if (untestable) {
+      parts.push(
+        `Proposal ${untestable.n} was approved, but its checks were sent back because tests could not be written for them. The attempts failed like this:\n` +
+          `${untestable.reasons.map((r) => `- ${r}`).join("\n")}\nRewrite the checks so that a test can prove each one.`
+      );
+      if (rewritable) {
+        const gherkin = renderFeature({ feature: "Feature checks", scenarios: rewritable.map((c) => ({ ...c, label: "new" as const })) });
+        parts.push(
+          `The feature checks for this job are below. For this rewrite only they may be changed or replaced. The first ${rewritable.length} scenario${rewritable.length === 1 ? "" : "s"} of your answer must be the rewritten version${rewritable.length === 1 ? "" : "s"} of them, in this order.\n` +
+            gherkin.split("\n").filter((l) => l.trim() !== "").join("\n")
+        );
+      }
+    }
     if (sentBack.length > 0) {
       parts.push(
         `Checks sent back (propose again: label a scenario "new" only if it fails before the work, "keeps_working" only if the project already does it, ` +
@@ -3817,7 +3908,7 @@ export class JobService {
           : []),
       ],
       // FR125: a feature job's put-in feature checks leave room for 0 to (3 - n) scenarios of the model's own.
-      format: job.feature && job.feature_checks?.length ? proposalSchema(library, Math.max(0, MAX_SCENARIOS - job.feature_checks.length), 0) : proposalSchema(library),
+      format: job.feature && job.feature_checks?.length && !untestable ? proposalSchema(library, Math.max(0, MAX_SCENARIOS - job.feature_checks.length), 0) : proposalSchema(library),
       options: { num_ctx: this.jobNumCtx },
       think: false,
     };

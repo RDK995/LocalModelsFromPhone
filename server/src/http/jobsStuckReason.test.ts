@@ -110,8 +110,17 @@ async function proposed(): Promise<string> {
   await waitUntil(job.id, (j) => j.state === "waiting_for_you" && j.waiting_for === "approval", "approval");
   return job.id;
 }
+/** FR131: these tests are about the stuck record, so the job is recorded as already sent back once for untestable checks; its first exhaustion of the 4 step-definition attempts makes it stuck. */
+function alreadySentBackOnce(id: string): void {
+  const file = join(base, "jobs", `${id}.json`);
+  const stored = JSON.parse(readFileSync(file, "utf-8"));
+  stored.proposals[0].untestable_sent_back = { at: new Date().toISOString(), reasons: [] };
+  writeFileSync(file, JSON.stringify(stored));
+}
+
 async function approve(id: string, scripted: Array<string | (() => string)>): Promise<void> {
   replies.length = 0;
+  alreadySentBackOnce(id);
   replies.push(...scripted);
   expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
 }

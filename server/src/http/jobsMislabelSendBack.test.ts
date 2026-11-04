@@ -112,6 +112,14 @@ const isProposalRequest = (r: any) => r.format?.properties?.scenarios !== undefi
 const isScenarioReview = (r: any) => r.format?.properties?.verdict !== undefined;
 const gateEvents = (job: any): string[] => job.events.filter((e: any) => e.kind === "red_gate").map((e: any) => e.detail as string);
 
+/** FR131: these tests are about the stuck record, so the job is recorded as already sent back once for untestable checks; its first exhaustion of the 4 step-definition attempts makes it stuck. */
+function alreadySentBackOnce(id: string): void {
+  const file = join(base, "jobs", `${id}.json`);
+  const stored = JSON.parse(readFileSync(file, "utf-8"));
+  stored.proposals[0].untestable_sent_back = { at: new Date().toISOString(), reasons: [] };
+  writeFileSync(file, JSON.stringify(stored));
+}
+
 async function newJobWaitingForApproval(): Promise<string> {
   replies.length = 0;
   replies.push(noQuestions, proposal("Greeting"), pass);
@@ -221,6 +229,7 @@ describe("M51zza: mislabelled scenarios go back to the proposer", () => {
 
   it("M51zza-AC4: a mislabel sign followed by a different result does not send the job back; 4 attempts then stuck as before", async () => {
     const id = await newJobWaitingForApproval();
+    alreadySentBackOnce(id);
     replies.push(newPasses, keepsFails, newPasses, keepsFails);
     expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
     const job = await waitForStuck(id);

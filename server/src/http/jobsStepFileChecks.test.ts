@@ -87,6 +87,14 @@ const pyUndefinedName = reply("features/steps/shout_steps.py", PY_HEAD + pyThen(
 
 const sha = (path: string) => createHash("sha256").update(readFileSync(path)).digest("hex");
 
+/** FR131: these tests are about the stuck record, so the job is recorded as already sent back once for untestable checks; its first exhaustion of the 4 step-definition attempts makes it stuck. */
+function alreadySentBackOnce(id: string): void {
+  const file = join(base, "jobs", `${id}.json`);
+  const stored = JSON.parse(readFileSync(file, "utf-8"));
+  stored.proposals[0].untestable_sent_back = { at: new Date().toISOString(), reasons: [] };
+  writeFileSync(file, JSON.stringify(stored));
+}
+
 /** Create a job on `project`, get its proposal approved, and script the step-definition replies. Returns the job id and the request index where step definitions begin. */
 async function approved(project: string, proposalJson: string, stepReplies: string[]): Promise<{ id: string; from: number }> {
   replies.length = 0;
@@ -95,6 +103,7 @@ async function approved(project: string, proposalJson: string, stepReplies: stri
   await waitFor(job.id, "waiting_for_you");
   replies.push(...stepReplies);
   const from = requests.length;
+  alreadySentBackOnce(job.id);
   expect((await post(`/v1/jobs/${job.id}/approve`)).status).toBe(200);
   return { id: job.id, from };
 }

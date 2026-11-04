@@ -109,6 +109,14 @@ export interface JobProposal {
    * carrying this marker is the job's mislabel send-back count, so it is persisted with the proposals.
    */
   checks_sent_back?: MislabelSendBack & { at: string };
+  /**
+   * FR131: on the approved proposal whose checks were sent back once because all of FR67's step-definition attempts failed. Its decision
+   * stays "approved" (not an owner rejection); `reasons` are the per-attempt lines, `feature_checks` the job's feature checks before the
+   * rewrite (a feature job only). It does not count toward the mislabel send-back cap.
+   */
+  untestable_sent_back?: { at: string; reasons: string[]; feature_checks?: ProposedScenario[] };
+  /** FR131: on every proposal offered while the untestable send-back is open: a short plain-words note and why. */
+  untestable_note?: { note: string; reasons: string[] };
 }
 
 /** FR67: a mislabel sign the red gate showed on two red-gate runs in a row. */

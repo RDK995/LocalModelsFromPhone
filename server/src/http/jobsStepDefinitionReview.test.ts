@@ -1,5 +1,5 @@
 import { describe, it, expect, afterAll } from "bun:test";
-import { mkdtempSync, rmSync, writeFileSync } from "fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
@@ -111,6 +111,14 @@ const gitIn = (cwd: string, ...args: string[]) => {
   return new TextDecoder().decode(r.stdout) + new TextDecoder().decode(r.stderr);
 };
 
+/** FR131: these tests are about the stuck record, so the job is recorded as already sent back once for untestable checks; its first exhaustion of the 4 step-definition attempts makes it stuck. */
+function alreadySentBackOnce(id: string): void {
+  const file = join(base, "jobs", `${id}.json`);
+  const stored = JSON.parse(readFileSync(file, "utf-8"));
+  stored.proposals[0].untestable_sent_back = { at: new Date().toISOString(), reasons: [] };
+  writeFileSync(file, JSON.stringify(stored));
+}
+
 /** Create a job with one question, get its proposal approved, script the step-definition replies, and return the job id and the request index where they begin. */
 async function approved(stepReplies: string[]): Promise<{ id: string; from: number }> {
   replies.length = 0;
@@ -120,6 +128,7 @@ async function approved(stepReplies: string[]): Promise<{ id: string; from: numb
   await waitFor(id, "waiting_for_you", "answers");
   expect((await post(`/v1/jobs/${id}/answers`, { answers: [{ question: 0, option: 0 }] })).status).toBe(200);
   await waitFor(id, "waiting_for_you", "approval");
+  alreadySentBackOnce(id);
   replies.push(...stepReplies);
   const from = requests.length;
   expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);

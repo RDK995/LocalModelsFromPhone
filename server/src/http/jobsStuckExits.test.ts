@@ -1,5 +1,5 @@
 import { describe, it, expect, afterAll } from "bun:test";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
@@ -90,6 +90,14 @@ const comment = JSON.stringify({ action: "edit", path: "src/greet.ts", search: "
 const finish = JSON.stringify({ action: "finish", summary: "done" });
 const planRequests = () => requests.filter((r) => r.format?.properties?.tasks);
 const gitOut = (cwd: string, ...args: string[]) => Bun.spawnSync(["git", ...args], { cwd }).stdout.toString().trim();
+
+/** FR131: these tests are about the stuck record, so the job is recorded as already sent back once for untestable checks; its first exhaustion of the 4 step-definition attempts makes it stuck. */
+function alreadySentBackOnce(id: string): void {
+  const file = join(base, "jobs", `${id}.json`);
+  const stored = JSON.parse(readFileSync(file, "utf-8"));
+  stored.proposals[0].untestable_sent_back = { at: new Date().toISOString(), reasons: [] };
+  writeFileSync(file, JSON.stringify(stored));
+}
 
 /** A job driven to stuck: the worker only finishes, so the scenario fails on the one allowed attempt. */
 async function stuckJob(): Promise<any> {
@@ -219,6 +227,7 @@ describe("the two exits from stuck (M45-AC3)", () => {
     replies.push(JSON.stringify({ questions: [] }), shout);
     const job = (await (await post("/v1/jobs", { project: "demo", request: "shout at people" })).json()) as any;
     await waitUntil(job.id, (j) => j.state === "waiting_for_you" && j.waiting_for === "approval", "approval");
+    alreadySentBackOnce(job.id);
     replies.push(pendingSteps, noAssertionSteps, wontCompileSteps);
     expect((await post(`/v1/jobs/${job.id}/approve`)).status).toBe(200);
     const stuck = await waitUntil(job.id, (j) => j.state === "stuck", "stuck at the red gate");

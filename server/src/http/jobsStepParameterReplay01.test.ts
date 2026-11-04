@@ -51,6 +51,14 @@ const waitWaiting = (id: string, waitingFor: string, proposals: number) =>
 const record = JSON.parse(readFileSync(join(import.meta.dir, "..", "..", "..", ".harness", "evidence", "M51zzc", "records", "01-ts-farewell.json"), "utf8"));
 const calls: any[] = record.model_calls;
 
+/** FR131: these tests are about the stuck record, so the job is recorded as already sent back once for untestable checks; its first exhaustion of the 4 step-definition attempts makes it stuck. */
+function alreadySentBackOnce(id: string): void {
+  const file = join(base, "jobs", `${id}.json`);
+  const stored = JSON.parse(readFileSync(file, "utf-8"));
+  stored.proposals[0].untestable_sent_back = { at: new Date().toISOString(), reasons: [] };
+  writeFileSync(file, JSON.stringify(stored));
+}
+
 async function replay(project: string, stepReplies: string[]): Promise<{ job: any; from: number }> {
   writeFileSync(configFile, JSON.stringify({ projects_root: join(base, `root-${project}`), projects: [] }));
   await createProject(configFile, { name: project, language: "typescript" });
@@ -63,6 +71,7 @@ async function replay(project: string, stepReplies: string[]): Promise<{ job: an
   expect(answered.status).toBe(200);
   await waitWaiting(created.id, "approval", 1);
   const from = requests.length;
+  alreadySentBackOnce(created.id);
   expect((await post(`/v1/jobs/${created.id}/approve`)).status).toBe(200);
   const job = await waitUntil(created.id, (j) => j.state === "stuck", "stuck").catch((e) => {
     throw e;
