@@ -2615,15 +2615,173 @@ Existing tests edited since M63zc's Baseline (all listed):
 - OPTIONAL: proposalLineBoxes(proposal.lines) is recomputed per row in job/[id].tsx (O(n^2) on a handful of lines).
 - M63zb archived to .harness/archive/M63zb.md this phase (milestones.md 3036 -> 2983 lines; archive 64 lines = 65-line section less its trailing blank line, stub 12).
 
+## M63ze — A feature job whose 4 step-definition attempts all fail has its checks sent back once for a rewrite the owner approves, then gets a fresh 4 attempts
+
+Status: TODO
+
+### Outcome
+
+FR131 (AC129 send-back part), first slice of the 2026-11-04 batch (FR130-FR133). Signals: CONCURRENCY_LIFECYCLE (a job's lifecycle gains a way back from step-definition exhaustion to its scenario proposal and owner approval, instead of *stuck*) - one signal, seam checked: the send-back is one mechanism with one trigger (FR67's 4th failed attempt, server/src/jobs/jobs.ts around the MAX_STEP_DEFINITION_ATTEMPTS loop and the stuck call) and one reuse of the existing proposal/review/approval path; the provable-check rule (FR130) and the retry carry-over (FR132) are cut out to M63zf and M63zg; not split further. When a job has used FR67's 4 step-definition attempts it is not made *stuck* the first time: its checks go back to FR66's proposer with the reason of each of the 4 attempts; approved feature checks put in by code (FR125) are given to the proposer as rewritable for this send-back only; the rewrite passes FR78(A) as usual and is shown to the owner with a short plain-words note that the checks were sent back because tests could not be written for them, and why; the owner approves or rejects as usual (not one of the owner's 3 rejections); approved checks get a fresh 4 attempts; at most one such send-back per job, a second exhaustion makes the job *stuck* as today; separate from FR67's mislabel and locked-check send-backs and their cap of 2. An approved rewrite that changes or replaces a feature check put in by code replaces the feature's saved check for that job (FR112), and the feature screen and later steps (FR107, FR113) use it. Nothing is committed to the project before the red gate passes. The job record keeps the send-back, its reasons and both versions. The phone's job check approval shows the note. Likely files (re-check from source): server/src/jobs/jobs.ts, server/src/jobs/featureJobs.ts, server/src/jobs/featureStore.ts, server/src/jobs/featureJobChecks.ts, mobile/src/app/job/[id].tsx or its helper. Existing tests (AC131): an existing test may be updated only where it pins the behaviour FR130-FR133 replace (a job made *stuck* at its first step-definition exhaustion; a retry proposing its checks again and waiting for approval; one feature-screen or card row per try; counts over every try), covered by the owner's OK 2026-11-04 "Yes, update them (Recommended)", and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Every source-changing task is itself built red, green, refactor. Focused tests only in this milestone (owner 2026-10-18); the full server and mobile suites run once, at the end of the batch (AC131, M63zh). Nothing on the live Mac is touched (no restart, no POST/PUT/DELETE); the paused feature a32f6a77 stays as it is until M64.
+
+Owns: FR131. Traces to: FR131, FR67, FR66, FR78, FR125, FR112, FR107, FR113, AC129, AC131.
+
+### Architecture
+
+C1, C2, C4, C7, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63ze-AC1**: Server tests with a stubbed model show that a job whose 4 step-definition attempts (FR67) all fail is not made *stuck* the first time: its checks go back to the scenario proposer with the reason of each of the 4 attempts, approved feature checks put in by code (FR125) given as rewritable for this send-back only; the rewrite passes FR78(A) as usual and the job waits for the owner's approval with a short plain-words note that the checks were sent back because tests could not be written for them, and why; an owner rejection here is handled as usual and this send-back is not one of the owner's 3 rejections (FR131, AC129).
+- [ ] **M63ze-AC2**: Server tests show that once the owner approves the rewrite the job gets a fresh 4 step-definition attempts, and a second exhaustion makes it *stuck* as today; at most one such send-back per job, and it does not use FR67's mislabel/locked-check cap of 2; nothing is committed to the project before the red gate passes; the job record keeps the send-back, its reasons and both versions (FR131, AC129).
+- [ ] **M63ze-AC3**: Server tests show that when an approved rewrite changes or replaces a feature check put in by code, the feature's saved check for that job (FR112) is replaced by the approved rewrite, and GET /v1/features/{id} and the later steps that use the feature's checks (FR107, FR113) show and use the new one (FR131, AC129).
+- [ ] **M63ze-AC4**: Mobile tests show a job's check approval ("Check these scenarios") shows the send-back note above the rewritten checks when the Mac sends one, and is unchanged when it does not (FR131).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 4 criteria (run it); shape OK (server tests through the job runner and GET /v1/features/{id}, plus mobile tests over the real job screen). Signal CONCURRENCY_LIFECYCLE only - seam checked, not split. About 4-5 production files, 3-4 worker tasks.
+- Ordering: Planned 2026-11-04 after requirements commit 3680f863 (FR130-FR133, AC129-AC131, AC105 amended: the M64 phone run is redone after AC129-AC131 pass, by re-plan the rest on a32f6a77) on the owner's decision 2026-11-04 "Yes, build the fixes (Recommended)"; inserted before M64 after M63zd (suffixed, not renumbered). Order M63ze (server + phone: a job whose 4 step-definition attempts all fail has its checks sent back once for a rewrite with a note the owner sees and approves, then a fresh 4 attempts; a rewritten feature check replaces the feature's saved check; FR131, AC129 part) -> M63zf (server: the provable-check rule in every checks-writing request including the send-back, the scenario review turning down checks that need a server, browser, network or person, and a copied feature check it fails going straight to M63ze's send-back; FR130, AC129 rest) -> M63zg (server: try again carries the most recently approved checks of an earlier try by code, no proposal, no approval wait, fresh 4 attempts and send-back; FR132, AC130 server part) -> M63zh (phone, with any server field it needs: each planned job shown once as its latest try, 'n earlier tries' tucked away, earlier-try banner and link, counts over latest tries; FR133, AC130 rest; then the batch's server and mobile typecheck and full suites, AC131) -> M64 (readiness re-check with the server restart AC105 says this needs, asked for with the owner's OK; step list rewritten for re-plan the rest; then the owner's phone session). The send-back comes first because it is the safety net for the failure the owner saw (job 1 stuck twice at its step definitions) and the lifecycle change most likely to be wrong; the rule then feeds it, the retry then relies on both (a fresh send-back per try), and the phone change closes the batch with the full suites, as M63zd did.
+
+## M63zf — Every call that writes checks is told they must be provable by a test inside the project, and the scenario review turns down checks that need a server, a browser, the network or a person
+
+Status: TODO
+
+### Outcome
+
+FR130 (AC129 rule and review part), second slice of the 2026-11-04 batch; builds on M63ze's send-back. Signals: none (prompt text in about 5 request builders, one review instruction and one routing rule; about 3 production files, 2-3 worker tasks). Every model call that writes checks - a job's scenario proposal (FR66, including M63ze's send-back), the feature checks call (FR112/FR119), its fix-up (FR116) and a re-plan's checks call (FR106) - is told that each scenario must be provable by a test run on its own inside the project: by reading the project's files, by running the project's own commands (for example its build or typecheck script) or by calling its code; never by starting a server and leaving it running, opening or driving a browser, using the network, or a person looking at something. FR78(A)'s scenario review fails a scenario that breaks this rule, naming the scenario and the step, as one of its reasons, and the proposal goes back to the proposer as FR78(A) says. A feature check put into the proposal by code (FR125) that the review fails for this rule is not rewritten by the proposer in that loop: it goes straight to FR131's send-back (M63ze) before any step definition is written, and counts as that job's one send-back. Feature checks themselves get no model review; FR112's code refusals are unchanged. Likely files (re-check from source): server/src/jobs/jobs.ts (proposalRequest, scenarioReviewRequest, review reasons handling), server/src/jobs/featurePlan.ts (FEATURE_CHECKS_INSTRUCTION, FEATURE_CHECKS_FIXUP_INSTRUCTION, FEATURE_REPLAN_CHECKS_INSTRUCTION), server/src/jobs/featureJobChecks.ts. Existing tests (AC131): an existing test may be updated only where it pins the behaviour FR130-FR133 replace (a job made *stuck* at its first step-definition exhaustion; a retry proposing its checks again and waiting for approval; one feature-screen or card row per try; counts over every try), covered by the owner's OK 2026-11-04 "Yes, update them (Recommended)", and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Every source-changing task is itself built red, green, refactor. Focused tests only in this milestone (owner 2026-10-18); the full server and mobile suites run once, at the end of the batch (AC131, M63zh). Nothing on the live Mac is touched (no restart, no POST/PUT/DELETE); the paused feature a32f6a77 stays as it is until M64.
+
+Owns: FR130. Traces to: FR130, FR131, FR66, FR78, FR106, FR112, FR116, FR119, FR125, AC129, AC131.
+
+### Architecture
+
+C4, C7, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zf-AC1**: Server tests with a stubbed model show the provable-check rule (prove by reading the project's files, running its own commands or calling its code; never by starting a server and leaving it running, opening or driving a browser, using the network, or a person looking at something) is in every checks-writing request: a job's scenario proposal (including FR131's send-back), the feature checks call, its fix-up and a re-plan's checks call (FR130, AC129).
+- [ ] **M63zf-AC2**: Server tests show FR78(A)'s scenario review request carries the rule, and a review that fails a scenario for needing a running server, a browser, the network or a person sends the proposal back to the proposer with a reason naming the scenario and the step; feature checks get no model review and FR112's code refusals are unchanged (FR130, AC129).
+- [ ] **M63zf-AC3**: Server tests show a feature check put in by code (FR125) that the scenario review fails for this rule is not sent to the proposer in the normal review loop but goes straight to FR131's send-back, with feature checks rewritable, before any step definition is written, and that this counts as the job's one send-back (FR130, FR131, AC129).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 3 criteria (run it); shape OK (server tests through the job runner and the feature plan routes with a stubbed model). Operational signals: none.
+- Ordering: Planned 2026-11-04 after requirements commit 3680f863 (FR130-FR133, AC129-AC131, AC105 amended: the M64 phone run is redone after AC129-AC131 pass, by re-plan the rest on a32f6a77) on the owner's decision 2026-11-04 "Yes, build the fixes (Recommended)"; inserted before M64 after M63zd (suffixed, not renumbered). Order M63ze (server + phone: a job whose 4 step-definition attempts all fail has its checks sent back once for a rewrite with a note the owner sees and approves, then a fresh 4 attempts; a rewritten feature check replaces the feature's saved check; FR131, AC129 part) -> M63zf (server: the provable-check rule in every checks-writing request including the send-back, the scenario review turning down checks that need a server, browser, network or person, and a copied feature check it fails going straight to M63ze's send-back; FR130, AC129 rest) -> M63zg (server: try again carries the most recently approved checks of an earlier try by code, no proposal, no approval wait, fresh 4 attempts and send-back; FR132, AC130 server part) -> M63zh (phone, with any server field it needs: each planned job shown once as its latest try, 'n earlier tries' tucked away, earlier-try banner and link, counts over latest tries; FR133, AC130 rest; then the batch's server and mobile typecheck and full suites, AC131) -> M64 (readiness re-check with the server restart AC105 says this needs, asked for with the owner's OK; step list rewritten for re-plan the rest; then the owner's phone session). The send-back comes first because it is the safety net for the failure the owner saw (job 1 stuck twice at its step definitions) and the lifecycle change most likely to be wrong; the rule then feeds it, the retry then relies on both (a fresh send-back per try), and the phone change closes the batch with the full suites, as M63zd did.
+
+## M63zg — Try again on a feature job keeps the checks the owner already approved on an earlier try, without asking again
+
+Status: TODO
+
+### Outcome
+
+FR132 (AC130 server part), third slice of the 2026-11-04 batch; builds on M63ze (a fresh send-back per try). Signals: none (one carry-over path in the try-again job start; about 2-3 production files, 2-3 worker tasks; the job still enters its existing step-definition stage). When try again remakes a feature job (FR106, POST /v1/features/{id}/try-again) and an earlier try of the same planned job had checks approved by the owner (FR66, or FR131's rewrite), the new try takes the most recently approved set by code, exactly as approved with their labels: it makes no scenario proposal, does not ask the owner to approve them, and goes on to its step definitions with a fresh 4 attempts (FR67) and a fresh FR131 send-back. Its request is still rewritten (FR105) and it may still ask its questions (FR66). A try-again note (FR128) is given to the new try's calls as today and does not reopen the checks. Where no earlier try had approved checks, the new try proposes as FR66 and FR125 say. Re-plan the rest (FR106) is unchanged: it rewrites the checks of the jobs it replans. Likely files (re-check from source): server/src/jobs/featureJobs.ts (retryFeatureJob, startFeatureJob, latestEntriesByIndex), server/src/jobs/featureRewrite.ts, server/src/jobs/jobs.ts (where a job enters its proposal). Existing tests (AC131): an existing test may be updated only where it pins the behaviour FR130-FR133 replace (a job made *stuck* at its first step-definition exhaustion; a retry proposing its checks again and waiting for approval; one feature-screen or card row per try; counts over every try), covered by the owner's OK 2026-11-04 "Yes, update them (Recommended)", and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Every source-changing task is itself built red, green, refactor. Focused tests only in this milestone (owner 2026-10-18); the full server and mobile suites run once, at the end of the batch (AC131, M63zh). Nothing on the live Mac is touched (no restart, no POST/PUT/DELETE); the paused feature a32f6a77 stays as it is until M64.
+
+Owns: FR132. Traces to: FR132, FR105, FR106, FR116, FR128, FR66, FR67, FR125, FR131, AC130, AC131.
+
+### Architecture
+
+C4, C7, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zg-AC1**: Server tests through POST /v1/features/{id}/try-again show that the new try of a planned job whose earlier try had owner-approved checks (FR66 or FR131's rewrite) carries the most recently approved set exactly, with their labels, makes no scenario proposal, does not wait for the owner's check approval, and starts its step definitions with a fresh 4 attempts and a fresh FR131 send-back - both with and without a try-again note, the note not reopening the checks (FR132, AC130).
+- [ ] **M63zg-AC2**: Server tests show the new try's request is still rewritten (FR105) and it may still ask its questions (FR66), and that when no earlier try had approved checks the new try proposes as FR66 and FR125 say (FR132, AC130).
+- [ ] **M63zg-AC3**: Server tests show re-plan the rest (FR106) still rewrites the checks of the jobs it replans rather than carrying an earlier try's approved checks (FR132, AC130).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 3 criteria (run it); shape OK (server tests through POST /v1/features/{id}/try-again and re-plan the rest). Operational signals: none.
+- Ordering: Planned 2026-11-04 after requirements commit 3680f863 (FR130-FR133, AC129-AC131, AC105 amended: the M64 phone run is redone after AC129-AC131 pass, by re-plan the rest on a32f6a77) on the owner's decision 2026-11-04 "Yes, build the fixes (Recommended)"; inserted before M64 after M63zd (suffixed, not renumbered). Order M63ze (server + phone: a job whose 4 step-definition attempts all fail has its checks sent back once for a rewrite with a note the owner sees and approves, then a fresh 4 attempts; a rewritten feature check replaces the feature's saved check; FR131, AC129 part) -> M63zf (server: the provable-check rule in every checks-writing request including the send-back, the scenario review turning down checks that need a server, browser, network or person, and a copied feature check it fails going straight to M63ze's send-back; FR130, AC129 rest) -> M63zg (server: try again carries the most recently approved checks of an earlier try by code, no proposal, no approval wait, fresh 4 attempts and send-back; FR132, AC130 server part) -> M63zh (phone, with any server field it needs: each planned job shown once as its latest try, 'n earlier tries' tucked away, earlier-try banner and link, counts over latest tries; FR133, AC130 rest; then the batch's server and mobile typecheck and full suites, AC131) -> M64 (readiness re-check with the server restart AC105 says this needs, asked for with the owner's OK; step list rewritten for re-plan the rest; then the owner's phone session). The send-back comes first because it is the safety net for the failure the owner saw (job 1 stuck twice at its step definitions) and the lifecycle change most likely to be wrong; the rule then feeds it, the retry then relies on both (a fresh send-back per try), and the phone change closes the batch with the full suites, as M63zd did.
+
+## M63zh — On the phone each planned job shows once as its latest try, with earlier tries tucked under a small line, and the batch's full server and mobile suites pass
+
+Status: TODO
+
+### Outcome
+
+FR133 (AC130 screen part), then the end of batch (AC131). Signals: none (mostly mobile/src/ui/featureCards.ts, mobile/src/app/feature/[id].tsx and mobile/src/app/job/[id].tsx, plus a server field only if the latest-try link cannot be derived on the phone from the feature's job entries and their index; 3-4 worker tasks plus the batch suites; one outcome plus its batch-closing check, as M63zb and M63zd). On the feature screen and the feature card, each planned job is shown once, as its latest try, with that try's live state; earlier tries are not shown as job rows, so a running retry is never listed under a *Stuck* row of an older try. When a job has earlier tries, a small line "n earlier tries" (or "1 earlier try") under its row opens a list of them, each with its state, when it ran and, in plain words, why it stopped; tapping one opens its job screen. A job screen that is not its planned job's latest try says so at the top ("An earlier try of job n"), shows the latest try's state and links to it; tapping a feature job's row always opens its latest try. The job bar, "n of m" and "n of m checks pass" count each planned job once, from its latest try. The feature record (FR108) keeps every try unchanged. Then AC131: server typecheck and the full server suite, and mobile typecheck and the full mobile suite, pass with counts recorded. The full server suite takes ~16 min, over the 10-minute shell limit: run it in foreground groups of files, never in the background. Existing tests (AC131): an existing test may be updated only where it pins the behaviour FR130-FR133 replace (a job made *stuck* at its first step-definition exhaustion; a retry proposing its checks again and waiting for approval; one feature-screen or card row per try; counts over every try), covered by the owner's OK 2026-11-04 "Yes, update them (Recommended)", and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Every source-changing task is itself built red, green, refactor. Focused tests only in this milestone (owner 2026-10-18); the full server and mobile suites run once, here, at the end of the batch (AC131). Nothing on the live Mac is touched (no restart, no POST/PUT/DELETE); the paused feature a32f6a77 stays as it is until M64.
+
+Owns: FR133. Traces to: FR133, FR107, FR108, FR109, FR117, FR127, AC130, AC131.
+
+### Architecture
+
+C1, C2, C4, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zh-AC1**: Mobile tests (or server tests where the logic sits) show the feature screen and the feature card list each planned job once, as its latest try with that try's live state, so a running retry is never listed under an older try's *Stuck* row; the job bar, "n of m" and "n of m checks pass" count each planned job once from its latest try; tapping a feature job's row opens its latest try (FR133, AC130).
+- [ ] **M63zh-AC2**: Tests show a planned job with earlier tries has a small line "n earlier tries" (or "1 earlier try") under its row that opens a list of those tries, each with its state, when it ran and, in plain words, why it stopped, and tapping one opens its job screen (FR133, AC130).
+- [ ] **M63zh-AC3**: Tests show a job screen that is not its planned job's latest try says "An earlier try of job n" at the top, shows the latest try's state and links to it, and that the feature record (FR108) still keeps every try unchanged (FR133, AC130).
+- [ ] **M63zh-AC4**: End of batch (AC131): `cd server && bun run typecheck` and the full server `bun test` suite (in foreground groups), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63ze's Baseline pins behaviour FR130-FR133 replace (as listed in AC131) and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK (AC131).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 4 criteria (run it); shape OK (tests over the real feature screen, card and job screen, plus the batch's typechecks and full suites). Operational signals: none.
+- Ordering: Planned 2026-11-04 after requirements commit 3680f863 (FR130-FR133, AC129-AC131, AC105 amended: the M64 phone run is redone after AC129-AC131 pass, by re-plan the rest on a32f6a77) on the owner's decision 2026-11-04 "Yes, build the fixes (Recommended)"; inserted before M64 after M63zd (suffixed, not renumbered). Order M63ze (server + phone: a job whose 4 step-definition attempts all fail has its checks sent back once for a rewrite with a note the owner sees and approves, then a fresh 4 attempts; a rewritten feature check replaces the feature's saved check; FR131, AC129 part) -> M63zf (server: the provable-check rule in every checks-writing request including the send-back, the scenario review turning down checks that need a server, browser, network or person, and a copied feature check it fails going straight to M63ze's send-back; FR130, AC129 rest) -> M63zg (server: try again carries the most recently approved checks of an earlier try by code, no proposal, no approval wait, fresh 4 attempts and send-back; FR132, AC130 server part) -> M63zh (phone, with any server field it needs: each planned job shown once as its latest try, 'n earlier tries' tucked away, earlier-try banner and link, counts over latest tries; FR133, AC130 rest; then the batch's server and mobile typecheck and full suites, AC131) -> M64 (readiness re-check with the server restart AC105 says this needs, asked for with the owner's OK; step list rewritten for re-plan the rest; then the owner's phone session). The send-back comes first because it is the safety net for the failure the owner saw (job 1 stuck twice at its step definitions) and the lifecycle change most likely to be wrong; the rule then feeds it, the retry then relies on both (a fresh send-back per try), and the phone change closes the batch with the full suites, as M63zd did.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED
 
 ### Outcome
 
-AC105. Proof only. A read-only readiness check first (server and bundle host serve the M53-M63zd code, the bundle host including the FR129 check layout, iPhone online; test-frontend-4 has no sample code); any server or bundle-host restart is asked for and done only with the owner's OK. Then the owner on their iPhone in Expo Go asks for a small feature of 2-3 jobs in a TypeScript project from the kit, answers its questions, approves the list and checks, approves each job's checks and signs each off, and the feature reaches *done* (pause choices may be used). Screenshots of each stage and the feature record are filed under `.harness/evidence/M64/`; a read-only check confirms the feature branch exists with every approved job and was not merged or pushed. If the feature cannot reach *done*, the run stops and the owner decides what next — a failed step is recorded and brought to the owner, not repeated until it passes. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF — one signal, proof only (no implementation), not split, as M52.
+AC105. Proof only. A read-only readiness check first (server and bundle host serve the M53-M63zh code, the server including FR130-FR132 and the bundle host the FR129 layout and FR131/FR133 phone changes, iPhone online; test-frontend-4 has no sample code, a32f6a77 still paused); the server restart this needs, and any bundle-host restart, is asked for and done only with the owner's OK. Then the owner on their iPhone in Expo Go (redo per AC105 amended 2026-11-04: re-plan the rest on the paused feature a32f6a77 in test-frontend-4, then its new plan and checks approved) asks for a small feature of 2-3 jobs in a TypeScript project from the kit, answers its questions, approves the list and checks, approves each job's checks and signs each off, and the feature reaches *done* (pause choices may be used). Screenshots of each stage and the feature record are filed under `.harness/evidence/M64/`; a read-only check confirms the feature branch exists with every approved job and was not merged or pushed. If the feature cannot reach *done*, the run stops and the owner decides what next — a failed step is recorded and brought to the owner, not repeated until it passes. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF — one signal, proof only (no implementation), not split, as M52.
 
-Owns: none (traces only). Traces to: AC105, FR100-FR109, FR111, FR112-FR114, FR115-FR118, FR119-FR120, FR121-FR128, FR129.
+Owns: none (traces only). Traces to: AC105, FR100-FR109, FR111, FR112-FR114, FR115-FR118, FR119-FR120, FR121-FR128, FR129, FR130-FR133.
 
 ### Architecture
 
@@ -2633,8 +2791,8 @@ C1, C2, C4, C5, C7, C8, C9, C16
 
 ### Acceptance Criteria
 
-- [ ] **M64-AC1**: A read-only readiness check, before the phone run, records that the server and the bundle host serve the M53-M63zd code (the bundle host including M63zc-M63zd's FR129 check layout), the iPhone is reachable and test-frontend-4 has no sample code; any server or bundle-host restart is asked for first and done only with the owner's OK (AC105, amended 2026-10-30 for FR121-FR128 and FR129).
-- [ ] **M64-AC2**: On the owner's iPhone in Expo Go, the redo (AC105 amended 2026-10-30) starts, if not already done, with the owner checking the stuck feature 4327e359 in test-frontend-3: it offers try again, carry on without it and stop, tapping its state shows the pop-up, then it is stopped; then the owner opens test-frontend-4 and taps try again on the paused feature a32f6a77 (its questions answered and its 4-job plan already approved; job 1 86c0f29e stuck at its scenario proposal), optionally typing a note in the "What should change?" box, and takes it to *done*: each job's proposal holds its approved checks and each check is about what its job builds (if not, the run stops there and the owner decides what next); the feature's closed and open card are checked against the D-Tabs mockup with the boxed arrow and one-tap open (if they do not match, the run stops there and the owner decides what next); each job's checks approved and each job signed off, and the feature reaches *done* (pause choices may be used); during the run the owner uses the pop-up while the feature runs, and sees red, green and refactor named for each job's tasks; screenshots of each stage and the feature record are filed under `.harness/evidence/M64/` (AC105).
+- [ ] **M64-AC1**: A read-only readiness check, before the phone run, records that the server and the bundle host serve the M53-M63zh code (the server including M63ze-M63zg's FR130-FR132 changes, the bundle host including the FR129 check layout and M63ze/M63zh's phone changes), the iPhone is reachable, test-frontend-4 has no sample code and feature a32f6a77 is still paused; the server restart this needs, and any bundle-host restart, is asked for first and done only with the owner's OK (AC105, amended 2026-10-30 for FR121-FR128 and FR129, and 2026-11-04 for FR130-FR133).
+- [ ] **M64-AC2**: On the owner's iPhone in Expo Go, the redo (AC105 amended 2026-11-04; the test-frontend-3 step is not repeated - 4327e359 was stopped 2026-11-04) has the owner open test-frontend-4 and tap re-plan the rest on the paused feature a32f6a77 (owner chose "Re-plan the rest (Recommended)"), approve the new plan and its checks - every job has its own checks and each check is about what its job builds (if not, the run stops there and the owner decides what next) - and take it to *done*: each job's checks approved and each job signed off, and the feature reaches *done* (pause choices may be used); unless already recorded as done, the feature's closed and open card are checked against the D-Tabs mockup with the boxed arrow and one-tap open (if they do not match, the run stops there and the owner decides what next); during the run the owner uses the pop-up while the feature runs, and sees red, green and refactor named for each job's tasks; screenshots of each stage and the feature record are filed under `.harness/evidence/M64/` (AC105).
 - [ ] **M64-AC3**: A read-only check confirms the feature branch `ken-code/feature-<id>` exists holding every approved job's commit and was neither merged into the project's branch nor pushed (AC105).
 
 ### Baseline
@@ -3007,3 +3165,11 @@ c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone
   Attempts made: 1. M64-T22 readiness and M64-T24 step list (see above). 2. Owner session 2026-11-04 15:34-15:36: step 0 done (4327e359 Stopped); step 1 Try again tapped on a32f6a77; M64-T25 snapshot: retry ran as new job 7803dada. 3. 16:06: job 7803dada stuck at step_definition_review (imports a non-existent helper outside the approved change); brought to the owner per AC105; owner chose "Try again, no note". M64-T26 snapshot (verifier PASS): try_again recorded 16:09:24Z, new job 0bbe98be clarifying. 4. ~16:15: owner confirmed the 16:09 try again ("Trying again now if this fails we'll need to make this more robust"); chose "Tuck them away (Recommended)" and "Keep testing, fix later (Recommended)". 5. ~16:19-16:20: owner re-approved the identical checks on 0bbe98be. 6. 16:42: owner "Failed again on retry" (screenshot 11-1642, showing the old try's attempts); M64-T27 snapshot (verifier PASS, fresh GET 16:45:13Z): 0bbe98be stuck since 16:26:58Z, feature paused (try_again / replan / stop, unanswered). Nothing on the Mac was stopped, skipped or retried by the harness.
   Remaining issue: a requirements round (fresh session, roast-requirements) covering (a) making the feature job's step definitions robust (FOLLOW-UP above, both tries' attempt reasons recorded) plus the four recorded follow-ups: (b) 'Stuck' label while a try again runs; (c) one row per try -> show only the latest with 'n earlier tries' tucked away; (d) no re-approval of already-approved checks on a retry; (e) step definitions using a helper file outside the approved change. Then implement, then redo the phone run. Feature a32f6a77 is left paused on the Mac as it is.
   Recommended decision: leave the feature paused as it is and start the requirements round in a fresh session; redo the phone run after the fixes are built.
+- OWNER DECISION 2026-11-04, answer verbatim to the question whether to lift the hold and start building the agreed fixes (options offered: "Yes, build the fixes (Recommended)" - the harness splits today's agreed fixes into small pieces and builds and checks them one at a time, then brings the phone test back; paused feature a32f6a77 stays on the Mac untouched until then; and "Not yet, keep it on hold"): "Yes, build the fixes (Recommended)".
+- 2026-11-04: the twenty-second BLOCKED's remaining issue (a requirements round) is done - requirements commit 3680f863 (FR130-FR133, AC129-AC131, AC105 amended), AGREED by the owner 2026-11-04 - and on the decision above M63ze, M63zf, M63zg and M63zh were planned before M64 (planning only; nothing built, nothing on the live Mac touched, a32f6a77 left paused). M64-AC1 and M64-AC2 and the outcome were updated only as AC105's 2026-11-04 amendment requires (redo by re-plan the rest; test-frontend-3 step not repeated; readiness includes the FR130-FR133 code and the server restart it needs, asked for with the owner's OK). Recorded follow-ups now covered: (a) step definitions robust -> FR130/FR131 (M63zf, M63ze); (b) 'Stuck' label while a try again runs and (c) one row per try -> FR133 (M63zh); (d) no re-approval on a retry -> FR132 (M63zg). Not covered by FR130-FR133 and left as recorded follow-ups: (e) step definitions importing a helper file outside the approved change; the old try's attempt list on the job screen beyond FR133's earlier-try banner; the pop-up's 'Job 1 is starting' wording (left out of this round by the owner).
+- BLOCKED 2026-11-04, twenty-third time, updated after planning (Human Escalation Contract):
+  Problem: requirements commit 3680f863 (FR130-FR133, AC129-AC131, AC105 amended) makes the phone run wait until the agreed fixes are built and pass AC129-AC131; the redo is then re-plan the rest on the paused feature a32f6a77.
+  Requirement/milestone affected: M64-AC1 (readiness now includes the FR130-FR133 code and the server restart it needs), M64-AC2 (redo by re-plan the rest), M64-AC3; AC105 amended 2026-11-04.
+  Attempts made: 1. Twenty-second BLOCKED (above): the live run stopped at job 1 of a32f6a77 after two tries failed their step definitions; requirements round done and AGREED 2026-11-04 (3680f863). 2. Owner decision 2026-11-04 "Yes, build the fixes (Recommended)"; planning phase added M63ze (FR131 send-back), M63zf (FR130 provable-check rule), M63zg (FR132 retry keeps checks) and M63zh (FR133 latest try only, then AC131 full suites) before M64.
+  Remaining issue: build and review M63ze, M63zf, M63zg and M63zh; then a read-only readiness re-check, the server restart asked for with the owner's OK, the step list rewritten for re-plan the rest, and the owner's phone session. In plain words: the fixes the owner agreed today are being built in four small pieces, each checked on its own; the paused feature stays on the Mac untouched until the phone test comes back.
+  Recommended decision: none needed now; the harness builds M63ze-M63zh and brings the phone session back to the owner. M64 stays BLOCKED until then.
