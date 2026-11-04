@@ -2687,6 +2687,9 @@ Existing-test edits (AC131, owner OK 2026-11-04 "Yes, update them (Recommended)"
 
 ### Review
 
+Cycle 1 (2026-11-04): CHANGES REQUIRED, Scope SUBSTANTIVE - `.harness/reviews/M63zg-cycle1.md`, reviewer log `.harness/evidence/M63zg-review.log`. Findings: 1 IMPORTANT (try again of a replanned job carries the pre-replan job's approved checks), 2 IMPORTANT (a carried try's FR67 mislabel send-back is not recorded or counted).
+Pre-correction: cc9a0a5c62e76d5aa24a9ef5cd26ab501af951cc
+
 ### Review Cycles
 
 0
