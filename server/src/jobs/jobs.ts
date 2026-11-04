@@ -296,12 +296,14 @@ function openUntestableSendBack(job: Job): { n: number; reasons: string[] } | nu
     if (p.decision?.kind === "approved") return null;
   }
   // FR130: a scenario review that failed a put-in feature check for the provable-check rule opened it before any proposal was approved (n is 0).
-  return job.untestable_review_sent_back ? { n: 0, reasons: job.untestable_review_sent_back.reasons } : null;
+  if (job.untestable_review_sent_back) return { n: 0, reasons: job.untestable_review_sent_back.reasons };
+  // FR132: checks carried from an earlier try have no proposal to mark; their send-back is on the job (n is 0).
+  return job.carried_checks_sent_back ? { n: 0, reasons: job.carried_checks_sent_back.reasons } : null;
 }
 
 /** FR131 / FR130: the job's one untestable send-back is used (after step-definition exhaustion, or by the scenario review of a feature check). */
 function usedUntestableSendBack(job: Job): boolean {
-  return job.proposals.some((p) => p.untestable_sent_back) || !!job.untestable_review_sent_back;
+  return job.proposals.some((p) => p.untestable_sent_back) || !!job.untestable_review_sent_back || !!job.carried_checks_sent_back;
 }
 
 /** The scenarios a scenario-check failure names: the stored record, else the shared parser over its output. */
@@ -748,7 +750,9 @@ export class JobService {
     feature?: { id: string; index: number; total: number; branch: string; check_steps?: string[]; checks?: ProposedScenario[] },
     featureRequest?: FeatureJobRequestRecord,
     /** FR128: the owner's try-again note for a feature job remade by try again; given to every model call of this job. */
-    tryAgainNote?: string
+    tryAgainNote?: string,
+    /** FR132: the approved checks an earlier try of the same planned job had; the job takes them instead of proposing. */
+    carriedChecks?: { from_job: string; approved: NonNullable<Job["approved_scenarios"]> }
   ): Job {
     const at = now();
     const job: Job = {
@@ -788,6 +792,7 @@ export class JobService {
       ...(feature?.checks?.length ? { feature_checks: structuredClone(feature.checks) } : {}),
       ...(featureRequest ? { ...featureRequest } : {}),
       ...(tryAgainNote ? { try_again_note: tryAgainNote } : {}),
+      ...(carriedChecks ? { carried_checks: structuredClone(carriedChecks) } : {}),
     };
     if (featureRequest) {
       const rewritten = featureRequest.request_rewrite.outcome === "rewritten";
@@ -2153,7 +2158,10 @@ export class JobService {
     job.worktree = null;
     const approved = [...job.proposals].reverse().find((p) => p.decision?.kind === "approved" && !p.checks_sent_back && !p.untestable_sent_back);
     const reasons = [...stepsTried];
-    if (approved) approved.untestable_sent_back = { at, reasons, ...(job.feature_checks?.length ? { feature_checks: structuredClone(job.feature_checks) } : {}) };
+    const sent = { at, reasons, ...(job.feature_checks?.length ? { feature_checks: structuredClone(job.feature_checks) } : {}) };
+    if (approved) approved.untestable_sent_back = sent;
+    // FR132: checks carried from an earlier try were approved without a proposal of this job; the send-back is recorded on the job.
+    else job.carried_checks_sent_back = sent;
     job.approved_scenarios = null;
     job.state = "clarifying";
     job.stage = null;
@@ -3407,6 +3415,22 @@ export class JobService {
       markStuck(first, now(), `Project "${first.project}" can no longer be found.`);
       first.waiting_for = null;
       this.save(first);
+      return;
+    }
+    // FR132: a job remade by try again takes the checks an earlier try had approved, exactly, and is queued as an approval queues it:
+    // no proposal, no review, no waiting for the owner. Taken once: a later send-back proposes afresh.
+    if (first.carried_checks) {
+      const at = now();
+      const carried = first.carried_checks;
+      delete first.carried_checks;
+      first.approved_scenarios = structuredClone(carried.approved);
+      first.updated_at = at;
+      first.events.push({ at, kind: "checks_carried", detail: `the approved checks of job ${carried.from_job} (an earlier try of this planned job) were kept; queued` });
+      // FR87: setup ends here, as it does when the owner approves.
+      this.pauseSetupClock(first);
+      this.scheduler.add(first);
+      this.save(first);
+      this.scheduler.kick();
       return;
     }
     const serverPhrases = readServerStepLibrary(this.jobsDir, first.project).map((e) => e.phrase);

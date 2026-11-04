@@ -318,6 +318,17 @@ export interface Job {
   handoff_note?: string;
   /** FR128: on a feature job remade by try again with a note: the owner's note, given to every model call of this job; absent otherwise. */
   try_again_note?: string;
+  /**
+   * FR132: on a feature job remade by try again when an earlier try of the same planned job had owner-approved checks: that earlier
+   * try's most recently approved set, taken by code at the job's scenario-proposal step instead of proposing. Removed once taken.
+   */
+  carried_checks?: { from_job: string; approved: NonNullable<Job["approved_scenarios"]> };
+  /**
+   * FR131 / FR132: on a job whose checks were carried from an earlier try (no approved proposal of its own to mark): set when all of
+   * FR67's step-definition attempts failed on the carried checks and they went back once to the scenario proposer. Like a proposal's
+   * `untestable_sent_back`, it opens the send-back (the feature checks are rewritable) and counts as the job's one send-back.
+   */
+  carried_checks_sent_back?: { at: string; reasons: string[]; feature_checks?: ProposedScenario[] };
   /** FR118: "red_green" on a job made under the red/green rule; absent on jobs made before it (old rule). */
   task_rule?: "red_green";
   /** FR118: each stage's result for red/green tasks, oldest first (`task` is the 0-based plan index, `attempt` the FR71 attempt); absent on older records and on old-rule jobs. */

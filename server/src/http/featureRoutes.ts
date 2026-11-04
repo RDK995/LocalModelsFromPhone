@@ -10,7 +10,7 @@ import { legacyChecksFixUp, planFromChecks, runFeaturePlan } from "../jobs/featu
 import { legacyPauseStep } from "../jobs/featureLegacyPause";
 import { renderFeature, renderPlainText, type ProposedScenario } from "../jobs/scenarios";
 import { createFeatureBranch } from "../jobs/worktree";
-import { currentJobId, latestEntriesByIndex, makeJobOf, moveOnFromApprovedJob, onFeatureJobApproved, onFeatureJobEnded, replaceFeatureChecksOfJob, retryFeatureJob, skipFeatureJob, startFeatureJob, type FeatureMoveResult } from "../jobs/featureJobs";
+import { type CarriedChecks, currentJobId, latestEntriesByIndex, makeJobOf, moveOnFromApprovedJob, onFeatureJobApproved, onFeatureJobEnded, replaceFeatureChecksOfJob, retryFeatureJob, skipFeatureJob, startFeatureJob, type FeatureMoveResult } from "../jobs/featureJobs";
 import { featureCommentary } from "../jobs/featureCommentary";
 import { buildHandoffNote } from "../jobs/featureHandoff";
 import { runFeatureChecks } from "../jobs/featureChecks";
@@ -95,12 +95,12 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
     }
   };
   // FR104: an approved feature job moves the feature on (branch, next job, or done); jobs stay ordinary.
-  const createJob = (p: { name: string; language: string }, r: string, link: { id: string; index: number; total: number; branch: string; check_steps?: string[]; checks?: ProposedScenario[] }, record?: Parameters<JobService["create"]>[3], note?: string) =>
-    jobService!.create(p, r, link, record, note);
+  const createJob = (p: { name: string; language: string }, r: string, link: { id: string; index: number; total: number; branch: string; check_steps?: string[]; checks?: ProposedScenario[] }, record?: Parameters<JobService["create"]>[3], note?: string, carried?: CarriedChecks) =>
+    jobService!.create(p, r, link, record, note, carried);
   // FR105: with the rewrite on (and a feature model), each feature job is made after the feature model rewrote its request, in the background.
   const rewriteJobs = Boolean(options.featureJobs && options.featureRewrite && featureModel && jobService);
   // FR128: `note`, the owner's try-again note, goes to the rewrite and the job made for that try only.
-  const makeRewrittenJob = (featureId: string, index: number, note?: string): Promise<void> =>
+  const makeRewrittenJob = (featureId: string, index: number, note?: string, carried?: CarriedChecks): Promise<void> =>
     makeFeatureJobWithRewrite(
       {
         store,
@@ -112,7 +112,8 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
       },
       featureId,
       index,
-      note
+      note,
+      carried
     );
   // FR107: with the checks on, each approval starts the feature's checks on the branch tip, in the background.
   const runChecks =
@@ -561,7 +562,7 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         const feature = store.get(params.id);
         const job = feature?.pause_step === "job" || (feature && !feature.pause_step && feature.paused_job);
         if (!feature || feature.state !== "paused" || job) {
-          const result = retryFeatureJob({ store, createJob, makeJob: rewriteJobs ? makeRewrittenJob : undefined }, params.id, note);
+          const result = retryFeatureJob({ store, createJob, makeJob: rewriteJobs ? makeRewrittenJob : undefined, getJob: (id) => jobService?.get(id) ?? null }, params.id, note);
           if (!result.ok || !feature) return moved(result);
           return json(store.update(feature.id, recordDecision(feature, "try_again", note)) ?? result.feature);
         }

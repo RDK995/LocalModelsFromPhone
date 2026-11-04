@@ -223,12 +223,13 @@ describe("a paused feature goes on with try again or skip (M60-T3, FR106)", () =
     featureStore.update(id, { state: "stopped" });
   }, 480000);
 
-  it("M60-AC2: try again makes a new job for the stuck planned job, from the feature branch's latest commit, and approving it moves the feature on", async () => {
+  it("M60-AC2: try again makes a new job for the stuck planned job, from the feature branch's latest commit, keeping its approved checks (FR132), and signing it off moves the feature on", async () => {
     const { id, job1, job2 } = await pausedOnJob2(3, 41);
     const tip = git("rev-parse", `ken-code/feature-${id}`);
     expect(tip).toBe(git("rev-parse", `ken-code/${job1}`));
     const before = rewriteCalls().length;
-    replies = [rw("Rewritten job 2 again"), NO_QUESTIONS, farewellScenarios(41)];
+    // FR132: job 2 had its checks approved before it went stuck, so the retry keeps them: no proposal, no wait for approval
+    replies = [rw("Rewritten job 2 again"), NO_QUESTIONS];
     const res = await post(`/v1/features/${id}/try-again`);
     expect(res.status).toBe(200);
     const answer = (await res.json()) as any;
@@ -251,11 +252,13 @@ describe("a paused feature goes on with try again or skip (M60-T3, FR106)", () =
     expect(entry[1].request_rewrite).toEqual({ outcome: "rewritten" });
     expect(entry[1].handoff_note).toContain("approved");
     expect(entry[1].handoff_note).toContain("stuck");
-    const job = await waitFor(`/v1/jobs/${retry.id}`, (j) => j.state === "waiting_for_you", "waiting_for_you");
+    const job = await waitFor(`/v1/jobs/${retry.id}`, (j) => j.state === "queued", "queued with the approved checks kept");
     expect(job.request).toBe("Rewritten job 2 again");
 
-    // approving the retry job moves the feature on to job 3
-    await runJob(retry.id, [farewellSteps(41), farewellPlan, FAREWELL_FIX, FINISH], "ready_for_sign_off");
+    // the retry job is queued already (FR132); running it and signing it off moves the feature on to job 3
+    replies = [farewellSteps(41), farewellPlan, FAREWELL_FIX, FINISH];
+    expect((await post("/v1/jobs/run-queue")).status).toBe(200);
+    await waitFor(`/v1/jobs/${retry.id}`, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
     // the retry job's worktree started from the feature branch's latest commit (job 1's approved work)
     expect(((await (await get(`/v1/jobs/${retry.id}`)).json()) as any).worktree.base_commit).toBe(tip);
     replies = [rw("Rewritten job 3"), NO_QUESTIONS, proposalOfJob(3, 41)];

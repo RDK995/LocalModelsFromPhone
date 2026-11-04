@@ -6,7 +6,7 @@
 
 import { buildCodeMap } from "./codeMap";
 import { buildHandoffNote } from "./featureHandoff";
-import { latestEntriesByIndex, startFeatureJob, type FeatureJobDeps } from "./featureJobs";
+import { latestEntriesByIndex, startFeatureJob, type CarriedChecks, type FeatureJobDeps } from "./featureJobs";
 import { MAX_FEATURE_QUESTION_ATTEMPTS, withTryAgainNote, type FeatureModelChat } from "./featureQuestions";
 import { featureCallLogger, type Feature } from "./featureStore";
 import type { FeatureJobRequestRecord, Job } from "./jobStore";
@@ -54,7 +54,7 @@ export interface FeatureRewriteDeps extends FeatureJobDeps {
  * rewrite does not throw: the planned request is used). Does nothing when the feature is no longer running. FR128: `tryAgainNote`,
  * the owner's try-again note, is given to the rewrite call and kept on the job made, for its own model calls.
  */
-export async function makeFeatureJobWithRewrite(deps: FeatureRewriteDeps, featureId: string, index: number, tryAgainNote?: string): Promise<void> {
+export async function makeFeatureJobWithRewrite(deps: FeatureRewriteDeps, featureId: string, index: number, tryAgainNote?: string, carried?: CarriedChecks): Promise<void> {
   const feature = deps.store.get(featureId);
   if (!feature) throw new Error("The feature can no longer be found.");
   const plan = feature.plan;
@@ -127,5 +127,5 @@ export async function makeFeatureJobWithRewrite(deps: FeatureRewriteDeps, featur
   // a stopped or paused feature makes no job
   const current: Feature | null = deps.store.get(featureId);
   if (!current || current.state !== "running") return;
-  startFeatureJob(deps, featureId, index, { request, record: { planned_request: planned.request, request_rewrite: outcome, handoff_note: note } }, tryAgainNote);
+  startFeatureJob(deps, featureId, index, { request, record: { planned_request: planned.request, request_rewrite: outcome, handoff_note: note } }, tryAgainNote, carried);
 }
