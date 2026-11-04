@@ -23,9 +23,10 @@ import {
 } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
-import type { JobView, SignOffView } from "@shared/api";
+import type { FeatureView, JobView, SignOffView } from "@shared/api";
 import { useLook } from "@/ui/useLook";
 import { SectionLabel, StepRow } from "@/ui/CheckStepsText";
+import { earlierTryOf } from "@/ui/featurePlan";
 import { getToken } from "@/api/secureStoreToken";
 import { createAPIClient } from "@/api/expoFetchClient";
 import {
@@ -187,6 +188,32 @@ export default function JobScreen() {
     if (jobState !== null) setProgressOpen((open) => progressPopupStillOpen(open, jobState));
   }, [jobState]);
 
+  // FR133: when this job belongs to a feature, fetch it to know whether this is an earlier try.
+  const [tryFeature, setTryFeature] = useState<FeatureView | null>(null);
+  const [tryPolled, setTryPolled] = useState<Map<string, JobView>>(new Map());
+  const featureId = job?.feature?.id;
+  useEffect(() => {
+    setTryFeature(null);
+    if (featureId === undefined) return;
+    let active = true;
+    const client = clientRef.current;
+    void (async () => {
+      try {
+        const token = await getToken();
+        if (token) client.setToken(token);
+        const f = await client.getFeature(featureId);
+        if (active) setTryFeature(f);
+        const l = await client.listJobs();
+        if (active) setTryPolled(new Map(l.jobs.map((j) => [j.id, j])));
+      } catch {
+        // A failed fetch shows no banner and no error.
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [featureId, job?.id]);
+
   // The live-words poller runs only while the pop-up is open.
   useEffect(() => {
     if (!progressOpen) return;
@@ -275,6 +302,7 @@ export default function JobScreen() {
   const libCode = libStep !== null ? libraryStepCode(libStep, libCodeOpen) : null;
   const stuck = stuckView(job);
   const featureLink = stuckFeatureJobLink(job);
+  const earlierTry = tryFeature !== null ? earlierTryOf(tryFeature, job.id, tryPolled) : null;
   const signOffModel = signOff !== null ? toSignOffView(signOff) : null;
 
   /** Runs an action; if the Mac says a reply is being written, asks again and retries with confirm. */
@@ -378,6 +406,24 @@ export default function JobScreen() {
         automaticallyAdjustKeyboardInsets
         keyboardDismissMode="on-drag"
       >
+        {earlierTry !== null && (
+          <View style={[styles.section, { borderTopColor: look.divider }]} testID="job-earlier-try">
+            <Text style={[styles.line, font, { color: look.text }]} testID="job-earlier-try-line">
+              {earlierTry.line}
+            </Text>
+            <Text style={[styles.line, font, { color: look.textSecondary }]} testID="job-earlier-try-latest-state">
+              {`Latest try: ${earlierTry.latestState}`}
+            </Text>
+            <TouchableOpacity
+              style={[styles.button, { backgroundColor: look.secondaryButton }]}
+              onPress={() => router.push(`/job/${earlierTry.latestId}`)}
+              accessibilityRole="link"
+              testID="job-earlier-try-link"
+            >
+              <Text style={[styles.buttonText, font, { color: look.secondaryButtonText }]}>Open the latest try</Text>
+            </TouchableOpacity>
+          </View>
+        )}
         <Text style={[styles.title, font, { color: look.text }]}>{job.project}</Text>
         <Text style={[styles.line, font, { color: look.textSecondary }]}>{job.request}</Text>
         {plannedLine !== null ? (

@@ -1,0 +1,11 @@
+commit: 1716743814bc8004f7ff3bab6611ae07deb62234
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/app-routing/featureLatestTry.structure.test.ts src/app-routing/jobEarlierTry.structure.test.ts src/app-routing/featurePlan.structure.test.ts src/app-routing/featureScreen.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/jobStuckFeatureLink.structure.test.ts src/app-routing/featureJobChecksFeature.structure.test.ts src/app-routing/featureCheckLayout.structure.test.ts src/app-routing/keyboardAboveBox.structure.test.ts src/app-routing/keyboardGrowingBox.structure.test.ts src/app-routing/jobQuestionFlow.structure.test.ts src/app-routing/jobFiles.structure.test.ts src/app-routing/jobDelete.structure.test.ts src/app-routing/jobProgressPopup.structure.test.ts src/app-routing/featureProgressPopup.structure.test.ts src/app-routing/untestableNote.structure.test.ts src/ui/featureLatestTry.test.ts && bun run typecheck
+---
+bun test v1.4.0 (1381054db)
+
+ 126 pass
+ 0 fail
+ 1015 expect() calls
+Ran 126 tests across 17 files. [31.00ms]
+$ tsc --noEmit
+EXIT_STATUS=0

@@ -46835,8 +46835,17 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "wire settled helpers into feature and job screens plus one jobs poll; structure-test oracle"
           },
-          "attempts": [],
-          "status": "IN_PROGRESS"
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "verifier exit 0, 126/0 across 17 files + mobile typecheck clean; files allowed (feature/[id].tsx, job/[id].tsx, 2 new structure tests); Tests Weakened NO; criteria asserted by source-structure tests per repo convention; failed-fetch paths verified by source reading only",
+              "evidence": ".harness/evidence/M63zh-T3-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED"
         }
       ],
       "reviews": [],

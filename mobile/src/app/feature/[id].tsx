@@ -21,11 +21,12 @@ import {
 } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
-import type { FeatureView } from "@shared/api";
+import type { FeatureView, JobView } from "@shared/api";
 import { useLook } from "@/ui/useLook";
 import { CheckText, JOB_DETAIL_OPACITY, SectionLabel } from "@/ui/CheckStepsText";
 import { FeatureProgressPopup } from "@/ui/FeatureProgressPopupView";
 import { openFeaturePopup } from "@/ui/featureProgressPopup";
+import { createJobPoller } from "@/ui/jobsScreen";
 import { getToken } from "@/api/secureStoreToken";
 import { createAPIClient } from "@/api/expoFetchClient";
 import {
@@ -89,6 +90,9 @@ export default function FeatureScreen() {
   const [note, setNote] = useState("");
   const [tryAgainText, setTryAgainText] = useState("");
   const [progressOpen, setProgressOpen] = useState(false);
+  // Live job states for the rows (FR133); empty when the jobs fetch fails, so rows use the outcome words.
+  const [polledJobs, setPolledJobs] = useState<Map<string, JobView>>(new Map());
+  const [openEarlier, setOpenEarlier] = useState<Set<number>>(new Set());
 
   const round = feature === null ? null : waitingRound(feature);
   const roundKey = feature === null || round === null ? "" : `${feature.id}:${round.round}`;
@@ -120,6 +124,28 @@ export default function FeatureScreen() {
           }
         }
       );
+      poller.start();
+      return () => {
+        active = false;
+        poller.stop();
+      };
+    }, [id])
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      const client = clientRef.current;
+      const poller = createJobPoller({
+        load: async () => {
+          const token = await getToken();
+          if (token) client.setToken(token);
+          return client.listJobs();
+        },
+        onUpdate: (r) => {
+          if (active && r.ok) setPolledJobs(new Map(r.value.jobs.map((j) => [j.id, j])));
+        },
+      });
       poller.start();
       return () => {
         active = false;
@@ -174,7 +200,7 @@ export default function FeatureScreen() {
   const jobChecks = planJobChecks(feature);
   const runJobChecks = featureJobChecks(feature);
   const noCheck = noCheckJobs(feature);
-  const jobRows = featureJobRows(feature);
+  const jobRows = featureJobRows(feature, polledJobs);
   const checks = checksView(feature);
   const pauseChoices = pauseChoicesView(feature);
   const pauseStep = pauseStepText(feature);
@@ -598,6 +624,32 @@ export default function FeatureScreen() {
                   >
                     <Text style={[styles.planTitle, font, { color: look.segmentText }]}>{r.label}</Text>
                   </TouchableOpacity>
+                  {r.earlierLine !== undefined && (
+                    <TouchableOpacity
+                      onPress={() =>
+                        setOpenEarlier((prev) => {
+                          const next = new Set(prev);
+                          if (!next.delete(r.number)) next.add(r.number);
+                          return next;
+                        })
+                      }
+                      testID={`feature-job-${r.number}-earlier`}
+                    >
+                      <Text style={[styles.line, font, { color: look.textSecondary }]}>{r.earlierLine}</Text>
+                    </TouchableOpacity>
+                  )}
+                  {openEarlier.has(r.number) &&
+                    (r.earlier ?? []).map((t, i) => (
+                      <TouchableOpacity
+                        key={t.id}
+                        onPress={() => router.push(`/job/${t.id}`)}
+                        testID={`feature-job-${r.number}-earlier-${i}`}
+                      >
+                        <Text style={[styles.line, font, { color: look.textSecondary }]}>
+                          {[t.state, t.when, t.why].filter((x) => x !== "").join(" · ")}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
                   {noCheck.has(r.number) && (
                     <Text
                       style={[styles.line, font, { color: look.textSecondary }]}
