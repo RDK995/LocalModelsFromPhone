@@ -47,6 +47,7 @@ import {
   reviewObjection,
   lockedCheckSentBackNote,
   sentBackNote,
+  untestableNote,
   pendingQuestions,
   refuseLibraryStep,
   refusePackage,
@@ -265,6 +266,7 @@ export default function JobScreen() {
   const plannedLine = plannedRequestLine(job, questions.length > 0 || proposal !== null);
   const objection = reviewObjection(job);
   const sentBack = sentBackNote(job);
+  const untestable = untestableNote(job);
   const lockedCheckNote = lockedCheckSentBackNote(job);
 
   const actions = jobActions(job);
@@ -543,6 +545,16 @@ export default function JobScreen() {
         {proposal !== null && (
           <View style={[styles.section, { borderTopColor: look.divider }]}>
             <Text style={[styles.heading, font, { color: look.text }]}>Check these scenarios</Text>
+            {untestable !== null && (
+              <View testID="job-untestable-note">
+                <Text style={[styles.heading, font, { color: look.danger }]}>{untestable.heading}</Text>
+                {untestable.lines.map((line, i) => (
+                  <Text key={i} style={[styles.line, font, { color: look.text }]}>
+                    {line}
+                  </Text>
+                ))}
+              </View>
+            )}
             {proposal.lines.map((line, i) => {
               const box = proposalLineBoxes(proposal.lines)[i]!;
               const boxStyle = {

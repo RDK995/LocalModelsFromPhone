@@ -277,6 +277,8 @@ export interface JobProposalView {
   review_objection?: { reasons: Array<{ scenario: string; reason: string }> };
   /** FR67 (amended 2026-10-20): present on a proposal offered again after the approved checks were sent back for mislabelled scenarios; shown with the proposal. */
   sent_back?: { reasons: Array<{ scenario: string; sign: "new_passed" | "keeps_working_failed"; reason: string }>; output: string };
+  /** FR131 (M63ze): present on a proposal whose checks were sent back and rewritten because tests could not be written for them; `note` is the plain-words sentence, `reasons` one line per failed attempt. */
+  untestable_note?: { note: string; reasons: string[] };
 }
 
 export interface JobCheckView {

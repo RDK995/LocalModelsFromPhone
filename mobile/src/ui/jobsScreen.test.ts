@@ -43,6 +43,7 @@ import {
   reviewObjection,
   lockedCheckSentBackNote,
   sentBackNote,
+  untestableNote,
   reject,
   runQueue,
   showRunQueue,
@@ -446,6 +447,47 @@ describe("scenario approval", () => {
     expect(calls).toEqual([["approve", "j1"]]);
     expect((await reject(client, "j1", " change it ")).ok).toBe(true);
     expect(calls[1]).toEqual(["reject", "j1", "change it"]);
+  });
+});
+
+describe("M63ze untestable note (FR131)", () => {
+  const proposal = (decision: JobView["proposals"][number]["decision"]) => ({
+    n: 1, at: "x", feature: "f", decision,
+    plain_text: { text: "t", steps: [] },
+  });
+
+  it("M63ze-AC4: an open proposal carrying untestable_note shows the note as heading and the reasons as lines", () => {
+    const j = job({
+      state: "waiting_for_you", waiting_for: "approval",
+      proposals: [{
+        ...proposal(null),
+        untestable_note: {
+          note: "These checks were sent back and rewritten because tests could not be written for them.",
+          reasons: ["attempt 1: red gate failed - the footer test passed before the change"],
+        },
+      }],
+    });
+    expect(untestableNote(j)).toEqual({
+      heading: "These checks were sent back and rewritten because tests could not be written for them.",
+      lines: ["attempt 1: red gate failed - the footer test passed before the change"],
+    });
+  });
+
+  it("M63ze-AC4: an open proposal without untestable_note shows nothing", () => {
+    const j = job({ state: "waiting_for_you", waiting_for: "approval", proposals: [proposal(null)] });
+    expect(untestableNote(j)).toBeNull();
+  });
+
+  it("M63ze-AC4: a job with no open proposal shows nothing", () => {
+    const j = job({
+      state: "waiting_for_you", waiting_for: "approval",
+      proposals: [{
+        ...proposal({ kind: "rejected", at: "x", note: "no" }),
+        untestable_note: { note: "n", reasons: ["r"] },
+      }],
+    });
+    expect(untestableNote(j)).toBeNull();
+    expect(untestableNote(job({ proposals: [] }))).toBeNull();
   });
 });
 

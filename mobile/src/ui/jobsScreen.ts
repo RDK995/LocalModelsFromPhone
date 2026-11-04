@@ -299,6 +299,13 @@ export function sentBackNote(job: JobView): SentBackNoteModel | null {
   };
 }
 
+/** FR131 (M63ze): the checks sent back because tests could not be written for them, shown above the rewritten checks; null when there is none. */
+export function untestableNote(job: JobView): SentBackNoteModel | null {
+  const untestable = openProposal(job)?.untestable_note;
+  if (!untestable) return null;
+  return { heading: untestable.note, lines: untestable.reasons };
+}
+
 /** FR67 (amended 2026-10-23): one locked check sent back for rewriting, as it appears in JobView.locked_check_send_backs (oldest first). */
 export interface LockedCheckSendBackView {
   at: string;

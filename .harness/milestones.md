@@ -2617,7 +2617,7 @@ Existing tests edited since M63zc's Baseline (all listed):
 
 ## M63ze — A feature job whose 4 step-definition attempts all fail has its checks sent back once for a rewrite the owner approves, then gets a fresh 4 attempts
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2639,6 +2639,8 @@ C1, C2, C4, C7, C16
 - [ ] **M63ze-AC4**: Mobile tests show a job's check approval ("Check these scenarios") shows the send-back note above the rewritten checks when the Mac sends one, and is unchanged when it does not (FR131).
 
 ### Baseline
+
+f3bff460230494aa1dd2f33749cafaf9db3ef75b on m63ze-checks-sent-back-once
 
 ### Evidence
 

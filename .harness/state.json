@@ -46079,10 +46079,10 @@
         "FR131"
       ],
       "traces": "FR131, FR67, FR66, FR78, FR125, FR112, FR107, FR113, AC129, AC131",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "f3bff460230494aa1dd2f33749cafaf9db3ef75b on m63ze-checks-sent-back-once",
       "as_built": null,
       "criteria": [
         {

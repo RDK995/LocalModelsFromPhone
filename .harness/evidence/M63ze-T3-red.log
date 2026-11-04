@@ -1,0 +1,59 @@
+bun test v1.4.0 (1381054db)
+
+src/ui/jobsScreen.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+SyntaxError: Export named 'untestableNote' not found in module '/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/ui/jobsScreen.ts'.
+-------------------------------
+
+
+src/app-routing/untestableNote.structure.test.ts:
+19 |     expect(approvalStart).toBeGreaterThan(-1);
+20 |     expect(approveAt).toBeGreaterThan(approvalStart);
+21 |   });
+22 | 
+23 |   it("M63ze-AC4: the job-untestable-note block exists in the approval block", () => {
+24 |     expect(approval.includes('testID="job-untestable-note"')).toBe(true);
+                                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/app-routing/untestableNote.structure.test.ts:24:63)
+(fail) M63ze-AC4: job/[id].tsx untestable-checks note (FR131) > M63ze-AC4: the job-untestable-note block exists in the approval block [0.77ms]
+23 |   it("M63ze-AC4: the job-untestable-note block exists in the approval block", () => {
+24 |     expect(approval.includes('testID="job-untestable-note"')).toBe(true);
+25 |   });
+26 | 
+27 |   it("M63ze-AC4: the note is computed from untestableNote(job) and rendered only when non-null", () => {
+28 |     expect(screen.includes("untestableNote(job)")).toBe(true);
+                                                        ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/app-routing/untestableNote.structure.test.ts:28:52)
+(fail) M63ze-AC4: job/[id].tsx untestable-checks note (FR131) > M63ze-AC4: the note is computed from untestableNote(job) and rendered only when non-null [0.05ms]
+30 |   });
+31 | 
+32 |   it("M63ze-AC4: the note is rendered before the proposal's checks and before job-approve", () => {
+33 |     const noteAt = approval.indexOf('testID="job-untestable-note"');
+34 |     const checksAt = approval.indexOf("proposal.lines.map");
+35 |     expect(noteAt).toBeGreaterThan(-1);
+                        ^
+error: expect(received).toBeGreaterThan(expected)
+
+Expected: > -1
+Received: -1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/app-routing/untestableNote.structure.test.ts:35:20)
+(fail) M63ze-AC4: job/[id].tsx untestable-checks note (FR131) > M63ze-AC4: the note is rendered before the proposal's checks and before job-approve [0.21ms]
+
+ 1 pass
+ 4 fail
+ 1 error
+ 5 expect() calls
+Ran 5 tests across 2 files. [22.00ms]
