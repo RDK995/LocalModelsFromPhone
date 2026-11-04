@@ -46771,7 +46771,74 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63zh-T1",
+          "packet": ".harness/tasks/M63zh-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "additive stopped_reason field on a feature job entry, set where its ending is recorded; HTTP test oracle"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "FAIL",
+              "detail": "tests exit 0 (18/0) + typecheck 0, files allowed, Tests Weakened NO; implementation read and correct, but not_agreed words, stuck fallback and approved-entry-has-none untested; missing tests split out to M63zh-T1b (Cheap) rather than redoing the implementation at Top",
+              "evidence": ".harness/evidence/M63zh-T1-verifier.log"
+            }
+          ],
+          "status": "PENDING_T1b"
+        },
+        {
+          "id": "M63zh-T1b",
+          "packet": ".harness/tasks/M63zh-T1b.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "tests from stated assertions over M63zh-T1's code, plus an export keyword"
+          },
+          "attempts": [],
+          "status": "IN_PROGRESS"
+        },
+        {
+          "id": "M63zh-T2",
+          "packet": ".harness/tasks/M63zh-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "pure phone helpers: latest-try rows, earlier tries, earlier-try view; unit-test oracle"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "verifier exit 0, 53/0 across 6 files + mobile typecheck clean; files allowed (featurePlan.ts, new featureLatestTry.test.ts; featureCards.ts unchanged, card already latest-try); Tests Weakened NO; all 5 criteria asserted",
+              "evidence": ".harness/evidence/M63zh-T2-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M63zh-T3",
+          "packet": ".harness/tasks/M63zh-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "wire settled helpers into feature and job screens plus one jobs poll; structure-test oracle"
+          },
+          "attempts": [],
+          "status": "IN_PROGRESS"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

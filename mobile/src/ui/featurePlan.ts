@@ -3,9 +3,10 @@
  * send helpers. No native-UI import; app/feature/[id].tsx uses these.
  */
 
-import type { FeatureView } from "@shared/api";
+import type { FeatureView, JobView } from "@shared/api";
 import type { APIClient } from "@/api/client";
-import type { Result } from "@/ui/jobsScreen";
+import { JOB_STATE_LABELS, type Result } from "@/ui/jobsScreen";
+import { formatUpdatedAt } from "@/ui/conversationList";
 import { toResult } from "@/ui/featureScreen";
 
 export type PlanAction = "approve" | "reject" | "stop";
@@ -50,19 +51,79 @@ const OUTCOME_WORDS = {
   thrown_away: "Thrown away",
 } as const;
 
+export interface EarlierTry {
+  id: string;
+  state: string;
+  when: string;
+  why: string;
+}
+
 export interface FeatureJobRow {
   number: number;
   id: string;
   label: string;
   state: string;
+  /** Earlier tries of this planned job, oldest first; present only when there are some. */
+  earlier?: EarlierTry[];
+  earlierLine?: string;
 }
 
-export function featureJobRows(f: FeatureView): FeatureJobRow[] {
-  return (f.jobs ?? []).map((j, i) => {
-    const number = j.index ?? i + 1;
-    const state = j.outcome !== undefined ? OUTCOME_WORDS[j.outcome] : "In progress";
-    return { number, id: j.id, label: `Job ${number}: ${j.title} — ${state}`, state };
+type FeatureJob = NonNullable<FeatureView["jobs"]>[number];
+
+/** A try's state words: the live label when polled, else the outcome words, else "In progress". */
+function tryState(j: FeatureJob, polled?: Map<string, JobView>): string {
+  const live = polled?.get(j.id);
+  if (live !== undefined) return JOB_STATE_LABELS[live.state];
+  return j.outcome !== undefined ? OUTCOME_WORDS[j.outcome] : "In progress";
+}
+
+/** Every try grouped by plan job number (index, else position + 1), oldest first within a number. */
+function triesByNumber(f: FeatureView): Map<number, FeatureJob[]> {
+  const byNumber = new Map<number, FeatureJob[]>();
+  (f.jobs ?? []).forEach((j, i) => {
+    const n = j.index ?? i + 1;
+    byNumber.set(n, [...(byNumber.get(n) ?? []), j]);
   });
+  return byNumber;
+}
+
+function earlierTry(f: FeatureView, j: FeatureJob, polled?: Map<string, JobView>): EarlierTry {
+  const at = (f.job_requests ?? []).find((r) => r.job_id === j.id)?.at;
+  const when = at !== undefined ? `Ran ${formatUpdatedAt(at)}` : j.ended_at !== undefined ? `Ended ${formatUpdatedAt(j.ended_at)}` : "";
+  const why = j.stopped_reason ?? (j.outcome !== undefined ? `${OUTCOME_WORDS[j.outcome]}.` : "");
+  return { id: j.id, state: tryState(j, polled), when, why };
+}
+
+/** One row per planned job number, built from its latest try; earlier tries tucked under it (FR133). */
+export function featureJobRows(f: FeatureView, polled?: Map<string, JobView>): FeatureJobRow[] {
+  return [...triesByNumber(f).entries()]
+    .sort((x, y) => x[0] - y[0])
+    .map(([number, tries]) => {
+      const latest = tries[tries.length - 1]!;
+      const state = tryState(latest, polled);
+      const row: FeatureJobRow = { number, id: latest.id, label: `Job ${number}: ${latest.title} — ${state}`, state };
+      if (tries.length > 1) {
+        const earlier = tries.slice(0, -1).map((j) => earlierTry(f, j, polled));
+        row.earlier = earlier;
+        row.earlierLine = earlier.length === 1 ? "1 earlier try" : `${earlier.length} earlier tries`;
+      }
+      return row;
+    });
+}
+
+/** For a job screen: null when `jobId` is its planned job's latest try (or unknown); else says it is an earlier try. */
+export function earlierTryOf(
+  f: FeatureView,
+  jobId: string,
+  polled?: Map<string, JobView>
+): { line: string; latestId: string; latestState: string } | null {
+  for (const [n, tries] of triesByNumber(f)) {
+    if (!tries.some((j) => j.id === jobId)) continue;
+    const latest = tries[tries.length - 1]!;
+    if (latest.id === jobId) return null;
+    return { line: `An earlier try of job ${n}`, latestId: latest.id, latestState: tryState(latest, polled) };
+  }
+  return null;
 }
 
 export const FEATURE_NO_NOTE_MESSAGE = "Write what should change before sending the plan back.";
