@@ -141,6 +141,12 @@ failed with a vague message, and the owner listed screen fixes; approved checks 
 each job by code, refused punctuation is quoted by code, and the screens are tidied, FR121–FR128.)
 (Amended 2026-10-30: looking at the plan screen the owner found "And" not highlighted and the check
 text bland; checks now get a clearer layout on every screen that shows them, FR129.)
+(Amended 2026-11-04: at the next M64 phone run job 1 of feature a32f6a77 got stuck twice writing
+its tests, because its check needed the app started and a browser opened, which no test in the
+project can do; each try of the job also showed as its own row, a running retry sat under a
+"Stuck" row, and a retry asked the owner to approve the same checks again. Checks are now written
+so a test can prove them, checks a job cannot write tests for are sent back once to be rewritten,
+a retry keeps the approved checks, and only a job's latest try is shown, FR130–FR133.)
 
 ## Functional Requirements
 
@@ -1471,6 +1477,61 @@ text bland; checks now get a clearer layout on every screen that shows them, FR1
   + *Unchanged:* the words shown, buttons and what they do, the screens' order and data, light
     and chat-mode looks other than the new purple, and the floating settings button (the owner
     chose to leave it where it is, even where it covers text).
+- [FR130] **Checks a test can prove** (added 2026-11-04, owner during the M64 phone run, after
+  job 1 of feature a32f6a77 got stuck twice at its step definitions because its approved check,
+  "the development server is started and the browser navigates to the local address", could not
+  be proven by any test in the project; owner chose "Better checks + send back (Recommended)";
+  amends FR66, FR78(A), FR106, FR112, FR116). Every model call that writes checks (a job's
+  scenario proposal FR66, the feature checks call FR112/FR119, its fix-up FR116 and a re-plan's
+  checks call FR106) is told that each scenario must be provable by a test run on its own inside
+  the project: by reading the project's files, by running the project's own commands (for example
+  its build or typecheck script) or by calling its code; never by starting a server and leaving it
+  running, opening or driving a browser, using the network, or a person looking at something.
+  FR78(A)'s scenario review fails a scenario that breaks this rule, naming the scenario and the
+  step, as one of its reasons, and the proposal goes back to the proposer as FR78(A) says. A
+  feature check put into the proposal by code (FR125) that the review fails for this rule cannot
+  be rewritten by the proposer: it goes straight to FR131's send-back before any step definition
+  is written (it counts as that job's one send-back). Feature checks themselves are not given a
+  model review; FR112's code refusals are unchanged.
+- [FR131] **Checks a job cannot write tests for go back once** (added 2026-11-04, same owner
+  choice; amends FR67 and FR71). When a job has used FR67's 4 step-definition attempts (lint,
+  typecheck, FR78(B)'s step-definition review, the extra-parameter refusal and the red gate), it
+  is not made *stuck* the first time: its checks go back to FR66's proposer with the reason of
+  each of the 4 attempts and FR130's rule. Approved feature checks put in by code (FR125) are
+  given to the proposer as rewritable for this send-back only. The rewritten proposal passes
+  FR78(A) as usual and is shown to the owner with a short plain-words note that the checks were
+  sent back because tests could not be written for them, and why; the owner approves or rejects
+  as usual (this send-back is not one of the owner's 3 rejections). Approved checks then get a
+  fresh 4 attempts. At most one such send-back per job; if the rewritten checks also use up their
+  4 attempts, the job is *stuck* as today. It is separate from FR67's mislabel and locked-check
+  send-backs and does not use their cap of 2. When an approved rewrite changes or replaces a
+  feature check put in by code, the feature's saved check for that job (FR112) is replaced by the
+  approved rewrite, and the feature screen and later steps (FR107, FR113) use the new one. Nothing
+  in the project has changed by then (checks are committed only once the red gate passes). The
+  job record keeps the send-back, its reasons and both versions.
+- [FR132] **A retry keeps the approved checks** (added 2026-11-04, owner: "Why is this asking me
+  to reapprove a test plan I've already approved for a previous try of this job"; chose "Keep
+  them, don't ask (Recommended)"; amends FR106, FR116 and FR128). When try again remakes a feature
+  job (FR106), and an earlier try of the same planned job had checks approved by the owner (FR66,
+  or FR131's rewrite), the new try takes the most recently approved set by code, exactly as
+  approved with their labels: it makes no scenario proposal and does not ask the owner to approve
+  them, and goes on to its step definitions with a fresh 4 attempts (FR67) and a fresh FR131
+  send-back. Its request is still rewritten (FR105) and it may still ask its questions (FR66). A
+  try-again note (FR128) is given to the new try's calls as today and does not reopen the checks.
+  Where no earlier try had approved checks, the new try proposes as FR66 and FR125 say. Re-plan
+  the rest (FR106) is unchanged: it rewrites the checks of the jobs it replans.
+- [FR133] **One row per job, the latest try** (added 2026-11-04, owner: "I don't like how we have
+  a job for each try that fails, this doesn't look right and is unclear. I think we should just
+  have the latest on here"; chose "Tuck them away (Recommended)"; amends FR107, FR109, FR117 and
+  FR127). On the feature screen and the feature card, each planned job is shown once, as its
+  latest try, with that try's live state; earlier tries of it are not shown as job rows, so a
+  running retry is never listed under a *Stuck* row of an older try. When a job has earlier tries,
+  a small line "n earlier tries" (or "1 earlier try") under its row opens a list of them, each
+  with its state, when it ran and, in plain words, why it stopped; tapping one opens its job
+  screen. A job screen that is not its planned job's latest try says so at the top ("An earlier
+  try of job n"), shows the latest try's state and links to it; tapping a feature job's row always
+  opens its latest try. The job bar, "n of m" and "n of m checks pass" count each planned job
+  once, from its latest try. The feature record (FR108) keeps every try unchanged.
 
 ## Acceptance Criteria
 
@@ -2294,6 +2355,12 @@ All proven against the live Mac Studio and Ollama, not mocks.
     (Amended 2026-10-30, FR129: the run waits until AC127–AC128 pass, so the owner sees the new
     check layout during it; it needs no server restart (phone-only change), but the read-only
     readiness check is repeated, including that the bundle host serves the FR129 code.)
+    (Amended 2026-11-04, FR130–FR133: in the 2026-11-04 run the owner stopped 4327e359 in
+    test-frontend-3 (done), then tapped try again twice on a32f6a77 in test-frontend-4; job 1 got
+    stuck both times writing its tests and the owner stopped the run. Redone after AC129–AC131
+    pass, with the owner's OK for the server restart this needs: the owner taps re-plan the rest
+    on the paused feature a32f6a77 (owner chose "Re-plan the rest (Recommended)"), approves the
+    new plan and its checks, and takes it to *done*. The test-frontend-3 step is not repeated.)
 106. **AC106** — Tabs and cards (FR109): mobile tests show the Jobs screen opens on the Features
     tab (from the menu and from a project tap), with Features left of Jobs and the filter applying
     to both; feature cards start closed and show title, per-job bar, state, "n of m checks pass"
@@ -2450,6 +2517,33 @@ All proven against the live Mac Studio and Ollama, not mocks.
     check's text as one text block; "new" as a trailing word) may be updated to FR129 (covered by
     the owner's "Approved" of the Option A mockups, 2026-10-30); each such edit is listed by file
     and test name in the evidence. No other existing test is edited without the owner's OK.
+129. **AC129** — Provable checks and the send-back (FR130, FR131): server tests with a stubbed
+    model show the rule is in every checks-writing request (job proposal, feature checks, fix-up,
+    re-plan checks); a scenario review that fails a scenario for needing a running server, a
+    browser, the network or a person sends the proposal back naming the scenario and step; a
+    copied feature check failed for this rule goes to the send-back before any step definition is
+    written; a job whose 4 step-definition attempts all fail gets its checks sent back once, with
+    the 4 reasons, to the proposer (feature checks rewritable), the owner sees the rewrite with
+    the note and approves it, a fresh 4 attempts follow, and a second exhaustion makes the job
+    *stuck*; the send-back does not use FR67's cap of 2; an approved rewrite of a feature check
+    replaces the feature's saved check for that job; nothing is committed to the project before
+    the red gate passes.
+130. **AC130** — Retry keeps checks, latest try only (FR132, FR133): server tests show try again
+    on a feature job whose earlier try had approved checks makes a new try that carries those
+    checks exactly, makes no proposal, does not wait for the owner's check approval and starts
+    with a fresh 4 attempts and send-back, with or without a note; with no earlier approved
+    checks it proposes as before; re-plan the rest still rewrites checks. Server or mobile tests
+    (whichever holds the logic) show the feature screen and card list each planned job once as
+    its latest try with its live state, the "n earlier tries" line opens the earlier tries with
+    state, time and reason, an earlier try's job screen says it is an earlier try and links to
+    the latest, a job row opens the latest try, and the counts use latest tries only.
+131. **AC131** — End of batch for AC129–AC130: server typecheck and the full server suite, and
+    mobile typecheck and the full mobile suite, pass with counts recorded. Existing tests that pin
+    the replaced behaviour (a job made *stuck* at its first step-definition exhaustion; a retry
+    proposing its checks again and waiting for approval; one feature-screen or card row per try;
+    counts over every try) may be updated to FR130–FR133 (owner OK 2026-11-04: "Yes, update them
+    (Recommended)"); each such edit is listed by file and test name in the evidence. No other
+    existing test is edited without the owner's OK.
 
 ## Constraints
 
@@ -3703,6 +3797,33 @@ All proven against the live Mac Studio and Ollama, not mocks.
   writing (not shown to the owner): the light-look purple and its contrast rule; the tick/cross
   marks and count labels on sign-off and the badge for *new*, as drawn in the mockups; old
   layout tests may be updated under the owner's approval of the mockups.
+
+- **2026-11-04 — Provable checks, one send-back, retries keep checks, latest try only (FR130–FR133,
+  AC129–AC131, AC105 amended).** During the M64 phone run (evidence
+  `.harness/evidence/M64/owner-session-2026-11-04/`) the owner stopped 4327e359, then tapped try
+  again on a32f6a77; its job 1 (tries 7803dada and 0bbe98be) used its 4 step-definition attempts
+  both times (helper files that do not exist, a no-op Given, typecheck and lint failures) on the
+  approved check "the development server is started and the browser navigates to the local
+  address", which no test in the project can prove. Owner remarks, verbatim: "I can see the
+  progress when I press running 1 of 4 but when I pressed the bigger text job 1… it still says
+  stuck, this would be confusing for a user"; "Trying again now if this fails we'll need to make
+  this more robust"; "I don't like how we have a job for each try that fails, this doesn't look
+  right and is unclear. I think we should just have the latest on here"; "Why is this asking me
+  to reapprove a test plan I've already approved for a previous try of this job"; "Failed again on
+  retry". Choices: earlier tries "Tuck them away (Recommended)" (rejected: hide them completely);
+  job 1 fix "Better checks + send back (Recommended)" (rejected: let it write helpers; only the
+  safety net); retry checks "Keep them, don't ask (Recommended)" (rejected: ask only if changed);
+  interpretation "Yes, write it down (Recommended)"; redo "Re-plan the rest (Recommended)"
+  (rejected: try again; fresh feature in a new project); old tests "Yes, update them
+  (Recommended)" (rejected: ask each time). Shown to the owner and agreed: the rule's wording
+  (files, own commands, calling code; no server, browser or network); the reviewer turning
+  such checks down; one send-back per job, then *stuck*; a rewritten feature check updating the
+  feature; the earlier-try banner and link; the pop-up's "Job 1 is starting" wording left out of
+  this round. Made by Claude while writing (not shown to the owner): "a person looking at something" in
+  the rule; copied feature checks failed
+  by the review go straight to the send-back; the send-back is separate from FR67's cap; a
+  retry still rewrites its request and may ask questions; a try-again note does not reopen the
+  checks; counts use latest tries only; the test-frontend-3 step is not repeated.
 
 ## Open Questions
 
