@@ -487,7 +487,8 @@ const reviewSchema = (key: "scenario" | "step") => ({
       type: "array",
       items: {
         type: "object",
-        properties: { [key]: { type: "string" }, reason: { type: "string" } },
+        // FR130: the scenario review (part A) may flag a reason as a failure of the provable-check rule; the step review (part B) may not.
+        properties: { [key]: { type: "string" }, reason: { type: "string" }, ...(key === "scenario" ? { untestable: { type: "boolean" } } : {}) },
         required: [key, "reason"],
         additionalProperties: false,
       },
@@ -500,7 +501,7 @@ const SCENARIO_REVIEW_SCHEMA = reviewSchema("scenario");
 const STEP_DEFINITION_REVIEW_SCHEMA = reviewSchema("step");
 
 /** FR78: a verdict is valid when it parses, says pass or fail, and a fail has at least one non-empty reason. */
-function parseVerdict(content: string, key: "scenario" | "step"): { ok: true; value: { passed: boolean; reasons: Array<Record<string, string>> } } | { ok: false; reason: string } {
+function parseVerdict(content: string, key: "scenario" | "step"): { ok: true; value: { passed: boolean; reasons: Array<Record<string, string | true>> } } | { ok: false; reason: string } {
   let parsed: unknown;
   try {
     parsed = JSON.parse(content);
@@ -513,13 +514,13 @@ function parseVerdict(content: string, key: "scenario" | "step"): { ok: true; va
   const reasons = (Array.isArray(v.reasons) ? v.reasons : []).flatMap((r: unknown) => {
     const x = r as Record<string, unknown> | null;
     return typeof x === "object" && x !== null && typeof x.reason === "string" && x.reason.trim() !== ""
-      ? [{ [key]: typeof x[key] === "string" ? (x[key] as string) : "", reason: x.reason.trim() }]
+      ? [{ [key]: typeof x[key] === "string" ? (x[key] as string) : "", reason: x.reason.trim(), ...(key === "scenario" && x.untestable === true ? { untestable: true as const } : {}) }]
       : [];
   });
   return reasons.length > 0 ? { ok: true, value: { passed: false, reasons } } : { ok: false, reason: "A fail verdict gave no reason." };
 }
 
-function checkVerdict(content: string): { ok: true; value: { passed: boolean; reasons: Array<{ scenario: string; reason: string }> } } | { ok: false; reason: string } {
+function checkVerdict(content: string): { ok: true; value: { passed: boolean; reasons: Array<{ scenario: string; reason: string; untestable?: true }> } } | { ok: false; reason: string } {
   return parseVerdict(content, "scenario") as ReturnType<typeof checkVerdict>;
 }
 
@@ -3604,8 +3605,8 @@ export class JobService {
     library: string[],
     proposalText: string,
     reviewNo: number
-  ): Promise<{ passed: boolean; reasons: Array<{ scenario: string; reason: string }> } | null> {
-    let verdict: { passed: boolean; reasons: Array<{ scenario: string; reason: string }> } | null = null;
+  ): Promise<{ passed: boolean; reasons: Array<{ scenario: string; reason: string; untestable?: true }> } | null> {
+    let verdict: { passed: boolean; reasons: Array<{ scenario: string; reason: string; untestable?: true }> } | null = null;
     let firstCutOffCall: number | null = null;
     let calls = 0;
     for (let attempt = 1; attempt <= lastReviewCall(firstCutOffCall) && !verdict; attempt++) {
@@ -3835,11 +3836,14 @@ export class JobService {
             "(3) a step holds code or implementation detail; " +
             "(4) the steps are not in Given, When, Then order or do not read as plain sentences; " +
             "(5) a scenario tests the test tooling rather than behaviour (for example \"the test file exists\" or \"pytest passes\"); " +
-            "(6) a label is wrong: \"new\" is behaviour this job adds (it must fail before the work is done), \"keeps_working\" is behaviour the project already has. " +
+            "(6) a label is wrong: \"new\" is behaviour this job adds (it must fail before the work is done), \"keeps_working\" is behaviour the project already has; " +
+            // FR130: a scenario that needs a running server, a browser, the network or a person fails the review; the reason is flagged for the caller.
+            "(7) a scenario cannot be proven by a test run on its own inside the project: " + PROVABLE_CHECK_RULE + " " +
+            "For a fail under (7), name the scenario, say in the reason which step needs it, and set \"untestable\": true on that reason. " +
             "A step that is not yet in the project's step library is expected: the library shows which steps exist, and a new step is never a reason to fail on its own. " +
             "A step marked \"(new)\" may not use the words of an existing library step, so never suggest wording for a new step that matches a library step; suggest a different wording instead. " +
             SCENARIO_REVIEW_EXAMPLES + " " +
-            "Otherwise pass it. Reply with JSON only: {\"verdict\": \"pass\" or \"fail\", \"reasons\": [{\"scenario\": the scenario's name, \"reason\": what is wrong}]}. " +
+            "Otherwise pass it. Reply with JSON only: {\"verdict\": \"pass\" or \"fail\", \"reasons\": [{\"scenario\": the scenario's name, \"reason\": what is wrong, \"untestable\": true (optional, only for a fail under (7))}]}. " +
             "A fail needs at least one reason; a pass needs none.",
         },
         { role: "user", content: parts.join("\n\n") },
