@@ -303,6 +303,13 @@ export interface Job {
   feature_check_steps?: string[];
   /** FR113: on a feature job: its own feature checks, which its scenario proposal must carry word for word as new; absent when none. */
   feature_checks?: ProposedScenario[];
+  /**
+   * FR130: set when the scenario review failed one of this feature job's put-in feature checks for the provable-check rule (a reason
+   * with `untestable: true`) before any proposal was approved. It opens FR131's untestable send-back at once (the feature checks are
+   * rewritable) and counts as the job's one send-back. `reasons` are the review's reasons as "<scenario>: <reason>" lines (all reasons of
+   * that verdict); `feature_checks` are the job's feature checks at that moment (the version before the rewrite).
+   */
+  untestable_review_sent_back?: { at: string; reasons: string[]; feature_checks: ProposedScenario[] };
   /** FR105: on a feature job made with the rewrite on: the plan's request (`request` is the rewritten one, or the same on fallback). */
   planned_request?: string;
   /** FR105: whether the feature model rewrote the planned request or the planned request was used. */

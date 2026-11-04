@@ -295,7 +295,13 @@ function openUntestableSendBack(job: Job): { n: number; reasons: string[] } | nu
     if (p.untestable_sent_back) return { n: p.n, reasons: p.untestable_sent_back.reasons };
     if (p.decision?.kind === "approved") return null;
   }
-  return null;
+  // FR130: a scenario review that failed a put-in feature check for the provable-check rule opened it before any proposal was approved (n is 0).
+  return job.untestable_review_sent_back ? { n: 0, reasons: job.untestable_review_sent_back.reasons } : null;
+}
+
+/** FR131 / FR130: the job's one untestable send-back is used (after step-definition exhaustion, or by the scenario review of a feature check). */
+function usedUntestableSendBack(job: Job): boolean {
+  return job.proposals.some((p) => p.untestable_sent_back) || !!job.untestable_review_sent_back;
 }
 
 /** The scenarios a scenario-check failure names: the stored record, else the shared parser over its output. */
@@ -2042,7 +2048,7 @@ export class JobService {
         await this.sendBackMislabelled(job, mislabelled, stepsTried);
         return;
       }
-      if (attempt === MAX_STEP_DEFINITION_ATTEMPTS && !rewrite && !job.proposals.some((p) => p.untestable_sent_back)) {
+      if (attempt === MAX_STEP_DEFINITION_ATTEMPTS && !rewrite && !usedUntestableSendBack(job)) {
         // FR131: the first time all the attempts fail, the checks go back once to the scenario proposer instead of the job being stuck.
         await this.sendBackUntestable(job, stepsTried);
         return;
@@ -3530,6 +3536,30 @@ export class JobService {
             const verdict = await this.reviewScenarios(id, language, library, plainText.text, reviews);
             if (verdict === null) return;
             if (!verdict.passed) {
+              // FR130: a put-in feature check the review fails for the provable-check rule cannot be rewritten by the proposer in this loop;
+              // it goes straight to FR131's send-back (the feature checks rewritable), and the rewrite gets the full review rewrites.
+              const checkNames = new Set((job.feature_checks ?? []).map((c) => c.name));
+              if (
+                job.feature && job.feature_checks?.length && !openUntestableSendBack(job) && !usedUntestableSendBack(job) &&
+                verdict.reasons.some((r) => r.untestable === true && checkNames.has(r.scenario))
+              ) {
+                const fresh = this.store.load(id);
+                if (!fresh || fresh.state === "thrown_away") return;
+                Object.assign(job, fresh);
+                const sentAt = now();
+                const reasons = verdict.reasons.map((r) => `${r.scenario}: ${r.reason}`);
+                job.untestable_review_sent_back = { at: sentAt, reasons, feature_checks: structuredClone(job.feature_checks!) };
+                job.events.push({ at: sentAt, kind: "checks_sent_back_untestable", detail: `The feature checks were sent back to be rewritten because the reviewer found a test could not prove them: ${reasons.join("; ")}` });
+                job.updated_at = sentAt;
+                this.save(job);
+                rejectedAttempt = null;
+                reviewReasons = [];
+                reviewNote = "";
+                roundRejections = [];
+                round = -1; // the rewrite starts the proposal rounds afresh
+                rewrite = true;
+                continue;
+              }
               if (round < MAX_REVIEW_REWRITES) {
                 // Back to the proposer with the reasons; this is not an owner rejection and is not kept in job.proposals.
                 reviewReasons = verdict.reasons;
@@ -3879,8 +3909,11 @@ export class JobService {
     );
     if (untestable) {
       parts.push(
-        `Proposal ${untestable.n} was approved, but its checks were sent back because tests could not be written for them. The attempts failed like this:\n` +
-          `${untestable.reasons.map((r) => `- ${r}`).join("\n")}\nRewrite the checks so that a test can prove each one.`
+        untestable.n === 0
+          ? `The reviewer found that the feature checks below cannot be proven by a test run inside the project, so they were sent back to be rewritten. The reviewer's reasons:\n` +
+              `${untestable.reasons.map((r) => `- ${r}`).join("\n")}\nRewrite the checks so that a test can prove each one.`
+          : `Proposal ${untestable.n} was approved, but its checks were sent back because tests could not be written for them. The attempts failed like this:\n` +
+              `${untestable.reasons.map((r) => `- ${r}`).join("\n")}\nRewrite the checks so that a test can prove each one.`
       );
       if (rewritable) {
         const gherkin = renderFeature({ feature: "Feature checks", scenarios: rewritable.map((c) => ({ ...c, label: "new" as const })) });
