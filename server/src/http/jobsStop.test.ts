@@ -140,6 +140,13 @@ const proposed = async (): Promise<string> => {
   await waitUntil(job.id, (j) => j.state === "waiting_for_you" && j.waiting_for === "approval", "waiting for approval");
   return job.id;
 };
+/** FR131: the job is recorded as already sent back once for untestable checks, so its first exhaustion of the 4 attempts makes it stuck. */
+function alreadySentBackOnce(id: string): void {
+  const file = join(base, "jobs", `${id}.json`);
+  const stored = JSON.parse(readFileSync(file, "utf-8"));
+  stored.proposals[0].untestable_sent_back = { at: new Date().toISOString(), reasons: [] };
+  writeFileSync(file, JSON.stringify(stored));
+}
 const approve = async (id: string) => (await (await post(`/v1/jobs/${id}/approve`)).json()) as any;
 const chat = () => post("/v1/chat", { model: MODEL, messages: [{ role: "user", content: "hi" }] });
 
@@ -181,6 +188,7 @@ describe("stopping a running job (FR73, M46-AC2)", () => {
   it("Stop during task 2 discards its uncommitted work, keeps task 1's commit, frees chat, and the queue waits", async () => {
     jobA = await proposed();
     jobB = await proposed();
+    alreadySentBackOnce(jobB);
     queues.files.push(goodSteps);
     queues.tasks.push(JSON.stringify({ tasks: [shoutTask, farewellTask] }));
     queues.action.push(edit("src/greet.ts", GREET_LOUD), finish, holdA.reply);
@@ -295,6 +303,7 @@ describe("stopping a running job (FR73, M46-AC2)", () => {
   it("a stopped job is thrown away only with confirmation: worktree and branch deleted; the queue then proceeds", async () => {
     const c = await proposed();
     const d = await proposed();
+    alreadySentBackOnce(d);
     const hold = held();
     queues.files.push(goodSteps);
     queues.tasks.push(JSON.stringify({ tasks: [shoutTask] }));

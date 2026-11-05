@@ -103,6 +103,13 @@ const dirs = {
   atOnce: { scenarioReview: false, stepDefinitionReview: false, jobsDir: join(base, "jobs-a"), worktreesDir: join(base, "wt-a") },
   onWord: { scenarioReview: false, stepDefinitionReview: false, jobsDir: join(base, "jobs-b"), worktreesDir: join(base, "wt-b"), queueMode: "run_on_my_word" as const },
 };
+/** FR131: the job is recorded as already sent back once for untestable checks, so its first exhaustion of the 4 attempts makes it stuck. */
+function alreadySentBackOnce(jobsDir: string, id: string): void {
+  const file = join(jobsDir, `${id}.json`);
+  const stored = JSON.parse(readFileSync(file, "utf-8"));
+  stored.proposals[0].untestable_sent_back = { at: new Date().toISOString(), reasons: [] };
+  writeFileSync(file, JSON.stringify(stored));
+}
 const start = (jobs: (typeof dirs)[keyof typeof dirs]) => createServer({ ollama: fakeOllama, port: 0, projects: { configFile }, jobs });
 let atOnce = start(dirs.atOnce);
 let onWord = start(dirs.onWord);
@@ -188,6 +195,7 @@ describe("jobs across a server restart (FR75, FR65)", () => {
   it("M42-AC4: a restart while a job is running leaves it interrupted with its work kept, and the queue waits", async () => {
     jobA = await a.proposed();
     jobB = await a.proposed();
+    alreadySentBackOnce(dirs.atOnce.jobsDir, jobB);
     const hold = held();
     queues.files.push(goodSteps);
     queues.tasks.push(JSON.stringify({ tasks: [shoutTask, farewellTask] }));
@@ -306,6 +314,7 @@ describe("jobs across a server restart (FR75, FR65)", () => {
   it("M42-AC4: throwing an interrupted job away deletes its worktree and branch; start at once then starts the next job", async () => {
     const c = await a.proposed();
     const d = await a.proposed();
+    alreadySentBackOnce(dirs.atOnce.jobsDir, d);
     const hold = held();
     queues.files.push(hold.reply);
     expect((await a.approve(c)).state).toBe("running");
@@ -353,7 +362,9 @@ describe("jobs across a server restart (FR75, FR65)", () => {
     const w = await b.proposed();
     const x = await b.proposed();
     const q1 = await b.proposed();
+    alreadySentBackOnce(dirs.onWord.jobsDir, q1);
     const q2 = await b.proposed();
+    alreadySentBackOnce(dirs.onWord.jobsDir, q2);
     const hold = held();
     queues.files.push(hold.reply);
     expect((await b.approve(x)).state).toBe("queued");

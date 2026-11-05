@@ -1,5 +1,5 @@
 import { describe, it, expect, afterAll } from "bun:test";
-import { mkdtempSync, rmSync, writeFileSync } from "fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
@@ -107,7 +107,14 @@ afterAll(() => {
 
 type Server = typeof atOnce;
 const auth = { Authorization: "Bearer t", "Content-Type": "application/json" };
-const api = (server: Server) => {
+/** FR131: the job is recorded as already sent back once for untestable checks, so its first exhaustion of the 4 attempts makes it stuck. */
+function alreadySentBackOnce(jobsDir: string, id: string): void {
+  const file = join(jobsDir, `${id}.json`);
+  const stored = JSON.parse(readFileSync(file, "utf-8"));
+  stored.proposals[0].untestable_sent_back = { at: new Date().toISOString(), reasons: [] };
+  writeFileSync(file, JSON.stringify(stored));
+}
+const api = (server: Server, jobsDir: string) => {
   const url = (p: string) => `http://127.0.0.1:${server.port}${p}`;
   const post = (path: string, body?: unknown) =>
     fetch(url(path), { method: "POST", headers: auth, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -138,12 +145,13 @@ const api = (server: Server) => {
   const proposed = async (): Promise<string> => {
     const job = (await (await post("/v1/jobs", { project: "demo", request: "greet people" })).json()) as any;
     await waitUntil(job.id, (j) => j.state === "waiting_for_you" && j.waiting_for === "approval", "waiting for approval");
+    alreadySentBackOnce(jobsDir, job.id);
     return job.id;
   };
   return { post, get, all, stateOf, waitUntil, proposed };
 };
-const a = api(atOnce);
-const b = api(onWord);
+const a = api(atOnce, join(base, "jobs-a"));
+const b = api(onWord, join(base, "jobs-b"));
 
 describe("one job at a time, in approval order (FR65, FR62)", () => {
   it("setup: a ready TypeScript project", async () => {
