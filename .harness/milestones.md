@@ -2658,7 +2658,7 @@ Cycle 2 (2026-11-04): PASS, tier Mid (sonnet, HIGHEST_TASK_MID; corrections C1, 
 
 ## M63zh — On the phone each planned job shows once as its latest try, with earlier tries tucked under a small line, and the batch's full server and mobile suites pass
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2672,12 +2672,14 @@ C1, C2, C4, C16
 
 ### As-Built
 
+- .harness/as-built/M63zh.md — RECORDED: 20 of 26 files attributed (6 unmapped are pre-existing untracked reports/ and research_notes/), C1 C4 C16 NEW-review-bench observed, 7 edges, 3 claim mismatches (C2 claimed but no mobile/src/api file changed; C4 changes are tests and shared/api.ts only; review-bench script test observed, not claimed)
+
 ### Acceptance Criteria
 
-- [ ] **M63zh-AC1**: Mobile tests (or server tests where the logic sits) show the feature screen and the feature card list each planned job once, as its latest try with that try's live state, so a running retry is never listed under an older try's *Stuck* row; the job bar, "n of m" and "n of m checks pass" count each planned job once from its latest try; tapping a feature job's row opens its latest try (FR133, AC130).
-- [ ] **M63zh-AC2**: Tests show a planned job with earlier tries has a small line "n earlier tries" (or "1 earlier try") under its row that opens a list of those tries, each with its state, when it ran and, in plain words, why it stopped, and tapping one opens its job screen (FR133, AC130).
-- [ ] **M63zh-AC3**: Tests show a job screen that is not its planned job's latest try says "An earlier try of job n" at the top, shows the latest try's state and links to it, and that the feature record (FR108) still keeps every try unchanged (FR133, AC130).
-- [ ] **M63zh-AC4**: End of batch (AC131): `cd server && bun run typecheck` and the full server `bun test` suite (in foreground groups), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63ze's Baseline pins behaviour FR130-FR133 replace (as listed in AC131) and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK (AC131).
+- [x] **M63zh-AC1**: Mobile tests (or server tests where the logic sits) show the feature screen and the feature card list each planned job once, as its latest try with that try's live state, so a running retry is never listed under an older try's *Stuck* row; the job bar, "n of m" and "n of m checks pass" count each planned job once from its latest try; tapping a feature job's row opens its latest try (FR133, AC130).
+- [x] **M63zh-AC2**: Tests show a planned job with earlier tries has a small line "n earlier tries" (or "1 earlier try") under its row that opens a list of those tries, each with its state, when it ran and, in plain words, why it stopped, and tapping one opens its job screen (FR133, AC130).
+- [x] **M63zh-AC3**: Tests show a job screen that is not its planned job's latest try says "An earlier try of job n" at the top, shows the latest try's state and links to it, and that the feature record (FR108) still keeps every try unchanged (FR133, AC130).
+- [x] **M63zh-AC4**: End of batch (AC131): `cd server && bun run typecheck` and the full server `bun test` suite (in foreground groups), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63ze's Baseline pins behaviour FR130-FR133 replace (as listed in AC131) and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK (AC131).
 
 ### Baseline
 
@@ -2731,6 +2733,8 @@ Blocked (2026-11-05, continuation 2):
 For the reviewer: server `bun run typecheck`; server `bun test` in foreground groups of <=12 files (never background; full suite ~16 min > 10-min shell cap), e.g. the T10 lists in .harness/evidence/M63zh-T10-lists/ plus the rest of .harness/evidence/M63zh-T4-server-files.txt in 12-line chunks; mobile `bun run typecheck` and `bun test`. Focused: `bun test scripts/review-bench.test.ts -t "end to end"`, and the T7/T8 files alone.
 
 ### Review
+
+Cycle 1 (2026-11-05): PASS, tier Mid (sonnet, HIGHEST_TASK_MID; T6 Top was diagnosis-only), scope FULL, diff 2209e863..6d8c4dc5. Per-criterion: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer validation: server and mobile typecheck exit 0; mobile 1625/0 over 155 files; full server suite 252 files in 21 foreground groups, all exit 0, 0 fail, no unhandled errors (one group re-run after the reviewer's own 280 s timeout: 61/0). AC131 edit list matches git (19 files).
 
 ### Review Cycles
 
