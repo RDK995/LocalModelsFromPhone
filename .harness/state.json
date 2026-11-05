@@ -46740,7 +46740,7 @@
         "FR133"
       ],
       "traces": "FR133, FR107, FR108, FR109, FR117, FR127, AC130, AC131",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "2209e863b8152cba5a08010d9b69d561a80766f3 on m63zh-latest-try-only",
@@ -47042,7 +47042,8 @@
       "ordering_decision": "Planned 2026-11-04 after requirements commit 3680f863 (FR130-FR133, AC129-AC131, AC105 amended: the M64 phone run is redone after AC129-AC131 pass, by re-plan the rest on a32f6a77) on the owner's decision 2026-11-04 \"Yes, build the fixes (Recommended)\"; inserted before M64 after M63zd (suffixed, not renumbered). Order M63ze (server + phone: a job whose 4 step-definition attempts all fail has its checks sent back once for a rewrite with a note the owner sees and approves, then a fresh 4 attempts; a rewritten feature check replaces the feature's saved check; FR131, AC129 part) -> M63zf (server: the provable-check rule in every checks-writing request including the send-back, the scenario review turning down checks that need a server, browser, network or person, and a copied feature check it fails going straight to M63ze's send-back; FR130, AC129 rest) -> M63zg (server: try again carries the most recently approved checks of an earlier try by code, no proposal, no approval wait, fresh 4 attempts and send-back; FR132, AC130 server part) -> M63zh (phone, with any server field it needs: each planned job shown once as its latest try, 'n earlier tries' tucked away, earlier-try banner and link, counts over latest tries; FR133, AC130 rest; then the batch's server and mobile typecheck and full suites, AC131) -> M64 (readiness re-check with the server restart AC105 says this needs, asked for with the owner's OK; step list rewritten for re-plan the rest; then the owner's phone session). The send-back comes first because it is the safety net for the failure the owner saw (job 1 stuck twice at its step definitions) and the lifecycle change most likely to be wrong; the rule then feeds it, the retry then relies on both (a fresh send-back per try), and the phone change closes the batch with the full suites, as M63zd did.",
       "plan": null,
       "planning_notes": [
-        "Size/shape: 4 criteria (run it); shape OK (tests over the real feature screen, card and job screen, plus the batch's typechecks and full suites). Operational signals: none."
+        "Size/shape: 4 criteria (run it); shape OK (tests over the real feature screen, card and job screen, plus the batch's typechecks and full suites). Operational signals: none.",
+        "Owner decision 2026-11-05 on the review-bench escalation: \"Change 4 to 8 (Recommended)\" - OK to change server/scripts/review-bench.test.ts end-to-end expectations :386 and :400 from 4 to 8 (and the comment at :384; :393-398/:404 only if a run shows the second round differs), so the test pins FR131's send-back; edit to be listed in the AC131 edit list."
       ],
       "escalation": {
         "problem": "server/scripts/review-bench.test.ts 'end to end against the fake Ollama > captures a held-out job's reviews through the real server, builds cases from them and runs the bench' expects 4 step-definition reviews (:386, :400); since FR131 (bf1b68e0) there are 8 (4 + fresh 4 after the send-back). HEAD matches FR131. The covered pre-mark cannot apply (runProof runs and approves the job internally); either fix changes an assertion or a non-test script, outside the 2026-11-04 OK.",
@@ -47054,7 +47055,8 @@
         ],
         "remaining": "review-bench end to end fails; then re-run affected groups in foreground and record AC4 counts",
         "recommended": "Option 1: review-bench.test.ts :386 and :400 4 -> 8 (comment :384; :393-398/:404 only if the run shows they differ). Alternative: opt-in runProof option that stops instead of approving the FR131 rewrite.",
-        "asked": "2026-11-05"
+        "asked": "2026-11-05",
+        "resolution": "Owner decision 2026-11-05 on the review-bench escalation: \"Change 4 to 8 (Recommended)\" - OK to change server/scripts/review-bench.test.ts end-to-end expectations :386 and :400 from 4 to 8 (and the comment at :384; :393-398/:404 only if a run shows the second round differs), so the test pins FR131's send-back; edit to be listed in the AC131 edit list."
       }
     },
     "M64": {

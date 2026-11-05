@@ -2658,7 +2658,7 @@ Cycle 2 (2026-11-04): PASS, tier Mid (sonnet, HIGHEST_TASK_MID; corrections C1, 
 
 ## M63zh — On the phone each planned job shows once as its latest try, with earlier tries tucked under a small line, and the batch's full server and mobile suites pass
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2720,6 +2720,8 @@ Blocked (2026-11-05, continuation 2):
   Recommended decision: option 1 - change review-bench.test.ts :386 and :400 from 4 to 8 (and the comment at :384; :393-398 and :404 only if the run shows the second round's requests differ), so the test pins the send-back behaviour HEAD really has. Alternative: an opt-in runProof option that stops the job instead of approving the FR131 rewrite (keeps 4, the bad run ends stopped, adds a script option).
 
   Owner question (plain words): One old test still fails. It replays a job through the server and counts how many times the checker looks at the job's test code. It expects 4. Since the change that gives a stuck job one second chance (its checks are rewritten, then it tries 4 more times), there are 8 looks. The code is right; the test is out of date. The quick fix you already OK'd doesn't fit here, because the replay tool runs the whole job by itself and the test can't step in. Options: (1) Recommended - change the test's expected number from 4 to 8: a two-line test change, low risk, the test then checks the second chance too. (2) Add a switch to the replay tool so it stops the job instead of taking the second chance: the test keeps its 4, but it is a tool change rather than a test change and takes longer. (3) Leave it failing: the batch can't be finished, so the phone run waits.
+  Resolved: Owner decision 2026-11-05 on the review-bench escalation: "Change 4 to 8 (Recommended)" - OK to change server/scripts/review-bench.test.ts end-to-end expectations :386 and :400 from 4 to 8 (and the comment at :384; :393-398/:404 only if a run shows the second round differs), so the test pins FR131's send-back; edit to be listed in the AC131 edit list.
+
 ### Validation
 
 ### Review
