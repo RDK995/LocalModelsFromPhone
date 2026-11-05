@@ -1,0 +1,33 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRestart.test.ts:
+131 |     const deadline = Date.now() + 200000;
+132 |     for (;;) {
+133 |       await all();
+134 |       const job = await get(`/v1/jobs/${id}`);
+135 |       if (ok(job)) return job;
+136 |       if (Date.now() > deadline) throw new Error(`job stayed ${job.state}/${job.stage}, wanted ${what}`);
+                                                 ^
+error: job stayed waiting_for_you/null, wanted B stuck on default replies
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRestart.test.ts:136:44)
+(fail) jobs across a server restart (FR75, FR65) > M42-AC4: resume discards uncommitted work, restarts the interrupted task from the last commit, then the queue proceeds [201660.98ms]
+131 |     const deadline = Date.now() + 200000;
+132 |     for (;;) {
+133 |       await all();
+134 |       const job = await get(`/v1/jobs/${id}`);
+135 |       if (ok(job)) return job;
+136 |       if (Date.now() > deadline) throw new Error(`job stayed ${job.state}/${job.stage}, wanted ${what}`);
+                                                 ^
+error: job stayed waiting_for_you/null, wanted D stuck on default replies
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRestart.test.ts:136:44)
+(fail) jobs across a server restart (FR75, FR65) > M42-AC4: throwing an interrupted job away deletes its worktree and branch; start at once then starts the next job [200501.93ms]
+131 |     const deadline = Date.now() + 200000;
+132 |     for (;;) {
+133 |       await all();
+134 |       const job = await get(`/v1/jobs/${id}`);
+135 |       if (ok(job)) return job;
+136 |       if (Date.now() > deadline) throw new Error(`job stayed ${job.state}/${job.stage}, wanted ${what}`);
+                                                 ^
+error: job stayed waiting_for_you/null, wanted q2 stuck on default replies
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRestart.test.ts:136:44)
+(fail) jobs across a server restart (FR75, FR65) > M42-AC3 and M42-AC4: every job keeps its state and record across a restart; run on my word waits for Run queue after a throw-away [205679.49ms]
