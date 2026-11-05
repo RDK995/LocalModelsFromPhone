@@ -1,0 +1,9 @@
+M64-T28 orchestrator re-check of the bundle leg (worker and verifier artifacts disagreed), 2026-11-05.
+1. The worker's downloaded bundle is on disk: scratchpad b.js, 4221314 bytes, mtime 2026-11-05 22:13 (UTC) - same byte count as bundle-check-T28.log "bundle GET -> 200 4221314 bytes".
+   grep -o -F counts on that file (run by the orchestrator): #6D28D9 1; #C4B5FD 1; job-signoff 1; job-untestable-note 1; untestable_note 1; earlier tries 2; An earlier try of job 1; Open the latest try 1; job-earlier-try-link 1.
+   => at 22:13Z the bundle host served the FR129, M63ze (FR131) and M63zh (FR133) phone code.
+2. Fresh bundle GET by the orchestrator, same URL as bundle-check-T28.log line 15, curl --max-time 200 -H 'expo-platform: ios':
+   http=000 bytes=0 t=200.005233, curl exit 28 (timeout). The T28 verifier saw the same twice (180 s each, ~22:17-22:25Z).
+3. 22:28:37Z: manifest GET http://127.0.0.1:8081/ -> 200 in 0.02 s. Bundle host pid 39863 alive, %CPU 0.3, elapsed 17-04:57:09 (not restarted).
+   ~/Library/Logs/phone-models/bundle-host.log tail: "iOS Bundled 633ms expo-router.js (1 module)" ... "iOS Bundled 2484ms expo-router.js (1 module)".
+Open: since ~22:17Z full-bundle GETs from the Mac time out although the manifest answers and the bundler logs fast builds. Cause not known. Re-probe before the phone session; a bundle-host restart is NOT covered by the owner's 2026-11-05 OK and must be asked for separately.

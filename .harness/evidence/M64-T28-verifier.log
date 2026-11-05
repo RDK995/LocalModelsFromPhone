@@ -1,0 +1,93 @@
+== VERIFIER M64-T28 run 2026-11-05T22:14:50Z
+HEAD: 9845ae1e092bdb41c44fe961cac6129283cf10d1
+
+### T1 launchctl server
+	state = running
+	runs = 33
+	pid = 54255
+		state = active
+		state = active
+exit=
+### T2 launchctl bundle-host
+	runs = 2
+	pid = 39863
+exit=
+### T3 server lstart
+server pid=
+ps: option requires an argument -- p
+usage: ps [-AaCcEefhjlMmrSTvwXx] [-O fmt | -o fmt] [-G gid[,gid...]]
+          [-g grp[,grp...]] [-u [uid,uid...]]
+          [-p pid[,pid...]] [-t tty[,tty...]] [-U user[,user...]]
+       ps [-L]
+exit=1
+### T4 bundle pid lstart
+bundle pid=
+ps: option requires an argument -- p
+usage: ps [-AaCcEefhjlMmrSTvwXx] [-O fmt | -o fmt] [-G gid[,gid...]]
+          [-g grp[,grp...]] [-u [uid,uid...]]
+          [-p pid[,pid...]] [-t tty[,tty...]] [-U user[,user...]]
+       ps [-L]
+exit=1
+### T5 server/shared commits
+d8a49db3 2026-11-05T20:30:37Z
+exit=0
+d8a49db3 2026-11-05T20:30:37Z M63zh T9: review-bench end to end expects 8 step-definition reviews after the FR131 send-back (owner OK 2026-11-05)
+8f996098 2026-11-05T01:28:58Z M63zh T8: pre-mark the FR131 send-back in jobsQueue, jobsStop, jobsRestart (AC131 covered, assertions unchanged)
+4029b880 2026-11-05T01:25:16Z M63zh T7: pre-mark the FR131 send-back in 4 stale tests (AC131 covered, assertions unchanged); T6: review-bench classed B
+b57d1665 2026-11-04T21:53:00Z M63zh T1+T1b: a feature's job entry records in plain words why that try stopped (stopped_reason), beside outcome and ended_at; every try stays on the record (FR133, FR108)
+26d36877 2026-11-04T21:22:50Z M63zg C2: a carried try's FR67 mislabel send-back is recorded on the job, counted toward the cap and given to the re-proposal and scenario review (review cycle 1 finding 2; FR132, FR67)
+2ee513b1 2026-11-04T21:13:02Z M63zg C1: try again carries approved checks only from tries in the current plan round - a re-plan records jobs_before and the carry scan stops there (review cycle 1 finding 1; FR132, FR106)
+36d01644 2026-11-04T20:58:35Z M63zg T2: a carried try is still rewritten and asks its questions first; re-plan the rest proposes fresh checks for a replanned job and carries none (FR132, AC130)
+ea1eab16 2026-11-04T20:54:37Z M63zg T1: try again carries the most recently approved checks of an earlier try of the planned job - no proposal, no approval wait, fresh 4 step-definition attempts and its own FR131 send-back (FR132, AC130; M60-AC2 test updated under owner OK 2026-11-04, AC131)
+56ce7bf1 2026-11-04T20:01:45Z M63zf T3: a put-in feature check the scenario review fails for the provable-check rule goes straight to FR131's send-back before any step definition, counting as the job's one send-back (FR130, FR131)
+352b6f35 2026-11-04T19:51:36Z M63zf T4: M51y-AC2 review-model test goes through FR131's one send-back first (owner OK 2026-11-04, AC131; no assertion changed); T2 test name matches its assertions
+exit=0
+### T6 mobile commits
+cbfe0a4e 2026-11-04T21:46:04Z M63zh T3: feature screen lists each planned job once as its latest try with live state and an 'n earlier tries' line; an earlier try's job screen says so at the top and links to the latest (FR133)
+17167438 2026-11-04T21:43:56Z M63zh T2: phone helpers show each planned job once as its latest try, with its earlier tries (state, when, why) tucked under 'n earlier tries', and say when a job is an earlier try (FR133)
+20745ceb 2026-11-04T18:10:12Z M63ze T3: the phone's check approval shows the FR131 send-back note above the rewritten checks
+68a08fcd 2026-10-30T17:52:10Z M63zd T2: job sign-off shows labelled count boxes with a tick or cross on each line
+ea5757bb 2026-10-30T17:50:44Z M63zd T1: job check approval draws one surface box per scenario, step word column and new as a badge
+exit=0
+### T7 readiness log
+38:- Phone: ONLINE
+42:- Sample code: NONE
+47:Verdict: READY
+exit=0
+### T8 readiness server exit
+0
+exit=0
+
+### T3 server lstart (fixed pid extraction)
+server pid=54255
+Thu  5 Nov 22:13:12 2026    
+exit=0
+### T4 bundle-host lstart
+bundle pid=39863
+Mon 19 Oct 18:31:35 2026    
+exit=0
+### T9 ps for server node process
+54255 Thu  5 Nov 22:13:12 2026     /opt/homebrew/bin/bun src/index.ts
+exit=0
+### T10 test command 1 features 200 live
+200
+exit=0
+### T11 test command 2 feature jq
+{
+  "state": "paused",
+  "pause_step": "job",
+  "pause_choices": [
+    "try_again",
+    "replan",
+    "stop"
+  ],
+  "pause_suggested": "try_again"
+}
+exit=
+
+### T12 bundle GET attempt 1 and 2 (curl --max-time 180): both http=000 bytes=0 time=180.0 exit=28 (see transcript); bundle host pid 39863 alive etime 17-04:49:30
+### T13 fresh feature/job routes: /commentary 200, /live 200, /v1/jobs/0bbe98be 200, /v1/state 200, /v1/projects 200
+### T14 features fresh GET vs worker before: jq -S diff exit 0 (0 lines); jobs fresh vs before diff 0 lines
+### T15 tailscale: 100.107.223.61 iphone-15-pro ryandkenny1@ iOS -
+### T16 ollama: qwen3-coder-next:latest loaded
+### T17 sample code: test-frontend-4 HEAD be1982d only, branch list 3 ken-code branches, status clean, ls-files 10
