@@ -2658,7 +2658,7 @@ Cycle 2 (2026-11-04): PASS, tier Mid (sonnet, HIGHEST_TASK_MID; corrections C1, 
 
 ## M63zh — On the phone each planned job shows once as its latest try, with earlier tries tucked under a small line, and the batch's full server and mobile suites pass
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -2697,7 +2697,29 @@ Tasks (phase 1, 2026-11-04; routing records in state.json):
 - T5 — classify failures (alone at HEAD; then at f3bff460 in a temporary worktree, removed)   Mid attempt 3 PASS. 8 files BATCH REGRESSION (fail alone at HEAD, pass fully at f3bff460): jobActionsServed, jobsJobModel, jobsLibraryStepReplacement, jobsQueue, jobsProposals, jobsStop, jobsRestart, scripts/review-bench; jobsLibraryStepRefusedByCode LOAD/ORDER (passes alone). No PRE-EXISTING. .harness/evidence/M63zh-T5-classification.md.
 - T6 — diagnose the regressions (no edits)                             Top attempt 4 CONTINUE (turn limit). All 21 failing tests start at bf1b68e0 (M63ze T1, FR131 send-back): tests feed default/scripted replies and expect stuck right after the first 4 step-definition attempts; FR131 now sends the checks back instead. No production bug found. 20 tests class A (pin "a job made stuck at its first step-definition exhaustion", fixable by the covered edit already used in jobsStuckExits.test.ts:95-100: mark proposals[0].untestable_sent_back used before approval, no assertion changed); jobsProposals AC4 is a knock-on whose edit goes in its sibling "AC3: approving ..." test; jobsJobModel (i)(j)(k) are knock-ons of (f)-(h); new failure found: jobsRestart "M42-AC3 and M42-AC4: every job keeps its state ...". review-bench end-to-end UNRESOLVED (8 reviews vs 4; may need assertions 4 -> 8 at :386/:400, which would need the owner's OK). .harness/evidence/M63zh-T6-diagnosis.md, handoff .harness/tasks/M63zh-T6.md.handoff.md.
 
-Next (continuation 2): (1) finish T6's review-bench item per its handoff (Top, fresh worker with packet + handoff): A if the send-back can be pre-marked with assertions unchanged, else B. (2) If B: return BLOCKED with one owner question (plain words) before editing it. (3) Route the class-A edits (covered by the owner's OK 2026-11-04, same kind as the listed bf1b68e0 edits, assertions unchanged) as worker tasks (Cheap/Mid), one packet per few files; each verifier re-runs those files alone. (4) Add every edit by file and test name to .harness/evidence/M63zh-AC131-existing-test-edits.md. (5) Re-run the affected server groups (or the edited files plus jobsLibraryStepRefusedByCode) in foreground and, if all green, set REVIEW.
+- T6 (continuation 1) — review-bench                                    Top attempt 4 continuation 1 PASS (code reading, no run). review-bench end to end is class B: 8 step_definition_review captures = 4 + FR131's fresh 4 after the send-back; runProof (server/scripts/m51s-check-proof.ts:632-635) approves every new proposal, keeps the job id and its jobs folder to itself (:560, :612, :697), so the covered pre-mark has nowhere to go. Fix needs either review-bench.test.ts :386 and :400 4 -> 8 (assertion change; :393-398 and :404 unconfirmed until run) or a new opt-in runProof option (non-test script). Orchestrator spot-checked :632-635 and test :378-405. Diagnosis updated in .harness/evidence/M63zh-T6-diagnosis.md.
+- T7 — pre-mark the send-back in jobActionsServed, jobsJobModel, jobsLibraryStepReplacement, jobsProposals   Cheap attempt 1 PASS; verifier exit 0: typecheck 0, alone 5/0, 14/0, 8/0, 14/0; tests weakened NO (only the fs import line changed, rest additions) (.harness/evidence/M63zh-T7-verifier.log). Commit 4029b880.
+- T8 — pre-mark the send-back in jobsQueue, jobsStop, jobsRestart      Cheap attempt 1 PASS; verifier exit 0: typecheck 0, alone 7/0, 6/0, 6/0 (jobsRestart now finishes in 13.7 s); tests weakened NO (jobsQueue: import, api signature and its 2 call lines changed; helper inside proposed() also marks 2 non-exhausting tests, harmless) (.harness/evidence/M63zh-T8-verifier.log). Commit 8f996098.
+- AC131 edit list updated with every T7/T8 edit by file and test name: .harness/evidence/M63zh-AC131-existing-test-edits.md.
+
+Remaining after the owner's answer: (1) the review-bench edit the owner chooses (Cheap/Mid task; option 1 then one run of `bun test scripts/review-bench.test.ts -t "end to end"` to settle :393-404); (2) re-run in foreground groups of <=12 the 8 regression files plus jobsLibraryStepRefusedByCode (load/order) and the groups they came from (G2a, G2b, G3b1 and the jobsRestart/review-bench groups, see .harness/evidence/M63zh-T4-summary.md) and record counts; (3) if all green, record AC4 evidence and set REVIEW.
+
+Blocked (2026-11-05, continuation 2):
+
+  Problem: one existing test, server/scripts/review-bench.test.ts "end to end against the fake Ollama > captures a held-out job's reviews through the real server, builds cases from them and runs the bench", expects 4 step-definition reviews of the bad job (:386 toHaveLength(4), :400 occurrences 4). Since FR131 (bf1b68e0) the job is sent back once and gets a fresh 4 attempts, so there are 8. HEAD does what FR131 asks (no production bug). The covered pre-mark edit cannot be applied: runProof runs the whole job inside one call and approves every proposal itself. Either fix changes an assertion or a non-test script, which the 2026-11-04 OK does not cover.
+
+  Requirement/milestone affected: M63zh-AC4 (AC131). AC1-AC3 implemented and verified (T1-T3).
+
+  Attempts made:
+  1. T5 (Mid) classified review-bench as a batch regression (fails alone at HEAD, passes at f3bff460).
+  2. T6 (Top) found the introducing commit bf1b68e0; its continuation traced the 4 + 4 by code (m51s-check-proof.ts:256-262 replay repeats the last reply, :632-635 re-approves; jobs.ts:2061 and :2147 send-back) and showed no test-side hook exists (:560, :612, :697).
+  3. All other 20 batch-caused failures fixed by the covered edit (T7, T8), each file passing alone.
+
+  Remaining issue: review-bench end to end still fails; the batch suite cannot be called green until it is settled.
+
+  Recommended decision: option 1 - change review-bench.test.ts :386 and :400 from 4 to 8 (and the comment at :384; :393-398 and :404 only if the run shows the second round's requests differ), so the test pins the send-back behaviour HEAD really has. Alternative: an opt-in runProof option that stops the job instead of approving the FR131 rewrite (keeps 4, the bad run ends stopped, adds a script option).
+
+  Owner question (plain words): One old test still fails. It replays a job through the server and counts how many times the checker looks at the job's test code. It expects 4. Since the change that gives a stuck job one second chance (its checks are rewritten, then it tries 4 more times), there are 8 looks. The code is right; the test is out of date. The quick fix you already OK'd doesn't fit here, because the replay tool runs the whole job by itself and the test can't step in. Options: (1) Recommended - change the test's expected number from 4 to 8: a two-line test change, low risk, the test then checks the second chance too. (2) Add a switch to the replay tool so it stops the job instead of taking the second chance: the test keeps its 4, but it is a tool change rather than a test change and takes longer. (3) Leave it failing: the batch can't be finished, so the phone run waits.
 ### Validation
 
 ### Review

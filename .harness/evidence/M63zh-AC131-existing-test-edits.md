@@ -21,3 +21,21 @@ Existing file with additions only (no existing test edited):
 - mobile/src/ui/jobsScreen.test.ts — import `untestableNote` and a new describe "M63ze untestable note (FR131)" with three new M63ze-AC4 tests (commit 20745ceb).
 
 No other existing test file changed.
+
+## M63zh edits (continuation 2, 2026-11-05)
+
+Covered by owner OK 2026-11-04 — pins a job made *stuck* at its first step-definition exhaustion (FR131). Same edit as bf1b68e0: helper `alreadySentBackOnce(id)` (or `editRecord`) writes `proposals[0].untestable_sent_back` before approval; no expect line, timeout, scripted reply or test name changed. Diagnosis: .harness/evidence/M63zh-T6-diagnosis.md.
+
+Commit 4029b880 (M63zh T7):
+- server/src/http/jobActionsServed.test.ts — "served job actions (FR127) > a stuck job with a work space but no frozen checks offers throw away but not send back" (fs import line gains readFileSync)
+- server/src/http/jobsJobModel.test.ts — helper `awaitingApproval()` (every test using it: (a), (d), (f), (g), (h) and others)
+- server/src/http/jobsLibraryStepReplacement.test.ts — helper `approved()` (every test using it) and "M51zl-AC1 (Then lint): a replacement Then step without an assertion fails the attempt as a red-gate failure naming the library file"
+- server/src/http/jobsProposals.test.ts — "AC3: approving moves the job to checking ..." (a passing sibling: its job relied on ending stuck at its first exhaustion; leaving it running broke "AC4: the project folder is untouched from asking through approval", which is not edited)
+
+Commit (M63zh T8, after 4029b880):
+- server/src/http/jobsQueue.test.ts — helper `api(server, jobsDir).proposed()` (every test using it: "M42-AC1/AC2: start at once: three approved jobs ...", "M42-AC1: run on my word: ...", "M42-AC2: a queued job can be cancelled and never runs", "M42-AC2: a job waiting for answers or approval can be cancelled" - the last two never reach exhaustion, so the marker has no effect there); the `api` signature and its two call lines and the fs import changed
+- server/src/http/jobsStop.test.ts — "Stop during task 2 ..." (jobB, passing sibling setup) and "a stopped job is thrown away only with confirmation: worktree and branch deleted; the queue then proceeds"
+- server/src/http/jobsRestart.test.ts — "a restart while a job is running ..." (jobB, passing sibling setup), "M42-AC4: throwing an interrupted job away ..." (d) and "M42-AC3 and M42-AC4: every job keeps its state and record across a restart; run on my word waits for Run queue after a throw-away" (q1, q2)
+
+NOT edited, awaiting the owner's OK (outside the covered edit, needs assertion change or a script change):
+- server/scripts/review-bench.test.ts — "end to end against the fake Ollama > captures a held-out job's reviews through the real server, builds cases from them and runs the bench"
