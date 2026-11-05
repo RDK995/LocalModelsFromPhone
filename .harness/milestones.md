@@ -2658,7 +2658,7 @@ Cycle 2 (2026-11-04): PASS, tier Mid (sonnet, HIGHEST_TASK_MID; corrections C1, 
 
 ## M63zh — On the phone each planned job shows once as its latest try, with earlier tries tucked under a small line, and the batch's full server and mobile suites pass
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2702,6 +2702,10 @@ Tasks (phase 1, 2026-11-04; routing records in state.json):
 - T8 — pre-mark the send-back in jobsQueue, jobsStop, jobsRestart      Cheap attempt 1 PASS; verifier exit 0: typecheck 0, alone 7/0, 6/0, 6/0 (jobsRestart now finishes in 13.7 s); tests weakened NO (jobsQueue: import, api signature and its 2 call lines changed; helper inside proposed() also marks 2 non-exhausting tests, harmless) (.harness/evidence/M63zh-T8-verifier.log). Commit 8f996098.
 - AC131 edit list updated with every T7/T8 edit by file and test name: .harness/evidence/M63zh-AC131-existing-test-edits.md.
 
+- T9 — review-bench end to end expects 8 step-definition reviews (owner OK 2026-11-05)   Cheap attempt 1 PASS; verifier exit 0: typecheck 0, `bun test scripts/review-bench.test.ts -t "end to end"` 1 pass 0 fail; diff exactly :384 comment, :386 and :400 4 -> 8, case list and tallies untouched, tests weakened NO (.harness/evidence/M63zh-T9-verifier.log). Added to the AC131 edit list under the 2026-11-05 OK. Commit d8a49db3.
+- T10 — regression files re-run in their groups                       Cheap attempt 1 PASS. Server typecheck 0; the 6 consecutive 12-file chunks of the sorted server list holding all 9 files (lines 1-12, 73-84, 97-108, 133-144, 145-156, 169-180), foreground: C01 210/0, C07 67/0, C09 72/0, C12 102/0, C13 75/0, C15 70/0 = 72 files, 596 pass, 0 fail, 0 unhandled (.harness/evidence/M63zh-T10-summary.md, logs M63zh-T10-server-C*.log). Verifier: lists equal the ranges, every log summary matches the table, no (fail)/Unhandled hits; its own independent C09 re-run 72 pass 0 fail, 12 files, 247.40 s (M63zh-T10-verifier-C09.log).
+- M63zh-AC4 evidence: server typecheck 0; server suite 252 files in foreground groups (T4/T4b 251 files 2124/18; the 18 failures in 9 files fixed by T7-T9 and those 9 re-run in their 12-file groups, 596/0; jobsRestart now finishes, T8 6/0); mobile typecheck 0 and mobile suite 1625/0 over 155 files (T4, no mobile change since); every existing-test edit listed in .harness/evidence/M63zh-AC131-existing-test-edits.md.
+
 Remaining after the owner's answer: (1) the review-bench edit the owner chooses (Cheap/Mid task; option 1 then one run of `bun test scripts/review-bench.test.ts -t "end to end"` to settle :393-404); (2) re-run in foreground groups of <=12 the 8 regression files plus jobsLibraryStepRefusedByCode (load/order) and the groups they came from (G2a, G2b, G3b1 and the jobsRestart/review-bench groups, see .harness/evidence/M63zh-T4-summary.md) and record counts; (3) if all green, record AC4 evidence and set REVIEW.
 
 Blocked (2026-11-05, continuation 2):
@@ -2723,6 +2727,8 @@ Blocked (2026-11-05, continuation 2):
   Resolved: Owner decision 2026-11-05 on the review-bench escalation: "Change 4 to 8 (Recommended)" - OK to change server/scripts/review-bench.test.ts end-to-end expectations :386 and :400 from 4 to 8 (and the comment at :384; :393-398/:404 only if a run shows the second round differs), so the test pins FR131's send-back; edit to be listed in the AC131 edit list.
 
 ### Validation
+
+For the reviewer: server `bun run typecheck`; server `bun test` in foreground groups of <=12 files (never background; full suite ~16 min > 10-min shell cap), e.g. the T10 lists in .harness/evidence/M63zh-T10-lists/ plus the rest of .harness/evidence/M63zh-T4-server-files.txt in 12-line chunks; mobile `bun run typecheck` and `bun test`. Focused: `bun test scripts/review-bench.test.ts -t "end to end"`, and the T7/T8 files alone.
 
 ### Review
 

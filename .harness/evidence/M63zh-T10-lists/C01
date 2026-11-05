@@ -1,0 +1,12 @@
+./fixtures/greeting-kits/typescript/src/greet.test.ts
+./scripts/ac29-live-run.test.ts
+./scripts/m51-branch-checks.test.ts
+./scripts/m51-live-jobs.test.ts
+./scripts/m51s-check-proof.test.ts
+./scripts/review-bench.test.ts
+./scripts/timing-study.test.ts
+./src/codingModels.test.ts
+./src/edits/forgivingApplier.test.ts
+./src/generations/contextUsage.test.ts
+./src/generations/manager.test.ts
+./src/generations/passages.test.ts

@@ -46740,7 +46740,7 @@
         "FR133"
       ],
       "traces": "FR133, FR107, FR108, FR109, FR117, FR127, AC130, AC131",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "2209e863b8152cba5a08010d9b69d561a80766f3 on m63zh-latest-try-only",
@@ -46768,7 +46768,12 @@
           "id": "M63zh-AC4",
           "text": "End of batch (AC131): `cd server && bun run typecheck` and the full server `bun test` suite (in foreground groups), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63ze's Baseline pins behaviour FR130-FR133 replace (as listed in AC131) and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK (AC131).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server typecheck exit 0 (.harness/evidence/M63zh-T9-verifier.log, at the code of d8a49db3; T10 changed no code)",
+            "server suite in foreground groups of <=12: T4/T4b 251 of 252 files, 2124 pass 18 fail (.harness/evidence/M63zh-T4-summary.md); the 18 failures in 9 files classified batch regressions/load (M63zh-T5-classification.md), fixed by covered test edits T7, T8 and owner-OK'd T9; jobsRestart (252nd file) now finishes (T8 verifier 6/0); the 6 chunks holding all 9 files re-run after T9: 72 files 596 pass 0 fail (.harness/evidence/M63zh-T10-summary.md)",
+            "mobile typecheck exit 0; mobile bun test 1625 pass 0 fail, 155 files (.harness/evidence/M63zh-T4-summary.md); no mobile file changed after T4",
+            "existing-test edits since M63ze's Baseline listed by file and test name: .harness/evidence/M63zh-AC131-existing-test-edits.md (2026-11-04 OK covers T7/T8 and earlier; owner OK 2026-11-05 covers T9 review-bench)"
+          ]
         }
       ],
       "tasks": [
@@ -47029,6 +47034,49 @@
             "server/src/http/jobsStop.test.ts",
             "server/src/http/jobsRestart.test.ts"
           ]
+        },
+        {
+          "id": "M63zh-T9",
+          "packet": ".harness/tasks/M63zh-T9.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "two stated 4->8 literals and a comment in one test, owner OK 2026-11-05; oracle one filtered run"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "verifier: typecheck 0; review-bench -t 'end to end' exit 0, 1 pass 0 fail; diff exactly :384 comment, :386 and :400 4->8; case list and tallies untouched; tests weakened NO",
+              "evidence": ".harness/evidence/M63zh-T9-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "d8a49db3"
+        },
+        {
+          "id": "M63zh-T10",
+          "packet": ".harness/tasks/M63zh-T10.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run-and-record: 6 stated 12-file chunks of the sorted server list holding the 9 regression files"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "6 chunks (72 files) all exit 0: C01 210/0, C07 67/0, C09 72/0, C12 102/0, C13 75/0, C15 70/0 = 596 pass 0 fail, no unhandled errors. Verifier: lists equal the T4 list ranges, every log summary matches the table, no (fail)/Unhandled hits, git status only new evidence files; its own independent C09 re-run 72 pass 0 fail, 12 files, 247.40 s (.harness/evidence/M63zh-T10-verifier-C09.log)",
+              "evidence": ".harness/evidence/M63zh-T10-summary.md"
+            }
+          ],
+          "status": "ACCEPTED"
         }
       ],
       "reviews": [],

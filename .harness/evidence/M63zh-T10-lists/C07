@@ -1,0 +1,12 @@
+./src/http/features.test.ts
+./src/http/featureSlot.test.ts
+./src/http/featureSlotAnswers.test.ts
+./src/http/featureStop.test.ts
+./src/http/featureStream.test.ts
+./src/http/featuresWiring.test.ts
+./src/http/featureTriesStoppedReason.test.ts
+./src/http/featureTryAgainJobNote.test.ts
+./src/http/featureTryAgainNote.test.ts
+./src/http/featureTurnedDown.test.ts
+./src/http/jobActionsServed.test.ts
+./src/http/jobs.test.ts
