@@ -1,0 +1,21 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobActionsServed.test.ts:
+200 |     await waitUntil(job.id, (j) => j.state === "waiting_for_you" && j.waiting_for === "approval", "approval");
+201 |     replies.push(pendingSteps, noAssertionSteps, wontCompileSteps);
+202 |     expect((await post(`/v1/jobs/${job.id}/approve`)).status).toBe(200);
+203 |     const stuck = await waitUntil(job.id, (j) => j.state === "stuck", "stuck at the red gate");
+204 |     expect(stuck.frozen_checks).toBeNull();
+205 |     expect(stuck.worktree).not.toBeNull();
+                                     ^
+error: expect(received).not.toBeNull()
+
+Received: null
+
+      at <anonymous> (/private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/0cb59d62-1b5b-4bc6-9b36-47bca512e608/scratchpad/wt-bisect/server/src/http/jobActionsServed.test.ts:205:32)
+(fail) served job actions (FR127) > a stuck job with a work space but no frozen checks offers throw away but not send back [5149.30ms]
+
+ 4 pass
+ 1 fail
+ 46 expect() calls
+Ran 5 tests across 1 file. [11.73s]

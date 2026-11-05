@@ -1,0 +1,126 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsJobModel.test.ts:
+249 |     expect(job.state).toBe("stuck");
+250 |     const after = since(mark);
+251 |     expect(after.slice(0, 3)).toEqual([{ op: "unload", name: OTHER }, loadOfJobModel, { op: "job_chat", model: JOB_MODEL }]);
+252 |     // One load for the whole run: the later model calls find the job model already resident.
+253 |     expect(after.filter((c) => c.op === "load" || c.op === "unload").length).toBe(2);
+254 |     expect(jobChats(after).length).toBe(4);
+                                         ^
+error: expect(received).toBe(expected)
+
+Expected: 4
+Received: 7
+
+      at <anonymous> (/private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/0cb59d62-1b5b-4bc6-9b36-47bca512e608/scratchpad/wt-bisect/server/src/http/jobsJobModel.test.ts:254:36)
+(fail) a job loads its model through the model manager (FR73, FR3, FR6, M46-AC3) > (a) starting a job unloads the other model, then loads the job model at JOB_NUM_CTX, before its first model call [316.23ms]
+260 |     const mark = calls.length;
+261 |     expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
+262 |     await notRunning(id);
+263 |     const after = since(mark);
+264 |     expect(after.filter((c) => c.op === "load" || c.op === "unload")).toEqual([]);
+265 |     expect(jobChats(after).length).toBe(4);
+                                         ^
+error: expect(received).toBe(expected)
+
+Expected: 4
+Received: 7
+
+      at <anonymous> (/private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/0cb59d62-1b5b-4bc6-9b36-47bca512e608/scratchpad/wt-bisect/server/src/http/jobsJobModel.test.ts:265:36)
+(fail) a job loads its model through the model manager (FR73, FR3, FR6, M46-AC3) > (d) when the job model is already resident and loaded by this server, no load is sent [312.27ms]
+192 | }
+193 | 
+194 | async function expectConfirmationRequired(res: Response) {
+195 |   expect(res.status).toBe(409);
+196 |   const body = (await res.json()) as any;
+197 |   expect(body.error).toBe("confirmation_required");
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: "confirmation_required"
+Received: "wrong_state"
+
+      at expectConfirmationRequired (/private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/0cb59d62-1b5b-4bc6-9b36-47bca512e608/scratchpad/wt-bisect/server/src/http/jobsJobModel.test.ts:197:22)
+      at async <anonymous> (/private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/0cb59d62-1b5b-4bc6-9b36-47bca512e608/scratchpad/wt-bisect/server/src/http/jobsJobModel.test.ts:386:11)
+(fail) send-back and throw-away start the next job only with FR6 confirmation (M46 cycle 1) > (f) sending back a job while a reply is being written needs confirm; with it the reply stops and the job model is loaded first [318.60ms]
+356 | });
+357 | 
+358 | /** A job that ran to "stuck" through the API (it has a worktree and holds no queue slot). */
+359 | async function stuckJob(): Promise<string> {
+360 |   const id = await awaitingApproval();
+361 |   expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
+                                                              ^
+error: expect(received).toBe(expected)
+
+Expected: 200
+Received: 409
+
+      at stuckJob (/private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/0cb59d62-1b5b-4bc6-9b36-47bca512e608/scratchpad/wt-bisect/server/src/http/jobsJobModel.test.ts:361:57)
+      at async <anonymous> (/private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/0cb59d62-1b5b-4bc6-9b36-47bca512e608/scratchpad/wt-bisect/server/src/http/jobsJobModel.test.ts:405:26)
+(fail) send-back and throw-away start the next job only with FR6 confirmation (M46 cycle 1) > (g) throwing away a held job that lets a queued job start needs confirm_reply; with it the reply stops and the queued job loads its model [4.23ms]
+356 | });
+357 | 
+358 | /** A job that ran to "stuck" through the API (it has a worktree and holds no queue slot). */
+359 | async function stuckJob(): Promise<string> {
+360 |   const id = await awaitingApproval();
+361 |   expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
+                                                              ^
+error: expect(received).toBe(expected)
+
+Expected: 200
+Received: 409
+
+      at stuckJob (/private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/0cb59d62-1b5b-4bc6-9b36-47bca512e608/scratchpad/wt-bisect/server/src/http/jobsJobModel.test.ts:361:57)
+      at async <anonymous> (/private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/0cb59d62-1b5b-4bc6-9b36-47bca512e608/scratchpad/wt-bisect/server/src/http/jobsJobModel.test.ts:436:26)
+(fail) send-back and throw-away start the next job only with FR6 confirmation (M46 cycle 1) > (h) throwing away a held job with nothing queued while a reply is being written needs only confirm [2.65ms]
+469 |  * runs), so a resume or throw-away waits for that step. Returns the job id and the hold.
+470 |  */
+471 | async function stoppedInInstall(): Promise<{ id: string; hold: InstallHold }> {
+472 |   const id = await awaitingApproval();
+473 |   replies.push(goodSteps, goodPlan, addPackage);
+474 |   expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
+                                                              ^
+error: expect(received).toBe(expected)
+
+Expected: 200
+Received: 409
+
+      at stoppedInInstall (/private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/0cb59d62-1b5b-4bc6-9b36-47bca512e608/scratchpad/wt-bisect/server/src/http/jobsJobModel.test.ts:474:57)
+      at async <anonymous> (/private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/0cb59d62-1b5b-4bc6-9b36-47bca512e608/scratchpad/wt-bisect/server/src/http/jobsJobModel.test.ts:512:32)
+(fail) no reply is cut without FR6 while a resume or throw-away waits for a stopped step (M46 cycle 2) > (i) resume waiting for a stopped step held in a check: chat and model load/unload are refused until the job runs; it loads the job model first [3.01ms]
+469 |  * runs), so a resume or throw-away waits for that step. Returns the job id and the hold.
+470 |  */
+471 | async function stoppedInInstall(): Promise<{ id: string; hold: InstallHold }> {
+472 |   const id = await awaitingApproval();
+473 |   replies.push(goodSteps, goodPlan, addPackage);
+474 |   expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
+                                                              ^
+error: expect(received).toBe(expected)
+
+Expected: 200
+Received: 409
+
+      at stoppedInInstall (/private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/0cb59d62-1b5b-4bc6-9b36-47bca512e608/scratchpad/wt-bisect/server/src/http/jobsJobModel.test.ts:474:57)
+      at async <anonymous> (/private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/0cb59d62-1b5b-4bc6-9b36-47bca512e608/scratchpad/wt-bisect/server/src/http/jobsJobModel.test.ts:545:32)
+(fail) no reply is cut without FR6 while a resume or throw-away waits for a stopped step (M46 cycle 2) > (j) throw-away waiting for a stopped step, nothing queued at first: a reply and an approval meanwhile make it need confirm_reply after the wait [3.04ms]
+469 |  * runs), so a resume or throw-away waits for that step. Returns the job id and the hold.
+470 |  */
+471 | async function stoppedInInstall(): Promise<{ id: string; hold: InstallHold }> {
+472 |   const id = await awaitingApproval();
+473 |   replies.push(goodSteps, goodPlan, addPackage);
+474 |   expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
+                                                              ^
+error: expect(received).toBe(expected)
+
+Expected: 200
+Received: 409
+
+      at stoppedInInstall (/private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/0cb59d62-1b5b-4bc6-9b36-47bca512e608/scratchpad/wt-bisect/server/src/http/jobsJobModel.test.ts:474:57)
+      at async <anonymous> (/private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/0cb59d62-1b5b-4bc6-9b36-47bca512e608/scratchpad/wt-bisect/server/src/http/jobsJobModel.test.ts:585:32)
+(fail) no reply is cut without FR6 while a resume or throw-away waits for a stopped step (M46 cycle 2) > (k) a job approved while a throw-away deletes the worktree, during a reply begun before it, needs confirm: the reply is never cut unconfirmed [3.36ms]
+
+ 6 pass
+ 8 fail
+ 74 expect() calls
+Ran 14 tests across 1 file. [5.76s]
