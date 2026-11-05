@@ -1,0 +1,25 @@
+VERIFIER M64-T29 attempt 4 (2026-11-05)
+Commit: 0dfb561fa544307af7cc4e6cf6e9f30484f8236a
+Packet: .harness/tasks/M64-T29.md + .harness/tasks/M64-T29-attempt-4.md
+
+CMD: grep -n -E 'Re-plan the rest|4327e359|earlier tr|T29' .harness/evidence/M64/step-list-T19.md   EXIT: 0 (hits on lines 1,3,5,12,14,17,19,24,25,26,27,28,32,44,48,79-93,145,149,151,152,153,211)
+CMD: grep -n -E '^## ' .harness/evidence/M64/step-list-T19.md   EXIT: 0
+  60:## Re-plan code facts (a32f6a77)
+  72:## Labels that changed from the old list (old -> new)
+  104:## Label sources
+CMD: git diff --stat -- .harness/evidence/M64/step-list-T19.md   EXIT: 0
+  .harness/evidence/M64/step-list-T19.md | 349 +++++++++++++++++----------------
+  1 file changed, 177 insertions(+), 172 deletions(-)
+CMD: python3 -I .../scratchpad/v4/check_rows.py   EXIT: 0
+  rows_total=103 rows_with_citation=101 (2 rows cite no source line by design: lines 211, 212)
+  citations_total=184 citations_ok=184 citations_bad=0
+CMD: grep -n -i approved .harness/evidence/M64/step-list-T19.md   EXIT: 0 (lines 28, 33, 36, 62, 63, 64, 66, 69, 90, 94, 128)
+CMD: python3 -I (capture check of approved_scenarios, check_jobs, job_requests)  EXIT: 0
+  job-7803dada-T27.json approved_scenarios: 1 check ("Scaffolded project boots and renders a blank page"), approved event 2026-11-04T15:42:52.329Z "proposal 1; queued"
+  job-0bbe98be-T27.json approved_scenarios: 1 check (same), approved event 2026-11-04T16:20:50.333Z "proposal 1; queued"
+  job-0bbe98be-T28.json approved_scenarios: 1 check (same)
+  job-86c0f29e-T27.json approved_scenarios: null
+  feature-a32f6a77-T27.json: state paused, pause_step job, pause_choices [try_again, replan, stop], replans null, check_runs null, plan.check_jobs [1,2,2,3,4]
+CMD: sed -n on featureRoutes.ts 212,218,229,232,395,405,416,420,427,430,432,461,479-486; featureJobs.ts 358,361,377; jobs.ts 3429,3433,3438; client.ts 716 (see transcript) - all cited lines match the step list text.
+CMD: sed -n '1127,1138p;1250,1256p' .harness/requirements.md - FR106 and FR112 quotes match.
+CMD: git status --porcelain - only .harness/evidence/M64/step-list-T19.md modified; untracked: this log, worker log, reports/ and research_notes/ (pre-existing).

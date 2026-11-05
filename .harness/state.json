@@ -47957,6 +47957,38 @@
             }
           ],
           "status": "ACCEPTED"
+        },
+        {
+          "id": "M64-T29",
+          "title": "owner phone step list rewritten for the AC105 2026-11-04 redo (re-plan the rest on a32f6a77), labels checked against HEAD after M63ze-M63zh",
+          "packet": ".harness/tasks/M64-T29.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "documentation rewrite whose correctness is every label matching current app source; settled by per-row source citations"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "FAIL",
+              "worker": "PASS (step list rewritten; saved as .harness/evidence/M64-T29-attempt3.patch)",
+              "verifier": "FAIL (.harness/evidence/M64-T29-verifier.log): said no a32f6a77 job was ever approved although 7803dada and 0bbe98be carry approved_scenarios; 23 Label sources rows held composed/templated/escaped text only; 'empty body' wording ({} sent); FR112 paraphrased"
+            },
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "escalated": "tier",
+              "packet_addendum": ".harness/tasks/M64-T29-attempt-4.md",
+              "result": "PASS",
+              "worker": "PASS (.harness/evidence/M64-T29-worker.log): four failures fixed; table cites exact source text per piece; FR132 traced",
+              "verifier": "PASS (.harness/evidence/M64-T29-verifier-attempt4.log): own script 184/184 citations; approved_scenarios facts, startReplan/isKept lines, FR132 trace and requirement quotes confirmed; minor: tab-bar record cited as milestones.md:2832 (is 2834), 'five feature checks' should read five scenario checks, header names HEAD 9845ae1e (no mobile/server change since)"
+            }
+          ],
+          "status": "ACCEPTED"
         }
       ],
       "reviews": [],
@@ -48056,7 +48088,8 @@
         "2026-11-04: the twenty-second BLOCKED's remaining issue (a requirements round) is done - requirements commit 3680f863 (FR130-FR133, AC129-AC131, AC105 amended), AGREED by the owner 2026-11-04 - and on the decision above M63ze, M63zf, M63zg and M63zh were planned before M64 (planning only; nothing built, nothing on the live Mac touched, a32f6a77 left paused). M64-AC1 and M64-AC2 and the outcome were updated only as AC105's 2026-11-04 amendment requires (redo by re-plan the rest; test-frontend-3 step not repeated; readiness includes the FR130-FR133 code and the server restart it needs, asked for with the owner's OK). Recorded follow-ups now covered: (a) step definitions robust -> FR130/FR131 (M63zf, M63ze); (b) 'Stuck' label while a try again runs and (c) one row per try -> FR133 (M63zh); (d) no re-approval on a retry -> FR132 (M63zg). Not covered by FR130-FR133 and left as recorded follow-ups: (e) step definitions importing a helper file outside the approved change; the old try's attempt list on the job screen beyond FR133's earlier-try banner; the pop-up's 'Job 1 is starting' wording (left out of this round by the owner).",
         "BLOCKED 2026-11-04, twenty-third time, updated after planning (Human Escalation Contract):\n  Problem: requirements commit 3680f863 (FR130-FR133, AC129-AC131, AC105 amended) makes the phone run wait until the agreed fixes are built and pass AC129-AC131; the redo is then re-plan the rest on the paused feature a32f6a77.\n  Requirement/milestone affected: M64-AC1 (readiness now includes the FR130-FR133 code and the server restart it needs), M64-AC2 (redo by re-plan the rest), M64-AC3; AC105 amended 2026-11-04.\n  Attempts made: 1. Twenty-second BLOCKED (above): the live run stopped at job 1 of a32f6a77 after two tries failed their step definitions; requirements round done and AGREED 2026-11-04 (3680f863). 2. Owner decision 2026-11-04 \"Yes, build the fixes (Recommended)\"; planning phase added M63ze (FR131 send-back), M63zf (FR130 provable-check rule), M63zg (FR132 retry keeps checks) and M63zh (FR133 latest try only, then AC131 full suites) before M64.\n  Remaining issue: build and review M63ze, M63zf, M63zg and M63zh; then a read-only readiness re-check, the server restart asked for with the owner's OK, the step list rewritten for re-plan the rest, and the owner's phone session. In plain words: the fixes the owner agreed today are being built in four small pieces, each checked on its own; the paused feature stays on the Mac untouched until the phone test comes back.\n  Recommended decision: none needed now; the harness builds M63ze-M63zh and brings the phone session back to the owner. M64 stays BLOCKED until then.",
         "Owner decision 2026-11-05 (recorded by the M64 implementation phase): question asked, verbatim: \"All four fixes you agreed yesterday are built and checked (the last one finished this morning). The live phone test is next. Your Mac's server is still running the old code, so it has to be restarted once to pick up the fixes. Nothing is running on it right now; the paused feature stays where it is and is picked up after the restart. The restart takes about a minute, and the Mac's chat is unavailable for that minute. After that I check everything is ready and give you the steps for your phone. OK to restart it once?\" Owner answer, verbatim: \"Restart it once (Recommended)\" - \"I check the Mac first (looking only, no changes), restart the server once, check again, then hand you the phone steps. About a minute of downtime.\" Scope: exactly ONE restart of com.harness.server; not a bundle-host restart, no POST/PUT/DELETE to the live server, paused feature a32f6a77 not touched. The question's \"nothing is running right now\" was not verified when asked; the read-only pre-check must verify it, and if a job or feature step is running or holding the queue there is no restart. M63ze-M63zh DONE (M63zh at 4c699b4d); m64-feature-live-phone fast-forwarded to 4c699b4d (no merge commit, nothing pushed, main untouched). Status BLOCKED -> IN_PROGRESS.",
-        "Open readiness item 2026-11-05 (T28): after the 22:13Z bundle download, three full-bundle GETs (verifier x2, orchestrator x1, ~22:17-22:28Z) timed out with 0 bytes while the manifest answered 200 and the bundler log showed fast builds; re-probe before handing the owner the phone steps. A bundle-host restart is not covered by the 2026-11-05 OK."
+        "Open readiness item 2026-11-05 (T28): after the 22:13Z bundle download, three full-bundle GETs (verifier x2, orchestrator x1, ~22:17-22:28Z) timed out with 0 bytes while the manifest answered 200 and the bundler log showed fast builds; re-probe before handing the owner the phone steps. A bundle-host restart is not covered by the 2026-11-05 OK.",
+        "Follow-ups from T29 verification (non-blocking): step list line 48 cites the tab-bar record as milestones.md:2832 (it is 2834); line 62 'five feature checks' would be exact as 'five scenario checks'; the re-plan keeps checks by plan position (isKept), so the checks the owner approved on job 1's two tries on 2026-11-04 are not reused - the new plan's checks are approved again (step 2)."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
