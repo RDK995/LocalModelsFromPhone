@@ -1,5 +1,5 @@
 import { describe, it, expect, afterAll } from "bun:test";
-import { mkdtempSync, rmSync, writeFileSync } from "fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
@@ -87,6 +87,14 @@ async function stuckJob(): Promise<any> {
   const stuck = await settled(job.id, "stuck");
   expect(stuck.state).toBe("stuck");
   return stuck;
+}
+
+/** FR131: this job is recorded as already sent back once for untestable checks, so its first exhaustion of the 4 step-definition attempts makes it stuck. */
+function alreadySentBackOnce(id: string): void {
+  const file = join(base, "jobs", `${id}.json`);
+  const stored = JSON.parse(readFileSync(file, "utf-8"));
+  stored.proposals[0].untestable_sent_back = { at: new Date().toISOString(), reasons: [] };
+  writeFileSync(file, JSON.stringify(stored));
 }
 
 const NONE = { send_back: false, throw_away: false, delete: false, stop: false, resume: false };
@@ -198,6 +206,7 @@ describe("served job actions (FR127)", () => {
     replies.push(noQuestions, shout);
     const job = (await (await post("/v1/jobs", { project: "demo", request: "shout at people" })).json()) as any;
     await waitUntil(job.id, (j) => j.state === "waiting_for_you" && j.waiting_for === "approval", "approval");
+    alreadySentBackOnce(job.id);
     replies.push(pendingSteps, noAssertionSteps, wontCompileSteps);
     expect((await post(`/v1/jobs/${job.id}/approve`)).status).toBe(200);
     const stuck = await waitUntil(job.id, (j) => j.state === "stuck", "stuck at the red gate");

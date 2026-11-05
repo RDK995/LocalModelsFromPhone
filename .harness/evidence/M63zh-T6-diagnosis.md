@@ -48,7 +48,7 @@ function alreadySentBackOnce(id: string): void {
 | jobsRestart.test.ts | M42-AC4: resume discards uncommitted work, restarts the interrupted task from the last commit, then the queue proceeds | bf1b68e0 | A | B waits for approval after the send-back (:136) |
 | jobsRestart.test.ts | M42-AC4: throwing an interrupted job away deletes its worktree and branch; start at once then starts the next job | bf1b68e0 | A | Same for D |
 | jobsRestart.test.ts | M42-AC3 and M42-AC4: every job keeps its state and record across a restart; run on my word waits for Run queue after a throw-away | bf1b68e0 (by the same mechanism; run only at HEAD) | A | **New: T5 did not reach it** (cut off). At HEAD, -t "setup\|M42-AC3 and M42-AC4": fails, "job stayed waiting_for_you/null, wanted q2 stuck on default replies" (log M63zh-T6-head-jobsRestart-AC3.log) |
-| review-bench.test.ts | end to end against the fake Ollama > captures a held-out job's reviews through the real server, builds cases from them and runs the bench | bf1b68e0 | **UNRESOLVED (provisionally B)** | 8 step-definition-review captures, not 4 (:386). Most likely the FR131 fresh 4 attempts after the send-back (4 + 4). The job is driven by runProof (scripts/), so a test-only pre-mark may not be possible, and the fix may need :386 (and :400 occurrences 4) changed. Not traced |
+| review-bench.test.ts | end to end against the fake Ollama > captures a held-out job's reviews through the real server, builds cases from them and runs the bench | bf1b68e0 | **B** | Pins first-exhaustion stuck (an AC131 class), but the covered pre-mark cannot be reached from the test: runProof creates, approves and finishes the job inside one awaited call. 8 captures = 4 + 4: the FR131 fresh 4 attempts after runProof re-approves the replayed re-proposal. Fix needs :386/:400 changed (4 -> 8) or a runProof (non-test) change. See "review-bench (class B)" below |
 
 ## Minimal class-A edits (no assertion line removed or changed; not run)
 
@@ -69,5 +69,32 @@ None found.
 - `M63zh-T6-head-jobsProposals-AC4-alone.log` (pass) and `M63zh-T6-head-jobsProposals-AC3-then-AC4.log` (AC4 fails).
 - `M63zh-T6-head-jobsRestart-AC3.log` (third jobsRestart failure).
 
-## Remaining (UNRESOLVED)
-- review-bench: confirm the 8 captures are 4 + 4 (FR131 fresh attempts after the send-back, with runProof re-approving). Read server/scripts/review-bench proof driver (runProof) for how it answers the re-proposal and approval. Then decide A (if runProof or the test can pre-mark the send-back without touching assertions) or B (if :386 `toHaveLength(4)` and :400 `occurrences` 4 must become 8, which is an assertion change and needs the owner's OK).
+## review-bench (class B)
+
+Test: review-bench.test.ts:369-410, "end to end against the fake Ollama > captures a held-out job's reviews through the real server, builds cases from them and runs the bench". Introducing commit bf1b68e0 (log M63zh-T6-bf1b68e0-review-bench.log; HEAD log M63zh-T5-head-review-bench.log:168-175, "Expected length: 4 / Received length: 8" at :386). Established by reading the code only; no test was run in this continuation (another worker was running server tests).
+
+Why 8 and not 4 (4 + 4):
+- The replay proxy serves the same replayed proposal every time it is asked (`list = [plan.proposal]`), and the last bad step-definition reply for every writer call past the end of the list (`list[Math.min(n, list.length - 1)]`, scripts/m51s-check-proof.ts:256-262). So every try of the bad set writes the same bad step definitions, and the test's reviewer fails them every time (review-bench.test.ts:372-375).
+- After the 4th failed attempt, jobs.ts:2061 (HEAD) sends the checks back (`sendBackUntestable`, :2147): state `clarifying`, and proposeScenarios is queued again (:2138). The proxy replays the same proposal, and the scenario review is forwarded to the fake again.
+- runProof approves every new proposal, "whatever the review said" (m51s-check-proof.ts:632-635: `record.proposals.length > approvedProposals` -> POST approve). So it approves the FR131 rewrite as well. FR131: "Approved checks then get a fresh 4 attempts". The 4 new reviews are captured as step_definition_review-5..8 (the capture count is per set/job/call and is never reset, :239, :275). The 2nd exhaustion makes the job stuck, so the bad run ends. The good set's single round is unchanged, so :383 still passes.
+- The HEAD log's model-call trace shows this order for the bad h06 job: proposal, scenario_review, 4 x (step_definitions, step_definition_review), then proposal, scenario_review, 4 x (step_definitions, step_definition_review) again. The good job follows with one proposal and one step review.
+- So HEAD does what FR131 asks. Not class C.
+
+Why not class A:
+- The behaviour pinned is "the bad step definitions are sent back by the review 4 times: 4 identical calls" (comment :384; :386 `toHaveLength(4)`; :400 `occurrences` `toHaveLength(4)`). That is first-exhaustion stuck, one of AC131's four classes.
+- But the covered edit (jobsStuckExits.test.ts:95-100, which writes `proposals[0].untestable_sent_back` into the saved job file before approval) has nowhere to go in this test. The test makes one awaited `runProof(...)` call (:381). Inside it, runProof makes its own temporary jobs folder (`mkdtempSync(join(tmpdir(), "m51s-proof-"))`, :560), keeps the job id to itself (:612), approves within one 50 ms poll (:632-635), and deletes the folder before returning (:697). The test gets no hook between "waiting for approval" and the approve call.
+- Changing the test's scripted reviewer cannot help either. Captures are written at the proxy whatever the reply says, so passing round 2 would still add at least one capture (5, not 4).
+- Writing to the job file by watching TMPDIR would be a race against the poll, not the covered edit.
+- So a test-only fix that changes no assertion does not exist.
+
+The two possible edits (neither in the AC131 OK):
+1. **Assertion change** (test only): review-bench.test.ts:386 `toHaveLength(4)` -> `toHaveLength(8)`, :400 `.occurrences).toHaveLength(4)` -> `toHaveLength(8)`, and the comment at :384 updated (e.g. "4 times, then 4 more after the FR131 send-back: 8 identical calls").
+   - The :400 change assumes the 4 new step-review requests are byte-identical to the first 4, so buildCases (review-bench-build.ts:116-119, grouping by `stableStringify(request_built)`) puts them into the same case. That looks likely: stepDefinitionReviewRequest (jobs.ts ~:3809) uses requestParts, the approved feature and the file contents, all the same on the second round.
+   - The same goes for the bad scenario_review-2 capture. scenarioReviewRequest (jobs.ts:3872) adds only the mislabel send-back note, not FR131's. If identical, the case list at :393-398 and `cases: 4` at :404 stay as they are.
+   - Not confirmed: :400 and :393-404 were never reached at HEAD, because :386 fails first.
+   - One run would settle it: with the :386 change applied, `perl -e 'alarm 580; exec @ARGV' bun test scripts/review-bench.test.ts -t "end to end"` (about 15 s). If a request differs, :393-398 and :404 also change. That would be more assertion change, still B.
+2. **Driver change** (non-test source, scripts/m51s-check-proof.ts, so outside a test-edit OK): add an opt-in ProofOptions field (e.g. `stopAtUntestableSendBack?: boolean`). With it set, runProof would stop the job rather than approve a proposal that carries `untestable_note` (in the :632 branch), and the test would pass it at :381. That keeps :386/:400 at 4, but the bad run would end `stopped`, not `stuck`.
+   - It must be opt-in. The other runProof users (review-bench.test.ts:64, m51s-check-proof.test.ts:173/:249, and the real proof runs) pass at HEAD and record the full FR131 path.
+   - It adds a public option to the proof script. That is a product choice about what the proof records, so it needs the owner.
+
+Recommendation for the orchestrator: option 1 is the smaller change and keeps the test pinning what HEAD really does (FR131's 4 + 4). Either way it changes assertion lines, or a non-test script, so it needs the owner's OK beyond AC131's.

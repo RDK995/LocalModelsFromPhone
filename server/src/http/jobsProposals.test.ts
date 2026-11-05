@@ -84,6 +84,14 @@ const run3Job01 = JSON.stringify({
   ],
 });
 
+/** FR131: the job is recorded as already sent back once for untestable checks, so its first exhaustion of the 4 attempts makes it stuck. */
+function alreadySentBackOnce(id: string): void {
+  const file = join(jobsDir, `${id}.json`);
+  const stored = JSON.parse(readFileSync(file, "utf-8"));
+  stored.proposals[0].untestable_sent_back = { at: new Date().toISOString(), reasons: [] };
+  writeFileSync(file, JSON.stringify(stored));
+}
+
 /** A job that reaches waiting_for_you/approval (no questions asked). */
 async function proposed(first = good()): Promise<any> {
   replies.length = 0;
@@ -268,6 +276,7 @@ describe("job scenario proposals", () => {
 
   it("AC3: approving moves the job to checking with the approved scenarios, and a second decision is 409", async () => {
     const job = await proposed();
+    alreadySentBackOnce(job.id);
     const res = await post(`/v1/jobs/${job.id}/approve`);
     expect(res.status).toBe(200);
     const done = (await res.json()) as any;

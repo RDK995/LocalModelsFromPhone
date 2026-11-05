@@ -92,11 +92,19 @@ const replaceWith = (code: string) =>
 let folder = "";
 const gitIn = (cwd: string, ...args: string[]) => Bun.spawnSync(["git", ...args], { cwd });
 
+/** FR131: the job is recorded as already sent back once for untestable checks, so its first exhaustion of the 4 attempts makes it stuck. */
+function alreadySentBackOnce(id: string): void {
+  const file = join(jobsDir, `${id}.json`);
+  const stored = JSON.parse(readFileSync(file, "utf-8"));
+  stored.proposals[0].untestable_sent_back = { at: new Date().toISOString(), reasons: [] };
+  writeFileSync(file, JSON.stringify(stored));
+}
 async function approved(stepReplies: string[]): Promise<string> {
   replies.length = 0;
   replies.push(JSON.stringify({ questions: [] }), shout);
   const job = (await (await post("/v1/jobs", { project: "demo", request: "shout at people" })).json()) as any;
   await waitFor(job.id, "waiting_for_you");
+  alreadySentBackOnce(job.id);
   replies.push(...stepReplies);
   expect((await post(`/v1/jobs/${job.id}/approve`)).status).toBe(200);
   return job.id;
@@ -199,6 +207,7 @@ describe("M51zl allowed library-step replacement is kept", () => {
     replies.push(JSON.stringify({ questions: [] }), withLibraryThen);
     const created = (await (await post("/v1/jobs", { project: "demo", request: "greet people" })).json()) as any;
     await waitFor(created.id, "waiting_for_you");
+    alreadySentBackOnce(created.id);
     replies.push(
       JSON.stringify({ replace_library_step: { step: 'Then the greeting is "Hello, Ann!"', reason: "weaken it", code } }),
       filesReply(HEAD + THEN),

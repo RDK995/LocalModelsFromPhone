@@ -227,6 +227,10 @@ async function awaitingApproval(): Promise<string> {
   replies.push(JSON.stringify({ questions: [] }), shout);
   const job = (await (await post("/v1/jobs", { project: "demo", request: "shout at people" })).json()) as any;
   await waitUntil(job.id, (j) => j.state === "waiting_for_you" && j.waiting_for === "approval", "waiting for approval");
+  // FR131: recorded as already sent back once for untestable checks, so a first exhaustion of the 4 attempts makes it stuck.
+  editRecord(job.id, (r) => {
+    r.proposals[0].untestable_sent_back = { at: new Date().toISOString(), reasons: [] };
+  });
   return job.id;
 }
 /** Everything recorded since `mark`, with the owner's own loads and replies left in. */
