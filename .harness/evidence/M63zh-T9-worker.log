@@ -1,0 +1,36 @@
+bun test v1.4.0 (1381054db)
+
+scripts/review-bench.test.ts:
+{"event":"job_model_call","step":"proposal","model":"bench-model:1b","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":136,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"fake-review:latest","think":false,"attempt":1,"wall_ms":2,"load_duration":800000000,"prompt_eval_count":1605,"prompt_eval_duration":1605000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":8,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"bench-model:1b","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":211,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"fake-review:latest","think":false,"attempt":1,"wall_ms":2,"load_duration":0,"prompt_eval_count":1705,"prompt_eval_duration":1705000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":8,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"bench-model:1b","think":false,"attempt":2,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":211,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"fake-review:latest","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":8,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"bench-model:1b","think":false,"attempt":3,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":211,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"fake-review:latest","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":8,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"bench-model:1b","think":false,"attempt":4,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":211,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"fake-review:latest","think":false,"attempt":1,"wall_ms":2,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":8,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"bench-model:1b","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":136,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"fake-review:latest","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1605,"prompt_eval_duration":1605000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":8,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"bench-model:1b","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":211,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"fake-review:latest","think":false,"attempt":1,"wall_ms":2,"load_duration":0,"prompt_eval_count":1705,"prompt_eval_duration":1705000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":8,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"bench-model:1b","think":false,"attempt":2,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":211,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"fake-review:latest","think":false,"attempt":1,"wall_ms":3,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":8,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"bench-model:1b","think":false,"attempt":3,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":211,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"fake-review:latest","think":false,"attempt":1,"wall_ms":2,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":8,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"bench-model:1b","think":false,"attempt":4,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":211,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"fake-review:latest","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":8,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"bench-model:1b","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":138,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"fake-review:latest","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1598,"prompt_eval_duration":1598000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":8,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"bench-model:1b","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":157,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"fake-review:latest","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1601,"prompt_eval_duration":1601000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":8,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"bench-model:1b","think":false,"attempt":1,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+{"event":"job_model_call","step":"plan","model":"bench-model:1b","think":false,"attempt":2,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+{"event":"job_model_call","step":"plan","model":"bench-model:1b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+
+ 1 pass
+ 10 filtered out
+ 0 fail
+ 10 expect() calls
+Ran 1 test across 1 file. [13.75s]

@@ -39,3 +39,10 @@ Commit (M63zh T8, after 4029b880):
 
 NOT edited, awaiting the owner's OK (outside the covered edit, needs assertion change or a script change):
 - server/scripts/review-bench.test.ts — "end to end against the fake Ollama > captures a held-out job's reviews through the real server, builds cases from them and runs the bench"
+
+## M63zh edit covered by the owner's OK 2026-11-05 (not the 2026-11-04 one)
+
+Owner decision 2026-11-05 "Change 4 to 8 (Recommended)" on the review-bench escalation. Pins FR131's send-back (4 step-definition reviews, the checks sent back once, a fresh 4): the expected count of the bad job's step-definition reviews changes from 4 to 8. Case list (:393-398) and tallies (:404) unchanged; the run passed without touching them.
+
+M63zh T9:
+- server/scripts/review-bench.test.ts — "end to end against the fake Ollama > captures a held-out job's reviews through the real server, builds cases from them and runs the bench": comment :384 reworded; :386 `expect(bad).toHaveLength(4)` -> 8; :400 `...step_definition_review-1")!.occurrences).toHaveLength(4)` -> 8. Verifier .harness/evidence/M63zh-T9-verifier.log (typecheck 0; 1 pass 0 fail).

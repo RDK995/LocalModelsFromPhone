@@ -381,9 +381,9 @@ describe("end to end against the fake Ollama", () => {
       await runProof({ ollamaUrl: fake.url, outDir: join(base, "e2e-proof"), set: "both", job: "h06-py-punctuation", fixturesDir: HOLDOUT_FIXTURES_DIR, jobsFromFixtures: true, jobModelFile: configFile, pollMs: 50, captureDir: capture, log: () => {} });
       const good = readdirSync(join(capture, "good", "h06-py-punctuation")).sort();
       expect(good).toEqual(["scenario_review-1.json", "step_definition_review-1.json"]);
-      // the bad step definitions are sent back by the review 4 times: 4 identical calls
+      // the bad step definitions are sent back by the review 4 times, then (FR131) the checks are sent back once and the review sends the fresh 4 back too: 8 calls
       const bad = readdirSync(join(capture, "bad", "h06-py-punctuation")).filter((f) => f.startsWith("step_definition_review"));
-      expect(bad).toHaveLength(4);
+      expect(bad).toHaveLength(8);
       const one = JSON.parse(readFileSync(join(capture, "bad", "h06-py-punctuation", "step_definition_review-1.json"), "utf8"));
       expect(one.request_built.messages[1].content).toContain("The new step definitions to review");
       expect(one.thinking).toBe("checking");
@@ -397,7 +397,7 @@ describe("end to end against the fake Ollama", () => {
         "good-h06-py-punctuation-scenario_review-1:pass",
         "good-h06-py-punctuation-step_definition_review-1:pass",
       ]);
-      expect(cases.find((c) => c.id === "bad-h06-py-punctuation-step_definition_review-1")!.occurrences).toHaveLength(4);
+      expect(cases.find((c) => c.id === "bad-h06-py-punctuation-step_definition_review-1")!.occurrences).toHaveLength(8);
 
       const out = join(base, "e2e-bench");
       const { summary } = await runBench({ outDir: out, casesDir, split: "holdout", ollamaUrl: fake.url, log: () => {} });
