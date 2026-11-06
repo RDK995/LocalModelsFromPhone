@@ -47342,7 +47342,7 @@
         "FR135"
       ],
       "traces": "FR135, FR136, FR134, FR64, FR66, FR72, FR102, FR103, FR104, FR131, AC133",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "a918d0743a4a9545296c13f3d4efba64bc56a48e on m63zj-runner",
@@ -47441,13 +47441,33 @@
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "assertions stated in the packet for AC3's per-stage/per-job timings and fail-path stop place + reason"
           },
-          "attempts": [],
-          "status": "TODO"
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "verifier exit 0, 8/0 + typecheck 0, files allowed, Tests Weakened NO; per-stage/per-job timing lines, Result PASS line, Where-it-stopped (done / project stage), server's reason line with 401 + server text, excerpt cap unit",
+              "evidence": ".harness/evidence/M63zj-T2b-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-runner.test.ts scripts/test-server.test.ts && bun run typecheck",
+          "note": "focused tests only (owner 2026-10-18); the full server suite runs once at the end of the batch (M63zl-AC4). Tests start their own test server on a free loopback port with temp homes and the stubbed model; they never contact 127.0.0.1:7789 and write run folders only to temp dirs (--out-dir).",
+          "evidence": [
+            ".harness/evidence/M63zj-T1-verifier.log",
+            ".harness/evidence/M63zj-T1b-verifier.log",
+            ".harness/evidence/M63zj-T2-verifier.log",
+            ".harness/evidence/M63zj-T2b-verifier.log"
+          ]
+        }
+      ],
       "follow_ups": [
         "M63zj-T1: 'ends question rounds when the feature allows' implemented as: answer round 1, call enough when a further round arrives (server allows enough in any asking/waiting_for_you state, featureRoutes.ts:364-378). Reviewer/owner may want a different rule.",
         "M63zj-T1: fake-ollama.ts has no /api/version; the runner test fronts it with a small proxy answering the pinned version. Adding the route to fake-ollama.ts would be tidier (outside T1's allowed files).",

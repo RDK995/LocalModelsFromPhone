@@ -2671,7 +2671,7 @@ C4, C9, C16
 
 ## M63zj — A runner that plays the owner takes one test feature through the test server by HTTP to a pass with a stubbed model, and leaves the run's report, records, log and git log
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2700,9 +2700,12 @@ a918d0743a4a9545296c13f3d4efba64bc56a48e on m63zj-runner
 - M63zj-T1 (runner `server/scripts/e2e-runner.ts`, test `server/scripts/e2e-runner.test.ts`, fixture `server/scripts/fixtures/e2e/shout-feature.json`) — Mid (sonnet) attempt 3 FAIL at verification: tests exit 0 (8 pass 0 fail) and typecheck 0, files allowed, no test weakened, but criteria unasserted: the request bodies (language typescript, fixed request, first-option answer), the open-question fixed short answer / "No preference" branch (never reached), that the second checks approval is the FR131 rewrite, the non-zero exit on a fail, and the plan guard (.harness/evidence/M63zj-T1-verifier.log) → missing assertions split to M63zj-T1b (Cheap). T1 files left uncommitted on the branch until T1b is verified.
 - M63zj-T1b (missing assertions) — Cheap (haiku) attempt 1 PASS: verifier exit 0, `bun test scripts/e2e-runner.test.ts scripts/test-server.test.ts` 11 pass 0 fail + typecheck 0; criteria asserted at e2e-runner.test.ts:179 (project language typescript), :181 (fixed request), :183 (first option), :184-191 (approved proposal 2 'Shout loudly at Ann'), :195-208 (wrong token -> non-zero, one FAIL line), :213-218 unit chooseAnswers (open question -> fixed answer / 'No preference'; e2e form impossible, server requires 2-4 options, featureQuestions.ts:70), :221-224 unit everyJobHasCheck. Red: .harness/evidence/M63zj-T1b-red1.log, -red2.log. Evidence .harness/evidence/M63zj-T1b-verifier.log. T1 + T1b accepted and committed together.
 - M63zj-T2 (run folder) — Mid (sonnet) attempt 3 PASS: verifier exit 0, `bun test scripts/e2e-runner.test.ts` 7 pass 0 fail + typecheck 0, files allowed, Tests Weakened NO (only --out-dir appended to two T1 spawn calls); report.md (feature, commit sha, PASS, done, stage names, job ids), feature.json, jobs/<id>.json, requests.jsonl (one line per route), git-log.txt (kit initial commit) asserted; fail run writes FAIL + 401; defaultRunDir unit. Red .harness/evidence/M63zj-T2-worker-red.log. Evidence .harness/evidence/M63zj-T2-verifier.log.
-- Remaining: M63zj-T2b (.harness/tasks/M63zj-T2b.md, Cheap) — assert per-job/stage timings and the fail path's stop place and server reason (AC3 wording).
+- M63zj-T2b (report assertions) — Cheap (haiku) attempt 1 PASS: verifier exit 0, `bun test scripts/e2e-runner.test.ts` 8 pass 0 fail + typecheck 0, files allowed (runner: responseExcerpt extracted, same behaviour), Tests Weakened NO; asserts per-stage and per-job timing lines, '- Result: PASS' line, 'Where it stopped' (done on pass; 'in the project stage' on the refused run), '- The server's reason:' line with the 401 and the server's text, excerpt cap 2000 (unit). Red .harness/evidence/M63zj-T2b-red.log. Evidence .harness/evidence/M63zj-T2b-verifier.log.
+- Task ladder: T1 Mid attempt 3 FAIL (criteria unasserted) -> T1b Cheap attempt 1 PASS (T1+T1b committed f24975a4); T2 Mid attempt 3 PASS (66e91f27); T2b Cheap attempt 1 PASS.
 
 ### Validation
+
+- `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-runner.test.ts scripts/test-server.test.ts && bun run typecheck` (focused only, owner 2026-10-18; full server suite runs once at batch end, M63zl-AC4). The tests start their own test server on a free loopback port with temp homes and the stubbed model, never contact 127.0.0.1:7789, and write run folders only to temp dirs (--out-dir). Evidence: .harness/evidence/M63zj-T1-verifier.log, .harness/evidence/M63zj-T1b-verifier.log, .harness/evidence/M63zj-T2-verifier.log, .harness/evidence/M63zj-T2b-verifier.log.
 
 ### Review
 

@@ -1,0 +1,12 @@
+M63zj-T2b verifier report (recorded by orchestrator from the verifier's return; verifier is read-only), 2026-11-06, HEAD 66e91f27 + uncommitted T2b changes
+Command: cd server && bun test scripts/e2e-runner.test.ts && bun run typecheck
+Exit Status: 0 — 8 pass, 0 fail, 1507 expect() calls, 1 file [7.41s]; tsc --noEmit clean
+Files Changed: server/scripts/e2e-runner.test.ts, server/scripts/e2e-runner.ts (extraction of responseExcerpt only, e2e-runner.ts:72-75, call :130) — allowed
+Tests Weakened: NO — test diff adds lines only (import extended with responseExcerpt)
+Item 1: timing lines ^- <stage>: \d+\.\d s$ for project/questions/plan/total (~205-210) and ^- job <id>: ... per feature.json job (~220); runner format e2e-runner.ts:264,277-278
+Item 2: "- Where it stopped:" line contains "the feature reached done" (~208)
+Item 3: split report lines contain exact element "- Result: PASS" (~207)
+Item 4: fail run "Where it stopped" contains "in the project stage"; "- The server's reason:" line matches POST /v1/projects was refused with 401: and contains the 401 response's message from requests.jsonl (~255-260)
+Item 5: unit responseExcerpt(5000 x).length === 2000, short kept (~308-311); pass run every excerpt <= 2000 (~235, weak)
+Red: .harness/evidence/M63zj-T2b-red.log (deliberately wrong expected value at :208 -> 1 fail, characterisation)
+Side effects: .harness/evidence/e2e absent after run; no 7789 use

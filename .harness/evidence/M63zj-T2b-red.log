@@ -1,0 +1,23 @@
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-runner.test.ts:
+203 |     expect(report).toContain("done");
+204 |     for (const stage of ["project", "questions", "plan", "total"]) expect(report.toLowerCase()).toContain(stage);
+205 |     // M63zj-AC3 "how long each stage took" and "where it stopped": the lines as the runner writes them.
+206 |     const reportLines = report.split("\n");
+207 |     expect(reportLines).toContain("- Result: PASS");
+208 |     expect(reportLines.find((l) => l.startsWith("- Where it stopped:"))).toContain("wrong-stage-QQQ");
+                                                                               ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "wrong-stage-QQQ"
+Received: "- Where it stopped: it did not stop early; the feature reached done"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner.test.ts:208:74)
+(fail) e2e runner (FR135) > M63zj-AC3: the run folder holds the report, the feature and job records, the request log and the project's git log [16.87ms]
+
+ 6 pass
+ 1 fail
+ 753 expect() calls
+Ran 7 tests across 1 file. [7.30s]
+exit 1
