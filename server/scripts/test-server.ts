@@ -4,7 +4,8 @@
  * start, stop and restart it without touching the owner's real server (port 7789, ~/.phone-models/, the launchd job).
  *
  * Usage (from server/):
- *   bun run scripts/test-server.ts <start|stop|restart|status> [--home <dir>] [--port <n>] [--real-home <dir>] [--ollama-url <url>]
+ *   bun run scripts/test-server.ts <start|stop|restart|status|move-aside> [--home <dir>] [--port <n>] [--real-home <dir>] [--ollama-url <url>]
+ *   bun run scripts/test-server.ts move-aside --project <name> [--home <dir>] [--port <n>]
  * Defaults: home ~/.phone-models-test (or PHONE_MODELS_TEST_HOME), port 7799, real home ~/.phone-models.
  * Exit: 0 on success, 1 when the command failed or stop refused.
  *
@@ -12,10 +13,12 @@
  * port, token, jobs, features, worktrees and projects paths of the test home; the real server's job-model and
  * coding-models files and Ollama URL (read by the child, never written here). `stop` kills only the pid in
  * server.pid, and only after checking its command line is `bun src/index.ts` and that it listens on the test port.
+ * `move-aside` (server stopped) moves one project's leftovers (projects.json entry, project folder, features, jobs and
+ * their worktrees) into <home>/moved-aside/<stamp>-<project>/; nothing is deleted.
  */
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { chmodSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve, sep } from "node:path";
 
@@ -143,6 +146,16 @@ function isAlive(pid: number): boolean {
   }
 }
 
+/** Conservative liveness for move-aside: a pid we may not signal (EPERM, another user's process) counts as alive. */
+function mayBeAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "EPERM";
+  }
+}
+
 /** True only when `pid` runs `bun src/index.ts` and listens on the test port. */
 export function isTestServerProcess(pid: number, port: number): boolean {
   const ps = spawnSync("ps", ["-o", "command=", "-p", String(pid)], { encoding: "utf8" });
@@ -264,6 +277,108 @@ export function status(opts: TestServerOptions = {}): { running: boolean; pid?: 
   return running ? { running, pid, port, home: paths.home } : { running: false, port, home: paths.home };
 }
 
+export type MoveAsideResult =
+  | {
+      status: "moved";
+      folder: string;
+      moved: { projectEntry: boolean; projectFolder: boolean; features: string[]; jobs: string[]; worktrees: string[] };
+      note?: string;
+    }
+  | { status: "nothing_to_move"; reason: string }
+  | { status: "refused"; reason: string };
+
+/** Ids (file names without .json) of the files in `dir` whose parsed `project` equals `project`; unreadable files are skipped. */
+function filesOfProject(dir: string, project: string): string[] {
+  if (!existsSync(dir)) return [];
+  const ids: string[] = [];
+  for (const file of readdirSync(dir).sort()) {
+    if (!file.endsWith(".json")) continue;
+    try {
+      const parsed = JSON.parse(readFileSync(join(dir, file), "utf8"));
+      if (parsed && typeof parsed === "object" && parsed.project === project) ids.push(file.slice(0, -".json".length));
+    } catch {
+      // unreadable or unparseable: left in place
+    }
+  }
+  return ids;
+}
+
+/** Moves one project's leftovers in the stopped test server's home into <home>/moved-aside/<stamp>-<project>/. Deletes nothing. */
+export function moveAside(opts: TestServerOptions & { project: string; now?: Date }): MoveAsideResult {
+  const project = opts.project;
+  if (!project || project.includes("/") || project.includes("\\") || project.includes("..")) {
+    return { status: "refused", reason: `bad project name ${JSON.stringify(project)}` };
+  }
+  const paths = testServerPaths(opts.home ?? defaultTestHome());
+  try {
+    assertIsolated(paths, opts.realHome);
+  } catch (error) {
+    return { status: "refused", reason: error instanceof Error ? error.message : String(error) };
+  }
+  const pid = readPid(paths);
+  if (pid !== undefined && mayBeAlive(pid)) {
+    return { status: "refused", reason: `server.pid names a live process (${pid}); stop the test server first` };
+  }
+
+  let file: { projects?: Array<{ name?: string; folder?: string }> } & Record<string, unknown> = {};
+  let entry: { name?: string; folder?: string } | undefined;
+  if (existsSync(paths.projectsFile)) {
+    try {
+      file = JSON.parse(readFileSync(paths.projectsFile, "utf8"));
+    } catch (error) {
+      return { status: "refused", reason: `projects.json is not readable JSON: ${error instanceof Error ? error.message : String(error)}` };
+    }
+    entry = Array.isArray(file.projects) ? file.projects.find((p) => p && p.name === project) : undefined;
+  }
+  const folderSrc = join(paths.projectsRoot, project);
+  const hasFolder = existsSync(folderSrc);
+  const features = filesOfProject(paths.features, project);
+  const jobs = filesOfProject(paths.jobs, project);
+  if (!entry && !hasFolder && features.length === 0 && jobs.length === 0) {
+    return { status: "nothing_to_move", reason: `no entry, folder, feature or job for project ${project} in ${paths.home}` };
+  }
+
+  const stamp = (opts.now ?? new Date()).toISOString().replace(/[:.]/g, "-");
+  const dated = join(paths.home, "moved-aside", `${stamp}-${project}`);
+  if (existsSync(dated)) return { status: "refused", reason: `${dated} already exists` };
+
+  mkdirSync(dated, { recursive: true });
+  let note: string | undefined;
+  if (entry && file.projects) {
+    writeFileSync(join(dated, "projects.json-entry.json"), JSON.stringify(entry, null, 2) + "\n");
+    file.projects = file.projects.filter((p) => p !== entry);
+    writeFileSync(paths.projectsFile, JSON.stringify(file, null, 2) + "\n");
+    if (entry.folder && resolve(entry.folder) !== folderSrc) {
+      note = `entry folder ${entry.folder} is not ${folderSrc}; left where it is`;
+    }
+  }
+  if (hasFolder) {
+    mkdirSync(join(dated, "projects"), { recursive: true });
+    renameSync(folderSrc, join(dated, "projects", project));
+  }
+  const moveFiles = (src: string, name: string, ids: string[]) => {
+    if (ids.length === 0) return;
+    mkdirSync(join(dated, name), { recursive: true });
+    for (const id of ids) renameSync(join(src, `${id}.json`), join(dated, name, `${id}.json`));
+  };
+  moveFiles(paths.features, "features", features);
+  moveFiles(paths.jobs, "jobs", jobs);
+  const worktrees: string[] = [];
+  for (const id of jobs) {
+    const wt = join(paths.worktrees, id);
+    if (!existsSync(wt)) continue;
+    mkdirSync(join(dated, "worktrees"), { recursive: true });
+    renameSync(wt, join(dated, "worktrees", id));
+    worktrees.push(id);
+  }
+  return {
+    status: "moved",
+    folder: dated,
+    moved: { projectEntry: entry !== undefined, projectFolder: hasFolder, features, jobs, worktrees },
+    ...(note ? { note } : {}),
+  };
+}
+
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(name);
   return i >= 0 ? process.argv[i + 1] : undefined;
@@ -291,8 +406,21 @@ if (import.meta.main) {
     } else if (command === "status") {
       const s = status(opts);
       console.log(s.running ? `running: pid ${s.pid}, port ${s.port}, home ${s.home}` : `not running: port ${s.port}, home ${s.home}`);
+    } else if (command === "move-aside") {
+      const r = moveAside({ ...opts, project: arg("--project") ?? "" });
+      if (r.status === "moved") {
+        const m = r.moved;
+        console.log(
+          `moved: ${r.folder} (${m.projectEntry ? "entry" : "no entry"}, ${m.projectFolder ? "folder" : "no folder"}, ${m.features.length} features, ${m.jobs.length} jobs, ${m.worktrees.length} worktrees)${r.note ? `; ${r.note}` : ""}`,
+        );
+      } else if (r.status === "nothing_to_move") {
+        console.log(`nothing to move: ${r.reason}`);
+      } else {
+        console.log(`refused: ${r.reason}`);
+        process.exit(1);
+      }
     } else {
-      throw new Error("usage: test-server.ts <start|stop|restart|status> [--home <dir>] [--port <n>] [--real-home <dir>] [--ollama-url <url>]");
+      throw new Error("usage: test-server.ts <start|stop|restart|status|move-aside> [--home <dir>] [--port <n>] [--real-home <dir>] [--ollama-url <url>] [--project <name>]");
     }
   } catch (error) {
     console.error(`Error: ${error instanceof Error ? error.message : String(error)}`);

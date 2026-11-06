@@ -1,0 +1,12 @@
+commit: 881a867c84df40b5ec355b644a770f603cf1034b (working tree uncommitted)
+command: cd server && bun test scripts/test-server-move-aside.test.ts scripts/test-server.test.ts && bun run typecheck
+---
+bun test v1.4.0 (1381054db)
+
+ 19 pass
+ 0 fail
+ 158 expect() calls
+Ran 19 tests across 2 files. [1039.00ms]
+bun test exit: 0
+$ tsc --noEmit
+typecheck exit: 0
