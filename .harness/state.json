@@ -48016,7 +48016,7 @@
       "architecture": "C9, C4, C16, C7",
       "requirements": [],
       "traces": "AC135, FR134, FR135, FR136, FR137, FR138",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "114a16c9d654f6cdef65ef6d3ad4d2aea3bed99b on m63zm-live-round-feature-a",
@@ -48035,19 +48035,36 @@
           "id": "M63zm-AC2",
           "text": "With the real model, one round runs feature (a) on the test server through the runner; its run folder under `.harness/evidence/e2e/<run id>/` holds the report, the feature and job records, the request log and the test project's git log, and the round log records the round (AC135).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/e2e/2026-11-06T15-22-31-796Z-a5dmro/report.md",
+            ".harness/evidence/e2e/2026-11-06T15-22-31-796Z-a5dmro/feature.json",
+            ".harness/evidence/e2e/2026-11-06T15-22-31-796Z-a5dmro/jobs/291c76df-659d-4038-ba56-46f83f84a757.json",
+            ".harness/evidence/e2e/2026-11-06T15-22-31-796Z-a5dmro/requests.jsonl",
+            ".harness/evidence/e2e/2026-11-06T15-22-31-796Z-a5dmro/git-log.txt",
+            ".harness/evidence/e2e/round-log.md",
+            ".harness/evidence/M63zm/run1-check.md",
+            ".harness/evidence/M63zm-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zm-AC3",
           "text": "The round either passes, recorded in the round log, or a fresh agent's diagnosis file exists and the owner has been brought the failure and the proposed fix in plain words, with nothing built before the owner's answer and the answer recorded in the round log (AC135, FR137).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/e2e/2026-11-06T15-22-31-796Z-a5dmro/diagnosis.md",
+            ".harness/evidence/M63zm-T3-verifier.log",
+            ".harness/evidence/e2e/round-log.md"
+          ]
         },
         {
           "id": "M63zm-AC4",
           "text": "The real server was not restarted (pid and start time unchanged) and the runner's log shows it was sent GET requests only (AC135).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zm/run1-check.md",
+            ".harness/evidence/e2e/2026-11-06T15-22-31-796Z-a5dmro/real-server.jsonl",
+            ".harness/evidence/M63zm-T2-verifier.log"
+          ]
         }
       ],
       "tasks": [
@@ -48091,6 +48108,48 @@
               "evidence": ".harness/evidence/M63zm-T1-verifier.log"
             }
           ]
+        },
+        {
+          "id": "M63zm-T2",
+          "title": "record Run 1 in round log, AC2 run-folder check, AC4 real-server check",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one log file from a fixed format plus two read-only checks with stated expected values"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63zm-T2-verifier.log",
+              "commit": "0f4335fe"
+            }
+          ]
+        },
+        {
+          "id": "M63zm-T3",
+          "title": "fresh-agent diagnosis of Run 1 per routine (2)",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "AMBIGUOUS",
+            "detail": "unclear live failure; cause must be found from evidence; no test oracle for a diagnosis"
+          },
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "verifier": "FAIL (formal: no command oracle for prose criteria; all 17 cited claims CONFIRMED)",
+              "accepted": "orchestrator judgement: diagnosis read in full, meets packet criteria 2-4",
+              "evidence": ".harness/evidence/M63zm-T3-verifier.log"
+            }
+          ]
         }
       ],
       "reviews": [],
@@ -48107,7 +48166,8 @@
       "plan": null,
       "planning_notes": [
         "Size/shape: 4 criteria (run it); shape OK (live round over HTTP on the test server). Signal IMPLEMENTATION_PLUS_LIVE_PROOF only, proof-only milestone as M52/M64: not split.",
-        "In-flight run (2026-11-06T14:44:04Z): wrapper pid 44457, runner pid 44459, stdout .harness/evidence/e2e/stdout/e2e-front-end-screen-20261106T144404Z.txt, exit file same stem .exit; test server pid 44395; real server pid 54255."
+        "In-flight run (2026-11-06T14:44:04Z): wrapper pid 44457, runner pid 44459, stdout .harness/evidence/e2e/stdout/e2e-front-end-screen-20261106T144404Z.txt, exit file same stem .exit; test server pid 44395; real server pid 54255.",
+        "Continuation 1 (2026-11-06): Run 1 FAILED (exit 1; job 1 setup over 30 minutes). T2 recorded it, T3 diagnosed it. BLOCKED for the owner's routine (3) answer; nothing built. On resume: record the question and answer word for word in round-log Run 1 (bun run scripts/e2e-round-log.ts set --log ../.harness/evidence/e2e/round-log.md --run 2026-11-06T15-22-31-796Z-a5dmro --question ... --answer ...), then FR137 step 4 / Question 2 / Stop per the answer."
       ]
     },
     "M64": {
