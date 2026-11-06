@@ -1,0 +1,29 @@
+Commit: a9ba35fdf62094585c0500aee7c3a46ba8f9c928
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2 && git show HEAD:.harness/milestones.md | awk '/^## M63zm /{f=1} /^## M63zn /{f=0} f' > /private/tmp/claude-501/m63zo-t0-orig.md; diff <(sed -n '/^## M63zm /,$p' .harness/archive/M63zm.md) /private/tmp/claude-501/m63zo-t0-orig.md && wc -l .harness/milestones.md && git diff --stat -- .harness/milestones.md
+    3192 .harness/milestones.md
+ .harness/milestones.md | 58 +-------------------------------------------------
+ 1 file changed, 1 insertion(+), 57 deletions(-)
+Exit Status: 0
+--- extra: stub lines 2655-2668 of working-tree milestones.md ---
+     1	
+     2	## M63zm — One live round of the loop runs test feature (a) on the test server with the real 
+     3	
+     4	Status: DONE
+     5	
+     6	### Outcome
+     7	
+     8	AC135 (live start). Proof only. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF - one signal, proof o
+     9	
+    10	Owns: none (traces only). Traces to: AC135, FR134, FR135, FR136, FR137, FR138.
+    11	
+    12	Detail: `.harness/archive/M63zm.md`
+    13	
+    14	## M63zn — A job-written check the scenario review calls impossible to test is removed at onc
+--- extra: full diff hunk header(s) ---
+1
+--- extra: git status porcelain (excluding .harness/) ---
+?? "reports/M51 series audit.md"
+?? "reports/Model roles and upgrade options.md"
+?? "research_notes/Model roles and upgrade options/"
+--- extra: test-file changes in range ---
+(end)
