@@ -2705,6 +2705,9 @@ C9, C4, C16
 
 ### Evidence
 
+- M63zk-T1 (failure stops) - Mid (sonnet) attempt 3 PASS: verifier exit 0, `bun test scripts/e2e-runner-failures.test.ts scripts/e2e-runner.test.ts && bun run typecheck` 16 pass 0 fail + tsc clean; files allowed (e2e-runner.ts, new e2e-runner-failures.test.ts), no existing test edited, Tests Weakened NO. AC1 at e2e-runner-failures.test.ts:218 (failureFor unit, six combinations; feature stuck and job paused do not exist as server states - shared/api.ts:423, jobStore.ts:20 - so unit-only), :232 feature paused (pause_reason in reason), :244 feature stopped, :255 job stuck (stuck reason, job named in Where it stopped), :268 job stopped. AC2 at :282 stall (stallMs 1500, held model), :291 refused route (401), :299 plan with a job with no checks (stand-in phone-route server: the real server pauses such a plan itself) with no plan/approve request. AC3 helper expectFailedRunFolder :183-213 called by all seven failing runs: no try-again/re-plan/skip/stop request, every request a phone route, project git status clean and git log equal to git-log.txt, report/requests/git-log present. Red .harness/evidence/M63zk-T1-red.log. Evidence .harness/evidence/M63zk-T1-verifier.log. Commit acaccc56.
+- Task ladder: T1 Mid attempt 3 PASS (acaccc56); T2 (AC4 busy check, packet .harness/tasks/M63zk-T2.md, Mid) not yet started.
+
 ### Validation
 
 ### Review
@@ -2715,6 +2718,11 @@ C9, C4, C16
 
 ### Follow-ups
 
+- Size/shape check at pickup: 4 criteria (run it); shape OK (runner CLI over HTTP against a stubbed-model test server and a fake real server). Signals: none.
+- Archived M63zi at the open of M63zk (3268 -> 3216 lines). milestones.md stays above 400: the rest is archived stubs or protected (M63zj most recently settled, M63zk-M63zm open, M64 BLOCKED).
+- M63zk-T1: FR135 names paused, stuck and stopped for both the feature and a job, but the server has no feature 'stuck' and no job 'paused' state; the runner treats all six as failures and those two are unit-tested only.
+- M63zk-T1: the plan-with-no-checks run is tested against a stand-in phone-route server, because the real server pauses a feature whose plan has a job with no checks before plan approval.
+- M63zk-T2 decision: the real-server busy check is opt-in (--real-url, --real-token-file); without them the runner contacts only --base-url, so existing CLI tests can never reach 127.0.0.1:7789. The loop routine (M63zl) must pass both flags.
 - Size/shape: 4 criteria (run it); shape OK (the runner over HTTP against a stubbed-model server and a fake real server). Signals: none.
 - Ordering: Planned 2026-11-06 after requirements commit bd728997 (FR134-FR138, AC132-AC135, AC105 amended: the M64 phone run waits until the automatic loop's end condition is met). Inserted before M64 after M63zh (suffixed, not renumbered). Order M63zi (test server on its own loopback port, token and folders; FR134, AC132) -> M63zj (runner plays the owner on one feature to a pass with a stubbed model and leaves the run folder; FR135, AC133 pass part) -> M63zk (runner's failure stops, never-retry rule and the busy check on the real server; FR136, AC133 rest) -> M63zl (routine, test features file, stubbed dry run with round log and diagnosis; FR137, FR138, AC134; end-of-batch server typecheck and full suite, AC135 part) -> M63zm (one live round with the real model on feature (a), AC135) -> any fix milestones the loop's later rounds plan (FR137 step 4, each planned when the owner says yes) -> M64 (one final phone run, AC105). The test server comes first because every later slice runs against it and its isolation from the owner's data is the property most costly to get wrong; the runner's pass path then proves the HTTP walk end to end before failure handling deepens it; the routine needs a working runner for its dry run; the live round is last and proof only.
 
