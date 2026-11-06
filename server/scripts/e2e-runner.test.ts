@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FAKE_REVIEW_MODEL, startFakeOllama, type FakeOllama } from "./fake-ollama";
 import { start, stop, testServerPaths, type TestServerOptions } from "./test-server";
-import { chooseAnswers, defaultRunDir, everyJobHasCheck } from "./e2e-runner";
+import { chooseAnswers, defaultRunDir, everyJobHasCheck, responseExcerpt } from "./e2e-runner";
 
 /**
  * M63zj-T1 / FR135: the runner, started from the command line, plays the owner against the test server with a stubbed model:
@@ -202,6 +202,12 @@ describe("e2e runner (FR135)", () => {
     expect(report).toContain("PASS");
     expect(report).toContain("done");
     for (const stage of ["project", "questions", "plan", "total"]) expect(report.toLowerCase()).toContain(stage);
+    // M63zj-AC3 "how long each stage took" and "where it stopped": the lines as the runner writes them.
+    const reportLines = report.split("\n");
+    expect(reportLines).toContain("- Result: PASS");
+    expect(reportLines.find((l) => l.startsWith("- Where it stopped:"))).toContain("the feature reached done");
+    const timingLine = (name: string) => new RegExp(`^- ${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}: \\d+\\.\\d s$`, "m");
+    for (const stage of ["project", "questions", "plan", "total"]) expect(report).toMatch(timingLine(stage));
 
     const featureRecord = JSON.parse(readFileSync(join(passRunDir, "feature.json"), "utf8"));
     expect(featureRecord.state).toBe("done");
@@ -211,6 +217,7 @@ describe("e2e runner (FR135)", () => {
       const record = JSON.parse(readFileSync(join(passRunDir, "jobs", `${id}.json`), "utf8"));
       expect(record.id).toBe(id);
       expect(report).toContain(id);
+      expect(report).toMatch(timingLine(`job ${id}`));
     }
 
     const lines = readFileSync(join(passRunDir, "requests.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
@@ -224,6 +231,8 @@ describe("e2e runner (FR135)", () => {
     }
     expect(lines.some((l) => l.method === "POST" && l.path === "/v1/projects")).toBe(true);
     expect(lines.some((l) => l.method === "GET" && l.path.startsWith("/v1/jobs/") && l.response)).toBe(true);
+    // The request log keeps at most 2000 characters of each response.
+    for (const l of lines) expect((l.response ?? "").length).toBeLessThanOrEqual(2000);
 
     const gitLog = readFileSync(join(passRunDir, "git-log.txt"), "utf8");
     expect(gitLog).toContain("Initial commit from the TypeScript starter kit");
@@ -241,6 +250,14 @@ describe("e2e runner (FR135)", () => {
     expect(report).toContain("FAIL");
     expect(report).toContain("401");
     expect(existsSync(join(dir, "requests.jsonl"))).toBe(true);
+    // M63zj-AC3: the run stopped at the project stage, and the reason line carries the server's refusal.
+    const reportLines = report.split("\n");
+    expect(reportLines.find((l) => l.startsWith("- Where it stopped:"))).toContain("in the project stage");
+    const refused = readFileSync(join(dir, "requests.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l)).find((r: any) => r.status === 401);
+    const refusedBody = JSON.parse(refused.response ?? "null");
+    const said = refusedBody?.error?.message ?? refusedBody?.message ?? String(refused.response).slice(0, 200);
+    expect(reportLines.find((l) => l.startsWith("- The server's reason:"))).toMatch(/^- The server's reason: POST \/v1\/projects was refused with 401: /);
+    expect(reportLines.find((l) => l.startsWith("- The server's reason:"))).toContain(said);
   }, 60000);
 
   // AC6: a run the server refuses (wrong token) exits non-zero with one line starting FAIL.
@@ -286,5 +303,11 @@ describe("e2e runner run folder (FR136)", () => {
     expect(a).not.toBe(b);
     expect(a < later).toBe(true);
     expect(a).toContain("2026-11-06T10-00-00");
+  });
+
+  // M63zj-AC3: the request log keeps at most the first 2000 characters of each response.
+  it("M63zj-AC3: a response longer than 2000 characters is cut to 2000 in the request log; a shorter one is kept whole", () => {
+    expect(responseExcerpt("x".repeat(5000)).length).toBe(2000);
+    expect(responseExcerpt("short answer")).toBe("short answer");
   });
 });

@@ -70,6 +70,11 @@ export function defaultRunDir(repoRoot: string = REPO_ROOT, now: Date = new Date
   return join(repoRoot, ".harness", "evidence", "e2e", newRunId(now));
 }
 
+/** The part of a server's answer the request log keeps: its first 2000 characters. */
+export function responseExcerpt(text: string): string {
+  return text.slice(0, RESPONSE_EXCERPT);
+}
+
 const NO_PREFERENCE = "No preference";
 const DEFAULT_POLL_MS = 2000;
 const DEFAULT_MAX_MS = 3 * 60 * 60 * 1000;
@@ -122,7 +127,7 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     const text = await res.text();
-    requests.push({ method, path, status: res.status, body, at: new Date().toISOString(), response: text.slice(0, RESPONSE_EXCERPT) });
+    requests.push({ method, path, status: res.status, body, at: new Date().toISOString(), response: responseExcerpt(text) });
     let json: any;
     try {
       json = text === "" ? undefined : JSON.parse(text);
