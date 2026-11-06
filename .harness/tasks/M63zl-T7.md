@@ -29,3 +29,9 @@ Return:
 - Summary, Files changed, Tests run, Test result
 - Typecheck exit status; test file count; per group: files, pass, fail, exit status; totals
 - Any failure verbatim; Unresolved issues
+
+Addendum (orchestrator, after attempt 1 CONTINUE):
+- The shell moves any command running past ~180 s to the background, and sleep/poll loops are blocked. So every group must finish in under ~150 s: use groups of about 20-25 files (11-13 groups), each its own foreground Bash call. If a group is backgrounded anyway, split it smaller and rerun; do not poll it.
+- First check whether bun pid 98872 (attempt 1's group 0) is still running (`ps -p 98872`); if it is, report that and stop with CONTINUE rather than running tests alongside it. Its log .harness/evidence/M63zl-T7-group-0.log is discarded: overwrite it with your own group runs.
+- Check bun's test discovery patterns (bunfig.toml, *.spec.ts, *_test.ts) so the file list is truly the whole suite.
+- Write any handoff to .harness/evidence/M63zl-T7-handoff.md, not under .harness/tasks/.
