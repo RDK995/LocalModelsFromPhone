@@ -47675,10 +47675,10 @@
         "FR138"
       ],
       "traces": "FR137, FR138, FR134, FR135, FR136, AC134, AC135, AC105",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "1ff490f6d11e919b07f4df1ce85b8e8ba3aa542f on m63zl-loop-routine-dry-run",
       "as_built": null,
       "criteria": [
         {
@@ -47706,7 +47706,30 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63zl-T0",
+          "packet": ".harness/tasks/M63zl-T0.md",
+          "criteria": [],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "archive M63zj detail (milestones.md past 400 lines)"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M63zl-T0-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": null
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
@@ -47715,7 +47738,8 @@
       "ordering_decision": "Planned 2026-11-06 after requirements commit bd728997 (FR134-FR138, AC132-AC135, AC105 amended: the M64 phone run waits until the automatic loop's end condition is met). Inserted before M64 after M63zh (suffixed, not renumbered). Order M63zi (test server on its own loopback port, token and folders; FR134, AC132) -> M63zj (runner plays the owner on one feature to a pass with a stubbed model and leaves the run folder; FR135, AC133 pass part) -> M63zk (runner's failure stops, never-retry rule and the busy check on the real server; FR136, AC133 rest) -> M63zl (routine, test features file, stubbed dry run with round log and diagnosis; FR137, FR138, AC134; end-of-batch server typecheck and full suite, AC135 part) -> M63zm (one live round with the real model on feature (a), AC135) -> any fix milestones the loop's later rounds plan (FR137 step 4, each planned when the owner says yes) -> M64 (one final phone run, AC105). The test server comes first because every later slice runs against it and its isolation from the owner's data is the property most costly to get wrong; the runner's pass path then proves the HTTP walk end to end before failure handling deepens it; the routine needs a working runner for its dry run; the live round is last and proof only.",
       "plan": null,
       "planning_notes": [
-        "Size/shape: 4 criteria (run it); shape OK (a dry run of the loop through the runner against the test server). Signals: none."
+        "Size/shape: 4 criteria (run it); shape OK (a dry run of the loop through the runner against the test server). Signals: none.",
+        "Pick-up check 2026-11-06: 4 criteria (run it); shape OK (AC3 dry run through the runner CLI against the test server); signals none. Untracked reports/ and research_notes/ files predate the milestone, are not the milestone's and are left uncommitted."
       ]
     },
     "M63zm": {

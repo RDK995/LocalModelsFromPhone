@@ -1,0 +1,22 @@
+commit: 1ff490f6d11e919b07f4df1ce85b8e8ba3aa542f
+date: Fri  6 Nov 2026 12:26:16 GMT
+command (packet Tests, /tmp replaced by scratchpad):
+cd /Users/ryankenny/Projects/CodingHarnessv2 && git show HEAD:.harness/milestones.md | awk '/^## M63zj /{f=1} /^## M63zk /{f=0} f' > /private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/781accd0-fc01-4042-8bf7-a8979299a1f5/scratchpad/m63zj-orig.md; diff <(sed -n '/^## M63zj /,$p' .harness/archive/M63zj.md) /private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/781accd0-fc01-4042-8bf7-a8979299a1f5/scratchpad/m63zj-orig.md && wc -l .harness/milestones.md && git diff --stat
+    3191 .harness/milestones.md
+ .harness/milestones.md       | 53 ++++----------------------------------------
+ .harness/state.json          |  7 +++---
+ server/scripts/e2e-runner.ts | 30 ++++++++++++++++++++-----
+ 3 files changed, 33 insertions(+), 57 deletions(-)
+exit status: 0
+
+--- verifier observations (M63zl-T0) ---
+Stub shape: working-tree M63zj stub = 12 lines (heading, blank, Status: DONE, blank, ### Outcome, blank, outcome text, blank, Owns/Traces, blank, Detail: `.harness/archive/M63zj.md`, blank). HEAD M63zi stub = 12 lines, same layout.
+Archive header: .harness/archive/M63zj.md line 1 is the "## M63zj" heading (no extra header), same as .harness/archive/M63zi.md.
+cmp: cmp .harness/archive/M63zj.md <HEAD M63zj section> -> exit 0 (byte identical, 59 lines).
+git diff HEAD -U0 hunks in .harness/milestones.md: @@ -2630,48 +2630 @@ (M63zj section -> Detail line); @@ -2741 +2694 @@ (Status: TODO -> IN_PROGRESS, orchestrator); @@ -2763,0 +2717,2 @@ (Baseline sha line + blank, orchestrator). No other hunks.
+Line arithmetic: HEAD wc -l 3236; working tree wc -l 3191; old-new = 45. Removed M63zj section = 59 lines; stub = 12 lines; 59-12 = 47. The 45 vs 47 gap is the orchestrator's 2 added Baseline lines (3236 - 3191 + 2 = 47 = 59 - 12).
+Files changed outside .harness/: server/scripts/e2e-runner.ts (modified; not this worker's file, concurrent worker, ignored per orchestrator note).
+.harness/state.json modified (orchestrator edit before worker started per orchestrator note; .harness/ excluded from the allowed-list check).
+Untracked .harness/archive/M63zj.md (allowed, new).
+
+RESULT: PASS (test command exit 0; archive byte-identical to HEAD section; stub matches M63zi shape; only the M63zj hunk plus the orchestrator's two M63zl lines differ in milestones.md).
