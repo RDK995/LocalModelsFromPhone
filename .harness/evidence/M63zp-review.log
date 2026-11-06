@@ -1,0 +1,28 @@
+$ tsc --noEmit
+typecheck exit 0
+bun test v1.4.0 (1381054db)
+
+ 38 pass
+ 0 fail
+ 246 expect() calls
+Ran 38 tests across 4 files. [1117.00ms]
+group1 exit 0
+bun test v1.4.0 (1381054db)
+
+ 3 pass
+ 0 fail
+ 32 expect() calls
+Ran 3 tests across 1 file. [14.06s]
+bun test scripts/e2e-dry-run-clean-rerun.test.ts  10.68s user 3.91s system 103% cpu 14.068 total
+bun test v1.4.0 (1381054db)
+
+ 3 pass
+ 0 fail
+ 547 expect() calls
+Ran 3 tests across 1 file. [7.76s]
+dry-run test exit 0
+PASS e2e-front-end-screen (feature a77fb03d-1a78-4833-9815-fbc0bfbb1ac8): the feature is done with all 1 planned jobs approved
+moved: /var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/e2e-dry-run-bV4AwU/test-home/moved-aside/2026-11-06T20-44-43-336Z-e2e-front-end-screen (entry, folder, 1 features, 1 jobs, 0 worktrees, step library)
+PASS e2e-front-end-screen (feature c2cf42e7-4578-4ba7-8957-4e3914a8e58a): the feature is done with all 1 planned jobs approved
+The clean re-run dry run went as planned: two passes, no 409, moved-aside folder kept. Round log: /private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/51d696cd-973c-40b2-a1bf-96a4c8cbb522/scratchpad/m63zp-proof/round-log.md; moved-aside: /private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/51d696cd-973c-40b2-a1bf-96a4c8cbb522/scratchpad/m63zp-proof/moved-aside.md
+live proof exit 0

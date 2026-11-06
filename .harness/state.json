@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zp",
+  "current_milestone": "M63zq",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -48536,41 +48536,48 @@
         "FR137"
       ],
       "traces": "FR137, AC137, AC134, FR134, FR135, FR136, FR138",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "f46c61a6ca292ce9597233899aab9ae8802367ea on m63zp-autonomous-loop-clean-rerun",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M63zp.md",
+        "result": "RECORDED: 6 of 12 files attributed; C9 changed (via D-M63zi-1), NEW-e2e-loop observed but unclaimed, C4/NEW-e2e-runner/NEW-e2e-stub context only; 4 edges; 3 claim mismatches (C9 claimed but nothing under ops/; C9's C8/C10/C13/C14 dependencies not reached; e2e-dry-run/e2e-round-log not claimed). Owner's untracked reports/research_notes unmapped."
+      },
       "criteria": [
         {
           "id": "M63zp-AC1",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T4 (commit d88b8f91): .harness/e2e/routine.md step (3) 'Take the fix and tell the owner' and (4).1/.5/.6/.7; T2 (commit 881a867c): server/scripts/e2e-round-log.ts setStandingOkFields, set --agreement/--note, tests server/scripts/e2e-round-log-standing-ok.test.ts, .harness/evidence/M63zp-T2-verifier.log"
+            "T4 (commit d88b8f91): .harness/e2e/routine.md step (3) 'Take the fix and tell the owner' and (4).1/.5/.6/.7; T2 (commit 881a867c): server/scripts/e2e-round-log.ts setStandingOkFields, set --agreement/--note, tests server/scripts/e2e-round-log-standing-ok.test.ts, .harness/evidence/M63zp-T2-verifier.log",
+            "M63zp cycle-1 review (opus) PASS; .harness/evidence/M63zp-review.log"
           ],
           "text": "The routine's step (3) no longer asks the owner before a fix or a live run: it takes the diagnosis's proposed fix as agreed, writes it into `.harness/requirements.md` as an amendment quoting the standing OK as its agreement, tells the owner afterwards in a short plain-words note (failure, fix, milestone, next run), and the round log format records that agreement and the note (AC137, FR137 as amended)."
         },
         {
           "id": "M63zp-AC2",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T4 (commit d88b8f91): .harness/e2e/routine.md Stop list and Rules; .harness/evidence/M63zp-T4-verifier.log (read-verified)"
+            "T4 (commit d88b8f91): .harness/e2e/routine.md Stop list and Rules; .harness/evidence/M63zp-T4-verifier.log (read-verified)",
+            "M63zp cycle-1 review (opus) PASS; .harness/evidence/M63zp-review.log"
           ],
           "text": "The routine keeps every stop FR137 as amended still lists - the 5-round limit; the final phone run and any restart of the owner's real server; a diagnosis that proposes no fix or says the real server was busy; a fix milestone that becomes BLOCKED in the harness; a fix that needs an existing test's assertions changed - and counts a setup-only fix as a round (AC137, FR137 as amended)."
         },
         {
           "id": "M63zp-AC3",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T1 (300a8372) + T1b (08d61fc6): server/scripts/test-server.ts moveAside / CLI move-aside; tests server/scripts/test-server-move-aside.test.ts (24 pass 0 fail with test-server.test.ts, .harness/evidence/M63zp-T1b-verifier.log); routine.md (5) stop -> move-aside -> start (T4)"
+            "T1 (300a8372) + T1b (08d61fc6): server/scripts/test-server.ts moveAside / CLI move-aside; tests server/scripts/test-server-move-aside.test.ts (24 pass 0 fail with test-server.test.ts, .harness/evidence/M63zp-T1b-verifier.log); routine.md (5) stop -> move-aside -> start (T4)",
+            "M63zp cycle-1 review (opus) PASS; .harness/evidence/M63zp-review.log"
           ],
           "text": "Before step (5)'s re-run of a failed feature the routine stops the test server and runs one named command that moves that feature's leftovers in the test server's data folder (its projects.json entry and project folder, its features and jobs) aside to a dated folder, not deleted; tests with temp homes show those moved and kept, every other project, feature and job left as it was, and nothing moved while the test server is running (AC137)."
         },
         {
           "id": "M63zp-AC4",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T3 (9c79c37e) + T5 (9abab774): `cd server && bun run scripts/e2e-dry-run.ts --clean-rerun` exit 0; evidence .harness/evidence/e2e/dry-run-clean-rerun/ (round-log.md Run 1 round 0 pass, Run 2 round 1 pass; moved-aside.md Kept: yes); tests server/scripts/e2e-dry-run-clean-rerun.test.ts 3 pass 0 fail; e2e-dry-run.test.ts unchanged 3 pass 0 fail; typecheck exit 0 (.harness/evidence/M63zp-T3-verifier.log, M63zp-T5-verifier.log)"
+            "T3 (9c79c37e) + T5 (9abab774): `cd server && bun run scripts/e2e-dry-run.ts --clean-rerun` exit 0; evidence .harness/evidence/e2e/dry-run-clean-rerun/ (round-log.md Run 1 round 0 pass, Run 2 round 1 pass; moved-aside.md Kept: yes); tests server/scripts/e2e-dry-run-clean-rerun.test.ts 3 pass 0 fail; e2e-dry-run.test.ts unchanged 3 pass 0 fail; typecheck exit 0 (.harness/evidence/M63zp-T3-verifier.log, M63zp-T5-verifier.log)",
+            "M63zp cycle-1 review (opus) PASS; .harness/evidence/M63zp-review.log"
           ],
           "text": "Through the dry run's command (`cd server && bun run scripts/e2e-dry-run.ts`, with the stubbed model and a test server on a temp home) a run of a feature, the move-aside and a second run of the same feature show the second run creating its project without a 409 and the moved-aside folder kept, both runs recorded in the dry-run round log; the existing dry run's one pass and one fail and its test are unchanged; server typecheck and the milestone's focused tests pass with counts recorded (AC137, AC134)."
         }
@@ -48739,7 +48746,26 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "FULL",
+          "diff_range": "f46c61a6ca292ce9597233899aab9ae8802367ea..553859a4",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63zp-review.log",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 1
+          },
+          "note": "AC1-AC4 all PASS. Reviewer re-ran typecheck (exit 0), 4 test files 38 pass 0 fail, e2e-dry-run-clean-rerun.test.ts 3 pass, e2e-dry-run.test.ts 3 pass, and the live proof `e2e-dry-run.ts --clean-rerun --out-dir <scratch>` exit 0 (second run created its project, no 409; moved-aside kept). Existing tests and .harness/evidence/e2e/dry-run/ unchanged since baseline. Full server suite not run (owner 2026-10-18 rule).",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "HIGHEST_TASK_TOP",
+          "tier_note": "T1 accepted at Top/opus (attempt 4) inside the reviewed diff."
+        }
+      ],
       "findings": [],
       "validation": [
         {
@@ -48748,7 +48774,8 @@
         }
       ],
       "follow_ups": [
-        "M63zp continuation (2026-11-06): the step-library folder `jobs/step-library/` is left empty after move-aside (nothing deleted, by design). The dry run's evidence folders accumulate on re-runs (round-log.md appends); reviewers should use --out-dir <tmp>. T1b changed the nothing_to_move reason wording to 'no entry, folder, feature, job or step library' (not parsed, untested)."
+        "M63zp continuation (2026-11-06): the step-library folder `jobs/step-library/` is left empty after move-aside (nothing deleted, by design). The dry run's evidence folders accumulate on re-runs (round-log.md appends); reviewers should use --out-dir <tmp>. T1b changed the nothing_to_move reason wording to 'no entry, folder, feature, job or step library' (not parsed, untested).",
+        "M63zp review OPTIONAL (2026-11-06): moveAside in server/scripts/test-server.ts judges 'server stopped' from server.pid alone; a running test server with a missing or stale pid file would not be detected. Possible fix: also check the test port is not listening before moving anything."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF",

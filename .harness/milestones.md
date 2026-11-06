@@ -2740,7 +2740,7 @@ C9, C4, C16, C7
 
 ## M63zp — A failed test feature's re-run starts clean and the loop runs on its own: the routine takes the diagnosis's fix without asking and tells the owner afterwards, moves the failed run's leftovers aside with the test server stopped, and a stubbed dry run makes the same feature's project twice without a 409
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2754,12 +2754,14 @@ C9
 
 ### As-Built
 
+`.harness/as-built/M63zp.md` - RECORDED: 6 of 12 files attributed; C9 changed (via D-M63zi-1), NEW-e2e-loop observed but unclaimed, C4/NEW-e2e-runner/NEW-e2e-stub context only; 4 edges; 3 claim mismatches (C9 claimed but nothing under ops/; C9's C8/C10/C13/C14 dependencies not reached; e2e-dry-run/e2e-round-log not claimed). Owner's untracked reports/research_notes unmapped.
+
 ### Acceptance Criteria
 
-- [ ] **M63zp-AC1**: The routine's step (3) no longer asks the owner before a fix or a live run: it takes the diagnosis's proposed fix as agreed, writes it into `.harness/requirements.md` as an amendment quoting the standing OK as its agreement, tells the owner afterwards in a short plain-words note (failure, fix, milestone, next run), and the round log format records that agreement and the note (AC137, FR137 as amended).
-- [ ] **M63zp-AC2**: The routine keeps every stop FR137 as amended still lists - the 5-round limit; the final phone run and any restart of the owner's real server; a diagnosis that proposes no fix or says the real server was busy; a fix milestone that becomes BLOCKED in the harness; a fix that needs an existing test's assertions changed - and counts a setup-only fix as a round (AC137, FR137 as amended).
-- [ ] **M63zp-AC3**: Before step (5)'s re-run of a failed feature the routine stops the test server and runs one named command that moves that feature's leftovers in the test server's data folder (its projects.json entry and project folder, its features and jobs) aside to a dated folder, not deleted; tests with temp homes show those moved and kept, every other project, feature and job left as it was, and nothing moved while the test server is running (AC137).
-- [ ] **M63zp-AC4**: Through the dry run's command (`cd server && bun run scripts/e2e-dry-run.ts`, with the stubbed model and a test server on a temp home) a run of a feature, the move-aside and a second run of the same feature show the second run creating its project without a 409 and the moved-aside folder kept, both runs recorded in the dry-run round log; the existing dry run's one pass and one fail and its test are unchanged; server typecheck and the milestone's focused tests pass with counts recorded (AC137, AC134).
+- [x] **M63zp-AC1**: The routine's step (3) no longer asks the owner before a fix or a live run: it takes the diagnosis's proposed fix as agreed, writes it into `.harness/requirements.md` as an amendment quoting the standing OK as its agreement, tells the owner afterwards in a short plain-words note (failure, fix, milestone, next run), and the round log format records that agreement and the note (AC137, FR137 as amended).
+- [x] **M63zp-AC2**: The routine keeps every stop FR137 as amended still lists - the 5-round limit; the final phone run and any restart of the owner's real server; a diagnosis that proposes no fix or says the real server was busy; a fix milestone that becomes BLOCKED in the harness; a fix that needs an existing test's assertions changed - and counts a setup-only fix as a round (AC137, FR137 as amended).
+- [x] **M63zp-AC3**: Before step (5)'s re-run of a failed feature the routine stops the test server and runs one named command that moves that feature's leftovers in the test server's data folder (its projects.json entry and project folder, its features and jobs) aside to a dated folder, not deleted; tests with temp homes show those moved and kept, every other project, feature and job left as it was, and nothing moved while the test server is running (AC137).
+- [x] **M63zp-AC4**: Through the dry run's command (`cd server && bun run scripts/e2e-dry-run.ts`, with the stubbed model and a test server on a temp home) a run of a feature, the move-aside and a second run of the same feature show the second run creating its project without a 409 and the moved-aside folder kept, both runs recorded in the dry-run round log; the existing dry run's one pass and one fail and its test are unchanged; server typecheck and the milestone's focused tests pass with counts recorded (AC137, AC134).
 
 ### Baseline
 
@@ -2789,6 +2791,8 @@ Milestone focused tests (owner rule: no full suite), foreground: `cd server && b
 
 ### Review
 
+Cycle 1: PASS (tier Top, model opus, reason HIGHEST_TASK_TOP: T1 accepted at Top inside the diff; diff f46c61a6..553859a4; scope FULL). AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL. Reviewer re-ran typecheck (exit 0), 38 + 3 + 3 tests pass 0 fail, and the live `--clean-rerun` proof with a scratch out dir (exit 0, no 409, moved-aside kept). Log: `.harness/evidence/M63zp-review.log`.
+
 ### Review Cycles
 
 0
@@ -2801,6 +2805,7 @@ Milestone focused tests (owner rule: no full suite), foreground: `cd server && b
 - Planned 2026-11-06 (planning-only phase, after requirements 2826551b): split from AC137 on IMPLEMENTATION_PLUS_LIVE_PROOF and MULTIPLE_OUTCOMES; this part 4 criteria (run it); shape OK (AC4 through the dry run's command); signals for this part none. FR137 ownership moves here from M63zl (DONE before the amendment; precedent M27d/FR55, M51t/FR78). M63zn's detail archived to `.harness/archive/M63zn.md` in the same planning step.
 - Recon for task planning: the 409 is server/src/jobs/createProject.ts:112-114; the runner makes one plain POST /v1/projects (server/scripts/e2e-runner.ts:290); test-server.ts start writes token, projects.json, pid and log when missing and clears nothing; the dry run is server/scripts/e2e-dry-run.ts with its test e2e-dry-run.test.ts; the round-log helper is server/scripts/e2e-round-log.ts. Diagnosis: .harness/evidence/e2e/2026-11-06T19-20-38-600Z-2soc4u/diagnosis.md.
 - Ordering: M63zm (Run 1 failed) -> M63zn (FR139 built, DONE) -> M63zo (Run 2: 409 from Run 1's leftover project; settled DEFERRED on the owner's answer) -> M63zp (FR137 amended: the routine runs the loop on its own and moves a failed feature's leftovers aside before its re-run; stubbed dry-run proof; AC137 build part) -> M63zq (Round 2: Run 1's leftovers moved aside with the new step, test server restarted on M63zp's code, e2e-front-end-screen re-run live as Run 3; AC137 live part) -> further rounds per FR137 as amended (each fix planned on its own as its own suffixed milestone; features (b) and (c) in turn after (a) passes) -> M64 (one final phone run, AC105, owner's OK for the real server restart). Planned 2026-11-06 after requirements 2826551b. Suffixed, not renumbered. Build and live re-run are separate milestones because AC137 joins implementation with live-environment proof (IMPLEMENTATION_PLUS_LIVE_PROOF) and the two are independently demonstrable (MULTIPLE_OUTCOMES): two signals require a split, as M63zn/M63zo. The build comes first because the re-run uses its step and proves it.
+- M63zp review OPTIONAL (2026-11-06): `moveAside` in server/scripts/test-server.ts judges "server stopped" from server.pid alone; a running test server with a missing or stale pid file would not be detected. Possible fix: also check the test port is not listening before moving anything.
 
 ## M63zq — Fix loop Round 2: Run 1's leftovers are moved aside, the test server runs M63zp's code, and test feature (a) is re-run live with the real model without asking first, its evidence is filed, and it either passes or the loop takes the diagnosis's next step and tells the owner in plain words
 
