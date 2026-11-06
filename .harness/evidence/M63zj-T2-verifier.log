@@ -1,0 +1,11 @@
+M63zj-T2 verifier report (recorded by orchestrator from the verifier's return; verifier is read-only), 2026-11-06, HEAD f24975a4 + uncommitted T2 changes
+Command: cd server && bun test scripts/e2e-runner.test.ts && bun run typecheck   (e2e-runner-output.test.ts not created; dropped as the packet allows)
+Exit Status: 0 — 7 pass, 0 fail, 1235 expect() calls, 1 file [7.29s]; tsc --noEmit clean
+Files Changed: server/scripts/e2e-runner.ts, server/scripts/e2e-runner.test.ts (allowed)
+Tests Weakened: NO — test diff vs f24975a4 removes only import lines (extended) and two spawn arg lists (appended --out-dir <temp>); every T1/T1b assertion unchanged
+Criterion 1: report.md contains feature name, commit sha (git rev-parse HEAD), PASS, done, stage names project/questions/plan/total, job ids; feature.json state done + job ids; jobs/<id>.json id per planned job; requests.jsonl one line per route used (8 routes), at string, status number; git-log.txt contains "Initial commit from the TypeScript starter kit"
+Criterion 2: wrong-token run exits non-zero, report contains FAIL and 401, requests.jsonl exists; write on the common path after try/catch (e2e-runner.ts ~240-249)
+Criterion 3: defaultRunDir unit — prefix <root>/.harness/evidence/e2e/, unique for same instant, later sorts after, contains timestamp
+Not asserted (verifier note): per-job timing lines, stage values, "where it stopped" text on fail, 2000-char excerpt cap -> tightened in M63zj-T2b
+Side effects: .harness/evidence/e2e absent before and after; no 7789 / phone-models use
+Red: .harness/evidence/M63zj-T2-worker-red.log (SyntaxError: Export named 'defaultRunDir' not found)

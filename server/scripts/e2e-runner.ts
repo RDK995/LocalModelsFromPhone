@@ -5,11 +5,15 @@
  *
  * Usage (from server/):
  *   bun run scripts/e2e-runner.ts --base-url <url> (--token <t> | --token-file <path>) --feature <feature.json>
- *     [--poll-ms <n>] [--max-ms <n>] [--request-log <path>]
+ *     [--poll-ms <n>] [--max-ms <n>] [--request-log <path>] [--out-dir <folder>]
+ * Every run writes its run folder (FR136): report.md, feature.json, jobs/<id>.json, requests.jsonl and git-log.txt, by default
+ * under <repo root>/.harness/evidence/e2e/<run id>/; --out-dir names the folder to write into instead.
  * The feature file: {"name": "...", "language": "typescript", "request": "...", "answer": "optional short answer"}.
  * Prints one result line; exit 0 on pass, 1 on fail. --request-log writes every request made (method, path, status) as JSON.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 
 export interface FeatureDefinition {
   /** Used as the new project's name (letters, digits and dashes). */
@@ -27,6 +31,10 @@ export interface RequestLogEntry {
   status: number;
   /** The JSON body the runner sent, when it sent one. */
   body?: unknown;
+  /** When the answer came back (ISO time). */
+  at?: string;
+  /** The answer's text, cut to a bounded excerpt. */
+  response?: string;
 }
 
 export interface RunnerOptions {
@@ -37,6 +45,8 @@ export interface RunnerOptions {
   pollMs?: number;
   /** Safety ceiling for the whole run in milliseconds; default 3 hours. */
   maxMs?: number;
+  /** The run folder to write (FR136); default is defaultRunDir(repo root). */
+  outDir?: string;
 }
 
 export interface RunResult {
@@ -45,6 +55,19 @@ export interface RunResult {
   reason: string;
   featureId?: string;
   requests: RequestLogEntry[];
+}
+
+const REPO_ROOT = resolve(import.meta.dir, "..", "..");
+const RESPONSE_EXCERPT = 2000;
+
+/** A run id that is unique and sorts by time: the ISO time (colons and dots made safe) and a short random suffix. */
+export function newRunId(now: Date = new Date()): string {
+  return `${now.toISOString().replace(/[:.]/g, "-")}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+/** The default run folder: <repo root>/.harness/evidence/e2e/<run id>/. */
+export function defaultRunDir(repoRoot: string = REPO_ROOT, now: Date = new Date()): string {
+  return join(repoRoot, ".harness", "evidence", "e2e", newRunId(now));
 }
 
 const NO_PREFERENCE = "No preference";
@@ -76,6 +99,20 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
   const deadline = Date.now() + (opts.maxMs ?? DEFAULT_MAX_MS);
   const base = opts.baseUrl.replace(/\/+$/, "");
   let featureId: string | undefined;
+  const startedAt = Date.now();
+  /** FR136: the last feature and job records the server returned, how long each stage took, and where the run had got to. */
+  let featureRecord: unknown;
+  const jobRecords = new Map<string, unknown>();
+  const stages: Array<{ name: string; ms: number }> = [];
+  let stageName = "project";
+  let stageStart = startedAt;
+  let lastState = "not started";
+  let projectFolder: string | undefined;
+  const enter = (name: string) => {
+    stages.push({ name: stageName, ms: Date.now() - stageStart });
+    stageName = name;
+    stageStart = Date.now();
+  };
 
   /** One request; records it, and fails the run when the server refuses it. */
   async function call(method: "GET" | "POST", path: string, body?: unknown): Promise<any> {
@@ -84,13 +121,18 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
       headers: { authorization: `Bearer ${opts.token}`, "content-type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-    requests.push({ method, path, status: res.status, body });
     const text = await res.text();
+    requests.push({ method, path, status: res.status, body, at: new Date().toISOString(), response: text.slice(0, RESPONSE_EXCERPT) });
     let json: any;
     try {
       json = text === "" ? undefined : JSON.parse(text);
     } catch {
       json = undefined;
+    }
+    if (res.ok && json) {
+      if (/^\/v1\/features\/[^/]+$/.test(path) && method === "GET") featureRecord = json;
+      const jobPath = /^\/v1\/jobs\/([^/]+)$/.exec(path);
+      if (jobPath && method === "GET") jobRecords.set(jobPath[1], json);
     }
     if (!res.ok) {
       const said = json?.error?.message ?? json?.message ?? text.slice(0, 200);
@@ -109,6 +151,8 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
   async function run(): Promise<RunResult> {
     const made = await call("POST", "/v1/projects", { name: opts.feature.name, language: opts.feature.language });
     const project: string = made.project.name;
+    projectFolder = made.project.folder;
+    enter("questions");
     const created = await call("POST", "/v1/features", { project, description: opts.feature.request });
     featureId = created.id as string;
     const fid = featureId;
@@ -117,6 +161,9 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
       if (Date.now() > deadline) throw new RunFailed("the run took longer than its time ceiling");
       const feature = await call("GET", `/v1/features/${fid}`);
       const state: string = feature.state;
+      lastState = state;
+      if (state === "waiting_for_plan_approval" && stageName === "questions") enter("plan");
+      if (state === "running" && (stageName === "questions" || stageName === "plan")) enter("jobs");
 
       if (state === "done") return finish(feature);
       if (BAD_FEATURE_STATES.has(state)) {
@@ -139,12 +186,22 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
         await call("POST", `/v1/features/${fid}/plan/approve`, {});
       } else if (state === "running") {
         for (const entry of (feature.jobs ?? []) as Array<{ id: string; outcome?: string }>) {
-          if (entry.outcome === "approved") continue;
+          if (entry.outcome === "approved") {
+            noteJobDone(entry.id);
+            continue;
+          }
           await tendJob(entry.id);
         }
       }
       await pause(pollMs);
     }
+  }
+
+  /** Records how long a job took (since the run reached the jobs, or since the job before it was approved), once. */
+  function noteJobDone(id: string): void {
+    if (stages.some((s) => s.name === `job ${id}`)) return;
+    stages.push({ name: `job ${id}`, ms: Date.now() - stageStart });
+    stageStart = Date.now();
   }
 
   /** Looks at one job and does what the owner would: approve its checks, or sign it off. Fails the run when it cannot go on. */
@@ -173,16 +230,67 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
     for (const entry of jobs) {
       if (entry.outcome !== "approved") throw new RunFailed(`the feature is done but job ${entry.id} is ${entry.outcome ?? "not approved"}`);
       const job = await call("GET", `/v1/jobs/${entry.id}`);
+      noteJobDone(entry.id);
       if (job.state !== "approved") throw new RunFailed(`the feature is done but job ${entry.id} is ${job.state}`);
     }
     return { pass: true, reason: `the feature is done with all ${planned} planned jobs approved`, featureId, requests };
   }
 
+  let result: RunResult;
   try {
-    return await run();
+    result = await run();
   } catch (error) {
     const reason = error instanceof RunFailed ? error.message : `the runner could not reach the server: ${error instanceof Error ? error.message : String(error)}`;
-    return { pass: false, reason, featureId, requests };
+    result = { pass: false, reason, featureId, requests };
+  }
+  // Pass or fail, the run folder is written (FR136); a problem writing it is told, never allowed to change the result.
+  try {
+    writeRunFolder(opts.outDir ?? defaultRunDir(), opts.feature.name, result);
+  } catch (error) {
+    result.reason += ` (the run folder could not be written: ${error instanceof Error ? error.message : String(error)})`;
+  }
+  return result;
+
+  function writeRunFolder(dir: string, name: string, outcome: RunResult): void {
+    mkdirSync(join(dir, "jobs"), { recursive: true });
+    const total = Date.now() - startedAt;
+    if (stageName !== "jobs" && !stages.some((s) => s.name === stageName)) stages.push({ name: stageName, ms: Date.now() - stageStart });
+    const commit = gitOutput(["-C", REPO_ROOT, "rev-parse", "HEAD"]);
+    const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+    const report = [
+      `# End-to-end run: ${name}`,
+      "",
+      `- Feature: ${name}${outcome.featureId ? ` (feature ${outcome.featureId})` : ""}`,
+      `- Code commit: ${commit.trim()}`,
+      `- Result: ${outcome.pass ? "PASS" : "FAIL"}`,
+      `- Where it stopped: ${outcome.pass ? "it did not stop early; the feature reached done" : `${stageName === "jobs" ? "while the jobs were running" : `in the ${stageName} stage`}, with the feature in state "${lastState}"`}`,
+      `- The server's reason: ${outcome.pass ? "done" : outcome.reason}`,
+      `- Summary: ${outcome.reason}`,
+      "",
+      "## How long each stage took",
+      "",
+      ...stages.map((s) => `- ${s.name}: ${seconds(s.ms)}`),
+      `- total: ${seconds(total)}`,
+      "",
+      "## Jobs",
+      "",
+      ...(jobRecords.size > 0 ? [...jobRecords.keys()].map((id) => `- ${id}`) : ["- none"]),
+      "",
+    ].join("\n");
+    writeFileSync(join(dir, "report.md"), report);
+    if (featureRecord !== undefined) writeFileSync(join(dir, "feature.json"), JSON.stringify(featureRecord, null, 2) + "\n");
+    for (const [id, record] of jobRecords) writeFileSync(join(dir, "jobs", `${id}.json`), JSON.stringify(record, null, 2) + "\n");
+    writeFileSync(join(dir, "requests.jsonl"), requests.map((r) => JSON.stringify(r)).join("\n") + (requests.length > 0 ? "\n" : ""));
+    writeFileSync(join(dir, "git-log.txt"), projectFolder ? gitOutput(["-C", projectFolder, "log"]) : "The project was not made, so there is no git log.\n");
+  }
+}
+
+/** Runs git read-only and returns its output, or the reason it could not. */
+function gitOutput(args: string[]): string {
+  try {
+    return execFileSync("git", args, { encoding: "utf8" });
+  } catch (error) {
+    return `git ${args.join(" ")} failed: ${error instanceof Error ? error.message : String(error)}\n`;
   }
 }
 
@@ -192,7 +300,7 @@ function arg(name: string): string | undefined {
 }
 
 if (import.meta.main) {
-  const usage = "usage: e2e-runner.ts --base-url <url> (--token <t> | --token-file <path>) --feature <feature.json> [--poll-ms <n>] [--max-ms <n>] [--request-log <path>]";
+  const usage = "usage: e2e-runner.ts --base-url <url> (--token <t> | --token-file <path>) --feature <feature.json> [--poll-ms <n>] [--max-ms <n>] [--request-log <path>] [--out-dir <folder>]";
   let name = "?";
   try {
     const baseUrl = arg("--base-url");
@@ -208,6 +316,7 @@ if (import.meta.main) {
       feature,
       pollMs: arg("--poll-ms") ? Number(arg("--poll-ms")) : undefined,
       maxMs: arg("--max-ms") ? Number(arg("--max-ms")) : undefined,
+      outDir: arg("--out-dir"),
     });
     const log = arg("--request-log");
     if (log) writeFileSync(log, JSON.stringify(result.requests, null, 2) + "\n");

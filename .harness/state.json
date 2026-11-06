@@ -47420,6 +47420,27 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "run folder: report, feature/job records, request log, project git log"
           },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "verifier exit 0, 7/0 + typecheck 0, files allowed, Tests Weakened NO; packet's named facts asserted; per-job timing, fail-path 'where it stopped' and reason not asserted -> M63zj-T2b",
+              "evidence": ".harness/evidence/M63zj-T2-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M63zj-T2b",
+          "packet": ".harness/tasks/M63zj-T2b.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "assertions stated in the packet for AC3's per-stage/per-job timings and fail-path stop place + reason"
+          },
           "attempts": [],
           "status": "TODO"
         }

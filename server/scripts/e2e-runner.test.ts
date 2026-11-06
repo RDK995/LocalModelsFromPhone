@@ -1,11 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { spawn } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FAKE_REVIEW_MODEL, startFakeOllama, type FakeOllama } from "./fake-ollama";
 import { start, stop, testServerPaths, type TestServerOptions } from "./test-server";
-import { chooseAnswers, everyJobHasCheck } from "./e2e-runner";
+import { chooseAnswers, defaultRunDir, everyJobHasCheck } from "./e2e-runner";
 
 /**
  * M63zj-T1 / FR135: the runner, started from the command line, plays the owner against the test server with a stubbed model:
@@ -18,6 +18,7 @@ const realHome = join(base, "real-phone-models");
 const testHome = join(base, "test-home");
 const featureFile = join(import.meta.dir, "fixtures", "e2e", "shout-feature.json");
 const JOB = "job-model:test";
+const passRunDir = join(base, "run-pass");
 
 const checkFor = (name: string, step: string) => ({
   name,
@@ -144,7 +145,7 @@ const PHONE_ROUTES: RegExp[] = [
 describe("e2e runner (FR135)", () => {
   it("M63zj-AC1/AC2/AC3: from the command line it takes a feature from a new project to done, using only the phone's routes", async () => {
     const logFile = join(base, "requests.json");
-    const child = spawn(process.execPath, ["scripts/e2e-runner.ts", "--base-url", `http://127.0.0.1:${port}`, "--token-file", testServerPaths(testHome).token, "--feature", featureFile, "--poll-ms", "50", "--max-ms", "240000", "--request-log", logFile], {
+    const child = spawn(process.execPath, ["scripts/e2e-runner.ts", "--base-url", `http://127.0.0.1:${port}`, "--token-file", testServerPaths(testHome).token, "--feature", featureFile, "--poll-ms", "50", "--max-ms", "240000", "--request-log", logFile, "--out-dir", passRunDir], {
       cwd: join(import.meta.dir, ".."),
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -191,9 +192,60 @@ describe("e2e runner (FR135)", () => {
     expect(last?.proposal.scenarios.map((s: any) => s.name)).toEqual(["Shout loudly at Ann"]);
   }, 300000);
 
+  // M63zj-AC3 / FR136: what the passing run above left in its run folder.
+  it("M63zj-AC3: the run folder holds the report, the feature and job records, the request log and the project's git log", async () => {
+    const fixture = JSON.parse(readFileSync(featureFile, "utf8")) as { name: string };
+    const sha = execFileSync("git", ["rev-parse", "HEAD"], { cwd: join(import.meta.dir, "..", "..") }).toString().trim();
+    const report = readFileSync(join(passRunDir, "report.md"), "utf8");
+    expect(report).toContain(fixture.name);
+    expect(report).toContain(sha);
+    expect(report).toContain("PASS");
+    expect(report).toContain("done");
+    for (const stage of ["project", "questions", "plan", "total"]) expect(report.toLowerCase()).toContain(stage);
+
+    const featureRecord = JSON.parse(readFileSync(join(passRunDir, "feature.json"), "utf8"));
+    expect(featureRecord.state).toBe("done");
+    const jobIds = (featureRecord.jobs as Array<{ id: string }>).map((j) => j.id);
+    expect(jobIds.length).toBeGreaterThan(0);
+    for (const id of jobIds) {
+      const record = JSON.parse(readFileSync(join(passRunDir, "jobs", `${id}.json`), "utf8"));
+      expect(record.id).toBe(id);
+      expect(report).toContain(id);
+    }
+
+    const lines = readFileSync(join(passRunDir, "requests.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+    const used = new Set(lines.map((l) => `${l.method} ${l.path}`.replace(/\/v1\/(features|jobs)\/[^/]+/, "/v1/$1/{id}")));
+    for (const route of ["POST /v1/projects", "POST /v1/features", "GET /v1/features/{id}", "POST /v1/features/{id}/answers", "POST /v1/features/{id}/plan/approve", "GET /v1/jobs/{id}", "POST /v1/jobs/{id}/approve", "POST /v1/jobs/{id}/sign-off/approve"]) {
+      expect(used.has(route)).toBe(true);
+    }
+    for (const l of lines) {
+      expect(typeof l.at).toBe("string");
+      expect(typeof l.status).toBe("number");
+    }
+    expect(lines.some((l) => l.method === "POST" && l.path === "/v1/projects")).toBe(true);
+    expect(lines.some((l) => l.method === "GET" && l.path.startsWith("/v1/jobs/") && l.response)).toBe(true);
+
+    const gitLog = readFileSync(join(passRunDir, "git-log.txt"), "utf8");
+    expect(gitLog).toContain("Initial commit from the TypeScript starter kit");
+  });
+
+  it("M63zj-AC3: a refused run still writes its folder, and the report says FAIL", async () => {
+    const dir = join(base, "run-fail");
+    const child = spawn(process.execPath, ["scripts/e2e-runner.ts", "--base-url", `http://127.0.0.1:${port}`, "--token", "not-the-token", "--feature", featureFile, "--poll-ms", "50", "--out-dir", dir], {
+      cwd: join(import.meta.dir, ".."),
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    const code: number = await new Promise((resolve) => child.on("close", (c) => resolve(c ?? -1)));
+    expect(code).not.toBe(0);
+    const report = readFileSync(join(dir, "report.md"), "utf8");
+    expect(report).toContain("FAIL");
+    expect(report).toContain("401");
+    expect(existsSync(join(dir, "requests.jsonl"))).toBe(true);
+  }, 60000);
+
   // AC6: a run the server refuses (wrong token) exits non-zero with one line starting FAIL.
   it("M63zj-AC6: a refused run exits non-zero and prints one FAIL line", async () => {
-    const child = spawn(process.execPath, ["scripts/e2e-runner.ts", "--base-url", `http://127.0.0.1:${port}`, "--token", "not-the-token", "--feature", featureFile, "--poll-ms", "50"], {
+    const child = spawn(process.execPath, ["scripts/e2e-runner.ts", "--base-url", `http://127.0.0.1:${port}`, "--token", "not-the-token", "--feature", featureFile, "--poll-ms", "50", "--out-dir", join(base, "run-refused")], {
       cwd: join(import.meta.dir, ".."),
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -221,5 +273,18 @@ describe("e2e runner helpers (FR135)", () => {
   it("M63zj-AC7: a plan with a job that has no check fails the guard; a plan where every job has one passes", () => {
     expect(everyJobHasCheck({ jobs: [{}, {}], check_jobs: [1] })).toBe(false);
     expect(everyJobHasCheck({ jobs: [{}, {}], check_jobs: [1, 2] })).toBe(true);
+  });
+});
+
+describe("e2e runner run folder (FR136)", () => {
+  it("M63zj-AC3: the default run folder is under .harness/evidence/e2e/ with a unique, sortable run id", () => {
+    const root = "/some/repo";
+    const a = defaultRunDir(root, new Date("2026-11-06T10:00:00.000Z"));
+    const b = defaultRunDir(root, new Date("2026-11-06T10:00:00.000Z"));
+    const later = defaultRunDir(root, new Date("2026-11-06T11:00:00.000Z"));
+    expect(a.startsWith(join(root, ".harness", "evidence", "e2e") + "/")).toBe(true);
+    expect(a).not.toBe(b);
+    expect(a < later).toBe(true);
+    expect(a).toContain("2026-11-06T10-00-00");
   });
 });
