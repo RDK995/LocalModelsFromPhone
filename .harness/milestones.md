@@ -2686,7 +2686,7 @@ Cycle 1 (2026-11-05): PASS, tier Mid (sonnet, HIGHEST_TASK_MID; T6 Top was diagn
 
 ## M63zi — A second, test-only copy of the server starts on the Mac from the current code, listening on the Mac only, with its own token and empty jobs, features and projects, and nothing it does reaches the owner's server
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2718,7 +2718,7 @@ C4, C9, C16
 - M63zi-T2 (live isolation check `server/scripts/test-server-live-check.ts` + unit test `server/scripts/test-server-live-check.test.ts`) — Mid (sonnet) attempt 3 BLOCKED (BUSY, packet AC4): unit test red then 5 pass 0 fail, typecheck 0, live run exit 2 "BUSY: 0 job(s), 1 feature(s) active" (.harness/evidence/M63zi-T2-worker.log). Real server got GET /v1/jobs and GET /v1/features only; test server never started (status: not running, port 7799). Not verified and not committed: the two script files are left untracked on the branch until the live run can complete. Orchestrator re-check by GET 2026-11-06: feature a32f6a77 (test-frontend-4) state `running`, 65 jobs, none running/queued/clarifying (57 ready_for_sign_off, 3 stuck, 2 waiting_for_you, 2 approved, 1 thrown_away).
 - Architecture deviation D-M63zi-1 recorded in .harness/architecture.md (Material: no).
 - Owner decision, 2026-11-06 (unblocks the escalation below; recorded verbatim): "Waiting isn't busy (Recommended)". The check counts the real server as busy only when something is actually running or queued (a job running/queued, or a feature step actually executing), not when a feature or job only waits for the owner. The later loop uses the same rule. This matches FR136's wording ("has a job or feature step running"), so no requirements change. Status BLOCKED -> IN_PROGRESS; packet .harness/tasks/M63zi-T2.md amended with this busy rule.
-- Remaining: once unblocked, re-dispatch M63zi-T2 (same packet, fresh Mid worker, with the files left in the tree) for the live run, then verify, commit, record Validation, set REVIEW.
+- M63zi-T2 re-run after the owner decision — Mid (sonnet), attempt 3 re-dispatched at the same tier to a fresh worker on the amended packet, PASS: busy rule in exported `isRealServerBusy`; unit 9 pass 0 fail, typecheck 0, live run exit 0. Verifier re-ran the packet Tests: exit 0, 9/0, typecheck 0, live 11/11 PASS (.harness/evidence/M63zi-T2-verifier.log, .harness/evidence/M63zi/report.md, live-check.json, requests.log, server.log); test feature 740a3785 absent from the real GET /v1/features; real fingerprints byte-identical; 3 requests to 7789, all GET; com.harness.server pid 54255 and start time unchanged; test server left stopped. Worker run kept in .harness/evidence/M63zi/worker-run/. Red-first worker-claimed only. Committed 01b6349d. Covers M63zi-AC4 and the live parts of M63zi-AC1 and M63zi-AC3.
 - BLOCKED 2026-11-06 (Human Escalation Contract):
   Problem: the live isolation check refuses to start while the owner's server has a feature in a working state. Feature a32f6a77 (test-frontend-4, the M64 feature left to the owner) reports state `running`, although no job of it is running, queued or clarifying (two jobs are waiting_for_you). So the check stops as BUSY. Because AC105 now makes M64's phone run wait for this loop, and this check waits for a32f6a77 to stop being `running`, the two wait on each other.
   Requirement/milestone affected: M63zi-AC4 (live check, AC132), live parts of M63zi-AC1 and M63zi-AC3; packet M63zi-T2 AC4 ("If step 1 reports BUSY, do not wait or retry"); FR136's later busy rule (M63zk) will face the same question.
@@ -2728,6 +2728,8 @@ C4, C9, C16
 
 ### Validation
 
+- `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/test-server.test.ts scripts/test-server-live-check.test.ts && bun run typecheck` (focused only, owner 2026-10-18); live check `bun scripts/test-server-live-check.ts` may be re-run (test server only, GET-only to the real server; exits 2 BUSY under the owner's busy rule). Evidence: .harness/evidence/M63zi-T1-T1b-verifier.log, .harness/evidence/M63zi-T2-verifier.log, .harness/evidence/M63zi/report.md.
+
 ### Review
 
 ### Review Cycles
@@ -2736,6 +2738,8 @@ C4, C9, C16
 
 ### Follow-ups
 
+- M63zi-T2 red-first step is worker-claimed only (verifier found no failing-run output in the record).
+- .harness/evidence/M63zi/live-check.json is ~13 MB (saves the real server's full jobs/features bodies, as the packet asked); later loop runs may want to save only ids and states.
 - Size/shape: 4 criteria (run it); shape OK (the start command and HTTP requests to the running test server, plus the live check). Signal IMPLEMENTATION_PLUS_LIVE_PROOF only - seam checked, not split. About 2-3 production files, 3-4 worker tasks.
 - Architecture has no Requirement Coverage row for FR134-FR138: record a deviation for the test server and runner (expected Material: no - Mac-side test tooling under C9 and server/scripts, no production boundary, technology or ownership change); if implementation finds it needs a new component or a change to C4's binding, that is material and needs the owner's agreement first.
 - Ordering: Planned 2026-11-06 after requirements commit bd728997 (FR134-FR138, AC132-AC135, AC105 amended: the M64 phone run waits until the automatic loop's end condition is met). Inserted before M64 after M63zh (suffixed, not renumbered). Order M63zi (test server on its own loopback port, token and folders; FR134, AC132) -> M63zj (runner plays the owner on one feature to a pass with a stubbed model and leaves the run folder; FR135, AC133 pass part) -> M63zk (runner's failure stops, never-retry rule and the busy check on the real server; FR136, AC133 rest) -> M63zl (routine, test features file, stubbed dry run with round log and diagnosis; FR137, FR138, AC134; end-of-batch server typecheck and full suite, AC135 part) -> M63zm (one live round with the real model on feature (a), AC135) -> any fix milestones the loop's later rounds plan (FR137 step 4, each planned when the owner says yes) -> M64 (one final phone run, AC105). The test server comes first because every later slice runs against it and its isolation from the owner's data is the property most costly to get wrong; the runner's pass path then proves the HTTP walk end to end before failure handling deepens it; the routine needs a working runner for its dry run; the live round is last and proof only.

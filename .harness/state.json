@@ -47150,7 +47150,7 @@
         "FR134"
       ],
       "traces": "FR134, FR13, FR14, FR63, AC132",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "7aed7bec033f390cdd8bdd836c66d6629de18d76 on m63zi-test-server",
@@ -47161,7 +47161,8 @@
           "text": "A start command run on the Mac starts the test server from the current branch's code on its own port (not 7789), bound to 127.0.0.1 only (a request to that port on the Mac's tailnet or LAN address is refused), with its own token; its authenticated GET /v1/jobs, /v1/features and /v1/projects return empty lists, and a request carrying the real server's token is refused (FR134, AC132).",
           "status": "PENDING",
           "evidence": [
-            "M63zi-T1+T1b: server/scripts/test-server.test.ts tests prefixed M63zi-AC1 - joint verifier exit 0 (7 pass, 0 fail), .harness/evidence/M63zi-T1-T1b-verifier.log (live part pending M63zi-T2)"
+            "M63zi-T1+T1b: server/scripts/test-server.test.ts tests prefixed M63zi-AC1 - joint verifier exit 0 (7 pass, 0 fail), .harness/evidence/M63zi-T1-T1b-verifier.log (live part pending M63zi-T2)",
+            "live part: .harness/evidence/M63zi/report.md - test server starts empty, real token refused 401, own token (M63zi-T2 verifier run, commit 01b6349d)"
           ]
         },
         {
@@ -47177,14 +47178,17 @@
           "text": "Stop and restart commands stop and restart only the test server, and restart picks up the current code: com.harness.server's pid and start time are the same before and after, and no owner OK is asked for (FR134).",
           "status": "PENDING",
           "evidence": [
-            "M63zi-T1+T1b: server/scripts/test-server.test.ts tests prefixed M63zi-AC3 - joint verifier exit 0 (7 pass, 0 fail), .harness/evidence/M63zi-T1-T1b-verifier.log (live part pending M63zi-T2)"
+            "M63zi-T1+T1b: server/scripts/test-server.test.ts tests prefixed M63zi-AC3 - joint verifier exit 0 (7 pass, 0 fail), .harness/evidence/M63zi-T1-T1b-verifier.log (live part pending M63zi-T2)",
+            "live part: .harness/evidence/M63zi/live-check.json - restart serves again and lists the feature; real pid 54255 and start time unchanged (M63zi-T2 verifier run)"
           ]
         },
         {
           "id": "M63zi-AC4",
           "text": "Live check on the Mac (AC132): a feature made on the test server (in a new empty project it creates, then stopped there) does not appear in the real server's GET /v1/features; the real server's jobs, features and projects files and folder listings are byte-identical (sha256) before and after; the real server got only GET requests and was not restarted; evidence filed under `.harness/evidence/M63zi/` (FR134, AC132).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M63zi-T2: .harness/evidence/M63zi/{live-check.json,requests.log,report.md,server.log} verdict PASS 11/11; test feature 740a3785 not on real server; real fingerprints byte-identical; 3 requests to 7789 all GET; pid/start unchanged; worker run kept in .harness/evidence/M63zi/worker-run/ (live-check.json gzipped)"
+          ]
         }
       ],
       "tasks": [
@@ -47248,18 +47252,39 @@
               "result": "BLOCKED",
               "detail": "BUSY: real server feature a32f6a77 state running (no job running/queued/clarifying); unit test 5/0 and typecheck 0 per worker; live run exit 2; test server never started; files left untracked, not verified or committed",
               "evidence": ".harness/evidence/M63zi-T2-worker.log"
+            },
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "re-run after owner decision 2026-11-06 (same tier, fresh worker, building on attempt-3 files): busy rule moved to exported isRealServerBusy; unit 9/0, typecheck 0, live 11/11 PASS; verifier re-ran the packet Tests exit 0, live 11/11 PASS, every 7789 request GET (3), real pid 54255 start time unchanged, test server stopped; red-first not evidenced in the record (worker-claimed)",
+              "evidence": ".harness/evidence/M63zi-T2-verifier.log"
             }
           ],
-          "status": "IN_PROGRESS",
-          "packet_amended": "2026-11-06: busy rule per owner decision (Waiting isn't busy)"
+          "status": "ACCEPTED",
+          "packet_amended": "2026-11-06: busy rule per owner decision (Waiting isn't busy)",
+          "commit": "01b6349d"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/test-server.test.ts scripts/test-server-live-check.test.ts && bun run typecheck",
+          "note": "focused tests only (owner 2026-10-18); the live check bun scripts/test-server-live-check.ts may be re-run (test server only, GET-only to the real server, exits 2 BUSY under the owner's busy rule)",
+          "evidence": [
+            ".harness/evidence/M63zi-T1-T1b-verifier.log",
+            ".harness/evidence/M63zi-T2-verifier.log",
+            ".harness/evidence/M63zi/report.md"
+          ]
+        }
+      ],
       "follow_ups": [
         "Architecture has no Requirement Coverage row for FR134-FR138: record a deviation for the test server and runner (expected Material: no - Mac-side test tooling under C9 and server/scripts, no production boundary, technology or ownership change); if implementation finds it needs a new component or a change to C4's binding, that is material and needs the owner's agreement first.",
-        "State file .harness/milestones.md is ~3300 lines; settled milestones are already archived to their heading/Status/Outcome; the remaining bulk is the BLOCKED M64 (not archivable) and recent M63p-M63zh entries - archive pass deferred to a phase boundary."
+        "State file .harness/milestones.md is ~3300 lines; settled milestones are already archived to their heading/Status/Outcome; the remaining bulk is the BLOCKED M64 (not archivable) and recent M63p-M63zh entries - archive pass deferred to a phase boundary.",
+        "M63zi-T2 red-first step is worker-claimed only (verifier found no failing-run output in the record).",
+        ".harness/evidence/M63zi/live-check.json is ~13 MB because it saves the real server's full jobs/features bodies (as the packet asked); later loop runs (M63zj+) may want to save only ids and states."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
