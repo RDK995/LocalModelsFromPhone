@@ -47387,8 +47387,8 @@
               "evidence": ".harness/evidence/M63zj-T1-verifier.log"
             }
           ],
-          "status": "PENDING_T1B",
-          "note": "files server/scripts/e2e-runner.ts, e2e-runner.test.ts, fixtures/e2e/shout-feature.json left uncommitted on the branch until T1b is verified"
+          "status": "ACCEPTED",
+          "note": "accepted together with T1b (T1b closed the unasserted criteria); committed with T1b"
         },
         {
           "id": "M63zj-T1b",
@@ -47399,8 +47399,17 @@
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "add the assertions the T1 verifier found missing; stated in the packet"
           },
-          "attempts": [],
-          "status": "TODO"
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "worker returned BLOCKED only on criterion 4's end-to-end half; orchestrator confirmed the server rejects option-less feature questions (featureQuestions.ts:70) and accepted unit coverage of chooseAnswers; verifier exit 0, 11/0, typecheck 0, files allowed, criteria 1-7 asserted",
+              "evidence": ".harness/evidence/M63zj-T1b-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED"
         },
         {
           "id": "M63zj-T2",
@@ -47422,7 +47431,8 @@
         "M63zj-T1: 'ends question rounds when the feature allows' implemented as: answer round 1, call enough when a further round arrives (server allows enough in any asking/waiting_for_you state, featureRoutes.ts:364-378). Reviewer/owner may want a different rule.",
         "M63zj-T1: fake-ollama.ts has no /api/version; the runner test fronts it with a small proxy answering the pinned version. Adding the route to fake-ollama.ts would be tidier (outside T1's allowed files).",
         "M63zj-T1: the runner fails the run on a job's own questions, package or library-step requests (waiting_for answers/package/library_step) rather than answering them; FR135 does not say how the owner-player answers those.",
-        "Archived M63zh to .harness/archive/M63zh.md at the open of M63zj (3327 -> 3248 lines; 90-line archive, 12-line stub). milestones.md stays far above 400: 218 archived stubs plus M63zi (most recently settled), M63zj-M63zm (open) and M64 (BLOCKED) are protected."
+        "Archived M63zh to .harness/archive/M63zh.md at the open of M63zj (3327 -> 3248 lines; 90-line archive, 12-line stub). milestones.md stays far above 400: 218 archived stubs plus M63zi (most recently settled), M63zj-M63zm (open) and M64 (BLOCKED) are protected.",
+        "M63zj-T1b: the runner's open-question branch (fixed short answer, else 'No preference') is covered by a unit test only: the server's feature-question validator requires 2-4 options (server/src/jobs/featureQuestions.ts:70), so a feature round never carries an open question. AC6's fail case uses a wrong token."
       ],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-11-06 after requirements commit bd728997 (FR134-FR138, AC132-AC135, AC105 amended: the M64 phone run waits until the automatic loop's end condition is met). Inserted before M64 after M63zh (suffixed, not renumbered). Order M63zi (test server on its own loopback port, token and folders; FR134, AC132) -> M63zj (runner plays the owner on one feature to a pass with a stubbed model and leaves the run folder; FR135, AC133 pass part) -> M63zk (runner's failure stops, never-retry rule and the busy check on the real server; FR136, AC133 rest) -> M63zl (routine, test features file, stubbed dry run with round log and diagnosis; FR137, FR138, AC134; end-of-batch server typecheck and full suite, AC135 part) -> M63zm (one live round with the real model on feature (a), AC135) -> any fix milestones the loop's later rounds plan (FR137 step 4, each planned when the owner says yes) -> M64 (one final phone run, AC105). The test server comes first because every later slice runs against it and its isolation from the owner's data is the property most costly to get wrong; the runner's pass path then proves the HTTP walk end to end before failure handling deepens it; the routine needs a working runner for its dry run; the live round is last and proof only.",

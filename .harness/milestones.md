@@ -2698,7 +2698,8 @@ a918d0743a4a9545296c13f3d4efba64bc56a48e on m63zj-runner
 ### Evidence
 
 - M63zj-T1 (runner `server/scripts/e2e-runner.ts`, test `server/scripts/e2e-runner.test.ts`, fixture `server/scripts/fixtures/e2e/shout-feature.json`) — Mid (sonnet) attempt 3 FAIL at verification: tests exit 0 (8 pass 0 fail) and typecheck 0, files allowed, no test weakened, but criteria unasserted: the request bodies (language typescript, fixed request, first-option answer), the open-question fixed short answer / "No preference" branch (never reached), that the second checks approval is the FR131 rewrite, the non-zero exit on a fail, and the plan guard (.harness/evidence/M63zj-T1-verifier.log) → missing assertions split to M63zj-T1b (Cheap). T1 files left uncommitted on the branch until T1b is verified.
-- Remaining: M63zj-T1b (.harness/tasks/M63zj-T1b.md, Cheap, not yet dispatched), then M63zj-T2 run folder (.harness/tasks/M63zj-T2.md, Mid, not yet dispatched).
+- M63zj-T1b (missing assertions) — Cheap (haiku) attempt 1 PASS: verifier exit 0, `bun test scripts/e2e-runner.test.ts scripts/test-server.test.ts` 11 pass 0 fail + typecheck 0; criteria asserted at e2e-runner.test.ts:179 (project language typescript), :181 (fixed request), :183 (first option), :184-191 (approved proposal 2 'Shout loudly at Ann'), :195-208 (wrong token -> non-zero, one FAIL line), :213-218 unit chooseAnswers (open question -> fixed answer / 'No preference'; e2e form impossible, server requires 2-4 options, featureQuestions.ts:70), :221-224 unit everyJobHasCheck. Red: .harness/evidence/M63zj-T1b-red1.log, -red2.log. Evidence .harness/evidence/M63zj-T1b-verifier.log. T1 + T1b accepted and committed together.
+- Remaining: M63zj-T2 run folder (.harness/tasks/M63zj-T2.md, Mid, not yet dispatched).
 
 ### Validation
 
@@ -2713,6 +2714,7 @@ a918d0743a4a9545296c13f3d4efba64bc56a48e on m63zj-runner
 - Size/shape check at pickup: 3 criteria (run it); shape OK (runner spawned from the command line against the test server over HTTP). Signals: none.
 - M63zj-T1: 'ends question rounds when the feature allows' is implemented as answer round 1, then POST enough when a further round arrives (the server accepts enough in any asking/waiting_for_you state, server/src/http/featureRoutes.ts:364-378).
 - M63zj-T1: fake-ollama.ts has no /api/version; the runner test fronts it with a small proxy answering the pinned version. Adding the route to fake-ollama.ts would be tidier.
+- M63zj-T1b: the open-question branch is unit-tested only — the server's feature-question validator requires 2-4 options (server/src/jobs/featureQuestions.ts:70), so a feature round never carries an open question. AC6's fail case uses a wrong token.
 - M63zj-T1: the runner fails a run on a job's own questions, package or library-step requests instead of answering them; FR135 does not say how the owner-player answers those.
 - Archived M63zh at the open of M63zj (3327 -> 3248 lines). milestones.md stays above 400: the rest is archived stubs or protected (M63zi most recently settled, M63zj-M63zm open, M64 BLOCKED).
 - Size/shape: 3 criteria (run it); shape OK (the runner run from the command line against a server over HTTP). Signals: none. Split from M63zk at generation: the whole runner carried WORKER_TASKS_GT_6 and MULTIPLE_OUTCOMES.

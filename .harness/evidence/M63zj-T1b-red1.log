@@ -1,0 +1,30 @@
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-runner.test.ts:
+173 |     }
+174 | 
+175 |     // AC1: the project is made as a new TypeScript project named after the feature.
+176 |     const bodies = (method: string, path: RegExp) => log.filter((r) => r.method === method && path.test(r.path)).map((r) => r.body);
+177 |     const fixture = JSON.parse(readFileSync(featureFile, "utf8")) as { name: string; request: string };
+178 |     expect(bodies("POST", /^\/v1\/projects$/)).toEqual([{ name: fixture.name, language: "typescript" }]);
+                                                     ^
+error: expect(received).toEqual(expected)
+
+  [
+-   {
+-     "language": "typescript",
+-     "name": "e2e-shout",
+-   },
++   undefined,
+  ]
+
+- Expected  - 4
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner.test.ts:178:48)
+(fail) e2e runner (FR135) > M63zj-AC1/AC2/AC3: from the command line it takes a feature from a new project to done, using only the phone's routes [6982.21ms]
+
+ 1 pass
+ 1 fail
+ 747 expect() calls
+Ran 2 tests across 1 file. [7.55s]
