@@ -165,7 +165,10 @@ equal to three). Then:
 The loop stops when any of these holds:
 
 - the owner chooses Stop the loop, or says no and gives no fix;
-- Round is 5 and the latest run is not a pass that completes the streak (see (3), step 1);
+- Round is 5 and the latest run is a fail (see (3), step 1). After round 5's re-run passes, the loop keeps
+  running the next features as step (1).8 says, because that uses no new round; it stops only when a sixth fix
+  would be needed. This is how this routine applies FR137's limit of 5 rounds without the end condition. It is a
+  routine choice, so the owner can see it;
 - the end condition is met (then follow End condition).
 
 When the loop stops, write a line "Loop ended: <reason>, <date>" at the end of the last round log entry, and tell

@@ -1,0 +1,30 @@
+== focused tests Fri  6 Nov 2026 13:37:51 UTC
+bun test v1.4.0 (1381054db)
+
+ 21 pass
+ 0 fail
+ 2155 expect() calls
+Ran 21 tests across 4 files. [15.84s]
+EXIT=0
+== typecheck
+$ tsc --noEmit
+EXIT=0
+== dry run --out-dir scratch
+PASS e2e-front-end-screen (feature eaffc40b-bd23-4a6d-b0ef-b5344f4541ec): the feature is done with all 1 planned jobs approved
+FAIL e2e-word-count (feature 6e4be0f9-b95a-4f0a-b845-8a288fa79101): job 809dc352-4dab-4035-a300-5541ef43fb18 became stuck: The model gave no usable scenario proposal in 3 attempts.; the feature became paused: Job 1 (Job 1) is stuck: The model gave no usable scenario proposal in 3 attempts.
+The dry run went as planned: one pass, then one planted fail. Round log: /private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/781accd0-fc01-4042-8bf7-a8979299a1f5/scratchpad/dry/round-log.md
+EXIT=0
+2026-11-06T12-33-40-393Z-2hlh31
+2026-11-06T13-38-15-372Z-5lwgbk
+2026-11-06T13-38-22-030Z-zzgz8f
+round-log.md
+== group-11a rerun
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":4,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+ 46 pass
+ 0 fail
+ 357 expect() calls
+Ran 46 tests across 8 files. [133.04s]
+EXIT=
