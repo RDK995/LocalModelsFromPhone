@@ -4,8 +4,8 @@
  * uses: no screens, no server imports at run time, and never try again, re-plan, skip or stop.
  *
  * Usage (from server/):
- *   bun run scripts/e2e-runner.ts --base-url <url> (--token <t> | --token-file <path>) --feature <feature.json>
- *     [--poll-ms <n>] [--max-ms <n>] [--stall-ms <n>] [--request-log <path>] [--out-dir <folder>]
+ *   bun run scripts/e2e-runner.ts --base-url <url> (--token <t> | --token-file <path>)
+ *     (--feature <feature.json> | --features <file> --name <name>) [--poll-ms <n>] [--max-ms <n>] [--stall-ms <n>] [--request-log <path>] [--out-dir <folder>]
  *     [--real-url <url> --real-token-file <path> [--real-poll-ms <n>]]
  * --real-url names the owner's real server for the read-only busy check (FR136): the loop's routine passes http://127.0.0.1:7789 and
  * ~/.phone-models/token. The runner then sends that server GET requests only (/v1/jobs and /v1/features), waits while it has a job or
@@ -15,6 +15,8 @@
  * real-server.jsonl (the requests to the real server), by default
  * under <repo root>/.harness/evidence/e2e/<run id>/; --out-dir names the folder to write into instead.
  * The feature file: {"name": "...", "language": "typescript", "request": "...", "answer": "optional short answer"}.
+ * Or the owner's test features file (FR138, .harness/e2e/test-features.json): {"features": [<feature>, ...]}; --features <file> --name <name>
+ * runs the feature of that name from it. Exactly one of --feature and --features is required.
  * Prints one result line; exit 0 on pass, 1 on fail. --request-log writes every request made (method, path, status) as JSON.
  */
 import { execFileSync } from "node:child_process";
@@ -121,6 +123,21 @@ export function realServerBusy(jobs: Array<{ id: string; state: string }>, featu
 }
 
 class RunFailed extends Error {}
+
+/** FR138: the feature of the given name from a test features file ({"features": [...]}). Throws, naming the name and the names in the file, when there is none. */
+export function featureFromFile(path: string, name: string): FeatureDefinition {
+  const file = JSON.parse(readFileSync(path, "utf8")) as { features?: unknown };
+  if (!Array.isArray(file?.features)) throw new Error(`${path} has no "features" list`);
+  for (const entry of file.features as any[]) {
+    if (typeof entry?.name !== "string" || entry.name === "") throw new Error(`${path} has a feature with no name`);
+    if (entry.language !== "typescript" && entry.language !== "python") throw new Error(`feature ${entry.name} in ${path} needs a language of "typescript" or "python"`);
+    if (typeof entry.request !== "string" || entry.request.trim() === "") throw new Error(`feature ${entry.name} in ${path} has no request`);
+  }
+  const features = file.features as FeatureDefinition[];
+  const found = features.find((f) => f.name === name);
+  if (!found) throw new Error(`no feature named "${name}" in ${path}; the features there are: ${features.map((f) => f.name).join(", ")}`);
+  return found;
+}
 
 /** The answers for one question round: an option question gets its first option; an open one the fixed answer, else "No preference". */
 export function chooseAnswers(questions: Array<{ options: Array<{ label: string }> }>, fixedAnswer?: string): string[] {
@@ -449,19 +466,22 @@ function arg(name: string): string | undefined {
 }
 
 if (import.meta.main) {
-  const usage = "usage: e2e-runner.ts --base-url <url> (--token <t> | --token-file <path>) --feature <feature.json> [--poll-ms <n>] [--max-ms <n>] [--stall-ms <n>] [--request-log <path>] [--out-dir <folder>] [--real-url <url> --real-token-file <path> [--real-poll-ms <n>]]";
+  const usage = "usage: e2e-runner.ts --base-url <url> (--token <t> | --token-file <path>) (--feature <feature.json> | --features <file> --name <name>) [--poll-ms <n>] [--max-ms <n>] [--stall-ms <n>] [--request-log <path>] [--out-dir <folder>] [--real-url <url> --real-token-file <path> [--real-poll-ms <n>]]";
   let name = "?";
   try {
     const baseUrl = arg("--base-url");
     const featureFile = arg("--feature");
+    const featuresFile = arg("--features");
+    const featureName = arg("--name");
     const tokenFile = arg("--token-file");
     const token = arg("--token") ?? (tokenFile ? readFileSync(tokenFile, "utf8").trim() : undefined);
-    if (!baseUrl || !featureFile || !token) throw new Error(usage);
+    if (!baseUrl || !token || (featureFile ? featuresFile !== undefined || featureName !== undefined : !featuresFile || !featureName)) throw new Error(usage);
     const realUrl = arg("--real-url");
     const realTokenFile = arg("--real-token-file");
     if (realUrl && !realTokenFile) throw new Error(usage);
     const realServer = realUrl && realTokenFile ? { baseUrl: realUrl, token: readFileSync(realTokenFile, "utf8").trim() } : undefined;
-    const feature = JSON.parse(readFileSync(featureFile, "utf8")) as FeatureDefinition;
+    if (featureName) name = featureName;
+    const feature = featureFile ? (JSON.parse(readFileSync(featureFile, "utf8")) as FeatureDefinition) : featureFromFile(featuresFile!, featureName!);
     name = feature.name;
     const result = await runFeature({
       baseUrl,

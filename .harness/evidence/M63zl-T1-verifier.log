@@ -1,0 +1,21 @@
+commit: 1ff490f6d11e919b07f4df1ce85b8e8ba3aa542f
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-runner-features.test.ts scripts/e2e-runner.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 12 pass
+ 0 fail
+ 1543 expect() calls
+Ran 12 tests across 2 files. [7.35s]
+$ tsc --noEmit
+exit status: 0
+
+--- verifier manual CLI runs (free loopback port, token x, --out-dir temp) ---
+$ bun scripts/e2e-runner.ts --base-url http://127.0.0.1:<free> --token x --features .harness/e2e/test-features.json --name e2e-word-count --out-dir <tmp>
+FAIL e2e-word-count: the runner could not reach the server: Unable to connect. Is the computer able to access the url?
+exit 1
+$ ... --features .harness/e2e/test-features.json --name nope --out-dir <tmp>
+FAIL nope: no feature named "nope" in /Users/ryankenny/Projects/CodingHarnessv2/.harness/e2e/test-features.json; the features there are: e2e-front-end-screen, e2e-word-count, e2e-list-screen
+exit 1
+$ ... --feature .harness/e2e/test-features.json --name nope --out-dir <tmp>
+FAIL ?: usage: e2e-runner.ts --base-url <url> (--token <t> | --token-file <path>) (--feature <feature.json> | --features <file> --name <name>) ...
+exit 1
