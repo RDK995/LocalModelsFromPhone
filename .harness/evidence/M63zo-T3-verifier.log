@@ -1,0 +1,11 @@
+Commit: 565c6a44facee1faabfbf9f51422cdde0d39e27d
+Date: 2026-11-06T19:23:27Z
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2 && grep -n '^## ' .harness/evidence/e2e/2026-11-06T19-20-38-600Z-2soc4u/diagnosis.md
+3:## Where it went wrong
+9:## Why
+17:## Proposed fix
+Exit status: 0
+
+--- Citation spot-check (read-only) ---
+Diagnosis Where/Why/Proposed citations checked against files and fields; see verifier return for per-claim result.
+Packet test re-run at 2026-11-06T19:23:27Z: grep -n '^## ' -> lines 3, 9, 17 = "## Where it went wrong", "## Why", "## Proposed fix" (in order); exit 0.
