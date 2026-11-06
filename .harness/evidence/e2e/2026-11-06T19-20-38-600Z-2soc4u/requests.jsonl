@@ -1,0 +1,1 @@
+{"method":"POST","path":"/v1/projects","status":409,"body":{"name":"e2e-front-end-screen","language":"typescript"},"at":"2026-11-06T19:20:38.600Z","response":"{\"error\":\"name_taken\",\"message\":\"A project named \\\"e2e-front-end-screen\\\" already exists.\"}"}
