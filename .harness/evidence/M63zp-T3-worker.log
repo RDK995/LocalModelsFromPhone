@@ -1,0 +1,16 @@
+bun test v1.4.0 (1381054db)
+
+ 3 pass
+ 0 fail
+ 28 expect() calls
+Ran 3 tests across 1 file. [14.89s]
+bun test v1.4.0 (1381054db)
+
+ 3 pass
+ 0 fail
+ 547 expect() calls
+Ran 3 tests across 1 file. [7.77s]
+PASS e2e-front-end-screen (feature c280e306-be89-46af-898a-ffd6fb4d6c1c): the feature is done with all 1 planned jobs approved
+moved: /var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/e2e-dry-run-m9EllD/test-home/moved-aside/2026-11-06T20-35-21-933Z-e2e-front-end-screen (entry, folder, 1 features, 1 jobs, 0 worktrees, step library)
+PASS e2e-front-end-screen (feature ade79ef2-ea84-417f-8267-25ff776fbdd1): the feature is done with all 1 planned jobs approved
+The clean re-run dry run went as planned: two passes, no 409, moved-aside folder kept. Round log: /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/e2e/dry-run-clean-rerun/round-log.md; moved-aside: /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/e2e/dry-run-clean-rerun/moved-aside.md
