@@ -27,9 +27,27 @@ describe("clean re-run verdict", () => {
     for (const [o, r, kept] of cases) expect(cleanRerunVerdict(o, r, kept)).toStartWith(prefix);
   });
 
-  it("M63zp-AC4: importing the script does not start a dry run", () => {
+  it("M63zp-AC4: importing the script does not start a dry run", async () => {
+    const script = join(import.meta.dir, "e2e-dry-run.ts");
+    const child = spawn(process.execPath, ["-e", `await import(${JSON.stringify(script)}); console.log("IMPORTED_OK")`], { cwd: join(import.meta.dir, ".."), stdio: ["ignore", "pipe", "pipe"] });
+    let stdout = "";
+    let output = "";
+    child.stdout.on("data", (d) => ((stdout += d), (output += d)));
+    child.stderr.on("data", (d) => (output += d));
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill("SIGKILL");
+    }, 15000);
+    const code: number | null = await new Promise((resolve) => child.on("close", (c) => resolve(c)));
+    clearTimeout(timer);
+    if (code !== 0) console.error(output);
+    expect(timedOut).toBe(false);
+    expect(code).toBe(0);
+    expect(stdout).toContain("IMPORTED_OK");
+    expect(output).not.toMatch(/went as planned|did not go as planned|stopped: |moved: |Run 1/);
     expect(existsSync(join(out, "round-log.md"))).toBe(false);
-  });
+  }, 30000);
 });
 
 describe("e2e dry run --clean-rerun", () => {
