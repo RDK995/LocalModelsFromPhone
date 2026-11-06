@@ -107,34 +107,29 @@ describe("M63zf scenario review carries the provable-check rule", () => {
   });
 
   it("M63zf-AC2: a review that fails a scenario for needing a running server sends the proposal back naming the scenario and the step; no owner rejection is counted", async () => {
+    // FR139: the only scenario is untestable, so code removes it at once and nothing is left: the job is stuck, no rewrite, no owner rejection.
     const id = await start([noQuestions, proposal("First"), untestableFail, proposal("Second", "the greeting is shown"), pass]);
-    const shown = await jobWaiting(id);
+    const shown = await waitFor(`/v1/jobs/${id}`, (j) => j.state === "stuck", "stuck");
     const proposals = requests.filter(isProposal);
-    expect(proposals).toHaveLength(2);
-    const second = textOf(proposals[1]);
-    expect(second).toContain("A reviewer read your proposal and sent it back");
-    expect(second).toContain(`- ${SCENARIO}: ${REASON}`);
-    expect(textOf(proposals[0])).not.toContain("A reviewer read your proposal");
-    expect(shown.waiting_for).toBe("approval");
-    expect(shown.proposals).toHaveLength(1);
-    expect(shown.proposals[0].feature).toContain("Feature: Second");
-    expect(shown.proposals[0].decision).toBeNull();
-    expect(shown.proposals[0].review_objection).toBeUndefined();
+    expect(proposals).toHaveLength(1);
+    expect(shown.stuck.reason).toContain("impossible to test");
+    expect(shown.stuck.reason).toContain(SCENARIO);
+    expect(shown.proposals).toHaveLength(0);
+    expect(shown.removed_checks).toEqual([{ scenario: SCENARIO, reason: REASON, review: 1 }]);
     const event = onDisk(id).events.find((e: any) => e.kind === "scenario_review" && e.detail.includes("failed"));
     expect(event.detail).toContain(SCENARIO);
     expect(event.detail).toContain("the development server is started");
   });
 
   it("M63zf-AC2: the verdict keeps untestable true on the reason when the review fails on the last round", async () => {
-    // Four failing rounds: after the last rewrite the reasons are kept as the proposal's review objection.
+    // FR139: removed at the first review, so there are no four failing reviews: the job is stuck at once and the record keeps the removal.
     const script = [noQuestions];
     for (let i = 0; i < 6; i++) script.push(proposal(`V${i}`), untestableFail);
     const id = await start(script);
-    const shown = await jobWaiting(id);
-    const objection = shown.proposals[0].review_objection;
-    expect(objection.reasons[0].scenario).toBe(SCENARIO);
-    expect(objection.reasons[0].reason).toBe(REASON);
-    expect(objection.reasons[0].untestable).toBe(true);
+    const shown = await waitFor(`/v1/jobs/${id}`, (j) => j.state === "stuck", "stuck");
+    expect(requests.filter(isReview)).toHaveLength(1);
+    expect(shown.removed_checks).toEqual([{ scenario: SCENARIO, reason: REASON, review: 1 }]);
+    expect(shown.proposals).toHaveLength(0);
   });
 
   it("M63zf-AC2: a reason without the flag keeps no untestable key", async () => {

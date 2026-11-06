@@ -2751,6 +2751,11 @@ C16, C4, C7
 
 ### Evidence
 
+- Tasks:
+  - T1 — FR139 core rule, AC1-AC4 tests, four owner-OK'd tests updated   Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS: `bun run typecheck && bun test` impossibleChecksRemoved, scenarioReviewProvableRule, featureCheckReviewSendBack, jobsScenarioReview, jobsUntestableSendBack, featureRetryKeepsChecks -> exit 0, 44 pass 0 fail, 6 files (.harness/evidence/M63zn-T1-verifier.log). AC1 impossibleChecksRemoved.test.ts l.190; AC2 l.220, l.237; AC3 l.258; AC4 l.248.
+  - T2 — AC5 route tests over four proposal paths   Mid (sonnet, ORDINARY_IMPLEMENTATION), not started; packet .harness/tasks/M63zn-T2.md.
+- Owner-OK'd test changes (T1): scenarioReviewProvableRule l.109, l.128 and featureCheckReviewSendBack l.246 now expect stuck with the plain reason and the removal record; featureCheckReviewSendBack l.223 expects the rest offered at once with `removed_checks_note`, no objection, no send-back. Beyond assertion lines, the wait helper moved from waiting-for-proposal to waiting-for-stuck and l.246's trailing cancel-of-a-waiting-job assertion was dropped (the job is never waiting now); judged within the class-level OK, flagged for review.
+
 ### Validation
 
 ### Review

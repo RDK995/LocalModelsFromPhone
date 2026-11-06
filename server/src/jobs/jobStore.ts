@@ -117,6 +117,8 @@ export interface JobProposal {
   untestable_sent_back?: { at: string; reasons: string[]; feature_checks?: ProposedScenario[] };
   /** FR131: on every proposal offered while the untestable send-back is open: a short plain-words note and why. */
   untestable_note?: { note: string; reasons: string[] };
+  /** FR139: on every proposal offered after the job had a check removed as impossible to test: a short plain-words note and each removed scenario with the reviewer's reason. */
+  removed_checks_note?: { note: string; removed: Array<{ scenario: string; reason: string }> };
 }
 
 /** FR67: a mislabel sign the red gate showed on two red-gate runs in a row. */
@@ -310,6 +312,12 @@ export interface Job {
    * that verdict); `feature_checks` are the job's feature checks at that moment (the version before the rewrite).
    */
   untestable_review_sent_back?: { at: string; reasons: string[]; feature_checks: ProposedScenario[] };
+  /**
+   * FR139: each job-written scenario code removed from a proposal because the scenario review failed it with `untestable: true`
+   * (or because a rewrite brought a removed scenario back): its name, the reviewer's reason and the review number. Per job; the
+   * removals stay in force for every later review of the job.
+   */
+  removed_checks?: Array<{ scenario: string; reason: string; review: number }>;
   /** FR105: on a feature job made with the rewrite on: the plan's request (`request` is the rewritten one, or the same on fallback). */
   planned_request?: string;
   /** FR105: whether the feature model rewrote the planned request or the planned request was used. */

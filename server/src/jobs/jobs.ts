@@ -287,6 +287,27 @@ function sendBacksUsed(job: Job): number {
   return mislabelSendBacks(job).length + (job.locked_check_send_backs?.length ?? 0);
 }
 
+/** FR139: the plain-words note an owner sees on every proposal offered after a check was removed as impossible to test. */
+const REMOVED_CHECKS_NOTE = "These checks were left out because the reviewer found that no test could prove them:";
+
+/** FR139: the job's removed checks, one entry per scenario (the first reason kept). Pure. */
+function removedChecksOf(job: Job): Array<{ scenario: string; reason: string }> {
+  const seen = new Map<string, string>();
+  for (const r of job.removed_checks ?? []) if (!seen.has(r.scenario)) seen.set(r.scenario, r.reason);
+  return [...seen].map(([scenario, reason]) => ({ scenario, reason }));
+}
+
+/** FR139: the note carried by a proposal offered after a removal. Pure. */
+function removedNote(job: Job): NonNullable<JobProposal["removed_checks_note"]> {
+  const removed = removedChecksOf(job);
+  return { note: `${REMOVED_CHECKS_NOTE}\n${removed.map((r) => `- ${r.scenario}: ${r.reason}`).join("\n")}`, removed };
+}
+
+/** FR139: `proposal` without the scenarios named in `names`. */
+function withoutScenarios(proposal: Proposal, names: ReadonlySet<string>): Proposal {
+  return { ...proposal, scenarios: proposal.scenarios.filter((s) => !names.has(s.name)) };
+}
+
 /** FR131: the plain-words note an owner sees on a proposal offered while the untestable send-back is open. */
 const UNTESTABLE_NOTE = "These checks were sent back and rewritten because tests could not be written for them.";
 
@@ -3559,26 +3580,71 @@ export class JobService {
         job.updated_at = at;
         if (this.setupLimitPassed(job, SETUP_STAGE.proposal)) return;
         if (proposal) {
-          const plainText = renderPlainText(proposal, keyedLibrary);
+          // FR139: a scenario removed earlier as impossible to test is removed again by code if a rewrite brings it back (same name), so it is never reviewed or offered.
+          const removedBefore = new Map(removedChecksOf(job).map((r) => [r.scenario, r.reason]));
+          const featureCheckNames = new Set((job.feature_checks ?? []).map((c) => c.name));
+          const cameBack = proposal.scenarios.filter((s) => removedBefore.has(s.name) && !featureCheckNames.has(s.name));
+          if (cameBack.length > 0) {
+            proposal = withoutScenarios(proposal, new Set(cameBack.map((s) => s.name)));
+            job.removed_checks ??= [];
+            for (const s of cameBack) {
+              job.removed_checks.push({ scenario: s.name, reason: removedBefore.get(s.name)!, review: reviews + 1 });
+              job.events.push({ at, kind: "checks_removed_untestable", detail: `"${s.name}" came back in a rewrite and was removed again: ${removedBefore.get(s.name)}` });
+            }
+            if (proposal.scenarios.length === 0) {
+              this.stuckAllRemoved(job, at);
+              return;
+            }
+          }
+          let plainText = renderPlainText(proposal, keyedLibrary);
           let objection: JobProposal["review_objection"];
           if (this.models.scenarioReview !== false) {
             this.save(job);
             reviews++;
             const verdict = await this.reviewScenarios(id, language, library, plainText.text, reviews);
             if (verdict === null) return;
-            if (!verdict.passed) {
+            let failedReasons = verdict.passed ? [] : verdict.reasons;
+            let failed = !verdict.passed;
+            if (failed) {
+              // FR139: a reason marked untestable that names one of the job's own scenarios (not a feature check put in by code) removes that scenario at once.
+              const ownNames = new Set(proposal.scenarios.map((s) => s.name).filter((n) => !featureCheckNames.has(n)));
+              const removing = new Map<string, string>();
+              for (const r of verdict.reasons) if (r.untestable === true && ownNames.has(r.scenario) && !removing.has(r.scenario)) removing.set(r.scenario, r.reason);
+              if (removing.size > 0) {
+                const fresh = this.store.load(id);
+                if (!fresh || fresh.state === "thrown_away") return;
+                Object.assign(job, fresh);
+                const removedAt = now();
+                proposal = withoutScenarios(proposal, new Set(removing.keys()));
+                job.removed_checks ??= [];
+                for (const [scenario, reason] of removing) {
+                  job.removed_checks.push({ scenario, reason, review: reviews });
+                  job.events.push({ at: removedAt, kind: "checks_removed_untestable", detail: `"${scenario}" was removed because the reviewer found no test could prove it: ${reason}` });
+                }
+                job.updated_at = removedAt;
+                if (proposal.scenarios.length === 0) {
+                  this.stuckAllRemoved(job, removedAt);
+                  return;
+                }
+                plainText = renderPlainText(proposal, keyedLibrary);
+                failedReasons = verdict.reasons.filter((r) => !removing.has(r.scenario));
+                failed = failedReasons.length > 0; // every reason named a removed scenario: the rest passes this review
+                this.save(job);
+              }
+            }
+            if (failed) {
               // FR130: a put-in feature check the review fails for the provable-check rule cannot be rewritten by the proposer in this loop;
               // it goes straight to FR131's send-back (the feature checks rewritable), and the rewrite gets the full review rewrites.
               const checkNames = new Set((job.feature_checks ?? []).map((c) => c.name));
               if (
                 job.feature && job.feature_checks?.length && !openUntestableSendBack(job) && !usedUntestableSendBack(job) &&
-                verdict.reasons.some((r) => r.untestable === true && checkNames.has(r.scenario))
+                failedReasons.some((r) => r.untestable === true && checkNames.has(r.scenario))
               ) {
                 const fresh = this.store.load(id);
                 if (!fresh || fresh.state === "thrown_away") return;
                 Object.assign(job, fresh);
                 const sentAt = now();
-                const reasons = verdict.reasons.map((r) => `${r.scenario}: ${r.reason}`);
+                const reasons = failedReasons.map((r) => `${r.scenario}: ${r.reason}`);
                 job.untestable_review_sent_back = { at: sentAt, reasons, feature_checks: structuredClone(job.feature_checks!) };
                 job.events.push({ at: sentAt, kind: "checks_sent_back_untestable", detail: `The feature checks were sent back to be rewritten because the reviewer found a test could not prove them: ${reasons.join("; ")}` });
                 job.updated_at = sentAt;
@@ -3593,17 +3659,20 @@ export class JobService {
               }
               if (round < MAX_REVIEW_REWRITES) {
                 // Back to the proposer with the reasons; this is not an owner rejection and is not kept in job.proposals.
-                reviewReasons = verdict.reasons;
-                reviewNote = verdict.reasons.map((r) => `- ${r.scenario}: ${r.reason}`).join("\n");
+                reviewReasons = failedReasons;
+                reviewNote = failedReasons.map((r) => `- ${r.scenario}: ${r.reason}`).join("\n");
+                // FR139: the removed scenarios are listed with the line that they must not be written again.
+                const removedList = removedChecksOf(job);
+                const removedText = removedList.length === 0 ? "" : `\n\nThese scenarios were removed because no test could prove them. They must not be written again:\n${removedList.map((r) => `- ${r.scenario}: ${r.reason}`).join("\n")}`;
                 rejectedAttempt = {
                   reply: lastOutput,
-                  reason: `A reviewer read your proposal and sent it back. Fix every point and answer again:\n${reviewNote}`,
+                  reason: `A reviewer read your proposal and sent it back. Fix every point and answer again:\n${reviewNote}${removedText}`,
                 };
                 roundRejections = []; // M51zzp: the next proposal round starts fresh
                 rewrite = true;
                 continue;
               }
-              objection = { reasons: verdict.reasons };
+              objection = { reasons: failedReasons };
             }
             // Carry on with the job as saved by the review (its model calls and events).
             const fresh = this.store.load(id);
@@ -3621,6 +3690,7 @@ export class JobService {
             plain_text: plainText,
             decision: null,
             ...(objection ? { review_objection: objection } : {}),
+            ...(removedChecksOf(job).length > 0 ? { removed_checks_note: removedNote(job) } : {}),
             ...(openUntestableSendBack(job) ? { untestable_note: { note: UNTESTABLE_NOTE, reasons: openUntestableSendBack(job)!.reasons } } : {}),
             ...(sentBack
               ? {
@@ -3653,6 +3723,16 @@ export class JobService {
       }
       if (!rewrite) return;
     }
+  }
+
+  /** FR139 (5): every scenario of the proposal was removed as impossible to test: the job is stuck, with a plain reason naming them. */
+  private stuckAllRemoved(job: Job, at: string): void {
+    const names = removedChecksOf(job).map((r) => `"${r.scenario}"`).join(", ");
+    this.pauseSetupClock(job); // FR87: setup ends here
+    markStuck(job, at, `Every check the model proposed was judged impossible to test: ${names}. Nothing is left to prove.`);
+    job.waiting_for = null;
+    job.updated_at = at;
+    this.save(job);
   }
 
   /**

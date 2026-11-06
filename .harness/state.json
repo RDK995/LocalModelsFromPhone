@@ -48227,25 +48227,33 @@
         {
           "id": "M63zn-AC1",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "M63zn-T1: server/src/http/impossibleChecksRemoved.test.ts (verifier log .harness/evidence/M63zn-T1-verifier.log, 44 pass 0 fail)"
+          ],
           "text": "Tests with a stubbed proposer and reviewer show a review marking a job-written scenario untestable plus another reason removes that scenario and sends the rest back with the other reason only and the do-not-write-again line, and a rewrite bringing it back (same name) has it removed again (AC136, FR139 (1))."
         },
         {
           "id": "M63zn-AC2",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "M63zn-T1: server/src/http/impossibleChecksRemoved.test.ts (verifier log .harness/evidence/M63zn-T1-verifier.log, 44 pass 0 fail)"
+          ],
           "text": "Tests with a stubbed proposer and reviewer show a review whose only reasons name removed scenarios offers the proposal at once with no objection; the offered proposal's checks leave out the removed scenario and keep the others and any feature checks; and the plain-words note lists each removed scenario and reason (AC136, FR139 (2), (3))."
         },
         {
           "id": "M63zn-AC3",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "M63zn-T1: server/src/http/impossibleChecksRemoved.test.ts (verifier log .harness/evidence/M63zn-T1-verifier.log, 44 pass 0 fail)"
+          ],
           "text": "Tests show a feature check flagged untestable is not removed: it goes to FR131's send-back, or is offered with the objection when that send-back is used (AC136, FR139 (4))."
         },
         {
           "id": "M63zn-AC4",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "M63zn-T1: server/src/http/impossibleChecksRemoved.test.ts (verifier log .harness/evidence/M63zn-T1-verifier.log, 44 pass 0 fail)"
+          ],
           "text": "Tests show removal of every scenario makes the job *stuck* with the plain reason naming them, and the job record keeps each removal (scenario, reason, review number) (AC136, FR139 (5))."
         },
         {
@@ -48255,14 +48263,51 @@
           "text": "Through the server's HTTP routes with a stubbed model, a job's proposal fetched as the phone fetches it leaves out a removed scenario and carries the note, for a job's first proposal, after an owner rejection, an FR131 rewrite and a re-plan's job; server typecheck and the milestone's focused tests pass with counts recorded (AC136, FR139)."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63zn-T1",
+          "title": "FR139 core rule: remove job-written untestable scenarios at once; removed_checks record; removed_checks_note; stuck when emptied; four owner-OK'd tests updated",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "ordinary change to the scenario-review branch of proposeScenarios with a clear test oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63zn-T1-verifier.log",
+              "counts": "typecheck exit 0; 44 pass 0 fail, 6 files"
+            }
+          ]
+        },
+        {
+          "id": "M63zn-T2",
+          "title": "AC5 route-level tests: phone's fetch leaves out removed scenario and carries the note on first proposal, after owner rejection, FR131 rewrite, re-plan job",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new route-level tests across four proposal paths; needs reading of several flows"
+          },
+          "attempts": [],
+          "status": "NOT_STARTED",
+          "packet": ".harness/tasks/M63zn-T2.md"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
       "follow_ups": [
         "After M63zn, M63zo restarts the test server on the new code and re-runs e2e-front-end-screen as Round 1 (FR137 step 5, AC136 rest).",
         "BLOCKED 2026-11-06: owner OK needed to update four tests pinning the replaced behaviour (scenarioReviewProvableRule.test.ts l.109, l.128; featureCheckReviewSendBack.test.ts l.223, l.246); class-level OK offered.",
-        "Owner answer 2026-11-06 (main session, verbatim): \"Update all four (Recommended)\". Class-level OK for scenarioReviewProvableRule.test.ts:109, scenarioReviewProvableRule.test.ts:128, featureCheckReviewSendBack.test.ts:223, featureCheckReviewSendBack.test.ts:246 - only assertions about the replaced behaviour may change, setup stays the same; no other existing test edited without its own OK; new tests added freely. Block cleared; IN_PROGRESS."
+        "Owner answer 2026-11-06 (main session, verbatim): \"Update all four (Recommended)\". Class-level OK for scenarioReviewProvableRule.test.ts:109, scenarioReviewProvableRule.test.ts:128, featureCheckReviewSendBack.test.ts:223, featureCheckReviewSendBack.test.ts:246 - only assertions about the replaced behaviour may change, setup stays the same; no other existing test edited without its own OK; new tests added freely. Block cleared; IN_PROGRESS.",
+        "For review (T1 judgement): in the four owner-OK'd tests the wait helper was switched from waiting-for-proposal to waiting-for-stuck where the job no longer offers a proposal, and featureCheckReviewSendBack l.246 dropped its trailing cancel-of-a-waiting-job status assertion (the job is now stuck, never waiting); comments added; test names kept (scenarioReviewProvableRule l.128's name no longer matches its assertions). Judged within the class-level OK (all tied to the replaced outcome); reviewer to confirm.",
+        "For review (T1 worker notes): when one verdict flags both a feature check and a job-written scenario, untestable_review_sent_back.reasons records only the reasons left after removal (FR130 text says the verdict's reasons; FR139 (1) says other reasons only) - pinned by the AC3 test; a re-removal of a returned scenario is numbered reviews+1 (the review it would have gone to); a rewritten feature check sharing a removed own scenario's name would be removed (edge case). Phone display of removed_checks_note is a follow-up (C1/C2 seam)."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF",
@@ -48273,7 +48318,8 @@
       "planning_notes": [
         "Split at planning from AC136 (signals IMPLEMENTATION_PLUS_LIVE_PROOF, MULTIPLE_OUTCOMES): M63zn builds FR139, M63zo is the live Round 1 re-run. 5 criteria; shape OK (AC5 through the server's HTTP routes).",
         "2026-11-06 phase 1: 5 criteria (run it); shape OK (AC5 HTTP routes); signals none. M63zl archived (3275 -> 3222 lines). BLOCKED before routing: four existing tests pin the replaced behaviour - scenarioReviewProvableRule.test.ts l.109 and l.128, featureCheckReviewSendBack.test.ts l.223 and l.246; owner OK needed (class-level OK offered). Contract in milestones.md Follow-ups.",
-        "2026-11-06 phase 2: block cleared by owner answer \"Update all four (Recommended)\"; IN_PROGRESS."
+        "2026-11-06 phase 2: block cleared by owner answer \"Update all four (Recommended)\"; IN_PROGRESS.",
+        "2026-11-06 phase 2 task plan: T1 Mid (core rule + AC1-AC4 tests + four owner-OK'd test updates), T2 Mid (AC5 route tests over four paths). Archiving: every settled milestone except M63zm (most recently settled) is already archived; remaining sections M63zm/M63zn/M63zo/M64 cannot be archived, so milestones.md stays ~3230 lines."
       ]
     },
     "M63zo": {

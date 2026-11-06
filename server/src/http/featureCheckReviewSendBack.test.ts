@@ -223,10 +223,12 @@ describe("M63zf: a put-in feature check the scenario review fails for the provab
   it("M63zf-AC3 control: an untestable reason naming only the model's own scenario goes through the normal review loop", async () => {
     const { featureId, jobId } = await featureJob([failFor("Plain hello"), proposalOf(OWN), pass], false);
     const offered = await waitProposals(jobId, 1);
+    // FR139: the model's own scenario is removed at once and the rest (the feature check) is offered with the note: no rewrite, no send-back.
     const proposals = requests.filter(isProposalRequest);
-    expect(proposals).toHaveLength(2);
-    expect(textOf(proposals[1])).toContain(SENT_BACK);
-    expect(textOf(proposals[1])).not.toContain("For this rewrite only");
+    expect(proposals).toHaveLength(1);
+    expect(offered.proposals[0].proposal.scenarios.map((s: any) => s.name)).toEqual(["Shout at Ann"]);
+    expect(offered.proposals[0].review_objection).toBeUndefined();
+    expect(offered.proposals[0].removed_checks_note.removed).toEqual([{ scenario: "Plain hello", reason: REASON }]);
     expect(offered.untestable_review_sent_back).toBeUndefined();
     expect(offered.proposals[0].untestable_note).toBeUndefined();
     expect(offered.events.some((e: any) => e.kind === "checks_sent_back_untestable")).toBe(false);
@@ -249,11 +251,11 @@ describe("M63zf: a put-in feature check the scenario review fails for the provab
     replies = [NO_QUESTIONS, proposalOf(OWN), failFor("Plain hello"), proposalOf(OWN), pass];
     const res = await post("/v1/jobs", { project: "demo", request: "shout at people" });
     const id = ((await res.json()) as any).id as string;
-    const offered = await waitProposals(id, 1);
-    const proposals = requests.filter(isProposalRequest);
-    expect(proposals).toHaveLength(2);
-    expect(textOf(proposals[1])).toContain(SENT_BACK);
-    expect(offered.untestable_review_sent_back).toBeUndefined();
-    expect((await post(`/v1/jobs/${id}/cancel`)).status).toBe(200);
+    // FR139: the only scenario is removed at once, so nothing is left: the job is stuck with the plain reason, no rewrite.
+    const stuck = await waitFor(`/v1/jobs/${id}`, (j) => j.state === "stuck", "stuck");
+    expect(requests.filter(isProposalRequest)).toHaveLength(1);
+    expect(stuck.stuck.reason).toContain("impossible to test");
+    expect(stuck.stuck.reason).toContain("Plain hello");
+    expect(stuck.untestable_review_sent_back).toBeUndefined();
   }, 480000);
 });
