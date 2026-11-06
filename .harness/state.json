@@ -48218,7 +48218,7 @@
         "FR139"
       ],
       "traces": "FR139, AC136, FR66, FR78, FR125, FR130, FR131, FR137",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "63d9cd9cfe53011011e7e0a78cda08b90475137d on m63zn-drop-impossible-checks",
@@ -48259,7 +48259,9 @@
         {
           "id": "M63zn-AC5",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "M63zn-T2: server/src/http/impossibleChecksRemovedRoutes.test.ts paths 1-4 via GET /v1/jobs/{id} (phone getJob, mobile/src/api/client.ts:519) (verifier log .harness/evidence/M63zn-T2-verifier.log, typecheck exit 0, 11 pass 0 fail)"
+          ],
           "text": "Through the server's HTTP routes with a stubbed model, a job's proposal fetched as the phone fetches it leaves out a removed scenario and carries the note, for a job's first proposal, after an owner rejection, an FR131 rewrite and a re-plan's job; server typecheck and the milestone's focused tests pass with counts recorded (AC136, FR139)."
         }
       ],
@@ -48294,20 +48296,37 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "new route-level tests across four proposal paths; needs reading of several flows"
           },
-          "attempts": [],
-          "status": "NOT_STARTED",
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63zn-T2-verifier.log",
+              "counts": "typecheck exit 0; 11 pass 0 fail, 117 expect() calls, 2 files",
+              "commit": "8fe6b99a784817a5de83d6c4f0ae27464e9d462e"
+            }
+          ],
           "packet": ".harness/tasks/M63zn-T2.md"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun run typecheck && bun test src/http/impossibleChecksRemoved.test.ts src/http/impossibleChecksRemovedRoutes.test.ts src/http/scenarioReviewProvableRule.test.ts src/http/featureCheckReviewSendBack.test.ts src/http/jobsScenarioReview.test.ts src/http/jobsUntestableSendBack.test.ts src/http/featureRetryKeepsChecks.test.ts",
+          "scope": "focused (owner 2026-10-18: no full suite per milestone); 7 files, one foreground bun invocation",
+          "recorded": "T1 verifier: typecheck exit 0, 6 files 44 pass 0 fail (.harness/evidence/M63zn-T1-verifier.log); T2 verifier: typecheck exit 0, 2 files 11 pass 0 fail, 117 expect() (.harness/evidence/M63zn-T2-verifier.log); the 7-file command is for the reviewer to run once"
+        }
+      ],
       "follow_ups": [
         "After M63zn, M63zo restarts the test server on the new code and re-runs e2e-front-end-screen as Round 1 (FR137 step 5, AC136 rest).",
         "BLOCKED 2026-11-06: owner OK needed to update four tests pinning the replaced behaviour (scenarioReviewProvableRule.test.ts l.109, l.128; featureCheckReviewSendBack.test.ts l.223, l.246); class-level OK offered.",
         "Owner answer 2026-11-06 (main session, verbatim): \"Update all four (Recommended)\". Class-level OK for scenarioReviewProvableRule.test.ts:109, scenarioReviewProvableRule.test.ts:128, featureCheckReviewSendBack.test.ts:223, featureCheckReviewSendBack.test.ts:246 - only assertions about the replaced behaviour may change, setup stays the same; no other existing test edited without its own OK; new tests added freely. Block cleared; IN_PROGRESS.",
         "For review (T1 judgement): in the four owner-OK'd tests the wait helper was switched from waiting-for-proposal to waiting-for-stuck where the job no longer offers a proposal, and featureCheckReviewSendBack l.246 dropped its trailing cancel-of-a-waiting-job status assertion (the job is now stuck, never waiting); comments added; test names kept (scenarioReviewProvableRule l.128's name no longer matches its assertions). Judged within the class-level OK (all tied to the replaced outcome); reviewer to confirm.",
-        "For review (T1 worker notes): when one verdict flags both a feature check and a job-written scenario, untestable_review_sent_back.reasons records only the reasons left after removal (FR130 text says the verdict's reasons; FR139 (1) says other reasons only) - pinned by the AC3 test; a re-removal of a returned scenario is numbered reviews+1 (the review it would have gone to); a rewritten feature check sharing a removed own scenario's name would be removed (edge case). Phone display of removed_checks_note is a follow-up (C1/C2 seam)."
+        "For review (T1 worker notes): when one verdict flags both a feature check and a job-written scenario, untestable_review_sent_back.reasons records only the reasons left after removal (FR130 text says the verdict's reasons; FR139 (1) says other reasons only) - pinned by the AC3 test; a re-removal of a returned scenario is numbered reviews+1 (the review it would have gone to); a rewritten feature check sharing a removed own scenario's name would be removed (edge case). Phone display of removed_checks_note is a follow-up (C1/C2 seam).",
+        "For review (T2 verifier notes): path 3's absence check for 'Plain hello' is trivially true (it was only in the sent-back proposal), its removal and note are still asserted; the phone's fetch is getJob GET /v1/jobs/{id} from the job detail screen (mobile/src/app/job/[id].tsx), not jobsScreen.ts as the packet said; the list route GET /v1/jobs was not tested."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF",
@@ -48319,7 +48338,8 @@
         "Split at planning from AC136 (signals IMPLEMENTATION_PLUS_LIVE_PROOF, MULTIPLE_OUTCOMES): M63zn builds FR139, M63zo is the live Round 1 re-run. 5 criteria; shape OK (AC5 through the server's HTTP routes).",
         "2026-11-06 phase 1: 5 criteria (run it); shape OK (AC5 HTTP routes); signals none. M63zl archived (3275 -> 3222 lines). BLOCKED before routing: four existing tests pin the replaced behaviour - scenarioReviewProvableRule.test.ts l.109 and l.128, featureCheckReviewSendBack.test.ts l.223 and l.246; owner OK needed (class-level OK offered). Contract in milestones.md Follow-ups.",
         "2026-11-06 phase 2: block cleared by owner answer \"Update all four (Recommended)\"; IN_PROGRESS.",
-        "2026-11-06 phase 2 task plan: T1 Mid (core rule + AC1-AC4 tests + four owner-OK'd test updates), T2 Mid (AC5 route tests over four paths). Archiving: every settled milestone except M63zm (most recently settled) is already archived; remaining sections M63zm/M63zn/M63zo/M64 cannot be archived, so milestones.md stays ~3230 lines."
+        "2026-11-06 phase 2 task plan: T1 Mid (core rule + AC1-AC4 tests + four owner-OK'd test updates), T2 Mid (AC5 route tests over four paths). Archiving: every settled milestone except M63zm (most recently settled) is already archived; remaining sections M63zm/M63zn/M63zo/M64 cannot be archived, so milestones.md stays ~3230 lines.",
+        "2026-11-06 phase 2 continuation 1: T2 Mid attempt 3 PASS, verifier PASS, committed 8fe6b99a. Focused validation command recorded; status REVIEW."
       ]
     },
     "M63zo": {

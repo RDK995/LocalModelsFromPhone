@@ -2723,7 +2723,7 @@ C9, C4, C16, C7
 
 ## M63zn — A job-written check the scenario review calls impossible to test is removed at once, the rest is sent back or offered with a plain-words note, and a check-less job stops with a plain reason
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2753,10 +2753,12 @@ C16, C4, C7
 
 - Tasks:
   - T1 — FR139 core rule, AC1-AC4 tests, four owner-OK'd tests updated   Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS: `bun run typecheck && bun test` impossibleChecksRemoved, scenarioReviewProvableRule, featureCheckReviewSendBack, jobsScenarioReview, jobsUntestableSendBack, featureRetryKeepsChecks -> exit 0, 44 pass 0 fail, 6 files (.harness/evidence/M63zn-T1-verifier.log). AC1 impossibleChecksRemoved.test.ts l.190; AC2 l.220, l.237; AC3 l.258; AC4 l.248.
-  - T2 — AC5 route tests over four proposal paths   Mid (sonnet, ORDINARY_IMPLEMENTATION), not started; packet .harness/tasks/M63zn-T2.md.
+  - T2 — AC5 route tests over four proposal paths   Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS: `bun run typecheck && bun test src/http/impossibleChecksRemovedRoutes.test.ts src/http/impossibleChecksRemoved.test.ts` -> exit 0, 11 pass 0 fail, 117 expect(), 2 files (.harness/evidence/M63zn-T2-verifier.log); commit 8fe6b99a. AC5: impossibleChecksRemovedRoutes.test.ts "path 1" (first proposal), "path 2" (after owner rejection, POST /v1/jobs/{id}/reject), "path 3" (FR131 rewrite), "path 4" (re-plan's job), each fetched by GET /v1/jobs/{id} as the phone's getJob does (mobile/src/api/client.ts:519); no jobs.ts change needed.
 - Owner-OK'd test changes (T1): scenarioReviewProvableRule l.109, l.128 and featureCheckReviewSendBack l.246 now expect stuck with the plain reason and the removal record; featureCheckReviewSendBack l.223 expects the rest offered at once with `removed_checks_note`, no objection, no send-back. Beyond assertion lines, the wait helper moved from waiting-for-proposal to waiting-for-stuck and l.246's trailing cancel-of-a-waiting-job assertion was dropped (the job is never waiting now); judged within the class-level OK, flagged for review.
 
 ### Validation
+
+- Milestone focused command (reviewer runs once, one foreground invocation, 7 files): `cd server && bun run typecheck && bun test src/http/impossibleChecksRemoved.test.ts src/http/impossibleChecksRemovedRoutes.test.ts src/http/scenarioReviewProvableRule.test.ts src/http/featureCheckReviewSendBack.test.ts src/http/jobsScenarioReview.test.ts src/http/jobsUntestableSendBack.test.ts src/http/featureRetryKeepsChecks.test.ts`. Recorded counts: T1 verifier typecheck exit 0, 6 files 44 pass 0 fail; T2 verifier typecheck exit 0, 2 files 11 pass 0 fail. Full suite not run (owner 2026-10-18).
 
 ### Review
 
@@ -2766,6 +2768,7 @@ C16, C4, C7
 
 ### Follow-ups
 
+- For review (T2 verifier notes): path 3's absence check for 'Plain hello' is trivially true (it was only in the sent-back proposal), its removal and note are still asserted; the phone's fetch is getJob GET /v1/jobs/{id} from the job detail screen (mobile/src/app/job/[id].tsx), not jobsScreen.ts as the packet said; the list route GET /v1/jobs was not tested.
 - Planning 2026-11-06 (implementation phase 1): size 5 criteria (run it); shape OK (AC5 through the server's HTTP routes); signals none. M63zl's detail archived to `.harness/archive/M63zl.md` (milestones.md 3275 -> 3222 lines; archive 64 lines; 65-line section replaced by 12-line stub). Recon: the rule goes in `proposeScenarios` in server/src/jobs/jobs.ts (review branch at about lines 3563-3607, after the FR130 feature-check branch); job record shape in server/src/jobs/jobStore.ts (JobProposal.review_objection l.103, untestable_note l.119); the phone today shows `review_objection` (mobile/src/ui/jobsScreen.ts:279 reviewObjection) and `sent_back`, not `untestable_note`.
 - BLOCKED 2026-11-06 before any task was routed (Human Escalation Contract):
   Problem: four existing tests pin the behaviour FR139 replaces (a job-written scenario the scenario review flags untestable is sent back for rewrites and finally offered with the objection). The milestone says such a test may change only with the owner's OK. Nothing has been built; no task routed.
