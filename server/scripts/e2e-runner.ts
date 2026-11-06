@@ -6,7 +6,13 @@
  * Usage (from server/):
  *   bun run scripts/e2e-runner.ts --base-url <url> (--token <t> | --token-file <path>) --feature <feature.json>
  *     [--poll-ms <n>] [--max-ms <n>] [--stall-ms <n>] [--request-log <path>] [--out-dir <folder>]
- * Every run writes its run folder (FR136): report.md, feature.json, jobs/<id>.json, requests.jsonl and git-log.txt, by default
+ *     [--real-url <url> --real-token-file <path> [--real-poll-ms <n>]]
+ * --real-url names the owner's real server for the read-only busy check (FR136): the loop's routine passes http://127.0.0.1:7789 and
+ * ~/.phone-models/token. The runner then sends that server GET requests only (/v1/jobs and /v1/features), waits while it has a job or
+ * feature step running, starts once it is idle and keeps looking during the run (every --real-poll-ms, default 30000); the report says
+ * whether it became busy. The token is read from the file and never written. Without --real-url nothing is sent but to --base-url.
+ * Every run writes its run folder (FR136): report.md, feature.json, jobs/<id>.json, requests.jsonl, git-log.txt, runner.log and
+ * real-server.jsonl (the requests to the real server), by default
  * under <repo root>/.harness/evidence/e2e/<run id>/; --out-dir names the folder to write into instead.
  * The feature file: {"name": "...", "language": "typescript", "request": "...", "answer": "optional short answer"}.
  * Prints one result line; exit 0 on pass, 1 on fail. --request-log writes every request made (method, path, status) as JSON.
@@ -49,6 +55,10 @@ export interface RunnerOptions {
   stallMs?: number;
   /** The run folder to write (FR136); default is defaultRunDir(repo root). */
   outDir?: string;
+  /** FR136: the owner's real server, for the read-only busy check (GET only). Absent: nothing is sent to it. */
+  realServer?: { baseUrl: string; token: string };
+  /** Milliseconds between looks at the real server, while waiting and during the run; default 30000. */
+  realPollMs?: number;
 }
 
 export interface RunResult {
@@ -81,6 +91,7 @@ const NO_PREFERENCE = "No preference";
 const DEFAULT_POLL_MS = 2000;
 const DEFAULT_MAX_MS = 3 * 60 * 60 * 1000;
 const DEFAULT_STALL_MS = 45 * 60 * 1000;
+const DEFAULT_REAL_POLL_MS = 30000;
 /** Job states in which a job has stopped for good without being approved. */
 const BAD_JOB_STATES = new Set(["paused", "stuck", "stopped", "interrupted", "not_agreed", "thrown_away"]);
 /** Feature states in which the feature has stopped without being done. */
@@ -96,6 +107,17 @@ export function failureFor(kind: "feature" | "job", record: any): string | undef
   if (!(kind === "feature" ? BAD_FEATURE_STATES : BAD_JOB_STATES).has(state)) return undefined;
   const said: string | undefined = kind === "feature" ? record.pause_reason : record.stuck?.reason;
   return `${kind === "feature" ? "the feature" : `job ${record.id}`} became ${state.replace(/_/g, " ")}${said ? `: ${said}` : ""}`;
+}
+
+/**
+ * FR136: whether the owner's real server is busy, from its job list and feature list. A job running or clarifying and a feature asking
+ * or planning mean the model is working; every other state is idle. Returns a short plain description, or undefined when idle.
+ */
+export function realServerBusy(jobs: Array<{ id: string; state: string }>, features: Array<{ id: string; state: string }>): string | undefined {
+  const job = jobs.find((j) => j.state === "running" || j.state === "clarifying");
+  if (job) return `job ${job.id} is ${job.state}`;
+  const feature = features.find((f) => f.state === "asking" || f.state === "planning");
+  return feature ? `feature ${feature.id} is ${feature.state}` : undefined;
 }
 
 class RunFailed extends Error {}
@@ -134,6 +156,13 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
   let lastChangeAt = Date.now();
   /** The job a failure was about, for the report. */
   let failedJob: string | undefined;
+  /** FR136: the plain-words log, the requests sent to the real server, and what the report says about it. */
+  const runnerLog: string[] = [];
+  const say = (text: string) => runnerLog.push(`${new Date().toISOString()} ${text}`);
+  const realLog: Array<{ method: string; path: string; status: number; at: string }> = [];
+  const realPollMs = opts.realPollMs ?? DEFAULT_REAL_POLL_MS;
+  let realStatus = opts.realServer ? "could not be checked before the run started" : "not checked";
+  let lastRealCheck = 0;
   const enter = (name: string) => {
     stages.push({ name: stageName, ms: Date.now() - stageStart });
     stageName = name;
@@ -178,6 +207,60 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
     return json;
   }
 
+  /** One look at the real server: GET only. Returns what makes it busy, or undefined when idle; throws RunFailed when it cannot be read. */
+  async function checkRealServer(): Promise<string | undefined> {
+    const real = opts.realServer!;
+    const get = async (path: string): Promise<any> => {
+      let status = 0;
+      try {
+        const res = await fetch(`${real.baseUrl.replace(/\/+$/, "")}${path}`, { method: "GET", headers: { authorization: `Bearer ${real.token}` } });
+        status = res.status;
+        if (!res.ok) throw new RunFailed(`the owner's real server answered ${res.status} to GET ${path}, so it cannot be told whether it is busy`);
+        return await res.json();
+      } catch (error) {
+        if (error instanceof RunFailed) throw error;
+        throw new RunFailed(`the owner's real server could not be reached (GET ${path}): ${error instanceof Error ? error.message : String(error)}`);
+      } finally {
+        realLog.push({ method: "GET", path, status, at: new Date().toISOString() });
+      }
+    };
+    const jobs = await get("/v1/jobs");
+    const features = await get("/v1/features");
+    lastRealCheck = Date.now();
+    return realServerBusy(jobs?.jobs ?? [], features?.features ?? []);
+  }
+
+  /** Before the run: wait, polling, until the real server is idle. An unreachable real server is never taken as idle. */
+  async function waitForRealServer(): Promise<void> {
+    let waited = false;
+    for (;;) {
+      const busy = await checkRealServer();
+      if (!busy) break;
+      waited = true;
+      say(`waiting: the owner's real server is busy (${busy})`);
+      if (Date.now() > deadline) throw new RunFailed(`the owner's real server stayed busy (${busy}) past the run's time ceiling`);
+      await pause(realPollMs);
+    }
+    say(waited ? "the owner's real server is idle; starting the run" : "the owner's real server is idle; starting the run (it was never busy)");
+    realStatus = "stayed idle during the run";
+  }
+
+  /** During the run, at most once per realPollMs: looks again (GET only) and notes the first time it was busy. A look that fails is logged only. */
+  async function watchRealServer(): Promise<void> {
+    if (!opts.realServer || Date.now() - lastRealCheck < realPollMs) return;
+    try {
+      const busy = await checkRealServer();
+      if (busy && !realStatus.startsWith("became busy")) {
+        const at = new Date().toISOString();
+        realStatus = `became busy during the run (${busy}, at ${at})`;
+        say(`the owner's real server became busy (${busy})`);
+      }
+    } catch (error) {
+      lastRealCheck = Date.now();
+      say(error instanceof Error ? error.message : String(error));
+    }
+  }
+
   const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
   /** What was already sent, so one poll never repeats a request the server has already taken. */
   const approvedProposals = new Set<string>();
@@ -186,6 +269,7 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
   let lastAnsweredRound = 0;
 
   async function run(): Promise<RunResult> {
+    if (opts.realServer) await waitForRealServer();
     const made = await call("POST", "/v1/projects", { name: opts.feature.name, language: opts.feature.language });
     const project: string = made.project.name;
     projectFolder = made.project.folder;
@@ -198,6 +282,7 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
     for (;;) {
       if (Date.now() > deadline) throw new RunFailed("the run took longer than its time ceiling");
       if (Date.now() - lastChangeAt > stallMs) throw new RunFailed(`nothing in the feature's or current job's record changed for ${describeDuration(stallMs)}`);
+      await watchRealServer();
       const feature = await call("GET", `/v1/features/${fid}`);
       const state: string = feature.state;
       lastState = state;
@@ -297,6 +382,7 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
   } catch (error) {
     const reason = error instanceof RunFailed ? error.message : `the runner could not reach the server: ${error instanceof Error ? error.message : String(error)}`;
     result = { pass: false, reason, featureId, requests };
+    say(`the run failed: ${reason}`);
   }
   // Pass or fail, the run folder is written (FR136); a problem writing it is told, never allowed to change the result.
   try {
@@ -320,6 +406,7 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
       `- Result: ${outcome.pass ? "PASS" : "FAIL"}`,
       `- Where it stopped: ${outcome.pass ? "it did not stop early; the feature reached done" : `${stageName === "jobs" ? "while the jobs were running" : `in the ${stageName} stage`}${failedJob ? `, at job ${failedJob}` : ""}, with the feature in state "${lastState}"`}`,
       `- The server's reason: ${outcome.pass ? "done" : outcome.reason}`,
+      `- The owner's real server: ${realStatus}`,
       `- Summary: ${outcome.reason}`,
       "",
       "## How long each stage took",
@@ -336,6 +423,8 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
     if (featureRecord !== undefined) writeFileSync(join(dir, "feature.json"), JSON.stringify(featureRecord, null, 2) + "\n");
     for (const [id, record] of jobRecords) writeFileSync(join(dir, "jobs", `${id}.json`), JSON.stringify(record, null, 2) + "\n");
     writeFileSync(join(dir, "requests.jsonl"), requests.map((r) => JSON.stringify(r)).join("\n") + (requests.length > 0 ? "\n" : ""));
+    writeFileSync(join(dir, "runner.log"), runnerLog.join("\n") + (runnerLog.length > 0 ? "\n" : ""));
+    if (opts.realServer) writeFileSync(join(dir, "real-server.jsonl"), realLog.map((r) => JSON.stringify(r)).join("\n") + (realLog.length > 0 ? "\n" : ""));
     writeFileSync(join(dir, "git-log.txt"), projectFolder ? gitOutput(["-C", projectFolder, "log"]) : "The project was not made, so there is no git log.\n");
   }
 }
@@ -360,7 +449,7 @@ function arg(name: string): string | undefined {
 }
 
 if (import.meta.main) {
-  const usage = "usage: e2e-runner.ts --base-url <url> (--token <t> | --token-file <path>) --feature <feature.json> [--poll-ms <n>] [--max-ms <n>] [--stall-ms <n>] [--request-log <path>] [--out-dir <folder>]";
+  const usage = "usage: e2e-runner.ts --base-url <url> (--token <t> | --token-file <path>) --feature <feature.json> [--poll-ms <n>] [--max-ms <n>] [--stall-ms <n>] [--request-log <path>] [--out-dir <folder>] [--real-url <url> --real-token-file <path> [--real-poll-ms <n>]]";
   let name = "?";
   try {
     const baseUrl = arg("--base-url");
@@ -368,6 +457,10 @@ if (import.meta.main) {
     const tokenFile = arg("--token-file");
     const token = arg("--token") ?? (tokenFile ? readFileSync(tokenFile, "utf8").trim() : undefined);
     if (!baseUrl || !featureFile || !token) throw new Error(usage);
+    const realUrl = arg("--real-url");
+    const realTokenFile = arg("--real-token-file");
+    if (realUrl && !realTokenFile) throw new Error(usage);
+    const realServer = realUrl && realTokenFile ? { baseUrl: realUrl, token: readFileSync(realTokenFile, "utf8").trim() } : undefined;
     const feature = JSON.parse(readFileSync(featureFile, "utf8")) as FeatureDefinition;
     name = feature.name;
     const result = await runFeature({
@@ -378,6 +471,8 @@ if (import.meta.main) {
       maxMs: arg("--max-ms") ? Number(arg("--max-ms")) : undefined,
       stallMs: arg("--stall-ms") ? Number(arg("--stall-ms")) : undefined,
       outDir: arg("--out-dir"),
+      realServer,
+      realPollMs: arg("--real-poll-ms") ? Number(arg("--real-poll-ms")) : undefined,
     });
     const log = arg("--request-log");
     if (log) writeFileSync(log, JSON.stringify(result.requests, null, 2) + "\n");
