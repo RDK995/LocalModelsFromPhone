@@ -2787,7 +2787,7 @@ C16, C4, C7
 
 ## M63zo — Fix loop Round 1: the test server runs M63zn's code and test feature (a) is re-run live with the real model, its evidence is filed, and it either passes or brings the owner a diagnosis and a proposed fix in plain words
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2810,7 +2810,11 @@ C9, C4, C16, C7
 
 ### Baseline
 
+07e7dd8e2d9ac0d38fd3556cbd10679966b983e2 on m63zo-round1-rerun-feature-a
+
 ### Evidence
+
+- Owner consent (2026-11-06, obtained by the implement session before any dispatch; covers this one run only). The owner was asked, in plain words, about M63zo's one live Round 1 re-run of test feature (a) with the real model: run detached for about an hour, the owner's chat slow meanwhile (shared Ollama), only the test server restarted on HEAD's code, the owner's real server not restarted and sent read-only requests only; a pass is recorded, a fail goes to a fresh diagnosing agent and the owner is brought the failure and proposed fix in plain words, nothing built before the owner answers. Owner's answer (selected option): "Yes, start it (Recommended)". This OK covers this one run only.
 
 ### Validation
 

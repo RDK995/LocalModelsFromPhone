@@ -48371,10 +48371,10 @@
       "architecture": "C9, C4, C16, C7",
       "requirements": [],
       "traces": "AC136, FR137, FR138, FR139, FR134, FR135, FR136",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "07e7dd8e2d9ac0d38fd3556cbd10679966b983e2 on m63zo-round1-rerun-feature-a",
       "as_built": null,
       "criteria": [
         {
@@ -48416,7 +48416,8 @@
       "plan": null,
       "planning_notes": [
         "Planned 2026-11-06 as the second part of AC136's split (see M63zn). 4 criteria; shape OK (live round over HTTP on the test server). Proof only, one signal, not split further."
-      ]
+      ],
+      "owner_consent": "2026-11-06: \"Yes, start it (Recommended)\" for the one detached live Round 1 re-run of e2e-front-end-screen (test server restart only; real server read-only, not restarted; fail -> fresh diagnosis -> owner asked, nothing built). This one run only."
     },
     "M64": {
       "id": "M64",
