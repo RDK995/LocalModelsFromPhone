@@ -1,0 +1,16 @@
+== commit: f46c61a6ca292ce9597233899aab9ae8802367ea
+== command: cd server && bun test scripts/e2e-round-log.test.ts
+bun test v1.4.0 (1381054db)
+
+ 6 pass
+ 0 fail
+ 49 expect() calls
+Ran 6 tests across 1 file. [52.00ms]
+== exit: 0
+== check: entry fenced block vs f46c61a6:.harness/e2e/routine.md
+base=      16 lines, work=      16 lines
+cmp exit 0: identical
+== check: --clean-rerun in server/scripts/e2e-dry-run.ts
+0
+== check: git diff --name-only (scoped to routine)
+.harness/e2e/routine.md
