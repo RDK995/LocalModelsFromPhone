@@ -48797,16 +48797,19 @@
       "architecture": "C9, C4, C16, C7",
       "requirements": [],
       "traces": "AC137, FR137, FR138, FR134, FR135, FR136",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "a61ef2ac7330947f79480e1396cf6323c5c88fe9 on m63zq-round2-live-rerun",
       "as_built": null,
       "criteria": [
         {
           "id": "M63zq-AC1",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            ".harness/evidence/M63zq/precheck-and-launch.md",
+            ".harness/evidence/M63zq-T1-verifier.log"
+          ],
           "text": "Before the round, with no runner running and the test server stopped, M63zp's move-aside command moves Run 1's leftovers of e2e-front-end-screen in the test server's data folder (projects.json entry and project folder, feature db893b7a, job 291c76df) to a dated folder that is kept; a read-only check then records the test server restarted on HEAD's code (including M63zp's change) and the real server's pid, start time and jobs, features and projects listings, and the real server's busy check is run as the routine says (AC137, FR137 step 5)."
         },
         {
@@ -48828,7 +48831,28 @@
           "text": "The real server was not restarted (pid and start time unchanged) and the runner's log shows it was sent GET requests only (AC137, FR134)."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63zq-T1",
+          "packet": ".harness/tasks/M63zq-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "live-environment operation (stop/move-aside/start, detached launch, read-only real-server snapshot)"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": "PASS",
+              ".log": ".harness/evidence/M63zq-T1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
@@ -48842,7 +48866,17 @@
         "Planned 2026-11-06 as the second part of AC137's split (see M63zp). 4 criteria; shape OK (live round over HTTP on the test server). Proof only, one signal, not split further. Replaces M63zo's live re-run (M63zo settled DEFERRED; its AC2 is carried here as M63zq-AC2, re-worded for Round 2 by AC137).",
         "Round numbering: Round 1 was M63zn's fix (Run 2 its re-run); M63zp's setup-only fix counts as a round (FR137 as amended), so Run 3 is Round 2. The loop stops for the owner after 5 rounds without the end condition."
       ],
-      "owner_consent": "2026-11-06: FR137 as amended, owner \"Fully on its own (Recommended)\" - each live run starts without asking; also the owner's answer to Run 2, \"Yes, do this fix (Recommended)\", OK'd one new hour-long detached run. Real server restart still needs the owner."
+      "owner_consent": "2026-11-06: FR137 as amended, owner \"Fully on its own (Recommended)\" - each live run starts without asking; also the owner's answer to Run 2, \"Yes, do this fix (Recommended)\", OK'd one new hour-long detached run. Real server restart still needs the owner.",
+      "live_run": {
+        "wrapper_pid": 75620,
+        "runner_pid": 75622,
+        "launched_utc": "2026-11-06T21:01:57Z",
+        "stdout": ".harness/evidence/e2e/stdout/e2e-front-end-screen-20261106T210157Z.txt",
+        "exit_file": ".harness/evidence/e2e/stdout/e2e-front-end-screen-20261106T210157Z.exit",
+        "test_server_pid": 75590,
+        "real_server_pid": 54255,
+        "real_server_start": "Thu 5 Nov 22:13:12 2026"
+      }
     },
     "M64": {
       "id": "M64",
