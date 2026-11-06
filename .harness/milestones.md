@@ -2651,60 +2651,7 @@ FR137 and FR138 (AC134), then the end-of-batch server checks (AC135 part). Signa
 
 Owns: FR137, FR138. Traces to: FR137, FR138, FR134, FR135, FR136, AC134, AC135, AC105.
 
-### Architecture
-
-C9
-
-### As-Built
-
-.harness/as-built/M63zl.md — RECORDED: 7 of 13 files attributed, 7 edges observed, 5 claim mismatches (C9 claimed but no file constituting C9 in the change set; four new e2e components NEW-e2e-runner, NEW-e2e-dry-run, NEW-e2e-round-log, NEW-e2e-stub-model not claimed).
-
-### Baseline
-
-1ff490f6d11e919b07f4df1ce85b8e8ba3aa542f on m63zl-loop-routine-dry-run
-
-### Evidence
-
-- M63zl-AC1: .harness/e2e/test-features.json (e2e-front-end-screen, e2e-word-count, e2e-list-screen; all typescript; (a) request verbatim FR138; answer "Keep it simple"); runner `--features <file> --name <name>` + exported featureFromFile (server/scripts/e2e-runner.ts); tests server/scripts/e2e-runner-features.test.ts:39, :59, :72, :79; verifier .harness/evidence/M63zl-T1-verifier.log PASS (12 pass, typecheck 0). By-name CLI proof is weak at :72 (prefix printed either way); the T3 dry run's PASS of feature 1 via --features/--name is the end-to-end proof.
-- M63zl-AC2: .harness/e2e/routine.md; verifier .harness/evidence/M63zl-T2-verifier.log PASS (steps 43/72/98/124/142, diagnosing agent 74-80, owner question 98-108, amendment 126-129, 5 rounds 32/101/168, round log 24 and 194-225, in turn 11/33-39, end condition 41/152-153, real server read-only 17-21/176-177, phone run 155-161).
-- Tasks: T0 archive M63zj detail (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 PASS, verifier .harness/evidence/M63zl-T0-verifier.log, d706d946. T1 features file + --features/--name (Mid/sonnet, ORDINARY_IMPLEMENTATION), attempt 3 PASS, 1a3a0ef2. T2 routine (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 FAIL (orchestrator: back-to-first-feature after fix contradicts FR138 in turn / FR137 re-run; M63zm example id), attempt 2 PASS (.harness/tasks/M63zl-T2-attempt-2.md), 9dd86c40.
-- M63zl-AC3: dry run .harness/evidence/e2e/dry-run/ (command `cd server && bun run scripts/e2e-dry-run.ts`, log .harness/evidence/M63zl-T4-dry-run.log, exit 0): run 2026-11-06T12-43-05-219Z-1pxz1n e2e-front-end-screen PASS; run 2026-11-06T12-43-11-873Z-cyc9ta e2e-word-count planted FAIL ("job ... became stuck: The model gave no usable scenario proposal in 3 attempts."); round log .harness/evidence/e2e/dry-run/round-log.md two entries in order; diagnosis by a fresh agent (dispatched by the orchestrator, given only that run folder + code it located) at <fail run>/diagnosis.md (cause: stub e2e-stub-model.ts:77 returns "{}"; fix: stop the plant, optionally show model's last reply in stuck reason); plain-words owner question recorded in run 2 via the helper CLI (.harness/evidence/M63zl-T6.log), answer and fix milestone "-", nothing built, owner not asked. Tests: server/scripts/e2e-dry-run.test.ts, e2e-round-log.test.ts (9 pass, tsc 0; verifier .harness/evidence/M63zl-T3-attempt4-verifier.log).
-- Tasks (continuation 1): T3 round-log helper + dry-run script (Mid/sonnet, ORDINARY_IMPLEMENTATION): attempt 3 INTERRUPTED at worker turn limit, continuation 1 PASS claimed, verifier FAIL (.harness/evidence/M63zl-T3-verifier.log: helper labels "Question 2"/"Answer 2" did not match routine; exit-1 path untested) -> Escalated Top/opus attempt 4 (.harness/tasks/M63zl-T3-attempt-4.md) PASS, verifier PASS, a1e1700b. T4 run dry run (Cheap/haiku, BOUNDED_LOW_RISK) attempt 1 PASS, orchestrator checked folders/reports/log on disk, 7cbd85bf. T5 fresh diagnosing agent (Mid/sonnet, ORDINARY_IMPLEMENTATION) attempt 3 PASS, orchestrator checked headings + Inputs read, a7eecd40. T6 record owner question (Cheap/haiku, BOUNDED_LOW_RISK) attempt 1 PASS, orchestrator checked round-log diff (2 lines, run 2 only), a7eecd40.
-- HANDOFF 2026-11-06 continuation 1 (turn budget). Remaining: T7 (packet .harness/tasks/M63zl-T7.md; Cheap/haiku, BOUNDED_LOW_RISK) attempt 1 returned CONTINUE (handoff .harness/tasks/M63zl-T7.md.handoff.md): typecheck exit 0 (.harness/evidence/M63zl-T7-typecheck.log); 260 *.test.ts files; group 0 (65 files) was auto-moved to background by the shell after 180 s (bun pid 98872), so its partial log .harness/evidence/M63zl-T7-group-0.log is NOT evidence. Next: a fresh T7 continuation worker must first confirm pid 98872 has exited (do not kill it unless still running long after), then rerun ALL groups as foreground commands each small enough to finish under ~150 s (the shell backgrounds anything past 180 s): ~20-25 files per group, ~11-13 groups; also check bun's test file patterns beyond *.test.ts. Then Validation and REVIEW.
-- HANDOFF 2026-11-06 continuation 3 (another agent's test run in the way). T7 state: typecheck exit 0 (.harness/evidence/M63zl-T7-typecheck.log). File lists .harness/evidence/M63zl-T7-groups/ (all-files.txt 260; group-0 24 files, group-1..14 16 each, group-15 12; union = all files, no duplicates, orchestrator sort/diff check; halves group-5a..15b split from 5..15, union checked). Done, 0 fail each: group-0 358 pass [217.65s], group-1 108 [15.33s], group-2 84 [99.87s], group-3 109 [157.65s], group-4 73 [211.58s] (.harness/evidence/M63zl-T7-group-<n>.log; logs end in bun's summary, no EXIT line; the run reported exit=0 on its own stdout). Not yet verifier-checked. Finding: the shell backgrounds ANY Bash call after 180 s whatever its `timeout` parameter, so 16-file groups (up to 212 s) do not fit one call. Blocker this continuation: a live agent from an earlier T7 attempt (not dispatched by this orchestrator; scratchpad lists groups/h<NN>) is still running groups itself, one Bash call per group, writing M63zl-T7-group-5.log (h04) at 13:02 and presumably going on through group-15. Two fresh workers (Mid/sonnet, CONTINUE each, handoff .harness/evidence/M63zl-T7-handoff.md) correctly refused to start alongside it. Next: if group-5..15 logs all end in `0 fail` + `Ran N tests across M files` with M matching each list and no bun test runs, they are the evidence and only the verifier remains; otherwise run the missing groups as halves (Addendum 3 in the packet). Then verifier, Validation, REVIEW.
-- M63zl-AC4: typecheck `cd server && bun run typecheck` exit 0 (.harness/evidence/M63zl-T7-typecheck.log; verifier re-ran, exit 0). Full server suite in 16 foreground groups (.harness/evidence/M63zl-T7-groups/group-0..15.txt; union = all-files.txt = 260 files found on disk, no duplicates, verifier checked): 2203 pass, 0 fail, 260 files (.harness/evidence/M63zl-T7-group-0..15.log, summary .harness/evidence/M63zl-T7-summary.log). Per group pass: 358, 108, 84, 109, 73, 98, 81, 101, 124, 96, 91, 86, 186, 87, 262, 259. Verifier .harness/evidence/M63zl-T7-verifier.log PASS: spot reruns group-15b 82 pass and group-13a 50 pass, exit 0. Caveat: group logs end in bun's summary (0 fail) but carry no EXIT line.
-- Tasks (continuation 4): T7 (Cheap/haiku, BOUNDED_LOW_RISK) attempt 1 CONTINUE (backgrounded); Mid/sonnet continuation workers CONTINUE (another T7 run in progress; no rung spent); attempt 2 (Cheap/haiku) PASS, verifier PASS, fc07bab9. Code under test unchanged since a7eecd40 (fc185c6f..08ae65a8 touch only .harness/).
-
-### Validation
-
-- Focused: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-runner-features.test.ts scripts/e2e-round-log.test.ts scripts/e2e-dry-run.test.ts scripts/e2e-runner.test.ts && bun run typecheck` (stubbed test server on free loopback ports; never 127.0.0.1:7789).
-- Batch end (AC4): `bun run typecheck`, then `bun test $(cat ../.harness/evidence/M63zl-T7-groups/group-<n>.txt)` for n = 0..15, each its own foreground call (halves <n>a/<n>b for 5..15; the shell backgrounds any call past 180 s). Result: 260 files, 2203 pass, 0 fail.
-- Entry point (AC3): `cd server && bun run scripts/e2e-dry-run.ts` (exit 0, .harness/evidence/M63zl-T4-dry-run.log).
-
-### Review
-
-Requested: cycle 1, scope FULL, diff 1ff490f6d11e919b07f4df1ce85b8e8ba3aa542f..HEAD, reviewer sonnet (Mid, HIGHEST_TASK_MID: T1/T3/T5 routed Mid; T3 attempt 4 reached opus by the retry ladder, not by structural routing; no architecture/security/concurrency work).
-
-Cycle 1 (scope FULL, diff 1ff490f6..7ec0a170, reviewer opus, Top, HIGHEST_TASK_TOP: T3's accepted attempt 4 was Opus-routed): CHANGES REQUIRED, Scope RECORD_ONLY — AC1-AC4 all PASS; 0 BLOCKER, 1 IMPORTANT, 4 OPTIONAL. Report .harness/reviews/M63zl-cycle1.md, log .harness/evidence/M63zl-review.log.
-Pre-correction: 7ec0a1701f9ddd0ed98b91a995feac873e7fcc66. F1 resolved by record-only correction 6a2b5eb6 (.harness/e2e/routine.md Stop rule: stop at round 5 only on a fail, marked as the routine's reading of FR137); check-state --record-only OK. No other file changed. F2-F5 recorded under Follow-ups.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Review cycle 1 F2 (OPTIONAL): routine round-log format (~line 230) says Question 2 belongs to step (2).6; it belongs to step (3).5.
-- Review cycle 1 F3 (OPTIONAL): the dry-run diagnosis uses different/extra headings from the 'exactly these three headed parts' step (2).4 requires; relax (2).4 or put the exact headings in the diagnosing brief.
-- Review cycle 1 F4 (OPTIONAL, matters for M63zm): step (1).4 starts the runner detached with nohup ... &, so (1).6 cannot read its exit status; wrap as sh -c '...; echo EXIT=$?'.
-- Review cycle 1 F5 (OPTIONAL): CLI tests at e2e-runner-features.test.ts:72 and :79 cannot tell a found feature from a missing one; assert on the 'no feature named' message.
-- M63zl-T3 verifier: no test asserts the dry run stops the server and stub it started (finally-block teardown, code-read only) or runs the default out dir end to end (the real T4 run used it); 'Loop ended' has no helper setter.
-- State file is ~3200 lines, far past the 400-line archiving threshold; archive settled milestones (never the active one) in a dedicated pass.
-- M63zl-T1 verifier: CLI test e2e-runner-features.test.ts:72 cannot tell lookup success from failure (prefix printed either way); proof rests on :59 and the dry run.
-- M63zl-T2 verifier wording points for the reviewer: round counted at build+review (FR137: built, reviewed and re-run; re-run follows at step 5); at Round 5 after a pass, step (1).8 vs Stop read differently; step (1).9 'never run again' vs the busy-server stall repeat in (2).6; Question 2/Answer 2 not in the round-log format (T3 addendum may add them).
-- Size/shape: 4 criteria (run it); shape OK (a dry run of the loop through the runner against the test server). Signals: none.
-- Ordering: Planned 2026-11-06 after requirements commit bd728997 (FR134-FR138, AC132-AC135, AC105 amended: the M64 phone run waits until the automatic loop's end condition is met). Inserted before M64 after M63zh (suffixed, not renumbered). Order M63zi (test server on its own loopback port, token and folders; FR134, AC132) -> M63zj (runner plays the owner on one feature to a pass with a stubbed model and leaves the run folder; FR135, AC133 pass part) -> M63zk (runner's failure stops, never-retry rule and the busy check on the real server; FR136, AC133 rest) -> M63zl (routine, test features file, stubbed dry run with round log and diagnosis; FR137, FR138, AC134; end-of-batch server typecheck and full suite, AC135 part) -> M63zm (one live round with the real model on feature (a), AC135) -> any fix milestones the loop's later rounds plan (FR137 step 4, each planned when the owner says yes) -> M64 (one final phone run, AC105). The test server comes first because every later slice runs against it and its isolation from the owner's data is the property most costly to get wrong; the runner's pass path then proves the HTTP walk end to end before failure handling deepens it; the routine needs a working runner for its dry run; the live round is last and proof only.
-- M63zl-T7 verifier: group logs lack an EXIT line (exit status rests on bun's 0-fail summary); groups 5-15 ran whole (up to 354 s) not as halves. Future batch runs should append EXIT $? to each log.
+Detail: `.harness/archive/M63zl.md`
 
 ## M63zm — One live round of the loop runs test feature (a) on the test server with the real model, its evidence is filed, and it either passes or brings the owner a diagnosis and a proposed fix in plain words
 
@@ -2776,7 +2723,7 @@ C9, C4, C16, C7
 
 ## M63zn — A job-written check the scenario review calls impossible to test is removed at once, the rest is sent back or offered with a plain-words note, and a check-less job stops with a plain reason
 
-Status: TODO
+Status: BLOCKED
 
 ### Outcome
 
@@ -2800,6 +2747,8 @@ C16, C4, C7
 
 ### Baseline
 
+63d9cd9cfe53011011e7e0a78cda08b90475137d on m63zn-drop-impossible-checks
+
 ### Evidence
 
 ### Validation
@@ -2812,6 +2761,13 @@ C16, C4, C7
 
 ### Follow-ups
 
+- Planning 2026-11-06 (implementation phase 1): size 5 criteria (run it); shape OK (AC5 through the server's HTTP routes); signals none. M63zl's detail archived to `.harness/archive/M63zl.md` (milestones.md 3275 -> 3222 lines; archive 64 lines; 65-line section replaced by 12-line stub). Recon: the rule goes in `proposeScenarios` in server/src/jobs/jobs.ts (review branch at about lines 3563-3607, after the FR130 feature-check branch); job record shape in server/src/jobs/jobStore.ts (JobProposal.review_objection l.103, untestable_note l.119); the phone today shows `review_objection` (mobile/src/ui/jobsScreen.ts:279 reviewObjection) and `sent_back`, not `untestable_note`.
+- BLOCKED 2026-11-06 before any task was routed (Human Escalation Contract):
+  Problem: four existing tests pin the behaviour FR139 replaces (a job-written scenario the scenario review flags untestable is sent back for rewrites and finally offered with the objection). The milestone says such a test may change only with the owner's OK. Nothing has been built; no task routed.
+  Requirement/milestone affected: FR139 / AC136, M63zn-AC1..AC5.
+  Attempts made: 1. Grep of every server test for reviewer verdicts carrying `untestable` (server/src/http/*.test.ts); only two files feed an untestable verdict naming a job-written scenario. 2. Read each such test against FR139: (a) server/src/http/scenarioReviewProvableRule.test.ts "M63zf-AC2: a review that fails a scenario for needing a running server sends the proposal back naming the scenario and the step; no owner rejection is counted" (l.109) - the single-scenario proposal would now be emptied by removal, so the job goes stuck (FR139 (5)) instead of a second proposal; (b) same file "M63zf-AC2: the verdict keeps untestable true on the reason when the review fails on the last round" (l.128) - asserts `review_objection.reasons[0].untestable === true` after 4 failing reviews; now removed at review 1 and the job goes stuck; (c) server/src/http/featureCheckReviewSendBack.test.ts "M63zf-AC3 control: an untestable reason naming only the model's own scenario goes through the normal review loop" (l.223) - expects 2 proposal requests and a send-back; now the own scenario is removed and the rest (feature check) offered at once with the note (FR139 (2), (3)); (d) same file "M63zf-AC3 control: a non-feature job with an untestable reason goes through the normal review loop" (l.246) - expects a send-back and a second proposal; now removal empties the proposal and the job goes stuck. Tests that feed untestable verdicts naming feature checks only (featureCheckReviewSendBack l.174, l.202, l.238; featureRetryKeepsChecks) and `untestable_sent_back` step-definition tests are unaffected (FR139 (4)). 3. Nothing in the code resolves it: the replaced behaviour is exactly what FR139 amends (FR66, FR78(A), FR130).
+  Remaining issue: the owner's OK to update tests (a)-(d).
+  Recommended decision: one class-level OK - tests (a)-(d) are updated to expect FR139's behaviour (removal, stuck with the plain reason, or offered at once with the removal note), only the assertions about the replaced behaviour change and their setup otherwise stays as is; no other existing test is edited; new FR139 tests are added freely.
 - Split at planning from AC136 (signals IMPLEMENTATION_PLUS_LIVE_PROOF, MULTIPLE_OUTCOMES): M63zn builds FR139, M63zo is the live Round 1 re-run. 5 criteria; shape OK (AC5 through the server's HTTP routes).
 - After M63zn, M63zo restarts the test server on the new code and re-runs e2e-front-end-screen as Round 1 (FR137 step 5, AC136 rest).
 - Ordering: M63zm (one live round, Run 1 failed, owner chose 'Drop impossible checks') -> M63zn (build FR139 behind the existing scenario-review seam, stubbed-model tests through the server's routes; AC136 test part) -> M63zo (Round 1: restart the test server on M63zn's code, re-run e2e-front-end-screen with the real model, round logged; AC136 rest) -> further rounds per FR137 (each fix planned as its own suffixed milestone when the owner says yes; features (b) and (c) taken in turn after (a) passes) -> M64 (one final phone run, AC105). Planned 2026-11-06 after requirements e68ae584. Suffixed, not renumbered. Build and live re-run are separate milestones because AC136 joins implementation with live-environment proof (IMPLEMENTATION_PLUS_LIVE_PROOF) and the two are independently demonstrable (MULTIPLE_OUTCOMES): two signals require a split. The build comes first because the re-run proves it; the re-run is proof only, as M63zm.

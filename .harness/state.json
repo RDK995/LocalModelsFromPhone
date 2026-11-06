@@ -48218,10 +48218,10 @@
         "FR139"
       ],
       "traces": "FR139, AC136, FR66, FR78, FR125, FR130, FR131, FR137",
-      "status": "TODO",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "63d9cd9cfe53011011e7e0a78cda08b90475137d on m63zn-drop-impossible-checks",
       "as_built": null,
       "criteria": [
         {
@@ -48260,7 +48260,8 @@
       "findings": [],
       "validation": [],
       "follow_ups": [
-        "After M63zn, M63zo restarts the test server on the new code and re-runs e2e-front-end-screen as Round 1 (FR137 step 5, AC136 rest)."
+        "After M63zn, M63zo restarts the test server on the new code and re-runs e2e-front-end-screen as Round 1 (FR137 step 5, AC136 rest).",
+        "BLOCKED 2026-11-06: owner OK needed to update four tests pinning the replaced behaviour (scenarioReviewProvableRule.test.ts l.109, l.128; featureCheckReviewSendBack.test.ts l.223, l.246); class-level OK offered."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF",
@@ -48269,7 +48270,8 @@
       "ordering_decision": "M63zm (one live round, Run 1 failed, owner chose 'Drop impossible checks') -> M63zn (build FR139 behind the existing scenario-review seam, stubbed-model tests through the server's routes; AC136 test part) -> M63zo (Round 1: restart the test server on M63zn's code, re-run e2e-front-end-screen with the real model, round logged; AC136 rest) -> further rounds per FR137 (each fix planned as its own suffixed milestone when the owner says yes; features (b) and (c) taken in turn after (a) passes) -> M64 (one final phone run, AC105). Planned 2026-11-06 after requirements e68ae584. Suffixed, not renumbered. Build and live re-run are separate milestones because AC136 joins implementation with live-environment proof (IMPLEMENTATION_PLUS_LIVE_PROOF) and the two are independently demonstrable (MULTIPLE_OUTCOMES): two signals require a split. The build comes first because the re-run proves it; the re-run is proof only, as M63zm.",
       "plan": null,
       "planning_notes": [
-        "Split at planning from AC136 (signals IMPLEMENTATION_PLUS_LIVE_PROOF, MULTIPLE_OUTCOMES): M63zn builds FR139, M63zo is the live Round 1 re-run. 5 criteria; shape OK (AC5 through the server's HTTP routes)."
+        "Split at planning from AC136 (signals IMPLEMENTATION_PLUS_LIVE_PROOF, MULTIPLE_OUTCOMES): M63zn builds FR139, M63zo is the live Round 1 re-run. 5 criteria; shape OK (AC5 through the server's HTTP routes).",
+        "2026-11-06 phase 1: 5 criteria (run it); shape OK (AC5 HTTP routes); signals none. M63zl archived (3275 -> 3222 lines). BLOCKED before routing: four existing tests pin the replaced behaviour - scenarioReviewProvableRule.test.ts l.109 and l.128, featureCheckReviewSendBack.test.ts l.223 and l.246; owner OK needed (class-level OK offered). Contract in milestones.md Follow-ups."
       ]
     },
     "M63zo": {
