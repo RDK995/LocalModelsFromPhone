@@ -13,8 +13,8 @@
  * port, token, jobs, features, worktrees and projects paths of the test home; the real server's job-model and
  * coding-models files and Ollama URL (read by the child, never written here). `stop` kills only the pid in
  * server.pid, and only after checking its command line is `bun src/index.ts` and that it listens on the test port.
- * `move-aside` (server stopped) moves one project's leftovers (projects.json entry, project folder, features, jobs and
- * their worktrees) into <home>/moved-aside/<stamp>-<project>/; nothing is deleted.
+ * `move-aside` (server stopped) moves one project's leftovers (projects.json entry, project folder, features, jobs,
+ * their worktrees and its step library) into <home>/moved-aside/<stamp>-<project>/; nothing is deleted.
  */
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -281,7 +281,7 @@ export type MoveAsideResult =
   | {
       status: "moved";
       folder: string;
-      moved: { projectEntry: boolean; projectFolder: boolean; features: string[]; jobs: string[]; worktrees: string[] };
+      moved: { projectEntry: boolean; projectFolder: boolean; features: string[]; jobs: string[]; worktrees: string[]; stepLibrary: boolean };
       note?: string;
     }
   | { status: "nothing_to_move"; reason: string }
@@ -334,8 +334,11 @@ export function moveAside(opts: TestServerOptions & { project: string; now?: Dat
   const hasFolder = existsSync(folderSrc);
   const features = filesOfProject(paths.features, project);
   const jobs = filesOfProject(paths.jobs, project);
-  if (!entry && !hasFolder && features.length === 0 && jobs.length === 0) {
-    return { status: "nothing_to_move", reason: `no entry, folder, feature or job for project ${project} in ${paths.home}` };
+  // The project's step library (<jobs>/step-library/<project>.json) is moved with its leftovers so a re-run starts clean.
+  const stepLibrarySrc = join(paths.jobs, "step-library", `${project}.json`);
+  const hasStepLibrary = existsSync(stepLibrarySrc);
+  if (!entry && !hasFolder && features.length === 0 && jobs.length === 0 && !hasStepLibrary) {
+    return { status: "nothing_to_move", reason: `no entry, folder, feature, job or step library for project ${project} in ${paths.home}` };
   }
 
   const stamp = (opts.now ?? new Date()).toISOString().replace(/[:.]/g, "-");
@@ -363,6 +366,10 @@ export function moveAside(opts: TestServerOptions & { project: string; now?: Dat
   };
   moveFiles(paths.features, "features", features);
   moveFiles(paths.jobs, "jobs", jobs);
+  if (hasStepLibrary) {
+    mkdirSync(join(dated, "step-library"), { recursive: true });
+    renameSync(stepLibrarySrc, join(dated, "step-library", `${project}.json`));
+  }
   const worktrees: string[] = [];
   for (const id of jobs) {
     const wt = join(paths.worktrees, id);
@@ -374,7 +381,7 @@ export function moveAside(opts: TestServerOptions & { project: string; now?: Dat
   return {
     status: "moved",
     folder: dated,
-    moved: { projectEntry: entry !== undefined, projectFolder: hasFolder, features, jobs, worktrees },
+    moved: { projectEntry: entry !== undefined, projectFolder: hasFolder, features, jobs, worktrees, stepLibrary: hasStepLibrary },
     ...(note ? { note } : {}),
   };
 }
@@ -411,7 +418,7 @@ if (import.meta.main) {
       if (r.status === "moved") {
         const m = r.moved;
         console.log(
-          `moved: ${r.folder} (${m.projectEntry ? "entry" : "no entry"}, ${m.projectFolder ? "folder" : "no folder"}, ${m.features.length} features, ${m.jobs.length} jobs, ${m.worktrees.length} worktrees)${r.note ? `; ${r.note}` : ""}`,
+          `moved: ${r.folder} (${m.projectEntry ? "entry" : "no entry"}, ${m.projectFolder ? "folder" : "no folder"}, ${m.features.length} features, ${m.jobs.length} jobs, ${m.worktrees.length} worktrees${m.stepLibrary ? ", step library" : ""})${r.note ? `; ${r.note}` : ""}`,
         );
       } else if (r.status === "nothing_to_move") {
         console.log(`nothing to move: ${r.reason}`);

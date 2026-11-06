@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { moveAside } from "./test-server";
@@ -45,6 +45,11 @@ function makeHome(): string {
   return home;
 }
 
+function writeStepLibrary(home: string, project: string, body: string): void {
+  mkdirSync(join(home, "jobs", "step-library"), { recursive: true });
+  writeFileSync(join(home, "jobs", "step-library", `${project}.json`), body);
+}
+
 describe("move-aside", () => {
   test("M63zp-AC3: moves one project's leftovers to a dated folder and leaves the other project alone", () => {
     const home = makeHome();
@@ -53,7 +58,7 @@ describe("move-aside", () => {
     if (r.status !== "moved") return;
     const dated = join(home, "moved-aside", "2026-11-06T19-20-38-600Z-alpha");
     expect(r.folder).toBe(dated);
-    expect(r.moved).toEqual({ projectEntry: true, projectFolder: true, features: ["f-alpha"], jobs: ["j-alpha"], worktrees: ["j-alpha"] });
+    expect(r.moved).toEqual({ projectEntry: true, projectFolder: true, features: ["f-alpha"], jobs: ["j-alpha"], worktrees: ["j-alpha"], stepLibrary: false });
     expect(JSON.parse(readFileSync(join(dated, "projects.json-entry.json"), "utf8")).name).toBe("alpha");
     expect(readFileSync(join(dated, "projects", "alpha", "README.md"), "utf8")).toBe("readme alpha");
     expect(readFileSync(join(dated, "features", "f-alpha.json"), "utf8")).toContain("f-alpha");
@@ -200,5 +205,61 @@ describe("move-aside", () => {
     const moved = run();
     expect(moved.exitCode).toBe(0);
     expect(moved.stdout.toString()).toMatch(/^moved: .*\(entry, folder, 1 features, 1 jobs, 1 worktrees\)\n$/);
+  });
+
+  test("M63zp-AC3: moves the project's step library with its contents intact and leaves the other project's byte-identical", () => {
+    const home = makeHome();
+    writeStepLibrary(home, "alpha", '[{"id":"s-alpha"}]\n');
+    writeStepLibrary(home, "beta", '[{"id":"s-beta"}]\n');
+    const betaBefore = readFileSync(join(home, "jobs", "step-library", "beta.json"));
+    const r = moveAside({ home, project: "alpha", now: NOW });
+    expect(r.status).toBe("moved");
+    if (r.status !== "moved") return;
+    expect(r.moved.stepLibrary).toBe(true);
+    expect(r.moved.jobs).toEqual(["j-alpha"]);
+    const dated = join(home, "moved-aside", "2026-11-06T19-20-38-600Z-alpha");
+    expect(readFileSync(join(dated, "step-library", "alpha.json"), "utf8")).toBe('[{"id":"s-alpha"}]\n');
+    expect(listing(join(home, "jobs", "step-library"))).toEqual(["/beta.json"]);
+    expect(readFileSync(join(home, "jobs", "step-library", "beta.json")).equals(betaBefore)).toBe(true);
+  });
+
+  test("M63zp-AC3: stepLibrary is false when the project has no step library", () => {
+    const home = makeHome();
+    writeStepLibrary(home, "beta", '[{"id":"s-beta"}]\n');
+    const r = moveAside({ home, project: "alpha", now: NOW });
+    expect(r.status).toBe("moved");
+    if (r.status !== "moved") return;
+    expect(r.moved.stepLibrary).toBe(false);
+    expect(readFileSync(join(home, "jobs", "step-library", "beta.json"), "utf8")).toBe('[{"id":"s-beta"}]\n');
+  });
+
+  test("M63zp-AC3: a project whose only leftover is its step library is moved, not nothing_to_move", () => {
+    const home = makeHome();
+    writeStepLibrary(home, "gamma", '[{"id":"s-gamma"}]\n');
+    const r = moveAside({ home, project: "gamma", now: NOW });
+    expect(r.status).toBe("moved");
+    if (r.status !== "moved") return;
+    expect(r.moved).toEqual({ projectEntry: false, projectFolder: false, features: [], jobs: [], worktrees: [], stepLibrary: true });
+    expect(readFileSync(join(r.folder, "step-library", "gamma.json"), "utf8")).toBe('[{"id":"s-gamma"}]\n');
+    expect(existsSync(join(home, "jobs", "step-library", "gamma.json"))).toBe(false);
+  });
+
+  test("M63zp-AC3: leaves the step library unchanged when a live pid makes move-aside refuse", () => {
+    const home = makeHome();
+    writeStepLibrary(home, "alpha", '[{"id":"s-alpha"}]\n');
+    writeFileSync(join(home, "server.pid"), `${process.pid}\n`);
+    const listBefore = listing(home);
+    const bytesBefore = readFileSync(join(home, "jobs", "step-library", "alpha.json"));
+    expect(moveAside({ home, project: "alpha", now: NOW }).status).toBe("refused");
+    expect(readFileSync(join(home, "jobs", "step-library", "alpha.json")).equals(bytesBefore)).toBe(true);
+    expect(listing(home)).toEqual(listBefore);
+  });
+
+  test("M63zp-AC3: the command line says step library when one was moved", () => {
+    const home = makeHome();
+    writeStepLibrary(home, "alpha", '[{"id":"s-alpha"}]\n');
+    const cli = Bun.spawnSync(["bun", "run", SCRIPT, "move-aside", "--project", "alpha", "--home", home], { stdout: "pipe", stderr: "pipe" });
+    expect(cli.exitCode).toBe(0);
+    expect(cli.stdout.toString()).toMatch(/^moved: .*\(entry, folder, 1 features, 1 jobs, 1 worktrees, step library\)\n$/);
   });
 });
