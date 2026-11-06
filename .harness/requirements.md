@@ -1583,6 +1583,27 @@ FR134–FR138.)
   re-run. After 5 rounds without the end condition (FR138) the loop stops and the owner decides
   what next. The routine records each round (run ids, diagnosis path, the owner's answer, the
   fix's milestone) in one round log.
+  Amended 2026-11-06 (owner, after Run 2 of M63zo: "I don't want to requirments roast every time
+  we have an issue I need this loop to be autonomous", then chose "Fully on its own
+  (Recommended)"; rejected: ask only for app changes; keep asking per fix): the loop runs without
+  the owner's OK. Step (3) no longer asks: the session takes the diagnosis's proposed fix as
+  agreed, writes it into this document as an amendment quoting this standing OK as its agreement,
+  and tells the owner afterwards in a short plain-words note (failure, fix, milestone, next run).
+  Step (4) is unchanged otherwise (planned as a milestone, built and independently reviewed through
+  the harness). Each live run, including the hour-long detached runner, starts without asking; the
+  owner's chat may be slow for many hours. Still stopping for the owner: the 5-round limit; the
+  final phone run and any restart of the owner's real server (FR138); a diagnosis that proposes no
+  fix or says the real server was busy; a fix milestone that becomes BLOCKED in the harness; a fix
+  that needs an existing test's assertions changed (made by Claude while writing, not shown to
+  the owner: changing what a test asserts lets a fix pass by weakening the check; test edits that
+  keep the assertions unchanged go ahead, as the owner's class-level OK for test edits). A
+  setup-only fix (routine or test data, no app code) counts as a round like any other fix (made
+  by Claude while writing). Re-run of a failed feature: before step (5)'s re-run, the loop moves
+  the failed run's leftovers in the test server's data folder (that feature's project entry and
+  folder, its features and jobs) aside to a dated folder, not deleted, with the test server
+  stopped, so the re-run can create its project again (owner, 2026-11-06: "Yes, do this fix
+  (Recommended)", after Run 2 was refused with 409 "A project named \"e2e-front-end-screen\"
+  already exists"; diagnosis `.harness/evidence/e2e/2026-11-06T19-20-38-600Z-2soc4u/diagnosis.md`).
 - [FR138] **Test features and the end condition** (added 2026-11-06, owner chose "Two or three
   different features" and "Auto passes, then 1 phone run (Recommended)"). There are three test
   features, each with its language, fixed request and fixed answers written in one file the
@@ -2667,6 +2688,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
     job *stuck* with the plain reason; the job record keeps each removal. Then the test server is
     restarted on the new code and the loop re-runs test feature (a) (FR137 step 5), its round
     logged.
+137. **AC137** — Autonomous loop and clean re-run (FR137 amended 2026-11-06): the routine no longer
+    asks the owner before a fix or a live run, records the standing OK as each fix's agreement and
+    tells the owner afterwards in plain words, and keeps every stop FR137 still lists; before a
+    re-run of a failed feature it moves that feature's leftovers in the test server's data folder
+    aside (not deleted) with the test server stopped; a dry run with the stubbed model shows a
+    second run of the same feature creating its project without a 409 and the moved-aside folder
+    kept. Then the test server is restarted on the new code and test feature (a) is re-run live
+    (FR137 step 5), its round logged.
 
 ## Constraints
 
@@ -4010,6 +4039,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   feature checks too). Made by Claude while writing (not shown to the owner): a brought-back
   scenario is matched by name; removal applies to every scenario proposal including re-plans and
   FR131 rewrites; the job record keeps each removal.
+- **2026-11-06 — Loop runs on its own; re-runs start clean (FR137 amended, AC137).** M63zo's Run 2
+  (2026-11-06T19-20-38-600Z-2soc4u) was refused at once with 409: the test server still held Run
+  1's project. The owner was shown the failure and the proposed fix in plain words and chose "Yes,
+  do this fix (Recommended)" (rejected: the tester tidies up by itself, a small build first; stop
+  the loop). The owner then said "I don't want to requirments roast every time we have an issue I
+  need this loop to be autonomous" and, asked how much the loop may do without asking, chose
+  "Fully on its own (Recommended)" (rejected: ask only for app changes; keep asking per fix).
+  Made by Claude while writing (not shown to the owner): changes to a test's assertions still stop
+  for the owner; a setup-only fix counts as a round; the remaining stops listed in FR137.
 
 ## Open Questions
 
