@@ -2723,7 +2723,7 @@ C9, C4, C16, C7
 
 ## M63zn — A job-written check the scenario review calls impossible to test is removed at once, the rest is sent back or offered with a plain-words note, and a check-less job stops with a plain reason
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2737,13 +2737,15 @@ C16, C4, C7
 
 ### As-Built
 
+- `.harness/as-built/M63zn.md` — RECORDED: 6 of 12 files attributed; C16 changed, C4 and C7 context only; 3 edges; 3 claim mismatches (C4 and C7 claimed but only tests/context touched; owner-OK'd test edits go beyond assertion lines: wait helper replaced, trailing cancel assertion removed).
+
 ### Acceptance Criteria
 
-- [ ] **M63zn-AC1**: Tests with a stubbed proposer and reviewer show a review marking a job-written scenario untestable plus another reason removes that scenario and sends the rest back with the other reason only and the do-not-write-again line, and a rewrite bringing it back (same name) has it removed again (AC136, FR139 (1)).
-- [ ] **M63zn-AC2**: Tests with a stubbed proposer and reviewer show a review whose only reasons name removed scenarios offers the proposal at once with no objection; the offered proposal's checks leave out the removed scenario and keep the others and any feature checks; and the plain-words note lists each removed scenario and reason (AC136, FR139 (2), (3)).
-- [ ] **M63zn-AC3**: Tests show a feature check flagged untestable is not removed: it goes to FR131's send-back, or is offered with the objection when that send-back is used (AC136, FR139 (4)).
-- [ ] **M63zn-AC4**: Tests show removal of every scenario makes the job *stuck* with the plain reason naming them, and the job record keeps each removal (scenario, reason, review number) (AC136, FR139 (5)).
-- [ ] **M63zn-AC5**: Through the server's HTTP routes with a stubbed model, a job's proposal fetched as the phone fetches it leaves out a removed scenario and carries the note, for a job's first proposal, after an owner rejection, an FR131 rewrite and a re-plan's job; server typecheck and the milestone's focused tests pass with counts recorded (AC136, FR139).
+- [x] **M63zn-AC1**: Tests with a stubbed proposer and reviewer show a review marking a job-written scenario untestable plus another reason removes that scenario and sends the rest back with the other reason only and the do-not-write-again line, and a rewrite bringing it back (same name) has it removed again (AC136, FR139 (1)).
+- [x] **M63zn-AC2**: Tests with a stubbed proposer and reviewer show a review whose only reasons name removed scenarios offers the proposal at once with no objection; the offered proposal's checks leave out the removed scenario and keep the others and any feature checks; and the plain-words note lists each removed scenario and reason (AC136, FR139 (2), (3)).
+- [x] **M63zn-AC3**: Tests show a feature check flagged untestable is not removed: it goes to FR131's send-back, or is offered with the objection when that send-back is used (AC136, FR139 (4)).
+- [x] **M63zn-AC4**: Tests show removal of every scenario makes the job *stuck* with the plain reason naming them, and the job record keeps each removal (scenario, reason, review number) (AC136, FR139 (5)).
+- [x] **M63zn-AC5**: Through the server's HTTP routes with a stubbed model, a job's proposal fetched as the phone fetches it leaves out a removed scenario and carries the note, for a job's first proposal, after an owner rejection, an FR131 rewrite and a re-plan's job; server typecheck and the milestone's focused tests pass with counts recorded (AC136, FR139).
 
 ### Baseline
 
@@ -2761,6 +2763,8 @@ C16, C4, C7
 - Milestone focused command (reviewer runs once, one foreground invocation, 7 files): `cd server && bun run typecheck && bun test src/http/impossibleChecksRemoved.test.ts src/http/impossibleChecksRemovedRoutes.test.ts src/http/scenarioReviewProvableRule.test.ts src/http/featureCheckReviewSendBack.test.ts src/http/jobsScenarioReview.test.ts src/http/jobsUntestableSendBack.test.ts src/http/featureRetryKeepsChecks.test.ts`. Recorded counts: T1 verifier typecheck exit 0, 6 files 44 pass 0 fail; T2 verifier typecheck exit 0, 2 files 11 pass 0 fail. Full suite not run (owner 2026-10-18).
 
 ### Review
+
+- Cycle 1 (2026-11-06): PASS. Tier Mid, model sonnet, reason HIGHEST_TASK_MID (T1 and T2 both routed Mid/sonnet). Diff 63d9cd9c..14f8988a, full scope. AC1-AC5 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran the focused command (typecheck + 7 files, 49 pass 0 fail) and one related 8-file group (82 pass 0 fail): .harness/evidence/M63zn-review.log. A further 8-file group the reviewer started finished after it returned: 66 pass 0 fail (.harness/evidence/M63zn-review2.log); the other ~240 server files were not run (owner 2026-10-18: full suite once at batch end). The four owner-OK'd test edits were judged inside the class-level OK. No report file (PASS).
 
 ### Review Cycles
 
