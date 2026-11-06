@@ -1,0 +1,16 @@
+./src/http/featureTryAgainNote.test.ts
+./src/http/featureTurnedDown.test.ts
+./src/http/jobActionsServed.test.ts
+./src/http/jobs.test.ts
+./src/http/jobsAllowList.test.ts
+./src/http/jobsChangedFiles.test.ts
+./src/http/jobsChangedFilesApproved.test.ts
+./src/http/jobsChatWaits.test.ts
+./src/http/jobsChecks.test.ts
+./src/http/jobsCoderModel.test.ts
+./src/http/jobsContainment.test.ts
+./src/http/jobsCutOff.test.ts
+./src/http/jobsDelete.test.ts
+./src/http/jobsFailFirst.test.ts
+./src/http/jobsFailureScenarioLines.test.ts
+./src/http/jobsFullerFailureOutput.test.ts

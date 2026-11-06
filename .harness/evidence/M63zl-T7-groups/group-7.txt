@@ -1,0 +1,16 @@
+./src/http/jobsLockedCheckSendBack.test.ts
+./src/http/jobsLoopGuards.test.ts
+./src/http/jobsMislabelReplay02.test.ts
+./src/http/jobsMislabelReplay05.test.ts
+./src/http/jobsMislabelSendBack.test.ts
+./src/http/jobsModelCallRequest.test.ts
+./src/http/jobsModelConfig.test.ts
+./src/http/jobsModelReplies.test.ts
+./src/http/jobsOllamaVersion.test.ts
+./src/http/jobsPackages.test.ts
+./src/http/jobsPlan.test.ts
+./src/http/jobsPlanAllowList.test.ts
+./src/http/jobsPlanRedGreen.test.ts
+./src/http/jobsPlanReplay01.test.ts
+./src/http/jobsPlanTestFile.test.ts
+./src/http/jobsPlanTestOnlyTask.test.ts

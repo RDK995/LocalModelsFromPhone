@@ -1,0 +1,8 @@
+./src/http/jobsRedGreenOldJob.test.ts
+./src/http/jobsRefactor.test.ts
+./src/http/jobsRestart.test.ts
+./src/http/jobsReviewModel.test.ts
+./src/http/jobsReviewReask.test.ts
+./src/http/jobsReviewReplay03.test.ts
+./src/http/jobsSameScenarioTs.test.ts
+./src/http/jobsScenarioLabels.test.ts

@@ -1,0 +1,8 @@
+./src/http/webStop.test.ts
+./src/http/webUnreadable.test.ts
+./src/index.test.ts
+./src/jobs/allowList.test.ts
+./src/jobs/codeMap.test.ts
+./src/jobs/failingScenarios.test.ts
+./src/jobs/featureChecks.test.ts
+./src/jobs/featureChecksCall.test.ts

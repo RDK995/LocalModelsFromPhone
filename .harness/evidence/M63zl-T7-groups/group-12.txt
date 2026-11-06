@@ -1,0 +1,16 @@
+./src/http/routeTable.test.ts
+./src/http/scenarioReviewProvableRule.test.ts
+./src/http/server.test.ts
+./src/http/stepQuoting.test.ts
+./src/http/streamKeepAlive.test.ts
+./src/http/webFailure.test.ts
+./src/http/webQuiet.test.ts
+./src/http/webReplyInProgress.test.ts
+./src/http/webStop.test.ts
+./src/http/webUnreadable.test.ts
+./src/index.test.ts
+./src/jobs/allowList.test.ts
+./src/jobs/codeMap.test.ts
+./src/jobs/failingScenarios.test.ts
+./src/jobs/featureChecks.test.ts
+./src/jobs/featureChecksCall.test.ts

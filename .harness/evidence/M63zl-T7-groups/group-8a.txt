@@ -1,0 +1,8 @@
+./src/http/jobsPlanThirdAttempt.test.ts
+./src/http/jobsProgressFields.test.ts
+./src/http/jobsProposalLibraryMatch.test.ts
+./src/http/jobsProposalPlainWords.test.ts
+./src/http/jobsProposalReplayM51zzp.test.ts
+./src/http/jobsProposalRetryFixes.test.ts
+./src/http/jobsProposalRoundHistory.test.ts
+./src/http/jobsProposalRules.test.ts

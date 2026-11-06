@@ -1,0 +1,8 @@
+./src/http/jobsGuards.test.ts
+./src/http/jobsJobModel.test.ts
+./src/http/jobsLadder.test.ts
+./src/http/jobsLibraryStepApprove.test.ts
+./src/http/jobsLibraryStepPattern.test.ts
+./src/http/jobsLibraryStepPatternReplay05.test.ts
+./src/http/jobsLibraryStepRefusedByCode.test.ts
+./src/http/jobsLibraryStepReplacement.test.ts

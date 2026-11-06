@@ -1,0 +1,16 @@
+./src/jobs/libraryStepReplacement.test.ts
+./src/jobs/liveWords.test.ts
+./src/jobs/loopGuards.test.ts
+./src/jobs/packageInstall.test.ts
+./src/jobs/projects.test.ts
+./src/jobs/redGate.test.ts
+./src/jobs/redGatePython.test.ts
+./src/jobs/scenarios.test.ts
+./src/jobs/stepDefinitions.test.ts
+./src/jobs/stepFileChecks.test.ts
+./src/jobs/stepLibrary.test.ts
+./src/jobs/stepParameters.test.ts
+./src/jobs/stepReview.test.ts
+./src/jobs/stepTraps.test.ts
+./src/jobs/taskChecks.test.ts
+./src/jobs/taskFailFirst.test.ts

@@ -1,0 +1,8 @@
+./src/jobs/featureChecksFixUp.test.ts
+./src/jobs/featureCommentary.test.ts
+./src/jobs/featureHandoff.test.ts
+./src/jobs/featureJobChecks.test.ts
+./src/jobs/featureLegacyPause.test.ts
+./src/jobs/featureLiveWords.test.ts
+./src/jobs/featurePlan.test.ts
+./src/jobs/featureQuestionRounds.test.ts

@@ -1,0 +1,16 @@
+./src/http/jobsSignOffView.test.ts
+./src/http/jobsSplitNewTest.test.ts
+./src/http/jobsSplitReplay04.test.ts
+./src/http/jobsStages.test.ts
+./src/http/jobsStepDefinitionReview.test.ts
+./src/http/jobsStepDefinitionReviewPython.test.ts
+./src/http/jobsStepFileChecks.test.ts
+./src/http/jobsStepGuidance.test.ts
+./src/http/jobsStepParameterReplay01.test.ts
+./src/http/jobsStepTrapReplay05.test.ts
+./src/http/jobsStepTraps.test.ts
+./src/http/jobsStepTrapsAttribute.test.ts
+./src/http/jobsStepTrapsState.test.ts
+./src/http/jobsStop.test.ts
+./src/http/jobsStreamedReplies.test.ts
+./src/http/jobsStuckExits.test.ts
