@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zh",
+  "current_milestone": "M63zi",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -134,7 +134,12 @@
     "FR131": "M63ze",
     "FR130": "M63zf",
     "FR132": "M63zg",
-    "FR133": "M63zh"
+    "FR133": "M63zh",
+    "FR134": "M63zi",
+    "FR135": "M63zj",
+    "FR136": "M63zk",
+    "FR137": "M63zl",
+    "FR138": "M63zl"
   },
   "milestones": {
     "M1": {
@@ -47136,13 +47141,275 @@
         "resolution": "Owner decision 2026-11-05 on the review-bench escalation: \"Change 4 to 8 (Recommended)\" - OK to change server/scripts/review-bench.test.ts end-to-end expectations :386 and :400 from 4 to 8 (and the comment at :384; :393-398/:404 only if a run shows the second round differs), so the test pins FR131's send-back; edit to be listed in the AC131 edit list."
       }
     },
+    "M63zi": {
+      "id": "M63zi",
+      "title": "A second, test-only copy of the server starts on the Mac from the current code, listening on the Mac only, with its own token and empty jobs, features and projects, and nothing it does reaches the owner's server",
+      "outcome": "FR134 (AC132), first slice of the 2026-11-06 automatic end-to-end loop batch (FR134-FR138). Signals: IMPLEMENTATION_PLUS_LIVE_PROOF - one signal, seam checked: the live part is a short check on the Mac of the launcher this milestone builds, touching only the test server and read-only GETs to the real server (no owner session, no real-server restart), so it is not split. About 2-3 production files, 3-4 worker tasks. Start, stop and restart commands run a second copy of the server from the current branch's code on its own port (not 7789), bound to 127.0.0.1 only (never served on the tailnet, so not reachable from the phone), with its own token file, jobs, features and worktrees folders, projects list and projects folder (e.g. under a test-only home such as ~/.phone-models-test/), while using the same Ollama, job model and coding/feature/review model settings as the real server (read, never written). The loop may start, stop and restart it without the owner's OK; the real server is never restarted. Reconnaissance: server/src/index.ts main() already reads PHONE_MODELS_PORT, PHONE_MODELS_TOKEN_FILE, PHONE_MODELS_PROJECTS_FILE (with its projects_root field), PHONE_MODELS_JOBS_DIR, PHONE_MODELS_FEATURES_DIR, PHONE_MODELS_WORKTREES_DIR, PHONE_MODELS_JOB_MODEL_FILE and PHONE_MODELS_CODING_MODELS_FILE and refuses to run unless bound to 127.0.0.1, so the launcher is likely a script beside ops/scripts/ or server/scripts/ that sets these; re-check from source every path the server writes (logs included) so none is shared with the real server. Focused tests only in this milestone (owner 2026-10-18); the full server suite runs once, at the end of the batch (M63zl-AC4). No existing test is edited without the owner's OK - stop and ask; new tests are added freely. Every source-changing task is itself built red, green, refactor. The owner's real server (com.harness.server, 127.0.0.1:7789) is never restarted and is sent GET requests only; the paused feature a32f6a77 is left to the owner (M64).",
+      "architecture": "C4, C9, C16",
+      "requirements": [
+        "FR134"
+      ],
+      "traces": "FR134, FR13, FR14, FR63, AC132",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zi-AC1",
+          "text": "A start command run on the Mac starts the test server from the current branch's code on its own port (not 7789), bound to 127.0.0.1 only (a request to that port on the Mac's tailnet or LAN address is refused), with its own token; its authenticated GET /v1/jobs, /v1/features and /v1/projects return empty lists, and a request carrying the real server's token is refused (FR134, AC132).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zi-AC2",
+          "text": "Tests show the test server's jobs, features and worktrees folders, projects list and projects folder are its own and none is a path the real server uses, while its Ollama address, job model and coding/feature/review model settings are the real server's, read and never written (FR134).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zi-AC3",
+          "text": "Stop and restart commands stop and restart only the test server, and restart picks up the current code: com.harness.server's pid and start time are the same before and after, and no owner OK is asked for (FR134).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zi-AC4",
+          "text": "Live check on the Mac (AC132): a feature made on the test server (in a new empty project it creates, then stopped there) does not appear in the real server's GET /v1/features; the real server's jobs, features and projects files and folder listings are byte-identical (sha256) before and after; the real server got only GET requests and was not restarted; evidence filed under `.harness/evidence/M63zi/` (FR134, AC132).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Architecture has no Requirement Coverage row for FR134-FR138: record a deviation for the test server and runner (expected Material: no - Mac-side test tooling under C9 and server/scripts, no production boundary, technology or ownership change); if implementation finds it needs a new component or a change to C4's binding, that is material and needs the owner's agreement first."
+      ],
+      "complexity_signals": [
+        "IMPLEMENTATION_PLUS_LIVE_PROOF"
+      ],
+      "ordering_decision": "Planned 2026-11-06 after requirements commit bd728997 (FR134-FR138, AC132-AC135, AC105 amended: the M64 phone run waits until the automatic loop's end condition is met). Inserted before M64 after M63zh (suffixed, not renumbered). Order M63zi (test server on its own loopback port, token and folders; FR134, AC132) -> M63zj (runner plays the owner on one feature to a pass with a stubbed model and leaves the run folder; FR135, AC133 pass part) -> M63zk (runner's failure stops, never-retry rule and the busy check on the real server; FR136, AC133 rest) -> M63zl (routine, test features file, stubbed dry run with round log and diagnosis; FR137, FR138, AC134; end-of-batch server typecheck and full suite, AC135 part) -> M63zm (one live round with the real model on feature (a), AC135) -> any fix milestones the loop's later rounds plan (FR137 step 4, each planned when the owner says yes) -> M64 (one final phone run, AC105). The test server comes first because every later slice runs against it and its isolation from the owner's data is the property most costly to get wrong; the runner's pass path then proves the HTTP walk end to end before failure handling deepens it; the routine needs a working runner for its dry run; the live round is last and proof only.",
+      "plan": null,
+      "planning_notes": [
+        "Size/shape: 4 criteria (run it); shape OK (the start command and HTTP requests to the running test server, plus the live check). Signal IMPLEMENTATION_PLUS_LIVE_PROOF only - seam checked, not split. About 2-3 production files, 3-4 worker tasks."
+      ]
+    },
+    "M63zj": {
+      "id": "M63zj",
+      "title": "A runner that plays the owner takes one test feature through the test server by HTTP to a pass with a stubbed model, and leaves the run's report, records, log and git log",
+      "outcome": "FR135 (AC133 pass part). Signals: none (about 2-3 production files - the runner script and its HTTP/report helpers; 3-5 worker tasks). The split from M63zk was made at generation on two signals for the whole runner (WORKER_TASKS_GT_6 and MULTIPLE_OUTCOMES: the pass walk and the failure stops plus busy check are separately demonstrable). A script drives one test feature end to end against the test server (M63zi) by HTTP only, using the same routes the phone uses, with no screens: it makes a new empty project of the feature's language from the kit, asks for the feature with its fixed request, answers each question round with the suggested answer (the first offered option; for an open question the feature's fixed short answer, else \"No preference\"), ends question rounds when the feature allows, approves the plan only if every planned job has at least one check of its own, approves each job's proposed checks (including an FR131 rewrite) and signs off each job that reaches sign-off. A pass is the feature at *done* with every planned job approved and none skipped. Each run writes `.harness/evidence/e2e/<run id>/` (folder overridable in tests): a short plain-words report (which feature, the code commit, pass or fail, where it stopped and the server's reason, how long each stage took), the feature record and every job record as the server returns them, the runner's log of every request and answer, and the test project's git log. Main risk: scripting a stubbed model through a whole feature (questions, plan, checks, step definitions, reviews, sign-off); reuse the existing fakes (server/scripts/fake-ollama.ts, the replay in server/scripts/m51s-check-proof.ts, the stubbed-model helpers in the server feature tests) rather than writing a new one. The test feature definition here may be a test fixture; the owner-editable features file is M63zl. Focused tests only in this milestone (owner 2026-10-18); the full server suite runs once, at the end of the batch (M63zl-AC4). No existing test is edited without the owner's OK - stop and ask; new tests are added freely. Every source-changing task is itself built red, green, refactor. The owner's real server (com.harness.server, 127.0.0.1:7789) is never restarted and is sent GET requests only; the paused feature a32f6a77 is left to the owner (M64).",
+      "architecture": "C9, C4, C16",
+      "requirements": [
+        "FR135"
+      ],
+      "traces": "FR135, FR136, FR134, FR64, FR66, FR72, FR102, FR103, FR104, FR131, AC133",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zj-AC1",
+          "text": "Tests with a stubbed model show the runner, started from the command line against a server started as the test server, make a new empty TypeScript project from the kit, ask for the feature with its fixed request, answer each question round with the first offered option (an open question with the feature's fixed short answer, else \"No preference\"), end question rounds when the feature allows, and approve the plan because every planned job has a check of its own (FR135, AC133).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zj-AC2",
+          "text": "The same tests show the runner approve each job's proposed checks, including an FR131 rewrite, sign off each job that reaches sign-off, and end as a pass only when the feature is *done* with every planned job approved and none skipped; its request log shows only routes the phone uses and no try again, re-plan, skip or stop (FR135, AC133).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zj-AC3",
+          "text": "Tests show a run writes under its run folder (`.harness/evidence/e2e/<run id>/` by default) a short plain-words report naming the feature, the code commit, pass or fail, where it stopped with the server's reason and how long each stage took, plus the feature record and every job record as the server returned them, the runner's log of every request and answer, and the test project's git log (FR136, AC133).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Planned 2026-11-06 after requirements commit bd728997 (FR134-FR138, AC132-AC135, AC105 amended: the M64 phone run waits until the automatic loop's end condition is met). Inserted before M64 after M63zh (suffixed, not renumbered). Order M63zi (test server on its own loopback port, token and folders; FR134, AC132) -> M63zj (runner plays the owner on one feature to a pass with a stubbed model and leaves the run folder; FR135, AC133 pass part) -> M63zk (runner's failure stops, never-retry rule and the busy check on the real server; FR136, AC133 rest) -> M63zl (routine, test features file, stubbed dry run with round log and diagnosis; FR137, FR138, AC134; end-of-batch server typecheck and full suite, AC135 part) -> M63zm (one live round with the real model on feature (a), AC135) -> any fix milestones the loop's later rounds plan (FR137 step 4, each planned when the owner says yes) -> M64 (one final phone run, AC105). The test server comes first because every later slice runs against it and its isolation from the owner's data is the property most costly to get wrong; the runner's pass path then proves the HTTP walk end to end before failure handling deepens it; the routine needs a working runner for its dry run; the live round is last and proof only.",
+      "plan": null,
+      "planning_notes": [
+        "Size/shape: 3 criteria (run it); shape OK (the runner run from the command line against a server over HTTP). Signals: none. Split from M63zk at generation: the whole runner carried WORKER_TASKS_GT_6 and MULTIPLE_OUTCOMES."
+      ]
+    },
+    "M63zk": {
+      "id": "M63zk",
+      "title": "The runner stops a run as failed with the server's reason at every failure the loop names, never retries, and waits while the owner's real server is busy",
+      "outcome": "FR136 (AC133 rest), deepening M63zj's runner. Signals: none (the runner script plus a small read-only real-server probe; about 1-3 production files, 3-4 worker tasks). The run is a fail, and stops, when the feature or a job becomes *paused*, *stuck* or *stopped*, when a route the runner needs refuses, when the plan has a job with no checks (\"plan has a job with no checks\", plan not approved), or when nothing in the feature's or current job's record changes for 45 minutes; the runner never taps try again, re-plan, skip or stop and never edits the project by hand; every failing run still writes its full run folder. Before a run starts the runner checks, read-only, whether the owner's real server has a job or feature step running; if so it waits and says so in its log, and a run during which the real server became busy says so in its report. Reading the real server needs its token: read it, never write it, and send GETs only. Note (2026-11-06 07:18Z) the real server's a32f6a77 was in *planning* after the owner's re-plan the rest, so the busy check matters from the first live round. Focused tests only in this milestone (owner 2026-10-18); the full server suite runs once, at the end of the batch (M63zl-AC4). No existing test is edited without the owner's OK - stop and ask; new tests are added freely. Every source-changing task is itself built red, green, refactor. The owner's real server (com.harness.server, 127.0.0.1:7789) is never restarted and is sent GET requests only; the paused feature a32f6a77 is left to the owner (M64).",
+      "architecture": "C9, C4, C16",
+      "requirements": [
+        "FR136"
+      ],
+      "traces": "FR136, FR135, FR106, FR75, AC133",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zk-AC1",
+          "text": "Tests with a stubbed model show the runner end a run as failed, recording where it stopped and the server's reason, when the feature becomes *paused*, *stuck* or *stopped* and when the current job becomes *paused*, *stuck* or *stopped* (FR135, AC133).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zk-AC2",
+          "text": "Tests show the runner end a run as failed at a plan with a job with no checks (\"plan has a job with no checks\", the plan not approved), at a route that refuses, and when nothing in the feature's or current job's record changes for 45 minutes (time made short in the test) (FR135, AC133).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zk-AC3",
+          "text": "Tests show that on every failing run the request log holds no try again, re-plan, skip or stop request and no change to the project made by the runner, and the run folder still holds the report, records, log and git log (FR135, FR136, AC133).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zk-AC4",
+          "text": "Tests against a fake real server show the runner, before a run, send it GET requests only, wait while it reports a running job or feature step and say so in its log, start once it is idle, and write in the report when the fake real server became busy during the run (FR136, AC133).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Planned 2026-11-06 after requirements commit bd728997 (FR134-FR138, AC132-AC135, AC105 amended: the M64 phone run waits until the automatic loop's end condition is met). Inserted before M64 after M63zh (suffixed, not renumbered). Order M63zi (test server on its own loopback port, token and folders; FR134, AC132) -> M63zj (runner plays the owner on one feature to a pass with a stubbed model and leaves the run folder; FR135, AC133 pass part) -> M63zk (runner's failure stops, never-retry rule and the busy check on the real server; FR136, AC133 rest) -> M63zl (routine, test features file, stubbed dry run with round log and diagnosis; FR137, FR138, AC134; end-of-batch server typecheck and full suite, AC135 part) -> M63zm (one live round with the real model on feature (a), AC135) -> any fix milestones the loop's later rounds plan (FR137 step 4, each planned when the owner says yes) -> M64 (one final phone run, AC105). The test server comes first because every later slice runs against it and its isolation from the owner's data is the property most costly to get wrong; the runner's pass path then proves the HTTP walk end to end before failure handling deepens it; the routine needs a working runner for its dry run; the live round is last and proof only.",
+      "plan": null,
+      "planning_notes": [
+        "Size/shape: 4 criteria (run it); shape OK (the runner over HTTP against a stubbed-model server and a fake real server). Signals: none."
+      ]
+    },
+    "M63zl": {
+      "id": "M63zl",
+      "title": "The loop's written routine and the owner-editable file of three test features exist, a stubbed dry run records one pass and one fail in the round log with a diagnosis, and the batch's full server suite passes",
+      "outcome": "FR137 and FR138 (AC134), then the end-of-batch server checks (AC135 part). Signals: none (one routine document, one features file, a small round-log helper if the runner needs one; 3-5 worker tasks plus the batch suite, as M63zh closes its batch). The test features file (one file the owner can edit) holds three features, each with its language, fixed request and fixed answers: (a) TypeScript, \"Front end screen with a header a text input field and a submit button\" (the M64 feature); (b) TypeScript, a small word-count tool with no screen (counts words in a text given to it, with tests); (c) TypeScript, a list screen where items can be added and removed; the runner takes a feature from it by name. The written routine, followed by a Claude session, runs the loop: (1) run one test feature, features taken in turn so each round runs one; (2) on a pass run the next; on a fail a fresh agent that did not build or run the code reads only that run's evidence and the relevant code and writes a diagnosis (where, why, proposed fix); (3) the session brings the owner the failure and the proposed fix in plain words (per the owner's way of being asked: yes, a different fix, or stop) and builds nothing until the owner says yes; (4) on yes the fix is written into .harness/requirements.md as an amendment with the owner's words as its agreement, planned as a milestone, built and reviewed through the harness; (5) the test server is restarted on the new code and the loop returns to (1). A round is one approved fix built, reviewed and re-run; after 5 rounds without the end condition the loop stops for the owner; the end condition is all three features passing one after another on the same code commit, then the owner's one final phone run (AC105) with the owner's OK for the real server's restart. One round log records each round (run ids, diagnosis path, the owner's answer, the fix's milestone). Location to settle from the repository's conventions (likely beside the harness state, e.g. .harness/e2e/, with the round log under .harness/evidence/e2e/). The dry run's fail is a planted one with the stubbed model; its diagnosing agent is a fresh agent dispatched by the coordinating session (a worker cannot dispatch agents), and \"stopping for the owner\" is shown by the recorded plain-words question and nothing built. Then the end of batch: server typecheck and the full server suite (~16 min, over the 10-minute shell limit: run it in foreground groups of files, never in the background). Focused tests only in this milestone (owner 2026-10-18); the full server suite runs once, at the end of the batch (M63zl-AC4). No existing test is edited without the owner's OK - stop and ask; new tests are added freely. Every source-changing task is itself built red, green, refactor. The owner's real server (com.harness.server, 127.0.0.1:7789) is never restarted and is sent GET requests only; the paused feature a32f6a77 is left to the owner (M64).",
+      "architecture": "C9",
+      "requirements": [
+        "FR137",
+        "FR138"
+      ],
+      "traces": "FR137, FR138, FR134, FR135, FR136, AC134, AC135, AC105",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zl-AC1",
+          "text": "One test features file the owner can edit holds the three features (a), (b) and (c) each with its language (TypeScript), fixed request and fixed answers as FR138 states them, and tests show the runner takes a feature from it by name (FR138, AC134).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zl-AC2",
+          "text": "The written routine names each step (1)-(5), the diagnosing agent's inputs (a fresh agent that did not build or run the code, given only that run's evidence and the relevant code), the plain-words question to the owner with its choices (yes, a different fix, stop), how an agreed fix enters .harness/requirements.md as an amendment with the owner's words, the 5-round limit, the round log and what it records, features taken in turn, the end condition (all three passing one after another on the same code commit), that the real server is never restarted and gets read-only requests only, and the final phone run (AC105) with the owner's OK for its restart (FR137, FR138, AC134).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zl-AC3",
+          "text": "A dry run of the loop, following the routine, against the test server with a stubbed model records one pass and one fail in the round log; the fail produces a diagnosis file written by a fresh agent from that run's evidence and the loop stops for the owner with its plain-words question recorded and nothing built (FR137, AC134).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zl-AC4",
+          "text": "End of batch (AC135 part): `cd server && bun run typecheck` and the full server `bun test` suite (in foreground groups) pass with counts recorded (AC135).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Planned 2026-11-06 after requirements commit bd728997 (FR134-FR138, AC132-AC135, AC105 amended: the M64 phone run waits until the automatic loop's end condition is met). Inserted before M64 after M63zh (suffixed, not renumbered). Order M63zi (test server on its own loopback port, token and folders; FR134, AC132) -> M63zj (runner plays the owner on one feature to a pass with a stubbed model and leaves the run folder; FR135, AC133 pass part) -> M63zk (runner's failure stops, never-retry rule and the busy check on the real server; FR136, AC133 rest) -> M63zl (routine, test features file, stubbed dry run with round log and diagnosis; FR137, FR138, AC134; end-of-batch server typecheck and full suite, AC135 part) -> M63zm (one live round with the real model on feature (a), AC135) -> any fix milestones the loop's later rounds plan (FR137 step 4, each planned when the owner says yes) -> M64 (one final phone run, AC105). The test server comes first because every later slice runs against it and its isolation from the owner's data is the property most costly to get wrong; the runner's pass path then proves the HTTP walk end to end before failure handling deepens it; the routine needs a working runner for its dry run; the live round is last and proof only.",
+      "plan": null,
+      "planning_notes": [
+        "Size/shape: 4 criteria (run it); shape OK (a dry run of the loop through the runner against the test server). Signals: none."
+      ]
+    },
+    "M63zm": {
+      "id": "M63zm",
+      "title": "One live round of the loop runs test feature (a) on the test server with the real model, its evidence is filed, and it either passes or brings the owner a diagnosis and a proposed fix in plain words",
+      "outcome": "AC135 (live start). Proof only. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF - one signal, proof only (no implementation), not split, as M52 and M64. Following the routine (M63zl), the test server is (re)started on HEAD and one round runs feature (a) with the real model through the runner; its run folder under .harness/evidence/e2e/<run id>/ is filed and the round log records it. A pass is recorded; a fail goes to a fresh diagnosing agent and the owner is brought the failure and the proposed fix in plain words, and nothing is built before the owner answers; the owner's answer is recorded. The owner's real server is not restarted and gets read-only requests only. A real-model run takes about an hour or more, over the 10-minute shell limit: the runner runs as a detached process writing its own log and the session waits on it with a Monitor until-loop, never a sleep-and-poll; the owner's chat is slow while it runs (shared Ollama). Rounds after this one, and the fix milestones the owner approves in them, follow the routine and are planned as their own milestones before M64.",
+      "architecture": "C9, C4, C16, C7",
+      "requirements": [],
+      "traces": "AC135, FR134, FR135, FR136, FR137, FR138",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zm-AC1",
+          "text": "A read-only check before the round records the test server running HEAD's code and the real server's pid, start time and jobs, features and projects listings; the real server's busy check is run as the routine says (AC135).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zm-AC2",
+          "text": "With the real model, one round runs feature (a) on the test server through the runner; its run folder under `.harness/evidence/e2e/<run id>/` holds the report, the feature and job records, the request log and the test project's git log, and the round log records the round (AC135).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zm-AC3",
+          "text": "The round either passes, recorded in the round log, or a fresh agent's diagnosis file exists and the owner has been brought the failure and the proposed fix in plain words, with nothing built before the owner's answer and the answer recorded in the round log (AC135, FR137).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zm-AC4",
+          "text": "The real server was not restarted (pid and start time unchanged) and the runner's log shows it was sent GET requests only (AC135).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "If the round fails and the owner approves a fix, FR137 step 4 applies: the fix is written into .harness/requirements.md as an amendment with the owner's words, then planned as its own milestone(s) between this one and M64.",
+        "Rounds 2-5 follow the routine; the loop stops for the owner after 5 rounds without the end condition. M64 resumes only when all three test features pass one after another on the same code commit."
+      ],
+      "complexity_signals": [
+        "IMPLEMENTATION_PLUS_LIVE_PROOF"
+      ],
+      "ordering_decision": "Planned 2026-11-06 after requirements commit bd728997 (FR134-FR138, AC132-AC135, AC105 amended: the M64 phone run waits until the automatic loop's end condition is met). Inserted before M64 after M63zh (suffixed, not renumbered). Order M63zi (test server on its own loopback port, token and folders; FR134, AC132) -> M63zj (runner plays the owner on one feature to a pass with a stubbed model and leaves the run folder; FR135, AC133 pass part) -> M63zk (runner's failure stops, never-retry rule and the busy check on the real server; FR136, AC133 rest) -> M63zl (routine, test features file, stubbed dry run with round log and diagnosis; FR137, FR138, AC134; end-of-batch server typecheck and full suite, AC135 part) -> M63zm (one live round with the real model on feature (a), AC135) -> any fix milestones the loop's later rounds plan (FR137 step 4, each planned when the owner says yes) -> M64 (one final phone run, AC105). The test server comes first because every later slice runs against it and its isolation from the owner's data is the property most costly to get wrong; the runner's pass path then proves the HTTP walk end to end before failure handling deepens it; the routine needs a working runner for its dry run; the live round is last and proof only.",
+      "plan": null,
+      "planning_notes": [
+        "Size/shape: 4 criteria (run it); shape OK (live round over HTTP on the test server). Signal IMPLEMENTATION_PLUS_LIVE_PROOF only, proof-only milestone as M52/M64: not split."
+      ]
+    },
     "M64": {
       "id": "M64",
       "title": "A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go",
-      "outcome": "AC105. Proof only. A read-only readiness check first (server and bundle host serve the M53-M63zh code, the server including FR130-FR132 and the bundle host the FR129 layout and FR131/FR133 phone changes, iPhone online; test-frontend-4 has no sample code, a32f6a77 still paused); the server restart this needs, and any bundle-host restart, is asked for and done only with the owner's OK. Then the owner on their iPhone in Expo Go (redo per AC105 amended 2026-11-04: re-plan the rest on the paused feature a32f6a77 in test-frontend-4, then its new plan and checks approved) asks for a small feature of 2-3 jobs in a TypeScript project from the kit, answers its questions, approves the list and checks, approves each job's checks and signs each off, and the feature reaches *done* (pause choices may be used). Screenshots of each stage and the feature record are filed under `.harness/evidence/M64/`; a read-only check confirms the feature branch exists with every approved job and was not merged or pushed. If the feature cannot reach *done*, the run stops and the owner decides what next \u2014 a failed step is recorded and brought to the owner, not repeated until it passes. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF \u2014 one signal, proof only (no implementation), not split, as M52.",
+      "outcome": "AC105. Proof only. A read-only readiness check first (server and bundle host serve the M53-M63zh code, the server including FR130-FR132 and the bundle host the FR129 layout and FR131/FR133 phone changes, iPhone online; test-frontend-4 has no sample code, a32f6a77 still paused); the server restart this needs, and any bundle-host restart, is asked for and done only with the owner's OK. Then the owner on their iPhone in Expo Go (redo per AC105 amended 2026-11-04: re-plan the rest on the paused feature a32f6a77 in test-frontend-4, then its new plan and checks approved) asks for a small feature of 2-3 jobs in a TypeScript project from the kit, answers its questions, approves the list and checks, approves each job's checks and signs each off, and the feature reaches *done* (pause choices may be used). Screenshots of each stage and the feature record are filed under `.harness/evidence/M64/`; a read-only check confirms the feature branch exists with every approved job and was not merged or pushed. If the feature cannot reach *done*, the run stops and the owner decides what next \u2014 a failed step is recorded and brought to the owner, not repeated until it passes. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF \u2014 one signal, proof only (no implementation), not split, as M52. Amended 2026-11-06 (requirements bd728997, AC105): M64 now waits for the automatic end-to-end loop (M63zi-M63zm and any fix milestones its rounds add) to meet its end condition, then the phone run is done once, from a fresh feature or the paused a32f6a77 as the owner chooses then, with the owner's OK for the server restart this needs.",
       "architecture": "C1, C2, C4, C5, C7, C8, C9, C16",
       "requirements": [],
-      "traces": "AC105, FR100-FR109, FR111, FR112-FR114, FR115-FR118, FR119-FR120, FR121-FR128, FR129, FR130-FR133",
+      "traces": "AC105, FR100-FR109, FR111, FR112-FR114, FR115-FR118, FR119-FR120, FR121-FR128, FR129, FR130-FR133, FR134-FR138",
       "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
@@ -47151,7 +47418,7 @@
       "criteria": [
         {
           "id": "M64-AC1",
-          "text": "A read-only readiness check, before the phone run, records that the server and the bundle host serve the M53-M63zh code (the server including M63ze-M63zg's FR130-FR132 changes, the bundle host including the FR129 check layout and M63ze/M63zh's phone changes), the iPhone is reachable, test-frontend-4 has no sample code and feature a32f6a77 is still paused; the server restart this needs, and any bundle-host restart, is asked for first and done only with the owner's OK (AC105, amended 2026-10-30 for FR121-FR128 and FR129, and 2026-11-04 for FR130-FR133).",
+          "text": "A read-only readiness check, before the phone run, records that the server and the bundle host serve the M53-M63zh code (the server including M63ze-M63zg's FR130-FR132 changes, the bundle host including the FR129 check layout and M63ze/M63zh's phone changes), the iPhone is reachable, test-frontend-4 has no sample code and feature a32f6a77 is still paused; the server restart this needs, and any bundle-host restart, is asked for first and done only with the owner's OK (AC105, amended 2026-10-30 for FR121-FR128 and FR129, and 2026-11-04 for FR130-FR133). Amended 2026-11-06 (AC105, FR134-FR138): the check is made only after the automatic loop's end condition is met (M63zi-M63zm and any fix milestones its rounds add), and covers the code at that commit.",
           "status": "PENDING",
           "evidence": [
             ".harness/evidence/M64/readiness.md (T1, NOT READY: server stale, GET /v1/features 404)",
@@ -47173,7 +47440,7 @@
         },
         {
           "id": "M64-AC2",
-          "text": "On the owner's iPhone in Expo Go, the redo (AC105 amended 2026-11-04; the test-frontend-3 step is not repeated - 4327e359 was stopped 2026-11-04) has the owner open test-frontend-4 and tap re-plan the rest on the paused feature a32f6a77 (owner chose \"Re-plan the rest (Recommended)\"), approve the new plan and its checks - every job has its own checks and each check is about what its job builds (if not, the run stops there and the owner decides what next) - and take it to *done*: each job's checks approved and each job signed off, and the feature reaches *done* (pause choices may be used); unless already recorded as done, the feature's closed and open card are checked against the D-Tabs mockup with the boxed arrow and one-tap open (if they do not match, the run stops there and the owner decides what next); during the run the owner uses the pop-up while the feature runs, and sees red, green and refactor named for each job's tasks; screenshots of each stage and the feature record are filed under `.harness/evidence/M64/` (AC105).",
+          "text": "On the owner's iPhone in Expo Go, the redo (AC105 amended 2026-11-04; the test-frontend-3 step is not repeated - 4327e359 was stopped 2026-11-04) has the owner open test-frontend-4 and tap re-plan the rest on the paused feature a32f6a77 (owner chose \"Re-plan the rest (Recommended)\"), approve the new plan and its checks - every job has its own checks and each check is about what its job builds (if not, the run stops there and the owner decides what next) - and take it to *done*: each job's checks approved and each job signed off, and the feature reaches *done* (pause choices may be used); unless already recorded as done, the feature's closed and open card are checked against the D-Tabs mockup with the boxed arrow and one-tap open (if they do not match, the run stops there and the owner decides what next); during the run the owner uses the pop-up while the feature runs, and sees red, green and refactor named for each job's tasks; screenshots of each stage and the feature record are filed under `.harness/evidence/M64/` (AC105). Amended 2026-11-06 (AC105, FR134-FR138): this run waits until the automatic loop's end condition is met (all three test features passing one after another on the same code commit) and is then done once, either as above on the paused a32f6a77 or from a fresh feature, as the owner chooses then; the step list is rewritten for that choice when M64 resumes.",
           "status": "PENDING",
           "evidence": [
             "M64-AC2 (stuck-feature part, 4327e359): owner decision 2026-11-03 \"Stop it (Recommended)\" - paused-choices/pop-up check NOT observed live (try again already used 2026-10-30T16:10:56Z, readiness-T22), counted as done on the owner's word; the stop itself with a screenshot remains for the phone session (step 0).",
@@ -47995,6 +48262,7 @@
       "findings": [],
       "validation": [],
       "follow_ups": [
+        "Dependency amended 2026-11-06 (requirements bd728997, FR134-FR138, AC105 amended): M64 stays BLOCKED and resumes only after M63zi-M63zm are DONE and the loop's end condition is met (all three test features passing one after another on the same code commit); fix milestones the loop's rounds add go before M64. M64-AC1 and M64-AC2 carry the amendment; the readiness check and step list are redone then.",
         "BLOCKED 2026-10-27 on the owner's OK for one restart of com.harness.server: pid 58886 (started 2026-10-25T19:53:43Z) predates 27 server/shared commits (M53-M60, last c7e51923); GET /v1/features answers 404. Mac idle (no job running or holding the queue, 1 job 94f7e227 waiting for scenario approval in m52-ts, which recover() leaves alone). Bundle host already serves M61-M63; iPhone online. After an OK: restart once (launchctl kickstart -k gui/$(id -u)/com.harness.server), re-run readiness as M64-T2 (expect GET /v1/features 200), then BLOCKED on the owner's phone session (step list in milestones.md M64 Follow-ups).",
         "readiness.md:15 says the server runs 'd6b449aa-equivalent' server/shared code; the last server/shared commit before the process start is a5e39f27 (verifier). 'No Ollama call in flight' is inferred from no running job (/api/ps lists loaded models only). Minor wording, verdict unaffected. FIXED in M64-T2 (readiness.md lines 15 and 35).",
         "Owner OK 2026-10-27 for ONE restart of com.harness.server, answer verbatim: \"Yes, restart it (Recommended)\". BLOCKED lifted to IN_PROGRESS; restart + readiness re-check as M64-T2. Bundle host not to be restarted.",
