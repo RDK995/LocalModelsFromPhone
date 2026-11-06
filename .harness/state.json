@@ -48797,15 +48797,18 @@
       "architecture": "C9, C4, C16, C7",
       "requirements": [],
       "traces": "AC137, FR137, FR138, FR134, FR135, FR136",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "a61ef2ac7330947f79480e1396cf6323c5c88fe9 on m63zq-round2-live-rerun",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M63zq.md",
+        "result": "NOTHING TO RECORD: 0 files outside .harness/ changed (proof-only); 4 claim mismatches (C9, C4, C16, C7 claimed, none touched; C16 not under ## Components, only in decision records)."
+      },
       "criteria": [
         {
           "id": "M63zq-AC1",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zq/precheck-and-launch.md",
             ".harness/evidence/M63zq-T1-verifier.log"
@@ -48814,7 +48817,7 @@
         },
         {
           "id": "M63zq-AC2",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/e2e/round-log.md (## Run 3)",
             ".harness/evidence/e2e/2026-11-06T21-31-36-405Z-lk68ew/",
@@ -48825,7 +48828,7 @@
         },
         {
           "id": "M63zq-AC3",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/e2e/2026-11-06T21-31-36-405Z-lk68ew/diagnosis.md",
             ".harness/evidence/M63zq-T3-verifier.log",
@@ -48835,7 +48838,7 @@
         },
         {
           "id": "M63zq-AC4",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zq/run3-checks.md (checks c, d)",
             ".harness/evidence/e2e/2026-11-06T21-31-36-405Z-lk68ew/real-server.jsonl",
@@ -48906,7 +48909,26 @@
           "status": "ACCEPTED"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "FULL",
+          "diff_range": "a61ef2ac7330947f79480e1396cf6323c5c88fe9..d4782a9b",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63zq-review.log",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 1
+          },
+          "note": "AC1-AC4 all PASS. Reviewer re-ran the milestone's read-only checks at d4782a9b (no code outside .harness/ changed): moved-aside folder kept on disk, POST /v1/projects 201 and 0 409s, diagnosis citations re-checked, real server pid 54255 start time unchanged, real-server.jsonl 118 lines all GET. No server started/stopped, no live run, full suite not run (owner 2026-10-18 rule).",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "HIGHEST_TASK_TOP",
+          "tier_note": "T3 (diagnosis) accepted at Top/opus inside the reviewed diff."
+        }
+      ],
       "findings": [],
       "validation": [
         {
@@ -48921,7 +48943,8 @@
       ],
       "follow_ups": [
         "Next loop step (routine (4)): plan M63zr from Run 3 diagnosis (app code: stepDefinitions.ts unmatchedNewSteps literal-slash reading + unmatched-message hint), amend requirements under the FR137 standing OK, build, review, then restart the test server and re-run feature (a) as Run 4 (Round 3) after moving Run 3 leftovers aside. Diagnosis notes the implementer must confirm no existing M51za/patternUnmodelled test assertion changes.",
-        "Round-log helper appendRun does not write the \"Loop ended (last entry only)\" line; T2 added it by hand (M63zq-T2 worker report)."
+        "Round-log helper appendRun does not write the \"Loop ended (last entry only)\" line; T2 added it by hand (M63zq-T2 worker report).",
+        "Review OPTIONAL (M63zq cycle 1): Run 3's round-log entry already names fix milestone M63zr and tells the owner the fix 'is being built now', though M63zr is not yet planned (routine step (3).5 says tell the owner once the fix milestone is planned). Plan M63zr and its requirements amendment before the next run; if M63zr differs from the note, correct the Run 3 note via the helper and tell the owner. Future note criteria could be worded 'after the fix milestone is planned'."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"

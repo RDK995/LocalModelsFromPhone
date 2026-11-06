@@ -2760,7 +2760,7 @@ Cycle 1: PASS (tier Top, model opus, reason HIGHEST_TASK_TOP: T1 accepted at Top
 
 ## M63zq — Fix loop Round 2: Run 1's leftovers are moved aside, the test server runs M63zp's code, and test feature (a) is re-run live with the real model without asking first, its evidence is filed, and it either passes or the loop takes the diagnosis's next step and tells the owner in plain words
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2774,12 +2774,14 @@ C9, C4, C16, C7
 
 ### As-Built
 
+.harness/as-built/M63zq.md — NOTHING TO RECORD: 0 files outside .harness/ changed (proof-only); 4 claim mismatches (C9, C4, C16, C7 claimed, none touched; C16 not under ## Components, only in decision records).
+
 ### Acceptance Criteria
 
-- [ ] **M63zq-AC1**: Before the round, with no runner running and the test server stopped, M63zp's move-aside command moves Run 1's leftovers of e2e-front-end-screen in the test server's data folder (projects.json entry and project folder, feature db893b7a, job 291c76df) to a dated folder that is kept; a read-only check then records the test server restarted on HEAD's code (including M63zp's change) and the real server's pid, start time and jobs, features and projects listings, and the real server's busy check is run as the routine says (AC137, FR137 step 5).
-- [ ] **M63zq-AC2**: With the real model and without asking the owner first, the loop re-runs test feature (a) on the test server through the runner and its project is created without a 409; its run folder under `.harness/evidence/e2e/<run id>/` holds the report, the feature and job records, the request log and the test project's git log, and the round log records it as Run 3, Round 2, with fix milestone M63zp (AC137, FR137).
-- [ ] **M63zq-AC3**: The round either passes, recorded in the round log, or a fresh agent's diagnosis file exists and the routine's next step as FR137 as amended says is recorded word for word in the round log - the plain-words note telling the owner the failure, the fix taken under the standing OK and the next run, or, at a stop FR137 still lists, the plain-words question and the owner's answer (AC137, FR137).
-- [ ] **M63zq-AC4**: The real server was not restarted (pid and start time unchanged) and the runner's log shows it was sent GET requests only (AC137, FR134).
+- [x] **M63zq-AC1**: Before the round, with no runner running and the test server stopped, M63zp's move-aside command moves Run 1's leftovers of e2e-front-end-screen in the test server's data folder (projects.json entry and project folder, feature db893b7a, job 291c76df) to a dated folder that is kept; a read-only check then records the test server restarted on HEAD's code (including M63zp's change) and the real server's pid, start time and jobs, features and projects listings, and the real server's busy check is run as the routine says (AC137, FR137 step 5).
+- [x] **M63zq-AC2**: With the real model and without asking the owner first, the loop re-runs test feature (a) on the test server through the runner and its project is created without a 409; its run folder under `.harness/evidence/e2e/<run id>/` holds the report, the feature and job records, the request log and the test project's git log, and the round log records it as Run 3, Round 2, with fix milestone M63zp (AC137, FR137).
+- [x] **M63zq-AC3**: The round either passes, recorded in the round log, or a fresh agent's diagnosis file exists and the routine's next step as FR137 as amended says is recorded word for word in the round log - the plain-words note telling the owner the failure, the fix taken under the standing OK and the next run, or, at a stop FR137 still lists, the plain-words question and the owner's answer (AC137, FR137).
+- [x] **M63zq-AC4**: The real server was not restarted (pid and start time unchanged) and the runner's log shows it was sent GET requests only (AC137, FR134).
 
 ### Baseline
 
@@ -2812,12 +2814,15 @@ Proof-only milestone (no code changed); no test suite applies. Reviewer re-runs 
 
 ### Review
 
+Cycle 1: PASS (tier Top, model opus, reason HIGHEST_TASK_TOP — T3 diagnosis routed Top inside the diff; scope FULL, diff a61ef2ac..d4782a9b). AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (recorded under Follow-ups). Validation log: .harness/evidence/M63zq-review.log. No report file (PASS).
+
 ### Review Cycles
 
 0
 
 ### Follow-ups
 
+- Review OPTIONAL (M63zq cycle 1): Run 3's round-log entry already names fix milestone M63zr and tells the owner the fix 'is being built now', though M63zr is not yet planned (routine step (3).5 says tell the owner once the fix milestone is planned). Plan M63zr and its requirements amendment before the next run; if M63zr differs from the note, correct the Run 3 note via the helper and tell the owner. Future note criteria could be worded 'after the fix milestone is planned'.
 - Next loop step (routine (4)): plan M63zr from Run 3's diagnosis (app code fix in stepDefinitions.ts unmatchedNewSteps + unmatched-message hint), amend requirements under the FR137 standing OK, build and review, then move Run 3's leftovers aside, restart the test server and re-run feature (a) as Run 4 (Round 3). The implementer must confirm no existing M51za/patternUnmodelled test assertion changes.
 - The round-log helper appendRun does not write the "Loop ended (last entry only)" line; T2 added it by hand.
 - Planned 2026-11-06 as the second part of AC137's split (see M63zp). 4 criteria; shape OK (live round over HTTP on the test server). Proof only, one signal, not split further. Replaces M63zo's live re-run (M63zo settled DEFERRED; its AC2 is carried here as M63zq-AC2, re-worded for Round 2 by AC137).
