@@ -147,6 +147,11 @@ project can do; each try of the job also showed as its own row, a running retry 
 "Stuck" row, and a retry asked the owner to approve the same checks again. Checks are now written
 so a test can prove them, checks a job cannot write tests for are sent back once to be rewritten,
 a retry keeps the approved checks, and only a job's latest try is shown, FR130–FR133.)
+(Amended 2026-11-06: after many M64 phone runs, each stopped by a new failure, the owner asked
+for a faster way to find and fix them: an automatic end-to-end loop on a separate test server
+that plays the owner on small test features, has each failure diagnosed, brings the owner a
+plain-words fix to approve, builds and reviews it, and runs again, before one final phone run,
+FR134–FR138.)
 
 ## Functional Requirements
 
@@ -1532,6 +1537,62 @@ a retry keeps the approved checks, and only a job's latest try is shown, FR130�
   try of job n"), shows the latest try's state and links to it; tapping a feature job's row always
   opens its latest try. The job bar, "n of m" and "n of m checks pass" count each planned job
   once, from its latest try. The feature record (FR108) keeps every try unchanged.
+- [FR134] **A separate test server** (added 2026-11-06, owner during the M64 phone run: "we need
+  a way of speeding up the process of running the tests for this app"; chose "A separate test
+  server (Recommended)"). A second copy of the server can be started on the same Mac from the
+  current branch's code, on its own port, listening on the Mac only (not reachable from the phone
+  or the tailnet), with its own token, jobs, features, worktrees, projects list and projects
+  folder, so nothing it does appears in the owner's app and nothing of the owner's is read or
+  changed by it. It uses the same Ollama, job model and feature/review model settings as the real
+  server. It can be started, stopped and restarted by the loop (FR137) without the owner's OK.
+  The owner's real server is never restarted by the loop and is sent no requests other than
+  read-only ones (FR136's busy check).
+- [FR135] **A test runner that plays the owner** (added 2026-11-06, owner chose "Talk to the Mac
+  directly"). A script drives one test feature end to end against the test server by HTTP only,
+  using the same routes the phone uses, with no screens: it makes a new empty project of the
+  feature's language from the kit, asks for the feature with its fixed request, answers each
+  question round by choosing the suggested answer (the first offered option; for an open
+  question, the fixed short answer written with the feature, else "No preference"), and ends
+  question rounds when the feature allows; at plan approval it approves only if every planned job
+  has at least one check of its own, and otherwise ends the run as failed at "plan has a job with
+  no checks"; it approves each job's proposed checks (including a FR131 rewrite) and signs off
+  each job that reaches sign-off. The run is a pass when the feature reaches *done* with every
+  planned job approved and none skipped. It is a fail, and stops, when the feature or a job
+  becomes *paused*, *stuck* or *stopped*, when a route the runner needs refuses, or when nothing
+  in the feature's or current job's record changes for 45 minutes. The runner never taps try
+  again, re-plan, skip or stop; it never edits the project by hand.
+- [FR136] **What each run leaves behind** (added 2026-11-06). Each run writes, under
+  `.harness/evidence/e2e/<run id>/`: a short plain-words report (which feature, the code commit,
+  pass or fail, where it stopped and the reason the server gave, how long each stage took), the
+  feature record and every job record as the server returns them, the runner's own log of every
+  request and answer, and the test project's git log. Before a run starts the runner checks,
+  read-only, whether the owner's real server has a job or feature step running; if so it waits
+  and says so in its log, and a run during which the real server became busy says so in its
+  report.
+- [FR137] **The fix loop** (added 2026-11-06, owner chose "OK each fix first (Recommended)" and
+  "5 rounds (Recommended)"). A written routine, followed by a Claude session, runs the loop:
+  (1) run one test feature (FR138); (2) on a pass, run the next; on a fail, a fresh agent that
+  did not build or run the code reads only that run's evidence (FR136) and the relevant code and
+  writes a diagnosis: where it went wrong, why, and a proposed fix; (3) the session brings the
+  owner the failure and the proposed fix in plain words (per the owner's way of being asked) and
+  builds nothing until the owner says yes; the owner may also choose a different fix or stop the
+  loop; (4) on yes, the agreed fix is written into this requirements document as an amendment
+  with the owner's words as its agreement (no separate requirements round), planned as a
+  milestone, built and reviewed through the harness as usual; (5) the test server is restarted
+  on the new code and the loop goes back to (1). A round is one approved fix built, reviewed and
+  re-run. After 5 rounds without the end condition (FR138) the loop stops and the owner decides
+  what next. The routine records each round (run ids, diagnosis path, the owner's answer, the
+  fix's milestone) in one round log.
+- [FR138] **Test features and the end condition** (added 2026-11-06, owner chose "Two or three
+  different features" and "Auto passes, then 1 phone run (Recommended)"). There are three test
+  features, each with its language, fixed request and fixed answers written in one file the
+  owner can edit: (a) TypeScript, "Front end screen with a header a text input field and a submit
+  button" (the M64 feature); (b) TypeScript, a small word-count tool with no screen (counts words
+  in a text given to it, with tests); (c) TypeScript, a list screen where items can be added and
+  removed. Rounds take the features in turn so each round runs one feature. The loop's end
+  condition is all three features passing one after another on the same code commit. Then the
+  owner does one final run on the phone (AC105), which still needs the owner's OK for the real
+  server's restart.
 
 ## Acceptance Criteria
 
@@ -2361,6 +2422,10 @@ All proven against the live Mac Studio and Ollama, not mocks.
     pass, with the owner's OK for the server restart this needs: the owner taps re-plan the rest
     on the paused feature a32f6a77 (owner chose "Re-plan the rest (Recommended)"), approves the
     new plan and its checks, and takes it to *done*. The test-frontend-3 step is not repeated.)
+    (Amended 2026-11-06, FR134–FR138: the phone run waits until the automatic loop's end
+    condition is met (all three test features passing one after another on the same code), then
+    is done once, from a fresh feature or the paused a32f6a77 as the owner chooses then, with
+    the owner's OK for the server restart this needs.)
 106. **AC106** — Tabs and cards (FR109): mobile tests show the Jobs screen opens on the Features
     tab (from the menu and from a project tap), with Features left of Jobs and the filter applying
     to both; feature cards start closed and show title, per-job bar, state, "n of m checks pass"
@@ -2544,6 +2609,27 @@ All proven against the live Mac Studio and Ollama, not mocks.
     counts over every try) may be updated to FR130–FR133 (owner OK 2026-11-04: "Yes, update them
     (Recommended)"); each such edit is listed by file and test name in the evidence. No other
     existing test is edited without the owner's OK.
+132. **AC132** — Test server (FR134): a check started on the Mac shows the test server answering
+    on its own port on the loopback address only, with its own token, and empty jobs, features
+    and projects; a feature made on it does not appear on the real server, and the real server's
+    jobs, features and projects files are byte-identical before and after.
+133. **AC133** — Runner (FR135, FR136): tests with a stubbed model show the runner taking a
+    feature through questions, plan, checks, jobs and sign-off to a pass; failing with the
+    server's reason at a paused, stuck or stopped feature or job, at a plan with a job with no
+    checks, at a refused route, and after 45 minutes with no change (with time made short in the
+    test); never calling try again, re-plan, skip or stop; writing the report, records, log and
+    git log to the run's folder; and waiting while a fake real server reports a running job.
+134. **AC134** — Loop routine (FR137, FR138): the routine and the test features file exist; the
+    features file holds the three features; the routine names each step, the diagnosing agent's
+    inputs, the plain-words question to the owner, how an agreed fix enters this document, the
+    5-round limit, the round log and the end condition; a dry run of the loop against the test
+    server with a stubbed model shows one pass and one fail recorded in the round log, the fail
+    producing a diagnosis file and stopping for the owner.
+135. **AC135** — Live start (FR134–FR138): with the real model, one live round runs on the test
+    server (feature (a) first) with its evidence filed, and either passes or brings the owner a
+    diagnosis and proposed fix in plain words; the owner's real server is not restarted and gets
+    read-only requests only. End of batch: server typecheck and the full server suite pass with
+    counts recorded.
 
 ## Constraints
 
@@ -2610,6 +2696,10 @@ All proven against the live Mac Studio and Ollama, not mocks.
   on the same one-model-at-a-time Mac. The feature model's speed with thinking on is not measured:
   from the timing study's thinking-off rate (about 11–14 tokens per second for `qwen3.8:27b`), each
   question is estimated at 2–4 minutes, so a feature's questions can take about half an hour.
+- The test server (FR134) shares the Mac's one Ollama and memory with the real server: while a
+  test run uses the coding model, the owner's chat models are pushed out and chat is slow, as
+  during a job. Runs with the real model take about an hour or more each, so a round is hours,
+  not minutes.
 
 ## Non-Goals
 
@@ -2678,6 +2768,10 @@ All proven against the live Mac Studio and Ollama, not mocks.
   jobs of a feature running side by side; merging or pushing a feature from the phone; deleting
   features from the phone; a trial of chained jobs by hand before building (offered, declined
   2026-10-26); work to raise single-job reliability (a separate track).
+- For the automatic loop (FR134–FR138), not now: driving the app's screens (in a browser, a
+  simulator or on the phone; owner chose direct requests); building fixes without the owner's
+  OK; running on the owner's real server; a stand-in model instead of the real one for live
+  rounds; more than one test run at a time.
 
 ## Edge Cases
 
@@ -2861,6 +2955,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
   (FR107).
 - The project stops being ready while a feature is underway: the next job is not made and the
   feature is *paused* with the reason (FR104, FR106).
+- The owner's real server starts a job during a test run: both use the one Ollama, the test run
+  slows or stalls; the report says the real server was busy, and the diagnosis treats a stall
+  then as not an app failure (FR136).
+- A fix makes an earlier-passing test feature fail: the end condition needs all three to pass
+  on the same commit, so the loop keeps going, within the 5 rounds (FR138).
+- The diagnosis finds the failure is the model's answer, not the code: the proposed fix says so
+  in plain words and may be a prompt or rule change; the owner decides as for any fix (FR137).
+- The owner says no to a proposed fix and gives none: the loop stops there (FR137).
 
 ## Decisions / Clarifications
 
@@ -3824,6 +3926,33 @@ All proven against the live Mac Studio and Ollama, not mocks.
   by the review go straight to the send-back; the send-back is separate from FR67's cap; a
   retry still rewrites its request and may ask questions; a try-again note does not reopen the
   checks; counts use latest tries only; the test-frontend-3 step is not repeated.
+- **2026-11-06 — Automatic end-to-end fix loop (FR134–FR138, AC132–AC135, AC105 amended).**
+  During the M64 phone run, after tapping re-plan the rest on a32f6a77 (the screen showed the old
+  plan's job 1 still *Stuck* while the feature was planning; recorded as an M64 follow-up), the
+  owner asked, verbatim: "Okay, we need a way of speeding up the process of running the tests for
+  this app. So what I'd like to do is to have an automated way where you can try and do the
+  end-to-end test that I'm running at the moment. You can actively monitor the steps where it's
+  going wrong, and then you can suggest fixes back to me that will be implemented through the
+  harness, reviewed, and then the test rerun till we're at a point where we're at a working
+  version of this application." Choices: how to drive "Talk to the Mac directly" (rejected: app
+  screens in a browser (recommended); both); where "A separate test server (Recommended)"
+  (rejected: the real server); the owner's say "OK each fix first (Recommended)" (rejected: fully
+  automatic; OK only big fixes); end point "Auto passes, then 1 phone run (Recommended)"
+  (rejected: auto pass replaces the phone run; keep both going); round limit "5 rounds
+  (Recommended)" (rejected: 3; 10); test features "Two or three different features" (rejected:
+  same feature every run (recommended)). Shown to the owner and agreed ("Yes, write it up"): test
+  server on the Mac only with its own projects, same models, waiting while the real server is
+  busy, restarted freely; the runner picking suggested answers, approving a plan only if every
+  job has its own checks, approving checks and signing off; fail on pause, stuck or 45 minutes
+  with no change; a plain report per run; the three features (front-end screen, word-count tool,
+  add/remove list); rounds taking features in turn; a fresh agent diagnosing each failure; the
+  owner's yes counting as the fix's agreement with no separate requirements round; at most 5
+  rounds; pass when all three pass back to back; then one phone run; the phone run on hold until
+  then. Made by Claude while writing (not shown to the owner): open questions answered from a
+  fixed short answer or "No preference"; a plan with no checks for a job counts as a fail; the
+  runner never taps try again, re-plan, skip or stop; a pass needs no skipped jobs; evidence under
+  `.harness/evidence/e2e/`; the test server reachable on the Mac only; all three features in
+  TypeScript; the phone run's feature (fresh or a32f6a77) chosen by the owner at the time.
 
 ## Open Questions
 
