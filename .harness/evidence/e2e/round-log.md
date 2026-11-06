@@ -28,8 +28,8 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Result: fail
 - Runner's reason: POST /v1/projects was refused with 409: A project named "e2e-front-end-screen" already exists. (stopped at the project step after 0.1 s; no feature, job or model call: the test copy still held Run 1's project)
 - Diagnosis: .harness/evidence/e2e/2026-11-06T19-20-38-600Z-2soc4u/diagnosis.md
-- Question to owner (word for word): -
-- Owner's answer (word for word): -
+- Question to owner (word for word): The re-run never really happened. It stopped after a tenth of a second, before the AI model was asked anything. The app isn't at fault; the test setup is. The test copy of the server still had the project from this morning's failed run, and it won't make a second project with the same name. Every re-run would hit this. Your real server was only read from, as before. My suggested fix: move this morning's leftovers out of the test copy (set aside, not deleted), and add a 'clear leftovers first' step to the written test routine. No app code changes. Then I start the hour-long run again, with your chat slow for that hour. Saying yes also gives the OK for that new hour-long run. What do you want? Options: (1) Yes, do this fix (Recommended) - I tidy up, add the step to the routine, and start the hour-long run again. Your chat is slow for about an hour. No app code changes. (2) Tester tidies itself - change the test program so it clears leftovers on its own every time. That's a small build plus its tests first, which adds an hour or two before the run. (3) Stop the loop - nothing more is built or run. You decide what's next.
+- Owner's answer (word for word): "Yes, do this fix (Recommended)" (2026-11-06, asked by the implement session after the BLOCKED hand-back; also the owner's OK for one new hour-long detached run, Run 3)
 - Question 2 to owner (word for word): -
 - Owner's answer 2 (word for word): -
 - Fix milestone: -
