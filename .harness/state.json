@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zj",
+  "current_milestone": "M63zk",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -47342,29 +47342,38 @@
         "FR135"
       ],
       "traces": "FR135, FR136, FR134, FR64, FR66, FR72, FR102, FR103, FR104, FR131, AC133",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "a918d0743a4a9545296c13f3d4efba64bc56a48e on m63zj-runner",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zj.md",
+        "result": "RECORDED: 3 of 9 files attributed to C9, 2 edges observed, 2 claim mismatches (C4 claimed but no changed file constitutes it - the runner only calls C4 routes; C16 claimed but no changed file constitutes it and architecture.md has no ### C16 component entry)."
+      },
       "criteria": [
         {
           "id": "M63zj-AC1",
           "text": "Tests with a stubbed model show the runner, started from the command line against a server started as the test server, make a new empty TypeScript project from the kit, ask for the feature with its fixed request, answer each question round with the first offered option (an open question with the feature's fixed short answer, else \"No preference\"), end question rounds when the feature allows, and approve the plan because every planned job has a check of its own (FR135, AC133).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "Reviewer cycle 1 (2026-11-06, sonnet): PASS"
+          ]
         },
         {
           "id": "M63zj-AC2",
           "text": "The same tests show the runner approve each job's proposed checks, including an FR131 rewrite, sign off each job that reaches sign-off, and end as a pass only when the feature is *done* with every planned job approved and none skipped; its request log shows only routes the phone uses and no try again, re-plan, skip or stop (FR135, AC133).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "Reviewer cycle 1 (2026-11-06, sonnet): PASS"
+          ]
         },
         {
           "id": "M63zj-AC3",
           "text": "Tests show a run writes under its run folder (`.harness/evidence/e2e/<run id>/` by default) a short plain-words report naming the feature, the code commit, pass or fail, where it stopped with the server's reason and how long each stage took, plus the feature record and every job record as the server returned them, the runner's log of every request and answer, and the test project's git log (FR136, AC133).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "Reviewer cycle 1 (2026-11-06, sonnet): PASS"
+          ]
         }
       ],
       "tasks": [
@@ -47454,7 +47463,26 @@
           "status": "ACCEPTED"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "FULL",
+          "diff_range": "a918d0743a4a9545296c13f3d4efba64bc56a48e..8d9b54c0",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63zj-review.log",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "AC1-AC3 PASS. Reviewer re-ran: server/scripts/e2e-runner.test.ts + test-server.test.ts 15 pass 0 fail; bun run typecheck clean; full suite not run (owner rule, batch end in M63zl); no reference to 127.0.0.1:7789 in runner or its test; architecture: no drift.",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "HIGHEST_TASK_MID",
+          "tier_note": "Tasks T1 and T2 Mid (sonnet), T1b and T2b Cheap (haiku); no Top task."
+        }
+      ],
       "findings": [],
       "validation": [
         {

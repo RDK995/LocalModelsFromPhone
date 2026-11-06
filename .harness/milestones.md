@@ -2671,7 +2671,7 @@ C4, C9, C16
 
 ## M63zj — A runner that plays the owner takes one test feature through the test server by HTTP to a pass with a stubbed model, and leaves the run's report, records, log and git log
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2685,11 +2685,13 @@ C9, C4, C16
 
 ### As-Built
 
+.harness/as-built/M63zj.md - RECORDED: 3 of 9 files attributed to C9, 2 edges observed, 2 claim mismatches (C4 claimed but no changed file constitutes it - the runner only calls C4 routes; C16 claimed but no changed file constitutes it and architecture.md has no ### C16 component entry).
+
 ### Acceptance Criteria
 
-- [ ] **M63zj-AC1**: Tests with a stubbed model show the runner, started from the command line against a server started as the test server, make a new empty TypeScript project from the kit, ask for the feature with its fixed request, answer each question round with the first offered option (an open question with the feature's fixed short answer, else "No preference"), end question rounds when the feature allows, and approve the plan because every planned job has a check of its own (FR135, AC133).
-- [ ] **M63zj-AC2**: The same tests show the runner approve each job's proposed checks, including an FR131 rewrite, sign off each job that reaches sign-off, and end as a pass only when the feature is *done* with every planned job approved and none skipped; its request log shows only routes the phone uses and no try again, re-plan, skip or stop (FR135, AC133).
-- [ ] **M63zj-AC3**: Tests show a run writes under its run folder (`.harness/evidence/e2e/<run id>/` by default) a short plain-words report naming the feature, the code commit, pass or fail, where it stopped with the server's reason and how long each stage took, plus the feature record and every job record as the server returned them, the runner's log of every request and answer, and the test project's git log (FR136, AC133).
+- [x] **M63zj-AC1**: Tests with a stubbed model show the runner, started from the command line against a server started as the test server, make a new empty TypeScript project from the kit, ask for the feature with its fixed request, answer each question round with the first offered option (an open question with the feature's fixed short answer, else "No preference"), end question rounds when the feature allows, and approve the plan because every planned job has a check of its own (FR135, AC133).
+- [x] **M63zj-AC2**: The same tests show the runner approve each job's proposed checks, including an FR131 rewrite, sign off each job that reaches sign-off, and end as a pass only when the feature is *done* with every planned job approved and none skipped; its request log shows only routes the phone uses and no try again, re-plan, skip or stop (FR135, AC133).
+- [x] **M63zj-AC3**: Tests show a run writes under its run folder (`.harness/evidence/e2e/<run id>/` by default) a short plain-words report naming the feature, the code commit, pass or fail, where it stopped with the server's reason and how long each stage took, plus the feature record and every job record as the server returned them, the runner's log of every request and answer, and the test project's git log (FR136, AC133).
 
 ### Baseline
 
@@ -2708,6 +2710,8 @@ a918d0743a4a9545296c13f3d4efba64bc56a48e on m63zj-runner
 - `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-runner.test.ts scripts/test-server.test.ts && bun run typecheck` (focused only, owner 2026-10-18; full server suite runs once at batch end, M63zl-AC4). The tests start their own test server on a free loopback port with temp homes and the stubbed model, never contact 127.0.0.1:7789, and write run folders only to temp dirs (--out-dir). Evidence: .harness/evidence/M63zj-T1-verifier.log, .harness/evidence/M63zj-T1b-verifier.log, .harness/evidence/M63zj-T2-verifier.log, .harness/evidence/M63zj-T2b-verifier.log.
 
 ### Review
+
+- Cycle 1 (2026-11-06): PASS, tier Mid, model sonnet, reason HIGHEST_TASK_MID, scope FULL, diff a918d074..8d9b54c0. AC1-AC3 PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL. Reviewer re-ran e2e-runner.test.ts + test-server.test.ts (15 pass, 0 fail) and typecheck (clean); log .harness/evidence/M63zj-review.log.
 
 ### Review Cycles
 
