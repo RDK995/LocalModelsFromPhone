@@ -46,3 +46,6 @@ Return:
 - How the planted fail is caused, and the exact reason line the runner printed for it
 - For M63zl-AC3 (support): the test name(s) and line numbers asserting it
 - Unresolved issues
+
+Addendum (orchestrator, after T2 was accepted):
+- Also allowed to change: .harness/e2e/routine.md, ONLY its "Dry run" section (name the command `cd server && bun run scripts/e2e-dry-run.ts`, how the stub is wired, and the round-log helper CLI) and its round-log format section ONLY to add the "Question 2"/"Answer 2" fields the routine's step (2).6 already uses, if your helper supports them. Change nothing else in the routine.

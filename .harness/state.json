@@ -47752,13 +47752,46 @@
           ],
           "status": "ACCEPTED",
           "commit": null
+        },
+        {
+          "id": "M63zl-T2",
+          "packet": ".harness/tasks/M63zl-T2.md",
+          "criteria": [
+            "M63zl-AC2"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "procedure document with every required item listed in the packet"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "FAIL",
+              "evidence": ".harness/tasks/M63zl-T2-attempt-2.md",
+              "note": "orchestrator rejected on content: after a fix/fail the loop went back to the first feature (contradicts FR138 in turn, FR137 re-run); fix milestone example M63zm already exists"
+            },
+            {
+              "attempt": 2,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M63zl-T2-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": null
         }
       ],
       "reviews": [],
       "findings": [],
       "validation": [],
       "follow_ups": [
-        "M63zl-T1 verifier: the CLI test at e2e-runner-features.test.ts:72 prints 'FAIL e2e-word-count' whether or not the lookup succeeded, so by-name proof rests on :59 (featureFromFile) and on the T3 dry run, which runs feature 1 by --features/--name to a PASS."
+        "M63zl-T1 verifier: the CLI test at e2e-runner-features.test.ts:72 prints 'FAIL e2e-word-count' whether or not the lookup succeeded, so by-name proof rests on :59 (featureFromFile) and on the T3 dry run, which runs feature 1 by --features/--name to a PASS.",
+        "M63zl-T2 verifier minor wording points for the reviewer: round counted at build+review (FR137 says built, reviewed and re-run; re-run follows at step 5); at Round 5 after a pass, step (1).8 vs Stop section read differently; step (1).9 'never run again' vs the busy-server stall repeat in (2).6; Question 2/Answer 2 fields not in the round-log format (T3 addendum may add them)."
       ],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-11-06 after requirements commit bd728997 (FR134-FR138, AC132-AC135, AC105 amended: the M64 phone run waits until the automatic loop's end condition is met). Inserted before M64 after M63zh (suffixed, not renumbered). Order M63zi (test server on its own loopback port, token and folders; FR134, AC132) -> M63zj (runner plays the owner on one feature to a pass with a stubbed model and leaves the run folder; FR135, AC133 pass part) -> M63zk (runner's failure stops, never-retry rule and the busy check on the real server; FR136, AC133 rest) -> M63zl (routine, test features file, stubbed dry run with round log and diagnosis; FR137, FR138, AC134; end-of-batch server typecheck and full suite, AC135 part) -> M63zm (one live round with the real model on feature (a), AC135) -> any fix milestones the loop's later rounds plan (FR137 step 4, each planned when the owner says yes) -> M64 (one final phone run, AC105). The test server comes first because every later slice runs against it and its isolation from the owner's data is the property most costly to get wrong; the runner's pass path then proves the HTTP walk end to end before failure handling deepens it; the routine needs a working runner for its dry run; the live round is last and proof only.",

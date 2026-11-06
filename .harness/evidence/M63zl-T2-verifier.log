@@ -1,0 +1,43 @@
+M63zl-T2 VERIFIER LOG (attempt 2)
+Commit: 1a3a0ef2b819cbf1dc232817654d1a15f847ce18
+Run (UTC): 2026-11-06T12:29:36Z
+
+Command: packet Tests loop (21 patterns, head -1 each), then grep -c . ; then attempt-2 grep
+Exit status: 0 (last command grep -c . ; the packet's || echo MISSING is inert because a pipeline returns head's status; all 21 patterns printed a match line)
+
+== verifier run 2026-11-06T12:28:31Z commit 1a3a0ef2b819cbf1dc232817654d1a15f847ce18
+== Tests (packet)
+43:## (1) Run one test feature
+39:  stall in a busy-real-server run (see (2), step 6) runs the same feature again.
+96:7. Otherwise go to **(3)**.
+68:   fix (4) or a stop changes what happens next.
+35:  streak to 0. A new code commit (see (5)) resets it to 0.
+74:1. Dispatch a fresh agent. It must be an agent that did not build or run the code. A worker cannot dispatch
+74:1. Dispatch a fresh agent. It must be an agent that did not build or run the code. A worker cannot dispatch
+82:4. The agent writes `.harness/evidence/e2e/<run id>/diagnosis.md` with exactly these three headed parts:
+106:   - **A different fix**: you tell me which. I put it back to you in plain words and ask again with the
+108:   - **Stop the loop**: nothing more is built. The results so far are kept, and you decide the next step.
+6:Requirements behind it: `.harness/requirements.md` FR134–FR138, AC105, AC132–AC135.
+126:1. Write the fix into `.harness/requirements.md` as a dated amendment. Use the next free FR and AC numbers, or
+101:   5 rounds, give the diagnosis in plain words, and say the owner decides what next. Then go to **Stop**.
+24:6. Round log: `.harness/evidence/e2e/round-log.md` (one file; format at the end of this routine).
+11:2. Test features: `.harness/e2e/test-features.json`. It holds three features, taken in turn in file order:
+33:- **Streak**: the number of passes in a row on the same code commit. Starts at 0. Features are taken in turn in
+20:   The loop never restarts it, and sends it read-only (GET) requests only. The runner's busy check is the only
+20:   The loop never restarts it, and sends it read-only (GET) requests only. The runner's busy check is the only
+6:Requirements behind it: `.harness/requirements.md` FR134–FR138, AC105, AC132–AC135.
+11:2. Test features: `.harness/e2e/test-features.json`. It holds three features, taken in turn in file order:
+189:- Its run folders go under `.harness/evidence/e2e/dry-run/<run id>/` (pass that folder with `--out-dir`).
+line count:
+187
+== attempt-2 grep
+36:- **Next feature**: the very first run of the loop starts with the first feature in the file. After a pass, the
+exit=0
+
+Other checks (run by verifier): git status --porcelain shows only .harness/e2e/routine.md, .harness/evidence/M63zl-T2-worker.log and .harness/tasks/* (excluded) plus untracked reports/ and research_notes/ (ignored per instructions); test-features.json and server/ unchanged vs HEAD.
+test-server.ts testServerPaths token = join(home,'token') -> ~/.phone-models-test/token exists
+real token ~/.phone-models/token exists (name only)
+e2e-runner.ts flags --features, --name, --out-dir, --real-url, --real-token-file, --token-file exist; run files per header match routine lines 77-78
+.harness/e2e/test-features.json: three features in file order e2e-front-end-screen, e2e-word-count, e2e-list-screen
+M63zm exists in milestones.md (live round); M63zn has 0 hits, so the routine's example is free
+Requirements 1540-1595, 2612-2632, 2955-2966 read; see verifier report for line mapping.
