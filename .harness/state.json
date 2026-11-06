@@ -47150,29 +47150,35 @@
         "FR134"
       ],
       "traces": "FR134, FR13, FR14, FR63, AC132",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "7aed7bec033f390cdd8bdd836c66d6629de18d76 on m63zi-test-server",
       "as_built": null,
       "criteria": [
         {
           "id": "M63zi-AC1",
           "text": "A start command run on the Mac starts the test server from the current branch's code on its own port (not 7789), bound to 127.0.0.1 only (a request to that port on the Mac's tailnet or LAN address is refused), with its own token; its authenticated GET /v1/jobs, /v1/features and /v1/projects return empty lists, and a request carrying the real server's token is refused (FR134, AC132).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M63zi-T1+T1b: server/scripts/test-server.test.ts tests prefixed M63zi-AC1 - joint verifier exit 0 (7 pass, 0 fail), .harness/evidence/M63zi-T1-T1b-verifier.log (live part pending M63zi-T2)"
+          ]
         },
         {
           "id": "M63zi-AC2",
           "text": "Tests show the test server's jobs, features and worktrees folders, projects list and projects folder are its own and none is a path the real server uses, while its Ollama address, job model and coding/feature/review model settings are the real server's, read and never written (FR134).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M63zi-T1+T1b: server/scripts/test-server.test.ts tests prefixed M63zi-AC2 - joint verifier exit 0 (7 pass, 0 fail), .harness/evidence/M63zi-T1-T1b-verifier.log"
+          ]
         },
         {
           "id": "M63zi-AC3",
           "text": "Stop and restart commands stop and restart only the test server, and restart picks up the current code: com.harness.server's pid and start time are the same before and after, and no owner OK is asked for (FR134).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M63zi-T1+T1b: server/scripts/test-server.test.ts tests prefixed M63zi-AC3 - joint verifier exit 0 (7 pass, 0 fail), .harness/evidence/M63zi-T1-T1b-verifier.log (live part pending M63zi-T2)"
+          ]
         },
         {
           "id": "M63zi-AC4",
@@ -47181,12 +47187,69 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63zi-T1",
+          "packet": ".harness/tasks/M63zi-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new test-server launcher script and tests; child-process lifecycle bounded by pid file and one port; real entry point spawned in a temp home as oracle"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "FAIL",
+              "detail": "tests exit 0 (7/0, 94 expect) + typecheck 0, files allowed, Tests Weakened NO; but criterion 1's sha256/mtime check of the real config files after stop and restart was unasserted; missing assertions split out to M63zi-T1b (Cheap) rather than redoing the launcher",
+              "evidence": ".harness/evidence/M63zi-T1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "accepted_with": "M63zi-T1b (missing assertions), joint verifier .harness/evidence/M63zi-T1-T1b-verifier.log exit 0 7/0 96 expect + typecheck 0"
+        },
+        {
+          "id": "M63zi-T1b",
+          "packet": ".harness/tasks/M63zi-T1b.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "add stated sha256/mtime assertions after restart and stop in the new launcher test"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "assertions added after restart (l.185) and stop (l.207) against pre-start snapshot; unused firstEndedAt removed",
+              "evidence": ".harness/evidence/M63zi-T1-T1b-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M63zi-T2",
+          "packet": ".harness/tasks/M63zi-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "live isolation check script on the T1 launcher, GET-only to the real server, run once live with evidence under .harness/evidence/M63zi/"
+          },
+          "attempts": [],
+          "status": "TODO"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
       "follow_ups": [
-        "Architecture has no Requirement Coverage row for FR134-FR138: record a deviation for the test server and runner (expected Material: no - Mac-side test tooling under C9 and server/scripts, no production boundary, technology or ownership change); if implementation finds it needs a new component or a change to C4's binding, that is material and needs the owner's agreement first."
+        "Architecture has no Requirement Coverage row for FR134-FR138: record a deviation for the test server and runner (expected Material: no - Mac-side test tooling under C9 and server/scripts, no production boundary, technology or ownership change); if implementation finds it needs a new component or a change to C4's binding, that is material and needs the owner's agreement first.",
+        "State file .harness/milestones.md is ~3300 lines; settled milestones are already archived to their heading/Status/Outcome; the remaining bulk is the BLOCKED M64 (not archivable) and recent M63p-M63zh entries - archive pass deferred to a phase boundary."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"

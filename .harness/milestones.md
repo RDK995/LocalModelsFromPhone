@@ -2686,7 +2686,7 @@ Cycle 1 (2026-11-05): PASS, tier Mid (sonnet, HIGHEST_TASK_MID; T6 Top was diagn
 
 ## M63zi — A second, test-only copy of the server starts on the Mac from the current code, listening on the Mac only, with its own token and empty jobs, features and projects, and nothing it does reaches the owner's server
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2709,7 +2709,13 @@ C4, C9, C16
 
 ### Baseline
 
+7aed7bec033f390cdd8bdd836c66d6629de18d76 on m63zi-test-server
+
 ### Evidence
+
+- M63zi-T1 (launcher `server/scripts/test-server.ts` + `server/scripts/test-server.test.ts`) — Mid (sonnet) attempt 3 FAIL at verification: tests exit 0 (7/0) and typecheck 0, files allowed, no test weakened, but the sha256/mtime check of the real config files after stop and restart was unasserted (.harness/evidence/M63zi-T1-verifier.log) → missing assertions split to M63zi-T1b.
+- M63zi-T1b (stop/restart byte-identity assertions) — Cheap (haiku) attempt 1 PASS; joint T1+T1b verifier exit 0, 7 pass 0 fail, 96 expect(), typecheck 0 (.harness/evidence/M63zi-T1-T1b-verifier.log). Covers M63zi-AC1 (test part: empty lists, 401 for another token, 0600 token, non-loopback address refused), M63zi-AC2 (all of it), M63zi-AC3 (test part: restart new pid, stop closes port, stop refuses a non-test pid).
+- Remaining: M63zi-T2 (live isolation check, packet .harness/tasks/M63zi-T2.md, Mid) — covers M63zi-AC4 and the live parts of AC1/AC3; then the architecture deviation record D-M63zi-1.
 
 ### Validation
 

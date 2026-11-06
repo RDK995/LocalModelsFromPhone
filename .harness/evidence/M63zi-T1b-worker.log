@@ -1,0 +1,11 @@
+# commit: 7aed7bec033f390cdd8bdd836c66d6629de18d76
+# cmd: cd server && bun test scripts/test-server.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 7 pass
+ 0 fail
+ 96 expect() calls
+Ran 7 tests across 1 file. [938.00ms]
+BUN_TEST_EXIT=0
+$ tsc --noEmit
+TYPECHECK_EXIT=0
