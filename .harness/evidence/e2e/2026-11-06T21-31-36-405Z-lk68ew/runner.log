@@ -1,0 +1,2 @@
+2026-11-06T21:01:58.049Z the owner's real server is idle; starting the run (it was never busy)
+2026-11-06T21:31:36.405Z the run failed: job f80c1dc1-a1c9-4fc6-8721-048e2b0c7b83 became stuck: The step definitions failed their checks 4 times; the last failure was the red gate.; the feature became paused: Job 1 (Create Vite entry point and app shell) is stuck: The step definitions failed their checks 4 times; the last failure was the red gate.
