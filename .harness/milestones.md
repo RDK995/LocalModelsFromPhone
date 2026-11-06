@@ -2686,7 +2686,7 @@ Cycle 1 (2026-11-05): PASS, tier Mid (sonnet, HIGHEST_TASK_MID; T6 Top was diagn
 
 ## M63zi — A second, test-only copy of the server starts on the Mac from the current code, listening on the Mac only, with its own token and empty jobs, features and projects, and nothing it does reaches the owner's server
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2700,12 +2700,14 @@ C4, C9, C16
 
 ### As-Built
 
+.harness/as-built/M63zi.md - RECORDED: 4 of 7 files attributed to C9, 5 edges observed, 3 claim mismatches (C4 and C16 claimed but no change-set file constitutes them; C9 observed at server/scripts/ not its ops/ Location).
+
 ### Acceptance Criteria
 
-- [ ] **M63zi-AC1**: A start command run on the Mac starts the test server from the current branch's code on its own port (not 7789), bound to 127.0.0.1 only (a request to that port on the Mac's tailnet or LAN address is refused), with its own token; its authenticated GET /v1/jobs, /v1/features and /v1/projects return empty lists, and a request carrying the real server's token is refused (FR134, AC132).
-- [ ] **M63zi-AC2**: Tests show the test server's jobs, features and worktrees folders, projects list and projects folder are its own and none is a path the real server uses, while its Ollama address, job model and coding/feature/review model settings are the real server's, read and never written (FR134).
-- [ ] **M63zi-AC3**: Stop and restart commands stop and restart only the test server, and restart picks up the current code: com.harness.server's pid and start time are the same before and after, and no owner OK is asked for (FR134).
-- [ ] **M63zi-AC4**: Live check on the Mac (AC132): a feature made on the test server (in a new empty project it creates, then stopped there) does not appear in the real server's GET /v1/features; the real server's jobs, features and projects files and folder listings are byte-identical (sha256) before and after; the real server got only GET requests and was not restarted; evidence filed under `.harness/evidence/M63zi/` (FR134, AC132).
+- [x] **M63zi-AC1**: A start command run on the Mac starts the test server from the current branch's code on its own port (not 7789), bound to 127.0.0.1 only (a request to that port on the Mac's tailnet or LAN address is refused), with its own token; its authenticated GET /v1/jobs, /v1/features and /v1/projects return empty lists, and a request carrying the real server's token is refused (FR134, AC132).
+- [x] **M63zi-AC2**: Tests show the test server's jobs, features and worktrees folders, projects list and projects folder are its own and none is a path the real server uses, while its Ollama address, job model and coding/feature/review model settings are the real server's, read and never written (FR134).
+- [x] **M63zi-AC3**: Stop and restart commands stop and restart only the test server, and restart picks up the current code: com.harness.server's pid and start time are the same before and after, and no owner OK is asked for (FR134).
+- [x] **M63zi-AC4**: Live check on the Mac (AC132): a feature made on the test server (in a new empty project it creates, then stopped there) does not appear in the real server's GET /v1/features; the real server's jobs, features and projects files and folder listings are byte-identical (sha256) before and after; the real server got only GET requests and was not restarted; evidence filed under `.harness/evidence/M63zi/` (FR134, AC132).
 
 ### Baseline
 
@@ -2731,6 +2733,8 @@ C4, C9, C16
 - `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/test-server.test.ts scripts/test-server-live-check.test.ts && bun run typecheck` (focused only, owner 2026-10-18); live check `bun scripts/test-server-live-check.ts` may be re-run (test server only, GET-only to the real server; exits 2 BUSY under the owner's busy rule). Evidence: .harness/evidence/M63zi-T1-T1b-verifier.log, .harness/evidence/M63zi-T2-verifier.log, .harness/evidence/M63zi/report.md.
 
 ### Review
+
+- Cycle 1 (2026-11-06): PASS, tier Mid, model sonnet, reason HIGHEST_TASK_MID, scope FULL, diff 7aed7bec..fbf6289b. AC1-AC4 PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL. Reviewer re-ran the two new test files (16 pass, 0 fail) and typecheck (exit 0).
 
 ### Review Cycles
 

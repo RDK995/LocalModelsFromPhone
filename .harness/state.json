@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zi",
+  "current_milestone": "M63zj",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -47150,44 +47150,51 @@
         "FR134"
       ],
       "traces": "FR134, FR13, FR14, FR63, AC132",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "7aed7bec033f390cdd8bdd836c66d6629de18d76 on m63zi-test-server",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zi.md",
+        "result": "RECORDED: 4 of 7 files attributed to C9, 5 edges observed, 3 claim mismatches (C4 and C16 claimed but no change-set file constitutes them; C9 observed at server/scripts/ not its ops/ Location)."
+      },
       "criteria": [
         {
           "id": "M63zi-AC1",
           "text": "A start command run on the Mac starts the test server from the current branch's code on its own port (not 7789), bound to 127.0.0.1 only (a request to that port on the Mac's tailnet or LAN address is refused), with its own token; its authenticated GET /v1/jobs, /v1/features and /v1/projects return empty lists, and a request carrying the real server's token is refused (FR134, AC132).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "M63zi-T1+T1b: server/scripts/test-server.test.ts tests prefixed M63zi-AC1 - joint verifier exit 0 (7 pass, 0 fail), .harness/evidence/M63zi-T1-T1b-verifier.log (live part pending M63zi-T2)",
-            "live part: .harness/evidence/M63zi/report.md - test server starts empty, real token refused 401, own token (M63zi-T2 verifier run, commit 01b6349d)"
+            "live part: .harness/evidence/M63zi/report.md - test server starts empty, real token refused 401, own token (M63zi-T2 verifier run, commit 01b6349d)",
+            "Reviewer cycle 1 (2026-11-06, sonnet): PASS"
           ]
         },
         {
           "id": "M63zi-AC2",
           "text": "Tests show the test server's jobs, features and worktrees folders, projects list and projects folder are its own and none is a path the real server uses, while its Ollama address, job model and coding/feature/review model settings are the real server's, read and never written (FR134).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "M63zi-T1+T1b: server/scripts/test-server.test.ts tests prefixed M63zi-AC2 - joint verifier exit 0 (7 pass, 0 fail), .harness/evidence/M63zi-T1-T1b-verifier.log"
+            "M63zi-T1+T1b: server/scripts/test-server.test.ts tests prefixed M63zi-AC2 - joint verifier exit 0 (7 pass, 0 fail), .harness/evidence/M63zi-T1-T1b-verifier.log",
+            "Reviewer cycle 1 (2026-11-06, sonnet): PASS"
           ]
         },
         {
           "id": "M63zi-AC3",
           "text": "Stop and restart commands stop and restart only the test server, and restart picks up the current code: com.harness.server's pid and start time are the same before and after, and no owner OK is asked for (FR134).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "M63zi-T1+T1b: server/scripts/test-server.test.ts tests prefixed M63zi-AC3 - joint verifier exit 0 (7 pass, 0 fail), .harness/evidence/M63zi-T1-T1b-verifier.log (live part pending M63zi-T2)",
-            "live part: .harness/evidence/M63zi/live-check.json - restart serves again and lists the feature; real pid 54255 and start time unchanged (M63zi-T2 verifier run)"
+            "live part: .harness/evidence/M63zi/live-check.json - restart serves again and lists the feature; real pid 54255 and start time unchanged (M63zi-T2 verifier run)",
+            "Reviewer cycle 1 (2026-11-06, sonnet): PASS"
           ]
         },
         {
           "id": "M63zi-AC4",
           "text": "Live check on the Mac (AC132): a feature made on the test server (in a new empty project it creates, then stopped there) does not appear in the real server's GET /v1/features; the real server's jobs, features and projects files and folder listings are byte-identical (sha256) before and after; the real server got only GET requests and was not restarted; evidence filed under `.harness/evidence/M63zi/` (FR134, AC132).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "M63zi-T2: .harness/evidence/M63zi/{live-check.json,requests.log,report.md,server.log} verdict PASS 11/11; test feature 740a3785 not on real server; real fingerprints byte-identical; 3 requests to 7789 all GET; pid/start unchanged; worker run kept in .harness/evidence/M63zi/worker-run/ (live-check.json gzipped)"
+            "M63zi-T2: .harness/evidence/M63zi/{live-check.json,requests.log,report.md,server.log} verdict PASS 11/11; test feature 740a3785 not on real server; real fingerprints byte-identical; 3 requests to 7789 all GET; pid/start unchanged; worker run kept in .harness/evidence/M63zi/worker-run/ (live-check.json gzipped)",
+            "Reviewer cycle 1 (2026-11-06, sonnet): PASS"
           ]
         }
       ],
@@ -47267,7 +47274,26 @@
           "commit": "01b6349d"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "FULL",
+          "diff_range": "7aed7bec033f390cdd8bdd836c66d6629de18d76..fbf6289b",
+          "artifact": null,
+          "validation_log": null,
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "AC1-AC4 PASS. Reviewer re-ran: server/scripts/test-server.test.ts + test-server-live-check.test.ts 16 pass 0 fail (114 expect); bunx tsc --noEmit exit 0; full suite not run (owner rule, batch end in M63zl); live check not re-run, credited .harness/evidence/M63zi/report.md 11/11; test server confirmed stopped; nothing sent to real server.",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "HIGHEST_TASK_MID",
+          "tier_note": "Tasks T1 and T2 Mid (sonnet), T1b Cheap (haiku); no Top task."
+        }
+      ],
       "findings": [],
       "validation": [
         {
