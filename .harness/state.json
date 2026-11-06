@@ -48536,10 +48536,10 @@
         "FR137"
       ],
       "traces": "FR137, AC137, AC134, FR134, FR135, FR136, FR138",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "f46c61a6ca292ce9597233899aab9ae8802367ea on m63zp-autonomous-loop-clean-rerun",
       "as_built": null,
       "criteria": [
         {
@@ -48567,7 +48567,125 @@
           "text": "Through the dry run's command (`cd server && bun run scripts/e2e-dry-run.ts`, with the stubbed model and a test server on a temp home) a run of a feature, the move-aside and a second run of the same feature show the second run creating its project without a 409 and the moved-aside folder kept, both runs recorded in the dry-run round log; the existing dry run's one pass and one fail and its test are unchanged; server typecheck and the milestone's focused tests pass with counts recorded (AC137, AC134)."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63zp-T1",
+          "title": "move-aside command for a project's leftovers in the test home",
+          "packet": ".harness/tasks/M63zp-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "file moves in a data folder with a safety refusal"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "FAIL",
+              "detail": "criteria (a)-(e) untested or partly tested"
+            },
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "verifier": "FAIL (accepted on orchestrator judgement: remaining gaps CLI nothing-to-move print branch and comment text)",
+              "evidence": ".harness/evidence/M63zp-T1-verifier.log",
+              "counts": "19 pass 0 fail, 2 files; typecheck exit 0",
+              "commit": "300a83720da3e12b02c2a3408d02bf18c29c29a9"
+            }
+          ]
+        },
+        {
+          "id": "M63zp-T2",
+          "title": "round-log helper records the standing OK's agreement and the note",
+          "packet": ".harness/tasks/M63zp-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "small isolated function with stated I/O"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "FAIL",
+              "detail": "missing-log clause untested"
+            },
+            {
+              "attempt": 2,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63zp-T2-verifier.log",
+              "counts": "14 pass 0 fail, 2 files; typecheck exit 0",
+              "commit": "881a867c84df40b5ec355b644a770f603cf1034b"
+            }
+          ]
+        },
+        {
+          "id": "M63zp-T4",
+          "title": "routine runs on its own, keeps FR137's stops, moves leftovers aside before the re-run",
+          "packet": ".harness/tasks/M63zp-T4.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "NOT_EASILY_VERIFIED",
+            "detail": "prose the loop session follows; no command settles that every stop is kept"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "FAIL (prose has no automated oracle; every criterion read-verified present; accepted on orchestrator judgement after reading routine.md 98-193)",
+              "evidence": ".harness/evidence/M63zp-T4-verifier.log",
+              "counts": "6 pass 0 fail, 1 file; entry block byte-identical",
+              "commit": "d88b8f913971ea4d769c32c24e3dd932a45adb93"
+            }
+          ]
+        },
+        {
+          "id": "M63zp-T3",
+          "title": "dry run --clean-rerun: run, move aside, run again without a 409",
+          "packet": ".harness/tasks/M63zp-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new option in an end-to-end script driving test server, stub and runner"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "BLOCKED",
+              "detail": "run 2 rejected: jobs/step-library/<project>.json survived move-aside (T1 gap, fixed by T1b); work on disk uncommitted and unverified"
+            }
+          ]
+        },
+        {
+          "id": "M63zp-T1b",
+          "title": "move-aside also moves the project's step library",
+          "packet": ".harness/tasks/M63zp-T1b.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "small extension of moveAside with a focused test"
+          },
+          "attempts": []
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

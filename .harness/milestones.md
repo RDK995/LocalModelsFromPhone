@@ -2740,7 +2740,7 @@ C9, C4, C16, C7
 
 ## M63zp — A failed test feature's re-run starts clean and the loop runs on its own: the routine takes the diagnosis's fix without asking and tells the owner afterwards, moves the failed run's leftovers aside with the test server stopped, and a stubbed dry run makes the same feature's project twice without a 409
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2763,7 +2763,19 @@ C9
 
 ### Baseline
 
+f46c61a6ca292ce9597233899aab9ae8802367ea on m63zp-autonomous-loop-clean-rerun (tree clean apart from the owner's untracked reports/ and research_notes/ files, left alone and not committed)
+
 ### Evidence
+
+Phase 1 (implementation, handed off CONTINUE at the turn budget). Accepted tasks:
+- T1 — move-aside command (server/scripts/test-server.ts `moveAside` / CLI `move-aside --project <name>`; tests server/scripts/test-server-move-aside.test.ts)   Mid attempt 3 FAIL (verifier: criteria (a) isolation-guard refusal, (b) outside-home entry folder, (c) unparseable feature file untested; (d)/(e) only partly compared; EPERM treated as dead) → Top attempt 4 PASS (verifier .harness/evidence/M63zp-T1-verifier.log: 19 pass 0 fail, typecheck exit 0; test-server.test.ts byte-identical; start/stop/restart/status unchanged). Commit 300a8372. Accepted on my judgement over the verifier's FAIL: its two remaining gaps were the CLI `nothing to move:` print branch (the function branch is tested; the packet's CLI test list named only moved/refused) and the usage/header comment text (read-verified in the diff); recorded under Follow-ups.
+- T2 — round-log helper `setStandingOkFields` and `set --agreement/--note` (server/scripts/e2e-round-log.ts; tests server/scripts/e2e-round-log-standing-ok.test.ts)   Cheap attempt 1 FAIL (missing-log clause untested) → Cheap attempt 2 PASS (verifier .harness/evidence/M63zp-T2-verifier.log: 14 pass 0 fail, typecheck exit 0; e2e-round-log.test.ts byte-identical). Commit 881a867c.
+- T4 — routine (.harness/e2e/routine.md: (3) "Take the fix and tell the owner", (4).1/.5/.6/.7, (5) stop → move-aside → start, Stop list, Rules, Dry run, second round-log block)   Mid attempt 3, worker PASS; verifier .harness/evidence/M63zp-T4-verifier.log: `bun test scripts/e2e-round-log.test.ts` 6 pass 0 fail, entry fenced block byte-identical by cmp, every criterion present by reading. The verifier returned FAIL only because prose has no automated oracle (routed NOT_EASILY_VERIFIED for exactly that reason). Accepted on my judgement after reading routine.md lines 98-193 myself. Commit d88b8f91.
+
+In flight / remaining:
+- T1b (new, packet .harness/tasks/M63zp-T1b.md, Cheap BOUNDED_LOW_RISK, not yet dispatched): moveAside also moves `<home>/jobs/step-library/<project>.json` to `<dated>/step-library/`. Found by T3: run 1 writes the project's step library, the move-aside left it, and the re-run's stub proposal was rejected as "matches the library step".
+- T3 (packet .harness/tasks/M63zp-T3.md, Mid): attempt 3 returned BLOCKED on the T1 gap above (cause confirmed by the worker with a temporary hook it then removed). Its work is on disk UNCOMMITTED and UNVERIFIED: server/scripts/e2e-dry-run.ts (modified), server/scripts/e2e-dry-run-clean-rerun.test.ts (new). The next T3 attempt runs after T1b is accepted. Ladder: attempt 3 was not a capability failure but a packet/dependency defect; the continuation decides whether it re-enters at Mid with the Previous Attempt block or climbs to Top (attempt 4).
+- Then: record the milestone validation command, set REVIEW.
 
 ### Validation
 
@@ -2775,6 +2787,8 @@ C9
 
 ### Follow-ups
 
+- M63zp T1 (2026-11-06): the move-aside CLI `nothing to move:` line (exit 0) has no CLI-level test (the function branch is tested). `isAlive` in test-server.ts still treats EPERM as dead for stop/start/status; only move-aside uses the conservative `mayBeAlive`.
+- M63zp: state file is 3237+ lines, but every settled milestone is already a stub with a Detail: pointer except M63zo (most recently settled) and M64 (BLOCKED), which must not be archived. No archiving possible this phase.
 - Planned 2026-11-06 (planning-only phase, after requirements 2826551b): split from AC137 on IMPLEMENTATION_PLUS_LIVE_PROOF and MULTIPLE_OUTCOMES; this part 4 criteria (run it); shape OK (AC4 through the dry run's command); signals for this part none. FR137 ownership moves here from M63zl (DONE before the amendment; precedent M27d/FR55, M51t/FR78). M63zn's detail archived to `.harness/archive/M63zn.md` in the same planning step.
 - Recon for task planning: the 409 is server/src/jobs/createProject.ts:112-114; the runner makes one plain POST /v1/projects (server/scripts/e2e-runner.ts:290); test-server.ts start writes token, projects.json, pid and log when missing and clears nothing; the dry run is server/scripts/e2e-dry-run.ts with its test e2e-dry-run.test.ts; the round-log helper is server/scripts/e2e-round-log.ts. Diagnosis: .harness/evidence/e2e/2026-11-06T19-20-38-600Z-2soc4u/diagnosis.md.
 - Ordering: M63zm (Run 1 failed) -> M63zn (FR139 built, DONE) -> M63zo (Run 2: 409 from Run 1's leftover project; settled DEFERRED on the owner's answer) -> M63zp (FR137 amended: the routine runs the loop on its own and moves a failed feature's leftovers aside before its re-run; stubbed dry-run proof; AC137 build part) -> M63zq (Round 2: Run 1's leftovers moved aside with the new step, test server restarted on M63zp's code, e2e-front-end-screen re-run live as Run 3; AC137 live part) -> further rounds per FR137 as amended (each fix planned on its own as its own suffixed milestone; features (b) and (c) in turn after (a) passes) -> M64 (one final phone run, AC105, owner's OK for the real server restart). Planned 2026-11-06 after requirements 2826551b. Suffixed, not renumbered. Build and live re-run are separate milestones because AC137 joins implementation with live-environment proof (IMPLEMENTATION_PLUS_LIVE_PROOF) and the two are independently demonstrable (MULTIPLE_OUTCOMES): two signals require a split, as M63zn/M63zo. The build comes first because the re-run uses its step and proves it.
