@@ -18,3 +18,20 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Fix milestone: M63zn (FR139/AC136, requirements e68ae584; built and reviewed there), re-run as Round 1 in M63zo
 - Date: 2026-11-06T14:44:04Z to 2026-11-06T15:22:31Z (UTC)
 - Loop ended (last entry only): -
+
+## Run 2
+- Round: 1
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-06T19-20-38-600Z-2soc4u
+- Run folder: .harness/evidence/e2e/2026-11-06T19-20-38-600Z-2soc4u/
+- Code commit: a9ba35fdf62094585c0500aee7c3a46ba8f9c928 (includes M63zn's FR139 change, 56a978af and 8fe6b99a)
+- Result: fail
+- Runner's reason: POST /v1/projects was refused with 409: A project named "e2e-front-end-screen" already exists. (stopped at the project step after 0.1 s; no feature, job or model call: the test copy still held Run 1's project)
+- Diagnosis: .harness/evidence/e2e/2026-11-06T19-20-38-600Z-2soc4u/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: -
+- Date: 2026-11-06T19:20:38Z (UTC)
+- Loop ended (last entry only): -
