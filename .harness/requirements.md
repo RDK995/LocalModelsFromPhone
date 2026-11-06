@@ -1593,6 +1593,32 @@ FR134–FR138.)
   condition is all three features passing one after another on the same code commit. Then the
   owner does one final run on the phone (AC105), which still needs the owner's OK for the real
   server's restart.
+- [FR139] **Impossible checks are removed at once** (added 2026-11-06, fix loop round 1, after
+  run 2026-11-06T15-22-31-796Z-a5dmro on test feature (a) ran out of the 30-minute setup limit:
+  the scenario review flagged a job-written dev-server check as untestable in all 4 reviews, the
+  proposal was offered anyway with the objection, the step definitions failed on it 4 times and
+  FR131's send-back started a second round; diagnosis at
+  `.harness/evidence/e2e/2026-11-06T15-22-31-796Z-a5dmro/diagnosis.md`. Owner chose "Drop impossible
+  checks (Recommended)", then "Remove it straight away (Recommended)", and agreed the write-up
+  ("Yes, record it (Recommended)"); this is the agreement under FR137 step 4; amends FR66,
+  FR78(A) and FR130). Whenever FR78(A)'s scenario review fails a proposal and a reason marked
+  untestable (FR130's rule) names one of the job's own scenarios (not a feature check put in by
+  code, FR125), code removes that scenario from the proposal at once, in that review and every
+  later one. (1) If the review gave other reasons, the proposal goes back to the proposer as
+  FR78(A) says with those reasons only, plus the list of removed scenarios and a line saying they
+  must not be written again; FR78(A)'s 3 rewrites are unchanged. A rewrite that brings a removed
+  scenario back (same name) has it removed again by code. (2) If every reason named a removed
+  scenario, the rest of the proposal is treated as passing that review: it is offered to the owner
+  without further rewrites and without FR78(A)'s objection. (3) Every proposal offered after a
+  removal carries a short plain-words note listing each removed scenario and the reviewer's reason;
+  the owner approves or rejects as usual (FR66), and a rejection's next proposal is reviewed as
+  usual with the same rule. (4) Feature checks put in by code are never removed this way: a
+  review failing one for FR130's rule goes to FR131's send-back as FR130 says, and if that
+  send-back is already used they stay in the proposal and are offered with the objection as
+  today. (5) If removal would leave the proposal with no scenarios, the job is *stuck* with a
+  plain reason saying every check it proposed was judged impossible to test, naming them. The job
+  record keeps each removal (scenario, reason, review number). Applies to every scenario
+  proposal: a job's first, after an owner rejection, a FR131 rewrite and a re-plan's job.
 
 ## Acceptance Criteria
 
@@ -2630,6 +2656,17 @@ All proven against the live Mac Studio and Ollama, not mocks.
     diagnosis and proposed fix in plain words; the owner's real server is not restarted and gets
     read-only requests only. End of batch: server typecheck and the full server suite pass with
     counts recorded.
+136. **AC136** — Impossible checks removed (FR139): tests with a stubbed proposer and reviewer
+    show: a review marking a job-written scenario untestable plus another reason removes that
+    scenario and sends the rest back with the other reason only and the do-not-write-again line;
+    a rewrite bringing it back has it removed again; a review whose only reasons name removed
+    scenarios offers the proposal at once with no objection; the offered proposal's checks leave
+    out the removed scenario and keep the others and any feature checks; the plain-words note lists
+    each removed scenario and reason; a feature check flagged untestable is not removed (FR131's
+    send-back, or offered with the objection when it is used); removal of every scenario makes the
+    job *stuck* with the plain reason; the job record keeps each removal. Then the test server is
+    restarted on the new code and the loop re-runs test feature (a) (FR137 step 5), its round
+    logged.
 
 ## Constraints
 
@@ -2963,6 +3000,10 @@ All proven against the live Mac Studio and Ollama, not mocks.
 - The diagnosis finds the failure is the model's answer, not the code: the proposed fix says so
   in plain words and may be a prompt or rule change; the owner decides as for any fix (FR137).
 - The owner says no to a proposed fix and gives none: the loop stops there (FR137).
+- Every check a job proposes is judged impossible to test: removal leaves nothing, so the job is
+  *stuck* with a plain reason naming them, rather than running with no checks (FR139).
+- The reviewer wrongly calls a good check impossible: it is removed at once with no rewrite; the
+  owner sees it in the removal note and can reject the proposal (FR139).
 
 ## Decisions / Clarifications
 
@@ -3953,6 +3994,22 @@ All proven against the live Mac Studio and Ollama, not mocks.
   runner never taps try again, re-plan, skip or stop; a pass needs no skipped jobs; evidence under
   `.harness/evidence/e2e/`; the test server reachable on the Mac only; all three features in
   TypeScript; the phone run's feature (fresh or a32f6a77) chosen by the owner at the time.
+- **2026-11-06 — Impossible checks removed at once (FR139, AC136).** Fix loop round 1 (FR137
+  step 4): run 2026-11-06T15-22-31-796Z-a5dmro of test feature (a) failed with job 291c76df
+  *stuck* ("Setup took longer than 30 minutes"). The owner was shown the failure and the
+  diagnosis's proposed fix in plain words and chose "Drop impossible checks (Recommended)"
+  (rejected: tell the look-over which checks are already agreed, ~7 min saved instead of ~19; stop
+  the loop). Asked to confirm the write-up, the owner asked: "Is it better to remove when it says
+  that's the check isn't possible rather than trying 4 times?"; shown the trade-off (faster, ~4-5
+  min a job, and the rewrites did not help in this run, against losing the chance of a testable
+  replacement), the owner chose "Remove it straight away (Recommended)" (rejected: try first,
+  remove at the end). Shown the full write-up (removal at once; other complaints still rewritten
+  with the do-not-write-again line; removed again if brought back; offered at once when the
+  impossible check was the only complaint; a note listing removals; feature checks never removed;
+  nothing left makes the job stop) and agreed: "Yes, record it (Recommended)" (rejected: remove
+  feature checks too). Made by Claude while writing (not shown to the owner): a brought-back
+  scenario is matched by name; removal applies to every scenario proposal including re-plans and
+  FR131 rewrites; the job record keeps each removal.
 
 ## Open Questions
 
