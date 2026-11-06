@@ -1,0 +1,3 @@
+PASS e2e-front-end-screen (feature 859e8fac-5891-4997-840e-b2ab2122a739): the feature is done with all 1 planned jobs approved
+FAIL e2e-word-count (feature 51f26972-90c7-46e0-8f0a-afa725badc6d): job 332ac26e-d36c-44ae-b650-3296d4f561e1 became stuck: The model gave no usable scenario proposal in 3 attempts.; the feature became paused: Job 1 (Job 1) is stuck: The model gave no usable scenario proposal in 3 attempts.
+The dry run went as planned: one pass, then one planted fail. Round log: /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/e2e/dry-run/round-log.md
