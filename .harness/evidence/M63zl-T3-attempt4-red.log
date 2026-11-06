@@ -1,0 +1,68 @@
+2fed8f40aa7a946feb1326a4a6cc6e7fe18f81db
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-round-log.test.ts:
+72 |     expect(appendRun(log, entry({ feature: "e2e-word-count", runId: "run-two", result: "fail", reason: "job 1 became stuck: x", round: 2 }))).toBe(2);
+73 |     const text = readFileSync(log, "utf8");
+74 |     expect(text.startsWith(ROUND_LOG_HEADER)).toBe(true);
+75 |     expect(text.split("\n").filter((l) => l.startsWith("## "))).toEqual(["## Run 1", "## Run 2"]);
+76 |     const first = text.split("## Run 1\n")[1].split("## Run 2")[0].trim().split("\n");
+77 |     expect(first.map((l) => l.slice(2, l.indexOf(": ")))).toEqual(LABELS);
+                                                               ^
+error: expect(received).toEqual(expected)
+
+@@ -11,4 +11,4 @@
+    "Owner's answer (word for word)",
+-   "Question 2 to owner (word for word)",
+-   "Owner's answer 2 (word for word)",
++   "Question 2 (word for word)",
++   "Answer 2 (word for word)",
+    "Fix milestone",
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-round-log.test.ts:77:59)
+(fail) round log helper (FR137) > M63zl-AC3: appendRun adds numbered entries in order, with the result fields written and the later fields '-' [0.55ms]
+109 |     expect(final).toContain("- Diagnosis: .harness/evidence/e2e/run-two/diagnosis.md");
+110 |     expect(final).toContain(`- ${A1}: Yes, do this fix`);
+111 |     expect(final).toContain("- Fix milestone: M63zn");
+112 |     expect(final.split("## Run 2")[0]).toBe(before.split("## Run 2")[0]);
+113 |     setLaterFields(log, "run-two", { question2: "Second question", answer2: "Second answer" });
+114 |     expect(readFileSync(log, "utf8")).toContain(`- ${Q2}: Second question`);
+                                            ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "- Question 2 to owner (word for word): Second question"
+Received: "# Round log: automatic end-to-end fix loop (FR137, FR138)\n\nOne entry per run. Written by the coordinating session. Dry-run entries live in .harness/evidence/e2e/dry-run/round-log.md.\n\n## Run 1\n- Round: 0\n- Feature: e2e-front-end-screen\n- Run id: 2026-11-06T10-00-00-000Z-abc123\n- Run folder: .harness/evidence/e2e/dry-run/2026-11-06T10-00-00-000Z-abc123/\n- Code commit: 0123456789abcdef0123456789abcdef01234567\n- Result: pass\n- Runner's reason: the feature is done with all 1 planned jobs approved\n- Diagnosis: -\n- Question to owner (word for word): -\n- Owner's answer (word for word): -\n- Question 2 (word for word): -\n- Answer 2 (word for word): -\n- Fix milestone: -\n- Date: 2026-11-06T10:00:00.000Z\n\n## Run 2\n- Round: 0\n- Feature: e2e-word-count\n- Run id: run-two\n- Run folder: .harness/evidence/e2e/dry-run/2026-11-06T10-00-00-000Z-abc123/\n- Code commit: 0123456789abcdef0123456789abcdef01234567\n- Result: fail\n- Runner's reason: the feature is done with all 1 planned jobs approved\n- Diagnosis: .harness/evidence/e2e/run-two/diagnosis.md\n- Question to owner (word for word): Which fix do you want?\n- Owner's answer (word for word): Yes, do this fix\n- Question 2 (word for word): Second question\n- Answer 2 (word for word): Second answer\n- Fix milestone: M63zn\n- Date: 2026-11-06T10:00:00.000Z\n"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-round-log.test.ts:114:39)
+(fail) round log helper (FR137) > M63zl-AC3: setLaterFields changes only the fields given, in the entry with that run id [0.85ms]
+132 |     expect(ok.status).toBe(0);
+133 |     const text = readFileSync(log, "utf8");
+134 |     expect(text).toContain("- Diagnosis: d.md");
+135 |     expect(text).toContain(`- ${Q1}: Q?`);
+136 |     expect(text).toContain(`- ${A1}: A`);
+137 |     expect(text).toContain(`- ${Q2}: Q2?`);
+                       ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "- Question 2 to owner (word for word): Q2?"
+Received: "# Round log: automatic end-to-end fix loop (FR137, FR138)\n\nOne entry per run. Written by the coordinating session. Dry-run entries live in .harness/evidence/e2e/dry-run/round-log.md.\n\n## Run 1\n- Round: 0\n- Feature: e2e-front-end-screen\n- Run id: 2026-11-06T10-00-00-000Z-abc123\n- Run folder: .harness/evidence/e2e/dry-run/2026-11-06T10-00-00-000Z-abc123/\n- Code commit: 0123456789abcdef0123456789abcdef01234567\n- Result: pass\n- Runner's reason: the feature is done with all 1 planned jobs approved\n- Diagnosis: d.md\n- Question to owner (word for word): Q?\n- Owner's answer (word for word): A\n- Question 2 (word for word): Q2?\n- Answer 2 (word for word): A2\n- Fix milestone: M63zn\n- Date: 2026-11-06T10:00:00.000Z\n"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-round-log.test.ts:137:18)
+(fail) round log helper (FR137) > M63zl-AC3: the command line sets the given fields and refuses an unknown run id with exit 1 [13.56ms]
+
+scripts/e2e-dry-run.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+SyntaxError: Export named 'dryRunVerdict' not found in module '/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-dry-run.ts'.
+-------------------------------
+
+
+ 3 pass
+ 4 fail
+ 1 error
+ 25 expect() calls
+Ran 7 tests across 2 files. [32.00ms]

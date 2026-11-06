@@ -190,6 +190,14 @@ server, so it passes no `--real-url`.
 - Its round log is `.harness/evidence/e2e/dry-run/round-log.md`. It never writes to
   `.harness/evidence/e2e/round-log.md`, so it never mixes with the real loop's log.
 - Otherwise it follows this routine as written.
+- Command: `cd server && bun run scripts/e2e-dry-run.ts` (`--out-dir <dir>` overrides the output folder). It starts
+  a stubbed model and a test server on free loopback ports with temp homes, runs the first test feature through
+  the runner (`--features ... --name ...`) to a pass and the second to a planted fail (the stub gives no usable
+  scenario proposal, so the server sets job 1 stuck), writes both entries to the round log, stops what it
+  started, and exits 0 only for one pass then one fail.
+- The round-log helper adds the later fields to an entry: `cd server && bun run scripts/e2e-round-log.ts set
+  --log <path> --run <run id> [--diagnosis <path>] [--question <text>] [--answer <text>] [--question2 <text>]
+  [--answer2 <text>] [--milestone <id>]`. Only the given fields change; an unknown run id is refused.
 
 ## Round log format
 
@@ -219,6 +227,8 @@ Entry (one per run):
 - Diagnosis: .harness/evidence/e2e/<run id>/diagnosis.md                     (fail only; written when the diagnosing agent returns)
 - Question to owner (word for word): <question>                              (written when asked)
 - Owner's answer (word for word): <answer>                                   (written when given)
+- Question 2 to owner (word for word): <question>                            (written when asked; step (2).6)
+- Owner's answer 2 (word for word): <answer>                                 (written when given)
 - Fix milestone: <milestone id>                                              (written when the fix is planned)
 - Date: <UTC date and time of the run>                                       (written after the run)
 - Loop ended (last entry only): <reason, date>                               (written when the loop stops)
