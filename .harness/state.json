@@ -48847,7 +48847,7 @@
               "tier": "Mid",
               "result": "PASS",
               "verifier": "PASS",
-              ".log": ".harness/evidence/M63zq-T1-verifier.log"
+              "verifier_log": ".harness/evidence/M63zq-T1-verifier.log"
             }
           ],
           "status": "ACCEPTED"
