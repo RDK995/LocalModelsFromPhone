@@ -2708,7 +2708,7 @@ Pre-correction: 7ec0a1701f9ddd0ed98b91a995feac873e7fcc66. F1 resolved by record-
 
 ## M63zm — One live round of the loop runs test feature (a) on the test server with the real model, its evidence is filed, and it either passes or brings the owner a diagnosis and a proposed fix in plain words
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2731,7 +2731,15 @@ C9, C4, C16, C7
 
 ### Baseline
 
+114a16c9d654f6cdef65ef6d3ad4d2aea3bed99b on m63zm-live-round-feature-a
+
 ### Evidence
+
+- Owner consent (2026-11-06, obtained by the implement session before any dispatch; covers the long-running detached runner only, NOT a restart of the owner's real server and NOT building any fix). Question asked (summary of exact text): the first real practice run of the automatic tester plays the owner on the test server for feature (a); the real server is only looked at, never changed or restarted; it uses the Mac's real model for about an hour or more so normal chat is slow; the run is longer than the 10-minute single-command limit so it would be started running on its own with check-ins until it finishes, which differs from the owner's 'never run things in the background' rule (that rule was about the test suite). "Is it OK to start it now and leave it running like that?" Owner's answer (selected option): "Yes, start it (Recommended)" — "Runs on its own for about an hour or more. Chat on the Mac is slow until it ends. If it passes, that gets written down. If it fails, I come back with what went wrong and a suggested fix, and I build nothing until you answer."
+- M63zm-AC1 (pre-round check, done; busy check is the runner's own, launched with --real-url and --real-token-file): .harness/evidence/M63zm/precheck-and-launch.md, real-jobs-before.json, real-features-before.json, real-projects-before.json; verifier .harness/evidence/M63zm-T1-verifier.log (PASS). Code commit 114a16c9 (commit time 2026-11-06T13:44:32Z). Real server com.harness.server pid 54255, started 2026-11-05 22:13:12 (local); 65 jobs (ready_for_sign_off 57, stuck 3, waiting_for_you 2, approved 2, thrown_away 1; none running/queued/planning), 4 features (a32f6a77 state running, 2 stopped, 1 waiting_for_plan_approval), 7 projects ready. GET only. Test server restarted on HEAD: `test-server.ts restart` exit 0, status exit 0, pid 44395 started 2026-11-06 14:43:50, after HEAD's commit time; Ollama http://127.0.0.1:11434 and the real job-model.json (coding-models.json absent at ~/.phone-models, so both servers use the built-in default coding models - verifier observation).
+- M63zm-AC2 (IN FLIGHT - resumable state): runner launched once, detached, 2026-11-06T14:44:04Z on feature e2e-front-end-screen, from server/, through an exit-status wrapper (M63zl F4): `nohup sh -c 'bun run scripts/e2e-runner.ts --base-url http://127.0.0.1:7799 --token-file "$HOME/.phone-models-test/token" --features ../.harness/e2e/test-features.json --name e2e-front-end-screen --real-url http://127.0.0.1:7789 --real-token-file "$HOME/.phone-models/token" > "$0" 2>&1; echo $? > "$1"' "$OUT" "$EXITF" &`. Wrapper pid 44457, bun runner pid 44459 (both alive at verifier check). Stdout .harness/evidence/e2e/stdout/e2e-front-end-screen-20261106T144404Z.txt; exit status file .harness/evidence/e2e/stdout/e2e-front-end-screen-20261106T144404Z.exit (written only when the run ends). Run id: the run folder the runner creates under .harness/evidence/e2e/ (not yet read). Test server pid 44395 must not be stopped or restarted while 44459 lives.
+- Tasks: T0 archive M63zk detail (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 PASS, verifier PASS (.harness/evidence/M63zm-T0-verifier.log; 3214 -> 3166 lines, 60 - 12 = 48), 1c9e2c29. T1 pre-round check + test server restart on HEAD + detached launch (Mid/sonnet, ORDINARY_IMPLEMENTATION: live-environment operation not settled by one command), attempt 3 PASS, verifier PASS.
+- Remaining (for the continuation): (a) one bounded check whether the .exit file exists / pid 44457 has exited (the harness hook forbids shell while/until polling, including in Monitor, so the wait is done by handing off and re-checking, not by a loop); (b) when it has ended: a task that reads the exit status and one-line result, identifies the run folder, confirms it holds report, feature and job records, request log and git log, writes round-log entry Run 1 (header first) per routine.md, and re-checks the real server (pid 54255 and start time unchanged, runner.log/real-server.jsonl show GET only) for AC4; (c) on a fail: fresh diagnosing agent per routine (2), then BLOCKED with the plain-words owner question; build nothing.
 
 ### Validation
 

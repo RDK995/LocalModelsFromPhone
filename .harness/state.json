@@ -48016,17 +48016,20 @@
       "architecture": "C9, C4, C16, C7",
       "requirements": [],
       "traces": "AC135, FR134, FR135, FR136, FR137, FR138",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "114a16c9d654f6cdef65ef6d3ad4d2aea3bed99b on m63zm-live-round-feature-a",
       "as_built": null,
       "criteria": [
         {
           "id": "M63zm-AC1",
           "text": "A read-only check before the round records the test server running HEAD's code and the real server's pid, start time and jobs, features and projects listings; the real server's busy check is run as the routine says (AC135).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zm/precheck-and-launch.md",
+            ".harness/evidence/M63zm-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zm-AC2",
@@ -48047,7 +48050,49 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63zm-T0",
+          "title": "archive M63zk detail",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of one settled milestone's detail"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63zm-T0-verifier.log",
+              "commit": "1c9e2c29"
+            }
+          ]
+        },
+        {
+          "id": "M63zm-T1",
+          "title": "pre-round read-only check, test server restart on HEAD, detached runner launch on e2e-front-end-screen",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "live-environment operation not settled by one command"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63zm-T1-verifier.log"
+            }
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
@@ -48061,7 +48106,8 @@
       "ordering_decision": "Planned 2026-11-06 after requirements commit bd728997 (FR134-FR138, AC132-AC135, AC105 amended: the M64 phone run waits until the automatic loop's end condition is met). Inserted before M64 after M63zh (suffixed, not renumbered). Order M63zi (test server on its own loopback port, token and folders; FR134, AC132) -> M63zj (runner plays the owner on one feature to a pass with a stubbed model and leaves the run folder; FR135, AC133 pass part) -> M63zk (runner's failure stops, never-retry rule and the busy check on the real server; FR136, AC133 rest) -> M63zl (routine, test features file, stubbed dry run with round log and diagnosis; FR137, FR138, AC134; end-of-batch server typecheck and full suite, AC135 part) -> M63zm (one live round with the real model on feature (a), AC135) -> any fix milestones the loop's later rounds plan (FR137 step 4, each planned when the owner says yes) -> M64 (one final phone run, AC105). The test server comes first because every later slice runs against it and its isolation from the owner's data is the property most costly to get wrong; the runner's pass path then proves the HTTP walk end to end before failure handling deepens it; the routine needs a working runner for its dry run; the live round is last and proof only.",
       "plan": null,
       "planning_notes": [
-        "Size/shape: 4 criteria (run it); shape OK (live round over HTTP on the test server). Signal IMPLEMENTATION_PLUS_LIVE_PROOF only, proof-only milestone as M52/M64: not split."
+        "Size/shape: 4 criteria (run it); shape OK (live round over HTTP on the test server). Signal IMPLEMENTATION_PLUS_LIVE_PROOF only, proof-only milestone as M52/M64: not split.",
+        "In-flight run (2026-11-06T14:44:04Z): wrapper pid 44457, runner pid 44459, stdout .harness/evidence/e2e/stdout/e2e-front-end-screen-20261106T144404Z.txt, exit file same stem .exit; test server pid 44395; real server pid 54255."
       ]
     },
     "M64": {
