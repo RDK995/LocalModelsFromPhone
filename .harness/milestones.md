@@ -2686,7 +2686,7 @@ Cycle 1 (2026-11-05): PASS, tier Mid (sonnet, HIGHEST_TASK_MID; T6 Top was diagn
 
 ## M63zi — A second, test-only copy of the server starts on the Mac from the current code, listening on the Mac only, with its own token and empty jobs, features and projects, and nothing it does reaches the owner's server
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2717,6 +2717,7 @@ C4, C9, C16
 - M63zi-T1b (stop/restart byte-identity assertions) — Cheap (haiku) attempt 1 PASS; joint T1+T1b verifier exit 0, 7 pass 0 fail, 96 expect(), typecheck 0 (.harness/evidence/M63zi-T1-T1b-verifier.log). Covers M63zi-AC1 (test part: empty lists, 401 for another token, 0600 token, non-loopback address refused), M63zi-AC2 (all of it), M63zi-AC3 (test part: restart new pid, stop closes port, stop refuses a non-test pid).
 - M63zi-T2 (live isolation check `server/scripts/test-server-live-check.ts` + unit test `server/scripts/test-server-live-check.test.ts`) — Mid (sonnet) attempt 3 BLOCKED (BUSY, packet AC4): unit test red then 5 pass 0 fail, typecheck 0, live run exit 2 "BUSY: 0 job(s), 1 feature(s) active" (.harness/evidence/M63zi-T2-worker.log). Real server got GET /v1/jobs and GET /v1/features only; test server never started (status: not running, port 7799). Not verified and not committed: the two script files are left untracked on the branch until the live run can complete. Orchestrator re-check by GET 2026-11-06: feature a32f6a77 (test-frontend-4) state `running`, 65 jobs, none running/queued/clarifying (57 ready_for_sign_off, 3 stuck, 2 waiting_for_you, 2 approved, 1 thrown_away).
 - Architecture deviation D-M63zi-1 recorded in .harness/architecture.md (Material: no).
+- Owner decision, 2026-11-06 (unblocks the escalation below; recorded verbatim): "Waiting isn't busy (Recommended)". The check counts the real server as busy only when something is actually running or queued (a job running/queued, or a feature step actually executing), not when a feature or job only waits for the owner. The later loop uses the same rule. This matches FR136's wording ("has a job or feature step running"), so no requirements change. Status BLOCKED -> IN_PROGRESS; packet .harness/tasks/M63zi-T2.md amended with this busy rule.
 - Remaining: once unblocked, re-dispatch M63zi-T2 (same packet, fresh Mid worker, with the files left in the tree) for the live run, then verify, commit, record Validation, set REVIEW.
 - BLOCKED 2026-11-06 (Human Escalation Contract):
   Problem: the live isolation check refuses to start while the owner's server has a feature in a working state. Feature a32f6a77 (test-frontend-4, the M64 feature left to the owner) reports state `running`, although no job of it is running, queued or clarifying (two jobs are waiting_for_you). So the check stops as BUSY. Because AC105 now makes M64's phone run wait for this loop, and this check waits for a32f6a77 to stop being `running`, the two wait on each other.

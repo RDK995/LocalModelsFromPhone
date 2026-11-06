@@ -47150,7 +47150,7 @@
         "FR134"
       ],
       "traces": "FR134, FR13, FR14, FR63, AC132",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "7aed7bec033f390cdd8bdd836c66d6629de18d76 on m63zi-test-server",
@@ -47250,7 +47250,8 @@
               "evidence": ".harness/evidence/M63zi-T2-worker.log"
             }
           ],
-          "status": "BLOCKED"
+          "status": "IN_PROGRESS",
+          "packet_amended": "2026-11-06: busy rule per owner decision (Waiting isn't busy)"
         }
       ],
       "reviews": [],
@@ -47278,7 +47279,7 @@
         "remaining": "Whether a feature in state running whose jobs are idle or waiting on the owner counts as busy",
         "recommended": "Busy only when a job is running, queued or clarifying (or a feature is asking/planning); a running-but-waiting feature is not busy, since the check sends GETs only. Alternatives: owner stops/finishes a32f6a77 first, or allow this one run anyway.",
         "date": "2026-11-06",
-        "human_decision": null
+        "human_decision": "Owner decision, 2026-11-06: \"Waiting isn't busy (Recommended)\". The check counts the real server as busy only when something is actually running or queued (a job running/queued, or a feature step actually executing), not when a feature or job only waits for the owner. The later loop uses the same rule. This matches FR136's wording (\"has a job or feature step running\"), so no requirements change."
       }
     },
     "M63zj": {
