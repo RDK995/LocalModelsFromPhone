@@ -1,0 +1,22 @@
+M63zl-T7 summary (attempt 2, tier Cheap) — commit at run time: 08ae65a8815cf5309f6a58ed44518b66d1925eef
+Typecheck: cd server && bun run typecheck (tsc --noEmit) → exit 0 (log: M63zl-T7-typecheck.log)
+Test discovery: 260 files matching *.test.*, *.spec.*, *_test.*, *_spec.* under server/ (excluding node_modules). bunfig.toml sets only [test] preload = ./test-preload.ts; bun's default patterns are the ones above.
+Groups (every file in exactly one group; union verified = 260 unique, no duplicates):
+ group-0  : 24 files (first 24 of sorted list)  → 358 pass, 0 fail, exit 0 (bg-moved at 180 s; completed, exit 0)
+ group-1  : 16 files → 108 pass, 0 fail, exit 0
+ group-2  : 16 files → 84 pass, 0 fail, exit 0
+ group-3  : 16 files → 109 pass, 0 fail, exit 0
+ group-4  : 16 files → 73 pass, 0 fail, exit 0 (contains an intentional "error: connection lost mid-stream" from featureStream.test.ts)
+ group-5  : 16 files → 98 pass, 0 fail, exit 0
+ group-6  : 16 files → 81 pass, 0 fail, exit 0
+ group-7  : 16 files → 101 pass, 0 fail, exit 0
+ group-8  : 16 files → 124 pass, 0 fail, exit 0
+ group-9  : 16 files → 96 pass, 0 fail, exit 0
+ group-10 : 16 files → 91 pass, 0 fail, exit 0
+ group-11 : 16 files → 86 pass, 0 fail, exit 0
+ group-12 : 16 files → 186 pass, 0 fail, exit 0
+ group-13 : 16 files → 87 pass, 0 fail, exit 0
+ group-14 : 16 files → 262 pass, 0 fail, exit 0
+ group-15 : 12 files → 259 pass, 0 fail, exit 0
+Totals: 260 files, 2203 pass, 0 fail, 0 skipped-reported-as-fail; all 16 groups exit 0.
+Note: the file list was run per group with explicit file args; bun's per-group test counts sum to 2203.
