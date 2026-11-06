@@ -1,0 +1,12 @@
+commit: 56a978af0dbee863ac90ffe3dde971bc53def1d1
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck && bun test src/http/impossibleChecksRemovedRoutes.test.ts src/http/impossibleChecksRemoved.test.ts
+date: Fri  6 Nov 2026 19:00:28 GMT
+----
+$ tsc --noEmit
+bun test v1.4.0 (1381054db)
+
+ 11 pass
+ 0 fail
+ 117 expect() calls
+Ran 11 tests across 2 files. [15.33s]
+EXIT_STATUS=0
