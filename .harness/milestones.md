@@ -2603,86 +2603,7 @@ FR133 (AC130 screen part), then the end of batch (AC131). Signals: none (mostly 
 
 Owns: FR133. Traces to: FR133, FR107, FR108, FR109, FR117, FR127, AC130, AC131.
 
-### Architecture
-
-C1, C2, C4, C16
-
-### As-Built
-
-- .harness/as-built/M63zh.md — RECORDED: 20 of 26 files attributed (6 unmapped are pre-existing untracked reports/ and research_notes/), C1 C4 C16 NEW-review-bench observed, 7 edges, 3 claim mismatches (C2 claimed but no mobile/src/api file changed; C4 changes are tests and shared/api.ts only; review-bench script test observed, not claimed)
-
-### Acceptance Criteria
-
-- [x] **M63zh-AC1**: Mobile tests (or server tests where the logic sits) show the feature screen and the feature card list each planned job once, as its latest try with that try's live state, so a running retry is never listed under an older try's *Stuck* row; the job bar, "n of m" and "n of m checks pass" count each planned job once from its latest try; tapping a feature job's row opens its latest try (FR133, AC130).
-- [x] **M63zh-AC2**: Tests show a planned job with earlier tries has a small line "n earlier tries" (or "1 earlier try") under its row that opens a list of those tries, each with its state, when it ran and, in plain words, why it stopped, and tapping one opens its job screen (FR133, AC130).
-- [x] **M63zh-AC3**: Tests show a job screen that is not its planned job's latest try says "An earlier try of job n" at the top, shows the latest try's state and links to it, and that the feature record (FR108) still keeps every try unchanged (FR133, AC130).
-- [x] **M63zh-AC4**: End of batch (AC131): `cd server && bun run typecheck` and the full server `bun test` suite (in foreground groups), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63ze's Baseline pins behaviour FR130-FR133 replace (as listed in AC131) and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK (AC131).
-
-### Baseline
-
-2209e863b8152cba5a08010d9b69d561a80766f3 on m63zh-latest-try-only
-
-### Evidence
-
-Tasks (phase 1, 2026-11-04; routing records in state.json):
-- T1 — stopped_reason on a feature job entry (server, shared/api.ts)   Mid attempt 3 FAIL (implementation correct, three rules untested) -> missing tests split to T1b; accepted with T1b
-- T1b — tests for every stoppedWords branch and an approved entry      Cheap attempt 1 CONTINUE then BLOCKED (approved-entry HTTP setup) -> Cheap attempt 2 PASS (own non-rewrite server, new featureApprovedNoStoppedReason.test.ts). Joint T1+T1b verifier: exit 0, 25/0 across 5 files + server typecheck 0 (.harness/evidence/M63zh-T1-T1b-verifier.log). Commit b57d1665.
-- T2 — phone helpers: one row per planned job from its latest try, earlier tries list, earlierTryOf   Mid attempt 3 PASS; verifier exit 0, 53/0 + mobile typecheck (.harness/evidence/M63zh-T2-verifier.log). Commit 17167438.
-- T3 — feature screen and job screen wiring, structure tests          Mid attempt 3 PASS; verifier exit 0, 126/0 across 17 files + mobile typecheck (.harness/evidence/M63zh-T3-verifier.log). Commit cbfe0a4e.
-- T4 — batch typechecks and full suites (AC131)                       Cheap attempt 1 CONTINUE (turn budget), IN PROGRESS. Handoff .harness/tasks/M63zh-T4.md.handoff.md. Done so far: server typecheck exit 0; server set 252 files (.harness/evidence/M63zh-T4-server-files.txt); G1 47 files 286/0; G2a 24 files 138/1; G2b 23 files 116/11 + 1 unhandled error; G3a 24 files 132/0; G3b1 12 files 99/3 (logs .harness/evidence/M63zh-T4-server-G*.log). Not yet run: G3b2 (11 files), http chunk d (47 files), the other 64 files, mobile typecheck, mobile suite. Failing tests so far are recorded, NOT yet classified (regression from this batch vs. pre-existing vs. load/timing): G2a jobActionsServed "a stuck job with a work space but no frozen checks offers throw away but not send back"; G2b jobsJobModel (a),(d), M46 cycle 1 (f),(g),(h), M46 cycle 2 (i),(j),(k), jobsLibraryStepReplacement M51zl-AC2/AC1/AC1 (most "The proposal needs a non-empty \"feature\" title"), unhandled ECONNRESET in jobsLibraryStepRefusedByCode; G3b1 M42-AC1/AC2 start at once (90 s), M42-AC1 run on my word (90 s), "AC4: the project folder is untouched from asking through approval". Some groups ran while earlier timed-out runs were being killed, so load may have affected timings.
-- AC131 existing-test edits since M63ze's Baseline: listed by file and test name in .harness/evidence/M63zh-AC131-existing-test-edits.md (all covered by the owner's OK 2026-11-04; M63zh edited no existing test).
-
-- T4 (continued) + T4b — batch suites                                  T4 Cheap attempt 1, continuations 1-2 (turn budget each); remainder split to T4b, Cheap attempt 1 PASS (G5c-G5f all exit 0). Server typecheck exit 0; server suite 251 of 252 files counted in foreground groups of <=12: 2124 pass, 18 fail, 0 skip, 0 todo (+1 unhandled ECONNRESET in G2b); jobsRestart.test.ts cannot finish inside 600 s at HEAD. Mobile typecheck exit 0; mobile suite 1625 pass, 0 fail, 155 files. Summary .harness/evidence/M63zh-T4-summary.md (per-group logs beside it). Commit 330de736. AC4 NOT met yet.
-- T5 — classify failures (alone at HEAD; then at f3bff460 in a temporary worktree, removed)   Mid attempt 3 PASS. 8 files BATCH REGRESSION (fail alone at HEAD, pass fully at f3bff460): jobActionsServed, jobsJobModel, jobsLibraryStepReplacement, jobsQueue, jobsProposals, jobsStop, jobsRestart, scripts/review-bench; jobsLibraryStepRefusedByCode LOAD/ORDER (passes alone). No PRE-EXISTING. .harness/evidence/M63zh-T5-classification.md.
-- T6 — diagnose the regressions (no edits)                             Top attempt 4 CONTINUE (turn limit). All 21 failing tests start at bf1b68e0 (M63ze T1, FR131 send-back): tests feed default/scripted replies and expect stuck right after the first 4 step-definition attempts; FR131 now sends the checks back instead. No production bug found. 20 tests class A (pin "a job made stuck at its first step-definition exhaustion", fixable by the covered edit already used in jobsStuckExits.test.ts:95-100: mark proposals[0].untestable_sent_back used before approval, no assertion changed); jobsProposals AC4 is a knock-on whose edit goes in its sibling "AC3: approving ..." test; jobsJobModel (i)(j)(k) are knock-ons of (f)-(h); new failure found: jobsRestart "M42-AC3 and M42-AC4: every job keeps its state ...". review-bench end-to-end UNRESOLVED (8 reviews vs 4; may need assertions 4 -> 8 at :386/:400, which would need the owner's OK). .harness/evidence/M63zh-T6-diagnosis.md, handoff .harness/tasks/M63zh-T6.md.handoff.md.
-
-- T6 (continuation 1) — review-bench                                    Top attempt 4 continuation 1 PASS (code reading, no run). review-bench end to end is class B: 8 step_definition_review captures = 4 + FR131's fresh 4 after the send-back; runProof (server/scripts/m51s-check-proof.ts:632-635) approves every new proposal, keeps the job id and its jobs folder to itself (:560, :612, :697), so the covered pre-mark has nowhere to go. Fix needs either review-bench.test.ts :386 and :400 4 -> 8 (assertion change; :393-398 and :404 unconfirmed until run) or a new opt-in runProof option (non-test script). Orchestrator spot-checked :632-635 and test :378-405. Diagnosis updated in .harness/evidence/M63zh-T6-diagnosis.md.
-- T7 — pre-mark the send-back in jobActionsServed, jobsJobModel, jobsLibraryStepReplacement, jobsProposals   Cheap attempt 1 PASS; verifier exit 0: typecheck 0, alone 5/0, 14/0, 8/0, 14/0; tests weakened NO (only the fs import line changed, rest additions) (.harness/evidence/M63zh-T7-verifier.log). Commit 4029b880.
-- T8 — pre-mark the send-back in jobsQueue, jobsStop, jobsRestart      Cheap attempt 1 PASS; verifier exit 0: typecheck 0, alone 7/0, 6/0, 6/0 (jobsRestart now finishes in 13.7 s); tests weakened NO (jobsQueue: import, api signature and its 2 call lines changed; helper inside proposed() also marks 2 non-exhausting tests, harmless) (.harness/evidence/M63zh-T8-verifier.log). Commit 8f996098.
-- AC131 edit list updated with every T7/T8 edit by file and test name: .harness/evidence/M63zh-AC131-existing-test-edits.md.
-
-- T9 — review-bench end to end expects 8 step-definition reviews (owner OK 2026-11-05)   Cheap attempt 1 PASS; verifier exit 0: typecheck 0, `bun test scripts/review-bench.test.ts -t "end to end"` 1 pass 0 fail; diff exactly :384 comment, :386 and :400 4 -> 8, case list and tallies untouched, tests weakened NO (.harness/evidence/M63zh-T9-verifier.log). Added to the AC131 edit list under the 2026-11-05 OK. Commit d8a49db3.
-- T10 — regression files re-run in their groups                       Cheap attempt 1 PASS. Server typecheck 0; the 6 consecutive 12-file chunks of the sorted server list holding all 9 files (lines 1-12, 73-84, 97-108, 133-144, 145-156, 169-180), foreground: C01 210/0, C07 67/0, C09 72/0, C12 102/0, C13 75/0, C15 70/0 = 72 files, 596 pass, 0 fail, 0 unhandled (.harness/evidence/M63zh-T10-summary.md, logs M63zh-T10-server-C*.log). Verifier: lists equal the ranges, every log summary matches the table, no (fail)/Unhandled hits; its own independent C09 re-run 72 pass 0 fail, 12 files, 247.40 s (M63zh-T10-verifier-C09.log).
-- M63zh-AC4 evidence: server typecheck 0; server suite 252 files in foreground groups (T4/T4b 251 files 2124/18; the 18 failures in 9 files fixed by T7-T9 and those 9 re-run in their 12-file groups, 596/0; jobsRestart now finishes, T8 6/0); mobile typecheck 0 and mobile suite 1625/0 over 155 files (T4, no mobile change since); every existing-test edit listed in .harness/evidence/M63zh-AC131-existing-test-edits.md.
-
-Remaining after the owner's answer: (1) the review-bench edit the owner chooses (Cheap/Mid task; option 1 then one run of `bun test scripts/review-bench.test.ts -t "end to end"` to settle :393-404); (2) re-run in foreground groups of <=12 the 8 regression files plus jobsLibraryStepRefusedByCode (load/order) and the groups they came from (G2a, G2b, G3b1 and the jobsRestart/review-bench groups, see .harness/evidence/M63zh-T4-summary.md) and record counts; (3) if all green, record AC4 evidence and set REVIEW.
-
-Blocked (2026-11-05, continuation 2):
-
-  Problem: one existing test, server/scripts/review-bench.test.ts "end to end against the fake Ollama > captures a held-out job's reviews through the real server, builds cases from them and runs the bench", expects 4 step-definition reviews of the bad job (:386 toHaveLength(4), :400 occurrences 4). Since FR131 (bf1b68e0) the job is sent back once and gets a fresh 4 attempts, so there are 8. HEAD does what FR131 asks (no production bug). The covered pre-mark edit cannot be applied: runProof runs the whole job inside one call and approves every proposal itself. Either fix changes an assertion or a non-test script, which the 2026-11-04 OK does not cover.
-
-  Requirement/milestone affected: M63zh-AC4 (AC131). AC1-AC3 implemented and verified (T1-T3).
-
-  Attempts made:
-  1. T5 (Mid) classified review-bench as a batch regression (fails alone at HEAD, passes at f3bff460).
-  2. T6 (Top) found the introducing commit bf1b68e0; its continuation traced the 4 + 4 by code (m51s-check-proof.ts:256-262 replay repeats the last reply, :632-635 re-approves; jobs.ts:2061 and :2147 send-back) and showed no test-side hook exists (:560, :612, :697).
-  3. All other 20 batch-caused failures fixed by the covered edit (T7, T8), each file passing alone.
-
-  Remaining issue: review-bench end to end still fails; the batch suite cannot be called green until it is settled.
-
-  Recommended decision: option 1 - change review-bench.test.ts :386 and :400 from 4 to 8 (and the comment at :384; :393-398 and :404 only if the run shows the second round's requests differ), so the test pins the send-back behaviour HEAD really has. Alternative: an opt-in runProof option that stops the job instead of approving the FR131 rewrite (keeps 4, the bad run ends stopped, adds a script option).
-
-  Owner question (plain words): One old test still fails. It replays a job through the server and counts how many times the checker looks at the job's test code. It expects 4. Since the change that gives a stuck job one second chance (its checks are rewritten, then it tries 4 more times), there are 8 looks. The code is right; the test is out of date. The quick fix you already OK'd doesn't fit here, because the replay tool runs the whole job by itself and the test can't step in. Options: (1) Recommended - change the test's expected number from 4 to 8: a two-line test change, low risk, the test then checks the second chance too. (2) Add a switch to the replay tool so it stops the job instead of taking the second chance: the test keeps its 4, but it is a tool change rather than a test change and takes longer. (3) Leave it failing: the batch can't be finished, so the phone run waits.
-  Resolved: Owner decision 2026-11-05 on the review-bench escalation: "Change 4 to 8 (Recommended)" - OK to change server/scripts/review-bench.test.ts end-to-end expectations :386 and :400 from 4 to 8 (and the comment at :384; :393-398/:404 only if a run shows the second round differs), so the test pins FR131's send-back; edit to be listed in the AC131 edit list.
-
-### Validation
-
-For the reviewer: server `bun run typecheck`; server `bun test` in foreground groups of <=12 files (never background; full suite ~16 min > 10-min shell cap), e.g. the T10 lists in .harness/evidence/M63zh-T10-lists/ plus the rest of .harness/evidence/M63zh-T4-server-files.txt in 12-line chunks; mobile `bun run typecheck` and `bun test`. Focused: `bun test scripts/review-bench.test.ts -t "end to end"`, and the T7/T8 files alone.
-
-### Review
-
-Cycle 1 (2026-11-05): PASS, tier Mid (sonnet, HIGHEST_TASK_MID; T6 Top was diagnosis-only), scope FULL, diff 2209e863..6d8c4dc5. Per-criterion: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer validation: server and mobile typecheck exit 0; mobile 1625/0 over 155 files; full server suite 252 files in 21 foreground groups, all exit 0, 0 fail, no unhandled errors (one group re-run after the reviewer's own 280 s timeout: 61/0). AC131 edit list matches git (19 files).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- server/src/http/featureTriesStoppedReason.test.ts stuck test does not pin which stuck cause occurred (runJob returns on any stuck); the words rule is pinned by featureStoppedWords.test.ts (T1-T1b verifier).
-- Architecture deviation D-M63zh-1 recorded (Material: no).
-- Size/shape: 4 criteria (run it); shape OK (tests over the real feature screen, card and job screen, plus the batch's typechecks and full suites). Operational signals: none.
-- Ordering: Planned 2026-11-04 after requirements commit 3680f863 (FR130-FR133, AC129-AC131, AC105 amended: the M64 phone run is redone after AC129-AC131 pass, by re-plan the rest on a32f6a77) on the owner's decision 2026-11-04 "Yes, build the fixes (Recommended)"; inserted before M64 after M63zd (suffixed, not renumbered). Order M63ze (server + phone: a job whose 4 step-definition attempts all fail has its checks sent back once for a rewrite with a note the owner sees and approves, then a fresh 4 attempts; a rewritten feature check replaces the feature's saved check; FR131, AC129 part) -> M63zf (server: the provable-check rule in every checks-writing request including the send-back, the scenario review turning down checks that need a server, browser, network or person, and a copied feature check it fails going straight to M63ze's send-back; FR130, AC129 rest) -> M63zg (server: try again carries the most recently approved checks of an earlier try by code, no proposal, no approval wait, fresh 4 attempts and send-back; FR132, AC130 server part) -> M63zh (phone, with any server field it needs: each planned job shown once as its latest try, 'n earlier tries' tucked away, earlier-try banner and link, counts over latest tries; FR133, AC130 rest; then the batch's server and mobile typecheck and full suites, AC131) -> M64 (readiness re-check with the server restart AC105 says this needs, asked for with the owner's OK; step list rewritten for re-plan the rest; then the owner's phone session). The send-back comes first because it is the safety net for the failure the owner saw (job 1 stuck twice at its step definitions) and the lifecycle change most likely to be wrong; the rule then feeds it, the retry then relies on both (a fresh send-back per try), and the phone change closes the batch with the full suites, as M63zd did.
+Detail: `.harness/archive/M63zh.md`
 
 ## M63zi — A second, test-only copy of the server starts on the Mac from the current code, listening on the Mac only, with its own token and empty jobs, features and projects, and nothing it does reaches the owner's server
 
@@ -2750,7 +2671,7 @@ C4, C9, C16
 
 ## M63zj — A runner that plays the owner takes one test feature through the test server by HTTP to a pass with a stubbed model, and leaves the run's report, records, log and git log
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2772,7 +2693,12 @@ C9, C4, C16
 
 ### Baseline
 
+a918d0743a4a9545296c13f3d4efba64bc56a48e on m63zj-runner
+
 ### Evidence
+
+- M63zj-T1 (runner `server/scripts/e2e-runner.ts`, test `server/scripts/e2e-runner.test.ts`, fixture `server/scripts/fixtures/e2e/shout-feature.json`) — Mid (sonnet) attempt 3 FAIL at verification: tests exit 0 (8 pass 0 fail) and typecheck 0, files allowed, no test weakened, but criteria unasserted: the request bodies (language typescript, fixed request, first-option answer), the open-question fixed short answer / "No preference" branch (never reached), that the second checks approval is the FR131 rewrite, the non-zero exit on a fail, and the plan guard (.harness/evidence/M63zj-T1-verifier.log) → missing assertions split to M63zj-T1b (Cheap). T1 files left uncommitted on the branch until T1b is verified.
+- Remaining: M63zj-T1b (.harness/tasks/M63zj-T1b.md, Cheap, not yet dispatched), then M63zj-T2 run folder (.harness/tasks/M63zj-T2.md, Mid, not yet dispatched).
 
 ### Validation
 
@@ -2784,6 +2710,11 @@ C9, C4, C16
 
 ### Follow-ups
 
+- Size/shape check at pickup: 3 criteria (run it); shape OK (runner spawned from the command line against the test server over HTTP). Signals: none.
+- M63zj-T1: 'ends question rounds when the feature allows' is implemented as answer round 1, then POST enough when a further round arrives (the server accepts enough in any asking/waiting_for_you state, server/src/http/featureRoutes.ts:364-378).
+- M63zj-T1: fake-ollama.ts has no /api/version; the runner test fronts it with a small proxy answering the pinned version. Adding the route to fake-ollama.ts would be tidier.
+- M63zj-T1: the runner fails a run on a job's own questions, package or library-step requests instead of answering them; FR135 does not say how the owner-player answers those.
+- Archived M63zh at the open of M63zj (3327 -> 3248 lines). milestones.md stays above 400: the rest is archived stubs or protected (M63zi most recently settled, M63zj-M63zm open, M64 BLOCKED).
 - Size/shape: 3 criteria (run it); shape OK (the runner run from the command line against a server over HTTP). Signals: none. Split from M63zk at generation: the whole runner carried WORKER_TASKS_GT_6 and MULTIPLE_OUTCOMES.
 - Ordering: Planned 2026-11-06 after requirements commit bd728997 (FR134-FR138, AC132-AC135, AC105 amended: the M64 phone run waits until the automatic loop's end condition is met). Inserted before M64 after M63zh (suffixed, not renumbered). Order M63zi (test server on its own loopback port, token and folders; FR134, AC132) -> M63zj (runner plays the owner on one feature to a pass with a stubbed model and leaves the run folder; FR135, AC133 pass part) -> M63zk (runner's failure stops, never-retry rule and the busy check on the real server; FR136, AC133 rest) -> M63zl (routine, test features file, stubbed dry run with round log and diagnosis; FR137, FR138, AC134; end-of-batch server typecheck and full suite, AC135 part) -> M63zm (one live round with the real model on feature (a), AC135) -> any fix milestones the loop's later rounds plan (FR137 step 4, each planned when the owner says yes) -> M64 (one final phone run, AC105). The test server comes first because every later slice runs against it and its isolation from the owner's data is the property most costly to get wrong; the runner's pass path then proves the HTTP walk end to end before failure handling deepens it; the routine needs a working runner for its dry run; the live round is last and proof only.
 
