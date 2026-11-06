@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zl",
+  "current_milestone": "M63zm",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -47675,50 +47675,57 @@
         "FR138"
       ],
       "traces": "FR137, FR138, FR134, FR135, FR136, AC134, AC135, AC105",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "1ff490f6d11e919b07f4df1ce85b8e8ba3aa542f on m63zl-loop-routine-dry-run",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zl.md",
+        "result": "RECORDED: 7 of 13 files attributed, 7 edges observed, 5 claim mismatches (C9 claimed but no file constituting C9 in the change set; four new e2e components NEW-e2e-runner, NEW-e2e-dry-run, NEW-e2e-round-log, NEW-e2e-stub-model not claimed)."
+      },
       "criteria": [
         {
           "id": "M63zl-AC1",
           "text": "One test features file the owner can edit holds the three features (a), (b) and (c) each with its language (TypeScript), fixed request and fixed answers as FR138 states them, and tests show the runner takes a feature from it by name (FR138, AC134).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/e2e/test-features.json",
             "server/scripts/e2e-runner-features.test.ts",
-            ".harness/evidence/M63zl-T1-verifier.log"
+            ".harness/evidence/M63zl-T1-verifier.log",
+            "Review cycle 1 (opus): PASS row; .harness/evidence/M63zl-review.log"
           ]
         },
         {
           "id": "M63zl-AC2",
           "text": "The written routine names each step (1)-(5), the diagnosing agent's inputs (a fresh agent that did not build or run the code, given only that run's evidence and the relevant code), the plain-words question to the owner with its choices (yes, a different fix, stop), how an agreed fix enters .harness/requirements.md as an amendment with the owner's words, the 5-round limit, the round log and what it records, features taken in turn, the end condition (all three passing one after another on the same code commit), that the real server is never restarted and gets read-only requests only, and the final phone run (AC105) with the owner's OK for its restart (FR137, FR138, AC134).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/e2e/routine.md",
-            ".harness/evidence/M63zl-T2-verifier.log"
+            ".harness/evidence/M63zl-T2-verifier.log",
+            "Review cycle 1 (opus): PASS row; .harness/evidence/M63zl-review.log"
           ]
         },
         {
           "id": "M63zl-AC3",
           "text": "A dry run of the loop, following the routine, against the test server with a stubbed model records one pass and one fail in the round log; the fail produces a diagnosis file written by a fresh agent from that run's evidence and the loop stops for the owner with its plain-words question recorded and nothing built (FR137, AC134).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/e2e/dry-run/round-log.md",
             ".harness/evidence/M63zl-T4-dry-run.log",
             ".harness/evidence/M63zl-T3-attempt4-verifier.log",
-            ".harness/evidence/M63zl-T6.log"
+            ".harness/evidence/M63zl-T6.log",
+            "Review cycle 1 (opus): PASS row; .harness/evidence/M63zl-review.log"
           ]
         },
         {
           "id": "M63zl-AC4",
           "text": "End of batch (AC135 part): `cd server && bun run typecheck` and the full server `bun test` suite (in foreground groups) pass with counts recorded (AC135).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zl-T7-summary.log",
             ".harness/evidence/M63zl-T7-typecheck.log",
-            ".harness/evidence/M63zl-T7-verifier.log"
+            ".harness/evidence/M63zl-T7-verifier.log",
+            "Review cycle 1 (opus): PASS row; .harness/evidence/M63zl-review.log"
           ]
         }
       ],
@@ -47940,7 +47947,31 @@
           "commit": "fc07bab9"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES REQUIRED",
+          "scope": "FULL",
+          "diff_range": "1ff490f6d11e919b07f4df1ce85b8e8ba3aa542f..7ec0a1701f9ddd0ed98b91a995feac873e7fcc66",
+          "artifact": ".harness/reviews/M63zl-cycle1.md",
+          "validation_log": ".harness/evidence/M63zl-review.log",
+          "findings": {
+            "blocker": 0,
+            "important": 1,
+            "optional": 4
+          },
+          "note": "AC1-AC4 all PASS. Scope RECORD_ONLY: F1 (IMPORTANT, routine Stop rule at round 5 contradicted steps (1).8/(3).1) corrected in 6a2b5eb6 with pre-correction ref 7ec0a1701f9ddd0ed98b91a995feac873e7fcc66; check-state --record-only OK. F2-F5 OPTIONAL recorded as follow-ups. Reviewer re-ran focused tests (21 pass), typecheck, the dry run into a scratch out-dir, and spot group-11a (46 pass); full suite not rerun (logs and union checked).",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "HIGHEST_TASK_TOP",
+          "tier_note": "T3's accepted attempt 4 was routed Top/opus (retry-ladder escalation); the accepted substantive work therefore includes an Opus-routed task, so the implement skill's table puts the review at opus. The orchestrator had proposed sonnet.",
+          "pre_correction": "7ec0a1701f9ddd0ed98b91a995feac873e7fcc66",
+          "resolved_findings": [
+            "F1"
+          ],
+          "record_only_correction": "6a2b5eb6"
+        }
+      ],
       "findings": [],
       "validation": [
         {
@@ -47964,7 +47995,11 @@
       "follow_ups": [
         "M63zl-T1 verifier: the CLI test at e2e-runner-features.test.ts:72 prints 'FAIL e2e-word-count' whether or not the lookup succeeded, so by-name proof rests on :59 (featureFromFile) and on the T3 dry run, which runs feature 1 by --features/--name to a PASS.",
         "M63zl-T2 verifier minor wording points for the reviewer: round counted at build+review (FR137 says built, reviewed and re-run; re-run follows at step 5); at Round 5 after a pass, step (1).8 vs Stop section read differently; step (1).9 'never run again' vs the busy-server stall repeat in (2).6; Question 2/Answer 2 fields not in the round-log format (T3 addendum may add them).",
-        "M63zl-T7 verifier: full-suite group logs lack an EXIT line (exit status rests on bun summary 0 fail); groups 5-15 ran whole (up to 354 s) rather than as halves. Future batch runs should append EXIT $? to each log."
+        "M63zl-T7 verifier: full-suite group logs lack an EXIT line (exit status rests on bun summary 0 fail); groups 5-15 ran whole (up to 354 s) rather than as halves. Future batch runs should append EXIT $? to each log.",
+        "Review cycle 1 F2 (OPTIONAL): routine round-log format (~line 230) says Question 2 belongs to step (2).6; it belongs to step (3).5.",
+        "Review cycle 1 F3 (OPTIONAL): the dry-run diagnosis uses different/extra headings from the 'exactly these three headed parts' step (2).4 requires; relax (2).4 or put the exact headings in the diagnosing brief.",
+        "Review cycle 1 F4 (OPTIONAL, matters for M63zm): step (1).4 starts the runner detached with nohup ... &, so (1).6 cannot read its exit status; wrap as sh -c '...; echo EXIT=$?'.",
+        "Review cycle 1 F5 (OPTIONAL): CLI tests at e2e-runner-features.test.ts:72 and :79 cannot tell a found feature from a missing one; assert on the 'no feature named' message."
       ],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-11-06 after requirements commit bd728997 (FR134-FR138, AC132-AC135, AC105 amended: the M64 phone run waits until the automatic loop's end condition is met). Inserted before M64 after M63zh (suffixed, not renumbered). Order M63zi (test server on its own loopback port, token and folders; FR134, AC132) -> M63zj (runner plays the owner on one feature to a pass with a stubbed model and leaves the run folder; FR135, AC133 pass part) -> M63zk (runner's failure stops, never-retry rule and the busy check on the real server; FR136, AC133 rest) -> M63zl (routine, test features file, stubbed dry run with round log and diagnosis; FR137, FR138, AC134; end-of-batch server typecheck and full suite, AC135 part) -> M63zm (one live round with the real model on feature (a), AC135) -> any fix milestones the loop's later rounds plan (FR137 step 4, each planned when the owner says yes) -> M64 (one final phone run, AC105). The test server comes first because every later slice runs against it and its isolation from the owner's data is the property most costly to get wrong; the runner's pass path then proves the HTTP walk end to end before failure handling deepens it; the routine needs a working runner for its dry run; the live round is last and proof only.",

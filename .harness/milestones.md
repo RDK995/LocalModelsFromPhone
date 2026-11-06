@@ -2691,7 +2691,7 @@ C9, C4, C16
 
 ## M63zl — The loop's written routine and the owner-editable file of three test features exist, a stubbed dry run records one pass and one fail in the round log with a diagnosis, and the batch's full server suite passes
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2705,12 +2705,7 @@ C9
 
 ### As-Built
 
-### Acceptance Criteria
-
-- [ ] **M63zl-AC1**: One test features file the owner can edit holds the three features (a), (b) and (c) each with its language (TypeScript), fixed request and fixed answers as FR138 states them, and tests show the runner takes a feature from it by name (FR138, AC134).
-- [ ] **M63zl-AC2**: The written routine names each step (1)-(5), the diagnosing agent's inputs (a fresh agent that did not build or run the code, given only that run's evidence and the relevant code), the plain-words question to the owner with its choices (yes, a different fix, stop), how an agreed fix enters .harness/requirements.md as an amendment with the owner's words, the 5-round limit, the round log and what it records, features taken in turn, the end condition (all three passing one after another on the same code commit), that the real server is never restarted and gets read-only requests only, and the final phone run (AC105) with the owner's OK for its restart (FR137, FR138, AC134).
-- [ ] **M63zl-AC3**: A dry run of the loop, following the routine, against the test server with a stubbed model records one pass and one fail in the round log; the fail produces a diagnosis file written by a fresh agent from that run's evidence and the loop stops for the owner with its plain-words question recorded and nothing built (FR137, AC134).
-- [ ] **M63zl-AC4**: End of batch (AC135 part): `cd server && bun run typecheck` and the full server `bun test` suite (in foreground groups) pass with counts recorded (AC135).
+.harness/as-built/M63zl.md — RECORDED: 7 of 13 files attributed, 7 edges observed, 5 claim mismatches (C9 claimed but no file constituting C9 in the change set; four new e2e components NEW-e2e-runner, NEW-e2e-dry-run, NEW-e2e-round-log, NEW-e2e-stub-model not claimed).
 
 ### Baseline
 
@@ -2738,12 +2733,19 @@ C9
 
 Requested: cycle 1, scope FULL, diff 1ff490f6d11e919b07f4df1ce85b8e8ba3aa542f..HEAD, reviewer sonnet (Mid, HIGHEST_TASK_MID: T1/T3/T5 routed Mid; T3 attempt 4 reached opus by the retry ladder, not by structural routing; no architecture/security/concurrency work).
 
+Cycle 1 (scope FULL, diff 1ff490f6..7ec0a170, reviewer opus, Top, HIGHEST_TASK_TOP: T3's accepted attempt 4 was Opus-routed): CHANGES REQUIRED, Scope RECORD_ONLY — AC1-AC4 all PASS; 0 BLOCKER, 1 IMPORTANT, 4 OPTIONAL. Report .harness/reviews/M63zl-cycle1.md, log .harness/evidence/M63zl-review.log.
+Pre-correction: 7ec0a1701f9ddd0ed98b91a995feac873e7fcc66. F1 resolved by record-only correction 6a2b5eb6 (.harness/e2e/routine.md Stop rule: stop at round 5 only on a fail, marked as the routine's reading of FR137); check-state --record-only OK. No other file changed. F2-F5 recorded under Follow-ups.
+
 ### Review Cycles
 
 0
 
 ### Follow-ups
 
+- Review cycle 1 F2 (OPTIONAL): routine round-log format (~line 230) says Question 2 belongs to step (2).6; it belongs to step (3).5.
+- Review cycle 1 F3 (OPTIONAL): the dry-run diagnosis uses different/extra headings from the 'exactly these three headed parts' step (2).4 requires; relax (2).4 or put the exact headings in the diagnosing brief.
+- Review cycle 1 F4 (OPTIONAL, matters for M63zm): step (1).4 starts the runner detached with nohup ... &, so (1).6 cannot read its exit status; wrap as sh -c '...; echo EXIT=$?'.
+- Review cycle 1 F5 (OPTIONAL): CLI tests at e2e-runner-features.test.ts:72 and :79 cannot tell a found feature from a missing one; assert on the 'no feature named' message.
 - M63zl-T3 verifier: no test asserts the dry run stops the server and stub it started (finally-block teardown, code-read only) or runs the default out dir end to end (the real T4 run used it); 'Loop ended' has no helper setter.
 - State file is ~3200 lines, far past the 400-line archiving threshold; archive settled milestones (never the active one) in a dedicated pass.
 - M63zl-T1 verifier: CLI test e2e-runner-features.test.ts:72 cannot tell lookup success from failure (prefix printed either way); proof rests on :59 and the dry run.
