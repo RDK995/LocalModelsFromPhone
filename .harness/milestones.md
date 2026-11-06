@@ -2760,7 +2760,7 @@ Cycle 1: PASS (tier Top, model opus, reason HIGHEST_TASK_TOP: T1 accepted at Top
 
 ## M63zq — Fix loop Round 2: Run 1's leftovers are moved aside, the test server runs M63zp's code, and test feature (a) is re-run live with the real model without asking first, its evidence is filed, and it either passes or the loop takes the diagnosis's next step and tells the owner in plain words
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2795,13 +2795,20 @@ Phase 1 (implementation, handed off CONTINUE while the live run is in flight). N
   - Runner launched once 2026-11-06T21:01:57Z through the exit-status wrapper, with --real-url and --real-token-file: wrapper pid 75620, bun runner pid 75622 (both alive at 01:41 elapsed). Stdout .harness/evidence/e2e/stdout/e2e-front-end-screen-20261106T210157Z.txt; exit file .harness/evidence/e2e/stdout/e2e-front-end-screen-20261106T210157Z.exit (absent while running). Verifier saw projects.json holding e2e-front-end-screen again after the launch (the runner's own POST /v1/projects re-creating the test project - consistent with no 409; to be confirmed from requests.jsonl). Token greps 0 in every written file.
   - Commit 7d22a7cb.
 
-Remaining (for the continuation):
-1. Wait for the runner: it is done when the exit file above exists (non-empty) or wrapper pid 75620 is gone. This project's hook blocks shell/Monitor while/until loops in this harness, so a continuation does one bounded check (`ps -p 75620,75622; cat <exit file>`) per wake-up rather than a loop; if still running, hand off again (or the implement session waits on it the way it waits elsewhere).
-2. T2 (Cheap): append `## Run 3` to .harness/evidence/e2e/round-log.md (Round 2, feature e2e-front-end-screen, code commit a61ef2ac, fix milestone of the previous fail M63zp), check the run folder holds report.md, feature.json, jobs/, requests.jsonl, git-log.txt, runner.log, real-server.jsonl and that POST /v1/projects got 201 (no 409); AC4 check: real server pid 54255 / start Thu 5 Nov 22:13:12 2026 unchanged, real-server.jsonl all GET.
-3. On fail only: T3 fresh diagnosing agent (routine (2), M63zo-T3 packet as precedent), then routine (3): agreement via `bun run scripts/e2e-round-log.ts set ... --agreement`, and the plain-words note per (3).5 recorded word for word (AC3).
-4. Record AC1-AC4 evidence and validation, set REVIEW.
+Phase 1 continuation (run finished 2026-11-06T21:31:36Z; exit file 1 = fail).
+- T2 — Run 3 round-log entry and read-only checks   Cheap attempt 1, PASS; verifier PASS (.harness/evidence/M63zq-T2-verifier.log; its Tests exit 1 is the packet's final `grep -c` counting 0 removed lines, as expected). Commit 11865a30 (also files the run folder and the stdout/exit files).
+  - Run 3: run id 2026-11-06T21-31-36-405Z-lk68ew, Round 2, code a61ef2ac (report.md says 4b517fd7: HEAD at run end; a61ef2ac..4b517fd7 changed only .harness/). Result fail: job f80c1dc1 stuck, "The step definitions failed their checks 4 times; the last failure was the red gate."; feature 79478229 paused.
+  - Run folder holds report.md, feature.json, jobs/f80c1dc1-....json, requests.jsonl, git-log.txt, runner.log, real-server.jsonl (check a). POST /v1/projects 201, 0 responses 409 (check b) - the move-aside worked.
+  - Real server: pid 54255 started Thu 5 Nov 22:13:12 2026, unchanged; real-server.jsonl 118 lines, all GET (checks c, d). Test server still running pid 75590.
+- T3 — fresh diagnosing agent (routine (2))   Top attempt 4 (AMBIGUOUS: unclear live failure, fix taken without the owner's review), PASS; verifier PASS with citation spot-checks (.harness/evidence/M63zq-T3-verifier.log). Diagnosis: .harness/evidence/e2e/2026-11-06T21-31-36-405Z-lk68ew/diagnosis.md. Cause: the model's TypeScript step expressions held the literal path "src/main.tsx"; in a Cucumber expression "/" is alternation, so 4 feature lines stayed undefined (stuck.output `---U--U-U--U`); the app's step-matching check skips any TypeScript expression with "/" (server/src/jobs/scenarios.ts:112, stepDefinitions.ts:441) and the red gate only says "is undefined" (redGateTypescript.ts:231). Proposed fix (app code, ~20 lines + a unit test, no existing assertion changes claimed): unmatchedNewSteps reads a lone "/" as a literal slash and reports such steps unmatched, with a message saying "/" means "or" and to use {string} or "\/".
+- Routine (3): no stop applies (Round 2 < 5; a fix is proposed; real server idle; no assertion change). Fix taken under the standing OK, recorded with the helper (--diagnosis, --milestone M63zr, --agreement 'FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")', --note); the note to the owner is in the round log's Run 3 entry word for word. Planning/building M63zr is the routine session's work after this milestone.
+
+AC evidence: AC1 - .harness/evidence/M63zq/precheck-and-launch.md, M63zq-T1-verifier.log. AC2 - round-log.md ## Run 3, the run folder, .harness/evidence/M63zq/run3-checks.md (a, b), M63zq-T2-verifier.log. AC3 - diagnosis.md, M63zq-T3-verifier.log, round-log.md ## Run 3 (Agreement, Note to owner, Fix milestone). AC4 - run3-checks.md (c, d), real-server.jsonl, M63zq-T2-verifier.log.
 
 ### Validation
+
+Proof-only milestone (no code changed); no test suite applies. Reviewer re-runs read-only:
+`cat .harness/evidence/e2e/stdout/e2e-front-end-screen-20261106T210157Z.exit` (1); `grep -n '^## ' .harness/evidence/e2e/2026-11-06T21-31-36-405Z-lk68ew/diagnosis.md` (three headings); `sed -n '/^## Run 3/,$p' .harness/evidence/e2e/round-log.md`; non-GET lines of .harness/evidence/e2e/2026-11-06T21-31-36-405Z-lk68ew/requests.jsonl (POST /v1/projects 201, no 409); `grep -vc '"method":"GET"' .harness/evidence/e2e/2026-11-06T21-31-36-405Z-lk68ew/real-server.jsonl` (0); `ps -o pid=,lstart= -p 54255` (Thu 5 Nov 22:13:12 2026). Artifacts: .harness/evidence/M63zq/run3-checks.md, M63zq-T2-verifier.log, M63zq-T3-verifier.log.
 
 ### Review
 
@@ -2811,6 +2818,8 @@ Remaining (for the continuation):
 
 ### Follow-ups
 
+- Next loop step (routine (4)): plan M63zr from Run 3's diagnosis (app code fix in stepDefinitions.ts unmatchedNewSteps + unmatched-message hint), amend requirements under the FR137 standing OK, build and review, then move Run 3's leftovers aside, restart the test server and re-run feature (a) as Run 4 (Round 3). The implementer must confirm no existing M51za/patternUnmodelled test assertion changes.
+- The round-log helper appendRun does not write the "Loop ended (last entry only)" line; T2 added it by hand.
 - Planned 2026-11-06 as the second part of AC137's split (see M63zp). 4 criteria; shape OK (live round over HTTP on the test server). Proof only, one signal, not split further. Replaces M63zo's live re-run (M63zo settled DEFERRED; its AC2 is carried here as M63zq-AC2, re-worded for Round 2 by AC137).
 - Round numbering: Round 1 was M63zn's fix (Run 2 its re-run); M63zp's setup-only fix counts as a round (FR137 as amended), so Run 3 is Round 2. The loop stops for the owner after 5 rounds without the end condition.
 

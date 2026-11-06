@@ -48797,7 +48797,7 @@
       "architecture": "C9, C4, C16, C7",
       "requirements": [],
       "traces": "AC137, FR137, FR138, FR134, FR135, FR136",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "a61ef2ac7330947f79480e1396cf6323c5c88fe9 on m63zq-round2-live-rerun",
@@ -48815,19 +48815,32 @@
         {
           "id": "M63zq-AC2",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            ".harness/evidence/e2e/round-log.md (## Run 3)",
+            ".harness/evidence/e2e/2026-11-06T21-31-36-405Z-lk68ew/",
+            ".harness/evidence/M63zq/run3-checks.md",
+            ".harness/evidence/M63zq-T2-verifier.log"
+          ],
           "text": "With the real model and without asking the owner first, the loop re-runs test feature (a) on the test server through the runner and its project is created without a 409; its run folder under `.harness/evidence/e2e/<run id>/` holds the report, the feature and job records, the request log and the test project's git log, and the round log records it as Run 3, Round 2, with fix milestone M63zp (AC137, FR137)."
         },
         {
           "id": "M63zq-AC3",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            ".harness/evidence/e2e/2026-11-06T21-31-36-405Z-lk68ew/diagnosis.md",
+            ".harness/evidence/M63zq-T3-verifier.log",
+            ".harness/evidence/e2e/round-log.md (## Run 3: Agreement, Note to owner, Fix milestone)"
+          ],
           "text": "The round either passes, recorded in the round log, or a fresh agent's diagnosis file exists and the routine's next step as FR137 as amended says is recorded word for word in the round log - the plain-words note telling the owner the failure, the fix taken under the standing OK and the next run, or, at a stop FR137 still lists, the plain-words question and the owner's answer (AC137, FR137)."
         },
         {
           "id": "M63zq-AC4",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            ".harness/evidence/M63zq/run3-checks.md (checks c, d)",
+            ".harness/evidence/e2e/2026-11-06T21-31-36-405Z-lk68ew/real-server.jsonl",
+            ".harness/evidence/M63zq-T2-verifier.log"
+          ],
           "text": "The real server was not restarted (pid and start time unchanged) and the runner's log shows it was sent GET requests only (AC137, FR134)."
         }
       ],
@@ -48851,12 +48864,65 @@
             }
           ],
           "status": "ACCEPTED"
+        },
+        {
+          "id": "M63zq-T2",
+          "packet": ".harness/tasks/M63zq-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "append one round-log entry and run read-only checks"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "verifier": "PASS",
+              "verifier_log": ".harness/evidence/M63zq-T2-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M63zq-T3",
+          "packet": ".harness/tasks/M63zq-T3.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "AMBIGUOUS",
+            "detail": "unclear live failure (red gate after 4 step-definition attempts); fix taken without owner review"
+          },
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "result": "PASS",
+              "verifier": "PASS",
+              "verifier_log": ".harness/evidence/M63zq-T3-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2 && cat .harness/evidence/e2e/stdout/e2e-front-end-screen-20261106T210157Z.exit && grep -n '^## ' .harness/evidence/e2e/2026-11-06T21-31-36-405Z-lk68ew/diagnosis.md && sed -n '/^## Run 3/,$p' .harness/evidence/e2e/round-log.md && python3 -c \"import json;[print(l.strip()) for l in open('.harness/evidence/e2e/2026-11-06T21-31-36-405Z-lk68ew/requests.jsonl') if json.loads(l)['method']!='GET']\" && grep -vc '\"method\":\"GET\"' .harness/evidence/e2e/2026-11-06T21-31-36-405Z-lk68ew/real-server.jsonl; ps -o pid=,lstart= -p 54255",
+          "expect": "exit file 1 (fail, recorded); 3 diagnosis headings; Run 3 entry with Round 2, M63zp-fix context, diagnosis, agreement, note; POST /v1/projects 201 and no 409; 0 non-GET real-server lines; pid 54255 started Thu 5 Nov 22:13:12 2026",
+          "artifacts": [
+            ".harness/evidence/M63zq/run3-checks.md",
+            ".harness/evidence/M63zq-T2-verifier.log",
+            ".harness/evidence/M63zq-T3-verifier.log"
+          ]
+        }
+      ],
+      "follow_ups": [
+        "Next loop step (routine (4)): plan M63zr from Run 3 diagnosis (app code: stepDefinitions.ts unmatchedNewSteps literal-slash reading + unmatched-message hint), amend requirements under the FR137 standing OK, build, review, then restart the test server and re-run feature (a) as Run 4 (Round 3) after moving Run 3 leftovers aside. Diagnosis notes the implementer must confirm no existing M51za/patternUnmodelled test assertion changes.",
+        "Round-log helper appendRun does not write the \"Loop ended (last entry only)\" line; T2 added it by hand (M63zq-T2 worker report)."
+      ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
       ],
@@ -48875,7 +48941,10 @@
         "exit_file": ".harness/evidence/e2e/stdout/e2e-front-end-screen-20261106T210157Z.exit",
         "test_server_pid": 75590,
         "real_server_pid": 54255,
-        "real_server_start": "Thu 5 Nov 22:13:12 2026"
+        "real_server_start": "Thu 5 Nov 22:13:12 2026",
+        "exit_status": 1,
+        "ended_utc": "2026-11-06T21:31:36Z",
+        "run_id": "2026-11-06T21-31-36-405Z-lk68ew"
       }
     },
     "M64": {

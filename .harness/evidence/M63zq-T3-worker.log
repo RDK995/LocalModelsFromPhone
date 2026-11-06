@@ -1,0 +1,6 @@
+commit 11865a30cdd666dc4b9afb809132376bfb5e8b31
+$ grep -n '^## ' .harness/evidence/e2e/2026-11-06T21-31-36-405Z-lk68ew/diagnosis.md
+3:## Where it went wrong
+22:## Why
+38:## Proposed fix
+exit 0
