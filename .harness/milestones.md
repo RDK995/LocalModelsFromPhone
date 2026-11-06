@@ -2649,7 +2649,7 @@ Status: DONE
 
 FR137 and FR138 (AC134), then the end-of-batch server checks (AC135 part). Signals: none (one routine document, one features file, a small round-log helper if the runner needs one; 3-5 worker tasks plus the batch suite, as M63zh closes its batch). The test features file (one file the owner can edit) holds three features, each with its language, fixed request and fixed answers: (a) TypeScript, "Front end screen with a header a text input field and a submit button" (the M64 feature); (b) TypeScript, a small word-count tool with no screen (counts words in a text given to it, with tests); (c) TypeScript, a list screen where items can be added and removed; the runner takes a feature from it by name. The written routine, followed by a Claude session, runs the loop: (1) run one test feature, features taken in turn so each round runs one; (2) on a pass run the next; on a fail a fresh agent that did not build or run the code reads only that run's evidence and the relevant code and writes a diagnosis (where, why, proposed fix); (3) the session brings the owner the failure and the proposed fix in plain words (per the owner's way of being asked: yes, a different fix, or stop) and builds nothing until the owner says yes; (4) on yes the fix is written into .harness/requirements.md as an amendment with the owner's words as its agreement, planned as a milestone, built and reviewed through the harness; (5) the test server is restarted on the new code and the loop returns to (1). A round is one approved fix built, reviewed and re-run; after 5 rounds without the end condition the loop stops for the owner; the end condition is all three features passing one after another on the same code commit, then the owner's one final phone run (AC105) with the owner's OK for the real server's restart. One round log records each round (run ids, diagnosis path, the owner's answer, the fix's milestone). Location to settle from the repository's conventions (likely beside the harness state, e.g. .harness/e2e/, with the round log under .harness/evidence/e2e/). The dry run's fail is a planted one with the stubbed model; its diagnosing agent is a fresh agent dispatched by the coordinating session (a worker cannot dispatch agents), and "stopping for the owner" is shown by the recorded plain-words question and nothing built. Then the end of batch: server typecheck and the full server suite (~16 min, over the 10-minute shell limit: run it in foreground groups of files, never in the background). Focused tests only in this milestone (owner 2026-10-18); the full server suite runs once, at the end of the batch (M63zl-AC4). No existing test is edited without the owner's OK - stop and ask; new tests are added freely. Every source-changing task is itself built red, green, refactor. The owner's real server (com.harness.server, 127.0.0.1:7789) is never restarted and is sent GET requests only; the paused feature a32f6a77 is left to the owner (M64).
 
-Owns: FR137, FR138. Traces to: FR137, FR138, FR134, FR135, FR136, AC134, AC135, AC105.
+Owns: FR138 (FR137 as worded 2026-11-06 was delivered here; ownership moved to M63zp when FR137 was amended 2026-11-06, requirements 2826551b). Traces to: FR137, FR138, FR134, FR135, FR136, AC134, AC135, AC105.
 
 Detail: `.harness/archive/M63zl.md`
 
@@ -2675,63 +2675,11 @@ FR139 (AC136 test part). Fix loop round 1's approved fix (FR137 step 4; owner's 
 
 Owns: FR139. Traces to: FR139, AC136, FR66, FR78, FR125, FR130, FR131, FR137.
 
-### Architecture
-
-C16, C4, C7
-
-### As-Built
-
-- `.harness/as-built/M63zn.md` — RECORDED: 6 of 12 files attributed; C16 changed, C4 and C7 context only; 3 edges; 3 claim mismatches (C4 and C7 claimed but only tests/context touched; owner-OK'd test edits go beyond assertion lines: wait helper replaced, trailing cancel assertion removed).
-
-### Acceptance Criteria
-
-- [x] **M63zn-AC1**: Tests with a stubbed proposer and reviewer show a review marking a job-written scenario untestable plus another reason removes that scenario and sends the rest back with the other reason only and the do-not-write-again line, and a rewrite bringing it back (same name) has it removed again (AC136, FR139 (1)).
-- [x] **M63zn-AC2**: Tests with a stubbed proposer and reviewer show a review whose only reasons name removed scenarios offers the proposal at once with no objection; the offered proposal's checks leave out the removed scenario and keep the others and any feature checks; and the plain-words note lists each removed scenario and reason (AC136, FR139 (2), (3)).
-- [x] **M63zn-AC3**: Tests show a feature check flagged untestable is not removed: it goes to FR131's send-back, or is offered with the objection when that send-back is used (AC136, FR139 (4)).
-- [x] **M63zn-AC4**: Tests show removal of every scenario makes the job *stuck* with the plain reason naming them, and the job record keeps each removal (scenario, reason, review number) (AC136, FR139 (5)).
-- [x] **M63zn-AC5**: Through the server's HTTP routes with a stubbed model, a job's proposal fetched as the phone fetches it leaves out a removed scenario and carries the note, for a job's first proposal, after an owner rejection, an FR131 rewrite and a re-plan's job; server typecheck and the milestone's focused tests pass with counts recorded (AC136, FR139).
-
-### Baseline
-
-63d9cd9cfe53011011e7e0a78cda08b90475137d on m63zn-drop-impossible-checks
-
-### Evidence
-
-- Tasks:
-  - T1 — FR139 core rule, AC1-AC4 tests, four owner-OK'd tests updated   Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS: `bun run typecheck && bun test` impossibleChecksRemoved, scenarioReviewProvableRule, featureCheckReviewSendBack, jobsScenarioReview, jobsUntestableSendBack, featureRetryKeepsChecks -> exit 0, 44 pass 0 fail, 6 files (.harness/evidence/M63zn-T1-verifier.log). AC1 impossibleChecksRemoved.test.ts l.190; AC2 l.220, l.237; AC3 l.258; AC4 l.248.
-  - T2 — AC5 route tests over four proposal paths   Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS: `bun run typecheck && bun test src/http/impossibleChecksRemovedRoutes.test.ts src/http/impossibleChecksRemoved.test.ts` -> exit 0, 11 pass 0 fail, 117 expect(), 2 files (.harness/evidence/M63zn-T2-verifier.log); commit 8fe6b99a. AC5: impossibleChecksRemovedRoutes.test.ts "path 1" (first proposal), "path 2" (after owner rejection, POST /v1/jobs/{id}/reject), "path 3" (FR131 rewrite), "path 4" (re-plan's job), each fetched by GET /v1/jobs/{id} as the phone's getJob does (mobile/src/api/client.ts:519); no jobs.ts change needed.
-- Owner-OK'd test changes (T1): scenarioReviewProvableRule l.109, l.128 and featureCheckReviewSendBack l.246 now expect stuck with the plain reason and the removal record; featureCheckReviewSendBack l.223 expects the rest offered at once with `removed_checks_note`, no objection, no send-back. Beyond assertion lines, the wait helper moved from waiting-for-proposal to waiting-for-stuck and l.246's trailing cancel-of-a-waiting-job assertion was dropped (the job is never waiting now); judged within the class-level OK, flagged for review.
-
-### Validation
-
-- Milestone focused command (reviewer runs once, one foreground invocation, 7 files): `cd server && bun run typecheck && bun test src/http/impossibleChecksRemoved.test.ts src/http/impossibleChecksRemovedRoutes.test.ts src/http/scenarioReviewProvableRule.test.ts src/http/featureCheckReviewSendBack.test.ts src/http/jobsScenarioReview.test.ts src/http/jobsUntestableSendBack.test.ts src/http/featureRetryKeepsChecks.test.ts`. Recorded counts: T1 verifier typecheck exit 0, 6 files 44 pass 0 fail; T2 verifier typecheck exit 0, 2 files 11 pass 0 fail. Full suite not run (owner 2026-10-18).
-
-### Review
-
-- Cycle 1 (2026-11-06): PASS. Tier Mid, model sonnet, reason HIGHEST_TASK_MID (T1 and T2 both routed Mid/sonnet). Diff 63d9cd9c..14f8988a, full scope. AC1-AC5 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran the focused command (typecheck + 7 files, 49 pass 0 fail) and one related 8-file group (82 pass 0 fail): .harness/evidence/M63zn-review.log. A further 8-file group the reviewer started finished after it returned: 66 pass 0 fail (.harness/evidence/M63zn-review2.log); the other ~240 server files were not run (owner 2026-10-18: full suite once at batch end). The four owner-OK'd test edits were judged inside the class-level OK. No report file (PASS).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- For review (T2 verifier notes): path 3's absence check for 'Plain hello' is trivially true (it was only in the sent-back proposal), its removal and note are still asserted; the phone's fetch is getJob GET /v1/jobs/{id} from the job detail screen (mobile/src/app/job/[id].tsx), not jobsScreen.ts as the packet said; the list route GET /v1/jobs was not tested.
-- Planning 2026-11-06 (implementation phase 1): size 5 criteria (run it); shape OK (AC5 through the server's HTTP routes); signals none. M63zl's detail archived to `.harness/archive/M63zl.md` (milestones.md 3275 -> 3222 lines; archive 64 lines; 65-line section replaced by 12-line stub). Recon: the rule goes in `proposeScenarios` in server/src/jobs/jobs.ts (review branch at about lines 3563-3607, after the FR130 feature-check branch); job record shape in server/src/jobs/jobStore.ts (JobProposal.review_objection l.103, untestable_note l.119); the phone today shows `review_objection` (mobile/src/ui/jobsScreen.ts:279 reviewObjection) and `sent_back`, not `untestable_note`.
-- BLOCKED 2026-11-06 before any task was routed (Human Escalation Contract):
-  Problem: four existing tests pin the behaviour FR139 replaces (a job-written scenario the scenario review flags untestable is sent back for rewrites and finally offered with the objection). The milestone says such a test may change only with the owner's OK. Nothing has been built; no task routed.
-  Requirement/milestone affected: FR139 / AC136, M63zn-AC1..AC5.
-  Attempts made: 1. Grep of every server test for reviewer verdicts carrying `untestable` (server/src/http/*.test.ts); only two files feed an untestable verdict naming a job-written scenario. 2. Read each such test against FR139: (a) server/src/http/scenarioReviewProvableRule.test.ts "M63zf-AC2: a review that fails a scenario for needing a running server sends the proposal back naming the scenario and the step; no owner rejection is counted" (l.109) - the single-scenario proposal would now be emptied by removal, so the job goes stuck (FR139 (5)) instead of a second proposal; (b) same file "M63zf-AC2: the verdict keeps untestable true on the reason when the review fails on the last round" (l.128) - asserts `review_objection.reasons[0].untestable === true` after 4 failing reviews; now removed at review 1 and the job goes stuck; (c) server/src/http/featureCheckReviewSendBack.test.ts "M63zf-AC3 control: an untestable reason naming only the model's own scenario goes through the normal review loop" (l.223) - expects 2 proposal requests and a send-back; now the own scenario is removed and the rest (feature check) offered at once with the note (FR139 (2), (3)); (d) same file "M63zf-AC3 control: a non-feature job with an untestable reason goes through the normal review loop" (l.246) - expects a send-back and a second proposal; now removal empties the proposal and the job goes stuck. Tests that feed untestable verdicts naming feature checks only (featureCheckReviewSendBack l.174, l.202, l.238; featureRetryKeepsChecks) and `untestable_sent_back` step-definition tests are unaffected (FR139 (4)). 3. Nothing in the code resolves it: the replaced behaviour is exactly what FR139 amends (FR66, FR78(A), FR130).
-  Remaining issue: the owner's OK to update tests (a)-(d).
-  Recommended decision: one class-level OK - tests (a)-(d) are updated to expect FR139's behaviour (removal, stuck with the plain reason, or offered at once with the removal note), only the assertions about the replaced behaviour change and their setup otherwise stays as is; no other existing test is edited; new FR139 tests are added freely.
-- Block cleared 2026-11-06: owner's answer, given directly in the main session, verbatim: "Update all four (Recommended)". One class-level OK for the four tests in the contract above (scenarioReviewProvableRule.test.ts:109, scenarioReviewProvableRule.test.ts:128, featureCheckReviewSendBack.test.ts:223, featureCheckReviewSendBack.test.ts:246): only the assertions about the replaced behaviour may change, setup stays the same; no other existing test may be edited without its own OK; new tests are added freely. Status set to IN_PROGRESS.
-- Split at planning from AC136 (signals IMPLEMENTATION_PLUS_LIVE_PROOF, MULTIPLE_OUTCOMES): M63zn builds FR139, M63zo is the live Round 1 re-run. 5 criteria; shape OK (AC5 through the server's HTTP routes).
-- After M63zn, M63zo restarts the test server on the new code and re-runs e2e-front-end-screen as Round 1 (FR137 step 5, AC136 rest).
-- Ordering: M63zm (one live round, Run 1 failed, owner chose 'Drop impossible checks') -> M63zn (build FR139 behind the existing scenario-review seam, stubbed-model tests through the server's routes; AC136 test part) -> M63zo (Round 1: restart the test server on M63zn's code, re-run e2e-front-end-screen with the real model, round logged; AC136 rest) -> further rounds per FR137 (each fix planned as its own suffixed milestone when the owner says yes; features (b) and (c) taken in turn after (a) passes) -> M64 (one final phone run, AC105). Planned 2026-11-06 after requirements e68ae584. Suffixed, not renumbered. Build and live re-run are separate milestones because AC136 joins implementation with live-environment proof (IMPLEMENTATION_PLUS_LIVE_PROOF) and the two are independently demonstrable (MULTIPLE_OUTCOMES): two signals require a split. The build comes first because the re-run proves it; the re-run is proof only, as M63zm.
+Detail: `.harness/archive/M63zn.md`
 
 ## M63zo — Fix loop Round 1: the test server runs M63zn's code and test feature (a) is re-run live with the real model, its evidence is filed, and it either passes or brings the owner a diagnosis and a proposed fix in plain words
 
-Status: BLOCKED
+Status: DEFERRED
 
 ### Outcome
 
@@ -2787,6 +2735,89 @@ C9, C4, C16, C7
   Remaining issue: the owner's choice among the routine's three answers, and the owner's OK for a second hour-long detached run.
   Recommended decision: 'Yes, do this fix' - with the test server stopped, move Run 1's leftovers in ~/.phone-models-test (the e2e-front-end-screen projects.json entry and folder, feature db893b7a, job 291c76df) aside, add a 'clear the failed feature's leftovers before the re-run' step to routine (5) (no app code; per FR137 step 4 written into .harness/requirements.md as an amendment with the owner's words and planned as its own suffixed milestone, e.g. M63zp), then re-run e2e-front-end-screen (Run 3) under a fresh OK. Alternative ('a different fix'): a reset step in server/scripts/e2e-runner.ts or test-server.ts with a test (a small build first). Question to ask (plain words, to be recorded word for word in Run 2 when asked): The re-run did not really happen. It stopped after a tenth of a second, before the model was asked anything. The reason is housekeeping, not the app. The test copy of the server still held the project from this morning's failed run, and it will not make a second project with the same name. Your real server was only looked at, as before. The fix I suggest: clear this morning's leftovers out of the test copy (moved to one side, not deleted), and add a 'clear the leftovers first' step to the written test routine, so every re-run starts clean. No app code changes. Then I start the hour-long run again, and your chat is slow for that hour. What do you want? (1) Yes, do this fix (Recommended) - tidy up, add the step, start the hour-long run again. (2) A different fix - you tell me which. For example, change the tester program so it tidies up by itself; that means a small build and its tests first, adding an hour or two before the run. (3) Stop the loop - nothing more is built or run, and you decide what's next.
 - Owner's answer 2026-11-06 (recorded word for word in .harness/evidence/e2e/round-log.md Run 2): "Yes, do this fix (Recommended)" (2026-11-06, asked by the implement session after the BLOCKED hand-back; also the owner's OK for one new hour-long detached run, Run 3). Not acted on here: per FR137 step 4 the routine change goes into .harness/requirements.md as an amendment with the owner's words (roast-requirements, fresh session), planned as its own suffixed fix milestone (e.g. M63zp: move Run 1's leftovers in ~/.phone-models-test aside, add the clear-leftovers step to routine (5)), then the re-run (Run 3) under this OK. Whether this setup-only fix uses up one of the 5 rounds is left to that planning. M63zo stays BLOCKED until then. Test server pid 62976 left running.
+- Escalation resolved 2026-11-06: the owner's answer to the BLOCKED contract above, "Yes, do this fix (Recommended)" (recorded word for word in .harness/evidence/e2e/round-log.md Run 2), chose the contract's recommended decision, which named the fix as its own suffixed milestone followed by the re-run (Run 3). The owner then made the loop autonomous ("Fully on its own (Recommended)"); both are written into FR137 as amended 2026-11-06 and AC137 (requirements 2826551b). Nothing in the contract is left for the owner.
+- Settled DEFERRED 2026-11-06 at planning, on that answer (precedent: M51s, settled DEFERRED when its live run was replaced by a fix milestone and a re-run after it). Why DEFERRED and not re-opened after the fix: M63zo-AC2 names the re-run as 'Round 1 with fix milestone M63zn', but under FR137 as amended a setup-only fix counts as a round, so the next re-run is Round 2 with fix milestone M63zp, and AC137 adds a clean-up before it that this milestone's criteria do not hold; re-wording M63zo's criteria mid-flight would make its evidence, baseline and criteria describe different things. Reordering the fix ahead of a BLOCKED M63zo would also leave the loop stopping on M63zo first. So the fix is M63zp (AC137 build part) and the live re-run is M63zq (AC137 live part, Run 3), both after this milestone and before M64. Nothing is re-graded: M63zo-AC1, AC3 and AC4 keep their recorded evidence unreviewed (criteria PENDING; this milestone gets no review), M63zo-AC2 (the live re-run reaching the feature) is DEFERRED to M63zq-AC2. Run 2's evidence (.harness/evidence/e2e/2026-11-06T19-20-38-600Z-2soc4u/) stays as filed; the round log's Run 2 Fix milestone is M63zp. Test server pid 62976 may still be running on a9ba35fd; M63zq stops it before the clean-up.
+
+## M63zp — A failed test feature's re-run starts clean and the loop runs on its own: the routine takes the diagnosis's fix without asking and tells the owner afterwards, moves the failed run's leftovers aside with the test server stopped, and a stubbed dry run makes the same feature's project twice without a 409
+
+Status: TODO
+
+### Outcome
+
+FR137 as amended 2026-11-06 (AC137 build part). Fix loop round 2's fix (FR137 step 4; owner's answer to Run 2 "Yes, do this fix (Recommended)", then "Fully on its own (Recommended)"; requirements 2826551b). A setup-only fix (routine, test tooling and test data; no app code), counted as a round. Split from AC137 at planning on two signals (IMPLEMENTATION_PLUS_LIVE_PROOF and MULTIPLE_OUTCOMES): this part changes the routine and the test tooling and proves them with the stubbed dry run; M63zq clears Run 1's leftovers with the new step and re-runs feature (a) live. Signals for this part: none (one subsystem, the Mac ops / e2e tooling C9: .harness/e2e/routine.md, a move-aside command in or beside server/scripts/test-server.ts, server/scripts/e2e-dry-run.ts; about 2-3 production files; 3-4 worker tasks; one outcome). The routine's step (3) no longer asks the owner before a fix or a live run: it takes the diagnosis's proposed fix as agreed, writes it into the requirements as an amendment quoting FR137's standing OK as its agreement, and afterwards tells the owner in a short plain-words note (failure, fix, milestone, next run); each live run, including the hour-long detached runner, starts without asking. It keeps every stop FR137 still lists: the 5-round limit; the final phone run and any restart of the owner's real server; a diagnosis that proposes no fix or says the real server was busy; a fix milestone that becomes BLOCKED in the harness; a fix that needs an existing test's assertions changed. Before step (5)'s re-run of a failed feature, with the test server stopped, one command the routine names moves that feature's leftovers in the test server's data folder (its projects.json entry and project folder, its features and jobs) to a dated folder, not deleted. Existing tests' assertions are not changed (FR137 as amended stops for that): the dry run's existing one-pass-one-fail result and its test stay as they are, and the clean re-run case is added beside them (a new option or a new test). Where the move-aside command lives, the dated folder's name and how a feature's features and jobs are found in the test home are settled from the code at task planning.
+
+Owns: FR137. Traces to: FR137, AC137, AC134, FR134, FR135, FR136, FR138.
+
+### Architecture
+
+C9
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zp-AC1**: The routine's step (3) no longer asks the owner before a fix or a live run: it takes the diagnosis's proposed fix as agreed, writes it into `.harness/requirements.md` as an amendment quoting the standing OK as its agreement, tells the owner afterwards in a short plain-words note (failure, fix, milestone, next run), and the round log format records that agreement and the note (AC137, FR137 as amended).
+- [ ] **M63zp-AC2**: The routine keeps every stop FR137 as amended still lists - the 5-round limit; the final phone run and any restart of the owner's real server; a diagnosis that proposes no fix or says the real server was busy; a fix milestone that becomes BLOCKED in the harness; a fix that needs an existing test's assertions changed - and counts a setup-only fix as a round (AC137, FR137 as amended).
+- [ ] **M63zp-AC3**: Before step (5)'s re-run of a failed feature the routine stops the test server and runs one named command that moves that feature's leftovers in the test server's data folder (its projects.json entry and project folder, its features and jobs) aside to a dated folder, not deleted; tests with temp homes show those moved and kept, every other project, feature and job left as it was, and nothing moved while the test server is running (AC137).
+- [ ] **M63zp-AC4**: Through the dry run's command (`cd server && bun run scripts/e2e-dry-run.ts`, with the stubbed model and a test server on a temp home) a run of a feature, the move-aside and a second run of the same feature show the second run creating its project without a 409 and the moved-aside folder kept, both runs recorded in the dry-run round log; the existing dry run's one pass and one fail and its test are unchanged; server typecheck and the milestone's focused tests pass with counts recorded (AC137, AC134).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-06 (planning-only phase, after requirements 2826551b): split from AC137 on IMPLEMENTATION_PLUS_LIVE_PROOF and MULTIPLE_OUTCOMES; this part 4 criteria (run it); shape OK (AC4 through the dry run's command); signals for this part none. FR137 ownership moves here from M63zl (DONE before the amendment; precedent M27d/FR55, M51t/FR78). M63zn's detail archived to `.harness/archive/M63zn.md` in the same planning step.
+- Recon for task planning: the 409 is server/src/jobs/createProject.ts:112-114; the runner makes one plain POST /v1/projects (server/scripts/e2e-runner.ts:290); test-server.ts start writes token, projects.json, pid and log when missing and clears nothing; the dry run is server/scripts/e2e-dry-run.ts with its test e2e-dry-run.test.ts; the round-log helper is server/scripts/e2e-round-log.ts. Diagnosis: .harness/evidence/e2e/2026-11-06T19-20-38-600Z-2soc4u/diagnosis.md.
+- Ordering: M63zm (Run 1 failed) -> M63zn (FR139 built, DONE) -> M63zo (Run 2: 409 from Run 1's leftover project; settled DEFERRED on the owner's answer) -> M63zp (FR137 amended: the routine runs the loop on its own and moves a failed feature's leftovers aside before its re-run; stubbed dry-run proof; AC137 build part) -> M63zq (Round 2: Run 1's leftovers moved aside with the new step, test server restarted on M63zp's code, e2e-front-end-screen re-run live as Run 3; AC137 live part) -> further rounds per FR137 as amended (each fix planned on its own as its own suffixed milestone; features (b) and (c) in turn after (a) passes) -> M64 (one final phone run, AC105, owner's OK for the real server restart). Planned 2026-11-06 after requirements 2826551b. Suffixed, not renumbered. Build and live re-run are separate milestones because AC137 joins implementation with live-environment proof (IMPLEMENTATION_PLUS_LIVE_PROOF) and the two are independently demonstrable (MULTIPLE_OUTCOMES): two signals require a split, as M63zn/M63zo. The build comes first because the re-run uses its step and proves it.
+
+## M63zq — Fix loop Round 2: Run 1's leftovers are moved aside, the test server runs M63zp's code, and test feature (a) is re-run live with the real model without asking first, its evidence is filed, and it either passes or the loop takes the diagnosis's next step and tells the owner in plain words
+
+Status: TODO
+
+### Outcome
+
+AC137 (live part; FR137 step 5 as amended). Proof only. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF - one signal, proof only (no implementation), not split, as M63zo. Starts only after M63zp is DONE. Following the routine as M63zp leaves it: no runner running; the test server (pid 62976 on a9ba35fd, if still up) is stopped; M63zp's move-aside command moves Run 1's leftovers of e2e-front-end-screen in ~/.phone-models-test (projects.json entry and project folder, feature db893b7a, job 291c76df) to a dated folder, kept; the test server is restarted on HEAD (M63zp's code); Round 2 runs e2e-front-end-screen with the real model through the runner, detached, as Run 3 (fix milestone M63zp). No owner OK is asked for the run: FR137 as amended ("Fully on its own (Recommended)") starts each live run without asking; the owner's answer to Run 2 also OK'd one new hour-long run. A pass is recorded and the loop goes on to the next feature per FR138 (its own milestone); a fail goes to a fresh diagnosing agent, and the routine's next step is taken as FR137 as amended says (the proposed fix taken as agreed and the owner told afterwards in plain words, or, at a listed stop, the owner asked); writing and planning that next fix is the routine session's work after this milestone. The owner's real server is not restarted and gets read-only requests only. A real-model run takes about an hour: the runner runs detached through the exit-status wrapper and the session waits with a Monitor until-loop; the owner's chat is slow while it runs (shared Ollama).
+
+Owns: none (traces only). Traces to: AC137, FR137, FR138, FR134, FR135, FR136.
+
+### Architecture
+
+C9, C4, C16, C7
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zq-AC1**: Before the round, with no runner running and the test server stopped, M63zp's move-aside command moves Run 1's leftovers of e2e-front-end-screen in the test server's data folder (projects.json entry and project folder, feature db893b7a, job 291c76df) to a dated folder that is kept; a read-only check then records the test server restarted on HEAD's code (including M63zp's change) and the real server's pid, start time and jobs, features and projects listings, and the real server's busy check is run as the routine says (AC137, FR137 step 5).
+- [ ] **M63zq-AC2**: With the real model and without asking the owner first, the loop re-runs test feature (a) on the test server through the runner and its project is created without a 409; its run folder under `.harness/evidence/e2e/<run id>/` holds the report, the feature and job records, the request log and the test project's git log, and the round log records it as Run 3, Round 2, with fix milestone M63zp (AC137, FR137).
+- [ ] **M63zq-AC3**: The round either passes, recorded in the round log, or a fresh agent's diagnosis file exists and the routine's next step as FR137 as amended says is recorded word for word in the round log - the plain-words note telling the owner the failure, the fix taken under the standing OK and the next run, or, at a stop FR137 still lists, the plain-words question and the owner's answer (AC137, FR137).
+- [ ] **M63zq-AC4**: The real server was not restarted (pid and start time unchanged) and the runner's log shows it was sent GET requests only (AC137, FR134).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-06 as the second part of AC137's split (see M63zp). 4 criteria; shape OK (live round over HTTP on the test server). Proof only, one signal, not split further. Replaces M63zo's live re-run (M63zo settled DEFERRED; its AC2 is carried here as M63zq-AC2, re-worded for Round 2 by AC137).
+- Round numbering: Round 1 was M63zn's fix (Run 2 its re-run); M63zp's setup-only fix counts as a round (FR137 as amended), so Run 3 is Round 2. The loop stops for the owner after 5 rounds without the end condition.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

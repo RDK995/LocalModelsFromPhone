@@ -32,6 +32,6 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Owner's answer (word for word): "Yes, do this fix (Recommended)" (2026-11-06, asked by the implement session after the BLOCKED hand-back; also the owner's OK for one new hour-long detached run, Run 3)
 - Question 2 to owner (word for word): -
 - Owner's answer 2 (word for word): -
-- Fix milestone: -
+- Fix milestone: M63zp (FR137 as amended/AC137, requirements 2826551b; setup-only fix, counts as Round 2), re-run as Run 3 in M63zq; M63zo settled DEFERRED
 - Date: 2026-11-06T19:20:38Z (UTC)
 - Loop ended (last entry only): -
