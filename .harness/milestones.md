@@ -2718,6 +2718,11 @@ C9
 
 ### Evidence
 
+- M63zl-AC1: .harness/e2e/test-features.json (e2e-front-end-screen, e2e-word-count, e2e-list-screen; all typescript; (a) request verbatim FR138; answer "Keep it simple"); runner `--features <file> --name <name>` + exported featureFromFile (server/scripts/e2e-runner.ts); tests server/scripts/e2e-runner-features.test.ts:39, :59, :72, :79; verifier .harness/evidence/M63zl-T1-verifier.log PASS (12 pass, typecheck 0). By-name CLI proof is weak at :72 (prefix printed either way); the T3 dry run's PASS of feature 1 via --features/--name is the end-to-end proof.
+- M63zl-AC2: .harness/e2e/routine.md; verifier .harness/evidence/M63zl-T2-verifier.log PASS (steps 43/72/98/124/142, diagnosing agent 74-80, owner question 98-108, amendment 126-129, 5 rounds 32/101/168, round log 24 and 194-225, in turn 11/33-39, end condition 41/152-153, real server read-only 17-21/176-177, phone run 155-161).
+- Tasks: T0 archive M63zj detail (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 PASS, verifier .harness/evidence/M63zl-T0-verifier.log, d706d946. T1 features file + --features/--name (Mid/sonnet, ORDINARY_IMPLEMENTATION), attempt 3 PASS, 1a3a0ef2. T2 routine (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 FAIL (orchestrator: back-to-first-feature after fix contradicts FR138 in turn / FR137 re-run; M63zm example id), attempt 2 PASS (.harness/tasks/M63zl-T2-attempt-2.md), 9dd86c40.
+- HANDOFF 2026-11-06 (turn budget). Remaining, in order: T3 round-log helper + stubbed dry-run script (Mid/sonnet, ORDINARY_IMPLEMENTATION; packet .harness/tasks/M63zl-T3.md with addendum, ready, not dispatched); T4 run the dry run into .harness/evidence/e2e/dry-run/ (Cheap); T5 fresh diagnosing agent dispatched by the orchestrator reads only the fail run's folder + relevant code, writes <run>/diagnosis.md (Mid); T6 record the plain-words owner question in the dry-run round log via the helper, nothing built (orchestrator/Cheap); T7 `cd server && bun run typecheck` + full `bun test` in foreground file groups, counts recorded (Cheap, M63zl-AC4); then Validation and REVIEW.
+
 ### Validation
 
 ### Review
@@ -2728,6 +2733,8 @@ C9
 
 ### Follow-ups
 
+- M63zl-T1 verifier: CLI test e2e-runner-features.test.ts:72 cannot tell lookup success from failure (prefix printed either way); proof rests on :59 and the dry run.
+- M63zl-T2 verifier wording points for the reviewer: round counted at build+review (FR137: built, reviewed and re-run; re-run follows at step 5); at Round 5 after a pass, step (1).8 vs Stop read differently; step (1).9 'never run again' vs the busy-server stall repeat in (2).6; Question 2/Answer 2 not in the round-log format (T3 addendum may add them).
 - Size/shape: 4 criteria (run it); shape OK (a dry run of the loop through the runner against the test server). Signals: none.
 - Ordering: Planned 2026-11-06 after requirements commit bd728997 (FR134-FR138, AC132-AC135, AC105 amended: the M64 phone run waits until the automatic loop's end condition is met). Inserted before M64 after M63zh (suffixed, not renumbered). Order M63zi (test server on its own loopback port, token and folders; FR134, AC132) -> M63zj (runner plays the owner on one feature to a pass with a stubbed model and leaves the run folder; FR135, AC133 pass part) -> M63zk (runner's failure stops, never-retry rule and the busy check on the real server; FR136, AC133 rest) -> M63zl (routine, test features file, stubbed dry run with round log and diagnosis; FR137, FR138, AC134; end-of-batch server typecheck and full suite, AC135 part) -> M63zm (one live round with the real model on feature (a), AC135) -> any fix milestones the loop's later rounds plan (FR137 step 4, each planned when the owner says yes) -> M64 (one final phone run, AC105). The test server comes first because every later slice runs against it and its isolation from the owner's data is the property most costly to get wrong; the runner's pass path then proves the HTTP walk end to end before failure handling deepens it; the routine needs a working runner for its dry run; the live round is last and proof only.
 
