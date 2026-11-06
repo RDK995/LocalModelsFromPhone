@@ -2,11 +2,12 @@
  * Round-log helper (FR137): the file the loop's routine (.harness/e2e/routine.md, "Round log format") keeps, one entry per run.
  * The result fields are written right after a run (appendRun); the later fields (diagnosis path, the question asked, the owner's
  * answer, a second question and answer, the fix's milestone) are set afterwards on the entry found by run id (setLaterFields).
+ * For a fix taken under the standing OK (FR137), the agreement and the note to the owner are set the same way (setStandingOkFields).
  * A field not known yet is "-". A value is one line: line breaks in it become spaces.
  *
  * Usage (from server/):
  *   bun run scripts/e2e-round-log.ts set --log <path> --run <run id> [--diagnosis <path>] [--question <text>] [--answer <text>]
- *     [--question2 <text>] [--answer2 <text>] [--milestone <id>]
+ *     [--question2 <text>] [--answer2 <text>] [--milestone <id>] [--agreement <text>] [--note <text>]
  * Only the given fields change. Exit 0 when set; exit 1 with a plain message for an unknown run id or a missing log.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -105,6 +106,47 @@ export function setLaterFields(path: string, runId: string, fields: LaterFields)
   writeFileSync(path, lines.join("\n"));
 }
 
+/** The labels of the standing-OK fields (FR137), in the order they are written after the Fix milestone line. */
+const STANDING_OK_LABELS: Record<keyof StandingOkFields, string> = {
+  agreement: "Agreement",
+  note: "Note to owner (word for word)",
+};
+
+export interface StandingOkFields {
+  agreement?: string;
+  note?: string;
+}
+
+/**
+ * Sets the standing-OK fields (FR137) in the entry whose run id is `runId`. A field already on the entry is replaced; a missing one
+ * is inserted right after the "Fix milestone" line, Agreement first. Throws, changing nothing, for a missing log, an unknown run id,
+ * or an entry with no "Fix milestone" line.
+ */
+export function setStandingOkFields(path: string, runId: string, fields: StandingOkFields): void {
+  if (!existsSync(path)) throw new Error(`there is no round log at ${path}`);
+  const lines = readFileSync(path, "utf8").split("\n");
+  const at = lines.findIndex((l) => l === `- Run id: ${runId}`);
+  if (at < 0) throw new Error(`no entry with run id "${runId}" in ${path}`);
+  const start = lines.slice(0, at).map((l) => l.startsWith("## ")).lastIndexOf(true);
+  const next = lines.slice(at + 1).findIndex((l) => l.startsWith("## "));
+  const end = next < 0 ? lines.length : at + 1 + next;
+  const entry = lines.slice(start, end);
+  const milestone = entry.findIndex((l) => l.startsWith(`- ${LATER_LABELS.milestone}: `));
+  if (milestone < 0) throw new Error(`the entry for run id "${runId}" has no "${LATER_LABELS.milestone}" line`);
+  const missing: string[] = [];
+  for (const key of Object.keys(STANDING_OK_LABELS) as Array<keyof StandingOkFields>) {
+    const value = fields[key];
+    if (value === undefined) continue;
+    const label = `- ${STANDING_OK_LABELS[key]}: `;
+    const line = entry.findIndex((l) => l.startsWith(label));
+    if (line >= 0) entry[line] = label + oneLine(value);
+    else missing.push(label + oneLine(value));
+  }
+  entry.splice(milestone + 1, 0, ...missing);
+  lines.splice(start, end - start, ...entry);
+  writeFileSync(path, lines.join("\n"));
+}
+
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(name);
   return i >= 0 ? process.argv[i + 1] : undefined;
@@ -115,7 +157,7 @@ if (import.meta.main) {
     const log = arg("--log");
     const run = arg("--run");
     if (process.argv[2] !== "set" || !log || !run) {
-      throw new Error("usage: e2e-round-log.ts set --log <path> --run <run id> [--diagnosis <path>] [--question <text>] [--answer <text>] [--question2 <text>] [--answer2 <text>] [--milestone <id>]");
+      throw new Error("usage: e2e-round-log.ts set --log <path> --run <run id> [--diagnosis <path>] [--question <text>] [--answer <text>] [--question2 <text>] [--answer2 <text>] [--milestone <id>] [--agreement <text>] [--note <text>]");
     }
     setLaterFields(log, run, {
       diagnosis: arg("--diagnosis"),
@@ -125,6 +167,9 @@ if (import.meta.main) {
       answer2: arg("--answer2"),
       milestone: arg("--milestone"),
     });
+    const agreement = arg("--agreement");
+    const note = arg("--note");
+    if (agreement !== undefined || note !== undefined) setStandingOkFields(log, run, { agreement, note });
     console.log(`updated the entry for run ${run} in ${log}`);
   } catch (error) {
     console.error(`Error: ${error instanceof Error ? error.message : String(error)}`);
