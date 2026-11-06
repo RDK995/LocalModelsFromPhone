@@ -2678,7 +2678,7 @@ a918d0743a4a9545296c13f3d4efba64bc56a48e on m63zj-runner
 
 ## M63zk — The runner stops a run as failed with the server's reason at every failure the loop names, never retries, and waits while the owner's real server is busy
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2692,12 +2692,14 @@ C9, C4, C16
 
 ### As-Built
 
+.harness/as-built/M63zk.md - RECORDED: 3 of 9 files attributed to C9, 2 edges observed, 2 claim mismatches (C4 claimed but no changed file constitutes it - the runner only calls C4 routes over HTTP; C16 claimed but no changed file constitutes it).
+
 ### Acceptance Criteria
 
-- [ ] **M63zk-AC1**: Tests with a stubbed model show the runner end a run as failed, recording where it stopped and the server's reason, when the feature becomes *paused*, *stuck* or *stopped* and when the current job becomes *paused*, *stuck* or *stopped* (FR135, AC133).
-- [ ] **M63zk-AC2**: Tests show the runner end a run as failed at a plan with a job with no checks ("plan has a job with no checks", the plan not approved), at a route that refuses, and when nothing in the feature's or current job's record changes for 45 minutes (time made short in the test) (FR135, AC133).
-- [ ] **M63zk-AC3**: Tests show that on every failing run the request log holds no try again, re-plan, skip or stop request and no change to the project made by the runner, and the run folder still holds the report, records, log and git log (FR135, FR136, AC133).
-- [ ] **M63zk-AC4**: Tests against a fake real server show the runner, before a run, send it GET requests only, wait while it reports a running job or feature step and say so in its log, start once it is idle, and write in the report when the fake real server became busy during the run (FR136, AC133).
+- [x] **M63zk-AC1**: Tests with a stubbed model show the runner end a run as failed, recording where it stopped and the server's reason, when the feature becomes *paused*, *stuck* or *stopped* and when the current job becomes *paused*, *stuck* or *stopped* (FR135, AC133).
+- [x] **M63zk-AC2**: Tests show the runner end a run as failed at a plan with a job with no checks ("plan has a job with no checks", the plan not approved), at a route that refuses, and when nothing in the feature's or current job's record changes for 45 minutes (time made short in the test) (FR135, AC133).
+- [x] **M63zk-AC3**: Tests show that on every failing run the request log holds no try again, re-plan, skip or stop request and no change to the project made by the runner, and the run folder still holds the report, records, log and git log (FR135, FR136, AC133).
+- [x] **M63zk-AC4**: Tests against a fake real server show the runner, before a run, send it GET requests only, wait while it reports a running job or feature step and say so in its log, start once it is idle, and write in the report when the fake real server became busy during the run (FR136, AC133).
 
 ### Baseline
 
@@ -2714,6 +2716,8 @@ C9, C4, C16
 - `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-runner-busy.test.ts scripts/e2e-runner-failures.test.ts scripts/e2e-runner.test.ts && bun run typecheck` (focused tests only (owner 2026-10-18); the full server suite runs once at the end of the batch (M63zl-AC4). Tests start their own stubbed-model test server and a fake real server on free loopback ports with temp homes, temp token files and temp run folders; they never contact 127.0.0.1:7789 or read ~/.phone-models/token.) Evidence: .harness/evidence/M63zk-T1-verifier.log, .harness/evidence/M63zk-T2-verifier.log.
 
 ### Review
+
+- Cycle 1 (2026-11-06): PASS, tier Mid, model sonnet, reason HIGHEST_TASK_MID, scope FULL, diff 5877d67d..a9db9298. AC1-AC4 PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL. Reviewer re-ran e2e-runner-busy, e2e-runner-failures, e2e-runner and test-server tests (27 pass, 0 fail) and typecheck (clean); real server not contacted; new test files checked via the passing run and recorded line references, not read in full.
 
 ### Review Cycles
 
