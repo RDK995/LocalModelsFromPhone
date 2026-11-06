@@ -48218,7 +48218,7 @@
         "FR139"
       ],
       "traces": "FR139, AC136, FR66, FR78, FR125, FR130, FR131, FR137",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "63d9cd9cfe53011011e7e0a78cda08b90475137d on m63zn-drop-impossible-checks",
@@ -48261,7 +48261,8 @@
       "validation": [],
       "follow_ups": [
         "After M63zn, M63zo restarts the test server on the new code and re-runs e2e-front-end-screen as Round 1 (FR137 step 5, AC136 rest).",
-        "BLOCKED 2026-11-06: owner OK needed to update four tests pinning the replaced behaviour (scenarioReviewProvableRule.test.ts l.109, l.128; featureCheckReviewSendBack.test.ts l.223, l.246); class-level OK offered."
+        "BLOCKED 2026-11-06: owner OK needed to update four tests pinning the replaced behaviour (scenarioReviewProvableRule.test.ts l.109, l.128; featureCheckReviewSendBack.test.ts l.223, l.246); class-level OK offered.",
+        "Owner answer 2026-11-06 (main session, verbatim): \"Update all four (Recommended)\". Class-level OK for scenarioReviewProvableRule.test.ts:109, scenarioReviewProvableRule.test.ts:128, featureCheckReviewSendBack.test.ts:223, featureCheckReviewSendBack.test.ts:246 - only assertions about the replaced behaviour may change, setup stays the same; no other existing test edited without its own OK; new tests added freely. Block cleared; IN_PROGRESS."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF",
@@ -48271,7 +48272,8 @@
       "plan": null,
       "planning_notes": [
         "Split at planning from AC136 (signals IMPLEMENTATION_PLUS_LIVE_PROOF, MULTIPLE_OUTCOMES): M63zn builds FR139, M63zo is the live Round 1 re-run. 5 criteria; shape OK (AC5 through the server's HTTP routes).",
-        "2026-11-06 phase 1: 5 criteria (run it); shape OK (AC5 HTTP routes); signals none. M63zl archived (3275 -> 3222 lines). BLOCKED before routing: four existing tests pin the replaced behaviour - scenarioReviewProvableRule.test.ts l.109 and l.128, featureCheckReviewSendBack.test.ts l.223 and l.246; owner OK needed (class-level OK offered). Contract in milestones.md Follow-ups."
+        "2026-11-06 phase 1: 5 criteria (run it); shape OK (AC5 HTTP routes); signals none. M63zl archived (3275 -> 3222 lines). BLOCKED before routing: four existing tests pin the replaced behaviour - scenarioReviewProvableRule.test.ts l.109 and l.128, featureCheckReviewSendBack.test.ts l.223 and l.246; owner OK needed (class-level OK offered). Contract in milestones.md Follow-ups.",
+        "2026-11-06 phase 2: block cleared by owner answer \"Update all four (Recommended)\"; IN_PROGRESS."
       ]
     },
     "M63zo": {
