@@ -47150,7 +47150,7 @@
         "FR134"
       ],
       "traces": "FR134, FR13, FR14, FR63, AC132",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "7aed7bec033f390cdd8bdd836c66d6629de18d76 on m63zi-test-server",
@@ -47240,8 +47240,17 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "live isolation check script on the T1 launcher, GET-only to the real server, run once live with evidence under .harness/evidence/M63zi/"
           },
-          "attempts": [],
-          "status": "TODO"
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "BLOCKED",
+              "detail": "BUSY: real server feature a32f6a77 state running (no job running/queued/clarifying); unit test 5/0 and typecheck 0 per worker; live run exit 2; test server never started; files left untracked, not verified or committed",
+              "evidence": ".harness/evidence/M63zi-T2-worker.log"
+            }
+          ],
+          "status": "BLOCKED"
         }
       ],
       "reviews": [],
@@ -47258,7 +47267,19 @@
       "plan": null,
       "planning_notes": [
         "Size/shape: 4 criteria (run it); shape OK (the start command and HTTP requests to the running test server, plus the live check). Signal IMPLEMENTATION_PLUS_LIVE_PROOF only - seam checked, not split. About 2-3 production files, 3-4 worker tasks."
-      ]
+      ],
+      "blocked": {
+        "problem": "Live isolation check stops as BUSY because the owner's server feature a32f6a77 (test-frontend-4, left to the owner for M64) reports state running, though none of its jobs is running, queued or clarifying (two waiting_for_you). AC105 makes M64 wait for this loop, so the two wait on each other.",
+        "affected": "M63zi-AC4 (AC132), live parts of M63zi-AC1 and M63zi-AC3; M63zi-T2 packet AC4; FR136 busy rule (M63zk)",
+        "attempts": [
+          "M63zi-T2 Mid attempt 3: script + unit test built; live run exit 2 BUSY (.harness/evidence/M63zi-T2-worker.log)",
+          "Orchestrator GET re-check of /v1/features, /v1/jobs, /v1/features/a32f6a77-652d-43e8-be72-eec27b24617f: same; nothing restarted or written"
+        ],
+        "remaining": "Whether a feature in state running whose jobs are idle or waiting on the owner counts as busy",
+        "recommended": "Busy only when a job is running, queued or clarifying (or a feature is asking/planning); a running-but-waiting feature is not busy, since the check sends GETs only. Alternatives: owner stops/finishes a32f6a77 first, or allow this one run anyway.",
+        "date": "2026-11-06",
+        "human_decision": null
+      }
     },
     "M63zj": {
       "id": "M63zj",

@@ -2686,7 +2686,7 @@ Cycle 1 (2026-11-05): PASS, tier Mid (sonnet, HIGHEST_TASK_MID; T6 Top was diagn
 
 ## M63zi — A second, test-only copy of the server starts on the Mac from the current code, listening on the Mac only, with its own token and empty jobs, features and projects, and nothing it does reaches the owner's server
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -2715,7 +2715,15 @@ C4, C9, C16
 
 - M63zi-T1 (launcher `server/scripts/test-server.ts` + `server/scripts/test-server.test.ts`) — Mid (sonnet) attempt 3 FAIL at verification: tests exit 0 (7/0) and typecheck 0, files allowed, no test weakened, but the sha256/mtime check of the real config files after stop and restart was unasserted (.harness/evidence/M63zi-T1-verifier.log) → missing assertions split to M63zi-T1b.
 - M63zi-T1b (stop/restart byte-identity assertions) — Cheap (haiku) attempt 1 PASS; joint T1+T1b verifier exit 0, 7 pass 0 fail, 96 expect(), typecheck 0 (.harness/evidence/M63zi-T1-T1b-verifier.log). Covers M63zi-AC1 (test part: empty lists, 401 for another token, 0600 token, non-loopback address refused), M63zi-AC2 (all of it), M63zi-AC3 (test part: restart new pid, stop closes port, stop refuses a non-test pid).
-- Remaining: M63zi-T2 (live isolation check, packet .harness/tasks/M63zi-T2.md, Mid) — covers M63zi-AC4 and the live parts of AC1/AC3; then the architecture deviation record D-M63zi-1.
+- M63zi-T2 (live isolation check `server/scripts/test-server-live-check.ts` + unit test `server/scripts/test-server-live-check.test.ts`) — Mid (sonnet) attempt 3 BLOCKED (BUSY, packet AC4): unit test red then 5 pass 0 fail, typecheck 0, live run exit 2 "BUSY: 0 job(s), 1 feature(s) active" (.harness/evidence/M63zi-T2-worker.log). Real server got GET /v1/jobs and GET /v1/features only; test server never started (status: not running, port 7799). Not verified and not committed: the two script files are left untracked on the branch until the live run can complete. Orchestrator re-check by GET 2026-11-06: feature a32f6a77 (test-frontend-4) state `running`, 65 jobs, none running/queued/clarifying (57 ready_for_sign_off, 3 stuck, 2 waiting_for_you, 2 approved, 1 thrown_away).
+- Architecture deviation D-M63zi-1 recorded in .harness/architecture.md (Material: no).
+- Remaining: once unblocked, re-dispatch M63zi-T2 (same packet, fresh Mid worker, with the files left in the tree) for the live run, then verify, commit, record Validation, set REVIEW.
+- BLOCKED 2026-11-06 (Human Escalation Contract):
+  Problem: the live isolation check refuses to start while the owner's server has a feature in a working state. Feature a32f6a77 (test-frontend-4, the M64 feature left to the owner) reports state `running`, although no job of it is running, queued or clarifying (two jobs are waiting_for_you). So the check stops as BUSY. Because AC105 now makes M64's phone run wait for this loop, and this check waits for a32f6a77 to stop being `running`, the two wait on each other.
+  Requirement/milestone affected: M63zi-AC4 (live check, AC132), live parts of M63zi-AC1 and M63zi-AC3; packet M63zi-T2 AC4 ("If step 1 reports BUSY, do not wait or retry"); FR136's later busy rule (M63zk) will face the same question.
+  Attempts made: 1. M63zi-T2 Mid attempt 3: script built and unit-tested; live run exit 2 BUSY on feature a32f6a77 `running` (.harness/evidence/M63zi-T2-worker.log). 2. Orchestrator GET re-check of /v1/features and /v1/jobs and /v1/features/a32f6a77-652d-43e8-be72-eec27b24617f: same state; no job running, queued or clarifying; nothing restarted or written.
+  Remaining issue: whether a feature whose state is `running` but whose jobs are all idle or waiting on the owner counts as busy for the live check (and FR136's busy check).
+  Recommended decision: count the owner's server as busy only when a job is actually running, queued or clarifying (or a feature is asking or planning), not when a feature is `running` but waiting on the owner; the check sends the owner's server GET requests only, so it cannot disturb the waiting feature. Alternative: the owner stops or finishes a32f6a77 first (M64 work), or the test-only check is allowed to run anyway this once.
 
 ### Validation
 
