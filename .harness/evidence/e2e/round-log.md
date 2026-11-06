@@ -15,6 +15,6 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Owner's answer (word for word): Drop impossible checks (Recommended)
 - Question 2 to owner (word for word): -
 - Owner's answer 2 (word for word): -
-- Fix milestone: -
+- Fix milestone: M63zn (FR139/AC136, requirements e68ae584; built and reviewed there), re-run as Round 1 in M63zo
 - Date: 2026-11-06T14:44:04Z to 2026-11-06T15:22:31Z (UTC)
 - Loop ended (last entry only): -
