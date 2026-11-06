@@ -5,7 +5,7 @@
  *
  * Usage (from server/):
  *   bun run scripts/e2e-runner.ts --base-url <url> (--token <t> | --token-file <path>) --feature <feature.json>
- *     [--poll-ms <n>] [--max-ms <n>] [--request-log <path>] [--out-dir <folder>]
+ *     [--poll-ms <n>] [--max-ms <n>] [--stall-ms <n>] [--request-log <path>] [--out-dir <folder>]
  * Every run writes its run folder (FR136): report.md, feature.json, jobs/<id>.json, requests.jsonl and git-log.txt, by default
  * under <repo root>/.harness/evidence/e2e/<run id>/; --out-dir names the folder to write into instead.
  * The feature file: {"name": "...", "language": "typescript", "request": "...", "answer": "optional short answer"}.
@@ -45,6 +45,8 @@ export interface RunnerOptions {
   pollMs?: number;
   /** Safety ceiling for the whole run in milliseconds; default 3 hours. */
   maxMs?: number;
+  /** FR135: the run fails when nothing in the feature's or current job's record changed for this long; default 45 minutes. */
+  stallMs?: number;
   /** The run folder to write (FR136); default is defaultRunDir(repo root). */
   outDir?: string;
 }
@@ -78,10 +80,23 @@ export function responseExcerpt(text: string): string {
 const NO_PREFERENCE = "No preference";
 const DEFAULT_POLL_MS = 2000;
 const DEFAULT_MAX_MS = 3 * 60 * 60 * 1000;
+const DEFAULT_STALL_MS = 45 * 60 * 1000;
 /** Job states in which a job has stopped for good without being approved. */
-const BAD_JOB_STATES = new Set(["stuck", "stopped", "interrupted", "not_agreed", "thrown_away"]);
+const BAD_JOB_STATES = new Set(["paused", "stuck", "stopped", "interrupted", "not_agreed", "thrown_away"]);
 /** Feature states in which the feature has stopped without being done. */
-const BAD_FEATURE_STATES = new Set(["paused", "stopped", "not_agreed"]);
+const BAD_FEATURE_STATES = new Set(["paused", "stuck", "stopped", "not_agreed"]);
+
+/**
+ * FR135: the one place that decides a feature or job record is a failure. Paused, stuck and stopped end the run for both kinds (the
+ * server today reaches no feature "stuck" and no job "paused"; both are still failures if it ever says so). Returns the plain reason,
+ * with the server's own words when the record carries them, or undefined when the record is not a failure.
+ */
+export function failureFor(kind: "feature" | "job", record: any): string | undefined {
+  const state: string = record?.state;
+  if (!(kind === "feature" ? BAD_FEATURE_STATES : BAD_JOB_STATES).has(state)) return undefined;
+  const said: string | undefined = kind === "feature" ? record.pause_reason : record.stuck?.reason;
+  return `${kind === "feature" ? "the feature" : `job ${record.id}`} became ${state.replace(/_/g, " ")}${said ? `: ${said}` : ""}`;
+}
 
 class RunFailed extends Error {}
 
@@ -102,6 +117,7 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
   const requests: RequestLogEntry[] = [];
   const pollMs = opts.pollMs ?? DEFAULT_POLL_MS;
   const deadline = Date.now() + (opts.maxMs ?? DEFAULT_MAX_MS);
+  const stallMs = opts.stallMs ?? DEFAULT_STALL_MS;
   const base = opts.baseUrl.replace(/\/+$/, "");
   let featureId: string | undefined;
   const startedAt = Date.now();
@@ -113,6 +129,11 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
   let stageStart = startedAt;
   let lastState = "not started";
   let projectFolder: string | undefined;
+  /** FR135: the last text of each feature and job record, and when any of them last changed. */
+  const lastText = new Map<string, string>();
+  let lastChangeAt = Date.now();
+  /** The job a failure was about, for the report. */
+  let failedJob: string | undefined;
   const enter = (name: string) => {
     stages.push({ name: stageName, ms: Date.now() - stageStart });
     stageName = name;
@@ -135,9 +156,20 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
       json = undefined;
     }
     if (res.ok && json) {
-      if (/^\/v1\/features\/[^/]+$/.test(path) && method === "GET") featureRecord = json;
+      const watch = (key: string) => {
+        const now = JSON.stringify(json);
+        if (lastText.get(key) !== now) lastChangeAt = Date.now();
+        lastText.set(key, now);
+      };
+      if (/^\/v1\/features\/[^/]+$/.test(path) && method === "GET") {
+        featureRecord = json;
+        watch("feature");
+      }
       const jobPath = /^\/v1\/jobs\/([^/]+)$/.exec(path);
-      if (jobPath && method === "GET") jobRecords.set(jobPath[1], json);
+      if (jobPath && method === "GET") {
+        jobRecords.set(jobPath[1], json);
+        watch(`job ${jobPath[1]}`);
+      }
     }
     if (!res.ok) {
       const said = json?.error?.message ?? json?.message ?? text.slice(0, 200);
@@ -161,9 +193,11 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
     const created = await call("POST", "/v1/features", { project, description: opts.feature.request });
     featureId = created.id as string;
     const fid = featureId;
+    lastChangeAt = Date.now();
 
     for (;;) {
       if (Date.now() > deadline) throw new RunFailed("the run took longer than its time ceiling");
+      if (Date.now() - lastChangeAt > stallMs) throw new RunFailed(`nothing in the feature's or current job's record changed for ${describeDuration(stallMs)}`);
       const feature = await call("GET", `/v1/features/${fid}`);
       const state: string = feature.state;
       lastState = state;
@@ -171,8 +205,20 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
       if (state === "running" && (stageName === "questions" || stageName === "plan")) enter("jobs");
 
       if (state === "done") return finish(feature);
-      if (BAD_FEATURE_STATES.has(state)) {
-        throw new RunFailed(`the feature became ${state}${feature.pause_reason ? `: ${feature.pause_reason}` : ""}`);
+      const featureFailure = failureFor("feature", feature);
+      if (featureFailure) {
+        // A job that paused the feature is the one the report names, with its own reason.
+        const pausedJob: string | undefined = feature.paused_job?.job_id;
+        let jobFailure: string | undefined;
+        if (pausedJob) {
+          failedJob = pausedJob;
+          try {
+            jobFailure = failureFor("job", await call("GET", `/v1/jobs/${pausedJob}`));
+          } catch {
+            // the job could not be read; the feature's own reason still stands
+          }
+        }
+        throw new RunFailed(jobFailure ? `${jobFailure}; ${featureFailure}` : featureFailure);
       }
 
       if (state === "waiting_for_you" && feature.waiting_round) {
@@ -212,7 +258,11 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
   /** Looks at one job and does what the owner would: approve its checks, or sign it off. Fails the run when it cannot go on. */
   async function tendJob(id: string): Promise<void> {
     const job = await call("GET", `/v1/jobs/${id}`);
-    if (BAD_JOB_STATES.has(job.state)) throw new RunFailed(`job ${id} became ${job.state}`);
+    const jobFailure = failureFor("job", job);
+    if (jobFailure) {
+      failedJob = id;
+      throw new RunFailed(jobFailure);
+    }
     if (job.state === "waiting_for_you") {
       if (job.waiting_for !== "approval") throw new RunFailed(`job ${id} is waiting for ${job.waiting_for}, which the runner does not answer`);
       const key = `${id}:${(job.proposals ?? []).length}`;
@@ -268,7 +318,7 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
       `- Feature: ${name}${outcome.featureId ? ` (feature ${outcome.featureId})` : ""}`,
       `- Code commit: ${commit.trim()}`,
       `- Result: ${outcome.pass ? "PASS" : "FAIL"}`,
-      `- Where it stopped: ${outcome.pass ? "it did not stop early; the feature reached done" : `${stageName === "jobs" ? "while the jobs were running" : `in the ${stageName} stage`}, with the feature in state "${lastState}"`}`,
+      `- Where it stopped: ${outcome.pass ? "it did not stop early; the feature reached done" : `${stageName === "jobs" ? "while the jobs were running" : `in the ${stageName} stage`}${failedJob ? `, at job ${failedJob}` : ""}, with the feature in state "${lastState}"`}`,
       `- The server's reason: ${outcome.pass ? "done" : outcome.reason}`,
       `- Summary: ${outcome.reason}`,
       "",
@@ -290,6 +340,11 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
   }
 }
 
+/** A duration in plain words: whole minutes when it is, else seconds. */
+function describeDuration(ms: number): string {
+  return ms % 60000 === 0 ? `${ms / 60000} minutes` : `${ms / 1000} seconds`;
+}
+
 /** Runs git read-only and returns its output, or the reason it could not. */
 function gitOutput(args: string[]): string {
   try {
@@ -305,7 +360,7 @@ function arg(name: string): string | undefined {
 }
 
 if (import.meta.main) {
-  const usage = "usage: e2e-runner.ts --base-url <url> (--token <t> | --token-file <path>) --feature <feature.json> [--poll-ms <n>] [--max-ms <n>] [--request-log <path>] [--out-dir <folder>]";
+  const usage = "usage: e2e-runner.ts --base-url <url> (--token <t> | --token-file <path>) --feature <feature.json> [--poll-ms <n>] [--max-ms <n>] [--stall-ms <n>] [--request-log <path>] [--out-dir <folder>]";
   let name = "?";
   try {
     const baseUrl = arg("--base-url");
@@ -321,6 +376,7 @@ if (import.meta.main) {
       feature,
       pollMs: arg("--poll-ms") ? Number(arg("--poll-ms")) : undefined,
       maxMs: arg("--max-ms") ? Number(arg("--max-ms")) : undefined,
+      stallMs: arg("--stall-ms") ? Number(arg("--stall-ms")) : undefined,
       outDir: arg("--out-dir"),
     });
     const log = arg("--request-log");

@@ -47519,10 +47519,10 @@
         "FR136"
       ],
       "traces": "FR136, FR135, FR106, FR75, AC133",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "5877d67dd033fda2371371d699d034915543e56d on m63zk-runner-failure-stops",
       "as_built": null,
       "criteria": [
         {

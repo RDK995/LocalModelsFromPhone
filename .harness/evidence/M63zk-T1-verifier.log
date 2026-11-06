@@ -1,0 +1,11 @@
+commit: 5877d67dd033fda2371371d699d034915543e56d
+command: cd server && bun test scripts/e2e-runner-failures.test.ts scripts/e2e-runner.test.ts && bun run typecheck
+Fri  6 Nov 2026 11:33:55 GMT
+bun test v1.4.0 (1381054db)
+
+ 16 pass
+ 0 fail
+ 1741 expect() calls
+Ran 16 tests across 2 files. [12.00s]
+$ tsc --noEmit
+EXIT STATUS: 0
