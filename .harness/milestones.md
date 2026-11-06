@@ -2708,7 +2708,7 @@ Pre-correction: 7ec0a1701f9ddd0ed98b91a995feac873e7fcc66. F1 resolved by record-
 
 ## M63zm — One live round of the loop runs test feature (a) on the test server with the real model, its evidence is filed, and it either passes or brings the owner a diagnosis and a proposed fix in plain words
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2722,12 +2722,14 @@ C9, C4, C16, C7
 
 ### As-Built
 
+.harness/as-built/M63zm.md — NOTHING TO RECORD: proof-only milestone, 0 of 6 files attributed (diff touches .harness/ only; untracked reports/ and research_notes/ unrelated); C9, C4, C16, C7 claimed but not in diff, as expected for proof only.
+
 ### Acceptance Criteria
 
-- [ ] **M63zm-AC1**: A read-only check before the round records the test server running HEAD's code and the real server's pid, start time and jobs, features and projects listings; the real server's busy check is run as the routine says (AC135).
-- [ ] **M63zm-AC2**: With the real model, one round runs feature (a) on the test server through the runner; its run folder under `.harness/evidence/e2e/<run id>/` holds the report, the feature and job records, the request log and the test project's git log, and the round log records the round (AC135).
-- [ ] **M63zm-AC3**: The round either passes, recorded in the round log, or a fresh agent's diagnosis file exists and the owner has been brought the failure and the proposed fix in plain words, with nothing built before the owner's answer and the answer recorded in the round log (AC135, FR137).
-- [ ] **M63zm-AC4**: The real server was not restarted (pid and start time unchanged) and the runner's log shows it was sent GET requests only (AC135).
+- [x] **M63zm-AC1**: A read-only check before the round records the test server running HEAD's code and the real server's pid, start time and jobs, features and projects listings; the real server's busy check is run as the routine says (AC135).
+- [x] **M63zm-AC2**: With the real model, one round runs feature (a) on the test server through the runner; its run folder under `.harness/evidence/e2e/<run id>/` holds the report, the feature and job records, the request log and the test project's git log, and the round log records the round (AC135).
+- [x] **M63zm-AC3**: The round either passes, recorded in the round log, or a fresh agent's diagnosis file exists and the owner has been brought the failure and the proposed fix in plain words, with nothing built before the owner's answer and the answer recorded in the round log (AC135, FR137).
+- [x] **M63zm-AC4**: The real server was not restarted (pid and start time unchanged) and the runner's log shows it was sent GET requests only (AC135).
 
 ### Baseline
 
@@ -2750,6 +2752,8 @@ C9, C4, C16, C7
 
 ### Review
 
+- Cycle 1 (2026-11-06): PASS. Tier Top, model opus, reason HIGHEST_TASK_TOP (T3 diagnosis routed Top/opus). Diff 114a16c9..5b2da95c, full scope. AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL. Validation log .harness/evidence/M63zm-review.log. No report file (PASS).
+
 ### Review Cycles
 
 0
@@ -2767,6 +2771,7 @@ C9, C4, C16, C7
   Remaining issue: the owner's choice among the routine's three answers. Round is 0, so a fix may be offered.
   Recommended decision: "Yes, do this fix" - when the checker has marked a job-written check as impossible to run and its retries are used up, drop that check before showing the plan, and tell the owner what was dropped. If yes: FR137 step 4 - write it into .harness/requirements.md as an amendment with the owner's words, plan it as its own milestone between M63zm and M64, build, review, restart the test server on the new code and re-run e2e-front-end-screen (Round 1). If a different fix: restate it and ask again (Question 2). If stop: write "Loop ended" in the round log. The question text to ask is in the orchestrator's return; the coordinating session writes it and the answer word for word into Run 1 when asked.
 - BLOCKED lifted 2026-11-06 (continuation 2): the owner answered routine (3) with "Drop impossible checks (Recommended)" (round log Run 1, 2fb48cdf on m63zm-live-round-feature-a) and the fix was written into requirements as FR139/AC136 with the owner's words (e68ae584 on requirements/drop-untestable-checks, branched from m63zm-live-round-feature-a; M63zm's record continues on that branch, baseline sha unchanged). Open Questions: None. Status set to REVIEW.
+- Review cycle 1 OPTIONAL: server/scripts/e2e-runner.ts records HEAD in report.md when the run finishes, so Run 1's report names 3af9e9ea though 114a16c9 ran; read HEAD at start instead. Not implemented.
 - FR139/AC136 planned as M63zn (build it; AC136 test part; owns FR139) then M63zo (Round 1: test server restarted on M63zn's code and e2e-front-end-screen re-run with the real model, round logged; AC136 rest), both between M63zm and M64; see M63zn's ordering under its Follow-ups.
 
 ## M63zn — A job-written check the scenario review calls impossible to test is removed at once, the rest is sent back or offered with a plain-words note, and a check-less job stops with a plain reason

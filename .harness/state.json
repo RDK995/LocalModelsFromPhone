@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zm",
+  "current_milestone": "M63zn",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -48017,16 +48017,19 @@
       "architecture": "C9, C4, C16, C7",
       "requirements": [],
       "traces": "AC135, FR134, FR135, FR136, FR137, FR138",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "114a16c9d654f6cdef65ef6d3ad4d2aea3bed99b on m63zm-live-round-feature-a",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M63zm.md",
+        "result": "NOTHING TO RECORD: proof-only milestone, 0 of 6 files attributed (diff touches .harness/ only; untracked reports/ and research_notes/ unrelated); C9, C4, C16, C7 claimed but not in diff, as expected for proof only."
+      },
       "criteria": [
         {
           "id": "M63zm-AC1",
           "text": "A read-only check before the round records the test server running HEAD's code and the real server's pid, start time and jobs, features and projects listings; the real server's busy check is run as the routine says (AC135).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zm/precheck-and-launch.md",
             ".harness/evidence/M63zm-T1-verifier.log"
@@ -48035,7 +48038,7 @@
         {
           "id": "M63zm-AC2",
           "text": "With the real model, one round runs feature (a) on the test server through the runner; its run folder under `.harness/evidence/e2e/<run id>/` holds the report, the feature and job records, the request log and the test project's git log, and the round log records the round (AC135).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/e2e/2026-11-06T15-22-31-796Z-a5dmro/report.md",
             ".harness/evidence/e2e/2026-11-06T15-22-31-796Z-a5dmro/feature.json",
@@ -48050,7 +48053,7 @@
         {
           "id": "M63zm-AC3",
           "text": "The round either passes, recorded in the round log, or a fresh agent's diagnosis file exists and the owner has been brought the failure and the proposed fix in plain words, with nothing built before the owner's answer and the answer recorded in the round log (AC135, FR137).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/e2e/2026-11-06T15-22-31-796Z-a5dmro/diagnosis.md",
             ".harness/evidence/M63zm-T3-verifier.log",
@@ -48062,7 +48065,7 @@
         {
           "id": "M63zm-AC4",
           "text": "The real server was not restarted (pid and start time unchanged) and the runner's log shows it was sent GET requests only (AC135).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zm/run1-check.md",
             ".harness/evidence/e2e/2026-11-06T15-22-31-796Z-a5dmro/real-server.jsonl",
@@ -48155,7 +48158,26 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "FULL",
+          "diff_range": "114a16c9d654f6cdef65ef6d3ad4d2aea3bed99b..5b2da95c",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63zm-review.log",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 1
+          },
+          "note": "AC1-AC4 all PASS. Reviewer checked evidence and git history; real server pid 54255 unchanged (ps/launchctl only, no requests). OPTIONAL: run report.md names HEAD at run end (3af9e9ea) not the code that ran (114a16c9); recorded as follow-up.",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "HIGHEST_TASK_TOP",
+          "tier_note": "T3 (diagnosis) accepted attempt routed Top/opus."
+        }
+      ],
       "findings": [],
       "validation": [
         {
@@ -48172,7 +48194,8 @@
       "follow_ups": [
         "If the round fails and the owner approves a fix, FR137 step 4 applies: the fix is written into .harness/requirements.md as an amendment with the owner's words, then planned as its own milestone(s) between this one and M64.",
         "Rounds 2-5 follow the routine; the loop stops for the owner after 5 rounds without the end condition. M64 resumes only when all three test features pass one after another on the same code commit.",
-        "FR139/AC136 (the owner's approved fix for Run 1) is planned as M63zn (build it; AC136 test part) and M63zo (Round 1: test server restarted on M63zn's code and e2e-front-end-screen re-run with the real model, round logged; AC136 rest), both between M63zm and M64. Round log Run 1 'Fix milestone' set to M63zn."
+        "FR139/AC136 (the owner's approved fix for Run 1) is planned as M63zn (build it; AC136 test part) and M63zo (Round 1: test server restarted on M63zn's code and e2e-front-end-screen re-run with the real model, round logged; AC136 rest), both between M63zm and M64. Round log Run 1 'Fix milestone' set to M63zn.",
+        "Review cycle 1 OPTIONAL: server/scripts/e2e-runner.ts records HEAD in report.md when the run finishes, so Run 1's report names 3af9e9ea though 114a16c9 ran; read HEAD at start instead. Not implemented."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
