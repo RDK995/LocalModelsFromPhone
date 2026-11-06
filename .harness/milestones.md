@@ -2740,7 +2740,7 @@ C9, C4, C16, C7
 
 ## M63zp — A failed test feature's re-run starts clean and the loop runs on its own: the routine takes the diagnosis's fix without asking and tells the owner afterwards, moves the failed run's leftovers aside with the test server stopped, and a stubbed dry run makes the same feature's project twice without a 409
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2772,12 +2772,20 @@ Phase 1 (implementation, handed off CONTINUE at the turn budget). Accepted tasks
 - T2 — round-log helper `setStandingOkFields` and `set --agreement/--note` (server/scripts/e2e-round-log.ts; tests server/scripts/e2e-round-log-standing-ok.test.ts)   Cheap attempt 1 FAIL (missing-log clause untested) → Cheap attempt 2 PASS (verifier .harness/evidence/M63zp-T2-verifier.log: 14 pass 0 fail, typecheck exit 0; e2e-round-log.test.ts byte-identical). Commit 881a867c.
 - T4 — routine (.harness/e2e/routine.md: (3) "Take the fix and tell the owner", (4).1/.5/.6/.7, (5) stop → move-aside → start, Stop list, Rules, Dry run, second round-log block)   Mid attempt 3, worker PASS; verifier .harness/evidence/M63zp-T4-verifier.log: `bun test scripts/e2e-round-log.test.ts` 6 pass 0 fail, entry fenced block byte-identical by cmp, every criterion present by reading. The verifier returned FAIL only because prose has no automated oracle (routed NOT_EASILY_VERIFIED for exactly that reason). Accepted on my judgement after reading routine.md lines 98-193 myself. Commit d88b8f91.
 
-In flight / remaining:
-- T1b (new, packet .harness/tasks/M63zp-T1b.md, Cheap BOUNDED_LOW_RISK, not yet dispatched): moveAside also moves `<home>/jobs/step-library/<project>.json` to `<dated>/step-library/`. Found by T3: run 1 writes the project's step library, the move-aside left it, and the re-run's stub proposal was rejected as "matches the library step".
-- T3 (packet .harness/tasks/M63zp-T3.md, Mid): attempt 3 returned BLOCKED on the T1 gap above (cause confirmed by the worker with a temporary hook it then removed). Its work is on disk UNCOMMITTED and UNVERIFIED: server/scripts/e2e-dry-run.ts (modified), server/scripts/e2e-dry-run-clean-rerun.test.ts (new). The next T3 attempt runs after T1b is accepted. Ladder: attempt 3 was not a capability failure but a packet/dependency defect; the continuation decides whether it re-enters at Mid with the Previous Attempt block or climbs to Top (attempt 4).
-- Then: record the milestone validation command, set REVIEW.
+Phase 1 continuation 1 (implementation). Accepted tasks:
+- T1b — moveAside also moves `<home>/jobs/step-library/<project>.json` to `<dated>/step-library/` (server/scripts/test-server.ts; five `M63zp-AC3:` tests in server/scripts/test-server-move-aside.test.ts)   Cheap attempt 1 PASS (verifier .harness/evidence/M63zp-T1b-verifier.log: 24 pass 0 fail across test-server-move-aside.test.ts and test-server.test.ts, typecheck exit 0; test-server.test.ts unchanged). Commit 08d61fc6.
+- T3 — dry run `--clean-rerun` (server/scripts/e2e-dry-run.ts `mainCleanRerun`, `cleanRerunVerdict`; new server/scripts/e2e-dry-run-clean-rerun.test.ts)   Mid attempt 3 BLOCKED (T1 gap, above) → Mid attempt 3b, re-entry not a climb (attempt 3 stopped on a dependency outside its allowed files, not a capability failure): worker PASS; verifier .harness/evidence/M63zp-T3-verifier.log: typecheck 0, clean-rerun test 3 pass 0 fail, e2e-dry-run.test.ts 3 pass 0 fail (file unchanged), `--clean-rerun` exit 0; verifier FAIL only because test (b) "importing starts nothing" could not fail. Default path: main() untouched in the diff. Accepted with T5 as the correction. Commit 9c79c37e.
+- T5 — the import test now spawns `bun -e` importing the script and fails if it runs; evidence folder regenerated once   Cheap attempt 1 PASS (verifier .harness/evidence/M63zp-T5-verifier.log: 3 pass 0 fail, typecheck exit 0; worker's Red run with the guard bypassed 2 pass 1 fail, .harness/evidence/M63zp-T5-worker-red.log; e2e-dry-run.ts and .harness/evidence/e2e/dry-run/ identical to HEAD). Commit 9abab774.
+
+Per criterion:
+- M63zp-AC1: .harness/e2e/routine.md (3) and (4) (T4, d88b8f91); round-log `set --agreement/--note` (T2, 881a867c).
+- M63zp-AC2: routine.md Stop list and Rules (T4, d88b8f91).
+- M63zp-AC3: `bun run scripts/test-server.ts move-aside --project <name>` (T1 300a8372, T1b 08d61fc6); routine.md (5) stop → move-aside → start (T4).
+- M63zp-AC4: `cd server && bun run scripts/e2e-dry-run.ts --clean-rerun` exit 0; .harness/evidence/e2e/dry-run-clean-rerun/round-log.md (Run 1 Round 0 pass, Run 2 Round 1 pass; run 2's POST /v1/projects 201, no 409), moved-aside.md (Kept: yes; lists projects.json-entry.json and projects/e2e-front-end-screen); existing dry run and its test unchanged (T3 9c79c37e, T5 9abab774).
 
 ### Validation
+
+Milestone focused tests (owner rule: no full suite), foreground: `cd server && bun run typecheck && bun test scripts/test-server-move-aside.test.ts scripts/test-server.test.ts scripts/e2e-round-log.test.ts scripts/e2e-round-log-standing-ok.test.ts scripts/e2e-dry-run.test.ts scripts/e2e-dry-run-clean-rerun.test.ts`. The live proof command is `cd server && bun run scripts/e2e-dry-run.ts --clean-rerun --out-dir <tmp>` (the default out dir appends to the committed evidence folder).
 
 ### Review
 
@@ -2787,6 +2795,7 @@ In flight / remaining:
 
 ### Follow-ups
 
+- M63zp continuation (2026-11-06): `jobs/step-library/` is left empty after move-aside (nothing deleted, by design). Dry-run evidence folders accumulate on re-runs (round-log.md appends). T1b changed the nothing_to_move reason wording to "no entry, folder, feature, job or step library" (not parsed, untested).
 - M63zp T1 (2026-11-06): the move-aside CLI `nothing to move:` line (exit 0) has no CLI-level test (the function branch is tested). `isAlive` in test-server.ts still treats EPERM as dead for stop/start/status; only move-aside uses the conservative `mayBeAlive`.
 - M63zp: state file is 3237+ lines, but every settled milestone is already a stub with a Detail: pointer except M63zo (most recently settled) and M64 (BLOCKED), which must not be archived. No archiving possible this phase.
 - Planned 2026-11-06 (planning-only phase, after requirements 2826551b): split from AC137 on IMPLEMENTATION_PLUS_LIVE_PROOF and MULTIPLE_OUTCOMES; this part 4 criteria (run it); shape OK (AC4 through the dry run's command); signals for this part none. FR137 ownership moves here from M63zl (DONE before the amendment; precedent M27d/FR55, M51t/FR78). M63zn's detail archived to `.harness/archive/M63zn.md` in the same planning step.
