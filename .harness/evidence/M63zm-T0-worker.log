@@ -1,0 +1,14 @@
+== M63zm-T0 worker log (archive M63zk)
+HEAD 114a16c9d654f6cdef65ef6d3ad4d2aea3bed99b
+== test command
+diff exit 0 (empty)
+== wc -l milestones.md (old 3214, new):
+    3166
+== git diff --stat
+ .harness/milestones.md | 50 +-------------------------------------------------
+ 1 file changed, 1 insertion(+), 49 deletions(-)
+== archive lines:       60
+== status
+ M .harness/milestones.md
+ M .harness/state.json
+?? .harness/archive/M63zk.md
