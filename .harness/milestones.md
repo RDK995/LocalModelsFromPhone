@@ -3064,7 +3064,7 @@ ab70fd052853c400212b9a078cba6f6bafba17e3 on m63zze-step-outlines
 
 ## M63zzf — The server corrects the step-definition skeleton against the outlines before the checks: And/But calls get the effective keyword, and (with the owner's OK) copied or dropped quotes and unescaped characters get the outline's expression
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3091,7 +3091,17 @@ C16
 
 ### Evidence
 
+- T0 — archive M63zza detail        Cheap, attempt 1, PASS (c3be5cbb; cmp exit 0; .harness/evidence/M63zzf-T0-verifier.log)
+- T1 — pure TS skeleton corrector (server/src/jobs/outlineRepairs.ts)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (40ecd247; stepDefinitions.test.ts 75/0, tsc 0; .harness/evidence/M63zzf-T1-verifier.log)
+- T2 — wiring into jobs.ts step-definitions stage, step_definitions_outline_repairs events, job-API test, owner-allowed test updates   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (5cbc78a2; .harness/evidence/M63zzf-T2-verifier.log)
+- M63zzf-AC1: stepDefinitions.test.ts, 4 tests named M63zzf-AC1 (T1 40ecd247).
+- M63zzf-AC2: stepDefinitions.test.ts, 7 tests named M63zzf-AC2 (T1 40ecd247); in scope by owner OK 2026-11-07 "Yes, auto-correct (Recommended)".
+- M63zzf-AC3: jobsRedGate.test.ts test "M63zzf-AC3" (~line 600): one step_definitions request, no step_match_check, gate "attempt 1: passed", and_but_keyword repair event naming features/steps/loud.steps.ts and the step, on-disk file has Then( and no And(, stored reply still has And( (T2 5cbc78a2).
+- M63zzf-AC4: removed/changed existing expect lines since Baseline are only inside the owner-allowed jobsRedGate.test.ts blocks "M63zr-AC3" (now: copied_quotes + parameters repair events, no step_match_check, 1 request, attempt 1 passed) and "M63zz-AC2" (now: copied_quotes repair events for both steps, no step_match_check, attempt 1 fails the red gate because the corrected Then body passes, attempt 2 passes); jobsRedGatePython.test.ts unchanged; stepDefinitions.test.ts additions only. Scan: no other existing fixture feeds And(/But( or copied-quote literals.
+
 ### Validation
+
+- `cd server && bun test src/jobs/stepDefinitions.test.ts && bun test src/http/jobsRedGate.test.ts && bun test src/http/jobsRedGatePython.test.ts && bun run typecheck` — PASS (task verifier, T2): 75/0, 22/0, 22/0, tsc exit 0; .harness/evidence/M63zzf-T2-verifier.log
 
 ### Review
 

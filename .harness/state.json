@@ -51708,7 +51708,7 @@
         "FR152"
       ],
       "traces": "FR152, AC150, FR151, FR149, FR146",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "90d74eb2bc8a6d0b487ff30555b9731343d5af4e on m63zzf-skeleton-repairs",
@@ -51718,25 +51718,33 @@
           "id": "M63zzf-AC1",
           "text": "A test shows a written And( or But( call is rewritten to the effective keyword of the new step it defines (else the nearest earlier call's keyword, else Given), the @cucumber/cucumber import gains that name and drops And/But, and a file needing no correction is returned byte for byte (AC150 (a), FR152 (1), (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/stepDefinitions.test.ts (4 tests named M63zzf-AC1, outlineRepairs.ts), T1 40ecd247, verifier log .harness/evidence/M63zzf-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzf-AC2",
           "text": "(Only if the owner allows FR152 (2) and its named test changes.) A test shows a call whose expression is a new step's text with quotes copied in (escaped or not), with quotes removed, or the outline expression without escapes, gets the outline's expression; an empty parameter list gets the typed parameters; a non-fitting parameter list is left as written (AC150 (b), FR152 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/stepDefinitions.test.ts (7 tests named M63zzf-AC2), T1 40ecd247 (owner OK 2026-11-07: \"Yes, auto-correct (Recommended)\"), verifier log .harness/evidence/M63zzf-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzf-AC3",
           "text": "A test through the job API with a scripted model shows a reply using And( passes the step-file checks and step matching on attempt 1 and reaches the red gate, with a step_definitions_outline_repairs event naming the file and step, and the reply stored unchanged (AC150 (c), FR152 (1), (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsRedGate.test.ts test M63zzf-AC3 (~line 600): one step_definitions request, no step_match_check, gate 'attempt 1: passed', and_but_keyword repair event naming features/steps/loud.steps.ts and the step, file on disk has Then( and no And(, stored reply still has And(; T2 5cbc78a2, .harness/evidence/M63zzf-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzf-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line other than those the owner allowed under FR152 (4), named in Evidence; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (stepDefinitions.test.ts; jobsRedGate.test.ts and jobsRedGatePython.test.ts run whole) pass with counts recorded (AC150, FR152 (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Removed/changed existing expect lines from Baseline only inside owner-allowed jobsRedGate.test.ts 'M63zr-AC3' and 'M63zz-AC2' blocks (verifier T2 listing); jobsRedGatePython.test.ts unchanged; stepDefinitions.test.ts additions only; focused tests 75/0, 22/0, 22/0; typecheck exit 0; .harness/evidence/M63zzf-T2-verifier.log"
+          ]
         }
       ],
       "tasks": [
@@ -51749,8 +51757,17 @@
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "mechanical move verified by byte comparison"
           },
-          "attempts": [],
-          "status": "IN_PROGRESS"
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "verifier cmp exit 0 (HEAD lines 2820-2875 vs .harness/archive/M63zza.md); milestones.md 3565 -> 3523 lines; .harness/evidence/M63zzf-T0-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "c3be5cbb"
         },
         {
           "id": "T1",
@@ -51761,13 +51778,49 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "pure text correction of TS step files with unit-test oracle"
           },
-          "attempts": [],
-          "status": "IN_PROGRESS"
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "verifier: stepDefinitions.test.ts 75 pass 0 fail, tsc exit 0; 11 new tests (7 M63zzf-AC2, 4 M63zzf-AC1); only an import line widened in existing test file; worker left outlineRepairs.ts.bak (sed backup), removed by orchestrator before commit; worker wrote implementation before tests; .harness/evidence/M63zzf-T1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "40ecd247"
+        },
+        {
+          "id": "T2",
+          "title": "Wire corrector into the TS step-definitions stage (jobs.ts), outline-repair events, job-API test; owner-allowed M63zr-AC3/M63zz-AC2 updates",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "wiring a built pure function into one stage with job-API tests"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "verifier: stepDefinitions.test.ts 75/0, jobsRedGate.test.ts 22/0, jobsRedGatePython.test.ts 22/0, tsc exit 0; removed expect lines only inside owner-allowed M63zr-AC3 and M63zz-AC2 blocks; raw reply kept in previousReply and model_calls; scan found no other candidate fixtures; .harness/evidence/M63zzf-T2-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "5cbc78a2"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/jobs/stepDefinitions.test.ts && bun test src/http/jobsRedGate.test.ts && bun test src/http/jobsRedGatePython.test.ts && bun run typecheck",
+          "result": "PASS (task verifier): 75/0, 22/0, 22/0, tsc exit 0",
+          "artifact": ".harness/evidence/M63zzf-T2-verifier.log"
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-07 from owner direction in chat. 4 criteria; shape OK (job API with a scripted model); signals none; one outcome. Split from the outline change with M63zze.",
         "Owner stop named in the Outcome: part 2 (quote/slash corrections) changes what jobsRedGate.test.ts M63zr-AC3 and M63zz-AC2 see on attempt 1; ask before building it.",
