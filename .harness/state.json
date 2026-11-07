@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zs",
+  "current_milestone": "M63zt",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -49656,10 +49656,10 @@
       "architecture": "C9",
       "requirements": [],
       "traces": "AC139, FR141, FR137, FR134",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "9d3007c230aa19e7ede93b2c70e97e0736126a47 on m63zt-driver-start",
       "as_built": null,
       "criteria": [
         {
@@ -49681,7 +49681,32 @@
           "text": "The real server was not restarted (pid and start time unchanged at the check), nothing was pushed, and main is unchanged (AC139, FR141 (2))."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63zt-T1",
+          "title": "read-only pre-check before the driver's first real start",
+          "packet": ".harness/tasks/M63zt-T1.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "read-only commands with stated outputs; nothing started, stopped or changed"
+          },
+          "attempts": []
+        },
+        {
+          "id": "M63zt-T2",
+          "title": "start the loop driver once at the build of M63zr; record it running and its first step started; post-check real server and git refs",
+          "packet": ".harness/tasks/M63zt-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "NOT_LOW_RISK",
+            "detail": "starts a real unattended background process whose sessions run without permission prompts; a second start, wrong options or a touched real server are expensive and hard to undo"
+          },
+          "attempts": []
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
