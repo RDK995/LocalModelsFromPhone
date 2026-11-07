@@ -3046,7 +3046,7 @@ C9
 
 ## M63zze — The app writes each new TypeScript step definition's outline itself (Given/When/Then, {string} for quoted values, special characters escaped, typed parameters) and the step-definitions request asks the model to fill in only the bodies
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3074,7 +3074,18 @@ ab70fd052853c400212b9a078cba6f6bafba17e3 on m63zze-step-outlines
 
 ### Evidence
 
+- T0 Archive M63zz detail — Cheap (haiku), attempt 1, PASS — verifier cmp exit 0; commit 31a4dbd1.
+- T1 Step-outline builder (server/src/jobs/stepOutlines.ts) — Mid (sonnet), attempt 3, PASS — routed Mid: ORDINARY_IMPLEMENTATION; stepOutlines.test.ts 10 pass 0 fail, typecheck exit 0; commit 8c8d26f7; `.harness/evidence/M63zze-T1-verifier.log`.
+- T2 Outlines wired into stepDefinitions.ts — Mid (sonnet), attempt 3, PASS — routed Mid: ORDINARY_IMPLEMENTATION; commit 705cabe9; `.harness/evidence/M63zze-T2-verifier.log`.
+- M63zze-AC1: stepOutlines.test.ts, 10 tests named M63zze-AC1 (the nine named examples, exact strings).
+- M63zze-AC2: stepDefinitions.test.ts M63zze-AC2 unit tests; jobsRedGate.test.ts "M63zze-AC2: the first step_definitions request holds the outline..." (intro + `Then("the greeting shouts {string}", (value1: string) => {`, attempt 1 and 2 user messages equal); jobsRedGatePython.test.ts "M63zze-AC2: the Python step_definitions request has no outline block".
+- M63zze-AC3: stepDefinitions.test.ts M63zze-AC3 tests (And after Then listed `[new] Then ...`; But after Given `[new] Given ...`; a defined step keeps `And`).
+- M63zze-AC4: stepDefinitions.test.ts M63zze-AC4 tests (unmatchedNewSteps `outlines` field; reason holds today's text and the outline line; Python `[]`).
+- M63zze-AC5: `git diff ab70fd05` of the three existing test files removes only two import lines (no expect line changed or removed); counts below.
+
 ### Validation
+
+`cd server && bun test src/jobs/stepDefinitions.test.ts src/jobs/stepOutlines.test.ts && bun test src/http/jobsRedGate.test.ts && bun test src/http/jobsRedGatePython.test.ts && bun run typecheck` — task verifier: 74 pass 0 fail; 21 pass 0 fail; 22 pass 0 fail; tsc exit 0 (`.harness/evidence/M63zze-T2-verifier.log`). For the reviewer to re-run once.
 
 ### Review
 
@@ -3087,6 +3098,9 @@ ab70fd052853c400212b9a078cba6f6bafba17e3 on m63zze-step-outlines
 - Planned 2026-11-07 from owner direction in chat. 5 criteria; shape OK (the job API with a scripted model, as M63zr/M63zz); signals none; one outcome. Split from the outline change with M63zzf (9 criteria together).
 - Not this milestone: Python outlines (behave keeps quotes around a named field, a different form), outlines for <placeholder> steps, and {int}/{float}.
 - Run jobsRedGate.test.ts whole: single tests filtered with -t can time out because they depend on earlier tests in the file.
+- T2 worker reports writing the implementation before its tests (red step not observed); the verifier confirmed the tests assert the named behaviour.
+- T2 packet AC4 fixture omitted new:false on the first step; the worker set it, matching the stated expected unmatched list (packet wording error, no behaviour change).
+- milestones.md is still ~3550 lines after archiving M63zz this run: the archived stubs alone exceed the 400-line target.
 
 ## M63zzf — The server corrects the step-definition skeleton against the outlines before the checks: And/But calls get the effective keyword, and (with the owner's OK) copied or dropped quotes and unescaped characters get the outline's expression
 

@@ -51548,7 +51548,7 @@
         "FR151"
       ],
       "traces": "FR151, AC149, FR149, FR146, FR140",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "ab70fd052853c400212b9a078cba6f6bafba17e3 on m63zze-step-outlines",
@@ -51558,41 +51558,124 @@
           "id": "M63zze-AC1",
           "text": "A test shows the outline builder's exact output for named examples: an And step after a Then and a But step after a Given take Then and Given; each double-quoted value becomes {string} with one `value<n>: string` parameter; \\, /, ( and { are escaped; numbers stay literal; two steps with the same outline give one; a step already defined or holding a <placeholder> gives none (AC149 (a), FR151 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/stepOutlines.test.ts (10 tests named M63zze-AC1), T1 8c8d26f7, verifier log .harness/evidence/M63zze-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zze-AC2",
           "text": "A test through the job API with a scripted model (server/src/http/jobsRedGate.test.ts style) shows a TypeScript job's first step_definitions request holds every new step's outline line with the copy-unchanged instruction, attempt 1 and attempt 2 user messages stay identical, and a Python job's request holds no outline block (AC149 (b), FR151 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "stepDefinitions.test.ts M63zze-AC2 unit tests; jobsRedGate.test.ts \"M63zze-AC2: the first step_definitions request holds the outline...\"; jobsRedGatePython.test.ts \"M63zze-AC2: the Python step_definitions request has no outline block\"; T2 705cabe9, .harness/evidence/M63zze-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zze-AC3",
           "text": "A test shows the step-definitions request lists a new TypeScript And or But step with its effective keyword (\"[new] Then ...\") and a step already defined with its written keyword (AC149 (c), FR151 (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "stepDefinitions.test.ts M63zze-AC3 tests (And after Then -> [new] Then; But after Given -> [new] Given; new:false keeps And); T2 705cabe9"
+          ]
         },
         {
           "id": "M63zze-AC4",
           "text": "A test shows the step-matching feedback for an unmatched new TypeScript step holds that step's outline line as well as today's text (AC149 (d), FR151 (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "stepDefinitions.test.ts M63zze-AC4 tests (outlines field and reason text; Python []); T2 705cabe9"
+          ]
         },
         {
           "id": "M63zze-AC5",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (stepDefinitions.test.ts; jobsRedGate.test.ts and jobsRedGatePython.test.ts run whole) pass with counts recorded (AC149, FR151 (5)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "git diff ab70fd05 of the 3 existing test files removes only 2 import lines (verifier T2); stepDefinitions+stepOutlines 74 pass, jobsRedGate 21 pass, jobsRedGatePython 22 pass, typecheck exit 0 (verifier T2)"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "title": "Archive M63zz detail (milestones.md over 400 lines)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move verified by byte comparison"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "verifier cmp exit 0 (HEAD lines 2808-2866 vs .harness/archive/M63zz.md); milestones.md 3594 -> 3547 lines"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "31a4dbd1"
+        },
+        {
+          "id": "T1",
+          "title": "Pure TypeScript step-outline builder (stepOutlines.ts)",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new pure function with stated input/output; escaping rules"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "verifier: stepOutlines.test.ts 10 pass 0 fail, typecheck exit 0; .harness/evidence/M63zze-T1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "8c8d26f7"
+        },
+        {
+          "id": "T2",
+          "title": "Wire outlines into markedSteps, stepDefinitionsRequest, unmatchedNewSteps/unmatchedStepsReason",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "one production file plus unit and job-API tests"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "verifier: stepDefinitions+stepOutlines 74/0, jobsRedGate 21/0, jobsRedGatePython 22/0, typecheck exit 0; removed lines vs ab70fd05 are 2 import lines only; .harness/evidence/M63zze-T2-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "705cabe9"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/jobs/stepDefinitions.test.ts src/jobs/stepOutlines.test.ts && bun test src/http/jobsRedGate.test.ts && bun test src/http/jobsRedGatePython.test.ts && bun run typecheck",
+          "result": "PASS (task verifier): 74/0, 21/0, 22/0, tsc exit 0",
+          "artifact": ".harness/evidence/M63zze-T2-verifier.log"
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-07 from owner direction in chat. 5 criteria; shape OK (the job API with a scripted model, as M63zr/M63zz); signals none; one outcome. Split from the outline change with M63zzf (9 criteria together).",
         "Not this milestone: Python outlines (behave keeps quotes around a named field, a different form), outlines for <placeholder> steps, and {int}/{float}.",
-        "Run jobsRedGate.test.ts whole: single tests filtered with -t can time out because they depend on earlier tests in the file."
+        "Run jobsRedGate.test.ts whole: single tests filtered with -t can time out because they depend on earlier tests in the file.",
+        "T2 worker reports writing the implementation before its tests (red step not observed); tests verified to assert the named behaviour.",
+        "T2 packet AC4 fixture omitted new:false on the first step; worker set it, matching the stated expected unmatched list (packet wording error, not a behaviour change).",
+        "milestones.md still ~3550 lines after archiving M63zz: 238 archived stubs alone exceed the 400-line target; one settled milestone archived per run."
       ]
     },
     "M63zzf": {
