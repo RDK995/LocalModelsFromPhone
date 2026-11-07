@@ -125,15 +125,19 @@ The driver does all of this itself. No judgement session runs in (1).
      - `## Where it went wrong`
      - `## Why`
      - `## Proposed fix`
-     If the cause is the model's answer rather than the code, the session says so under Why. The proposed fix may then be
-     a prompt or rule change. If it proposes no fix, it says so under Proposed fix.
-   - `diagnosis.json`, shaped `{"fix_proposed": true|false, "real_server_busy": true|false}`. `fix_proposed` is true only
-     when diagnosis.md proposes a fix. `real_server_busy` is true when the report says the real server became busy and
-     the failure is a stall in that run.
+     If the cause is the model's answer rather than the code, the session says so under Why. The session prefers a
+     deterministic code fix (generate, validate, auto-correct, or remove the failure class in code) over prompt or
+     instruction wording. It proposes a prompt-only fix only when no mechanical fix exists, and then says why under
+     Proposed fix. If it proposes no fix, it says so under Proposed fix.
+   - `diagnosis.json`, shaped `{"fix_proposed": true|false, "real_server_busy": true|false, "phone_update": "<text>", "fix_kind": "code"|"prompt"|"both"|"none", "why_not_code": "<text>"}`.
+     `fix_proposed` is true only when diagnosis.md proposes a fix. `real_server_busy` is true when the report says the
+     real server became busy and the failure is a stall in that run. `fix_kind` is `"none"` exactly when `fix_proposed`
+     is false. `why_not_code` is required and non-empty when `fix_kind` is `"prompt"`.
    The session may commit those two files on the current branch. Nothing else is committed.
 5. The driver writes the diagnosis path into the round log entry: `.harness/evidence/e2e/<run id>/diagnosis.md`. If either
-   file is missing or `diagnosis.json` is not valid, the step did not finish. It is retried once (see Stop: a step fails to
-   finish twice in a row).
+   file is missing or `diagnosis.json` is not valid, the step did not finish. `diagnosis.json` is also not valid when
+   `fix_kind` is missing or unknown, when it disagrees with `fix_proposed`, or when it is `"prompt"` without a non-empty
+   `why_not_code`. It is retried once (see Stop: a step fails to finish twice in a row).
 6. If `fix_proposed` is false, the loop stops (see Stop: the diagnosis proposes no fix). If `real_server_busy` is true, the
    loop stops (see Stop: the real server was busy). Both stops are written to the round log and alerted.
 7. Otherwise go to **(3)**.
@@ -145,6 +149,9 @@ The driver does all of this itself. No judgement session runs in (1).
 3. The session's inputs are: the diagnosis `.harness/evidence/e2e/<run id>/diagnosis.md` and its run folder,
    `.harness/requirements.md`, `.harness/milestones.md`, `.harness/state.json`, and the code the fix touches. The
    diagnosis's proposed fix is taken as agreed under the owner's standing OK. The session asks no one.
+   A diagnosis with `fix_kind` "code" or "both" is planned as the code change (any wording change only accompanies it). A
+   diagnosis with `fix_kind` "prompt" is planned as a prompt or rule change, and the requirements amendment quotes that
+   diagnosis's `why_not_code`.
 4. First check: if the fix would need an existing test's assertions changed (what a test checks, not only how it is
    written), the session does not plan it. It writes `fix-plan.json` as `{"milestone": null, "stop": "<plain reason>"}`,
    changes nothing else, and stops. The driver then stops the loop at once, without a second attempt. The alert says in plain
