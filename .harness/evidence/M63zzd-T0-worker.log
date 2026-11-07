@@ -1,0 +1,10 @@
+$ git show HEAD:.harness/milestones.md | sed -n '2796,2855p' | cmp - .harness/archive/M63zx.md
+exit 0
+$ git diff --stat -- .harness/milestones.md
+ .harness/milestones.md | 54 ++++----------------------------------------------
+ 1 file changed, 4 insertions(+), 50 deletions(-)
+$ git diff -U0 -- .harness/milestones.md | grep '^@@'
+@@ -2806,49 +2806 @@ Owns: FR144. Traces to: FR144, AC142, FR135, FR137, AC133.
+@@ -3086 +3038 @@ C16
+@@ -3109,0 +3062,2 @@ C9
+HEAD: 3c9cbc2df190cf23f8c9319a18b59751420af4d7
