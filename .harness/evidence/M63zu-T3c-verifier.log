@@ -1,0 +1,38 @@
+COMMIT: cbcbaa6f6447ffab55d694177e05e246cdc02661
+COMMAND: cd server && bun test scripts/e2e-driver.test.ts scripts/e2e-driver-sessions.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-driver.test.ts:
+213 |     runFolder("run-a");
+214 |     const { steps } = createSteps(config({ claudeBin: fakeClaude(`echo $$ >> ${T}/sleep-pids\nexec sleep 30`), sessionLimitMs: 300 }));
+215 |     const r = await steps.diagnose("run-a");
+216 |     expect(r.finished).toBe(false);
+217 |     expect(r.reason).toContain("time limit");
+218 |     const pid = Number(readFileSync(join(T, "sleep-pids"), "utf8").trim().split("\n")[0]);
+                             ^
+ENOENT: no such file or directory, open '/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/e2e-driver-test-gruI80/sleep-pids'
+    path: "/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/e2e-driver-test-gruI80/sleep-pids",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver.test.ts:218:24)
+(fail) judgement steps > a session past its (short) time limit is killed and not finished [388.04ms]
+
+ 115 pass
+ 1 fail
+ 517 expect() calls
+Ran 116 tests across 2 files. [20.47s]
+EXIT STATUS: 1
+
+=== RERUN 2 (same command, same commit) at 2026-11-07T13:00:33Z ===
+COMMIT: cbcbaa6f6447ffab55d694177e05e246cdc02661
+COMMAND: cd server && bun test scripts/e2e-driver.test.ts scripts/e2e-driver-sessions.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 116 pass
+ 0 fail
+ 518 expect() calls
+Ran 116 tests across 2 files. [20.29s]
+$ tsc --noEmit
+EXIT STATUS: 0

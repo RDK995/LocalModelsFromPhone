@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { createSteps, makeRoundLogSink, runFolderFor, type StepsConfig } from "./e2e-driver";
+import { createSteps, makeRoundLogSink, runFolderFor, signInCheck, type StepsConfig } from "./e2e-driver";
 
 /** M63zs-T4 / FR141: the driver command's real steps and its start / status / stop lifecycle, with tiny fake executables only. */
 
@@ -573,6 +573,65 @@ describe("start, status, stop", () => {
       expect(good.code).toBe(0);
       expect(good.out).toBe("signed in");
       expect(existsSync(alertFile)).toBe(false);
+    }, 60000);
+
+    const usageLimit = `echo '{"type":"result","is_error":true,"result":"Claude AI usage limit reached|1767225600"}'\nexit 1`;
+
+    it("check with a usage-limit answer prints the out-of-usage message and exits 1 (FR142 (3))", async () => {
+      const r = await driver("check", ...optsFor(fakeClaude(usageLimit), join(T, "alerts.txt")));
+      expect(r.code).toBe(1);
+      expect(r.out).toContain("out of usage");
+    }, 60000);
+
+    it("signInCheck with a usage-limit answer returns out-of-usage with the reset time from the unix stamp", async () => {
+      const r = await signInCheck({ claudeBin: fakeClaude(usageLimit), repoRoot: repo, stateDir: join(T, "state") });
+      if (r.ok) throw new Error("expected a failed check");
+      expect(r.kind).toBe("out-of-usage");
+      expect(r.message).toContain("out of usage");
+      expect(r.resetAt).toBe(new Date(1767225600 * 1000).toISOString());
+    }, 60000);
+
+    it("signInCheck with a fake that prints nothing and exits 3 returns failed with a message", async () => {
+      const r = await signInCheck({ claudeBin: fakeClaude("exit 3"), repoRoot: repo, stateDir: join(T, "state") });
+      if (r.ok) throw new Error("expected a failed check");
+      expect(r.kind).toBe("failed");
+      expect(r.message.length).toBeGreaterThan(0);
+      expect(r.message).toContain("status 3");
+    }, 60000);
+
+    it("signInCheck with a claude path that does not exist returns failed and does not throw", async () => {
+      const r = await signInCheck({ claudeBin: join(T, "no-such-claude"), repoRoot: repo, stateDir: join(T, "state") });
+      if (r.ok) throw new Error("expected a failed check");
+      expect(r.kind).toBe("failed");
+      expect(r.message).toContain("could not start");
+    }, 60000);
+
+    it("signInCheck past a short timeout returns failed and kills the sleeping session", async () => {
+      const r = await signInCheck({
+        claudeBin: fakeClaude(`echo $$ >> ${T}/sleep-pids\nexec sleep 5`),
+        repoRoot: repo,
+        stateDir: join(T, "state"),
+        timeoutMs: 500,
+      });
+      if (r.ok) throw new Error("expected a failed check");
+      expect(r.kind).toBe("failed");
+      expect(r.message).toContain("too long");
+      const pid = Number(readFileSync(join(T, "sleep-pids"), "utf8").trim().split("\n")[0]);
+      expect(() => process.kill(pid, 0)).toThrow();
+    }, 60000);
+
+    it("the check's commands.log line has --max-turns 1 and no environment values or prompt text", async () => {
+      const claude = fakeClaude(`echo "$USER" > ${T}/claude-user\necho '{"type":"result","is_error":false,"result":"ok"}'\nexit 0`);
+      const r = await driver("check", ...optsFor(claude, join(T, "alerts.txt")));
+      expect(r.code).toBe(0);
+      expect(readFileSync(join(T, "claude-user"), "utf8").trim()).not.toBe("");
+      const lines = readFileSync(join(T, "state", "commands.log"), "utf8").split("\n").filter((l) => l.split("\t")[2] === "check");
+      expect(lines).toHaveLength(1);
+      expect(lines[0]).toContain("--max-turns 1");
+      expect(lines[0]).not.toContain("USER=");
+      expect(lines[0]).not.toContain("HOME=");
+      expect(lines[0]).not.toContain("PATH=");
+      expect(lines[0]).not.toContain("Reply with the single word ok");
     }, 60000);
   });
 });
