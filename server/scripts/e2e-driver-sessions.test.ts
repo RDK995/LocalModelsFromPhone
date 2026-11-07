@@ -191,6 +191,15 @@ describe("diagnose prompt", () => {
   });
 });
 
+describe.each(["diagnose", "plan-fix"] as const)("%s prompt keeps the checked-out branch only", (step) => {
+  const p = sessionPrompt(step, CTX[step]);
+  it("says the checked-out branch only", () => {
+    expect(p).toContain("Work only in this repository, on the branch that is checked out now.");
+    expect(p).toContain("Commit only on the branch that is checked out now.");
+    expect(p).not.toMatch(/own work branch/i);
+  });
+});
+
 describe("plan-fix prompt", () => {
   const p = sessionPrompt("plan-fix", CTX["plan-fix"]);
   it("reads the diagnosis and quotes the standing OK exactly", () => {
@@ -238,6 +247,13 @@ describe.each(["build", "review"] as const)("%s prompt", (step) => {
     expect(p).toMatch(/never in the background/i);
     expect(p).toMatch(/assertions unchanged/i);
     expect(p).toMatch(/typecheck/i);
+  });
+  it("allows the milestone's own work branch, still forbids main and push, and never contradicts itself", () => {
+    expect(p).toMatch(/milestone's own work branch/i);
+    expect(p).toMatch(/never push/i);
+    expect(p).toMatch(/Never commit on, merge into or switch to main \(or master\)/);
+    expect(p).toMatch(/commit only on that (work )?branch/i);
+    expect(p).not.toContain("on the branch that is checked out now");
   });
   it("expects no output files (the driver reads the milestone status)", () => {
     expect(expectedOutputs(step, CTX[step])).toEqual([]);

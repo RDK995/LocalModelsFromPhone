@@ -117,15 +117,21 @@ function abs(repoRoot: string, p: string): string {
   return isAbsolute(p) ? p : resolve(repoRoot, p);
 }
 
-function commonRules(ctx: SessionContext): string {
+function commonRules(ctx: SessionContext, ownBranch = false): string {
+  const where = ownBranch
+    ? "on the branch checked out now or the milestone's own work branch (see the commit rule below)"
+    : "on the branch that is checked out now";
+  const commitRule = ownBranch
+    ? "Commit only on the milestone's own work branch (the one the implement skill creates, such as `m<n>-<slug>`, with `git checkout -b`): you may create it and switch to it, and then commit only on that branch."
+    : "Commit only on the branch that is checked out now.";
   return [
-    `Repository root: ${ctx.repoRoot}. Work only in this repository, on the branch that is checked out now.`,
+    `Repository root: ${ctx.repoRoot}. Work only in this repository, ${where}.`,
     "",
     "There is no person at the keyboard. Do not ask any question and do not wait for an answer: nobody will reply. If you cannot go on, say so in your final message and stop.",
     "",
     "Rules (always, with no exception):",
     "- Never push.",
-    "- Never commit on, merge into or switch to main (or master). Commit only on the branch that is checked out now.",
+    `- Never commit on, merge into or switch to main (or master). ${commitRule}`,
     "- Never restart the owner's real server `com.harness.server` (never use launchctl), and send 127.0.0.1:7789 GET requests only. The test server on 127.0.0.1:7799 is not the owner's.",
     "- Never run `git stash`.",
     "- Never discard uncommitted work (no `git reset --hard`, `git checkout -- <path>`, `git restore`, `git clean`). Others' uncommitted changes in the tree are left alone; stage only the files you changed.",
@@ -206,7 +212,7 @@ function implementPrompt(step: "build" | "review", ctx: SessionContext): string 
     `Your only input is milestone ${m}, as recorded in .harness/milestones.md and .harness/state.json.`,
     "Expected output: none beyond the milestone's Status in .harness/state.json, which the driver reads after this session.",
     "",
-    commonRules(ctx),
+    commonRules(ctx, true),
     "",
     "The owner is not asked anything. Anything the skill would ask the owner becomes BLOCKED with the Human Escalation Contract, written where the skill records it; then return.",
     "Tests: focused tests for the milestone and the server typecheck (`cd server && bun run typecheck`) only. If the full server suite is needed, run it only in foreground groups of about 8 files, never in the background.",
