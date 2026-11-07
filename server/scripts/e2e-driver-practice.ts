@@ -1,6 +1,6 @@
 /**
  * Practice run of the loop driver (M63zs-T5; evidence for M63zs-AC1, AC2, AC3, AC5). It starts the driver through its own documented
- * `start` command (and, in one scenario, its `stop` command) in four planted scenarios, with FAKE steps only: a fake `claude`, a fake
+ * `start` command (and, in one scenario, its `stop` command) in five planted scenarios, with FAKE steps only: a fake `claude`, a fake
  * runner and a fake test-server control from scripts/fixtures/e2e-driver-practice/. No model, no live run, no real or test server,
  * no contact with 127.0.0.1:7789, and alerts go only to each scenario's alerts file (--alert-to-file), never to the phone.
  *
@@ -8,9 +8,11 @@
  *   bun run scripts/e2e-driver-practice.ts [--out-dir <folder>]
  * Default output folder: <repo root>/.harness/evidence/e2e/practice/. Each scenario gets its own sub-folder holding the driver's state
  * dir (outcome.json, commands.log, driver.log, steps/), round-log.md, alerts.txt and its small fake repo (repo/), and the folder gets
- * summary.md and results.json. Exit 0 only when all four scenarios match their expected outcome.
+ * summary.md and results.json. Exit 0 only when all five scenarios match their expected outcome.
  *
- * Scenarios: full, no-fix, failed-twice, stop-command (see SCENARIOS).
+ * Scenarios: full, update-not-sent, no-fix, failed-twice, stop-command (see SCENARIOS). "full" and "update-not-sent" also prove the
+ * problem/fix phone updates (M63zv, FR142): sent in order before the end alert and noted "sent" in the round log, or noted "not sent"
+ * when the driver is started with its practice-only --practice-fail-updates option.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -33,6 +35,8 @@ interface Scenario {
   alertContains: string;
   /** Call the driver's `stop` command while a diagnose session is running. */
   stopWhileDiagnosing?: boolean;
+  /** Start the driver with the practice-only --practice-fail-updates option, so every problem/fix update fails to send. */
+  failUpdates?: boolean;
 }
 
 const SCENARIOS: Scenario[] = [
@@ -45,6 +49,17 @@ const SCENARIOS: Scenario[] = [
     expectedSteps: ["run:pass", "run:fail", "diagnose", "plan-fix", "build", "review", "restart", "run:pass", "run:pass", "run:pass", "end"],
     expectedJudgementSteps: 4,
     alertContains: "all three tests passed",
+  },
+  {
+    name: "update-not-sent",
+    description: "same as full, but the problem and fix updates fail to send (practice-only driver option); the loop carries on and ends the same way",
+    features: ["practice-a", "practice-b", "practice-c"],
+    scenario: { delayMs: DELAY_MS, milestone: "P1", runs: ["pass", "fail", "pass", "pass", "pass"] },
+    expectedKind: "end-condition",
+    expectedSteps: ["run:pass", "run:fail", "diagnose", "plan-fix", "build", "review", "restart", "run:pass", "run:pass", "run:pass", "end"],
+    expectedJudgementSteps: 4,
+    alertContains: "all three tests passed",
+    failUpdates: true,
   },
   {
     name: "no-fix",
@@ -93,6 +108,10 @@ export interface ScenarioResult {
   alerts: string[];
   /** The information-only problem/fix phone updates (FR142), which go to the same alerts file but are not stop alerts. */
   updates: string[];
+  /** Every line of alerts.txt in the order it was written, tagged "problem", "fix" or "alert" (an update's kind follows its order among the updates). */
+  alertOrder: string[];
+  /** The round log's "- Phone update (problem|fix): ..." lines on the failed run's entry. */
+  updateNotes: string[];
   outcomeKind: string;
   has7789: boolean;
   stopOutput?: string;
@@ -124,8 +143,15 @@ export function isUpdateLine(line: string): boolean {
 
 const read = (file: string): string => (existsSync(file) ? readFileSync(file, "utf8") : "");
 
+/** The "- Phone update (problem|fix): ..." lines of the round-log entry that holds the failed run (`- Result: fail`). */
+export function failedRunUpdateNotes(roundLog: string): string[] {
+  const entries = roundLog.split(/^(?=## Run \d+$)/m);
+  const failed = entries.find((e) => /^- Result: fail/m.test(e)) ?? "";
+  return failed.split("\n").filter((l) => /^- Phone update \((problem|fix)\): /.test(l));
+}
+
 /** The shell's own start command, as documented in the driver's header; the options point everything at the scenario folder. */
-function driverOptions(dir: string): string[] {
+function driverOptions(dir: string, failUpdates = false): string[] {
   const repo = join(dir, "repo");
   return [
     "--repo-root", repo,
@@ -141,6 +167,7 @@ function driverOptions(dir: string): string[] {
     "--session-limit-ms", "60000",
     "--runner-limit-ms", "60000",
     "--stop-wait-ms", "30000",
+    ...(failUpdates ? ["--practice-fail-updates"] : []),
   ];
 }
 
@@ -186,7 +213,7 @@ async function runScenario(outDir: string, s: Scenario): Promise<ScenarioResult>
   const dir = join(outDir, s.name);
   prepare(dir, s);
   const problems: string[] = [];
-  const options = driverOptions(dir);
+  const options = driverOptions(dir, s.failUpdates);
   const quote = (a: string) => `'${a.replace(/'/g, "'\\''")}'`;
   const shellCommand = (verb: string) => `bun run scripts/e2e-driver.ts ${verb} ${options.map(quote).join(" ")}; exit 0`;
 
@@ -241,6 +268,10 @@ async function runScenario(outDir: string, s: Scenario): Promise<ScenarioResult>
   const alertLines = read(join(dir, "alerts.txt")).split("\n").filter(Boolean);
   const alerts = alertLines.filter((l) => !isUpdateLine(l));
   const updates = alertLines.filter(isUpdateLine);
+  const updateNotes = failedRunUpdateNotes(read(join(dir, "round-log.md")));
+  const kinds = ["problem", "fix"];
+  let seenUpdates = 0;
+  const alertOrder = alertLines.map((l) => (isUpdateLine(l) ? (kinds[seenUpdates++] ?? "update") : "alert"));
   const has7789 = read(join(dir, "commands.log")).includes("7789") || read(join(dir, "driver.log")).includes("7789");
   const result: ScenarioResult = {
     name: s.name,
@@ -259,6 +290,8 @@ async function runScenario(outDir: string, s: Scenario): Promise<ScenarioResult>
     judgementPids,
     alerts,
     updates,
+    alertOrder,
+    updateNotes,
     outcomeKind: String(outcome.kind ?? "none"),
     has7789,
     stopOutput,
@@ -273,6 +306,25 @@ async function runScenario(outDir: string, s: Scenario): Promise<ScenarioResult>
   if (judgementPids !== judgementSteps) problems.push(`${judgementPids} distinct judgement pids for ${judgementSteps} judgement steps`);
   if (alerts.length !== 1) problems.push(`${alerts.length} alert lines, expected 1`);
   else if (!alerts[0].includes(s.alertContains)) problems.push(`alert does not contain "${s.alertContains}"`);
+  if (s.name === "full") {
+    const fixtureProblem = /Practice: the test stopped at a step that did not finish\./;
+    const fixtureFix = /Practice: a small change will be made so that step finishes\./;
+    if (alertOrder.join(" > ") !== "problem > fix > alert") problems.push(`alert order ${alertOrder.join(" > ")}, expected problem > fix > alert`);
+    if (!fixtureProblem.test(updates[0] ?? "")) problems.push("the first update does not contain the diagnosis's phone_update text");
+    if (!fixtureFix.test(updates[1] ?? "")) problems.push("the second update does not contain the plan's phone_update text");
+    if (updates.some((u) => u.slice(u.indexOf("\t") + 1).includes("?"))) problems.push("an update contains a question mark");
+    const sent = (kind: string) => updateNotes.filter((l) => l.startsWith(`- Phone update (${kind}): sent: `)).length;
+    if (updateNotes.length !== 2 || sent("problem") !== 1 || sent("fix") !== 1) {
+      problems.push(`round log has ${updateNotes.length} update notes (${updateNotes.join(" | ")}), expected one "sent" note each for problem and fix`);
+    }
+  }
+  if (s.failUpdates) {
+    const unsent = (kind: string) => updateNotes.filter((l) => l.startsWith(`- Phone update (${kind}): not sent: `)).length;
+    if (updateNotes.length !== 2 || unsent("problem") !== 1 || unsent("fix") !== 1) {
+      problems.push(`round log has ${updateNotes.length} update notes (${updateNotes.join(" | ")}), expected one "not sent" note each for problem and fix`);
+    }
+    if (updates.length !== 0) problems.push(`${updates.length} update lines reached alerts.txt, expected none`);
+  }
   if (has7789) problems.push("a command line or the driver log contains 7789");
   if (s.stopWhileDiagnosing && !/driver stopped/.test(stopOutput ?? "")) problems.push(`stop printed: ${stopOutput ?? "nothing"}`);
   if (existsSync(join(dir, "driver.pid"))) problems.push("driver.pid was left behind");
@@ -287,7 +339,7 @@ function summary(results: ScenarioResult[], at: string): string {
     `Run at ${at}. Fake steps only (fake claude, runner and test-server control); alerts went to each scenario's alerts.txt, nothing was sent to a phone; the real server and the test server were not contacted.`,
     "Evidence for M63zs-AC1 (background start, shell gone), AC2 (stop and the ordered steps), AC3 (keep-awake), AC5 (a fresh process per judgement step).",
     "",
-    `Overall: ${results.every((r) => r.ok) ? "PASS, all four scenarios matched" : "FAIL"}`,
+    `Overall: ${results.every((r) => r.ok) ? "PASS, all five scenarios matched" : "FAIL"}`,
     "",
   ];
   for (const r of results) {
@@ -305,6 +357,9 @@ function summary(results: ScenarioResult[], at: string): string {
       ...r.alerts.map((a) => `  - ${a}`),
       `- Problem/fix update lines, not stop alerts (${r.updates.length}):`,
       ...r.updates.map((u) => `  - ${u}`),
+      `- Round-log phone update notes on the failed run (${r.updateNotes.length}):`,
+      ...r.updateNotes.map((n) => `  - ${n}`),
+      `- Order of lines in alerts.txt: ${r.alertOrder.join(" > ") || "none"}.`,
       `- outcome.json kind: ${r.outcomeKind} (expected ${s.expectedKind}).`,
       `- A command line in commands.log or driver.log contains 7789: ${r.has7789 ? "YES" : "no"}.`,
     );

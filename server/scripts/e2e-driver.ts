@@ -23,6 +23,7 @@
  *   --test-server-cmd ("bun run scripts/test-server.ts")  --alert-to-file <path> (append alerts to a file instead of the phone)
  *   --round <n>  --start-at build --milestone <id> --feature <name>  (or --feature <name> alone: start the runs at that feature)
  *   --real-url (http://127.0.0.1:7789; given to the runner for its read-only busy check)  --no-real-url (leave it out entirely)
+ *   --practice-fail-updates (practice/test only: problem and fix updates fail to send; stop alerts are unaffected)
  *   --repo-root <path>, --runner-limit-ms <n>, --session-limit-ms <n> (override the 3 h / per-step limits; for practice runs and tests),
  *   --stop-wait-ms <n> (how long `stop` waits; default 60000)
  *
@@ -557,6 +558,11 @@ async function run(argv: string[]): Promise<number> {
     log(`alert ${r.ok ? "sent" : "not sent"} via ${r.channel}: ${r.detail}`);
   };
   const sendUpdate = async (text: string) => {
+    if (argv.includes("--practice-fail-updates")) {
+      // Practice/test option only (M63zv-T3): makes every problem/fix update fail to send so the "not sent" path runs for real; stop alerts are unaffected.
+      log("update not sent via practice: --practice-fail-updates");
+      return { ok: false, detail: "the practice sender was told to fail" };
+    }
     const r = await sendAlert(text, alertTo ? { toFile: alertTo } : {});
     log(`update ${r.ok ? "sent" : "not sent"} via ${r.channel}: ${r.detail}`);
     return { ok: r.ok, detail: r.detail };

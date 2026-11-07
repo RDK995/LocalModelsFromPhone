@@ -1,0 +1,9 @@
+{
+  "delayMs": 500,
+  "runs": [
+    "fail"
+  ],
+  "diagnose": {
+    "fixProposed": false
+  }
+}

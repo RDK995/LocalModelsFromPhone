@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-/** M63zs-T5: the practice script runs the driver's own start/stop commands through four planted scenarios with fake steps. */
+/** M63zs-T5: the practice script runs the driver's own start/stop commands through five planted scenarios with fake steps. */
 
 const SERVER_DIR = resolve(import.meta.dir, "..");
 const OUT = mkdtempSync(join(tmpdir(), "e2e-driver-practice-test-"));
@@ -18,6 +18,9 @@ interface ScenarioResult {
   judgementSteps: number;
   judgementPids: number;
   alerts: string[];
+  updates: string[];
+  alertOrder: string[];
+  updateNotes: string[];
   outcomeKind: string;
   has7789: boolean;
   problems: string[];
@@ -32,7 +35,7 @@ afterAll(() => {
 });
 
 describe("driver practice script", () => {
-  it("runs the four scenarios to their expected outcomes and files the evidence", async () => {
+  it("runs the five scenarios to their expected outcomes and files the evidence", async () => {
     const p = Bun.spawn([process.execPath, "run", "scripts/e2e-driver-practice.ts", "--out-dir", OUT], {
       cwd: SERVER_DIR,
       stdout: "pipe",
@@ -43,7 +46,7 @@ describe("driver practice script", () => {
     if (exit !== 0) console.log(output);
     if (existsSync(join(OUT, "results.json"))) results = JSON.parse(readFileSync(join(OUT, "results.json"), "utf8")).scenarios;
     expect(exit).toBe(0);
-    expect(results.map((r) => r.name)).toEqual(["full", "no-fix", "failed-twice", "stop-command"]);
+    expect(results.map((r) => r.name)).toEqual(["full", "update-not-sent", "no-fix", "failed-twice", "stop-command"]);
   }, 180_000);
 
   it("ends each scenario the planned way with the planned order of steps", () => {
@@ -52,6 +55,8 @@ describe("driver practice script", () => {
     expect(by["full"].stepOrder).toEqual([
       "run:pass", "run:fail", "diagnose", "plan-fix", "build", "review", "restart", "run:pass", "run:pass", "run:pass", "end",
     ]);
+    expect(by["update-not-sent"].outcomeKind).toBe("end-condition");
+    expect(by["update-not-sent"].stepOrder).toEqual(by["full"].stepOrder);
     expect(by["no-fix"].outcomeKind).toBe("no-fix");
     expect(by["no-fix"].stepOrder).toEqual(["run:fail", "diagnose", "end"]);
     expect(by["failed-twice"].outcomeKind).toBe("failed-twice");
@@ -67,6 +72,30 @@ describe("driver practice script", () => {
     expect(by["no-fix"].alerts[0]).toContain("could not find a fix");
     expect(by["failed-twice"].alerts[0]).toContain("failed to finish twice");
     expect(by["stop-command"].alerts[0]).toContain("stopped the loop as you asked");
+  });
+
+  it("sends the problem update, then the fix update, then the end alert in the full scenario, and notes both as sent in the round log", () => {
+    const full = results.find((r) => r.name === "full")!;
+    expect(full.alertOrder).toEqual(["problem", "fix", "alert"]);
+    expect(full.updates.length).toBe(2);
+    expect(full.updates[0]).toContain("Practice: the test stopped at a step that did not finish.");
+    expect(full.updates[1]).toContain("Practice: a small change will be made so that step finishes.");
+    for (const u of full.updates) expect(u.slice(u.indexOf("\t") + 1)).not.toContain("?");
+    expect(full.updateNotes.filter((l) => l.startsWith("- Phone update (problem): sent: ")).length).toBe(1);
+    expect(full.updateNotes.filter((l) => l.startsWith("- Phone update (fix): sent: ")).length).toBe(1);
+    expect(full.updateNotes.length).toBe(2);
+    expect(readFileSync(join(OUT, "full", "round-log.md"), "utf8")).toContain("- Phone update (problem): sent: Practice: the test stopped");
+  });
+
+  it("notes both updates as not sent when the sender fails, and the loop still carries on to its end", () => {
+    const r = results.find((x) => x.name === "update-not-sent")!;
+    expect(r.updates).toEqual([]);
+    expect(r.alertOrder).toEqual(["alert"]);
+    expect(r.updateNotes.filter((l) => l.startsWith("- Phone update (problem): not sent: ")).length).toBe(1);
+    expect(r.updateNotes.filter((l) => l.startsWith("- Phone update (fix): not sent: ")).length).toBe(1);
+    expect(r.updateNotes.length).toBe(2);
+    expect(r.outcomeKind).toBe("end-condition");
+    expect(r.alerts[0]).toContain("all three tests passed");
   });
 
   it("started the driver in the background, kept the Mac awake, used a fresh process per judgement step, and never named 7789", () => {
@@ -95,6 +124,6 @@ describe("driver practice script", () => {
       }
     }
     const summary = readFileSync(join(OUT, "summary.md"), "utf8");
-    for (const n of ["full", "no-fix", "failed-twice", "stop-command"]) expect(summary).toContain(n);
+    for (const n of ["full", "update-not-sent", "no-fix", "failed-twice", "stop-command"]) expect(summary).toContain(n);
   });
 });

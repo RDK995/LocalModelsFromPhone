@@ -1,0 +1,12 @@
+2026-11-07T13:27:32.102Z caffeinate pid 36921
+2026-11-07T13:27:32.696Z step run attempt 1: finished
+2026-11-07T13:27:33.307Z step run attempt 1: finished
+2026-11-07T13:27:33.902Z update not sent via practice: --practice-fail-updates
+2026-11-07T13:27:33.902Z problem update not sent: the practice sender was told to fail
+2026-11-07T13:27:34.494Z update not sent via practice: --practice-fail-updates
+2026-11-07T13:27:34.494Z fix update not sent: the practice sender was told to fail
+2026-11-07T13:27:36.349Z step run attempt 1: finished
+2026-11-07T13:27:36.966Z step run attempt 1: finished
+2026-11-07T13:27:37.588Z step run attempt 1: finished
+2026-11-07T13:27:37.592Z alert sent via file: /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M63zv/practice/update-not-sent/alerts.txt
+2026-11-07T13:27:37.593Z loop ended: end-condition: all features passed one after another

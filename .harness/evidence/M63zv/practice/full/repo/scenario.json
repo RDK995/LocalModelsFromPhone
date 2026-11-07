@@ -1,0 +1,11 @@
+{
+  "delayMs": 500,
+  "milestone": "P1",
+  "runs": [
+    "pass",
+    "fail",
+    "pass",
+    "pass",
+    "pass"
+  ]
+}
