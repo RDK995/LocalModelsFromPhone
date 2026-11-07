@@ -1,0 +1,26 @@
+M63zr review cycle 1 - reviewer re-run, 2026-11-07, HEAD d3c6d29c (diff 8eb3a5f8..HEAD)
+
+$ cd server && bun test src/jobs/stepDefinitions.test.ts src/jobs/scenarios.test.ts src/http/jobsRedGate.test.ts
+  124 pass, 0 fail, 483 expect() calls, 3 files [63.46s]; exit 0
+
+$ cd server && bun test src/http/jobsStepFileChecks.test.ts src/http/jobsStepTraps.test.ts src/http/jobsRedGatePython.test.ts
+  37 pass, 0 fail, 269 expect() calls, 3 files [128.76s]; exit 0
+
+Total focused: 161 pass, 0 fail across 6 files (matches the worker's 161).
+
+$ cd server && bun run typecheck   (tsc --noEmit)
+  no output; exit 0
+
+$ git diff -U0 8eb3a5f8 HEAD -- '*.test.ts' | grep '^-' | grep -v '^---' | wc -l
+  0   (test files: jobsRedGate.test.ts +49, stepDefinitions.test.ts +51, 0 deletions)
+
+Edge-case probe (bun -e calling unmatchedNewSteps, typescript, no files written):
+  A  "I see {} a/b {}"            vs "I see x a/b y a z"         -> unmatched, literalSlash (see O1)
+  B  "I read \"src\/main.tsx\""   vs 'I read "src/main.tsx"'     -> unmatched, literalSlash (see O2)
+  C  "I read {string} now/later"  vs 'I read "src/main.tsx" now' -> matched (real or, literal reading does not fit)
+  D  "I read {string} now"        vs same line                   -> matched
+  E  "I open a/b" + "other (x)"   vs "I open a/b"                -> matched (paren expression still matches all, as today)
+  F  regex literal + "I open a/b" vs "I open a/b"                -> matched (regex literal sets wildcardAll, as today)
+  G  "I open a/b {x" (odd braces) vs "I open a/b {x"             -> matched (treated as today)
+
+Full suite not run (owner's standing rule). 127.0.0.1:7789 not contacted.

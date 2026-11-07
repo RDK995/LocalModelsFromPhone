@@ -2859,7 +2859,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_TASK_MID; diff d5dcac34..d
 
 ## M63zr — A TypeScript step expression that copies a slash from the feature line is caught by the early step-matching check, which tells the model a slash means "or" and how to write it instead
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2871,12 +2871,16 @@ Owns: FR140. Traces to: FR140, AC138, FR130, FR131, FR137, M51za.
 
 C16
 
+### As-Built
+
+.harness/as-built/M63zr.md: RECORDED, C16 observed (stepDefinitions.ts, jobs.ts and their tests), edges inside C16 only, 0 claim mismatches.
+
 ### Acceptance Criteria
 
-- [ ] **M63zr-AC1**: Unit tests of unmatchedNewSteps show: a new TypeScript feature step `When I read the files index.html, vite.config.ts, and "src/main.tsx"` with the written definition `When("I read the files index.html, vite.config.ts, and \"src/main.tsx\"", ...)` comes back unmatched; the same step with a `{string}` definition comes back matched (AC138, FR140 (1)).
-- [ ] **M63zr-AC2**: Unit tests show a real "or" expression whose literal reading fits no new line (for example `I have a cucumber/cuke` against `I have a cuke`) still counts as matched, and an expression holding `(` or `\` is treated as today (AC138, FR140 (1), (3)).
-- [ ] **M63zr-AC3**: A test through the job's step-definition loop with a stubbed model shows the step-matching message for the literal-slash case carries FR140 (2)'s sentence, and a message for an unmatched step without a slash does not (AC138, FR140 (2)).
-- [ ] **M63zr-AC4**: No existing test's assertions changed (git diff of existing test files shows no changed expect lines); server typecheck and the milestone's focused tests pass with counts recorded (AC138, FR137 as amended).
+- [x] **M63zr-AC1**: Unit tests of unmatchedNewSteps show: a new TypeScript feature step `When I read the files index.html, vite.config.ts, and "src/main.tsx"` with the written definition `When("I read the files index.html, vite.config.ts, and \"src/main.tsx\"", ...)` comes back unmatched; the same step with a `{string}` definition comes back matched (AC138, FR140 (1)).
+- [x] **M63zr-AC2**: Unit tests show a real "or" expression whose literal reading fits no new line (for example `I have a cucumber/cuke` against `I have a cuke`) still counts as matched, and an expression holding `(` or `\` is treated as today (AC138, FR140 (1), (3)).
+- [x] **M63zr-AC3**: A test through the job's step-definition loop with a stubbed model shows the step-matching message for the literal-slash case carries FR140 (2)'s sentence, and a message for an unmatched step without a slash does not (AC138, FR140 (2)).
+- [x] **M63zr-AC4**: No existing test's assertions changed (git diff of existing test files shows no changed expect lines); server typecheck and the milestone's focused tests pass with counts recorded (AC138, FR137 as amended).
 
 ### Baseline
 
@@ -2886,11 +2890,24 @@ C16
 
 Phase 1 (implementation), 2026-11-07, run by the FR141 driver's build session. /harness:implement was not installed in that session, so the session followed the pattern of M63zu/M63zv itself (baseline, task packet, red-green, focused tests, REVIEW); one task, T1 (.harness/tasks/M63zr-T1.md), done in the session (no worker sub-session). unmatchedNewSteps reads a slash-only TypeScript expression's `/` literally per line and lists such lines in `literalSlash`; jobs.ts adds LITERAL_SLASH_HINT (FR140 (2)'s sentence) to the "Unmatched feature steps" message when that list is non-empty. Red: 7 new unit tests failed before the fix; the AC3 literal-slash job test failed with the message line removed. Green: focused 6 files 161 pass 0 fail; typecheck exit 0; 0 removed lines in test files. Detail: .harness/evidence/M63zr/implementation.md.
 
+### Validation
+
+Reviewer re-ran (cycle 1): `cd server && bun test src/jobs/stepDefinitions.test.ts src/jobs/scenarios.test.ts src/http/jobsRedGate.test.ts` 124 pass 0 fail (exit 0); `bun test src/http/jobsStepFileChecks.test.ts src/http/jobsStepTraps.test.ts src/http/jobsRedGatePython.test.ts` 37 pass 0 fail (exit 0); `bun run typecheck` exit 0. Log: .harness/evidence/M63zr-review.log. Full suite not run (owner 2026-10-18).
+
+### Review
+
+Cycle 1: PASS (tier Top, model opus; T1 accepted at Strong/opus; diff 8eb3a5f8..d3c6d29c). AC1-AC4 PASS; findings 0 blocker / 0 important / 2 optional (.harness/reviews/M63zr-cycle1.md). O1: an expression with an open `{}` on both sides of the slash can be reported for a line Cucumber would match; this is FR140 (1)'s rule as written. O2: FR140 (2)'s sentence says write the slash as `\/`, which inside a TypeScript string literal is still a plain slash at run time (needs `\\/` in source); a model following it literally would be sent back again. Neither corrected (both are the requirement's own wording/rule).
+
+### Review Cycles
+
+1
+
 ### Follow-ups
 
 - Planned 2026-11-07 from Run 3's diagnosis under FR137's standing OK (requirements FR140/AC138). 4 criteria; shape OK (AC3 through the job's step-definition loop). One outcome, not split.
 - Built by the FR141 driver (M63zs, started in M63zt), not by a hand-run session. Next after DONE (routine (5)): no runner running; test server stopped; move-aside --project e2e-front-end-screen (Run 3's leftovers: feature 79478229, job f80c1dc1); test server started on HEAD; re-run feature (a) live as Run 4 (Round 3), planned as its own proof-only milestone as M63zq was.
 - Owner 2026-11-07: the loop must be fully automatic (FR141); this milestone waits for the driver (M63zs, M63zt) and is its first job.
+- Review cycle 1 O2: if Run 4 shows a model following FR140 (2)'s `\/` advice and being sent back, amend FR140 (2)'s wording (requirements round, not this milestone).
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

@@ -50327,44 +50327,51 @@
         "FR140"
       ],
       "traces": "FR140, AC138, FR130, FR131, FR137, M51za",
-      "status": "REVIEW",
-      "review_cycles": 0,
+      "status": "DONE",
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "8eb3a5f82d4589e691615738f732daac77141f8d on m63zr-slash-step-check",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zr.md",
+        "result": "RECORDED: C16 observed, edges inside C16 only; 0 claim mismatches"
+      },
       "criteria": [
         {
           "id": "M63zr-AC1",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/jobs/stepDefinitions.test.ts describe \"unmatchedNewSteps literal slash (M63zr, FR140)\" M63zr-AC1 tests",
-            ".harness/evidence/M63zr/implementation.md (36 pass 0 fail)"
+            ".harness/evidence/M63zr/implementation.md (36 pass 0 fail)",
+            ".harness/reviews/M63zr-cycle1.md"
           ],
           "text": "Unit tests of unmatchedNewSteps show: a new TypeScript feature step `When I read the files index.html, vite.config.ts, and \"src/main.tsx\"` with the written definition `When(\"I read the files index.html, vite.config.ts, and \\\"src/main.tsx\\\"\", ...)` comes back unmatched; the same step with a `{string}` definition comes back matched (AC138, FR140 (1))."
         },
         {
           "id": "M63zr-AC2",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/jobs/stepDefinitions.test.ts M63zr-AC2 tests (cucumber/cuke matched; ( and \\ as today; Python unchanged)",
-            ".harness/evidence/M63zr/implementation.md"
+            ".harness/evidence/M63zr/implementation.md",
+            ".harness/reviews/M63zr-cycle1.md"
           ],
           "text": "Unit tests show a real \"or\" expression whose literal reading fits no new line (for example `I have a cucumber/cuke` against `I have a cuke`) still counts as matched, and an expression holding `(` or `\\` is treated as today (AC138, FR140 (1), (3))."
         },
         {
           "id": "M63zr-AC3",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsRedGate.test.ts M63zr-AC3 tests (literal-slash message carries LITERAL_SLASH_HINT; no-slash message does not)",
-            ".harness/evidence/M63zr/implementation.md (red with the message line removed; green 3 pass)"
+            ".harness/evidence/M63zr/implementation.md (red with the message line removed; green 3 pass)",
+            ".harness/reviews/M63zr-cycle1.md"
           ],
           "text": "A test through the job's step-definition loop with a stubbed model shows the step-matching message for the literal-slash case carries FR140 (2)'s sentence, and a message for an unmatched step without a slash does not (AC138, FR140 (2))."
         },
         {
           "id": "M63zr-AC4",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            ".harness/evidence/M63zr/implementation.md (0 removed lines in test files; focused 161 pass 0 fail across 6 files; typecheck exit 0)"
+            ".harness/evidence/M63zr/implementation.md (0 removed lines in test files; focused 161 pass 0 fail across 6 files; typecheck exit 0)",
+            ".harness/reviews/M63zr-cycle1.md"
           ],
           "text": "No existing test's assertions changed (git diff of existing test files shows no changed expect lines); server typecheck and the milestone's focused tests pass with counts recorded (AC138, FR137 as amended)."
         }
@@ -50392,10 +50399,50 @@
           "status": "ACCEPTED"
         }
       ],
-      "reviews": [],
-      "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "8eb3a5f82d4589e691615738f732daac77141f8d..d3c6d29c",
+          "artifact": ".harness/reviews/M63zr-cycle1.md",
+          "validation_log": ".harness/evidence/M63zr-review.log",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 2
+          },
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "HIGHEST_TASK_STRONG",
+          "note": "AC1-AC4 PASS. Reviewer re-ran focused tests 124+37=161 pass 0 fail (exit 0) and server typecheck exit 0. O1, O2 OPTIONAL, not corrected (O1 is FR140 (1)'s own rule; O2 is FR140 (2)'s fixed wording)."
+        }
+      ],
+      "findings": [
+        {
+          "id": "O1",
+          "severity": "OPTIONAL",
+          "status": "OPEN",
+          "summary": "An expression with an open {} parameter on both sides of the slash can be reported for a line Cucumber would match (e.g. `I see {} a/b {}` vs `I see x a/b y a z`); this follows FR140 (1) as written."
+        },
+        {
+          "id": "O2",
+          "severity": "OPTIONAL",
+          "status": "OPEN",
+          "summary": "FR140 (2)'s sentence says to write the slash as \\/; inside a TypeScript string literal that is still a plain slash at run time, so a model that follows it literally is sent back again and loses an attempt (needs \\\\/ in source). Check itself is correct; wording only."
+        }
+      ],
+      "validation": [
+        {
+          "command": "cd server && bun test (6 focused files, 2 groups) ; bun run typecheck",
+          "result": "161 pass 0 fail; typecheck exit 0",
+          "log": ".harness/evidence/M63zr-review.log",
+          "by": "reviewer cycle 1"
+        }
+      ],
+      "follow_ups": [
+        "O2 (review cycle 1): FR140 (2)'s sentence 'write the slash as \\/' may mislead inside a TS string literal (needs \\\\/); consider a requirements amendment if Run 4 shows a model following it and being sent back."
+      ],
       "complexity_signals": [],
       "ordering_decision": "M63zq (Run 3 failed) -> owner 2026-11-07 wants a fully automated loop (FR141) -> M63zs (build driver, practice run) -> M63zt (start driver) -> M63zr (FR140, built by the driver) -> Run 4 and later rounds by the driver -> M64.",
       "plan": null,
