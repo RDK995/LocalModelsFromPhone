@@ -421,7 +421,7 @@ export function unmatchedNewSteps(
   worktree: string,
   preJob: ReadonlySet<string>,
   writtenTexts: readonly string[]
-): { unmatched: string[]; compared: string[]; literalSlash: string[] } {
+): { unmatched: string[]; compared: string[]; literalSlash: string[]; droppedQuotes: string[] } {
   const defs: LibraryEntry[] = [];
   let wildcardAll = false;
   for (const text of writtenTexts) {
@@ -431,9 +431,10 @@ export function unmatchedNewSteps(
     if (raw > found.length || (language === "python" && /use_step_matcher/.test(text))) wildcardAll = true;
   }
   const compared = defs.map((d) => (language === "python" ? `@${d.keyword}: ${d.pattern}` : `${d.keyword.charAt(0).toUpperCase()}${d.keyword.slice(1)}: ${d.pattern}`));
-  if (wildcardAll) return { unmatched: [], compared, literalSlash: [] };
+  if (wildcardAll) return { unmatched: [], compared, literalSlash: [], droppedQuotes: [] };
   const unmatched: string[] = [];
   const literalSlash: string[] = [];
+  const droppedQuotes: string[] = [];
   for (const m of markedSteps(job, language, worktree, preJob)) {
     if (m.defined) continue;
     // An outline placeholder is only replaced by an example value when the scenario runs.
@@ -461,8 +462,19 @@ export function unmatchedNewSteps(
     const reported = effective ? `${m.step.keyword} ${m.step.text} (a ${effective} step)` : m.line;
     unmatched.push(reported);
     if (slashCopied) literalSlash.push(reported);
+    // M63zzc (FR149 (3)): the line fits a written (modelled) expression once its double quotes are removed: the quotes were dropped.
+    if (m.step.text.includes('"')) {
+      const bare = m.step.text.replace(/"/g, "");
+      const dropped = defs.some(
+        (d) =>
+          (kind === undefined || d.keyword === kind || d.keyword === "step" || d.keyword === "any") &&
+          !patternUnmodelled(d.pattern, language) &&
+          patternRegex(d.pattern).test(bare)
+      );
+      if (dropped) droppedQuotes.push(reported);
+    }
   }
-  return { unmatched, compared, literalSlash };
+  return { unmatched, compared, literalSlash, droppedQuotes };
 }
 
 /**
@@ -503,6 +515,91 @@ export function writtenSlashOnly(texts: readonly string[], language: Language): 
 /** M63zr (FR140 (2)): added to the "Unmatched feature steps" message when a line is unmatched because a slash was copied literally. */
 export const LITERAL_SLASH_HINT =
   "In a step expression / means 'or' and ( ) mark optional text. For quoted text such as \"src/main.tsx\", write {string} and take it as a string parameter, or write the slash as \\/.";
+
+/** M63zzc (FR149 (1)): the request rule for a double-quoted value in a feature step. */
+export const QUOTED_VALUE_HINT =
+  'Each double-quoted value in a feature step, such as "@vitejs/plugin-react" or "/src/main.tsx", must be written as {string} in the expression, with one string parameter per {string}. Never copy the quotes or the quoted text into the expression, and never remove them.';
+
+const QUOTED_VALUE_EXAMPLE_TS =
+  'TypeScript: for `Then index.html references "/src/main.tsx"`: `Then("index.html references {string}", (src: string) => ...)`';
+const QUOTED_VALUE_EXAMPLE_PY =
+  'Python (behave form): for `Then index.html references "/src/main.tsx"`: `@then(\'index.html references "{src}"\')` with `def step_impl(context, src: str)`.';
+
+function quotedValueRule(language: Language): string {
+  return `${QUOTED_VALUE_HINT}\n${language === "python" ? QUOTED_VALUE_EXAMPLE_PY : QUOTED_VALUE_EXAMPLE_TS}`;
+}
+
+/** M63zzc (FR149 (3)): added to the "Unmatched feature steps" message when a line fits once its quotes are removed. */
+export const DROPPED_QUOTES_HINT = "Your expression dropped the quotes; write {string} for each quoted value.";
+
+/** M63zzc (FR149 (3)): the whole step-matching feedback, as jobs.ts sends it back to the model. */
+export function unmatchedStepsReason(match: { unmatched: string[]; compared: string[]; literalSlash: string[]; droppedQuotes: string[] }): string {
+  return (
+    "Your step definitions were not run: these new feature steps are matched by none of the step definitions you wrote. " +
+    "A step is matched only when its feature text fits the definition's expression exactly (quotes included; under Python also the same keyword, or @step).\n" +
+    `Unmatched feature steps:\n${match.unmatched.map((u) => `- ${u}`).join("\n")}\n` +
+    `Step expressions they were compared against:\n${match.compared.length > 0 ? match.compared.map((c) => `- ${c}`).join("\n") : "- (none)"}\n` +
+    (match.literalSlash.length > 0 ? `${LITERAL_SLASH_HINT}\n` : "") +
+    (match.droppedQuotes.length > 0 ? `${DROPPED_QUOTES_HINT}\n` : "") +
+    "Write an expression that matches each unmatched feature line exactly. The feature cannot change."
+  );
+}
+
+const CHECK_FILE_EXT = "(?:tsx?|jsx?|mjs|cjs|py)";
+
+/** M63zzc (FR149 (2)): every (file, line) a lint/typecheck output names: path:line:col, path(line,col), and eslint's stylish blocks. */
+function namedLines(output: string): Array<{ file: string; line: number }> {
+  const found: Array<{ file: string; line: number }> = [];
+  let header: string | null = null;
+  for (const raw of output.split("\n")) {
+    const stylish = header ? raw.match(/^\s+(\d+):\d+\s/) : null;
+    if (stylish && /^\s/.test(raw)) {
+      found.push({ file: header!, line: Number(stylish[1]) });
+      continue;
+    }
+    const head = raw.match(new RegExp(`^(\\S.*\\.${CHECK_FILE_EXT})\\s*$`));
+    header = head ? head[1] : /^\s*$/.test(raw) ? header : /^\s/.test(raw) ? header : null;
+    for (const m of raw.matchAll(new RegExp(`([^\\s:()'"]+\\.${CHECK_FILE_EXT}):(\\d+)(?::\\d+)?`, "g"))) found.push({ file: m[1], line: Number(m[2]) });
+    for (const m of raw.matchAll(new RegExp(`([^\\s()'"]+\\.${CHECK_FILE_EXT})\\((\\d+),\\d+\\)`, "g"))) found.push({ file: m[1], line: Number(m[2]) });
+  }
+  return found;
+}
+
+/**
+ * M63zzc (FR149 (2)): the quoted-value hint (rule and example) when a lint/typecheck output names a line of a written step file
+ * that is a step-definition call whose sentence holds a double-quoted value taken from an approved step; otherwise null.
+ */
+export function quotedValueCheckHint(
+  output: string,
+  files: ReadonlyArray<{ path: string; text: string }>,
+  approvedStepTexts: readonly string[],
+  language: Language
+): string | null {
+  const callLine = language === "python" ? /^[ \t]*@(?:given|when|then|step)\b/ : /\b(?:Given|When|Then|defineStep)\s*\(/;
+  const approvedQuoted = new Set(approvedStepTexts.flatMap((t) => (t.match(/"[^"]+"/g) ?? [])));
+  if (approvedQuoted.size === 0) return null;
+  for (const { file, line } of namedLines(output)) {
+    const f = files.find((x) => file.endsWith(x.path) || x.path.endsWith(file));
+    const text = f?.text.split("\n")[line - 1];
+    if (text === undefined || !callLine.test(text)) continue;
+    const sentence = text.replace(/\\"/g, '"');
+    // Substring test: unescaped quotes inside the string literal break any pairing of the quote marks.
+    if ([...approvedQuoted].some((q) => sentence.includes(q))) return quotedValueRule(language);
+  }
+  return null;
+}
+
+/** M63zzc (FR149 (2)): the feedback for a failed lint/typecheck, as jobs.ts sends it back to the model (hint before the raw output). */
+export function stepFileChecksReason(
+  check: string,
+  output: string,
+  files: ReadonlyArray<{ path: string; text: string }>,
+  approvedStepTexts: readonly string[],
+  language: Language
+): string {
+  const hint = quotedValueCheckHint(output, files, approvedStepTexts, language);
+  return `The step definitions failed the project's ${check} after the automatic fixes.\n${hint ? `${hint}\n` : ""}${output}`;
+}
 
 const NOT_WRITTEN_YET =
   "The code these new steps exercise does not exist yet, or does not yet have the new behaviour: it is written later, " +
@@ -662,6 +759,8 @@ export function stepDefinitionsRequest(
     `Language: ${language}\n\nThe approved feature (${featurePath}):\n${job.approved_scenarios?.feature ?? ""}`,
     `The approved steps, each marked new (needs a definition) or already defined in the project's step library:\n${marked.join("\n") || "(none)"}`,
   ];
+  // M63zzc (FR149 (1)): the same on every attempt (it depends only on the approved steps), so the first user message never changes.
+  if ((job.approved_scenarios?.plain_text.steps ?? []).some((s) => /"[^"]*"/.test(s.text))) parts.push(quotedValueRule(language));
   if (patternFile) {
     const text = readFileSync(join(worktree, patternFile), "utf8");
     const imports = text.split("\n").filter((l) => /^(import|from)\s/.test(l));

@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
-import { GIVEN_NO_SOURCE_FILES, PYTHON_COMMAND_EXAMPLE, TYPESCRIPT_COMMAND_EXAMPLE, frozenStepFileChanges, removeLibraryRedefinitions, removeUnusedPythonImports, stepIsDefined, stepIsDefinedAs, snapshotStepFiles, stepDefinitionsRequest, unmatchedNewSteps, validateStepFiles, writtenSlashOnly } from "./stepDefinitions";
+import { DROPPED_QUOTES_HINT, GIVEN_NO_SOURCE_FILES, QUOTED_VALUE_HINT, quotedValueCheckHint, stepFileChecksReason, unmatchedStepsReason, PYTHON_COMMAND_EXAMPLE, TYPESCRIPT_COMMAND_EXAMPLE, frozenStepFileChanges, removeLibraryRedefinitions, removeUnusedPythonImports, stepIsDefined, stepIsDefinedAs, snapshotStepFiles, stepDefinitionsRequest, unmatchedNewSteps, validateStepFiles, writtenSlashOnly } from "./stepDefinitions";
 import { findStepTraps } from "./stepTraps";
 import { extractStepPatterns } from "./scenarios";
 
@@ -444,5 +444,81 @@ describe("writtenSlashOnly (M63zz, FR146)", () => {
     expect(writtenSlashOnly([`Then("a {string} x", (s: string) => {});\n`], "typescript")).toBe(false);
     expect(writtenSlashOnly([`Then("a/b (x)", () => {});\n`], "typescript")).toBe(false);
     expect(writtenSlashOnly([`@then("a/b x")\ndef f(context):\n    pass\n`], "python")).toBe(false);
+  });
+});
+
+describe("quoted step values written as {string} (M63zzc, FR149)", () => {
+  const jobWith = (steps: Array<{ keyword: string; text: string; kind?: string }>) =>
+    ({ approved_scenarios: { feature: "Feature: F\n", plain_text: { steps: steps.map((s) => ({ ...s, new: true })) } } }) as any;
+  const first = (job: any, language: "typescript" | "python", previous: string | null = null) =>
+    stepDefinitionsRequest(job, language, "/nonexistent", "features/f.feature", previous, { model: "m", numCtx: 1 }, new Set(), previous === null ? null : "reply").messages[1].content;
+  const quoted = jobWith([{ keyword: "Then", text: 'index.html references "/src/main.tsx"', kind: "then" }]);
+  const plain = jobWith([{ keyword: "Then", text: "the build succeeds", kind: "then" }]);
+
+  it("M63zzc-AC1: the first user message holds the rule and the TypeScript example when an approved step has a quoted value", () => {
+    const text = first(quoted, "typescript");
+    expect(text).toContain(QUOTED_VALUE_HINT);
+    expect(text).toContain('`Then("index.html references {string}", (src: string) => ...)`');
+    expect(first(quoted, "typescript", "some failure")).toBe(text);
+  });
+  it("M63zzc-AC1: the Python request holds the rule and the behave example", () => {
+    const text = first(quoted, "python");
+    expect(text).toContain(QUOTED_VALUE_HINT);
+    expect(text).toContain(`@then('index.html references "{src}"')`);
+    expect(text).toContain("def step_impl(context, src: str)");
+  });
+  it("M63zzc-AC1: no rule when no approved step holds a double-quoted value", () => {
+    expect(first(plain, "typescript")).not.toContain(QUOTED_VALUE_HINT);
+    expect(first(plain, "python")).not.toContain(QUOTED_VALUE_HINT);
+  });
+
+  const approved = ['index.html references "/src/main.tsx"'];
+  const tsFile = { path: "features/steps/a.steps.ts", text: 'import { Then } from "@cucumber/cucumber";\n\nThen("index.html references "/src/main.tsx"", () => {});\nThen("other {string}", (s: string) => {});\n' };
+  it("M63zzc-AC2: a tsc / path:line:col / stylish output naming the quoted call line yields the hint before the raw output", () => {
+    for (const out of [
+      "features/steps/a.steps.ts(3,6): error TS1005: ',' expected.",
+      "/work/tree/features/steps/a.steps.ts:3:6 - error",
+      "/work/tree/features/steps/a.steps.ts\n  3:6  error  Parsing error: Unexpected token  \n\n1 problem",
+    ]) {
+      const reason = stepFileChecksReason("typecheck", out, [tsFile], approved, "typescript");
+      expect(reason).toBe(`The step definitions failed the project's typecheck after the automatic fixes.\n${quotedValueCheckHint(out, [tsFile], approved, "typescript")}\n${out}`);
+      expect(reason).toContain(QUOTED_VALUE_HINT);
+      expect(reason.indexOf(QUOTED_VALUE_HINT)).toBeLessThan(reason.indexOf(out));
+    }
+  });
+  it("M63zzc-AC2: another line, or a quoted value not from an approved step, yields no hint and the plain text", () => {
+    const other = "features/steps/a.steps.ts(4,1): error TS2345";
+    expect(quotedValueCheckHint(other, [tsFile], approved, "typescript")).toBeNull();
+    expect(stepFileChecksReason("lint", other, [tsFile], approved, "typescript")).toBe(`The step definitions failed the project's lint after the automatic fixes.\n${other}`);
+    expect(quotedValueCheckHint("features/steps/a.steps.ts(3,6): error", [tsFile], ['the title is "Hello"'], "typescript")).toBeNull();
+  });
+  it("M63zzc-AC2: Python names a decorator line", () => {
+    const py = { path: "features/steps/a_steps.py", text: 'from behave import then\n\n\n@then(\'index.html references "/src/main.tsx"\')\ndef f(context): pass\n' };
+    const out = "features/steps/a_steps.py:4:1: E999 error";
+    const hint = quotedValueCheckHint(out, [py], approved, "python");
+    expect(hint).toContain(QUOTED_VALUE_HINT);
+    expect(hint).toContain("@then('index.html references \"{src}\"')");
+    expect(quotedValueCheckHint("features/steps/a_steps.py:5:1: E999", [py], approved, "python")).toBeNull();
+  });
+
+  const check = (steps: Array<{ keyword: string; text: string; kind?: string }>, language: "typescript" | "python", texts: string[]) =>
+    unmatchedNewSteps(jobWith(steps), language, "/nonexistent", new Set(), texts);
+  it("M63zzc-AC3: TypeScript - a line that fits once its quotes are removed is in droppedQuotes and the message holds the hint", () => {
+    const r = check([{ keyword: "Then", text: 'the title is "Hello World"' }], "typescript", ['Then("the title is Hello World", () => {});\n']);
+    expect(r.unmatched).toEqual(['Then the title is "Hello World"']);
+    expect(r.droppedQuotes).toEqual(['Then the title is "Hello World"']);
+    expect(unmatchedStepsReason(r)).toContain(DROPPED_QUOTES_HINT);
+  });
+  it("M63zzc-AC3: TypeScript - a line unmatched for another reason is not, and the message lacks the hint", () => {
+    const r = check([{ keyword: "Then", text: 'the title is "Hello World"' }], "typescript", ['Then("the heading is Hello World", () => {});\n']);
+    expect(r.unmatched).toHaveLength(1);
+    expect(r.droppedQuotes).toEqual([]);
+    expect(unmatchedStepsReason(r)).not.toContain(DROPPED_QUOTES_HINT);
+  });
+  it("M63zzc-AC3: Python - dropped quotes are found by keyword", () => {
+    const steps = [{ keyword: "Then", text: 'the title is "Hello World"', kind: "then" }];
+    const r = check(steps, "python", ['@then("the title is Hello World")\ndef f(c): pass\n']);
+    expect(r.droppedQuotes).toEqual(['Then the title is "Hello World"']);
+    expect(check(steps, "python", ['@then("the heading is Hello World")\ndef f(c): pass\n']).droppedQuotes).toEqual([]);
   });
 });

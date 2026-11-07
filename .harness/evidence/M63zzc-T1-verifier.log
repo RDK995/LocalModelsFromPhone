@@ -1,0 +1,10 @@
+commit: c7b444d962e0bd74a77ae1fbc334e6cebb939f52
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/stepDefinitions.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 56 pass
+ 0 fail
+ 153 expect() calls
+Ran 56 tests across 1 file. [29.00ms]
+$ tsc --noEmit
+exit: 0

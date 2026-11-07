@@ -25,7 +25,7 @@ import { lintThenAssertionsPy } from "./redGatePython";
 import { collectImportedFiles, readPreJobStepFiles } from "./stepReview";
 import { tidyAndCheckStepFiles } from "./stepFileChecks";
 import { isLibraryStepRequest, validateLibraryStepRequest, type LibraryStepRequestInput } from "./libraryStepReplacement";
-import { checkFiles, formatFailures, frozenStepFileChanges, hashChecks, readStepLibraryDefinitions, readStepLibraryFiles, removeStepFilesExcept, snapshotStepFiles, stepDefinitionsRequest, stepFilesOnDisk, unmatchedNewSteps, LITERAL_SLASH_HINT, validateStepFiles, writtenSlashOnly, type StepFile } from "./stepDefinitions";
+import { checkFiles, formatFailures, frozenStepFileChanges, hashChecks, readStepLibraryDefinitions, readStepLibraryFiles, removeStepFilesExcept, snapshotStepFiles, stepDefinitionsRequest, stepFilesOnDisk, unmatchedNewSteps, unmatchedStepsReason, LITERAL_SLASH_HINT, stepFileChecksReason, validateStepFiles, writtenSlashOnly, type StepFile } from "./stepDefinitions";
 import { readFeatureTexts, stepParameterProblems, stepParameterReason } from "./stepParameters";
 import { findStepTraps, stepTrapReason } from "./stepTraps";
 import { runFailFirst } from "./taskFailFirst";
@@ -1903,7 +1903,14 @@ export class JobService {
           at = now();
           if (!tidy.ok) {
             const firstLine = tidy.output.split("\n")[0];
-            previous = `The step definitions failed the project's ${tidy.check} after the automatic fixes.\n${tidy.output}`;
+            // M63zzc (FR149 (2)): a quoted-value hint goes before the raw output when the named line is such a step call.
+            previous = stepFileChecksReason(
+              tidy.check,
+              tidy.output,
+              written.map((p) => ({ path: p, text: readFileSync(join(worktree, p), "utf8") })),
+              (job.approved_scenarios?.plain_text.steps ?? []).map((s) => s.text),
+              language
+            );
             lastFailure = { failing_check: "step_file_checks", name: tidy.check };
             stepsTried.push(`attempt ${attempt}: ${tidy.check} failed - ${firstLine}`);
             job.events.push({ at, kind: "step_file_checks", detail: `attempt ${attempt}: failed (${tidy.check})\n${tidy.output}` });
@@ -1947,13 +1954,7 @@ export class JobService {
                     libraryFiles: [...libraryAtStart].map(([path, text]) => ({ path, text })),
                   });
             if (match.unmatched.length > 0) {
-              previous =
-                "Your step definitions were not run: these new feature steps are matched by none of the step definitions you wrote. " +
-                "A step is matched only when its feature text fits the definition's expression exactly (quotes included; under Python also the same keyword, or @step).\n" +
-                `Unmatched feature steps:\n${match.unmatched.map((u) => `- ${u}`).join("\n")}\n` +
-                `Step expressions they were compared against:\n${match.compared.length > 0 ? match.compared.map((c) => `- ${c}`).join("\n") : "- (none)"}\n` +
-                (match.literalSlash.length > 0 ? `${LITERAL_SLASH_HINT}\n` : "") +
-                "Write an expression that matches each unmatched feature line exactly. The feature cannot change.";
+              previous = unmatchedStepsReason(match);
               lastFailure = { failing_check: "red_gate", name: "step matching check" };
               stepsTried.push(`attempt ${attempt}: step matching check failed - no definition matches ${match.unmatched[0]}`);
               job.events.push({ at, kind: "step_match_check", detail: `attempt ${attempt}: failed\n${previous}` });
