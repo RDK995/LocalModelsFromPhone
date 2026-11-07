@@ -2822,7 +2822,7 @@ Cycle 1: PASS (tier Top, model opus; T1 accepted at Strong/opus; diff 7173e63e..
 
 ## M63zy — The loop's background sessions run with the harness loaded; the loop checks for it at start and before each build or review, and stops and tells the owner if it is missing
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2852,11 +2852,11 @@ c2bad2612aa4f215cbb6d25d2b620b2346b4e2b7 on m63zy-harness-plugin-loaded
 ### Evidence
 
 - T1 — plugin-dir, harness checks, harness-missing stop, BLOCKED prompt rule (AC1-AC3, AC4 test part): Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS. Packet `.harness/tasks/M63zy-T1.md`; verifier `.harness/evidence/M63zy-T1-verifier.log`: 186 pass 0 fail (952 expects) across e2e-driver-sessions/driver/core/practice tests, tsc exit 0; no existing expect line removed or changed (setup-only edits). Verifier's out-of-list file `server/scripts/e2e-runner-package.test.ts` is the stopped driver's untracked M63zx leftover (mtime 17:20:28, before baseline commit 17:21:45), not T1 output; left untouched. `check` keeps stdout `signed in` (existing expect) and prints `harness:implement visible` on stderr.
-- T2 — live `check` run (AC4 live part): Cheap (BOUNDED_LOW_RISK), packet `.harness/tasks/M63zy-T2.md`. Attempt 1 (Cheap) dispatched 2026-11-07 by continuation 1; its result was NOT collected or verified before that continuation handed off. Not accepted. Next continuation: if `.harness/evidence/M63zy/live-check.md` exists, have the verifier judge it against the packet (do not re-run `check` unless the verifier finds the record incomplete); if it does not exist, dispatch attempt 2 (Cheap).
+- T2 — live `check` run (AC4 live part): Cheap (BOUNDED_LOW_RISK), attempt 1, PASS. Packet `.harness/tasks/M63zy-T2.md`; record `.harness/evidence/M63zy/live-check.md`: one real run `bun run scripts/e2e-driver.ts check --plugin-dir /Users/ryankenny/Tools/AgenticCodingHarness` at 2026-11-07T17:35:41Z, stdout `signed in`, stderr `harness:implement visible`, EXIT_STATUS=0, nothing redacted. Verifier (record-level, did not re-run per packet's one-run rule): commands.log line 53 matches verbatim; steps/check.log 17:35:43Z is_error false, result "ok", num_turns 1; argv carries `--plugin-dir` (e2e-driver-sessions.ts:273-274, folder passed via e2e-driver.ts:437/674/529) while the commands.log line is a hand-written template that omits it (e2e-driver.ts:452); no credential strings; `git diff a2d7d00a -- server` empty, tests weakened NO. Worker's first try wrapped in `timeout` (not installed), never started the driver; no commands.log entry for it.
 
 ### Validation
 
--
+- Focused (reviewer runs once): `cd server && bun test scripts/e2e-driver-sessions.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver-practice.test.ts` (T1 verifier: 186 pass 0 fail, 952 expects) and `cd server && bunx tsc --noEmit` (T1 verifier: exit 0). Artifacts: `.harness/evidence/M63zy-T1-verifier.log`, `.harness/evidence/M63zy/live-check.md`. Full suite not run (owner 2026-10-18).
 
 ### Review
 
