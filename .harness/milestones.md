@@ -2914,7 +2914,8 @@ C9
 
 ### Evidence
 
-Phase 1 (implementation), in progress. Tasks planned: T1 read-only pre-check (Cheap, BOUNDED_LOW_RISK, .harness/tasks/M63zt-T1.md); T2 driver start once + post-check (Mid, NOT_LOW_RISK, .harness/tasks/M63zt-T2.md). Archived settled M63zq to .harness/archive/M63zq.md at phase open (milestones.md 3413 -> 3353 lines; archive 69 lines + stub 10 = 70 removed lines' replacement).
+Phase 1 (implementation), in progress. Tasks planned: T1 read-only pre-check (Cheap, BOUNDED_LOW_RISK, .harness/tasks/M63zt-T1.md); T2 driver start once + post-check (Mid, NOT_LOW_RISK, .harness/tasks/M63zt-T2.md).
+- T1 — read-only pre-check   Cheap attempt 1, PASS; verifier re-ran checks 1, 2, 4, 5 at 2026-11-07T12:14:45Z and they agree (.harness/evidence/M63zt-T1-verifier.log). Record .harness/evidence/M63zt/precheck.md (2026-11-07T12:13:46Z): no runner, no driver (no driver.pid); test server running pid 75590 port 7799; real server pid 54255 started Thu 5 Nov 22:13:12 2026, one GET /v1/jobs 200, 65 jobs, none running; branch m63zt-driver-start, main 04bb92b7, origin/main 5f1657d5; claude 2.1.319. `Pre-check: OK to start`. Archived settled M63zq to .harness/archive/M63zq.md at phase open (milestones.md 3413 -> 3353 lines; archive 69 lines + stub 10 = 70 removed lines' replacement).
 
 ### Validation
 

@@ -49692,7 +49692,16 @@
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "read-only commands with stated outputs; nothing started, stopped or changed"
           },
-          "attempts": []
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS: checks 1,2,4,5 re-run 2026-11-07T12:14:45Z agree (no runner, no driver, real server pid 54255 lstart Thu 5 Nov 22:13:12 2026, GET /v1/jobs 200 65 jobs none running, branch m63zt-driver-start, main 04bb92b7, origin/main 5f1657d5); checks 3 (test server running pid 75590 port 7799) and 6 (claude 2.1.319) worker-recorded only; .harness/evidence/M63zt-T1-verifier.log",
+              "accepted": true
+            }
+          ]
         },
         {
           "id": "M63zt-T2",
