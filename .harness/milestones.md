@@ -2886,7 +2886,7 @@ Cycle 3 (final): PASS — fresh reviewer, tier Mid/sonnet (HIGHEST_TASK_MID: cor
 
 ## M63zu — Each Claude session the driver starts uses the owner's existing sign-in with no secret saved, start checks the sign-in first, and a signed-out or out-of-usage step stops the loop at once with a plain phone alert
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2912,11 +2912,12 @@ C9
 
 ### Baseline
 
--
+8a2a3b11eddc0a72753afd1b7f14f4e177c8c09a on m63zu-driver-sign-in (branched from m63zt-driver-start; tree clean apart from the owner's untracked reports/ and research_notes/ files, left alone and not committed)
 
 ### Evidence
 
--
+Phase 1 (implementation). Probe at planning (2026-11-07, orchestrator, one-word prompt, --max-turns 1): `env -i GIT_TERMINAL_PROMPT=0 PATH HOME claude -p` answers not signed in; the same plus USER answers `ok` (is_error false). So the one named sign-in setting is USER (no secret). Size/shape: 5 criteria, shape OK (AC1 via the driver's `check` command, AC3 via `start`); signals: IMPLEMENTATION_PLUS_LIVE_PROOF only (seam checked at planning, not split). Archiving: milestones.md 3484 lines, but the only settled full-detail entry is M63zs (most recently settled) and M64 is BLOCKED, so nothing archivable.
+Tasks planned: T1 session env adds USER (Cheap, BOUNDED_LOW_RISK, .harness/tasks/M63zu-T1.md); T2 step session signed-out / out-of-usage stop (Mid, ORDINARY_IMPLEMENTATION, .harness/tasks/M63zu-T2.md); T3 start sign-in check + `check` command (Mid, ORDINARY_IMPLEMENTATION, .harness/tasks/M63zu-T3.md); T4 live check, secret scan, safety (Mid, NOT_LOW_RISK, .harness/tasks/M63zu-T4.md).
 
 ### Validation
 
