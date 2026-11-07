@@ -49581,10 +49581,10 @@
             "server/scripts/e2e-driver-core.test.ts"
           ],
           "files_no_finding_named_note": "Test files only, each within its finding's suggested correction ('a driver test', 'a core test', the F4 driver test) but not named by path; no production file outside the findings changed.",
-          "tier": "Mid",
-          "model": "sonnet",
-          "reason_code": "HIGHEST_TASK_MID",
-          "tier_note": "Derived by the fix-cycle orchestrator from the task records: the reviewed correction diff (d2c1ab7c..e1053af8) holds C1 and C2 at Mid and C3 at Cheap. The reviewer's own invocation tier was not passed to it."
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "SECURITY",
+          "tier_note": "Corrected by the implement session that invoked it: the cycle-2 reviewer ran at opus because the correction diff changed what the unattended headless sessions may do with branches (e2e-driver-sessions.ts prompts, security-relevant), although the correction tasks were routed Mid/Cheap."
         }
       ],
       "findings": [],
