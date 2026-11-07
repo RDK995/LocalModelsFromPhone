@@ -24,8 +24,9 @@ import { lintThenAssertionsTs } from "./redGateTypescript";
 import { lintThenAssertionsPy } from "./redGatePython";
 import { collectImportedFiles, readPreJobStepFiles } from "./stepReview";
 import { tidyAndCheckStepFiles } from "./stepFileChecks";
+import type { OutlineRepair } from "./outlineRepairs";
 import { isLibraryStepRequest, validateLibraryStepRequest, type LibraryStepRequestInput } from "./libraryStepReplacement";
-import { checkFiles, formatFailures, frozenStepFileChanges, hashChecks, readStepLibraryDefinitions, readStepLibraryFiles, removeStepFilesExcept, snapshotStepFiles, stepDefinitionsRequest, stepFilesOnDisk, unmatchedNewSteps, unmatchedStepsReason, LITERAL_SLASH_HINT, stepFileChecksReason, validateStepFiles, writtenSlashOnly, type StepFile } from "./stepDefinitions";
+import { checkFiles, formatFailures, frozenStepFileChanges, hashChecks, readStepLibraryDefinitions, readStepLibraryFiles, removeStepFilesExcept, snapshotStepFiles, repairNewStepSkeletons, stepDefinitionsRequest, stepFilesOnDisk, unmatchedNewSteps, unmatchedStepsReason, LITERAL_SLASH_HINT, stepFileChecksReason, validateStepFiles, writtenSlashOnly, type StepFile } from "./stepDefinitions";
 import { readFeatureTexts, stepParameterProblems, stepParameterReason } from "./stepParameters";
 import { findStepTraps, stepTrapReason } from "./stepTraps";
 import { runFailFirst } from "./taskFailFirst";
@@ -1738,6 +1739,7 @@ export class JobService {
       let files: StepFile[] | null = null;
       let removedRedefinitions: Array<{ pattern: string; where: string }> = [];
       let removedUnusedImports: Array<{ path: string; name: string }> = [];
+      let outlineRepairs: OutlineRepair[] = [];
       let replyText: string | null = null;
       let sink: ReplySink = { content: "", thinkingChars: 0 };
       // FR87: set when the setup time limit was passed by the time a step-definition call returned.
@@ -1854,7 +1856,10 @@ export class JobService {
           }
           const checked = validateStepFiles(parsed, language, preJob, stepLibrary, stepLibraryKeyed);
           if ("files" in checked) {
-            files = checked.files;
+            // M63zzf (FR152): the files written and checked are the skeleton-corrected ones; the reply as stored stays the model's.
+            const repaired = repairNewStepSkeletons(job, language, worktree, preJob, checked.files);
+            files = repaired.files;
+            outlineRepairs = repaired.repairs;
             removedRedefinitions = checked.removed ?? [];
             removedUnusedImports = checked.unusedImports ?? [];
             outcome = "ok";
@@ -1886,6 +1891,9 @@ export class JobService {
       // M51k: an unused Python import is removed from the reply; say which ones.
       for (const r of removedUnusedImports) {
         job.events.push({ at, kind: "step_definitions_unused_imports_removed", detail: `attempt ${attempt}: removed unused import "${r.name}" from ${r.path}` });
+      }
+      for (const r of outlineRepairs) {
+        job.events.push({ at, kind: "step_definitions_outline_repairs", detail: `attempt ${attempt}: ${r.file}: ${r.kind} "${r.step}"` });
       }
       previousReply = replyText;
       let passed = false;

@@ -11,6 +11,7 @@ import type { OllamaChatRequest } from "../ollama/client";
 import { JOB_MODEL, JOB_NUM_CTX } from "./jobModel";
 import type { GateFailure } from "./redGate";
 import type { Job } from "./jobStore";
+import { repairStepFileSkeletons, type OutlineRepair } from "./outlineRepairs";
 import { effectiveKeyword, stepOutline, stepOutlines } from "./stepOutlines";
 import { extractStepDefinitions, extractStepPatterns, patternRegex, patternUnmodelled, type LibraryEntry, type PlainStep, type StepKind } from "./scenarios";
 
@@ -392,6 +393,12 @@ function definedDecider(language: Language, worktree: string, preJob: ReadonlySe
       : // The library decides; the `new` flag is only the fallback when no pattern matches.
         stepIsDefined(s.text, patterns) || !s.new;
   };
+}
+
+/** M63zzf (FR152 (1)-(3)): correct the skeletons of the new TypeScript steps in a reply against their outlines, deciding "defined" as the request and the marked list do. */
+export function repairNewStepSkeletons<T extends StepFile>(job: Job, language: Language, worktree: string, preJob: ReadonlySet<string>, files: T[]): { files: T[]; repairs: OutlineRepair[] } {
+  if (language !== "typescript") return { files, repairs: [] };
+  return repairStepFileSkeletons(files, job.approved_scenarios?.plain_text.steps ?? [], definedDecider(language, worktree, preJob));
 }
 
 /** The approved steps as the writer is shown them: deduplicated lines, each defined by the library already or new. */

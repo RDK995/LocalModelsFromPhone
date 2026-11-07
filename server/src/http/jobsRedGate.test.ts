@@ -166,6 +166,24 @@ const twoSlashFixed = reply(
   `${HEAD_WHEN}When("I read the file {string}", (_path: string) => {});\nThen("the file {string} is shown", (p: string) => {\n  assert.equal("nothing yet", p);\n});\n`
 );
 
+// M63zzf (FR152): an And step that is new, defined with And( by the model.
+const shoutAnd = JSON.stringify({
+  feature: "Greeting",
+  scenarios: [
+    {
+      name: "Shout loudly at Ann",
+      given: [{ phrase: "the name {string}", args: ["Ann"] }],
+      when: [library("I greet them")],
+      then: [{ new_step: 'the greeting shouts "HELLO, ANN!"' }, { new_step: "the greeting is loud" }],
+    },
+  ],
+});
+const HEAD_AND = 'import assert from "node:assert/strict";\nimport { And, Then } from "@cucumber/cucumber";\n';
+const andReply = reply(
+  "features/steps/loud.steps.ts",
+  `${HEAD_AND}${SHOUT_THEN}And("the greeting is loud", () => {\n  assert.equal("quiet", "loud");\n});\n`
+);
+
 // M51c: the example the step-definition request shows for the TypeScript kit, copied verbatim.
 const FAREWELL_STEPS = `import assert from "node:assert/strict";
 import { Before, Then, When } from "@cucumber/cucumber";
@@ -310,35 +328,28 @@ describe("step definitions and the red gate", () => {
     expect(job.frozen_checks).toBeNull();
   }, 240000);
 
-  it("M63zr-AC3: a definition copying the slash from the feature line gets the FR140 (2) sentence in the step-matching message; the next attempt passes", async () => {
-    const { id, from } = await approved(readFiles, [slashCopied, slashFixed]);
+  it("M63zr-AC3: a definition copying the slash from the feature line is corrected to the outline on attempt 1, with repair events and no step-matching feedback", async () => {
+    const { id, from } = await approved(readFiles, [slashCopied]);
     const job = await waitForFrozen(id);
-    const checks = job.events.filter((e: any) => e.kind === "step_match_check");
-    expect(checks.length).toBe(1);
-    expect(checks[0].detail).toContain(LITERAL_SLASH_HINT);
-    const stepRequests = requests.slice(from).filter((r) => r.format?.properties?.files);
-    expect(stepRequests.length).toBe(2);
-    const second = stepRequests[1].messages[3].content as string;
-    expect(second).toContain('When I read the files index.html, vite.config.ts, and "src/main.tsx"');
-    expect(second).toContain(LITERAL_SLASH_HINT);
-    expect(gateEvents(job)).toContain("attempt 2: passed");
+    expect(job.events.filter((e: any) => e.kind === "step_match_check").length).toBe(0);
+    const repairs: string[] = job.events.filter((e: any) => e.kind === "step_definitions_outline_repairs").map((e: any) => e.detail);
+    const step = 'I read the files index.html, vite.config.ts, and "src/main.tsx"';
+    expect(repairs.some((d) => d.includes("features/steps/read.steps.ts") && d.includes("copied_quotes") && d.includes(step))).toBe(true);
+    expect(repairs.some((d) => d.includes("parameters") && d.includes(step))).toBe(true);
+    expect(requests.slice(from).filter((r) => r.format?.properties?.files).length).toBe(1);
+    expect(gateEvents(job)).toContain("attempt 1: passed");
   }, 240000);
 
-  it("M63zz-AC2: two definitions that each copy a slash are both named in the step-matching message with the FR140 (2) sentence; the next attempt passes", async () => {
+  it("M63zz-AC2: two definitions that each copy a slash are both corrected to the outlines, each named in a repair event, with no step-matching feedback; the corrected Then passes its assertion so the red gate sends attempt 2", async () => {
     const { id, from } = await approved(readTwoFiles, [twoSlashCopied, twoSlashFixed]);
     const job = await waitForFrozen(id);
-    const checks = job.events.filter((e: any) => e.kind === "step_match_check");
-    expect(checks.length).toBe(1);
-    const lines = ['When I read the file "src/a/one.ts"', 'Then the file "src/b/two.ts" is shown'];
-    expect(checks[0].detail).toContain("Unmatched feature steps");
-    for (const l of lines) expect(checks[0].detail).toContain(l);
-    expect(checks[0].detail).toContain(LITERAL_SLASH_HINT);
-    const stepRequests = requests.slice(from).filter((r) => r.format?.properties?.files);
-    expect(stepRequests.length).toBe(2);
-    const second = stepRequests[1].messages[3].content as string;
-    expect(second).toContain("Unmatched feature steps");
-    for (const l of lines) expect(second).toContain(l);
-    expect(second).toContain(LITERAL_SLASH_HINT);
+    expect(job.events.filter((e: any) => e.kind === "step_match_check").length).toBe(0);
+    const repairs: string[] = job.events.filter((e: any) => e.kind === "step_definitions_outline_repairs").map((e: any) => e.detail);
+    for (const l of ['I read the file "src/a/one.ts"', 'the file "src/b/two.ts" is shown']) {
+      expect(repairs.some((d) => d.includes("features/steps/read2.steps.ts") && d.includes("copied_quotes") && d.includes(l))).toBe(true);
+    }
+    expect(requests.slice(from).filter((r) => r.format?.properties?.files).length).toBe(2);
+    expect(gateEvents(job)).toContain("attempt 1: failed");
     expect(gateEvents(job)).toContain("attempt 2: passed");
   }, 240000);
 
@@ -584,5 +595,25 @@ describe("step definitions and the red gate", () => {
     expect(first).toContain(STEP_OUTLINES_INTRO);
     expect(first).toContain('Then("the greeting shouts {string}", (value1: string) => {');
     expect(stepRequests[1].messages[1].content).toBe(first);
+  }, 240000);
+
+  it("M63zzf-AC3: an And( definition of a new And step is corrected to its keyword call on attempt 1, with a repair event, and the stored reply is unchanged", async () => {
+    const { id, from } = await approved(shoutAnd, [andReply]);
+    const job = await waitForFrozen(id);
+    expect(requests.slice(from).filter((r) => r.format?.properties?.files).length).toBe(1);
+    expect(job.events.filter((e: any) => e.kind === "step_file_checks" && e.detail.includes("failed")).length).toBe(0);
+    expect(job.events.filter((e: any) => e.kind === "step_match_check").length).toBe(0);
+    expect(gateEvents(job)).toContain("attempt 1: passed");
+    const repairs = job.events.filter((e: any) => e.kind === "step_definitions_outline_repairs");
+    expect(repairs.length).toBe(1);
+    expect(repairs[0].detail).toContain("features/steps/loud.steps.ts");
+    expect(repairs[0].detail).toContain("and_but_keyword");
+    expect(repairs[0].detail).toContain("the greeting is loud");
+    const onDisk = readFileSync(join(job.worktree.path, "features/steps/loud.steps.ts"), "utf-8");
+    expect(onDisk).toContain('Then("the greeting is loud"');
+    expect(onDisk).not.toContain("And(");
+    expect(onDisk.split("\n")[1]).not.toContain("And");
+    const calls = job.model_calls.filter((c: any) => c.step === "step_definitions");
+    expect(JSON.parse(calls[calls.length - 1].reply).files[0].content).toContain('And("the greeting is loud"');
   }, 240000);
 });
