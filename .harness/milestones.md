@@ -2992,7 +2992,7 @@ a4204e485d4ef655a18e304bc75fd554a3bf7aa1 on m63zz-slash-step-matching
 
 ## M63zza — In the red stage a failing unit-test run is called a success and the worker is told to send finish, and the repeat guard ignores run timings, so a worker no longer re-runs the same failing test until its turns run out
 
-Status: TODO
+Status: REVIEW
 
 ### Outcome
 
@@ -3015,9 +3015,19 @@ C16
 
 ### Baseline
 
+f15a82d8277689c2a020c6901c52a265707b1ed7 on m63zza-red-finish-loop-timings
+
 ### Evidence
 
+- M63zza-AC1: server/src/http/jobsRedGreen.test.ts 'M63zza-AC1: red stage, check form: ...' and 'M63zza-AC1: red stage, command form: ...' (opening sentence in first worker request; 'exited 1' plus red-stage note in feedback of 3 failing unit checks; no loop_guard event; one red check on finish; green stage request after); verifier .harness/evidence/M63zza-T1-verifier.log.
+- M63zza-AC2: server/src/http/jobsRedGreen.test.ts 'M63zza-AC2: green stage: ...' (no 'This is the red stage' in feedback; loop_guard event detail holds same_error); verifier .harness/evidence/M63zza-T1-verifier.log.
+- M63zza-AC3: server/src/jobs/loopGuards.test.ts 'M63zza-AC3 (a)' repeat on [0.41ms]/[25.00ms]/0m 0.010s/[1.20s]-only differences, '(b)' same_error on 3 timing-only error turns, '(c)' null when results differ beyond timings; verifier .harness/evidence/M63zza-T2-verifier.log.
+- M63zza-AC4: git diff f15a82d8 -- '*.test.ts': additions only, 0 removed expect lines (both verifiers); jobsRedGreen.test.ts 12 pass 0 fail, loopGuards.test.ts 9 pass 0 fail, bun run typecheck exit 0 (verifier runs).
+- Tasks: T1 (Mid/sonnet, ORDINARY_IMPLEMENTATION: attempt loop change plus job tests), attempt 3 PASS, verifier PASS, 039e3ec7. T2 (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 PASS, verifier PASS, d2da0483.
+
 ### Validation
+
+- `cd server && bun test src/jobs/loopGuards.test.ts src/http/jobsRedGreen.test.ts && bun run typecheck` -> loopGuards 9 pass 0 fail, jobsRedGreen 12 pass 0 fail, tsc exit 0 (verifier runs); reviewer runs once. Artifacts: .harness/evidence/M63zza-T1-worker.log, M63zza-T1-verifier.log, M63zza-T2-worker.log, M63zza-T2-verifier.log.
 
 ### Review
 
@@ -3030,6 +3040,7 @@ C16
 - Planned 2026-11-07 by the FR141 driver's plan-fix session (run 2026-11-07T20-44-47-033Z-1ouptl, fix loop round 1 under the owner's 2026-11-07 FR137 amendment of at least 5 more rounds). 4 criteria; shape OK (behaviour reached through the task attempt loop's feedback); signals none; one outcome, not split.
 - Seen in the diagnosis, not this milestone's work: the red test built its page path with '..' from a test file at the project root (diagnosis part 3, optional prompt note, left out); the worker asked for a needless package (fs-extra) and the runner allowed it.
 - Next after DONE (routine (5)): no runner running; test server stopped; move-aside --project e2e-front-end-screen (this run's leftovers: feature 9c1d0154, job ccb172d3); test server started on HEAD; re-run the same test feature live as round 1.
+- milestones.md is ~3450 lines, past the ~400-line archiving threshold; not archived this phase (no settled milestone moved) - the next phase should archive older settled milestones per milestones-template.md.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
