@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzd",
+  "current_milestone": "M63zze",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -51548,10 +51548,10 @@
         "FR151"
       ],
       "traces": "FR151, AC149, FR149, FR146, FR140",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "ab70fd052853c400212b9a078cba6f6bafba17e3 on m63zze-step-outlines",
       "as_built": null,
       "criteria": [
         {
