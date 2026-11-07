@@ -2909,6 +2909,33 @@ Cycle 1: PASS (tier Top, model opus; T1 accepted at Strong/opus; diff 8eb3a5f8..
 - Owner 2026-11-07: the loop must be fully automatic (FR141); this milestone waits for the driver (M63zs, M63zt) and is its first job.
 - Review cycle 1 O2: if Run 4 shows a model following FR140 (2)'s `\/` advice and being sent back, amend FR140 (2)'s wording (requirements round, not this milestone).
 
+## M63zw — The step-definitions request shows the model how a step runs a project command with a typed import and never `require`, and says Given steps must not write the project's source files
+
+Status: TODO
+
+### Outcome
+
+FR143 (AC141 test part). Fix loop round 4's fix (FR137 step 4; taken under FR137's standing OK, owner 2026-11-06: "Fully on its own (Recommended)"; no question asked; diagnosis `.harness/evidence/e2e/2026-11-07T14-14-05-354Z-25uzzn/diagnosis.md`, its proposed fix). App code, prompt only. Signals: none (one subsystem, the server jobs module C16: notWrittenYet() and the TYPESCRIPT_EXAMPLE / PYTHON_EXAMPLE constants in server/src/jobs/stepDefinitions.ts around lines 466-552, plus server/src/jobs/stepDefinitions.test.ts; 1 production file and one test file; 1 worker task; one outcome). The TypeScript branch of notWrittenYet() adds a second rule with a short example for a When step that runs a project command: `import { spawnSync } from "node:child_process";` at the top, the command run once with `spawnSync("bun", ["run", "build"], { cwd: process.cwd(), encoding: "utf8" })`, `{ exitCode: r.status ?? -1, stdout: r.stdout, stderr: r.stderr }` kept in a variable reset in the Before hook, and the Then step asserting on what was kept; it says never use `require(...)` (strict tsc treats it as untyped) and give every callback parameter a type. The Python branch adds the matching rule and example (`subprocess.run([...], capture_output=True, text=True)`, return code and output kept on context; the example must itself pass strict pyright). Both branches add one sentence: Given steps must not create or write the project's source files (for example `src/...` or `index.html`); the code is written later, and a Given that writes it stops the scenario from failing on a Then. The first rule and its dynamic-import example, the file checks, the step-matching check, the red gate, the 4 attempts and FR131's send-back are unchanged. No existing test's assertions may change (FR137 as amended stops for that): existing tests in server/src/jobs/stepDefinitions.test.ts and any jobs test checking the request text use toContain, checked at task planning; new tests are added beside them. Built red, green, refactor. Focused tests and server typecheck only (owner 2026-10-18); no full suite per milestone. The owner's real server (127.0.0.1:7789) is not touched. The live re-run of feature (a) as Run 5 (Round 4) follows per routine (5), after this run's leftovers (feature 6ed38d9e, job a90c3bc7) are moved aside and the test server is restarted on this code.
+
+Owns: FR143. Traces to: FR143, AC141, FR137, M51c.
+
+### Architecture
+
+C16
+
+### Acceptance Criteria
+
+- [ ] **M63zw-AC1**: Unit tests of stepDefinitionsRequest show the TypeScript request holds the command-running rule and example (a static `import { spawnSync } from "node:child_process"` and one `spawnSync(...)` run whose exit code and output are kept for the Then step), the rule never to use `require(...)` and to give every callback parameter a type, and the first rule's dynamic-import example still there (AC141, FR143 (1), (4)).
+- [ ] **M63zw-AC2**: Unit tests show the Python request holds the `subprocess.run` example with `capture_output=True, text=True` and the dynamic-lookup example still there, and both the TypeScript and Python requests hold the sentence that Given steps must not create or write the project's source files (AC141, FR143 (2), (3)).
+- [ ] **M63zw-AC3**: The new TypeScript command-running example passes strict tsc and the new Python example passes strict pyright when written out as a step file (checked by a test or recorded command), so the example the model copies is itself accepted by the file checks (AC141, FR143 (1), (2)).
+- [ ] **M63zw-AC4**: No existing test's assertions changed (git diff of existing test files shows no changed expect lines); server typecheck and the milestone's focused tests pass with counts recorded (AC141, FR137 as amended).
+
+### Follow-ups
+
+- Planned 2026-11-07 by the FR141 driver's plan-fix session from run 2026-11-07T14-14-05-354Z-25uzzn's diagnosis (fix loop round 4) under FR137's standing OK (requirements FR143/AC141). 4 criteria; shape OK; signals none; one outcome, not split.
+- Next after DONE (routine (5)): no runner running; test server stopped; move-aside --project e2e-front-end-screen (this run's leftovers: feature 6ed38d9e, job a90c3bc7); test server started on HEAD; re-run feature (a) live.
+- Diagnosis side issue (FR143 (3)): Given steps in the failed run wrote src/main.tsx and index.html themselves; the new sentence addresses it in the prompt only, with no new check.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED

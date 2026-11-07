@@ -55,3 +55,23 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-06T21:01:57Z to 2026-11-06T21:31:36Z (UTC)
 - Loop ended (last entry only): -
 - Loop ended (last entry only): build did not finish twice in a row: build session exited with status 1, 2026-11-07T12:15:53.590Z
+
+## Run 4
+- Round: 3
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-07T14-14-05-354Z-25uzzn
+- Run folder: .harness/evidence/e2e/2026-11-07T14-14-05-354Z-25uzzn/
+- Code commit: ab1a9ee19dae5032b2794a20a5ff3b292747a672
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature 6ed38d9e-e6be-49fc-860f-b8e2cd7cd80f): job a90c3bc7-365e-4d3c-8909-b8f785a825cc became stuck: The step definitions failed their checks 4 times; the last failure was the typecheck.; the feature became paused: Job 1 (React app entry point) is stuck: The step definitions failed their checks 4 times; the last failure was the typecheck.
+- Diagnosis: .harness/evidence/e2e/2026-11-07T14-14-05-354Z-25uzzn/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zw
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The test stopped because the app wrote its checks four times and every try was turned down by the project's own strict checks: the model did not know a safe, typed way to run a project command from a check. The fix adds a short worked example of that to what the model is told, tells it plainly what to avoid, and tells it not to build the feature itself while setting a check up. It is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-07T14:36:48.476Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The test run stopped while the app was writing the test steps for the first job, the one that sets up the React start page. The model tried four times, and each time its test file failed the project's own checks: first two times for a typo, then two times for missing types. The likely cause is that our instructions only show how to call new code, not how to run a build command, so the model guessed at an untyped way to do it. The fix is to add a short example of the right way to the instructions.

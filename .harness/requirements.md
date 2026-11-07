@@ -1722,6 +1722,29 @@ FR134–FR138.)
   owner): which settings the sign-in needs is found at planning or build by testing; an update
   that fails to send is noted in the round log and does not stop the loop; a usage-limit stop
   does not resume by itself at the reset time.
+- [FR143] **The step-definitions request shows how to run a project command from a step, typed**
+  (added 2026-11-07, fix loop round 4, after run 2026-11-07T14-14-05-354Z-25uzzn on test feature (a) left job a90c3bc7
+  *stuck*: its 4 step-definition attempts failed the file checks, 2 on lint and the last 2 on the
+  strict typecheck, because a When step that runs `bun run build` loaded `child_process` with an
+  untyped `require(...)` and its callback parameters had no types (TS7006); no step file existed
+  in the project, so no pattern was sent; diagnosis at
+  `.harness/evidence/e2e/2026-11-07T14-14-05-354Z-25uzzn/diagnosis.md`, its proposed fix. Agreement: FR137 standing OK
+  (owner, 2026-11-06: "Fully on its own (Recommended)"); amends the M51c step-definitions
+  request.) In plain words: when the model writes step definitions, the request now also shows
+  it how a step runs one of the project's own commands in a way the strict typecheck accepts,
+  and tells it not to build the feature inside a Given step. (1) The TypeScript part of the
+  not-written-yet guidance adds a second rule with a short example for a When step that runs a
+  project command: a typed, static `import { spawnSync } from "node:child_process";`, the command
+  run once with `spawnSync("bun", ["run", "build"], { cwd: process.cwd(), encoding: "utf8" })`,
+  and its exit code, stdout and stderr kept in a variable reset before each scenario, with the
+  Then step asserting on what was kept. It says plainly: never use `require(...)` (the strict
+  typecheck treats it as untyped), and give every callback parameter a type. (2) The Python part
+  gets the matching rule and example (`subprocess.run([...], capture_output=True, text=True)`,
+  return code and output kept on context). (3) Both languages add one sentence: Given steps must
+  not create or write the project's source files (for example `src/...` or `index.html`); the
+  code is written later, and a Given that writes it stops the scenario from failing on a Then.
+  (4) Unchanged: the first rule and its example (dynamic import of new code), the file checks,
+  the step-matching check, the red gate, the 4 attempts and FR131's send-back.
 
 ## Acceptance Criteria
 
@@ -2807,6 +2830,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
     sends the problem update, and the planned fix sends the fix update, and the loop carries on
     after both without waiting. Nothing is pushed, main is untouched, and the real server gets
     GET requests only. Then the driver is started for real again (AC139's last sentence).
+141. **AC141** — Typed command-running steps (FR143): unit tests of the step-definitions request
+    show: the TypeScript request holds the command-running example (a static `spawnSync` import
+    from "node:child_process" and a single run kept for the Then step), the rule never to use
+    `require(...)` and to type every callback parameter, and the sentence that Given steps must
+    not write the project's source files; the Python request holds the `subprocess.run` example
+    with `capture_output=True, text=True` and the same Given sentence; the first rule's dynamic
+    import example is still there. No existing test's assertions change. Server typecheck and the
+    focused tests pass with counts recorded. Then the test server is restarted on the new code
+    and the loop re-runs test feature (a) (FR137 step 5), its round logged.
 
 ## Constraints
 
@@ -3156,6 +3188,8 @@ All proven against the live Mac Studio and Ollama, not mocks.
 - The Claude plan's usage limit is reached mid-loop: the loop stops at once and the phone says
   out of usage, with the reset time if known; it does not resume by itself (FR142).
 - A problem or fix update fails to send: noted in the round log; the loop carries on (FR142).
+- A step definition runs a project command with an untyped `require(...)`: the strict typecheck
+  rejects it; the request's command-running rule and example now show the typed way (FR143).
 
 ## Decisions / Clarifications
 
@@ -4214,6 +4248,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   of the issue and a notification and overview of the fix once it's planned". Told it changes
   the earlier phone-only-at-stops rule and that the updates do not pause the loop; agreed: "Yes,
   save it (Recommended)". Made by Claude while writing: see FR142's last sentence.
+- **2026-11-07 — Typed command-running steps (FR143, AC141).** Fix loop round 4 (FR137 step 4):
+  run 2026-11-07T14-14-05-354Z-25uzzn of test feature (a) failed with job a90c3bc7 *stuck* (step definitions failed their
+  file checks 4 times, last on the typecheck: untyped `require("node:child_process")` and
+  implicitly-any callback parameters). Diagnosis `.harness/evidence/e2e/2026-11-07T14-14-05-354Z-25uzzn/diagnosis.md`, its
+  proposed fix taken. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own
+  (Recommended)"); no requirements round and no question to the owner; the owner is told in the
+  round log and by FR142's fix update. Made by Claude while writing (not shown to the owner): the
+  Python branch gets the matching rule for consistency, as the diagnosis suggests; the Given
+  sentence applies to both languages.
 
 ## Open Questions
 
