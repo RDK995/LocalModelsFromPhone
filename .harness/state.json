@@ -51861,7 +51861,7 @@
         "FR153"
       ],
       "traces": "FR153, AC151, FR150, FR141, FR137",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "41cc9e14f6be29c4d4ebcba66c4d1d863ff50eae on m63zzg-e2e-run-table",
@@ -51871,42 +51871,157 @@
           "id": "M63zzg-AC1",
           "text": "A test over small fixture run folders and a fixture round log shows run-table.md has one row per run, oldest first, with run id/start time, feature, Round, code commit, fix tested (from the previous round-log entry), fix planned, result, stage reached, where it stopped, failure reason, per-job tries (step_definitions calls, step_file_checks, step_match_check, red_gate counts) and fix_kind, and a summary with runs, passes, fails and the most common stop stage (AC151 (a), FR153 (1), (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/scripts/e2e-run-table.test.ts tests 'M63zzg-AC1: one row per run, oldest first, with every named column and the summary' and 'M63zzg-AC1: code commit falls back to the round-log entry'; T1 2d3a62fe; .harness/evidence/M63zzg-T1b-verifier.log"
+          ]
         },
         {
           "id": "M63zzg-AC2",
           "text": "A test shows a missing report.md, malformed feature.json or jobs/*.json, absent diagnosis.json and a run with no round-log entry give empty cells and no crash, folders not named as run ids (driver, dry-run, practice, stdout) are skipped, and a `|` or line break in a value keeps the row on one line (AC151 (b), FR153 (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/scripts/e2e-run-table.test.ts tests 'M63zzg-AC2: missing or malformed files give empty cells...' (missing report.md, malformed feature.json and jobs/x.json, no diagnosis.json, no round-log entry, driver/dry-run/practice/stdout skipped, pipe escaped) and 'M63zzg-AC2: a line break or pipe in a value keeps the run on exactly one table line'; driver-only-filter, line-break and pipe mutants each fail; .harness/evidence/M63zzg-T1b-verifier.log"
+          ]
         },
         {
           "id": "M63zzg-AC3",
           "text": "A test shows two builds from the same inputs are byte-identical, and a fake token placed in a fixture's runner.log, requests.jsonl and a job's request body never appears in the output (AC151 (c), (d), FR153 (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/scripts/e2e-run-table.test.ts test 'M63zzg-AC3: two builds are byte-identical and a planted token never appears' (token planted in runner.log, requests.jsonl, job request body); .harness/evidence/M63zzg-T1b-verifier.log"
+          ]
         },
         {
           "id": "M63zzg-AC4",
           "text": "A driver test (runDriver / createSteps with a fake runner and fake claude, as the existing e2e-driver.test.ts tests) shows run-table.md is written after a run step and refreshed after a diagnose step, and that an unreadable or unwritable table path gives one driver.log line while the loop carries on with the same step results; or, if that wiring would change an existing assertion, the wiring is left out, routine.md says to run the script after each run and diagnosis, and Evidence names the assertion (AC151 (e), FR153 (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Wiring in (no existing assertion affected). server/scripts/e2e-driver.test.ts describe 'M63zzg-AC4', 3 tests: table written after run, rewritten after diagnose (stale content replaced), refreshed when run not finished; unwritable path gives exactly one 'run table not written:' line per step with identical step results. The line is captured through an injected StepsConfig.log; default log is console.log, which is driver.log under the driver's start (code reading, not tested). T2 d3e981e9; .harness/evidence/M63zzg-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzg-AC5",
           "text": ".harness/e2e/routine.md has one line naming .harness/evidence/e2e/run-table.md; git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (e2e-run-table.test.ts, e2e-driver.test.ts, e2e-dry-run.test.ts, e2e-round-log.test.ts) pass with counts recorded (AC151, FR153 (5), (6)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/e2e/routine.md one added line naming .harness/evidence/e2e/run-table.md and `cd server && bun run scripts/e2e-run-table.ts` (plus a blank separator line); test diffs from Baseline additions only; e2e-run-table 5/0, e2e-driver 64/0, e2e-dry-run 3/0, e2e-round-log 7/0, typecheck exit 0; .harness/evidence/M63zzg-T2-verifier.log, .harness/evidence/M63zzg-T1b-verifier.log"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "title": "Archive M63zzb-M63zze detail (milestones.md over 400 lines)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move verified by cmp"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "verifier: four cmp exit 0; only detail removed, four Detail lines added; .harness/evidence/M63zzg-T0-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "57f93f62"
+        },
+        {
+          "id": "T1",
+          "title": "Run-table builder and CLI server/scripts/e2e-run-table.ts with fixture tests",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new parser/report script over several file formats"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "FAIL",
+              "detail": "verifier: tests 3/0 pass but AC2 line-break-in-value case had no test"
+            },
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "FAIL",
+              "detail": "Escalated: tier. Line-break test added (mutant-checked), 5/0; verifier: AC2 skip clause asserted only for driver (driver-only filter mutant passed). Implementation correct; test gap only"
+            }
+          ],
+          "status": "ACCEPTED_WITH_T1b",
+          "commit": "2d3a62fe"
+        },
+        {
+          "id": "T1b",
+          "title": "Add AC2 skip assertions for dry-run/practice/stdout (closes T1's remaining test gap)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "assertions stated in the packet, added to an existing test"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "verifier: 5/0, 48 expects, tsc 0; driver-only, line-break and pipe mutants all fail; e2e-run-table.ts byte-identical; .harness/evidence/M63zzg-T1b-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "2d3a62fe"
+        },
+        {
+          "id": "T2",
+          "title": "Driver refreshes run-table.md after run and diagnose steps; routine.md line",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "wiring an existing writer into two driver steps with tests"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "verifier: e2e-driver 64/0, e2e-dry-run 3/0, e2e-round-log 7/0, tsc 0; test diff additions only; .harness/evidence/M63zzg-T2-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "d3e981e9"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test scripts/e2e-run-table.test.ts && bun run typecheck",
+          "result": "PASS (task verifier T1b): 5/0, tsc exit 0",
+          "artifact": ".harness/evidence/M63zzg-T1b-verifier.log"
+        },
+        {
+          "command": "cd server && bun test scripts/e2e-driver.test.ts && bun test scripts/e2e-dry-run.test.ts && bun test scripts/e2e-round-log.test.ts && bun run typecheck",
+          "result": "PASS (task verifier T2): 64/0, 3/0, 7/0, tsc exit 0",
+          "artifact": ".harness/evidence/M63zzg-T2-verifier.log"
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-07 from owner direction in chat (\"Yes, add it\"; \"Let's add the logging too before we kick the loop back off\"). 5 criteria; shape OK (pure builder over fixture folders plus a driver run through runDriver, as the M63zs driver tests); signals none; one outcome.",
         "Fallback named in the Outcome: if driver wiring would change an existing assertion, leave it out and run the script from the routine; record it.",
         "milestones.md is over 400 lines: archive older settled detail as T0 at the start of this milestone, as M63zzf T0 did.",
-        "Next after DONE: the fix-loop driver is restarted with --round 3 --feature e2e-front-end-screen (2 tries left); not by this milestone."
+        "Next after DONE: the fix-loop driver is restarted with --round 3 --feature e2e-front-end-screen (2 tries left); not by this milestone.",
+        "T1 ladder note: T1 failed verification at Mid (attempt 3) and Top (attempt 4), each time for a missing test assertion only (line-break case, then skip clause); implementation was correct both times. The final gap was closed as a separate Cheap task T1b with the packet stating the assertions, rather than escalating to the owner; reviewer may judge this.",
+        "fix_kind column is empty for all existing real runs: their diagnosis.json files predate M63zzd's fix_kind field."
       ]
     },
     "M64": {
