@@ -34,7 +34,15 @@ export function canonicalAction(action: unknown): string {
   return JSON.stringify(sort(action));
 }
 
-const samePair = (a: TurnRecord, b: TurnRecord) => a.action === b.action && a.result === b.result;
+/**
+ * M63zza / FR147 (2): run-timing figures (`[0.41ms]`, `[1.20s]`, `0m 0.010s`) differ on every run,
+ * so loop detection compares results with them removed. The stored result text is not changed.
+ */
+export function withoutTimings(text: string): string {
+  return text.replace(/\[\d+(?:\.\d+)?m?s\]/g, "[time]").replace(/\b\d+m\s*\d+(?:\.\d+)?s\b/g, "[time]");
+}
+
+const samePair = (a: TurnRecord, b: TurnRecord) => a.action === b.action && withoutTimings(a.result) === withoutTimings(b.result);
 
 export function detectLoop(history: TurnRecord[]): { guard: LoopGuard; detail: string } | null {
   const last = (n: number) => (history.length >= n ? history.slice(-n) : null);
@@ -48,7 +56,7 @@ export function detectLoop(history: TurnRecord[]): { guard: LoopGuard; detail: s
     return { guard: "repeat", detail: `it repeated the same step with the same result ${LOOP_REPEAT} times.` };
   }
   const err = last(LOOP_SAME_ERROR);
-  if (err && err.every((t) => t.error && t.result === err[0].result)) {
+  if (err && err.every((t) => t.error && withoutTimings(t.result) === withoutTimings(err[0].result))) {
     return { guard: "same_error", detail: `it hit the same error ${LOOP_SAME_ERROR} times in a row.` };
   }
   const alt = last(LOOP_ALTERNATION);

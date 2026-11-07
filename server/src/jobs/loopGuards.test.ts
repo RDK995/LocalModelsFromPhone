@@ -33,6 +33,18 @@ describe("detectLoop (FR68)", () => {
     expect(detectLoop([t("x"), a, b, a, b, a, b])?.guard).toBe("alternation");
     expect(detectLoop([a, b, a, b, a, t("b", "changed")])).toBeNull();
   });
+  it("M63zza-AC3 (a): repeat fires when results differ only in run timings", () => {
+    const timed = ["tests: 3 passed [0.41ms]", "tests: 3 passed [25.00ms]", "tests: 3 passed 0m 0.010s", "tests: 3 passed [1.20s]"];
+    expect(detectLoop(timed.map((r) => t("a", r)))?.guard).toBe("repeat");
+  });
+  it("M63zza-AC3 (b): same_error fires when error results differ only in run timings", () => {
+    expect(detectLoop([t("a", "fail [0.41ms]", true), t("b", "fail [25.00ms]", true), t("c", "fail 0m 0.010s", true)])?.guard).toBe("same_error");
+  });
+  it("M63zza-AC3 (c): results that differ in more than timings do not trigger repeat or same_error", () => {
+    const names = ["1 failed: alpha [0.41ms]", "1 failed: alpha [25.00ms]", "1 failed: beta [1.20s]", "1 failed: alpha 0m 0.010s"];
+    expect(detectLoop(names.map((r) => t("a", r)))).toBeNull();
+    expect(detectLoop([t("a", "2 failed [0.41ms]", true), t("b", "1 failed [25.00ms]", true), t("c", "1 failed 0m 0.010s", true)])).toBeNull();
+  });
   it("canonicalAction sorts keys", () => {
     expect(canonicalAction({ b: 1, a: { d: 1, c: 2 } })).toBe('{"a":{"c":2,"d":1},"b":1}');
   });
