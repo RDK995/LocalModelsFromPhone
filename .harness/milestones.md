@@ -2903,10 +2903,14 @@ Phase 6 (implementation, 2026-11-07):
 
 Cycle 1 (2026-11-07): CHANGES REQUIRED, scope SUBSTANTIVE, diff 6ae38778..46cd55cd, report .harness/reviews/M63zs-cycle1.md, log .harness/evidence/M63zs-review.log. AC1-AC5 PASS; findings 0 BLOCKER, 5 IMPORTANT (F1-F5), 3 OPTIONAL (O1-O3).
 Pre-correction: d2c1ab7cd9968f92f0c08cc7eeedc311de43a0fc (46cd55cd plus the committed review report and log; no code change)
+Corrections: C1 Mid (sonnet) attempt 3 PASS (d9b66b1b): F1, F2, F4, O1, O2, O3; C2 Mid (sonnet) attempt 3 PASS (f31435e6): F3; C3 Cheap (haiku) attempt 1 PASS (52b41f1e): F5 (D-M63zs-1, Material: yes, agreed by the owner via FR141 and the 2026-11-07 ntfy decision). All eight findings RESOLVED.
+Correction validation (verifiers, foreground): core/driver/practice/round-log 5 files 69 pass 0 fail (.harness/evidence/M63zs-C1-verifier.log); sessions 62 pass 0 fail (.harness/evidence/M63zs-C2-verifier.log); strict tsc over the driver files exit 0 (both). No real alert sent, nothing to 127.0.0.1:7789.
+Correction diff: `git diff d2c1ab7cd9968f92f0c08cc7eeedc311de43a0fc HEAD`. Files changed (excluding .harness/ records): server/scripts/e2e-driver-core.ts, server/scripts/e2e-driver-core.test.ts, server/scripts/e2e-driver.ts, server/scripts/e2e-driver.test.ts, server/scripts/e2e-driver-sessions.ts, server/scripts/e2e-driver-sessions.test.ts, .harness/e2e/routine.md, .harness/architecture.md.
+Files no finding named: server/scripts/e2e-driver.test.ts (F2/F4/O2 'a driver test') and server/scripts/e2e-driver-sessions.test.ts (F3 'a sessions test'). Test files only, each within its finding's suggested correction but not named by path; no production file outside the findings changed.
 
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 
@@ -2922,6 +2926,8 @@ Pre-correction: d2c1ab7cd9968f92f0c08cc7eeedc311de43a0fc (46cd55cd plus the comm
 - milestones.md is about 3380 lines, but nothing is archivable (A1): 227 sections are already stubs and M63zq is protected as the most recently settled.
 - T5: practice round-log "Run folder" pointers name .harness/evidence/e2e/<run id>/ but practice runs live under <scenario>/repo/runs/<run id>/; the driver passes its default --base-url 127.0.0.1:7799 and token-file path to the fake runner (never contacted).
 - T6 routine notes: FR141 (5) "ends cleanly" vs the code's SIGTERM then SIGKILL after 20 s; plan-fix assertion/unplannable stops surface as failed-twice; the move-aside line is not written to the round log; the 8-session-limit stop was added to the routine from the code.
+- Cycle 1 C1: the driver-error path's round-log end and its guard are covered by code reading only; no test asserts endRoundLog is called there (verifier note).
+- Cycle 1 C3: D-M63zs-1 says 'FR141 is added to Requirement Coverage by this record' following the D-M63zi-1 precedent; the Requirement Coverage table itself lists neither FR134 nor FR141.
 
 ## M63zt — The driver is started for real on the Mac, and its first job, building the waiting slash fix (M63zr), is under way with no one at the keyboard
 
