@@ -3035,7 +3035,7 @@ C16
 
 ## M63zzd — The fix loop prefers a code fix over new instructions: the diagnosis must say which kind of fix it proposes and why a prompt-only fix has no code alternative, and the driver checks it
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3051,11 +3051,11 @@ C9
 
 ### Acceptance Criteria
 
-- [ ] **M63zzd-AC1**: A test shows the diagnose prompt holds the code-first rule (prefer a deterministic code fix; a prompt-only fix only when no mechanical fix exists, saying why) and asks for fix_kind and why_not_code in diagnosis.json, and no longer holds "the proposed fix may then be a prompt or rule change"; and the plan-fix prompt states that a code or both diagnosis is planned as the code change and a prompt one quotes why_not_code (AC148 (a), (c), FR150 (1), (3)).
-- [ ] **M63zzd-AC2**: A test shows the diagnose step does not finish ("no result: diagnosis.json is not valid") when fix_kind is missing, is not one of code/prompt/both/none, disagrees with fix_proposed, or is prompt without a non-empty why_not_code, and finishes with its fix kind when valid (AC148 (b), FR150 (2)).
-- [ ] **M63zzd-AC3**: A driver run (runDriver with a fake claude) whose diagnose session writes a diagnosis.json without fix_kind retries the diagnose step by today's rule and ends as today's step-failed-twice outcome without starting a plan-fix session (AC148 (b), FR150 (2)).
-- [ ] **M63zzd-AC4**: .harness/e2e/routine.md (2) and (3) state the code-first rule and the diagnosis.json shape with fix_kind and why_not_code; the existing routine-reading tests (server/scripts/e2e-dry-run.test.ts, server/scripts/e2e-round-log.test.ts) still pass (AC148, FR150 (4)).
-- [ ] **M63zzd-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line, and any changed fixture line only adds fix_kind under the owner's recorded class-level OK; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (e2e-driver-sessions.test.ts, e2e-driver.test.ts, e2e-dry-run.test.ts, e2e-round-log.test.ts) pass with counts recorded (AC148, FR150 (5)).
+- [x] **M63zzd-AC1**: A test shows the diagnose prompt holds the code-first rule (prefer a deterministic code fix; a prompt-only fix only when no mechanical fix exists, saying why) and asks for fix_kind and why_not_code in diagnosis.json, and no longer holds "the proposed fix may then be a prompt or rule change"; and the plan-fix prompt states that a code or both diagnosis is planned as the code change and a prompt one quotes why_not_code (AC148 (a), (c), FR150 (1), (3)).
+- [x] **M63zzd-AC2**: A test shows the diagnose step does not finish ("no result: diagnosis.json is not valid") when fix_kind is missing, is not one of code/prompt/both/none, disagrees with fix_proposed, or is prompt without a non-empty why_not_code, and finishes with its fix kind when valid (AC148 (b), FR150 (2)).
+- [x] **M63zzd-AC3**: A driver run (runDriver with a fake claude) whose diagnose session writes a diagnosis.json without fix_kind retries the diagnose step by today's rule and ends as today's step-failed-twice outcome without starting a plan-fix session (AC148 (b), FR150 (2)).
+- [x] **M63zzd-AC4**: .harness/e2e/routine.md (2) and (3) state the code-first rule and the diagnosis.json shape with fix_kind and why_not_code; the existing routine-reading tests (server/scripts/e2e-dry-run.test.ts, server/scripts/e2e-round-log.test.ts) still pass (AC148, FR150 (4)).
+- [x] **M63zzd-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line, and any changed fixture line only adds fix_kind under the owner's recorded class-level OK; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (e2e-driver-sessions.test.ts, e2e-driver.test.ts, e2e-dry-run.test.ts, e2e-round-log.test.ts) pass with counts recorded (AC148, FR150 (5)).
 
 ### Baseline
 
@@ -3063,7 +3063,16 @@ C9
 
 ### Evidence
 
+- M63zzd-AC1: server/scripts/e2e-driver-sessions.test.ts 'M63zzd-AC1' x2 (diagnose prompt holds the code-first rule and fix_kind/why_not_code, not "the proposed fix may then be a prompt or rule change"; plan-fix prompt plans code/both as the code change and quotes why_not_code for prompt); phone_update line unchanged (diff context); verifier .harness/evidence/M63zzd-T1-verifier.log
+- M63zzd-AC2: server/scripts/e2e-driver.test.ts 'M63zzd-AC2' x10 (6 invalid: fix_kind missing, unknown, none with fix_proposed true, code with fix_proposed false, prompt without why_not_code, prompt with blank why_not_code -> "no result: diagnosis.json is not valid"; 4 valid kinds finish with fixKind); fixKind declared on DiagnoseResult (T3); verifiers .harness/evidence/M63zzd-T1-verifier.log, .harness/evidence/M63zzd-T3-verifier.log
+- M63zzd-AC3: server/scripts/e2e-driver.test.ts 'M63zzd-AC3' (runDriver, fake claude writes diagnosis.json without fix_kind: 2 diagnose sessions, outcome failed-twice, no 'write and plan the fix' prompt); verifier .harness/evidence/M63zzd-T1-verifier.log
+- M63zzd-AC4: .harness/e2e/routine.md (2) step 4 code-first rule and shape with phone_update/fix_kind/why_not_code, step 5 invalid cases with today's retry, (3) step 3 code/both planned as code change, prompt quotes why_not_code (verifier read the diff); e2e-dry-run.test.ts + e2e-round-log.test.ts 10 pass 0 fail, unchanged; verifier .harness/evidence/M63zzd-T2-verifier.log
+- M63zzd-AC5: git diff 3c9cbc2d -- server/scripts/*.test.ts: 0 removed lines containing expect(; e2e-driver-sessions.test.ts additions only; e2e-driver.test.ts changed existing lines are the six diagnosis.json fixtures, each differing only by an added "fix_kind":"code" (owner class-level OK 2026-11-07) (verifier .harness/evidence/M63zzd-T1-verifier.log); e2e-driver-sessions + e2e-driver 149 pass 0 fail; e2e-driver.test.ts 61 pass 0 fail after T3; e2e-dry-run + e2e-round-log 10 pass 0 fail; bun run typecheck exit 0
+- Tasks: T0 archive M63zx (Cheap/haiku, BOUNDED_LOW_RISK) attempt 1 PASS, 8cb716d3. T1 prompts + driver validation + tests (Mid/sonnet, ORDINARY_IMPLEMENTATION) attempt 3 PASS, c74ca0fb. T2 routine.md (Cheap/haiku, BOUNDED_LOW_RISK) attempt 1 PASS, 1459c299. T3 fixKind on DiagnoseResult, workaround removed (Cheap/haiku, BOUNDED_LOW_RISK) attempt 1 PASS, 2d72a254.
+
 ### Validation
+
+- `cd server && bun test scripts/e2e-driver-sessions.test.ts scripts/e2e-driver.test.ts scripts/e2e-dry-run.test.ts scripts/e2e-round-log.test.ts && bun run typecheck` - per task: sessions+driver 149 pass 0 fail (T1), driver 61 pass 0 fail (T3), dry-run+round-log 10 pass 0 fail (T2); typecheck exit 0 (.harness/evidence/M63zzd-T1-verifier.log, .harness/evidence/M63zzd-T2-verifier.log, .harness/evidence/M63zzd-T3-verifier.log).
 
 ### Review
 
@@ -3076,6 +3085,7 @@ C9
 - Planned 2026-11-07 from owner direction in chat (not the FR141 plan-fix session). 5 criteria; shape OK (the driver run through runDriver is the entry point, as the M63zs driver tests); signals none; one outcome, not split.
 - Owner stop named in the Outcome: fixture lines in e2e-driver.test.ts need fix_kind added (no expect line changes); ask for one class-level OK before building the driver change.
 - milestones.md is about 3500 lines (over 400): archive older settled detail as T0 at the start of this milestone, as M63zzc T0 did.
+- Flaky existing test: e2e-driver.test.ts 'a session past its (short) time limit is killed and not finished' (300 ms limit) failed once under load for the T1 and T3 workers (ENOENT on a sleep-pids file) and passed on re-run; verifier ran it 3/3 at baseline 3c9cbc2d and 3/3 on the branch. Not caused by this milestone's diff (session code untouched); a separate fix if it recurs.
 
 ## M63zze — The app writes each new TypeScript step definition's outline itself (Given/When/Then, {string} for quoted values, special characters escaped, typed parameters) and the step-definitions request asks the model to fill in only the bodies
 
