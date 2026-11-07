@@ -50807,45 +50807,112 @@
         "FR146"
       ],
       "traces": "FR146, AC144, FR140, AC138, FR131, FR137",
-      "status": "TODO",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "a4204e485d4ef655a18e304bc75fd554a3bf7aa1 on m63zz-slash-step-matching",
       "as_built": null,
       "criteria": [
         {
           "id": "M63zz-AC1",
           "text": "A unit test beside the existing unmatchedNewSteps tests shows (a): a TypeScript reply with two slash expressions plus one new feature line that no definition covers reports that line unmatched (AC144, FR146 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/stepDefinitions.test.ts describe 'unmatchedNewSteps slash alternation (M63zz, FR146)', test 'M63zz-AC1: slash expressions match only lines their alternation reading covers; an uncovered line is unmatched' (unmatched = ['Then the page loads'], literalSlash = []); verifier .harness/evidence/M63zz-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zz-AC2",
           "text": "A unit test shows (b): a reply with two slash-copied expressions (each copying the slash from its own feature line, as in the run's `the file \"src/routes/+page.svelte\" exists`) reports both lines unmatched and in literalSlash, and the \"Unmatched feature steps\" feedback holds LITERAL_SLASH_HINT; the existing M63zr-AC2 test (a real 'or' `I have a cucumber/cuke` matching `I have a cuke`) passes unchanged (AC144, FR146 (1), (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "stepDefinitions.test.ts 'M63zz-AC2: two expressions that each copy a slash ...' (both lines in unmatched and literalSlash); server/src/http/jobsRedGate.test.ts 'M63zz-AC2: two definitions that each copy a slash ...' (step_match_check detail and next request hold 'Unmatched feature steps', both lines, LITERAL_SLASH_HINT; attempt 2 passed); existing M63zr-AC2 cucumber/cuke test unchanged and passing; plus M63zz empty-alternative (a//b) and brace-in-alternative ({string}/x) non-match tests; verifier .harness/evidence/M63zz-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zz-AC3",
           "text": "A test shows that when the red gate's dry run reports undefined steps on an attempt, the next attempt's feedback holds the \"Unmatched feature steps\" list of those lines and, when a written definition holds a slash-only expression, LITERAL_SLASH_HINT; the 4 attempts and FR131's send-back are unchanged (AC144, FR146 (2), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsRedGate.test.ts two 'M63zz-AC3' tests: (i) parens + slash-only definition reach the gate, gate reports undefined, next request holds 'Unmatched feature steps', 'the greeting shouts \"HELLO, ANN!\"' and LITERAL_SLASH_HINT, attempt 2 passed; (ii) reachesGateUndefined: list present, hint absent; existing 4-attempt stuck and 'a retry succeeds' tests unchanged and passing; writtenSlashOnly unit tests in stepDefinitions.test.ts; verifier .harness/evidence/M63zz-T2-verifier.log (Red not observed by worker; verifier judged by reading that the AC3 positive assertions would fail at 9c686d58)"
+          ]
         },
         {
           "id": "M63zz-AC4",
           "text": "The only changed existing-test assertion is the one line in `server/src/jobs/stepDefinitions.test.ts` (~228, test \"falls back to silence for a regex literal, optional text, alternation or a computed pattern\") `expect(run(step, \"typescript\", [ts(\"a/b\")])).toEqual([]);` now expecting `[\"Then something odd\"]` (git diff of existing test files from Baseline shows no other changed expect line); server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests pass with counts recorded (AC144, FR146 (3), FR137 as amended).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "git diff -U0 a4204e48 of existing test files: only removed expect line is stepDefinitions.test.ts `expect(run(step, \"typescript\", [ts(\"a/b\")])).toEqual([]);` -> `.toEqual([\"Then something odd\"])` (T1 verifier); T2 removed only the stepDefinitions import line (re-added with writtenSlashOnly), no expect line (T2 verifier); Tests Weakened NO both tasks. Focused 67 pass 0 fail (stepDefinitions.test.ts + jobsRedGate.test.ts), typecheck exit 0 (T2 verifier run at ac94d0c4 tree)"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "slash-only TS expressions match by Cucumber alternation, never as wildcard; AC1/AC2/AC4 tests",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "matcher change plus integration test in the attempt loop"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "commit": "9c686d58"
+            }
+          ],
+          "packet": ".harness/tasks/M63zz-T1.md"
+        },
+        {
+          "id": "T2",
+          "title": "red-gate undefined steps listed as Unmatched feature steps plus slash hint; AC3 tests",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "attempt-loop feedback change in jobs.ts plus integration tests"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "commit": "ac94d0c4"
+            }
+          ],
+          "packet": ".harness/tasks/M63zz-T2.md"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/stepDefinitions.test.ts src/http/jobsRedGate.test.ts && bun run typecheck",
+          "note": "focused tests and typecheck only (owner 2026-10-18); verifier run 67 pass 0 fail, tsc exit 0; reviewer runs once",
+          "artifacts": [
+            ".harness/evidence/M63zz-T1-worker.log",
+            ".harness/evidence/M63zz-T1-verifier.log",
+            ".harness/evidence/M63zz-T2-worker.log",
+            ".harness/evidence/M63zz-T2-verifier.log"
+          ],
+          "status": "PENDING_REVIEWER_RUN"
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-07 after the FR141 driver's plan-fix session stopped at FR137's test-assertion stop (run 2026-11-07T19-36-53-905Z-0yexq1, fix loop round 4); owner OK in chat 2026-11-07 \"Yes, let it change that one line\" (FR146). 4 criteria; shape OK; signals none; not split.",
         "Diagnosis side note, not this milestone: attempt-4 reply wrote its step file to a mistyped path which the server accepted; did not cause the failure.",
-        "Next after DONE (routine (5)): move-aside --project e2e-front-end-screen (feature d6385b59, job 0785f607); restart test server on HEAD; re-run feature (a) live as round 4."
+        "Next after DONE (routine (5)): move-aside --project e2e-front-end-screen (feature d6385b59, job 0785f607); restart test server on HEAD; re-run feature (a) live as round 4.",
+        "T2 verifier note: jobs.ts mislabelled.output = previous.slice(0,4000) now also carries the appended Unmatched list when a mislabel repeat coincides with an undefined step (feedback only; reviewer to judge).",
+        "T2 verifier note: dry_run filter /undefined/i on detail also catches Python's 'is undefined or pending' wording (inherent to behave dry run) and any step text containing 'undefined'.",
+        "T2 worker did not observe Red before Green; verifier judged by reading that the AC3 positive assertions fail at 9c686d58.",
+        "milestones.md ~3400 lines: 234 settled milestones already archived to stubs with Detail: pointers; remaining length is stubs, no further archiving done this phase."
       ],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-11-07 as fix loop round 4's fix (FR137 step 4), placed before M64 like M63zx; M64 stays BLOCKED until the loop's rounds finish.",
