@@ -2960,6 +2960,57 @@ Cycle 1: PASS (tier Top, model opus; T1 accepted at Strong/opus; diff 7173e63e..
 - Next after DONE (routine (5)): no runner running; test server stopped; move-aside --project e2e-front-end-screen (this run's leftovers: feature 6ed38d9e, job a90c3bc7); test server started on HEAD; re-run feature (a) live.
 - Diagnosis side issue (FR143 (3)): Given steps in the failed run wrote src/main.tsx and index.html themselves; the new sentence addresses it in the prompt only, with no new check.
 
+## M63zx — The test runner answers a job's package request: yes for the project language's own registry, no for any other, once each, and the run carries on
+
+Status: TODO
+
+### Outcome
+
+FR144 (AC142 test part). Fix loop round 5's fix (FR137 step 4). Diagnosis `.harness/evidence/e2e/2026-11-07T14-58-24-832Z-h0kv01/diagnosis.md`, its proposed fix with the safer registry-only variant. Agreement: owner 2026-11-07 in chat after the loop's 15:29 test-change stop, "Yes, normal source only (Recommended)", then on the full write-up "Yes, write it and plan it (Recommended)". Test tooling only, no app code. Signals: none (one subsystem, the Mac ops / e2e tooling C9: tendJob in server/scripts/e2e-runner.ts around lines 360-375, its report and log writers, the route lists in server/scripts/e2e-runner-failures.test.ts (~line 160-175) and server/scripts/e2e-dry-run.test.ts (~line 46), and new tests beside e2e-runner-failures.test.ts / e2e-runner.test.ts; 1 production file, 2-3 test files; 1-2 worker tasks; one outcome). When a job is waiting_for_you with waiting_for = package, the runner takes the newest package request with no decision and answers it once: POST /v1/jobs/{id}/package/allow when its registry is the project language's own (npm for TypeScript, pypi for Python; the body the route expects is checked in server/src/http/jobRoutes.ts), else POST .../package/refuse; keyed so each request is answered at most once; after a refusal the run carries on. The runner log and report name each package (registry, name, version, reason) and the answer. Any other unhandled wait (library_step, task_question) still fails at once with today's reason. The ONLY changed existing-test assertions are the two route lists moving package/(allow|refuse) from NEVER_ROUTES to the allowed list (owner OK, FR144); any other existing expect line changing is a FR137 stop. Built red, green, refactor. Focused tests and server typecheck only (owner 2026-10-18); no full suite. The owner's real server (127.0.0.1:7789) is not touched (GET only). The live re-run of feature (a) as Run 6 (Round 5, the last under FR137's 5-round limit) follows per routine (5), after this run's leftovers (feature 95d502f3, job e2738316) are moved aside and the test server is restarted on this code.
+
+Owns: FR144. Traces to: FR144, AC142, FR135, FR137, AC133.
+
+### Architecture
+
+C9
+
+### As-Built
+
+-
+
+### Acceptance Criteria
+
+- [ ] **M63zx-AC1**: Runner tests with a stubbed server show a job in a TypeScript project waiting for an `npm` package gets exactly one `package/allow` call and the run carries on to its normal end; a request from another registry (for example `pypi` in a TypeScript project) gets exactly one `package/refuse` and the run carries on (AC142, FR144 (1), (3)).
+- [ ] **M63zx-AC2**: Runner tests show two package requests on one job get one answer each and no request is answered twice; the runner log and the run's report name each package (registry, name, version, reason) and the answer given (AC142, FR144 (2), (4)).
+- [ ] **M63zx-AC3**: A runner test shows a job waiting for `library_step` still fails the run at once with today's reason (AC142, FR144 (5)).
+- [ ] **M63zx-AC4**: The only changed existing-test assertions are the route lists in `server/scripts/e2e-runner-failures.test.ts` and `server/scripts/e2e-dry-run.test.ts` moving `package/(allow|refuse)` from never-used to allowed (git diff of existing test files shows no other changed expect or route-list lines); server typecheck and the milestone's focused tests pass with counts recorded (AC142, FR144 (6), FR137 as amended).
+
+### Baseline
+
+-
+
+### Evidence
+
+-
+
+### Validation
+
+-
+
+### Review
+
+-
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-07 in a requirements session after the FR141 driver's plan-fix session stopped at FR137's test-assertion stop (run 2026-11-07T14-58-24-832Z-h0kv01, fix loop round 5); owner OK in chat (FR144). 4 criteria; shape OK; signals none; one outcome, not split.
+- Next after DONE (routine (5)): no runner running; test server stopped; move-aside --project e2e-front-end-screen (this run's leftovers: feature 95d502f3, job e2738316); test server started on HEAD; re-run feature (a) live as Round 5. The driver can start straight at this milestone: `cd server && bun run scripts/e2e-driver.ts start --round 5 --start-at build --milestone M63zx --feature e2e-front-end-screen`.
+- Seen while planning, not this milestone's work: M63zw's build session recorded that /harness:implement was not installed in the driver's headless sessions, so they follow the harness steps from the record by hand (M63zr's pattern). The M63zw task tier was recorded as 'Strong' (not a valid tier); corrected to 'Top' in state.json at this planning.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED

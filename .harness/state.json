@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zw",
+  "current_milestone": "M63zx",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -144,7 +144,8 @@
     "FR140": "M63zr",
     "FR141": "M63zs",
     "FR142": "M63zu",
-    "FR143": "M63zw"
+    "FR143": "M63zw",
+    "FR144": "M63zx"
   },
   "milestones": {
     "M1": {
@@ -50517,7 +50518,7 @@
           "title": "step-definitions request shows a typed command-running step (never require) and says Given steps must not write source files",
           "packet": ".harness/tasks/M63zw-T1.md",
           "routing": {
-            "tier": "Strong",
+            "tier": "Top",
             "model": "opus",
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "done in the driver's build session itself; implement skill not installed in the session"
@@ -50571,6 +50572,49 @@
         "2026-11-07 build session (driver): /harness:implement was not installed in the session; implementation phase done by the session following M63zr's pattern; one task T1; status REVIEW.",
         "2026-11-07 review session (driver, FR137 step 4): /harness:implement was not installed in the session; review phase done by the session following M63zr's pattern; cycle 1 PASS, 0 findings; status DONE."
       ]
+    },
+    "M63zx": {
+      "id": "M63zx",
+      "title": "The test runner answers a job's package request: yes for the project language's own registry, no for any other, once each, and the run carries on",
+      "outcome": "FR144 (AC142 test part). Fix loop round 5's fix (FR137 step 4). Diagnosis `.harness/evidence/e2e/2026-11-07T14-58-24-832Z-h0kv01/diagnosis.md`, its proposed fix with the safer registry-only variant. Agreement: owner 2026-11-07 in chat after the loop's 15:29 test-change stop, \"Yes, normal source only (Recommended)\", then on the full write-up \"Yes, write it and plan it (Recommended)\". Test tooling only, no app code. Signals: none (one subsystem, the Mac ops / e2e tooling C9: tendJob in server/scripts/e2e-runner.ts around lines 360-375, its report and log writers, the route lists in server/scripts/e2e-runner-failures.test.ts (~line 160-175) and server/scripts/e2e-dry-run.test.ts (~line 46), and new tests beside e2e-runner-failures.test.ts / e2e-runner.test.ts; 1 production file, 2-3 test files; 1-2 worker tasks; one outcome). When a job is waiting_for_you with waiting_for = package, the runner takes the newest package request with no decision and answers it once: POST /v1/jobs/{id}/package/allow when its registry is the project language's own (npm for TypeScript, pypi for Python; the body the route expects is checked in server/src/http/jobRoutes.ts), else POST .../package/refuse; keyed so each request is answered at most once; after a refusal the run carries on. The runner log and report name each package (registry, name, version, reason) and the answer. Any other unhandled wait (library_step, task_question) still fails at once with today's reason. The ONLY changed existing-test assertions are the two route lists moving package/(allow|refuse) from NEVER_ROUTES to the allowed list (owner OK, FR144); any other existing expect line changing is a FR137 stop. Built red, green, refactor. Focused tests and server typecheck only (owner 2026-10-18); no full suite. The owner's real server (127.0.0.1:7789) is not touched (GET only). The live re-run of feature (a) as Run 6 (Round 5, the last under FR137's 5-round limit) follows per routine (5), after this run's leftovers (feature 95d502f3, job e2738316) are moved aside and the test server is restarted on this code.",
+      "architecture": "C9",
+      "requirements": [
+        "FR144"
+      ],
+      "traces": "FR144, AC142, FR135, FR137, AC133",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zx-AC1",
+          "text": "Runner tests with a stubbed server show a job in a TypeScript project waiting for an `npm` package gets exactly one `package/allow` call and the run carries on to its normal end; a request from another registry (for example `pypi` in a TypeScript project) gets exactly one `package/refuse` and the run carries on (AC142, FR144 (1), (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zx-AC2",
+          "text": "Runner tests show two package requests on one job get one answer each and no request is answered twice; the runner log and the run's report name each package (registry, name, version, reason) and the answer given (AC142, FR144 (2), (4)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zx-AC3",
+          "text": "A runner test shows a job waiting for `library_step` still fails the run at once with today's reason (AC142, FR144 (5)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zx-AC4",
+          "text": "The only changed existing-test assertions are the route lists in `server/scripts/e2e-runner-failures.test.ts` and `server/scripts/e2e-dry-run.test.ts` moving `package/(allow|refuse)` from never-used to allowed (git diff of existing test files shows no other changed expect or route-list lines); server typecheck and the milestone's focused tests pass with counts recorded (AC142, FR144 (6), FR137 as amended).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": []
     },
     "M64": {
       "id": "M64",

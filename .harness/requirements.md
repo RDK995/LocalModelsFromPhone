@@ -1746,6 +1746,28 @@ FR134–FR138.)
   (4) Unchanged: the first rule and its example (dynamic import of new code), the file checks,
   the step-matching check, the red gate, the 4 attempts and FR131's send-back.
 
+- [FR144] **The test runner answers package requests the way the owner would** (added 2026-11-07,
+  fix loop round 5, after run 2026-11-07T14-58-24-832Z-h0kv01 on test feature (a) failed: job e2738316 waited for
+  package (`npm react`), which the runner does not answer; diagnosis at `.harness/evidence/e2e/2026-11-07T14-58-24-832Z-h0kv01/diagnosis.md`, its
+  proposed fix with the safer registry variant. Agreement: owner, 2026-11-07, in chat after the loop's 15:29 test-change stop: "Yes, normal source only (Recommended)" (the stand-in approves packages only from the usual public library store for that language, says no to anything else, and the two tests are updated to match), then on the full write-up "Yes, write it and plan it (Recommended)". This changes what existing tests
+  check, so it went to the owner under FR137's stop for test-assertion changes; amends FR135 and
+  AC133.) In plain words: the runner that plays the owner now answers a job's request to add a
+  package, saying yes to the project language's normal registry and no to any other. App code is
+  unchanged. (1) When a job is *waiting for you* for a package (`waiting_for` = `package`), the
+  runner takes the newest entry in the job's package requests with no decision yet and answers it
+  once through the phone's own route: `POST /v1/jobs/{id}/package/allow` when its registry is the
+  project language's own (`npm` for a TypeScript project, `pypi` for a Python project), otherwise
+  `POST /v1/jobs/{id}/package/refuse`. (2) Each request is answered at most once (a later request
+  on the same job, for example `react-dom` after `react`, gets its own answer). (3) After a refusal
+  the run carries on: the app tells the job to continue without the package, and the run passes or
+  fails as FR135 says. (4) The runner's log and the run's report name each package asked for (registry,
+  name, version, reason) and the answer given. (5) Any other wait the runner does not handle
+  (for example `library_step`, `task_question`) still fails the run at once with today's reason.
+  (6) The runner's allowed routes gain `package/allow` and `package/refuse`, which leave its
+  never-used list; this is the only change to existing tests' assertions (the route lists in
+  `server/scripts/e2e-runner-failures.test.ts` and `server/scripts/e2e-dry-run.test.ts`). The runner
+  still never taps try again, re-plan, skip or stop, and never edits the project by hand.
+
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -2839,6 +2861,17 @@ All proven against the live Mac Studio and Ollama, not mocks.
     import example is still there. No existing test's assertions change. Server typecheck and the
     focused tests pass with counts recorded. Then the test server is restarted on the new code
     and the loop re-runs test feature (a) (FR137 step 5), its round logged.
+
+142. **AC142** — Runner package answers (FR144): tests with a stubbed server show: a job waiting
+    for an `npm` package in a TypeScript project gets exactly one `package/allow` and the run
+    carries on; a request from the other registry gets exactly one `package/refuse` and the run
+    carries on; two requests on one job get one answer each; the runner log and report name each
+    package and its answer; a job waiting for `library_step` still fails the run with today's
+    reason. The only changed existing-test assertions are the route lists in
+    `e2e-runner-failures.test.ts` and `e2e-dry-run.test.ts` moving `package/(allow|refuse)` from
+    never-used to allowed (owner OK, FR144). Server typecheck and the focused tests pass with counts
+    recorded. Then the test server is restarted on the new code and the loop re-runs test feature
+    (a) (FR137 step 5) as Round 5, its round logged.
 
 ## Constraints
 
@@ -4257,6 +4290,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   round log and by FR142's fix update. Made by Claude while writing (not shown to the owner): the
   Python branch gets the matching rule for consistency, as the diagnosis suggests; the Given
   sentence applies to both languages.
+
+- **2026-11-07 — Runner answers package requests (FR144, AC142).** Fix loop round 5 (FR137 step 4):
+  run 2026-11-07T14-58-24-832Z-h0kv01 of test feature (a) failed with job e2738316 waiting for package `react`, which the
+  runner does not answer. Diagnosis `.harness/evidence/e2e/2026-11-07T14-58-24-832Z-h0kv01/diagnosis.md`, its proposed fix with the safer
+  registry-only variant. The loop's plan-fix session stopped at FR137's test-assertion stop
+  (two runner tests list `package/allow` as never-used). Agreement: owner, 2026-11-07, in chat after the loop's 15:29 test-change stop: "Yes, normal source only (Recommended)" (the stand-in approves packages only from the usual public library store for that language, says no to anything else, and the two tests are updated to match), then on the full write-up "Yes, write it and plan it (Recommended)". Made by Claude while
+  writing (shown to the owner in the write-up and agreed): a refusal lets the run carry on rather
+  than failing it; each request is answered once. Not shown: the "language's own registry" is
+  `npm` for TypeScript and `pypi` for Python, the two registries the app knows.
 
 ## Open Questions
 
