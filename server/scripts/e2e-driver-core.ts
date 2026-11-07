@@ -25,6 +25,8 @@ export interface DiagnoseResult extends StepResult {
 }
 export interface PlanFixResult extends StepResult {
   milestone?: string;
+  /** Set (with finished true) when the fix cannot be planned because it would need an existing test's checks changed. */
+  stop?: string;
 }
 export interface MilestoneResult extends StepResult {
   status?: string;
@@ -63,7 +65,8 @@ export type StopKind =
   | "failed-twice"
   | "on-main"
   | "stop-requested"
-  | "session-limit";
+  | "session-limit"
+  | "fix-needs-test-change";
 export type DriverStart = { at: "run"; feature?: string } | { at: "build"; milestone: string; feature: string };
 export interface DriverDeps {
   steps: DriverSteps;
@@ -92,6 +95,8 @@ interface AlertDetail {
   step?: StepName;
   reason?: string;
   milestone?: string;
+  /** Build/review sessions used on one milestone. */
+  sessions?: number;
 }
 
 const STEP_WORDS: Record<StepName, string> = {
@@ -123,7 +128,7 @@ export function alertText(kind: StopKind, detail: AlertDetail): string {
     case "no-fix":
       return `A test failed${feature}, but I could not find a fix that I can safely make myself. I stopped. Can you tell me how you want to handle it?`;
     case "real-server-busy":
-      return `A test failed${feature}, and fixing it needs a change to your real server, which is in use right now. I stopped. Tell me when it is free, or if I should leave it.`;
+      return `A test failed${feature}, but the run stalled because your real server was busy at the time. I stopped. When should I re-run it?`;
     case "milestone-blocked":
       return `The fix I was building got stuck and cannot go on without a decision from you. I stopped and kept the work so far.${why} What would you like me to do?`;
     case "failed-twice":
@@ -133,7 +138,9 @@ export function alertText(kind: StopKind, detail: AlertDetail): string {
     case "stop-requested":
       return "I stopped the loop as you asked. All the work so far is kept. Tell me when you want it to carry on.";
     case "session-limit":
-      return `The fix took more working sessions than I allow (${detail.round ?? "too many"} rounds so far) and is still not finished. I stopped and kept the work. Should I give it more time or change the plan?`;
+      return `The fix took more working sessions than I allow (${detail.sessions ?? "too many"} working sessions) and is still not finished. I stopped and kept the work. Should I give it more time or change the plan?`;
+    case "fix-needs-test-change":
+      return `The fix would need an existing test's checks changed, so I stopped.${why} Should I be allowed to change what that test checks?`;
   }
 }
 
@@ -151,6 +158,7 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
   const maxSessions = deps.maxSessionsPerMilestone ?? 8;
   let round = deps.round ?? 0;
   let streak = 0;
+  let lastPassCommit: string | undefined;
   let currentFeature = "";
   let currentRunId: string | null = null;
 
@@ -164,6 +172,8 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
       const res = await fn();
       await roundLog.step(currentRunId, name, n, res.finished ? "finished" : `not finished: ${res.reason ?? "no reason"}`);
       if (res.finished) return res;
+      // a stop command kills the running step, which then looks unfinished: that is a stop, not a failure
+      if (deps.stopRequested()) throw new StopSignal("stop-requested", "stop requested", { step: name });
       last = res.reason ?? "no reason";
       deps.log(`${name} attempt ${n} did not finish: ${last}`);
     }
@@ -180,7 +190,7 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
       if (sessions >= maxSessions) {
         throw new StopSignal("session-limit", `milestone ${milestone} used ${sessions} sessions without finishing`, {
           milestone,
-          round: sessions,
+          sessions,
         });
       }
       sessions++;
@@ -223,7 +233,9 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
         runnerReason: run.runnerReason,
       });
       if (run.result === "pass") {
-        streak += 1;
+        // FR138: the passes in a row must all be on the same code commit
+        streak = streak > 0 && run.codeCommit !== lastPassCommit ? 1 : streak + 1;
+        lastPassCommit = run.codeCommit;
         if (streak >= features.length) {
           const reason = "all features passed one after another";
           return finish("end-condition", reason, {});
@@ -239,6 +251,7 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
       if (diag.realServerBusy) throw new StopSignal("real-server-busy", "the real server is busy", { feature, round });
       if (round >= maxRounds) throw new StopSignal("round-limit", `round limit ${maxRounds} reached`, { feature, round });
       const plan = await attempt("plan-fix", () => steps.planFix(runId, round + 1));
+      if (plan.stop) throw new StopSignal("fix-needs-test-change", plan.stop, { feature, round, reason: plan.stop });
       const milestone = plan.milestone ?? "";
       await roundLog.set(runId, { milestone });
       await buildAndReview(milestone);

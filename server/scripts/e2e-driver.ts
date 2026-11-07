@@ -25,9 +25,9 @@
  *
  * Every child process the driver starts is appended, with its pid and command line (never a token: tokens are passed as token FILES;
  * a claude prompt is shown only by its length), to <state-dir>/commands.log, one tab-separated line: time, pid, label, command.
- * Plan-fix limitation: the core has no path for "the fix cannot be planned, stop" (fix-plan.json {"milestone": null, "stop": ...}).
- * The plan-fix step then returns not finished with the stop reason (and is not run a second time), so the core ends with
- * "failed-twice" carrying that reason in the alert. The orchestrator can map it to a dedicated stop later.
+ * A plan-fix session that writes fix-plan.json {"milestone": null, "stop": <reason>} makes the plan-fix step finish with that stop reason;
+ * the core then ends with "fix-needs-test-change". An unexpected error in the driver itself ends in outcome.json
+ * {"kind": "driver-error"}, after one plain-words alert and an attempt to end the round log.
  */
 import { spawn, type ChildProcess } from "node:child_process";
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -105,7 +105,11 @@ function killGroup(pid: number, graceMs: number): void {
 }
 
 /** The round log as the core's sink. A failing write is logged, never thrown, except that the log's end is always tried. */
-export function makeRoundLogSink(path: string, log: (line: string) => void): RoundLogSink {
+export function makeRoundLogSink(
+  path: string,
+  log: (line: string) => void,
+  runFolder: (runId: string) => string = (runId) => `.harness/evidence/e2e/${runId}/`,
+): RoundLogSink {
   const guard = async (what: string, fn: () => unknown) => {
     try {
       fn();
@@ -113,7 +117,6 @@ export function makeRoundLogSink(path: string, log: (line: string) => void): Rou
       log(`round log ${what} failed: ${e instanceof Error ? e.message : String(e)}`);
     }
   };
-  const runFolder = (runId: string) => `.harness/evidence/e2e/${runId}/`;
   return {
     async addRun(entry) {
       if (!entry.runId || !entry.result) return;
@@ -146,12 +149,17 @@ export function makeRoundLogSink(path: string, log: (line: string) => void): Rou
   };
 }
 
+/** The run folder as written in the round log and handed to sessions: relative to the repo root when inside it. */
+export function runFolderFor(cfg: Pick<StepsConfig, "repoRoot" | "evidenceDir">, runId: string): string {
+  const rel = relative(cfg.repoRoot, join(cfg.evidenceDir, runId));
+  return rel.startsWith("..") || isAbsolute(rel) ? join(cfg.evidenceDir, runId) : rel;
+}
+
 /** Builds the real DriverSteps. terminateCurrent() ends the process group of every child step still running (SIGTERM, then SIGKILL). */
 export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCurrent(): void } {
   const grace = cfg.killGraceMs ?? KILL_GRACE_MS;
   const running = new Set<number>();
   let seq = 0;
-  const planStops = new Map<string, string>();
   mkdirSync(join(cfg.stateDir, "steps"), { recursive: true });
 
   function beginStep(step: string, info: Record<string, unknown> = {}): void {
@@ -206,10 +214,7 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
   const testServer = (args: string[]) => plain("test-server", cfg.testServerCmd, args, 120_000);
   const exitText = (r: ChildResult) => (r.error ? `could not start (${r.error})` : `exited with status ${r.code ?? r.signal}`);
 
-  const runFolderOf = (runId: string) => {
-    const rel = relative(cfg.repoRoot, join(cfg.evidenceDir, runId));
-    return rel.startsWith("..") || isAbsolute(rel) ? join(cfg.evidenceDir, runId) : rel;
-  };
+  const runFolderOf = (runId: string) => runFolderFor(cfg, runId);
 
   function sessionContext(step: SessionStep, extra: Partial<SessionContext>): SessionContext {
     return { repoRoot: cfg.repoRoot, roundLogPath: cfg.roundLogPath, ...extra };
@@ -323,17 +328,13 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
 
     async planFix(runId, round) {
       beginStep("plan-fix", { runId, round });
-      const stopped = planStops.get(runId);
-      if (stopped) return { finished: false, reason: stopped };
       const runFolder = runFolderOf(runId);
       const why = await session("plan-fix", sessionContext("plan-fix", { runId, runFolder, round }));
       if (why) return { finished: false, reason: why };
       const j = readJson(join(cfg.repoRoot, runFolder, "fix-plan.json"));
       if (j && typeof j.milestone === "string" && j.milestone) return { finished: true, milestone: j.milestone };
       if (j && j.milestone === null && typeof j.stop === "string") {
-        const reason = `the fix cannot be planned, so the loop must stop: ${j.stop}`;
-        planStops.set(runId, reason);
-        return { finished: false, reason };
+        return { finished: true, stop: j.stop };
       }
       return { finished: false, reason: "no result: fix-plan.json is not valid" };
     },
@@ -471,6 +472,11 @@ async function run(argv: string[]): Promise<number> {
   mkdirSync(cfg.stateDir, { recursive: true });
   const log = (line: string) => console.log(`${iso()} ${line}`);
   writeFileSync(p.pidFile, `${process.pid}\n`);
+  const alertTo = values.get("--alert-to-file");
+  const sendOwner = async (text: string) => {
+    const r = await sendAlert(text, alertTo ? { toFile: alertTo } : {});
+    log(`alert ${r.ok ? "sent" : "not sent"} via ${r.channel}: ${r.detail}`);
+  };
   try {
     const caff = spawn("caffeinate", ["-i", "-s", "-w", String(process.pid)], { detached: true, stdio: "ignore" });
     caff.on("error", (e) => log(`caffeinate could not start: ${e.message}`));
@@ -501,14 +507,10 @@ async function run(argv: string[]): Promise<number> {
     } else if (feature) {
       start = { at: "run", feature };
     }
-    const alertTo = values.get("--alert-to-file");
     const outcome: DriverOutcome = await runLoop({
       steps,
-      roundLog: makeRoundLogSink(cfg.roundLogPath, log),
-      alert: async (text) => {
-        const r = await sendAlert(text, alertTo ? { toFile: alertTo } : {});
-        log(`alert ${r.ok ? "sent" : "not sent"} via ${r.channel}: ${r.detail}`);
-      },
+      roundLog: makeRoundLogSink(cfg.roundLogPath, log, (id) => `${runFolderFor(cfg, id)}/`),
+      alert: sendOwner,
       features,
       round: values.has("--round") ? Number(values.get("--round")) : undefined,
       start,
@@ -523,6 +525,17 @@ async function run(argv: string[]): Promise<number> {
     const reason = e instanceof Error ? e.message : String(e);
     log(`driver failed: ${reason}`);
     writeFileSync(join(cfg.stateDir, "outcome.json"), JSON.stringify({ kind: "driver-error", reason }, null, 2) + "\n");
+    try {
+      endRoundLog(cfg.roundLogPath, `driver error: ${reason}`, iso());
+    } catch (err) {
+      log(`round log end failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
+    try {
+      const note = reason.length <= 200 ? reason : `${reason.slice(0, 197).trimEnd()}...`;
+      await sendOwner(`The test loop stopped because of an unexpected problem in the driver itself. Last note: ${note}. Can you take a look?`);
+    } catch (err) {
+      log(`alert failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
     rmSync(p.pidFile, { force: true });
     return 1;
   }

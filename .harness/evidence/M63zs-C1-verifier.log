@@ -1,0 +1,12 @@
+COMMIT: f31435e6c2d6b2c1a444216050cb4958f1bd9122
+CMD1: cd server && bun test scripts/e2e-driver-core.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-practice.test.ts scripts/e2e-round-log.test.ts scripts/e2e-round-log-standing-ok.test.ts
+bun test v1.4.0 (1381054db)
+
+ 69 pass
+ 0 fail
+ 386 expect() calls
+Ran 69 tests across 5 files. [21.48s]
+EXIT: 0
+=== CMD2 ===
+CMD2: cd server && bunx tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --types bun-types scripts/e2e-alert.ts scripts/e2e-alert.test.ts scripts/e2e-driver-core.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver-sessions.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-driver.ts scripts/e2e-driver.test.ts scripts/e2e-driver-practice.ts scripts/e2e-driver-practice.test.ts scripts/e2e-round-log.ts
+EXIT: 0

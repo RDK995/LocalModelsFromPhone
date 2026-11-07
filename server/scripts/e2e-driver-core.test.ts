@@ -243,9 +243,74 @@ describe("runLoop stops", () => {
     const { h } = await stopCase({ run: [{ finished: false }] }, { stopRequested: () => ++n > 1 }, "stop-requested");
     expect(h.calls).toEqual(["run:a"]);
   });
+
+  it("stop-requested during the retry attempt is a stop, not a second failure (F1)", async () => {
+    const h = harness({ run: [{ finished: false, reason: "crash" }] });
+    let flag = false;
+    h.deps.stopRequested = () => flag;
+    const steps = h.deps.steps;
+    let n = 0;
+    const origRun = steps.run;
+    steps.run = async (f) => {
+      const r = await origRun(f);
+      if (++n === 2) flag = true;
+      return n === 2 ? { finished: false, reason: "killed" } : r;
+    };
+    const out = await runLoop(h.deps);
+    expect(out.kind).toBe("stop-requested");
+    expect(h.calls).toEqual(["run:a", "run:a"]);
+    expect(h.alerts).toHaveLength(1);
+    expect(h.alerts[0]).toContain("I stopped the loop as you asked");
+  });
+
+  it("plan-fix stop: a fix that needs a test's checks changed ends with fix-needs-test-change, no second attempt (F2a)", async () => {
+    const { h, out } = await stopCase(
+      { run: [fail("1")], planFix: [{ finished: true, stop: "it would change what a test checks" }] },
+      {},
+      "fix-needs-test-change",
+    );
+    expect(h.calls).toEqual(["run:a", "diagnose:1", "plan-fix:1:1"]);
+    expect(out.alertText).toContain("it would change what a test checks");
+    expect(out.reason).toContain("it would change what a test checks");
+  });
+
+  it("session-limit counts working sessions (O1)", async () => {
+    const stuck = { finished: true, status: "IN_PROGRESS" };
+    const { out } = await stopCase({ run: [fail("1")], build: Array(10).fill(stuck) }, { maxSessionsPerMilestone: 3 }, "session-limit");
+    expect(out.alertText).toContain("(3 working sessions)");
+    expect(out.alertText).not.toContain("rounds so far");
+  });
+});
+
+describe("pass streak and commits (O3)", () => {
+  it("a pass on a different commit than the previous pass restarts the streak at 1", async () => {
+    const p = (id: string, c: string): RunResult => ({ finished: true, result: "pass", runId: id, codeCommit: c });
+    const h = harness({ run: [p("1", "c1"), p("2", "c1"), p("3", "c2"), p("4", "c2"), p("5", "c2")] });
+    const out = await runLoop(h.deps);
+    expect(out.kind).toBe("end-condition");
+    expect(h.calls.filter((c) => c.startsWith("run:")).length).toBe(5);
+    expect(out.streak).toBe(3);
+  });
 });
 
 describe("round log and alerts", () => {
+  it("alert text for fix-needs-test-change says a test's checks would change, gives the clipped reason and asks (F2a)", () => {
+    const t = alertText("fix-needs-test-change", { feature: "ordering", reason: "r".repeat(2000) });
+    expect(t.toLowerCase()).toContain("test");
+    expect(t.toLowerCase()).toContain("check");
+    expect(t).toContain("rrr...");
+    expect(t.length).toBeLessThan(400);
+    expect(t.trim().endsWith("?")).toBe(true);
+    expect(t).not.toContain("failed to finish");
+  });
+
+  it("real-server-busy text says the run stalled because the real server was busy, and asks when to re-run (F2b)", () => {
+    const t = alertText("real-server-busy", { feature: "ordering" });
+    expect(t.toLowerCase()).toContain("busy");
+    expect(t.toLowerCase()).toContain("re-run");
+    expect(t).not.toContain("change to your real server");
+  });
+
   it("logs a step line per attempt and addRun with known fields", async () => {
     const h = harness({
       run: [{ finished: false, reason: "crash" }, { finished: true, result: "pass", runId: "7", codeCommit: "abc", runnerReason: "ok" }, pass("8"), pass("9")],
@@ -257,7 +322,7 @@ describe("round log and alerts", () => {
   });
 
   it("alert texts are plain, short and fit every kind", () => {
-    const kinds: StopKind[] = ["end-condition", "round-limit", "no-fix", "real-server-busy", "milestone-blocked", "failed-twice", "on-main", "stop-requested", "session-limit"];
+    const kinds: StopKind[] = ["end-condition", "round-limit", "no-fix", "real-server-busy", "milestone-blocked", "failed-twice", "on-main", "stop-requested", "session-limit", "fix-needs-test-change"];
     for (const k of kinds) {
       const t = alertText(k, { feature: "ordering", round: 3, step: "build", reason: "time limit", milestone: "M63zr" });
       expect(t.length).toBeGreaterThan(20);
@@ -268,7 +333,7 @@ describe("round log and alerts", () => {
   });
 
   it("alert texts stay under 400 characters even for very long reason, feature and milestone", () => {
-    const kinds: StopKind[] = ["end-condition", "round-limit", "no-fix", "real-server-busy", "milestone-blocked", "failed-twice", "on-main", "stop-requested", "session-limit"];
+    const kinds: StopKind[] = ["end-condition", "round-limit", "no-fix", "real-server-busy", "milestone-blocked", "failed-twice", "on-main", "stop-requested", "session-limit", "fix-needs-test-change"];
     for (const k of kinds) {
       const t = alertText(k, { step: "run", reason: "x".repeat(2000), feature: "f".repeat(300), milestone: "M".repeat(300), round: 5 });
       expect(t.length).toBeLessThan(400);

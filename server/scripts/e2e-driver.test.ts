@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { createSteps, makeRoundLogSink, type StepsConfig } from "./e2e-driver";
+import { createSteps, makeRoundLogSink, runFolderFor, type StepsConfig } from "./e2e-driver";
 
 /** M63zs-T4 / FR141: the driver command's real steps and its start / status / stop lifecycle, with tiny fake executables only. */
 
@@ -226,14 +226,11 @@ describe("judgement steps", () => {
     expect(r).toMatchObject({ finished: true, milestone: "M99" });
   });
 
-  it("planFix with milestone null and a stop reason is not finished, naming the reason, and is not run a second time", async () => {
+  it("planFix with milestone null and a stop reason finishes with that stop reason (the core ends the loop on it)", async () => {
     const f = runFolder("run-a");
     const { steps } = createSteps(config({ claudeBin: fakeClaude(`echo '{"milestone":null,"stop":"would change a test"}' > ${f}/fix-plan.json`) }));
-    const first = await steps.planFix("run-a", 1);
-    expect(first.finished).toBe(false);
-    expect(first.reason).toContain("would change a test");
-    const again = await steps.planFix("run-a", 1);
-    expect(again.finished).toBe(false);
+    const r = await steps.planFix("run-a", 1);
+    expect(r).toMatchObject({ finished: true, stop: "would change a test" });
     expect(readFileSync(join(T, "claude-pids"), "utf8").trim().split("\n")).toHaveLength(1);
   });
 
@@ -314,6 +311,66 @@ describe("round log sink", () => {
     expect(text.match(/Loop ended/g)).toHaveLength(1);
     expect(text).toContain("stop requested");
   });
+});
+
+describe("round log sink run folder (O2)", () => {
+  it("writes the Run folder line from the configured evidence folder", async () => {
+    const path = join(T, "rl.md");
+    const cfg = config({ evidenceDir: join(repo, "custom-ev") });
+    const sink = makeRoundLogSink(path, () => undefined, (id) => runFolderFor(cfg, id));
+    await sink.addRun({ round: 0, feature: "f1", runId: "r1", codeCommit: "abc", result: "fail", runnerReason: "x" });
+    const text = readFileSync(path, "utf8");
+    expect(text).toContain("custom-ev/r1");
+    expect(text).not.toContain(".harness/evidence/e2e/r1");
+  });
+});
+
+describe("run: stops and errors reach the owner", () => {
+  async function runDriver(...args: string[]) {
+    const p = Bun.spawn([process.execPath, "run", "scripts/e2e-driver.ts", "run", ...args], { cwd: SERVER_DIR, stdout: "pipe", stderr: "pipe" });
+    const code = await p.exited;
+    return { code, out: (await new Response(p.stdout).text()).trim() };
+  }
+  const baseOpts = (alertFile: string, claude: string, runner: string) => [
+    "--repo-root", repo,
+    "--state-dir", join(T, "state"),
+    "--round-log", join(repo, "rl.md"),
+    "--features", join(repo, "features.json"),
+    "--evidence-dir", join(repo, "ev"),
+    "--claude-bin", claude,
+    "--runner-cmd", runner,
+    "--test-server-cmd", fakeTestServer(),
+    "--alert-to-file", alertFile,
+    "--no-real-url",
+  ];
+
+  it("a plan-fix stop reaches outcome fix-needs-test-change, not failed-twice (F2a)", async () => {
+    const alertFile = join(T, "alerts.txt");
+    const ev = join(repo, "ev");
+    const claude = fakeClaude(
+      `for d in ${ev}/*/; do echo "# d" > "$d/diagnosis.md"; echo '{"fix_proposed":true,"real_server_busy":false}' > "$d/diagnosis.json"; echo '{"milestone":null,"stop":"it would change what a test checks"}' > "$d/fix-plan.json"; done`,
+    );
+    const r = await runDriver(...baseOpts(alertFile, claude, fakeRunner("1")));
+    expect(r.code).toBe(0);
+    const outcome = JSON.parse(readFileSync(join(T, "state", "outcome.json"), "utf8"));
+    expect(outcome.kind).toBe("fix-needs-test-change");
+    expect(outcome.reason).toContain("it would change what a test checks");
+    expect(readFileSync(alertFile, "utf8")).toContain("it would change what a test checks");
+    expect(readFileSync(join(T, "claude-pids"), "utf8").trim().split("\n")).toHaveLength(2); // diagnose once, plan-fix once
+  }, 60000);
+
+  it("an unexpected error sends one alert, ends the round log when it can, and writes outcome driver-error (F4)", async () => {
+    const alertFile = join(T, "alerts.txt");
+    writeFileSync(join(repo, "features.json"), "this is not json");
+    const r = await runDriver(...baseOpts(alertFile, fakeClaude("exit 0"), fakeRunner("0")));
+    expect(r.code).toBe(1);
+    const outcome = JSON.parse(readFileSync(join(T, "state", "outcome.json"), "utf8"));
+    expect(outcome.kind).toBe("driver-error");
+    const lines = readFileSync(alertFile, "utf8").split("\n").filter(Boolean);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain("unexpected problem in the driver itself");
+    expect(lines[0]).toContain("Can you take a look?");
+  }, 60000);
 });
 
 describe("start, status, stop", () => {

@@ -146,8 +146,9 @@ The driver does all of this itself. No judgement session runs in (1).
    diagnosis's proposed fix is taken as agreed under the owner's standing OK. The session asks no one.
 4. First check: if the fix would need an existing test's assertions changed (what a test checks, not only how it is
    written), the session does not plan it. It writes `fix-plan.json` as `{"milestone": null, "stop": "<plain reason>"}`,
-   changes nothing else, and stops. The driver then stops the loop. The alert reports it as a step that failed twice in a
-   row, with that reason, because the driver has no separate stop for it yet.
+   changes nothing else, and stops. The driver then stops the loop at once, without a second attempt. The alert says in plain
+   words that the fix would need an existing test's checks changed, gives that reason, and asks whether that should be
+   allowed.
 5. Otherwise the session does this, in order:
    a. Writes the fix into `.harness/requirements.md` as a dated amendment. It uses the next free FR and AC numbers, or
       amends an existing item the way earlier amendments in that file do. The fix is stated in plain words. The amendment
