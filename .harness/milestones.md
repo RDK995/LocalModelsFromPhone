@@ -2773,7 +2773,7 @@ Cycle 1: PASS (tier Top, model opus, reason HIGHEST_TASK_TOP — T3 diagnosis ro
 
 ## M63zs — One command starts a background driver on the Mac that runs the fix loop's steps itself, each judgement step in a fresh Claude session, stops at every agreed stop or a step failing twice, alerts the owner's phone, and is proven by a practice run with fake steps
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2869,6 +2869,8 @@ The sender needs the owner's own address (phone number or Apple ID email) from s
 
 Recommended decision:
 Quickest: owner creates ~/.config/harness-e2e/alert.json (mode 600, outside the repo) containing {"to": "<own mobile number>"}; the sender reads it first and sends over the connected SMS account. Alternative: owner checks System Settings > Privacy & Security > Contacts (and Automation > Contacts) that the terminal / Claude app running the harness is switched on. Next phase reruns T1, then T4, T5, T6.
+
+Unblocked a third time 2026-11-07 (owner): chose option 1 — created ~/.config/harness-e2e/alert.json (mode 600, one "to" field, the owner's mobile number) outside the repository. Next phase reruns T1 reading the address from that file (no Contacts lookup), then T4, T5, T6.
 
 ### Validation
 
