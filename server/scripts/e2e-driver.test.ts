@@ -234,6 +234,16 @@ describe("judgement steps", () => {
     expect(readFileSync(join(T, "claude-pids"), "utf8").trim().split("\n")).toHaveLength(1);
   });
 
+  it("planFix rejects an empty or whitespace-only stop as not valid, with no stop field", async () => {
+    for (const stop of ["", "   "]) {
+      const f = runFolder("run-a");
+      const { steps } = createSteps(config({ claudeBin: fakeClaude(`echo '{"milestone":null,"stop":"${stop}"}' > ${f}/fix-plan.json`) }));
+      const r = await steps.planFix("run-a", 1);
+      expect(r).toMatchObject({ finished: false, reason: "no result: fix-plan.json is not valid" });
+      expect(r.stop).toBeUndefined();
+    }
+  });
+
   it("build and review report the milestone status from state.json", async () => {
     setStatus("M99", "REVIEW");
     const { steps } = createSteps(config());
@@ -359,9 +369,25 @@ describe("run: stops and errors reach the owner", () => {
     expect(readFileSync(join(T, "claude-pids"), "utf8").trim().split("\n")).toHaveLength(2); // diagnose once, plan-fix once
   }, 60000);
 
+  it("an empty plan-fix stop starts no build and does not end as fix-needs-test-change (N1)", async () => {
+    const alertFile = join(T, "alerts.txt");
+    const ev = join(repo, "ev");
+    const claude = fakeClaude(
+      `for d in ${ev}/*/; do echo "# d" > "$d/diagnosis.md"; echo '{"fix_proposed":true,"real_server_busy":false}' > "$d/diagnosis.json"; echo '{"milestone":null,"stop":""}' > "$d/fix-plan.json"; done`,
+    );
+    const r = await runDriver(...baseOpts(alertFile, claude, fakeRunner("1")));
+    expect(r.code).toBe(0);
+    const outcome = JSON.parse(readFileSync(join(T, "state", "outcome.json"), "utf8"));
+    expect(outcome.kind).toBe("failed-twice");
+    // diagnose once, plan-fix twice, and no build session
+    expect(readFileSync(join(T, "claude-pids"), "utf8").trim().split("\n")).toHaveLength(3);
+  }, 60000);
+
   it("an unexpected error sends one alert, ends the round log when it can, and writes outcome driver-error (F4)", async () => {
     const alertFile = join(T, "alerts.txt");
     writeFileSync(join(repo, "features.json"), "this is not json");
+    const rlPath = join(repo, "rl.md");
+    const rlBefore = existsSync(rlPath) ? readFileSync(rlPath, "utf8") : undefined;
     const r = await runDriver(...baseOpts(alertFile, fakeClaude("exit 0"), fakeRunner("0")));
     expect(r.code).toBe(1);
     const outcome = JSON.parse(readFileSync(join(T, "state", "outcome.json"), "utf8"));
@@ -370,6 +396,8 @@ describe("run: stops and errors reach the owner", () => {
     expect(lines).toHaveLength(1);
     expect(lines[0]).toContain("unexpected problem in the driver itself");
     expect(lines[0]).toContain("Can you take a look?");
+    // a driver error before the loop starts must not touch the round log (O-a)
+    expect(existsSync(rlPath) ? readFileSync(rlPath, "utf8") : undefined).toBe(rlBefore);
   }, 60000);
 });
 

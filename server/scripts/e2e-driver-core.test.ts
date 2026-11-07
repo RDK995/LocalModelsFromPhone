@@ -274,6 +274,13 @@ describe("runLoop stops", () => {
     expect(out.reason).toContain("it would change what a test checks");
   });
 
+  it("a finished plan with neither a milestone nor a stop never starts a build and is not a fix-needs-test-change stop (N1)", async () => {
+    const { h, out } = await stopCase({ run: [fail("1")], planFix: [{ finished: true }, { finished: true }] }, {}, "failed-twice");
+    expect(h.calls.some((c) => c.startsWith("build:") || c.startsWith("review:"))).toBe(false);
+    expect(h.calls.filter((c) => c.startsWith("plan-fix:"))).toHaveLength(2);
+    expect(out.kind).not.toBe("fix-needs-test-change");
+  });
+
   it("session-limit counts working sessions (O1)", async () => {
     const stuck = { finished: true, status: "IN_PROGRESS" };
     const { out } = await stopCase({ run: [fail("1")], build: Array(10).fill(stuck) }, { maxSessionsPerMilestone: 3 }, "session-limit");

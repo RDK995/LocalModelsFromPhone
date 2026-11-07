@@ -333,7 +333,7 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
       if (why) return { finished: false, reason: why };
       const j = readJson(join(cfg.repoRoot, runFolder, "fix-plan.json"));
       if (j && typeof j.milestone === "string" && j.milestone) return { finished: true, milestone: j.milestone };
-      if (j && j.milestone === null && typeof j.stop === "string") {
+      if (j && j.milestone === null && typeof j.stop === "string" && j.stop.trim() !== "") {
         return { finished: true, stop: j.stop };
       }
       return { finished: false, reason: "no result: fix-plan.json is not valid" };
@@ -477,6 +477,7 @@ async function run(argv: string[]): Promise<number> {
     const r = await sendAlert(text, alertTo ? { toFile: alertTo } : {});
     log(`alert ${r.ok ? "sent" : "not sent"} via ${r.channel}: ${r.detail}`);
   };
+  let roundLogStarted = false;
   try {
     const caff = spawn("caffeinate", ["-i", "-s", "-w", String(process.pid)], { detached: true, stdio: "ignore" });
     caff.on("error", (e) => log(`caffeinate could not start: ${e.message}`));
@@ -507,6 +508,7 @@ async function run(argv: string[]): Promise<number> {
     } else if (feature) {
       start = { at: "run", feature };
     }
+    roundLogStarted = true;
     const outcome: DriverOutcome = await runLoop({
       steps,
       roundLog: makeRoundLogSink(cfg.roundLogPath, log, (id) => `${runFolderFor(cfg, id)}/`),
@@ -526,7 +528,7 @@ async function run(argv: string[]): Promise<number> {
     log(`driver failed: ${reason}`);
     writeFileSync(join(cfg.stateDir, "outcome.json"), JSON.stringify({ kind: "driver-error", reason }, null, 2) + "\n");
     try {
-      endRoundLog(cfg.roundLogPath, `driver error: ${reason}`, iso());
+      if (roundLogStarted) endRoundLog(cfg.roundLogPath, `driver error: ${reason}`, iso());
     } catch (err) {
       log(`round log end failed: ${err instanceof Error ? err.message : String(err)}`);
     }

@@ -250,8 +250,12 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
       if (diag.fixProposed === false) throw new StopSignal("no-fix", "no fix proposed", { feature, round });
       if (diag.realServerBusy) throw new StopSignal("real-server-busy", "the real server is busy", { feature, round });
       if (round >= maxRounds) throw new StopSignal("round-limit", `round limit ${maxRounds} reached`, { feature, round });
-      const plan = await attempt("plan-fix", () => steps.planFix(runId, round + 1));
-      if (plan.stop) throw new StopSignal("fix-needs-test-change", plan.stop, { feature, round, reason: plan.stop });
+      const plan = await attempt("plan-fix", async () => {
+        const r = await steps.planFix(runId, round + 1);
+        // finished without a milestone or a stop counts as not finished
+        return r.finished && r.stop === undefined && !r.milestone ? { ...r, finished: false, reason: r.reason ?? "no plan: neither a milestone nor a stop" } : r;
+      });
+      if (plan.stop !== undefined) throw new StopSignal("fix-needs-test-change", plan.stop, { feature, round, reason: plan.stop });
       const milestone = plan.milestone ?? "";
       await roundLog.set(runId, { milestone });
       await buildAndReview(milestone);
