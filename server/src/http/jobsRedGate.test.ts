@@ -5,6 +5,7 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
 import { createProject } from "../jobs/createProject";
+import { LITERAL_SLASH_HINT } from "../jobs/stepDefinitions";
 
 const base = mkdtempSync(join(tmpdir(), "jobs-rg-"));
 afterAll(() => rmSync(base, { recursive: true, force: true }));
@@ -116,6 +117,29 @@ const throwingGiven = reply(
 );
 const outside = reply("src/greet.ts", "export const greet = () => 'hacked';\n");
 const rewrite = reply("features/steps/greet.steps.ts", "// rewritten\n");
+
+// M63zr (FR140): a new When line holding a quoted path with a slash.
+const readFiles = JSON.stringify({
+  feature: "Greeting",
+  scenarios: [
+    {
+      name: "Shout after reading the files",
+      given: [{ phrase: "the name {string}", args: ["Ann"] }],
+      when: [{ new_step: 'I read the files index.html, vite.config.ts, and "src/main.tsx"' }],
+      then: [{ new_step: 'the greeting shouts "HELLO, ANN!"' }],
+    },
+  ],
+});
+const HEAD_WHEN = 'import assert from "node:assert/strict";\nimport { Then, When } from "@cucumber/cucumber";\n';
+const SHOUT_THEN = `Then("the greeting shouts {string}", (expected: string) => {\n  assert.equal("nothing yet", expected);\n});\n`;
+const slashCopied = reply(
+  "features/steps/read.steps.ts",
+  `${HEAD_WHEN}When("I read the files index.html, vite.config.ts, and \\"src/main.tsx\\"", () => {});\n${SHOUT_THEN}`
+);
+const slashFixed = reply(
+  "features/steps/read.steps.ts",
+  `${HEAD_WHEN}When("I read the files index.html, vite.config.ts, and {string}", (_path: string) => {});\n${SHOUT_THEN}`
+);
 
 // M51c: the example the step-definition request shows for the TypeScript kit, copied verbatim.
 const FAREWELL_STEPS = `import assert from "node:assert/strict";
@@ -259,6 +283,31 @@ describe("step definitions and the red gate", () => {
     expect(job.stuck.reason).toBe("The step definitions failed their checks 4 times; the last failure was the step matching check.");
     expect(job.stuck.steps_tried.length).toBe(4);
     expect(job.frozen_checks).toBeNull();
+  }, 240000);
+
+  it("M63zr-AC3: a definition copying the slash from the feature line gets the FR140 (2) sentence in the step-matching message; the next attempt passes", async () => {
+    const { id, from } = await approved(readFiles, [slashCopied, slashFixed]);
+    const job = await waitForFrozen(id);
+    const checks = job.events.filter((e: any) => e.kind === "step_match_check");
+    expect(checks.length).toBe(1);
+    expect(checks[0].detail).toContain(LITERAL_SLASH_HINT);
+    const stepRequests = requests.slice(from).filter((r) => r.format?.properties?.files);
+    expect(stepRequests.length).toBe(2);
+    const second = stepRequests[1].messages[3].content as string;
+    expect(second).toContain('When I read the files index.html, vite.config.ts, and "src/main.tsx"');
+    expect(second).toContain(LITERAL_SLASH_HINT);
+    expect(gateEvents(job)).toContain("attempt 2: passed");
+  }, 240000);
+
+  it("M63zr-AC3: a step-matching message for an unmatched step without a slash does not carry the FR140 (2) sentence", async () => {
+    const { id, from } = await approved(shout, [leavesUndefined, good]);
+    const job = await waitForFrozen(id);
+    const checks = job.events.filter((e: any) => e.kind === "step_match_check");
+    expect(checks.length).toBe(1);
+    expect(checks[0].detail).not.toContain(LITERAL_SLASH_HINT);
+    const second = requests.slice(from).filter((r) => r.format?.properties?.files)[1].messages[3].content as string;
+    expect(second).toContain("Unmatched feature steps");
+    expect(second).not.toContain(LITERAL_SLASH_HINT);
   }, 240000);
 
   it("M39-AC2/AC3: pending, no assertion and a compile error are each rejected; 4 failures in total make the job stuck, worktree and branch kept", async () => {

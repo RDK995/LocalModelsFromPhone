@@ -236,6 +236,57 @@ describe("unmatchedNewSteps (M51za)", () => {
   });
 });
 
+describe("unmatchedNewSteps literal slash (M63zr, FR140)", () => {
+  const jobWith = (steps: Array<{ keyword: string; text: string; kind?: string }>) =>
+    ({ approved_scenarios: { plain_text: { steps: steps.map((s) => ({ ...s, new: true })) } } }) as any;
+  const check = (steps: Array<{ keyword: string; text: string; kind?: string }>, language: "typescript" | "python", texts: string[]) =>
+    unmatchedNewSteps(jobWith(steps), language, "/nonexistent", new Set(), texts);
+  const read = { keyword: "When", text: 'I read the files index.html, vite.config.ts, and "src/main.tsx"' };
+
+  it("M63zr-AC1: a definition that copies the slash from the feature line comes back unmatched, flagged as a literal slash", () => {
+    const written = 'When("I read the files index.html, vite.config.ts, and \\"src/main.tsx\\"", () => {});\n';
+    const r = check([read], "typescript", [written]);
+    expect(r.unmatched).toEqual(['When I read the files index.html, vite.config.ts, and "src/main.tsx"']);
+    expect(r.literalSlash).toEqual(['When I read the files index.html, vite.config.ts, and "src/main.tsx"']);
+  });
+  it("M63zr-AC1: the same step with a {string} definition comes back matched", () => {
+    const r = check([read], "typescript", ['When("I read the files index.html, vite.config.ts, and {string}", (_p: string) => {});\n']);
+    expect(r.unmatched).toEqual([]);
+    expect(r.literalSlash).toEqual([]);
+  });
+  it("M63zr-AC1: another definition that does match the line still wins over a literal-slash one", () => {
+    const r = check([read], "typescript", [
+      'When("I read the files index.html, vite.config.ts, and \\"src/main.tsx\\"", () => {});\n',
+      'When("I read the files index.html, vite.config.ts, and {string}", (_p: string) => {});\n',
+    ]);
+    expect(r.unmatched).toEqual([]);
+    expect(r.literalSlash).toEqual([]);
+  });
+  it("M63zr-AC2: a real 'or' expression whose literal reading fits no new line still counts as matched", () => {
+    const r = check([{ keyword: "Given", text: "I have a cuke" }], "typescript", ['Given("I have a cucumber/cuke", () => {});\n']);
+    expect(r.unmatched).toEqual([]);
+    expect(r.literalSlash).toEqual([]);
+  });
+  it("M63zr-AC2: an expression holding ( or \\ is treated as today, even when its slash reading would fit", () => {
+    const paren = check([{ keyword: "When", text: "I open a/b (now)" }], "typescript", [`When(${JSON.stringify("I open a/b (now)")}, () => {});\n`]);
+    expect(paren.unmatched).toEqual([]);
+    const slashEsc = check([{ keyword: "When", text: "I open a/b" }], "typescript", [`When(${JSON.stringify("I open a\\/b")}, () => {});\n`]);
+    expect(slashEsc.unmatched).toEqual([]);
+    expect(paren.literalSlash).toEqual([]);
+    expect(slashEsc.literalSlash).toEqual([]);
+  });
+  it("M63zr-AC2: Python definitions holding a slash are unchanged (a literal slash matches as text)", () => {
+    const r = check([{ keyword: "When", text: "I open a/b", kind: "when" }], "python", ['@when("I open a/b")\ndef f(c): pass\n']);
+    expect(r.unmatched).toEqual([]);
+    expect(r.literalSlash).toEqual([]);
+  });
+  it("M63zr: an unmatched step with no slash definition involved is not flagged as a literal slash", () => {
+    const r = check([{ keyword: "Then", text: "it is done" }], "typescript", ['Then("it is finished", () => {});\n']);
+    expect(r.unmatched).toEqual(["Then it is done"]);
+    expect(r.literalSlash).toEqual([]);
+  });
+});
+
 describe("frozenStepFileChanges (FR84 / FR67)", () => {
   const LIB = "features/steps/greet.steps.ts";
   const setup = () => {

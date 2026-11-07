@@ -25,7 +25,7 @@ import { lintThenAssertionsPy } from "./redGatePython";
 import { collectImportedFiles, readPreJobStepFiles } from "./stepReview";
 import { tidyAndCheckStepFiles } from "./stepFileChecks";
 import { isLibraryStepRequest, validateLibraryStepRequest, type LibraryStepRequestInput } from "./libraryStepReplacement";
-import { checkFiles, formatFailures, frozenStepFileChanges, hashChecks, readStepLibraryDefinitions, readStepLibraryFiles, removeStepFilesExcept, snapshotStepFiles, stepDefinitionsRequest, stepFilesOnDisk, unmatchedNewSteps, validateStepFiles, type StepFile } from "./stepDefinitions";
+import { checkFiles, formatFailures, frozenStepFileChanges, hashChecks, readStepLibraryDefinitions, readStepLibraryFiles, removeStepFilesExcept, snapshotStepFiles, stepDefinitionsRequest, stepFilesOnDisk, unmatchedNewSteps, LITERAL_SLASH_HINT, validateStepFiles, type StepFile } from "./stepDefinitions";
 import { readFeatureTexts, stepParameterProblems, stepParameterReason } from "./stepParameters";
 import { findStepTraps, stepTrapReason } from "./stepTraps";
 import { runFailFirst } from "./taskFailFirst";
@@ -1952,6 +1952,7 @@ export class JobService {
                 "A step is matched only when its feature text fits the definition's expression exactly (quotes included; under Python also the same keyword, or @step).\n" +
                 `Unmatched feature steps:\n${match.unmatched.map((u) => `- ${u}`).join("\n")}\n` +
                 `Step expressions they were compared against:\n${match.compared.length > 0 ? match.compared.map((c) => `- ${c}`).join("\n") : "- (none)"}\n` +
+                (match.literalSlash.length > 0 ? `${LITERAL_SLASH_HINT}\n` : "") +
                 "Write an expression that matches each unmatched feature line exactly. The feature cannot change.";
               lastFailure = { failing_check: "red_gate", name: "step matching check" };
               stepsTried.push(`attempt ${attempt}: step matching check failed - no definition matches ${match.unmatched[0]}`);

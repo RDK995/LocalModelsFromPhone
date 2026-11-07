@@ -2859,7 +2859,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_TASK_MID; diff d5dcac34..d
 
 ## M63zr — A TypeScript step expression that copies a slash from the feature line is caught by the early step-matching check, which tells the model a slash means "or" and how to write it instead
 
-Status: TODO
+Status: REVIEW
 
 ### Outcome
 
@@ -2877,6 +2877,14 @@ C16
 - [ ] **M63zr-AC2**: Unit tests show a real "or" expression whose literal reading fits no new line (for example `I have a cucumber/cuke` against `I have a cuke`) still counts as matched, and an expression holding `(` or `\` is treated as today (AC138, FR140 (1), (3)).
 - [ ] **M63zr-AC3**: A test through the job's step-definition loop with a stubbed model shows the step-matching message for the literal-slash case carries FR140 (2)'s sentence, and a message for an unmatched step without a slash does not (AC138, FR140 (2)).
 - [ ] **M63zr-AC4**: No existing test's assertions changed (git diff of existing test files shows no changed expect lines); server typecheck and the milestone's focused tests pass with counts recorded (AC138, FR137 as amended).
+
+### Baseline
+
+8eb3a5f82d4589e691615738f732daac77141f8d on m63zr-slash-step-check (branched from m63zt-driver-rerun; others' uncommitted driver logs and the owner's untracked reports/ and research_notes/ files left alone and not committed)
+
+### Evidence
+
+Phase 1 (implementation), 2026-11-07, run by the FR141 driver's build session. /harness:implement was not installed in that session, so the session followed the pattern of M63zu/M63zv itself (baseline, task packet, red-green, focused tests, REVIEW); one task, T1 (.harness/tasks/M63zr-T1.md), done in the session (no worker sub-session). unmatchedNewSteps reads a slash-only TypeScript expression's `/` literally per line and lists such lines in `literalSlash`; jobs.ts adds LITERAL_SLASH_HINT (FR140 (2)'s sentence) to the "Unmatched feature steps" message when that list is non-empty. Red: 7 new unit tests failed before the fix; the AC3 literal-slash job test failed with the message line removed. Green: focused 6 files 161 pass 0 fail; typecheck exit 0; 0 removed lines in test files. Detail: .harness/evidence/M63zr/implementation.md.
 
 ### Follow-ups
 

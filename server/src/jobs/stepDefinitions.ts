@@ -418,7 +418,7 @@ export function unmatchedNewSteps(
   worktree: string,
   preJob: ReadonlySet<string>,
   writtenTexts: readonly string[]
-): { unmatched: string[]; compared: string[] } {
+): { unmatched: string[]; compared: string[]; literalSlash: string[] } {
   const defs: LibraryEntry[] = [];
   let wildcardAll = false;
   for (const text of writtenTexts) {
@@ -428,24 +428,43 @@ export function unmatchedNewSteps(
     if (raw > found.length || (language === "python" && /use_step_matcher/.test(text))) wildcardAll = true;
   }
   const compared = defs.map((d) => (language === "python" ? `@${d.keyword}: ${d.pattern}` : `${d.keyword.charAt(0).toUpperCase()}${d.keyword.slice(1)}: ${d.pattern}`));
-  if (wildcardAll) return { unmatched: [], compared };
+  if (wildcardAll) return { unmatched: [], compared, literalSlash: [] };
   const unmatched: string[] = [];
+  const literalSlash: string[] = [];
   for (const m of markedSteps(job, language, worktree, preJob)) {
     if (m.defined) continue;
     // An outline placeholder is only replaced by an example value when the scenario runs.
     if (/<[^<>\s][^<>]*>/.test(m.step.text)) continue;
     const kind = language === "python" ? m.step.kind : undefined;
-    const matched = defs.some(
-      (d) =>
-        (kind === undefined || d.keyword === kind || d.keyword === "step" || d.keyword === "any") &&
-        (patternUnmodelled(d.pattern, language) || patternRegex(d.pattern).test(m.step.text))
-    );
+    let slashCopied = false;
+    const matched = defs.some((d) => {
+      if (!(kind === undefined || d.keyword === kind || d.keyword === "step" || d.keyword === "any")) return false;
+      if (!patternUnmodelled(d.pattern, language)) return patternRegex(d.pattern).test(m.step.text);
+      // M63zr (FR140 (1)): read a slash-only expression's `/` literally; if that reading fits the line, the slash was copied
+      // from it and Cucumber's "or" cannot match it (neither side holds a slash). Otherwise it is treated as today.
+      if (slashOnlyUnmodelled(d.pattern, language) && patternRegex(d.pattern).test(m.step.text)) {
+        slashCopied = true;
+        return false;
+      }
+      return true;
+    });
     if (matched) continue;
     const effective = language === "python" && m.step.kind && m.step.keyword !== m.line.split(" ")[0] ? m.line.split(" ")[0] : null;
-    unmatched.push(effective ? `${m.step.keyword} ${m.step.text} (a ${effective} step)` : m.line);
+    const reported = effective ? `${m.step.keyword} ${m.step.text} (a ${effective} step)` : m.line;
+    unmatched.push(reported);
+    if (slashCopied) literalSlash.push(reported);
   }
-  return { unmatched, compared };
+  return { unmatched, compared, literalSlash };
 }
+
+/** M63zr: a TypeScript expression patternUnmodelled skips only because of `/` (no `\`, `(` or `)`, braces balanced). */
+function slashOnlyUnmodelled(pattern: string, language: Language): boolean {
+  return language === "typescript" && pattern.includes("/") && !patternUnmodelled(pattern.replace(/\//g, " "), language);
+}
+
+/** M63zr (FR140 (2)): added to the "Unmatched feature steps" message when a line is unmatched because a slash was copied literally. */
+export const LITERAL_SLASH_HINT =
+  "In a step expression / means 'or' and ( ) mark optional text. For quoted text such as \"src/main.tsx\", write {string} and take it as a string parameter, or write the slash as \\/.";
 
 const NOT_WRITTEN_YET =
   "The code these new steps exercise does not exist yet, or does not yet have the new behaviour: it is written later, " +
