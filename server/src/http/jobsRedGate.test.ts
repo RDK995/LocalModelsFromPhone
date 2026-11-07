@@ -141,6 +141,27 @@ const slashFixed = reply(
   `${HEAD_WHEN}When("I read the files index.html, vite.config.ts, and {string}", (_path: string) => {});\n${SHOUT_THEN}`
 );
 
+// M63zz (FR146): two new lines, each holding a quoted path with a slash.
+const readTwoFiles = JSON.stringify({
+  feature: "Greeting",
+  scenarios: [
+    {
+      name: "Shout after reading two files",
+      given: [{ phrase: "the name {string}", args: ["Ann"] }],
+      when: [{ new_step: 'I read the file "src/a/one.ts"' }],
+      then: [{ new_step: 'the file "src/b/two.ts" is shown' }],
+    },
+  ],
+});
+const twoSlashCopied = reply(
+  "features/steps/read2.steps.ts",
+  `${HEAD_WHEN}When("I read the file \\"src/a/one.ts\\"", () => {});\nThen("the file \\"src/b/two.ts\\" is shown", () => {\n  assert.ok(true);\n});\n`
+);
+const twoSlashFixed = reply(
+  "features/steps/read2.steps.ts",
+  `${HEAD_WHEN}When("I read the file {string}", (_path: string) => {});\nThen("the file {string} is shown", (p: string) => {\n  assert.equal("nothing yet", p);\n});\n`
+);
+
 // M51c: the example the step-definition request shows for the TypeScript kit, copied verbatim.
 const FAREWELL_STEPS = `import assert from "node:assert/strict";
 import { Before, Then, When } from "@cucumber/cucumber";
@@ -295,6 +316,24 @@ describe("step definitions and the red gate", () => {
     expect(stepRequests.length).toBe(2);
     const second = stepRequests[1].messages[3].content as string;
     expect(second).toContain('When I read the files index.html, vite.config.ts, and "src/main.tsx"');
+    expect(second).toContain(LITERAL_SLASH_HINT);
+    expect(gateEvents(job)).toContain("attempt 2: passed");
+  }, 240000);
+
+  it("M63zz-AC2: two definitions that each copy a slash are both named in the step-matching message with the FR140 (2) sentence; the next attempt passes", async () => {
+    const { id, from } = await approved(readTwoFiles, [twoSlashCopied, twoSlashFixed]);
+    const job = await waitForFrozen(id);
+    const checks = job.events.filter((e: any) => e.kind === "step_match_check");
+    expect(checks.length).toBe(1);
+    const lines = ['When I read the file "src/a/one.ts"', 'Then the file "src/b/two.ts" is shown'];
+    expect(checks[0].detail).toContain("Unmatched feature steps");
+    for (const l of lines) expect(checks[0].detail).toContain(l);
+    expect(checks[0].detail).toContain(LITERAL_SLASH_HINT);
+    const stepRequests = requests.slice(from).filter((r) => r.format?.properties?.files);
+    expect(stepRequests.length).toBe(2);
+    const second = stepRequests[1].messages[3].content as string;
+    expect(second).toContain("Unmatched feature steps");
+    for (const l of lines) expect(second).toContain(l);
     expect(second).toContain(LITERAL_SLASH_HINT);
     expect(gateEvents(job)).toContain("attempt 2: passed");
   }, 240000);

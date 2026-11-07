@@ -1,0 +1,2 @@
+bun test stepDefinitions+jobsRedGate: 63 pass 0 fail; typecheck clean
+commit a4204e485d4ef655a18e304bc75fd554a3bf7aa1

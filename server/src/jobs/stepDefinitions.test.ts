@@ -225,7 +225,7 @@ describe("unmatchedNewSteps (M51za)", () => {
     const step = [{ keyword: "Then", text: "something odd" }];
     expect(run(step, "typescript", ["Then(/^other$/, () => {});\n"])).toEqual([]);
     expect(run(step, "typescript", [ts("other(s)")])).toEqual([]);
-    expect(run(step, "typescript", [ts("a/b")])).toEqual([]);
+    expect(run(step, "typescript", [ts("a/b")])).toEqual(["Then something odd"]);
     expect(run(step, "typescript", ["Then(PATTERN, () => {});\n"])).toEqual([]);
   });
   it("Python: only the step's own keyword or @step matches; And inherits via kind", () => {
@@ -285,6 +285,58 @@ describe("unmatchedNewSteps literal slash (M63zr, FR140)", () => {
     const r = check([{ keyword: "Then", text: "it is done" }], "typescript", ['Then("it is finished", () => {});\n']);
     expect(r.unmatched).toEqual(["Then it is done"]);
     expect(r.literalSlash).toEqual([]);
+  });
+});
+
+describe("unmatchedNewSteps slash alternation (M63zz, FR146)", () => {
+  const check = (steps: Array<{ keyword: string; text: string }>, texts: string[]) =>
+    unmatchedNewSteps(
+      ({ approved_scenarios: { plain_text: { steps: steps.map((s) => ({ ...s, new: true })) } } }) as any,
+      "typescript",
+      "/nonexistent",
+      new Set(),
+      texts
+    );
+
+  it("M63zz-AC1: slash expressions match only lines their alternation reading covers; an uncovered line is unmatched", () => {
+    const r = check(
+      [
+        { keyword: "Then", text: "the b is shown" },
+        { keyword: "When", text: "I c it" },
+        { keyword: "Then", text: "the page loads" },
+      ],
+      ['Then("the a/b is shown", () => {});\nWhen("I c/d it", () => {});\n']
+    );
+    expect(r.unmatched).toEqual(["Then the page loads"]);
+    expect(r.literalSlash).toEqual([]);
+  });
+  it("M63zz-AC2: two expressions that each copy a slash from their own line are both unmatched and both flagged", () => {
+    const a = 'Then the file "src/routes/+page.svelte" exists';
+    const b = 'Then the file "src/lib/api.ts" is read';
+    const r = check(
+      [
+        { keyword: "Then", text: 'the file "src/routes/+page.svelte" exists' },
+        { keyword: "Then", text: 'the file "src/lib/api.ts" is read' },
+      ],
+      [
+        'Then("the file \\"src/routes/+page.svelte\\" exists", () => {});\n' +
+          'Then("the file \\"src/lib/api.ts\\" is read", () => {});\n',
+      ]
+    );
+    expect(r.unmatched).toEqual([a, b]);
+    expect(r.literalSlash).toEqual([a, b]);
+  });
+  it("M63zz: an empty alternative does not match a line it would otherwise wildcard", () => {
+    const r = check([{ keyword: "Then", text: "something odd" }], ['Then("a//b thing", () => {});\n']);
+    expect(r.unmatched).toEqual(["Then something odd"]);
+  });
+  it("M63zz: an alternative holding a brace does not match a line it would otherwise wildcard", () => {
+    const r = check([{ keyword: "Then", text: "something odd" }], ['Then("the {string}/x", () => {});\n']);
+    expect(r.unmatched).toEqual(["Then something odd"]);
+  });
+  it("M63zz: {string} outside the slash token still converts", () => {
+    const r = check([{ keyword: "Then", text: 'the "Ann" b is shown' }], ['Then("the {string} a/b is shown", () => {});\n']);
+    expect(r.unmatched).toEqual([]);
   });
 });
 

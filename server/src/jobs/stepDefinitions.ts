@@ -409,8 +409,11 @@ const PY_ANY_CALL = /^[ \t]*@(?:given|when|then|step)\b/gm;
 /**
  * M51za: the NEW feature steps (those the writer is told are "[new]") that none of the written step files defines, and the
  * expressions they were compared against. Conservative: a definition the regex conversion does not model (a regex-literal or
- * computed first argument, cucumber optional text or alternation, a behave regex matcher) counts as matching every step, so the
- * red gate decides. Feedback only: nothing is written or escaped.
+ * computed first argument, cucumber optional text, a behave regex matcher) counts as matching every step, so the red gate
+ * decides. M63zz (FR146): a TypeScript expression unmodelled only because of `/` is never a wildcard: if its literal reading
+ * fits a line it is flagged as a copied slash (no match), otherwise it matches only what Cucumber's alternation reading
+ * (`cucumber/cuke` = cucumber or cuke) covers, and matches nothing when that reading cannot be built. Feedback only: nothing
+ * is written or escaped.
  */
 export function unmatchedNewSteps(
   job: Job,
@@ -441,10 +444,15 @@ export function unmatchedNewSteps(
       if (!(kind === undefined || d.keyword === kind || d.keyword === "step" || d.keyword === "any")) return false;
       if (!patternUnmodelled(d.pattern, language)) return patternRegex(d.pattern).test(m.step.text);
       // M63zr (FR140 (1)): read a slash-only expression's `/` literally; if that reading fits the line, the slash was copied
-      // from it and Cucumber's "or" cannot match it (neither side holds a slash). Otherwise it is treated as today.
-      if (slashOnlyUnmodelled(d.pattern, language) && patternRegex(d.pattern).test(m.step.text)) {
-        slashCopied = true;
-        return false;
+      // from it and Cucumber's "or" cannot match it (neither side holds a slash). M63zz (FR146): otherwise such an expression
+      // matches the line only through Cucumber's alternation reading (never unconditionally); if that cannot be built it does
+      // not match. Every other unmodelled expression is treated as today (counts as matching).
+      if (slashOnlyUnmodelled(d.pattern, language)) {
+        if (patternRegex(d.pattern).test(m.step.text)) {
+          slashCopied = true;
+          return false;
+        }
+        return alternationRegex(d.pattern)?.test(m.step.text) ?? false;
       }
       return true;
     });
@@ -455,6 +463,31 @@ export function unmatchedNewSteps(
     if (slashCopied) literalSlash.push(reported);
   }
   return { unmatched, compared, literalSlash };
+}
+
+/**
+ * M63zz (FR146): Cucumber's alternation reading of a slash-only expression as a whole-line regex, or null when it cannot be
+ * built (an empty alternative, an alternative holding a brace). In a whitespace-separated token holding `/`, the `/` separates
+ * alternatives, each matched as literal text; other tokens convert as patternRegex does.
+ */
+function alternationRegex(pattern: string): RegExp | null {
+  try {
+    const tokens = pattern.match(/(?:\{[^{}]*\}|\S)+|\s+/g) ?? [];
+    const body = tokens
+      .map((token) => {
+        if (!token.includes("/")) {
+          if (/^\s+$/.test(token)) return token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          return patternRegex(token).source.slice(1, -1);
+        }
+        const alternatives = token.split("/");
+        if (alternatives.some((a) => a === "" || /[{}]/.test(a))) throw new Error("alternation cannot be built");
+        return `(?:${alternatives.map((a) => a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`;
+      })
+      .join("");
+    return new RegExp(`^${body}$`);
+  } catch {
+    return null;
+  }
 }
 
 /** M63zr: a TypeScript expression patternUnmodelled skips only because of `/` (no `\`, `(` or `)`, braces balanced). */
