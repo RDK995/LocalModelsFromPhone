@@ -50583,10 +50583,10 @@
         "FR145"
       ],
       "traces": "FR145, AC143, FR141, FR142, AC139, AC140",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "c2bad2612aa4f215cbb6d25d2b620b2346b4e2b7 on m63zy-harness-plugin-loaded",
       "as_built": null,
       "criteria": [
         {

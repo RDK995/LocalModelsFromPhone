@@ -2743,61 +2743,7 @@ FR142 (4)-(5) (AC140, updates part); amends FR141 (4)'s phone-only-at-stops rule
 
 Owns: none (FR142 owned by M63zu; this part delivers FR142 (4)-(5)). Traces to: FR142, AC140, FR141, FR137.
 
-### Architecture
-
-C9
-
-### As-Built
-
-- RECORDED: .harness/as-built/M63zv.md — C9, 2 edges, 11 of 14 files attributed; 1 claim mismatch (C9 Location names ops/, changed files are under server/scripts/, matched via D-M63zs-1 as in M63zu)
-
-### Acceptance Criteria
-
-- [x] **M63zv-AC1**: Through the driver's practice run with fake steps: a planted test-feature fail whose diagnosis is written sends one information-only phone update of a few plain sentences on what went wrong and the likely cause, and the loop carries on to the next step without waiting (AC140, FR142 (4)).
-- [x] **M63zv-AC2**: In the same practice run, when the fix is planned the phone gets a second information-only update of a few plain sentences on what will change and what it should solve; neither update asks a question or pauses the loop, and the full detail stays in the round log (AC140, FR142 (5)).
-- [x] **M63zv-AC3**: With a fake sender that fails, a problem or fix update that cannot be sent is noted in the round log and the loop carries on (FR142, Edge Cases).
-- [x] **M63zv-AC4**: Nothing is pushed, main is untouched, and the owner's real server (127.0.0.1:7789) gets GET requests only; server typecheck and the milestone's focused tests pass with counts recorded (AC140, FR141 (2)).
-
-### Baseline
-
-91dbb1593971def838e365d9c0b8d6b73502bd85 on m63zv-problem-fix-updates
-
-### Evidence
-
-Phase 1 (implementation), in progress; handed off after T2 (turn budget). Baseline 91dbb159 on m63zv-problem-fix-updates (tree clean apart from the owner's untracked reports/ and research_notes/, left alone). At phase open archived settled M63zs to .harness/archive/M63zs.md (milestones.md 3497 -> 3334 lines: 173-line section replaced by a 10-line stub; archive file 172 lines, trailing blank dropped).
-Design (settled at task planning): the diagnose session writes a plain `phone_update` in diagnosis.json and the plan-fix session one in fix-plan.json; the driver reads them into DiagnoseResult/PlanFixResult `update`; the core sends the problem update after the diagnosis is recorded (before the no-fix/busy/round-limit stops) and the fix update after the milestone is recorded (before build), with plain fallbacks; sent via the same alert channel (sendAlert) as stop alerts; each outcome noted on the run's round-log entry as `- Phone update (problem|fix): sent: <text>` / `not sent: <detail>`; a failed send or note never throws or stops the loop.
-- T1 — core updates + round-log note   Mid, attempt 3, PASS (.harness/evidence/M63zv-T1-verifier.log: 48 pass 0 fail, strict tsc clean). Commit 26dcf4a7.
-- T2 — driver wiring, prompts, fixture   Mid attempt 3 FAIL (practice test 3 fails: update lines counted as alerts; practice script outside allowed files, packet omission) -> Top attempt 4, PASS (.harness/evidence/M63zv-T2-verifier.log: 126 pass 0 fail, strict tsc clean incl. practice; practice test unchanged, 5 pass).
-- T3 — practice-run proof + safety   Mid, attempt 3, PASS (.harness/evidence/M63zv-T3-verifier.log: 176 pass 0 fail, strict tsc clean, bun run typecheck exit 0). Narrow `--practice-fail-updates` option added to e2e-driver.ts. Commit 38c77cf0.
-Criterion evidence (for the reviewer to confirm):
-- AC1: .harness/evidence/M63zv/practice/full/alerts.txt line 1 (problem update) and round-log.md Run 2 `- Phone update (problem): sent:`; step order continues past diagnose (practice/summary.md full: PASS); practice test "sends the problem update, then the fix update, then the end alert...".
-- AC2: practice/full/alerts.txt lines 2-3 (fix update then end alert, no "?"), round-log.md Run 2 `- Phone update (fix): sent:`; T1 core tests (updates are not steps).
-- AC3: practice/update-not-sent/round-log.md Run 2 `- Phone update (problem|fix): not sent: the practice sender was told to fail`; outcome end-condition, same step order as full; practice test "notes both updates as not sent...".
-- AC4: .harness/evidence/M63zv/safety.md (main 04bb92b7; origin/main 5f1657d5, local main its ancestor with 0 local-only commits; 7789 grep hits only the report's own "contains 7789: no"; typecheck exit 0); focused tests 176 pass 0 fail (T3 verifier log).
-Routing: T1 Mid (ORDINARY_IMPLEMENTATION) PASS at 3; T2 Mid FAIL at 3 -> Top PASS at 4; T3 Mid (NOT_EASILY_VERIFIED) PASS at 3. Highest accepted tier: Top (T2).
-
-### Validation
-
-- Reviewer runs once (owner rule: focused tests plus server typecheck, foreground, no full suite, never contact 127.0.0.1:7789): `cd server && bun test scripts/e2e-driver-practice.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-round-log.test.ts && bun run typecheck`. Last verifier run: exit 0, 176 pass 0 fail (.harness/evidence/M63zv-T3-verifier.log). Artifacts: .harness/evidence/M63zv/practice/, .harness/evidence/M63zv/safety.md.
-
-### Review
-
-- Cycle 1: PASS (tier Top, model opus, reason HIGHEST_TASK_TOP: T2 accepted at Top/opus inside the diff). Diff 91dbb159..f492c2b8, full milestone scope. AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 3 OPTIONAL. Reviewer re-ran the 5 focused files: 176 pass 0 fail; bun run typecheck exit 0 (.harness/evidence/M63zv-review.log). Full suite not run (owner rule 2026-10-18).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-07 from FR142/AC140. 4 criteria; shape OK (AC1-AC2 through the driver's practice run).
-- T1 verifier observation: deps.log calls inside the core's sendUpdate are not themselves guarded; a throwing log would escape runLoop (real log never throws). The (b) test's toContain("a") is a weak extra check.
-- T2: practice isUpdateLine tells updates from stop alerts by wording (fixture 'Practice: ' prefix and the core's two fallback sentences); rewording either needs isUpdateLine changed with it.
-- T3: two existing practice-test expectations were extended (not weakened) to include the new "update-not-sent" scenario (scenario-name list and summary-content loop; title "four" -> "five"), forced by the required new scenario.
-- T3: older practice evidence .harness/evidence/e2e/practice still shows the four-scenario run; the practice summary heading still says "(M63zs-T5)". Local main is behind origin/main (fast-forwardable); recorded only.
-- Review cycle 1 OPTIONAL: "no question" in an update is enforced only by the session prompt; e2e-driver-core.ts sends the session's text as written (cut to 600 chars) even if it contains '?'. A one-line check falling back to the default sentence would close it.
-- Review cycle 1 OPTIONAL: e2e-driver-core.test.ts fallback test (b) only checks toContain("a"); should assert the exact fallback wording.
-- Review cycle 1 OPTIONAL: the practice-only --practice-fail-updates switch lives in the real driver's command line (e2e-driver.ts); documented, does not affect stop alerts.
+Detail: `.harness/archive/M63zv.md`
 
 ## M63zt — The driver is started for real on the Mac, and its first job, building the waiting slash fix (M63zr), is under way with no one at the keyboard
 
@@ -2809,53 +2755,7 @@ AC139 (live start part; FR141 (7)). Proof only. Signals: IMPLEMENTATION_PLUS_LIV
 
 Owns: none (traces only). Traces to: AC139, AC140, FR141, FR142, FR137, FR134.
 
-### Architecture
-
-C9
-
-### As-Built
-
-.harness/as-built/M63zt.md — NOTHING TO RECORD (committed range touches only .harness/; C9 claimed, no C9 file in the diff: proof-only milestone).
-
-### Acceptance Criteria
-
-- [x] **M63zt-AC1**: A read-only pre-check records no runner running, the test server's status, and the real server's pid and start time (GET only) before the start (AC139, FR134).
-- [x] **M63zt-AC2**: The driver is started once with the documented command, with no owner OK asked; its log shows it running in the background and its first step (M63zr's implementation) started (AC139, FR141 (7)).
-- [x] **M63zt-AC3**: The real server was not restarted (pid and start time unchanged at the check), nothing was pushed, and main is unchanged (AC139, FR141 (2)).
-
-### Baseline
-
-d5dcac3428bf729db906f3211eb155d33fdbdb8c on m63zt-driver-rerun
-
-### Evidence
-
-Re-run (attempt 2), phase 1 (implementation), in progress. Baseline d5dcac34 on m63zt-driver-rerun (branched from m63zv-problem-fix-updates at M63zv DONE; tree clean apart from the owner's untracked reports/ and research_notes/ files, left alone and not committed). main 04bb92b7be06984856c1dd1c34b52e2533f656e3, origin/main 5f1657d579205643a4da01c76e97eff7531edb8c at branch time. Archived settled M63zu to .harness/archive/M63zu.md at phase open (milestones.md 3352 -> 3301 lines: 63-line section incl. trailing blank replaced by a 12-line stub; archive file 62 lines). Tasks planned: T3 read-only pre-check (Cheap, BOUNDED_LOW_RISK, .harness/tasks/M63zt-T3.md, record .harness/evidence/M63zt/rerun/precheck.md); T4 driver start once + post-check (Mid, NOT_LOW_RISK, .harness/tasks/M63zt-T4.md, record .harness/evidence/M63zt/rerun/start.md). Task ids continue from attempt 1 (T1, T2).
-- T3 — read-only pre-check (re-run)   Cheap attempt 1, PASS (accepted on judged evidence). Record .harness/evidence/M63zt/rerun/precheck.md (2026-11-07T13:44:06Z): no runner; driver status 'not running' (last outcome failed-twice from attempt 1), no driver.pid; test server running pid 75590 port 7799; real server pid 54255 lstart Thu 5 Nov 22:13:12 2026, GET /v1/jobs 200 (65 jobs), GET /v1/features 200 (4 features, 1 running); branch m63zt-driver-rerun, HEAD 8c3d899a, main 04bb92b7, origin/main 5f1657d5; claude 2.1.319. `Pre-check: OK to start`. Verifier (.harness/evidence/M63zt-T3-verifier.log, 2026-11-07T13:45:02Z) re-ran checks 1, 2, 4, 5, 6 and they agree, but returned FAIL on the packet's literal check 2: `pgrep -fl e2e-driver` exited 0 with two hits. Its own ps shows both are zsh tool-wrapper shells (pids 30717/30721, parent 1488, started 13:01:55) whose command text contains 'e2e-driver'; `pgrep -fl 'e2e-driver.ts run'` exit 1, status not running, no driver.pid. Orchestrator judgement: the packet's pgrep pattern over-matched; the criterion (no runner or driver running) is met on the verifier's own observations, so T3 is accepted, not retried. T4's pre-start check was refined to `pgrep -fl 'e2e-driver.ts run'`. Minor gaps noted: second batch of T3 checks not separately timestamped (the verifier's run timestamps checks 4-5); check 3 (test server) worker-recorded only.
-- T4 — driver start once (re-run)   Mid attempt 3, PASS. Routed Mid: NOT_LOW_RISK (starts a real unattended background process; a second start or a touched real server is expensive). Record .harness/evidence/M63zt/rerun/start.md: pre-start `pgrep -fl 'e2e-driver.ts run'` and `pgrep -fl 'e2e-runner.ts'` empty, status not running, no driver.pid, branch m63zt-driver-rerun; started ONCE with `cd server && bun run scripts/e2e-driver.ts start --round 2 --start-at build --milestone M63zr --feature e2e-front-end-screen`, no owner OK asked: exit 0, `driver started: pid 40471` at 2026-11-07T13:47:05Z; the start's sign-in check (pid 40456) passed. Verifier (.harness/evidence/M63zt-T4-verifier.log, 13:48:25Z-13:48:52Z) PASS: status `running: pid 40471, current step: build (milestone M63zr) since 2026-11-07T13:47:05.245Z`; driver ppid 1 (outlived the starting shell); `caffeinate -i -s -w 40471` pid 40474; current-step.json {step build, milestone M63zr}; commands.log: one driver line (13:47:05.199Z), build session pid 40476 `claude -p <prompt: 2270 chars> --name e2e-build-M63zr`, alive at 13:48:52Z (attempt 1's sessions died in ~2 s 'Not logged in'); real server pid 54255 lstart Thu 5 Nov 22:13:12 2026 unchanged; main 04bb92b7, origin/main 5f1657d5 and all four refs/remotes identical to precheck.md; commands.log 0 'push', 0 '7789'. Caveats, judged non-blocking: the packet's 2-minute second look was not met (worker 48 s, verifier 80-107 s; foreground sleep refused by the hook); session alive at every look. The pre-start state is the worker's record only (cannot be re-observed once the driver runs); commands.log shows a single start. driver.log has no session line yet, so the sign-in result rests on the passed start check and the live session.
-
-Prior attempt 1 (2026-11-07, BLOCKED; history, not evidence for the re-run). Baseline was 9d3007c230aa19e7ede93b2c70e97e0736126a47 on m63zt-driver-start (branched from m63zs-loop-driver at M63zs DONE; tree clean apart from the owner's untracked reports/ and research_notes/ files, left alone and not committed). main 04bb92b7be06984856c1dd1c34b52e2533f656e3, origin/main 5f1657d579205643a4da01c76e97eff7531edb8c at branch time.
-Phase 1 (implementation), in progress. Tasks planned: T1 read-only pre-check (Cheap, BOUNDED_LOW_RISK, .harness/tasks/M63zt-T1.md); T2 driver start once + post-check (Mid, NOT_LOW_RISK, .harness/tasks/M63zt-T2.md).
-- T1 — read-only pre-check   Cheap attempt 1, PASS; verifier re-ran checks 1, 2, 4, 5 at 2026-11-07T12:14:45Z and they agree (.harness/evidence/M63zt-T1-verifier.log). Record .harness/evidence/M63zt/precheck.md (2026-11-07T12:13:46Z): no runner, no driver (no driver.pid); test server running pid 75590 port 7799; real server pid 54255 started Thu 5 Nov 22:13:12 2026, one GET /v1/jobs 200, 65 jobs, none running; branch m63zt-driver-start, main 04bb92b7, origin/main 5f1657d5; claude 2.1.319. `Pre-check: OK to start`. Archived settled M63zq to .harness/archive/M63zq.md at phase open (milestones.md 3413 -> 3353 lines; archive 69 lines + stub 10 = 70 removed lines' replacement).
-- T2 — driver start once   Mid attempt 3, FAIL: driver started once (pid 20179, 12:15:51Z, no owner OK asked) but both build sessions exited status 1 'Not logged in' within 2 s and the driver made its failed-twice stop; ntfy alert sent. Post-check: real server pid 54255 start time unchanged, main 04bb92b7 and origin/main 5f1657d5 unchanged, commands.log 0 'push' and 0 '7789'. Record .harness/evidence/M63zt/start.md, .harness/evidence/e2e/driver/. M63zt-AC1 was met then (precheck.md) and is redone at the re-run.
-
-### Validation
-
-Proof-only milestone: no test suite. Reviewer re-runs read-only: `cd server && bun run scripts/e2e-driver.ts status`; `ps -o pid=,ppid=,lstart=,command= -p 40471,40476`; `lsof -nP -iTCP:7789 -sTCP:LISTEN` + `ps -o pid=,lstart= -p 54255` (expect lstart Thu 5 Nov 22:13:12 2026); `git rev-parse main origin/main` (expect 04bb92b7, 5f1657d5); `git for-each-ref refs/remotes`; `grep -c -i push` and `grep -c 7789` on .harness/evidence/e2e/driver/commands.log. Artifacts: .harness/evidence/M63zt/rerun/precheck.md, .harness/evidence/M63zt/rerun/start.md, .harness/evidence/M63zt-T3-verifier.log, .harness/evidence/M63zt-T4-verifier.log. Note: by review time the driver has moved on (M63zr build/review, its own branch and commits); the driver's own files and its session's commits are its work, not this milestone's diff. Never stop or signal the driver.
-
-### Review
-
-Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_TASK_MID; diff d5dcac34..dc7017fb). AC1-AC3 PASS; findings 0/0/0. Reviewer re-checked live, read-only: driver pid 40471 running at step build (M63zr); real server pid 54255 start time unchanged; main and origin/main unchanged; commands.log 0 push, 0 7789.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-07 with M63zs. After this, the driver carries the loop; M64 still waits for FR138's end condition and the owner's OK.
-- Headless sessions started by the driver cannot sign in (see Evidence, T2). A driver fix (session environment, M63zs code) needs its own milestone, then a fresh driver start for AC2.
-- Owner decision 2026-11-07 (in chat, on the escalation's plain-words options): **option 1**: plan a small driver fix so headless sessions can find the owner's existing Claude login, with no password, key or token written to any file, tested; then start the driver again. Not yet planned: this needs a requirements/milestone round (roast-requirements) in a fresh session, which adds the fix milestone ahead of a re-run of M63zt.
-- 2026-11-07: owner option 1 planned as FR142/AC140 -> M63zu (sign-in) and M63zv (problem/fix updates); M63zt set back to TODO for its re-run after them.
+Detail: `.harness/archive/M63zt.md`
 
 ## M63zr — A TypeScript step expression that copies a slash from the feature line is caught by the early step-matching check, which tells the model a slash means "or" and how to write it instead
 
@@ -2867,47 +2767,7 @@ FR140 (AC138 test part). Fix loop round 3's fix (FR137 step 4; taken under FR137
 
 Owns: FR140. Traces to: FR140, AC138, FR130, FR131, FR137, M51za.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zr.md: RECORDED, C16 observed (stepDefinitions.ts, jobs.ts and their tests), edges inside C16 only, 0 claim mismatches.
-
-### Acceptance Criteria
-
-- [x] **M63zr-AC1**: Unit tests of unmatchedNewSteps show: a new TypeScript feature step `When I read the files index.html, vite.config.ts, and "src/main.tsx"` with the written definition `When("I read the files index.html, vite.config.ts, and \"src/main.tsx\"", ...)` comes back unmatched; the same step with a `{string}` definition comes back matched (AC138, FR140 (1)).
-- [x] **M63zr-AC2**: Unit tests show a real "or" expression whose literal reading fits no new line (for example `I have a cucumber/cuke` against `I have a cuke`) still counts as matched, and an expression holding `(` or `\` is treated as today (AC138, FR140 (1), (3)).
-- [x] **M63zr-AC3**: A test through the job's step-definition loop with a stubbed model shows the step-matching message for the literal-slash case carries FR140 (2)'s sentence, and a message for an unmatched step without a slash does not (AC138, FR140 (2)).
-- [x] **M63zr-AC4**: No existing test's assertions changed (git diff of existing test files shows no changed expect lines); server typecheck and the milestone's focused tests pass with counts recorded (AC138, FR137 as amended).
-
-### Baseline
-
-8eb3a5f82d4589e691615738f732daac77141f8d on m63zr-slash-step-check (branched from m63zt-driver-rerun; others' uncommitted driver logs and the owner's untracked reports/ and research_notes/ files left alone and not committed)
-
-### Evidence
-
-Phase 1 (implementation), 2026-11-07, run by the FR141 driver's build session. /harness:implement was not installed in that session, so the session followed the pattern of M63zu/M63zv itself (baseline, task packet, red-green, focused tests, REVIEW); one task, T1 (.harness/tasks/M63zr-T1.md), done in the session (no worker sub-session). unmatchedNewSteps reads a slash-only TypeScript expression's `/` literally per line and lists such lines in `literalSlash`; jobs.ts adds LITERAL_SLASH_HINT (FR140 (2)'s sentence) to the "Unmatched feature steps" message when that list is non-empty. Red: 7 new unit tests failed before the fix; the AC3 literal-slash job test failed with the message line removed. Green: focused 6 files 161 pass 0 fail; typecheck exit 0; 0 removed lines in test files. Detail: .harness/evidence/M63zr/implementation.md.
-
-### Validation
-
-Reviewer re-ran (cycle 1): `cd server && bun test src/jobs/stepDefinitions.test.ts src/jobs/scenarios.test.ts src/http/jobsRedGate.test.ts` 124 pass 0 fail (exit 0); `bun test src/http/jobsStepFileChecks.test.ts src/http/jobsStepTraps.test.ts src/http/jobsRedGatePython.test.ts` 37 pass 0 fail (exit 0); `bun run typecheck` exit 0. Log: .harness/evidence/M63zr-review.log. Full suite not run (owner 2026-10-18).
-
-### Review
-
-Cycle 1: PASS (tier Top, model opus; T1 accepted at Strong/opus; diff 8eb3a5f8..d3c6d29c). AC1-AC4 PASS; findings 0 blocker / 0 important / 2 optional (.harness/reviews/M63zr-cycle1.md). O1: an expression with an open `{}` on both sides of the slash can be reported for a line Cucumber would match; this is FR140 (1)'s rule as written. O2: FR140 (2)'s sentence says write the slash as `\/`, which inside a TypeScript string literal is still a plain slash at run time (needs `\\/` in source); a model following it literally would be sent back again. Neither corrected (both are the requirement's own wording/rule).
-
-### Review Cycles
-
-1
-
-### Follow-ups
-
-- Planned 2026-11-07 from Run 3's diagnosis under FR137's standing OK (requirements FR140/AC138). 4 criteria; shape OK (AC3 through the job's step-definition loop). One outcome, not split.
-- Built by the FR141 driver (M63zs, started in M63zt), not by a hand-run session. Next after DONE (routine (5)): no runner running; test server stopped; move-aside --project e2e-front-end-screen (Run 3's leftovers: feature 79478229, job f80c1dc1); test server started on HEAD; re-run feature (a) live as Run 4 (Round 3), planned as its own proof-only milestone as M63zq was.
-- Owner 2026-11-07: the loop must be fully automatic (FR141); this milestone waits for the driver (M63zs, M63zt) and is its first job.
-- Review cycle 1 O2: if Run 4 shows a model following FR140 (2)'s `\/` advice and being sent back, amend FR140 (2)'s wording (requirements round, not this milestone).
+Detail: `.harness/archive/M63zr.md`
 
 ## M63zw — The step-definitions request shows the model how a step runs a project command with a typed import and never `require`, and says Given steps must not write the project's source files
 
@@ -2962,7 +2822,7 @@ Cycle 1: PASS (tier Top, model opus; T1 accepted at Strong/opus; diff 7173e63e..
 
 ## M63zy — The loop's background sessions run with the harness loaded; the loop checks for it at start and before each build or review, and stops and tells the owner if it is missing
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2987,7 +2847,7 @@ C9
 
 ### Baseline
 
--
+c2bad2612aa4f215cbb6d25d2b620b2346b4e2b7 on m63zy-harness-plugin-loaded
 
 ### Evidence
 
@@ -3007,7 +2867,7 @@ C9
 
 ### Follow-ups
 
-- Planned 2026-11-07 in a requirements session; ordered ahead of M63zx so Round 5 is built with the harness loaded. 4 criteria; shape OK; signals none; one outcome, not split.
+- Planned 2026-11-07 in a requirements session; ordered ahead of M63zx so Round 5 is built with the harness loaded. 4 criteria; shape OK; signals none; one outcome, not split. Pickup check 2026-11-07: 4 criteria (run); shape OK (AC2/AC4 through the driver `start`/`check` commands); signal IMPLEMENTATION_PLUS_LIVE_PROOF counted for the live `check` run, seam checked: the proof is one one-turn check session, not split.
 - The driver was stopped mid M63zx build; its unreviewed partial changes (e2e-runner.ts +55, two route-list test edits) are in `git stash` "M63zx partial build by driver session ..." on branch m63zx-runner-package-answers. M63zx's build may start fresh; the stash is not evidence.
 
 ## M63zx — The test runner answers a job's package request: yes for the project language's own registry, no for any other, once each, and the run carries on
