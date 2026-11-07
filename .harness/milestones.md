@@ -2773,7 +2773,7 @@ Cycle 1: PASS (tier Top, model opus, reason HIGHEST_TASK_TOP — T3 diagnosis ro
 
 ## M63zs — One command starts a background driver on the Mac that runs the fix loop's steps itself, each judgement step in a fresh Claude session, stops at every agreed stop or a step failing twice, alerts the owner's phone, and is proven by a practice run with fake steps
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2847,6 +2847,8 @@ The sender needs the owner's own iMessage address (phone number or Apple ID emai
 
 Recommended decision:
 Owner, at the Mac: check Messages > Settings > iMessage is signed in; then create ~/.config/harness-e2e/alert.json (mode 600, outside the repo) with {"to": "<phone number or Apple ID email>"}. The next phase reruns T1 reading the address from that file at send time, sends the one test text, then T4, T5, T6.
+
+Unblocked again 2026-11-07 (owner): chose option 2, "allowed contacts" — the Contacts access pop-up is allowed; no alert.json address file was made. Next phase reruns T1 reading the owner's address from their contact card, then T4, T5, T6.
 
 ### Validation
 
