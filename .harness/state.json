@@ -50701,16 +50701,19 @@
         "FR144"
       ],
       "traces": "FR144, AC142, FR135, FR137, AC133",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "38e17c064526a7a48a216f63c2672b81feca8f77 on m63zx-package-answers",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M63zx.md",
+        "result": "RECORDED: NEW-e2e-runner observed (C4 context), 5 of 11 files attributed, 1 edge; 2 claim mismatches (C9 claimed but no ops/ file changed, runner recorded as NEW-e2e-runner; untracked e2e-runner-package.test.ts is a byte-identical copy of the committed test)"
+      },
       "criteria": [
         {
           "id": "M63zx-AC1",
           "text": "Runner tests with a stubbed server show a job in a TypeScript project waiting for an `npm` package gets exactly one `package/allow` call and the run carries on to its normal end; a request from another registry (for example `pypi` in a TypeScript project) gets exactly one `package/refuse` and the run carries on (AC142, FR144 (1), (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/scripts/e2e-runner-package-answers.test.ts: 'an npm request in a TypeScript project gets exactly one package/allow and the run carries on to its normal end' and 'a pypi request in a TypeScript project gets exactly one package/refuse ...' (plus packageAnswerFor table test); verifier .harness/evidence/M63zx-T1-verifier.log, 9 pass in that file"
           ]
@@ -50718,7 +50721,7 @@
         {
           "id": "M63zx-AC2",
           "text": "Runner tests show two package requests on one job get one answer each and no request is answered twice; the runner log and the run's report name each package (registry, name, version, reason) and the answer given (AC142, FR144 (2), (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "e2e-runner-package-answers.test.ts: 'two package requests on one job get one answer each, none twice, even when the server's view is a poll behind' (answers ['1 allow','2 refuse'], runner.log and report.md lines name registry, name@version, reason, answer) and 'react then react-dom both allowed once each'; verifier log"
           ]
@@ -50726,7 +50729,7 @@
         {
           "id": "M63zx-AC3",
           "text": "A runner test shows a job waiting for `library_step` still fails the run at once with today's reason (AC142, FR144 (5)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "e2e-runner-package-answers.test.ts: 'a job waiting for library_step still fails the run at once with today's reason' (reason 'job j1 is waiting for library_step, which the runner does not answer', no POST /v1/jobs sent); task_question likewise; verifier log"
           ]
@@ -50734,7 +50737,7 @@
         {
           "id": "M63zx-AC4",
           "text": "The only changed existing-test assertions are the route lists in `server/scripts/e2e-runner-failures.test.ts` and `server/scripts/e2e-dry-run.test.ts` moving `package/(allow|refuse)` from never-used to allowed (git diff of existing test files shows no other changed expect or route-list lines); server typecheck and the milestone's focused tests pass with counts recorded (AC142, FR144 (6), FR137 as amended).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "git diff 38e17c06..1272f4a1 of existing tests: e2e-dry-run.test.ts NEVER_ROUTES drops package\\/(allow|refuse)| (1 line); e2e-runner-failures.test.ts same plus one PHONE_ROUTES line /^POST \\/v1\\/jobs\\/[^/]+\\/package\\/(allow|refuse)$/; no other line changed (verifier Tests Weakened NO). Focused: 28 pass 0 fail across 4 files (package-answers 9, failures 8, dry-run 3, runner 8); tsc --noEmit exit 0"
           ]
@@ -50763,7 +50766,25 @@
           "packet": ".harness/tasks/M63zx-T1.md"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "38e17c064526a7a48a216f63c2672b81feca8f77..075164cd",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63zx-review.log",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "HIGHEST_TASK_MID",
+          "note": "AC1-AC4 PASS. Reviewer re-ran focused tests (package-answers, failures, dry-run, runner) 28 pass 0 fail; typecheck exit 0. package_requests fields match PackageRequest (jobStore.ts); allow/refuse routes take the {} body sent. Real server not contacted. No findings."
+        }
+      ],
       "validation": [
         {
           "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-runner-package-answers.test.ts scripts/e2e-runner-failures.test.ts scripts/e2e-dry-run.test.ts scripts/e2e-runner.test.ts && bun run typecheck",

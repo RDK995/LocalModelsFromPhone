@@ -2873,7 +2873,7 @@ Cycle 1: PASS (tier Mid, model sonnet; T1 Mid/sonnet, T2 Cheap/haiku; diff c2bad
 
 ## M63zx — The test runner answers a job's package request: yes for the project language's own registry, no for any other, once each, and the run carries on
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2887,14 +2887,14 @@ C9
 
 ### As-Built
 
--
+.harness/as-built/M63zx.md — RECORDED: NEW-e2e-runner observed (C4 context), 5 of 11 files attributed, 1 edge; 2 claim mismatches (C9 claimed but no ops/ file changed, runner recorded as NEW-e2e-runner; untracked e2e-runner-package.test.ts is a byte-identical copy of the committed test).
 
 ### Acceptance Criteria
 
-- [ ] **M63zx-AC1**: Runner tests with a stubbed server show a job in a TypeScript project waiting for an `npm` package gets exactly one `package/allow` call and the run carries on to its normal end; a request from another registry (for example `pypi` in a TypeScript project) gets exactly one `package/refuse` and the run carries on (AC142, FR144 (1), (3)).
-- [ ] **M63zx-AC2**: Runner tests show two package requests on one job get one answer each and no request is answered twice; the runner log and the run's report name each package (registry, name, version, reason) and the answer given (AC142, FR144 (2), (4)).
-- [ ] **M63zx-AC3**: A runner test shows a job waiting for `library_step` still fails the run at once with today's reason (AC142, FR144 (5)).
-- [ ] **M63zx-AC4**: The only changed existing-test assertions are the route lists in `server/scripts/e2e-runner-failures.test.ts` and `server/scripts/e2e-dry-run.test.ts` moving `package/(allow|refuse)` from never-used to allowed (git diff of existing test files shows no other changed expect or route-list lines); server typecheck and the milestone's focused tests pass with counts recorded (AC142, FR144 (6), FR137 as amended).
+- [x] **M63zx-AC1**: Runner tests with a stubbed server show a job in a TypeScript project waiting for an `npm` package gets exactly one `package/allow` call and the run carries on to its normal end; a request from another registry (for example `pypi` in a TypeScript project) gets exactly one `package/refuse` and the run carries on (AC142, FR144 (1), (3)).
+- [x] **M63zx-AC2**: Runner tests show two package requests on one job get one answer each and no request is answered twice; the runner log and the run's report name each package (registry, name, version, reason) and the answer given (AC142, FR144 (2), (4)).
+- [x] **M63zx-AC3**: A runner test shows a job waiting for `library_step` still fails the run at once with today's reason (AC142, FR144 (5)).
+- [x] **M63zx-AC4**: The only changed existing-test assertions are the route lists in `server/scripts/e2e-runner-failures.test.ts` and `server/scripts/e2e-dry-run.test.ts` moving `package/(allow|refuse)` from never-used to allowed (git diff of existing test files shows no other changed expect or route-list lines); server typecheck and the milestone's focused tests pass with counts recorded (AC142, FR144 (6), FR137 as amended).
 
 ### Baseline
 
@@ -2915,7 +2915,7 @@ C9
 
 ### Review
 
--
+Cycle 1: PASS (tier Mid, model sonnet; T1 Mid/sonnet; diff 38e17c06..075164cd). AC1-AC4 PASS; findings 0 blocker / 0 important / 0 optional (no report file; validation .harness/evidence/M63zx-review.log: focused 28 pass 0 fail, typecheck exit 0). Real server not contacted.
 
 ### Review Cycles
 
