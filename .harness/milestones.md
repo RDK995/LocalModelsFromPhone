@@ -2786,7 +2786,7 @@ Cycle 1 (2026-11-07): PASS, tier Top (opus, HIGHEST_TASK_TOP: T2 accepted at Top
 
 ## M63zv — When a test feature fails the owner's phone gets a short plain update on the problem, and another on the fix once it is planned, and the loop carries on without waiting
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2800,14 +2800,14 @@ C9
 
 ### As-Built
 
--
+- RECORDED: .harness/as-built/M63zv.md — C9, 2 edges, 11 of 14 files attributed; 1 claim mismatch (C9 Location names ops/, changed files are under server/scripts/, matched via D-M63zs-1 as in M63zu)
 
 ### Acceptance Criteria
 
-- [ ] **M63zv-AC1**: Through the driver's practice run with fake steps: a planted test-feature fail whose diagnosis is written sends one information-only phone update of a few plain sentences on what went wrong and the likely cause, and the loop carries on to the next step without waiting (AC140, FR142 (4)).
-- [ ] **M63zv-AC2**: In the same practice run, when the fix is planned the phone gets a second information-only update of a few plain sentences on what will change and what it should solve; neither update asks a question or pauses the loop, and the full detail stays in the round log (AC140, FR142 (5)).
-- [ ] **M63zv-AC3**: With a fake sender that fails, a problem or fix update that cannot be sent is noted in the round log and the loop carries on (FR142, Edge Cases).
-- [ ] **M63zv-AC4**: Nothing is pushed, main is untouched, and the owner's real server (127.0.0.1:7789) gets GET requests only; server typecheck and the milestone's focused tests pass with counts recorded (AC140, FR141 (2)).
+- [x] **M63zv-AC1**: Through the driver's practice run with fake steps: a planted test-feature fail whose diagnosis is written sends one information-only phone update of a few plain sentences on what went wrong and the likely cause, and the loop carries on to the next step without waiting (AC140, FR142 (4)).
+- [x] **M63zv-AC2**: In the same practice run, when the fix is planned the phone gets a second information-only update of a few plain sentences on what will change and what it should solve; neither update asks a question or pauses the loop, and the full detail stays in the round log (AC140, FR142 (5)).
+- [x] **M63zv-AC3**: With a fake sender that fails, a problem or fix update that cannot be sent is noted in the round log and the loop carries on (FR142, Edge Cases).
+- [x] **M63zv-AC4**: Nothing is pushed, main is untouched, and the owner's real server (127.0.0.1:7789) gets GET requests only; server typecheck and the milestone's focused tests pass with counts recorded (AC140, FR141 (2)).
 
 ### Baseline
 
@@ -2833,7 +2833,7 @@ Routing: T1 Mid (ORDINARY_IMPLEMENTATION) PASS at 3; T2 Mid FAIL at 3 -> Top PAS
 
 ### Review
 
--
+- Cycle 1: PASS (tier Top, model opus, reason HIGHEST_TASK_TOP: T2 accepted at Top/opus inside the diff). Diff 91dbb159..f492c2b8, full milestone scope. AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 3 OPTIONAL. Reviewer re-ran the 5 focused files: 176 pass 0 fail; bun run typecheck exit 0 (.harness/evidence/M63zv-review.log). Full suite not run (owner rule 2026-10-18).
 
 ### Review Cycles
 
@@ -2846,6 +2846,9 @@ Routing: T1 Mid (ORDINARY_IMPLEMENTATION) PASS at 3; T2 Mid FAIL at 3 -> Top PAS
 - T2: practice isUpdateLine tells updates from stop alerts by wording (fixture 'Practice: ' prefix and the core's two fallback sentences); rewording either needs isUpdateLine changed with it.
 - T3: two existing practice-test expectations were extended (not weakened) to include the new "update-not-sent" scenario (scenario-name list and summary-content loop; title "four" -> "five"), forced by the required new scenario.
 - T3: older practice evidence .harness/evidence/e2e/practice still shows the four-scenario run; the practice summary heading still says "(M63zs-T5)". Local main is behind origin/main (fast-forwardable); recorded only.
+- Review cycle 1 OPTIONAL: "no question" in an update is enforced only by the session prompt; e2e-driver-core.ts sends the session's text as written (cut to 600 chars) even if it contains '?'. A one-line check falling back to the default sentence would close it.
+- Review cycle 1 OPTIONAL: e2e-driver-core.test.ts fallback test (b) only checks toContain("a"); should assert the exact fallback wording.
+- Review cycle 1 OPTIONAL: the practice-only --practice-fail-updates switch lives in the real driver's command line (e2e-driver.ts); documented, does not affect stop alerts.
 
 ## M63zt — The driver is started for real on the Mac, and its first job, building the waiting slash fix (M63zr), is under way with no one at the keyboard
 
