@@ -1896,6 +1896,43 @@ FR134–FR138.)
   (3) Unchanged: reasons (1)-(4) and their wording, the review's reply format and schema, the
   attempt count, the red gate, task splitting, task_question and the runner. Existing tests'
   assertions are unchanged; any existing expect line changing is a FR137 stop.
+- [FR149] **Quoted values in a step are written as {string}, and the retry feedback says so**
+  (added 2026-11-07, fix loop round 3 (FR137 step 4, labels restarted at 1 per FR137 as amended
+  2026-11-07), after run 2026-11-07T21-49-11-479Z-fi9mfd on test feature e2e-front-end-screen
+  stopped with job f356819d stuck: two approved Then steps held double-quoted values with a slash
+  (`"@vitejs/plugin-react"`, `"/src/main.tsx"`, quoted on purpose by quoteSpecialWords in
+  `server/src/jobs/scenarios.ts`); the step-definition writer pasted the quoted sentences into
+  double-quoted strings (lint parse errors on three attempts), then dropped the quotes (the step
+  matching check failed on the fourth and last attempt); it never wrote `{string}`; diagnosis at
+  `.harness/evidence/e2e/2026-11-07T21-49-11-479Z-fi9mfd/diagnosis.md`, its proposed fix.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)").) In plain
+  words: the model that writes the automatic checks is told plainly that a value in quotes in a step
+  must be written as a fill-in slot for text, never copied in with its quotes and never stripped of
+  them, with a one-line example; and when its answer is turned down because a quoted sentence broke
+  the code, or because it dropped the quotes, the reason it gets back says the same thing. The
+  checks themselves are unchanged.
+  (1) `stepDefinitionsRequest` (`server/src/jobs/stepDefinitions.ts`), for TypeScript and Python
+  alike, whenever an approved step holds a double-quoted value, gains the rule: "Each double-quoted
+  value in a feature step, such as \"@vitejs/plugin-react\" or \"/src/main.tsx\", must be written
+  as {string} in the expression, with one string parameter per {string}. Never copy the quotes or
+  the quoted text into the expression, and never remove them." plus a one-line example built from a
+  quoted value holding a slash (for `Then index.html references "/src/main.tsx"`:
+  `Then("index.html references {string}", (src: string) => ...)`, and the behave form for Python).
+  It is placed so the user message stays the same on every attempt (the existing test that compares
+  attempt 1 and attempt 2 user messages is unchanged).
+  (2) When the step files fail the project's lint or typecheck (the `tidy` failure in
+  `server/src/jobs/jobs.ts`, "failed the project's ...") and a step-definition call line
+  (`Given(` / `When(` / `Then(` / `defineStep(`, or `@given` / `@when` / `@then` / `@step`) whose
+  sentence holds a double-quoted value from an approved step sits on a line the output names, the
+  same {string} hint is added to the retry feedback before the raw lint output.
+  (3) In the step-matching failure ("Unmatched feature steps", `server/src/jobs/jobs.ts` near line
+  1952), each unmatched line is also compared with the quotes taken out of the feature line against
+  each written expression; when that matches, the message adds: "Your expression dropped the
+  quotes; write {string} for each quoted value."
+  (4) Unchanged: every check (lint, typecheck, step matching, parameter, trap, review, red gate),
+  the attempt count, LITERAL_SLASH_HINT and when it fires, the scenario stage's quoting, task
+  splitting and the runner. Existing tests' assertions are unchanged; any existing expect line
+  changing is a FR137 stop.
 
 ## Acceptance Criteria
 
@@ -3043,6 +3080,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
     pass" examples and reasons (1)-(4). Existing tests' assertions are unchanged. Server typecheck
     and the focused tests pass with counts recorded. Then the test server is restarted on the new
     code and the loop re-runs the same test feature (FR137 step 5), its round logged.
+
+147. **AC147** — Quoted values written as {string} (FR149): tests show (a) the step-definitions
+    request holds the {string} rule and its example whenever an approved step holds double-quoted
+    text (TypeScript and Python), and not when none does; (b) a lint or typecheck failure on a step
+    definition line whose sentence holds a quoted value adds the {string} hint to the next attempt's
+    feedback, before the raw output; (c) an expression that matches an unmatched line only once that
+    line's quotes are removed adds "Your expression dropped the quotes; write {string} for each
+    quoted value." to the step-matching feedback. Existing tests' assertions are unchanged. Server
+    typecheck and the focused tests pass with counts recorded. Then the test server is restarted on
+    the new code and the loop re-runs the same test feature (FR137 step 5), its round logged.
 
 ## Constraints
 
@@ -4499,6 +4546,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   (not shown to the owner): the new review example is marked "expected verdict: fail" so the
   existing count of pass examples stays two; the contributing causes (a task split onto the same
   file and checks, the worker's wasted turns) are left out. Planned as M63zzb, before M64.
+
+- **2026-11-07 — Quoted values written as {string} (FR149, AC147).** Fix loop round 3 (FR137
+  step 4): run 2026-11-07T21-49-11-479Z-fi9mfd, diagnosis
+  `.harness/evidence/e2e/2026-11-07T21-49-11-479Z-fi9mfd/diagnosis.md`, its proposed fix (all three
+  parts: request rule with example, lint-failure hint, dropped-quotes hint; focused tests (a)-(c)).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude
+  in writing it (not shown to the owner): the rule is shown only when an approved step holds quoted
+  text, and is placed so the user message is the same on every attempt; the checks are unchanged.
+  Planned as M63zzc, before M64.
 
 ## Open Questions
 
