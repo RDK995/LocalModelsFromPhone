@@ -186,7 +186,7 @@ describe("run step", () => {
 
 describe("judgement steps", () => {
   const diagOk = (f: string) =>
-    `echo "# d" > ${f}/diagnosis.md; echo '{"fix_proposed":true,"real_server_busy":false}' > ${f}/diagnosis.json`;
+    `echo "# d" > ${f}/diagnosis.md; echo '{"fix_proposed":true,"fix_kind":"code","real_server_busy":false}' > ${f}/diagnosis.json`;
 
   it("diagnose finished: reads diagnosis.json", async () => {
     const f = runFolder("run-a");
@@ -200,7 +200,7 @@ describe("judgement steps", () => {
 
   it("diagnose returns the trimmed phone_update as update", async () => {
     const f = runFolder("run-a");
-    const bin = fakeClaude(`echo "# d" > ${f}/diagnosis.md; echo '{"fix_proposed":true,"real_server_busy":false,"phone_update":"  It stopped early.  "}' > ${f}/diagnosis.json`);
+    const bin = fakeClaude(`echo "# d" > ${f}/diagnosis.md; echo '{"fix_proposed":true,"fix_kind":"code","real_server_busy":false,"phone_update":"  It stopped early.  "}' > ${f}/diagnosis.json`);
     const r = await createSteps(config({ claudeBin: bin })).steps.diagnose("run-a");
     expect(r).toMatchObject({ finished: true, update: "It stopped early." });
   });
@@ -209,7 +209,7 @@ describe("judgement steps", () => {
     for (const pu of ["", "7", ""]) {
       const f = runFolder("run-a");
       const body = pu === "7" ? `"phone_update":7` : `"phone_update":"   "`;
-      const bin = fakeClaude(`echo "# d" > ${f}/diagnosis.md; echo '{"fix_proposed":true,"real_server_busy":false,${body}}' > ${f}/diagnosis.json`);
+      const bin = fakeClaude(`echo "# d" > ${f}/diagnosis.md; echo '{"fix_proposed":true,"fix_kind":"code","real_server_busy":false,${body}}' > ${f}/diagnosis.json`);
       const r = await createSteps(config({ claudeBin: bin })).steps.diagnose("run-a");
       expect(r.finished).toBe(true);
       expect(r.update).toBeUndefined();
@@ -347,7 +347,7 @@ describe("judgement steps", () => {
 describe("harness plugin folder in the steps (FR145, M63zy-AC1, AC2)", () => {
   it("every judgement step passes --plugin-dir (the configured folder) to claude", async () => {
     const f = runFolder("run-a");
-    const diagOk = `echo "# d" > ${f}/diagnosis.md; echo '{"fix_proposed":true,"real_server_busy":false}' > ${f}/diagnosis.json`;
+    const diagOk = `echo "# d" > ${f}/diagnosis.md; echo '{"fix_proposed":true,"fix_kind":"code","real_server_busy":false}' > ${f}/diagnosis.json`;
     const claude = fakeClaude(`echo "$@" >> ${T}/claude-args\n${diagOk}; echo '{"milestone":"M99"}' > ${f}/fix-plan.json`);
     setStatus("M99", "DONE");
     const { steps } = createSteps(config({ claudeBin: claude }));
@@ -466,7 +466,7 @@ describe("run: stops and errors reach the owner", () => {
     const alertFile = join(T, "alerts.txt");
     const ev = join(repo, "ev");
     const claude = fakeClaude(
-      `for d in ${ev}/*/; do echo "# d" > "$d/diagnosis.md"; echo '{"fix_proposed":true,"real_server_busy":false}' > "$d/diagnosis.json"; echo '{"milestone":null,"stop":"it would change what a test checks"}' > "$d/fix-plan.json"; done`,
+      `for d in ${ev}/*/; do echo "# d" > "$d/diagnosis.md"; echo '{"fix_proposed":true,"fix_kind":"code","real_server_busy":false}' > "$d/diagnosis.json"; echo '{"milestone":null,"stop":"it would change what a test checks"}' > "$d/fix-plan.json"; done`,
     );
     const r = await runDriver(...baseOpts(alertFile, claude, fakeRunner("1")));
     expect(r.code).toBe(0);
@@ -481,7 +481,7 @@ describe("run: stops and errors reach the owner", () => {
     const alertFile = join(T, "alerts.txt");
     const ev = join(repo, "ev");
     const claude = fakeClaude(
-      `for d in ${ev}/*/; do echo "# d" > "$d/diagnosis.md"; echo '{"fix_proposed":true,"real_server_busy":false}' > "$d/diagnosis.json"; echo '{"milestone":null,"stop":""}' > "$d/fix-plan.json"; done`,
+      `for d in ${ev}/*/; do echo "# d" > "$d/diagnosis.md"; echo '{"fix_proposed":true,"fix_kind":"code","real_server_busy":false}' > "$d/diagnosis.json"; echo '{"milestone":null,"stop":""}' > "$d/fix-plan.json"; done`,
     );
     const r = await runDriver(...baseOpts(alertFile, claude, fakeRunner("1")));
     expect(r.code).toBe(0);
@@ -782,4 +782,69 @@ describe("start, status, stop", () => {
       expect(lines[0]).not.toContain("Reply with the single word ok");
     }, 60000);
   });
+});
+
+describe("M63zzd-AC2: diagnose step checks fix_kind (FR150)", () => {
+  const diag = (json: string) => {
+    const f = runFolder("run-a");
+    return fakeClaude(`echo "# d" > ${f}/diagnosis.md; echo '${json}' > ${f}/diagnosis.json`);
+  };
+  const invalid = [
+    ["fix_kind missing", '{"fix_proposed":true,"real_server_busy":false}'],
+    ["fix_kind other", '{"fix_proposed":true,"fix_kind":"other","real_server_busy":false}'],
+    ["none with fix_proposed true", '{"fix_proposed":true,"fix_kind":"none","real_server_busy":false}'],
+    ["code with fix_proposed false", '{"fix_proposed":false,"fix_kind":"code","real_server_busy":false}'],
+    ["prompt without why_not_code", '{"fix_proposed":true,"fix_kind":"prompt","real_server_busy":false}'],
+    ["prompt with blank why_not_code", '{"fix_proposed":true,"fix_kind":"prompt","why_not_code":"   ","real_server_busy":false}'],
+  ];
+  for (const [name, json] of invalid) {
+    it(`M63zzd-AC2: ${name} does not finish`, async () => {
+      const r = await createSteps(config({ claudeBin: diag(json) })).steps.diagnose("run-a");
+      expect(r).toMatchObject({ finished: false, reason: "no result: diagnosis.json is not valid" });
+    });
+  }
+  const valid = [
+    ["code", '{"fix_proposed":true,"fix_kind":"code","real_server_busy":false}'],
+    ["both", '{"fix_proposed":true,"fix_kind":"both","real_server_busy":false}'],
+    ["prompt", '{"fix_proposed":true,"fix_kind":"prompt","why_not_code":"model wording","real_server_busy":false}'],
+    ["none", '{"fix_proposed":false,"fix_kind":"none","real_server_busy":false}'],
+  ];
+  for (const [kind, json] of valid) {
+    it(`M63zzd-AC2: a valid ${kind} diagnosis finishes with fixKind`, async () => {
+      const r = await createSteps(config({ claudeBin: diag(json) })).steps.diagnose("run-a");
+      expect(r).toMatchObject({ finished: true, fixKind: kind });
+    });
+  }
+});
+
+describe("M63zzd-AC3: a diagnosis without fix_kind is retried then fails twice (FR150)", () => {
+  it("M63zzd-AC3: retries diagnose, ends failed-twice and starts no plan-fix session", async () => {
+    const alertFile = join(T, "alerts.txt");
+    const ev = join(repo, "ev");
+    const claude = fakeClaude(
+      `echo "$@" >> ${T}/claude-prompts\nfor d in ${ev}/*/; do echo "# d" > "$d/diagnosis.md"; echo '{"fix_proposed":true,"real_server_busy":false}' > "$d/diagnosis.json"; done`,
+    );
+    const p = Bun.spawn(
+      [
+        process.execPath, "run", "scripts/e2e-driver.ts", "run",
+        "--repo-root", repo,
+        "--state-dir", join(T, "state"),
+        "--round-log", join(repo, "rl.md"),
+        "--features", join(repo, "features.json"),
+        "--evidence-dir", ev,
+        "--claude-bin", claude,
+        "--runner-cmd", fakeRunner("1"),
+        "--test-server-cmd", fakeTestServer(),
+        "--alert-to-file", alertFile,
+        "--no-real-url",
+        "--plugin-dir", plugin,
+      ],
+      { cwd: SERVER_DIR, stdout: "pipe", stderr: "pipe" },
+    );
+    expect(await p.exited).toBe(0);
+    const outcome = JSON.parse(readFileSync(join(T, "state", "outcome.json"), "utf8"));
+    expect(outcome.kind).toBe("failed-twice");
+    expect(readFileSync(join(T, "claude-pids"), "utf8").trim().split("\n")).toHaveLength(2); // diagnose twice, nothing else
+    expect(readFileSync(join(T, "claude-prompts"), "utf8")).not.toContain("write and plan the fix");
+  }, 60000);
 });

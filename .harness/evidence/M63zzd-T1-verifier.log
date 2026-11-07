@@ -1,0 +1,10 @@
+commit: 3c9cbc2df190cf23f8c9319a18b59751420af4d7
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-driver-sessions.test.ts scripts/e2e-driver.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 149 pass
+ 0 fail
+ 643 expect() calls
+Ran 149 tests across 2 files. [30.76s]
+$ tsc --noEmit
+exit status: 0

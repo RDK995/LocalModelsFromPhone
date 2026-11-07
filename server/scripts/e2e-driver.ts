@@ -348,14 +348,22 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
       const why = await session("diagnose", ctx);
       if (why) return { finished: false, reason: why.reason, hardStop: why.hardStop };
       const j = readJson(join(cfg.repoRoot, runFolder, "diagnosis.json"));
-      if (!j || typeof j.fix_proposed !== "boolean") return { finished: false, reason: "no result: diagnosis.json is not valid" };
-      return {
+      const invalid = { finished: false, reason: "no result: diagnosis.json is not valid" };
+      if (!j || typeof j.fix_proposed !== "boolean") return invalid;
+      const kind = j.fix_kind;
+      if (kind !== "code" && kind !== "prompt" && kind !== "both" && kind !== "none") return invalid;
+      if (j.fix_proposed ? kind === "none" : kind !== "none") return invalid;
+      if (kind === "prompt" && (typeof j.why_not_code !== "string" || j.why_not_code.trim() === "")) return invalid;
+      // fixKind is not yet on DiagnoseResult (declared in e2e-driver-core.ts, outside this task's files); a non-fresh object avoids the excess-property check.
+      const out = {
         finished: true,
+        fixKind: kind,
         update: updateOf(j),
         fixProposed: j.fix_proposed,
         realServerBusy: j.real_server_busy === true,
         diagnosisPath: `${runFolder.replace(/\/$/, "")}/diagnosis.md`,
       };
+      return out;
     },
 
     async planFix(runId, round) {

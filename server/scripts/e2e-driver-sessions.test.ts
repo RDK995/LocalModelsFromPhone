@@ -486,3 +486,22 @@ describe("classifySessionAnswer: only a failure answer is a hard stop (FR142 (3)
     expect(classifySessionAnswer("5-hour limit reached", { exitCode: 1 })).toEqual({ kind: "ok" });
   });
 });
+
+describe("M63zzd-AC1: code fix preferred over new instructions (FR150)", () => {
+  it("M63zzd-AC1: the diagnose prompt holds the code-first rule and asks for fix_kind and why_not_code", () => {
+    const p = sessionPrompt("diagnose", CTX.diagnose);
+    expect(p).not.toContain("the proposed fix may then be a prompt or rule change");
+    expect(p).toMatch(/prefer a deterministic code fix/i);
+    expect(p).toMatch(/prompt-only fix only when no mechanical fix exists/i);
+    expect(p).toContain('"fix_kind"');
+    expect(p).toContain('"why_not_code"');
+    expect(p).toMatch(/fix_kind[^\n]*"none"[^\n]*fix_proposed is false/i);
+    expect(p).toMatch(/why_not_code[^\n]*non-empty[^\n]*"prompt"/i);
+  });
+  it("M63zzd-AC1: the plan-fix prompt plans code/both as the code change and quotes why_not_code for prompt", () => {
+    const p = sessionPrompt("plan-fix", CTX["plan-fix"]);
+    expect(p).toMatch(/fix_kind is "code" or "both"[^\n]*planned as the code change/i);
+    expect(p).toMatch(/never replace it/i);
+    expect(p).toMatch(/"prompt"[^\n]*quotes[^\n]*why_not_code/i);
+  });
+});
