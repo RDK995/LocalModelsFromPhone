@@ -1,0 +1,50 @@
+TASK M63zs-T1 — Phone alert sender: settle the channel, build it, send one real alert
+
+Routing: tier Mid, model sonnet, reason_code NOT_EASILY_VERIFIED, detail: which channel reaches the owner's phone from a background process must be probed on this Mac; the send's exit result is the only oracle.
+
+Goal:
+A small alert sender the loop driver can call from a background (detached, no terminal) process to put a short plain-words message on the owner's iPhone, with the channel chosen from what actually works on this Mac, plus one real alert sent from a detached process and its result filed.
+
+Relevant Requirements:
+.harness/requirements.md FR141 (lines 1668-1698; especially (4) and "how the alert reaches the phone, settled at planning; if no alert can be sent from the background, the build stops and the owner is told"), AC139 (lines 2764-2774). Milestone M63zs-AC4 in .harness/milestones.md (section "## M63zs").
+
+Acceptance Criteria:
+- Channel probe, in this order, recorded in `.harness/e2e/driver-alert.md` (what was tried, the exact command, its exit status/output, the decision and why):
+  1. Claude's own phone notification: is there any way to make the Claude app on the phone show a notification from a headless/background process using the installed CLI (`~/.local/bin/claude`, 2.1.319; check `claude --help`, `claude agents --help`, `claude remote-control`-style options)? Do NOT start a paid/long model session to test this; a CLI capability that does not exist is a "no".
+  2. macOS Messages (iMessage) to the owner's own account via `osascript` (Messages signed in on this Mac delivers to the owner's iPhone). Discover the owner's own iMessage handle from the Messages app's configured account (e.g. AppleScript against Messages' accounts/services) rather than guessing.
+  3. Any other channel that needs NO new third-party account and NO app install on the phone.
+  Use the first that works. Do not sign up for any third-party service. If none can send from a background process, stop and return BLOCKED with the probe record — do not invent one.
+- `server/scripts/e2e-alert.ts` exports `sendAlert(text: string, opts?: AlertOptions): Promise<AlertResult>` where `AlertResult = { ok: boolean; channel: string; detail: string }`, with the transport injectable (`opts.transport`) and a file transport (`opts.toFile` path: appends one line `<ISO time>\t<text>` and returns ok, channel "file") used by practice runs and tests. The real transport never throws; a failure is `ok: false` with the reason in `detail`.
+- CLI: `cd server && bun run scripts/e2e-alert.ts send --text '<text>' [--to-file <path>]` exits 0 when sent, 1 when not, and prints one line `alert: sent via <channel>` or `alert: not sent: <reason>`.
+- The owner's handle (phone number / Apple ID email) is NOT written into any file in the repository. Either discover it at send time, or keep it in a config file outside the repo (e.g. `~/.config/harness-e2e/alert.json`, mode 600); document which in the header comment and in `.harness/e2e/driver-alert.md` (without the handle itself). No token is ever written anywhere.
+- Text is sent as given; the sender rejects empty text and trims to at most 400 characters.
+- Unit tests `server/scripts/e2e-alert.test.ts` (red first): file transport appends the line; an injected failing transport gives ok:false and CLI exit 1; empty text refused; long text trimmed; the real transport's AppleScript (or command) is built with the text safely escaped (quotes, backslashes, newlines) — test the builder function, do not send in tests.
+- ONE real send, from a detached process (spawned so it outlives its parent, no terminal attached — e.g. `nohup ... &` from a shell that then exits, or Bun spawn detached + unref), with this exact text: `Test from the Mac: the automatic test loop can now reach your phone. Nothing to do.` Record in `.harness/evidence/e2e/driver/alert-test-send.md`: the UTC time, the command used (no handle), the exit status, the printed line. Exactly one real send in total for this task (do not send again on retries of your own work unless the first send failed).
+
+Relevant Files:
+- server/scripts/e2e-runner.ts, server/scripts/e2e-round-log.ts (existing script style: header comment, exported functions, `import.meta.main` CLI)
+- server/scripts/e2e-round-log.test.ts (test style, bun:test)
+- /Users/ryankenny/.claude/CLAUDE.md "Ask questions like I'm 10" (style of the alert words)
+
+Files Allowed To Change:
+- server/scripts/e2e-alert.ts (new)
+- server/scripts/e2e-alert.test.ts (new)
+- .harness/e2e/driver-alert.md (new)
+- .harness/evidence/e2e/driver/alert-test-send.md (new)
+
+Constraints:
+- Follow existing repository patterns. Do not change unrelated behaviour. No new dependencies.
+- Do not weaken tests. Red, green, refactor.
+- Never contact 127.0.0.1:7789 (owner's real server). Never push. Never `git stash`. Do not commit (the orchestrator commits).
+- The project's PreToolUse hook rejects shell commands containing the words `while` or `until` (even inside strings): avoid those words in Bash commands; use a script file if you need a loop.
+- If macOS shows a permission dialog (Automation for Messages) you cannot answer, record that and return BLOCKED with what is needed.
+
+Tests:
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-alert.test.ts
+
+Return:
+- Summary (include the channel chosen and the real send's exit status and printed line)
+- Files changed
+- Tests run
+- Test result
+- Unresolved issues
