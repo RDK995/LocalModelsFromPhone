@@ -2880,6 +2880,7 @@ Quickest: owner creates ~/.config/harness-e2e/alert.json (mode 600, outside the 
 
 ### Follow-ups
 
+- Owner 2026-11-07: "keep it in the app project for now" — the loop driver stays in this repository (server/scripts/), not moved into the harness as a general tool; revisit later if wanted.
 - Planned 2026-11-07 from FR141/AC139 (owner-agreed). Ordered before M63zr: the ids are out of order because existing milestones are never renumbered; the order is M63zs, M63zt, then M63zr (built by the driver), then Run 4 and later rounds by the driver, then M64.
 - server/tsconfig.json includes only src/**, so `bun run typecheck` does not check server/scripts/; the new driver files are typechecked with an explicit strict tsc over the files (record that command in Validation).
 - e2e-driver-sessions.ts passes only PATH, HOME and GIT_TERMINAL_PROMPT to sessions; whether a headless claude can sign in with only those is unconfirmed (confirm at M63zt's first real step, or widen the env in T4).
