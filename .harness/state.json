@@ -51708,16 +51708,19 @@
         "FR152"
       ],
       "traces": "FR152, AC150, FR151, FR149, FR146",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "90d74eb2bc8a6d0b487ff30555b9731343d5af4e on m63zzf-skeleton-repairs",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzf.md",
+        "result": "RECORDED; 1 claim mismatch: C9 file server/scripts/e2e-runner-package.test.ts observed, but it is uncommitted work outside this milestone's commits (not part of M63zzf)"
+      },
       "criteria": [
         {
           "id": "M63zzf-AC1",
           "text": "A test shows a written And( or But( call is rewritten to the effective keyword of the new step it defines (else the nearest earlier call's keyword, else Given), the @cucumber/cucumber import gains that name and drops And/But, and a file needing no correction is returned byte for byte (AC150 (a), FR152 (1), (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/jobs/stepDefinitions.test.ts (4 tests named M63zzf-AC1, outlineRepairs.ts), T1 40ecd247, verifier log .harness/evidence/M63zzf-T1-verifier.log"
           ]
@@ -51725,7 +51728,7 @@
         {
           "id": "M63zzf-AC2",
           "text": "(Only if the owner allows FR152 (2) and its named test changes.) A test shows a call whose expression is a new step's text with quotes copied in (escaped or not), with quotes removed, or the outline expression without escapes, gets the outline's expression; an empty parameter list gets the typed parameters; a non-fitting parameter list is left as written (AC150 (b), FR152 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/jobs/stepDefinitions.test.ts (7 tests named M63zzf-AC2), T1 40ecd247 (owner OK 2026-11-07: \"Yes, auto-correct (Recommended)\"), verifier log .harness/evidence/M63zzf-T1-verifier.log"
           ]
@@ -51733,7 +51736,7 @@
         {
           "id": "M63zzf-AC3",
           "text": "A test through the job API with a scripted model shows a reply using And( passes the step-file checks and step matching on attempt 1 and reaches the red gate, with a step_definitions_outline_repairs event naming the file and step, and the reply stored unchanged (AC150 (c), FR152 (1), (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsRedGate.test.ts test M63zzf-AC3 (~line 600): one step_definitions request, no step_match_check, gate 'attempt 1: passed', and_but_keyword repair event naming features/steps/loud.steps.ts and the step, file on disk has Then( and no And(, stored reply still has And(; T2 5cbc78a2, .harness/evidence/M63zzf-T2-verifier.log"
           ]
@@ -51741,7 +51744,7 @@
         {
           "id": "M63zzf-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line other than those the owner allowed under FR152 (4), named in Evidence; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (stepDefinitions.test.ts; jobsRedGate.test.ts and jobsRedGatePython.test.ts run whole) pass with counts recorded (AC150, FR152 (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "Removed/changed existing expect lines from Baseline only inside owner-allowed jobsRedGate.test.ts 'M63zr-AC3' and 'M63zz-AC2' blocks (verifier T2 listing); jobsRedGatePython.test.ts unchanged; stepDefinitions.test.ts additions only; focused tests 75/0, 22/0, 22/0; typecheck exit 0; .harness/evidence/M63zzf-T2-verifier.log"
           ]
@@ -51812,7 +51815,28 @@
           "commit": "5cbc78a2"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "diff_range": "90d74eb2..b99a58ea",
+          "result": "PASS",
+          "criteria": {
+            "M63zzf-AC1": "PASS",
+            "M63zzf-AC2": "PASS",
+            "M63zzf-AC3": "PASS",
+            "M63zzf-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "artifact": ".harness/evidence/M63zzf-review.log"
+        }
+      ],
       "findings": [],
       "validation": [
         {

@@ -3064,7 +3064,7 @@ ab70fd052853c400212b9a078cba6f6bafba17e3 on m63zze-step-outlines
 
 ## M63zzf — The server corrects the step-definition skeleton against the outlines before the checks: And/But calls get the effective keyword, and (with the owner's OK) copied or dropped quotes and unescaped characters get the outline's expression
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3078,12 +3078,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzf.md — RECORDED; 1 claim mismatch: C9 file server/scripts/e2e-runner-package.test.ts observed, but it is uncommitted work outside this milestone's commits (not part of M63zzf).
+
 ### Acceptance Criteria
 
-- [ ] **M63zzf-AC1**: A test shows a written And( or But( call is rewritten to the effective keyword of the new step it defines (else the nearest earlier call's keyword, else Given), the @cucumber/cucumber import gains that name and drops And/But, and a file needing no correction is returned byte for byte (AC150 (a), FR152 (1), (3)).
-- [ ] **M63zzf-AC2**: (Only if the owner allows FR152 (2) and its named test changes.) A test shows a call whose expression is a new step's text with quotes copied in (escaped or not), with quotes removed, or the outline expression without escapes, gets the outline's expression; an empty parameter list gets the typed parameters; a non-fitting parameter list is left as written (AC150 (b), FR152 (2)).
-- [ ] **M63zzf-AC3**: A test through the job API with a scripted model shows a reply using And( passes the step-file checks and step matching on attempt 1 and reaches the red gate, with a step_definitions_outline_repairs event naming the file and step, and the reply stored unchanged (AC150 (c), FR152 (1), (3)).
-- [ ] **M63zzf-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line other than those the owner allowed under FR152 (4), named in Evidence; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (stepDefinitions.test.ts; jobsRedGate.test.ts and jobsRedGatePython.test.ts run whole) pass with counts recorded (AC150, FR152 (4)).
+- [x] **M63zzf-AC1**: A test shows a written And( or But( call is rewritten to the effective keyword of the new step it defines (else the nearest earlier call's keyword, else Given), the @cucumber/cucumber import gains that name and drops And/But, and a file needing no correction is returned byte for byte (AC150 (a), FR152 (1), (3)).
+- [x] **M63zzf-AC2**: (Only if the owner allows FR152 (2) and its named test changes.) A test shows a call whose expression is a new step's text with quotes copied in (escaped or not), with quotes removed, or the outline expression without escapes, gets the outline's expression; an empty parameter list gets the typed parameters; a non-fitting parameter list is left as written (AC150 (b), FR152 (2)).
+- [x] **M63zzf-AC3**: A test through the job API with a scripted model shows a reply using And( passes the step-file checks and step matching on attempt 1 and reaches the red gate, with a step_definitions_outline_repairs event naming the file and step, and the reply stored unchanged (AC150 (c), FR152 (1), (3)).
+- [x] **M63zzf-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line other than those the owner allowed under FR152 (4), named in Evidence; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (stepDefinitions.test.ts; jobsRedGate.test.ts and jobsRedGatePython.test.ts run whole) pass with counts recorded (AC150, FR152 (4)).
 
 ### Baseline
 
@@ -3104,6 +3106,8 @@ C16
 - `cd server && bun test src/jobs/stepDefinitions.test.ts && bun test src/http/jobsRedGate.test.ts && bun test src/http/jobsRedGatePython.test.ts && bun run typecheck` — PASS (task verifier, T2): 75/0, 22/0, 22/0, tsc exit 0; .harness/evidence/M63zzf-T2-verifier.log
 
 ### Review
+
+- Cycle 1 (2026-11-07): PASS — tier Mid, reviewer sonnet (reason ORDINARY_IMPLEMENTATION; all tasks Mid/Cheap), diff 90d74eb2..b99a58ea. AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran stepDefinitions.test.ts 75/0, jobsRedGate.test.ts 22/0, jobsRedGatePython.test.ts 22/0, typecheck exit 0; .harness/evidence/M63zzf-review.log.
 
 ### Review Cycles
 
