@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zt",
+  "current_milestone": "M63zu",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -142,7 +142,8 @@
     "FR138": "M63zl",
     "FR139": "M63zn",
     "FR140": "M63zr",
-    "FR141": "M63zs"
+    "FR141": "M63zs",
+    "FR142": "M63zu"
   },
   "milestones": {
     "M1": {
@@ -49649,101 +49650,235 @@
         "2026-11-07 implementation phase 1: size 5 ACs, shape OK (practice run through the driver command), no new complexity signal; M63zp archived (state file over 400 lines). Alert channel and claude CLI flags settled in T1/T3 packets."
       ]
     },
+    "M63zu": {
+      "id": "M63zu",
+      "title": "Each Claude session the driver starts uses the owner's existing sign-in with no secret saved, start checks the sign-in first, and a signed-out or out-of-usage step stops the loop at once with a plain phone alert",
+      "outcome": "FR142 (1)-(3) (AC140, sign-in part). Split at planning from FR142/AC140 on MULTIPLE_OUTCOMES (signed-in sessions; problem/fix updates) plus IMPLEMENTATION_PLUS_LIVE_PROOF; this part is the sign-in fix, M63zv the updates. Cause from M63zt's first start (evidence .harness/evidence/M63zt/start.md): both build sessions returned 'Not logged in' in 2 s; the session environment built in server/scripts/e2e-driver-sessions.ts (~lines 262-265) passes only GIT_TERMINAL_PROMPT, PATH, HOME. Which extra settings the sign-in needs is found by testing at task planning (FR142, made by Claude). Owner 2026-11-07: option 1, existing sign-in only, nothing secret written to any file, log, round log or commit. If the sign-in cannot be reached without saving a secret, this milestone is BLOCKED and the owner asked; it does not fall back to a saved token. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF (one very short real signed-in session only; seam checked: not split further). One subsystem C9 (server/scripts/e2e-driver-sessions.ts, e2e-driver-core.ts, e2e-driver.ts and their tests; about 2-3 production files; 3-4 worker tasks). Built red, green, refactor; focused tests and server typecheck only (owner 2026-10-18). After M63zv, M63zt starts the driver for real again (FR142 (6)).",
+      "architecture": "C9",
+      "requirements": [
+        "FR142"
+      ],
+      "traces": "FR142, AC140, FR141, FR137",
+      "status": "TODO",
+      "criteria": [
+        {
+          "id": "M63zu-AC1",
+          "status": "PENDING",
+          "evidence": [],
+          "text": "One real, very short Claude session started by the driver the same way it starts a step (same command builder, same environment) answers signed in; its result is recorded (AC140, FR142 (1))."
+        },
+        {
+          "id": "M63zu-AC2",
+          "status": "PENDING",
+          "evidence": [],
+          "text": "Tests of the driver's session settings show it adds to GIT_TERMINAL_PROMPT, PATH and HOME only named sign-in settings, never the whole environment; a scan of the driver's files, logs, round log and this milestone's commits finds no password, key or token (AC140, FR142 (1))."
+        },
+        {
+          "id": "M63zu-AC3",
+          "status": "PENDING",
+          "evidence": [],
+          "text": "Through the driver's `start` command with a fake not-signed-in check session: the loop does not start, no step runs, the terminal prints the plain message to sign in to Claude again, and the phone alert says the same (AC140, FR142 (2))."
+        },
+        {
+          "id": "M63zu-AC4",
+          "status": "PENDING",
+          "evidence": [],
+          "text": "Through the driver with fake step sessions: a step answering not signed in, and a step answering that the usage limit is reached, each stop the loop at once with no second try, with the matching plain alert (\"sign in to Claude again\", or \"out of usage\" with the reset time when the session gave one); a usage-limit stop does not resume by itself (AC140, FR142 (3))."
+        },
+        {
+          "id": "M63zu-AC5",
+          "status": "PENDING",
+          "evidence": [],
+          "text": "Nothing is pushed, main is untouched, and the owner's real server (127.0.0.1:7789) gets GET requests only; server typecheck and the milestone's focused tests pass with counts recorded (AC140, FR141 (2))."
+        }
+      ],
+      "follow_ups": [
+        "Planned 2026-11-07 from FR142/AC140 (owner: option 1). 5 criteria; shape OK (AC1 a real session through the driver's own command builder, AC3 through `start`)."
+      ],
+      "complexity_signals": [
+        "MULTIPLE_OUTCOMES",
+        "IMPLEMENTATION_PLUS_LIVE_PROOF"
+      ],
+      "ordering_decision": "M63zt first start BLOCKED (sessions not signed in) -> owner option 1 -> M63zu (sign-in fix) -> M63zv (problem/fix updates) -> M63zt re-run (driver real start) -> M63zr (built by the driver) -> M64.",
+      "planning_notes": [
+        "Split from FR142/AC140 at planning on MULTIPLE_OUTCOMES + IMPLEMENTATION_PLUS_LIVE_PROOF into M63zu (FR142 (1)-(3)) and M63zv (FR142 (4)-(5)); AC140's last sentence (start the driver again) is M63zt's re-run."
+      ],
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "plan": null
+    },
+    "M63zv": {
+      "id": "M63zv",
+      "title": "When a test feature fails the owner's phone gets a short plain update on the problem, and another on the fix once it is planned, and the loop carries on without waiting",
+      "outcome": "FR142 (4)-(5) (AC140, updates part); amends FR141 (4)'s phone-only-at-stops rule. Second part of the FR142/AC140 split (see M63zu). After a test feature fails and its diagnosis is written, the driver sends an information-only phone update (a few plain sentences: what went wrong, likely cause); after the fix is planned, a second (what will change, what it should solve). Neither pauses the loop or asks a question; full detail stays in the round log; an update that fails to send is noted in the round log and does not stop the loop. Uses M63zs's existing alert channel (ntfy). Where the plain sentences come from (the diagnosis and the planned milestone written by the judgement sessions) is settled at task planning. Signals: none for this part (one subsystem C9: the driver core, alert sender and their tests; about 2-3 production files; 2-3 worker tasks; one outcome). Proven by the driver's practice run with fake steps; no live run. Built red, green, refactor; focused tests and server typecheck only (owner 2026-10-18). Starts after M63zu is DONE.",
+      "architecture": "C9",
+      "requirements": [],
+      "traces": "FR142, AC140, FR141, FR137",
+      "status": "TODO",
+      "criteria": [
+        {
+          "id": "M63zv-AC1",
+          "status": "PENDING",
+          "evidence": [],
+          "text": "Through the driver's practice run with fake steps: a planted test-feature fail whose diagnosis is written sends one information-only phone update of a few plain sentences on what went wrong and the likely cause, and the loop carries on to the next step without waiting (AC140, FR142 (4))."
+        },
+        {
+          "id": "M63zv-AC2",
+          "status": "PENDING",
+          "evidence": [],
+          "text": "In the same practice run, when the fix is planned the phone gets a second information-only update of a few plain sentences on what will change and what it should solve; neither update asks a question or pauses the loop, and the full detail stays in the round log (AC140, FR142 (5))."
+        },
+        {
+          "id": "M63zv-AC3",
+          "status": "PENDING",
+          "evidence": [],
+          "text": "With a fake sender that fails, a problem or fix update that cannot be sent is noted in the round log and the loop carries on (FR142, Edge Cases)."
+        },
+        {
+          "id": "M63zv-AC4",
+          "status": "PENDING",
+          "evidence": [],
+          "text": "Nothing is pushed, main is untouched, and the owner's real server (127.0.0.1:7789) gets GET requests only; server typecheck and the milestone's focused tests pass with counts recorded (AC140, FR141 (2))."
+        }
+      ],
+      "follow_ups": [
+        "Planned 2026-11-07 from FR142/AC140. 4 criteria; shape OK (AC1-AC2 through the driver's practice run)."
+      ],
+      "complexity_signals": [],
+      "ordering_decision": "After M63zu; before M63zt's re-run.",
+      "planning_notes": [
+        "Second part of the FR142/AC140 split (see M63zu)."
+      ],
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "plan": null
+    },
     "M63zt": {
       "id": "M63zt",
       "title": "The driver is started for real on the Mac, and its first job, building the waiting slash fix (M63zr), is under way with no one at the keyboard",
-      "outcome": "AC139 (live start part; FR141 (7)). Proof only. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF - proof only, not split. Starts only after M63zs is DONE. A read-only pre-check (no runner running; test server status; real server pid and start time, GET only), then the driver started once with the documented command, with no owner OK asked (FR137 as amended, FR141). Its first job is M63zr (FR140) through harness implement and review, then the routine's move-aside of Run 3's leftovers, the test-server restart and Run 4 (Round 3) of test feature (a). This milestone is DONE once the driver is running and its first step has started and been recorded; the loop's own rounds after that are the driver's work and its round log, not this milestone's.",
+      "outcome": "AC139 (live start part; FR141 (7)). Proof only. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF - proof only, not split. Starts only after M63zs is DONE. A read-only pre-check (no runner running; test server status; real server pid and start time, GET only), then the driver started once with the documented command, with no owner OK asked (FR137 as amended, FR141). Its first job is M63zr (FR140) through harness implement and review, then the routine's move-aside of Run 3's leftovers, the test-server restart and Run 4 (Round 3) of test feature (a). This milestone is DONE once the driver is running and its first step has started and been recorded; the loop's own rounds after that are the driver's work and its round log, not this milestone's. Re-run (FR142 (6), AC140's last sentence): attempt 1 on 2026-11-07 was BLOCKED (sessions not signed in; history kept under prior_attempts and in the milestone's Evidence); the re-run follows M63zu and M63zv, opens a fresh baseline and branch, and redoes the pre-check before the start.",
       "architecture": "C9",
       "requirements": [],
-      "traces": "AC139, FR141, FR137, FR134",
-      "status": "BLOCKED",
+      "traces": "AC139, AC140, FR141, FR142, FR137, FR134",
+      "status": "TODO",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": "9d3007c230aa19e7ede93b2c70e97e0736126a47 on m63zt-driver-start",
+      "baseline": null,
       "as_built": null,
       "criteria": [
         {
           "id": "M63zt-AC1",
           "status": "PENDING",
-          "evidence": [
-            ".harness/evidence/M63zt/precheck.md (2026-11-07T12:13:46Z); verifier re-run .harness/evidence/M63zt-T1-verifier.log"
-          ],
+          "evidence": [],
           "text": "A read-only pre-check records no runner running, the test server's status, and the real server's pid and start time (GET only) before the start (AC139, FR134)."
         },
         {
           "id": "M63zt-AC2",
           "status": "PENDING",
-          "evidence": [
-            "NOT MET: driver started once (pid 20179, 'driver started: pid 20179', 12:15:51Z, no owner OK asked) but both build sessions exited status 1 'Not logged in' within 2 s and the driver stopped itself (failed-twice); .harness/evidence/M63zt/start.md, .harness/evidence/e2e/driver/"
-          ],
+          "evidence": [],
           "text": "The driver is started once with the documented command, with no owner OK asked; its log shows it running in the background and its first step (M63zr's implementation) started (AC139, FR141 (7))."
         },
         {
           "id": "M63zt-AC3",
           "status": "PENDING",
-          "evidence": [
-            "post-check clean, not reviewed: real server pid 54255 lstart Thu 5 Nov 22:13:12 2026 unchanged, main 04bb92b7 and origin/main 5f1657d5 and all remote refs unchanged, commands.log 0 'push' and 0 '7789'; .harness/evidence/M63zt/start.md"
-          ],
+          "evidence": [],
           "text": "The real server was not restarted (pid and start time unchanged at the check), nothing was pushed, and main is unchanged (AC139, FR141 (2))."
         }
       ],
-      "tasks": [
-        {
-          "id": "M63zt-T1",
-          "title": "read-only pre-check before the driver's first real start",
-          "packet": ".harness/tasks/M63zt-T1.md",
-          "routing": {
-            "tier": "Cheap",
-            "model": "haiku",
-            "reason_code": "BOUNDED_LOW_RISK",
-            "detail": "read-only commands with stated outputs; nothing started, stopped or changed"
-          },
-          "attempts": [
-            {
-              "attempt": 1,
-              "tier": "Cheap",
-              "model": "haiku",
-              "result": "PASS",
-              "verifier": "PASS: checks 1,2,4,5 re-run 2026-11-07T12:14:45Z agree (no runner, no driver, real server pid 54255 lstart Thu 5 Nov 22:13:12 2026, GET /v1/jobs 200 65 jobs none running, branch m63zt-driver-start, main 04bb92b7, origin/main 5f1657d5); checks 3 (test server running pid 75590 port 7799) and 6 (claude 2.1.319) worker-recorded only; .harness/evidence/M63zt-T1-verifier.log",
-              "accepted": true
-            }
-          ]
-        },
-        {
-          "id": "M63zt-T2",
-          "title": "start the loop driver once at the build of M63zr; record it running and its first step started; post-check real server and git refs",
-          "packet": ".harness/tasks/M63zt-T2.md",
-          "routing": {
-            "tier": "Mid",
-            "model": "sonnet",
-            "reason_code": "NOT_LOW_RISK",
-            "detail": "starts a real unattended background process whose sessions run without permission prompts; a second start, wrong options or a touched real server are expensive and hard to undo"
-          },
-          "attempts": [
-            {
-              "attempt": 3,
-              "tier": "Mid",
-              "model": "sonnet",
-              "result": "FAIL",
-              "verifier": "no verifier dispatched: worker reported FAIL; orchestrator confirmed from the repository: outcome.json kind failed-twice ('build did not finish twice in a row: build session exited with status 1'); driver.log build attempts 1 and 2 not finished at 12:15:52.693Z and 12:15:53.589Z, ntfy alert HTTP 200 id jNKfTuAOJqJm, loop ended 12:15:53.889Z; steps/0002-build.log and 0004-build.log result 'Not logged in \u00b7 Please run /login'; pgrep e2e-driver empty. Cause (observation, not changed): e2e-driver-sessions.ts lines 262-263 pass only GIT_TERMINAL_PROMPT, PATH and HOME to sessions, and a headless claude cannot sign in with that environment (the M63zs follow-up). Not a capability failure; ladder not climbed; owner (via coordinator 2026-11-07): do not restart the driver or retry the step. Record .harness/evidence/M63zt/start.md",
-              "accepted": false
-            }
-          ]
-        }
-      ],
+      "tasks": [],
       "reviews": [],
       "findings": [],
       "validation": [],
       "follow_ups": [
-        "Headless sessions started by the driver cannot sign in ('Not logged in \u00b7 Please run /login'): e2e-driver-sessions.ts passes only GIT_TERMINAL_PROMPT, PATH, HOME. A fix to the session environment (M63zs's code) needs its own milestone; then a fresh start of the driver (M63zt-AC2 again)."
+        "Headless sessions started by the driver cannot sign in ('Not logged in \u00b7 Please run /login'): e2e-driver-sessions.ts passes only GIT_TERMINAL_PROMPT, PATH, HOME. A fix to the session environment (M63zs's code) needs its own milestone; then a fresh start of the driver (M63zt-AC2 again).",
+        "2026-11-07: owner option 1 planned as FR142/AC140 -> M63zu (sign-in) and M63zv (problem/fix updates); M63zt set back to TODO for its re-run after them."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
       ],
-      "ordering_decision": "M63zq (Run 3 failed) -> owner 2026-11-07 wants a fully automated loop (FR141) -> M63zs (build driver, practice run) -> M63zt (start driver) -> M63zr (FR140, built by the driver) -> Run 4 and later rounds by the driver -> M64.",
+      "ordering_decision": "M63zu -> M63zv -> M63zt (re-run) -> M63zr -> M64. Earlier: M63zq (Run 3 failed) -> owner 2026-11-07 wants a fully automated loop (FR141) -> M63zs (build driver, practice run) -> M63zt (start driver) -> M63zr (FR140, built by the driver) -> Run 4 and later rounds by the driver -> M64.",
       "plan": null,
       "planning_notes": [
         "Planned 2026-11-07 with M63zs. Proof only."
+      ],
+      "prior_attempts": [
+        {
+          "attempt": 1,
+          "date": "2026-11-07",
+          "result": "BLOCKED",
+          "reason": "driver started once (pid 20179) but both build sessions exited status 1 'Not logged in' within 2 s; failed-twice stop. Evidence .harness/evidence/M63zt/precheck.md, .harness/evidence/M63zt/start.md, .harness/evidence/e2e/driver/. Owner decision: option 1 (plan the sign-in fix, then start again) -> FR142, M63zu, M63zv.",
+          "baseline": "9d3007c230aa19e7ede93b2c70e97e0736126a47 on m63zt-driver-start",
+          "tasks": [
+            {
+              "id": "M63zt-T1",
+              "title": "read-only pre-check before the driver's first real start",
+              "packet": ".harness/tasks/M63zt-T1.md",
+              "routing": {
+                "tier": "Cheap",
+                "model": "haiku",
+                "reason_code": "BOUNDED_LOW_RISK",
+                "detail": "read-only commands with stated outputs; nothing started, stopped or changed"
+              },
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "tier": "Cheap",
+                  "model": "haiku",
+                  "result": "PASS",
+                  "verifier": "PASS: checks 1,2,4,5 re-run 2026-11-07T12:14:45Z agree (no runner, no driver, real server pid 54255 lstart Thu 5 Nov 22:13:12 2026, GET /v1/jobs 200 65 jobs none running, branch m63zt-driver-start, main 04bb92b7, origin/main 5f1657d5); checks 3 (test server running pid 75590 port 7799) and 6 (claude 2.1.319) worker-recorded only; .harness/evidence/M63zt-T1-verifier.log",
+                  "accepted": true
+                }
+              ]
+            },
+            {
+              "id": "M63zt-T2",
+              "title": "start the loop driver once at the build of M63zr; record it running and its first step started; post-check real server and git refs",
+              "packet": ".harness/tasks/M63zt-T2.md",
+              "routing": {
+                "tier": "Mid",
+                "model": "sonnet",
+                "reason_code": "NOT_LOW_RISK",
+                "detail": "starts a real unattended background process whose sessions run without permission prompts; a second start, wrong options or a touched real server are expensive and hard to undo"
+              },
+              "attempts": [
+                {
+                  "attempt": 3,
+                  "tier": "Mid",
+                  "model": "sonnet",
+                  "result": "FAIL",
+                  "verifier": "no verifier dispatched: worker reported FAIL; orchestrator confirmed from the repository: outcome.json kind failed-twice ('build did not finish twice in a row: build session exited with status 1'); driver.log build attempts 1 and 2 not finished at 12:15:52.693Z and 12:15:53.589Z, ntfy alert HTTP 200 id jNKfTuAOJqJm, loop ended 12:15:53.889Z; steps/0002-build.log and 0004-build.log result 'Not logged in \u00b7 Please run /login'; pgrep e2e-driver empty. Cause (observation, not changed): e2e-driver-sessions.ts lines 262-263 pass only GIT_TERMINAL_PROMPT, PATH and HOME to sessions, and a headless claude cannot sign in with that environment (the M63zs follow-up). Not a capability failure; ladder not climbed; owner (via coordinator 2026-11-07): do not restart the driver or retry the step. Record .harness/evidence/M63zt/start.md",
+                  "accepted": false
+                }
+              ]
+            }
+          ],
+          "criteria_evidence": {
+            "M63zt-AC1": [
+              ".harness/evidence/M63zt/precheck.md (2026-11-07T12:13:46Z); verifier re-run .harness/evidence/M63zt-T1-verifier.log"
+            ],
+            "M63zt-AC2": [
+              "NOT MET: driver started once (pid 20179, 'driver started: pid 20179', 12:15:51Z, no owner OK asked) but both build sessions exited status 1 'Not logged in' within 2 s and the driver stopped itself (failed-twice); .harness/evidence/M63zt/start.md, .harness/evidence/e2e/driver/"
+            ],
+            "M63zt-AC3": [
+              "post-check clean, not reviewed: real server pid 54255 lstart Thu 5 Nov 22:13:12 2026 unchanged, main 04bb92b7 and origin/main 5f1657d5 and all remote refs unchanged, commands.log 0 'push' and 0 '7789'; .harness/evidence/M63zt/start.md"
+            ]
+          },
+          "follow_ups": [
+            "Headless sessions started by the driver cannot sign in ('Not logged in \u00b7 Please run /login'): e2e-driver-sessions.ts passes only GIT_TERMINAL_PROMPT, PATH, HOME. A fix to the session environment (M63zs's code) needs its own milestone; then a fresh start of the driver (M63zt-AC2 again)."
+          ]
+        }
       ]
     },
     "M63zr": {

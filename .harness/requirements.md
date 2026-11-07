@@ -1695,6 +1695,33 @@ FR134–FR138.)
   background, the build stops and the owner is told; the driver's name, where it lives, and each
   step's time limit, settled at planning; a step with no judgement (starting a runner and waiting
   for it, restarting the test server) may be run by the driver itself.
+  Amended 2026-11-07 (FR142): besides alerts at a stop or the end, the owner's phone also gets
+  FR142's two information-only updates (a problem found, a fix planned). They never pause the loop.
+- [FR142] **The driver's sessions are signed in, and the owner hears about each problem and its
+  fix** (added 2026-11-07; owner, after M63zt's first real start stopped in 2 seconds because both
+  build sessions returned "Not logged in · Please run /login": chose "plan a small fix so the
+  helpers can find your existing login, tested, with no password or key written to any file,
+  then start the loop again", then on the write-up: "I'd also like an update every time we find
+  an issue with an overview of the issue and a notification and overview of the fix once it's
+  planned", then "Yes, save it (Recommended)". Amends FR141 (4).) (1) Each Claude session the
+  driver starts uses the owner's existing Claude sign-in on the Mac. The driver passes it only the
+  extra settings of its own environment that the sign-in needs, not the whole environment. No
+  password, key or token is written to any file, log, round log or commit. If the sign-in cannot
+  be reached without saving a secret, the build stops and the owner is asked; it does not fall
+  back to a saved token. (2) Before its first step, `start` runs one very short signed-in check
+  session. If it is not signed in, the loop does not start: the terminal and the owner's phone
+  say in plain words to sign in to Claude again. (3) If a step's session reports it is not signed
+  in, or that the Claude plan's usage limit is reached, the loop stops at once, without the
+  second try, and the phone alert says so plainly ("sign in to Claude again" or "out of usage",
+  with the reset time if the session gave one). (4) When a test feature fails and its diagnosis
+  is written, the phone gets an information-only update: a few plain sentences on what went wrong
+  and the likely cause. (5) When the fix for it has been planned, the phone gets a second update:
+  a few plain sentences on what will change and what it should solve. Neither update pauses the
+  loop or asks a question; full detail stays in the round log. (6) After this is built, the
+  driver is started for real again (FR141 (7)). Made by Claude while writing (not shown to the
+  owner): which settings the sign-in needs is found at planning or build by testing; an update
+  that fails to send is noted in the round log and does not stop the loop; a usage-limit stop
+  does not resume by itself at the reset time.
 
 ## Acceptance Criteria
 
@@ -2771,6 +2798,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
     reach the owner's phone. Nothing is pushed, main is untouched, and the real server gets GET
     requests only. Then the driver is started for real, and its first job is FR140's fix (M63zr)
     and the re-run of test feature (a), its rounds logged.
+140. **AC140** — Signed-in sessions and problem/fix updates (FR142): one real, very short session
+    started by the driver the way it starts a step answers signed in, and the driver's session
+    settings are shown to add only named sign-in settings, with no password, key or token in any
+    file, log or commit. With fakes: a not-signed-in check stops `start` before any step, with
+    the plain message and alert; a step answering not signed in, or out of usage, stops the loop
+    at once with no second try and the matching plain alert; a planted fail with a diagnosis
+    sends the problem update, and the planned fix sends the fix update, and the loop carries on
+    after both without waiting. Nothing is pushed, main is untouched, and the real server gets
+    GET requests only. Then the driver is started for real again (AC139's last sentence).
 
 ## Constraints
 
@@ -3115,6 +3151,11 @@ All proven against the live Mac Studio and Ollama, not mocks.
   the owner's phone gets the alert (FR141).
 - The Mac restarts or loses power mid-loop: the loop is stopped. Committed work and the round log
   are kept; it does not restart by itself (made by Claude while writing).
+- The owner's Claude sign-in lapses mid-loop: the step's session says not signed in; the loop
+  stops at once and the phone says to sign in again (FR142).
+- The Claude plan's usage limit is reached mid-loop: the loop stops at once and the phone says
+  out of usage, with the reset time if known; it does not resume by itself (FR142).
+- A problem or fix update fails to send: noted in the round log; the loop carries on (FR142).
 
 ## Decisions / Clarifications
 
@@ -4159,6 +4200,20 @@ All proven against the live Mac Studio and Ollama, not mocks.
   (Recommended)". Made by Claude while writing (not shown to the owner): the alert channel and
   driver details settled at planning; no automatic restart after the Mac restarts; steps with no
   judgement may be run by the driver itself.
+- **2026-11-07 — Signed-in sessions and problem/fix updates (FR142, AC140, FR141 (4) amended).**
+  M63zt started the driver once; both build sessions returned "Not logged in · Please run /login"
+  within 2 seconds and the driver made its failed-twice stop (evidence
+  `.harness/evidence/M63zt/start.md`). Likely cause, recorded not tested: the driver passes its
+  sessions only GIT_TERMINAL_PROMPT, PATH and HOME (`server/scripts/e2e-driver-sessions.ts`).
+  Owner chose, in plain words: "(1) Recommended: plan a small fix so the helpers can find your
+  existing login, tested, with no password or key written to any file, then start the loop
+  again" (rejected: leave the loop off and run steps by hand). Shown the write-up (existing
+  sign-in only, minimal settings, nothing secret saved; a sign-in check before start; a plain
+  stop for signed-out or out of usage; stop and ask if it cannot be done safely; then restart)
+  and asked to change it: "I'd also like an update every time we find an issue with an overview
+  of the issue and a notification and overview of the fix once it's planned". Told it changes
+  the earlier phone-only-at-stops rule and that the updates do not pause the loop; agreed: "Yes,
+  save it (Recommended)". Made by Claude while writing: see FR142's last sentence.
 
 ## Open Questions
 

@@ -2884,15 +2884,114 @@ Cycle 3 (final): PASS — fresh reviewer, tier Mid/sonnet (HIGHEST_TASK_MID: cor
 - Cycle 2 C4: createRoundLog runs before the roundLogStarted flag is set, so if createSteps throws after the round log file is created the header-only log is left without an end line (verifier observation; outside O-a's wording).
 - Cycle 2 C5: the routine's Stop intro still says each stop 'is written to the round log', which the new driver-error bullet qualifies.
 
-## M63zt — The driver is started for real on the Mac, and its first job, building the waiting slash fix (M63zr), is under way with no one at the keyboard
+## M63zu — Each Claude session the driver starts uses the owner's existing sign-in with no secret saved, start checks the sign-in first, and a signed-out or out-of-usage step stops the loop at once with a plain phone alert
 
-Status: BLOCKED
+Status: TODO
 
 ### Outcome
 
-AC139 (live start part; FR141 (7)). Proof only. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF - proof only, not split. Starts only after M63zs is DONE. A read-only pre-check (no runner running; test server status; real server pid and start time, GET only), then the driver started once with the documented command, with no owner OK asked (FR137 as amended, FR141). Its first job is M63zr (FR140) through harness implement and review, then the routine's move-aside of Run 3's leftovers, the test-server restart and Run 4 (Round 3) of test feature (a). This milestone is DONE once the driver is running and its first step has started and been recorded; the loop's own rounds after that are the driver's work and its round log, not this milestone's.
+FR142 (1)-(3) (AC140, sign-in part). Split at planning from FR142/AC140 on MULTIPLE_OUTCOMES (signed-in sessions; problem/fix updates) plus IMPLEMENTATION_PLUS_LIVE_PROOF; this part is the sign-in fix, M63zv the updates. Cause from M63zt's first start (evidence .harness/evidence/M63zt/start.md): both build sessions returned 'Not logged in' in 2 s; the session environment built in server/scripts/e2e-driver-sessions.ts (~lines 262-265) passes only GIT_TERMINAL_PROMPT, PATH, HOME. Which extra settings the sign-in needs is found by testing at task planning (FR142, made by Claude). Owner 2026-11-07: option 1, existing sign-in only, nothing secret written to any file, log, round log or commit. If the sign-in cannot be reached without saving a secret, this milestone is BLOCKED and the owner asked; it does not fall back to a saved token. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF (one very short real signed-in session only; seam checked: not split further). One subsystem C9 (server/scripts/e2e-driver-sessions.ts, e2e-driver-core.ts, e2e-driver.ts and their tests; about 2-3 production files; 3-4 worker tasks). Built red, green, refactor; focused tests and server typecheck only (owner 2026-10-18). After M63zv, M63zt starts the driver for real again (FR142 (6)).
 
-Owns: none (traces only). Traces to: AC139, FR141, FR137, FR134.
+Owns: FR142. Traces to: FR142, AC140, FR141, FR137.
+
+### Architecture
+
+C9
+
+### As-Built
+
+-
+
+### Acceptance Criteria
+
+- [ ] **M63zu-AC1**: One real, very short Claude session started by the driver the same way it starts a step (same command builder, same environment) answers signed in; its result is recorded (AC140, FR142 (1)).
+- [ ] **M63zu-AC2**: Tests of the driver's session settings show it adds to GIT_TERMINAL_PROMPT, PATH and HOME only named sign-in settings, never the whole environment; a scan of the driver's files, logs, round log and this milestone's commits finds no password, key or token (AC140, FR142 (1)).
+- [ ] **M63zu-AC3**: Through the driver's `start` command with a fake not-signed-in check session: the loop does not start, no step runs, the terminal prints the plain message to sign in to Claude again, and the phone alert says the same (AC140, FR142 (2)).
+- [ ] **M63zu-AC4**: Through the driver with fake step sessions: a step answering not signed in, and a step answering that the usage limit is reached, each stop the loop at once with no second try, with the matching plain alert ("sign in to Claude again", or "out of usage" with the reset time when the session gave one); a usage-limit stop does not resume by itself (AC140, FR142 (3)).
+- [ ] **M63zu-AC5**: Nothing is pushed, main is untouched, and the owner's real server (127.0.0.1:7789) gets GET requests only; server typecheck and the milestone's focused tests pass with counts recorded (AC140, FR141 (2)).
+
+### Baseline
+
+-
+
+### Evidence
+
+-
+
+### Validation
+
+-
+
+### Review
+
+-
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-07 from FR142/AC140 (owner: option 1). 5 criteria; shape OK (AC1 a real session through the driver's own command builder, AC3 through `start`).
+
+## M63zv — When a test feature fails the owner's phone gets a short plain update on the problem, and another on the fix once it is planned, and the loop carries on without waiting
+
+Status: TODO
+
+### Outcome
+
+FR142 (4)-(5) (AC140, updates part); amends FR141 (4)'s phone-only-at-stops rule. Second part of the FR142/AC140 split (see M63zu). After a test feature fails and its diagnosis is written, the driver sends an information-only phone update (a few plain sentences: what went wrong, likely cause); after the fix is planned, a second (what will change, what it should solve). Neither pauses the loop or asks a question; full detail stays in the round log; an update that fails to send is noted in the round log and does not stop the loop. Uses M63zs's existing alert channel (ntfy). Where the plain sentences come from (the diagnosis and the planned milestone written by the judgement sessions) is settled at task planning. Signals: none for this part (one subsystem C9: the driver core, alert sender and their tests; about 2-3 production files; 2-3 worker tasks; one outcome). Proven by the driver's practice run with fake steps; no live run. Built red, green, refactor; focused tests and server typecheck only (owner 2026-10-18). Starts after M63zu is DONE.
+
+Owns: none (FR142 owned by M63zu; this part delivers FR142 (4)-(5)). Traces to: FR142, AC140, FR141, FR137.
+
+### Architecture
+
+C9
+
+### As-Built
+
+-
+
+### Acceptance Criteria
+
+- [ ] **M63zv-AC1**: Through the driver's practice run with fake steps: a planted test-feature fail whose diagnosis is written sends one information-only phone update of a few plain sentences on what went wrong and the likely cause, and the loop carries on to the next step without waiting (AC140, FR142 (4)).
+- [ ] **M63zv-AC2**: In the same practice run, when the fix is planned the phone gets a second information-only update of a few plain sentences on what will change and what it should solve; neither update asks a question or pauses the loop, and the full detail stays in the round log (AC140, FR142 (5)).
+- [ ] **M63zv-AC3**: With a fake sender that fails, a problem or fix update that cannot be sent is noted in the round log and the loop carries on (FR142, Edge Cases).
+- [ ] **M63zv-AC4**: Nothing is pushed, main is untouched, and the owner's real server (127.0.0.1:7789) gets GET requests only; server typecheck and the milestone's focused tests pass with counts recorded (AC140, FR141 (2)).
+
+### Baseline
+
+-
+
+### Evidence
+
+-
+
+### Validation
+
+-
+
+### Review
+
+-
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-07 from FR142/AC140. 4 criteria; shape OK (AC1-AC2 through the driver's practice run).
+
+## M63zt — The driver is started for real on the Mac, and its first job, building the waiting slash fix (M63zr), is under way with no one at the keyboard
+
+Status: TODO
+
+### Outcome
+
+AC139 (live start part; FR141 (7)). Proof only. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF - proof only, not split. Starts only after M63zs is DONE. A read-only pre-check (no runner running; test server status; real server pid and start time, GET only), then the driver started once with the documented command, with no owner OK asked (FR137 as amended, FR141). Its first job is M63zr (FR140) through harness implement and review, then the routine's move-aside of Run 3's leftovers, the test-server restart and Run 4 (Round 3) of test feature (a). This milestone is DONE once the driver is running and its first step has started and been recorded; the loop's own rounds after that are the driver's work and its round log, not this milestone's. Re-run (FR142 (6), AC140's last sentence): attempt 1 on 2026-11-07 was BLOCKED (sessions not signed in; history kept below under Evidence); the re-run follows M63zu and M63zv, opens a fresh baseline and branch, and redoes the pre-check before the start.
+
+Owns: none (traces only). Traces to: AC139, AC140, FR141, FR142, FR137, FR134.
 
 ### Architecture
 
@@ -2910,12 +3009,16 @@ C9
 
 ### Baseline
 
-9d3007c230aa19e7ede93b2c70e97e0736126a47 on m63zt-driver-start (branched from m63zs-loop-driver at M63zs DONE; tree clean apart from the owner's untracked reports/ and research_notes/ files, left alone and not committed). main 04bb92b7be06984856c1dd1c34b52e2533f656e3, origin/main 5f1657d579205643a4da01c76e97eff7531edb8c at branch time.
+-
 
 ### Evidence
 
+Re-run: not started (follows M63zu and M63zv).
+
+Prior attempt 1 (2026-11-07, BLOCKED; history, not evidence for the re-run). Baseline was 9d3007c230aa19e7ede93b2c70e97e0736126a47 on m63zt-driver-start (branched from m63zs-loop-driver at M63zs DONE; tree clean apart from the owner's untracked reports/ and research_notes/ files, left alone and not committed). main 04bb92b7be06984856c1dd1c34b52e2533f656e3, origin/main 5f1657d579205643a4da01c76e97eff7531edb8c at branch time.
 Phase 1 (implementation), in progress. Tasks planned: T1 read-only pre-check (Cheap, BOUNDED_LOW_RISK, .harness/tasks/M63zt-T1.md); T2 driver start once + post-check (Mid, NOT_LOW_RISK, .harness/tasks/M63zt-T2.md).
 - T1 — read-only pre-check   Cheap attempt 1, PASS; verifier re-ran checks 1, 2, 4, 5 at 2026-11-07T12:14:45Z and they agree (.harness/evidence/M63zt-T1-verifier.log). Record .harness/evidence/M63zt/precheck.md (2026-11-07T12:13:46Z): no runner, no driver (no driver.pid); test server running pid 75590 port 7799; real server pid 54255 started Thu 5 Nov 22:13:12 2026, one GET /v1/jobs 200, 65 jobs, none running; branch m63zt-driver-start, main 04bb92b7, origin/main 5f1657d5; claude 2.1.319. `Pre-check: OK to start`. Archived settled M63zq to .harness/archive/M63zq.md at phase open (milestones.md 3413 -> 3353 lines; archive 69 lines + stub 10 = 70 removed lines' replacement).
+- T2 — driver start once   Mid attempt 3, FAIL: driver started once (pid 20179, 12:15:51Z, no owner OK asked) but both build sessions exited status 1 'Not logged in' within 2 s and the driver made its failed-twice stop; ntfy alert sent. Post-check: real server pid 54255 start time unchanged, main 04bb92b7 and origin/main 5f1657d5 unchanged, commands.log 0 'push' and 0 '7789'. Record .harness/evidence/M63zt/start.md, .harness/evidence/e2e/driver/. M63zt-AC1 was met then (precheck.md) and is redone at the re-run.
 
 ### Validation
 
@@ -2934,6 +3037,7 @@ Phase 1 (implementation), in progress. Tasks planned: T1 read-only pre-check (Ch
 - Planned 2026-11-07 with M63zs. After this, the driver carries the loop; M64 still waits for FR138's end condition and the owner's OK.
 - Headless sessions started by the driver cannot sign in (see Evidence, T2). A driver fix (session environment, M63zs code) needs its own milestone, then a fresh driver start for AC2.
 - Owner decision 2026-11-07 (in chat, on the escalation's plain-words options): **option 1**: plan a small driver fix so headless sessions can find the owner's existing Claude login, with no password, key or token written to any file, tested; then start the driver again. Not yet planned: this needs a requirements/milestone round (roast-requirements) in a fresh session, which adds the fix milestone ahead of a re-run of M63zt.
+- 2026-11-07: owner option 1 planned as FR142/AC140 -> M63zu (sign-in) and M63zv (problem/fix updates); M63zt set back to TODO for its re-run after them.
 
 ## M63zr — A TypeScript step expression that copies a slash from the feature line is caught by the early step-matching check, which tells the model a slash means "or" and how to write it instead
 
