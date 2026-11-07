@@ -1612,6 +1612,12 @@ FR134–FR138.)
   (Recommended)"): the loop gets 2 more rounds beyond the 5. The driver is restarted with
   `--round 3 --feature e2e-front-end-screen`, so it re-runs feature (a) first, then takes at most
   2 more fixes (labelled rounds 4 and 5 again in the round log) before the round-limit stop.
+  Amended again 2026-11-07 (owner, 20:3x, after M63zz was planned: "lets accept atleast 5 more
+  loops"): after M63zz was built and reviewed (DONE 19976b78), the driver was stopped at the start
+  of its re-run (20:44, nothing lost: the project was only just created and was moved aside) and
+  restarted with `--round 0 --feature e2e-front-end-screen`, so it re-runs feature (a) on the
+  M63zz code and may take up to 5 more fixes (round log labels restart at 1) before the
+  round-limit stop.
 - [FR138] **Test features and the end condition** (added 2026-11-06, owner chose "Two or three
   different features" and "Auto passes, then 1 phone run (Recommended)"). There are three test
   features, each with its language, fixed request and fixed answers written in one file the
