@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zv",
+  "current_milestone": "M63zt",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -50117,10 +50117,10 @@
       "architecture": "C9",
       "requirements": [],
       "traces": "AC139, AC140, FR141, FR142, FR137, FR134",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "d5dcac3428bf729db906f3211eb155d33fdbdb8c on m63zt-driver-rerun",
       "as_built": null,
       "criteria": [
         {
@@ -50142,7 +50142,32 @@
           "text": "The real server was not restarted (pid and start time unchanged at the check), nothing was pushed, and main is unchanged (AC139, FR141 (2))."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63zt-T3",
+          "title": "read-only pre-check before the driver's second real start (re-run)",
+          "packet": ".harness/tasks/M63zt-T3.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "read-only commands with stated outputs; nothing started, stopped or changed"
+          },
+          "attempts": []
+        },
+        {
+          "id": "M63zt-T4",
+          "title": "start the loop driver once at the build of M63zr (re-run); record it running and its first step started; post-check real server and git refs",
+          "packet": ".harness/tasks/M63zt-T4.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "NOT_LOW_RISK",
+            "detail": "starts a real unattended background process whose sessions run without permission prompts; a second start, wrong options or a touched real server are expensive and hard to undo"
+          },
+          "attempts": []
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
@@ -50156,7 +50181,8 @@
       "ordering_decision": "M63zu -> M63zv -> M63zt (re-run) -> M63zr -> M64. Earlier: M63zq (Run 3 failed) -> owner 2026-11-07 wants a fully automated loop (FR141) -> M63zs (build driver, practice run) -> M63zt (start driver) -> M63zr (FR140, built by the driver) -> Run 4 and later rounds by the driver -> M64.",
       "plan": null,
       "planning_notes": [
-        "Planned 2026-11-07 with M63zs. Proof only."
+        "Planned 2026-11-07 with M63zs. Proof only.",
+        "2026-11-07 re-run opened: baseline d5dcac34 on m63zt-driver-rerun; archived M63zu (3352 -> 3301 lines); M64 (BLOCKED) and M63zv (most recently settled) not archivable, so milestones.md stays above 400."
       ],
       "prior_attempts": [
         {
