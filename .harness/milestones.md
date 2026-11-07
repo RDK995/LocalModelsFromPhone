@@ -3024,7 +3024,7 @@ f66d306d58cd82effa17b64c31b403ca0590b691 on m63zzb-markup-checks-ordinary-forms
 
 ## M63zzc — Quoted values in a step are written as {string}: the step-definition request states the rule with an example, and the lint and step-matching feedback point back to it, so a quoted step is no longer pasted in broken or stripped of its quotes
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3038,12 +3038,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzc.md — RECORDED: C16 and C9 observed, 4 of 10 files attributed, 0 edges; 1 claim mismatch (C9 observed not claimed: untracked server/scripts/e2e-runner-package.test.ts)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzc-AC1**: A test shows the step_definitions model request holds the {string} rule and its one-line example when an approved step holds double-quoted text, for TypeScript and for Python, and does not hold it when no approved step does (AC147 (a), FR149 (1)).
-- [ ] **M63zzc-AC2**: A test shows a lint or typecheck failure on a step-definition line whose sentence holds a quoted value from an approved step puts the {string} hint into the next attempt's feedback, before the raw output (AC147 (b), FR149 (2)).
-- [ ] **M63zzc-AC3**: A test shows an unmatched feature line that a written expression matches only once the line's quotes are removed adds "Your expression dropped the quotes; write {string} for each quoted value." to the step-matching feedback, and a line unmatched for another reason does not (AC147 (c), FR149 (3)).
-- [ ] **M63zzc-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests pass with counts recorded (AC147, FR149 (4), FR137).
+- [x] **M63zzc-AC1**: A test shows the step_definitions model request holds the {string} rule and its one-line example when an approved step holds double-quoted text, for TypeScript and for Python, and does not hold it when no approved step does (AC147 (a), FR149 (1)).
+- [x] **M63zzc-AC2**: A test shows a lint or typecheck failure on a step-definition line whose sentence holds a quoted value from an approved step puts the {string} hint into the next attempt's feedback, before the raw output (AC147 (b), FR149 (2)).
+- [x] **M63zzc-AC3**: A test shows an unmatched feature line that a written expression matches only once the line's quotes are removed adds "Your expression dropped the quotes; write {string} for each quoted value." to the step-matching feedback, and a line unmatched for another reason does not (AC147 (c), FR149 (3)).
+- [x] **M63zzc-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests pass with counts recorded (AC147, FR149 (4), FR137).
 
 ### Baseline
 
@@ -3063,6 +3065,8 @@ C16
 - `cd server && bun test src/http/jobsRedGate.test.ts` - 20 pass 0 fail (.harness/evidence/M63zzc-T1-redgate.log). Run the whole file: `-t "a retry succeeds"` alone times out because the test depends on earlier tests in the file.
 
 ### Review
+
+- Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_TASK_MID; diff 6de1e25f..ac823495). AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran stepDefinitions.test.ts 56 pass 0 fail, typecheck clean, jobsRedGate.test.ts 20 pass 0 fail; noted (not a finding) that no test drives jobs.ts wiring directly, only the exported helpers and the jobsRedGate regression run.
 
 ### Review Cycles
 

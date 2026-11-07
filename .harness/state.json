@@ -51214,16 +51214,19 @@
         "FR149"
       ],
       "traces": "FR149, AC147, FR140, FR146, FR137",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "6de1e25f20865deee9ed5e3f90caf284ff47a20c on m63zzc-quoted-values-as-string",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M63zzc.md",
+        "result": "RECORDED: C16 and C9 observed, 4 of 10 files attributed, 0 edges; 1 claim mismatch (C9 observed not claimed: untracked server/scripts/e2e-runner-package.test.ts)"
+      },
       "criteria": [
         {
           "id": "M63zzc-AC1",
           "text": "A test shows the step_definitions model request holds the {string} rule and its one-line example when an approved step holds double-quoted text, for TypeScript and for Python, and does not hold it when no approved step does (AC147 (a), FR149 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/jobs/stepDefinitions.test.ts 'M63zzc-AC1' x3 (TS rule+example in first user message and identical on retry; Python rule+behave example; no rule without a quoted approved step); verifier .harness/evidence/M63zzc-T1-verifier.log; jobsRedGate.test.ts 20 pass (attempt 1/2 identical user message test) .harness/evidence/M63zzc-T1-redgate.log"
           ]
@@ -51231,7 +51234,7 @@
         {
           "id": "M63zzc-AC2",
           "text": "A test shows a lint or typecheck failure on a step-definition line whose sentence holds a quoted value from an approved step puts the {string} hint into the next attempt's feedback, before the raw output (AC147 (b), FR149 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/jobs/stepDefinitions.test.ts 'M63zzc-AC2' x3 (tsc, path:line:col and eslint stylish outputs naming a quoted call line give hint before raw output via stepFileChecksReason; other line / non-approved quoted value give none; Python decorator line); verifier log"
           ]
@@ -51239,7 +51242,7 @@
         {
           "id": "M63zzc-AC3",
           "text": "A test shows an unmatched feature line that a written expression matches only once the line's quotes are removed adds \"Your expression dropped the quotes; write {string} for each quoted value.\" to the step-matching feedback, and a line unmatched for another reason does not (AC147 (c), FR149 (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/jobs/stepDefinitions.test.ts 'M63zzc-AC3' x3 (TS dropped quotes listed in droppedQuotes and unmatchedStepsReason holds DROPPED_QUOTES_HINT; unmatched for another reason does not; Python dropped quotes by keyword); verifier log"
           ]
@@ -51247,7 +51250,7 @@
         {
           "id": "M63zzc-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests pass with counts recorded (AC147, FR149 (4), FR137).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "git diff 6de1e25f -- server/src/jobs/stepDefinitions.test.ts: 77 added, 1 removed (import line gained names; 0 expect lines removed or changed) per verifier; stepDefinitions.test.ts 56 pass 0 fail 153 expect(); bun run typecheck exit 0; jobsRedGate.test.ts 20 pass 0 fail 181 expect()"
           ]
@@ -51297,7 +51300,25 @@
           "commit": "dd14eec7"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "6de1e25f20865deee9ed5e3f90caf284ff47a20c..ac823495",
+          "artifact": null,
+          "validation_log": null,
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "HIGHEST_TASK_MID",
+          "note": "AC1-AC4 PASS. Reviewer re-ran stepDefinitions.test.ts 56 pass 0 fail, typecheck clean, jobsRedGate.test.ts whole file 20 pass 0 fail; no existing expect line changed. No findings."
+        }
+      ],
       "findings": [],
       "validation": [
         {
