@@ -2992,7 +2992,7 @@ a4204e485d4ef655a18e304bc75fd554a3bf7aa1 on m63zz-slash-step-matching
 
 ## M63zza — In the red stage a failing unit-test run is called a success and the worker is told to send finish, and the repeat guard ignores run timings, so a worker no longer re-runs the same failing test until its turns run out
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3006,12 +3006,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zza.md — RECORDED: C16, C9, C4 (context) observed, 5 of 8 files attributed, 1 edge; 1 claim mismatch (C9 observed not claimed: uncommitted server/scripts/e2e-runner-package.test.ts, tagged M63zx).
+
 ### Acceptance Criteria
 
-- [ ] **M63zza-AC1**: A job test shows: in a red-stage attempt, a worker that writes a failing test and then runs the unit check (both the check "unit" form and a command running the task's unit test command) gets feedback holding the red-stage "send finish" sentence, the turn is not counted as an error turn, and a following finish passes red and moves to green; the red-stage opening message holds "When your test fails because the code is missing, send finish." (AC145 (a), FR147 (1)).
-- [ ] **M63zza-AC2**: A job test shows a failing unit check in the green stage gets no red-stage note and is still an error turn (AC145 (a), FR147 (1), (3)).
-- [ ] **M63zza-AC3**: Unit tests beside loopGuards.test.ts show: 4 turns with the same action whose results differ only in timing figures ([0.41ms], [25.00ms], 0m 0.010s) trigger repeat; 3 such error turns trigger same_error; results that differ in more than timings still do not trigger (AC145 (b), FR147 (2)).
-- [ ] **M63zza-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests pass with counts recorded (AC145, FR147 (3), FR137).
+- [x] **M63zza-AC1**: A job test shows: in a red-stage attempt, a worker that writes a failing test and then runs the unit check (both the check "unit" form and a command running the task's unit test command) gets feedback holding the red-stage "send finish" sentence, the turn is not counted as an error turn, and a following finish passes red and moves to green; the red-stage opening message holds "When your test fails because the code is missing, send finish." (AC145 (a), FR147 (1)).
+- [x] **M63zza-AC2**: A job test shows a failing unit check in the green stage gets no red-stage note and is still an error turn (AC145 (a), FR147 (1), (3)).
+- [x] **M63zza-AC3**: Unit tests beside loopGuards.test.ts show: 4 turns with the same action whose results differ only in timing figures ([0.41ms], [25.00ms], 0m 0.010s) trigger repeat; 3 such error turns trigger same_error; results that differ in more than timings still do not trigger (AC145 (b), FR147 (2)).
+- [x] **M63zza-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests pass with counts recorded (AC145, FR147 (3), FR137).
 
 ### Baseline
 
@@ -3030,6 +3032,8 @@ f15a82d8277689c2a020c6901c52a265707b1ed7 on m63zza-red-finish-loop-timings
 - `cd server && bun test src/jobs/loopGuards.test.ts src/http/jobsRedGreen.test.ts && bun run typecheck` -> loopGuards 9 pass 0 fail, jobsRedGreen 12 pass 0 fail, tsc exit 0 (verifier runs); reviewer runs once. Artifacts: .harness/evidence/M63zza-T1-worker.log, M63zza-T1-verifier.log, M63zza-T2-worker.log, M63zza-T2-verifier.log.
 
 ### Review
+
+- Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_TASK_MID; diff f15a82d8..c4877ebd). AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran loopGuards.test.ts + jobsRedGreen.test.ts 21 pass 0 fail, typecheck exit 0; test diff additions only. No report file (PASS).
 
 ### Review Cycles
 

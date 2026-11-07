@@ -50952,16 +50952,19 @@
         "FR147"
       ],
       "traces": "FR147, AC145, FR68, FR137",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "f15a82d8277689c2a020c6901c52a265707b1ed7 on m63zza-red-finish-loop-timings",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M63zza.md",
+        "result": "RECORDED: C16, C9, C4 (context) observed, 5 of 8 files attributed, 1 edge; 1 claim mismatch (C9 observed not claimed: uncommitted server/scripts/e2e-runner-package.test.ts, tagged M63zx)"
+      },
       "criteria": [
         {
           "id": "M63zza-AC1",
           "text": "A job test shows: in a red-stage attempt, a worker that writes a failing test and then runs the unit check (both the check \"unit\" form and a command running the task's unit test command) gets feedback holding the red-stage \"send finish\" sentence, the turn is not counted as an error turn, and a following finish passes red and moves to green; the red-stage opening message holds \"When your test fails because the code is missing, send finish.\" (AC145 (a), FR147 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsRedGreen.test.ts 'M63zza-AC1: red stage, check form: ...' and 'M63zza-AC1: red stage, command form: ...' (opening sentence in first worker request; 'exited 1' plus red-stage note in feedback of 3 failing unit checks; no loop_guard event; one red check on finish; green stage request after); verifier .harness/evidence/M63zza-T1-verifier.log"
           ]
@@ -50969,7 +50972,7 @@
         {
           "id": "M63zza-AC2",
           "text": "A job test shows a failing unit check in the green stage gets no red-stage note and is still an error turn (AC145 (a), FR147 (1), (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsRedGreen.test.ts 'M63zza-AC2: green stage: ...' (no 'This is the red stage' in feedback; loop_guard event detail holds same_error); verifier .harness/evidence/M63zza-T1-verifier.log"
           ]
@@ -50977,7 +50980,7 @@
         {
           "id": "M63zza-AC3",
           "text": "Unit tests beside loopGuards.test.ts show: 4 turns with the same action whose results differ only in timing figures ([0.41ms], [25.00ms], 0m 0.010s) trigger repeat; 3 such error turns trigger same_error; results that differ in more than timings still do not trigger (AC145 (b), FR147 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/jobs/loopGuards.test.ts 'M63zza-AC3 (a)' repeat on [0.41ms]/[25.00ms]/0m 0.010s/[1.20s]-only differences, '(b)' same_error on 3 timing-only error turns, '(c)' null when results differ beyond timings; verifier .harness/evidence/M63zza-T2-verifier.log"
           ]
@@ -50985,7 +50988,7 @@
         {
           "id": "M63zza-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests pass with counts recorded (AC145, FR147 (3), FR137).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "git diff f15a82d8 -- '*.test.ts': additions only, 0 removed expect lines (both verifiers); jobsRedGreen.test.ts 12 pass 0 fail, loopGuards.test.ts 9 pass 0 fail, bun run typecheck exit 0 (verifier runs)"
           ]
@@ -51035,7 +51038,25 @@
           "packet": ".harness/tasks/M63zza-T2.md"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "f15a82d8277689c2a020c6901c52a265707b1ed7..c4877ebd",
+          "artifact": null,
+          "validation_log": null,
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "HIGHEST_TASK_MID",
+          "note": "AC1-AC4 PASS. Reviewer re-ran focused tests (loopGuards.test.ts + jobsRedGreen.test.ts) 21 pass 0 fail; typecheck exit 0. Test diff from baseline additions only, no changed or removed expect line. No findings."
+        }
+      ],
       "findings": [],
       "validation": [
         {
