@@ -2931,6 +2931,48 @@ Cycle 1: PASS (tier Mid, model sonnet; T1 Mid/sonnet; diff 38e17c06..075164cd). 
 - Verifier observation: the runner answers with body `{}` like its existing approve call; if a chat reply were in progress on the test server the route would return 409 confirmation_required (jobs.ts confirmPastReply). The runner never chats, so not expected in a run.
 - milestones.md is ~3340 lines, well past the 400-line archiving threshold; archiving deferred this phase (one-task milestone), to be done as a Cheap task in a later phase.
 
+## M63zz — The early step-matching check stops counting a step written with a slash as a match for every line, so missing or slash-copied lines are sent back with the reason, and a red-gate dry run's undefined steps are explained the same way
+
+Status: TODO
+
+### Outcome
+
+FR146 (AC144 test part). Fix loop round 4's fix (FR137 step 4). Diagnosis `.harness/evidence/e2e/2026-11-07T19-36-53-905Z-0yexq1/diagnosis.md`, its proposed fix (both parts). Agreement: FR137 standing OK (owner 2026-11-06: "Fully on its own (Recommended)"); plus, for the one existing-test assertion change, owner in chat 2026-11-07 after the loop's 20:09 test-change stop: "Yes, let it change that one line" (question in round-log.md under Run 7). App code. Signals: none (one subsystem, the server jobs module C16: unmatchedNewSteps in server/src/jobs/stepDefinitions.ts around lines 415-458 and slashOnlyUnmodelled; the red-gate failure feedback in server/src/jobs/jobs.ts around lines 2003-2030, beside the step-matching feedback at ~1950; tests beside the existing unmatchedNewSteps tests in server/src/jobs/stepDefinitions.test.ts and the red-gate feedback tests; 2 production files, 1-2 test files; 1-2 worker tasks; one outcome). Part 1: a TypeScript slash-only expression (FR140) whose literal reading fits the line stays slashCopied/no match; otherwise it is matched as Cucumber alternation (each / splits the two words beside it), and if that reading cannot be built it does NOT match; it is never a wildcard. Part 2: when the red gate's dry run reports undefined steps on an attempt, the next attempt's feedback also holds the "Unmatched feature steps" list and, when a written definition holds a slash-only expression, LITERAL_SLASH_HINT. The ONLY changed existing-test assertion is stepDefinitions.test.ts ~line 228 `expect(run(step, "typescript", [ts("a/b")])).toEqual([]);` flipping to expect `["Then something odd"]` (owner OK, FR146 (3)); any other existing expect line changing (including any red-gate message assertion) is a FR137 stop. Built red, green, refactor. Focused tests and server typecheck only (owner 2026-10-18); no full suite. The owner's real server (127.0.0.1:7789) is not touched. The live re-run of feature (a) follows per routine (5), after this run's leftovers (feature d6385b59, job 0785f607) are moved aside and the test server is restarted on this code.
+
+Owns: FR146. Traces to: FR146, AC144, FR140, AC138, FR131, FR137.
+
+### Architecture
+
+C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zz-AC1**: A unit test beside the existing unmatchedNewSteps tests shows (a): a TypeScript reply with two slash expressions plus one new feature line that no definition covers reports that line unmatched (AC144, FR146 (1)).
+- [ ] **M63zz-AC2**: A unit test shows (b): a reply with two slash-copied expressions (each copying the slash from its own feature line, as in the run's `the file "src/routes/+page.svelte" exists`) reports both lines unmatched and in literalSlash, and the "Unmatched feature steps" feedback holds LITERAL_SLASH_HINT; the existing M63zr-AC2 test (a real 'or' `I have a cucumber/cuke` matching `I have a cuke`) passes unchanged (AC144, FR146 (1), (3)).
+- [ ] **M63zz-AC3**: A test shows that when the red gate's dry run reports undefined steps on an attempt, the next attempt's feedback holds the "Unmatched feature steps" list of those lines and, when a written definition holds a slash-only expression, LITERAL_SLASH_HINT; the 4 attempts and FR131's send-back are unchanged (AC144, FR146 (2), (4)).
+- [ ] **M63zz-AC4**: The only changed existing-test assertion is the one line in `server/src/jobs/stepDefinitions.test.ts` (~228, test "falls back to silence for a regex literal, optional text, alternation or a computed pattern") `expect(run(step, "typescript", [ts("a/b")])).toEqual([]);` now expecting `["Then something odd"]` (git diff of existing test files from Baseline shows no other changed expect line); server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests pass with counts recorded (AC144, FR146 (3), FR137 as amended).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-07 in a planning session after the FR141 driver's plan-fix session stopped at FR137's test-assertion stop (run 2026-11-07T19-36-53-905Z-0yexq1, fix loop round 4, driver counter round 3 -> 4 under the owner's 2026-11-07 FR137 amendment of 2 more rounds); owner OK in chat for the one assertion line (FR146). 4 criteria; shape OK (behaviour reached through the step-definition attempt loop's feedback, as M63zr); signals none; one outcome, not split.
+- Seen in the diagnosis, not this milestone's work: the attempt-4 reply wrote its step file to a mistyped path (`job-0785f607-ddc3-4e75-a054-5c98c02b.ts`) and the server accepted it; it did not cause this failure.
+- Next after DONE (routine (5)): no runner running; test server stopped; move-aside --project e2e-front-end-screen (this run's leftovers: feature d6385b59, job 0785f607); test server started on HEAD; re-run feature (a) live as round 4.
+- milestones.md is ~3400 lines, well past the 400-line archiving threshold; archiving deferred at this planning-only step.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED

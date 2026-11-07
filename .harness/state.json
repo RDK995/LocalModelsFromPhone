@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zy",
+  "current_milestone": "M63zz",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -146,7 +146,8 @@
     "FR142": "M63zu",
     "FR143": "M63zw",
     "FR144": "M63zx",
-    "FR145": "M63zy"
+    "FR145": "M63zy",
+    "FR146": "M63zz"
   },
   "milestones": {
     "M1": {
@@ -50795,6 +50796,62 @@
           ],
           "status": "PENDING_REVIEWER_RUN"
         }
+      ]
+    },
+    "M63zz": {
+      "id": "M63zz",
+      "title": "The early step-matching check stops counting a step written with a slash as a match for every line, so missing or slash-copied lines are sent back with the reason, and a red-gate dry run's undefined steps are explained the same way",
+      "outcome": "FR146 (AC144 test part). Fix loop round 4's fix (FR137 step 4). Diagnosis `.harness/evidence/e2e/2026-11-07T19-36-53-905Z-0yexq1/diagnosis.md`, its proposed fix (both parts). Agreement: FR137 standing OK (owner 2026-11-06: \"Fully on its own (Recommended)\"); plus, for the one existing-test assertion change, owner in chat 2026-11-07 after the loop's 20:09 test-change stop: \"Yes, let it change that one line\" (question in round-log.md under Run 7). App code. Signals: none (one subsystem, the server jobs module C16: unmatchedNewSteps in server/src/jobs/stepDefinitions.ts around lines 415-458 and slashOnlyUnmodelled; the red-gate failure feedback in server/src/jobs/jobs.ts around lines 2003-2030, beside the step-matching feedback at ~1950; tests beside the existing unmatchedNewSteps tests in server/src/jobs/stepDefinitions.test.ts and the red-gate feedback tests; 2 production files, 1-2 test files; 1-2 worker tasks; one outcome). Part 1: a TypeScript slash-only expression (FR140) whose literal reading fits the line stays slashCopied/no match; otherwise it is matched as Cucumber alternation (each / splits the two words beside it), and if that reading cannot be built it does NOT match; it is never a wildcard. Part 2: when the red gate's dry run reports undefined steps on an attempt, the next attempt's feedback also holds the \"Unmatched feature steps\" list and, when a written definition holds a slash-only expression, LITERAL_SLASH_HINT. The ONLY changed existing-test assertion is stepDefinitions.test.ts ~line 228 `expect(run(step, \"typescript\", [ts(\"a/b\")])).toEqual([]);` flipping to expect `[\"Then something odd\"]` (owner OK, FR146 (3)); any other existing expect line changing (including any red-gate message assertion) is a FR137 stop. Built red, green, refactor. Focused tests and server typecheck only (owner 2026-10-18); no full suite. The owner's real server (127.0.0.1:7789) is not touched. The live re-run of feature (a) follows per routine (5), after this run's leftovers (feature d6385b59, job 0785f607) are moved aside and the test server is restarted on this code.",
+      "architecture": "C16",
+      "requirements": [
+        "FR146"
+      ],
+      "traces": "FR146, AC144, FR140, AC138, FR131, FR137",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zz-AC1",
+          "text": "A unit test beside the existing unmatchedNewSteps tests shows (a): a TypeScript reply with two slash expressions plus one new feature line that no definition covers reports that line unmatched (AC144, FR146 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zz-AC2",
+          "text": "A unit test shows (b): a reply with two slash-copied expressions (each copying the slash from its own feature line, as in the run's `the file \"src/routes/+page.svelte\" exists`) reports both lines unmatched and in literalSlash, and the \"Unmatched feature steps\" feedback holds LITERAL_SLASH_HINT; the existing M63zr-AC2 test (a real 'or' `I have a cucumber/cuke` matching `I have a cuke`) passes unchanged (AC144, FR146 (1), (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zz-AC3",
+          "text": "A test shows that when the red gate's dry run reports undefined steps on an attempt, the next attempt's feedback holds the \"Unmatched feature steps\" list of those lines and, when a written definition holds a slash-only expression, LITERAL_SLASH_HINT; the 4 attempts and FR131's send-back are unchanged (AC144, FR146 (2), (4)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zz-AC4",
+          "text": "The only changed existing-test assertion is the one line in `server/src/jobs/stepDefinitions.test.ts` (~228, test \"falls back to silence for a regex literal, optional text, alternation or a computed pattern\") `expect(run(step, \"typescript\", [ts(\"a/b\")])).toEqual([]);` now expecting `[\"Then something odd\"]` (git diff of existing test files from Baseline shows no other changed expect line); server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests pass with counts recorded (AC144, FR146 (3), FR137 as amended).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planned 2026-11-07 after the FR141 driver's plan-fix session stopped at FR137's test-assertion stop (run 2026-11-07T19-36-53-905Z-0yexq1, fix loop round 4); owner OK in chat 2026-11-07 \"Yes, let it change that one line\" (FR146). 4 criteria; shape OK; signals none; not split.",
+        "Diagnosis side note, not this milestone: attempt-4 reply wrote its step file to a mistyped path which the server accepted; did not cause the failure.",
+        "Next after DONE (routine (5)): move-aside --project e2e-front-end-screen (feature d6385b59, job 0785f607); restart test server on HEAD; re-run feature (a) live as round 4."
+      ],
+      "complexity_signals": [],
+      "ordering_decision": "Planned 2026-11-07 as fix loop round 4's fix (FR137 step 4), placed before M64 like M63zx; M64 stays BLOCKED until the loop's rounds finish.",
+      "plan": null,
+      "planning_notes": [
+        "Size/shape: 4 criteria (run it); shape OK (feedback through the step-definition attempt loop, as M63zr). Signals none (C16 only, 2 production files, 1-2 tasks, one outcome)."
       ]
     },
     "M64": {

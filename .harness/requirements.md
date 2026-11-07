@@ -1795,6 +1795,39 @@ FR134–FR138.)
   secret is written anywhere (FR142 unchanged); existing tests' assertions are unchanged.
   (6) Afterwards the loop is restarted at M63zx's build step as Round 5 (FR144).
 
+- [FR146] **The early step-matching check no longer counts a step written with a slash as matching
+  every line** (added 2026-11-07, fix loop round 4, after run 2026-11-07T19-36-53-905Z-0yexq1 on
+  test feature (a) left job 0785f607 *stuck*: its 4th step-definition attempt left 5 new feature
+  lines with no definition and wrote the 2 lines holding `"src/routes/+page.svelte"` as expressions
+  with the slash copied in, yet the step-matching check returned nothing unmatched, because each
+  slash expression still counted as matching every line it did not literally fit; the red gate's
+  dry run then failed with 8 undefined steps on the last attempt; diagnosis at
+  `.harness/evidence/e2e/2026-11-07T19-36-53-905Z-0yexq1/diagnosis.md`, its proposed fix (both
+  parts). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"); plus,
+  for the one existing-test assertion change, the owner in chat 2026-11-07 after the loop's 20:09
+  test-change stop, word for word: "Yes, let it change that one line" (question recorded in
+  `.harness/evidence/e2e/round-log.md` under Run 7). Amends FR140 (1) and (3).) In plain words: the
+  app's early check that every new feature line has a matching step definition stops treating a
+  step expression that holds a slash as a match for everything, so a reply that leaves lines out
+  or copies a slash in is sent back with the list of missing lines and the reason while tries are
+  left; and when the red gate itself finds undefined steps, the model is told the same way.
+  (1) For a TypeScript expression the check skips only because it holds `/` (FR140's slash-only
+  case): if its literal reading fits the line, it does not match that line (FR140 (1), unchanged).
+  Otherwise the check reads it as Cucumber's "or" (each `/` splits the two words beside it into
+  alternatives) and matches the line against that reading; if that reading cannot be built, the
+  expression does not match the line. It is never counted as matching every line. Expressions
+  holding `\`, `(` or `)`, regex literals, computed patterns and Python definitions are unchanged.
+  (2) When the red gate's dry run reports undefined steps on an attempt, the feedback for the next
+  attempt also holds the "Unmatched feature steps" list (the lines the dry run reports undefined)
+  and, when a written definition holds a slash-only expression, FR140 (2)'s slash hint. (3) The
+  only changed existing-test assertion is one line in `server/src/jobs/stepDefinitions.test.ts`
+  (about line 228, in the test "falls back to silence for a regex literal, optional text,
+  alternation or a computed pattern"): `expect(run(step, "typescript", [ts("a/b")])).toEqual([]);`
+  now expects the line `Then something odd` reported unmatched, because "a/b" no longer matches it
+  (owner OK above). Any other existing expect line changing is a FR137 stop. A real "or" such as
+  `I have a cucumber/cuke` still matches `I have a cuke` (M63zr-AC2's test unchanged).
+  (4) Unchanged: the 4 attempts, FR131's send-back, the review, the red gate's pass/fail rule.
+
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -2909,6 +2942,17 @@ All proven against the live Mac Studio and Ollama, not mocks.
     "do not follow the steps by hand; BLOCKED" rule. No existing test's assertions change. Server
     typecheck and the focused tests pass with counts recorded. A real start-up check on the Mac
     (the one-turn check session only) reports the skill visible.
+
+144. **AC144** — Step matching without the slash wildcard (FR146): unit tests show (a) two
+    slash expressions plus one new line with no definition: that line is reported unmatched;
+    (b) two slash-copied expressions: both lines are reported unmatched and flagged, and the
+    "Unmatched feature steps" message holds the slash hint; a real "or" expression still matches
+    its own alternative (M63zr-AC2's test passes unchanged); a red-gate dry run reporting
+    undefined steps gives next-attempt feedback holding the "Unmatched feature steps" list and,
+    for a slash-only expression, the hint. The only changed existing-test assertion is the "a/b"
+    line in `stepDefinitions.test.ts` (owner OK, FR146 (3)). Server typecheck and the focused
+    tests pass with counts recorded. Then the test server is restarted on the new code and the
+    loop re-runs test feature (a) (FR137 step 5), its round logged.
 
 ## Constraints
 
