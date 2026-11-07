@@ -1618,6 +1618,12 @@ FR134–FR138.)
   restarted with `--round 0 --feature e2e-front-end-screen`, so it re-runs feature (a) on the
   M63zz code and may take up to 5 more fixes (round log labels restart at 1) before the
   round-limit stop.
+  Amended again 2026-11-07 (owner, ~23:00, after M63zza-M63zzc used 3 of those 5 and the driver was
+  paused for M63zzd-M63zzf: "Let's up it to 5 so we can run overnight, remember prioritise mechanical,
+  deterministic fixes or tool calls where possible"): once M63zzd, M63zze and M63zzf are DONE, the
+  driver restarts with `--round 0 --feature e2e-front-end-screen`, so it may take up to 5 more fixes
+  overnight; FR150's code-first rule applies to every one of them (mechanical, deterministic fixes
+  or tool calls before prompt wording).
 - [FR138] **Test features and the end condition** (added 2026-11-06, owner chose "Two or three
   different features" and "Auto passes, then 1 phone run (Recommended)"). There are three test
   features, each with its language, fixed request and fixed answers written in one file the
