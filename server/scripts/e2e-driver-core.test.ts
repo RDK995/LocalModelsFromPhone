@@ -266,4 +266,12 @@ describe("round log and alerts", () => {
     }
     expect(alertText("end-condition", {}).toLowerCase()).toContain("in a row");
   });
+
+  it("alert texts stay under 400 characters even for very long reason, feature and milestone", () => {
+    const kinds: StopKind[] = ["end-condition", "round-limit", "no-fix", "real-server-busy", "milestone-blocked", "failed-twice", "on-main", "stop-requested", "session-limit"];
+    for (const k of kinds) {
+      const t = alertText(k, { step: "run", reason: "x".repeat(2000), feature: "f".repeat(300), milestone: "M".repeat(300), round: 5 });
+      expect(t.length).toBeLessThan(400);
+    }
+  });
 });

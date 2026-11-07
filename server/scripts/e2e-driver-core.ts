@@ -103,10 +103,18 @@ const STEP_WORDS: Record<StepName, string> = {
   restart: "restarting the test server",
 };
 
+const MAX_FEATURE_CHARS = 100;
+const MAX_REASON_CHARS = 200;
+
+/** Cuts text longer than max to max characters, ending with "..." so the alert stays short. */
+function clip(text: string, max: number): string {
+  return text.length <= max ? text : `${text.slice(0, max - 3).trimEnd()}...`;
+}
+
 /** Plain words for the owner: what happened and what, if anything, is asked of them. */
 export function alertText(kind: StopKind, detail: AlertDetail): string {
-  const feature = detail.feature ? ` on the "${detail.feature}" test` : "";
-  const why = detail.reason ? ` Last note: ${detail.reason}.` : "";
+  const feature = detail.feature ? ` on the "${clip(detail.feature, MAX_FEATURE_CHARS)}" test` : "";
+  const why = detail.reason ? ` Last note: ${clip(detail.reason, MAX_REASON_CHARS)}.` : "";
   switch (kind) {
     case "end-condition":
       return "Good news: all three tests passed in a row, one after another. The loop is done. Can I have your OK to restart the real server so you can do the final run on your phone?";
