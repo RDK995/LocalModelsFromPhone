@@ -99,6 +99,10 @@ const reachesGateUndefined = reply(
   "features/steps/other.steps.ts",
   `${HEAD}Then("something (unrelated)", () => {\n  assert.ok(true);\n});\n`
 );
+const reachesGateUndefinedSlash = reply(
+  "features/steps/other.steps.ts",
+  `${HEAD}Then("something (unrelated)", () => {\n  assert.ok(true);\n});\nThen("an a/b thing", () => {\n  assert.ok(true);\n});\n`
+);
 const pending = reply(
   "features/steps/shout.steps.ts",
   `${HEAD}Then("the greeting shouts {string}", (_expected: string) => {\n  assert.ok(true);\n  return "pending";\n});\n`
@@ -336,6 +340,26 @@ describe("step definitions and the red gate", () => {
     for (const l of lines) expect(second).toContain(l);
     expect(second).toContain(LITERAL_SLASH_HINT);
     expect(gateEvents(job)).toContain("attempt 2: passed");
+  }, 240000);
+
+  it("M63zz-AC3: an undefined step at the red gate is listed in the next attempt's feedback, with the slash hint when a definition holds a slash-only expression", async () => {
+    const { id, from } = await approved(shout, [reachesGateUndefinedSlash, good]);
+    const job = await waitForFrozen(id);
+    expect(gateEvents(job)).toContain("undefined");
+    const second = requests.slice(from).filter((r) => r.format?.properties?.files)[1].messages[3].content as string;
+    expect(second).toContain("Unmatched feature steps");
+    expect(second).toContain('the greeting shouts "HELLO, ANN!"');
+    expect(second).toContain(LITERAL_SLASH_HINT);
+    expect(gateEvents(job)).toContain("attempt 2: passed");
+  }, 240000);
+
+  it("M63zz-AC3: an undefined step at the red gate is listed in the next attempt's feedback without the slash hint when no definition has a slash", async () => {
+    const { id, from } = await approved(shout, [reachesGateUndefined, good]);
+    await waitForFrozen(id);
+    const second = requests.slice(from).filter((r) => r.format?.properties?.files)[1].messages[3].content as string;
+    expect(second).toContain("Unmatched feature steps");
+    expect(second).toContain('the greeting shouts "HELLO, ANN!"');
+    expect(second).not.toContain(LITERAL_SLASH_HINT);
   }, 240000);
 
   it("M63zr-AC3: a step-matching message for an unmatched step without a slash does not carry the FR140 (2) sentence", async () => {

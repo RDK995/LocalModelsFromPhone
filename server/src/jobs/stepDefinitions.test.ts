@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
-import { GIVEN_NO_SOURCE_FILES, PYTHON_COMMAND_EXAMPLE, TYPESCRIPT_COMMAND_EXAMPLE, frozenStepFileChanges, removeLibraryRedefinitions, removeUnusedPythonImports, stepIsDefined, stepIsDefinedAs, snapshotStepFiles, stepDefinitionsRequest, unmatchedNewSteps, validateStepFiles } from "./stepDefinitions";
+import { GIVEN_NO_SOURCE_FILES, PYTHON_COMMAND_EXAMPLE, TYPESCRIPT_COMMAND_EXAMPLE, frozenStepFileChanges, removeLibraryRedefinitions, removeUnusedPythonImports, stepIsDefined, stepIsDefinedAs, snapshotStepFiles, stepDefinitionsRequest, unmatchedNewSteps, validateStepFiles, writtenSlashOnly } from "./stepDefinitions";
 import { findStepTraps } from "./stepTraps";
 import { extractStepPatterns } from "./scenarios";
 
@@ -433,5 +433,16 @@ describe("stepDefinitionsRequest command-running rule (M63zw, FR143)", () => {
     const feature = job.approved_scenarios.feature;
     expect(findStepTraps({ language: "typescript", files: [{ path: "features/steps/build.steps.ts", text: TYPESCRIPT_COMMAND_EXAMPLE }], featureTexts: [feature] })).toEqual([]);
     expect(findStepTraps({ language: "python", files: [{ path: "features/steps/build_steps.py", text: PYTHON_COMMAND_EXAMPLE }], featureTexts: [feature] })).toEqual([]);
+  });
+});
+
+describe("writtenSlashOnly (M63zz, FR146)", () => {
+  it("M63zz: true for a TypeScript definition with a slash-only expression", () => {
+    expect(writtenSlashOnly([`Then("a/b x", () => {});\n`], "typescript")).toBe(true);
+  });
+  it("M63zz: false for {string}-only, parenthesised or Python definitions", () => {
+    expect(writtenSlashOnly([`Then("a {string} x", (s: string) => {});\n`], "typescript")).toBe(false);
+    expect(writtenSlashOnly([`Then("a/b (x)", () => {});\n`], "typescript")).toBe(false);
+    expect(writtenSlashOnly([`@then("a/b x")\ndef f(context):\n    pass\n`], "python")).toBe(false);
   });
 });

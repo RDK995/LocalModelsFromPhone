@@ -495,6 +495,11 @@ function slashOnlyUnmodelled(pattern: string, language: Language): boolean {
   return language === "typescript" && pattern.includes("/") && !patternUnmodelled(pattern.replace(/\//g, " "), language);
 }
 
+/** M63zz (FR146 (4)): whether any written step definition (TypeScript only) holds a slash-only expression. */
+export function writtenSlashOnly(texts: readonly string[], language: Language): boolean {
+  return texts.some((t) => extractStepDefinitions(t, language).some((d) => slashOnlyUnmodelled(d.pattern, language)));
+}
+
 /** M63zr (FR140 (2)): added to the "Unmatched feature steps" message when a line is unmatched because a slash was copied literally. */
 export const LITERAL_SLASH_HINT =
   "In a step expression / means 'or' and ( ) mark optional text. For quoted text such as \"src/main.tsx\", write {string} and take it as a string parameter, or write the slash as \\/.";

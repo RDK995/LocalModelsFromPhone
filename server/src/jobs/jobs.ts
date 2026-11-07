@@ -25,7 +25,7 @@ import { lintThenAssertionsPy } from "./redGatePython";
 import { collectImportedFiles, readPreJobStepFiles } from "./stepReview";
 import { tidyAndCheckStepFiles } from "./stepFileChecks";
 import { isLibraryStepRequest, validateLibraryStepRequest, type LibraryStepRequestInput } from "./libraryStepReplacement";
-import { checkFiles, formatFailures, frozenStepFileChanges, hashChecks, readStepLibraryDefinitions, readStepLibraryFiles, removeStepFilesExcept, snapshotStepFiles, stepDefinitionsRequest, stepFilesOnDisk, unmatchedNewSteps, LITERAL_SLASH_HINT, validateStepFiles, type StepFile } from "./stepDefinitions";
+import { checkFiles, formatFailures, frozenStepFileChanges, hashChecks, readStepLibraryDefinitions, readStepLibraryFiles, removeStepFilesExcept, snapshotStepFiles, stepDefinitionsRequest, stepFilesOnDisk, unmatchedNewSteps, LITERAL_SLASH_HINT, validateStepFiles, writtenSlashOnly, type StepFile } from "./stepDefinitions";
 import { readFeatureTexts, stepParameterProblems, stepParameterReason } from "./stepParameters";
 import { findStepTraps, stepTrapReason } from "./stepTraps";
 import { runFailFirst } from "./taskFailFirst";
@@ -2002,6 +2002,18 @@ export class JobService {
               job.events.push({ at, kind: "red_gate", detail: `attempt ${attempt}: passed` });
             } else {
               previous = formatFailures(gate.failures, gate.output, 4000);
+              // M63zz (FR146 (2), (4)): name the steps the gate found undefined, and hint at a copied slash; appended after the truncation.
+              const undefinedSteps = [
+                ...new Set(
+                  gate.failures
+                    .filter((f) => f.step && (f.kind === "undefined" || (f.kind === "dry_run" && /undefined/i.test(f.detail))))
+                    .map((f) => f.step as string)
+                ),
+              ];
+              if (undefinedSteps.length > 0) {
+                previous += `\nUnmatched feature steps:\n${undefinedSteps.map((u) => `- ${u}`).join("\n")}`;
+                if (writtenSlashOnly(written.map((p) => readFileSync(join(worktree, p), "utf8")), language)) previous += `\n${LITERAL_SLASH_HINT}`;
+              }
               lastFailure = { failing_check: "red_gate", name: "red gate" };
               stepsTried.push(`attempt ${attempt}: red gate failed - ${formatFailures(gate.failures, "", 2000).split("\n")[0].replace(/^- /, "")}`);
               job.events.push({
