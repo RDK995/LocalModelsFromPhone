@@ -683,7 +683,10 @@ export function stepDefinitionsRequest(
         content:
           "You write step definitions for a behaviour-driven coding job. Write definitions for the NEW steps only, in NEW files " +
           "under features/steps/ (never change existing files, never write outside features/steps/). Every Then step must " +
-          "assert something about the result. The new behaviour is not implemented yet, so every new scenario must fail on an " +
+          "assert something about the result. " +
+          // M63zzb / FR148: a Then step that checks markup must not reject a correct result (see reason (5) in jobs.ts).
+          "A Then step that checks file text or markup must accept every ordinary way of writing what the step's words say: any attribute order, and for a label associated with an input both a label wrapping the input and a label whose for matches the input's id; never demand a layout the step's words do not name. For markup prefer tag and attribute lookups over one long regex. " +
+          "The new behaviour is not implemented yet, so every new scenario must fail on an " +
           "assertion for now; a scenario tagged @keeps_working describes behaviour that already exists and must pass now. Import the decorators/functions from the same module with the same names and case as the pattern file, leaving out any your file does not use. " +
           'Reply with JSON only: {"files":[{"path":"...","content":"..."}]}. ' +
           "If a library step the scenarios use cannot work with your new code (for example a library Then reads state a new When cannot set), you may instead reply with " +

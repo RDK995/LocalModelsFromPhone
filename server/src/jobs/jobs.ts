@@ -3946,7 +3946,9 @@ export class JobService {
             "(1) a step definition does not do what its step's words say; " +
             "(2) a Then step does not assert the result its words state; " +
             "(3) the code depends on something the approved change will not provide (a file, function or value that neither exists in the project nor is part of the change); " +
-            "(4) a new step definition defines again a step that the existing step-definition files already define. " +
+            "(4) a new step definition defines again a step that the existing step-definition files already define; " +
+            // M63zzb / FR148: a Then step must not reject a correct result its words allow.
+            "(5) a Then step rejects a correct result its words allow (for example it depends on attribute order or accepts only one of several ordinary forms). " +
             "The existing step-definition files, when shown, are the step library's code: they are already in the project and are not under review. " +
             "Calling code the approved change will write (for example a new argument the request adds) is expected and is not a reason to fail. " +
             "The red gate requires each new scenario to fail before the change is made, so a Then whose assertion fails until the change is made is expected and is not a reason to fail. " +

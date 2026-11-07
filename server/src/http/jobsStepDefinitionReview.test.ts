@@ -407,4 +407,31 @@ describe("M51q step-definition review", () => {
     expect(user).toContain("STEPFILE-LINE-7731");
     expect(eventsOf(job, "step_definition_review")).toEqual(["attempt 1: review: passed"]);
   }, 240000);
+
+  it("M63zzb-AC1: the writer instructions say a Then step that checks markup accepts any attribute order and both label forms, and never demands an unnamed layout", async () => {
+    const { id, from } = await approved([good, pass]);
+    await waitForFrozen(id);
+    const writer = requests.slice(from).filter(isWriter)[0];
+    const system = writer.messages[0].content as string;
+    expect(system).toContain(WRITER_PROMPT);
+    expect(system).toContain("any attribute order");
+    expect(system).toContain("a label wrapping the input");
+    expect(system).toContain("a label whose for matches the input's id");
+    expect(system).toContain("never demand a layout the step's words do not name");
+  }, 240000);
+
+  it("M63zzb-AC2: the review instructions add reason (5) for a Then step that rejects a correct result, and the worked example that fails for it, while keeping reasons (1)-(4) and the pass examples", async () => {
+    const { id, from } = await approved([good, pass]);
+    await waitForFrozen(id);
+    const review = requests.slice(from).filter(isReview)[0];
+    const system = review.messages[0].content as string;
+    expect(system).toContain("(5) a Then step rejects a correct result its words allow");
+    expect(system).toContain("depends on attribute order");
+    expect(system.match(/\(expected verdict: fail\)/g)?.length).toBe(1);
+    expect(system).toContain("(1) a step definition does not do what");
+    expect(system).toContain("(2) a Then step does not assert");
+    expect(system).toContain("(3) the code depends on something");
+    expect(system).toContain("(4) a new step definition defines again");
+    expect(system.match(/expected verdict: pass/g)?.length).toBe(2);
+  }, 240000);
 });
