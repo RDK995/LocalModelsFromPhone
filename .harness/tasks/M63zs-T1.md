@@ -48,3 +48,8 @@ Return:
 - Tests run
 - Test result
 - Unresolved issues
+
+Previous Attempt (cumulative):
+- Attempt 3 (Mid, sonnet), 2026-11-07, phase 1: BLOCKED, not a capability failure. Probes 1 and 3 settled NO (see .harness/e2e/driver-alert.md, keep those sections, update section 2 and the Status). Probe 2 hung 120 s with AppleEvent timed out (-1712): the macOS Automation permission dialog. No code was built and no alert sent.
+- Since then the owner granted the Messages control permission at the Mac (2026-11-07). Orchestrator re-probe, 2026-11-07: `osascript -e 'with timeout of 25 seconds' -e 'tell application "Messages" to get {service type, enabled} of every account' -e 'end timeout'` returned at once with `execution error: Messages got an error: AppleEvent handler failed. (-10000)` exit 1. So the event is now delivered (no timeout), but that property query fails. Try other Messages dictionary forms (e.g. `get id of every account`, `get description of every account`, `every service`, `participants`/`buddies`, `send "..." to participant <handle> of account id <id>`, `account 1 whose service type = iMessage`) and `sdef /System/Applications/Messages.app` to read the real dictionary. Use short AppleScript timeouts (`with timeout of 25 seconds`) on every probe. There is no `timeout` command on this Mac.
+- Retry note: this is a fresh attempt at the same rung (Mid); the ladder was not climbed because the earlier stop was an external permission, not a failure.

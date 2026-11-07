@@ -2773,7 +2773,7 @@ Cycle 1: PASS (tier Top, model opus, reason HIGHEST_TASK_TOP — T3 diagnosis ro
 
 ## M63zs — One command starts a background driver on the Mac that runs the fix loop's steps itself, each judgement step in a fresh Claude session, stops at every agreed stop or a step failing twice, alerts the owner's phone, and is proven by a practice run with fake steps
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -2828,6 +2828,25 @@ Recommended decision:
 Owner allows the harness's app (Terminal / Claude) to control Messages — click Allow on the dialog if it is showing, or turn it on in System Settings > Privacy & Security > Automation — and confirms Messages is signed in. Then the next implementation phase reruns T1 (sender, one real send from a detached process), T4, T5 and T6. Alternative: the owner names another channel (would need a new account or phone app, which FR141 planning ruled out).
 
 Unblocked 2026-11-07 (owner, at the Mac): "I've given the permissions on the Mac now continue with implement loop" — the Messages control permission is granted. Next phase reruns T1 (probe, sender, one real send from a detached process), then T4, T5, T6.
+
+Phase 2 (implementation, 2026-11-07) BLOCKED again on T1, for a new reason:
+- T1 — phone alert sender   Mid attempt 3 rerun, BLOCKED. The Messages permission works now (requests answer at once, no -1712), but Messages has no address for the owner: no active iMessage account (com.apple.imservice.ids.iMessage.plist ActiveAccounts/OnlineAccounts empty), 0 chats, the self participants' handle is empty; account 2's service-type query fails -10000. Asking Contacts for the owner's own card timed out -1712 (a second Automation dialog). Nothing guessed, nothing sent, no code built. Orchestrator re-checked the chat count and the plist. Record: .harness/e2e/driver-alert.md. T4, T5, T6 not started (T4 needs the sender).
+
+Problem:
+Messages accepts the harness's requests now, but it has no iMessage address for the owner to send to, and the other place to look (Contacts) is behind its own unanswered permission dialog.
+
+Requirement/milestone affected:
+FR141 (4), AC139; M63zs-AC4; T1, and T4/T5 which use the sender.
+
+Attempts made:
+1. Phase 1: Messages request timed out (-1712), the permission dialog. Owner granted it.
+2. Phase 2: Messages answers; no active iMessage account, 0 chats, empty self handle; Contacts query -1712.
+
+Remaining issue:
+The sender needs the owner's own iMessage address (phone number or Apple ID email), or Messages signed in to iMessage.
+
+Recommended decision:
+Owner, at the Mac: check Messages > Settings > iMessage is signed in; then create ~/.config/harness-e2e/alert.json (mode 600, outside the repo) with {"to": "<phone number or Apple ID email>"}. The next phase reruns T1 reading the address from that file at send time, sends the one test text, then T4, T5, T6.
 
 ### Validation
 

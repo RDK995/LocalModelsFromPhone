@@ -1,6 +1,6 @@
 # Driver phone alert: channel probe (M63zs-T1, FR141 (4), AC139)
 
-Status: BLOCKED. No channel was confirmed able to send from a background process. Probe run 2026-11-07 on this Mac. No alert was sent, no code was built.
+Status: BLOCKED (second time). No channel was confirmed able to send from a background process. Probes run 2026-11-07 on this Mac. No alert was sent, no code was built.
 
 ## 1. Claude's own phone notification
 Tried: `~/.local/bin/claude --help`, `claude agents --help`, `claude remote-control --help` (CLI 2.1.319).
@@ -8,14 +8,18 @@ Result: no command or flag sends a notification to the Claude phone app. `remote
 Decision: NO.
 
 ## 2. macOS Messages (iMessage) via osascript
-Command: `osascript -e 'tell application "Messages" to get {id, service type, enabled} of every account'` (run from the agent's shell, Messages already running).
-Result: hung until the 120 s limit, then `execution error: Messages got an error: AppleEvent timed out. (-1712)` exit 1. A second probe (`get description of every account`) hung the same way and was killed.
-Also: `ls ~/Library/Messages` gives "Operation not permitted" (no Full Disk Access), and `screencapture` could not capture a display, so no one can see or answer a dialog from this session.
-Reading: the first AppleEvent to Messages is almost certainly waiting on the macOS "wants to control Messages" Automation permission dialog, which nobody can answer from here. Until that is allowed (or Messages is not signed in), the owner's handle cannot be discovered and nothing can be sent.
-Decision: NOT WORKING YET. Needs the owner (see below).
+Attempt 1 (before permission): `osascript -e 'tell application "Messages" to get {id, service type, enabled} of every account'` hung 120 s, `AppleEvent timed out (-1712)` (Automation dialog). Also `ls ~/Library/Messages` gives "Operation not permitted".
+Attempt 2 (after the owner granted Messages control, 2026-11-07), every call wrapped in `with timeout of 25 seconds`:
+- `get count of accounts` -> 4. `get id of every account` -> 3 UUIDs + `PlaceholderAccount`. `get enabled of every account` -> true, true, false, false. `get connection status of every account` -> connected, connected, disconnected, disconnected. `get description of every account` -> missing value x3 + PlaceholderAccount.
+- `get service type of account 1` -> `SMS`. `get service type of account 2` -> `AppleEvent handler failed (-10000)` (same failure for the `every account` form). `get name of every account` -> -1728 (no such property).
+- `get id of every participant` -> `<account UUID>:e:` for 3 participants; `get handle of every participant` -> `e:` (empty handle); names are the owner's own name. `participants of account N` -> -10000. `get count of chats` -> 0.
+- `plutil -p ~/Library/Preferences/com.apple.imservice.ids.iMessage.plist` -> `ActiveAccounts` and `OnlineAccounts` both EMPTY, i.e. no iMessage (Apple ID) account is signed in to Messages on this Mac. `com.apple.madrid.plist` is not readable; `MobileMeAccounts` domain does not exist.
+- Contacts "my card" (another place to find a handle): `tell application "Contacts" to get count of (emails of my card)` timed out (-1712), a second Automation dialog nobody can answer from here.
+Reading: the Automation permission now works, but Messages exposes no usable handle for the owner (self participants have an empty handle, no chats exist, no iMessage account is active). Only an SMS account (needs a paired iPhone relay) is connected. Without an address there is nothing to send to, and guessing one is not allowed.
+Decision: NOT WORKING. Nothing was sent.
 
 ## 3. Other channels with no new account and no phone app
 `mail`, `sendmail`, `msmtp`: `mail` and `sendmail` exist (macOS built-ins), but no relay is configured (`postconf -n` shows no relayhost), the owner's address is not known to the machine, and local mail would not reach a phone. `msmtp` is not installed. Not viable.
 
 ## Needed to proceed
-The owner, at the Mac, must allow Automation for the app that runs the harness (Terminal or the Claude host) to control Messages (System Settings > Privacy and Security > Automation), and Messages must be signed in to iMessage. Then re-run T1; the plan after that: discover the handle at send time from Messages' account (nothing stored in the repo), build `server/scripts/e2e-alert.ts`, send the one test alert.
+One of, at the Mac, by the owner: (a) sign in to iMessage in Messages (Settings > Accounts) so an iMessage account is active, AND either allow Automation for Contacts or put the owner's own iMessage address in `~/.config/harness-e2e/alert.json` (mode 600, outside the repo, never in the repo); or (b) just create that config file with the address, if Messages is already signed in on the Mac in a way not visible to scripting. Then re-run T1: build `server/scripts/e2e-alert.ts` (handle read from the config file at send time) and send the one test alert.
