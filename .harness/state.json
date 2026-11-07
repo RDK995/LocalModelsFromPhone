@@ -51548,16 +51548,19 @@
         "FR151"
       ],
       "traces": "FR151, AC149, FR149, FR146, FR140",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "ab70fd052853c400212b9a078cba6f6bafba17e3 on m63zze-step-outlines",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M63zze.md",
+        "result": "RECORDED: C16 observed, 6 of 10 files attributed, 2 edges (pre-existing context, 0 added); 0 claim mismatches"
+      },
       "criteria": [
         {
           "id": "M63zze-AC1",
           "text": "A test shows the outline builder's exact output for named examples: an And step after a Then and a But step after a Given take Then and Given; each double-quoted value becomes {string} with one `value<n>: string` parameter; \\, /, ( and { are escaped; numbers stay literal; two steps with the same outline give one; a step already defined or holding a <placeholder> gives none (AC149 (a), FR151 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/jobs/stepOutlines.test.ts (10 tests named M63zze-AC1), T1 8c8d26f7, verifier log .harness/evidence/M63zze-T1-verifier.log"
           ]
@@ -51565,7 +51568,7 @@
         {
           "id": "M63zze-AC2",
           "text": "A test through the job API with a scripted model (server/src/http/jobsRedGate.test.ts style) shows a TypeScript job's first step_definitions request holds every new step's outline line with the copy-unchanged instruction, attempt 1 and attempt 2 user messages stay identical, and a Python job's request holds no outline block (AC149 (b), FR151 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "stepDefinitions.test.ts M63zze-AC2 unit tests; jobsRedGate.test.ts \"M63zze-AC2: the first step_definitions request holds the outline...\"; jobsRedGatePython.test.ts \"M63zze-AC2: the Python step_definitions request has no outline block\"; T2 705cabe9, .harness/evidence/M63zze-T2-verifier.log"
           ]
@@ -51573,7 +51576,7 @@
         {
           "id": "M63zze-AC3",
           "text": "A test shows the step-definitions request lists a new TypeScript And or But step with its effective keyword (\"[new] Then ...\") and a step already defined with its written keyword (AC149 (c), FR151 (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "stepDefinitions.test.ts M63zze-AC3 tests (And after Then -> [new] Then; But after Given -> [new] Given; new:false keeps And); T2 705cabe9"
           ]
@@ -51581,7 +51584,7 @@
         {
           "id": "M63zze-AC4",
           "text": "A test shows the step-matching feedback for an unmatched new TypeScript step holds that step's outline line as well as today's text (AC149 (d), FR151 (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "stepDefinitions.test.ts M63zze-AC4 tests (outlines field and reason text; Python []); T2 705cabe9"
           ]
@@ -51589,7 +51592,7 @@
         {
           "id": "M63zze-AC5",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (stepDefinitions.test.ts; jobsRedGate.test.ts and jobsRedGatePython.test.ts run whole) pass with counts recorded (AC149, FR151 (5)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "git diff ab70fd05 of the 3 existing test files removes only 2 import lines (verifier T2); stepDefinitions+stepOutlines 74 pass, jobsRedGate 21 pass, jobsRedGatePython 22 pass, typecheck exit 0 (verifier T2)"
           ]
@@ -51660,7 +51663,25 @@
           "commit": "705cabe9"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "ab70fd052853c400212b9a078cba6f6bafba17e3..ccc725b5",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63zze-review.log",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "HIGHEST_TASK_MID",
+          "note": "AC1-AC5 PASS. Reviewer re-ran stepDefinitions+stepOutlines 74 pass, jobsRedGate 21 pass, jobsRedGatePython 22 pass, typecheck exit 0; existing test files lose only two widened import lines, no expect line changed. No findings."
+        }
+      ],
       "findings": [],
       "validation": [
         {

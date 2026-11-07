@@ -3046,7 +3046,7 @@ C9
 
 ## M63zze — The app writes each new TypeScript step definition's outline itself (Given/When/Then, {string} for quoted values, special characters escaped, typed parameters) and the step-definitions request asks the model to fill in only the bodies
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3060,13 +3060,15 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zze.md — RECORDED: C16 observed, 6 of 10 files attributed, 2 edges (pre-existing context, 0 added); 0 claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M63zze-AC1**: A test shows the outline builder's exact output for named examples: an And step after a Then and a But step after a Given take Then and Given; each double-quoted value becomes {string} with one `value<n>: string` parameter; \, /, ( and { are escaped; numbers stay literal; two steps with the same outline give one; a step already defined or holding a <placeholder> gives none (AC149 (a), FR151 (1)).
-- [ ] **M63zze-AC2**: A test through the job API with a scripted model (server/src/http/jobsRedGate.test.ts style) shows a TypeScript job's first step_definitions request holds every new step's outline line with the copy-unchanged instruction, attempt 1 and attempt 2 user messages stay identical, and a Python job's request holds no outline block (AC149 (b), FR151 (2)).
-- [ ] **M63zze-AC3**: A test shows the step-definitions request lists a new TypeScript And or But step with its effective keyword ("[new] Then ...") and a step already defined with its written keyword (AC149 (c), FR151 (3)).
-- [ ] **M63zze-AC4**: A test shows the step-matching feedback for an unmatched new TypeScript step holds that step's outline line as well as today's text (AC149 (d), FR151 (4)).
-- [ ] **M63zze-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (stepDefinitions.test.ts; jobsRedGate.test.ts and jobsRedGatePython.test.ts run whole) pass with counts recorded (AC149, FR151 (5)).
+- [x] **M63zze-AC1**: A test shows the outline builder's exact output for named examples: an And step after a Then and a But step after a Given take Then and Given; each double-quoted value becomes {string} with one `value<n>: string` parameter; \, /, ( and { are escaped; numbers stay literal; two steps with the same outline give one; a step already defined or holding a <placeholder> gives none (AC149 (a), FR151 (1)).
+- [x] **M63zze-AC2**: A test through the job API with a scripted model (server/src/http/jobsRedGate.test.ts style) shows a TypeScript job's first step_definitions request holds every new step's outline line with the copy-unchanged instruction, attempt 1 and attempt 2 user messages stay identical, and a Python job's request holds no outline block (AC149 (b), FR151 (2)).
+- [x] **M63zze-AC3**: A test shows the step-definitions request lists a new TypeScript And or But step with its effective keyword ("[new] Then ...") and a step already defined with its written keyword (AC149 (c), FR151 (3)).
+- [x] **M63zze-AC4**: A test shows the step-matching feedback for an unmatched new TypeScript step holds that step's outline line as well as today's text (AC149 (d), FR151 (4)).
+- [x] **M63zze-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (stepDefinitions.test.ts; jobsRedGate.test.ts and jobsRedGatePython.test.ts run whole) pass with counts recorded (AC149, FR151 (5)).
 
 ### Baseline
 
@@ -3088,6 +3090,8 @@ ab70fd052853c400212b9a078cba6f6bafba17e3 on m63zze-step-outlines
 `cd server && bun test src/jobs/stepDefinitions.test.ts src/jobs/stepOutlines.test.ts && bun test src/http/jobsRedGate.test.ts && bun test src/http/jobsRedGatePython.test.ts && bun run typecheck` — task verifier: 74 pass 0 fail; 21 pass 0 fail; 22 pass 0 fail; tsc exit 0 (`.harness/evidence/M63zze-T2-verifier.log`). For the reviewer to re-run once.
 
 ### Review
+
+- Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_TASK_MID; diff ab70fd05..ccc725b5). AC1-AC5 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran stepDefinitions+stepOutlines 74 pass, jobsRedGate 21 pass, jobsRedGatePython 22 pass, typecheck exit 0 (.harness/evidence/M63zze-review.log); no existing expect line changed (two import lines widened only).
 
 ### Review Cycles
 
