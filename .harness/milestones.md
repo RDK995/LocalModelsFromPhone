@@ -2886,7 +2886,7 @@ Cycle 3 (final): PASS — fresh reviewer, tier Mid/sonnet (HIGHEST_TASK_MID: cor
 
 ## M63zu — Each Claude session the driver starts uses the owner's existing sign-in with no secret saved, start checks the sign-in first, and a signed-out or out-of-usage step stops the loop at once with a plain phone alert
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2920,11 +2920,16 @@ Phase 1 (implementation). Probe at planning (2026-11-07, orchestrator, one-word 
 Tasks planned: T1 session env adds USER (Cheap, BOUNDED_LOW_RISK, .harness/tasks/M63zu-T1.md); T2 step session signed-out / out-of-usage stop (Mid, ORDINARY_IMPLEMENTATION, .harness/tasks/M63zu-T2.md); T3 start sign-in check + `check` command (Mid, ORDINARY_IMPLEMENTATION, .harness/tasks/M63zu-T3.md); T4 live check, secret scan, safety (Mid, NOT_LOW_RISK, .harness/tasks/M63zu-T4.md).
 - T1 — session env adds USER   Cheap attempt 1 BLOCKED (existing exact-key-set test at e2e-driver-sessions.test.ts ~137 failed 4 cases; packet forbade editing it) -> orchestrator decision: that test encodes FR141's old env clause which FR142 (1) amends and M63zu-AC2 requires shown, so its title and exact expected list may change to add USER (still exact toEqual) -> Cheap attempt 2, PASS. Red (attempt 1): file failed to load, export SESSION_SIGN_IN_ENV missing. Verifier: `cd server && bun test scripts/e2e-driver-sessions.test.ts && bun run typecheck` exit 0, 65 pass 0 fail, tsc clean; Tests Weakened NO (authorised edit only); no secret or env value in files (.harness/evidence/M63zu-T1-verifier.log, worker .harness/evidence/M63zu-T1-worker.log).
 - T2 — signed-out / out-of-usage step stop   Mid attempt 3 FAIL (verifier: tests green 133/0 but no test for the "limit reached"+"reset" branch or for diagnose/plan-fix/review hardStop; and the classifier ignored is_error, so a successful session quoting the phrases would stop the loop) -> packet amended with a false-positive guard and those tests -> Top attempt 4 (Escalated: tier), PASS. Red (a4): 3 guard tests failed (.harness/evidence/M63zu-T2-worker-a4.log). Verifier: packet Tests command exit 0, 143 pass 0 fail, tsc clean; Tests Weakened NO (0 deleted test lines); every criterion mapped to a named test (.harness/evidence/M63zu-T2-verifier-a4.log; attempt 3 .harness/evidence/M63zu-T2-verifier.log).
-Remaining: T3 (start sign-in check + `check` command, Mid, packet .harness/tasks/M63zu-T3.md: note T2 added classifySessionAnswer(output, { exitCode }) with the is_error guard; signInCheck should pass the exit code), then T4 (live check, secret scan, safety, Mid). Then Validation, state, REVIEW.
-
+Continuation 1 (implementation):
+- T3 — start sign-in check + `check` command   Mid attempt 3: implementation met its criteria but the packet Tests failed 7 practice tests because the practice fake claude (not in Files Allowed To Change) did not answer the check prompt — packet scope defect (orchestrator), fixture split out as T3b; T3+T3b verified together: packet Tests exit 0, 148 pass 0 fail, tsc clean, Tests Weakened NO (.harness/evidence/M63zu-T3-verifier.log; worker .harness/evidence/M63zu-T3-worker.log). Commit d91f78ff.
+- T3b — practice fixture answers the check prompt   Cheap attempt 1, PASS (red 5 fail -> green; joint verifier above; .harness/evidence/M63zu-T3b-worker.log). Commit cbcbaa6f.
+- T3c — tests for signInCheck out-of-usage / failed branches and the commands.log line (no env, no prompt text)   Cheap attempt 1, PASS. Verifier run 1 exit 1 on a pre-existing timing flake outside the diff, run 2 exit 0, 116 pass 0 fail, tsc clean; the 6 new tests passed both runs; mutation checks in .harness/evidence/M63zu-T3c-worker.log (.harness/evidence/M63zu-T3c-verifier.log). Commit 97b537b7.
+- T4 — live proof   Mid attempt 3, PASS. One real `check` run 2026-11-07T13:01:43Z printed `signed in`, exit 0; logged line `claude -p <prompt: 44 chars> --max-turns 1 --name e2e-check-session` (no environment); check.log is_error false, result ok. Env keys for check and build: GIT_TERMINAL_PROMPT,HOME,PATH,USER. Secret scan: only test literals (e2e-driver-sessions.test.ts:157,172), packet text and the record's own pattern list; no real value. main 04bb92b7, origin/main 5f1657d5, `git branch -r --contains HEAD` empty, push/7789 counts 0 in commands.log; no request to 127.0.0.1:7789. Verifier re-ran scan, safety and tests: 154 pass 0 fail, tsc clean; git-log hit count is 6 lines, not 7 as written (count only) (.harness/evidence/M63zu/live-check.md, .harness/evidence/M63zu-T4-verifier.log). Commit 21f4b2b1.
+Per criterion: AC1 live-check.md s1 + check-state/; AC2 sessions env tests (T1, T3) + live-check.md s2-3; AC3 e2e-driver.test.ts signed-out `start` test (T3); AC4 T2 tests; AC5 live-check.md s4-5 + T4 verifier.
+Archiving: milestones.md ~3500 lines, nothing archivable (only settled full-detail entry is M63zs, most recently settled; M64 BLOCKED).
 ### Validation
 
--
+- Reviewer runs once (owner rule: focused tests plus server typecheck, foreground, no full suite): `cd server && bun test scripts/e2e-driver-sessions.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-practice.test.ts && bun run typecheck`. Last verifier run: exit 0, 154 pass 0 fail, tsc clean (.harness/evidence/M63zu-T4-verifier.log). Do not re-run the real `check` (one live run only, .harness/evidence/M63zu/live-check.md).
 
 ### Review
 
@@ -2937,6 +2942,9 @@ Remaining: T3 (start sign-in check + `check` command, Mid, packet .harness/tasks
 ### Follow-ups
 
 - Planned 2026-11-07 from FR142/AC140 (owner: option 1). 5 criteria; shape OK (AC1 a real session through the driver's own command builder, AC3 through `start`).
+- Pre-existing timing flake: e2e-driver.test.ts 'a session past its (short) time limit is killed and not finished' (ENOENT on sleep-pids) failed once in T3c verification, passed on rerun; outside this diff.
+- `--state-dir` relative to server/ resolves against the repo root (T4's run landed one level up; copied in, stray removed). Consider documenting it or resolving against the working directory.
+- A failed sign-in check in `start` also prints an 'alert sent / not sent via ...' line after the message (T3 addition beyond the packet).
 
 ## M63zv — When a test feature fails the owner's phone gets a short plain update on the problem, and another on the fix once it is planned, and the loop carries on without waiting
 
