@@ -520,6 +520,51 @@ Then("the farewell is {string}", (expected: string) => {
 });
 `;
 
+// M63zw (FR143 (1), (2)): how a When step runs a project command so the strict typecheck passes, and the Then asserts on what was kept.
+export const TYPESCRIPT_COMMAND_EXAMPLE = `import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { Before, Then, When } from "@cucumber/cucumber";
+
+let kept: { exitCode: number; stdout: string; stderr: string } | undefined;
+
+Before(() => {
+  kept = undefined; // every scenario starts with nothing kept
+});
+
+When("I run the build", () => {
+  const r = spawnSync("bun", ["run", "build"], { cwd: process.cwd(), encoding: "utf8" });
+  kept = { exitCode: r.status ?? -1, stdout: r.stdout, stderr: r.stderr }; // run once, keep all of it
+});
+
+Then("the build succeeds", () => {
+  assert.ok(kept, "the When step did not run the command");
+  assert.equal(kept.exitCode, 0, kept.stderr);
+});
+`;
+
+export const PYTHON_COMMAND_EXAMPLE = `import subprocess
+from typing import Any
+
+from behave import then, when  # pyright: ignore[reportUnknownVariableType]
+
+
+@when("I run the tests")
+def step_run_tests(context: Any) -> None:
+    r = subprocess.run(["uv", "run", "pytest"], capture_output=True, text=True, check=False)
+    context.exit_code = r.returncode  # run once, keep the return code and the output
+    context.output = r.stdout + r.stderr
+
+
+@then("the tests pass")
+def step_tests_pass(context: Any) -> None:
+    assert context.exit_code == 0, context.output
+`;
+
+/** M63zw (FR143 (3)): in both languages' requests. */
+export const GIVEN_NO_SOURCE_FILES =
+  "Given steps must not create or write the project's source files (for example src/... or index.html): that code is " +
+  "written later, and a Given that writes it stops the scenario from failing on a Then.";
+
 function notWrittenYet(language: Language): string {
   const how =
     language === "python"
@@ -533,6 +578,12 @@ function notWrittenYet(language: Language): string {
         "inside the try: an error from the step file itself (such as a missing context attribute) must not be caught and kept for the Then. Example for a new function farewell in src/kit/farewell.py " +
         "(use your job's own module, function and steps):\n```python\n" +
         PYTHON_EXAMPLE +
+        "```\n\n" +
+        "If a When step runs a project command (such as uv run pytest) rather than calling new code, import subprocess at " +
+        "the top, run the command once in the When step with subprocess.run([...], capture_output=True, text=True, " +
+        "check=False), keep its return code and output on context, and let the Then step assert on what was kept. " +
+        "Example (use your job's own command and steps):\n```python\n" +
+        PYTHON_COMMAND_EXAMPLE +
         "```"
       : "The typecheck is tsc in strict mode (bun run typecheck). It fails on a static import of a file or an export that " +
         "does not exist yet, and on a call that does not match a function's current signature. So do not import the new " +
@@ -544,8 +595,16 @@ function notWrittenYet(language: Language): string {
         "caught and kept for the Then. Example for a new function farewell in " +
         "src/farewell.ts (use your job's own module, function and steps):\n```typescript\n" +
         TYPESCRIPT_EXAMPLE +
+        "```\n\n" +
+        "If a When step runs a project command (such as bun run build or bun run typecheck) rather than calling new code, " +
+        'import spawnSync at the top with import { spawnSync } from "node:child_process" (it is typed), run the command once ' +
+        'in the When step with spawnSync and encoding "utf8", keep its exit code and output in a variable reset in the Before ' +
+        "hook, and let the Then step assert on what was kept. Never use require(...): strict tsc treats what it returns as " +
+        "untyped, so its callback parameters fail the typecheck. Give every callback parameter a type. Example (use your " +
+        "job's own command and steps):\n```typescript\n" +
+        TYPESCRIPT_COMMAND_EXAMPLE +
         "```";
-  return `${NOT_WRITTEN_YET}\n\n${how}`;
+  return `${NOT_WRITTEN_YET} ${GIVEN_NO_SOURCE_FILES}\n\n${how}`;
 }
 
 export function stepDefinitionsRequest(

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zr",
+  "current_milestone": "M63zw",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -50462,38 +50462,71 @@
         "FR143"
       ],
       "traces": "FR143, AC141, FR137, M51c",
-      "status": "TODO",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "7173e63e0940dea94504f8e69e2d590388ba0009 on m63zw-step-command-example",
       "as_built": null,
       "criteria": [
         {
           "id": "M63zw-AC1",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "server/src/jobs/stepDefinitions.test.ts describe \"stepDefinitionsRequest command-running rule (M63zw, FR143)\" M63zw-AC1 test",
+            ".harness/evidence/M63zw/implementation.md (40 pass 0 fail)"
+          ],
           "text": "Unit tests of stepDefinitionsRequest show the TypeScript request holds the command-running rule and example (a static `import { spawnSync } from \"node:child_process\"` and one `spawnSync(...)` run whose exit code and output are kept for the Then step), the rule never to use `require(...)` and to give every callback parameter a type, and the first rule's dynamic-import example still there (AC141, FR143 (1), (4))."
         },
         {
           "id": "M63zw-AC2",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "server/src/jobs/stepDefinitions.test.ts M63zw-AC2 tests (Python subprocess.run example; GIVEN_NO_SOURCE_FILES in both requests)",
+            ".harness/evidence/M63zw/implementation.md"
+          ],
           "text": "Unit tests show the Python request holds the `subprocess.run` example with `capture_output=True, text=True` and the dynamic-lookup example still there, and both the TypeScript and Python requests hold the sentence that Given steps must not create or write the project's source files (AC141, FR143 (2), (3))."
         },
         {
           "id": "M63zw-AC3",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            ".harness/evidence/M63zw/implementation.md (examples in kit copies: tsc strict exit 0, biome exit 0, pyright strict 0 errors, ruff pass; require() control gives TS7006)",
+            "server/src/jobs/stepDefinitions.test.ts \"M63zw-AC3 (part)\" (no known trap on either example)"
+          ],
           "text": "The new TypeScript command-running example passes strict tsc and the new Python example passes strict pyright when written out as a step file (checked by a test or recorded command), so the example the model copies is itself accepted by the file checks (AC141, FR143 (1), (2))."
         },
         {
           "id": "M63zw-AC4",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            ".harness/evidence/M63zw/implementation.md (1 removed test line, the import line, no expect changed; focused 119 pass 0 fail across 7 files; typecheck exit 0)"
+          ],
           "text": "No existing test's assertions changed (git diff of existing test files shows no changed expect lines); server typecheck and the milestone's focused tests pass with counts recorded (AC141, FR137 as amended)."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63zw-T1",
+          "title": "step-definitions request shows a typed command-running step (never require) and says Given steps must not write source files",
+          "packet": ".harness/tasks/M63zw-T1.md",
+          "routing": {
+            "tier": "Strong",
+            "model": "opus",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "done in the driver's build session itself; implement skill not installed in the session"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Strong",
+              "model": "opus",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M63zw/implementation.md"
+            }
+          ],
+          "status": "ACCEPTED"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
@@ -50502,7 +50535,8 @@
       "ordering_decision": "M63zr (FR140) -> Run 4 (2026-11-07T14-14-05-354Z-25uzzn) failed at the step-file typecheck -> M63zw (build FR143) -> re-run of feature (a) by the driver -> M64 waits for the loop's end condition.",
       "plan": null,
       "planning_notes": [
-        "Planned 2026-11-07 under FR137's standing OK from run 2026-11-07T14-14-05-354Z-25uzzn's diagnosis (FR143, AC141), fix loop round 4, by the FR141 driver's plan-fix session. 4 criteria; shape OK; signals none; not split."
+        "Planned 2026-11-07 under FR137's standing OK from run 2026-11-07T14-14-05-354Z-25uzzn's diagnosis (FR143, AC141), fix loop round 4, by the FR141 driver's plan-fix session. 4 criteria; shape OK; signals none; not split.",
+        "2026-11-07 build session (driver): /harness:implement was not installed in the session; implementation phase done by the session following M63zr's pattern; one task T1; status REVIEW."
       ]
     },
     "M64": {

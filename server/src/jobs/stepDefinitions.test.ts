@@ -2,7 +2,8 @@ import { describe, expect, it } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
-import { frozenStepFileChanges, removeLibraryRedefinitions, removeUnusedPythonImports, stepIsDefined, stepIsDefinedAs, snapshotStepFiles, unmatchedNewSteps, validateStepFiles } from "./stepDefinitions";
+import { GIVEN_NO_SOURCE_FILES, PYTHON_COMMAND_EXAMPLE, TYPESCRIPT_COMMAND_EXAMPLE, frozenStepFileChanges, removeLibraryRedefinitions, removeUnusedPythonImports, stepIsDefined, stepIsDefinedAs, snapshotStepFiles, stepDefinitionsRequest, unmatchedNewSteps, validateStepFiles } from "./stepDefinitions";
+import { findStepTraps } from "./stepTraps";
 import { extractStepPatterns } from "./scenarios";
 
 describe("stepIsDefined", () => {
@@ -326,5 +327,59 @@ describe("validateStepFiles frozen library file (FR84)", () => {
     const r = validateStepFiles({ files: [{ path: "features/steps/greet.steps.ts", content: "x" }] }, "typescript", new Set(["features/steps/greet.steps.ts"]));
     expect("error" in r && r.error).toContain("already exists");
     expect("error" in r && r.error).toContain("frozen library step file; to replace a library step, ask with replace_library_step.");
+  });
+});
+
+describe("stepDefinitionsRequest command-running rule (M63zw, FR143)", () => {
+  const job = {
+    approved_scenarios: {
+      feature: "Feature: Build\n  Scenario: The build passes\n    When I run the build\n    Then the build succeeds\n",
+      plain_text: { steps: [{ keyword: "When", text: "I run the build", new: true }, { keyword: "Then", text: "the build succeeds", new: true }] },
+    },
+  } as any;
+  const requestText = (language: "typescript" | "python") =>
+    stepDefinitionsRequest(job, language, "/nonexistent", "features/build.feature", null, { model: "m", numCtx: 1 }, new Set())
+      .messages.map((m) => m.content)
+      .join("\n");
+
+  it("M63zw-AC1: the TypeScript request holds the command-running rule and example, the no-require rule, and still the dynamic-import example", () => {
+    const text = requestText("typescript");
+    expect(text).toContain('import { spawnSync } from "node:child_process";');
+    expect(text).toContain('spawnSync("bun", ["run", "build"], { cwd: process.cwd(), encoding: "utf8" })');
+    expect(text).toContain("exitCode: r.status ?? -1, stdout: r.stdout, stderr: r.stderr");
+    expect(text).toContain("Never use require(...)");
+    expect(text).toContain("Give every callback parameter a type");
+    expect(text).toContain(TYPESCRIPT_COMMAND_EXAMPLE);
+    expect(TYPESCRIPT_COMMAND_EXAMPLE.match(/spawnSync\(/g)?.length).toBe(1);
+    expect(TYPESCRIPT_COMMAND_EXAMPLE).toContain("Before(() => {\n  kept = undefined;");
+    expect(TYPESCRIPT_COMMAND_EXAMPLE).toContain("assert.equal(kept.exitCode, 0");
+    expect(TYPESCRIPT_COMMAND_EXAMPLE).not.toContain("require(");
+    // The first rule and its dynamic-import example are still there.
+    expect(text).toContain("const mod = await import(modulePath);");
+    expect(text).toContain("load it with a dynamic import of a path held in a string variable");
+  });
+
+  it("M63zw-AC2: the Python request holds the subprocess.run example and still the dynamic-lookup example", () => {
+    const text = requestText("python");
+    expect(text).toContain("subprocess.run(");
+    expect(text).toContain("capture_output=True, text=True");
+    expect(text).toContain(PYTHON_COMMAND_EXAMPLE);
+    expect(PYTHON_COMMAND_EXAMPLE).toContain("context.exit_code = r.returncode");
+    expect(text).toContain('getattr(importlib.import_module("kit.farewell"), "farewell")');
+    expect(text).not.toContain("tsc");
+    expect(text).not.toContain("spawnSync");
+  });
+
+  it("M63zw-AC2: both requests say Given steps must not create or write the project's source files", () => {
+    expect(GIVEN_NO_SOURCE_FILES).toContain("Given steps must not create or write the project's source files");
+    expect(GIVEN_NO_SOURCE_FILES).toContain("index.html");
+    expect(requestText("typescript")).toContain(GIVEN_NO_SOURCE_FILES);
+    expect(requestText("python")).toContain(GIVEN_NO_SOURCE_FILES);
+  });
+
+  it("M63zw-AC3 (part): the known-trap check does not flag either new example", () => {
+    const feature = job.approved_scenarios.feature;
+    expect(findStepTraps({ language: "typescript", files: [{ path: "features/steps/build.steps.ts", text: TYPESCRIPT_COMMAND_EXAMPLE }], featureTexts: [feature] })).toEqual([]);
+    expect(findStepTraps({ language: "python", files: [{ path: "features/steps/build_steps.py", text: PYTHON_COMMAND_EXAMPLE }], featureTexts: [feature] })).toEqual([]);
   });
 });
