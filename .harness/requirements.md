@@ -1768,6 +1768,28 @@ FR134–FR138.)
   `server/scripts/e2e-runner-failures.test.ts` and `server/scripts/e2e-dry-run.test.ts`). The runner
   still never taps try again, re-plan, skip or stop, and never edits the project by hand.
 
+- [FR145] **The driver's sessions run with the harness loaded, or the loop stops** (added 2026-11-07,
+  after M63zw's build session recorded that `/harness:implement` was not installed in it and it
+  followed the milestone steps from the record by hand (M63zr's pattern too). Cause found while
+  writing: the owner starts Claude with `--plugin-dir /Users/ryankenny/Tools/AgenticCodingHarness`;
+  the driver's headless sessions (server/scripts/e2e-driver-sessions.ts `sessionCommand`) pass no
+  plugin folder. Agreement: owner, 2026-11-07, in chat: "I want this fixed"; on timing "Stop it now, fix first (Recommended)"; on a missing harness "Stop and message me (Recommended)"; on the full write-up "Yes, write it and build it (Recommended)". Amends FR141 and FR142; not a fix-loop round.) In plain words:
+  every session the loop starts has the harness's own commands, the loop checks that before it
+  starts and before every build or review, and if they are missing it stops and tells the owner
+  instead of building by hand. (1) Every headless session the driver starts (diagnose, plan-fix,
+  build, review, check) is given the harness plugin folder (`--plugin-dir <folder>`). The folder
+  defaults to `/Users/ryankenny/Tools/AgenticCodingHarness`; a driver start option names another.
+  (2) At start, before any step, the driver checks the folder holds the implement skill
+  (`skills/implement/SKILL.md`) and its one-turn sign-in check session, run with the same folder,
+  must also say it can see the `harness:implement` skill. If either fails the driver does not
+  start the loop: it ends with its own stop kind and sends the owner a short plain-words phone
+  alert saying the harness could not be found. (3) Before each build or review step the driver
+  checks the folder again; if the skill file is gone it stops the same way. (4) The build and
+  review session prompts say: if the `/harness:implement` skill is not available, do not follow
+  its steps by hand; stop with the milestone BLOCKED and say the harness was not loaded. (5) No
+  secret is written anywhere (FR142 unchanged); existing tests' assertions are unchanged.
+  (6) Afterwards the loop is restarted at M63zx's build step as Round 5 (FR144).
+
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -2872,6 +2894,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
     never-used to allowed (owner OK, FR144). Server typecheck and the focused tests pass with counts
     recorded. Then the test server is restarted on the new code and the loop re-runs test feature
     (a) (FR137 step 5) as Round 5, its round logged.
+
+143. **AC143** — Harness loaded in the driver's sessions (FR145): driver tests show every
+    session command carries `--plugin-dir` with the default folder, and another folder when the
+    start option names one; a start whose folder lacks `skills/implement/SKILL.md`, or whose check
+    session does not report the `harness:implement` skill, starts no step, ends with the harness
+    stop and sends one plain-words alert; a build or review step whose folder has gone missing
+    stops the loop the same way before the session starts; the build and review prompts hold the
+    "do not follow the steps by hand; BLOCKED" rule. No existing test's assertions change. Server
+    typecheck and the focused tests pass with counts recorded. A real start-up check on the Mac
+    (the one-turn check session only) reports the skill visible.
 
 ## Constraints
 
@@ -4299,6 +4331,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   writing (shown to the owner in the write-up and agreed): a refusal lets the run carry on rather
   than failing it; each request is answered once. Not shown: the "language's own registry" is
   `npm` for TypeScript and `pypi` for Python, the two registries the app knows.
+
+- **2026-11-07 — Driver sessions load the harness (FR145, AC143).** The FR141 driver's headless
+  sessions ran without the harness plugin (no `--plugin-dir`), so M63zr's and M63zw's build and
+  review sessions followed the implement skill's steps by hand. Agreement: owner, 2026-11-07, in chat: "I want this fixed"; on timing "Stop it now, fix first (Recommended)"; on a missing harness "Stop and message me (Recommended)"; on the full write-up "Yes, write it and build it (Recommended)". The driver was
+  stopped mid-way through M63zx's build (its uncommitted partial changes kept in git stash
+  "M63zx partial build by driver session ..."; not reviewed). Made by Claude while writing
+  (shown in the write-up and agreed): the folder default and a start option to change it; the
+  check is the skill file plus the existing one-turn check session; mid-loop re-check before build
+  and review only. Not shown: the new stop's internal kind name. Planned as M63zy, ahead of M63zx.
 
 ## Open Questions
 

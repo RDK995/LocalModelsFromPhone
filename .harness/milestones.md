@@ -2960,6 +2960,56 @@ Cycle 1: PASS (tier Top, model opus; T1 accepted at Strong/opus; diff 7173e63e..
 - Next after DONE (routine (5)): no runner running; test server stopped; move-aside --project e2e-front-end-screen (this run's leftovers: feature 6ed38d9e, job a90c3bc7); test server started on HEAD; re-run feature (a) live.
 - Diagnosis side issue (FR143 (3)): Given steps in the failed run wrote src/main.tsx and index.html themselves; the new sentence addresses it in the prompt only, with no new check.
 
+## M63zy — The loop's background sessions run with the harness loaded; the loop checks for it at start and before each build or review, and stops and tells the owner if it is missing
+
+Status: TODO
+
+### Outcome
+
+FR145 (AC143). Owner 2026-11-07: "I want this fixed", "Stop it now, fix first (Recommended)", "Stop and message me (Recommended)", "Yes, write it and build it (Recommended)". Not a fix-loop round; built by a normal harness:implement session (the owner's, with the plugin), NOT by the driver. Driver tooling only, no app code. Signals: none (one subsystem, Mac ops / e2e tooling C9: sessionCommand and the build/review prompts in server/scripts/e2e-driver-sessions.ts (~lines 207-275), signInCheck and the start path in server/scripts/e2e-driver.ts (~lines 406-430, 590-640), the loop's step runner in server/scripts/e2e-driver-core.ts, routine.md's start-options paragraph, and new tests beside e2e-driver-sessions.test.ts / e2e-driver.test.ts / e2e-driver-core.test.ts; about 3 production files; 2-3 worker tasks; one outcome). Every headless session gets `--plugin-dir <folder>` (default /Users/ryankenny/Tools/AgenticCodingHarness, a start option overrides). At start the driver checks <folder>/skills/implement/SKILL.md exists and the one-turn check session (same folder) says it sees `harness:implement`; else no step runs, the loop ends with a new harness-missing stop kind and one plain-words ntfy alert. Before each build/review step the folder is re-checked; missing -> same stop before the session starts. Build/review prompts add: if /harness:implement is not available, do not follow its steps by hand; set the milestone BLOCKED saying the harness was not loaded. No secret written (FR142); no existing test's assertions change. Built red, green, refactor; focused tests and server typecheck only (owner 2026-10-18). Live proof: one real `check` run on the Mac (one-turn session only) reporting the skill visible; the real server (127.0.0.1:7789) is not touched. Afterwards the driver is restarted: `cd server && bun run scripts/e2e-driver.ts start --round 5 --start-at build --milestone M63zx --feature e2e-front-end-screen` (owner OK given: "restarts the loop").
+
+Owns: FR145. Traces to: FR145, AC143, FR141, FR142, AC139, AC140.
+
+### Architecture
+
+C9
+
+### As-Built
+
+-
+
+### Acceptance Criteria
+
+- [ ] **M63zy-AC1**: Driver session tests show every session command (diagnose, plan-fix, build, review, check) carries `--plugin-dir` with /Users/ryankenny/Tools/AgenticCodingHarness by default, and the other folder when the start option names one (AC143, FR145 (1)).
+- [ ] **M63zy-AC2**: Driver tests with a stubbed claude show a start whose folder lacks `skills/implement/SKILL.md`, or whose check session does not report `harness:implement`, runs no step, ends with the harness-missing stop and sends exactly one plain-words alert; and a build or review step whose folder has gone missing stops the loop the same way before any session starts (AC143, FR145 (2), (3)).
+- [ ] **M63zy-AC3**: Tests show the build and review prompts hold the rule not to follow the implement steps by hand when the skill is unavailable, but to set the milestone BLOCKED saying the harness was not loaded (AC143, FR145 (4)).
+- [ ] **M63zy-AC4**: No existing test's assertions changed (git diff of existing test files shows no changed expect lines); no secret appears in any changed file or log; server typecheck and the milestone's focused tests pass with counts recorded; one real `check` run on the Mac reports the skill visible, recorded under evidence (AC143, FR145 (5), FR142).
+
+### Baseline
+
+-
+
+### Evidence
+
+-
+
+### Validation
+
+-
+
+### Review
+
+-
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-07 in a requirements session; ordered ahead of M63zx so Round 5 is built with the harness loaded. 4 criteria; shape OK; signals none; one outcome, not split.
+- The driver was stopped mid M63zx build; its unreviewed partial changes (e2e-runner.ts +55, two route-list test edits) are in `git stash` "M63zx partial build by driver session ..." on branch m63zx-runner-package-answers. M63zx's build may start fresh; the stash is not evidence.
+
 ## M63zx — The test runner answers a job's package request: yes for the project language's own registry, no for any other, once each, and the run carries on
 
 Status: TODO

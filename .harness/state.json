@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zx",
+  "current_milestone": "M63zy",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -145,7 +145,8 @@
     "FR141": "M63zs",
     "FR142": "M63zu",
     "FR143": "M63zw",
-    "FR144": "M63zx"
+    "FR144": "M63zx",
+    "FR145": "M63zy"
   },
   "milestones": {
     "M1": {
@@ -50572,6 +50573,49 @@
         "2026-11-07 build session (driver): /harness:implement was not installed in the session; implementation phase done by the session following M63zr's pattern; one task T1; status REVIEW.",
         "2026-11-07 review session (driver, FR137 step 4): /harness:implement was not installed in the session; review phase done by the session following M63zr's pattern; cycle 1 PASS, 0 findings; status DONE."
       ]
+    },
+    "M63zy": {
+      "id": "M63zy",
+      "title": "The loop's background sessions run with the harness loaded; the loop checks for it at start and before each build or review, and stops and tells the owner if it is missing",
+      "outcome": "FR145 (AC143). Owner 2026-11-07: \"I want this fixed\", \"Stop it now, fix first (Recommended)\", \"Stop and message me (Recommended)\", \"Yes, write it and build it (Recommended)\". Not a fix-loop round; built by a normal harness:implement session (the owner's, with the plugin), NOT by the driver. Driver tooling only, no app code. Signals: none (one subsystem, Mac ops / e2e tooling C9: sessionCommand and the build/review prompts in server/scripts/e2e-driver-sessions.ts (~lines 207-275), signInCheck and the start path in server/scripts/e2e-driver.ts (~lines 406-430, 590-640), the loop's step runner in server/scripts/e2e-driver-core.ts, routine.md's start-options paragraph, and new tests beside e2e-driver-sessions.test.ts / e2e-driver.test.ts / e2e-driver-core.test.ts; about 3 production files; 2-3 worker tasks; one outcome). Every headless session gets `--plugin-dir <folder>` (default /Users/ryankenny/Tools/AgenticCodingHarness, a start option overrides). At start the driver checks <folder>/skills/implement/SKILL.md exists and the one-turn check session (same folder) says it sees `harness:implement`; else no step runs, the loop ends with a new harness-missing stop kind and one plain-words ntfy alert. Before each build/review step the folder is re-checked; missing -> same stop before the session starts. Build/review prompts add: if /harness:implement is not available, do not follow its steps by hand; set the milestone BLOCKED saying the harness was not loaded. No secret written (FR142); no existing test's assertions change. Built red, green, refactor; focused tests and server typecheck only (owner 2026-10-18). Live proof: one real `check` run on the Mac (one-turn session only) reporting the skill visible; the real server (127.0.0.1:7789) is not touched. Afterwards the driver is restarted: `cd server && bun run scripts/e2e-driver.ts start --round 5 --start-at build --milestone M63zx --feature e2e-front-end-screen` (owner OK given: \"restarts the loop\").",
+      "architecture": "C9",
+      "requirements": [
+        "FR145"
+      ],
+      "traces": "FR145, AC143, FR141, FR142, AC139, AC140",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zy-AC1",
+          "text": "Driver session tests show every session command (diagnose, plan-fix, build, review, check) carries `--plugin-dir` with /Users/ryankenny/Tools/AgenticCodingHarness by default, and the other folder when the start option names one (AC143, FR145 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zy-AC2",
+          "text": "Driver tests with a stubbed claude show a start whose folder lacks `skills/implement/SKILL.md`, or whose check session does not report `harness:implement`, runs no step, ends with the harness-missing stop and sends exactly one plain-words alert; and a build or review step whose folder has gone missing stops the loop the same way before any session starts (AC143, FR145 (2), (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zy-AC3",
+          "text": "Tests show the build and review prompts hold the rule not to follow the implement steps by hand when the skill is unavailable, but to set the milestone BLOCKED saying the harness was not loaded (AC143, FR145 (4)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zy-AC4",
+          "text": "No existing test's assertions changed (git diff of existing test files shows no changed expect lines); no secret appears in any changed file or log; server typecheck and the milestone's focused tests pass with counts recorded; one real `check` run on the Mac reports the skill visible, recorded under evidence (AC143, FR145 (5), FR142).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": []
     },
     "M63zx": {
       "id": "M63zx",
