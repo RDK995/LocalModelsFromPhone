@@ -51356,16 +51356,19 @@
         "FR150"
       ],
       "traces": "FR150, AC148, FR137, FR141",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "3c9cbc2df190cf23f8c9319a18b59751420af4d7 on m63zzd-code-first-fixes",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M63zzd.md",
+        "result": "RECORDED: C9 observed, 6 of 12 files attributed, 1 edge; 2 claim mismatches (C9 Location ops/ vs observed server/scripts/, per D-M63zs-1; untracked server/scripts/e2e-runner-package.test.ts outside the range)"
+      },
       "criteria": [
         {
           "id": "M63zzd-AC1",
           "text": "A test shows the diagnose prompt holds the code-first rule (prefer a deterministic code fix; a prompt-only fix only when no mechanical fix exists, saying why) and asks for fix_kind and why_not_code in diagnosis.json, and no longer holds \"the proposed fix may then be a prompt or rule change\"; and the plan-fix prompt states that a code or both diagnosis is planned as the code change and a prompt one quotes why_not_code (AC148 (a), (c), FR150 (1), (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/scripts/e2e-driver-sessions.test.ts 'M63zzd-AC1' x2 (diagnose prompt holds the code-first rule and fix_kind/why_not_code, not \"the proposed fix may then be a prompt or rule change\"; plan-fix prompt plans code/both as the code change and quotes why_not_code for prompt); phone_update line unchanged (diff context); verifier .harness/evidence/M63zzd-T1-verifier.log"
           ]
@@ -51373,7 +51376,7 @@
         {
           "id": "M63zzd-AC2",
           "text": "A test shows the diagnose step does not finish (\"no result: diagnosis.json is not valid\") when fix_kind is missing, is not one of code/prompt/both/none, disagrees with fix_proposed, or is prompt without a non-empty why_not_code, and finishes with its fix kind when valid (AC148 (b), FR150 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/scripts/e2e-driver.test.ts 'M63zzd-AC2' x10 (6 invalid: fix_kind missing, unknown, none with fix_proposed true, code with fix_proposed false, prompt without why_not_code, prompt with blank why_not_code -> \"no result: diagnosis.json is not valid\"; 4 valid kinds finish with fixKind); fixKind declared on DiagnoseResult (T3); verifiers .harness/evidence/M63zzd-T1-verifier.log, .harness/evidence/M63zzd-T3-verifier.log"
           ]
@@ -51381,7 +51384,7 @@
         {
           "id": "M63zzd-AC3",
           "text": "A driver run (runDriver with a fake claude) whose diagnose session writes a diagnosis.json without fix_kind retries the diagnose step by today's rule and ends as today's step-failed-twice outcome without starting a plan-fix session (AC148 (b), FR150 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/scripts/e2e-driver.test.ts 'M63zzd-AC3' (runDriver, fake claude writes diagnosis.json without fix_kind: 2 diagnose sessions, outcome failed-twice, no 'write and plan the fix' prompt); verifier .harness/evidence/M63zzd-T1-verifier.log"
           ]
@@ -51389,7 +51392,7 @@
         {
           "id": "M63zzd-AC4",
           "text": ".harness/e2e/routine.md (2) and (3) state the code-first rule and the diagnosis.json shape with fix_kind and why_not_code; the existing routine-reading tests (server/scripts/e2e-dry-run.test.ts, server/scripts/e2e-round-log.test.ts) still pass (AC148, FR150 (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/e2e/routine.md (2) step 4 code-first rule and shape with phone_update/fix_kind/why_not_code, step 5 invalid cases with today's retry, (3) step 3 code/both planned as code change, prompt quotes why_not_code (verifier read the diff); e2e-dry-run.test.ts + e2e-round-log.test.ts 10 pass 0 fail, unchanged; verifier .harness/evidence/M63zzd-T2-verifier.log"
           ]
@@ -51397,7 +51400,7 @@
         {
           "id": "M63zzd-AC5",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line, and any changed fixture line only adds fix_kind under the owner's recorded class-level OK; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (e2e-driver-sessions.test.ts, e2e-driver.test.ts, e2e-dry-run.test.ts, e2e-round-log.test.ts) pass with counts recorded (AC148, FR150 (5)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "git diff 3c9cbc2d -- server/scripts/*.test.ts: 0 removed lines containing expect(; e2e-driver-sessions.test.ts additions only; e2e-driver.test.ts changed existing lines are the six diagnosis.json fixtures, each differing only by an added \"fix_kind\":\"code\" (owner class-level OK 2026-11-07) (verifier .harness/evidence/M63zzd-T1-verifier.log); e2e-driver-sessions + e2e-driver 149 pass 0 fail; e2e-driver.test.ts 61 pass 0 fail after T3; e2e-dry-run + e2e-round-log 10 pass 0 fail; bun run typecheck exit 0"
           ]
@@ -51489,7 +51492,25 @@
           "commit": "2d72a254"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "3c9cbc2df190cf23f8c9319a18b59751420af4d7..9eb5c0db",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63zzd-review.log",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "HIGHEST_TASK_MID",
+          "note": "AC1-AC5 PASS. Reviewer re-ran e2e-driver-sessions, e2e-driver, e2e-dry-run, e2e-round-log 159 pass 0 fail, typecheck clean; no existing expect line changed, six fixture lines only add fix_kind (owner class-level OK). No findings."
+        }
+      ],
       "findings": [],
       "validation": [
         {

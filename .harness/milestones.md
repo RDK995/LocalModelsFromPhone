@@ -3035,7 +3035,7 @@ C16
 
 ## M63zzd — The fix loop prefers a code fix over new instructions: the diagnosis must say which kind of fix it proposes and why a prompt-only fix has no code alternative, and the driver checks it
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3048,6 +3048,8 @@ Owns: FR150. Traces to: FR150, AC148, FR137, FR141.
 C9
 
 ### As-Built
+
+.harness/as-built/M63zzd.md — RECORDED: C9 observed, 6 of 12 files attributed, 1 edge; 2 claim mismatches (C9 Location ops/ vs observed server/scripts/, per D-M63zs-1; untracked server/scripts/e2e-runner-package.test.ts outside the range)
 
 ### Acceptance Criteria
 
@@ -3075,6 +3077,8 @@ C9
 - `cd server && bun test scripts/e2e-driver-sessions.test.ts scripts/e2e-driver.test.ts scripts/e2e-dry-run.test.ts scripts/e2e-round-log.test.ts && bun run typecheck` - per task: sessions+driver 149 pass 0 fail (T1), driver 61 pass 0 fail (T3), dry-run+round-log 10 pass 0 fail (T2); typecheck exit 0 (.harness/evidence/M63zzd-T1-verifier.log, .harness/evidence/M63zzd-T2-verifier.log, .harness/evidence/M63zzd-T3-verifier.log).
 
 ### Review
+
+- Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_TASK_MID; diff 3c9cbc2d..9eb5c0db). AC1-AC5 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran e2e-driver-sessions, e2e-driver, e2e-dry-run, e2e-round-log 159 pass 0 fail, typecheck clean (.harness/evidence/M63zzd-review.log); no existing expect line changed, six fixture lines only add fix_kind under the owner's class-level OK.
 
 ### Review Cycles
 
