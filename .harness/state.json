@@ -50117,7 +50117,7 @@
       "architecture": "C9",
       "requirements": [],
       "traces": "AC139, AC140, FR141, FR142, FR137, FR134",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "d5dcac3428bf729db906f3211eb155d33fdbdb8c on m63zt-driver-rerun",
@@ -50134,14 +50134,22 @@
         },
         {
           "id": "M63zt-AC2",
-          "status": "PENDING",
-          "evidence": [],
+          "status": "PASS",
+          "evidence": [
+            ".harness/evidence/M63zt/rerun/start.md",
+            ".harness/evidence/M63zt-T4-verifier.log",
+            ".harness/evidence/e2e/driver/commands.log"
+          ],
           "text": "The driver is started once with the documented command, with no owner OK asked; its log shows it running in the background and its first step (M63zr's implementation) started (AC139, FR141 (7))."
         },
         {
           "id": "M63zt-AC3",
-          "status": "PENDING",
-          "evidence": [],
+          "status": "PASS",
+          "evidence": [
+            ".harness/evidence/M63zt/rerun/precheck.md",
+            ".harness/evidence/M63zt/rerun/start.md",
+            ".harness/evidence/M63zt-T4-verifier.log"
+          ],
           "text": "The real server was not restarted (pid and start time unchanged at the check), nothing was pushed, and main is unchanged (AC139, FR141 (2))."
         }
       ],
@@ -50178,17 +50186,38 @@
             "reason_code": "NOT_LOW_RISK",
             "detail": "starts a real unattended background process whose sessions run without permission prompts; a second start, wrong options or a touched real server are expensive and hard to undo"
           },
-          "attempts": []
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS: status running pid 40471 build M63zr since 13:47:05.245Z; ppid 1; caffeinate -w 40471 pid 40474; build session pid 40476 alive at 13:48:52Z; real server pid 54255 lstart unchanged; main/origin/main/refs unchanged; commands.log 0 push 0 7789; caveats: 2-minute look not met (48 s / 80-107 s), pre-start state worker-recorded only; .harness/evidence/M63zt-T4-verifier.log",
+              "accepted": true
+            }
+          ]
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "read-only re-checks (see milestones.md M63zt Validation)",
+          "artifacts": [
+            ".harness/evidence/M63zt/rerun/precheck.md",
+            ".harness/evidence/M63zt/rerun/start.md",
+            ".harness/evidence/M63zt-T3-verifier.log",
+            ".harness/evidence/M63zt-T4-verifier.log"
+          ],
+          "result": "PASS (verifier)"
+        }
+      ],
       "follow_ups": [
         "Headless sessions started by the driver cannot sign in ('Not logged in · Please run /login'): e2e-driver-sessions.ts passes only GIT_TERMINAL_PROMPT, PATH, HOME. A fix to the session environment (M63zs's code) needs its own milestone; then a fresh start of the driver (M63zt-AC2 again).",
         "2026-11-07: owner option 1 planned as FR142/AC140 -> M63zu (sign-in) and M63zv (problem/fix updates); M63zt set back to TODO for its re-run after them.",
         "Observed at the T3 pre-check: the real server has 1 feature in state 'running'; realServerBusy in server/scripts/e2e-runner.ts counts only 'asking'/'planning' as busy, so the runner's wait-for-idle step would treat it as idle. Not in M63zt's scope; check before the driver's run step.",
-        "Task packets' `pgrep -fl e2e-driver` checks also match leftover zsh tool-wrapper shells whose command text mentions the script; use `pgrep -fl 'e2e-driver.ts run'` in future packets."
+        "Task packets' `pgrep -fl e2e-driver` checks also match leftover zsh tool-wrapper shells whose command text mentions the script; use `pgrep -fl 'e2e-driver.ts run'` in future packets.",
+        "The packet's 2-minute second look on the build session was not achievable (hook refuses foreground sleep); looks at 48 s and 80-107 s showed it alive. A later look at status/ps -p 40476 or the driver's round log settles whether the headless session signed in and worked."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
