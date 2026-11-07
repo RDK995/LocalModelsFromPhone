@@ -51708,10 +51708,10 @@
         "FR152"
       ],
       "traces": "FR152, AC150, FR151, FR149, FR146",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "90d74eb2bc8a6d0b487ff30555b9731343d5af4e on m63zzf-skeleton-repairs",
       "as_built": null,
       "criteria": [
         {
@@ -51739,7 +51739,32 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "title": "Archive M63zza detail (milestones.md over 400 lines)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move verified by byte comparison"
+          },
+          "attempts": [],
+          "status": "IN_PROGRESS"
+        },
+        {
+          "id": "T1",
+          "title": "Pure TypeScript step-file skeleton corrector (outlineRepairs.ts), FR152 (1)-(3) pure half",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "pure text correction of TS step files with unit-test oracle"
+          },
+          "attempts": [],
+          "status": "IN_PROGRESS"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
