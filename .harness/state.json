@@ -50125,7 +50125,7 @@
       "criteria": [
         {
           "id": "M63zt-AC1",
-          "status": "MET",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zt/rerun/precheck.md",
             ".harness/evidence/M63zt-T3-verifier.log"
