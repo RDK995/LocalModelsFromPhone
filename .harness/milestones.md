@@ -2773,7 +2773,7 @@ Cycle 1: PASS (tier Top, model opus, reason HIGHEST_TASK_TOP — T3 diagnosis ro
 
 ## M63zs — One command starts a background driver on the Mac that runs the fix loop's steps itself, each judgement step in a fresh Claude session, stops at every agreed stop or a step failing twice, alerts the owner's phone, and is proven by a practice run with fake steps
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -2849,6 +2849,26 @@ Recommended decision:
 Owner, at the Mac: check Messages > Settings > iMessage is signed in; then create ~/.config/harness-e2e/alert.json (mode 600, outside the repo) with {"to": "<phone number or Apple ID email>"}. The next phase reruns T1 reading the address from that file at send time, sends the one test text, then T4, T5, T6.
 
 Unblocked again 2026-11-07 (owner): chose option 2, "allowed contacts" — the Contacts access pop-up is allowed; no alert.json address file was made. Next phase reruns T1 reading the owner's address from their contact card, then T4, T5, T6.
+
+Phase 3 (implementation, 2026-11-07) BLOCKED a third time on T1:
+- T1 — phone alert sender   Mid attempt 3 rerun, BLOCKED. Contacts answers `get name`, but every card-data request (`count of phones of my card`, `count of emails of my card` at 25 s and 40 s, `count of people` at 30 s) times out -1712. Orchestrator re-ran `count of phones of my card` (20 s): -1712, exit 1. No address read, nothing guessed, nothing sent, no code built. Record: .harness/e2e/driver-alert.md. T4, T5, T6 not started (T4 needs the sender).
+
+Problem:
+The sender still cannot get the owner's own address. Contacts answers simple requests, but every request for card data times out, so the access the owner allowed does not reach the process the harness runs in (or a further dialog is waiting). Messages itself is ready: the SMS account is connected and only lacks a destination.
+
+Requirement/milestone affected:
+FR141 (4), AC139; M63zs-AC4; T1, and T4/T5 which use the sender.
+
+Attempts made:
+1. Phase 1: Messages request timed out (-1712), the permission dialog. Owner granted it.
+2. Phase 2: Messages answers; no active iMessage account, 0 chats, empty self handle; Contacts query -1712.
+3. Phase 3 (after "allowed contacts"): Contacts `get name` answers; card-data queries -1712 at 20-40 s, four times (worker) plus once (orchestrator).
+
+Remaining issue:
+The sender needs the owner's own address (phone number or Apple ID email) from somewhere a background process can read.
+
+Recommended decision:
+Quickest: owner creates ~/.config/harness-e2e/alert.json (mode 600, outside the repo) containing {"to": "<own mobile number>"}; the sender reads it first and sends over the connected SMS account. Alternative: owner checks System Settings > Privacy & Security > Contacts (and Automation > Contacts) that the terminal / Claude app running the harness is switched on. Next phase reruns T1, then T4, T5, T6.
 
 ### Validation
 

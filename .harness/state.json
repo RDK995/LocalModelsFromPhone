@@ -48981,7 +48981,7 @@
         "FR141"
       ],
       "traces": "FR141, AC139, FR137, FR134, FR136, FR138",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "6ae38778412eca57077d708977a80c8ca1fcdf53 on m63zs-loop-driver",
@@ -49044,6 +49044,14 @@
               "model": "sonnet",
               "result": "BLOCKED",
               "verifier": "no verifier: worker built nothing. Rerun 2026-11-07 after the owner granted Messages control: AppleEvents now answer (no -1712), but Messages has 0 chats, the self participants have an empty handle, and com.apple.imservice.ids.iMessage.plist ActiveAccounts/OnlineAccounts are empty (orchestrator re-checked both); asking Contacts for the my-card address timed out -1712 (a second, unanswered Automation dialog). No address to send to; nothing guessed, nothing sent. Record: .harness/e2e/driver-alert.md"
+            },
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "BLOCKED",
+              "verifier": "no verifier: worker built nothing. Rerun 2026-11-07 after the owner said 'allowed contacts': Contacts answers 'get name' but every data query (count of phones/emails of my card, count of people) times out -1712 at 25-40 s; orchestrator re-ran 'count of phones of my card' (20 s): -1712, exit 1. No address read, nothing sent. Record: .harness/e2e/driver-alert.md",
+              "accepted": false
             }
           ]
         },
@@ -49187,14 +49195,15 @@
         "2026-11-07 implementation phase 1: size 5 ACs, shape OK (practice run through the driver command), no new complexity signal; M63zp archived (state file over 400 lines). Alert channel and claude CLI flags settled in T1/T3 packets."
       ],
       "blocked": {
-        "problem": "Messages on the Mac now accepts the harness's requests, but it has no iMessage address for the owner to send to: no active iMessage account, no conversations, and the owner's own entry has an empty address. Contacts (the other place to find it) is waiting on its own permission dialog.",
+        "problem": "The sender still cannot get the owner's own address. Contacts now answers simple requests but every request for card data times out (-1712), so the permission the owner allowed does not reach the process the harness runs in, or a further dialog is waiting. Messages itself works (SMS account connected); it only lacks a destination.",
         "affected": "M63zs-AC4 (one real alert) and FR141 (4); T1 (alert sender), and T4/T5 which use it.",
         "attempts": [
           "T1 Mid attempt 3 (phase 1): CLI has no phone-notification path; osascript to Messages timed out -1712 (permission dialog); mail has no relay.",
-          "T1 Mid attempt 3 rerun (phase 2, after the owner granted Messages control): Messages answers; 4 accounts (1 SMS enabled/connected, 2 enabled/connected, service type query -10000; 3-4 disabled, one PlaceholderAccount); chats 0; self participant handle empty; iMessage ActiveAccounts and OnlineAccounts empty; Contacts my-card query -1712. Orchestrator re-checked counts and the plist."
+          "T1 Mid attempt 3 rerun (phase 2, after the owner granted Messages control): Messages answers; 4 accounts (1 SMS enabled/connected, 2 enabled/connected, service type query -10000; 3-4 disabled, one PlaceholderAccount); chats 0; self participant handle empty; iMessage ActiveAccounts and OnlineAccounts empty; Contacts my-card query -1712. Orchestrator re-checked counts and the plist.",
+          "T1 Mid attempt 3 rerun (phase 3, after the owner allowed Contacts): Contacts 'get name' answers; 'count of phones of my card', 'count of emails of my card' (25 s, 40 s) and 'count of people' (30 s) time out -1712. Orchestrator re-ran the phones count: -1712, exit 1."
         ],
-        "remaining": "The sender needs the owner's own iMessage address (phone number or Apple ID email), or Messages signed in to iMessage so the address can be found.",
-        "recommended": "Owner, at the Mac: open Messages > Settings > iMessage and make sure it is signed in; then create ~/.config/harness-e2e/alert.json (mode 600, outside the repo) containing {\"to\": \"<your phone number or Apple ID email>\"}. Next phase reruns T1 reading the address from that file, sends the one test text, then T4, T5, T6."
+        "remaining": "The sender needs the owner's own address (phone number or Apple ID email) from somewhere the background process can read.",
+        "recommended": "Quickest: owner creates ~/.config/harness-e2e/alert.json (mode 600, outside the repo) containing {\"to\": \"<own mobile number>\"}; the sender reads it first. Alternative: owner checks System Settings > Privacy & Security > Contacts (and Automation > Contacts) that the terminal/Claude app running the harness is switched on. Next phase reruns T1 (send over the connected SMS account), then T4, T5, T6."
       }
     },
     "M63zt": {

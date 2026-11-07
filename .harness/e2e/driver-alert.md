@@ -1,6 +1,6 @@
 # Driver phone alert: channel probe (M63zs-T1, FR141 (4), AC139)
 
-Status: BLOCKED (second time). No channel was confirmed able to send from a background process. Probes run 2026-11-07 on this Mac. No alert was sent, no code was built.
+Status: BLOCKED (third time; phase 3 below). No channel was confirmed able to send from a background process. Probes run 2026-11-07 on this Mac. No alert was sent, no code was built.
 
 ## 1. Claude's own phone notification
 Tried: `~/.local/bin/claude --help`, `claude agents --help`, `claude remote-control --help` (CLI 2.1.319).
@@ -17,6 +17,9 @@ Attempt 2 (after the owner granted Messages control, 2026-11-07), every call wra
 - Contacts "my card" (another place to find a handle): `tell application "Contacts" to get count of (emails of my card)` timed out (-1712), a second Automation dialog nobody can answer from here.
 Reading: the Automation permission now works, but Messages exposes no usable handle for the owner (self participants have an empty handle, no chats exist, no iMessage account is active). Only an SMS account (needs a paired iPhone relay) is connected. Without an address there is nothing to send to, and guessing one is not allowed.
 Decision: NOT WORKING. Nothing was sent.
+
+Attempt 3 (phase 3, 2026-11-07, after the owner said Contacts was allowed): `tell application "Contacts" to get name` answers ("Contacts"), but every data query still times out with `AppleEvent timed out (-1712)` under `with timeout of 25/30/40 seconds`: `count of phones of my card` + `count of emails of my card` (twice), and `count of people`. Contacts is running (pid present). So the owner's card address cannot be read from a background shell; the permission is still pending or not applying to this process chain. Nothing sent, no code built.
+Decision: BLOCKED. Needed: at the Mac, check System Settings > Privacy & Security > Contacts (and Automation) and make sure the app that launches these sessions (terminal / Claude) is switched on, or just create `~/.config/harness-e2e/alert.json` (`{"to": "..."}`, mode 600, outside the repo).
 
 ## 3. Other channels with no new account and no phone app
 `mail`, `sendmail`, `msmtp`: `mail` and `sendmail` exist (macOS built-ins), but no relay is configured (`postconf -n` shows no relayhost), the owner's address is not known to the machine, and local mail would not reach a phone. `msmtp` is not installed. Not viable.
