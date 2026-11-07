@@ -2880,6 +2880,8 @@ Phase 4 (implementation, 2026-11-07), T1 code verified, delivery awaiting the ow
 - Send 2, detached, 2026-11-07T10:33:04Z: exit 0, "alert: sent via messages". Delivery: awaiting owner confirmation. Pre-send re-check still showed no Apple ID signed in to Messages on the Mac. No further sends.
 - Record: .harness/e2e/driver-alert.md, .harness/evidence/e2e/driver/alert-test-send.md. T4, T5, T6 not started (held until the sender is shown to reach the phone).
 
+Owner decision 2026-11-07, alert channel changed from Messages to ntfy: both test texts (10:29Z, 10:33Z) showed "Not Delivered" on the Mac and the owner's own manual retry failed the same way; Messages on the Mac cannot sign in to an Apple Account ("An unknown error has occurred", also after a password reset and with Tailscale off). Offered: keep fixing Apple sign-in, a free phone notification app (ntfy, no account), or email. Owner: "switch to the notification app". This knowingly lifts the planning-time exclusion of a phone app for the alert channel. Setup: the ntfy server and an unguessable topic are stored only in ~/.config/harness-e2e/alert.json (fields ntfy_server, ntfy_topic; mode 600, outside the repository); the owner installs the ntfy iPhone app and subscribes to that topic. The topic is a secret: never write it into the repository, logs or evidence.
+
 ### Validation
 
 ### Review
