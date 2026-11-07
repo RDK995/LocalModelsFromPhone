@@ -2886,7 +2886,7 @@ Cycle 3 (final): PASS — fresh reviewer, tier Mid/sonnet (HIGHEST_TASK_MID: cor
 
 ## M63zt — The driver is started for real on the Mac, and its first job, building the waiting slash fix (M63zr), is under way with no one at the keyboard
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -2932,6 +2932,7 @@ Phase 1 (implementation), in progress. Tasks planned: T1 read-only pre-check (Ch
 ### Follow-ups
 
 - Planned 2026-11-07 with M63zs. After this, the driver carries the loop; M64 still waits for FR138's end condition and the owner's OK.
+- Headless sessions started by the driver cannot sign in (see Evidence, T2). A driver fix (session environment, M63zs code) needs its own milestone, then a fresh driver start for AC2.
 
 ## M63zr — A TypeScript step expression that copies a slash from the feature line is caught by the early step-matching check, which tells the model a slash means "or" and how to write it instead
 

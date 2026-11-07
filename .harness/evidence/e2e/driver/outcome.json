@@ -1,0 +1,7 @@
+{
+  "kind": "failed-twice",
+  "reason": "build did not finish twice in a row: build session exited with status 1",
+  "alertText": "One step failed to finish twice in a row (building the fix). I stopped rather than try a third time. Last note: build session exited with status 1. Do you want me to try again?",
+  "round": 2,
+  "streak": 0
+}

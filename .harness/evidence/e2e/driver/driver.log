@@ -1,0 +1,7 @@
+2026-11-07T12:15:51.878Z caffeinate pid 20182
+2026-11-07T12:15:52.693Z step build attempt 1: not finished: build session exited with status 1
+2026-11-07T12:15:52.693Z build attempt 1 did not finish: build session exited with status 1
+2026-11-07T12:15:53.589Z step build attempt 2: not finished: build session exited with status 1
+2026-11-07T12:15:53.589Z build attempt 2 did not finish: build session exited with status 1
+2026-11-07T12:15:53.883Z alert sent via ntfy: HTTP 200, id jNKfTuAOJqJm
+2026-11-07T12:15:53.889Z loop ended: failed-twice: build did not finish twice in a row: build session exited with status 1

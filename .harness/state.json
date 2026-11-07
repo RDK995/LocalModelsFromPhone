@@ -49656,7 +49656,7 @@
       "architecture": "C9",
       "requirements": [],
       "traces": "AC139, FR141, FR137, FR134",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "9d3007c230aa19e7ede93b2c70e97e0736126a47 on m63zt-driver-start",
@@ -49665,19 +49665,25 @@
         {
           "id": "M63zt-AC1",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            ".harness/evidence/M63zt/precheck.md (2026-11-07T12:13:46Z); verifier re-run .harness/evidence/M63zt-T1-verifier.log"
+          ],
           "text": "A read-only pre-check records no runner running, the test server's status, and the real server's pid and start time (GET only) before the start (AC139, FR134)."
         },
         {
           "id": "M63zt-AC2",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "NOT MET: driver started once (pid 20179, 'driver started: pid 20179', 12:15:51Z, no owner OK asked) but both build sessions exited status 1 'Not logged in' within 2 s and the driver stopped itself (failed-twice); .harness/evidence/M63zt/start.md, .harness/evidence/e2e/driver/"
+          ],
           "text": "The driver is started once with the documented command, with no owner OK asked; its log shows it running in the background and its first step (M63zr's implementation) started (AC139, FR141 (7))."
         },
         {
           "id": "M63zt-AC3",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "post-check clean, not reviewed: real server pid 54255 lstart Thu 5 Nov 22:13:12 2026 unchanged, main 04bb92b7 and origin/main 5f1657d5 and all remote refs unchanged, commands.log 0 'push' and 0 '7789'; .harness/evidence/M63zt/start.md"
+          ],
           "text": "The real server was not restarted (pid and start time unchanged at the check), nothing was pushed, and main is unchanged (AC139, FR141 (2))."
         }
       ],
@@ -49713,13 +49719,24 @@
             "reason_code": "NOT_LOW_RISK",
             "detail": "starts a real unattended background process whose sessions run without permission prompts; a second start, wrong options or a touched real server are expensive and hard to undo"
           },
-          "attempts": []
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "FAIL",
+              "verifier": "no verifier dispatched: worker reported FAIL; orchestrator confirmed from the repository: outcome.json kind failed-twice ('build did not finish twice in a row: build session exited with status 1'); driver.log build attempts 1 and 2 not finished at 12:15:52.693Z and 12:15:53.589Z, ntfy alert HTTP 200 id jNKfTuAOJqJm, loop ended 12:15:53.889Z; steps/0002-build.log and 0004-build.log result 'Not logged in \u00b7 Please run /login'; pgrep e2e-driver empty. Cause (observation, not changed): e2e-driver-sessions.ts lines 262-263 pass only GIT_TERMINAL_PROMPT, PATH and HOME to sessions, and a headless claude cannot sign in with that environment (the M63zs follow-up). Not a capability failure; ladder not climbed; owner (via coordinator 2026-11-07): do not restart the driver or retry the step. Record .harness/evidence/M63zt/start.md",
+              "accepted": false
+            }
+          ]
         }
       ],
       "reviews": [],
       "findings": [],
       "validation": [],
-      "follow_ups": [],
+      "follow_ups": [
+        "Headless sessions started by the driver cannot sign in ('Not logged in \u00b7 Please run /login'): e2e-driver-sessions.ts passes only GIT_TERMINAL_PROMPT, PATH, HOME. A fix to the session environment (M63zs's code) needs its own milestone; then a fresh start of the driver (M63zt-AC2 again)."
+      ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
       ],
