@@ -1,0 +1,119 @@
+=== VERIFIER LOG M63zzg-T1b ===
+commit: 57f93f6216c556e1f44b5ed2d734e4f38240620b
+date: 2026-11-07T23:56:15Z
+=== RUN 1: test + typecheck ===
+command: cd server && bun test scripts/e2e-run-table.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 5 pass
+ 0 fail
+ 48 expect() calls
+Ran 5 tests across 1 file. [17.00ms]
+$ tsc --noEmit
+EXIT STATUS: 0
+
+=== MUTANTS (scratch copies in /tmp/t1b-mut; repo file untouched) ===
+driver_only mutant: names = readdirSync(evidenceDir).filter((n) => n !== "driver").sort();
+newline mutant: .replace(/?
+|/g, " ") removed from cell()
+pipe mutant: .replace(/\|/g, "\|") removed from cell()
+
+=== MUTANT driver_only: bun test in scratch dir ===
+bun test v1.4.0 (1381054db)
+
+e2e-run-table.test.ts:
+ 99 |     writeFileSync(log, `# Round log\n\n${entry(1, 0, R2, "-")}`);
+100 |     const out = buildRunTable(ev, log);
+101 |     const rows = out.split("\n").filter((l) => l.startsWith("| 2026"));
+102 |     expect(rows.length).toBe(2);
+103 |     expect(out).not.toContain("driver");
+104 |     for (const d of ["dry-run", "practice", "stdout"]) expect(out).not.toContain(d);
+                                                                             ^
+error: expect(received).not.toContain(expected)
+
+Expected to not contain: "dry-run"
+Received: "# Run table: automatic end-to-end fix loop (FR153)\n\n- Runs: 6\n- Passes: 3\n- Fails: 1\n- Most common stop stage: project (1)\n\n| Run id (start, UTC) | Feature | Round | Code commit | Fix tested | Fix planned | Result | Stage reached | Where it stopped | Failure reason | Job tries (sd/fc/mc/rg) | fix_kind |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 2026-11-07T10-00-00-000Z-aaa111 (2026-11-07 10:00:00Z) |  |  |  |  |  |  |  |  |  |  |  |\n| 2026-11-07T11-00-00-000Z-bbb222 (2026-11-07 11:00:00Z) | e2e-front-end-screen | 0 | bbbbbbbb |  |  | FAIL | project | at job j1 | line one \\| line two |  |  |\n| dry-run () | e2e-front-end-screen |  | cccccccc |  |  | PASS | project | at job j1 |  |  |  |\n| practice () | e2e-front-end-screen |  | cccccccc |  |  | PASS | project | at job j1 |  |  |  |\n| stdout () | e2e-front-end-screen |  | cccccccc |  |  | PASS | project | at job j1 |  |  |  |\n| stray.txt () |  |  |  |  |  |  |  |  |  |  |  |\n"
+
+      at <anonymous> (/private/tmp/t1b-mut/driver_only/e2e-run-table.test.ts:104:72)
+(fail) run table > M63zzg-AC2: missing or malformed files give empty cells, non-run folders are skipped, and cells stay on one line [2.51ms]
+
+ 4 pass
+ 1 fail
+ 38 expect() calls
+Ran 5 tests across 1 file. [26.00ms]
+EXIT STATUS: 1
+=== MUTANT newline: bun test in scratch dir ===
+bun test v1.4.0 (1381054db)
+
+e2e-run-table.test.ts:
+124 |     writeFileSync(log, `# Round log\n\n${entry(1, 0, R1, "M7")}`);
+125 |     const out = buildRunTable(ev, log);
+126 |     const lines = out.split("\n");
+127 |     const rows = lines.filter((l) => l.includes(R1));
+128 |     expect(rows.length).toBe(1);
+129 |     expect(rows[0].startsWith("| ") && rows[0].endsWith(" |")).toBe(true);
+                                                                     ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/private/tmp/t1b-mut/newline/e2e-run-table.test.ts:129:64)
+(fail) run table > M63zzg-AC2: a line break or pipe in a value keeps the run on exactly one table line [0.98ms]
+
+ 4 pass
+ 1 fail
+ 42 expect() calls
+Ran 5 tests across 1 file. [17.00ms]
+EXIT STATUS: 1
+=== MUTANT pipe: bun test in scratch dir ===
+bun test v1.4.0 (1381054db)
+
+e2e-run-table.test.ts:
+107 |     expect(lines.slice(divider + 1).filter((l) => l !== "").every((l) => l.startsWith("| 2026-"))).toBe(true);
+108 |     expect(rows[0].split(" | ").slice(1).every((c) => c.replace(/ \|$/, "") === "")).toBe(true);
+109 |     const header = out.split("\n").find((l) => l.startsWith("| Run id"))!;
+110 |     const width = cellsOf(header).length;
+111 |     expect(width).toBe(12);
+112 |     for (const r of rows) expect(cellsOf(r).length).toBe(width);
+                                                          ^
+error: expect(received).toBe(expected)
+
+Expected: 12
+Received: 13
+
+      at <anonymous> (/private/tmp/t1b-mut/pipe/e2e-run-table.test.ts:112:53)
+(fail) run table > M63zzg-AC2: missing or malformed files give empty cells, non-run folders are skipped, and cells stay on one line [2.36ms]
+129 |     expect(rows[0].startsWith("| ") && rows[0].endsWith(" |")).toBe(true);
+130 |     // the halves of each broken value never start a line of their own
+131 |     expect(lines.some((l) => l.startsWith("end") || l.startsWith("and") || l.startsWith("more"))).toBe(false);
+132 |     expect(lines.filter((l) => l.startsWith("|")).length).toBe(3); // header, divider, one run
+133 |     const c = cellsOf(rows[0]);
+134 |     expect(c.length).toBe(12);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 12
+Received: 14
+
+      at <anonymous> (/private/tmp/t1b-mut/pipe/e2e-run-table.test.ts:134:22)
+(fail) run table > M63zzg-AC2: a line break or pipe in a value keeps the run on exactly one table line [0.91ms]
+
+ 3 pass
+ 2 fail
+ 42 expect() calls
+Ran 5 tests across 1 file. [16.00ms]
+EXIT STATUS: 1
+=== repo impl checksum ===
+cd537956b6f5d773bb9226cb943a1b79d15641ad1838547873bec17cb793e29a  server/scripts/e2e-run-table.ts
+=== git status (non-.harness, uncommitted) ===
+?? server/scripts/e2e-run-table.test.ts
+?? server/scripts/e2e-run-table.ts
+ M server/scripts/e2e-driver.test.ts
+ M server/scripts/e2e-driver.ts
+?? "reports/M51 series audit.md"
+?? "reports/Model roles and upgrade options.md"
+?? "research_notes/Model roles and upgrade options/"
+?? server/scripts/e2e-run-table.test.ts
+?? server/scripts/e2e-run-table.ts
+?? server/scripts/e2e-runner-package.test.ts

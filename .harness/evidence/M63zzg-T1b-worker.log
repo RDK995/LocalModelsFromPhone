@@ -1,0 +1,12 @@
+# M63zzg-T1b worker validation
+# commit: 57f93f6216c556e1f44b5ed2d734e4f38240620b
+$ cd server && bun test scripts/e2e-run-table.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 5 pass
+ 0 fail
+ 48 expect() calls
+Ran 5 tests across 1 file. [19.00ms]
+test-exit=0
+$ tsc --noEmit
+typecheck-exit=0
