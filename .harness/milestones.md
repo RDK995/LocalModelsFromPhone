@@ -2933,6 +2933,7 @@ Phase 1 (implementation), in progress. Tasks planned: T1 read-only pre-check (Ch
 
 - Planned 2026-11-07 with M63zs. After this, the driver carries the loop; M64 still waits for FR138's end condition and the owner's OK.
 - Headless sessions started by the driver cannot sign in (see Evidence, T2). A driver fix (session environment, M63zs code) needs its own milestone, then a fresh driver start for AC2.
+- Owner decision 2026-11-07 (in chat, on the escalation's plain-words options): **option 1**: plan a small driver fix so headless sessions can find the owner's existing Claude login, with no password, key or token written to any file, tested; then start the driver again. Not yet planned: this needs a requirements/milestone round (roast-requirements) in a fresh session, which adds the fix milestone ahead of a re-run of M63zt.
 
 ## M63zr — A TypeScript step expression that copies a slash from the feature line is caught by the early step-matching check, which tells the model a slash means "or" and how to write it instead
 
