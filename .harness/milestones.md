@@ -2872,6 +2872,14 @@ Quickest: owner creates ~/.config/harness-e2e/alert.json (mode 600, outside the 
 
 Unblocked a third time 2026-11-07 (owner): chose option 1 — created ~/.config/harness-e2e/alert.json (mode 600, one "to" field, the owner's mobile number) outside the repository. Next phase reruns T1 reading the address from that file (no Contacts lookup), then T4, T5, T6.
 
+Phase 4 (implementation, 2026-11-07), T1 code verified, delivery awaiting the owner:
+- T1 — phone alert sender (server/scripts/e2e-alert.ts, e2e-alert.test.ts; address read at send time from ~/.config/harness-e2e/alert.json and passed to osascript as argv; Contacts path dropped)   Mid attempt 3 rerun, worker PASS; verifier 11 pass exit 0, strict tsc exit 0, owner's alert address in no changed file (boolean check, re-run by orchestrator: false for all) (.harness/evidence/M63zs-T1-worker.log, M63zs-T1-verifier.log). Code committed; T1 NOT accepted for M63zs-AC4 until the owner confirms receipt.
+- Send 1, detached, 2026-11-07T10:29:08Z: exit 0, "alert: sent via messages" (SMS account). Owner: "Nothing received."
+- Diagnosis (worker, read-only): send went through account 1 (SMS); its chat's service is "any"; no Apple ID signed in to Messages on this Mac (iMessage ActiveAccounts/OnlineAccounts empty; iMessage account disabled/disconnected); address is in correct international form; chat.db unreadable. No code defect.
+- Owner: "Forwarding was off, turned it on now" (iPhone Text Message Forwarding to this Mac).
+- Send 2, detached, 2026-11-07T10:33:04Z: exit 0, "alert: sent via messages". Delivery: awaiting owner confirmation. Pre-send re-check still showed no Apple ID signed in to Messages on the Mac. No further sends.
+- Record: .harness/e2e/driver-alert.md, .harness/evidence/e2e/driver/alert-test-send.md. T4, T5, T6 not started (held until the sender is shown to reach the phone).
+
 ### Validation
 
 ### Review
