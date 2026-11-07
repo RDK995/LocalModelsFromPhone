@@ -2773,7 +2773,7 @@ Cycle 1: PASS (tier Top, model opus, reason HIGHEST_TASK_TOP — T3 diagnosis ro
 
 ## M63zs — One command starts a background driver on the Mac that runs the fix loop's steps itself, each judgement step in a fresh Claude session, stops at every agreed stop or a step failing twice, alerts the owner's phone, and is proven by a practice run with fake steps
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -2802,7 +2802,30 @@ C9
 
 ### Evidence
 
-Phase 1 (implementation). Tasks routed: T1 alert sender Mid (NOT_EASILY_VERIFIED); T2 driver core Mid (ORDINARY_IMPLEMENTATION); T3 session launcher Top (SECURITY); T4 driver command Mid (NOT_EASILY_VERIFIED); T5 practice run, T6 routine rewrite to follow.
+Phase 1 (implementation). Accepted and committed:
+- T2 — loop driver core (server/scripts/e2e-driver-core.ts)   Mid attempt 3, PASS (ORDINARY_IMPLEMENTATION); verifier 20 pass exit 0 (.harness/evidence/M63zs-T2-verifier.log); commit f6579a5b
+- T2b — alert texts under 400 characters   Cheap attempt 1, PASS; verifier 21 pass exit 0 (.harness/evidence/M63zs-T2b-verifier.log); commit 7e4dbed0
+- T3 — headless session launcher (server/scripts/e2e-driver-sessions.ts; flags from claude 2.1.319 --help: -p, --output-format json, --permission-mode bypassPermissions, --permission-prompts none, deny rules in --disallowedTools and --settings, --name)   Top attempt 4 (SECURITY), verifier FAIL on one gap (build/review prompt did not state its input/output) → correction T3b Cheap attempt 1, PASS; verifier 58 pass exit 0, strict tsc exit 0, fixture byte-identical to live --help (.harness/evidence/M63zs-T3-verifier.log, M63zs-T3b-verifier.log); committed together
+Blocked:
+- T1 — phone alert sender   Mid attempt 3, BLOCKED: no channel can send from the background yet (probe record .harness/e2e/driver-alert.md). Not a capability failure; ladder not climbed.
+Not started (packets on disk): T4 driver command, T5 practice run, T6 routine rewrite.
+
+Problem:
+The driver has no way yet to put a message on the owner's phone from the background. Claude's CLI (2.1.319) has no phone-notification command. Sending an iMessage through the Messages app with osascript hangs for 120 s and fails with "AppleEvent timed out (-1712)", twice; this is almost certainly macOS's "wants to control Messages" permission dialog waiting for a click nobody can give from here. Mail has no relay. No other channel exists without a new account or a phone app.
+
+Requirement/milestone affected:
+FR141 (4), AC139; M63zs-AC4 (one real alert), and T1/T4/T5 which use the sender. FR141 says: if no alert can be sent from the background, the build stops and the owner is told.
+
+Attempts made:
+1. T1 (Mid, sonnet): `claude --help`, `claude agents --help`, `claude remote-control --help` — no notification path.
+2. T1: `osascript -e 'tell application "Messages" to get {id, service type, enabled} of every account'` — exit 1 after 120 s, -1712; second probe hung the same way and was killed; `ls ~/Library/Messages` "Operation not permitted".
+3. T1: `mail`/`sendmail` present, no relayhost (`postconf -n`), owner address unknown; `msmtp` absent.
+
+Remaining issue:
+The Messages permission (and that Messages is signed in to iMessage) can only be given by the owner at the Mac. A permission dialog may already be showing on the Mac's screen.
+
+Recommended decision:
+Owner allows the harness's app (Terminal / Claude) to control Messages — click Allow on the dialog if it is showing, or turn it on in System Settings > Privacy & Security > Automation — and confirms Messages is signed in. Then the next implementation phase reruns T1 (sender, one real send from a detached process), T4, T5 and T6. Alternative: the owner names another channel (would need a new account or phone app, which FR141 planning ruled out).
 
 ### Validation
 
@@ -2815,6 +2838,10 @@ Phase 1 (implementation). Tasks routed: T1 alert sender Mid (NOT_EASILY_VERIFIED
 ### Follow-ups
 
 - Planned 2026-11-07 from FR141/AC139 (owner-agreed). Ordered before M63zr: the ids are out of order because existing milestones are never renumbered; the order is M63zs, M63zt, then M63zr (built by the driver), then Run 4 and later rounds by the driver, then M64.
+- server/tsconfig.json includes only src/**, so `bun run typecheck` does not check server/scripts/; the new driver files are typechecked with an explicit strict tsc over the files (record that command in Validation).
+- e2e-driver-sessions.ts passes only PATH, HOME and GIT_TERMINAL_PROMPT to sessions; whether a headless claude can sign in with only those is unconfirmed (confirm at M63zt's first real step, or widen the env in T4).
+- T3 test gaps the verifier named: plan-fix prompt does not say 'and nothing else' for its inputs; diagnose 'commit only those two files' is stated but untested; while/until and tokens rules checked by word presence only.
+- Cosmetic: a clipped reason in an alert ends '....' (clip dots plus sentence period).
 
 ## M63zt — The driver is started for real on the Mac, and its first job, building the waiting slash fix (M63zr), is under way with no one at the keyboard
 

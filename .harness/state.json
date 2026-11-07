@@ -48981,7 +48981,7 @@
         "FR141"
       ],
       "traces": "FR141, AC139, FR137, FR134, FR136, FR138",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "6ae38778412eca57077d708977a80c8ca1fcdf53 on m63zs-loop-driver",
@@ -49029,7 +49029,16 @@
             "reason_code": "NOT_EASILY_VERIFIED",
             "detail": "which channel reaches the phone from a background process must be probed; the send result is the only oracle"
           },
-          "attempts": []
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "BLOCKED",
+              "verifier": "no verifier: worker built nothing; probe record .harness/e2e/driver-alert.md (Claude CLI has no phone-notification path; osascript to Messages timed out -1712, almost certainly an unanswered Automation permission dialog; mail/sendmail have no relay). Not a capability failure: needs owner action, ladder not climbed.",
+              "accepted": false
+            }
+          ]
         },
         {
           "id": "M63zs-T2",
@@ -49041,7 +49050,37 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "pure state machine over injected steps, unit-testable with fakes"
           },
-          "attempts": []
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "20 pass exit 0 (.harness/evidence/M63zs-T2-verifier.log); probe found alert texts could exceed 400 chars -> correction T2b",
+              "accepted": true
+            }
+          ]
+        },
+        {
+          "id": "M63zs-T2b",
+          "title": "alert texts under 400 characters for any reason",
+          "packet": ".harness/tasks/M63zs-T2b.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "small isolated function change found by the T2 verifier"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "21 pass exit 0, test diff additions only (.harness/evidence/M63zs-T2b-verifier.log)",
+              "accepted": true
+            }
+          ]
         },
         {
           "id": "M63zs-T3",
@@ -49053,7 +49092,37 @@
             "reason_code": "SECURITY",
             "detail": "unattended sessions run with permission prompts off; the no-push/no-main/real-server boundary is set here"
           },
-          "attempts": []
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS (verifier FAIL on one gap)",
+              "verifier": "55 pass, fixture byte-identical to live claude --help, strict tsc exit 0; FAIL only because the build/review prompt did not state its input/output -> correction T3b; accepted together with T3b",
+              "accepted": true
+            }
+          ]
+        },
+        {
+          "id": "M63zs-T3b",
+          "title": "build/review prompt states its input and output",
+          "packet": ".harness/tasks/M63zs-T3b.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one prompt sentence plus test, found by the T3 verifier"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "58 pass exit 0, strict tsc exit 0 (.harness/evidence/M63zs-T3b-verifier.log)",
+              "accepted": true
+            }
+          ]
         },
         {
           "id": "M63zs-T4",
@@ -49066,12 +49135,41 @@
             "detail": "process lifecycle checked by process facts"
           },
           "attempts": []
+        },
+        {
+          "id": "M63zs-T5",
+          "title": "practice run with fake steps, four scenarios, evidence",
+          "packet": ".harness/tasks/M63zs-T5.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "NOT_EASILY_VERIFIED",
+            "detail": "proof run of a background process lifecycle; evidence is process facts and logs"
+          },
+          "attempts": []
+        },
+        {
+          "id": "M63zs-T6",
+          "title": "routine rewritten for the driver",
+          "packet": ".harness/tasks/M63zs-T6.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "documentation of already-built commands"
+          },
+          "attempts": []
         }
       ],
       "reviews": [],
       "findings": [],
       "validation": [],
-      "follow_ups": [],
+      "follow_ups": [
+        "server/tsconfig.json includes only src/**, so `bun run typecheck` does not check server/scripts/; the new driver files are typechecked with an explicit strict tsc over the files (record that command in Validation).",
+        "e2e-driver-sessions.ts passes only PATH, HOME and GIT_TERMINAL_PROMPT to sessions; whether a headless claude can sign in with only those is unconfirmed (confirm at M63zt's first real step, or widen the env in T4).",
+        "T3 test gaps the verifier named: plan-fix prompt does not say 'and nothing else' for its inputs; diagnose 'commit only those two files' is stated but untested; while/until and tokens rules checked by word presence only.",
+        "Cosmetic: a clipped reason in an alert ends '....' (clip dots plus sentence period)."
+      ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
       ],
@@ -49080,7 +49178,16 @@
       "planning_notes": [
         "Planned 2026-11-07, split from AC139 on IMPLEMENTATION_PLUS_LIVE_PROOF (M63zs build + practice, M63zt live start). 5 criteria; shape OK (practice run through the driver's own command).",
         "2026-11-07 implementation phase 1: size 5 ACs, shape OK (practice run through the driver command), no new complexity signal; M63zp archived (state file over 400 lines). Alert channel and claude CLI flags settled in T1/T3 packets."
-      ]
+      ],
+      "blocked": {
+        "problem": "No channel to the owner's phone can send from a background process yet. Messages (iMessage) via osascript hangs: the first request to control Messages is waiting on a macOS permission dialog nobody can answer from here.",
+        "affected": "M63zs-AC4 (one real alert recorded) and FR141 (4); T1 (alert sender) and T4/T5 that use it.",
+        "attempts": [
+          "T1 Mid attempt 3: probed Claude CLI 2.1.319 (no phone-notification command), osascript to Messages (AppleEvent timed out -1712 after 120 s, twice; ~/Library/Messages not readable), mail/sendmail (no relay). Record: .harness/e2e/driver-alert.md"
+        ],
+        "remaining": "Allow the app running the harness to control Messages, and confirm Messages is signed in to iMessage; then rerun T1 (sender + one real detached send), T4, T5, T6.",
+        "recommended": "Owner clicks Allow on (or turns on in System Settings > Privacy & Security > Automation) the permission for the harness's app to control Messages, then says go. No new account or phone app."
+      }
     },
     "M63zt": {
       "id": "M63zt",
