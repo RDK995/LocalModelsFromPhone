@@ -521,4 +521,58 @@ describe("start, status, stop", () => {
     expect(after.code).toBe(0);
     expect(after.out).toContain("not running");
   }, 60000);
+
+  describe("sign-in check before the loop (FR142 (2))", () => {
+    const signedOut = `echo '{"type":"result","is_error":true,"result":"Not logged in · Please run /login"}'\nexit 1`;
+    const signedIn = () => `echo "$@" > ${T}/claude-args\necho '{"type":"result","is_error":false,"result":"ok"}'\nexit 0`;
+    const optsFor = (claude: string, alertFile: string) => [
+      "--repo-root", repo,
+      "--state-dir", join(T, "state"),
+      "--round-log", join(repo, "rl.md"),
+      "--features", join(repo, "features.json"),
+      "--evidence-dir", join(repo, "ev"),
+      "--claude-bin", claude,
+      "--runner-cmd", fakeRunner("sleep"),
+      "--test-server-cmd", fakeTestServer(),
+      "--alert-to-file", alertFile,
+      "--no-real-url",
+    ];
+
+    it("start with a signed-out check stops: message, alert, no pid, no step, one call, exit 1", async () => {
+      const alertFile = join(T, "alerts.txt");
+      const r = await driver("start", ...optsFor(fakeClaude(signedOut), alertFile));
+      expect(r.code).toBe(1);
+      expect(r.out).toContain("sign in to Claude again");
+      expect(readFileSync(alertFile, "utf8")).toContain("sign in to Claude again");
+      expect(existsSync(join(T, "state", "driver.pid"))).toBe(false);
+      expect(existsSync(join(T, "state", "driver.log"))).toBe(false);
+      expect(readdirSync(join(T, "state", "steps")).filter((f) => f !== "check.log")).toEqual([]);
+      expect(readFileSync(join(T, "claude-pids"), "utf8").trim().split("\n")).toHaveLength(1);
+    }, 60000);
+
+    it("start with a signed-in check goes on; the first call was the one-turn check prompt", async () => {
+      const stateDir = join(T, "state");
+      const opts = optsFor(fakeClaude(signedIn()), join(T, "alerts.txt"));
+      const r = await driver("start", ...opts);
+      expect(r.code).toBe(0);
+      expect(r.out).toMatch(/^driver started: pid \d+$/);
+      const args = readFileSync(join(T, "claude-args"), "utf8");
+      expect(args).toContain("--max-turns 1");
+      expect(args).toContain("ok");
+      await waitFor(() => existsSync(join(stateDir, "current-step.json")) && existsSync(join(T, "sleep-pids")));
+      await driver("stop", ...opts);
+      expect(existsSync(join(stateDir, "driver.pid"))).toBe(false);
+    }, 60000);
+
+    it("check prints the message and exits 1 when signed out, and prints signed in and exits 0 when ok; no alert", async () => {
+      const alertFile = join(T, "alerts.txt");
+      const bad = await driver("check", ...optsFor(fakeClaude(signedOut), alertFile));
+      expect(bad.code).toBe(1);
+      expect(bad.out).toContain("sign in to Claude again");
+      const good = await driver("check", ...optsFor(fakeClaude(signedIn()), alertFile));
+      expect(good.code).toBe(0);
+      expect(good.out).toBe("signed in");
+      expect(existsSync(alertFile)).toBe(false);
+    }, 60000);
+  });
 });

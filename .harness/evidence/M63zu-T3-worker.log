@@ -1,0 +1,77 @@
+RED run
+
+Expected: 1
+Received: 0
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver.test.ts:544:22)
+(fail) start, status, stop > sign-in check before the loop (FR142 (2)) > start with a signed-out check stops: message, alert, no pid, no step, one call, exit 1 [76.27ms]
+554 |       const stateDir = join(T, "state");
+555 |       const opts = optsFor(fakeClaude(signedIn()), join(T, "alerts.txt"));
+556 |       const r = await driver("start", ...opts);
+557 |       expect(r.code).toBe(0);
+558 |       expect(r.out).toMatch(/^driver started: pid \d+$/);
+559 |       const args = readFileSync(join(T, "claude-args"), "utf8");
+                         ^
+ENOENT: no such file or directory, open '/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/e2e-driver-test-Rme1x5/claude-args'
+    path: "/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/e2e-driver-test-Rme1x5/claude-args",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver.test.ts:559:20)
+(fail) start, status, stop > sign-in check before the loop (FR142 (2)) > start with a signed-in check goes on; the first call was the one-turn check prompt [61.75ms]
+565 | 
+566 |     it("check prints the message and exits 1 when signed out, and prints signed in and exits 0 when ok; no alert", async () => {
+567 |       const alertFile = join(T, "alerts.txt");
+568 |       const bad = await driver("check", ...optsFor(fakeClaude(signedOut), alertFile));
+569 |       expect(bad.code).toBe(1);
+570 |       expect(bad.out).toContain("sign in to Claude again");
+                            ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "sign in to Claude again"
+Received: ""
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver.test.ts:570:23)
+(fail) start, status, stop > sign-in check before the loop (FR142 (2)) > check prints the message and exits 1 when signed out, and prints signed in and exits 0 when ok; no alert [59.79ms]
+
+ 105 pass
+ 5 fail
+ 478 expect() calls
+Ran 110 tests across 2 files. [15.99s]
+GREEN run
+66 |     expect(by["full"].alerts[0]).toContain("all three tests passed");
+                   ^
+TypeError: undefined is not an object (evaluating 'by.full.alerts')
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver-practice.test.ts:66:15)
+(fail) driver practice script > sends exactly one alert in each scenario, to the alerts file [0.52ms]
+76 |       expect(r.startShell.exitedWhileDriverAlive).toBe(true);
+77 |       expect(r.caffeinateSeen).toBe(true);
+78 |       expect(r.judgementPids).toBe(r.judgementSteps);
+79 |       expect(r.has7789).toBe(false);
+80 |     }
+81 |     expect(results.find((r) => r.name === "full")!.judgementSteps).toBe(4);
+                                                     ^
+TypeError: undefined is not an object (evaluating 'results.find((r) => r.name === "full").judgementSteps')
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver-practice.test.ts:81:49)
+(fail) driver practice script > started the driver in the background, kept the Mac awake, used a fresh process per judgement step, and never named 7789 [0.36ms]
+92 |       expect(alive).toBe(false);
+93 |       for (const f of ["outcome.json", "commands.log", "driver.log", "alerts.txt", "round-log.md"]) {
+94 |         expect(existsSync(join(OUT, r.name, f))).toBe(true);
+95 |       }
+96 |     }
+97 |     const summary = readFileSync(join(OUT, "summary.md"), "utf8");
+                         ^
+error: ENOENT: no such file or directory, open '/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/e2e-driver-practice-test-Xr73QK/summary.md'
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver-practice.test.ts:97:21)
+(fail) driver practice script > leaves no driver process behind and writes the summary and per-scenario files [1.95ms]
+
+ 141 pass
+ 7 fail
+ 686 expect() calls
+Ran 148 tests across 4 files. [197.60s]
+exit 
+$ tsc --noEmit
+tc exit 
+GREEN: bun test sessions+core+driver -> 143 pass 0 fail; tsc --noEmit clean
+practice test: 7 fail (fixtures/e2e-driver-practice/claude exits 1 'unknown step' for the check prompt, so start refuses); fixture not in allowed files

@@ -53,3 +53,5 @@ Return:
 - Unresolved issues
 
 Note added after T2 (orchestrator): T2 committed classifySessionAnswer(output, opts?: { exitCode?: number | null }) — a hard stop only when JSON is_error is true, the exit code is non-zero/null, or the output is not JSON. signInCheck must pass `{ exitCode }` so a successful check that merely quotes the phrases is not misread.
+
+Note after T3 Mid attempt 3 (orchestrator): the implementation met the criteria but the Tests command's practice test failed 7 cases because the practice fixture (server/scripts/fixtures/e2e-driver-practice/claude) does not answer the new check prompt and was not in Files Allowed To Change — a packet scope defect, not an implementation failure. Split out as T3b (.harness/tasks/M63zu-T3b.md); T3 and T3b are verified together against this Tests command.

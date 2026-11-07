@@ -5,7 +5,7 @@
  * the round log is written through e2e-round-log.ts and the alert goes through e2e-alert.ts.
  *
  * Usage (from server/):
- *   bun run scripts/e2e-driver.ts <start|run|stop|status> [options]
+ *   bun run scripts/e2e-driver.ts <start|run|stop|status|check> [options]
  *   start   launches `run` as a detached child (own process group, output to <state-dir>/driver.log), writes <state-dir>/driver.pid,
  *           prints `driver started: pid <n>` and exits 0; exits 1 when a driver from the pid file is still alive.
  *   run     the loop itself (what `start` launches): keeps the Mac awake with `caffeinate -i -s -w <own pid>`, runs the loop, writes
@@ -13,6 +13,9 @@
  *   stop    writes <state-dir>/stop-request and sends SIGTERM; the driver ends its current child step (SIGTERM, SIGKILL after 20 s),
  *           the loop ends with "stop-requested" (round log ended, alert sent). Waits up to 60 s, prints `driver stopped`, exits 0;
  *           exits 1 when the driver is still alive. Commits and the round log are left in place.
+ *   check   runs one very short Claude session built like every step (same command builder, same environment) and prints `signed in`
+ *           (exit 0), or the plain message when Claude is not signed in or out of usage (exit 1). Sends no alert; `start` runs the same
+ *           check first and refuses to start the loop when it fails (terminal message, phone alert, no driver.pid, no step).
  *   status  prints running / not running, the pid and the current step (<state-dir>/current-step.json), exits 0.
  * Options (relative paths are taken from the repo root):
  *   --state-dir (.harness/evidence/e2e/driver)  --round-log (.harness/evidence/e2e/round-log.md)  --features (.harness/e2e/test-features.json)
@@ -34,7 +37,7 @@ import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readdirSync
 import { homedir } from "node:os";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { sendAlert } from "./e2e-alert";
-import { runLoop, type DriverOutcome, type DriverStart, type DriverSteps, type RoundLogSink, type StepResult } from "./e2e-driver-core";
+import { alertText, runLoop, type DriverOutcome, type DriverStart, type DriverSteps, type RoundLogSink, type StepResult } from "./e2e-driver-core";
 import {
   expectedOutputs,
   refuseMain,
@@ -385,6 +388,56 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
   };
 }
 
+export type SignInCheck =
+  | { ok: true }
+  | { ok: false; kind: "signed-out" | "out-of-usage" | "failed"; resetAt?: string; message: string };
+
+/** One very short Claude session through the driver's own command builder (same environment as every step); says if Claude is signed in. */
+export async function signInCheck(opts: { claudeBin?: string; repoRoot: string; stateDir: string; timeoutMs?: number }): Promise<SignInCheck> {
+  const cmd = sessionCommand("check", { repoRoot: opts.repoRoot, roundLogPath: "" }, { claudeBin: opts.claudeBin });
+  const prompt = cmd.args[cmd.args.indexOf("-p") + 1] ?? "";
+  const name = cmd.args[cmd.args.indexOf("--name") + 1] ?? "check";
+  const timeoutMs = opts.timeoutMs ?? SESSION_TIME_LIMITS_MS.check;
+  mkdirSync(join(opts.stateDir, "steps"), { recursive: true });
+  const outFile = join(opts.stateDir, "steps", "check.log");
+  const fd = openSync(outFile, "w");
+  let child: ChildProcess;
+  try {
+    child = spawn(cmd.cmd, cmd.args, { cwd: cmd.cwd, env: cmd.env, detached: true, stdio: ["ignore", fd, fd] });
+  } catch (e) {
+    closeSync(fd);
+    return { ok: false, kind: "failed", message: `The Claude check could not start (${e instanceof Error ? e.message : String(e)}).` };
+  }
+  closeSync(fd);
+  logCommand(opts.stateDir, child.pid, "check", `${cmd.cmd} -p <prompt: ${prompt.length} chars> --max-turns 1 --name ${name}`);
+  const pid = child.pid;
+  let timedOut = false;
+  const timer = pid === undefined ? undefined : setTimeout(() => {
+    timedOut = true;
+    killGroup(pid, KILL_GRACE_MS);
+  }, timeoutMs);
+  const done = await new Promise<{ code: number | null; error?: string }>((res) => {
+    child.once("error", (e) => res({ code: null, error: e.message }));
+    child.once("exit", (code) => res({ code }));
+  });
+  if (timer) clearTimeout(timer);
+  let output = "";
+  try {
+    output = readFileSync(outFile, "utf8");
+  } catch {
+    // no output
+  }
+  if (done.error) return { ok: false, kind: "failed", message: `The Claude check could not start (${done.error}).` };
+  const answer = classifySessionAnswer(output, { exitCode: done.code });
+  if (answer.kind === "signed-out") return { ok: false, kind: "signed-out", message: alertText("signed-out", {}) };
+  if (answer.kind === "out-of-usage") {
+    return { ok: false, kind: "out-of-usage", resetAt: answer.resetAt, message: alertText("out-of-usage", { resetAt: answer.resetAt }) };
+  }
+  if (timedOut) return { ok: false, kind: "failed", message: "The Claude check took too long and was stopped, so I cannot tell if Claude is signed in." };
+  if (done.code !== 0) return { ok: false, kind: "failed", message: `The Claude check did not finish well (it exited with status ${done.code}), so I cannot tell if Claude is signed in.` };
+  return { ok: true };
+}
+
 // ---------------------------------------------------------------------------------------------------------------------------------
 // Command line
 
@@ -456,6 +509,14 @@ async function start(argv: string[]): Promise<number> {
     return 1;
   }
   mkdirSync(p.cfg.stateDir, { recursive: true });
+  const check = await signInCheck({ claudeBin: p.cfg.claudeBin, repoRoot: p.cfg.repoRoot, stateDir: p.cfg.stateDir });
+  if (!check.ok) {
+    console.log(check.message);
+    const alertTo = p.values.get("--alert-to-file");
+    const sent = await sendAlert(check.message, alertTo ? { toFile: alertTo } : {});
+    console.log(`alert ${sent.ok ? "sent" : "not sent"} via ${sent.channel}: ${sent.detail}`);
+    return 1;
+  }
   for (const f of ["stop-request", "outcome.json", "current-step.json"]) rmSync(join(p.cfg.stateDir, f), { force: true });
   const logFd = openSync(join(p.cfg.stateDir, "driver.log"), "a");
   const child = spawn(process.execPath, ["run", "scripts/e2e-driver.ts", "run", ...argv], {
@@ -552,6 +613,13 @@ async function run(argv: string[]): Promise<number> {
   }
 }
 
+async function check(argv: string[]): Promise<number> {
+  const p = paths(argv);
+  const r = await signInCheck({ claudeBin: p.cfg.claudeBin, repoRoot: p.cfg.repoRoot, stateDir: p.cfg.stateDir });
+  console.log(r.ok ? "signed in" : r.message);
+  return r.ok ? 0 : 1;
+}
+
 async function stop(argv: string[]): Promise<number> {
   const p = paths(argv);
   mkdirSync(p.cfg.stateDir, { recursive: true });
@@ -602,10 +670,10 @@ function status(argv: string[]): number {
 
 if (import.meta.main) {
   const [command, ...rest] = process.argv.slice(2);
-  const handlers: Record<string, (argv: string[]) => number | Promise<number>> = { start, run, stop, status };
+  const handlers: Record<string, (argv: string[]) => number | Promise<number>> = { start, run, stop, status, check };
   const handler = handlers[command ?? ""];
   if (!handler) {
-    console.error("usage: e2e-driver.ts <start|run|stop|status> [options]");
+    console.error("usage: e2e-driver.ts <start|run|stop|status|check> [options]");
     process.exit(1);
   }
   process.exit(await handler(rest));

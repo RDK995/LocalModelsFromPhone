@@ -38,6 +38,7 @@ const CTX: Record<SessionStep, SessionContext> = {
   "plan-fix": { repoRoot: REPO, roundLogPath: ROUND_LOG, runId: RUN_ID, runFolder: RUN_FOLDER, feature: "e2e-front-end-screen", round: 4 },
   build: { repoRoot: REPO, roundLogPath: ROUND_LOG, milestone: "M63zr" },
   review: { repoRoot: REPO, roundLogPath: ROUND_LOG, milestone: "M63zr" },
+  check: { repoRoot: REPO, roundLogPath: ROUND_LOG },
 };
 const STEPS: SessionStep[] = ["diagnose", "plan-fix", "build", "review"];
 
@@ -183,6 +184,24 @@ describe("session sign-in environment", () => {
   it("names USER as the only sign-in setting, in a frozen list", () => {
     expect(SESSION_SIGN_IN_ENV).toEqual(["USER"]);
     expect(Object.isFrozen(SESSION_SIGN_IN_ENV)).toBe(true);
+  });
+});
+
+describe("check session (FR142 (2))", () => {
+  it("uses the same environment keys as a build step and one turn only", () => {
+    const check = sessionCommand("check", CTX.check);
+    expect(Object.keys(check.env).sort()).toEqual(Object.keys(sessionCommand("build", CTX.build).env).sort());
+    expect(argAfter(check.args, "--max-turns")).toBe("1");
+    expect(argAfter(check.args, "--name")).toBe("e2e-check-session");
+    expect(sessionCommand("check", { ...CTX.check, runId: "r1" }).args).toContain("e2e-check-r1");
+    expect(sessionCommand("build", CTX.build).args).not.toContain("--max-turns");
+  });
+
+  it("has a tiny prompt, a 2 minute limit and no expected outputs", () => {
+    expect(sessionPrompt("check", CTX.check)).toContain("ok");
+    expect(sessionPrompt("check", CTX.check).length).toBeLessThan(300);
+    expect(SESSION_TIME_LIMITS_MS.check).toBe(120000);
+    expect(expectedOutputs("check", CTX.check)).toEqual([]);
   });
 });
 

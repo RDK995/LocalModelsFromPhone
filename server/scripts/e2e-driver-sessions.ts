@@ -35,7 +35,7 @@
 import { homedir, userInfo } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
 
-export type SessionStep = "diagnose" | "plan-fix" | "build" | "review";
+export type SessionStep = "diagnose" | "plan-fix" | "build" | "review" | "check";
 
 export interface SessionContext {
   repoRoot: string;
@@ -54,6 +54,7 @@ export const SESSION_TIME_LIMITS_MS: Record<SessionStep, number> = {
   "plan-fix": 45 * MIN,
   build: 3 * 60 * MIN,
   review: 2 * 60 * MIN,
+  check: 2 * MIN,
 };
 
 /** Extra environment names a session gets when set: Claude's sign-in finds the existing login by user name; no secret is passed. */
@@ -234,6 +235,8 @@ export function sessionPrompt(step: SessionStep, ctx: SessionContext): string {
     case "build":
     case "review":
       return implementPrompt(step, ctx);
+    case "check":
+      return "Reply with the single word ok. Use no tools.";
   }
 }
 
@@ -263,6 +266,8 @@ export function sessionCommand(
     "--name",
     `e2e-${step}-${id}`,
   ];
+  // The sign-in check is one short turn (FR142 (2)); the rest of the command is the same as every step's.
+  if (step === "check") args.push("--max-turns", "1");
   const env: Record<string, string> = { GIT_TERMINAL_PROMPT: "0" };
   if (process.env.PATH !== undefined) env.PATH = process.env.PATH;
   env.HOME = process.env.HOME ?? homedir();
@@ -343,6 +348,7 @@ export function expectedOutputs(step: SessionStep, ctx: SessionContext): string[
       return [join(abs(ctx.repoRoot, need(step, ctx, "runFolder")), "fix-plan.json")];
     case "build":
     case "review":
+    case "check":
       return [];
   }
 }
