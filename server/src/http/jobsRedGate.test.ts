@@ -5,7 +5,7 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
 import { createProject } from "../jobs/createProject";
-import { LITERAL_SLASH_HINT } from "../jobs/stepDefinitions";
+import { LITERAL_SLASH_HINT, STEP_OUTLINES_INTRO } from "../jobs/stepDefinitions";
 
 const base = mkdtempSync(join(tmpdir(), "jobs-rg-"));
 afterAll(() => rmSync(base, { recursive: true, force: true }));
@@ -573,5 +573,16 @@ describe("step definitions and the red gate", () => {
     const written = readFileSync(join(job.worktree.path, "features/steps/again.steps.ts"), "utf-8");
     expect(written).not.toContain("the greeting is {string}");
     expect(job.stage).toBe("planning");
+  }, 240000);
+
+  it("M63zze-AC2: the first step_definitions request holds the outline of every new step and is identical on the next attempt", async () => {
+    const { id, from } = await approved(shout, [reachesGateUndefined, good]);
+    await waitForFrozen(id);
+    const stepRequests = requests.slice(from).filter((r) => r.format?.properties?.files);
+    expect(stepRequests.length).toBe(2);
+    const first = stepRequests[0].messages[1].content as string;
+    expect(first).toContain(STEP_OUTLINES_INTRO);
+    expect(first).toContain('Then("the greeting shouts {string}", (value1: string) => {');
+    expect(stepRequests[1].messages[1].content).toBe(first);
   }, 240000);
 });

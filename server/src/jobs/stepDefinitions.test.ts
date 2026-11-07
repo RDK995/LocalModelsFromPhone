@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
-import { DROPPED_QUOTES_HINT, GIVEN_NO_SOURCE_FILES, QUOTED_VALUE_HINT, quotedValueCheckHint, stepFileChecksReason, unmatchedStepsReason, PYTHON_COMMAND_EXAMPLE, TYPESCRIPT_COMMAND_EXAMPLE, frozenStepFileChanges, removeLibraryRedefinitions, removeUnusedPythonImports, stepIsDefined, stepIsDefinedAs, snapshotStepFiles, stepDefinitionsRequest, unmatchedNewSteps, validateStepFiles, writtenSlashOnly } from "./stepDefinitions";
+import { DROPPED_QUOTES_HINT, GIVEN_NO_SOURCE_FILES, QUOTED_VALUE_HINT, STEP_OUTLINES_INTRO, quotedValueCheckHint, stepFileChecksReason, unmatchedStepsReason, PYTHON_COMMAND_EXAMPLE, TYPESCRIPT_COMMAND_EXAMPLE, frozenStepFileChanges, removeLibraryRedefinitions, removeUnusedPythonImports, stepIsDefined, stepIsDefinedAs, snapshotStepFiles, stepDefinitionsRequest, unmatchedNewSteps, validateStepFiles, writtenSlashOnly } from "./stepDefinitions";
 import { findStepTraps } from "./stepTraps";
 import { extractStepPatterns } from "./scenarios";
 
@@ -520,5 +520,61 @@ describe("quoted step values written as {string} (M63zzc, FR149)", () => {
     const r = check(steps, "python", ['@then("the title is Hello World")\ndef f(c): pass\n']);
     expect(r.droppedQuotes).toEqual(['Then the title is "Hello World"']);
     expect(check(steps, "python", ['@then("the heading is Hello World")\ndef f(c): pass\n']).droppedQuotes).toEqual([]);
+  });
+});
+
+describe("step outlines (M63zze, FR151)", () => {
+  type S = { keyword: string; text: string; kind?: string; new?: boolean };
+  const jobWith = (steps: S[]) =>
+    ({ approved_scenarios: { feature: "Feature: F\n", plain_text: { steps: steps.map((s) => ({ new: true, ...s })) } } }) as any;
+  const request = (job: any, language: "typescript" | "python", previous: string | null = null) =>
+    stepDefinitionsRequest(job, language, "/nonexistent", "features/f.feature", previous, { model: "m", numCtx: 1 }, new Set(), previous === null ? null : "reply").messages[1].content;
+  const job = jobWith([
+    { keyword: "Then", text: "the page loads" },
+    { keyword: "And", text: 'index.html references "/src/main.tsx"' },
+  ]);
+
+  it("M63zze-AC3: a new And step after a Then is listed with the Then keyword", () => {
+    const text = request(job, "typescript");
+    expect(text).toContain('- [new] Then index.html references "/src/main.tsx"');
+    expect(text).not.toContain("[new] And");
+  });
+  it("M63zze-AC3: a But step after a Given is listed as Given", () => {
+    const text = request(jobWith([{ keyword: "Given", text: "a page" }, { keyword: "But", text: "no title" }]), "typescript");
+    expect(text).toContain("- [new] Given no title");
+  });
+  it("M63zze-AC3: a defined step keeps its written keyword", () => {
+    const text = request(jobWith([{ keyword: "Then", text: "the page loads" }, { keyword: "And", text: "the page is fast", new: false }]), "typescript");
+    expect(text).toContain("- [already defined - do not define again] And the page is fast");
+  });
+
+  it("M63zze-AC2: the TypeScript request holds the intro and the exact outline, identical on every attempt", () => {
+    const text = request(job, "typescript");
+    expect(text).toContain(STEP_OUTLINES_INTRO);
+    expect(text).toContain('Then("index.html references {string}", (value1: string) => {\n});');
+    expect(request(job, "typescript", "some failure")).toBe(text);
+  });
+  it("M63zze-AC2: the Python request has no outline block", () => {
+    expect(request(job, "python")).not.toContain(STEP_OUTLINES_INTRO);
+  });
+  it("M63zze-AC2: a job whose steps are all defined has no outline block", () => {
+    const done = jobWith([{ keyword: "Then", text: "the page loads", new: false }]);
+    expect(request(done, "typescript")).not.toContain(STEP_OUTLINES_INTRO);
+  });
+
+  it("M63zze-AC4: unmatchedNewSteps returns the outline line and the message shows it", () => {
+    const steps = [{ keyword: "Then", text: "the page loads", new: false }, { keyword: "And", text: 'the title is "Hello"' }];
+    const r = unmatchedNewSteps(jobWith(steps), "typescript", "/nonexistent", new Set(), ['Then("the heading is Hello", () => {});\n']);
+    expect(r.unmatched).toEqual(['Then the title is "Hello"']);
+    expect(r.outlines).toEqual(['Then("the title is {string}", (value1: string) => {']);
+    const reason = unmatchedStepsReason(r);
+    expect(reason).toContain('Unmatched feature steps:\n- Then the title is "Hello"');
+    expect(reason).toContain('- Then("the title is {string}", (value1: string) => {');
+  });
+  it("M63zze-AC4: Python returns no outlines", () => {
+    const steps = [{ keyword: "Then", text: "the page loads", kind: "then" }];
+    const r = unmatchedNewSteps(jobWith(steps), "python", "/nonexistent", new Set(), ['@then("the heading")\ndef f(c): pass\n']);
+    expect(r.unmatched).toHaveLength(1);
+    expect(r.outlines).toEqual([]);
   });
 });

@@ -11,6 +11,7 @@ import type { OllamaChatRequest } from "../ollama/client";
 import { JOB_MODEL, JOB_NUM_CTX } from "./jobModel";
 import type { GateFailure } from "./redGate";
 import type { Job } from "./jobStore";
+import { effectiveKeyword, stepOutline, stepOutlines } from "./stepOutlines";
 import { extractStepDefinitions, extractStepPatterns, patternRegex, patternUnmodelled, type LibraryEntry, type PlainStep, type StepKind } from "./scenarios";
 
 type Language = "typescript" | "python";
@@ -379,27 +380,37 @@ export function stepIsDefinedAs(text: string, kind: StepKind, entries: readonly 
   return entries.some((e) => (e.keyword === kind || e.keyword === "step" || e.keyword === "any") && patternRegex(e.pattern).test(text));
 }
 
-/** The approved steps as the writer is shown them: deduplicated lines, each defined by the library already or new. */
-function markedSteps(job: Job, language: Language, worktree: string, preJob: ReadonlySet<string>): Array<{ line: string; defined: boolean; step: PlainStep }> {
-  const steps = job.approved_scenarios?.plain_text.steps ?? [];
+/** The one decision of whether an approved step counts as defined, shared by the marked list and the step outlines. */
+function definedDecider(language: Language, worktree: string, preJob: ReadonlySet<string>): (s: PlainStep) => boolean {
   const patterns = [...readStepLibraryFiles(worktree, language, preJob).keys()];
-  const seen = new Set<string>();
-  const marked: Array<{ line: string; defined: boolean; step: PlainStep }> = [];
   const entries = language === "python" ? readStepLibraryDefinitions(worktree, language, preJob) : [];
-  for (const s of steps) {
+  return (s) => {
     // M51e (Python): the step's effective keyword decides, since behave matches only under the same keyword (records without it fall back to the text).
     const keyed = language === "python" && s.kind !== undefined;
-    const defined = keyed
+    return keyed
       ? stepIsDefinedAs(s.text, s.kind!, entries) || !s.new
       : // The library decides; the `new` flag is only the fallback when no pattern matches.
         stepIsDefined(s.text, patterns) || !s.new;
+  };
+}
+
+/** The approved steps as the writer is shown them: deduplicated lines, each defined by the library already or new. */
+function markedSteps(job: Job, language: Language, worktree: string, preJob: ReadonlySet<string>): Array<{ line: string; defined: boolean; step: PlainStep; keyword: string }> {
+  const steps = job.approved_scenarios?.plain_text.steps ?? [];
+  const isDefined = definedDecider(language, worktree, preJob);
+  const seen = new Set<string>();
+  const marked: Array<{ line: string; defined: boolean; step: PlainStep; keyword: string }> = [];
+  steps.forEach((s, index) => {
+    const defined = isDefined(s);
+    const keyed = language === "python" && s.kind !== undefined;
     // A new Python step shows its effective keyword, so the model knows which decorator to use (And/But carry none).
-    const keyword = keyed && !defined ? s.kind!.charAt(0).toUpperCase() + s.kind!.slice(1) : s.keyword;
+    // M63zze (FR151 (2)): so does a new TypeScript step (an And after a Then is listed as Then).
+    const keyword = keyed && !defined ? s.kind!.charAt(0).toUpperCase() + s.kind!.slice(1) : language === "typescript" && !defined ? effectiveKeyword(steps, index) : s.keyword;
     const line = `${keyword} ${s.text}`;
-    if (seen.has(line)) continue;
+    if (seen.has(line)) return;
     seen.add(line);
-    marked.push({ line, defined, step: s });
-  }
+    marked.push({ line, defined, step: s, keyword });
+  });
   return marked;
 }
 
@@ -421,7 +432,7 @@ export function unmatchedNewSteps(
   worktree: string,
   preJob: ReadonlySet<string>,
   writtenTexts: readonly string[]
-): { unmatched: string[]; compared: string[]; literalSlash: string[]; droppedQuotes: string[] } {
+): { unmatched: string[]; compared: string[]; literalSlash: string[]; droppedQuotes: string[]; outlines: string[] } {
   const defs: LibraryEntry[] = [];
   let wildcardAll = false;
   for (const text of writtenTexts) {
@@ -431,10 +442,11 @@ export function unmatchedNewSteps(
     if (raw > found.length || (language === "python" && /use_step_matcher/.test(text))) wildcardAll = true;
   }
   const compared = defs.map((d) => (language === "python" ? `@${d.keyword}: ${d.pattern}` : `${d.keyword.charAt(0).toUpperCase()}${d.keyword.slice(1)}: ${d.pattern}`));
-  if (wildcardAll) return { unmatched: [], compared, literalSlash: [], droppedQuotes: [] };
+  if (wildcardAll) return { unmatched: [], compared, literalSlash: [], droppedQuotes: [], outlines: [] };
   const unmatched: string[] = [];
   const literalSlash: string[] = [];
   const droppedQuotes: string[] = [];
+  const outlines: string[] = [];
   for (const m of markedSteps(job, language, worktree, preJob)) {
     if (m.defined) continue;
     // An outline placeholder is only replaced by an example value when the scenario runs.
@@ -461,6 +473,11 @@ export function unmatchedNewSteps(
     const effective = language === "python" && m.step.kind && m.step.keyword !== m.line.split(" ")[0] ? m.line.split(" ")[0] : null;
     const reported = effective ? `${m.step.keyword} ${m.step.text} (a ${effective} step)` : m.line;
     unmatched.push(reported);
+    // M63zze (FR151 (4)): the outline's first line for the unmatched TypeScript step, once.
+    if (language === "typescript") {
+      const outline = stepOutline(m.keyword as "Given" | "When" | "Then", m.step.text).line;
+      if (!outlines.includes(outline)) outlines.push(outline);
+    }
     if (slashCopied) literalSlash.push(reported);
     // M63zzc (FR149 (3)): the line fits a written (modelled) expression once its double quotes are removed: the quotes were dropped.
     if (m.step.text.includes('"')) {
@@ -474,7 +491,7 @@ export function unmatchedNewSteps(
       if (dropped) droppedQuotes.push(reported);
     }
   }
-  return { unmatched, compared, literalSlash, droppedQuotes };
+  return { unmatched, compared, literalSlash, droppedQuotes, outlines };
 }
 
 /**
@@ -525,6 +542,10 @@ const QUOTED_VALUE_EXAMPLE_TS =
 const QUOTED_VALUE_EXAMPLE_PY =
   'Python (behave form): for `Then index.html references "/src/main.tsx"`: `@then(\'index.html references "{src}"\')` with `def step_impl(context, src: str)`.';
 
+/** M63zze (FR151 (2)): introduces the app-written outlines of the new TypeScript step definitions. */
+export const STEP_OUTLINES_INTRO =
+  "Outlines of the new step definitions, written by the app. Copy each outline's first line unchanged (the keyword, the expression and the parameters), write only the body inside it, and end it with the closing line:";
+
 function quotedValueRule(language: Language): string {
   return `${QUOTED_VALUE_HINT}\n${language === "python" ? QUOTED_VALUE_EXAMPLE_PY : QUOTED_VALUE_EXAMPLE_TS}`;
 }
@@ -533,12 +554,15 @@ function quotedValueRule(language: Language): string {
 export const DROPPED_QUOTES_HINT = "Your expression dropped the quotes; write {string} for each quoted value.";
 
 /** M63zzc (FR149 (3)): the whole step-matching feedback, as jobs.ts sends it back to the model. */
-export function unmatchedStepsReason(match: { unmatched: string[]; compared: string[]; literalSlash: string[]; droppedQuotes: string[] }): string {
+export function unmatchedStepsReason(match: { unmatched: string[]; compared: string[]; literalSlash: string[]; droppedQuotes: string[]; outlines?: string[] }): string {
   return (
     "Your step definitions were not run: these new feature steps are matched by none of the step definitions you wrote. " +
     "A step is matched only when its feature text fits the definition's expression exactly (quotes included; under Python also the same keyword, or @step).\n" +
     `Unmatched feature steps:\n${match.unmatched.map((u) => `- ${u}`).join("\n")}\n` +
     `Step expressions they were compared against:\n${match.compared.length > 0 ? match.compared.map((c) => `- ${c}`).join("\n") : "- (none)"}\n` +
+    ((match.outlines ?? []).length > 0
+      ? `Outline lines for the unmatched steps (copy each unchanged and write only the body):\n${match.outlines!.map((o) => `- ${o}`).join("\n")}\n`
+      : "") +
     (match.literalSlash.length > 0 ? `${LITERAL_SLASH_HINT}\n` : "") +
     (match.droppedQuotes.length > 0 ? `${DROPPED_QUOTES_HINT}\n` : "") +
     "Write an expression that matches each unmatched feature line exactly. The feature cannot change."
@@ -761,6 +785,12 @@ export function stepDefinitionsRequest(
   ];
   // M63zzc (FR149 (1)): the same on every attempt (it depends only on the approved steps), so the first user message never changes.
   if ((job.approved_scenarios?.plain_text.steps ?? []).some((s) => /"[^"]*"/.test(s.text))) parts.push(quotedValueRule(language));
+  // M63zze (FR151 (2)): likewise the same on every attempt (approved steps and the pre-job library only).
+  if (language === "typescript") {
+    const isDefined = definedDecider(language, worktree, preJob);
+    const outlines = stepOutlines(job.approved_scenarios?.plain_text.steps ?? [], (s) => isDefined(s));
+    if (outlines.length > 0) parts.push(`${STEP_OUTLINES_INTRO}\n${outlines.map((o) => o.outline).join("\n\n")}`);
+  }
   if (patternFile) {
     const text = readFileSync(join(worktree, patternFile), "utf8");
     const imports = text.split("\n").filter((l) => /^(import|from)\s/.test(l));

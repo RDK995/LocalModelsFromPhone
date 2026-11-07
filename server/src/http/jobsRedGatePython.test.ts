@@ -5,6 +5,7 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
 import { createProject } from "../jobs/createProject";
+import { STEP_OUTLINES_INTRO } from "../jobs/stepDefinitions";
 
 const base = mkdtempSync(join(tmpdir(), "jobs-rg-py-"));
 afterAll(() => rmSync(base, { recursive: true, force: true }), 60000);
@@ -479,5 +480,12 @@ describe("step definitions and the red gate (Python)", () => {
     expect(written).toContain("@given(");
     expect(written).not.toContain("@then(");
     expect(job.stage).toBe("planning");
+  }, 240000);
+
+  it("M63zze-AC2: the Python step_definitions request has no outline block", async () => {
+    const { id, from } = await approved(greet, [good]);
+    await waitForFrozen(id);
+    const first = requests.slice(from).filter((r) => r.format?.properties?.files)[0].messages[1].content as string;
+    expect(first).not.toContain(STEP_OUTLINES_INTRO);
   }, 240000);
 });
