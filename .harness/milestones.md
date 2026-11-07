@@ -2822,7 +2822,7 @@ Cycle 1: PASS (tier Top, model opus; T1 accepted at Strong/opus; diff 7173e63e..
 
 ## M63zy — The loop's background sessions run with the harness loaded; the loop checks for it at start and before each build or review, and stops and tells the owner if it is missing
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2836,14 +2836,14 @@ C9
 
 ### As-Built
 
--
+.harness/as-built/M63zy.md: RECORDED, C9 observed (6 of 10 files attributed), 5 edges, 0 claim mismatches.
 
 ### Acceptance Criteria
 
-- [ ] **M63zy-AC1**: Driver session tests show every session command (diagnose, plan-fix, build, review, check) carries `--plugin-dir` with /Users/ryankenny/Tools/AgenticCodingHarness by default, and the other folder when the start option names one (AC143, FR145 (1)).
-- [ ] **M63zy-AC2**: Driver tests with a stubbed claude show a start whose folder lacks `skills/implement/SKILL.md`, or whose check session does not report `harness:implement`, runs no step, ends with the harness-missing stop and sends exactly one plain-words alert; and a build or review step whose folder has gone missing stops the loop the same way before any session starts (AC143, FR145 (2), (3)).
-- [ ] **M63zy-AC3**: Tests show the build and review prompts hold the rule not to follow the implement steps by hand when the skill is unavailable, but to set the milestone BLOCKED saying the harness was not loaded (AC143, FR145 (4)).
-- [ ] **M63zy-AC4**: No existing test's assertions changed (git diff of existing test files shows no changed expect lines); no secret appears in any changed file or log; server typecheck and the milestone's focused tests pass with counts recorded; one real `check` run on the Mac reports the skill visible, recorded under evidence (AC143, FR145 (5), FR142).
+- [x] **M63zy-AC1**: Driver session tests show every session command (diagnose, plan-fix, build, review, check) carries `--plugin-dir` with /Users/ryankenny/Tools/AgenticCodingHarness by default, and the other folder when the start option names one (AC143, FR145 (1)).
+- [x] **M63zy-AC2**: Driver tests with a stubbed claude show a start whose folder lacks `skills/implement/SKILL.md`, or whose check session does not report `harness:implement`, runs no step, ends with the harness-missing stop and sends exactly one plain-words alert; and a build or review step whose folder has gone missing stops the loop the same way before any session starts (AC143, FR145 (2), (3)).
+- [x] **M63zy-AC3**: Tests show the build and review prompts hold the rule not to follow the implement steps by hand when the skill is unavailable, but to set the milestone BLOCKED saying the harness was not loaded (AC143, FR145 (4)).
+- [x] **M63zy-AC4**: No existing test's assertions changed (git diff of existing test files shows no changed expect lines); no secret appears in any changed file or log; server typecheck and the milestone's focused tests pass with counts recorded; one real `check` run on the Mac reports the skill visible, recorded under evidence (AC143, FR145 (5), FR142).
 
 ### Baseline
 
@@ -2860,7 +2860,7 @@ c2bad2612aa4f215cbb6d25d2b620b2346b4e2b7 on m63zy-harness-plugin-loaded
 
 ### Review
 
--
+Cycle 1: PASS (tier Mid, model sonnet; T1 Mid/sonnet, T2 Cheap/haiku; diff c2bad261..5c303bb6). AC1-AC4 PASS; findings 0 blocker / 0 important / 0 optional (no report file; validation .harness/evidence/M63zy-review.log: 186 pass 0 fail, tsc clean). Live check not re-run by reviewer (packet allows one real run).
 
 ### Review Cycles
 
