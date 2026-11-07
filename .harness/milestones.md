@@ -2873,7 +2873,7 @@ Cycle 1: PASS (tier Mid, model sonnet; T1 Mid/sonnet, T2 Cheap/haiku; diff c2bad
 
 ## M63zx — The test runner answers a job's package request: yes for the project language's own registry, no for any other, once each, and the run carries on
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2898,7 +2898,7 @@ C9
 
 ### Baseline
 
--
+38e17c064526a7a48a216f63c2672b81feca8f77 on m63zx-package-answers
 
 ### Evidence
 
