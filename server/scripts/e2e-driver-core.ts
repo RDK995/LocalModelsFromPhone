@@ -1,0 +1,260 @@
+/**
+ * Loop driver core (FR137, FR141): a pure, injectable state machine that runs the fix loop's steps in order.
+ * Run a feature; on pass go to the next feature; on fail diagnose, plan the fix, build, review, restart the test server
+ * with move-aside, and re-run. It stops at every FR137 stop and at a step that fails to finish twice in a row.
+ * At every stop or at the end condition it ends the round log once and sends one alert. No IO of its own:
+ * everything goes through the injected deps.
+ */
+
+export type StepName = "run" | "diagnose" | "plan-fix" | "build" | "review" | "restart";
+export interface StepResult {
+  finished: boolean;
+  reason?: string;
+}
+export interface RunResult extends StepResult {
+  result?: "pass" | "fail";
+  runId?: string;
+  runnerReason?: string;
+  codeCommit?: string;
+  realServerBusy?: boolean;
+}
+export interface DiagnoseResult extends StepResult {
+  fixProposed?: boolean;
+  realServerBusy?: boolean;
+  diagnosisPath?: string;
+}
+export interface PlanFixResult extends StepResult {
+  milestone?: string;
+}
+export interface MilestoneResult extends StepResult {
+  status?: string;
+}
+export interface RestartResult extends StepResult {
+  movedLine?: string;
+}
+export interface DriverSteps {
+  run(feature: string): Promise<RunResult>;
+  diagnose(runId: string): Promise<DiagnoseResult>;
+  planFix(runId: string, round: number): Promise<PlanFixResult>;
+  build(milestone: string): Promise<MilestoneResult>;
+  review(milestone: string): Promise<MilestoneResult>;
+  restart(feature: string, moveAside: boolean): Promise<RestartResult>;
+  branchCheck(): Promise<{ ok: boolean; reason?: string }>;
+}
+export interface RoundLogSink {
+  addRun(entry: {
+    round: number;
+    feature: string;
+    runId?: string;
+    codeCommit?: string;
+    result?: "pass" | "fail";
+    runnerReason?: string;
+  }): Promise<void>;
+  set(runId: string, fields: { diagnosis?: string; milestone?: string }): Promise<void>;
+  step(runId: string | null, step: StepName, attempt: number, outcome: string): Promise<void>;
+  end(reason: string): Promise<void>;
+}
+export type StopKind =
+  | "end-condition"
+  | "round-limit"
+  | "no-fix"
+  | "real-server-busy"
+  | "milestone-blocked"
+  | "failed-twice"
+  | "on-main"
+  | "stop-requested"
+  | "session-limit";
+export type DriverStart = { at: "run"; feature?: string } | { at: "build"; milestone: string; feature: string };
+export interface DriverDeps {
+  steps: DriverSteps;
+  roundLog: RoundLogSink;
+  alert(text: string): Promise<void>;
+  features: string[];
+  round?: number;
+  maxRounds?: number;
+  maxSessionsPerMilestone?: number;
+  start?: DriverStart;
+  stopRequested(): boolean;
+  log(line: string): void;
+  now?(): Date;
+}
+export interface DriverOutcome {
+  kind: StopKind;
+  reason: string;
+  alertText: string;
+  round: number;
+  streak: number;
+}
+
+interface AlertDetail {
+  feature?: string;
+  round?: number;
+  step?: StepName;
+  reason?: string;
+  milestone?: string;
+}
+
+const STEP_WORDS: Record<StepName, string> = {
+  run: "running the test",
+  diagnose: "working out what went wrong",
+  "plan-fix": "planning the fix",
+  build: "building the fix",
+  review: "checking the fix",
+  restart: "restarting the test server",
+};
+
+/** Plain words for the owner: what happened and what, if anything, is asked of them. */
+export function alertText(kind: StopKind, detail: AlertDetail): string {
+  const feature = detail.feature ? ` on the "${detail.feature}" test` : "";
+  const why = detail.reason ? ` Last note: ${detail.reason}.` : "";
+  switch (kind) {
+    case "end-condition":
+      return "Good news: all three tests passed in a row, one after another. The loop is done. Can I have your OK to restart the real server so you can do the final run on your phone?";
+    case "round-limit":
+      return `The loop fixed things ${detail.round ?? "several"} times and a test still fails${feature}. I stopped so we do not go around forever. Do you want me to keep trying, or look at it together?`;
+    case "no-fix":
+      return `A test failed${feature}, but I could not find a fix that I can safely make myself. I stopped. Can you tell me how you want to handle it?`;
+    case "real-server-busy":
+      return `A test failed${feature}, and fixing it needs a change to your real server, which is in use right now. I stopped. Tell me when it is free, or if I should leave it.`;
+    case "milestone-blocked":
+      return `The fix I was building got stuck and cannot go on without a decision from you. I stopped and kept the work so far.${why} What would you like me to do?`;
+    case "failed-twice":
+      return `One step failed to finish twice in a row (${STEP_WORDS[detail.step ?? "run"]}). I stopped rather than try a third time.${why} Do you want me to try again?`;
+    case "on-main":
+      return "The loop found itself on the main branch, which it must never change. I stopped before doing anything. Please put it back on its own branch and tell me to start again.";
+    case "stop-requested":
+      return "I stopped the loop as you asked. All the work so far is kept. Tell me when you want it to carry on.";
+    case "session-limit":
+      return `The fix took more working sessions than I allow (${detail.round ?? "too many"} rounds so far) and is still not finished. I stopped and kept the work. Should I give it more time or change the plan?`;
+  }
+}
+
+class StopSignal {
+  constructor(
+    readonly kind: StopKind,
+    readonly reason: string,
+    readonly detail: AlertDetail = {},
+  ) {}
+}
+
+export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
+  const { steps, roundLog, features } = deps;
+  const maxRounds = deps.maxRounds ?? 5;
+  const maxSessions = deps.maxSessionsPerMilestone ?? 8;
+  let round = deps.round ?? 0;
+  let streak = 0;
+  let currentFeature = "";
+  let currentRunId: string | null = null;
+
+  /** One step with the checks before every attempt and one retry of an unfinished attempt. */
+  async function attempt<T extends StepResult>(name: StepName, fn: () => Promise<T>): Promise<T> {
+    let last = "";
+    for (let n = 1; n <= 2; n++) {
+      if (deps.stopRequested()) throw new StopSignal("stop-requested", "stop requested", { step: name });
+      const branch = await steps.branchCheck();
+      if (!branch.ok) throw new StopSignal("on-main", branch.reason ?? "not on the loop's branch", { step: name });
+      const res = await fn();
+      await roundLog.step(currentRunId, name, n, res.finished ? "finished" : `not finished: ${res.reason ?? "no reason"}`);
+      if (res.finished) return res;
+      last = res.reason ?? "no reason";
+      deps.log(`${name} attempt ${n} did not finish: ${last}`);
+    }
+    throw new StopSignal("failed-twice", `${name} did not finish twice in a row: ${last}`, { step: name, reason: last });
+  }
+
+  /** build then review until the milestone is DONE; each call is a fresh session. */
+  async function buildAndReview(milestone: string): Promise<void> {
+    let status = "TODO";
+    let sessions = 0;
+    for (;;) {
+      if (status === "BLOCKED") throw new StopSignal("milestone-blocked", `milestone ${milestone} is blocked`, { milestone });
+      if (status === "DONE") return;
+      if (sessions >= maxSessions) {
+        throw new StopSignal("session-limit", `milestone ${milestone} used ${sessions} sessions without finishing`, {
+          milestone,
+          round: sessions,
+        });
+      }
+      sessions++;
+      const res =
+        status === "REVIEW"
+          ? await attempt("review", () => steps.review(milestone))
+          : await attempt("build", () => steps.build(milestone));
+      if (res.status) status = res.status;
+    }
+  }
+
+  async function body(): Promise<DriverOutcome> {
+    const start = deps.start;
+    let idx = 0;
+    if (start?.at === "run" && start.feature) idx = Math.max(0, features.indexOf(start.feature));
+    if (start?.at === "build") {
+      idx = Math.max(0, features.indexOf(start.feature));
+      currentFeature = start.feature;
+      await buildAndReview(start.milestone);
+      round += 1;
+      await attempt("restart", () => steps.restart(start.feature, true));
+    }
+
+    for (;;) {
+      const feature = features[idx];
+      currentFeature = feature;
+      currentRunId = null;
+      const run = await attempt("run", async () => {
+        const r = await steps.run(feature);
+        // finished without a result counts as not finished
+        return r.finished && !r.result ? { ...r, finished: false, reason: r.reason ?? "no result" } : r;
+      });
+      currentRunId = run.runId ?? null;
+      await roundLog.addRun({
+        round,
+        feature,
+        runId: run.runId,
+        codeCommit: run.codeCommit,
+        result: run.result,
+        runnerReason: run.runnerReason,
+      });
+      if (run.result === "pass") {
+        streak += 1;
+        if (streak >= features.length) {
+          const reason = "all features passed one after another";
+          return finish("end-condition", reason, {});
+        }
+        idx = (idx + 1) % features.length;
+        continue;
+      }
+      streak = 0;
+      const runId = run.runId ?? "";
+      const diag = await attempt("diagnose", () => steps.diagnose(runId));
+      if (diag.diagnosisPath) await roundLog.set(runId, { diagnosis: diag.diagnosisPath });
+      if (diag.fixProposed === false) throw new StopSignal("no-fix", "no fix proposed", { feature, round });
+      if (diag.realServerBusy) throw new StopSignal("real-server-busy", "the real server is busy", { feature, round });
+      if (round >= maxRounds) throw new StopSignal("round-limit", `round limit ${maxRounds} reached`, { feature, round });
+      const plan = await attempt("plan-fix", () => steps.planFix(runId, round + 1));
+      const milestone = plan.milestone ?? "";
+      await roundLog.set(runId, { milestone });
+      await buildAndReview(milestone);
+      round += 1;
+      await attempt("restart", () => steps.restart(feature, true));
+    }
+  }
+
+  async function finish(kind: StopKind, reason: string, detail: AlertDetail): Promise<DriverOutcome> {
+    const d = { feature: currentFeature, round, ...detail };
+    const text = alertText(kind, d);
+    try {
+      await roundLog.end(reason);
+    } catch (e) {
+      deps.log(`round log end failed: ${String(e)}`);
+    }
+    await deps.alert(text);
+    return { kind, reason, alertText: text, round, streak };
+  }
+
+  try {
+    return await body();
+  } catch (e) {
+    if (e instanceof StopSignal) return finish(e.kind, e.reason, e.detail);
+    throw e;
+  }
+}
