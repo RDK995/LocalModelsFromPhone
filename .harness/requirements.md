@@ -1834,6 +1834,38 @@ FR134–FR138.)
   `I have a cucumber/cuke` still matches `I have a cuke` (M63zr-AC2's test unchanged).
   (4) Unchanged: the 4 attempts, FR131's send-back, the review, the red gate's pass/fail rule.
 
+- [FR147] **In the red stage a failing test is called a success and the worker is told to finish;
+  the repeat guard ignores run timings** (added 2026-11-07, fix loop round 1 (FR137 as amended,
+  labels restarted at 1), after run 2026-11-07T20-44-47-033Z-1ouptl on test feature
+  e2e-front-end-screen stopped with job ccb172d3 waiting for a task_question the runner does not
+  answer: in the red stage the worker wrote a correct failing test, but its unit-check run came
+  back as a plain error turn with no red-stage note and it never sent `finish`, so it re-ran the
+  same `bun test` eleven times and ran out of turns twice; the loop guards did not stop it because
+  each result held a different timing figure; diagnosis at
+  `.harness/evidence/e2e/2026-11-07T20-44-47-033Z-1ouptl/diagnosis.md`, its proposed fix parts 1
+  and 2 (part 3, a test-path prompt note, is optional and is not part of this item). Agreement:
+  FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)").) In plain words: when
+  the worker is writing the first, failing test and runs it, the app now tells it that the failure
+  is what is wanted and that it should send "finish" to move on to writing the code; and the app's
+  repeat detector no longer treats two runs as different just because their timings differ, so a
+  worker stuck repeating the same command is stopped after a few turns instead of using up all of
+  them.
+  (1) While a task attempt is in the red stage, when the worker's check action runs the unit tests
+  (`check: "unit"`, or a `command` that runs the task's unit test command) and they exit non-zero,
+  the feedback keeps the run's output and adds: "This is the red stage: the test failing now is
+  what is wanted. Send {"action":"finish","summary"} to have the red stage checked and move on to
+  the green stage, where you write the code." Such a turn is not counted as an error turn for the
+  loop guards. The red-stage opening message gains one sentence: "When your test fails because the
+  code is missing, send finish." The red check still runs only on `finish` (no automatic finish).
+  (2) Before the loop guards compare turn results (the repeat pair and the same-error check), run
+  timings are removed from the result text: bracketed millisecond or second figures such as
+  `[0.41ms]`, `[25.00ms]`, `[1.20s]`, and `real/user/sys`-style figures such as `0m 0.010s`. The
+  stored feedback sent to the model is unchanged; only the comparison ignores timings. Thresholds
+  (4 repeats, 3 same errors, 3 no-action, 6 alternation) are unchanged.
+  (3) Unchanged: the red check and its pass/fail rule, which files the red stage may edit, the
+  green stage, turn caps, task splitting, task_question. Existing tests' assertions are unchanged;
+  any existing expect line changing is a FR137 stop.
+
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -2959,6 +2991,18 @@ All proven against the live Mac Studio and Ollama, not mocks.
     line in `stepDefinitions.test.ts` (owner OK, FR146 (3)). Server typecheck and the focused
     tests pass with counts recorded. Then the test server is restarted on the new code and the
     loop re-runs test feature (a) (FR137 step 5), its round logged.
+
+145. **AC145** — Red-stage finish nudge and timing-blind repeat guard (FR147): tests show (a) in
+    a red-stage attempt, a worker that writes a failing test and then runs the unit check gets
+    feedback holding the red-stage "send finish" sentence, that turn is not an error turn, and a
+    following `finish` passes red and moves to green; the red-stage opening message holds "When
+    your test fails because the code is missing, send finish."; a green-stage failing unit check
+    gets no such note; (b) four turns with the same action whose results differ only in timing
+    figures trigger the repeat guard, three identical-but-for-timing errors trigger the same-error
+    guard, and results that differ in more than timings still do not. Existing tests' assertions
+    are unchanged. Server typecheck and the focused tests pass with counts recorded. Then the test
+    server is restarted on the new code and the loop re-runs the same test feature (FR137 step 5),
+    its round logged.
 
 ## Constraints
 
@@ -4395,6 +4439,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
   (shown in the write-up and agreed): the folder default and a start option to change it; the
   check is the skill file plus the existing one-turn check session; mid-loop re-check before build
   and review only. Not shown: the new stop's internal kind name. Planned as M63zy, ahead of M63zx.
+
+- **2026-11-07 — Red-stage finish nudge, timing-blind repeat guard (FR147, AC145).** Fix loop
+  round 1 (FR137 step 4, labels restarted at 1 after the owner's "lets accept atleast 5 more
+  loops"): run 2026-11-07T20-44-47-033Z-1ouptl, diagnosis
+  `.harness/evidence/e2e/2026-11-07T20-44-47-033Z-1ouptl/diagnosis.md`, its proposed fix parts 1
+  and 2. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made
+  by Claude while writing (not shown to the owner): the diagnosis's optional automatic red check
+  after one failing run and its optional test-path prompt note are left out; the timing patterns
+  removed are the bracketed ms/s figures and `0m 0.010s` style figures. Planned as M63zza, before
+  M64.
 
 ## Open Questions
 
