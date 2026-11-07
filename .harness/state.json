@@ -48981,7 +48981,7 @@
         "FR141"
       ],
       "traces": "FR141, AC139, FR137, FR134, FR136, FR138",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "6ae38778412eca57077d708977a80c8ca1fcdf53 on m63zs-loop-driver",
@@ -48990,33 +48990,43 @@
         {
           "id": "M63zs-AC1",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            ".harness/evidence/e2e/practice/summary.md (start via sh -c '...start...; exit 0', shell exited while driver alive, caffeinate -i -s -w <driver pid> seen, step order, distinct judgement pids)",
+            ".harness/evidence/M63zs-T5-verifier.log"
+          ],
           "text": "One documented command starts the driver in the background; a practice run with fake steps (no real model, no live run, no real server) shows it keeps running after the starting terminal's shell exits, keeps the Mac awake while running, and runs the steps in FR137's order with each judgement step as its own fresh process (AC139, FR141 (1), (2))."
         },
         {
           "id": "M63zs-AC2",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            ".harness/evidence/e2e/practice/full/ (round-log.md, outcome.json end-condition; run:pass > run:fail > diagnose > plan-fix > build > review > restart > run:pass x3 > end)"
+          ],
           "text": "In the practice run a pass goes on to the next feature in turn, and a fail goes through diagnose, amend, plan, build, review, test-server restart with move-aside, and the re-run, each recorded in a practice round log (AC139, FR137, FR141 (1))."
         },
         {
           "id": "M63zs-AC3",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            ".harness/evidence/e2e/practice/no-fix/, failed-twice/, stop-command/ (outcome kinds no-fix, failed-twice, stop-requested; one alert each in alerts.txt; round log ended and kept)"
+          ],
           "text": "The practice run stops at a planted FR137 stop (a diagnosis with no fix) and at a planted step that fails twice; each stop sends the alert with a plain-words reason, and the documented stop command ends a running loop cleanly with the round log kept (AC139, FR141 (3), (4), (5))."
         },
         {
           "id": "M63zs-AC4",
           "status": "PENDING",
           "evidence": [
-            "alert part: real ntfy send 2026-11-07T11:16:06Z HTTP 200 id xfWFFAPbhRvy, owner confirmed receipt (.harness/evidence/e2e/driver/alert-test-send.md, .harness/e2e/driver-alert.md); routine part pending T6"
+            "alert part: real ntfy send 2026-11-07T11:16:06Z HTTP 200 id xfWFFAPbhRvy, owner confirmed receipt (.harness/evidence/e2e/driver/alert-test-send.md, .harness/e2e/driver-alert.md)",
+            "routine part: .harness/e2e/routine.md '## Who runs this: the driver', (1)-(5) driver vs session inputs/outputs (.harness/evidence/M63zs-T6-verifier.log, M63zs-T6b-verifier.log, M63zs-T6c-verifier.log)"
           ],
           "text": "One real alert sent by the driver's alert sender is recorded as reaching the owner's phone (the send's result filed; the owner's receipt is not asked for mid-build), and the routine (.harness/e2e/routine.md) describes the driver-run loop with every judgement step's session given only its own inputs (AC139, FR141 (4), FR137 as amended)."
         },
         {
           "id": "M63zs-AC5",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "server/scripts/e2e-driver-sessions.test.ts deny rules / no push arg; e2e-driver.test.ts 'branchCheck is ok on a work branch and refused on main'; practice has7789 false per scenario (.harness/evidence/e2e/practice/summary.md); validation 134 pass 0 fail, strict tsc exit 0 (.harness/evidence/M63zs-validation.log)"
+          ],
           "text": "Checks show the driver's sessions are started without push rights and refuse main (no push in any step's command or instructions; a step on main is refused), and the practice run sent nothing to 127.0.0.1:7789; server typecheck and the milestone's focused tests pass with counts recorded (AC139, FR141 (2))."
         }
       ],
@@ -49256,11 +49266,129 @@
             "detail": "documentation of already-built commands"
           },
           "attempts": []
+        },
+        {
+          "id": "M63zs-T5",
+          "title": "practice run with fake steps, four scenarios",
+          "packet": ".harness/tasks/M63zs-T5.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "NOT_EASILY_VERIFIED",
+            "detail": "proof run of a background process lifecycle; evidence is process facts and logs"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "5 pass 71 expects exit 0; e2e-driver.ts unchanged; four scenarios match; no 7789; no ntfy; no leftover processes; red-first not verifiable (.harness/evidence/M63zs-T5-verifier.log); commit 41a2753f",
+              "accepted": true
+            }
+          ]
+        },
+        {
+          "id": "M63zs-T6",
+          "title": "routine rewritten for the driver",
+          "packet": ".harness/tasks/M63zs-T6.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "documentation change describing already-built commands"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "packet greps pass, inputs/outputs match sessions.ts, no secret; discrepancy: build/review bullets claimed instructions the prompt lacks -> correction T6b (.harness/evidence/M63zs-T6-verifier.log)",
+              "accepted": true
+            }
+          ]
+        },
+        {
+          "id": "M63zs-T6b",
+          "title": "routine build/review bullets match implementPrompt",
+          "packet": ".harness/tasks/M63zs-T6b.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "two-bullet wording correction"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "greps pass, wording matches implementPrompt (.harness/evidence/M63zs-T6b-verifier.log); T6+T6b commit 79d6b1e3",
+              "accepted": true
+            }
+          ]
+        },
+        {
+          "id": "M63zs-T6c",
+          "title": "driver Step line moved out of the round-log entry field list",
+          "packet": ".harness/tasks/M63zs-T6c.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one-line doc move; milestone validation found 4 e2e-round-log.test.ts failures caused by T6's added Step label"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "14 pass 0 fail 70 expects exit 0; only routine.md changed (.harness/evidence/M63zs-T6c-verifier.log); commit d86c1aeb",
+              "accepted": true
+            }
+          ]
+        },
+        {
+          "id": "M63zs-A1",
+          "title": "archive settled milestones",
+          "packet": ".harness/tasks/M63zs-A1.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical text move"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS (nothing eligible)",
+              "verifier": "orchestrator confirmed milestones.md unchanged, 227 Detail stubs; only full DONE section M63zq is the most recently settled (protected)",
+              "accepted": true
+            }
+          ]
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-alert.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-practice.test.ts scripts/e2e-round-log.test.ts scripts/e2e-round-log-standing-ok.test.ts",
+          "expect": "exit 0",
+          "result": "134 pass, 0 fail, 703 expect() calls, 7 files, exit 0 (navigator run at tree = d86c1aeb content)",
+          "artifact": ".harness/evidence/M63zs-validation.log"
+        },
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bunx tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --types bun-types scripts/e2e-alert.ts scripts/e2e-alert.test.ts scripts/e2e-driver-core.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver-sessions.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-driver.ts scripts/e2e-driver.test.ts scripts/e2e-driver-practice.ts scripts/e2e-driver-practice.test.ts scripts/e2e-round-log.ts",
+          "expect": "exit 0, no output",
+          "result": "exit 0, no output",
+          "artifact": ".harness/evidence/M63zs-validation.log"
+        }
+      ],
       "follow_ups": [
         "server/tsconfig.json includes only src/**, so `bun run typecheck` does not check server/scripts/; the new driver files are typechecked with an explicit strict tsc over the files (record that command in Validation).",
         "e2e-driver-sessions.ts passes only PATH, HOME and GIT_TERMINAL_PROMPT to sessions; whether a headless claude can sign in with only those is unconfirmed (confirm at M63zt's first real step, or widen the env in T4).",
@@ -49269,7 +49397,9 @@
         "T4: no core stop kind for plan-fix 'milestone null + stop'; loop ends failed-twice with the reason in the alert.",
         "T4: diagnose code paths and test token file are fixed, no options.",
         "T1c: CLI success line and 20 s timeout have no dedicated unit test.",
-        "milestones.md far past the 400-line archiving threshold; not archived this phase."
+        "milestones.md ~3380 lines but nothing archivable (A1): 227 stubs already; M63zq protected as most recently settled.",
+        "T5: practice round-log 'Run folder' pointers name .harness/evidence/e2e/<run id>/ but practice runs live under <scenario>/repo/runs/<run id>/; driver passes its default --base-url 127.0.0.1:7799 and token-file path to the fake runner (never contacted).",
+        "T6 routine notes: FR141 (5) 'ends cleanly' vs code SIGTERM then SIGKILL after 20 s; plan-fix assertion/unplannable stops surface as failed-twice; move-aside line not written to the round log; 8-session limit stop added from code."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"

@@ -2773,7 +2773,7 @@ Cycle 1: PASS (tier Top, model opus, reason HIGHEST_TASK_TOP — T3 diagnosis ro
 
 ## M63zs — One command starts a background driver on the Mac that runs the fix loop's steps itself, each judgement step in a fresh Claude session, stops at every agreed stop or a step failing twice, alerts the owner's phone, and is proven by a practice run with fake steps
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2886,9 +2886,18 @@ Phase 5 (implementation, 2026-11-07):
 - T1c — alert sender switched to ntfy (server/scripts/e2e-alert.ts, e2e-alert.test.ts: POST of the text to <ntfy_server>/<owner's ntfy topic>, Title header, 20 s timeout, both read from alert.json at send time; topic masked in every failure detail; Messages/osascript path removed)   Mid attempt 3, worker PASS; verifier 16 pass exit 0, strict tsc exit 0, topic leak check 0 files, no remaining import of the removed functions (.harness/evidence/M63zs-T1c-worker.log, M63zs-T1c-verifier.log). Verifier FAIL was on criteria with no dedicated test (CLI success line, 20 s timeout, header comment, option name configPath vs the packet's "config"); orchestrator judged: timeout and CLI line present in code (lines 68, 109), CLI success line exercised by the live send T1d, configPath is the existing name (packet wording error). Accepted; commit bdb038ee.
 - T1d — one real ntfy send, detached, 2026-11-07T11:16:06Z: printed `alert: sent via ntfy (HTTP 200, id xfWFFAPbhRvy)` (orchestrator re-read the output file); Cheap attempt 1, PASS; commit e15e0fe4. Owner receipt 2026-11-07: ARRIVED on the phone, text pasted back verbatim ("Test from the Mac: the automatic test loop can now reach your phone through ntfy. Nothing to do."). Record: .harness/e2e/driver-alert.md, .harness/evidence/e2e/driver/alert-test-send.md. M63zs-AC4 alert part: sent and received (routine part pending T6).
 - T4 — driver command (server/scripts/e2e-driver.ts start|run|stop|status, e2e-driver.test.ts; e2e-round-log.ts additions appendStepNote/endRoundLog)   Mid attempt 3, worker PASS 34 pass; verifier tests exit 0 but strict tsc exit 2 (TS2367 in the test's fakeRunner) and untested stop/caffeinate details (.harness/evidence/M63zs-T4-verifier.log) -> correction T4b Cheap attempt 1, PASS: dead branch removed, caffeinate `-i -s -w <driver pid>` asserted; verifier 34 pass, 149 expects, strict tsc exit 0, round-log diff 38 insertions 0 deletions, no leftover processes (.harness/evidence/M63zs-T4b-verifier.log; its FAIL on e2e-round-log.ts being outside T4b's list is a misattribution: that file is T4's, in T4's allowed list). Accepted together.
-Remaining: T5 practice run (packet .harness/tasks/M63zs-T5.md), T6 routine rewrite (.harness/tasks/M63zs-T6.md), then Validation and REVIEW.
+Phase 6 (implementation, 2026-11-07):
+- T5 — practice run with fake steps (server/scripts/e2e-driver-practice.ts, e2e-driver-practice.test.ts, fixtures/e2e-driver-practice/{claude,runner,test-server}; e2e-driver.ts unchanged, --repo-root points build/review at the practice state file)   Mid attempt 3 (NOT_EASILY_VERIFIED), PASS; verifier 5 pass 71 expects exit 0, four scenarios as planned, no 7789 in any commands.log/driver.log, no ntfy request, alerts only to files, no nested .git, no leftover processes; red-first not verifiable (.harness/evidence/M63zs-T5-worker.log, M63zs-T5-verifier.log); commit 41a2753f. Evidence: .harness/evidence/e2e/practice/summary.md (Overall PASS): full end-condition (run:pass > run:fail > diagnose > plan-fix > build > review > restart > run:pass > run:pass > run:pass > end; 4 judgement steps, 4 distinct pids), no-fix, failed-twice (2 diagnose pids), stop-command stop-requested ("driver stopped", round log ended and kept); one alert each; starting shell exited while the driver was alive; caffeinate -i -s -w <driver pid> seen.
+- T6 — routine rewritten for the driver (.harness/e2e/routine.md)   Cheap attempt 1, PASS; verifier PASS with one discrepancy (build/review bullets claimed instructions implementPrompt does not give) (.harness/evidence/M63zs-T6-verifier.log) -> T6b Cheap attempt 1, PASS (.harness/evidence/M63zs-T6b-verifier.log); commit 79d6b1e3.
+- T6c — milestone validation then failed 4 tests in e2e-round-log.test.ts: T6 had added a "Step:" label to the round-log entry field list, which e2e-round-log.ts reads. Correction: the line moved out of the list into a note paragraph (no code or test changed). Cheap attempt 1, PASS; verifier 14 pass 0 fail (.harness/evidence/M63zs-T6c-verifier.log); commit d86c1aeb.
+- A1 — archiving check: nothing eligible (227 sections already stubs; M63zq is the most recently settled, protected); milestones.md unchanged.
+- AC5 checks: e2e-driver-sessions.test.ts (deny rules for git push / checkout main / switch main; no arg mentions push outside them), e2e-driver.test.ts "branchCheck is ok on a work branch and refused on main"; practice has7789 false in every scenario.
+- The pre-existing `caffeinate -i -t 300` process was left alone.
 
 ### Validation
+
+- `cd server && bun test scripts/e2e-alert.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-practice.test.ts scripts/e2e-round-log.test.ts scripts/e2e-round-log-standing-ok.test.ts` -> exit 0, 134 pass, 0 fail, 703 expect() calls, 7 files (.harness/evidence/M63zs-validation.log)
+- `cd server && bunx tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --types bun-types scripts/e2e-alert.ts scripts/e2e-alert.test.ts scripts/e2e-driver-core.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver-sessions.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-driver.ts scripts/e2e-driver.test.ts scripts/e2e-driver-practice.ts scripts/e2e-driver-practice.test.ts scripts/e2e-round-log.ts` -> exit 0, no output (server/tsconfig.json covers src/** only, so `bun run typecheck` does not check these files)
 
 ### Review
 
@@ -2907,7 +2916,9 @@ Remaining: T5 practice run (packet .harness/tasks/M63zs-T5.md), T6 routine rewri
 - T4: the core has no stop kind for plan-fix's 'milestone null + stop' (FR137 assertions stop); the driver returns not-finished with the reason, not retried, so the loop ends "failed-twice" with the reason in the alert. Decide whether a dedicated stop kind is wanted.
 - T4: diagnose code paths fixed to server/src and server/scripts; test-server token file fixed at ~/.phone-models-test/token (no options).
 - T1c: CLI success line and the 20 s fetch timeout have no dedicated unit test (the live send exercised the CLI line).
-- milestones.md is about 3370 lines, far past the 400-line archiving threshold; archiving was not done in this phase.
+- milestones.md is about 3380 lines, but nothing is archivable (A1): 227 sections are already stubs and M63zq is protected as the most recently settled.
+- T5: practice round-log "Run folder" pointers name .harness/evidence/e2e/<run id>/ but practice runs live under <scenario>/repo/runs/<run id>/; the driver passes its default --base-url 127.0.0.1:7799 and token-file path to the fake runner (never contacted).
+- T6 routine notes: FR141 (5) "ends cleanly" vs the code's SIGTERM then SIGKILL after 20 s; plan-fix assertion/unplannable stops surface as failed-twice; the move-aside line is not written to the round log; the 8-session-limit stop was added to the routine from the code.
 
 ## M63zt — The driver is started for real on the Mac, and its first job, building the waiting slash fix (M63zr), is under way with no one at the keyboard
 
