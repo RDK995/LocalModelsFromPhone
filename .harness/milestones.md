@@ -2773,7 +2773,7 @@ Cycle 1: PASS (tier Top, model opus, reason HIGHEST_TASK_TOP — T3 diagnosis ro
 
 ## M63zs — One command starts a background driver on the Mac that runs the fix loop's steps itself, each judgement step in a fresh Claude session, stops at every agreed stop or a step failing twice, alerts the owner's phone, and is proven by a practice run with fake steps
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2787,14 +2787,16 @@ C9
 
 ### As-Built
 
+.harness/as-built/M63zs.md — RECORDED: C9 and NEW-e2e-round-log observed, 8 edges; 3 claim mismatches (e2e-round-log not claimed; C9 Responsibility text does not list the loop driver/sessions/alerts/practice run, only D-M63zs-1 does; C9 Location ops/ but files are under server/scripts/)
+
 
 ### Acceptance Criteria
 
-- [ ] **M63zs-AC1**: One documented command starts the driver in the background; a practice run with fake steps (no real model, no live run, no real server) shows it keeps running after the starting terminal's shell exits, keeps the Mac awake while running, and runs the steps in FR137's order with each judgement step as its own fresh process (AC139, FR141 (1), (2)).
-- [ ] **M63zs-AC2**: In the practice run a pass goes on to the next feature in turn, and a fail goes through diagnose, amend, plan, build, review, test-server restart with move-aside, and the re-run, each recorded in a practice round log (AC139, FR137, FR141 (1)).
-- [ ] **M63zs-AC3**: The practice run stops at a planted FR137 stop (a diagnosis with no fix) and at a planted step that fails twice; each stop sends the alert with a plain-words reason, and the documented stop command ends a running loop cleanly with the round log kept (AC139, FR141 (3), (4), (5)).
-- [ ] **M63zs-AC4**: One real alert sent by the driver's alert sender is recorded as reaching the owner's phone (the send's result filed; the owner's receipt is not asked for mid-build), and the routine (.harness/e2e/routine.md) describes the driver-run loop with every judgement step's session given only its own inputs (AC139, FR141 (4), FR137 as amended).
-- [ ] **M63zs-AC5**: Checks show the driver's sessions are started without push rights and refuse main (no push in any step's command or instructions; a step on main is refused), and the practice run sent nothing to 127.0.0.1:7789; server typecheck and the milestone's focused tests pass with counts recorded (AC139, FR141 (2)).
+- [x] **M63zs-AC1**: One documented command starts the driver in the background; a practice run with fake steps (no real model, no live run, no real server) shows it keeps running after the starting terminal's shell exits, keeps the Mac awake while running, and runs the steps in FR137's order with each judgement step as its own fresh process (AC139, FR141 (1), (2)).
+- [x] **M63zs-AC2**: In the practice run a pass goes on to the next feature in turn, and a fail goes through diagnose, amend, plan, build, review, test-server restart with move-aside, and the re-run, each recorded in a practice round log (AC139, FR137, FR141 (1)).
+- [x] **M63zs-AC3**: The practice run stops at a planted FR137 stop (a diagnosis with no fix) and at a planted step that fails twice; each stop sends the alert with a plain-words reason, and the documented stop command ends a running loop cleanly with the round log kept (AC139, FR141 (3), (4), (5)).
+- [x] **M63zs-AC4**: One real alert sent by the driver's alert sender is recorded as reaching the owner's phone (the send's result filed; the owner's receipt is not asked for mid-build), and the routine (.harness/e2e/routine.md) describes the driver-run loop with every judgement step's session given only its own inputs (AC139, FR141 (4), FR137 as amended).
+- [x] **M63zs-AC5**: Checks show the driver's sessions are started without push rights and refuse main (no push in any step's command or instructions; a step on main is refused), and the practice run sent nothing to 127.0.0.1:7789; server typecheck and the milestone's focused tests pass with counts recorded (AC139, FR141 (2)).
 
 ### Baseline
 
@@ -2915,12 +2917,15 @@ Correction validation (verifiers, foreground): core/driver/practice/round-log 4 
 Correction diff: `git diff 22004319ac3a7326c6ad52d8c4a5347af862be13 HEAD`. Files changed (excluding .harness/ task and evidence records): server/scripts/e2e-driver.ts, server/scripts/e2e-driver.test.ts, server/scripts/e2e-driver-core.ts, server/scripts/e2e-driver-core.test.ts, .harness/e2e/routine.md.
 Files no finding named: server/scripts/e2e-driver.test.ts and server/scripts/e2e-driver-core.test.ts are not named by path, but N1's suggested correction asks for 'a driver test' and 'a core test' and O-a's for the F4 driver test. Test files only; no production file outside the findings changed.
 
+Cycle 3 (final): PASS — fresh reviewer, tier Mid/sonnet (HIGHEST_TASK_MID: correction tasks C4, C4b, C5 Mid/Cheap), diff 22004319..d6dc4ebf, every criterion graded: AC1-AC5 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Focused tests 150 pass 0 fail 780 expect(); strict tsc exit 0. Log .harness/evidence/M63zs-review-cycle3.log. No report file (PASS). Cycle-2 review tier corrected to Top/opus in state (security-relevant session branch rules).
+
 ### Review Cycles
 
 2
 
 ### Follow-ups
 
+- As-built (M63zs): architecture.md C9 text drifted — its Responsibility does not mention the loop driver, sessions, alerts or practice run (only D-M63zs-1 does), and its Location says ops/ while the files are under server/scripts/; e2e-round-log appears as an unclaimed component. Recorded, not a gate.
 - Owner 2026-11-07: "keep it in the app project for now" — the loop driver stays in this repository (server/scripts/), not moved into the harness as a general tool; revisit later if wanted.
 - Planned 2026-11-07 from FR141/AC139 (owner-agreed). Ordered before M63zr: the ids are out of order because existing milestones are never renumbered; the order is M63zs, M63zt, then M63zr (built by the driver), then Run 4 and later rounds by the driver, then M64.
 - server/tsconfig.json includes only src/**, so `bun run typecheck` does not check server/scripts/; the new driver files are typechecked with an explicit strict tsc over the files (record that command in Validation).
