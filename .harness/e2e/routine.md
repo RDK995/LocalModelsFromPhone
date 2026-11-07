@@ -39,6 +39,8 @@ Where its files live, in `.harness/evidence/e2e/driver/`:
 
 The round log is `.harness/evidence/e2e/round-log.md`, and each run's folder is under `.harness/evidence/e2e/`.
 
+The run table is `.harness/evidence/e2e/run-table.md`, one row per run; it is made by `cd server && bun run scripts/e2e-run-table.ts` and the driver refreshes it after every run and every diagnosis.
+
 Who does each part: (1) to (5) below say which part the driver does itself and which is a fresh headless Claude session.
 The driver does the process work: it starts and waits for the runner, stops, moves aside and starts the test server, and
 writes the round-log fields. Each judgement session has a time limit, set in `SESSION_TIME_LIMITS_MS` in

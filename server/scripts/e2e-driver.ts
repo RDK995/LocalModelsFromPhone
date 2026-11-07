@@ -53,6 +53,7 @@ import {
   type SessionStep,
 } from "./e2e-driver-sessions";
 import { appendRun, appendStepNote, appendUpdateNote, createRoundLog, endRoundLog, setLaterFields } from "./e2e-round-log";
+import { writeRunTable } from "./e2e-run-table";
 import { newRunId } from "./e2e-runner";
 
 const SERVER_DIR = resolve(import.meta.dir, "..");
@@ -81,6 +82,10 @@ export interface StepsConfig {
   /** Replaces every judgement step's time limit (short limits for tests and practice runs). */
   sessionLimitMs?: number;
   killGraceMs?: number;
+  /** Where the run table is written; absent: run-table.md in the evidence folder (FR153). */
+  runTablePath?: string;
+  /** Where the one "run table not written" line goes; absent: stdout, which is driver.log. */
+  log?: (line: string) => void;
 }
 
 interface ChildResult {
@@ -296,6 +301,16 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
     return { finished: true, status };
   }
 
+  /** Regenerates the run table (FR153); a failure is one log line and never changes the step result. */
+  function refreshRunTable(): void {
+    try {
+      writeRunTable(cfg.evidenceDir, cfg.roundLogPath, cfg.runTablePath);
+    } catch (e) {
+      const msg = (e instanceof Error ? e.message : String(e)).replace(/\s*\n\s*/g, " ");
+      (cfg.log ?? ((l) => console.log(`${iso()} ${l}`)))(`run table not written: ${msg}`);
+    }
+  }
+
   const steps: DriverSteps = {
     async run(feature) {
       beginStep("run", { feature });
@@ -404,6 +419,23 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
       if (r.code !== 0) return { ok: false, reason: `could not read the current branch (git ${exitText(r)})` };
       return refuseMain(r.output);
     },
+  };
+
+  const runOnly = steps.run;
+  const diagnoseOnly = steps.diagnose;
+  steps.run = async (feature) => {
+    try {
+      return await runOnly(feature);
+    } finally {
+      refreshRunTable();
+    }
+  };
+  steps.diagnose = async (runId) => {
+    try {
+      return await diagnoseOnly(runId);
+    } finally {
+      refreshRunTable();
+    }
   };
 
   return {

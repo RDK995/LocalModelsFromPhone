@@ -848,3 +848,46 @@ describe("M63zzd-AC3: a diagnosis without fix_kind is retried then fails twice (
     expect(readFileSync(join(T, "claude-prompts"), "utf8")).not.toContain("write and plan the fix");
   }, 60000);
 });
+
+describe("M63zzg-AC4: the run table is refreshed by the run and diagnose steps (FR153)", () => {
+  const table = () => join(repo, ".harness", "evidence", "e2e", "run-table.md");
+  const diag = (f: string) =>
+    `echo "# d" > ${f}/diagnosis.md; echo '{"fix_proposed":true,"fix_kind":"code","real_server_busy":false}' > ${f}/diagnosis.json`;
+
+  it("M63zzg-AC4: run-table.md is written after a run step and refreshed after a diagnose step", async () => {
+    const { steps } = createSteps(config());
+    const r = await steps.run("f1");
+    expect(r.finished).toBe(true);
+    expect(existsSync(table())).toBe(true);
+    writeFileSync(table(), "stale\n");
+    const f = join(repo, ".harness", "evidence", "e2e", String(r.runId));
+    const d = await createSteps(config({ claudeBin: fakeClaude(diag(f)) })).steps.diagnose(String(r.runId));
+    expect(d.finished).toBe(true);
+    expect(readFileSync(table(), "utf8")).not.toBe("stale\n");
+  });
+
+  it("M63zzg-AC4: the table is refreshed even when the run step does not finish", async () => {
+    const { steps } = createSteps(config({ runnerCmd: [fakeRunner("2")] }));
+    const r = await steps.run("f1");
+    expect(r.finished).toBe(false);
+    expect(existsSync(table())).toBe(true);
+  });
+
+  it("M63zzg-AC4: an unwritable table path gives one log line and the same step results", async () => {
+    const lines: string[] = [];
+    const bad = join(T, "no-such-dir", "deeper", "run-table.md");
+    writeFileSync(join(T, "no-such-dir"), "a file, not a folder");
+    const plain = await createSteps(config()).steps.run("f1");
+    const { steps } = createSteps(config({ runTablePath: bad, log: (l) => lines.push(l) }));
+    const r = await steps.run("f1");
+    expect(r.finished).toBe(plain.finished);
+    expect(r.result).toBe(plain.result);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toStartWith("run table not written: ");
+    const f = join(repo, ".harness", "evidence", "e2e", String(r.runId));
+    const d = await createSteps(config({ claudeBin: fakeClaude(diag(f)), runTablePath: bad, log: (l) => lines.push(l) })).steps.diagnose(String(r.runId));
+    expect(d.finished).toBe(true);
+    expect(d.fixProposed).toBe(true);
+    expect(lines).toHaveLength(2);
+  });
+});
