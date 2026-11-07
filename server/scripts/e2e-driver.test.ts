@@ -1,0 +1,382 @@
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { createSteps, makeRoundLogSink, type StepsConfig } from "./e2e-driver";
+
+/** M63zs-T4 / FR141: the driver command's real steps and its start / status / stop lifecycle, with tiny fake executables only. */
+
+const SERVER_DIR = resolve(import.meta.dir, "..");
+let T: string;
+let repo: string;
+
+function exe(name: string, body: string): string {
+  const p = join(T, name);
+  writeFileSync(p, `#!/bin/sh\n${body}\n`);
+  chmodSync(p, 0o755);
+  return p;
+}
+
+function git(...args: string[]): string {
+  const r = Bun.spawnSync(["git", "-c", "user.email=t@t", "-c", "user.name=t", ...args], { cwd: repo });
+  return r.stdout.toString().trim();
+}
+
+/** Fake runner: records its arguments, makes the run folder named by --out-dir, prints a PASS/FAIL line and exits with the given code (or sleeps). */
+function fakeRunner(mode: "0" | "1" | "2" | "sleep", extraReport = ""): string {
+  return exe(
+    "runner",
+    `echo "$@" >> ${T}/runner-args
+prev=""
+out=""
+for a in "$@"; do
+  if [ "$prev" = "--out-dir" ]; then out="$a"; fi
+  prev="$a"
+done
+${
+  mode === "sleep"
+    ? `echo $$ >> ${T}/sleep-pids\nexec sleep 30`
+    : `mkdir -p "$out"
+echo "- The owner's real server: ${extraReport || "never busy"}" > "$out/report.md"
+if [ "${mode}" = "0" ]; then echo "PASS f: all good"; fi
+if [ "${mode}" = "1" ]; then echo "FAIL f: it broke"; fi
+exit ${mode}`
+}`,
+  );
+}
+
+function fakeTestServer(): string {
+  return exe(
+    "test-server",
+    `echo "$@" >> ${T}/ts-calls
+case "$1" in
+  status) if [ -f ${T}/ts-running ]; then echo "running: pid 1, port 7799, home h"; else echo "not running: port 7799, home h"; fi ;;
+  start) touch ${T}/ts-running; echo "started: pid 1, port 7799" ;;
+  stop) rm -f ${T}/ts-running; echo "stopped" ;;
+  move-aside) echo "moved: folder-x (entry)" ;;
+esac
+exit 0`,
+  );
+}
+
+/** Fake claude: records its pid, then runs the given shell body. */
+function fakeClaude(body: string): string {
+  return exe("claude", `echo $$ >> ${T}/claude-pids\n${body}`);
+}
+
+function config(over: Partial<StepsConfig> = {}): StepsConfig {
+  return {
+    repoRoot: repo,
+    serverDir: SERVER_DIR,
+    stateDir: join(T, "state"),
+    evidenceDir: join(repo, ".harness", "evidence", "e2e"),
+    roundLogPath: join(repo, ".harness", "evidence", "e2e", "round-log.md"),
+    featuresPath: join(repo, "features.json"),
+    claudeBin: over.claudeBin ?? fakeClaude("exit 0"),
+    runnerCmd: over.runnerCmd ?? [fakeRunner("0")],
+    testServerCmd: over.testServerCmd ?? [fakeTestServer()],
+    realUrl: "http://127.0.0.1:7789",
+    ...over,
+  };
+}
+
+function runFolder(id: string): string {
+  const p = join(repo, ".harness", "evidence", "e2e", id);
+  mkdirSync(p, { recursive: true });
+  return p;
+}
+
+function setStatus(id: string, status: string): void {
+  writeFileSync(join(repo, ".harness", "state.json"), JSON.stringify({ milestones: { [id]: { id, status } } }));
+}
+
+beforeEach(() => {
+  T = mkdtempSync(join(tmpdir(), "e2e-driver-test-"));
+  repo = join(T, "repo");
+  mkdirSync(join(repo, ".harness"), { recursive: true });
+  writeFileSync(join(repo, "features.json"), JSON.stringify({ features: [{ name: "f1" }, { name: "f2" }] }));
+  git("init", "-q", "-b", "work");
+  git("commit", "-q", "--allow-empty", "-m", "first");
+});
+
+afterEach(() => {
+  for (const f of ["sleep-pids", "claude-pids"]) {
+    if (!existsSync(join(T, f))) continue;
+    for (const pid of readFileSync(join(T, f), "utf8").split("\n").filter(Boolean)) {
+      try {
+        process.kill(Number(pid), "SIGKILL");
+      } catch {
+        // already gone
+      }
+    }
+  }
+  const pidFile = join(T, "state", "driver.pid");
+  if (existsSync(pidFile)) {
+    try {
+      process.kill(Number(readFileSync(pidFile, "utf8").trim()), "SIGKILL");
+    } catch {
+      // already gone
+    }
+  }
+  rmSync(T, { recursive: true, force: true });
+});
+
+describe("run step", () => {
+  it("maps runner exit 0 to a finished pass, with the new run folder as run id and the commit before the run", async () => {
+    const { steps } = createSteps(config());
+    const head = git("rev-parse", "HEAD");
+    const r = await steps.run("f1");
+    expect(r.finished).toBe(true);
+    expect(r.result).toBe("pass");
+    expect(r.codeCommit).toBe(head);
+    expect(r.runId).toBeTruthy();
+    expect(existsSync(join(repo, ".harness", "evidence", "e2e", r.runId!, "report.md"))).toBe(true);
+    expect(r.runnerReason).toContain("PASS");
+    expect(r.realServerBusy).toBe(false);
+  });
+
+  it("starts the test server when it is not running, and uses token files only", async () => {
+    const { steps } = createSteps(config());
+    await steps.run("f1");
+    const calls = readFileSync(join(T, "ts-calls"), "utf8").trim().split("\n");
+    expect(calls).toEqual(["status", "start"]);
+    const args = readFileSync(join(T, "runner-args"), "utf8");
+    expect(args).toContain("--token-file");
+    expect(args).not.toContain("--token ");
+    expect(args).toContain("--name f1");
+    expect(args).toContain("--real-url http://127.0.0.1:7789");
+    expect(args).toContain("--real-token-file");
+  });
+
+  it("maps runner exit 1 to a finished fail and reads real-server busy from the report", async () => {
+    const { steps } = createSteps(config({ runnerCmd: [fakeRunner("1", "became busy during the run (job running, at 12:00)")] }));
+    const r = await steps.run("f1");
+    expect(r.finished).toBe(true);
+    expect(r.result).toBe("fail");
+    expect(r.realServerBusy).toBe(true);
+  });
+
+  it("maps any other runner exit to not finished", async () => {
+    const { steps } = createSteps(config({ runnerCmd: [fakeRunner("2")] }));
+    const r = await steps.run("f1");
+    expect(r.finished).toBe(false);
+    expect(r.reason).toContain("2");
+  });
+
+  it("maps the runner time limit to not finished", async () => {
+    const { steps } = createSteps(config({ runnerCmd: [fakeRunner("sleep")], runnerLimitMs: 300 }));
+    const r = await steps.run("f1");
+    expect(r.finished).toBe(false);
+    expect(r.reason).toContain("time limit");
+  });
+
+  it("with no real url, sends no real-server argument and no command line holds 7789", async () => {
+    const { steps } = createSteps(config({ realUrl: undefined }));
+    await steps.run("f1");
+    await steps.diagnose("nope").catch(() => undefined);
+    expect(readFileSync(join(T, "runner-args"), "utf8")).not.toContain("--real");
+    expect(readFileSync(join(T, "state", "commands.log"), "utf8")).not.toContain("7789");
+  });
+});
+
+describe("judgement steps", () => {
+  const diagOk = (f: string) =>
+    `echo "# d" > ${f}/diagnosis.md; echo '{"fix_proposed":true,"real_server_busy":false}' > ${f}/diagnosis.json`;
+
+  it("diagnose finished: reads diagnosis.json", async () => {
+    const f = runFolder("run-a");
+    const { steps } = createSteps(config({ claudeBin: fakeClaude(diagOk(f)) }));
+    const r = await steps.diagnose("run-a");
+    expect(r.finished).toBe(true);
+    expect(r.fixProposed).toBe(true);
+    expect(r.realServerBusy).toBe(false);
+    expect(r.diagnosisPath).toBe(".harness/evidence/e2e/run-a/diagnosis.md");
+  });
+
+  it("diagnose with a crashing session is not finished", async () => {
+    runFolder("run-a");
+    const { steps } = createSteps(config({ claudeBin: fakeClaude("exit 1") }));
+    const r = await steps.diagnose("run-a");
+    expect(r.finished).toBe(false);
+    expect(r.reason).toContain("exit");
+  });
+
+  it("diagnose with the outputs missing is not finished: no result", async () => {
+    runFolder("run-a");
+    const { steps } = createSteps(config({ claudeBin: fakeClaude("exit 0") }));
+    const r = await steps.diagnose("run-a");
+    expect(r.finished).toBe(false);
+    expect(r.reason).toContain("no result");
+  });
+
+  it("a session past its (short) time limit is killed and not finished", async () => {
+    runFolder("run-a");
+    const { steps } = createSteps(config({ claudeBin: fakeClaude(`echo $$ >> ${T}/sleep-pids\nexec sleep 30`), sessionLimitMs: 300 }));
+    const r = await steps.diagnose("run-a");
+    expect(r.finished).toBe(false);
+    expect(r.reason).toContain("time limit");
+    const pid = Number(readFileSync(join(T, "sleep-pids"), "utf8").trim().split("\n")[0]);
+    expect(() => process.kill(pid, 0)).toThrow();
+  });
+
+  it("planFix reads the milestone from fix-plan.json", async () => {
+    const f = runFolder("run-a");
+    const { steps } = createSteps(config({ claudeBin: fakeClaude(`echo '{"milestone":"M99"}' > ${f}/fix-plan.json`) }));
+    const r = await steps.planFix("run-a", 1);
+    expect(r).toMatchObject({ finished: true, milestone: "M99" });
+  });
+
+  it("planFix with milestone null and a stop reason is not finished, naming the reason, and is not run a second time", async () => {
+    const f = runFolder("run-a");
+    const { steps } = createSteps(config({ claudeBin: fakeClaude(`echo '{"milestone":null,"stop":"would change a test"}' > ${f}/fix-plan.json`) }));
+    const first = await steps.planFix("run-a", 1);
+    expect(first.finished).toBe(false);
+    expect(first.reason).toContain("would change a test");
+    const again = await steps.planFix("run-a", 1);
+    expect(again.finished).toBe(false);
+    expect(readFileSync(join(T, "claude-pids"), "utf8").trim().split("\n")).toHaveLength(1);
+  });
+
+  it("build and review report the milestone status from state.json", async () => {
+    setStatus("M99", "REVIEW");
+    const { steps } = createSteps(config());
+    expect(await steps.build("M99")).toMatchObject({ finished: true, status: "REVIEW" });
+    setStatus("M99", "DONE");
+    expect(await steps.review("M99")).toMatchObject({ finished: true, status: "DONE" });
+  });
+
+  it("build with a crashing session is not finished; an unknown milestone is not finished", async () => {
+    setStatus("M99", "TODO");
+    expect((await createSteps(config({ claudeBin: fakeClaude("exit 3") })).steps.build("M99")).finished).toBe(false);
+    expect((await createSteps(config()).steps.build("M404")).finished).toBe(false);
+  });
+
+  it("commands.log lists one fresh pid per judgement step, never the same twice", async () => {
+    const f = runFolder("run-a");
+    setStatus("M99", "REVIEW");
+    const claude = fakeClaude(`${diagOk(f)}; echo '{"milestone":"M99"}' > ${f}/fix-plan.json`);
+    const { steps } = createSteps(config({ claudeBin: claude }));
+    await steps.diagnose("run-a");
+    await steps.planFix("run-a", 1);
+    await steps.build("M99");
+    await steps.review("M99");
+    const lines = readFileSync(join(T, "state", "commands.log"), "utf8").split("\n").filter((l) => l.includes(claude));
+    expect(lines).toHaveLength(4);
+    const pids = lines.map((l) => l.split("\t")[1]);
+    expect(new Set(pids).size).toBe(4);
+    expect(readFileSync(join(T, "claude-pids"), "utf8").trim().split("\n")).toHaveLength(4);
+  });
+});
+
+describe("restart and branch check", () => {
+  it("restart: stop, status, move-aside, start, status; records the moved line", async () => {
+    const { steps } = createSteps(config());
+    const r = await steps.restart("f1", true);
+    expect(r.finished).toBe(true);
+    expect(r.movedLine).toBe("moved: folder-x (entry)");
+    expect(readFileSync(join(T, "ts-calls"), "utf8").trim().split("\n")).toEqual([
+      "stop",
+      "status",
+      "move-aside --project f1",
+      "start",
+      "status",
+    ]);
+  });
+
+  it("restart without move-aside skips move-aside", async () => {
+    const { steps } = createSteps(config());
+    await steps.restart("f1", false);
+    expect(readFileSync(join(T, "ts-calls"), "utf8")).not.toContain("move-aside");
+  });
+
+  it("branchCheck is ok on a work branch and refused on main", async () => {
+    const { steps } = createSteps(config());
+    expect((await steps.branchCheck()).ok).toBe(true);
+    git("checkout", "-q", "-b", "main");
+    expect((await steps.branchCheck()).ok).toBe(false);
+  });
+});
+
+describe("round log sink", () => {
+  it("adds runs, sets fields, notes steps and ends the log once", async () => {
+    const path = join(T, "rl.md");
+    const sink = makeRoundLogSink(path, () => undefined);
+    await sink.addRun({ round: 0, feature: "f1", runId: "r1", codeCommit: "abc", result: "fail", runnerReason: "it broke" });
+    await sink.set("r1", { diagnosis: "d.md", milestone: "M99" });
+    await sink.step("r1", "diagnose", 1, "finished");
+    await sink.step(null, "run", 1, "finished");
+    await sink.end("stop requested");
+    const text = readFileSync(path, "utf8");
+    expect(text).toContain("- Run id: r1");
+    expect(text).toContain("- Diagnosis: d.md");
+    expect(text).toContain("- Fix milestone: M99");
+    expect(text).toContain("diagnose attempt 1: finished");
+    expect(text.match(/Loop ended/g)).toHaveLength(1);
+    expect(text).toContain("stop requested");
+  });
+});
+
+describe("start, status, stop", () => {
+  async function driver(...args: string[]) {
+    const p = Bun.spawn([process.execPath, "run", "scripts/e2e-driver.ts", ...args], { cwd: SERVER_DIR, stdout: "pipe", stderr: "pipe" });
+    const code = await p.exited;
+    return { code, out: (await new Response(p.stdout).text()).trim() };
+  }
+  const waitFor = async (check: () => boolean, ms = 15000) => {
+    const end = Date.now() + ms;
+    for (; !check() && Date.now() < end; ) await Bun.sleep(100);
+    expect(check()).toBe(true);
+  };
+
+  it("start -> status running -> second start refused -> stop -> not running, outcome stop-requested, log ended, alert sent", async () => {
+    const stateDir = join(T, "state");
+    const alertFile = join(T, "alerts.txt");
+    const opts = [
+      "--repo-root", repo,
+      "--state-dir", stateDir,
+      "--round-log", join(repo, "rl.md"),
+      "--features", join(repo, "features.json"),
+      "--evidence-dir", join(repo, "ev"),
+      "--claude-bin", fakeClaude("exit 0"),
+      "--runner-cmd", fakeRunner("sleep"),
+      "--test-server-cmd", fakeTestServer(),
+      "--alert-to-file", alertFile,
+      "--no-real-url",
+    ];
+    const started = await driver("start", ...opts);
+    expect(started.code).toBe(0);
+    expect(started.out).toMatch(/^driver started: pid \d+$/);
+    const pid = Number(started.out.split(" ").pop());
+    expect(Number(readFileSync(join(stateDir, "driver.pid"), "utf8").trim())).toBe(pid);
+
+    await waitFor(() => existsSync(join(stateDir, "current-step.json")) && existsSync(join(T, "sleep-pids")));
+    const status = await driver("status", ...opts);
+    expect(status.code).toBe(0);
+    expect(status.out).toContain("running");
+    expect(status.out).toContain(`pid ${pid}`);
+    expect(status.out).toContain("run");
+
+    const again = await driver("start", ...opts);
+    expect(again.code).toBe(1);
+
+    const stopped = await driver("stop", ...opts);
+    expect(stopped.code).toBe(0);
+    expect(stopped.out).toContain("driver stopped");
+    expect(() => process.kill(pid, 0)).toThrow();
+    expect(existsSync(join(stateDir, "driver.pid"))).toBe(false);
+
+    const outcome = JSON.parse(readFileSync(join(stateDir, "outcome.json"), "utf8"));
+    expect(outcome.kind).toBe("stop-requested");
+    expect(readFileSync(join(repo, "rl.md"), "utf8")).toContain("Loop ended");
+    expect(readFileSync(alertFile, "utf8")).toContain("I stopped the loop as you asked");
+    expect(readdirSync(stateDir)).toContain("driver.log");
+    expect(readFileSync(join(stateDir, "driver.log"), "utf8")).toMatch(/caffeinate pid \d+/);
+    const caffeinateLines = readFileSync(join(stateDir, "commands.log"), "utf8").split("\n").filter((l) => l.split("\t")[2] === "caffeinate");
+    expect(caffeinateLines).toHaveLength(1);
+    expect(caffeinateLines[0].split("\t")[3]).toBe(`caffeinate -i -s -w ${pid}`);
+
+    const after = await driver("status", ...opts);
+    expect(after.code).toBe(0);
+    expect(after.out).toContain("not running");
+  }, 60000);
+});

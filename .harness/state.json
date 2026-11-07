@@ -49201,7 +49201,37 @@
             "reason_code": "NOT_EASILY_VERIFIED",
             "detail": "process lifecycle checked by process facts"
           },
-          "attempts": []
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS (verifier FAIL: strict tsc TS2367)",
+              "verifier": "34 pass exit 0; strict tsc exit 2 (.harness/evidence/M63zs-T4-verifier.log) -> correction T4b; accepted together with T4b",
+              "accepted": true
+            }
+          ]
+        },
+        {
+          "id": "M63zs-T4b",
+          "title": "driver test strict tsc fix, caffeinate argument assertion",
+          "packet": ".harness/tasks/M63zs-T4b.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one type error and assertions found by the T4 verifier"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "34 pass 149 expects exit 0, strict tsc exit 0, no leftover processes (.harness/evidence/M63zs-T4b-verifier.log); allowed-list FAIL on e2e-round-log.ts is T4's file, misattribution",
+              "accepted": true
+            }
+          ]
         },
         {
           "id": "M63zs-T5",
@@ -49235,7 +49265,11 @@
         "server/tsconfig.json includes only src/**, so `bun run typecheck` does not check server/scripts/; the new driver files are typechecked with an explicit strict tsc over the files (record that command in Validation).",
         "e2e-driver-sessions.ts passes only PATH, HOME and GIT_TERMINAL_PROMPT to sessions; whether a headless claude can sign in with only those is unconfirmed (confirm at M63zt's first real step, or widen the env in T4).",
         "T3 test gaps the verifier named: plan-fix prompt does not say 'and nothing else' for its inputs; diagnose 'commit only those two files' is stated but untested; while/until and tokens rules checked by word presence only.",
-        "Cosmetic: a clipped reason in an alert ends '....' (clip dots plus sentence period)."
+        "Cosmetic: a clipped reason in an alert ends '....' (clip dots plus sentence period).",
+        "T4: no core stop kind for plan-fix 'milestone null + stop'; loop ends failed-twice with the reason in the alert.",
+        "T4: diagnose code paths and test token file are fixed, no options.",
+        "T1c: CLI success line and 20 s timeout have no dedicated unit test.",
+        "milestones.md far past the 400-line archiving threshold; not archived this phase."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"

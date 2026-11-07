@@ -1,0 +1,21 @@
+commit: 1b7bedf8935d3c3e8ae0c6da1f28ececbd88514c
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-driver.test.ts scripts/e2e-round-log.test.ts scripts/e2e-round-log-standing-ok.test.ts && bunx tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --types bun-types scripts/e2e-driver.ts scripts/e2e-driver.test.ts scripts/e2e-round-log.ts
+---- output ----
+bun test v1.4.0 (1381054db)
+
+ 34 pass
+ 0 fail
+ 149 expect() calls
+Ran 34 tests across 3 files. [9.92s]
+---- end ----
+exit status: 0
+---- verifier observations (not part of the command output) ----
+git status --porcelain (non-.harness): M server/scripts/e2e-round-log.ts ; ?? server/scripts/e2e-driver.test.ts ; ?? server/scripts/e2e-driver.ts ; owner's reports/ and research_notes/ untracked (not task output)
+git diff --numstat HEAD -- server/scripts/e2e-round-log.ts: 38 insertions, 0 deletions
+e2e-driver.test.ts and e2e-driver.ts are untracked: no git baseline to diff against
+test line 26: fakeRunner(mode: "0" | "1" | "2" | "sleep") ; line 37 ternary: mode === "sleep" ? exec sleep 30 : <exit path with exit ${mode}>
+test lines 363-364: stopped.code 0, stopped.out contains "driver stopped"
+test lines 374-376: commands.log lines with label "caffeinate", exactly 1, field[3] === `caffeinate -i -s -w ${pid}`, pid from "driver started: pid N"
+e2e-driver.ts line 480: logCommand(... "caffeinate", `caffeinate -i -s -w ${process.pid}`)
+processes: no e2e-driver / scripts/e2e processes; no "caffeinate -i -s -w" process. Other caffeinate present: pid 7522 "caffeinate -i -t 300" (not from this run)
+listeners: 127.0.0.1:7789 pid 54255 and 127.0.0.1:7799 pid 75590 (bun src/index.ts, started 5 and 6 Nov); not touched by verifier

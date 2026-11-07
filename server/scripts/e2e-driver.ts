@@ -1,0 +1,588 @@
+/**
+ * Loop driver command (FR141, FR137): starts the automatic end-to-end fix loop in the background, stops it, and reports its status.
+ * It wires the core loop (e2e-driver-core.ts) to the real steps: the test server and the runner are run by the driver itself,
+ * the judgement steps (diagnose, plan the fix, build, review) are fresh headless `claude` processes (e2e-driver-sessions.ts),
+ * the round log is written through e2e-round-log.ts and the alert goes through e2e-alert.ts.
+ *
+ * Usage (from server/):
+ *   bun run scripts/e2e-driver.ts <start|run|stop|status> [options]
+ *   start   launches `run` as a detached child (own process group, output to <state-dir>/driver.log), writes <state-dir>/driver.pid,
+ *           prints `driver started: pid <n>` and exits 0; exits 1 when a driver from the pid file is still alive.
+ *   run     the loop itself (what `start` launches): keeps the Mac awake with `caffeinate -i -s -w <own pid>`, runs the loop, writes
+ *           <state-dir>/outcome.json, removes driver.pid, exits 0.
+ *   stop    writes <state-dir>/stop-request and sends SIGTERM; the driver ends its current child step (SIGTERM, SIGKILL after 20 s),
+ *           the loop ends with "stop-requested" (round log ended, alert sent). Waits up to 60 s, prints `driver stopped`, exits 0;
+ *           exits 1 when the driver is still alive. Commits and the round log are left in place.
+ *   status  prints running / not running, the pid and the current step (<state-dir>/current-step.json), exits 0.
+ * Options (relative paths are taken from the repo root):
+ *   --state-dir (.harness/evidence/e2e/driver)  --round-log (.harness/evidence/e2e/round-log.md)  --features (.harness/e2e/test-features.json)
+ *   --evidence-dir (.harness/evidence/e2e)  --claude-bin (~/.local/bin/claude)  --runner-cmd ("bun run scripts/e2e-runner.ts")
+ *   --test-server-cmd ("bun run scripts/test-server.ts")  --alert-to-file <path> (append alerts to a file instead of the phone)
+ *   --round <n>  --start-at build --milestone <id> --feature <name>  (or --feature <name> alone: start the runs at that feature)
+ *   --real-url (http://127.0.0.1:7789; given to the runner for its read-only busy check)  --no-real-url (leave it out entirely)
+ *   --repo-root <path>, --runner-limit-ms <n>, --session-limit-ms <n> (override the 3 h / per-step limits; for practice runs and tests),
+ *   --stop-wait-ms <n> (how long `stop` waits; default 60000)
+ *
+ * Every child process the driver starts is appended, with its pid and command line (never a token: tokens are passed as token FILES;
+ * a claude prompt is shown only by its length), to <state-dir>/commands.log, one tab-separated line: time, pid, label, command.
+ * Plan-fix limitation: the core has no path for "the fix cannot be planned, stop" (fix-plan.json {"milestone": null, "stop": ...}).
+ * The plan-fix step then returns not finished with the stop reason (and is not run a second time), so the core ends with
+ * "failed-twice" carrying that reason in the alert. The orchestrator can map it to a dedicated stop later.
+ */
+import { spawn, type ChildProcess } from "node:child_process";
+import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { isAbsolute, join, relative, resolve } from "node:path";
+import { sendAlert } from "./e2e-alert";
+import { runLoop, type DriverOutcome, type DriverStart, type DriverSteps, type RoundLogSink } from "./e2e-driver-core";
+import {
+  expectedOutputs,
+  refuseMain,
+  SESSION_TIME_LIMITS_MS,
+  sessionCommand,
+  type SessionContext,
+  type SessionStep,
+} from "./e2e-driver-sessions";
+import { appendRun, appendStepNote, createRoundLog, endRoundLog, setLaterFields } from "./e2e-round-log";
+import { newRunId } from "./e2e-runner";
+
+const SERVER_DIR = resolve(import.meta.dir, "..");
+const REPO_ROOT = resolve(SERVER_DIR, "..");
+const TEST_URL = "http://127.0.0.1:7799";
+const DEFAULT_REAL_URL = "http://127.0.0.1:7789";
+const RUNNER_LIMIT_MS = 3 * 60 * 60 * 1000;
+const KILL_GRACE_MS = 20_000;
+
+export interface StepsConfig {
+  repoRoot: string;
+  /** Where the runner and the test-server command run from (server/). */
+  serverDir: string;
+  stateDir: string;
+  evidenceDir: string;
+  roundLogPath: string;
+  featuresPath: string;
+  claudeBin: string;
+  runnerCmd: string[];
+  testServerCmd: string[];
+  /** The owner's real server, for the runner's read-only busy check; absent: not passed at all. */
+  realUrl?: string;
+  runnerLimitMs?: number;
+  /** Replaces every judgement step's time limit (short limits for tests and practice runs). */
+  sessionLimitMs?: number;
+  killGraceMs?: number;
+}
+
+interface ChildResult {
+  pid?: number;
+  code: number | null;
+  signal: string | null;
+  timedOut: boolean;
+  error?: string;
+  output: string;
+}
+
+const iso = () => new Date().toISOString();
+
+/** Appends one line to <state-dir>/commands.log: time, pid, label, command line. */
+export function logCommand(stateDir: string, pid: number | undefined, label: string, line: string): void {
+  mkdirSync(stateDir, { recursive: true });
+  appendFileSync(join(stateDir, "commands.log"), `${iso()}\t${pid ?? "-"}\t${label}\t${line.replace(/\s*\n\s*/g, " ")}\n`);
+}
+
+function killGroup(pid: number, graceMs: number): void {
+  try {
+    process.kill(-pid, "SIGTERM");
+  } catch {
+    return;
+  }
+  setTimeout(() => {
+    try {
+      process.kill(-pid, "SIGKILL");
+    } catch {
+      // already gone
+    }
+  }, graceMs).unref();
+}
+
+/** The round log as the core's sink. A failing write is logged, never thrown, except that the log's end is always tried. */
+export function makeRoundLogSink(path: string, log: (line: string) => void): RoundLogSink {
+  const guard = async (what: string, fn: () => unknown) => {
+    try {
+      fn();
+    } catch (e) {
+      log(`round log ${what} failed: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  };
+  const runFolder = (runId: string) => `.harness/evidence/e2e/${runId}/`;
+  return {
+    async addRun(entry) {
+      if (!entry.runId || !entry.result) return;
+      await guard("addRun", () =>
+        appendRun(path, {
+          round: entry.round,
+          feature: entry.feature,
+          runId: entry.runId!,
+          runFolder: runFolder(entry.runId!),
+          codeCommit: entry.codeCommit ?? "-",
+          result: entry.result!,
+          reason: entry.runnerReason ?? "-",
+          date: iso(),
+        }),
+      );
+    },
+    async set(runId, fields) {
+      await guard("set", () => setLaterFields(path, runId, fields));
+    },
+    async step(runId, step, attempt, outcome) {
+      if (runId === null) {
+        log(`step ${step} attempt ${attempt}: ${outcome}`);
+        return;
+      }
+      await guard("step", () => appendStepNote(path, runId, step, attempt, outcome));
+    },
+    async end(reason) {
+      endRoundLog(path, reason, iso());
+    },
+  };
+}
+
+/** Builds the real DriverSteps. terminateCurrent() ends the process group of every child step still running (SIGTERM, then SIGKILL). */
+export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCurrent(): void } {
+  const grace = cfg.killGraceMs ?? KILL_GRACE_MS;
+  const running = new Set<number>();
+  let seq = 0;
+  const planStops = new Map<string, string>();
+  mkdirSync(join(cfg.stateDir, "steps"), { recursive: true });
+
+  function beginStep(step: string, info: Record<string, unknown> = {}): void {
+    writeFileSync(join(cfg.stateDir, "current-step.json"), JSON.stringify({ step, ...info, startedAt: iso(), driverPid: process.pid }) + "\n");
+  }
+
+  async function runChild(
+    label: string,
+    cmd: string,
+    args: string[],
+    o: { cwd: string; env?: Record<string, string>; timeoutMs?: number; logLine?: string },
+  ): Promise<ChildResult> {
+    const outFile = join(cfg.stateDir, "steps", `${String(++seq).padStart(4, "0")}-${label}.log`);
+    const fd = openSync(outFile, "w");
+    let child: ChildProcess;
+    try {
+      child = spawn(cmd, args, { cwd: o.cwd, env: o.env ?? process.env, detached: true, stdio: ["ignore", fd, fd] });
+    } catch (e) {
+      closeSync(fd);
+      return { code: null, signal: null, timedOut: false, error: String(e), output: "" };
+    }
+    closeSync(fd);
+    logCommand(cfg.stateDir, child.pid, label, o.logLine ?? [cmd, ...args].join(" "));
+    const pid = child.pid;
+    if (pid !== undefined) running.add(pid);
+    let timedOut = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    if (o.timeoutMs !== undefined && pid !== undefined) {
+      timer = setTimeout(() => {
+        timedOut = true;
+        killGroup(pid, grace);
+      }, o.timeoutMs);
+    }
+    const done = await new Promise<{ code: number | null; signal: string | null; error?: string }>((res) => {
+      child.once("error", (e) => res({ code: null, signal: null, error: e.message }));
+      child.once("exit", (code, signal) => res({ code, signal }));
+    });
+    if (timer) clearTimeout(timer);
+    if (pid !== undefined) running.delete(pid);
+    let output = "";
+    try {
+      output = readFileSync(outFile, "utf8");
+    } catch {
+      // no output
+    }
+    return { pid, ...done, timedOut, output };
+  }
+
+  const plain = (label: string, cmd: string[], args: string[], timeoutMs?: number) =>
+    runChild(label, cmd[0], [...cmd.slice(1), ...args], { cwd: cfg.serverDir, timeoutMs });
+  const git = (args: string[]) => runChild("git", "git", args, { cwd: cfg.repoRoot, timeoutMs: 30_000 });
+  const testServer = (args: string[]) => plain("test-server", cfg.testServerCmd, args, 120_000);
+  const exitText = (r: ChildResult) => (r.error ? `could not start (${r.error})` : `exited with status ${r.code ?? r.signal}`);
+
+  const runFolderOf = (runId: string) => {
+    const rel = relative(cfg.repoRoot, join(cfg.evidenceDir, runId));
+    return rel.startsWith("..") || isAbsolute(rel) ? join(cfg.evidenceDir, runId) : rel;
+  };
+
+  function sessionContext(step: SessionStep, extra: Partial<SessionContext>): SessionContext {
+    return { repoRoot: cfg.repoRoot, roundLogPath: cfg.roundLogPath, ...extra };
+  }
+
+  /** Runs one judgement session as a fresh process. Returns the not-finished reason, or undefined when it ended well with its outputs. */
+  async function session(step: SessionStep, ctx: SessionContext): Promise<string | undefined> {
+    const cmd = sessionCommand(step, ctx, { claudeBin: cfg.claudeBin });
+    const prompt = cmd.args[cmd.args.indexOf("-p") + 1] ?? "";
+    const name = cmd.args[cmd.args.indexOf("--name") + 1] ?? step;
+    const r = await runChild(step, cmd.cmd, cmd.args, {
+      cwd: cmd.cwd,
+      env: cmd.env,
+      timeoutMs: cfg.sessionLimitMs ?? SESSION_TIME_LIMITS_MS[step],
+      logLine: `${cmd.cmd} -p <prompt: ${prompt.length} chars> --name ${name}`,
+    });
+    if (r.timedOut) return `${step} session passed its time limit and was killed`;
+    if (r.error || r.code !== 0) return `${step} session ${exitText(r)}`;
+    const missing = expectedOutputs(step, ctx).filter((f) => !existsSync(f));
+    if (missing.length) return `no result: ${missing.map((m) => relative(cfg.repoRoot, m)).join(", ")} not written`;
+    return undefined;
+  }
+
+  function readJson(file: string): Record<string, unknown> | undefined {
+    try {
+      const v = JSON.parse(readFileSync(file, "utf8"));
+      return v && typeof v === "object" ? (v as Record<string, unknown>) : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  function milestoneStatus(milestone: string): string | undefined {
+    const state = readJson(join(cfg.repoRoot, ".harness", "state.json"));
+    const ms = state?.milestones as unknown;
+    const entry = Array.isArray(ms)
+      ? (ms as Array<{ id?: string; status?: string }>).find((m) => m.id === milestone)
+      : (ms as Record<string, { status?: string }> | undefined)?.[milestone];
+    return typeof entry?.status === "string" ? entry.status : undefined;
+  }
+
+  async function implementStep(step: "build" | "review", milestone: string) {
+    beginStep(step, { milestone });
+    const why = await session(step, sessionContext(step, { milestone }));
+    if (why) return { finished: false, reason: why };
+    const status = milestoneStatus(milestone);
+    if (!status) return { finished: false, reason: `milestone ${milestone} has no status in .harness/state.json` };
+    return { finished: true, status };
+  }
+
+  const steps: DriverSteps = {
+    async run(feature) {
+      beginStep("run", { feature });
+      const head = await git(["rev-parse", "HEAD"]);
+      const codeCommit = head.code === 0 ? head.output.trim() : undefined;
+      const st = await testServer(["status"]);
+      if (st.code !== 0) return { finished: false, reason: `test server status ${exitText(st)}` };
+      if (!/^running/.test(st.output.trim())) {
+        const started = await testServer(["start"]);
+        if (started.code !== 0) return { finished: false, reason: `test server start ${exitText(started)}` };
+      }
+      mkdirSync(cfg.evidenceDir, { recursive: true });
+      const before = new Set(readdirSync(cfg.evidenceDir));
+      const id = newRunId();
+      const args = [
+        "--base-url", TEST_URL,
+        "--token-file", join(homedir(), ".phone-models-test", "token"),
+        "--features", cfg.featuresPath,
+        "--name", feature,
+        "--out-dir", join(cfg.evidenceDir, id),
+      ];
+      if (cfg.realUrl) args.push("--real-url", cfg.realUrl, "--real-token-file", join(homedir(), ".phone-models", "token"));
+      const r = await plain("run", cfg.runnerCmd, args, cfg.runnerLimitMs ?? RUNNER_LIMIT_MS);
+      if (r.timedOut) return { finished: false, reason: "the runner passed its time limit and was killed", codeCommit };
+      if (r.error || (r.code !== 0 && r.code !== 1)) return { finished: false, reason: `the runner ${exitText(r)}`, codeCommit };
+      const fresh = readdirSync(cfg.evidenceDir).filter((n) => !before.has(n));
+      const runId = fresh.includes(id) ? id : fresh.sort().pop();
+      if (!runId) return { finished: false, reason: "the runner left no run folder", codeCommit };
+      const line = r.output.split("\n").filter((l) => /^(PASS|FAIL)\b/.test(l)).pop();
+      let report = "";
+      try {
+        report = readFileSync(join(cfg.evidenceDir, runId, "report.md"), "utf8");
+      } catch {
+        // no report
+      }
+      return {
+        finished: true,
+        result: r.code === 0 ? "pass" : "fail",
+        runId,
+        runnerReason: line?.trim() ?? `runner exit ${r.code}`,
+        codeCommit,
+        realServerBusy: /real server:\s*became busy/i.test(report),
+      };
+    },
+
+    async diagnose(runId) {
+      beginStep("diagnose", { runId });
+      const runFolder = runFolderOf(runId);
+      const ctx = sessionContext("diagnose", { runId, runFolder, codePaths: ["server/src", "server/scripts"] });
+      const why = await session("diagnose", ctx);
+      if (why) return { finished: false, reason: why };
+      const j = readJson(join(cfg.repoRoot, runFolder, "diagnosis.json"));
+      if (!j || typeof j.fix_proposed !== "boolean") return { finished: false, reason: "no result: diagnosis.json is not valid" };
+      return {
+        finished: true,
+        fixProposed: j.fix_proposed,
+        realServerBusy: j.real_server_busy === true,
+        diagnosisPath: `${runFolder.replace(/\/$/, "")}/diagnosis.md`,
+      };
+    },
+
+    async planFix(runId, round) {
+      beginStep("plan-fix", { runId, round });
+      const stopped = planStops.get(runId);
+      if (stopped) return { finished: false, reason: stopped };
+      const runFolder = runFolderOf(runId);
+      const why = await session("plan-fix", sessionContext("plan-fix", { runId, runFolder, round }));
+      if (why) return { finished: false, reason: why };
+      const j = readJson(join(cfg.repoRoot, runFolder, "fix-plan.json"));
+      if (j && typeof j.milestone === "string" && j.milestone) return { finished: true, milestone: j.milestone };
+      if (j && j.milestone === null && typeof j.stop === "string") {
+        const reason = `the fix cannot be planned, so the loop must stop: ${j.stop}`;
+        planStops.set(runId, reason);
+        return { finished: false, reason };
+      }
+      return { finished: false, reason: "no result: fix-plan.json is not valid" };
+    },
+
+    build: (milestone) => implementStep("build", milestone),
+    review: (milestone) => implementStep("review", milestone),
+
+    async restart(feature, moveAside) {
+      beginStep("restart", { feature, moveAside });
+      const stopped = await testServer(["stop"]);
+      if (stopped.code !== 0) return { finished: false, reason: `test server stop ${exitText(stopped)}` };
+      const gone = await testServer(["status"]);
+      if (gone.code !== 0 || !/^not running/.test(gone.output.trim())) return { finished: false, reason: "the test server is still running after stop" };
+      let movedLine: string | undefined;
+      if (moveAside) {
+        const m = await testServer(["move-aside", "--project", feature]);
+        if (m.code !== 0) return { finished: false, reason: `move-aside ${exitText(m)}` };
+        movedLine = m.output.split("\n").find((l) => l.startsWith("moved: ") || l.startsWith("nothing to move: "))?.trim();
+      }
+      const started = await testServer(["start"]);
+      if (started.code !== 0) return { finished: false, reason: `test server start ${exitText(started)}`, movedLine };
+      const up = await testServer(["status"]);
+      if (up.code !== 0 || !/^running/.test(up.output.trim())) return { finished: false, reason: "the test server is not running after start", movedLine };
+      return { finished: true, movedLine };
+    },
+
+    async branchCheck() {
+      const r = await git(["rev-parse", "--abbrev-ref", "HEAD"]);
+      if (r.code !== 0) return { ok: false, reason: `could not read the current branch (git ${exitText(r)})` };
+      return refuseMain(r.output);
+    },
+  };
+
+  return {
+    steps,
+    terminateCurrent() {
+      for (const pid of running) killGroup(pid, grace);
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Command line
+
+const VALUE_OPTIONS = [
+  "--state-dir", "--round-log", "--features", "--evidence-dir", "--claude-bin", "--runner-cmd", "--test-server-cmd", "--alert-to-file",
+  "--round", "--start-at", "--milestone", "--feature", "--real-url", "--repo-root", "--runner-limit-ms", "--session-limit-ms", "--stop-wait-ms",
+];
+
+export function parseArgs(argv: string[]): { values: Map<string, string>; noRealUrl: boolean } {
+  const values = new Map<string, string>();
+  for (let i = 0; i < argv.length; i++) {
+    if (VALUE_OPTIONS.includes(argv[i]) && i + 1 < argv.length) values.set(argv[i], argv[++i]);
+  }
+  return { values, noRealUrl: argv.includes("--no-real-url") };
+}
+
+function pidAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function readPid(file: string): number | undefined {
+  try {
+    const n = Number(readFileSync(file, "utf8").trim());
+    return Number.isInteger(n) && n > 0 ? n : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function paths(argv: string[]) {
+  const { values, noRealUrl } = parseArgs(argv);
+  const repoRoot = resolve(values.get("--repo-root") ?? REPO_ROOT);
+  const at = (name: string, fallback: string) => resolve(repoRoot, values.get(name) ?? fallback);
+  const stateDir = at("--state-dir", ".harness/evidence/e2e/driver");
+  const num = (name: string) => (values.has(name) ? Number(values.get(name)) : undefined);
+  const cfg: StepsConfig = {
+    repoRoot,
+    serverDir: SERVER_DIR,
+    stateDir,
+    evidenceDir: at("--evidence-dir", ".harness/evidence/e2e"),
+    roundLogPath: at("--round-log", ".harness/evidence/e2e/round-log.md"),
+    featuresPath: at("--features", ".harness/e2e/test-features.json"),
+    claudeBin: values.get("--claude-bin") ?? join(homedir(), ".local", "bin", "claude"),
+    runnerCmd: (values.get("--runner-cmd") ?? "bun run scripts/e2e-runner.ts").split(/\s+/).filter(Boolean),
+    testServerCmd: (values.get("--test-server-cmd") ?? "bun run scripts/test-server.ts").split(/\s+/).filter(Boolean),
+    realUrl: noRealUrl ? undefined : (values.get("--real-url") ?? DEFAULT_REAL_URL),
+    runnerLimitMs: num("--runner-limit-ms"),
+    sessionLimitMs: num("--session-limit-ms"),
+  };
+  return {
+    values,
+    cfg,
+    pidFile: join(stateDir, "driver.pid"),
+    stopFile: join(stateDir, "stop-request"),
+    stopWaitMs: num("--stop-wait-ms") ?? 60_000,
+  };
+}
+
+async function start(argv: string[]): Promise<number> {
+  const p = paths(argv);
+  const existing = readPid(p.pidFile);
+  if (existing !== undefined && pidAlive(existing)) {
+    console.log(`driver already running: pid ${existing}`);
+    return 1;
+  }
+  mkdirSync(p.cfg.stateDir, { recursive: true });
+  for (const f of ["stop-request", "outcome.json", "current-step.json"]) rmSync(join(p.cfg.stateDir, f), { force: true });
+  const logFd = openSync(join(p.cfg.stateDir, "driver.log"), "a");
+  const child = spawn(process.execPath, ["run", "scripts/e2e-driver.ts", "run", ...argv], {
+    cwd: SERVER_DIR,
+    detached: true,
+    stdio: ["ignore", logFd, logFd],
+  });
+  child.unref();
+  closeSync(logFd);
+  if (child.pid === undefined) {
+    console.log("driver could not be started");
+    return 1;
+  }
+  writeFileSync(p.pidFile, `${child.pid}\n`);
+  logCommand(p.cfg.stateDir, child.pid, "driver", `${process.execPath} run scripts/e2e-driver.ts run ${argv.join(" ")}`);
+  console.log(`driver started: pid ${child.pid}`);
+  return 0;
+}
+
+async function run(argv: string[]): Promise<number> {
+  const p = paths(argv);
+  const { cfg, values } = p;
+  mkdirSync(cfg.stateDir, { recursive: true });
+  const log = (line: string) => console.log(`${iso()} ${line}`);
+  writeFileSync(p.pidFile, `${process.pid}\n`);
+  try {
+    const caff = spawn("caffeinate", ["-i", "-s", "-w", String(process.pid)], { detached: true, stdio: "ignore" });
+    caff.on("error", (e) => log(`caffeinate could not start: ${e.message}`));
+    caff.unref();
+    if (caff.pid !== undefined) {
+      log(`caffeinate pid ${caff.pid}`);
+      logCommand(cfg.stateDir, caff.pid, "caffeinate", `caffeinate -i -s -w ${process.pid}`);
+    }
+
+    const features = (JSON.parse(readFileSync(cfg.featuresPath, "utf8")).features as Array<{ name: string }>).map((f) => f.name);
+    createRoundLog(cfg.roundLogPath);
+    let stopFlag = false;
+    const { steps, terminateCurrent } = createSteps(cfg);
+    const onStop = () => {
+      log("stop requested; ending the current step");
+      stopFlag = true;
+      terminateCurrent();
+    };
+    process.on("SIGTERM", onStop);
+    process.on("SIGINT", onStop);
+
+    const feature = values.get("--feature");
+    let start: DriverStart | undefined;
+    if (values.get("--start-at") === "build") {
+      const milestone = values.get("--milestone");
+      if (!milestone || !feature) throw new Error("--start-at build needs --milestone and --feature");
+      start = { at: "build", milestone, feature };
+    } else if (feature) {
+      start = { at: "run", feature };
+    }
+    const alertTo = values.get("--alert-to-file");
+    const outcome: DriverOutcome = await runLoop({
+      steps,
+      roundLog: makeRoundLogSink(cfg.roundLogPath, log),
+      alert: async (text) => {
+        const r = await sendAlert(text, alertTo ? { toFile: alertTo } : {});
+        log(`alert ${r.ok ? "sent" : "not sent"} via ${r.channel}: ${r.detail}`);
+      },
+      features,
+      round: values.has("--round") ? Number(values.get("--round")) : undefined,
+      start,
+      stopRequested: () => stopFlag || existsSync(p.stopFile),
+      log,
+    });
+    writeFileSync(join(cfg.stateDir, "outcome.json"), JSON.stringify(outcome, null, 2) + "\n");
+    log(`loop ended: ${outcome.kind}: ${outcome.reason}`);
+    rmSync(p.pidFile, { force: true });
+    return 0;
+  } catch (e) {
+    const reason = e instanceof Error ? e.message : String(e);
+    log(`driver failed: ${reason}`);
+    writeFileSync(join(cfg.stateDir, "outcome.json"), JSON.stringify({ kind: "driver-error", reason }, null, 2) + "\n");
+    rmSync(p.pidFile, { force: true });
+    return 1;
+  }
+}
+
+async function stop(argv: string[]): Promise<number> {
+  const p = paths(argv);
+  mkdirSync(p.cfg.stateDir, { recursive: true });
+  writeFileSync(p.stopFile, `${iso()}\n`);
+  const pid = readPid(p.pidFile);
+  if (pid === undefined || !pidAlive(pid)) {
+    rmSync(p.pidFile, { force: true });
+    console.log("driver not running");
+    return 0;
+  }
+  process.kill(pid, "SIGTERM");
+  const end = Date.now() + p.stopWaitMs;
+  for (; pidAlive(pid) && Date.now() < end; ) await Bun.sleep(200);
+  if (pidAlive(pid)) {
+    console.log(`driver still running: pid ${pid}`);
+    return 1;
+  }
+  console.log("driver stopped");
+  return 0;
+}
+
+function status(argv: string[]): number {
+  const p = paths(argv);
+  const pid = readPid(p.pidFile);
+  if (pid === undefined || !pidAlive(pid)) {
+    let last = "";
+    try {
+      const o = JSON.parse(readFileSync(join(p.cfg.stateDir, "outcome.json"), "utf8"));
+      last = ` (last outcome: ${o.kind}: ${o.reason})`;
+    } catch {
+      // no outcome yet
+    }
+    console.log(`not running${last}`);
+    return 0;
+  }
+  let step = "no step recorded yet";
+  try {
+    const s = JSON.parse(readFileSync(join(p.cfg.stateDir, "current-step.json"), "utf8")) as Record<string, unknown>;
+    const { step: name, startedAt, driverPid: _d, ...rest } = s;
+    const detail = Object.entries(rest).map(([k, v]) => `${k} ${v}`).join(", ");
+    step = `${String(name)}${detail ? ` (${detail})` : ""} since ${String(startedAt)}`;
+  } catch {
+    // keep the default
+  }
+  console.log(`running: pid ${pid}, current step: ${step}`);
+  return 0;
+}
+
+if (import.meta.main) {
+  const [command, ...rest] = process.argv.slice(2);
+  const handlers: Record<string, (argv: string[]) => number | Promise<number>> = { start, run, stop, status };
+  const handler = handlers[command ?? ""];
+  if (!handler) {
+    console.error("usage: e2e-driver.ts <start|run|stop|status> [options]");
+    process.exit(1);
+  }
+  process.exit(await handler(rest));
+}

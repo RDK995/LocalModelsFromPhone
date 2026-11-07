@@ -147,6 +147,44 @@ export function setStandingOkFields(path: string, runId: string, fields: Standin
   writeFileSync(path, lines.join("\n"));
 }
 
+/**
+ * Adds one line at the end of the entry whose run id is `runId` (the last entry when `runId` is null), after its last non-blank line.
+ * Used for the loop's step notes and the "Loop ended" line. Returns false, changing nothing, when there is no such entry.
+ */
+function appendEntryLine(path: string, runId: string | null, line: string): boolean {
+  if (!existsSync(path)) return false;
+  const lines = readFileSync(path, "utf8").split("\n");
+  let start: number;
+  if (runId === null) {
+    start = lines.map((l) => l.startsWith("## Run ")).lastIndexOf(true);
+  } else {
+    const at = lines.findIndex((l) => l === `- Run id: ${runId}`);
+    start = at < 0 ? -1 : lines.slice(0, at).map((l) => l.startsWith("## ")).lastIndexOf(true);
+  }
+  if (start < 0) return false;
+  const next = lines.slice(start + 1).findIndex((l) => l.startsWith("## "));
+  const end = next < 0 ? lines.length : start + 1 + next;
+  let last = end - 1;
+  for (; last > start && lines[last].trim() === ""; last--);
+  lines.splice(last + 1, 0, line);
+  writeFileSync(path, lines.join("\n"));
+  return true;
+}
+
+/** Notes one loop step on the entry of `runId` ("- Step: <step> attempt <n>: <outcome>"). Returns false when the run has no entry. */
+export function appendStepNote(path: string, runId: string, step: string, attempt: number, outcome: string): boolean {
+  return appendEntryLine(path, runId, `- Step: ${step} attempt ${attempt}: ${oneLine(outcome)}`);
+}
+
+/** Writes "- Loop ended (last entry only): <reason, date>" on the last entry (or at the end of a log with no entry). */
+export function endRoundLog(path: string, reason: string, date: string): void {
+  createRoundLog(path);
+  const line = `- Loop ended (last entry only): ${oneLine(reason)}, ${oneLine(date)}`;
+  if (appendEntryLine(path, null, line)) return;
+  const text = readFileSync(path, "utf8");
+  writeFileSync(path, text + (text.endsWith("\n") ? "" : "\n") + "\n" + line + "\n");
+}
+
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(name);
   return i >= 0 ? process.argv[i + 1] : undefined;

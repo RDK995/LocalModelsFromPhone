@@ -2885,6 +2885,8 @@ Owner decision 2026-11-07, alert channel changed from Messages to ntfy: both tes
 Phase 5 (implementation, 2026-11-07):
 - T1c — alert sender switched to ntfy (server/scripts/e2e-alert.ts, e2e-alert.test.ts: POST of the text to <ntfy_server>/<owner's ntfy topic>, Title header, 20 s timeout, both read from alert.json at send time; topic masked in every failure detail; Messages/osascript path removed)   Mid attempt 3, worker PASS; verifier 16 pass exit 0, strict tsc exit 0, topic leak check 0 files, no remaining import of the removed functions (.harness/evidence/M63zs-T1c-worker.log, M63zs-T1c-verifier.log). Verifier FAIL was on criteria with no dedicated test (CLI success line, 20 s timeout, header comment, option name configPath vs the packet's "config"); orchestrator judged: timeout and CLI line present in code (lines 68, 109), CLI success line exercised by the live send T1d, configPath is the existing name (packet wording error). Accepted; commit bdb038ee.
 - T1d — one real ntfy send, detached, 2026-11-07T11:16:06Z: printed `alert: sent via ntfy (HTTP 200, id xfWFFAPbhRvy)` (orchestrator re-read the output file); Cheap attempt 1, PASS; commit e15e0fe4. Owner receipt 2026-11-07: ARRIVED on the phone, text pasted back verbatim ("Test from the Mac: the automatic test loop can now reach your phone through ntfy. Nothing to do."). Record: .harness/e2e/driver-alert.md, .harness/evidence/e2e/driver/alert-test-send.md. M63zs-AC4 alert part: sent and received (routine part pending T6).
+- T4 — driver command (server/scripts/e2e-driver.ts start|run|stop|status, e2e-driver.test.ts; e2e-round-log.ts additions appendStepNote/endRoundLog)   Mid attempt 3, worker PASS 34 pass; verifier tests exit 0 but strict tsc exit 2 (TS2367 in the test's fakeRunner) and untested stop/caffeinate details (.harness/evidence/M63zs-T4-verifier.log) -> correction T4b Cheap attempt 1, PASS: dead branch removed, caffeinate `-i -s -w <driver pid>` asserted; verifier 34 pass, 149 expects, strict tsc exit 0, round-log diff 38 insertions 0 deletions, no leftover processes (.harness/evidence/M63zs-T4b-verifier.log; its FAIL on e2e-round-log.ts being outside T4b's list is a misattribution: that file is T4's, in T4's allowed list). Accepted together.
+Remaining: T5 practice run (packet .harness/tasks/M63zs-T5.md), T6 routine rewrite (.harness/tasks/M63zs-T6.md), then Validation and REVIEW.
 
 ### Validation
 
@@ -2902,6 +2904,10 @@ Phase 5 (implementation, 2026-11-07):
 - e2e-driver-sessions.ts passes only PATH, HOME and GIT_TERMINAL_PROMPT to sessions; whether a headless claude can sign in with only those is unconfirmed (confirm at M63zt's first real step, or widen the env in T4).
 - T3 test gaps the verifier named: plan-fix prompt does not say 'and nothing else' for its inputs; diagnose 'commit only those two files' is stated but untested; while/until and tokens rules checked by word presence only.
 - Cosmetic: a clipped reason in an alert ends '....' (clip dots plus sentence period).
+- T4: the core has no stop kind for plan-fix's 'milestone null + stop' (FR137 assertions stop); the driver returns not-finished with the reason, not retried, so the loop ends "failed-twice" with the reason in the alert. Decide whether a dedicated stop kind is wanted.
+- T4: diagnose code paths fixed to server/src and server/scripts; test-server token file fixed at ~/.phone-models-test/token (no options).
+- T1c: CLI success line and the 20 s fetch timeout have no dedicated unit test (the live send exercised the CLI line).
+- milestones.md is about 3370 lines, far past the 400-line archiving threshold; archiving was not done in this phase.
 
 ## M63zt — The driver is started for real on the Mac, and its first job, building the waiting slash fix (M63zr), is under way with no one at the keyboard
 
