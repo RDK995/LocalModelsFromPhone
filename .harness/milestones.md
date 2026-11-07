@@ -2852,7 +2852,7 @@ c2bad2612aa4f215cbb6d25d2b620b2346b4e2b7 on m63zy-harness-plugin-loaded
 ### Evidence
 
 - T1 — plugin-dir, harness checks, harness-missing stop, BLOCKED prompt rule (AC1-AC3, AC4 test part): Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS. Packet `.harness/tasks/M63zy-T1.md`; verifier `.harness/evidence/M63zy-T1-verifier.log`: 186 pass 0 fail (952 expects) across e2e-driver-sessions/driver/core/practice tests, tsc exit 0; no existing expect line removed or changed (setup-only edits). Verifier's out-of-list file `server/scripts/e2e-runner-package.test.ts` is the stopped driver's untracked M63zx leftover (mtime 17:20:28, before baseline commit 17:21:45), not T1 output; left untouched. `check` keeps stdout `signed in` (existing expect) and prints `harness:implement visible` on stderr.
-- T2 — live `check` run (AC4 live part): Cheap (BOUNDED_LOW_RISK), packet `.harness/tasks/M63zy-T2.md`, not yet run.
+- T2 — live `check` run (AC4 live part): Cheap (BOUNDED_LOW_RISK), packet `.harness/tasks/M63zy-T2.md`. Attempt 1 (Cheap) dispatched 2026-11-07 by continuation 1; its result was NOT collected or verified before that continuation handed off. Not accepted. Next continuation: if `.harness/evidence/M63zy/live-check.md` exists, have the verifier judge it against the packet (do not re-run `check` unless the verifier finds the record incomplete); if it does not exist, dispatch attempt 2 (Cheap).
 
 ### Validation
 
