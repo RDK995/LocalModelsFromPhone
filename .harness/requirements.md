@@ -1934,6 +1934,84 @@ FR134–FR138.)
   splitting and the runner. Existing tests' assertions are unchanged; any existing expect line
   changing is a FR137 stop.
 
+- [FR150] **The fix loop prefers a code fix over new instructions, and the diagnosis says which kind it proposes**
+  (added 2026-11-07, owner direction in chat after tonight's fix loop rounds 1-3 (FR146-FR149, M63zz, M63zza-M63zzc),
+  which answered step-definition failures mostly with prompt hints and detection. Agreement: owner, 2026-11-07 in chat: "Every fix should be deterministic or mechanical where possible I'm also open to fine tuning model weights if this will improve performance, constantly turning the prompts is helpful but can cause regression"; fine-tuning then withdrawn: "Leave the model fine tuning for now as I'd like to easily upgrade models in the future when newer better ones become available" (no fine-tuning is planned); on timing, asked "The loop is building its third fix of the night... I'd like to make two code changes. First, the loop picks a code fix over new instructions whenever one exists. Second, the app writes the outline of each test step itself, so the model only fills in the middle. When should I do this?", answered "After this fix (Recommended)".) In plain words: when
+  the loop works out why a test run failed, it must look first for a fix in the code that makes that kind of failure
+  impossible or corrects it automatically, and only fall back to changing the wording given to a model when no such fix
+  exists, saying why. The driver checks that the diagnosis says which kind of fix it proposes.
+  (1) The diagnose session prompt (`diagnosePrompt` in `server/scripts/e2e-driver-sessions.ts`): the sentence "the proposed
+  fix may then be a prompt or rule change" goes. In its place: prefer a deterministic code fix (the code generates,
+  validates, auto-corrects or removes that kind of failure) over changing prompt or instruction wording; propose a
+  prompt-only fix only when no mechanical fix exists, and then say under Proposed fix why a code fix is not possible.
+  diagnosis.json gains two fields, asked for on their own line: `"fix_kind"`, one of "code", "prompt", "both", "none"
+  ("none" exactly when fix_proposed is false), and `"why_not_code"`, a non-empty plain reason required when fix_kind is
+  "prompt".
+  (2) The driver's diagnose step (`diagnose` in `server/scripts/e2e-driver.ts`): diagnosis.json is valid only when
+  fix_proposed is a boolean, fix_kind is one of the four values and agrees with fix_proposed (false with "none", true with
+  "code", "prompt" or "both"), and, for "prompt", why_not_code is a string that is not empty once trimmed. Otherwise the step
+  did not finish ("no result: diagnosis.json is not valid") and is retried by today's rule. A finished diagnose result
+  carries the fix kind.
+  (3) The plan-fix session prompt (`planFixPrompt`, same file): for fix_kind "code" or "both" the planned milestone makes the
+  code change, and prompt or instruction wording may only accompany it; for "prompt" the requirements amendment quotes the
+  diagnosis's reason why no code fix exists.
+  (4) `.harness/e2e/routine.md` (2) steps 4-5 and (3) state the same rule and the new diagnosis.json shape.
+  (5) Unchanged: fix_proposed, real_server_busy and phone_update and what they do, the retry rule, session limits, the other
+  steps, fix-plan.json, the plan-fix stop rule and the round log format. Existing tests' assertions are unchanged. Existing
+  driver tests that fake a diagnosis.json without fix_kind (`server/scripts/e2e-driver.test.ts`, about six fixture lines)
+  need `"fix_kind":"code"` added to keep finishing: a fixture change with no expect line changed, made only with the owner's
+  one class-level OK.
+
+- [FR151] **The app writes each new TypeScript step definition's outline itself; the model fills in only the body**
+  (added 2026-11-07, owner direction in chat, after runs 2026-11-07T18-03-48-040Z-ye4s3b, 2026-11-07T19-36-53-905Z-0yexq1 and 2026-11-07T21-49-11-479Z-fi9mfd (their diagnosis.md under `.harness/evidence/e2e/`): the step-definition writer got the skeleton of the definitions
+  wrong — `And(...)` calls (cucumber-js exports only Given, When and Then), quoted values copied in or stripped instead of
+  `{string}`, a literal `/` in a Cucumber expression, steps left out. Agreement: owner, 2026-11-07 in chat: "Every fix should be deterministic or mechanical where possible I'm also open to fine tuning model weights if this will improve performance, constantly turning the prompts is helpful but can cause regression"; fine-tuning then withdrawn: "Leave the model fine tuning for now as I'd like to easily upgrade models in the future when newer better ones become available" (no fine-tuning is planned); on timing, asked "The loop is building its third fix of the night... I'd like to make two code changes. First, the loop picks a code fix over new instructions whenever one exists. Second, the app writes the outline of each test step itself, so the model only fills in the middle. When should I do this?", answered "After this fix (Recommended)"; on And/But steps, the owner suggested swapping And/But for the previous Given/When/Then and agreed it goes inside the outline change: "Perfect".) In plain words: for every new step a
+  job has to define, the server works out the exact first line of its definition (which word it starts with, the sentence
+  with a fill-in slot for each quoted value, special characters made safe) and gives those lines to the model, which only
+  writes what goes inside.
+  (1) A deterministic outline for each new TypeScript step the step-definitions request marks [new], built from the approved
+  steps only: the call keyword is Given, When or Then — an And or But step takes the previous step's effective keyword (the
+  step's recorded effective kind when it has one; otherwise the keyword of the step before it in the scenario, and Given if
+  there is none); the expression is the step text with each double-quoted value replaced by `{string}`, and then `\`, `/`,
+  `(` and `{` (other than in an inserted `{string}`) escaped with a backslash so the Cucumber expression matches its own line;
+  numbers stay as literal text (no `{int}`/`{float}`); the callback has one typed parameter per `{string}` (`value1: string`,
+  `value2: string`, ...); the expression is written as a double-quoted TypeScript string literal. Steps with the same
+  outline get one outline; a step holding a `<placeholder>` gets none.
+  (2) `stepDefinitionsRequest` (`server/src/jobs/stepDefinitions.ts`), for TypeScript, adds the outlines as a block saying
+  to copy each line unchanged and write only the body. It depends only on the approved steps, so the user message is the
+  same on every attempt (the existing attempt 1/2 comparison is unchanged). Python requests are unchanged.
+  (3) `markedSteps` shows a new TypeScript step with its effective keyword, as it already does for Python (an And step after
+  a Then is listed as "[new] Then ..."); a step already defined keeps its written keyword.
+  (4) The step-matching failure ("Unmatched feature steps") adds, for each unmatched new TypeScript step, its outline line.
+  (5) Unchanged: every check, the attempt count, LITERAL_SLASH_HINT, QUOTED_VALUE_HINT, DROPPED_QUOTES_HINT and when they
+  fire, the reply format, Python, task splitting and the runner. Existing tests' assertions are unchanged; any existing
+  expect line changing is a stop for the owner.
+
+- [FR152] **The server corrects the step-definition skeleton before the checks, against the outlines**
+  (added 2026-11-07, owner direction in chat, the mechanical half of the outline change; same runs as FR151. Agreement:
+  owner, 2026-11-07 in chat: "Every fix should be deterministic or mechanical where possible I'm also open to fine tuning model weights if this will improve performance, constantly turning the prompts is helpful but can cause regression"; fine-tuning then withdrawn: "Leave the model fine tuning for now as I'd like to easily upgrade models in the future when newer better ones become available" (no fine-tuning is planned); on timing, asked "The loop is building its third fix of the night... I'd like to make two code changes. First, the loop picks a code fix over new instructions whenever one exists. Second, the app writes the outline of each test step itself, so the model only fills in the middle. When should I do this?", answered "After this fix (Recommended)"; on And/But steps, the owner suggested swapping And/But for the previous Given/When/Then and agreed it goes inside the outline change: "Perfect".) In plain words: when the model's step file still gets the first line of a definition wrong in one of tonight's
+  known ways, the server puts the right line back itself instead of sending the work back, so those mistakes cannot use up
+  the attempts.
+  (1) Before the step files are written and checked (after `validateStepFiles`, in the step-definitions stage of
+  `server/src/jobs/jobs.ts`), for TypeScript: a written `And(` or `But(` call is rewritten to the effective keyword of the
+  new step it defines (its expression matches that step), else to the keyword of the nearest earlier Given/When/Then call in
+  the file, else Given; the `@cucumber/cucumber` import line gains that name and drops And and But.
+  (2) Also before the checks, for TypeScript: a written call whose first argument is, for a new step with an outline, (a) the
+  step's text with its quotes copied in (escaped or not), (b) the step's text with its double quotes removed, or (c) the
+  outline's expression without its escapes, gets the outline's expression instead; when the callback's parameter list is
+  empty the outline's typed parameters are put in; a callback whose parameters do not fit is left as written and today's
+  checks decide.
+  (3) Every correction is recorded as a job event (`step_definitions_outline_repairs`, naming file, step and which kind),
+  like the existing removed-redefinition events; the model's reply as stored and sent back is unchanged. A file that needs
+  no correction is left byte for byte as written. The existing step-matching check (M51za, FR146) then runs unchanged as the
+  check that every new step has a definition.
+  (4) Unchanged: every check, the attempt count, the hints and when they fire, Python, the reply format and the runner.
+  Existing tests' assertions are unchanged, except that part (2) makes the existing tests that feed a copied-quote or copied-
+  slash reply and check that the step-matching feedback fires on attempt 1 (`server/src/http/jobsRedGate.test.ts`
+  "M63zr-AC3" and "M63zz-AC2", and any other found when building) no longer see that feedback: changing their expect lines
+  needs the owner's OK first, or part (2) is left out and only part (1) is built.
+
+
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -3090,6 +3168,34 @@ All proven against the live Mac Studio and Ollama, not mocks.
     quoted value." to the step-matching feedback. Existing tests' assertions are unchanged. Server
     typecheck and the focused tests pass with counts recorded. Then the test server is restarted on
     the new code and the loop re-runs the same test feature (FR137 step 5), its round logged.
+
+148. **AC148** — The fix loop prefers code fixes (FR150): tests show (a) the diagnose prompt holds the code-first rule and asks
+    for fix_kind and why_not_code, and no longer says the proposed fix may then be a prompt or rule change; (b) a
+    diagnosis.json whose fix_kind is missing, not one of "code", "prompt", "both", "none", or does not agree with
+    fix_proposed, or that says "prompt" without a non-empty why_not_code, leaves the diagnose step not finished, and a driver
+    run then retries it by today's rule; a valid one finishes with its fix kind; (c) the plan-fix prompt states the
+    code-first rule. routine.md states the rule and the new shape. Existing tests' assertions are unchanged (fixture lines
+    gain fix_kind only with the owner's class-level OK). Server typecheck and the focused tests pass with counts recorded.
+    The loop's next diagnosis is the live proof.
+
+149. **AC149** — Step outlines written by the app (FR151): tests show (a) the outline for named examples is exact: an And or
+    But step takes the previous step's keyword, each double-quoted value becomes `{string}` with one `value<n>: string`
+    parameter, `\`, `/`, `(` and `{` are escaped, numbers stay literal, steps with the same outline give one, and a step
+    already defined or holding a `<placeholder>` gives none; (b) a TypeScript job's step-definitions request, through the job
+    API with a scripted model, holds every new step's outline and is the same on attempt 1 and 2, and a Python request holds
+    none; (c) a new TypeScript And step is listed with its effective keyword; (d) the step-matching feedback for an unmatched
+    new TypeScript step holds its outline. Existing tests' assertions are unchanged. Server typecheck and the focused tests
+    pass with counts recorded. The loop's next run is the live proof.
+
+150. **AC150** — Skeleton corrected before the checks (FR152): tests show (a) an `And(`/`But(` call is rewritten to the effective
+    keyword with the import line fixed, and a correct file is left byte for byte; (b) (if the owner allows FR152 (2)) a
+    copied-quote, dropped-quote or unescaped expression for a new step is replaced by its outline, with typed parameters put
+    into an empty parameter list and a non-fitting one left alone; (c) through the job API with a scripted model, a reply
+    using `And(` passes the step-file checks and step matching on attempt 1 and reaches the red gate, with a
+    step_definitions_outline_repairs event and the reply stored unchanged. Existing tests' assertions are unchanged except
+    those the owner allows under FR152 (4). Server typecheck and the focused tests pass with counts recorded. The loop's next
+    run is the live proof.
+
 
 ## Constraints
 
@@ -4555,6 +4661,20 @@ All proven against the live Mac Studio and Ollama, not mocks.
   in writing it (not shown to the owner): the rule is shown only when an approved step holds quoted
   text, and is placed so the user message is the same on every attempt; the checks are unchanged.
   Planned as M63zzc, before M64.
+
+- **2026-11-07 — Code fixes first; step outlines written by the app (FR150-FR152, AC148-AC150).** Owner direction in chat,
+  not a fix loop round. Agreement: owner, 2026-11-07 in chat: "Every fix should be deterministic or mechanical where possible I'm also open to fine tuning model weights if this will improve performance, constantly turning the prompts is helpful but can cause regression"; fine-tuning then withdrawn: "Leave the model fine tuning for now as I'd like to easily upgrade models in the future when newer better ones become available" (no fine-tuning is planned); on timing, asked "The loop is building its third fix of the night... I'd like to make two code changes. First, the loop picks a code fix over new instructions whenever one exists. Second, the app writes the outline of each test step itself, so the model only fills in the middle. When should I do this?", answered "After this fix (Recommended)"; on And/But steps, the owner suggested swapping And/But for the previous Given/When/Then and agreed it goes inside the outline change: "Perfect". Made by Claude in writing it (not shown to the owner): the code-first rule is
+  checked mechanically through a required fix_kind (and why_not_code for a prompt-only fix) in diagnosis.json, a missing or
+  wrong one counting as an unfinished diagnosis under today's retry rule; existing driver test fixtures that fake a
+  diagnosis.json need fix_kind added, which waits for the owner's class-level OK. The outline change is TypeScript only
+  (Python's behave expressions keep quotes around a named field, a different form; left for later); numbers stay literal
+  text rather than `{int}`/`{float}` (a literal matches its own line and adds no parameter); steps with a `<placeholder>`
+  get no outline; the reply format stays whole files, and the existing step-matching check is the presence check. The
+  correction of copied or dropped quotes and unescaped characters (FR152 (2)) would change what existing slash and quote
+  feedback tests see on attempt 1, so it waits for the owner's OK. (B) is split into two milestones by the sizing rule (nine
+  criteria). Planned as M63zzd (FR150), M63zze (FR151), M63zzf (FR152), in that order, before M64. The fix loop restarts
+  afterwards with --round 3 --feature e2e-front-end-screen.
+
 
 ## Open Questions
 

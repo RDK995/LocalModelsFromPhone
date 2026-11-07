@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzc",
+  "current_milestone": "M63zzd",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -150,7 +150,10 @@
     "FR146": "M63zz",
     "FR147": "M63zza",
     "FR148": "M63zzb",
-    "FR149": "M63zzc"
+    "FR149": "M63zzc",
+    "FR150": "M63zzd",
+    "FR151": "M63zze",
+    "FR152": "M63zzf"
   },
   "milestones": {
     "M1": {
@@ -51342,6 +51345,168 @@
         "Python wording: FR149 (1) fixes the same rule text for Python ('written as {string} ... never copy the quotes'), while the behave example correctly keeps quotes around a {name} field; the rule may read as contradictory to a Python model. Not changed (requirement text is fixed).",
         "jobs.ts tidy-failure branch now reads each written step file to build the hint; it sits inside the existing try around the writes, files were just written.",
         "Running jobsRedGate 'a retry succeeds' alone with -t times out (240 s); the test depends on earlier tests in the file. Run the whole file."
+      ]
+    },
+    "M63zzd": {
+      "id": "M63zzd",
+      "title": "The fix loop prefers a code fix over new instructions: the diagnosis must say which kind of fix it proposes and why a prompt-only fix has no code alternative, and the driver checks it",
+      "outcome": "FR150 (AC148). Owner direction 2026-11-07 in chat, not a fix loop round; agreement: owner, 2026-11-07 in chat: \"Every fix should be deterministic or mechanical where possible I'm also open to fine tuning model weights if this will improve performance, constantly turning the prompts is helpful but can cause regression\"; fine-tuning then withdrawn: \"Leave the model fine tuning for now as I'd like to easily upgrade models in the future when newer better ones become available\" (no fine-tuning is planned); on timing, asked \"The loop is building its third fix of the night... I'd like to make two code changes. First, the loop picks a code fix over new instructions whenever one exists. Second, the app writes the outline of each test step itself, so the model only fills in the middle. When should I do this?\", answered \"After this fix (Recommended)\". Mac ops / e2e tooling (C9). Signals: none (one subsystem; production files server/scripts/e2e-driver-sessions.ts (diagnosePrompt ~line 166-171, planFixPrompt ~line 177-200), server/scripts/e2e-driver.ts (diagnose ~line 344-358) and .harness/e2e/routine.md (2) steps 4-5 and (3); tests beside the existing ones in server/scripts/e2e-driver-sessions.test.ts and server/scripts/e2e-driver.test.ts; 1-2 worker tasks; one outcome). Part 1: the diagnose prompt drops \"the proposed fix may then be a prompt or rule change\" and says to prefer a deterministic code fix (generate, validate, auto-correct, remove the failure class) over prompt or instruction wording, a prompt-only fix only when no mechanical fix exists with the reason under Proposed fix; diagnosis.json gains, on its own line (the phone_update line and its tests stay as they are), \"fix_kind\" (\"code\" | \"prompt\" | \"both\" | \"none\"; \"none\" exactly when fix_proposed is false) and \"why_not_code\" (non-empty, required for \"prompt\"). Part 2: the driver's diagnose step treats a diagnosis.json whose fix_kind is missing, unknown or disagrees with fix_proposed, or a \"prompt\" without a non-empty trimmed why_not_code, as \"no result: diagnosis.json is not valid\" (not finished, retried by today's rule); a finished result carries fixKind. Part 3: the plan-fix prompt says a \"code\" or \"both\" diagnosis is planned as the code change (wording may only accompany it) and a \"prompt\" one quotes why_not_code in the amendment. Part 4: routine.md says the same and shows the new shape. Unchanged: fix_proposed, real_server_busy, phone_update, the retry rule, limits, other steps, fix-plan.json, the plan-fix stop rule, the round log format. STOP FOR THE OWNER before the driver change is built: the existing tests in server/scripts/e2e-driver.test.ts that fake a diagnosis.json without fix_kind (the diagOk helpers and inline echo lines, about six, near lines 189, 203, 212, 350, 469 and 484) would stop finishing; adding \"fix_kind\":\"code\" to those fixture lines changes no expect line, and is done only with the owner's one class-level OK (assertions unchanged), recorded here; without it the milestone is BLOCKED. No existing expect line may change. Built red, green, refactor. Focused tests and server typecheck only (`cd server && bun run typecheck`; owner 2026-10-18); no full suite. The owner's real server (127.0.0.1:7789) is not touched, and the fix-loop driver is not started. No live run in this milestone: the loop's next run is the proof (after M63zzd-M63zzf the driver is restarted with --round 3 --feature e2e-front-end-screen, 2 tries left).",
+      "architecture": "C9",
+      "requirements": [
+        "FR150"
+      ],
+      "traces": "FR150, AC148, FR137, FR141",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzd-AC1",
+          "text": "A test shows the diagnose prompt holds the code-first rule (prefer a deterministic code fix; a prompt-only fix only when no mechanical fix exists, saying why) and asks for fix_kind and why_not_code in diagnosis.json, and no longer holds \"the proposed fix may then be a prompt or rule change\"; and the plan-fix prompt states that a code or both diagnosis is planned as the code change and a prompt one quotes why_not_code (AC148 (a), (c), FR150 (1), (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzd-AC2",
+          "text": "A test shows the diagnose step does not finish (\"no result: diagnosis.json is not valid\") when fix_kind is missing, is not one of code/prompt/both/none, disagrees with fix_proposed, or is prompt without a non-empty why_not_code, and finishes with its fix kind when valid (AC148 (b), FR150 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzd-AC3",
+          "text": "A driver run (runDriver with a fake claude) whose diagnose session writes a diagnosis.json without fix_kind retries the diagnose step by today's rule and ends as today's step-failed-twice outcome without starting a plan-fix session (AC148 (b), FR150 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzd-AC4",
+          "text": ".harness/e2e/routine.md (2) and (3) state the code-first rule and the diagnosis.json shape with fix_kind and why_not_code; the existing routine-reading tests (server/scripts/e2e-dry-run.test.ts, server/scripts/e2e-round-log.test.ts) still pass (AC148, FR150 (4)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzd-AC5",
+          "text": "git diff of existing test files from Baseline shows no changed or removed expect line, and any changed fixture line only adds fix_kind under the owner's recorded class-level OK; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (e2e-driver-sessions.test.ts, e2e-driver.test.ts, e2e-dry-run.test.ts, e2e-round-log.test.ts) pass with counts recorded (AC148, FR150 (5)).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planned 2026-11-07 from owner direction in chat (not the FR141 plan-fix session). 5 criteria; shape OK (the driver run through runDriver is the entry point, as the M63zs driver tests); signals none; one outcome, not split.",
+        "Owner stop named in the Outcome: fixture lines in e2e-driver.test.ts need fix_kind added (no expect line changes); ask for one class-level OK before building the driver change.",
+        "milestones.md is about 3500 lines (over 400): archive older settled detail as T0 at the start of this milestone, as M63zzc T0 did."
+      ]
+    },
+    "M63zze": {
+      "id": "M63zze",
+      "title": "The app writes each new TypeScript step definition's outline itself (Given/When/Then, {string} for quoted values, special characters escaped, typed parameters) and the step-definitions request asks the model to fill in only the bodies",
+      "outcome": "FR151 (AC149). Owner direction 2026-11-07 in chat; agreement: owner, 2026-11-07 in chat: \"Every fix should be deterministic or mechanical where possible I'm also open to fine tuning model weights if this will improve performance, constantly turning the prompts is helpful but can cause regression\"; fine-tuning then withdrawn: \"Leave the model fine tuning for now as I'd like to easily upgrade models in the future when newer better ones become available\" (no fine-tuning is planned); on timing, asked \"The loop is building its third fix of the night... I'd like to make two code changes. First, the loop picks a code fix over new instructions whenever one exists. Second, the app writes the outline of each test step itself, so the model only fills in the middle. When should I do this?\", answered \"After this fix (Recommended)\"; on And/But steps, the owner suggested swapping And/But for the previous Given/When/Then and agreed it goes inside the outline change: \"Perfect\". Cause: runs 2026-11-07T18-03-48-040Z-ye4s3b, 2026-11-07T19-36-53-905Z-0yexq1 and 2026-11-07T21-49-11-479Z-fi9mfd (their diagnosis.md under `.harness/evidence/e2e/`) — the step-definition writer got the skeleton wrong (And(...) calls, quoted values copied in or stripped instead of {string}, a literal / in a Cucumber expression, steps left out); FR146-FR149 added detection and hints, the owner wants the classes removed mechanically. Split at planning from the owner's outline change (with M63zzf) by the sizing rule (nine criteria together; criterion count 8+). Server jobs module (C16). Signals: none (one subsystem; production file server/src/jobs/stepDefinitions.ts — markedSteps ~line 383-404, stepDefinitionsRequest ~line 745, unmatchedNewSteps / unmatchedStepsReason ~line 418-546 — optionally a new server/src/jobs/stepOutlines.ts; tests beside the existing ones in server/src/jobs/stepDefinitions.test.ts and server/src/http/jobsRedGate.test.ts; 1-2 worker tasks; one outcome). Part 1: a pure, exported outline builder for the new TypeScript steps: keyword Given/When/Then, an And/But step taking the previous step's effective keyword (the step's recorded kind when present, else the step before it, else Given); the expression is the step text with each double-quoted value as {string}, then \\, /, ( and { (outside an inserted {string}) escaped with a backslash; numbers stay literal; one typed parameter per {string} (value1: string, ...); the expression as a double-quoted TS string literal (e.g. for `And index.html references \"/src/main.tsx\"` after a Then: `Then(\"index.html references {string}\", (value1: string) => {` ... `});`); one outline per distinct outline; none for a defined step or a <placeholder> step. Part 2: the TypeScript step-definitions request adds the outlines in a block that says to copy each line unchanged and write only the body; it depends only on the approved steps so the user message is the same on every attempt (jobsRedGate.test.ts ~line 268 compares attempt 1 and 2 and stays unchanged); Python requests unchanged. Part 3: markedSteps shows a new TypeScript step with its effective keyword, as for Python. Part 4: the step-matching failure adds the outline line of each unmatched new TypeScript step. Unchanged: every check, the attempt count, LITERAL_SLASH_HINT / QUOTED_VALUE_HINT / DROPPED_QUOTES_HINT and when they fire, the reply format, Python, the runner. Recon found no existing expect line naming a TypeScript \"[new] And\" line or an exact request body; if one is found when building, that is a stop for the owner. No existing expect line may change. Built red, green, refactor. Focused tests and server typecheck only (`cd server && bun run typecheck`; owner 2026-10-18); no full suite. The owner's real server (127.0.0.1:7789) is not touched, and the fix-loop driver is not started. No live run in this milestone: the loop's next run is the proof (after M63zzd-M63zzf the driver is restarted with --round 3 --feature e2e-front-end-screen, 2 tries left).",
+      "architecture": "C16",
+      "requirements": [
+        "FR151"
+      ],
+      "traces": "FR151, AC149, FR149, FR146, FR140",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zze-AC1",
+          "text": "A test shows the outline builder's exact output for named examples: an And step after a Then and a But step after a Given take Then and Given; each double-quoted value becomes {string} with one `value<n>: string` parameter; \\, /, ( and { are escaped; numbers stay literal; two steps with the same outline give one; a step already defined or holding a <placeholder> gives none (AC149 (a), FR151 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zze-AC2",
+          "text": "A test through the job API with a scripted model (server/src/http/jobsRedGate.test.ts style) shows a TypeScript job's first step_definitions request holds every new step's outline line with the copy-unchanged instruction, attempt 1 and attempt 2 user messages stay identical, and a Python job's request holds no outline block (AC149 (b), FR151 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zze-AC3",
+          "text": "A test shows the step-definitions request lists a new TypeScript And or But step with its effective keyword (\"[new] Then ...\") and a step already defined with its written keyword (AC149 (c), FR151 (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zze-AC4",
+          "text": "A test shows the step-matching feedback for an unmatched new TypeScript step holds that step's outline line as well as today's text (AC149 (d), FR151 (4)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zze-AC5",
+          "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (stepDefinitions.test.ts; jobsRedGate.test.ts and jobsRedGatePython.test.ts run whole) pass with counts recorded (AC149, FR151 (5)).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planned 2026-11-07 from owner direction in chat. 5 criteria; shape OK (the job API with a scripted model, as M63zr/M63zz); signals none; one outcome. Split from the outline change with M63zzf (9 criteria together).",
+        "Not this milestone: Python outlines (behave keeps quotes around a named field, a different form), outlines for <placeholder> steps, and {int}/{float}.",
+        "Run jobsRedGate.test.ts whole: single tests filtered with -t can time out because they depend on earlier tests in the file."
+      ]
+    },
+    "M63zzf": {
+      "id": "M63zzf",
+      "title": "The server corrects the step-definition skeleton against the outlines before the checks: And/But calls get the effective keyword, and (with the owner's OK) copied or dropped quotes and unescaped characters get the outline's expression",
+      "outcome": "FR152 (AC150). Owner direction 2026-11-07 in chat; agreement: owner, 2026-11-07 in chat: \"Every fix should be deterministic or mechanical where possible I'm also open to fine tuning model weights if this will improve performance, constantly turning the prompts is helpful but can cause regression\"; fine-tuning then withdrawn: \"Leave the model fine tuning for now as I'd like to easily upgrade models in the future when newer better ones become available\" (no fine-tuning is planned); on timing, asked \"The loop is building its third fix of the night... I'd like to make two code changes. First, the loop picks a code fix over new instructions whenever one exists. Second, the app writes the outline of each test step itself, so the model only fills in the middle. When should I do this?\", answered \"After this fix (Recommended)\"; on And/But steps, the owner suggested swapping And/But for the previous Given/When/Then and agreed it goes inside the outline change: \"Perfect\". The mechanical half of the outline change, split at planning from M63zze by the sizing rule. Needs M63zze's outlines. Server jobs module (C16). Signals: none (one subsystem; production files server/src/jobs/stepDefinitions.ts (or the outline module M63zze adds) and server/src/jobs/jobs.ts step-definitions stage, between validateStepFiles (~line 1855) and the file writes before tidyAndCheckStepFiles (~line 1890-1902); tests in server/src/jobs/stepDefinitions.test.ts and server/src/http/jobsRedGate.test.ts; 2 worker tasks; one outcome). Part 1: before the files are written and checked, for TypeScript, an And(/But( call is rewritten to the effective keyword of the new step its expression matches, else the nearest earlier Given/When/Then call's keyword in the file, else Given, and the @cucumber/cucumber import gains it and drops And/But. Part 2: a call whose first argument is a new step's text with its quotes copied in (escaped or not), the text with its double quotes removed, or the outline expression without its escapes, gets the outline expression; an empty parameter list gets the outline's typed parameters; a non-fitting one is left and today's checks decide. Part 3: each correction is a job event step_definitions_outline_repairs (file, step, kind); the stored and resent reply is unchanged; a file needing no correction is byte-identical; the existing step-matching check (M51za, FR146) runs unchanged as the presence check. Unchanged: every check, the attempt count, the hints and when they fire, Python, the reply format, the runner. STOP FOR THE OWNER before part 2 is built: server/src/http/jobsRedGate.test.ts \"M63zr-AC3\" (~line 313, fixture slashCopied: a When with copied escaped quotes and a slash, empty parameters) and \"M63zz-AC2\" (~line 326, twoSlashCopied), and any other existing test found that feeds such a reply, check that the step-matching feedback fires on attempt 1 (checks.length 1, LITERAL_SLASH_HINT); with part 2 attempt 1 passes, so those expect lines would have to change. Ask the owner: allow those test changes, or leave part 2 out and build part 1 and 3 only (AC2 then recorded as dropped by the owner's decision). Part 1 alone changes no existing expect line (no existing test feeds And( or But(). Built red, green, refactor. Focused tests and server typecheck only (`cd server && bun run typecheck`; owner 2026-10-18); no full suite. The owner's real server (127.0.0.1:7789) is not touched, and the fix-loop driver is not started. No live run in this milestone: the loop's next run is the proof (after M63zzd-M63zzf the driver is restarted with --round 3 --feature e2e-front-end-screen, 2 tries left).",
+      "architecture": "C16",
+      "requirements": [
+        "FR152"
+      ],
+      "traces": "FR152, AC150, FR151, FR149, FR146",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzf-AC1",
+          "text": "A test shows a written And( or But( call is rewritten to the effective keyword of the new step it defines (else the nearest earlier call's keyword, else Given), the @cucumber/cucumber import gains that name and drops And/But, and a file needing no correction is returned byte for byte (AC150 (a), FR152 (1), (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzf-AC2",
+          "text": "(Only if the owner allows FR152 (2) and its named test changes.) A test shows a call whose expression is a new step's text with quotes copied in (escaped or not), with quotes removed, or the outline expression without escapes, gets the outline's expression; an empty parameter list gets the typed parameters; a non-fitting parameter list is left as written (AC150 (b), FR152 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzf-AC3",
+          "text": "A test through the job API with a scripted model shows a reply using And( passes the step-file checks and step matching on attempt 1 and reaches the red gate, with a step_definitions_outline_repairs event naming the file and step, and the reply stored unchanged (AC150 (c), FR152 (1), (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzf-AC4",
+          "text": "git diff of existing test files from Baseline shows no changed or removed expect line other than those the owner allowed under FR152 (4), named in Evidence; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (stepDefinitions.test.ts; jobsRedGate.test.ts and jobsRedGatePython.test.ts run whole) pass with counts recorded (AC150, FR152 (4)).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planned 2026-11-07 from owner direction in chat. 4 criteria; shape OK (job API with a scripted model); signals none; one outcome. Split from the outline change with M63zze.",
+        "Owner stop named in the Outcome: part 2 (quote/slash corrections) changes what jobsRedGate.test.ts M63zr-AC3 and M63zz-AC2 see on attempt 1; ask before building it.",
+        "Next after DONE: the fix-loop driver is restarted with --round 3 --feature e2e-front-end-screen (2 tries left); not by this milestone."
       ]
     },
     "M64": {
