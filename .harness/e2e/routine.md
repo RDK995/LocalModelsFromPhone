@@ -181,7 +181,8 @@ The driver does all of this itself. No judgement session runs in (1).
    Status says. Each session is given only:
    - Build: `/harness:implement <milestone>`, with the step line "build milestone <milestone>" and the instruction to run
      exactly one phase of that milestone as the implement skill directs, work on no other milestone, then return.
-     Limit: 3 hours.
+     Limit: 3 hours. The build may create and switch to the milestone's work branch; the loop may carry on on that branch
+     afterwards, since the driver's branch check refuses only main (or master) or no branch.
    - Review: `/harness:implement <milestone>`, with the step line "review milestone <milestone> (independent review)" and
      the same instruction: one phase as the implement skill directs, no other milestone, then return. Limit: 2 hours.
    - Its only input is the milestone id, as recorded in `.harness/milestones.md` and `.harness/state.json`.
@@ -244,7 +245,9 @@ loop writes its end line and `outcome.json`:
 - a fix milestone uses 8 build or review sessions without reaching DONE (see (4), step 5);
 - a step fails to finish twice in a row (crash, no result or its time limit). The driver retries an unfinished step once and
   then stops. A step that fails to finish is a session that crashes, leaves no result file, or passes its time limit;
-- a step would run on main, or with no branch checked out (see (1), step 1).
+- a step would run on main, or with no branch checked out (see (1), step 1);
+- the driver itself hits an unexpected error (alert: "unexpected problem in the driver itself"). The round log gets its end
+  line only if the loop had already started; before that, the error is recorded in `outcome.json` and the alert only.
 
 When the loop stops, the driver writes the line "Loop ended: <reason>, <date>" at the end of the last round log entry, and
 sends the phone alert in plain words about what state things are in and what, if anything, is asked of the owner.
@@ -254,8 +257,11 @@ sends the phone alert in plain words about what state things are in and what, if
 - The owner's real server: never restart it. The loop never restarts it. The loop sends it GET requests only, and the
   runner's busy check is the only contact. A run during which it became busy says so in its report.
 - The test server: loopback only, on port 7799. It is started, stopped and restarted without asking.
-- Sessions never push. They never commit on, merge into or switch to main (or master). They commit only on the branch that is
-  checked out now. They never run `git stash` and never discard uncommitted work in the shared tree.
+- Sessions never push. They never commit on, merge into or switch to main (or master). They never run `git stash` and
+  never discard uncommitted work in the shared tree.
+- Diagnose and plan-fix sessions commit only on the branch that is checked out now.
+- Build and review sessions may create and switch to the milestone's own work branch, as the implement skill directs
+  (`git checkout -b m<n>-<slug>`), and commit only on that branch.
 - Sessions run with permission prompts off: `--permission-mode bypassPermissions` and `--permission-prompts none`. Anything
   that would still prompt is denied. The deny rules are `SESSION_DENY_RULES` in `server/scripts/e2e-driver-sessions.ts`. They
   are passed both as `--disallowedTools` and inside `--settings`. The deny rules narrow mistakes; they are not a sandbox, so

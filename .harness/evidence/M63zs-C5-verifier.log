@@ -1,0 +1,20 @@
+Commit: 22004319ac3a7326c6ad52d8c4a5347af862be13
+Date: 2026-11-07T11:53:54Z
+=== CMD 1: cd server && bun test scripts/e2e-round-log.test.ts scripts/e2e-round-log-standing-ok.test.ts
+bun test v1.4.0 (1381054db)
+
+ 14 pass
+ 0 fail
+ 70 expect() calls
+Ran 14 tests across 2 files. [68.00ms]
+EXIT CMD1: 0
+=== CMD 2: grep checks
+262:- Diagnose and plan-fix sessions commit only on the branch that is checked out now.
+grep1 exit: 0
+249:- the driver itself hits an unexpected error (alert: "unexpected problem in the driver itself"). The round log gets its end
+grep2 exit: 0
+=== Verifier observations (appended)
+Routine diff (git diff 22004319 -- .harness/e2e/routine.md): 3 hunks only, at (4) step 2 Build bullet (~L183-184), Stop list (~L248-251), Rules throughout (~L257-263). No other section changed.
+commonRules(ctx, ownBranch=false) for diagnose/plan-fix; commonRules(ctx, true) at e2e-driver-sessions.ts line 215 for build/review.
+Topic/phone scan of routine.md (regex for NNN-NNN-NNNN and topic/ntfy words): no topic string or phone number present.
+No "Step:" or "Label:" line added inside a round-log entry field list (only pre-existing L349 Step note).
