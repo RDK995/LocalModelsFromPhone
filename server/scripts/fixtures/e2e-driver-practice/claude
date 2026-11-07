@@ -25,6 +25,12 @@ function stepOf(text: string): string {
   return "unknown";
 }
 
+// The sign-in check (sessionPrompt("check") in e2e-driver-sessions.ts) answers as signed in and writes no practice record.
+if (prompt.includes("Reply with the single word ok")) {
+  console.log(JSON.stringify({ type: "result", is_error: false, result: "ok" }));
+  process.exit(0);
+}
+
 const step = stepOf(prompt);
 mkdirSync(join(cwd, "practice"), { recursive: true });
 appendFileSync(join(cwd, "practice-claude.log"), `${new Date().toISOString()}\tpid ${process.pid}\tstep ${step}\n`);
