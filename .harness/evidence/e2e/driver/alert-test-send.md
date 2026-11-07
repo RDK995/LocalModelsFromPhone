@@ -26,3 +26,13 @@ Send 2:
 - Printed line: `alert: sent via messages`
 - Delivery: awaiting owner confirmation (exit 0 means Messages accepted it, NOT delivery).
 - Real sends in total: 2. No further sends.
+
+## Send 3 (ntfy)
+- UTC time: 2026-11-07T11:16:06Z
+- Process: detached (`nohup ... < /dev/null > <scratch log> 2>&1 &`, no terminal, shell returned at once; process had exited when checked)
+- Command (from server/): `bun run scripts/e2e-alert.ts send --text 'Test from the Mac: the automatic test loop can now reach your phone through ntfy. Nothing to do.'`
+- Channel: ntfy, public server https://ntfy.sh; the owner's ntfy topic read at send time from `~/.config/harness-e2e/alert.json` (not recorded here)
+- Printed line: `alert: sent via ntfy (HTTP 200, id xfWFFAPbhRvy)`
+- Exit status: not captured separately (process exited; printed line shows success)
+- Delivery: awaiting owner confirmation (HTTP 200 is not receipt)
+- Real sends in total: 3. No further sends.

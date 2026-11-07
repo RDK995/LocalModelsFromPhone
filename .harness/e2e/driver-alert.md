@@ -1,6 +1,6 @@
 # Driver phone alert: channel probe (M63zs-T1, FR141 (4), AC139)
 
-Status: NOT DELIVERING (phase 4b, 2026-11-07). The owner reported "Nothing received." for the 10:29:08Z send; Messages accepted it but no iMessage account is signed in on this Mac, so the SMS relay has nothing to relay through. Needs the owner (see Phase 4b). Previous status was: WORKING (phase 4, 2026-11-07). Channel: macOS Messages via osascript, address from `~/.config/harness-e2e/alert.json`. Earlier attempts were BLOCKED on permissions (history kept below). One real alert was sent from a detached process; see .harness/evidence/e2e/driver/alert-test-send.md.
+Status: SENT VIA NTFY, DELIVERY AWAITING OWNER (send 3, 2026-11-07T11:16:06Z). Channel: ntfy (public server https://ntfy.sh; the owner's ntfy topic is read at send time from `~/.config/harness-e2e/alert.json` fields `ntfy_server` and `ntfy_topic`; file mode 600, outside the repo). Send result: printed `alert: sent via ntfy (HTTP 200, id xfWFFAPbhRvy)`. Delivery awaiting owner confirmation (HTTP 200 is not receipt). Previous status was: NOT DELIVERING (phase 4b, 2026-11-07). The owner reported "Nothing received." for the 10:29:08Z Messages send; Messages accepted it but no iMessage account is signed in on this Mac (see Phase 4b). Before that: WORKING (phase 4, 2026-11-07) via macOS Messages (osascript), address from `~/.config/harness-e2e/alert.json`. Earlier attempts were BLOCKED on permissions (history kept below). Sends are recorded in .harness/evidence/e2e/driver/alert-test-send.md.
 
 ## 1. Claude's own phone notification
 Tried: `~/.local/bin/claude --help`, `claude agents --help`, `claude remote-control --help` (CLI 2.1.319).
@@ -40,3 +40,14 @@ Phase 4c (2026-11-07): owner's words: "Forwarding was off, turned it on now" (Te
 
 ## Needed to proceed (history, before phase 4; now resolved by alert.json)
 One of, at the Mac, by the owner: (a) sign in to iMessage in Messages (Settings > Accounts) so an iMessage account is active, AND either allow Automation for Contacts or put the owner's own iMessage address in `~/.config/harness-e2e/alert.json` (mode 600, outside the repo, never in the repo); or (b) just create that config file with the address, if Messages is already signed in on the Mac in a way not visible to scripting. Then re-run T1: build `server/scripts/e2e-alert.ts` (handle read from the config file at send time) and send the one test alert.
+
+## 4. ntfy phone app (owner decision 2026-11-07)
+- Both Messages texts showed "Not Delivered" on the owner's phone.
+- The owner's manual retry in Messages failed.
+- Messages cannot sign in to an Apple Account on this Mac ("An unknown error has occurred").
+- Owner: "switch to the notification app".
+- Owner: "subscribed in ntfy" (the owner's iPhone ntfy app is subscribed to the owner's ntfy topic).
+- The sender now POSTs the text to `<ntfy_server>/<owner's ntfy topic>` with a `Title` header. Both values come from `~/.config/harness-e2e/alert.json` at send time; neither is written in the repo or in this record.
+- The Messages/osascript path was removed in T1c (commit bdb038ee and earlier M63zs T1c work on this branch).
+- Send 3 at 2026-11-07T11:16:06Z, from a detached process: printed `alert: sent via ntfy (HTTP 200, id xfWFFAPbhRvy)`. HTTP 200 means ntfy accepted the message, not that the phone received it. Delivery: awaiting owner confirmation.
+- Real sends in total: 3. No further sends.

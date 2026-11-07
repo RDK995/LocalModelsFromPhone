@@ -1,0 +1,10 @@
+M63zs-T1d worker log (tier Cheap, attempt 1)
+UTC 2026-11-07T11:16:06Z: detached send started (pid 6274):
+  cd server && nohup bun run scripts/e2e-alert.ts send --text 'Test from the Mac: the automatic test loop can now reach your phone through ntfy. Nothing to do.' > <scratch>/ntfy-send.out 2>&1 < /dev/null &
+  Output file content: alert: sent via ntfy (HTTP 200, id xfWFFAPbhRvy)
+  Process 6274 had exited at check time. Exactly one real send; not repeated.
+  Note: a foreground "sleep 8" was rejected by a PreToolUse hook (foreground sleep forbidden); no retry of the send was made.
+Validation:
+  python3 <scratch>/topic-leak-check.py -> "files containing owner's ntfy topic: 0", exit 0
+  grep -n 'Send 3 (ntfy)' .harness/evidence/e2e/driver/alert-test-send.md -> line 30, exit 0
+  grep -n '## 4. ntfy' .harness/e2e/driver-alert.md -> line 44, exit 0
