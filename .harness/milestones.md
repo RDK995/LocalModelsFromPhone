@@ -2801,7 +2801,7 @@ Routing: T1 Mid (ORDINARY_IMPLEMENTATION) PASS at 3; T2 Mid FAIL at 3 -> Top PAS
 
 ## M63zt — The driver is started for real on the Mac, and its first job, building the waiting slash fix (M63zr), is under way with no one at the keyboard
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2815,7 +2815,7 @@ C9
 
 ### As-Built
 
--
+.harness/as-built/M63zt.md — NOTHING TO RECORD (committed range touches only .harness/; C9 claimed, no C9 file in the diff: proof-only milestone).
 
 ### Acceptance Criteria
 
@@ -2844,7 +2844,7 @@ Proof-only milestone: no test suite. Reviewer re-runs read-only: `cd server && b
 
 ### Review
 
--
+Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_TASK_MID; diff d5dcac34..dc7017fb). AC1-AC3 PASS; findings 0/0/0. Reviewer re-checked live, read-only: driver pid 40471 running at step build (M63zr); real server pid 54255 start time unchanged; main and origin/main unchanged; commands.log 0 push, 0 7789.
 
 ### Review Cycles
 

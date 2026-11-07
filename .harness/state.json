@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zt",
+  "current_milestone": "M63zr",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -50117,11 +50117,14 @@
       "architecture": "C9",
       "requirements": [],
       "traces": "AC139, AC140, FR141, FR142, FR137, FR134",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "d5dcac3428bf729db906f3211eb155d33fdbdb8c on m63zt-driver-rerun",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zt.md",
+        "result": "NOTHING TO RECORD: committed range d5dcac34..dc7017fb touches only .harness/ files; 1 claim mismatch (C9 claimed, no C9 file in the diff — proof-only milestone)"
+      },
       "criteria": [
         {
           "id": "M63zt-AC1",
@@ -50198,7 +50201,26 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "n/a",
+          "diff_range": "d5dcac34..dc7017fb",
+          "artifact": null,
+          "validation_log": null,
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "AC1-AC3 PASS. Reviewer re-checked live read-only: driver pid 40471 running, step build (M63zr); real server pid 54255 start time unchanged; main 04bb92b7, origin/main 5f1657d5 unchanged; commands.log 0 push, 0 7789. Diff is .harness records only; no tests run.",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "HIGHEST_TASK_MID",
+          "tier_note": "T4 accepted at Mid/sonnet; T3 Cheap; review floor sonnet."
+        }
+      ],
       "findings": [],
       "validation": [
         {
