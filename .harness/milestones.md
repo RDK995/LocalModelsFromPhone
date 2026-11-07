@@ -3024,7 +3024,7 @@ f66d306d58cd82effa17b64c31b403ca0590b691 on m63zzb-markup-checks-ordinary-forms
 
 ## M63zzc — Quoted values in a step are written as {string}: the step-definition request states the rule with an example, and the lint and step-matching feedback point back to it, so a quoted step is no longer pasted in broken or stripped of its quotes
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3051,7 +3051,16 @@ C16
 
 ### Evidence
 
+- M63zzc-AC1: server/src/jobs/stepDefinitions.test.ts 'M63zzc-AC1' x3 (TS rule and example in the first user message, identical on a retry; Python rule and behave example; no rule when no approved step holds a quoted value); verifier .harness/evidence/M63zzc-T1-verifier.log; jobsRedGate.test.ts (attempt 1/2 identical user message) in .harness/evidence/M63zzc-T1-redgate.log.
+- M63zzc-AC2: server/src/jobs/stepDefinitions.test.ts 'M63zzc-AC2' x3 (tsc, path:line:col and eslint stylish outputs naming a quoted call line give the hint before the raw output via stepFileChecksReason; another line or a non-approved quoted value give none; Python decorator line); verifier log.
+- M63zzc-AC3: server/src/jobs/stepDefinitions.test.ts 'M63zzc-AC3' x3 (TS dropped quotes listed in droppedQuotes and unmatchedStepsReason holds "Your expression dropped the quotes; write {string} for each quoted value."; unmatched for another reason does not; Python by keyword); verifier log.
+- M63zzc-AC4: git diff 6de1e25f -- server/src/jobs/stepDefinitions.test.ts: 77 added, 1 removed (the import line, which gained names; 0 expect lines removed or changed) (verifier); stepDefinitions.test.ts 56 pass 0 fail 153 expect(); bun run typecheck (tsc --noEmit) exit 0; jobsRedGate.test.ts 20 pass 0 fail 181 expect().
+- Tasks: T0 archive M63zy detail (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 PASS (orchestrator cmp IDENTICAL, 3522 -> 3483 lines), c7b444d9. T1 (Mid/sonnet, ORDINARY_IMPLEMENTATION: prompt and feedback changes across two production files with lint-output line parsing), attempt 3 PASS, verifier PASS on the packet command (its extra filtered jobsRedGate run timed out; orchestrator ran the whole file once: 20 pass), dd14eec7.
+
 ### Validation
+
+- `cd server && bun test src/jobs/stepDefinitions.test.ts && bun run typecheck` - 56 pass 0 fail; typecheck exit 0 (.harness/evidence/M63zzc-T1-verifier.log).
+- `cd server && bun test src/http/jobsRedGate.test.ts` - 20 pass 0 fail (.harness/evidence/M63zzc-T1-redgate.log). Run the whole file: `-t "a retry succeeds"` alone times out because the test depends on earlier tests in the file.
 
 ### Review
 
@@ -3064,6 +3073,9 @@ C16
 - Planned 2026-11-07 by the FR141 driver's plan-fix session (run 2026-11-07T21-49-11-479Z-fi9mfd, fix loop round 3 under the owner's 2026-11-07 FR137 amendment of at least 5 more rounds). 4 criteria; shape OK (prompt and feedback text reached through the step_definitions model call, as M63zr and M63zz); signals none; one outcome, not split.
 - Seen in the diagnosis, not this milestone's work: in proposal 1 the step-definition review found the step file cut off; the main cause is the model's answer (qwen3-coder-next), the checks worked as designed.
 - Next after DONE (routine (5)): no runner running; test server stopped; move-aside --project e2e-front-end-screen (this run's leftovers: feature 18bc7a46, job f356819d); test server started on HEAD; re-run the same test feature live as round 3.
+- T1 worker reports tests were written after the code (no separate Red run); no Red log recorded.
+- Python wording: FR149 (1) fixes one rule text for both languages ("written as {string} ... never copy the quotes"), while the behave example correctly keeps quotes around a {name} field; a Python model may read the two as contradictory. Not changed: the requirement text is fixed.
+- jobs.ts tidy-failure branch now reads each written step file to build the hint (inside the existing try; the files were just written).
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

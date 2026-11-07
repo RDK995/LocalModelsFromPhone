@@ -51214,7 +51214,7 @@
         "FR149"
       ],
       "traces": "FR149, AC147, FR140, FR146, FR137",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "6de1e25f20865deee9ed5e3f90caf284ff47a20c on m63zzc-quoted-values-as-string",
@@ -51224,25 +51224,33 @@
           "id": "M63zzc-AC1",
           "text": "A test shows the step_definitions model request holds the {string} rule and its one-line example when an approved step holds double-quoted text, for TypeScript and for Python, and does not hold it when no approved step does (AC147 (a), FR149 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/stepDefinitions.test.ts 'M63zzc-AC1' x3 (TS rule+example in first user message and identical on retry; Python rule+behave example; no rule without a quoted approved step); verifier .harness/evidence/M63zzc-T1-verifier.log; jobsRedGate.test.ts 20 pass (attempt 1/2 identical user message test) .harness/evidence/M63zzc-T1-redgate.log"
+          ]
         },
         {
           "id": "M63zzc-AC2",
           "text": "A test shows a lint or typecheck failure on a step-definition line whose sentence holds a quoted value from an approved step puts the {string} hint into the next attempt's feedback, before the raw output (AC147 (b), FR149 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/stepDefinitions.test.ts 'M63zzc-AC2' x3 (tsc, path:line:col and eslint stylish outputs naming a quoted call line give hint before raw output via stepFileChecksReason; other line / non-approved quoted value give none; Python decorator line); verifier log"
+          ]
         },
         {
           "id": "M63zzc-AC3",
           "text": "A test shows an unmatched feature line that a written expression matches only once the line's quotes are removed adds \"Your expression dropped the quotes; write {string} for each quoted value.\" to the step-matching feedback, and a line unmatched for another reason does not (AC147 (c), FR149 (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/stepDefinitions.test.ts 'M63zzc-AC3' x3 (TS dropped quotes listed in droppedQuotes and unmatchedStepsReason holds DROPPED_QUOTES_HINT; unmatched for another reason does not; Python dropped quotes by keyword); verifier log"
+          ]
         },
         {
           "id": "M63zzc-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests pass with counts recorded (AC147, FR149 (4), FR137).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "git diff 6de1e25f -- server/src/jobs/stepDefinitions.test.ts: 77 added, 1 removed (import line gained names; 0 expect lines removed or changed) per verifier; stepDefinitions.test.ts 56 pass 0 fail 153 expect(); bun run typecheck exit 0; jobsRedGate.test.ts 20 pass 0 fail 181 expect()"
+          ]
         }
       ],
       "tasks": [
@@ -51255,8 +51263,17 @@
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "mechanical move verified by byte comparison"
           },
-          "attempts": [],
-          "status": "PENDING"
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "orchestrator cmp IDENTICAL (HEAD lines 2784-2834 vs .harness/archive/M63zy.md); milestones.md 3522 -> 3483 lines"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "c7b444d9"
         },
         {
           "id": "T1",
@@ -51267,17 +51284,43 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "prompt and feedback changes across two production files with lint-output line parsing"
           },
-          "attempts": [],
-          "status": "PENDING"
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "verifier: stepDefinitions.test.ts 56 pass 0 fail, typecheck exit 0, test file 77 added/1 removed (import line only, 0 expect lines removed); filtered single-test jobsRedGate run timed out (depends on earlier tests in file); orchestrator ran whole jobsRedGate.test.ts once: 20 pass 0 fail"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "dd14eec7"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/jobs/stepDefinitions.test.ts && bun run typecheck",
+          "result": "PASS",
+          "detail": "56 pass 0 fail; tsc --noEmit exit 0 (verifier)",
+          "artifact": ".harness/evidence/M63zzc-T1-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsRedGate.test.ts",
+          "result": "PASS",
+          "detail": "20 pass 0 fail 181 expect() [83.96s] (orchestrator, run once to settle a contradiction)",
+          "artifact": ".harness/evidence/M63zzc-T1-redgate.log"
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-07 by the FR141 driver's plan-fix session (run 2026-11-07T21-49-11-479Z-fi9mfd, fix loop round 3 under the owner's 2026-11-07 FR137 amendment of at least 5 more rounds). 4 criteria; shape OK (prompt and feedback text reached through the step_definitions model call, as M63zr and M63zz); signals none; one outcome, not split.",
         "Seen in the diagnosis, not this milestone's work: in proposal 1 the step-definition review found the step file cut off; the main cause is the model's answer (qwen3-coder-next), the checks worked as designed.",
-        "Next after DONE (routine (5)): no runner running; test server stopped; move-aside --project e2e-front-end-screen (this run's leftovers: feature 18bc7a46, job f356819d); test server started on HEAD; re-run the same test feature live as round 3."
+        "Next after DONE (routine (5)): no runner running; test server stopped; move-aside --project e2e-front-end-screen (this run's leftovers: feature 18bc7a46, job f356819d); test server started on HEAD; re-run the same test feature live as round 3.",
+        "T1 worker reports tests were written after the code (no separate Red run); the new tests' assertions fail on baseline by construction (new exports/fields), but no Red log was recorded.",
+        "Python wording: FR149 (1) fixes the same rule text for Python ('written as {string} ... never copy the quotes'), while the behave example correctly keeps quotes around a {name} field; the rule may read as contradictory to a Python model. Not changed (requirement text is fixed).",
+        "jobs.ts tidy-failure branch now reads each written step file to build the hint; it sits inside the existing try around the writes, files were just written.",
+        "Running jobsRedGate 'a retry succeeds' alone with -t times out (240 s); the test depends on earlier tests in the file. Run the whole file."
       ]
     },
     "M64": {
