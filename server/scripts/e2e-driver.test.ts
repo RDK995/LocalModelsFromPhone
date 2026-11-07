@@ -9,6 +9,7 @@ import { createSteps, makeRoundLogSink, runFolderFor, signInCheck, type StepsCon
 const SERVER_DIR = resolve(import.meta.dir, "..");
 let T: string;
 let repo: string;
+let plugin: string;
 
 function exe(name: string, body: string): string {
   const p = join(T, name);
@@ -76,6 +77,7 @@ function config(over: Partial<StepsConfig> = {}): StepsConfig {
     runnerCmd: over.runnerCmd ?? [fakeRunner("0")],
     testServerCmd: over.testServerCmd ?? [fakeTestServer()],
     realUrl: "http://127.0.0.1:7789",
+    pluginDir: plugin,
     ...over,
   };
 }
@@ -93,6 +95,9 @@ function setStatus(id: string, status: string): void {
 beforeEach(() => {
   T = mkdtempSync(join(tmpdir(), "e2e-driver-test-"));
   repo = join(T, "repo");
+  plugin = join(T, "plugin");
+  mkdirSync(join(plugin, "skills", "implement"), { recursive: true });
+  writeFileSync(join(plugin, "skills", "implement", "SKILL.md"), "# implement\n");
   mkdirSync(join(repo, ".harness"), { recursive: true });
   writeFileSync(join(repo, "features.json"), JSON.stringify({ features: [{ name: "f1" }, { name: "f2" }] }));
   git("init", "-q", "-b", "work");
@@ -339,6 +344,44 @@ describe("judgement steps", () => {
   });
 });
 
+describe("harness plugin folder in the steps (FR145, M63zy-AC1, AC2)", () => {
+  it("every judgement step passes --plugin-dir (the configured folder) to claude", async () => {
+    const f = runFolder("run-a");
+    const diagOk = `echo "# d" > ${f}/diagnosis.md; echo '{"fix_proposed":true,"real_server_busy":false}' > ${f}/diagnosis.json`;
+    const claude = fakeClaude(`echo "$@" >> ${T}/claude-args\n${diagOk}; echo '{"milestone":"M99"}' > ${f}/fix-plan.json`);
+    setStatus("M99", "DONE");
+    const { steps } = createSteps(config({ claudeBin: claude }));
+    await steps.diagnose("run-a");
+    await steps.planFix("run-a", 1);
+    await steps.build("M99");
+    await steps.review("M99");
+    const text = readFileSync(join(T, "claude-args"), "utf8");
+    expect(text.match(new RegExp(`--plugin-dir ${plugin}`, "g"))).toHaveLength(4);
+    expect(readFileSync(join(T, "claude-pids"), "utf8").trim().split("\n")).toHaveLength(4);
+  });
+
+  it("a build or review whose folder lacks the skill file returns a harness-missing hard stop and spawns nothing", async () => {
+    setStatus("M99", "DONE");
+    const { steps } = createSteps(config({ pluginDir: join(T, "gone") }));
+    for (const r of [await steps.build("M99"), await steps.review("M99")]) {
+      expect(r.finished).toBe(false);
+      expect(r.hardStop?.kind).toBe("harness-missing");
+      expect(r.reason?.length).toBeGreaterThan(0);
+    }
+    expect(existsSync(join(T, "claude-pids"))).toBe(false);
+  });
+
+  it("a folder that goes missing between steps stops the next build before any session", async () => {
+    setStatus("M99", "DONE");
+    const { steps } = createSteps(config());
+    expect((await steps.build("M99")).finished).toBe(true);
+    rmSync(plugin, { recursive: true, force: true });
+    const r = await steps.build("M99");
+    expect(r.hardStop?.kind).toBe("harness-missing");
+    expect(readFileSync(join(T, "claude-pids"), "utf8").trim().split("\n")).toHaveLength(1);
+  });
+});
+
 describe("restart and branch check", () => {
   it("restart: stop, status, move-aside, start, status; records the moved line", async () => {
     const { steps } = createSteps(config());
@@ -416,6 +459,7 @@ describe("run: stops and errors reach the owner", () => {
     "--test-server-cmd", fakeTestServer(),
     "--alert-to-file", alertFile,
     "--no-real-url",
+    "--plugin-dir", plugin,
   ];
 
   it("a plan-fix stop reaches outcome fix-needs-test-change, not failed-twice (F2a)", async () => {
@@ -512,11 +556,12 @@ describe("start, status, stop", () => {
       "--round-log", join(repo, "rl.md"),
       "--features", join(repo, "features.json"),
       "--evidence-dir", join(repo, "ev"),
-      "--claude-bin", fakeClaude("exit 0"),
+      "--claude-bin", fakeClaude(`echo '{"type":"result","is_error":false,"result":"ok"}'`),
       "--runner-cmd", fakeRunner("sleep"),
       "--test-server-cmd", fakeTestServer(),
       "--alert-to-file", alertFile,
       "--no-real-url",
+      "--plugin-dir", plugin,
     ];
     const started = await driver("start", ...opts);
     expect(started.code).toBe(0);
@@ -569,6 +614,7 @@ describe("start, status, stop", () => {
       "--test-server-cmd", fakeTestServer(),
       "--alert-to-file", alertFile,
       "--no-real-url",
+      "--plugin-dir", plugin,
     ];
 
     it("start with a signed-out check stops: message, alert, no pid, no step, one call, exit 1", async () => {
@@ -617,7 +663,7 @@ describe("start, status, stop", () => {
     }, 60000);
 
     it("signInCheck with a usage-limit answer returns out-of-usage with the reset time from the unix stamp", async () => {
-      const r = await signInCheck({ claudeBin: fakeClaude(usageLimit), repoRoot: repo, stateDir: join(T, "state") });
+      const r = await signInCheck({ claudeBin: fakeClaude(usageLimit), repoRoot: repo, stateDir: join(T, "state"), pluginDir: plugin });
       if (r.ok) throw new Error("expected a failed check");
       expect(r.kind).toBe("out-of-usage");
       expect(r.message).toContain("out of usage");
@@ -625,7 +671,7 @@ describe("start, status, stop", () => {
     }, 60000);
 
     it("signInCheck with a fake that prints nothing and exits 3 returns failed with a message", async () => {
-      const r = await signInCheck({ claudeBin: fakeClaude("exit 3"), repoRoot: repo, stateDir: join(T, "state") });
+      const r = await signInCheck({ claudeBin: fakeClaude("exit 3"), repoRoot: repo, stateDir: join(T, "state"), pluginDir: plugin });
       if (r.ok) throw new Error("expected a failed check");
       expect(r.kind).toBe("failed");
       expect(r.message.length).toBeGreaterThan(0);
@@ -633,7 +679,7 @@ describe("start, status, stop", () => {
     }, 60000);
 
     it("signInCheck with a claude path that does not exist returns failed and does not throw", async () => {
-      const r = await signInCheck({ claudeBin: join(T, "no-such-claude"), repoRoot: repo, stateDir: join(T, "state") });
+      const r = await signInCheck({ claudeBin: join(T, "no-such-claude"), repoRoot: repo, stateDir: join(T, "state"), pluginDir: plugin });
       if (r.ok) throw new Error("expected a failed check");
       expect(r.kind).toBe("failed");
       expect(r.message).toContain("could not start");
@@ -644,6 +690,7 @@ describe("start, status, stop", () => {
         claudeBin: fakeClaude(`echo $$ >> ${T}/sleep-pids\nexec sleep 5`),
         repoRoot: repo,
         stateDir: join(T, "state"),
+        pluginDir: plugin,
         timeoutMs: 500,
       });
       if (r.ok) throw new Error("expected a failed check");
@@ -652,6 +699,74 @@ describe("start, status, stop", () => {
       const pid = Number(readFileSync(join(T, "sleep-pids"), "utf8").trim().split("\n")[0]);
       expect(() => process.kill(pid, 0)).toThrow();
     }, 60000);
+
+    describe("harness plugin folder (FR145, M63zy-AC1, AC2)", () => {
+      const skillOk = `echo '{"type":"result","is_error":false,"result":"ok"}'\nexit 0`;
+      const skillMissingAnswer = `echo '{"type":"result","is_error":false,"result":"missing"}'\nexit 0`;
+      const noSkillDir = () => join(T, "empty-plugin");
+      const claudePids = () => (existsSync(join(T, "claude-pids")) ? readFileSync(join(T, "claude-pids"), "utf8").trim().split("\n").filter(Boolean) : []);
+
+      it("start passes --plugin-dir to the check session (the given folder)", async () => {
+        const alertFile = join(T, "alerts.txt");
+        const claude = fakeClaude(`echo "$@" > ${T}/claude-args\n${skillOk}`);
+        const opts = optsFor(claude, alertFile);
+        const r = await driver("start", ...opts);
+        expect(r.code).toBe(0);
+        expect(readFileSync(join(T, "claude-args"), "utf8")).toContain(`--plugin-dir ${plugin}`);
+        await waitFor(() => existsSync(join(T, "state", "current-step.json")) && existsSync(join(T, "sleep-pids")));
+        await driver("stop", ...opts);
+      }, 60000);
+
+      it("start with a folder lacking the skill file runs no session, sends one alert, writes harness-missing outcome, no pid, exit 1", async () => {
+        const alertFile = join(T, "alerts.txt");
+        const opts = [...optsFor(fakeClaude(skillOk), alertFile), "--plugin-dir", noSkillDir()];
+        const r = await driver("start", ...opts);
+        expect(r.code).toBe(1);
+        expect(claudePids()).toHaveLength(0);
+        const alerts = readFileSync(alertFile, "utf8");
+        expect(alerts).toContain("could not find the harness");
+        expect(alerts.match(/could not find the harness/g)).toHaveLength(1);
+        expect(JSON.parse(readFileSync(join(T, "state", "outcome.json"), "utf8")).kind).toBe("harness-missing");
+        expect(existsSync(join(T, "state", "driver.pid"))).toBe(false);
+        expect(existsSync(join(T, "state", "driver.log"))).toBe(false);
+        expect(existsSync(join(T, "state", "steps"))).toBe(false);
+      }, 60000);
+
+      it("start whose check session answers missing ends the same way after exactly one session", async () => {
+        const alertFile = join(T, "alerts.txt");
+        const r = await driver("start", ...optsFor(fakeClaude(skillMissingAnswer), alertFile));
+        expect(r.code).toBe(1);
+        expect(claudePids()).toHaveLength(1);
+        expect(readFileSync(alertFile, "utf8").match(/could not find the harness/g)).toHaveLength(1);
+        expect(JSON.parse(readFileSync(join(T, "state", "outcome.json"), "utf8")).kind).toBe("harness-missing");
+        expect(existsSync(join(T, "state", "driver.pid"))).toBe(false);
+        expect(readdirSync(join(T, "state", "steps")).filter((f) => f !== "check.log")).toEqual([]);
+      }, 60000);
+
+      it("check says harness:implement is visible on success and exits 1 with the message when missing; no alert", async () => {
+        const alertFile = join(T, "alerts.txt");
+        const bad = await driver("check", ...optsFor(fakeClaude(skillMissingAnswer), alertFile));
+        expect(bad.code).toBe(1);
+        expect(bad.out).toContain("could not find the harness");
+        const p = Bun.spawn([process.execPath, "run", "scripts/e2e-driver.ts", "check", ...optsFor(fakeClaude(skillOk), alertFile)], { cwd: SERVER_DIR, stdout: "pipe", stderr: "pipe" });
+        expect(await p.exited).toBe(0);
+        expect((await new Response(p.stderr).text())).toContain("harness:implement visible");
+        expect(existsSync(alertFile)).toBe(false);
+      }, 60000);
+
+      it("signInCheck: missing skill file returns harness-missing without a session; precedence of signed-out is kept; answer ok passes", async () => {
+        const state = join(T, "state");
+        const none = await signInCheck({ claudeBin: fakeClaude(skillOk), repoRoot: repo, stateDir: state, pluginDir: noSkillDir() });
+        if (none.ok) throw new Error("expected a failed check");
+        expect(none.kind).toBe("harness-missing");
+        expect(claudePids()).toHaveLength(0);
+        const out = await signInCheck({ claudeBin: fakeClaude(`echo '{"type":"result","is_error":true,"result":"Not logged in · Please run /login"}'\nexit 1`), repoRoot: repo, stateDir: state, pluginDir: plugin });
+        if (out.ok) throw new Error("expected a failed check");
+        expect(out.kind).toBe("signed-out");
+        const mixed = await signInCheck({ claudeBin: fakeClaude(`echo '{"type":"result","is_error":false,"result":" OK "}'`), repoRoot: repo, stateDir: state, pluginDir: plugin });
+        expect(mixed.ok).toBe(true);
+      }, 60000);
+    });
 
     it("the check's commands.log line has --max-turns 1 and no environment values or prompt text", async () => {
       const claude = fakeClaude(`echo "$USER" > ${T}/claude-user\necho '{"type":"result","is_error":false,"result":"ok"}'\nexit 0`);

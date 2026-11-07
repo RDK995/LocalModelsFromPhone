@@ -11,7 +11,7 @@ export interface StepResult {
   finished: boolean;
   reason?: string;
   /** Set when the session said Claude is not signed in or the plan's usage limit is reached: the loop stops at once, no second try. */
-  hardStop?: { kind: "signed-out" | "out-of-usage"; resetAt?: string };
+  hardStop?: { kind: "signed-out" | "out-of-usage" | "harness-missing"; resetAt?: string };
 }
 export interface RunResult extends StepResult {
   result?: "pass" | "fail";
@@ -77,7 +77,8 @@ export type StopKind =
   | "session-limit"
   | "fix-needs-test-change"
   | "signed-out"
-  | "out-of-usage";
+  | "out-of-usage"
+  | "harness-missing";
 export type DriverStart = { at: "run"; feature?: string } | { at: "build"; milestone: string; feature: string };
 export interface DriverDeps {
   steps: DriverSteps;
@@ -159,6 +160,8 @@ export function alertText(kind: StopKind, detail: AlertDetail): string {
       return `The fix would need an existing test's checks changed, so I stopped.${why} Should I be allowed to change what that test checks?`;
     case "signed-out":
       return `The loop stopped because Claude on the Mac is not signed in.${why} Please sign in to Claude again, then tell the driver to start again.`;
+    case "harness-missing":
+      return "The test loop stopped because Claude could not find the harness it needs to build and review. Nothing was built. Can you check the harness folder and start the loop again?";
     case "out-of-usage":
       return `The loop stopped because the Claude plan is out of usage. It will not restart by itself.${detail.resetAt ? ` It resets ${clip(detail.resetAt, MAX_REASON_CHARS)}.` : ""} Tell me when you want it to carry on.`;
   }
@@ -193,7 +196,7 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
       await roundLog.step(currentRunId, name, n, res.finished ? "finished" : `not finished: ${res.reason ?? "no reason"}`);
       if (res.hardStop) {
         const { kind, resetAt } = res.hardStop;
-        throw new StopSignal(kind, `${name} session: ${kind === "signed-out" ? "Claude is not signed in" : "Claude plan out of usage"}`, { step: name, resetAt });
+        throw new StopSignal(kind, `${name} session: ${kind === "signed-out" ? "Claude is not signed in" : kind === "harness-missing" ? "the harness was not found" : "Claude plan out of usage"}`, { step: name, resetAt });
       }
       if (res.finished) return res;
       // a stop command kills the running step, which then looks unfinished: that is a stop, not a failure

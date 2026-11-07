@@ -219,6 +219,7 @@ function implementPrompt(step: "build" | "review", ctx: SessionContext): string 
     "",
     commonRules(ctx, true),
     "",
+    "If the /harness:implement skill is not available in this session, do not follow its steps by hand; set the milestone BLOCKED (Human Escalation Contract) saying the harness was not loaded, and return.",
     "The owner is not asked anything. Anything the skill would ask the owner becomes BLOCKED with the Human Escalation Contract, written where the skill records it; then return.",
     "Tests: focused tests for the milestone and the server typecheck (`cd server && bun run typecheck`) only. If the full server suite is needed, run it only in foreground groups of about 8 files, never in the background.",
     "Keep existing tests' assertions unchanged. A test edit that keeps the assertions unchanged is fine; a fix that needs an existing test's assertions changed is BLOCKED.",
@@ -236,15 +237,23 @@ export function sessionPrompt(step: SessionStep, ctx: SessionContext): string {
     case "review":
       return implementPrompt(step, ctx);
     case "check":
-      return "Reply with the single word ok. Use no tools.";
+      return "Reply with the single word ok if a skill named harness:implement is available in this session, otherwise the single word missing. Use no tools.";
   }
+}
+
+/** The harness plugin folder every session loads (`--plugin-dir`) unless the start option names another. */
+export const DEFAULT_PLUGIN_DIR = "/Users/ryankenny/Tools/AgenticCodingHarness";
+
+/** The file whose presence shows the harness plugin folder holds the implement skill. */
+export function harnessSkillFile(pluginDir: string): string {
+  return join(pluginDir, "skills", "implement", "SKILL.md");
 }
 
 /** The headless claude command for one step; the driver spawns it with this cwd and env and applies the step's time limit. */
 export function sessionCommand(
   step: SessionStep,
   ctx: SessionContext,
-  opts: { claudeBin?: string } = {},
+  opts: { claudeBin?: string; pluginDir?: string } = {},
 ): { cmd: string; args: string[]; cwd: string; env: Record<string, string> } {
   const prompt = sessionPrompt(step, ctx);
   const id = (step === "build" || step === "review" ? ctx.milestone : ctx.runId) ?? "session";
@@ -261,6 +270,8 @@ export function sessionCommand(
     // --disallowedTools takes several values; it is followed by another flag so the list ends there.
     "--disallowedTools",
     ...deny,
+    "--plugin-dir",
+    opts.pluginDir ?? DEFAULT_PLUGIN_DIR,
     "--settings",
     JSON.stringify({ permissions: { deny } }),
     "--name",

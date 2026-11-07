@@ -26,6 +26,7 @@ Options for a first job already planned: `--round <n> --start-at build --milesto
 the build step of an existing fix milestone, with Round set to `<n>`. The driver builds and reviews that milestone, then
 restarts the test server (see (5)) and re-runs `<name>`. Other start options: `--feature <name>` alone starts the runs at
 that feature; with no option the runs start at the first feature in the file.
+`--plugin-dir <folder>` names the harness folder every session loads (default `/Users/ryankenny/Tools/AgenticCodingHarness`); the driver will not start, or run a build or review, if that folder lacks the implement skill.
 
 Where its files live, in `.harness/evidence/e2e/driver/`:
 

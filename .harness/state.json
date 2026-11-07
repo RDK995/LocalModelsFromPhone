@@ -50593,19 +50593,25 @@
           "id": "M63zy-AC1",
           "text": "Driver session tests show every session command (diagnose, plan-fix, build, review, check) carries `--plugin-dir` with /Users/ryankenny/Tools/AgenticCodingHarness by default, and the other folder when the start option names one (AC143, FR145 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M63zy-T1: .harness/evidence/M63zy-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zy-AC2",
           "text": "Driver tests with a stubbed claude show a start whose folder lacks `skills/implement/SKILL.md`, or whose check session does not report `harness:implement`, runs no step, ends with the harness-missing stop and sends exactly one plain-words alert; and a build or review step whose folder has gone missing stops the loop the same way before any session starts (AC143, FR145 (2), (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M63zy-T1: .harness/evidence/M63zy-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zy-AC3",
           "text": "Tests show the build and review prompts hold the rule not to follow the implement steps by hand when the skill is unavailable, but to set the milestone BLOCKED saying the harness was not loaded (AC143, FR145 (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M63zy-T1: .harness/evidence/M63zy-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zy-AC4",
@@ -50614,7 +50620,43 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63zy-T1",
+          "title": "driver sessions get --plugin-dir; start/check and build/review harness checks with harness-missing stop; BLOCKED rule in build/review prompts",
+          "packet": ".harness/tasks/M63zy-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "three cooperating driver files in C9, testable with fakeClaude stubs"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M63zy-T1-verifier.log (186 pass 0 fail, 952 expects, 4 files; tsc exit 0; no removed/changed expect line)"
+            }
+          ],
+          "status": "ACCEPTED",
+          "note": "verifier FAIL rested only on untracked server/scripts/e2e-runner-package.test.ts (M63zx content, mtime 17:20:28 before baseline commit 17:21:45: driver leftover, not T1 output; left untouched) -> misattribution corrected, accepted"
+        },
+        {
+          "id": "M63zy-T2",
+          "title": "live check: one real check run reports harness:implement visible",
+          "packet": ".harness/tasks/M63zy-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run one existing command once and record output"
+          },
+          "attempts": [],
+          "status": "TODO"
+        }
+      ],
       "reviews": []
     },
     "M63zx": {

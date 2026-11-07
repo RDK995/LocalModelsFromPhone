@@ -4,7 +4,9 @@ import { homedir, userInfo } from "node:os";
 import { join } from "node:path";
 import {
   classifySessionAnswer,
+  DEFAULT_PLUGIN_DIR,
   expectedOutputs,
+  harnessSkillFile,
   refuseMain,
   SESSION_DENY_RULES,
   SESSION_SIGN_IN_ENV,
@@ -208,6 +210,50 @@ describe("check session (FR142 (2))", () => {
 describe("sessionCommand options", () => {
   it("takes another claude binary", () => {
     expect(sessionCommand("build", CTX.build, { claudeBin: "/opt/claude" }).cmd).toBe("/opt/claude");
+  });
+});
+
+describe("harness plugin folder (FR145, M63zy-AC1, AC3)", () => {
+  it("every session command carries --plugin-dir with the default folder", () => {
+    expect(DEFAULT_PLUGIN_DIR).toBe("/Users/ryankenny/Tools/AgenticCodingHarness");
+    for (const step of [...STEPS, "check"] as SessionStep[]) {
+      expect(argAfter(sessionCommand(step, CTX[step]).args, "--plugin-dir")).toBe(DEFAULT_PLUGIN_DIR);
+    }
+  });
+
+  it("every session command carries the other folder when one is named", () => {
+    for (const step of [...STEPS, "check"] as SessionStep[]) {
+      const args = sessionCommand(step, CTX[step], { pluginDir: "/somewhere/else" }).args;
+      expect(args.filter((a) => a === "--plugin-dir")).toHaveLength(1);
+      expect(argAfter(args, "--plugin-dir")).toBe("/somewhere/else");
+    }
+  });
+
+  it("--plugin-dir does not join the --disallowedTools list", () => {
+    const args = sessionCommand("build", CTX.build).args;
+    expect(args.indexOf("--plugin-dir")).not.toBe(args.indexOf("--disallowedTools") + 1);
+    expect(args[args.indexOf("--disallowedTools") + 1 + SESSION_DENY_RULES.length]?.startsWith("--")).toBe(true);
+  });
+
+  it("names the skill file under a folder", () => {
+    expect(harnessSkillFile("/p")).toBe("/p/skills/implement/SKILL.md");
+  });
+
+  it("the check prompt asks for ok or missing about harness:implement, with no tools", () => {
+    const p = sessionPrompt("check", CTX.check);
+    expect(p).toContain("harness:implement");
+    expect(p).toContain("missing");
+    expect(p).toContain("Use no tools");
+    expect(p.length).toBeLessThan(400);
+  });
+
+  it.each(["build", "review"] as const)("the %s prompt says not to follow the steps by hand, but to set BLOCKED saying the harness was not loaded", (step) => {
+    const p = sessionPrompt(step, CTX[step]);
+    expect(p).toContain("/harness:implement");
+    expect(p).toMatch(/not available/);
+    expect(p).toMatch(/do not follow (its|the) steps by hand/i);
+    expect(p).toMatch(/BLOCKED/);
+    expect(p).toMatch(/harness was not loaded/);
   });
 });
 

@@ -14,7 +14,7 @@
  *           the loop ends with "stop-requested" (round log ended, alert sent). Waits up to 60 s, prints `driver stopped`, exits 0;
  *           exits 1 when the driver is still alive. Commits and the round log are left in place.
  *   check   runs one very short Claude session built like every step (same command builder, same environment) and prints `signed in`
- *           (exit 0), or the plain message when Claude is not signed in or out of usage (exit 1). Sends no alert; `start` runs the same
+ *           (exit 0; `harness:implement visible` goes to stderr), or the plain message when Claude is not signed in or out of usage (exit 1). Sends no alert; `start` runs the same
  *           check first and refuses to start the loop when it fails (terminal message, phone alert, no driver.pid, no step).
  *   status  prints running / not running, the pid and the current step (<state-dir>/current-step.json), exits 0.
  * Options (relative paths are taken from the repo root):
@@ -25,6 +25,8 @@
  *   --real-url (http://127.0.0.1:7789; given to the runner for its read-only busy check)  --no-real-url (leave it out entirely)
  *   --practice-fail-updates (practice/test only: problem and fix updates fail to send; stop alerts are unaffected)
  *   --repo-root <path>, --runner-limit-ms <n>, --session-limit-ms <n> (override the 3 h / per-step limits; for practice runs and tests),
+ *   --plugin-dir <folder> (the harness plugin every session loads; default /Users/ryankenny/Tools/AgenticCodingHarness; it must hold
+ *   skills/implement/SKILL.md, and the check session must see harness:implement, else the loop does not start: stop kind harness-missing)
  *   --stop-wait-ms <n> (how long `stop` waits; default 60000)
  *
  * Every child process the driver starts is appended, with its pid and command line (never a token: tokens are passed as token FILES;
@@ -44,6 +46,8 @@ import {
   refuseMain,
   SESSION_TIME_LIMITS_MS,
   classifySessionAnswer,
+  DEFAULT_PLUGIN_DIR,
+  harnessSkillFile,
   sessionCommand,
   type SessionContext,
   type SessionStep,
@@ -67,6 +71,8 @@ export interface StepsConfig {
   roundLogPath: string;
   featuresPath: string;
   claudeBin: string;
+  /** The harness plugin folder every session loads with --plugin-dir; absent: the default folder. */
+  pluginDir?: string;
   runnerCmd: string[];
   testServerCmd: string[];
   /** The owner's real server, for the runner's read-only busy check; absent: not passed at all. */
@@ -238,7 +244,7 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
    * not signed in or out of usage), or undefined when it ended well with its outputs.
    */
   async function session(step: SessionStep, ctx: SessionContext): Promise<{ reason: string; hardStop?: StepResult["hardStop"] } | undefined> {
-    const cmd = sessionCommand(step, ctx, { claudeBin: cfg.claudeBin });
+    const cmd = sessionCommand(step, ctx, { claudeBin: cfg.claudeBin, pluginDir: cfg.pluginDir });
     const prompt = cmd.args[cmd.args.indexOf("-p") + 1] ?? "";
     const name = cmd.args[cmd.args.indexOf("--name") + 1] ?? step;
     const r = await runChild(step, cmd.cmd, cmd.args, {
@@ -279,6 +285,10 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
 
   async function implementStep(step: "build" | "review", milestone: string) {
     beginStep(step, { milestone });
+    const skill = harnessSkillFile(cfg.pluginDir ?? DEFAULT_PLUGIN_DIR);
+    if (!existsSync(skill)) {
+      return { finished: false, reason: `the harness plugin folder has no implement skill (${skill} is missing); no ${step} session was started`, hardStop: { kind: "harness-missing" as const } };
+    }
     const why = await session(step, sessionContext(step, { milestone }));
     if (why) return { finished: false, reason: why.reason, hardStop: why.hardStop };
     const status = milestoneStatus(milestone);
@@ -400,11 +410,31 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
 
 export type SignInCheck =
   | { ok: true }
-  | { ok: false; kind: "signed-out" | "out-of-usage" | "failed"; resetAt?: string; message: string };
+  | { ok: false; kind: "signed-out" | "out-of-usage" | "harness-missing" | "failed"; resetAt?: string; message: string };
+
+/** True when the check session's JSON `result` text is the word ok (trimmed, any case). */
+function checkAnswerSaysOk(output: string): boolean {
+  const lines = [output.trim(), ...output.split("\n").reverse()];
+  for (const t of lines) {
+    try {
+      const v: unknown = JSON.parse(t.trim());
+      if (v && typeof v === "object" && !Array.isArray(v)) {
+        const r = (v as { result?: unknown }).result;
+        return typeof r === "string" && r.trim().toLowerCase() === "ok";
+      }
+    } catch {
+      // try the next candidate
+    }
+  }
+  return false;
+}
 
 /** One very short Claude session through the driver's own command builder (same environment as every step); says if Claude is signed in. */
-export async function signInCheck(opts: { claudeBin?: string; repoRoot: string; stateDir: string; timeoutMs?: number }): Promise<SignInCheck> {
-  const cmd = sessionCommand("check", { repoRoot: opts.repoRoot, roundLogPath: "" }, { claudeBin: opts.claudeBin });
+export async function signInCheck(opts: { claudeBin?: string; pluginDir?: string; repoRoot: string; stateDir: string; timeoutMs?: number }): Promise<SignInCheck> {
+  const pluginDir = opts.pluginDir ?? DEFAULT_PLUGIN_DIR;
+  const harnessMissing: SignInCheck = { ok: false, kind: "harness-missing", message: alertText("harness-missing", {}) };
+  if (!existsSync(harnessSkillFile(pluginDir))) return harnessMissing;
+  const cmd = sessionCommand("check", { repoRoot: opts.repoRoot, roundLogPath: "" }, { claudeBin: opts.claudeBin, pluginDir });
   const prompt = cmd.args[cmd.args.indexOf("-p") + 1] ?? "";
   const name = cmd.args[cmd.args.indexOf("--name") + 1] ?? "check";
   const timeoutMs = opts.timeoutMs ?? SESSION_TIME_LIMITS_MS.check;
@@ -445,7 +475,7 @@ export async function signInCheck(opts: { claudeBin?: string; repoRoot: string; 
   }
   if (timedOut) return { ok: false, kind: "failed", message: "The Claude check took too long and was stopped, so I cannot tell if Claude is signed in." };
   if (done.code !== 0) return { ok: false, kind: "failed", message: `The Claude check did not finish well (it exited with status ${done.code}), so I cannot tell if Claude is signed in.` };
-  return { ok: true };
+  return checkAnswerSaysOk(output) ? { ok: true } : harnessMissing;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------
@@ -453,7 +483,7 @@ export async function signInCheck(opts: { claudeBin?: string; repoRoot: string; 
 
 const VALUE_OPTIONS = [
   "--state-dir", "--round-log", "--features", "--evidence-dir", "--claude-bin", "--runner-cmd", "--test-server-cmd", "--alert-to-file",
-  "--round", "--start-at", "--milestone", "--feature", "--real-url", "--repo-root", "--runner-limit-ms", "--session-limit-ms", "--stop-wait-ms",
+  "--round", "--start-at", "--milestone", "--feature", "--real-url", "--plugin-dir", "--repo-root", "--runner-limit-ms", "--session-limit-ms", "--stop-wait-ms",
 ];
 
 export function parseArgs(argv: string[]): { values: Map<string, string>; noRealUrl: boolean } {
@@ -496,6 +526,7 @@ function paths(argv: string[]) {
     roundLogPath: at("--round-log", ".harness/evidence/e2e/round-log.md"),
     featuresPath: at("--features", ".harness/e2e/test-features.json"),
     claudeBin: values.get("--claude-bin") ?? join(homedir(), ".local", "bin", "claude"),
+    pluginDir: values.get("--plugin-dir") ?? DEFAULT_PLUGIN_DIR,
     runnerCmd: (values.get("--runner-cmd") ?? "bun run scripts/e2e-runner.ts").split(/\s+/).filter(Boolean),
     testServerCmd: (values.get("--test-server-cmd") ?? "bun run scripts/test-server.ts").split(/\s+/).filter(Boolean),
     realUrl: noRealUrl ? undefined : (values.get("--real-url") ?? DEFAULT_REAL_URL),
@@ -519,12 +550,16 @@ async function start(argv: string[]): Promise<number> {
     return 1;
   }
   mkdirSync(p.cfg.stateDir, { recursive: true });
-  const check = await signInCheck({ claudeBin: p.cfg.claudeBin, repoRoot: p.cfg.repoRoot, stateDir: p.cfg.stateDir });
+  const check = await signInCheck({ claudeBin: p.cfg.claudeBin, pluginDir: p.cfg.pluginDir, repoRoot: p.cfg.repoRoot, stateDir: p.cfg.stateDir });
   if (!check.ok) {
     console.log(check.message);
     const alertTo = p.values.get("--alert-to-file");
     const sent = await sendAlert(check.message, alertTo ? { toFile: alertTo } : {});
     console.log(`alert ${sent.ok ? "sent" : "not sent"} via ${sent.channel}: ${sent.detail}`);
+    if (check.kind === "harness-missing") {
+      const reason = "the harness plugin folder has no implement skill, or the check session did not report harness:implement";
+      writeFileSync(join(p.cfg.stateDir, "outcome.json"), JSON.stringify({ kind: "harness-missing", reason }, null, 2) + "\n");
+    }
     return 1;
   }
   for (const f of ["stop-request", "outcome.json", "current-step.json"]) rmSync(join(p.cfg.stateDir, f), { force: true });
@@ -636,8 +671,9 @@ async function run(argv: string[]): Promise<number> {
 
 async function check(argv: string[]): Promise<number> {
   const p = paths(argv);
-  const r = await signInCheck({ claudeBin: p.cfg.claudeBin, repoRoot: p.cfg.repoRoot, stateDir: p.cfg.stateDir });
+  const r = await signInCheck({ claudeBin: p.cfg.claudeBin, pluginDir: p.cfg.pluginDir, repoRoot: p.cfg.repoRoot, stateDir: p.cfg.stateDir });
   console.log(r.ok ? "signed in" : r.message);
+  if (r.ok) console.error("harness:implement visible"); // stderr: stdout stays exactly `signed in`
   return r.ok ? 0 : 1;
 }
 

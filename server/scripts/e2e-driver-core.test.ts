@@ -379,6 +379,24 @@ describe("hard stops from a session (FR142 (3), AC140)", () => {
   });
 });
 
+describe("harness-missing hard stop (FR145, M63zy-AC2)", () => {
+  it("a build that reports harness-missing ends the loop at once: one build call, one plain alert", async () => {
+    const h = harness({ run: [fail("1")], build: [{ finished: false, reason: "harness folder missing", hardStop: { kind: "harness-missing" } }] });
+    const out = await runLoop(h.deps);
+    expect(out.kind).toBe("harness-missing");
+    expect(h.calls.filter((c) => c.startsWith("build:"))).toHaveLength(1);
+    expect(h.alerts).toEqual([out.alertText]);
+    expect(h.ends()).toHaveLength(1);
+  });
+
+  it("alertText is two short plain sentences with no file names", () => {
+    const t = alertText("harness-missing", {});
+    expect(t).toContain("harness");
+    expect(t.length).toBeLessThan(400);
+    expect(t).not.toMatch(/SKILL|\.md|\/|--/);
+  });
+});
+
 describe("hard stops name the step that hit them (FR142 (3))", () => {
   it("a signed-out diagnose stops at once; the outcome reason and the round log end name the diagnose step", async () => {
     const h = harness({ run: [fail("1")], diagnose: [{ finished: false, reason: "diagnose session said Claude is not signed in", hardStop: { kind: "signed-out" } }] });
