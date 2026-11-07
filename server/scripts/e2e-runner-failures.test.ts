@@ -165,11 +165,12 @@ const PHONE_ROUTES: RegExp[] = [
   /^POST \/v1\/features\/[^/]+\/(answers|enough|plan\/approve)$/,
   /^GET \/v1\/jobs\/[^/]+(\/sign-off)?$/,
   /^POST \/v1\/jobs\/[^/]+\/(answers|approve|sign-off\/approve)$/,
+  /^POST \/v1\/jobs\/[^/]+\/package\/(allow|refuse)$/,
 ];
 /** The routes the runner must never use (featureRoutes.ts, jobRoutes.ts): try again, re-plan, skip, stop and their kin. */
 const NEVER_ROUTES: RegExp[] = [
   /^POST \/v1\/features\/[^/]+\/(try-again|replan|skip|stop|carry-on|plan\/reject)$/,
-  /^POST \/v1\/jobs\/[^/]+\/(stop|cancel|delete|throw-away|resume|reject|send-back|package\/(allow|refuse)|library-step\/(allow|refuse)|task-question)$/,
+  /^POST \/v1\/jobs\/[^/]+\/(stop|cancel|delete|throw-away|resume|reject|send-back|library-step\/(allow|refuse)|task-question)$/,
   /^POST \/v1\/jobs\/delete-dead$/,
 ];
 

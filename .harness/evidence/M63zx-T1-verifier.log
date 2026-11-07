@@ -1,0 +1,93 @@
+COMMIT: f9d86c7444fd2c987e118c5c541de49af2295271
+DATE: 2026-11-07T17:57:41Z
+COMMAND: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-runner-package-answers.test.ts scripts/e2e-runner-failures.test.ts scripts/e2e-dry-run.test.ts scripts/e2e-runner.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+
+ 28 pass
+ 0 fail
+ 2448 expect() calls
+Ran 28 tests across 4 files. [21.26s]
+$ tsc --noEmit
+EXIT_STATUS: 0
+
+=== PER-FILE RUNS (verifier added) ===
+--- bun test scripts/e2e-runner-package-answers.test.ts
+bun test v1.4.0 (1381054db)
+
+ 9 pass
+ 0 fail
+ 36 expect() calls
+Ran 9 tests across 1 file. [480.00ms]
+exit=
+--- bun test scripts/e2e-runner-failures.test.ts
+bun test v1.4.0 (1381054db)
+
+ 8 pass
+ 0 fail
+ 292 expect() calls
+Ran 8 tests across 1 file. [5.05s]
+exit=
+--- bun test scripts/e2e-dry-run.test.ts
+bun test v1.4.0 (1381054db)
+
+ 3 pass
+ 0 fail
+ 587 expect() calls
+Ran 3 tests across 1 file. [8.28s]
+exit=
+--- bun test scripts/e2e-runner.test.ts
+bun test v1.4.0 (1381054db)
+
+ 8 pass
+ 0 fail
+ 1519 expect() calls
+Ran 8 tests across 1 file. [7.46s]
+exit=
+
+=== APPENDIX: per-file exit codes (bun test FILE, stdout+stderr captured) ===
+scripts/e2e-runner-package-answers.test.ts exit=0 (9 pass, 0 fail)
+scripts/e2e-runner-failures.test.ts exit=0 (8 pass, 0 fail)
+scripts/e2e-dry-run.test.ts exit=0 (3 pass, 0 fail)
+scripts/e2e-runner.test.ts exit=0 (8 pass, 0 fail)
+NOTE: the 8 'fatal: your current branch main does not have any commits yet' lines come from the runner's git log against the fresh stub repo (e2e-runner.ts:475); they appear only in the package-answers run and do not affect pass/fail.
+
+=== APPENDIX: git diff f9d86c74 -- server/scripts/e2e-runner-failures.test.ts server/scripts/e2e-dry-run.test.ts ===
+diff --git a/server/scripts/e2e-dry-run.test.ts b/server/scripts/e2e-dry-run.test.ts
+index d3d32916..777c130f 100644
+--- a/server/scripts/e2e-dry-run.test.ts
++++ b/server/scripts/e2e-dry-run.test.ts
+@@ -43,7 +43,7 @@ describe("e2e dry run verdict (FR137)", () => {
+ 
+ const NEVER_ROUTES: RegExp[] = [
+   /^POST \/v1\/features\/[^/]+\/(try-again|replan|skip|stop|carry-on|plan\/reject)$/,
+-  /^POST \/v1\/jobs\/[^/]+\/(stop|cancel|delete|throw-away|resume|reject|send-back|package\/(allow|refuse)|library-step\/(allow|refuse)|task-question)$/,
++  /^POST \/v1\/jobs\/[^/]+\/(stop|cancel|delete|throw-away|resume|reject|send-back|library-step\/(allow|refuse)|task-question)$/,
+   /^POST \/v1\/jobs\/delete-dead$/,
+ ];
+ 
+diff --git a/server/scripts/e2e-runner-failures.test.ts b/server/scripts/e2e-runner-failures.test.ts
+index 84271a84..783e52ea 100644
+--- a/server/scripts/e2e-runner-failures.test.ts
++++ b/server/scripts/e2e-runner-failures.test.ts
+@@ -165,11 +165,12 @@ const PHONE_ROUTES: RegExp[] = [
+   /^POST \/v1\/features\/[^/]+\/(answers|enough|plan\/approve)$/,
+   /^GET \/v1\/jobs\/[^/]+(\/sign-off)?$/,
+   /^POST \/v1\/jobs\/[^/]+\/(answers|approve|sign-off\/approve)$/,
++  /^POST \/v1\/jobs\/[^/]+\/package\/(allow|refuse)$/,
+ ];
+ /** The routes the runner must never use (featureRoutes.ts, jobRoutes.ts): try again, re-plan, skip, stop and their kin. */
+ const NEVER_ROUTES: RegExp[] = [
+   /^POST \/v1\/features\/[^/]+\/(try-again|replan|skip|stop|carry-on|plan\/reject)$/,
+-  /^POST \/v1\/jobs\/[^/]+\/(stop|cancel|delete|throw-away|resume|reject|send-back|package\/(allow|refuse)|library-step\/(allow|refuse)|task-question)$/,
++  /^POST \/v1\/jobs\/[^/]+\/(stop|cancel|delete|throw-away|resume|reject|send-back|library-step\/(allow|refuse)|task-question)$/,
+   /^POST \/v1\/jobs\/delete-dead$/,
+ ];
+ 

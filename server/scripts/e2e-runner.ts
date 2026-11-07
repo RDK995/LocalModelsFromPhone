@@ -74,6 +74,11 @@ export interface RunResult {
 const REPO_ROOT = resolve(import.meta.dir, "..", "..");
 const RESPONSE_EXCERPT = 2000;
 
+/** FR144: the owner's answer to a package request: allow the project language's own registry (npm for TypeScript, pypi for Python), refuse any other. */
+export function packageAnswerFor(language: string | undefined, registry: string | undefined): "allow" | "refuse" {
+  return (language === "typescript" && registry === "npm") || (language === "python" && registry === "pypi") ? "allow" : "refuse";
+}
+
 /** A run id that is unique and sorts by time: the ISO time (colons and dots made safe) and a short random suffix. */
 export function newRunId(now: Date = new Date()): string {
   return `${now.toISOString().replace(/[:.]/g, "-")}-${Math.random().toString(36).slice(2, 8)}`;
@@ -281,6 +286,9 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
   const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
   /** What was already sent, so one poll never repeats a request the server has already taken. */
   const approvedProposals = new Set<string>();
+  /** FR144: the package requests already answered ("job:request number"), and the report lines naming each. */
+  const answeredPackages = new Set<string>();
+  const packageLog: string[] = [];
   const signedOff = new Set<string>();
   let answeredRounds = 0;
   let lastAnsweredRound = 0;
@@ -366,6 +374,10 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
       throw new RunFailed(jobFailure);
     }
     if (job.state === "waiting_for_you") {
+      if (job.waiting_for === "package") {
+        await answerPackage(id, job);
+        return;
+      }
       if (job.waiting_for !== "approval") throw new RunFailed(`job ${id} is waiting for ${job.waiting_for}, which the runner does not answer`);
       const key = `${id}:${(job.proposals ?? []).length}`;
       if (!approvedProposals.has(key)) {
@@ -377,6 +389,20 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
       await call("GET", `/v1/jobs/${id}/sign-off`);
       await call("POST", `/v1/jobs/${id}/sign-off/approve`, {});
     }
+  }
+
+  /** FR144: answers the newest package request with no decision yet, once, the way the owner would, and says so in the log and report. */
+  async function answerPackage(id: string, job: any): Promise<void> {
+    const pending = [...(job.package_requests ?? [])].reverse().find((r: any) => !r.decision);
+    if (!pending) return;
+    const key = `${id}:${pending.n}`;
+    if (answeredPackages.has(key)) return;
+    answeredPackages.add(key);
+    const answer = packageAnswerFor(opts.feature.language, pending.registry);
+    const text = `job ${id} asked for package ${pending.registry} ${pending.package}@${pending.version} (${pending.reason})`;
+    say(`${text}; the runner ${answer === "allow" ? "allowed" : "refused"} it`);
+    packageLog.push(`- job ${id}, request ${pending.n}: ${pending.registry} ${pending.package}@${pending.version} (${pending.reason}): ${answer === "allow" ? "allowed" : "refused"}`);
+    await call("POST", `/v1/jobs/${id}/package/${answer}`, {});
   }
 
   async function finish(feature: any): Promise<RunResult> {
@@ -430,6 +456,10 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
       "",
       ...stages.map((s) => `- ${s.name}: ${seconds(s.ms)}`),
       `- total: ${seconds(total)}`,
+      "",
+      "## Package requests",
+      "",
+      ...(packageLog.length > 0 ? packageLog : ["- none"]),
       "",
       "## Jobs",
       "",

@@ -43,7 +43,7 @@ describe("e2e dry run verdict (FR137)", () => {
 
 const NEVER_ROUTES: RegExp[] = [
   /^POST \/v1\/features\/[^/]+\/(try-again|replan|skip|stop|carry-on|plan\/reject)$/,
-  /^POST \/v1\/jobs\/[^/]+\/(stop|cancel|delete|throw-away|resume|reject|send-back|package\/(allow|refuse)|library-step\/(allow|refuse)|task-question)$/,
+  /^POST \/v1\/jobs\/[^/]+\/(stop|cancel|delete|throw-away|resume|reject|send-back|library-step\/(allow|refuse)|task-question)$/,
   /^POST \/v1\/jobs\/delete-dead$/,
 ];
 
