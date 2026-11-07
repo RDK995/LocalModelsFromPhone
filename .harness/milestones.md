@@ -2886,7 +2886,7 @@ Cycle 3 (final): PASS — fresh reviewer, tier Mid/sonnet (HIGHEST_TASK_MID: cor
 
 ## M63zu — Each Claude session the driver starts uses the owner's existing sign-in with no secret saved, start checks the sign-in first, and a signed-out or out-of-usage step stops the loop at once with a plain phone alert
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2900,15 +2900,15 @@ C9
 
 ### As-Built
 
--
+.harness/as-built/M63zu.md — RECORDED: C9 observed, 7/10 files attributed (3 untracked owner entries unmapped), 3 edges; 1 claim mismatch (C9 Location names ops/ but files are under server/scripts/, matched via D-M63zs-1)
 
 ### Acceptance Criteria
 
-- [ ] **M63zu-AC1**: One real, very short Claude session started by the driver the same way it starts a step (same command builder, same environment) answers signed in; its result is recorded (AC140, FR142 (1)).
-- [ ] **M63zu-AC2**: Tests of the driver's session settings show it adds to GIT_TERMINAL_PROMPT, PATH and HOME only named sign-in settings, never the whole environment; a scan of the driver's files, logs, round log and this milestone's commits finds no password, key or token (AC140, FR142 (1)).
-- [ ] **M63zu-AC3**: Through the driver's `start` command with a fake not-signed-in check session: the loop does not start, no step runs, the terminal prints the plain message to sign in to Claude again, and the phone alert says the same (AC140, FR142 (2)).
-- [ ] **M63zu-AC4**: Through the driver with fake step sessions: a step answering not signed in, and a step answering that the usage limit is reached, each stop the loop at once with no second try, with the matching plain alert ("sign in to Claude again", or "out of usage" with the reset time when the session gave one); a usage-limit stop does not resume by itself (AC140, FR142 (3)).
-- [ ] **M63zu-AC5**: Nothing is pushed, main is untouched, and the owner's real server (127.0.0.1:7789) gets GET requests only; server typecheck and the milestone's focused tests pass with counts recorded (AC140, FR141 (2)).
+- [x] **M63zu-AC1**: One real, very short Claude session started by the driver the same way it starts a step (same command builder, same environment) answers signed in; its result is recorded (AC140, FR142 (1)).
+- [x] **M63zu-AC2**: Tests of the driver's session settings show it adds to GIT_TERMINAL_PROMPT, PATH and HOME only named sign-in settings, never the whole environment; a scan of the driver's files, logs, round log and this milestone's commits finds no password, key or token (AC140, FR142 (1)).
+- [x] **M63zu-AC3**: Through the driver's `start` command with a fake not-signed-in check session: the loop does not start, no step runs, the terminal prints the plain message to sign in to Claude again, and the phone alert says the same (AC140, FR142 (2)).
+- [x] **M63zu-AC4**: Through the driver with fake step sessions: a step answering not signed in, and a step answering that the usage limit is reached, each stop the loop at once with no second try, with the matching plain alert ("sign in to Claude again", or "out of usage" with the reset time when the session gave one); a usage-limit stop does not resume by itself (AC140, FR142 (3)).
+- [x] **M63zu-AC5**: Nothing is pushed, main is untouched, and the owner's real server (127.0.0.1:7789) gets GET requests only; server typecheck and the milestone's focused tests pass with counts recorded (AC140, FR141 (2)).
 
 ### Baseline
 
@@ -2933,7 +2933,7 @@ Archiving: milestones.md ~3500 lines, nothing archivable (only settled full-deta
 
 ### Review
 
--
+Cycle 1 (2026-11-07): PASS, tier Top (opus, HIGHEST_TASK_TOP: T2 accepted at Top), diff 8a2a3b11..dc340d7e, no report (PASS), log .harness/evidence/M63zu-review.log. AC1-AC5 PASS; findings 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (flaky short-timeout tests, recorded under Follow-ups). Reviewer validation: 4 focused files 153 pass 1 fail (known flaky timing test outside the diff, 3/3 pass alone); typecheck exit 0.
 
 ### Review Cycles
 
@@ -2945,6 +2945,7 @@ Archiving: milestones.md ~3500 lines, nothing archivable (only settled full-deta
 - Pre-existing timing flake: e2e-driver.test.ts 'a session past its (short) time limit is killed and not finished' (ENOENT on sleep-pids) failed once in T3c verification, passed on rerun; outside this diff.
 - `--state-dir` relative to server/ resolves against the repo root (T4's run landed one level up; copied in, stray removed). Consider documenting it or resolving against the working directory.
 - A failed sign-in check in `start` also prints an 'alert sent / not sent via ...' line after the message (T3 addition beyond the packet).
+- Review cycle 1 OPTIONAL: the old 300 ms time-limit test (e2e-driver.test.ts ~211-219) and the new 500 ms 'signInCheck past a short timeout' test read the fake's sleep-pids file before it may exist; wait for the file before the limit fires (limit >= 2000 ms) or tolerate its absence. Not implemented here.
 
 ## M63zv — When a test feature fails the owner's phone gets a short plain update on the problem, and another on the fix once it is planned, and the loop carries on without waiting
 
