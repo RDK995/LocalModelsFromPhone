@@ -2839,49 +2839,7 @@ FR148 (AC146 test part). Fix loop round 2's fix (FR137 step 4; round labels rest
 
 Owns: FR148. Traces to: FR148, AC146, FR130, FR137.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzb.md — RECORDED: C16 and C9 observed, 5 of 8 files attributed, 2 edges; 1 claim mismatch (C9 observed not claimed: uncommitted server/scripts/e2e-runner-package.test.ts, header cites M63zx).
-
-### Acceptance Criteria
-
-- [x] **M63zzb-AC1**: A test shows the step-definition writer's system prompt (first message of the step_definitions model call) holds the new rule: any attribute order is accepted, a label associated with an input may wrap it or link by for/id, and no layout the step's words do not name is demanded (AC146 (a), FR148 (1)).
-- [x] **M63zzb-AC2**: A test shows the step-definition review's system prompt holds fail reason (5) "a Then step rejects a correct result its words allow" and the new example marked "expected verdict: fail", and still holds reasons (1)-(4) and exactly two "expected verdict: pass" examples (AC146 (b), FR148 (2), (3)).
-- [x] **M63zzb-AC3**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests pass with counts recorded (AC146, FR148 (3), FR137).
-
-### Baseline
-
-f66d306d58cd82effa17b64c31b403ca0590b691 on m63zzb-markup-checks-ordinary-forms
-
-### Evidence
-
-- M63zzb-AC1: server/src/http/jobsStepDefinitionReview.test.ts 'M63zzb-AC1' (first writer request's system message holds 'any attribute order', 'a label wrapping the input', 'a label whose for matches the input's id', 'never demand a layout the step's words do not name'); verifier .harness/evidence/M63zzb-T1-verifier.log.
-- M63zzb-AC2: server/src/http/jobsStepDefinitionReview.test.ts 'M63zzb-AC2' (review system prompt holds '(5) a Then step rejects a correct result its words allow', 'depends on attribute order', '(expected verdict: fail)' x1, reasons (1)-(4), 'expected verdict: pass' x2); verifier .harness/evidence/M63zzb-T1-verifier.log.
-- M63zzb-AC3: git diff f66d306d -- server/src/http/jobsStepDefinitionReview.test.ts: 27 added, 0 removed (verifier); jobsStepDefinitionReview.test.ts 14 pass 0 fail 211 expect() calls, bun run typecheck (tsc --noEmit) exit 0 (verifier run).
-- Tasks: T0 archive M63zw detail (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 PASS (orchestrator cmp IDENTICAL, 3504 -> 3465 lines), 726e7170. T1 (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 PASS, verifier PASS, 9d438a98.
-
-### Validation
-
-- `cd server && bun test src/http/jobsStepDefinitionReview.test.ts && bun run typecheck` -> 14 pass 0 fail, tsc exit 0 (verifier run); reviewer runs once. Artifacts: .harness/evidence/M63zzb-T1-worker.log, .harness/evidence/M63zzb-T1-verifier.log.
-
-### Review
-
-- Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR (highest task Cheap); diff f66d306d..2230cda8). AC1-AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran jobsStepDefinitionReview.test.ts 14 pass 0 fail (211 expect), typecheck exit 0; test diff 27 added, 0 removed. No report file (PASS).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-07 by the FR141 driver's plan-fix session (run 2026-11-07T21-17-04-272Z-vjzpxi, fix loop round 2 under the owner's 2026-11-07 FR137 amendment of at least 5 more rounds). 3 criteria; shape OK (prompt text reached through the step_definitions and step_definition_review model calls, as M63zr); signals none; one outcome, not split.
-- Seen in the diagnosis, not this milestone's work: the task split produced two tasks editing the same file against the same frozen checks; the worker spent turns on searches, a dry run and a refused ls.
-- Next after DONE (routine (5)): no runner running; test server stopped; move-aside --project e2e-front-end-screen (this run's leftovers: feature a50e90aa, job 72660f04); test server started on HEAD; re-run the same test feature live as round 2.
-- milestones.md 3465 lines after archiving M63zw (T0); still past the ~400-line threshold - later phases should keep archiving older settled milestones (M63zy, M63zx, M63zz next).
+Detail: `.harness/archive/M63zzb.md`
 
 ## M63zzc — Quoted values in a step are written as {string}: the step-definition request states the rule with an example, and the lint and step-matching feedback point back to it, so a quoted step is no longer pasted in broken or stripped of its quotes
 
@@ -2893,54 +2851,7 @@ FR149 (AC147 test part). Fix loop round 3's fix (FR137 step 4; round labels rest
 
 Owns: FR149. Traces to: FR149, AC147, FR140, FR146, FR137.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzc.md — RECORDED: C16 and C9 observed, 4 of 10 files attributed, 0 edges; 1 claim mismatch (C9 observed not claimed: untracked server/scripts/e2e-runner-package.test.ts)
-
-### Acceptance Criteria
-
-- [x] **M63zzc-AC1**: A test shows the step_definitions model request holds the {string} rule and its one-line example when an approved step holds double-quoted text, for TypeScript and for Python, and does not hold it when no approved step does (AC147 (a), FR149 (1)).
-- [x] **M63zzc-AC2**: A test shows a lint or typecheck failure on a step-definition line whose sentence holds a quoted value from an approved step puts the {string} hint into the next attempt's feedback, before the raw output (AC147 (b), FR149 (2)).
-- [x] **M63zzc-AC3**: A test shows an unmatched feature line that a written expression matches only once the line's quotes are removed adds "Your expression dropped the quotes; write {string} for each quoted value." to the step-matching feedback, and a line unmatched for another reason does not (AC147 (c), FR149 (3)).
-- [x] **M63zzc-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests pass with counts recorded (AC147, FR149 (4), FR137).
-
-### Baseline
-
-6de1e25f20865deee9ed5e3f90caf284ff47a20c on m63zzc-quoted-values-as-string
-
-### Evidence
-
-- M63zzc-AC1: server/src/jobs/stepDefinitions.test.ts 'M63zzc-AC1' x3 (TS rule and example in the first user message, identical on a retry; Python rule and behave example; no rule when no approved step holds a quoted value); verifier .harness/evidence/M63zzc-T1-verifier.log; jobsRedGate.test.ts (attempt 1/2 identical user message) in .harness/evidence/M63zzc-T1-redgate.log.
-- M63zzc-AC2: server/src/jobs/stepDefinitions.test.ts 'M63zzc-AC2' x3 (tsc, path:line:col and eslint stylish outputs naming a quoted call line give the hint before the raw output via stepFileChecksReason; another line or a non-approved quoted value give none; Python decorator line); verifier log.
-- M63zzc-AC3: server/src/jobs/stepDefinitions.test.ts 'M63zzc-AC3' x3 (TS dropped quotes listed in droppedQuotes and unmatchedStepsReason holds "Your expression dropped the quotes; write {string} for each quoted value."; unmatched for another reason does not; Python by keyword); verifier log.
-- M63zzc-AC4: git diff 6de1e25f -- server/src/jobs/stepDefinitions.test.ts: 77 added, 1 removed (the import line, which gained names; 0 expect lines removed or changed) (verifier); stepDefinitions.test.ts 56 pass 0 fail 153 expect(); bun run typecheck (tsc --noEmit) exit 0; jobsRedGate.test.ts 20 pass 0 fail 181 expect().
-- Tasks: T0 archive M63zy detail (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 PASS (orchestrator cmp IDENTICAL, 3522 -> 3483 lines), c7b444d9. T1 (Mid/sonnet, ORDINARY_IMPLEMENTATION: prompt and feedback changes across two production files with lint-output line parsing), attempt 3 PASS, verifier PASS on the packet command (its extra filtered jobsRedGate run timed out; orchestrator ran the whole file once: 20 pass), dd14eec7.
-
-### Validation
-
-- `cd server && bun test src/jobs/stepDefinitions.test.ts && bun run typecheck` - 56 pass 0 fail; typecheck exit 0 (.harness/evidence/M63zzc-T1-verifier.log).
-- `cd server && bun test src/http/jobsRedGate.test.ts` - 20 pass 0 fail (.harness/evidence/M63zzc-T1-redgate.log). Run the whole file: `-t "a retry succeeds"` alone times out because the test depends on earlier tests in the file.
-
-### Review
-
-- Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_TASK_MID; diff 6de1e25f..ac823495). AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran stepDefinitions.test.ts 56 pass 0 fail, typecheck clean, jobsRedGate.test.ts 20 pass 0 fail; noted (not a finding) that no test drives jobs.ts wiring directly, only the exported helpers and the jobsRedGate regression run.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-07 by the FR141 driver's plan-fix session (run 2026-11-07T21-49-11-479Z-fi9mfd, fix loop round 3 under the owner's 2026-11-07 FR137 amendment of at least 5 more rounds). 4 criteria; shape OK (prompt and feedback text reached through the step_definitions model call, as M63zr and M63zz); signals none; one outcome, not split.
-- Seen in the diagnosis, not this milestone's work: in proposal 1 the step-definition review found the step file cut off; the main cause is the model's answer (qwen3-coder-next), the checks worked as designed.
-- Next after DONE (routine (5)): no runner running; test server stopped; move-aside --project e2e-front-end-screen (this run's leftovers: feature 18bc7a46, job f356819d); test server started on HEAD; re-run the same test feature live as round 3.
-- T1 worker reports tests were written after the code (no separate Red run); no Red log recorded.
-- Python wording: FR149 (1) fixes one rule text for both languages ("written as {string} ... never copy the quotes"), while the behave example correctly keeps quotes around a {name} field; a Python model may read the two as contradictory. Not changed: the requirement text is fixed.
-- jobs.ts tidy-failure branch now reads each written step file to build the hint (inside the existing try; the files were just written).
+Detail: `.harness/archive/M63zzc.md`
 
 ## M63zzd — The fix loop prefers a code fix over new instructions: the diagnosis must say which kind of fix it proposes and why a prompt-only fix has no code alternative, and the driver checks it
 
@@ -2952,53 +2863,7 @@ FR150 (AC148). Owner direction 2026-11-07 in chat, not a fix loop round; agreeme
 
 Owns: FR150. Traces to: FR150, AC148, FR137, FR141.
 
-### Architecture
-
-C9
-
-### As-Built
-
-.harness/as-built/M63zzd.md — RECORDED: C9 observed, 6 of 12 files attributed, 1 edge; 2 claim mismatches (C9 Location ops/ vs observed server/scripts/, per D-M63zs-1; untracked server/scripts/e2e-runner-package.test.ts outside the range)
-
-### Acceptance Criteria
-
-- [x] **M63zzd-AC1**: A test shows the diagnose prompt holds the code-first rule (prefer a deterministic code fix; a prompt-only fix only when no mechanical fix exists, saying why) and asks for fix_kind and why_not_code in diagnosis.json, and no longer holds "the proposed fix may then be a prompt or rule change"; and the plan-fix prompt states that a code or both diagnosis is planned as the code change and a prompt one quotes why_not_code (AC148 (a), (c), FR150 (1), (3)).
-- [x] **M63zzd-AC2**: A test shows the diagnose step does not finish ("no result: diagnosis.json is not valid") when fix_kind is missing, is not one of code/prompt/both/none, disagrees with fix_proposed, or is prompt without a non-empty why_not_code, and finishes with its fix kind when valid (AC148 (b), FR150 (2)).
-- [x] **M63zzd-AC3**: A driver run (runDriver with a fake claude) whose diagnose session writes a diagnosis.json without fix_kind retries the diagnose step by today's rule and ends as today's step-failed-twice outcome without starting a plan-fix session (AC148 (b), FR150 (2)).
-- [x] **M63zzd-AC4**: .harness/e2e/routine.md (2) and (3) state the code-first rule and the diagnosis.json shape with fix_kind and why_not_code; the existing routine-reading tests (server/scripts/e2e-dry-run.test.ts, server/scripts/e2e-round-log.test.ts) still pass (AC148, FR150 (4)).
-- [x] **M63zzd-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line, and any changed fixture line only adds fix_kind under the owner's recorded class-level OK; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (e2e-driver-sessions.test.ts, e2e-driver.test.ts, e2e-dry-run.test.ts, e2e-round-log.test.ts) pass with counts recorded (AC148, FR150 (5)).
-
-### Baseline
-
-3c9cbc2df190cf23f8c9319a18b59751420af4d7 on m63zzd-code-first-fixes
-
-### Evidence
-
-- M63zzd-AC1: server/scripts/e2e-driver-sessions.test.ts 'M63zzd-AC1' x2 (diagnose prompt holds the code-first rule and fix_kind/why_not_code, not "the proposed fix may then be a prompt or rule change"; plan-fix prompt plans code/both as the code change and quotes why_not_code for prompt); phone_update line unchanged (diff context); verifier .harness/evidence/M63zzd-T1-verifier.log
-- M63zzd-AC2: server/scripts/e2e-driver.test.ts 'M63zzd-AC2' x10 (6 invalid: fix_kind missing, unknown, none with fix_proposed true, code with fix_proposed false, prompt without why_not_code, prompt with blank why_not_code -> "no result: diagnosis.json is not valid"; 4 valid kinds finish with fixKind); fixKind declared on DiagnoseResult (T3); verifiers .harness/evidence/M63zzd-T1-verifier.log, .harness/evidence/M63zzd-T3-verifier.log
-- M63zzd-AC3: server/scripts/e2e-driver.test.ts 'M63zzd-AC3' (runDriver, fake claude writes diagnosis.json without fix_kind: 2 diagnose sessions, outcome failed-twice, no 'write and plan the fix' prompt); verifier .harness/evidence/M63zzd-T1-verifier.log
-- M63zzd-AC4: .harness/e2e/routine.md (2) step 4 code-first rule and shape with phone_update/fix_kind/why_not_code, step 5 invalid cases with today's retry, (3) step 3 code/both planned as code change, prompt quotes why_not_code (verifier read the diff); e2e-dry-run.test.ts + e2e-round-log.test.ts 10 pass 0 fail, unchanged; verifier .harness/evidence/M63zzd-T2-verifier.log
-- M63zzd-AC5: git diff 3c9cbc2d -- server/scripts/*.test.ts: 0 removed lines containing expect(; e2e-driver-sessions.test.ts additions only; e2e-driver.test.ts changed existing lines are the six diagnosis.json fixtures, each differing only by an added "fix_kind":"code" (owner class-level OK 2026-11-07) (verifier .harness/evidence/M63zzd-T1-verifier.log); e2e-driver-sessions + e2e-driver 149 pass 0 fail; e2e-driver.test.ts 61 pass 0 fail after T3; e2e-dry-run + e2e-round-log 10 pass 0 fail; bun run typecheck exit 0
-- Tasks: T0 archive M63zx (Cheap/haiku, BOUNDED_LOW_RISK) attempt 1 PASS, 8cb716d3. T1 prompts + driver validation + tests (Mid/sonnet, ORDINARY_IMPLEMENTATION) attempt 3 PASS, c74ca0fb. T2 routine.md (Cheap/haiku, BOUNDED_LOW_RISK) attempt 1 PASS, 1459c299. T3 fixKind on DiagnoseResult, workaround removed (Cheap/haiku, BOUNDED_LOW_RISK) attempt 1 PASS, 2d72a254.
-
-### Validation
-
-- `cd server && bun test scripts/e2e-driver-sessions.test.ts scripts/e2e-driver.test.ts scripts/e2e-dry-run.test.ts scripts/e2e-round-log.test.ts && bun run typecheck` - per task: sessions+driver 149 pass 0 fail (T1), driver 61 pass 0 fail (T3), dry-run+round-log 10 pass 0 fail (T2); typecheck exit 0 (.harness/evidence/M63zzd-T1-verifier.log, .harness/evidence/M63zzd-T2-verifier.log, .harness/evidence/M63zzd-T3-verifier.log).
-
-### Review
-
-- Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_TASK_MID; diff 3c9cbc2d..9eb5c0db). AC1-AC5 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran e2e-driver-sessions, e2e-driver, e2e-dry-run, e2e-round-log 159 pass 0 fail, typecheck clean (.harness/evidence/M63zzd-review.log); no existing expect line changed, six fixture lines only add fix_kind under the owner's class-level OK.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-07 from owner direction in chat (not the FR141 plan-fix session). 5 criteria; shape OK (the driver run through runDriver is the entry point, as the M63zs driver tests); signals none; one outcome, not split.
-- Owner stop named in the Outcome: fixture lines in e2e-driver.test.ts need fix_kind added (no expect line changes); ask for one class-level OK before building the driver change.
-- milestones.md is about 3500 lines (over 400): archive older settled detail as T0 at the start of this milestone, as M63zzc T0 did.
-- Flaky existing test: e2e-driver.test.ts 'a session past its (short) time limit is killed and not finished' (300 ms limit) failed once under load for the T1 and T3 workers (ENOENT on a sleep-pids file) and passed on re-run; verifier ran it 3/3 at baseline 3c9cbc2d and 3/3 on the branch. Not caused by this milestone's diff (session code untouched); a separate fix if it recurs.
+Detail: `.harness/archive/M63zzd.md`
 
 ## M63zze — The app writes each new TypeScript step definition's outline itself (Given/When/Then, {string} for quoted values, special characters escaped, typed parameters) and the step-definitions request asks the model to fill in only the bodies
 
@@ -3010,57 +2875,7 @@ FR151 (AC149). Owner direction 2026-11-07 in chat; agreement: owner, 2026-11-07 
 
 Owns: FR151. Traces to: FR151, AC149, FR149, FR146, FR140.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zze.md — RECORDED: C16 observed, 6 of 10 files attributed, 2 edges (pre-existing context, 0 added); 0 claim mismatches
-
-### Acceptance Criteria
-
-- [x] **M63zze-AC1**: A test shows the outline builder's exact output for named examples: an And step after a Then and a But step after a Given take Then and Given; each double-quoted value becomes {string} with one `value<n>: string` parameter; \, /, ( and { are escaped; numbers stay literal; two steps with the same outline give one; a step already defined or holding a <placeholder> gives none (AC149 (a), FR151 (1)).
-- [x] **M63zze-AC2**: A test through the job API with a scripted model (server/src/http/jobsRedGate.test.ts style) shows a TypeScript job's first step_definitions request holds every new step's outline line with the copy-unchanged instruction, attempt 1 and attempt 2 user messages stay identical, and a Python job's request holds no outline block (AC149 (b), FR151 (2)).
-- [x] **M63zze-AC3**: A test shows the step-definitions request lists a new TypeScript And or But step with its effective keyword ("[new] Then ...") and a step already defined with its written keyword (AC149 (c), FR151 (3)).
-- [x] **M63zze-AC4**: A test shows the step-matching feedback for an unmatched new TypeScript step holds that step's outline line as well as today's text (AC149 (d), FR151 (4)).
-- [x] **M63zze-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (stepDefinitions.test.ts; jobsRedGate.test.ts and jobsRedGatePython.test.ts run whole) pass with counts recorded (AC149, FR151 (5)).
-
-### Baseline
-
-ab70fd052853c400212b9a078cba6f6bafba17e3 on m63zze-step-outlines
-
-### Evidence
-
-- T0 Archive M63zz detail — Cheap (haiku), attempt 1, PASS — verifier cmp exit 0; commit 31a4dbd1.
-- T1 Step-outline builder (server/src/jobs/stepOutlines.ts) — Mid (sonnet), attempt 3, PASS — routed Mid: ORDINARY_IMPLEMENTATION; stepOutlines.test.ts 10 pass 0 fail, typecheck exit 0; commit 8c8d26f7; `.harness/evidence/M63zze-T1-verifier.log`.
-- T2 Outlines wired into stepDefinitions.ts — Mid (sonnet), attempt 3, PASS — routed Mid: ORDINARY_IMPLEMENTATION; commit 705cabe9; `.harness/evidence/M63zze-T2-verifier.log`.
-- M63zze-AC1: stepOutlines.test.ts, 10 tests named M63zze-AC1 (the nine named examples, exact strings).
-- M63zze-AC2: stepDefinitions.test.ts M63zze-AC2 unit tests; jobsRedGate.test.ts "M63zze-AC2: the first step_definitions request holds the outline..." (intro + `Then("the greeting shouts {string}", (value1: string) => {`, attempt 1 and 2 user messages equal); jobsRedGatePython.test.ts "M63zze-AC2: the Python step_definitions request has no outline block".
-- M63zze-AC3: stepDefinitions.test.ts M63zze-AC3 tests (And after Then listed `[new] Then ...`; But after Given `[new] Given ...`; a defined step keeps `And`).
-- M63zze-AC4: stepDefinitions.test.ts M63zze-AC4 tests (unmatchedNewSteps `outlines` field; reason holds today's text and the outline line; Python `[]`).
-- M63zze-AC5: `git diff ab70fd05` of the three existing test files removes only two import lines (no expect line changed or removed); counts below.
-
-### Validation
-
-`cd server && bun test src/jobs/stepDefinitions.test.ts src/jobs/stepOutlines.test.ts && bun test src/http/jobsRedGate.test.ts && bun test src/http/jobsRedGatePython.test.ts && bun run typecheck` — task verifier: 74 pass 0 fail; 21 pass 0 fail; 22 pass 0 fail; tsc exit 0 (`.harness/evidence/M63zze-T2-verifier.log`). For the reviewer to re-run once.
-
-### Review
-
-- Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_TASK_MID; diff ab70fd05..ccc725b5). AC1-AC5 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran stepDefinitions+stepOutlines 74 pass, jobsRedGate 21 pass, jobsRedGatePython 22 pass, typecheck exit 0 (.harness/evidence/M63zze-review.log); no existing expect line changed (two import lines widened only).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-07 from owner direction in chat. 5 criteria; shape OK (the job API with a scripted model, as M63zr/M63zz); signals none; one outcome. Split from the outline change with M63zzf (9 criteria together).
-- Not this milestone: Python outlines (behave keeps quotes around a named field, a different form), outlines for <placeholder> steps, and {int}/{float}.
-- Run jobsRedGate.test.ts whole: single tests filtered with -t can time out because they depend on earlier tests in the file.
-- T2 worker reports writing the implementation before its tests (red step not observed); the verifier confirmed the tests assert the named behaviour.
-- T2 packet AC4 fixture omitted new:false on the first step; the worker set it, matching the stated expected unmatched list (packet wording error, no behaviour change).
-- milestones.md is still ~3550 lines after archiving M63zz this run: the archived stubs alone exceed the 400-line target.
+Detail: `.harness/archive/M63zze.md`
 
 ## M63zzf — The server corrects the step-definition skeleton against the outlines before the checks: And/But calls get the effective keyword, and (with the owner's OK) copied or dropped quotes and unescaped characters get the outline's expression
 
@@ -3121,7 +2936,7 @@ C16
 
 ## M63zzg — A script turns the saved fix-loop test runs into one table, a row per run showing the fix it was testing, how far it got and why it failed, and the driver refreshes it after every run and diagnosis
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3144,6 +2959,8 @@ C9
 - [ ] **M63zzg-AC5**: .harness/e2e/routine.md has one line naming .harness/evidence/e2e/run-table.md; git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (e2e-run-table.test.ts, e2e-driver.test.ts, e2e-dry-run.test.ts, e2e-round-log.test.ts) pass with counts recorded (AC151, FR153 (5), (6)).
 
 ### Baseline
+
+41cc9e14f6be29c4d4ebcba66c4d1d863ff50eae on m63zzg-e2e-run-table
 
 ### Evidence
 
