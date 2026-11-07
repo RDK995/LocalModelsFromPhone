@@ -1,0 +1,118 @@
+{
+  "scenarios": [
+    {
+      "name": "full",
+      "ok": true,
+      "startShell": {
+        "pid": 9648,
+        "exitedWhileDriverAlive": true,
+        "shellAliveAfterExit": false,
+        "driverAliveAtShellExit": true
+      },
+      "driverPid": 9650,
+      "caffeinateSeen": true,
+      "caffeinateLine": "9653 caffeinate -i -s -w 9650",
+      "stepOrder": [
+        "run:pass",
+        "run:fail",
+        "diagnose",
+        "plan-fix",
+        "build",
+        "review",
+        "restart",
+        "run:pass",
+        "run:pass",
+        "run:pass",
+        "end"
+      ],
+      "judgementSteps": 4,
+      "judgementPids": 4,
+      "alerts": [
+        "2026-11-07T11:27:34.551Z\tGood news: all three tests passed in a row, one after another. The loop is done. Can I have your OK to restart the real server so you can do the final run on your phone?"
+      ],
+      "outcomeKind": "end-condition",
+      "has7789": false,
+      "problems": []
+    },
+    {
+      "name": "no-fix",
+      "ok": true,
+      "startShell": {
+        "pid": 9736,
+        "exitedWhileDriverAlive": true,
+        "shellAliveAfterExit": false,
+        "driverAliveAtShellExit": true
+      },
+      "driverPid": 9738,
+      "caffeinateSeen": true,
+      "caffeinateLine": "9744 caffeinate -i -s -w 9738",
+      "stepOrder": [
+        "run:fail",
+        "diagnose",
+        "end"
+      ],
+      "judgementSteps": 1,
+      "judgementPids": 1,
+      "alerts": [
+        "2026-11-07T11:27:36.038Z\tA test failed on the \"practice-a\" test, but I could not find a fix that I can safely make myself. I stopped. Can you tell me how you want to handle it?"
+      ],
+      "outcomeKind": "no-fix",
+      "has7789": false,
+      "problems": []
+    },
+    {
+      "name": "failed-twice",
+      "ok": true,
+      "startShell": {
+        "pid": 9765,
+        "exitedWhileDriverAlive": true,
+        "shellAliveAfterExit": false,
+        "driverAliveAtShellExit": true
+      },
+      "driverPid": 9767,
+      "caffeinateSeen": true,
+      "caffeinateLine": "9769 caffeinate -i -s -w 9767",
+      "stepOrder": [
+        "run:fail",
+        "diagnose",
+        "diagnose",
+        "end"
+      ],
+      "judgementSteps": 2,
+      "judgementPids": 2,
+      "alerts": [
+        "2026-11-07T11:27:38.068Z\tOne step failed to finish twice in a row (working out what went wrong). I stopped rather than try a third time. Last note: diagnose session exited with status 1. Do you want me to try again?"
+      ],
+      "outcomeKind": "failed-twice",
+      "has7789": false,
+      "problems": []
+    },
+    {
+      "name": "stop-command",
+      "ok": true,
+      "startShell": {
+        "pid": 9784,
+        "exitedWhileDriverAlive": true,
+        "shellAliveAfterExit": false,
+        "driverAliveAtShellExit": true
+      },
+      "driverPid": 9786,
+      "caffeinateSeen": true,
+      "caffeinateLine": "9788 caffeinate -i -s -w 9786",
+      "stepOrder": [
+        "run:fail",
+        "diagnose",
+        "end"
+      ],
+      "judgementSteps": 1,
+      "judgementPids": 1,
+      "alerts": [
+        "2026-11-07T11:27:39.109Z\tI stopped the loop as you asked. All the work so far is kept. Tell me when you want it to carry on."
+      ],
+      "outcomeKind": "stop-requested",
+      "has7789": false,
+      "stopOutput": "driver stopped",
+      "problems": []
+    }
+  ]
+}

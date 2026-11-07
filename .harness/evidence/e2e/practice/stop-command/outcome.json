@@ -1,0 +1,7 @@
+{
+  "kind": "stop-requested",
+  "reason": "stop requested",
+  "alertText": "I stopped the loop as you asked. All the work so far is kept. Tell me when you want it to carry on.",
+  "round": 0,
+  "streak": 0
+}

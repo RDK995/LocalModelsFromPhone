@@ -1,0 +1,7 @@
+{
+  "kind": "no-fix",
+  "reason": "no fix proposed",
+  "alertText": "A test failed on the \"practice-a\" test, but I could not find a fix that I can safely make myself. I stopped. Can you tell me how you want to handle it?",
+  "round": 0,
+  "streak": 0
+}

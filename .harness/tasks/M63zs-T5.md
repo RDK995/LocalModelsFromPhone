@@ -34,6 +34,9 @@ Constraints:
 - Follow existing repository patterns. No new dependencies. Do not weaken tests. Red, green, refactor.
 - No real `claude` session, no live runner, no contact with 127.0.0.1:7789, and do not touch the running test server on port 7799 or ~/.phone-models-test.
 - Never push; never `git stash`. Do not commit.
+- Alerts in the practice run go only to the scenario's alerts file via `--alert-to-file`. Never send a real alert (no ntfy request, no HTTP to any ntfy server), and never read or copy ~/.config/harness-e2e/alert.json; the owner's ntfy topic and alert address must appear in no file, log or evidence you write.
+- Only stop/kill processes the practice run itself started (by pid you recorded). A pre-existing `caffeinate -i -t 300` process not started by this work must be left alone; do not `pkill caffeinate`.
+- Run the test in the foreground (never background a test run). Give the bun test a timeout long enough for the four scenarios.
 - The project's PreToolUse hook rejects Bash commands containing the words `while` or `until`; that is your shell commands only.
 
 Tests:

@@ -1,0 +1,6 @@
+2026-11-07T11:27:36.301Z caffeinate pid 9769
+2026-11-07T11:27:36.894Z step run attempt 1: finished
+2026-11-07T11:27:37.488Z diagnose attempt 1 did not finish: diagnose session exited with status 1
+2026-11-07T11:27:38.066Z diagnose attempt 2 did not finish: diagnose session exited with status 1
+2026-11-07T11:27:38.068Z alert sent via file: /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/e2e/practice/failed-twice/alerts.txt
+2026-11-07T11:27:38.068Z loop ended: failed-twice: diagnose did not finish twice in a row: diagnose session exited with status 1
