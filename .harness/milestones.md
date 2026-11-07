@@ -2786,7 +2786,7 @@ Cycle 1 (2026-11-07): PASS, tier Top (opus, HIGHEST_TASK_TOP: T2 accepted at Top
 
 ## M63zv — When a test feature fails the owner's phone gets a short plain update on the problem, and another on the fix once it is planned, and the loop carries on without waiting
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2819,11 +2819,17 @@ Phase 1 (implementation), in progress; handed off after T2 (turn budget). Baseli
 Design (settled at task planning): the diagnose session writes a plain `phone_update` in diagnosis.json and the plan-fix session one in fix-plan.json; the driver reads them into DiagnoseResult/PlanFixResult `update`; the core sends the problem update after the diagnosis is recorded (before the no-fix/busy/round-limit stops) and the fix update after the milestone is recorded (before build), with plain fallbacks; sent via the same alert channel (sendAlert) as stop alerts; each outcome noted on the run's round-log entry as `- Phone update (problem|fix): sent: <text>` / `not sent: <detail>`; a failed send or note never throws or stops the loop.
 - T1 — core updates + round-log note   Mid, attempt 3, PASS (.harness/evidence/M63zv-T1-verifier.log: 48 pass 0 fail, strict tsc clean). Commit 26dcf4a7.
 - T2 — driver wiring, prompts, fixture   Mid attempt 3 FAIL (practice test 3 fails: update lines counted as alerts; practice script outside allowed files, packet omission) -> Top attempt 4, PASS (.harness/evidence/M63zv-T2-verifier.log: 126 pass 0 fail, strict tsc clean incl. practice; practice test unchanged, 5 pass).
-- Remaining: T3 (Mid, NOT_EASILY_VERIFIED, .harness/tasks/M63zv-T3.md): practice-run checks for problem -> fix -> end and an update-not-sent scenario, practice evidence under .harness/evidence/M63zv/practice/, safety.md, server typecheck.
+- T3 — practice-run proof + safety   Mid, attempt 3, PASS (.harness/evidence/M63zv-T3-verifier.log: 176 pass 0 fail, strict tsc clean, bun run typecheck exit 0). Narrow `--practice-fail-updates` option added to e2e-driver.ts. Commit 38c77cf0.
+Criterion evidence (for the reviewer to confirm):
+- AC1: .harness/evidence/M63zv/practice/full/alerts.txt line 1 (problem update) and round-log.md Run 2 `- Phone update (problem): sent:`; step order continues past diagnose (practice/summary.md full: PASS); practice test "sends the problem update, then the fix update, then the end alert...".
+- AC2: practice/full/alerts.txt lines 2-3 (fix update then end alert, no "?"), round-log.md Run 2 `- Phone update (fix): sent:`; T1 core tests (updates are not steps).
+- AC3: practice/update-not-sent/round-log.md Run 2 `- Phone update (problem|fix): not sent: the practice sender was told to fail`; outcome end-condition, same step order as full; practice test "notes both updates as not sent...".
+- AC4: .harness/evidence/M63zv/safety.md (main 04bb92b7; origin/main 5f1657d5, local main its ancestor with 0 local-only commits; 7789 grep hits only the report's own "contains 7789: no"; typecheck exit 0); focused tests 176 pass 0 fail (T3 verifier log).
+Routing: T1 Mid (ORDINARY_IMPLEMENTATION) PASS at 3; T2 Mid FAIL at 3 -> Top PASS at 4; T3 Mid (NOT_EASILY_VERIFIED) PASS at 3. Highest accepted tier: Top (T2).
 
 ### Validation
 
--
+- Reviewer runs once (owner rule: focused tests plus server typecheck, foreground, no full suite, never contact 127.0.0.1:7789): `cd server && bun test scripts/e2e-driver-practice.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-round-log.test.ts && bun run typecheck`. Last verifier run: exit 0, 176 pass 0 fail (.harness/evidence/M63zv-T3-verifier.log). Artifacts: .harness/evidence/M63zv/practice/, .harness/evidence/M63zv/safety.md.
 
 ### Review
 
@@ -2836,6 +2842,10 @@ Design (settled at task planning): the diagnose session writes a plain `phone_up
 ### Follow-ups
 
 - Planned 2026-11-07 from FR142/AC140. 4 criteria; shape OK (AC1-AC2 through the driver's practice run).
+- T1 verifier observation: deps.log calls inside the core's sendUpdate are not themselves guarded; a throwing log would escape runLoop (real log never throws). The (b) test's toContain("a") is a weak extra check.
+- T2: practice isUpdateLine tells updates from stop alerts by wording (fixture 'Practice: ' prefix and the core's two fallback sentences); rewording either needs isUpdateLine changed with it.
+- T3: two existing practice-test expectations were extended (not weakened) to include the new "update-not-sent" scenario (scenario-name list and summary-content loop; title "four" -> "five"), forced by the required new scenario.
+- T3: older practice evidence .harness/evidence/e2e/practice still shows the four-scenario run; the practice summary heading still says "(M63zs-T5)". Local main is behind origin/main (fast-forwardable); recorded only.
 
 ## M63zt — The driver is started for real on the Mac, and its first job, building the waiting slash fix (M63zr), is under way with no one at the keyboard
 
