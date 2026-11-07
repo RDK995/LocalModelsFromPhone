@@ -1,0 +1,5 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "phone_update": "The test run stopped on its first job, while the app was writing the test code that checks the work, before any real code was written. The coding model kept writing test code that would not build. It used a step word the test tool does not have, pulled in a package the project lacks, and in one round left quote marks out so none of the tests matched. Part of this is on us: our instructions list those steps with that missing step word, so the fix is to change the instructions and catch these mistakes earlier."
+}
