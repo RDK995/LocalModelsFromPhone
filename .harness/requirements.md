@@ -1866,6 +1866,37 @@ FR134–FR138.)
   green stage, turn caps, task splitting, task_question. Existing tests' assertions are unchanged;
   any existing expect line changing is a FR137 stop.
 
+- [FR148] **Step definitions that check page markup accept every ordinary way of writing it, and the
+  step-definition review fails checks that do not** (added 2026-11-07, fix loop round 2 (FR137 as
+  amended, labels restarted at 1), after run 2026-11-07T21-17-04-272Z-vjzpxi on test feature
+  e2e-front-end-screen stopped with job 72660f04 waiting for a task_question the runner does not
+  answer: the worker wrote a correct `index.html`, but the frozen step definitions checked the HTML
+  with regexes that accepted one exact layout only (the input's `id` before its `type`, and the
+  text input nested inside its label), so a label linked by `for`/`id` to a sibling input with
+  `type` before `id` failed; the step-definition reviewer passed those checks three times; diagnosis
+  at `.harness/evidence/e2e/2026-11-07T21-17-04-272Z-vjzpxi/diagnosis.md`, its proposed fix.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)").) In plain
+  words: the model that writes the automatic checks is told that a check on a file's text or page
+  markup must accept every normal way of writing what the step says (any order of settings on a
+  tag, and for "a label tied to a text box" both a label wrapped around the box and a label pointing
+  at the box by its id), and must not demand a layout the step's words do not name; and the model
+  that reviews those checks is told to turn down a check that rejects a correct result its words
+  allow, with a short example from this run.
+  (1) The step-definition writer's system prompt (`server/src/jobs/stepDefinitions.ts`, "You write
+  step definitions ...") gains a rule: a Then step that checks file text or markup must accept every
+  ordinary way of writing what the step's words say - for example any attribute order, and for a
+  label associated with an input both a label wrapping the input and a label whose `for` matches the
+  input's `id` - and must not demand a layout the step's words do not name; for markup, prefer
+  looking up tags and attributes over one long regex.
+  (2) The step-definition review's system prompt (`server/src/jobs/jobs.ts`, "You review the step
+  definitions ...") gains fail reason (5): "a Then step rejects a correct result its words allow
+  (for example it depends on attribute order or accepts only one of several ordinary forms)".
+  `STEP_DEFINITION_REVIEW_EXAMPLES` gains one short example built from this case, marked
+  "expected verdict: fail" (the two existing pass examples and their wording are unchanged).
+  (3) Unchanged: reasons (1)-(4) and their wording, the review's reply format and schema, the
+  attempt count, the red gate, task splitting, task_question and the runner. Existing tests'
+  assertions are unchanged; any existing expect line changing is a FR137 stop.
+
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -3003,6 +3034,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
     are unchanged. Server typecheck and the focused tests pass with counts recorded. Then the test
     server is restarted on the new code and the loop re-runs the same test feature (FR137 step 5),
     its round logged.
+
+146. **AC146** — Markup checks accept ordinary forms (FR148): tests show (a) the step-definition
+    writer's system prompt holds the new rule (any attribute order; label wrapping the input or
+    linked by `for`/`id`; no layout the words do not name); (b) the step-definition review's system
+    prompt holds fail reason (5) "a Then step rejects a correct result its words allow" and the new
+    example marked "expected verdict: fail", while still holding exactly two "expected verdict:
+    pass" examples and reasons (1)-(4). Existing tests' assertions are unchanged. Server typecheck
+    and the focused tests pass with counts recorded. Then the test server is restarted on the new
+    code and the loop re-runs the same test feature (FR137 step 5), its round logged.
 
 ## Constraints
 
@@ -4449,6 +4489,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
   after one failing run and its optional test-path prompt note are left out; the timing patterns
   removed are the bracketed ms/s figures and `0m 0.010s` style figures. Planned as M63zza, before
   M64.
+
+- **2026-11-07 — Markup checks accept ordinary forms (FR148, AC146).** Fix loop round 2 (FR137
+  step 4, labels restarted at 1 after the owner's "lets accept atleast 5 more loops"): run
+  2026-11-07T21-17-04-272Z-vjzpxi, diagnosis
+  `.harness/evidence/e2e/2026-11-07T21-17-04-272Z-vjzpxi/diagnosis.md`, its proposed fix (writer
+  prompt rule, review fail reason (5) with an example, focused prompt test). Agreement: FR137
+  standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude while writing
+  (not shown to the owner): the new review example is marked "expected verdict: fail" so the
+  existing count of pass examples stays two; the contributing causes (a task split onto the same
+  file and checks, the worker's wasted turns) are left out. Planned as M63zzb, before M64.
 
 ## Open Questions
 
