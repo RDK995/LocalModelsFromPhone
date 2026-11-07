@@ -28,10 +28,11 @@
  * `git checkout -B main`, `git update-ref` or `git branch -f main` are not all covered. The rules narrow mistakes; they are not a
  * sandbox.
  *
- * Environment: only PATH and HOME are passed through (no tokens), plus GIT_TERMINAL_PROMPT=0 so git never waits for a password.
+ * Environment: only PATH, HOME and USER are passed through (no tokens; USER is the account name that Claude's sign-in needs, see
+ * SESSION_SIGN_IN_ENV), plus GIT_TERMINAL_PROMPT=0 so git never waits for a password.
  * Session persistence stays on (transcripts are kept for diagnosis).
  */
-import { homedir } from "node:os";
+import { homedir, userInfo } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
 
 export type SessionStep = "diagnose" | "plan-fix" | "build" | "review";
@@ -54,6 +55,9 @@ export const SESSION_TIME_LIMITS_MS: Record<SessionStep, number> = {
   build: 3 * 60 * MIN,
   review: 2 * 60 * MIN,
 };
+
+/** Extra environment names a session gets when set: Claude's sign-in finds the existing login by user name; no secret is passed. */
+export const SESSION_SIGN_IN_ENV: readonly string[] = Object.freeze(["USER"]);
 
 /** Bash commands the session may never run (see the header for what text rules can and cannot catch). */
 export const SESSION_DENY_RULES: readonly string[] = Object.freeze([
@@ -262,6 +266,10 @@ export function sessionCommand(
   const env: Record<string, string> = { GIT_TERMINAL_PROMPT: "0" };
   if (process.env.PATH !== undefined) env.PATH = process.env.PATH;
   env.HOME = process.env.HOME ?? homedir();
+  for (const name of SESSION_SIGN_IN_ENV) {
+    if (process.env[name] !== undefined) env[name] = process.env[name];
+  }
+  env.USER ??= userInfo().username;
   return { cmd: opts.claudeBin ?? join(homedir(), ".local", "bin", "claude"), args, cwd: ctx.repoRoot, env };
 }
 

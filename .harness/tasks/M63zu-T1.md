@@ -14,7 +14,8 @@ Acceptance Criteria:
 - server/scripts/e2e-driver-sessions.ts exports `SESSION_SIGN_IN_ENV: readonly string[]` (frozen) equal to ["USER"], with a one-line comment saying why (Claude's sign-in finds the existing login by user name; no secret is passed).
 - `sessionCommand` env = { GIT_TERMINAL_PROMPT: "0", PATH (if set), HOME (as today), USER } where USER = process.env.USER, falling back to os.userInfo().username when unset. Built by looping over SESSION_SIGN_IN_ENV for names present in process.env (USER keeps the userInfo fallback).
 - The file header comment (around line 31, "Environment: only PATH and HOME are passed through ...") is updated to name USER too.
-- New tests in server/scripts/e2e-driver-sessions.test.ts (added beside the existing ones; existing assertions unchanged — if an existing test asserts the exact env key set, add a NEW test instead and report the conflict under Unresolved issues rather than editing its expect lines):
+- Orchestrator decision (2026-11-07, after attempt 1): the existing test "passes only PATH and HOME through, with git terminal prompts off" (server/scripts/e2e-driver-sessions.test.ts ~line 137) encodes FR141's old environment clause, which FR142 (1) (agreed by the owner) explicitly amends, and M63zu-AC2 requires the settings test to show exactly the named addition. You MAY change exactly that one test: its title to "passes only PATH, HOME and the named sign-in setting USER through, with git terminal prompts off" and its expected list to ["GIT_TERMINAL_PROMPT", "HOME", "PATH", "USER"] (still an exact-set toEqual; the GIT_TERMINAL_PROMPT line unchanged). No other existing expect line may change.
+- New tests in server/scripts/e2e-driver-sessions.test.ts (added beside the existing ones):
   1. with process.env.FAKE_SECRET_TOKEN="x", ANTHROPIC_API_KEY="y", CLAUDE_CODE_OAUTH_TOKEN="z" set for the test (restore after), `Object.keys(sessionCommand(...).env).sort()` equals ["GIT_TERMINAL_PROMPT","HOME","PATH","USER"] (PATH present in the test env);
   2. env.USER equals process.env.USER when set, and equals os.userInfo().username when process.env.USER is deleted for the test (restore after);
   3. SESSION_SIGN_IN_ENV equals ["USER"].
@@ -45,3 +46,6 @@ Return:
 - Tests run
 - Test result
 - Unresolved issues
+
+Previous Attempt(s):
+- Attempt 1 (Cheap, haiku): implemented SESSION_SIGN_IN_ENV, the USER fallback, the header comment and the three new tests (that work is still in the working tree, uncommitted; keep it if it meets this packet, re-check it rather than trusting this note). Result BLOCKED: the existing exact-key-set test at ~line 137 failed in 4 cases (diagnose, plan-fix, build, review) because the packet forbade editing it. Now authorised above; make only that edit, then run the Tests command and return PASS only if it exits 0.

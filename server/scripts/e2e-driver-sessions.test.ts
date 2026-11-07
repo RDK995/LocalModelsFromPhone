@@ -1,11 +1,12 @@
-import { describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
-import { homedir } from "node:os";
+import { homedir, userInfo } from "node:os";
 import { join } from "node:path";
 import {
   expectedOutputs,
   refuseMain,
   SESSION_DENY_RULES,
+  SESSION_SIGN_IN_ENV,
   SESSION_TIME_LIMITS_MS,
   sessionCommand,
   sessionPrompt,
@@ -133,8 +134,8 @@ describe.each(STEPS)("sessionCommand(%s)", (step) => {
     expect(prompt).toMatch(/do not ask any question/i);
   });
 
-  it("passes only PATH and HOME through, with git terminal prompts off", () => {
-    expect(Object.keys(env).sort()).toEqual(["GIT_TERMINAL_PROMPT", "HOME", "PATH"]);
+  it("passes only PATH, HOME and the named sign-in setting USER through, with git terminal prompts off", () => {
+    expect(Object.keys(env).sort()).toEqual(["GIT_TERMINAL_PROMPT", "HOME", "PATH", "USER"]);
     expect(env.GIT_TERMINAL_PROMPT).toBe("0");
   });
 
@@ -146,6 +147,41 @@ describe.each(STEPS)("sessionCommand(%s)", (step) => {
       expect(help).toMatch(new RegExp(`(^|[\\s,])${f.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&")}[\\s,]`, "m"));
     }
     for (const choice of ["bypassPermissions", '"none"', '"json"']) expect(help).toContain(choice);
+  });
+});
+
+/** FR142 (1): the session gets the named sign-in setting USER and never the whole environment. */
+describe("session sign-in environment", () => {
+  const KEYS = ["FAKE_SECRET_TOKEN", "ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN", "USER"] as const;
+  let saved: Record<string, string | undefined> = {};
+  beforeEach(() => {
+    saved = Object.fromEntries(KEYS.map((k) => [k, process.env[k]]));
+  });
+  afterEach(() => {
+    for (const k of KEYS) {
+      if (saved[k] === undefined) delete process.env[k];
+      else process.env[k] = saved[k];
+    }
+  });
+
+  it("passes USER and nothing else beyond GIT_TERMINAL_PROMPT, PATH and HOME, even when secrets are set", () => {
+    process.env.FAKE_SECRET_TOKEN = "x";
+    process.env.ANTHROPIC_API_KEY = "y";
+    process.env.CLAUDE_CODE_OAUTH_TOKEN = "z";
+    const { env } = sessionCommand("build", CTX.build);
+    expect(Object.keys(env).sort()).toEqual(["GIT_TERMINAL_PROMPT", "HOME", "PATH", "USER"]);
+  });
+
+  it("sets USER from process.env.USER when set, and from os.userInfo() when it is not", () => {
+    process.env.USER = "owner-test";
+    expect(sessionCommand("build", CTX.build).env.USER).toBe("owner-test");
+    delete process.env.USER;
+    expect(sessionCommand("build", CTX.build).env.USER).toBe(userInfo().username);
+  });
+
+  it("names USER as the only sign-in setting, in a frozen list", () => {
+    expect(SESSION_SIGN_IN_ENV).toEqual(["USER"]);
+    expect(Object.isFrozen(SESSION_SIGN_IN_ENV)).toBe(true);
   });
 });
 

@@ -1,0 +1,10 @@
+# commit: 1a2aac071997262cca358cccb020406cbea61deb
+# cmd: cd server && bun test scripts/e2e-driver-sessions.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 65 pass
+ 0 fail
+ 323 expect() calls
+Ran 65 tests across 1 file. [14.00ms]
+$ tsc --noEmit
+EXIT=0
