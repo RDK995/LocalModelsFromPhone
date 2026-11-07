@@ -1,0 +1,283 @@
+/**
+ * Headless session launcher for the fix-loop driver (FR141 (2), FR137 as amended; milestone M63zs-AC4, AC5). For each judgement step
+ * of the loop (diagnose a failed run, plan the fix, build one phase, review one phase) it builds the exact headless `claude` command
+ * and its self-contained prompt. It spawns nothing itself: the driver CLI runs the command, applies the step's time limit
+ * (SESSION_TIME_LIMITS_MS) and afterwards checks expectedOutputs(); a missing file there means "no result".
+ *
+ * Every session is fresh and gets only its own inputs, named in its prompt from repository state (no chat, no earlier session).
+ * The diagnosing session is given only the run folder and the code paths the driver names; it is not given the round log, earlier
+ * diagnoses, the owner's chat or the routine (routine (2).2).
+ *
+ * Permissions. Nobody is at the keyboard, so the session runs with `--permission-mode bypassPermissions` (it may edit, run commands
+ * and commit without asking, FR141 (2)) and `--permission-prompts none` (anything that would still prompt is denied). The boundary
+ * is set twice:
+ *   1. In the prompt: never push; never commit on, merge into or switch to main; never restart the owner's real server
+ *      (com.harness.server) and send 127.0.0.1:7789 GET requests only; never `git stash`; never discard uncommitted work; no shell
+ *      while/until polling; tokens never copied into any file.
+ *   2. As deny rules (SESSION_DENY_RULES), passed both as `--disallowedTools` and inside `--settings {"permissions":{"deny":[...]}}`,
+ *      so one being ignored in bypass mode does not drop them.
+ * The driver also calls refuseMain() on the current branch before starting any step.
+ *
+ * Limits of rule matching (why the prompt rules matter too): deny rules match the text of a Bash command (Claude Code splits compound
+ * commands on && ; | and checks each part). They do NOT catch the same act spelled another way: `sh -c "git push"`, `bash -lc ...`,
+ * an alias or shell function, a script file that runs git or curl, `env FOO=1 git push`, `git -C <dir> push`, `command git push`,
+ * a program that makes the HTTP request itself (`bun -e "fetch(...)"`, python, node, wget), a hostname spelling of the real server
+ * (`localhost:7789`, `[::1]:7789`), or a POST written without -X/-d/--data/-F/--json (for example `curl --request=POST` is caught, a
+ * config file passed with `curl -K` is not). The curl rules also refuse some harmless reads (for example an explicit `-X GET`, or a
+ * URL path holding "-d"); GET is curl's default, so a read never needs those flags. Branch protection is likewise text-only:
+ * `git checkout -B main`, `git update-ref` or `git branch -f main` are not all covered. The rules narrow mistakes; they are not a
+ * sandbox.
+ *
+ * Environment: only PATH and HOME are passed through (no tokens), plus GIT_TERMINAL_PROMPT=0 so git never waits for a password.
+ * Session persistence stays on (transcripts are kept for diagnosis).
+ */
+import { homedir } from "node:os";
+import { isAbsolute, join, resolve } from "node:path";
+
+export type SessionStep = "diagnose" | "plan-fix" | "build" | "review";
+
+export interface SessionContext {
+  repoRoot: string;
+  roundLogPath: string;
+  runId?: string;
+  runFolder?: string; // diagnose, plan-fix
+  feature?: string;
+  round?: number; // plan-fix (round = the round this fix will be)
+  milestone?: string; // build, review
+  codePaths?: string[]; // diagnose: paths the diagnosing session may read besides the run folder
+}
+
+const MIN = 60 * 1000;
+export const SESSION_TIME_LIMITS_MS: Record<SessionStep, number> = {
+  diagnose: 45 * MIN,
+  "plan-fix": 45 * MIN,
+  build: 3 * 60 * MIN,
+  review: 2 * 60 * MIN,
+};
+
+/** Bash commands the session may never run (see the header for what text rules can and cannot catch). */
+export const SESSION_DENY_RULES: readonly string[] = Object.freeze([
+  // Publishing and history rewriting.
+  "Bash(git push:*)",
+  "Bash(git push *)",
+  "Bash(git merge *)",
+  "Bash(git rebase *)",
+  // Main.
+  "Bash(git checkout main*)",
+  "Bash(git switch main*)",
+  "Bash(git branch -D *)",
+  "Bash(git branch -d *)",
+  // Discarding uncommitted work in the shared tree.
+  "Bash(git reset --hard*)",
+  "Bash(git stash*)",
+  "Bash(git checkout -- *)",
+  "Bash(git restore *)",
+  "Bash(git clean *)",
+  // The owner's real server is a launchd service; the loop never restarts it.
+  "Bash(launchctl *)",
+  // Non-GET requests to the owner's real server (127.0.0.1:7789), flag before or after the URL.
+  "Bash(curl *-X*7789*)",
+  "Bash(curl *7789*-X*)",
+  "Bash(curl *--request*7789*)",
+  "Bash(curl *7789*--request*)",
+  "Bash(curl *-d *7789*)",
+  "Bash(curl *7789*-d *)",
+  "Bash(curl *--data*7789*)",
+  "Bash(curl *7789*--data*)",
+  "Bash(curl *-F *7789*)",
+  "Bash(curl *7789*-F *)",
+  "Bash(curl *--form*7789*)",
+  "Bash(curl *7789*--form*)",
+  "Bash(curl *--json*7789*)",
+  "Bash(curl *7789*--json*)",
+  "Bash(curl *-T *7789*)",
+  "Bash(curl *7789*-T *)",
+  "Bash(wget *--post*7789*)",
+  "Bash(wget *7789*--post*)",
+  "Bash(wget *--method*7789*)",
+  "Bash(wget *7789*--method*)",
+]);
+
+const STANDING_OK = 'FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")';
+const CHECK_STATE =
+  "python3 /Users/ryankenny/Tools/AgenticCodingHarness/scripts/check-state.py .harness/state.json --milestones .harness/milestones.md --requirements .harness/requirements.md";
+
+function need<K extends keyof SessionContext>(step: SessionStep, ctx: SessionContext, key: K): NonNullable<SessionContext[K]> {
+  const v = ctx[key];
+  if (v === undefined || v === null || v === "") throw new Error(`${step} session needs ${String(key)}`);
+  return v as NonNullable<SessionContext[K]>;
+}
+
+/** A run folder as written in prompts: relative to the repo root as given, always ending in "/". */
+function folder(runFolder: string): string {
+  return runFolder.endsWith("/") ? runFolder : `${runFolder}/`;
+}
+
+function abs(repoRoot: string, p: string): string {
+  return isAbsolute(p) ? p : resolve(repoRoot, p);
+}
+
+function commonRules(ctx: SessionContext): string {
+  return [
+    `Repository root: ${ctx.repoRoot}. Work only in this repository, on the branch that is checked out now.`,
+    "",
+    "There is no person at the keyboard. Do not ask any question and do not wait for an answer: nobody will reply. If you cannot go on, say so in your final message and stop.",
+    "",
+    "Rules (always, with no exception):",
+    "- Never push.",
+    "- Never commit on, merge into or switch to main (or master). Commit only on the branch that is checked out now.",
+    "- Never restart the owner's real server `com.harness.server` (never use launchctl), and send 127.0.0.1:7789 GET requests only. The test server on 127.0.0.1:7799 is not the owner's.",
+    "- Never run `git stash`.",
+    "- Never discard uncommitted work (no `git reset --hard`, `git checkout -- <path>`, `git restore`, `git clean`). Others' uncommitted changes in the tree are left alone; stage only the files you changed.",
+    "- No shell polling: never write a shell while or until loop, and never sleep-and-check in a loop. Run long commands once in the foreground with a timeout.",
+    "- Tokens are never copied into any file, commit, log or message.",
+  ].join("\n");
+}
+
+function diagnosePrompt(ctx: SessionContext): string {
+  const rf = folder(need("diagnose", ctx, "runFolder"));
+  const code = ctx.codePaths ?? [];
+  return [
+    "Step: diagnose one failed end-to-end test run (fix loop, FR137 step 2).",
+    "",
+    commonRules(ctx),
+    "",
+    "Your inputs, and nothing else:",
+    `- The run folder ${rf} : report.md, feature.json, jobs/, requests.jsonl, git-log.txt, runner.log and real-server.jsonl.`,
+    code.length
+      ? `- These code paths, which you may read: ${code.map((c) => `\`${c}\``).join(", ")}.`
+      : "- No code paths were named for you; read only the run folder.",
+    "You are not given the round log, earlier diagnoses, the owner's chat or the loop's routine. Do not look for them and read no other file.",
+    "",
+    "Busy real server: if report.md says the owner's real server became busy during the run, a stall in that run is not an app failure. Then say so and propose no app fix for the stall.",
+    "",
+    "Outputs (write exactly these two files):",
+    `1. ${rf}diagnosis.md in plain words, with exactly these three headed parts:`,
+    "   ## Where it went wrong",
+    "   ## Why",
+    "   ## Proposed fix",
+    "   If the cause is the model's answer rather than the code, say so under Why; the proposed fix may then be a prompt or rule change. If you propose no fix, say so under Proposed fix.",
+    `2. ${rf}diagnosis.json containing {"fix_proposed": boolean, "real_server_busy": boolean}: fix_proposed is true only when diagnosis.md proposes a fix; real_server_busy is true when the report says the real server became busy and the failure is a stall in that run.`,
+    "",
+    "Do not edit any code or any other file. You may commit those two files (and only them) on the current branch; nothing else is committed.",
+  ].join("\n");
+}
+
+function planFixPrompt(ctx: SessionContext): string {
+  const rf = folder(need("plan-fix", ctx, "runFolder"));
+  const runId = need("plan-fix", ctx, "runId");
+  const round = need("plan-fix", ctx, "round");
+  const feature = ctx.feature ?? "(see the run folder's report.md)";
+  const helper = `cd server && bun run scripts/e2e-round-log.ts set --log ${abs(ctx.repoRoot, ctx.roundLogPath)} --run ${runId}`;
+  return [
+    `Step: write and plan the fix for failed run ${runId} of test feature ${feature} (fix loop round ${round}, FR137 steps 3 and 4).`,
+    "",
+    commonRules(ctx),
+    "",
+    "Inputs: the diagnosis " + `${rf}diagnosis.md` + " and its run folder, `.harness/requirements.md`, `.harness/milestones.md`, `.harness/state.json`, and the code the fix touches.",
+    "The diagnosis's proposed fix is taken as agreed under the owner's standing OK. Do not ask anyone.",
+    "",
+    "First: if the fix would need an existing test's assertions changed (what a test checks, not only how it is written), do not plan it.",
+    `Write ${rf}fix-plan.json as {"milestone": null, "stop": "<plain reason>"} with a plain-words reason, change nothing else, and stop.`,
+    "",
+    "Otherwise:",
+    `1. Write the fix into .harness/requirements.md as a dated amendment (today's date), using the next free FR and AC numbers or amending an existing item the way earlier amendments in that file do. State the fix in plain words, name the run (${runId}), the diagnosis path and fix loop round ${round}, and quote exactly this as its agreement: ${STANDING_OK}`,
+    "2. Plan the fix as ONE milestone. Its id is the next M63 suffix not used by any existing milestone (look at every M63 id in .harness/milestones.md and .harness/state.json), placed before M64. Never renumber an existing milestone. Add it to .harness/milestones.md and .harness/state.json the same way the existing M63 milestones are recorded (same fields and layout).",
+    `3. Validate: ${CHECK_STATE} (from the repository root). It must pass; fix your entries until it does.`,
+    "4. Record on the round log entry of this run, from the repository root:",
+    `   ${helper} --milestone <id> --agreement '${STANDING_OK}' --note '<note>'`,
+    "   The note is for the owner, in plain words: what failed, the fix being made, that it is built as its own piece of work, and that the same test runs again once it is done. No file names, identifiers or acronyms in the note. It asks nothing.",
+    "5. Commit your changes (requirements, milestones, state, round log) on the current branch.",
+    `6. Write ${rf}fix-plan.json as {"milestone": "<id>"} with the new milestone's id.`,
+  ].join("\n");
+}
+
+function implementPrompt(step: "build" | "review", ctx: SessionContext): string {
+  const m = need(step, ctx, "milestone");
+  const what =
+    step === "build"
+      ? `Step: build milestone ${m} (fix loop, FR137 step 4).`
+      : `Step: review milestone ${m} (fix loop, FR137 step 4: independent review).`;
+  return [
+    `/harness:implement ${m}`,
+    "",
+    what,
+    `Run exactly one phase of milestone ${m} as the implement skill directs, then return. Work on no other milestone.`,
+    `Your only input is milestone ${m}, as recorded in .harness/milestones.md and .harness/state.json.`,
+    "Expected output: none beyond the milestone's Status in .harness/state.json, which the driver reads after this session.",
+    "",
+    commonRules(ctx),
+    "",
+    "The owner is not asked anything. Anything the skill would ask the owner becomes BLOCKED with the Human Escalation Contract, written where the skill records it; then return.",
+    "Tests: focused tests for the milestone and the server typecheck (`cd server && bun run typecheck`) only. If the full server suite is needed, run it only in foreground groups of about 8 files, never in the background.",
+    "Keep existing tests' assertions unchanged. A test edit that keeps the assertions unchanged is fine; a fix that needs an existing test's assertions changed is BLOCKED.",
+  ].join("\n");
+}
+
+/** The self-contained prompt for one step's fresh session. Throws when the context lacks what the step needs. */
+export function sessionPrompt(step: SessionStep, ctx: SessionContext): string {
+  switch (step) {
+    case "diagnose":
+      return diagnosePrompt(ctx);
+    case "plan-fix":
+      return planFixPrompt(ctx);
+    case "build":
+    case "review":
+      return implementPrompt(step, ctx);
+  }
+}
+
+/** The headless claude command for one step; the driver spawns it with this cwd and env and applies the step's time limit. */
+export function sessionCommand(
+  step: SessionStep,
+  ctx: SessionContext,
+  opts: { claudeBin?: string } = {},
+): { cmd: string; args: string[]; cwd: string; env: Record<string, string> } {
+  const prompt = sessionPrompt(step, ctx);
+  const id = (step === "build" || step === "review" ? ctx.milestone : ctx.runId) ?? "session";
+  const deny = [...SESSION_DENY_RULES];
+  const args = [
+    "-p",
+    prompt,
+    "--output-format",
+    "json",
+    "--permission-mode",
+    "bypassPermissions",
+    "--permission-prompts",
+    "none",
+    // --disallowedTools takes several values; it is followed by another flag so the list ends there.
+    "--disallowedTools",
+    ...deny,
+    "--settings",
+    JSON.stringify({ permissions: { deny } }),
+    "--name",
+    `e2e-${step}-${id}`,
+  ];
+  const env: Record<string, string> = { GIT_TERMINAL_PROMPT: "0" };
+  if (process.env.PATH !== undefined) env.PATH = process.env.PATH;
+  env.HOME = process.env.HOME ?? homedir();
+  return { cmd: opts.claudeBin ?? join(homedir(), ".local", "bin", "claude"), args, cwd: ctx.repoRoot, env };
+}
+
+/** The driver refuses to run any step on main (or master), or with no branch checked out. */
+export function refuseMain(branch: string): { ok: boolean; reason?: string } {
+  const b = branch.trim().replace(/^refs\/heads\//, "");
+  if (b === "main" || b === "master") return { ok: false, reason: `refusing to run a loop step on ${b}: switch to a work branch first` };
+  if (b === "" || b === "HEAD") return { ok: false, reason: "refusing to run a loop step with no branch checked out" };
+  return { ok: true };
+}
+
+/** Files the driver checks for after the session; a missing one means the step gave no result. */
+export function expectedOutputs(step: SessionStep, ctx: SessionContext): string[] {
+  switch (step) {
+    case "diagnose": {
+      const rf = abs(ctx.repoRoot, need(step, ctx, "runFolder"));
+      return [join(rf, "diagnosis.md"), join(rf, "diagnosis.json")];
+    }
+    case "plan-fix":
+      return [join(abs(ctx.repoRoot, need(step, ctx, "runFolder")), "fix-plan.json")];
+    case "build":
+    case "review":
+      return [];
+  }
+}

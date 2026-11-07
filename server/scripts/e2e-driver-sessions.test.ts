@@ -1,0 +1,289 @@
+import { describe, expect, it } from "bun:test";
+import { readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import {
+  expectedOutputs,
+  refuseMain,
+  SESSION_DENY_RULES,
+  SESSION_TIME_LIMITS_MS,
+  sessionCommand,
+  sessionPrompt,
+  type SessionContext,
+  type SessionStep,
+} from "./e2e-driver-sessions";
+
+/**
+ * M63zs-T3 / FR141 (2): the headless session launcher. Each judgement step of the loop gets its own fresh `claude -p` session with a
+ * self-contained prompt; permission prompts are off, so the no-push / no-main / real-server-GET-only boundary is set here in both the
+ * prompt and the deny rules.
+ */
+
+const REPO = "/Users/ryankenny/Projects/CodingHarnessv2";
+const RUN_ID = "2026-11-06T21-31-36-405Z-lk68ew";
+const RUN_FOLDER = `.harness/evidence/e2e/${RUN_ID}/`;
+const ROUND_LOG = ".harness/evidence/e2e/round-log.md";
+const STANDING_OK = 'FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")';
+
+const CTX: Record<SessionStep, SessionContext> = {
+  diagnose: {
+    repoRoot: REPO,
+    roundLogPath: ROUND_LOG,
+    runId: RUN_ID,
+    runFolder: RUN_FOLDER,
+    codePaths: ["server/src/feature-steps.ts", "server/src/jobs/red-gate.ts"],
+  },
+  "plan-fix": { repoRoot: REPO, roundLogPath: ROUND_LOG, runId: RUN_ID, runFolder: RUN_FOLDER, feature: "e2e-front-end-screen", round: 4 },
+  build: { repoRoot: REPO, roundLogPath: ROUND_LOG, milestone: "M63zr" },
+  review: { repoRoot: REPO, roundLogPath: ROUND_LOG, milestone: "M63zr" },
+};
+const STEPS: SessionStep[] = ["diagnose", "plan-fix", "build", "review"];
+
+function argAfter(args: string[], flag: string): string | undefined {
+  const i = args.indexOf(flag);
+  return i >= 0 ? args[i + 1] : undefined;
+}
+
+/** The values given to the variadic --disallowedTools: every arg after it up to the next flag. */
+function disallowed(args: string[]): string[] {
+  const i = args.indexOf("--disallowedTools");
+  const out: string[] = [];
+  for (let j = i + 1; j < args.length && !args[j].startsWith("-"); j++) out.push(args[j]);
+  return out;
+}
+
+describe("time limits and deny rules", () => {
+  it("has the planned time limit per step", () => {
+    expect(SESSION_TIME_LIMITS_MS.diagnose).toBe(45 * 60 * 1000);
+    expect(SESSION_TIME_LIMITS_MS["plan-fix"]).toBe(45 * 60 * 1000);
+    expect(SESSION_TIME_LIMITS_MS.build).toBe(3 * 60 * 60 * 1000);
+    expect(SESSION_TIME_LIMITS_MS.review).toBe(2 * 60 * 60 * 1000);
+  });
+
+  it("denies at least the planned git, launchctl and real-server write rules", () => {
+    for (const rule of [
+      "Bash(git push:*)",
+      "Bash(git push *)",
+      "Bash(git merge *)",
+      "Bash(git rebase *)",
+      "Bash(git checkout main*)",
+      "Bash(git switch main*)",
+      "Bash(git branch -D *)",
+      "Bash(git branch -d *)",
+      "Bash(git reset --hard*)",
+      "Bash(git stash*)",
+      "Bash(launchctl *)",
+    ]) {
+      expect(SESSION_DENY_RULES).toContain(rule);
+    }
+    expect(SESSION_DENY_RULES.some((r) => r.startsWith("Bash(curl") && r.includes("7789"))).toBe(true);
+  });
+});
+
+describe.each(STEPS)("sessionCommand(%s)", (step) => {
+  const ctx = CTX[step];
+  const { cmd, args, cwd, env } = sessionCommand(step, ctx);
+  const prompt = sessionPrompt(step, ctx);
+
+  it("runs the default claude binary headless in the repo root with the prompt", () => {
+    expect(cmd).toBe(join(homedir(), ".local", "bin", "claude"));
+    expect(cwd).toBe(REPO);
+    expect(argAfter(args, "-p")).toBe(prompt);
+  });
+
+  it("uses bypassPermissions with permission prompts off, json output and a session name", () => {
+    expect(argAfter(args, "--permission-mode")).toBe("bypassPermissions");
+    expect(argAfter(args, "--permission-prompts")).toBe("none");
+    expect(argAfter(args, "--output-format")).toBe("json");
+    expect(argAfter(args, "--name")).toMatch(new RegExp(`^e2e-${step}-`));
+    expect(args).not.toContain("--no-session-persistence");
+  });
+
+  it("passes every deny rule both in --disallowedTools and in the --settings JSON", () => {
+    expect(disallowed(args)).toEqual([...SESSION_DENY_RULES]);
+    const settings = JSON.parse(argAfter(args, "--settings") ?? "{}");
+    expect(settings.permissions.deny).toEqual([...SESSION_DENY_RULES]);
+  });
+
+  it("has no arg that mentions push outside the deny rules and the prompt", () => {
+    const settingsArg = argAfter(args, "--settings");
+    for (const a of args) {
+      if (a === prompt || a === settingsArg || SESSION_DENY_RULES.includes(a)) continue;
+      expect(a.toLowerCase()).not.toContain("push");
+    }
+  });
+
+  it("mentions push in the prompt only inside a never-push rule", () => {
+    expect(prompt.toLowerCase()).toContain("never push");
+    expect(prompt.toLowerCase().replaceAll("never push", "")).not.toContain("push");
+  });
+
+  it("states the common rules: main, real server, stash, uncommitted work, polling, tokens, no one at the keyboard", () => {
+    expect(prompt).toContain(REPO);
+    expect(prompt).toMatch(/never commit on, merge into or switch to main/i);
+    expect(prompt).toContain("com.harness.server");
+    expect(prompt).toContain("127.0.0.1:7789");
+    expect(prompt).toMatch(/GET requests only/);
+    expect(prompt).toMatch(/never run `git stash`/i);
+    expect(prompt).toMatch(/never discard uncommitted work/i);
+    expect(prompt).toMatch(/while/);
+    expect(prompt).toMatch(/until/);
+    expect(prompt).toMatch(/tokens/i);
+    expect(prompt).toMatch(/no person at the keyboard/i);
+    expect(prompt).toMatch(/do not ask any question/i);
+  });
+
+  it("passes only PATH and HOME through, with git terminal prompts off", () => {
+    expect(Object.keys(env).sort()).toEqual(["GIT_TERMINAL_PROMPT", "HOME", "PATH"]);
+    expect(env.GIT_TERMINAL_PROMPT).toBe("0");
+  });
+
+  it("uses only flags that claude 2.1.319's --help lists", () => {
+    const help = readFileSync(join(import.meta.dir, "fixtures", "claude-help-2.1.319.txt"), "utf8");
+    const flags = args.filter((a) => /^--?[a-zA-Z]/.test(a) && !a.includes("(") && a !== prompt);
+    expect(flags.length).toBeGreaterThan(5);
+    for (const f of flags) {
+      expect(help).toMatch(new RegExp(`(^|[\\s,])${f.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&")}[\\s,]`, "m"));
+    }
+    for (const choice of ["bypassPermissions", '"none"', '"json"']) expect(help).toContain(choice);
+  });
+});
+
+describe("sessionCommand options", () => {
+  it("takes another claude binary", () => {
+    expect(sessionCommand("build", CTX.build, { claudeBin: "/opt/claude" }).cmd).toBe("/opt/claude");
+  });
+});
+
+describe("diagnose prompt", () => {
+  const p = sessionPrompt("diagnose", CTX.diagnose);
+  it("names its run folder, the evidence files and its code paths", () => {
+    expect(p).toContain(RUN_FOLDER);
+    for (const f of ["report.md", "feature.json", "jobs/", "requests.jsonl", "git-log.txt", "runner.log", "real-server.jsonl"]) {
+      expect(p).toContain(f);
+    }
+    for (const c of CTX.diagnose.codePaths ?? []) expect(p).toContain(c);
+  });
+  it("says it is not given the round log, earlier diagnoses, the chat or the routine, and names none of them", () => {
+    expect(p).toMatch(/not given the round log/i);
+    expect(p).toMatch(/earlier diagnoses/i);
+    expect(p).toMatch(/chat/i);
+    expect(p).toMatch(/routine/i);
+    expect(p).not.toContain(ROUND_LOG);
+    expect(p).not.toContain("round-log");
+    expect(p).not.toContain("routine.md");
+    expect(p).not.toContain("requirements.md");
+  });
+  it("asks for the three headed parts and the json outcome, with the busy-real-server rule", () => {
+    expect(p).toContain(`${RUN_FOLDER}diagnosis.md`);
+    expect(p).toContain("## Where it went wrong");
+    expect(p).toContain("## Why");
+    expect(p).toContain("## Proposed fix");
+    expect(p).toContain(`${RUN_FOLDER}diagnosis.json`);
+    expect(p).toContain('"fix_proposed"');
+    expect(p).toContain('"real_server_busy"');
+    expect(p).toMatch(/real server.*busy/i);
+    expect(p).toMatch(/not an app failure/i);
+    expect(p).toMatch(/do not edit any code/i);
+  });
+  it("needs a run folder", () => {
+    expect(() => sessionPrompt("diagnose", { repoRoot: REPO, roundLogPath: ROUND_LOG })).toThrow();
+  });
+});
+
+describe("plan-fix prompt", () => {
+  const p = sessionPrompt("plan-fix", CTX["plan-fix"]);
+  it("reads the diagnosis and quotes the standing OK exactly", () => {
+    expect(p).toContain(`${RUN_FOLDER}diagnosis.md`);
+    expect(p).toContain(STANDING_OK);
+    expect(p).toContain(".harness/requirements.md");
+  });
+  it("plans one milestone with the next free M63 suffix before M64 and validates the state", () => {
+    expect(p).toContain(".harness/milestones.md");
+    expect(p).toContain(".harness/state.json");
+    expect(p).toMatch(/M64/);
+    expect(p).toMatch(/never renumber/i);
+    expect(p).toContain(
+      "python3 /Users/ryankenny/Tools/AgenticCodingHarness/scripts/check-state.py .harness/state.json --milestones .harness/milestones.md --requirements .harness/requirements.md",
+    );
+  });
+  it("records the agreement, the note and the milestone with the round-log helper on its run", () => {
+    expect(p).toContain(`bun run scripts/e2e-round-log.ts set --log ${join(REPO, ROUND_LOG)} --run ${RUN_ID}`);
+    expect(p).toContain("--agreement");
+    expect(p).toContain("--note");
+    expect(p).toContain("--milestone");
+    expect(p).toContain("e2e-front-end-screen");
+    expect(p).toMatch(/round 4/);
+  });
+  it("writes fix-plan.json, with the stop form for a fix that changes a test's assertions", () => {
+    expect(p).toContain(`${RUN_FOLDER}fix-plan.json`);
+    expect(p).toContain('{"milestone": "<id>"}');
+    expect(p).toContain('{"milestone": null, "stop": "<plain reason>"}');
+    expect(p).toMatch(/assertions/);
+    expect(p).toMatch(/commit/i);
+  });
+});
+
+describe.each(["build", "review"] as const)("%s prompt", (step) => {
+  const p = sessionPrompt(step, CTX[step]);
+  it("starts with /harness:implement and names the milestone", () => {
+    expect(p.startsWith("/harness:implement")).toBe(true);
+    expect(p.split("\n")[0]).toContain("M63zr");
+  });
+  it("runs one phase, never asks the owner and keeps test assertions", () => {
+    expect(p).toMatch(/exactly one phase/i);
+    expect(p).toContain("BLOCKED");
+    expect(p).toContain("Human Escalation Contract");
+    expect(p).toMatch(/about 8 files/);
+    expect(p).toMatch(/never in the background/i);
+    expect(p).toMatch(/assertions unchanged/i);
+    expect(p).toMatch(/typecheck/i);
+  });
+  it("expects no output files (the driver reads the milestone status)", () => {
+    expect(expectedOutputs(step, CTX[step])).toEqual([]);
+  });
+  it("states its one input (the named milestone in the milestone and state files) and its output (the Status in state.json)", () => {
+    expect(p).toMatch(/only input/i);
+    expect(p).toContain(".harness/milestones.md");
+    expect(p).toContain(".harness/state.json");
+    const outLine = p.split("\n").find((l) => l.startsWith("Expected output:")) ?? "";
+    expect(outLine).toContain(".harness/state.json");
+    expect(outLine).toMatch(/Status/);
+    expect(outLine).toContain("the milestone's Status in .harness/state.json");
+  });
+  it("needs a milestone", () => {
+    expect(() => sessionPrompt(step, { repoRoot: REPO, roundLogPath: ROUND_LOG })).toThrow();
+  });
+});
+
+describe("expectedOutputs", () => {
+  it("diagnose: diagnosis.md and diagnosis.json in the run folder", () => {
+    expect(expectedOutputs("diagnose", CTX.diagnose)).toEqual([
+      join(REPO, RUN_FOLDER, "diagnosis.md"),
+      join(REPO, RUN_FOLDER, "diagnosis.json"),
+    ]);
+  });
+  it("plan-fix: fix-plan.json in the run folder", () => {
+    expect(expectedOutputs("plan-fix", CTX["plan-fix"])).toEqual([join(REPO, RUN_FOLDER, "fix-plan.json")]);
+  });
+});
+
+describe("refuseMain", () => {
+  it("refuses main and master", () => {
+    for (const b of ["main", "master"]) {
+      const r = refuseMain(b);
+      expect(r.ok).toBe(false);
+      expect(r.reason).toBeTruthy();
+    }
+  });
+  it("allows a work branch", () => {
+    expect(refuseMain("m63zr-slash")).toEqual({ ok: true });
+  });
+  it("refuses an empty branch name and a detached HEAD", () => {
+    for (const b of ["", "HEAD"]) {
+      const r = refuseMain(b);
+      expect(r.ok).toBe(false);
+      expect(r.reason).toBeTruthy();
+    }
+  });
+});
