@@ -1640,6 +1640,28 @@ FR134–FR138.)
   plain reason saying every check it proposed was judged impossible to test, naming them. The job
   record keeps each removal (scenario, reason, review number). Applies to every scenario
   proposal: a job's first, after an owner rejection, a FR131 rewrite and a re-plan's job.
+- [FR140] **A slash written as a real slash in a step expression is caught early, with the reason**
+  (added 2026-11-07, fix loop round 3, after run 2026-11-06T21-31-36-405Z-lk68ew on test feature
+  (a) left job f80c1dc1 *stuck*: in the rewritten checks' round, 3 step-definition attempts passed
+  the file checks and the review, then failed the red gate's dry run with 4 steps undefined - the
+  4 feature lines holding `"src/main.tsx"`, whose definitions copied the path as literal text,
+  where a Cucumber expression reads `/` as "or"; diagnosis at
+  `.harness/evidence/e2e/2026-11-06T21-31-36-405Z-lk68ew/diagnosis.md`, its recommended fix.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"); amends the
+  M51za step-matching check). In plain words: the app's early check that every new feature line
+  has a matching step definition no longer stands aside when a TypeScript step expression holds a
+  slash used as if it were a real slash, and it tells the model why. (1) For a TypeScript
+  expression that the check today skips only because it holds `/` (no `\`, `(` or `)`, braces
+  balanced), the check reads each `/` as a literal slash. If that literal reading fits a new
+  feature line exactly, that definition does not match the line (neither side of Cucumber's "or"
+  can hold a slash), so the line is reported unmatched when no other definition matches it. If
+  the literal reading fits no new line, the expression is treated as today (counted as matching
+  every line; the red gate decides), so a real "or" such as `I have a cucumber/cuke` keeps working.
+  (2) When at least one line is reported unmatched for this reason, the "Unmatched feature steps"
+  message adds: "In a step expression / means 'or' and ( ) mark optional text. For quoted text
+  such as "src/main.tsx", write {string} and take it as a string parameter, or write the slash as
+  \/." (3) Unchanged: Python step definitions; expressions holding `\`, `(` or `)` (still left to
+  the red gate); the red gate and its message; the 4 attempts and FR131's send-back.
 
 ## Acceptance Criteria
 
@@ -2696,6 +2718,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
     second run of the same feature creating its project without a 409 and the moved-aside folder
     kept. Then the test server is restarted on the new code and test feature (a) is re-run live
     (FR137 step 5), its round logged.
+138. **AC138** — Literal slash caught (FR140): unit tests of the step-matching check show: a new
+    TypeScript feature step `When I read the files index.html, vite.config.ts, and "src/main.tsx"`
+    with the written definition `When("I read the files index.html, vite.config.ts, and
+    \"src/main.tsx\"", ...)` comes back unmatched, and the job's step-matching message then carries
+    the FR140 (2) sentence; the same step with a `{string}` definition comes back matched; a real
+    "or" expression (its literal reading fits no new line) still counts as matched, with no FR140
+    sentence; an expression holding `(` or `\` is treated as today. No existing test's assertions
+    change. Server typecheck and the focused tests pass with counts recorded. Then the test
+    server is restarted on the new code and the loop re-runs test feature (a) (FR137 step 5), its
+    round logged.
 
 ## Constraints
 
@@ -3033,6 +3065,9 @@ All proven against the live Mac Studio and Ollama, not mocks.
   *stuck* with a plain reason naming them, rather than running with no checks (FR139).
 - The reviewer wrongly calls a good check impossible: it is removed at once with no rewrite; the
   owner sees it in the removal note and can reject the proposal (FR139).
+- A step expression holds a slash meant as "or" whose literal reading also happens to fit the
+  feature line exactly: the check reports it unmatched although Cucumber would not match it
+  either, so the report is still right (FR140).
 
 ## Decisions / Clarifications
 
@@ -4048,6 +4083,17 @@ All proven against the live Mac Studio and Ollama, not mocks.
   "Fully on its own (Recommended)" (rejected: ask only for app changes; keep asking per fix).
   Made by Claude while writing (not shown to the owner): changes to a test's assertions still stop
   for the owner; a setup-only fix counts as a round; the remaining stops listed in FR137.
+- **2026-11-07 — Literal slash caught early (FR140, AC138).** Fix loop round 3 (FR137 step 4):
+  run 2026-11-06T21-31-36-405Z-lk68ew of test feature (a) failed with job f80c1dc1 *stuck* (step
+  definitions failed 4 times, last at the red gate: 4 steps holding "src/main.tsx" undefined).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"); no
+  requirements round and no question to the owner. The owner was told afterwards in the Run 3
+  note in the round log. The diagnosis's recommended fix was taken (rejected: its prompt-only
+  alternative, less certain because the model had already ignored Cucumber's {string} hints 3
+  times). On 2026-11-07 the owner, asked nothing, said "No ask me questions this is not a closed
+  loop I wanted": the loop must not hand this step back to the owner. Made by Claude while writing
+  (not shown to the owner): slash only (not `( )`), and only when the literal reading fits a new
+  line exactly; the hint sentence only when a line is reported for this reason; Python unchanged.
 
 ## Open Questions
 

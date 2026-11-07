@@ -2828,6 +2828,33 @@ Cycle 1: PASS (tier Top, model opus, reason HIGHEST_TASK_TOP — T3 diagnosis ro
 - Planned 2026-11-06 as the second part of AC137's split (see M63zp). 4 criteria; shape OK (live round over HTTP on the test server). Proof only, one signal, not split further. Replaces M63zo's live re-run (M63zo settled DEFERRED; its AC2 is carried here as M63zq-AC2, re-worded for Round 2 by AC137).
 - Round numbering: Round 1 was M63zn's fix (Run 2 its re-run); M63zp's setup-only fix counts as a round (FR137 as amended), so Run 3 is Round 2. The loop stops for the owner after 5 rounds without the end condition.
 
+## M63zr — A TypeScript step expression that copies a slash from the feature line is caught by the early step-matching check, which tells the model a slash means "or" and how to write it instead
+
+Status: TODO
+
+### Outcome
+
+FR140 (AC138 test part). Fix loop round 3's fix (FR137 step 4; taken under FR137's standing OK, owner 2026-11-06: "Fully on its own (Recommended)"; no question asked; diagnosis `.harness/evidence/e2e/2026-11-06T21-31-36-405Z-lk68ew/diagnosis.md`, its recommended fix). App code. Signals: none (one subsystem, the server jobs module C16: unmatchedNewSteps in server/src/jobs/stepDefinitions.ts around lines 415-447 and the "Unmatched feature steps" message in server/src/jobs/jobs.ts around lines 1949-1955; patternUnmodelled in server/src/jobs/scenarios.ts:110 is read, not loosened for other callers; about 2 production files and one test file; 1-2 worker tasks; one outcome). For a TypeScript expression patternUnmodelled skips only because of `/` (no `\`, `(`, `)`, braces balanced), the check reads `/` literally: if that reading fits a new feature line exactly, the line is reported unmatched unless another definition matches it; otherwise the expression is treated as today (matches everything, red gate decides). When a line is reported for this reason the message adds FR140 (2)'s sentence. Python, expressions with `\` or `( )`, the red gate and its message, the 4 attempts and FR131's send-back are unchanged. No existing test's assertions may change (FR137 as amended stops for that): existing M51za tests in server/src/jobs/stepDefinitions.test.ts and any jobs test pinning the unmatched message text are checked at task planning; new tests are added beside them. Built red, green, refactor. Focused tests and server typecheck only (owner 2026-10-18); no full suite per milestone. The owner's real server (127.0.0.1:7789) is not touched. The live re-run of feature (a) as Run 4 (Round 3) follows per routine (5), after Run 3's leftovers are moved aside and the test server is restarted on this code.
+
+Owns: FR140. Traces to: FR140, AC138, FR130, FR131, FR137, M51za.
+
+### Architecture
+
+C16
+
+### Acceptance Criteria
+
+- [ ] **M63zr-AC1**: Unit tests of unmatchedNewSteps show: a new TypeScript feature step `When I read the files index.html, vite.config.ts, and "src/main.tsx"` with the written definition `When("I read the files index.html, vite.config.ts, and \"src/main.tsx\"", ...)` comes back unmatched; the same step with a `{string}` definition comes back matched (AC138, FR140 (1)).
+- [ ] **M63zr-AC2**: Unit tests show a real "or" expression whose literal reading fits no new line (for example `I have a cucumber/cuke` against `I have a cuke`) still counts as matched, and an expression holding `(` or `\` is treated as today (AC138, FR140 (1), (3)).
+- [ ] **M63zr-AC3**: A test through the job's step-definition loop with a stubbed model shows the step-matching message for the literal-slash case carries FR140 (2)'s sentence, and a message for an unmatched step without a slash does not (AC138, FR140 (2)).
+- [ ] **M63zr-AC4**: No existing test's assertions changed (git diff of existing test files shows no changed expect lines); server typecheck and the milestone's focused tests pass with counts recorded (AC138, FR137 as amended).
+
+### Follow-ups
+
+- Planned 2026-11-07 from Run 3's diagnosis under FR137's standing OK (requirements FR140/AC138). 4 criteria; shape OK (AC3 through the job's step-definition loop). One outcome, not split.
+- Next after DONE (routine (5)): no runner running; test server stopped; move-aside --project e2e-front-end-screen (Run 3's leftovers: feature 79478229, job f80c1dc1); test server started on HEAD; re-run feature (a) live as Run 4 (Round 3), planned as its own proof-only milestone as M63zq was.
+- Owner 2026-11-07, verbatim: "No ask me questions this is not a closed loop I wanted" - the owner had to start this planning step by hand. The loop session must go from a diagnosis straight through amendment, planning, build, review and re-run without handing a step back to the owner.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED
