@@ -2933,7 +2933,7 @@ Cycle 1: PASS (tier Mid, model sonnet; T1 Mid/sonnet; diff 38e17c06..075164cd). 
 
 ## M63zz — The early step-matching check stops counting a step written with a slash as a match for every line, so missing or slash-copied lines are sent back with the reason, and a red-gate dry run's undefined steps are explained the same way
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2947,12 +2947,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zz.md — RECORDED: C16 and C9 observed, 5 of 8 files attributed, 1 edge; 1 claim mismatch (C9 observed not claimed: untracked server/scripts/e2e-runner-package.test.ts, header cites M63zx)
+
 ### Acceptance Criteria
 
-- [ ] **M63zz-AC1**: A unit test beside the existing unmatchedNewSteps tests shows (a): a TypeScript reply with two slash expressions plus one new feature line that no definition covers reports that line unmatched (AC144, FR146 (1)).
-- [ ] **M63zz-AC2**: A unit test shows (b): a reply with two slash-copied expressions (each copying the slash from its own feature line, as in the run's `the file "src/routes/+page.svelte" exists`) reports both lines unmatched and in literalSlash, and the "Unmatched feature steps" feedback holds LITERAL_SLASH_HINT; the existing M63zr-AC2 test (a real 'or' `I have a cucumber/cuke` matching `I have a cuke`) passes unchanged (AC144, FR146 (1), (3)).
-- [ ] **M63zz-AC3**: A test shows that when the red gate's dry run reports undefined steps on an attempt, the next attempt's feedback holds the "Unmatched feature steps" list of those lines and, when a written definition holds a slash-only expression, LITERAL_SLASH_HINT; the 4 attempts and FR131's send-back are unchanged (AC144, FR146 (2), (4)).
-- [ ] **M63zz-AC4**: The only changed existing-test assertion is the one line in `server/src/jobs/stepDefinitions.test.ts` (~228, test "falls back to silence for a regex literal, optional text, alternation or a computed pattern") `expect(run(step, "typescript", [ts("a/b")])).toEqual([]);` now expecting `["Then something odd"]` (git diff of existing test files from Baseline shows no other changed expect line); server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests pass with counts recorded (AC144, FR146 (3), FR137 as amended).
+- [x] **M63zz-AC1**: A unit test beside the existing unmatchedNewSteps tests shows (a): a TypeScript reply with two slash expressions plus one new feature line that no definition covers reports that line unmatched (AC144, FR146 (1)).
+- [x] **M63zz-AC2**: A unit test shows (b): a reply with two slash-copied expressions (each copying the slash from its own feature line, as in the run's `the file "src/routes/+page.svelte" exists`) reports both lines unmatched and in literalSlash, and the "Unmatched feature steps" feedback holds LITERAL_SLASH_HINT; the existing M63zr-AC2 test (a real 'or' `I have a cucumber/cuke` matching `I have a cuke`) passes unchanged (AC144, FR146 (1), (3)).
+- [x] **M63zz-AC3**: A test shows that when the red gate's dry run reports undefined steps on an attempt, the next attempt's feedback holds the "Unmatched feature steps" list of those lines and, when a written definition holds a slash-only expression, LITERAL_SLASH_HINT; the 4 attempts and FR131's send-back are unchanged (AC144, FR146 (2), (4)).
+- [x] **M63zz-AC4**: The only changed existing-test assertion is the one line in `server/src/jobs/stepDefinitions.test.ts` (~228, test "falls back to silence for a regex literal, optional text, alternation or a computed pattern") `expect(run(step, "typescript", [ts("a/b")])).toEqual([]);` now expecting `["Then something odd"]` (git diff of existing test files from Baseline shows no other changed expect line); server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests pass with counts recorded (AC144, FR146 (3), FR137 as amended).
 
 ### Baseline
 
@@ -2972,6 +2974,8 @@ a4204e485d4ef655a18e304bc75fd554a3bf7aa1 on m63zz-slash-step-matching
 - `cd server && bun run typecheck` -> exit 0.
 
 ### Review
+
+- Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_TASK_MID; diff a4204e48..67f7d35b). AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran focused tests 67 pass 0 fail, typecheck exit 0; log .harness/evidence/M63zz-review.log.
 
 ### Review Cycles
 
