@@ -51214,10 +51214,10 @@
         "FR149"
       ],
       "traces": "FR149, AC147, FR140, FR146, FR137",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "6de1e25f20865deee9ed5e3f90caf284ff47a20c on m63zzc-quoted-values-as-string",
       "as_built": null,
       "criteria": [
         {
@@ -51245,7 +51245,32 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "title": "Archive M63zy detail (milestones.md over 400 lines)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move verified by byte comparison"
+          },
+          "attempts": [],
+          "status": "PENDING"
+        },
+        {
+          "id": "T1",
+          "title": "{string} rule in the step-definitions request; quoted-value hint in lint/typecheck feedback; dropped-quotes hint in step matching (FR149)",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "prompt and feedback changes across two production files with lint-output line parsing"
+          },
+          "attempts": [],
+          "status": "PENDING"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

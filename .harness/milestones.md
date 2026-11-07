@@ -2791,46 +2791,7 @@ FR145 (AC143). Owner 2026-11-07: "I want this fixed", "Stop it now, fix first (R
 
 Owns: FR145. Traces to: FR145, AC143, FR141, FR142, AC139, AC140.
 
-### Architecture
-
-C9
-
-### As-Built
-
-.harness/as-built/M63zy.md: RECORDED, C9 observed (6 of 10 files attributed), 5 edges, 0 claim mismatches.
-
-### Acceptance Criteria
-
-- [x] **M63zy-AC1**: Driver session tests show every session command (diagnose, plan-fix, build, review, check) carries `--plugin-dir` with /Users/ryankenny/Tools/AgenticCodingHarness by default, and the other folder when the start option names one (AC143, FR145 (1)).
-- [x] **M63zy-AC2**: Driver tests with a stubbed claude show a start whose folder lacks `skills/implement/SKILL.md`, or whose check session does not report `harness:implement`, runs no step, ends with the harness-missing stop and sends exactly one plain-words alert; and a build or review step whose folder has gone missing stops the loop the same way before any session starts (AC143, FR145 (2), (3)).
-- [x] **M63zy-AC3**: Tests show the build and review prompts hold the rule not to follow the implement steps by hand when the skill is unavailable, but to set the milestone BLOCKED saying the harness was not loaded (AC143, FR145 (4)).
-- [x] **M63zy-AC4**: No existing test's assertions changed (git diff of existing test files shows no changed expect lines); no secret appears in any changed file or log; server typecheck and the milestone's focused tests pass with counts recorded; one real `check` run on the Mac reports the skill visible, recorded under evidence (AC143, FR145 (5), FR142).
-
-### Baseline
-
-c2bad2612aa4f215cbb6d25d2b620b2346b4e2b7 on m63zy-harness-plugin-loaded
-
-### Evidence
-
-- T1 — plugin-dir, harness checks, harness-missing stop, BLOCKED prompt rule (AC1-AC3, AC4 test part): Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS. Packet `.harness/tasks/M63zy-T1.md`; verifier `.harness/evidence/M63zy-T1-verifier.log`: 186 pass 0 fail (952 expects) across e2e-driver-sessions/driver/core/practice tests, tsc exit 0; no existing expect line removed or changed (setup-only edits). Verifier's out-of-list file `server/scripts/e2e-runner-package.test.ts` is the stopped driver's untracked M63zx leftover (mtime 17:20:28, before baseline commit 17:21:45), not T1 output; left untouched. `check` keeps stdout `signed in` (existing expect) and prints `harness:implement visible` on stderr.
-- T2 — live `check` run (AC4 live part): Cheap (BOUNDED_LOW_RISK), attempt 1, PASS. Packet `.harness/tasks/M63zy-T2.md`; record `.harness/evidence/M63zy/live-check.md`: one real run `bun run scripts/e2e-driver.ts check --plugin-dir /Users/ryankenny/Tools/AgenticCodingHarness` at 2026-11-07T17:35:41Z, stdout `signed in`, stderr `harness:implement visible`, EXIT_STATUS=0, nothing redacted. Verifier (record-level, did not re-run per packet's one-run rule): commands.log line 53 matches verbatim; steps/check.log 17:35:43Z is_error false, result "ok", num_turns 1; argv carries `--plugin-dir` (e2e-driver-sessions.ts:273-274, folder passed via e2e-driver.ts:437/674/529) while the commands.log line is a hand-written template that omits it (e2e-driver.ts:452); no credential strings; `git diff a2d7d00a -- server` empty, tests weakened NO. Worker's first try wrapped in `timeout` (not installed), never started the driver; no commands.log entry for it.
-
-### Validation
-
-- Focused (reviewer runs once): `cd server && bun test scripts/e2e-driver-sessions.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver-practice.test.ts` (T1 verifier: 186 pass 0 fail, 952 expects) and `cd server && bunx tsc --noEmit` (T1 verifier: exit 0). Artifacts: `.harness/evidence/M63zy-T1-verifier.log`, `.harness/evidence/M63zy/live-check.md`. Full suite not run (owner 2026-10-18).
-
-### Review
-
-Cycle 1: PASS (tier Mid, model sonnet; T1 Mid/sonnet, T2 Cheap/haiku; diff c2bad261..5c303bb6). AC1-AC4 PASS; findings 0 blocker / 0 important / 0 optional (no report file; validation .harness/evidence/M63zy-review.log: 186 pass 0 fail, tsc clean). Live check not re-run by reviewer (packet allows one real run).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-07 in a requirements session; ordered ahead of M63zx so Round 5 is built with the harness loaded. 4 criteria; shape OK; signals none; one outcome, not split. Pickup check 2026-11-07: 4 criteria (run); shape OK (AC2/AC4 through the driver `start`/`check` commands); signal IMPLEMENTATION_PLUS_LIVE_PROOF counted for the live `check` run, seam checked: the proof is one one-turn check session, not split.
-- The driver was stopped mid M63zx build; its unreviewed partial changes (e2e-runner.ts +55, two route-list test edits) are in `git stash` "M63zx partial build by driver session ..." on branch m63zx-runner-package-answers. M63zx's build may start fresh; the stash is not evidence.
+Detail: `.harness/archive/M63zy.md`
 
 ## M63zx — The test runner answers a job's package request: yes for the project language's own registry, no for any other, once each, and the run carries on
 
@@ -3063,7 +3024,7 @@ f66d306d58cd82effa17b64c31b403ca0590b691 on m63zzb-markup-checks-ordinary-forms
 
 ## M63zzc — Quoted values in a step are written as {string}: the step-definition request states the rule with an example, and the lint and step-matching feedback point back to it, so a quoted step is no longer pasted in broken or stripped of its quotes
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3085,6 +3046,8 @@ C16
 - [ ] **M63zzc-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests pass with counts recorded (AC147, FR149 (4), FR137).
 
 ### Baseline
+
+6de1e25f20865deee9ed5e3f90caf284ff47a20c on m63zzc-quoted-values-as-string
 
 ### Evidence
 
