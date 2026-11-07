@@ -51088,16 +51088,19 @@
         "FR148"
       ],
       "traces": "FR148, AC146, FR130, FR137",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "f66d306d58cd82effa17b64c31b403ca0590b691 on m63zzb-markup-checks-ordinary-forms",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M63zzb.md",
+        "result": "RECORDED: C16 and C9 observed, 5 of 8 files attributed, 2 edges; 1 claim mismatch (C9 observed not claimed: uncommitted server/scripts/e2e-runner-package.test.ts, header cites M63zx)"
+      },
       "criteria": [
         {
           "id": "M63zzb-AC1",
           "text": "A test shows the step-definition writer's system prompt (first message of the step_definitions model call) holds the new rule: any attribute order is accepted, a label associated with an input may wrap it or link by for/id, and no layout the step's words do not name is demanded (AC146 (a), FR148 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsStepDefinitionReview.test.ts 'M63zzb-AC1' (first writer request's system message holds 'any attribute order', 'a label wrapping the input', 'a label whose for matches the input's id', 'never demand a layout the step's words do not name'); verifier .harness/evidence/M63zzb-T1-verifier.log"
           ]
@@ -51105,7 +51108,7 @@
         {
           "id": "M63zzb-AC2",
           "text": "A test shows the step-definition review's system prompt holds fail reason (5) \"a Then step rejects a correct result its words allow\" and the new example marked \"expected verdict: fail\", and still holds reasons (1)-(4) and exactly two \"expected verdict: pass\" examples (AC146 (b), FR148 (2), (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsStepDefinitionReview.test.ts 'M63zzb-AC2' (review system prompt holds '(5) a Then step rejects a correct result its words allow', 'depends on attribute order', '(expected verdict: fail)' x1, reasons (1)-(4), 'expected verdict: pass' x2); verifier .harness/evidence/M63zzb-T1-verifier.log"
           ]
@@ -51113,7 +51116,7 @@
         {
           "id": "M63zzb-AC3",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests pass with counts recorded (AC146, FR148 (3), FR137).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "git diff f66d306d -- server/src/http/jobsStepDefinitionReview.test.ts: 27 added, 0 removed (verifier); jobsStepDefinitionReview.test.ts 14 pass 0 fail 211 expect() calls, bun run typecheck (tsc --noEmit) exit 0 (verifier run)"
           ]
@@ -51163,17 +51166,35 @@
           "packet": ".harness/tasks/M63zzb-T1.md"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "f66d306d58cd82effa17b64c31b403ca0590b691..2230cda8",
+          "artifact": null,
+          "validation_log": null,
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "REVIEW_FLOOR",
+          "note": "AC1-AC3 PASS. Highest task tier Cheap (T0, T1 haiku) -> sonnet review floor. Reviewer re-ran jobsStepDefinitionReview.test.ts 14 pass 0 fail 211 expect(); typecheck exit 0; only test file changed from baseline is jobsStepDefinitionReview.test.ts, 27 added 0 removed. No report file (PASS)."
+        }
+      ],
       "findings": [],
       "validation": [
         {
           "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsStepDefinitionReview.test.ts && bun run typecheck",
-          "note": "focused tests and typecheck only (owner 2026-10-18); verifier run 14 pass 0 fail, tsc exit 0; reviewer runs once",
+          "note": "focused tests and typecheck only (owner 2026-10-18); verifier run 14 pass 0 fail, tsc exit 0; reviewer runs once; reviewer re-ran 14 pass 0 fail, tsc exit 0",
           "artifacts": [
             ".harness/evidence/M63zzb-T1-worker.log",
             ".harness/evidence/M63zzb-T1-verifier.log"
           ],
-          "status": "PENDING_REVIEWER_RUN"
+          "status": "PASS"
         }
       ],
       "follow_ups": [

@@ -3009,7 +3009,7 @@ f15a82d8277689c2a020c6901c52a265707b1ed7 on m63zza-red-finish-loop-timings
 
 ## M63zzb — Step-definition checks on page markup accept every ordinary way of writing it, and the step-definition review fails checks that reject a correct result, so a correct page is no longer turned down by a too-strict frozen check
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3023,11 +3023,13 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzb.md — RECORDED: C16 and C9 observed, 5 of 8 files attributed, 2 edges; 1 claim mismatch (C9 observed not claimed: uncommitted server/scripts/e2e-runner-package.test.ts, header cites M63zx).
+
 ### Acceptance Criteria
 
-- [ ] **M63zzb-AC1**: A test shows the step-definition writer's system prompt (first message of the step_definitions model call) holds the new rule: any attribute order is accepted, a label associated with an input may wrap it or link by for/id, and no layout the step's words do not name is demanded (AC146 (a), FR148 (1)).
-- [ ] **M63zzb-AC2**: A test shows the step-definition review's system prompt holds fail reason (5) "a Then step rejects a correct result its words allow" and the new example marked "expected verdict: fail", and still holds reasons (1)-(4) and exactly two "expected verdict: pass" examples (AC146 (b), FR148 (2), (3)).
-- [ ] **M63zzb-AC3**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests pass with counts recorded (AC146, FR148 (3), FR137).
+- [x] **M63zzb-AC1**: A test shows the step-definition writer's system prompt (first message of the step_definitions model call) holds the new rule: any attribute order is accepted, a label associated with an input may wrap it or link by for/id, and no layout the step's words do not name is demanded (AC146 (a), FR148 (1)).
+- [x] **M63zzb-AC2**: A test shows the step-definition review's system prompt holds fail reason (5) "a Then step rejects a correct result its words allow" and the new example marked "expected verdict: fail", and still holds reasons (1)-(4) and exactly two "expected verdict: pass" examples (AC146 (b), FR148 (2), (3)).
+- [x] **M63zzb-AC3**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests pass with counts recorded (AC146, FR148 (3), FR137).
 
 ### Baseline
 
@@ -3045,6 +3047,8 @@ f66d306d58cd82effa17b64c31b403ca0590b691 on m63zzb-markup-checks-ordinary-forms
 - `cd server && bun test src/http/jobsStepDefinitionReview.test.ts && bun run typecheck` -> 14 pass 0 fail, tsc exit 0 (verifier run); reviewer runs once. Artifacts: .harness/evidence/M63zzb-T1-worker.log, .harness/evidence/M63zzb-T1-verifier.log.
 
 ### Review
+
+- Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR (highest task Cheap); diff f66d306d..2230cda8). AC1-AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran jobsStepDefinitionReview.test.ts 14 pass 0 fail (211 expect), typecheck exit 0; test diff 27 added, 0 removed. No report file (PASS).
 
 ### Review Cycles
 
