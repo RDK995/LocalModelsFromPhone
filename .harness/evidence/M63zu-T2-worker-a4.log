@@ -1,0 +1,75 @@
+commit: ac85dea6da7ee3f43260ef7a7a9017d4b5863450
+== RED run (attempt 4, new tests before implementation) ==
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-driver-sessions.test.ts:
+381 |     is_error: false,
+382 |     result: "Added a check: when Claude says Not logged in or usage limit reached, the loop stops. Please run /login is matched too.",
+383 |   });
+384 | 
+385 |   it("a successful session (exit 0, is_error false) that quotes the phrases is ok", () => {
+386 |     expect(classifySessionAnswer(quoting, { exitCode: 0 })).toEqual({ kind: "ok" });
+                                                                  ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "kind": "ok",
++   "kind": "signed-out",
+  }
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver-sessions.test.ts:386:61)
+(fail) classifySessionAnswer: only a failure answer is a hard stop (FR142 (3) guard) > a successful session (exit 0, is_error false) that quotes the phrases is ok [0.22ms]
+386 |     expect(classifySessionAnswer(quoting, { exitCode: 0 })).toEqual({ kind: "ok" });
+387 |     expect(classifySessionAnswer(quoting)).toEqual({ kind: "ok" });
+388 |   });
+389 | 
+390 |   it("a successful JSON answer after stray warning lines is still read as JSON and is ok", () => {
+391 |     expect(classifySessionAnswer(`warning: something minor\n${quoting}\n`, { exitCode: 0 })).toEqual({ kind: "ok" });
+                                                                                                   ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "kind": "ok",
++   "kind": "signed-out",
+  }
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver-sessions.test.ts:391:94)
+(fail) classifySessionAnswer: only a failure answer is a hard stop (FR142 (3) guard) > a successful JSON answer after stray warning lines is still read as JSON and is ok [0.06ms]
+
+scripts/e2e-driver.test.ts:
+296 | 
+297 |   it("a successful session (exit 0, is_error false) that quotes the phrases is no hard stop (FR142 (3) guard)", async () => {
+298 |     const f = runFolder("run-a");
+299 |     const quote = `echo '{"type":"result","is_error":false,"result":"Handled Not logged in and usage limit reached answers."}'`;
+300 |     const ok = await createSteps(config({ claudeBin: fakeClaude(`${quote}; ${diagOk(f)}`) })).steps.diagnose("run-a");
+301 |     expect(ok.finished).toBe(true);
+                              ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver.test.ts:301:25)
+(fail) judgement steps > a successful session (exit 0, is_error false) that quotes the phrases is no hard stop (FR142 (3) guard) [377.56ms]
+
+ 135 pass
+ 3 fail
+ 657 expect() calls
+Ran 138 tests across 3 files. [15.93s]
+exit: 1
+== attempt 4 GREEN run, commit: ac85dea6da7ee3f43260ef7a7a9017d4b5863450 (uncommitted working tree) ==
+$ bun test scripts/e2e-driver-sessions.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-practice.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 143 pass
+ 0 fail
+ 732 expect() calls
+Ran 143 tests across 4 files. [26.10s]
+$ tsc --noEmit
+exit: 0

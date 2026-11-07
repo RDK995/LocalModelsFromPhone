@@ -51,3 +51,5 @@ Return:
 - Tests run
 - Test result
 - Unresolved issues
+
+Note added after T2 (orchestrator): T2 committed classifySessionAnswer(output, opts?: { exitCode?: number | null }) — a hard stop only when JSON is_error is true, the exit code is non-zero/null, or the output is not JSON. signInCheck must pass `{ exitCode }` so a successful check that merely quotes the phrases is not misread.

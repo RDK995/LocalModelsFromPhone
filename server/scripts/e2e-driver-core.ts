@@ -10,6 +10,8 @@ export type StepName = "run" | "diagnose" | "plan-fix" | "build" | "review" | "r
 export interface StepResult {
   finished: boolean;
   reason?: string;
+  /** Set when the session said Claude is not signed in or the plan's usage limit is reached: the loop stops at once, no second try. */
+  hardStop?: { kind: "signed-out" | "out-of-usage"; resetAt?: string };
 }
 export interface RunResult extends StepResult {
   result?: "pass" | "fail";
@@ -66,7 +68,9 @@ export type StopKind =
   | "on-main"
   | "stop-requested"
   | "session-limit"
-  | "fix-needs-test-change";
+  | "fix-needs-test-change"
+  | "signed-out"
+  | "out-of-usage";
 export type DriverStart = { at: "run"; feature?: string } | { at: "build"; milestone: string; feature: string };
 export interface DriverDeps {
   steps: DriverSteps;
@@ -97,6 +101,8 @@ interface AlertDetail {
   milestone?: string;
   /** Build/review sessions used on one milestone. */
   sessions?: number;
+  /** When the Claude plan's usage comes back, as the session gave it. */
+  resetAt?: string;
 }
 
 const STEP_WORDS: Record<StepName, string> = {
@@ -141,6 +147,10 @@ export function alertText(kind: StopKind, detail: AlertDetail): string {
       return `The fix took more working sessions than I allow (${detail.sessions ?? "too many"} working sessions) and is still not finished. I stopped and kept the work. Should I give it more time or change the plan?`;
     case "fix-needs-test-change":
       return `The fix would need an existing test's checks changed, so I stopped.${why} Should I be allowed to change what that test checks?`;
+    case "signed-out":
+      return `The loop stopped because Claude on the Mac is not signed in.${why} Please sign in to Claude again, then tell the driver to start again.`;
+    case "out-of-usage":
+      return `The loop stopped because the Claude plan is out of usage. It will not restart by itself.${detail.resetAt ? ` It resets ${clip(detail.resetAt, MAX_REASON_CHARS)}.` : ""} Tell me when you want it to carry on.`;
   }
 }
 
@@ -171,6 +181,10 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
       if (!branch.ok) throw new StopSignal("on-main", branch.reason ?? "not on the loop's branch", { step: name });
       const res = await fn();
       await roundLog.step(currentRunId, name, n, res.finished ? "finished" : `not finished: ${res.reason ?? "no reason"}`);
+      if (res.hardStop) {
+        const { kind, resetAt } = res.hardStop;
+        throw new StopSignal(kind, `${name} session: ${kind === "signed-out" ? "Claude is not signed in" : "Claude plan out of usage"}`, { step: name, resetAt });
+      }
       if (res.finished) return res;
       // a stop command kills the running step, which then looks unfinished: that is a stop, not a failure
       if (deps.stopRequested()) throw new StopSignal("stop-requested", "stop requested", { step: name });

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { homedir, userInfo } from "node:os";
 import { join } from "node:path";
 import {
+  classifySessionAnswer,
   expectedOutputs,
   refuseMain,
   SESSION_DENY_RULES,
@@ -337,5 +338,72 @@ describe("refuseMain", () => {
       expect(r.ok).toBe(false);
       expect(r.reason).toBeTruthy();
     }
+  });
+});
+
+describe("classifySessionAnswer (FR142 (3))", () => {
+  it("a not-signed-in answer is signed-out", () => {
+    const out = JSON.stringify({ type: "result", is_error: true, result: "Not logged in · Please run /login" });
+    expect(classifySessionAnswer(out)).toEqual({ kind: "signed-out" });
+    for (const t of ["Invalid API key", "OAuth token has expired", "authentication_error", "please run /login"]) {
+      expect(classifySessionAnswer(t).kind).toBe("signed-out");
+    }
+  });
+
+  it("a usage-limit answer with a unix reset time gives the ISO time", () => {
+    const out = JSON.stringify({ is_error: true, result: "Claude AI usage limit reached|1762531200" });
+    expect(classifySessionAnswer(out)).toEqual({ kind: "out-of-usage", resetAt: "2025-11-07T16:00:00.000Z" });
+  });
+
+  it("a hit-your-limit answer gives the reset text up to the end of the sentence", () => {
+    expect(classifySessionAnswer("You've hit your limit · resets 5pm (Europe/London)")).toEqual({
+      kind: "out-of-usage",
+      resetAt: "5pm (Europe/London)",
+    });
+  });
+
+  it("a usage-limit answer with no time has no resetAt", () => {
+    const r = classifySessionAnswer("usage limit reached");
+    expect(r.kind).toBe("out-of-usage");
+    expect((r as { resetAt?: string }).resetAt).toBeUndefined();
+  });
+
+  it("a normal success answer is ok, and signed-out wins when both match", () => {
+    expect(classifySessionAnswer(JSON.stringify({ type: "result", is_error: false, result: "Done. All tests pass." }))).toEqual({ kind: "ok" });
+    expect(classifySessionAnswer("")).toEqual({ kind: "ok" });
+    expect(classifySessionAnswer("Not logged in. usage limit reached").kind).toBe("signed-out");
+  });
+});
+
+describe("classifySessionAnswer: only a failure answer is a hard stop (FR142 (3) guard)", () => {
+  const quoting = JSON.stringify({
+    type: "result",
+    is_error: false,
+    result: "Added a check: when Claude says Not logged in or usage limit reached, the loop stops. Please run /login is matched too.",
+  });
+
+  it("a successful session (exit 0, is_error false) that quotes the phrases is ok", () => {
+    expect(classifySessionAnswer(quoting, { exitCode: 0 })).toEqual({ kind: "ok" });
+    expect(classifySessionAnswer(quoting)).toEqual({ kind: "ok" });
+  });
+
+  it("a successful JSON answer after stray warning lines is still read as JSON and is ok", () => {
+    expect(classifySessionAnswer(`warning: something minor\n${quoting}\n`, { exitCode: 0 })).toEqual({ kind: "ok" });
+  });
+
+  it("the same text is a hard stop when the process exited non-zero, or the JSON says is_error", () => {
+    expect(classifySessionAnswer(quoting, { exitCode: 1 }).kind).toBe("signed-out");
+    expect(classifySessionAnswer(quoting, { exitCode: null }).kind).toBe("signed-out");
+    const errored = JSON.stringify({ type: "result", is_error: true, result: "Claude AI usage limit reached|1762531200" });
+    expect(classifySessionAnswer(errored, { exitCode: 0 })).toEqual({ kind: "out-of-usage", resetAt: "2025-11-07T16:00:00.000Z" });
+  });
+
+  it("plain text (not JSON) is read for the phrases even on exit 0", () => {
+    expect(classifySessionAnswer("Not logged in · Please run /login", { exitCode: 0 }).kind).toBe("signed-out");
+  });
+
+  it('"limit reached" together with "resets" alone is out-of-usage with the reset text', () => {
+    expect(classifySessionAnswer("5-hour limit reached ∙ resets 3pm")).toEqual({ kind: "out-of-usage", resetAt: "3pm" });
+    expect(classifySessionAnswer("5-hour limit reached", { exitCode: 1 })).toEqual({ kind: "ok" });
   });
 });

@@ -34,11 +34,12 @@ import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readdirSync
 import { homedir } from "node:os";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { sendAlert } from "./e2e-alert";
-import { runLoop, type DriverOutcome, type DriverStart, type DriverSteps, type RoundLogSink } from "./e2e-driver-core";
+import { runLoop, type DriverOutcome, type DriverStart, type DriverSteps, type RoundLogSink, type StepResult } from "./e2e-driver-core";
 import {
   expectedOutputs,
   refuseMain,
   SESSION_TIME_LIMITS_MS,
+  classifySessionAnswer,
   sessionCommand,
   type SessionContext,
   type SessionStep,
@@ -220,8 +221,11 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
     return { repoRoot: cfg.repoRoot, roundLogPath: cfg.roundLogPath, ...extra };
   }
 
-  /** Runs one judgement session as a fresh process. Returns the not-finished reason, or undefined when it ended well with its outputs. */
-  async function session(step: SessionStep, ctx: SessionContext): Promise<string | undefined> {
+  /**
+   * Runs one judgement session as a fresh process. Returns the not-finished reason (with a hardStop when the session said Claude is
+   * not signed in or out of usage), or undefined when it ended well with its outputs.
+   */
+  async function session(step: SessionStep, ctx: SessionContext): Promise<{ reason: string; hardStop?: StepResult["hardStop"] } | undefined> {
     const cmd = sessionCommand(step, ctx, { claudeBin: cfg.claudeBin });
     const prompt = cmd.args[cmd.args.indexOf("-p") + 1] ?? "";
     const name = cmd.args[cmd.args.indexOf("--name") + 1] ?? step;
@@ -231,10 +235,15 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
       timeoutMs: cfg.sessionLimitMs ?? SESSION_TIME_LIMITS_MS[step],
       logLine: `${cmd.cmd} -p <prompt: ${prompt.length} chars> --name ${name}`,
     });
-    if (r.timedOut) return `${step} session passed its time limit and was killed`;
-    if (r.error || r.code !== 0) return `${step} session ${exitText(r)}`;
+    const answer = classifySessionAnswer(r.output, { exitCode: r.code });
+    if (answer.kind !== "ok") {
+      const hardStop = answer.kind === "signed-out" ? { kind: answer.kind } : { kind: answer.kind, resetAt: answer.resetAt };
+      return { reason: `${step} session said ${answer.kind === "signed-out" ? "Claude is not signed in" : "the Claude plan is out of usage"}`, hardStop };
+    }
+    if (r.timedOut) return { reason: `${step} session passed its time limit and was killed` };
+    if (r.error || r.code !== 0) return { reason: `${step} session ${exitText(r)}` };
     const missing = expectedOutputs(step, ctx).filter((f) => !existsSync(f));
-    if (missing.length) return `no result: ${missing.map((m) => relative(cfg.repoRoot, m)).join(", ")} not written`;
+    if (missing.length) return { reason: `no result: ${missing.map((m) => relative(cfg.repoRoot, m)).join(", ")} not written` };
     return undefined;
   }
 
@@ -259,7 +268,7 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
   async function implementStep(step: "build" | "review", milestone: string) {
     beginStep(step, { milestone });
     const why = await session(step, sessionContext(step, { milestone }));
-    if (why) return { finished: false, reason: why };
+    if (why) return { finished: false, reason: why.reason, hardStop: why.hardStop };
     const status = milestoneStatus(milestone);
     if (!status) return { finished: false, reason: `milestone ${milestone} has no status in .harness/state.json` };
     return { finished: true, status };
@@ -315,7 +324,7 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
       const runFolder = runFolderOf(runId);
       const ctx = sessionContext("diagnose", { runId, runFolder, codePaths: ["server/src", "server/scripts"] });
       const why = await session("diagnose", ctx);
-      if (why) return { finished: false, reason: why };
+      if (why) return { finished: false, reason: why.reason, hardStop: why.hardStop };
       const j = readJson(join(cfg.repoRoot, runFolder, "diagnosis.json"));
       if (!j || typeof j.fix_proposed !== "boolean") return { finished: false, reason: "no result: diagnosis.json is not valid" };
       return {
@@ -330,7 +339,7 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
       beginStep("plan-fix", { runId, round });
       const runFolder = runFolderOf(runId);
       const why = await session("plan-fix", sessionContext("plan-fix", { runId, runFolder, round }));
-      if (why) return { finished: false, reason: why };
+      if (why) return { finished: false, reason: why.reason, hardStop: why.hardStop };
       const j = readJson(join(cfg.repoRoot, runFolder, "fix-plan.json"));
       if (j && typeof j.milestone === "string" && j.milestone) return { finished: true, milestone: j.milestone };
       if (j && j.milestone === null && typeof j.stop === "string" && j.stop.trim() !== "") {

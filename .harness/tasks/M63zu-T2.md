@@ -51,3 +51,12 @@ Return:
 - Tests run
 - Test result
 - Unresolved issues
+
+Added after attempt 3 (orchestrator, 2026-11-07) — these are now part of the Acceptance Criteria:
+- False-positive guard (spec correction): a session is a hard stop ONLY when its output is a failure answer — i.e. the output parses as Claude's JSON with `is_error: true`, OR the process exited non-zero, OR the output is not JSON at all. A session that exits 0 with JSON `is_error: false` is never a hard stop, even if its `result` text quotes "Not logged in" or "usage limit reached" (a build session working on this very milestone will write those words). Implement it either in classifySessionAnswer (e.g. an optional second argument `{ exitCode }`) or in session(); keep classifySessionAnswer's existing tests passing unchanged.
+- Tests for: (a) the guard — exit 0 + `{"is_error":false,"result":"... Not logged in ... usage limit reached ..."}` gives no hardStop, both at classifier level and through createSteps (step finishes or fails on its normal grounds, no hardStop); (b) the "limit reached" + "reset" branch alone (e.g. "5-hour limit reached ∙ resets 3pm" -> out-of-usage, resetAt "3pm"); (c) diagnose, planFix and review each returning hardStop through createSteps with a signed-out fake claude (beside the existing "judgement steps" tests in e2e-driver.test.ts); (d) the StopSignal detail's step name reaching the outcome or round log for a hard stop (assert what the existing code exposes).
+
+Previous Attempt(s):
+- Attempt 3 (Mid, sonnet; Mid was the routed entry): implemented classifySessionAnswer, StopKinds signed-out/out-of-usage with alert texts, StepResult.hardStop, attempt() immediate throw, session() classification; tests green (133 pass, typecheck clean; verifier .harness/evidence/M63zu-T2-verifier.log). The work is in the working tree, uncommitted — keep it, re-check it rather than trusting this note. FAIL on verification: no test for the "limit reached"+"reset" branch, none for diagnose/plan-fix/review hardStop, step name in detail unasserted; and classifySessionAnswer ignores is_error, so a successful session quoting those phrases would stop the loop (now covered by the guard above).
+
+Escalated: tier (Top, opus — attempt 4, the last rung)

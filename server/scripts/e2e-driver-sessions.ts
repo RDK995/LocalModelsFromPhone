@@ -273,6 +273,57 @@ export function sessionCommand(
   return { cmd: opts.claudeBin ?? join(homedir(), ".local", "bin", "claude"), args, cwd: ctx.repoRoot, env };
 }
 
+export type SessionAnswer = { kind: "ok" } | { kind: "signed-out" } | { kind: "out-of-usage"; resetAt?: string };
+
+const SIGNED_OUT_PATTERNS = [/not logged in/i, /please run \/login/i, /invalid api key/i, /oauth token has expired/i, /authentication_error/i];
+
+/** Claude's `--output-format json` answer in the output: the whole output, or else the last line that is a JSON object (stderr shares the file). */
+function sessionJson(output: string): { result?: unknown; is_error?: unknown } | undefined {
+  const tryParse = (t: string) => {
+    try {
+      const v: unknown = JSON.parse(t);
+      return v && typeof v === "object" && !Array.isArray(v) ? (v as { result?: unknown; is_error?: unknown }) : undefined;
+    } catch {
+      return undefined;
+    }
+  };
+  const whole = tryParse(output);
+  if (whole) return whole;
+  const lines = output.split("\n").map((l) => l.trim());
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const line = lines[i];
+    if (!line?.startsWith("{")) continue;
+    const v = tryParse(line);
+    if (v) return v;
+  }
+  return undefined;
+}
+
+/**
+ * Reads a session's raw output (normally Claude's `--output-format json` object, whose `result` string holds the message; plain text
+ * works too) and says whether it reports "not signed in" or "usage limit reached" (FR142 (3)). Signed-out wins when both match.
+ * Only a failure answer counts: JSON with `is_error: true`, a non-zero (or missing) exitCode when one is given, or output that is
+ * not JSON at all. A JSON answer that is not an error from a process that did not fail is "ok" whatever its text says, so a session
+ * that merely writes about these messages never stops the loop.
+ */
+export function classifySessionAnswer(output: string, opts?: { exitCode?: number | null }): SessionAnswer {
+  const json = sessionJson(output);
+  const exitFailed = opts !== undefined && "exitCode" in opts && opts.exitCode !== 0;
+  if (json && json.is_error !== true && !exitFailed) return { kind: "ok" };
+  const text = json && typeof json.result === "string" ? json.result : output;
+  if (SIGNED_OUT_PATTERNS.some((re) => re.test(text))) return { kind: "signed-out" };
+  const outOfUsage = /usage limit reached|hit your limit/i.test(text) || (/limit reached/i.test(text) && /reset/i.test(text));
+  if (!outOfUsage) return { kind: "ok" };
+  const unix = /limit reached\|(\d{9,})/i.exec(text);
+  if (unix) {
+    const d = new Date(Number(unix[1]) * 1000);
+    if (!Number.isNaN(d.getTime())) return { kind: "out-of-usage", resetAt: d.toISOString() };
+  }
+  const said = /\bresets?\s+(.+?)(?:\.\s|\.?$)/im.exec(text);
+  const resetAt = said?.[1]?.trim();
+  return resetAt ? { kind: "out-of-usage", resetAt } : { kind: "out-of-usage" };
+}
+
 /** The driver refuses to run any step on main (or master), or with no branch checked out. */
 export function refuseMain(branch: string): { ok: boolean; reason?: string } {
   const b = branch.trim().replace(/^refs\/heads\//, "");

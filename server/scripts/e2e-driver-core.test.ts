@@ -347,3 +347,57 @@ describe("round log and alerts", () => {
     }
   });
 });
+
+describe("hard stops from a session (FR142 (3), AC140)", () => {
+  it("a signed-out build ends the loop at once: one build call, one alert", async () => {
+    const h = harness({ run: [fail("1")], build: [{ finished: false, reason: "build session exited with status 1", hardStop: { kind: "signed-out" } }] });
+    const out = await runLoop(h.deps);
+    expect(out.kind).toBe("signed-out");
+    expect(h.calls.filter((c) => c.startsWith("build:"))).toHaveLength(1);
+    expect(out.alertText).toContain("sign in to Claude again");
+    expect(h.alerts).toEqual([out.alertText]);
+    expect(h.ends()).toHaveLength(1);
+  });
+
+  it("an out-of-usage build ends the loop at once with the reset time in the alert", async () => {
+    const h = harness({ run: [fail("1")], build: [{ finished: false, reason: "x", hardStop: { kind: "out-of-usage", resetAt: "5pm" } }] });
+    const out = await runLoop(h.deps);
+    expect(out.kind).toBe("out-of-usage");
+    expect(h.calls.filter((c) => c.startsWith("build:"))).toHaveLength(1);
+    expect(out.alertText).toContain("out of usage");
+    expect(out.alertText).toContain("5pm");
+    expect(h.alerts).toHaveLength(1);
+  });
+
+  it("alertText for the two hard stops is plain and short, and the usage one omits the reset when unknown", () => {
+    expect(alertText("signed-out", {})).toContain("sign in to Claude again");
+    expect(alertText("out-of-usage", {})).toContain("out of usage");
+    expect(alertText("out-of-usage", {})).not.toContain("resets");
+    expect(alertText("out-of-usage", { resetAt: "5pm (Europe/London)" })).toContain("It resets 5pm (Europe/London).");
+    expect(alertText("signed-out", {}).length).toBeLessThan(400);
+    expect(alertText("out-of-usage", { resetAt: "5pm" }).length).toBeLessThan(400);
+  });
+});
+
+describe("hard stops name the step that hit them (FR142 (3))", () => {
+  it("a signed-out diagnose stops at once; the outcome reason and the round log end name the diagnose step", async () => {
+    const h = harness({ run: [fail("1")], diagnose: [{ finished: false, reason: "diagnose session said Claude is not signed in", hardStop: { kind: "signed-out" } }] });
+    const out = await runLoop(h.deps);
+    expect(out.kind).toBe("signed-out");
+    expect(h.calls.filter((c) => c.startsWith("diagnose:"))).toHaveLength(1);
+    expect(h.calls.some((c) => c.startsWith("plan-fix:"))).toBe(false);
+    expect(out.reason).toContain("diagnose");
+    expect(h.ends()).toEqual([out.reason]);
+    expect(h.stepLines.filter((l) => l[1] === "diagnose")).toHaveLength(1);
+    expect(h.alerts).toHaveLength(1);
+  });
+
+  it("an out-of-usage review names the review step and is never retried", async () => {
+    const h = harness({ run: [fail("1")], review: [{ finished: false, reason: "x", hardStop: { kind: "out-of-usage" } }] });
+    const out = await runLoop(h.deps);
+    expect(out.kind).toBe("out-of-usage");
+    expect(h.calls.filter((c) => c.startsWith("review:"))).toHaveLength(1);
+    expect(out.reason).toContain("review");
+    expect(out.alertText).not.toContain("resets");
+  });
+});

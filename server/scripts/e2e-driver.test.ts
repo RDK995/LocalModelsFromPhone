@@ -273,6 +273,37 @@ describe("judgement steps", () => {
     expect(new Set(pids).size).toBe(4);
     expect(readFileSync(join(T, "claude-pids"), "utf8").trim().split("\n")).toHaveLength(4);
   });
+
+  const signedOut = `echo '{"type":"result","is_error":true,"result":"Not logged in · Please run /login"}'\nexit 1`;
+
+  it("diagnose, planFix, build and review each return a signed-out hardStop when the session is not signed in (FR142 (3))", async () => {
+    runFolder("run-a");
+    setStatus("M99", "REVIEW");
+    const { steps } = createSteps(config({ claudeBin: fakeClaude(signedOut) }));
+    for (const r of [await steps.diagnose("run-a"), await steps.planFix("run-a", 1), await steps.build("M99"), await steps.review("M99")]) {
+      expect(r.finished).toBe(false);
+      expect(r.hardStop).toEqual({ kind: "signed-out" });
+      expect(r.reason).toContain("not signed in");
+    }
+    expect(readFileSync(join(T, "claude-pids"), "utf8").trim().split("\n")).toHaveLength(4);
+  });
+
+  it("a usage-limit session gives an out-of-usage hardStop with the reset time (FR142 (3))", async () => {
+    runFolder("run-a");
+    const { steps } = createSteps(config({ claudeBin: fakeClaude(`echo "You've hit your limit · resets 5pm (Europe/London)"\nexit 1`) }));
+    expect((await steps.planFix("run-a", 1)).hardStop).toEqual({ kind: "out-of-usage", resetAt: "5pm (Europe/London)" });
+  });
+
+  it("a successful session (exit 0, is_error false) that quotes the phrases is no hard stop (FR142 (3) guard)", async () => {
+    const f = runFolder("run-a");
+    const quote = `echo '{"type":"result","is_error":false,"result":"Handled Not logged in and usage limit reached answers."}'`;
+    const ok = await createSteps(config({ claudeBin: fakeClaude(`${quote}; ${diagOk(f)}`) })).steps.diagnose("run-a");
+    expect(ok.finished).toBe(true);
+    expect(ok.hardStop).toBeUndefined();
+    const noOutputs = await createSteps(config({ claudeBin: fakeClaude(`${quote}\nexit 0`) })).steps.review("M99");
+    expect(noOutputs.finished).toBe(false);
+    expect(noOutputs.hardStop).toBeUndefined();
+  });
 });
 
 describe("restart and branch check", () => {
@@ -381,6 +412,32 @@ describe("run: stops and errors reach the owner", () => {
     expect(outcome.kind).toBe("failed-twice");
     // diagnose once, plan-fix twice, and no build session
     expect(readFileSync(join(T, "claude-pids"), "utf8").trim().split("\n")).toHaveLength(3);
+  }, 60000);
+
+  it("a signed-out session ends the run after one session call with outcome signed-out (FR142 (3))", async () => {
+    const alertFile = join(T, "alerts.txt");
+    const claude = fakeClaude(`echo '{"type":"result","is_error":true,"result":"Not logged in · Please run /login"}'\nexit 1`);
+    const r = await runDriver(...baseOpts(alertFile, claude, fakeRunner("1")));
+    expect(r.code).toBe(0);
+    const outcome = JSON.parse(readFileSync(join(T, "state", "outcome.json"), "utf8"));
+    expect(outcome.kind).toBe("signed-out");
+    expect(outcome.reason).toContain("diagnose"); // the step that hit the stop
+    expect(readFileSync(join(repo, "rl.md"), "utf8")).toContain("diagnose");
+    expect(readFileSync(alertFile, "utf8")).toContain("sign in to Claude again");
+    expect(readFileSync(join(T, "claude-pids"), "utf8").trim().split("\n")).toHaveLength(1);
+  }, 60000);
+
+  it("a usage-limit session ends the run after one session call with outcome out-of-usage and does not wait (FR142 (3))", async () => {
+    const alertFile = join(T, "alerts.txt");
+    const claude = fakeClaude(`echo "You've hit your limit · resets 5pm (Europe/London)"\nexit 1`);
+    const r = await runDriver(...baseOpts(alertFile, claude, fakeRunner("1")));
+    expect(r.code).toBe(0); // the driver process has exited by itself
+    const outcome = JSON.parse(readFileSync(join(T, "state", "outcome.json"), "utf8"));
+    expect(outcome.kind).toBe("out-of-usage");
+    const alert = readFileSync(alertFile, "utf8");
+    expect(alert).toContain("out of usage");
+    expect(alert).toContain("5pm");
+    expect(readFileSync(join(T, "claude-pids"), "utf8").trim().split("\n")).toHaveLength(1);
   }, 60000);
 
   it("an unexpected error sends one alert, ends the round log when it can, and writes outcome driver-error (F4)", async () => {
