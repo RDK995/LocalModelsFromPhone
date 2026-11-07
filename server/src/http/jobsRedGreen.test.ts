@@ -282,4 +282,36 @@ describe("red and green in the task loop (FR118)", () => {
     expect(gitOut(job.worktree.path, "show", "--name-only", "--format=", "HEAD~1")).toBe("notes.md");
     expect(lastUser(workerRequests()[0]).toLowerCase()).not.toContain("red stage");
   }, 240000);
+
+  // M63zza / FR147: a failing unit check in the red stage is wanted; the worker is told to finish and the turn is not an error turn.
+  const RED_NOTE = 'This is the red stage: the test failing now is what is wanted. Send {"action":"finish","summary"} to have the red stage checked and move on to the green stage, where you write the code.';
+  const unitCheck = JSON.stringify({ action: "check", check: "unit" });
+  const unitCommand = JSON.stringify({ action: "check", command: `bun test ${LOUD}` });
+  for (const [form, reply] of [["check form", unitCheck], ["command form", unitCommand]] as const) {
+    it(`M63zza-AC1: red stage, ${form}: a failing unit check gets the finish hint, is not an error turn, and finish then moves to green`, async () => {
+      const id = await approved([sourcePlan, edit(LOUD, "", FAILING_TEST), reply, reply, reply, finish, fix, finish]);
+      const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
+      expect(lastUser(workerRequests()[0])).toContain("The test must fail because the code is not written yet; a test that passes now is rejected. When your test fails because the code is missing, send finish.");
+      for (const n of [2, 3, 4]) {
+        const feedback = lastUser(workerRequests()[n]);
+        expect(feedback).toContain("exited 1");
+        expect(feedback).toContain(`\n${RED_NOTE}`);
+      }
+      // three failing unit checks in a row would stop the attempt as the same error; none did
+      expect(job.events.some((e: any) => e.kind === "loop_guard")).toBe(false);
+      // red was checked only on finish, then green began
+      expect(reds(job).filter((c: any) => c.command === `bun test ${LOUD}`).length).toBe(1);
+      expect(lastUser(workerRequests()[5]).toLowerCase()).toContain("green stage");
+      expect(job.protected_tests).toEqual([{ path: LOUD, sha256: sha(FAILING_TEST) }]);
+    }, 240000);
+  }
+
+  it("M63zza-AC2: green stage: a failing unit check has no red-stage note and is still an error turn", async () => {
+    const id = await approved([sourcePlan, edit(LOUD, "", FAILING_TEST), finish, unitCheck, unitCheck, unitCheck, fix, finish]);
+    const job = await waitUntil(id, (j) => j.state !== "queued" && j.state !== "running" && j.events.some((e: any) => e.kind === "loop_guard"), "the loop guard");
+    const feedback = lastUser(workerRequests()[3]);
+    expect(feedback).toContain("exited 1");
+    expect(feedback).not.toContain("This is the red stage");
+    expect(job.events.find((e: any) => e.kind === "loop_guard").detail).toContain("same_error");
+  }, 240000);
 });

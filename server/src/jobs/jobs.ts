@@ -2845,7 +2845,7 @@ export class JobService {
         role: "user",
         content:
           stage === "red"
-            ? `This is the red stage. Goal: ${task.goal}\nUnit tests: ${task.unit_test_command}\nScenarios: ${task.scenarios.join("; ")}\nWrite or extend only the task's test file ${testFile}. You may not change any other file in this stage. The test must fail because the code is not written yet; a test that passes now is rejected.\nEdit form: ${editFormNote(worktree, testFile, 0)}\n\nThe test file:\n${contentsOf([testFile]).join("\n\n")}\n\nThe task's files (read-only now, you change them in the green stage):\n${contents.join("\n\n")}${ladderNotes}`
+            ? `This is the red stage. Goal: ${task.goal}\nUnit tests: ${task.unit_test_command}\nScenarios: ${task.scenarios.join("; ")}\nWrite or extend only the task's test file ${testFile}. You may not change any other file in this stage. The test must fail because the code is not written yet; a test that passes now is rejected. When your test fails because the code is missing, send finish.\nEdit form: ${editFormNote(worktree, testFile, 0)}\n\nThe test file:\n${contentsOf([testFile]).join("\n\n")}\n\nThe task's files (read-only now, you change them in the green stage):\n${contents.join("\n\n")}${ladderNotes}`
             : stage === "green"
               ? `Goal: ${task.goal}\nUnit tests: ${task.unit_test_command}\nScenarios: ${task.scenarios.join("; ")}\n${greenNote()}${ladderNotes}`
               : `Goal: ${task.goal}\nUnit tests: ${task.unit_test_command}\nScenarios: ${task.scenarios.join("; ")}\nFiles you may change: ${task.files.join(", ")}\nEdit form per file:\n${task.files.map((f) => editFormNote(worktree, f, 0)).join("\n")}\n\n${contents.join("\n\n")}${ladderNotes}`,
@@ -2892,6 +2892,8 @@ export class JobService {
       let finished = false;
       let action: string | null = null;
       let isError = false;
+      /** M63zza / FR147: a unit check that fails in the red stage is the wanted outcome, not an error turn. */
+      let redUnitFailure = false;
       let callMs: number | undefined;
       let cutOff = false;
       const sink: ReplySink = { content: "", thinkingChars: 0 };
@@ -2949,6 +2951,17 @@ export class JobService {
           if (!result.ok) detail = result.text;
           feedback = result.text;
           if (result.failed) isError = true;
+          if (stage === "red" && result.failed) {
+            // M63zza / FR147: tell the worker a failing test is what red wants, and do not count the turn as an error
+            const unit = task.unit_test_command.trim().split(/\s+/).join(" ");
+            const given = "command" in parsed.action ? parsed.action.command.trim().split(/\s+/).join(" ") : "";
+            const runsUnit = "command" in parsed.action ? given === unit || given.startsWith(`${unit} `) : parsed.action.check === "unit";
+            if (runsUnit) {
+              redUnitFailure = true;
+              isError = false;
+              feedback += `\nThis is the red stage: the test failing now is what is wanted. Send {"action":"finish","summary"} to have the red stage checked and move on to the green stage, where you write the code.`;
+            }
+          }
           // FR69: every command the worker had run is kept in the job record; a refused one was not run.
           if ("ran" in result && result.ran) job.checks.push({ at: now(), task: index, check: "worker_command", ...result.ran });
         } else if (parsed.action.action === "add_package") {
@@ -2984,7 +2997,7 @@ export class JobService {
         detail = error instanceof Error ? error.message : String(error);
         feedback = `The model call failed: ${detail}`;
       }
-      if (outcome !== "ok") isError = true;
+      if (outcome !== "ok" && !redUnitFailure) isError = true;
       const at = now();
       job.model_calls.push({
         at,
