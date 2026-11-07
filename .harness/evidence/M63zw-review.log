@@ -1,0 +1,28 @@
+M63zw review cycle 1 - reviewer re-run, 2026-11-07, HEAD c0938a80 (diff 7173e63e..HEAD)
+
+$ cd server && bun test src/jobs/stepDefinitions.test.ts src/jobs/stepTraps.test.ts src/http/jobsStepGuidance.test.ts src/http/jobsRedGate.test.ts
+  82 pass, 0 fail, 397 expect() calls, 4 files [66.47s]; exit 0
+
+$ cd server && bun test src/http/jobsRedGatePython.test.ts src/http/jobsStepFileChecks.test.ts src/http/jobsStepTraps.test.ts
+  37 pass, 0 fail, 269 expect() calls, 3 files [129.06s]; exit 0
+
+Total focused: 119 pass, 0 fail across 7 files (matches the worker's 119).
+
+$ cd server && bun run typecheck   (tsc --noEmit)
+  exit 0
+
+$ git diff -U0 7173e63e HEAD -- '*.test.ts' | grep '^-' | grep -v '^---'
+  1 line: the import line of stepDefinitions.test.ts (names added). No expect line removed or changed.
+  Only test file that reads the request text: server/src/jobs/stepDefinitions.test.ts.
+
+AC3 re-check (independent of the worker's): kits/typescript and kits/python copied to /tmp/m63zw-rev.psDy;
+the exported TYPESCRIPT_COMMAND_EXAMPLE / PYTHON_COMMAND_EXAMPLE written by a bun script (outside the copies)
+as features/steps/build.steps.ts and features/steps/build_steps.py.
+  ts: bun install; bun run typecheck (tsc --noEmit, strict, includes features/**) exit 0
+  ts: bun run lint (biome lint src features) "No fixes applied", exit 0
+      (biome check reports format-only differences: tabs vs two spaces, line wrap; same as the existing
+       TYPESCRIPT_EXAMPLE; stepFileChecks.ts runs `biome format --write` as a safe fix before lint, so no effect)
+  py: uv sync; uv run pyright features/steps/build_steps.py "0 errors, 0 warnings, 0 informations", exit 0
+  py: uv run ruff check features/steps/build_steps.py "All checks passed!", exit 0
+
+Full suite not run (owner's standing rule). 127.0.0.1:7789 not contacted.

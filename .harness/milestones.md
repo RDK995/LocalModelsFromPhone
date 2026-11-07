@@ -2911,7 +2911,7 @@ Cycle 1: PASS (tier Top, model opus; T1 accepted at Strong/opus; diff 8eb3a5f8..
 
 ## M63zw — The step-definitions request shows the model how a step runs a project command with a typed import and never `require`, and says Given steps must not write the project's source files
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2923,12 +2923,16 @@ Owns: FR143. Traces to: FR143, AC141, FR137, M51c.
 
 C16
 
+### As-Built
+
+.harness/as-built/M63zw.md: RECORDED, C16 observed (stepDefinitions.ts and its test), edges inside C16 only, 0 claim mismatches.
+
 ### Acceptance Criteria
 
-- [ ] **M63zw-AC1**: Unit tests of stepDefinitionsRequest show the TypeScript request holds the command-running rule and example (a static `import { spawnSync } from "node:child_process"` and one `spawnSync(...)` run whose exit code and output are kept for the Then step), the rule never to use `require(...)` and to give every callback parameter a type, and the first rule's dynamic-import example still there (AC141, FR143 (1), (4)).
-- [ ] **M63zw-AC2**: Unit tests show the Python request holds the `subprocess.run` example with `capture_output=True, text=True` and the dynamic-lookup example still there, and both the TypeScript and Python requests hold the sentence that Given steps must not create or write the project's source files (AC141, FR143 (2), (3)).
-- [ ] **M63zw-AC3**: The new TypeScript command-running example passes strict tsc and the new Python example passes strict pyright when written out as a step file (checked by a test or recorded command), so the example the model copies is itself accepted by the file checks (AC141, FR143 (1), (2)).
-- [ ] **M63zw-AC4**: No existing test's assertions changed (git diff of existing test files shows no changed expect lines); server typecheck and the milestone's focused tests pass with counts recorded (AC141, FR137 as amended).
+- [x] **M63zw-AC1**: Unit tests of stepDefinitionsRequest show the TypeScript request holds the command-running rule and example (a static `import { spawnSync } from "node:child_process"` and one `spawnSync(...)` run whose exit code and output are kept for the Then step), the rule never to use `require(...)` and to give every callback parameter a type, and the first rule's dynamic-import example still there (AC141, FR143 (1), (4)).
+- [x] **M63zw-AC2**: Unit tests show the Python request holds the `subprocess.run` example with `capture_output=True, text=True` and the dynamic-lookup example still there, and both the TypeScript and Python requests hold the sentence that Given steps must not create or write the project's source files (AC141, FR143 (2), (3)).
+- [x] **M63zw-AC3**: The new TypeScript command-running example passes strict tsc and the new Python example passes strict pyright when written out as a step file (checked by a test or recorded command), so the example the model copies is itself accepted by the file checks (AC141, FR143 (1), (2)).
+- [x] **M63zw-AC4**: No existing test's assertions changed (git diff of existing test files shows no changed expect lines); server typecheck and the milestone's focused tests pass with counts recorded (AC141, FR137 as amended).
 
 ### Baseline
 
@@ -2937,6 +2941,18 @@ C16
 ### Evidence
 
 Phase 1 (implementation), 2026-11-07, run by the FR141 driver's build session. /harness:implement was not installed in that session, so the session followed M63zr's pattern itself (baseline, task packet, red-green, focused tests, REVIEW); one task, T1 (.harness/tasks/M63zw-T1.md), done in the session. notWrittenYet() now adds a command-running rule and example per language (TYPESCRIPT_COMMAND_EXAMPLE with a static spawnSync import, never require, typed callback parameters; PYTHON_COMMAND_EXAMPLE with subprocess.run capture_output=True, text=True) and GIVEN_NO_SOURCE_FILES for both. Red: new describe failed to load before the fix. Green: stepDefinitions.test.ts 40 pass; focused 7 files 119 pass 0 fail; typecheck exit 0. AC3: both examples written out in kit copies pass strict tsc + biome and strict pyright + ruff; a require() control reproduces TS7006. 1 removed test line (import line only, no expect). Detail: .harness/evidence/M63zw/implementation.md.
+
+### Validation
+
+Reviewer re-ran (cycle 1): `cd server && bun test src/jobs/stepDefinitions.test.ts src/jobs/stepTraps.test.ts src/http/jobsStepGuidance.test.ts src/http/jobsRedGate.test.ts` 82 pass 0 fail (exit 0); `bun test src/http/jobsRedGatePython.test.ts src/http/jobsStepFileChecks.test.ts src/http/jobsStepTraps.test.ts` 37 pass 0 fail (exit 0); `bun run typecheck` exit 0. AC3 re-checked in fresh kit copies: strict tsc exit 0, biome lint exit 0, strict pyright 0 errors, ruff pass. Log: .harness/evidence/M63zw-review.log. Full suite not run (owner 2026-10-18).
+
+### Review
+
+Cycle 1: PASS (tier Top, model opus; T1 accepted at Strong/opus; diff 7173e63e..c0938a80). AC1-AC4 PASS; findings 0 blocker / 0 important / 0 optional (.harness/reviews/M63zw-cycle1.md). Noted, not a finding: biome's formatter would re-indent the TS example, but the server's file checks run `biome format --write` before lint, as for the existing example.
+
+### Review Cycles
+
+1
 
 ### Follow-ups
 
