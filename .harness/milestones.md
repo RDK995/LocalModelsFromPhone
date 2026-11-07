@@ -2908,9 +2908,16 @@ Correction validation (verifiers, foreground): core/driver/practice/round-log 5 
 Correction diff: `git diff d2c1ab7cd9968f92f0c08cc7eeedc311de43a0fc HEAD`. Files changed (excluding .harness/ records): server/scripts/e2e-driver-core.ts, server/scripts/e2e-driver-core.test.ts, server/scripts/e2e-driver.ts, server/scripts/e2e-driver.test.ts, server/scripts/e2e-driver-sessions.ts, server/scripts/e2e-driver-sessions.test.ts, .harness/e2e/routine.md, .harness/architecture.md.
 Files no finding named: server/scripts/e2e-driver.test.ts (F2/F4/O2 'a driver test') and server/scripts/e2e-driver-sessions.test.ts (F3 'a sessions test'). Test files only, each within its finding's suggested correction but not named by path; no production file outside the findings changed.
 
+Cycle 2 (2026-11-07): CHANGES REQUIRED, scope SUBSTANTIVE, diff d2c1ab7c..e1053af8, report .harness/reviews/M63zs-cycle2.md, log .harness/evidence/M63zs-review-cycle2.log. AC1-AC5 PASS; cycle 1 findings all resolved; new findings 0 BLOCKER, 2 IMPORTANT (N1, N2), 1 OPTIONAL (O-a).
+Pre-correction: 22004319ac3a7326c6ad52d8c4a5347af862be13 (e1053af8 plus the committed cycle 2 review report and log; no code change)
+Corrections: C4 Mid (sonnet) attempt 3: worker PASS, verifier FAIL on one untested clause (whitespace-only stop, reason string not asserted; code correct on reading) -> C4b Cheap (haiku) attempt 1 PASS, test-only addition; C4+C4b accepted together (09c1f614): N1, O-a code part. C5 Cheap (haiku) attempt 1 PASS (d049de2c): N2, O-a routine part. All three findings RESOLVED.
+Correction validation (verifiers, foreground): core/driver/practice/round-log 4 files 64 pass 0 fail, 381 expect() calls, strict tsc over the driver files exit 0 (.harness/evidence/M63zs-C4b-verifier.log; earlier C4-only run 63 pass, .harness/evidence/M63zs-C4-verifier.log); round-log 2 files 14 pass 0 fail, routine greps as required (.harness/evidence/M63zs-C5-verifier.log). New tests reasoned red against the 22004319 code by the C4 verifier (not run red). No real alert sent, alert.json not read, nothing to 127.0.0.1:7789.
+Correction diff: `git diff 22004319ac3a7326c6ad52d8c4a5347af862be13 HEAD`. Files changed (excluding .harness/ task and evidence records): server/scripts/e2e-driver.ts, server/scripts/e2e-driver.test.ts, server/scripts/e2e-driver-core.ts, server/scripts/e2e-driver-core.test.ts, .harness/e2e/routine.md.
+Files no finding named: server/scripts/e2e-driver.test.ts and server/scripts/e2e-driver-core.test.ts are not named by path, but N1's suggested correction asks for 'a driver test' and 'a core test' and O-a's for the F4 driver test. Test files only; no production file outside the findings changed.
+
 ### Review Cycles
 
-1
+2
 
 ### Follow-ups
 
@@ -2928,6 +2935,9 @@ Files no finding named: server/scripts/e2e-driver.test.ts (F2/F4/O2 'a driver te
 - T6 routine notes: FR141 (5) "ends cleanly" vs the code's SIGTERM then SIGKILL after 20 s; plan-fix assertion/unplannable stops surface as failed-twice; the move-aside line is not written to the round log; the 8-session-limit stop was added to the routine from the code.
 - Cycle 1 C1: the driver-error path's round-log end and its guard are covered by code reading only; no test asserts endRoundLog is called there (verifier note).
 - Cycle 1 C3: D-M63zs-1 says 'FR141 is added to Requirement Coverage by this record' following the D-M63zi-1 precedent; the Requirement Coverage table itself lists neither FR134 nor FR141.
+- Cycle 2 C4b: e2e-driver.test.ts 'a session past its (short) time limit is killed and not finished' (300 ms limit) failed once with ENOENT on sleep-pids in the C4b worker's run, then passed (worker rerun, verifier run); untouched by this cycle; likely a timing race in the test.
+- Cycle 2 C4: createRoundLog runs before the roundLogStarted flag is set, so if createSteps throws after the round log file is created the header-only log is left without an end line (verifier observation; outside O-a's wording).
+- Cycle 2 C5: the routine's Stop intro still says each stop 'is written to the round log', which the new driver-error bullet qualifies.
 
 ## M63zt — The driver is started for real on the Mac, and its first job, building the waiting slash fix (M63zr), is under way with no one at the keyboard
 

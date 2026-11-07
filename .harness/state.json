@@ -48982,7 +48982,7 @@
       ],
       "traces": "FR141, AC139, FR137, FR134, FR136, FR138",
       "status": "REVIEW",
-      "review_cycles": 1,
+      "review_cycles": 2,
       "review_override": null,
       "baseline": "6ae38778412eca57077d708977a80c8ca1fcdf53 on m63zs-loop-driver",
       "as_built": null,
@@ -49437,6 +49437,72 @@
               "commit": "52b41f1e"
             }
           ]
+        },
+        {
+          "id": "M63zs-C4",
+          "title": "cycle 2 correction",
+          "packet": ".harness/tasks/M63zs-C4.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "N1 planFix/core plan validation, O-a driver-error round-log guard"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "FAIL: 63 pass 0 fail, strict tsc exit 0, code correct, but whitespace-only stop and reason string untested (.harness/evidence/M63zs-C4-verifier.log); closed by C4b",
+              "accepted": true,
+              "commit": "09c1f614"
+            }
+          ]
+        },
+        {
+          "id": "M63zs-C4b",
+          "title": "cycle 2 correction (C4 test gap)",
+          "packet": ".harness/tasks/M63zs-C4b.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "test-only: planFix rejects empty/whitespace stop with exact reason"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "C4+C4b 4 files 64 pass 0 fail, 381 expects, strict tsc exit 0, test files additions only (.harness/evidence/M63zs-C4b-verifier.log)",
+              "accepted": true,
+              "commit": "09c1f614"
+            }
+          ]
+        },
+        {
+          "id": "M63zs-C5",
+          "title": "cycle 2 correction",
+          "packet": ".harness/tasks/M63zs-C5.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "N2 routine branch rule, O-a routine stop list"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "round-log 14 pass 0 fail; one qualified 'checked out now' line; driver-error stop bullet; matches commonRules (.harness/evidence/M63zs-C5-verifier.log)",
+              "accepted": true,
+              "commit": "d049de2c"
+            }
+          ]
         }
       ],
       "reviews": [
@@ -49483,6 +49549,42 @@
           "model": "opus",
           "reason_code": "HIGHEST_TASK_TOP",
           "tier_note": "T3 was accepted at Top/opus inside the reviewed diff, so the implement skill's table puts the review at opus (recorded by the fix-cycle orchestrator from the task records; the reviewer's own invocation tier was not passed to it)."
+        },
+        {
+          "cycle": 2,
+          "verdict": "CHANGES REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "d2c1ab7cd9968f92f0c08cc7eeedc311de43a0fc..e1053af825073fc3586a35f295fa329876547253",
+          "artifact": ".harness/reviews/M63zs-cycle2.md",
+          "validation_log": ".harness/evidence/M63zs-review-cycle2.log",
+          "findings": {
+            "blocker": 0,
+            "important": 2,
+            "optional": 1
+          },
+          "pre_correction": "22004319ac3a7326c6ad52d8c4a5347af862be13",
+          "note": "AC1-AC5 PASS. N1, N2 IMPORTANT and O-a OPTIONAL corrected in this cycle (C4+C4b 09c1f614: N1, O-a code; C5 d049de2c: N2, O-a routine).",
+          "resolved_findings": [
+            "N1",
+            "N2",
+            "O-a"
+          ],
+          "correction_files": [
+            "server/scripts/e2e-driver.ts",
+            "server/scripts/e2e-driver.test.ts",
+            "server/scripts/e2e-driver-core.ts",
+            "server/scripts/e2e-driver-core.test.ts",
+            ".harness/e2e/routine.md"
+          ],
+          "files_no_finding_named": [
+            "server/scripts/e2e-driver.test.ts",
+            "server/scripts/e2e-driver-core.test.ts"
+          ],
+          "files_no_finding_named_note": "Test files only, each within its finding's suggested correction ('a driver test', 'a core test', the F4 driver test) but not named by path; no production file outside the findings changed.",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "HIGHEST_TASK_MID",
+          "tier_note": "Derived by the fix-cycle orchestrator from the task records: the reviewed correction diff (d2c1ab7c..e1053af8) holds C1 and C2 at Mid and C3 at Cheap. The reviewer's own invocation tier was not passed to it."
         }
       ],
       "findings": [],
@@ -49512,7 +49614,10 @@
         "T5: practice round-log 'Run folder' pointers name .harness/evidence/e2e/<run id>/ but practice runs live under <scenario>/repo/runs/<run id>/; driver passes its default --base-url 127.0.0.1:7799 and token-file path to the fake runner (never contacted).",
         "T6 routine notes: FR141 (5) 'ends cleanly' vs code SIGTERM then SIGKILL after 20 s; plan-fix assertion/unplannable stops surface as failed-twice; move-aside line not written to the round log; 8-session limit stop added from code.",
         "Cycle 1 C1: the driver-error path's round-log end and its guard are covered by code reading only; no test asserts endRoundLog is called there (verifier note).",
-        "Cycle 1 C3: D-M63zs-1 says 'FR141 is added to Requirement Coverage by this record' following the D-M63zi-1 precedent; the Requirement Coverage table itself lists neither FR134 nor FR141."
+        "Cycle 1 C3: D-M63zs-1 says 'FR141 is added to Requirement Coverage by this record' following the D-M63zi-1 precedent; the Requirement Coverage table itself lists neither FR134 nor FR141.",
+        "Cycle 2 C4b: e2e-driver.test.ts 'a session past its (short) time limit is killed and not finished' (300 ms limit) failed once with ENOENT on sleep-pids in the C4b worker's run, then passed (worker rerun, verifier run); untouched by this cycle; likely a timing race in the test.",
+        "Cycle 2 C4: createRoundLog runs before the roundLogStarted flag is set, so if createSteps throws after the round log file is created the header-only log is left without an end line (verifier observation; outside O-a's wording).",
+        "Cycle 2 C5: the routine's Stop intro still says each stop 'is written to the round log', which the new driver-error bullet qualifies."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
