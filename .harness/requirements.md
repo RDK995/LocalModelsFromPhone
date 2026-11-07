@@ -2024,6 +2024,39 @@ FR134–FR138.)
   part (2) would change is still a stop for the owner.
 
 
+- [FR153] **A deterministic run table for the fix loop: one row per saved test run**
+  (added 2026-11-07, owner direction in chat, in place of a monitoring tool such as Langfuse; no new software. Agreement: owner, 2026-11-07 in chat: asked "Instead of a monitoring tool like Langfuse, I suggested a small script that turns the saved test runs into a table: one row per run, showing which fix it had, how far it got and why it failed. It needs no new software. Should I add it after these changes?", answered "Yes, add it"; later: "Let's add the logging too before we kick the loop back off". FR150's standing rule (mechanical, deterministic code first) applies.)
+  In plain words: a small script reads every saved test run and the round log and writes one table, one row per run,
+  showing which fix the run was testing, how far it got and why it failed, so the owner can see the loop's history at a
+  glance. The driver refreshes it after every run and every diagnosis.
+  (1) A new script `server/scripts/e2e-run-table.ts` (Mac ops / e2e tooling, C9), runnable as
+  `cd server && bun run scripts/e2e-run-table.ts` with `--evidence-dir` (default `.harness/evidence/e2e`), `--round-log`
+  (default `.harness/evidence/e2e/round-log.md`) and `--out` (default `<evidence dir>/run-table.md`), exporting a pure
+  builder (inputs: the evidence folder and round-log path; output: the table text) and a writer. It reads every run folder
+  `<evidence dir>/<run id>/` whose name is a run id (`YYYY-MM-DDTHH-MM-SS-mmmZ-<suffix>`; `driver`, `dry-run`, `practice`,
+  `stdout` and other names are skipped): report.md, feature.json, git-log.txt, diagnosis.json and diagnosis.md when present,
+  jobs/*.json and runner.log; and the round log.
+  (2) It writes `.harness/evidence/e2e/run-table.md`: a heading, a short summary (number of runs, passes, fails, and the
+  most common stop stage with its count, ties broken by name), then one Markdown table row per run, oldest first (by run id),
+  with: run id and start time; feature; Round (from the round log); code commit (short, from report.md, else the round
+  log); the fix milestone(s) the run was testing (the milestone ids at the start of the "Fix milestone" field of the
+  round-log entry just before this run's entry, before its first "(" or ","; empty for the first run or when none); the fix
+  planned from this run (same rule on the run's own entry); result (PASS/FAIL from report.md); the stage it reached (the
+  last stage under "How long each stage took" other than total) and where it stopped (report.md "Where it stopped", short);
+  the failure reason (report.md "The server's reason", shortened to a fixed length); per job, in job file name order, the
+  tries each step-definition/check stage used (count of step_definitions model calls and of step_file_checks,
+  step_match_check and red_gate events); and the diagnosis's fix_kind when diagnosis.json has one.
+  (3) A missing or malformed file gives an empty cell, never a crash; `|` and line breaks inside a cell are escaped so the
+  table stays one line per run. The same inputs give byte-identical output (no clock, no machine-dependent text, stable
+  order). Only the named fields are copied: no request bodies, model prompts, headers, tokens or secrets reach the table.
+  (4) The driver (`server/scripts/e2e-driver.ts`) regenerates the table after every run step and after every diagnose step,
+  finished or not; a table failure is written to driver.log as one line and never changes the step's result or stops the
+  loop. If wiring it in would change any existing test's assertions, the wiring is left out, the routine runs the script
+  instead, and the milestone says so.
+  (5) `.harness/e2e/routine.md` gains one line naming the table and how it is made.
+  (6) Unchanged: the runner, the run folders, the round log and its format, every driver step and stop rule, the phone
+  alerts. Existing tests' assertions are unchanged. The owner's real server (127.0.0.1:7789) is not touched.
+
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -3208,6 +3241,17 @@ All proven against the live Mac Studio and Ollama, not mocks.
     those the owner allows under FR152 (4). Server typecheck and the focused tests pass with counts recorded. The loop's next
     run is the live proof.
 
+
+151. **AC151** — Run table (FR153): tests over small fixture run folders show (a) one row per run, oldest first, with each
+    named column taken from the fixture files and round log, including the fix being tested, the fix planned, the stop
+    stage, the failure reason, the per-job tries and fix_kind, and the summary counts and most common stop stage; (b) a
+    missing or malformed file (no report.md, broken feature.json or jobs/*.json, no diagnosis.json, no round-log entry)
+    gives empty cells and no crash, and non-run folders are skipped; (c) the same input gives byte-identical output; (d) a
+    fake token placed in a fixture's runner.log, requests.jsonl and job request never appears in the table; (e) the driver
+    (runDriver with fake steps/runner) writes the table after a run and after a diagnose, and a table failure is logged to
+    driver.log while the loop carries on, or, if that wiring would change an existing assertion, it is left out and recorded.
+    routine.md names the table. Existing tests' assertions are unchanged. Server typecheck and the focused tests pass with
+    counts recorded.
 
 ## Constraints
 
@@ -4687,6 +4731,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
   criteria). Planned as M63zzd (FR150), M63zze (FR151), M63zzf (FR152), in that order, before M64. The fix loop restarts
   afterwards with --round 3 --feature e2e-front-end-screen.
 
+
+- **2026-11-07 — Run table for the fix loop (FR153, AC151).** Owner direction in chat, not a fix loop round. Agreement: owner, 2026-11-07 in chat: asked "Instead of a monitoring tool like Langfuse, I suggested a small script that turns the saved test runs into a table: one row per run, showing which fix it had, how far it got and why it failed. It needs no new software. Should I add it after these changes?", answered "Yes, add it"; later: "Let's add the logging too before we kick the loop back off". FR150's standing rule (mechanical, deterministic code first) applies. Made by
+  Claude in writing it (not shown to the owner): the table is a Markdown file beside the round log, rebuilt whole each time
+  from the saved files (no database, no new package); "the fix it had" is read from the round log as the fix milestone of
+  the entry before the run's own (fixes built outside the loop, such as M63zzd-M63zzf, are not named there and show as
+  empty); tries are plain counts of step-definition model calls and check events per job; the driver refreshes it after
+  run and diagnose steps and a table failure only logs. Planned as M63zzg, before M64, so it is in place before the loop
+  is restarted.
 
 ## Open Questions
 
