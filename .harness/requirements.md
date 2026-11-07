@@ -1607,6 +1607,11 @@ FR134–FR138.)
   Amended 2026-11-07 (FR141): the loop is run by FR141's driver, not by a session the owner
   drives. The driver starts every step itself, and no step waits for the owner to type a command.
   "Tells the owner afterwards" means the round log, plus FR141's phone alert at a stop or the end.
+  Amended 2026-11-07 (owner, after the round-limit stop at 18:44 following Run 6 / Round 5, run
+  `2026-11-07T18-03-48-040Z-ye4s3b`, diagnosis in that folder: "Let it keep going", then "2 more
+  (Recommended)"): the loop gets 2 more rounds beyond the 5. The driver is restarted with
+  `--round 3 --feature e2e-front-end-screen`, so it re-runs feature (a) first, then takes at most
+  2 more fixes (labelled rounds 4 and 5 again in the round log) before the round-limit stop.
 - [FR138] **Test features and the end condition** (added 2026-11-06, owner chose "Two or three
   different features" and "Auto passes, then 1 phone run (Recommended)"). There are three test
   features, each with its language, fixed request and fixed answers written in one file the
