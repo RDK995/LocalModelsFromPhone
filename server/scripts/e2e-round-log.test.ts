@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { appendRun, createRoundLog, ROUND_LOG_HEADER, setLaterFields, type RunEntry } from "./e2e-round-log";
+import { appendRun, appendUpdateNote, createRoundLog, ROUND_LOG_HEADER, setLaterFields, type RunEntry } from "./e2e-round-log";
 
 /**
  * M63zl-T3 / FR137: the round-log helper. The format is the routine's (.harness/e2e/routine.md, "Round log format"):
@@ -144,5 +144,21 @@ describe("round log helper (FR137)", () => {
     const noLog = join(base, "never-made.md");
     expect(run("set", "--log", noLog, "--run", "x", "--milestone", "M1").status).toBe(1);
     expect(existsSync(noLog)).toBe(false);
+  });
+});
+
+describe("appendUpdateNote (M63zv / FR142)", () => {
+  it("writes a Phone update line on the right run's entry and returns false for an unknown run", () => {
+    const p = join(base, "update-note.md");
+    createRoundLog(p);
+    appendRun(p, entry({ runId: "run-one" }));
+    appendRun(p, entry({ runId: "run-two" }));
+    expect(appendUpdateNote(p, "run-one", "problem", "sent: it broke\nbadly")).toBe(true);
+    expect(appendUpdateNote(p, "nope", "fix", "sent: x")).toBe(false);
+    const text = readFileSync(p, "utf8");
+    const [first, second] = text.split("## Run ").slice(1);
+    expect(first).toContain("- Phone update (problem): sent: it broke badly");
+    expect(second).not.toContain("Phone update");
+    expect(text).not.toContain("- Step: Phone");
   });
 });

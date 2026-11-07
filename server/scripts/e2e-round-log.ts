@@ -176,6 +176,11 @@ export function appendStepNote(path: string, runId: string, step: string, attemp
   return appendEntryLine(path, runId, `- Step: ${step} attempt ${attempt}: ${oneLine(outcome)}`);
 }
 
+/** Notes one information-only phone update on the entry of `runId` ("- Phone update (<kind>): <outcome>"). Returns false when the run has no entry. */
+export function appendUpdateNote(path: string, runId: string, kind: "problem" | "fix", outcome: string): boolean {
+  return appendEntryLine(path, runId, `- Phone update (${kind}): ${oneLine(outcome)}`);
+}
+
 /** Writes "- Loop ended (last entry only): <reason, date>" on the last entry (or at the end of a log with no entry). */
 export function endRoundLog(path: string, reason: string, date: string): void {
   createRoundLog(path);

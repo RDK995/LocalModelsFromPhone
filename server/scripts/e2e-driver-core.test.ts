@@ -68,7 +68,7 @@ function harness(script: Script, over: Partial<DriverDeps> & { branchOk?: () => 
     log: (l) => void logCalls.push(l),
     ...over,
   };
-  return { deps, calls, alerts, addRuns, sets, stepLines, ends: () => ends };
+  return { deps, calls, alerts, logCalls, addRuns, sets, stepLines, ends: () => ends };
 }
 
 const fail = (id: string): RunResult => ({ finished: true, result: "fail", runId: id });
@@ -399,5 +399,135 @@ describe("hard stops name the step that hit them (FR142 (3))", () => {
     expect(h.calls.filter((c) => c.startsWith("review:"))).toHaveLength(1);
     expect(out.reason).toContain("review");
     expect(out.alertText).not.toContain("resets");
+  });
+});
+
+describe("information-only phone updates (M63zv / FR142)", () => {
+  type Sent = { kind: "problem" | "fix"; text: string };
+  function withUpdate(
+    script: Script,
+    update?: (text: string) => Promise<{ ok: boolean; detail: string }>,
+    over: Partial<DriverDeps> = {},
+  ) {
+    const h = harness(script, over);
+    const notes: Array<[string, string, string]> = [];
+    const texts: string[] = [];
+    h.deps.roundLog.note = async (id, kind, outcome) => {
+      h.calls.push(`note:${kind}`);
+      notes.push([id, kind, outcome]);
+    };
+    if (update) {
+      h.deps.update = async (text) => {
+        h.calls.push("update");
+        texts.push(text);
+        return update(text);
+      };
+    }
+    return { ...h, notes, texts };
+  }
+  const chain: Script = {
+    run: [fail("2"), pass("3"), pass("4"), pass("5")],
+    diagnose: [{ finished: true, fixProposed: true, diagnosisPath: "d", update: "The save button did nothing. Probably a missing handler." }],
+    planFix: [{ finished: true, milestone: "M1", update: "Wire up the handler so save works." }],
+  };
+  const sentOk = async () => ({ ok: true, detail: "ok" });
+
+  it("(a) sends the problem update after diagnose and the fix update after plan-fix, in order", async () => {
+    const h = withUpdate(chain, sentOk);
+    const base = await runLoop(harness(chain).deps);
+    const out = await runLoop(h.deps);
+    expect(h.texts).toEqual(["The save button did nothing. Probably a missing handler.", "Wire up the handler so save works."]);
+    expect(h.calls.filter((c) => c !== "note:problem" && c !== "note:fix").slice(0, 8)).toEqual([
+      "run:a",
+      "diagnose:2",
+      "update",
+      "plan-fix:2:1",
+      "update",
+      "build:M1",
+      "review:M1",
+      "restart:a:true",
+    ]);
+    expect(h.notes.map((n) => [n[1], n[2]])).toEqual([
+      ["problem", "sent: The save button did nothing. Probably a missing handler."],
+      ["fix", "sent: Wire up the handler so save works."],
+    ]);
+    expect(out.kind).toBe(base.kind);
+    expect(out.round).toBe(base.round);
+  });
+
+  it("(b) missing or blank update text uses a plain fallback with no question", async () => {
+    const h = withUpdate(
+      { run: [fail("2"), pass("3"), pass("4"), pass("5")], diagnose: [{ finished: true, fixProposed: true, diagnosisPath: "d", update: "   " }] },
+      sentOk,
+    );
+    await runLoop(h.deps);
+    expect(h.texts.length).toBe(2);
+    for (const t of h.texts) {
+      expect(t.length).toBeGreaterThan(0);
+      expect(t).not.toContain("?");
+    }
+    expect(h.texts[0]).toContain("a");
+  });
+
+  it("clips a long update to 600 characters", async () => {
+    const h = withUpdate({ ...chain, diagnose: [{ finished: true, fixProposed: true, diagnosisPath: "d", update: "x".repeat(2000) }] }, sentOk);
+    await runLoop(h.deps);
+    expect(h.texts[0].length).toBeLessThanOrEqual(600);
+  });
+
+  it("(c) a not-ok send and a throwing send are noted as not sent and the loop goes on", async () => {
+    const base = await runLoop(harness(chain).deps);
+    const bad = withUpdate(chain, async () => ({ ok: false, detail: "phone offline" }));
+    const out1 = await runLoop(bad.deps);
+    expect(bad.notes.map((n) => n[2])).toEqual(["not sent: phone offline", "not sent: phone offline"]);
+    expect(out1.kind).toBe(base.kind);
+    expect(bad.alerts.length).toBe(1);
+    expect(bad.logCalls.some((l) => l.includes("phone offline"))).toBe(true);
+
+    const boom = withUpdate(chain, async () => {
+      throw new Error("kaboom");
+    });
+    const out2 = await runLoop(boom.deps);
+    expect(boom.notes.map((n) => n[2])).toEqual(["not sent: kaboom", "not sent: kaboom"]);
+    expect(out2.kind).toBe(base.kind);
+    expect(out2.round).toBe(base.round);
+  });
+
+  it("a note that throws does not stop the loop", async () => {
+    const h = withUpdate(chain, sentOk);
+    h.deps.roundLog.note = async () => {
+      throw new Error("log broke");
+    };
+    const out = await runLoop(h.deps);
+    expect(out.kind).toBe("end-condition");
+    expect(h.logCalls.some((l) => l.includes("log broke"))).toBe(true);
+  });
+
+  it("(d) a no-fix diagnosis still sends the problem update, then stops no-fix with its usual alert", async () => {
+    const script: Script = { run: [fail("2")], diagnose: [{ finished: true, fixProposed: false, diagnosisPath: "d", update: "Nothing safe to fix." }] };
+    const h = withUpdate(script, sentOk);
+    const plain = harness(script);
+    const out = await runLoop(h.deps);
+    const ref = await runLoop(plain.deps);
+    expect(h.texts).toEqual(["Nothing safe to fix."]);
+    expect(out.kind).toBe("no-fix");
+    expect(h.alerts).toEqual(plain.alerts);
+    expect(ref.kind).toBe("no-fix");
+  });
+
+  it("(e) a plan that returns a stop sends no fix update", async () => {
+    const h = withUpdate({ run: [fail("2")], planFix: [{ finished: true, stop: "needs a test change" }] }, sentOk);
+    const out = await runLoop(h.deps);
+    expect(out.kind).toBe("fix-needs-test-change");
+    expect(h.notes.map((n) => n[1])).toEqual(["problem"]);
+    expect(h.texts.length).toBe(1);
+  });
+
+  it("(f) with no update dep the loop behaves as before", async () => {
+    const h = withUpdate(chain);
+    const out = await runLoop(h.deps);
+    expect(out.kind).toBe("end-condition");
+    expect(h.notes).toEqual([]);
+    expect(h.calls).not.toContain("update");
   });
 });

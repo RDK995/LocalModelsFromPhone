@@ -24,11 +24,15 @@ export interface DiagnoseResult extends StepResult {
   fixProposed?: boolean;
   realServerBusy?: boolean;
   diagnosisPath?: string;
+  /** Plain sentences for the owner's phone: what went wrong and the likely cause (FR142). */
+  update?: string;
 }
 export interface PlanFixResult extends StepResult {
   milestone?: string;
   /** Set (with finished true) when the fix cannot be planned because it would need an existing test's checks changed. */
   stop?: string;
+  /** Plain sentences for the owner's phone: what will change and what it should solve (FR142). */
+  update?: string;
 }
 export interface MilestoneResult extends StepResult {
   status?: string;
@@ -45,6 +49,7 @@ export interface DriverSteps {
   restart(feature: string, moveAside: boolean): Promise<RestartResult>;
   branchCheck(): Promise<{ ok: boolean; reason?: string }>;
 }
+export type UpdateKind = "problem" | "fix";
 export interface RoundLogSink {
   addRun(entry: {
     round: number;
@@ -55,6 +60,8 @@ export interface RoundLogSink {
     runnerReason?: string;
   }): Promise<void>;
   set(runId: string, fields: { diagnosis?: string; milestone?: string }): Promise<void>;
+  /** Notes one information-only phone update and whether it was sent (FR142). */
+  note?(runId: string, kind: UpdateKind, outcome: string): Promise<void>;
   step(runId: string | null, step: StepName, attempt: number, outcome: string): Promise<void>;
   end(reason: string): Promise<void>;
 }
@@ -76,6 +83,8 @@ export interface DriverDeps {
   steps: DriverSteps;
   roundLog: RoundLogSink;
   alert(text: string): Promise<void>;
+  /** Sends one information-only phone update (FR142). Optional: when absent nothing is sent or noted. */
+  update?(text: string): Promise<{ ok: boolean; detail: string }>;
   features: string[];
   round?: number;
   maxRounds?: number;
@@ -116,6 +125,7 @@ const STEP_WORDS: Record<StepName, string> = {
 
 const MAX_FEATURE_CHARS = 100;
 const MAX_REASON_CHARS = 200;
+const MAX_UPDATE_CHARS = 600;
 
 /** Cuts text longer than max to max characters, ending with "..." so the alert stays short. */
 function clip(text: string, max: number): string {
@@ -194,6 +204,24 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
     throw new StopSignal("failed-twice", `${name} did not finish twice in a row: ${last}`, { step: name, reason: last });
   }
 
+  /** One information-only phone update (FR142): never throws, never stops or pauses the loop, not a step attempt. */
+  async function sendUpdate(kind: UpdateKind, runId: string, text: string): Promise<void> {
+    if (!deps.update) return;
+    let outcome: string;
+    try {
+      const res = await deps.update(text);
+      outcome = res.ok ? `sent: ${text}` : `not sent: ${res.detail}`;
+    } catch (e) {
+      outcome = `not sent: ${e instanceof Error ? e.message : String(e)}`;
+    }
+    if (outcome.startsWith("not sent")) deps.log(`${kind} update ${outcome}`);
+    try {
+      await roundLog.note?.(runId, kind, outcome);
+    } catch (e) {
+      deps.log(`round log note failed: ${String(e)}`);
+    }
+  }
+
   /** build then review until the milestone is DONE; each call is a fresh session. */
   async function buildAndReview(milestone: string): Promise<void> {
     let status = "TODO";
@@ -261,6 +289,13 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
       const runId = run.runId ?? "";
       const diag = await attempt("diagnose", () => steps.diagnose(runId));
       if (diag.diagnosisPath) await roundLog.set(runId, { diagnosis: diag.diagnosisPath });
+      await sendUpdate(
+        "problem",
+        runId,
+        diag.update?.trim()
+          ? clip(diag.update.trim(), MAX_UPDATE_CHARS)
+          : `A test failed: ${clip(feature, MAX_FEATURE_CHARS)} (round ${round + 1}). The cause is written up in the round log.`,
+      );
       if (diag.fixProposed === false) throw new StopSignal("no-fix", "no fix proposed", { feature, round });
       if (diag.realServerBusy) throw new StopSignal("real-server-busy", "the real server is busy", { feature, round });
       if (round >= maxRounds) throw new StopSignal("round-limit", `round limit ${maxRounds} reached`, { feature, round });
@@ -272,6 +307,13 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
       if (plan.stop !== undefined) throw new StopSignal("fix-needs-test-change", plan.stop, { feature, round, reason: plan.stop });
       const milestone = plan.milestone ?? "";
       await roundLog.set(runId, { milestone });
+      await sendUpdate(
+        "fix",
+        runId,
+        plan.update?.trim()
+          ? clip(plan.update.trim(), MAX_UPDATE_CHARS)
+          : `A fix for ${clip(feature, MAX_FEATURE_CHARS)} has been planned and is being built now. The same test runs again once it is done.`,
+      );
       await buildAndReview(milestone);
       round += 1;
       await attempt("restart", () => steps.restart(feature, true));

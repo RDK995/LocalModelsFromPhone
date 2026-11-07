@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zu",
+  "current_milestone": "M63zv",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -49928,7 +49928,7 @@
       "architecture": "C9",
       "requirements": [],
       "traces": "FR142, AC140, FR141, FR137",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "criteria": [
         {
           "id": "M63zv-AC1",
@@ -49956,7 +49956,8 @@
         }
       ],
       "follow_ups": [
-        "Planned 2026-11-07 from FR142/AC140. 4 criteria; shape OK (AC1-AC2 through the driver's practice run)."
+        "Planned 2026-11-07 from FR142/AC140. 4 criteria; shape OK (AC1-AC2 through the driver's practice run).",
+        "T1 verifier observation: deps.log calls inside the core's sendUpdate are not themselves guarded; a throwing log would escape runLoop (real log never throws). The (b) test's toContain(\"a\") is a weak extra check."
       ],
       "complexity_signals": [],
       "ordering_decision": "After M63zu; before M63zt's re-run.",
@@ -49965,9 +49966,44 @@
       ],
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "91dbb1593971def838e365d9c0b8d6b73502bd85 on m63zv-problem-fix-updates",
       "as_built": null,
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63zv-T1",
+          "title": "core sends problem/fix updates and notes them in the round log; failed send never stops the loop",
+          "packet": ".harness/tasks/M63zv-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new behaviour in the loop state machine plus a round-log writer, settled by unit tests"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M63zv-T1-verifier.log (48 pass 0 fail, strict tsc clean)"
+            }
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M63zv-T2",
+          "title": "driver wires updates: sessions write phone_update, driver reads it, sends via alert channel, notes in round log",
+          "packet": ".harness/tasks/M63zv-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "wiring across driver, session prompts and practice fixture; settled by driver/session tests"
+          },
+          "attempts": [],
+          "status": "IN_PROGRESS"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
