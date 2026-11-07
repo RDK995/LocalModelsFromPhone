@@ -2773,7 +2773,7 @@ Cycle 1: PASS (tier Top, model opus, reason HIGHEST_TASK_TOP — T3 diagnosis ro
 
 ## M63zs — One command starts a background driver on the Mac that runs the fix loop's steps itself, each judgement step in a fresh Claude session, stops at every agreed stop or a step failing twice, alerts the owner's phone, and is proven by a practice run with fake steps
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2826,6 +2826,8 @@ The Messages permission (and that Messages is signed in to iMessage) can only be
 
 Recommended decision:
 Owner allows the harness's app (Terminal / Claude) to control Messages — click Allow on the dialog if it is showing, or turn it on in System Settings > Privacy & Security > Automation — and confirms Messages is signed in. Then the next implementation phase reruns T1 (sender, one real send from a detached process), T4, T5 and T6. Alternative: the owner names another channel (would need a new account or phone app, which FR141 planning ruled out).
+
+Unblocked 2026-11-07 (owner, at the Mac): "I've given the permissions on the Mac now continue with implement loop" — the Messages control permission is granted. Next phase reruns T1 (probe, sender, one real send from a detached process), then T4, T5, T6.
 
 ### Validation
 
