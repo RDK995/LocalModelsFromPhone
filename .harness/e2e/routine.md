@@ -329,7 +329,6 @@ Entry (one per run):
 - Code commit: <git rev-parse HEAD before the run>                           (written after the run)
 - Result: pass | fail                                                        (written after the run)
 - Runner's reason: <the runner's one-line reason>                            (written after the run)
-- Step: <step> attempt <n>: finished | not finished: <reason>               (written after each step attempt)
 - Diagnosis: .harness/evidence/e2e/<run id>/diagnosis.md                     (fail only; written when the diagnosis finishes)
 - Question to owner (word for word): <question>                              (written when asked; at a stop or the end)
 - Owner's answer (word for word): <answer>                                   (written when given)
@@ -339,6 +338,8 @@ Entry (one per run):
 - Date: <UTC date and time of the run>                                       (written after the run)
 - Loop ended (last entry only): <reason, date>                               (written when the loop stops)
 ```
+
+The driver also appends one line to the run's entry after each step attempt, `- Step: <step> attempt <n>: finished | not finished: <reason>` (server/scripts/e2e-round-log.ts, appendStepNote). It is a note, not one of the entry's fields.
 
 Lines added to a fail's entry when a fix is taken under the standing OK (written by the plan-fix session with the helper,
 right after Fix milestone):
