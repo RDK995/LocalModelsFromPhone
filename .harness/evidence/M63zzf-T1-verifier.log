@@ -1,0 +1,10 @@
+commit 90d74eb2bc8a6d0b487ff30555b9731343d5af4e
+cmd: bun test src/jobs/stepDefinitions.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 75 pass
+ 0 fail
+ 192 expect() calls
+Ran 75 tests across 1 file. [24.00ms]
+$ tsc --noEmit
+exit 0

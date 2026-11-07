@@ -4,7 +4,8 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { DROPPED_QUOTES_HINT, GIVEN_NO_SOURCE_FILES, QUOTED_VALUE_HINT, STEP_OUTLINES_INTRO, quotedValueCheckHint, stepFileChecksReason, unmatchedStepsReason, PYTHON_COMMAND_EXAMPLE, TYPESCRIPT_COMMAND_EXAMPLE, frozenStepFileChanges, removeLibraryRedefinitions, removeUnusedPythonImports, stepIsDefined, stepIsDefinedAs, snapshotStepFiles, stepDefinitionsRequest, unmatchedNewSteps, validateStepFiles, writtenSlashOnly } from "./stepDefinitions";
 import { findStepTraps } from "./stepTraps";
-import { extractStepPatterns } from "./scenarios";
+import { extractStepPatterns, type PlainStep } from "./scenarios";
+import { repairStepFileSkeletons } from "./outlineRepairs";
 
 describe("stepIsDefined", () => {
   it("matches cucumber expressions", () => {
@@ -576,5 +577,101 @@ describe("step outlines (M63zze, FR151)", () => {
     const r = unmatchedNewSteps(jobWith(steps), "python", "/nonexistent", new Set(), ['@then("the heading")\ndef f(c): pass\n']);
     expect(r.unmatched).toHaveLength(1);
     expect(r.outlines).toEqual([]);
+  });
+});
+
+describe("step-file skeleton repairs (M63zzf, FR152)", () => {
+  const ps = (keyword: string, text: string, isNew: boolean): PlainStep => ({ keyword, text, new: isNew });
+  const notNew = (s: PlainStep) => !s.new;
+  const ts = (content: string, path = "features/steps/x.steps.ts") => [{ path, content }];
+  const WHEN_TEXT = 'I read the files index.html, vite.config.ts, and "src/main.tsx"';
+  const readSteps = [ps("Given", 'the name "Ann"', false), ps("When", WHEN_TEXT, true), ps("Then", 'the greeting shouts "HELLO, ANN!"', true)];
+  const HEAD_WT = 'import assert from "node:assert/strict";\nimport { Then, When } from "@cucumber/cucumber";\n';
+  const THEN = 'Then("the greeting shouts {string}", (expected: string) => {\n  assert.equal("nothing yet", expected);\n});\n';
+
+  it("M63zzf-AC2 corrects copied quotes (escaped) and fills the typed parameters", () => {
+    const input = `${HEAD_WT}When("I read the files index.html, vite.config.ts, and \\"src/main.tsx\\"", () => {});\n${THEN}`;
+    const r = repairStepFileSkeletons(ts(input), readSteps, notNew);
+    expect(r.files[0].content).toBe(`${HEAD_WT}When("I read the files index.html, vite.config.ts, and {string}", (value1: string) => {});\n${THEN}`);
+    expect(r.repairs.map((x) => x.kind)).toEqual(["copied_quotes", "parameters"]);
+    expect(r.repairs[0]).toEqual({ file: "features/steps/x.steps.ts", step: WHEN_TEXT, kind: "copied_quotes" });
+  });
+
+  it("M63zzf-AC2 corrects copied quotes in single-quoted and template literals", () => {
+    const steps = [ps("When", 'I read the file "a.ts"', true)];
+    const single = repairStepFileSkeletons(ts(`import { When } from "@cucumber/cucumber";\nWhen('I read the file "a.ts"', function () {});\n`), steps, notNew);
+    expect(single.files[0].content).toContain('When("I read the file {string}", function (value1: string) {});');
+    const tpl = repairStepFileSkeletons(ts("import { When } from \"@cucumber/cucumber\";\nWhen(`I read the file \"a.ts\"`, async () => {});\n"), steps, notNew);
+    expect(tpl.files[0].content).toContain('When("I read the file {string}", async (value1: string) => {});');
+  });
+
+  it("M63zzf-AC2 corrects two calls that each copy quotes", () => {
+    const steps = [ps("Given", 'the name "Ann"', false), ps("When", 'I read the file "src/a/one.ts"', true), ps("Then", 'the file "src/b/two.ts" is shown', true)];
+    const input = `${HEAD_WT}When("I read the file \\"src/a/one.ts\\"", () => {});\nThen("the file \\"src/b/two.ts\\" is shown", () => {\n  assert.ok(true);\n});\n`;
+    const r = repairStepFileSkeletons(ts(input), steps, notNew);
+    expect(r.files[0].content).toBe(`${HEAD_WT}When("I read the file {string}", (value1: string) => {});\nThen("the file {string} is shown", (value1: string) => {\n  assert.ok(true);\n});\n`);
+    expect(r.repairs.map((x) => x.kind)).toEqual(["copied_quotes", "parameters", "copied_quotes", "parameters"]);
+  });
+
+  it("M63zzf-AC2 corrects dropped quotes", () => {
+    const steps = [ps("When", 'I read the file "src/a/one.ts"', true)];
+    const r = repairStepFileSkeletons(ts('import { When } from "@cucumber/cucumber";\nWhen("I read the file src/a/one.ts", () => {});\n'), steps, notNew);
+    expect(r.files[0].content).toBe('import { When } from "@cucumber/cucumber";\nWhen("I read the file {string}", (value1: string) => {});\n');
+    expect(r.repairs.map((x) => x.kind)).toEqual(["dropped_quotes", "parameters"]);
+  });
+
+  it("M63zzf-AC2 corrects an unescaped outline expression", () => {
+    const steps = [ps("Then", "the page has a (main) area / footer", true)];
+    const input = 'import { Then } from "@cucumber/cucumber";\nThen("the page has a (main) area / footer", () => {});\n';
+    const r = repairStepFileSkeletons(ts(input), steps, notNew);
+    expect(r.files[0].content).toBe('import { Then } from "@cucumber/cucumber";\nThen("the page has a \\\\(main) area \\\\/ footer", () => {});\n');
+    expect(r.repairs).toEqual([{ file: "features/steps/x.steps.ts", step: "the page has a (main) area / footer", kind: "unescaped" }]);
+  });
+
+  it("M63zzf-AC2 leaves non-fitting parameters as written", () => {
+    const steps = [ps("When", 'I read the file "a.ts"', true)];
+    const input = 'import { When } from "@cucumber/cucumber";\nWhen("I read the file \\"a.ts\\"", (a: string, b: string) => {});\n';
+    const r = repairStepFileSkeletons(ts(input), steps, notNew);
+    expect(r.files[0].content).toBe('import { When } from "@cucumber/cucumber";\nWhen("I read the file {string}", (a: string, b: string) => {});\n');
+    expect(r.repairs.map((x) => x.kind)).toEqual(["copied_quotes"]);
+  });
+
+  it("M63zzf-AC2 leaves a literal matching no outline byte for byte", () => {
+    const input = 'import { When } from "@cucumber/cucumber";\nWhen("something unrelated", () => {});\n';
+    const r = repairStepFileSkeletons(ts(input), readSteps, notNew);
+    expect(r.files[0].content).toBe(input);
+    expect(r.repairs).toEqual([]);
+  });
+
+  it("M63zzf-AC1 rewrites And to the keyword of the step it defines and fixes the import", () => {
+    const steps = [ps("Given", 'the name "Ann"', false), ps("Then", "the page loads", true), ps("And", 'index.html references "/src/main.tsx"', true)];
+    const input = 'import { And, Then } from "@cucumber/cucumber";\nThen("the page loads", () => {\n  assert.ok(true);\n});\nAnd("index.html references {string}", (p: string) => {\n  assert.ok(p);\n});\n';
+    const r = repairStepFileSkeletons(ts(input), steps, notNew);
+    expect(r.files[0].content).toBe('import { Then } from "@cucumber/cucumber";\nThen("the page loads", () => {\n  assert.ok(true);\n});\nThen("index.html references {string}", (p: string) => {\n  assert.ok(p);\n});\n');
+    expect(r.repairs).toEqual([{ file: "features/steps/x.steps.ts", step: 'index.html references "/src/main.tsx"', kind: "and_but_keyword" }]);
+  });
+
+  it("M63zzf-AC1 uses the nearest earlier keyword for an unmatched But and adds it to the import", () => {
+    const input = 'import { But, Given } from "@cucumber/cucumber";\nGiven("a", () => {});\nWhen("b", () => {});\nBut("c", () => {});\n';
+    const r = repairStepFileSkeletons(ts(input), [], notNew);
+    expect(r.files[0].content).toBe('import { Given, When } from "@cucumber/cucumber";\nGiven("a", () => {});\nWhen("b", () => {});\nWhen("c", () => {});\n');
+    expect(r.repairs).toEqual([{ file: "features/steps/x.steps.ts", step: "c", kind: "and_but_keyword" }]);
+  });
+
+  it("M63zzf-AC1 falls back to Given when And is the first call", () => {
+    const input = "import { And } from '@cucumber/cucumber';\nAnd('x', () => {});\n";
+    const r = repairStepFileSkeletons(ts(input), [], notNew);
+    expect(r.files[0].content).toBe("import { Given } from '@cucumber/cucumber';\nGiven('x', () => {});\n");
+  });
+
+  it("M63zzf-AC1 returns a correct file byte for byte and leaves non-.ts files alone", () => {
+    const input = `${HEAD_WT}When("I read the files index.html, vite.config.ts, and {string}", (value1: string) => {});\n${THEN}`;
+    const r = repairStepFileSkeletons(ts(input), readSteps, notNew);
+    expect(r.files[0].content).toBe(input);
+    expect(r.repairs).toEqual([]);
+    const py = 'And("x")\nWhen("I read the file \\"a\\"")\n';
+    const other = repairStepFileSkeletons([{ path: "steps/a.py", content: py, extra: 1 }], readSteps, notNew);
+    expect(other.files[0]).toEqual({ path: "steps/a.py", content: py, extra: 1 });
+    expect(other.repairs).toEqual([]);
   });
 });
