@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zr",
+  "current_milestone": "M63zs",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -141,7 +141,8 @@
     "FR137": "M63zp",
     "FR138": "M63zl",
     "FR139": "M63zn",
-    "FR140": "M63zr"
+    "FR140": "M63zr",
+    "FR141": "M63zs"
   },
   "milestones": {
     "M1": {
@@ -48971,6 +48972,112 @@
         "run_id": "2026-11-06T21-31-36-405Z-lk68ew"
       }
     },
+    "M63zs": {
+      "id": "M63zs",
+      "title": "One command starts a background driver on the Mac that runs the fix loop's steps itself, each judgement step in a fresh Claude session, stops at every agreed stop or a step failing twice, alerts the owner's phone, and is proven by a practice run with fake steps",
+      "outcome": "FR141 (AC139 build and practice part). Owner 2026-11-07: a completely automated loop of test, fix, test, fix (\"Background on the Mac (Recommended)\", \"Phone notification (Recommended)\", \"Automate first (Recommended)\", write-up \"Yes, save it and build (Recommended)\"). Split from AC139 at planning on IMPLEMENTATION_PLUS_LIVE_PROOF: this part builds and proves the driver with fake steps; M63zt starts it for real. Signals for this part: none beyond that (one subsystem, the Mac ops / e2e tooling C9: a driver program under server/scripts/, its stop command, the alert sender, .harness/e2e/routine.md rewritten for the driver; about 3-4 production files; 3-5 worker tasks). The driver runs FR137's steps in order with no one at the keyboard: run a feature through the runner and wait for it; on a fail, a fresh diagnosing session; then a session that writes the amendment and plans the fix milestone (no requirements round, standing OK quoted); harness implement and review of that milestone; test-server stop, move-aside, start; the re-run. Each judgement step is a fresh headless Claude session (claude CLI 2.1.319 at ~/.local/bin/claude) allowed to edit, run commands and commit in this repository without prompts; it never pushes, never commits on or merges into main, never restarts the real server (com.harness.server, 127.0.0.1:7789) and sends it GET only. Steps with no judgement (runner launch and wait, test-server control) may be done by the driver itself. The driver survives the starting terminal closing and keeps the Mac awake (caffeinate). It stops at every FR137 stop and when one step fails to finish twice in a row (crash, no result or its time limit); at any stop or FR138's end condition it sends a short plain-words alert to the owner's phone; other notes go to the round log only. One command stops it cleanly, keeping commits and the round log. How the alert reaches the phone is settled from what works at task planning (first choice: Claude's own phone notification); if no channel can send from the background, the milestone is BLOCKED and the owner told. The project's hook forbids shell while/until polling: the driver is a program, not a shell loop. Built red, green, refactor; focused tests and server typecheck only (owner 2026-10-18).",
+      "architecture": "C9",
+      "requirements": [
+        "FR141"
+      ],
+      "traces": "FR141, AC139, FR137, FR134, FR136, FR138",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zs-AC1",
+          "status": "PENDING",
+          "evidence": [],
+          "text": "One documented command starts the driver in the background; a practice run with fake steps (no real model, no live run, no real server) shows it keeps running after the starting terminal's shell exits, keeps the Mac awake while running, and runs the steps in FR137's order with each judgement step as its own fresh process (AC139, FR141 (1), (2))."
+        },
+        {
+          "id": "M63zs-AC2",
+          "status": "PENDING",
+          "evidence": [],
+          "text": "In the practice run a pass goes on to the next feature in turn, and a fail goes through diagnose, amend, plan, build, review, test-server restart with move-aside, and the re-run, each recorded in a practice round log (AC139, FR137, FR141 (1))."
+        },
+        {
+          "id": "M63zs-AC3",
+          "status": "PENDING",
+          "evidence": [],
+          "text": "The practice run stops at a planted FR137 stop (a diagnosis with no fix) and at a planted step that fails twice; each stop sends the alert with a plain-words reason, and the documented stop command ends a running loop cleanly with the round log kept (AC139, FR141 (3), (4), (5))."
+        },
+        {
+          "id": "M63zs-AC4",
+          "status": "PENDING",
+          "evidence": [],
+          "text": "One real alert sent by the driver's alert sender is recorded as reaching the owner's phone (the send's result filed; the owner's receipt is not asked for mid-build), and the routine (.harness/e2e/routine.md) describes the driver-run loop with every judgement step's session given only its own inputs (AC139, FR141 (4), FR137 as amended)."
+        },
+        {
+          "id": "M63zs-AC5",
+          "status": "PENDING",
+          "evidence": [],
+          "text": "Checks show the driver's sessions are started without push rights and refuse main (no push in any step's command or instructions; a step on main is refused), and the practice run sent nothing to 127.0.0.1:7789; server typecheck and the milestone's focused tests pass with counts recorded (AC139, FR141 (2))."
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [
+        "IMPLEMENTATION_PLUS_LIVE_PROOF"
+      ],
+      "ordering_decision": "M63zq (Run 3 failed) -> owner 2026-11-07 wants a fully automated loop (FR141) -> M63zs (build driver, practice run) -> M63zt (start driver) -> M63zr (FR140, built by the driver) -> Run 4 and later rounds by the driver -> M64.",
+      "plan": null,
+      "planning_notes": [
+        "Planned 2026-11-07, split from AC139 on IMPLEMENTATION_PLUS_LIVE_PROOF (M63zs build + practice, M63zt live start). 5 criteria; shape OK (practice run through the driver's own command)."
+      ]
+    },
+    "M63zt": {
+      "id": "M63zt",
+      "title": "The driver is started for real on the Mac, and its first job, building the waiting slash fix (M63zr), is under way with no one at the keyboard",
+      "outcome": "AC139 (live start part; FR141 (7)). Proof only. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF - proof only, not split. Starts only after M63zs is DONE. A read-only pre-check (no runner running; test server status; real server pid and start time, GET only), then the driver started once with the documented command, with no owner OK asked (FR137 as amended, FR141). Its first job is M63zr (FR140) through harness implement and review, then the routine's move-aside of Run 3's leftovers, the test-server restart and Run 4 (Round 3) of test feature (a). This milestone is DONE once the driver is running and its first step has started and been recorded; the loop's own rounds after that are the driver's work and its round log, not this milestone's.",
+      "architecture": "C9",
+      "requirements": [],
+      "traces": "AC139, FR141, FR137, FR134",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zt-AC1",
+          "status": "PENDING",
+          "evidence": [],
+          "text": "A read-only pre-check records no runner running, the test server's status, and the real server's pid and start time (GET only) before the start (AC139, FR134)."
+        },
+        {
+          "id": "M63zt-AC2",
+          "status": "PENDING",
+          "evidence": [],
+          "text": "The driver is started once with the documented command, with no owner OK asked; its log shows it running in the background and its first step (M63zr's implementation) started (AC139, FR141 (7))."
+        },
+        {
+          "id": "M63zt-AC3",
+          "status": "PENDING",
+          "evidence": [],
+          "text": "The real server was not restarted (pid and start time unchanged at the check), nothing was pushed, and main is unchanged (AC139, FR141 (2))."
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [
+        "IMPLEMENTATION_PLUS_LIVE_PROOF"
+      ],
+      "ordering_decision": "M63zq (Run 3 failed) -> owner 2026-11-07 wants a fully automated loop (FR141) -> M63zs (build driver, practice run) -> M63zt (start driver) -> M63zr (FR140, built by the driver) -> Run 4 and later rounds by the driver -> M64.",
+      "plan": null,
+      "planning_notes": [
+        "Planned 2026-11-07 with M63zs. Proof only."
+      ]
+    },
     "M63zr": {
       "id": "M63zr",
       "title": "A TypeScript step expression that copies a slash from the feature line is caught by the early step-matching check, which tells the model a slash means \"or\" and how to write it instead",
@@ -49017,10 +49124,11 @@
       "validation": [],
       "follow_ups": [],
       "complexity_signals": [],
-      "ordering_decision": "M63zq (Run 3 failed, literal slash in step expressions) -> M63zr (build FR140) -> Run 4 re-run of feature (a) as its own proof-only milestone -> M64 waits for the loop's end condition.",
+      "ordering_decision": "M63zq (Run 3 failed) -> owner 2026-11-07 wants a fully automated loop (FR141) -> M63zs (build driver, practice run) -> M63zt (start driver) -> M63zr (FR140, built by the driver) -> Run 4 and later rounds by the driver -> M64.",
       "plan": null,
       "planning_notes": [
-        "Planned 2026-11-07 under FR137's standing OK from Run 3's diagnosis (FR140, AC138). 4 criteria; shape OK; signals none; not split. Owner 2026-11-07: \"No ask me questions this is not a closed loop I wanted\"."
+        "Planned 2026-11-07 under FR137's standing OK from Run 3's diagnosis (FR140, AC138). 4 criteria; shape OK; signals none; not split. Owner 2026-11-07: \"No ask me questions this is not a closed loop I wanted\".",
+        "2026-11-07: waits for FR141's driver (M63zs, M63zt); built by the driver as its first job."
       ]
     },
     "M64": {

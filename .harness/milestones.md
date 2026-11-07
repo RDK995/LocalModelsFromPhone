@@ -2828,6 +2828,56 @@ Cycle 1: PASS (tier Top, model opus, reason HIGHEST_TASK_TOP — T3 diagnosis ro
 - Planned 2026-11-06 as the second part of AC137's split (see M63zp). 4 criteria; shape OK (live round over HTTP on the test server). Proof only, one signal, not split further. Replaces M63zo's live re-run (M63zo settled DEFERRED; its AC2 is carried here as M63zq-AC2, re-worded for Round 2 by AC137).
 - Round numbering: Round 1 was M63zn's fix (Run 2 its re-run); M63zp's setup-only fix counts as a round (FR137 as amended), so Run 3 is Round 2. The loop stops for the owner after 5 rounds without the end condition.
 
+## M63zs — One command starts a background driver on the Mac that runs the fix loop's steps itself, each judgement step in a fresh Claude session, stops at every agreed stop or a step failing twice, alerts the owner's phone, and is proven by a practice run with fake steps
+
+Status: TODO
+
+### Outcome
+
+FR141 (AC139 build and practice part). Owner 2026-11-07: a completely automated loop of test, fix, test, fix ("Background on the Mac (Recommended)", "Phone notification (Recommended)", "Automate first (Recommended)", write-up "Yes, save it and build (Recommended)"). Split from AC139 at planning on IMPLEMENTATION_PLUS_LIVE_PROOF: this part builds and proves the driver with fake steps; M63zt starts it for real. Signals for this part: none beyond that (one subsystem, the Mac ops / e2e tooling C9: a driver program under server/scripts/, its stop command, the alert sender, .harness/e2e/routine.md rewritten for the driver; about 3-4 production files; 3-5 worker tasks). The driver runs FR137's steps in order with no one at the keyboard: run a feature through the runner and wait for it; on a fail, a fresh diagnosing session; then a session that writes the amendment and plans the fix milestone (no requirements round, standing OK quoted); harness implement and review of that milestone; test-server stop, move-aside, start; the re-run. Each judgement step is a fresh headless Claude session (claude CLI 2.1.319 at ~/.local/bin/claude) allowed to edit, run commands and commit in this repository without prompts; it never pushes, never commits on or merges into main, never restarts the real server (com.harness.server, 127.0.0.1:7789) and sends it GET only. Steps with no judgement (runner launch and wait, test-server control) may be done by the driver itself. The driver survives the starting terminal closing and keeps the Mac awake (caffeinate). It stops at every FR137 stop and when one step fails to finish twice in a row (crash, no result or its time limit); at any stop or FR138's end condition it sends a short plain-words alert to the owner's phone; other notes go to the round log only. One command stops it cleanly, keeping commits and the round log. How the alert reaches the phone is settled from what works at task planning (first choice: Claude's own phone notification); if no channel can send from the background, the milestone is BLOCKED and the owner told. The project's hook forbids shell while/until polling: the driver is a program, not a shell loop. Built red, green, refactor; focused tests and server typecheck only (owner 2026-10-18).
+
+Owns: FR141. Traces to: FR141, AC139, FR137, FR134, FR136, FR138.
+
+### Architecture
+
+C9
+
+### Acceptance Criteria
+
+- [ ] **M63zs-AC1**: One documented command starts the driver in the background; a practice run with fake steps (no real model, no live run, no real server) shows it keeps running after the starting terminal's shell exits, keeps the Mac awake while running, and runs the steps in FR137's order with each judgement step as its own fresh process (AC139, FR141 (1), (2)).
+- [ ] **M63zs-AC2**: In the practice run a pass goes on to the next feature in turn, and a fail goes through diagnose, amend, plan, build, review, test-server restart with move-aside, and the re-run, each recorded in a practice round log (AC139, FR137, FR141 (1)).
+- [ ] **M63zs-AC3**: The practice run stops at a planted FR137 stop (a diagnosis with no fix) and at a planted step that fails twice; each stop sends the alert with a plain-words reason, and the documented stop command ends a running loop cleanly with the round log kept (AC139, FR141 (3), (4), (5)).
+- [ ] **M63zs-AC4**: One real alert sent by the driver's alert sender is recorded as reaching the owner's phone (the send's result filed; the owner's receipt is not asked for mid-build), and the routine (.harness/e2e/routine.md) describes the driver-run loop with every judgement step's session given only its own inputs (AC139, FR141 (4), FR137 as amended).
+- [ ] **M63zs-AC5**: Checks show the driver's sessions are started without push rights and refuse main (no push in any step's command or instructions; a step on main is refused), and the practice run sent nothing to 127.0.0.1:7789; server typecheck and the milestone's focused tests pass with counts recorded (AC139, FR141 (2)).
+
+### Follow-ups
+
+- Planned 2026-11-07 from FR141/AC139 (owner-agreed). Ordered before M63zr: the ids are out of order because existing milestones are never renumbered; the order is M63zs, M63zt, then M63zr (built by the driver), then Run 4 and later rounds by the driver, then M64.
+
+## M63zt — The driver is started for real on the Mac, and its first job, building the waiting slash fix (M63zr), is under way with no one at the keyboard
+
+Status: TODO
+
+### Outcome
+
+AC139 (live start part; FR141 (7)). Proof only. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF - proof only, not split. Starts only after M63zs is DONE. A read-only pre-check (no runner running; test server status; real server pid and start time, GET only), then the driver started once with the documented command, with no owner OK asked (FR137 as amended, FR141). Its first job is M63zr (FR140) through harness implement and review, then the routine's move-aside of Run 3's leftovers, the test-server restart and Run 4 (Round 3) of test feature (a). This milestone is DONE once the driver is running and its first step has started and been recorded; the loop's own rounds after that are the driver's work and its round log, not this milestone's.
+
+Owns: none (traces only). Traces to: AC139, FR141, FR137, FR134.
+
+### Architecture
+
+C9
+
+### Acceptance Criteria
+
+- [ ] **M63zt-AC1**: A read-only pre-check records no runner running, the test server's status, and the real server's pid and start time (GET only) before the start (AC139, FR134).
+- [ ] **M63zt-AC2**: The driver is started once with the documented command, with no owner OK asked; its log shows it running in the background and its first step (M63zr's implementation) started (AC139, FR141 (7)).
+- [ ] **M63zt-AC3**: The real server was not restarted (pid and start time unchanged at the check), nothing was pushed, and main is unchanged (AC139, FR141 (2)).
+
+### Follow-ups
+
+- Planned 2026-11-07 with M63zs. After this, the driver carries the loop; M64 still waits for FR138's end condition and the owner's OK.
+
 ## M63zr — A TypeScript step expression that copies a slash from the feature line is caught by the early step-matching check, which tells the model a slash means "or" and how to write it instead
 
 Status: TODO
@@ -2852,8 +2902,8 @@ C16
 ### Follow-ups
 
 - Planned 2026-11-07 from Run 3's diagnosis under FR137's standing OK (requirements FR140/AC138). 4 criteria; shape OK (AC3 through the job's step-definition loop). One outcome, not split.
-- Next after DONE (routine (5)): no runner running; test server stopped; move-aside --project e2e-front-end-screen (Run 3's leftovers: feature 79478229, job f80c1dc1); test server started on HEAD; re-run feature (a) live as Run 4 (Round 3), planned as its own proof-only milestone as M63zq was.
-- Owner 2026-11-07, verbatim: "No ask me questions this is not a closed loop I wanted" - the owner had to start this planning step by hand. The loop session must go from a diagnosis straight through amendment, planning, build, review and re-run without handing a step back to the owner.
+- Built by the FR141 driver (M63zs, started in M63zt), not by a hand-run session. Next after DONE (routine (5)): no runner running; test server stopped; move-aside --project e2e-front-end-screen (Run 3's leftovers: feature 79478229, job f80c1dc1); test server started on HEAD; re-run feature (a) live as Run 4 (Round 3), planned as its own proof-only milestone as M63zq was.
+- Owner 2026-11-07: the loop must be fully automatic (FR141); this milestone waits for the driver (M63zs, M63zt) and is its first job.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

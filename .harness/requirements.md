@@ -1604,6 +1604,9 @@ FR134–FR138.)
   stopped, so the re-run can create its project again (owner, 2026-11-06: "Yes, do this fix
   (Recommended)", after Run 2 was refused with 409 "A project named \"e2e-front-end-screen\"
   already exists"; diagnosis `.harness/evidence/e2e/2026-11-06T19-20-38-600Z-2soc4u/diagnosis.md`).
+  Amended 2026-11-07 (FR141): the loop is run by FR141's driver, not by a session the owner
+  drives. The driver starts every step itself, and no step waits for the owner to type a command.
+  "Tells the owner afterwards" means the round log, plus FR141's phone alert at a stop or the end.
 - [FR138] **Test features and the end condition** (added 2026-11-06, owner chose "Two or three
   different features" and "Auto passes, then 1 phone run (Recommended)"). There are three test
   features, each with its language, fixed request and fixed answers written in one file the
@@ -1662,6 +1665,36 @@ FR134–FR138.)
   such as "src/main.tsx", write {string} and take it as a string parameter, or write the slash as
   \/." (3) Unchanged: Python step definitions; expressions holding `\`, `(` or `)` (still left to
   the red gate); the red gate and its message; the 4 attempts and FR131's send-back.
+- [FR141] **The loop drives itself** (added 2026-11-07; owner, after being handed a prompt to
+  start FR137 step 4 by hand: "No ask me questions this is not a closed loop I wanted", then: "No,
+  I asked for a close loop to improve the tool, this is a loop with me involved that just doesn't
+  ask me questions at requirements roast I'm here doing the commands so you might as well ask me
+  the questions if this isn't going to be a completely automated loop of test fix test fix".
+  Choices: "Background on the Mac (Recommended)" (rejected: keep this window open); "Phone
+  notification (Recommended)" (rejected: just leave a message here); "Automate first
+  (Recommended)" (rejected: fix by hand now, automate after); write-up agreed "Yes, save it and
+  build (Recommended)". Amends FR137.) (1) One command on the Mac starts the loop. A driver
+  program then runs FR137's steps one after another with no one at the keyboard: run a test
+  feature, diagnose a fail, write the fix as an amendment, plan it, build it, review it, restart
+  the test server, run the next test. It keeps running with the owner's terminal window closed,
+  and keeps the Mac awake while it runs. (2) Each step that needs judgement runs in its own fresh
+  Claude session started by the driver, following the routine. That session may edit files, run
+  commands and commit in this repository without asking. It never pushes, never merges into or
+  commits on main, never restarts the owner's real server and sends it read-only requests only
+  (FR134, FR136). (3) The driver stops at every stop FR137 lists, and also when one step fails to
+  finish twice in a row (crash, no result or its time limit), so it never retries forever. (4)
+  When it stops for any reason, or meets FR138's end condition, a short plain-words alert goes to
+  the owner's phone: what happened, and what the owner is asked to decide, if anything. All other
+  notes, including FR137's tell-the-owner-afterwards notes, go only to the round log. The final
+  phone run and any restart of the real server still need the owner's OK, asked after the alert.
+  (5) One command stops the loop at any time. The current step ends cleanly, and committed work
+  and the round log are kept. (6) Each round uses several Claude sessions. FR137's 5-round limit
+  is the cost cap. (7) It is built before any further loop round. Its first real job is FR140's
+  waiting fix and the re-run of test feature (a). Made by Claude while writing (not shown to the
+  owner): how the alert reaches the phone, settled at planning; if no alert can be sent from the
+  background, the build stops and the owner is told; the driver's name, where it lives, and each
+  step's time limit, settled at planning; a step with no judgement (starting a runner and waiting
+  for it, restarting the test server) may be run by the driver itself.
 
 ## Acceptance Criteria
 
@@ -2728,6 +2761,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
     change. Server typecheck and the focused tests pass with counts recorded. Then the test
     server is restarted on the new code and the loop re-runs test feature (a) (FR137 step 5), its
     round logged.
+139. **AC139** — The loop drives itself (FR141): a practice run of the driver with fake steps (no
+    real model, no live run, no real server) shows: one command starts it in the background and
+    it keeps running with the starting terminal closed; it runs the steps in FR137's order, each
+    judgement step as its own fresh session; a pass goes on to the next feature and a fail goes
+    through diagnose, amend, plan, build, review, restart and re-run; it stops at a planted stop
+    (for example a diagnosis with no fix) and at a step that fails twice, and each stop sends the
+    alert; the stop command ends it cleanly with the round log kept. One real alert is shown to
+    reach the owner's phone. Nothing is pushed, main is untouched, and the real server gets GET
+    requests only. Then the driver is started for real, and its first job is FR140's fix (M63zr)
+    and the re-run of test feature (a), its rounds logged.
 
 ## Constraints
 
@@ -3068,6 +3111,10 @@ All proven against the live Mac Studio and Ollama, not mocks.
 - A step expression holds a slash meant as "or" whose literal reading also happens to fit the
   feature line exactly: the check reports it unmatched although Cucumber would not match it
   either, so the report is still right (FR140).
+- A driver step crashes or runs past its time limit: tried once more, then the loop stops and
+  the owner's phone gets the alert (FR141).
+- The Mac restarts or loses power mid-loop: the loop is stopped. Committed work and the round log
+  are kept; it does not restart by itself (made by Claude while writing).
 
 ## Decisions / Clarifications
 
@@ -4090,10 +4137,28 @@ All proven against the live Mac Studio and Ollama, not mocks.
   requirements round and no question to the owner. The owner was told afterwards in the Run 3
   note in the round log. The diagnosis's recommended fix was taken (rejected: its prompt-only
   alternative, less certain because the model had already ignored Cucumber's {string} hints 3
-  times). On 2026-11-07 the owner, asked nothing, said "No ask me questions this is not a closed
-  loop I wanted": the loop must not hand this step back to the owner. Made by Claude while writing
+  times). On 2026-11-07, after being handed a prompt to start this step by hand, the owner said
+  the loop they wanted was fully automatic (see FR141, next entry); this fix waits for FR141's
+  driver and is its first job. Made by Claude while writing
   (not shown to the owner): slash only (not `( )`), and only when the literal reading fits a new
   line exactly; the hint sentence only when a line is reported for this reason; Python unchanged.
+- **2026-11-07 — The loop drives itself (FR141, AC139, FR137 amended).** The owner had been
+  handed a "/harness:roast-requirements" prompt to start FR137 step 4 for Run 3's fix. Owner,
+  verbatim: "No ask me questions this is not a closed loop I wanted", then "No, I asked for a
+  close loop to improve the tool, this is a loop with me involved that just doesn't ask me
+  questions at requirements roast I'm here doing the commands so you might as well ask me the
+  questions if this isn't going to be a completely automated loop of test fix test fix". Asked
+  in plain words: how it runs, "Background on the Mac (Recommended)" (rejected: keep this window
+  open); how the owner is told, "Phone notification (Recommended)" (rejected: just leave a
+  message here); the waiting fix, "Automate first (Recommended)" (rejected: fix by hand now,
+  automate after). Shown the full write-up (one command to start; a fresh Claude per step with
+  permission to edit, run and commit, never push, never main, real server read-only; FR137's
+  stops plus a step failing twice; a phone alert only at a stop or the end, everything else in
+  the log; one command to stop; cost capped by the 5 rounds; built first, proven with fake steps,
+  then its first job is the slash fix and the fourth test) and agreed: "Yes, save it and build
+  (Recommended)". Made by Claude while writing (not shown to the owner): the alert channel and
+  driver details settled at planning; no automatic restart after the Mac restarts; steps with no
+  judgement may be run by the driver itself.
 
 ## Open Questions
 
