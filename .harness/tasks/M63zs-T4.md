@@ -4,6 +4,8 @@ Routing: tier Mid, model sonnet, reason_code NOT_EASILY_VERIFIED, detail: proces
 
 Depends on (already committed on this branch): server/scripts/e2e-driver-core.ts (T2: runLoop, DriverSteps, RoundLogSink), server/scripts/e2e-driver-sessions.ts (T3: sessionCommand, expectedOutputs, refuseMain, SESSION_TIME_LIMITS_MS), server/scripts/e2e-alert.ts (T1: sendAlert). Read them; do not change their exported behaviour.
 
+Note (2026-11-07): server/scripts/e2e-alert.ts is being switched from Messages to ntfy by task T1c in parallel with this task. `sendAlert(text, opts)` keeps its signature and `opts.toFile` file transport; call only those. Do not edit e2e-alert.ts or its test, and never make a real alert send — tests and any manual run use `--alert-to-file`.
+
 Goal:
 `server/scripts/e2e-driver.ts`: the one command that starts the loop driver in the background, stops it, and reports its status, wiring the core loop to real step implementations: the runner and test-server control done by the driver itself, judgement steps as fresh `claude` processes from T3, the round log through the existing helper, and the alert through T1.
 

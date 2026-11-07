@@ -3,13 +3,16 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildOsascriptArgs, MAX_ALERT_CHARS, readAlertAddress, sendAlert } from "./e2e-alert";
+import { MAX_ALERT_CHARS, readNtfyConfig, sendAlert } from "./e2e-alert";
 
-/** M63zs-T1 / FR141 (4): the phone alert sender. No test sends a real message and none reads the owner's real config. */
+/** M63zs-T1c / FR141 (4): the phone alert sender. No test sends a real message and none reads the owner's real config. */
 
 const base = mkdtempSync(join(tmpdir(), "e2e-alert-"));
 afterAll(() => rmSync(base, { recursive: true, force: true }));
-const FAKE = "+15550001111";
+const TOPIC = "test-topic-123";
+const SERVER = "https://ntfy.example.test";
+const good = () => config(JSON.stringify({ ntfy_server: SERVER, ntfy_topic: TOPIC }));
+const MASK = "<owner's ntfy topic>";
 
 function config(content: string): string {
   const p = join(base, `cfg-${Math.random().toString(36).slice(2)}.json`);
@@ -17,15 +20,26 @@ function config(content: string): string {
   return p;
 }
 
-describe("readAlertAddress", () => {
-  it("reads the to field", () => {
-    expect(readAlertAddress(config(JSON.stringify({ to: FAKE })))).toEqual({ ok: true, address: FAKE });
+describe("readNtfyConfig", () => {
+  it("reads server and topic", () => {
+    expect(readNtfyConfig(good())).toEqual({ ok: true, server: SERVER, topic: TOPIC });
   });
-  it("fails plainly for a missing file, bad JSON and an empty or absent to", () => {
-    for (const p of [join(base, "nope.json"), config("{not json"), config('{"to":"  "}'), config("{}")]) {
-      const r = readAlertAddress(p);
+  it("fails plainly, without the topic in the reason, for each bad case", () => {
+    const bad = [
+      join(base, "nope.json"),
+      config("{not json"),
+      config("{}"),
+      config(JSON.stringify({ ntfy_server: "http://ntfy.example.test", ntfy_topic: TOPIC })),
+      config(JSON.stringify({ ntfy_server: 5, ntfy_topic: TOPIC })),
+      config(JSON.stringify({ ntfy_server: SERVER, ntfy_topic: "" })),
+      config(JSON.stringify({ ntfy_server: SERVER, ntfy_topic: "has space" })),
+      config(JSON.stringify({ ntfy_server: SERVER, ntfy_topic: "a/b" })),
+      config(JSON.stringify({ ntfy_server: SERVER, ntfy_topic: "x".repeat(65) })),
+    ];
+    for (const p of bad) {
+      const r = readNtfyConfig(p);
       expect(r.ok).toBe(false);
-      if (!r.ok) expect(r.reason).toContain("no alert address configured");
+      if (!r.ok) expect(r.reason).not.toContain(TOPIC);
     }
   });
 });
@@ -59,23 +73,62 @@ describe("sendAlert", () => {
     expect(b.ok).toBe(false);
     expect(b.detail).toContain("kaput");
   });
-  it("real transport with no address configured is ok:false and never throws", async () => {
-    const r = await sendAlert("hi", { configPath: join(base, "missing.json") });
-    expect(r.ok).toBe(false);
-    expect(r.detail).toContain("no alert address configured");
+  it("ntfy: POSTs the text to <server>/<topic> with a Title header", async () => {
+    const calls: { url: string; init: RequestInit }[] = [];
+    const fetchImpl = async (url: string, init: RequestInit) => (calls.push({ url, init }), new Response('{"id":"abc"}', { status: 200 }));
+    const r = await sendAlert("hello phone", { configPath: good(), fetchImpl });
+    expect(r.ok).toBe(true);
+    expect(r.channel).toBe("ntfy");
+    expect(r.detail).toBe("HTTP 200, id abc");
+    expect(calls.length).toBe(1);
+    expect(calls[0].url).toBe(`${SERVER}/${TOPIC}`);
+    expect(calls[0].init.method).toBe("POST");
+    expect(calls[0].init.body).toBe("hello phone");
+    expect((calls[0].init.headers as Record<string, string>).Title).toBe("Test loop");
   });
-});
-
-describe("buildOsascriptArgs", () => {
-  it("passes text and address as argv, never inside the script text", () => {
-    const text = 'say "hi" \\ back\nnew line';
-    const args = buildOsascriptArgs(text, FAKE);
-    expect(args.slice(-2)).toEqual([text, FAKE]);
-    const script = args.filter((a, i) => a === "-e" || args[i - 1] === "-e").join("\n");
-    expect(script).not.toContain(FAKE);
-    expect(script).not.toContain("back");
-    expect(script).toContain("on run argv");
-    expect(script).toContain("with timeout of 25 seconds");
+  it("ntfy: a trailing slash on the server is handled", async () => {
+    const urls: string[] = [];
+    const fetchImpl = async (url: string) => (urls.push(url), new Response("{}", { status: 200 }));
+    const cfg = config(JSON.stringify({ ntfy_server: `${SERVER}//`, ntfy_topic: TOPIC }));
+    const r = await sendAlert("hi", { configPath: cfg, fetchImpl });
+    expect(r.ok).toBe(true);
+    expect(urls).toEqual([`${SERVER}/${TOPIC}`]);
+  });
+  it("ntfy: a 500 reply is ok:false", async () => {
+    const r = await sendAlert("hi", { configPath: good(), fetchImpl: async () => new Response("oops", { status: 500 }) });
+    expect(r.ok).toBe(false);
+    expect(r.detail).toContain("500");
+    expect(r.detail).not.toContain(TOPIC);
+  });
+  it("ntfy: a thrown fetch error that contains the URL is masked and never throws", async () => {
+    const fetchImpl = async (url: string): Promise<Response> => {
+      throw new Error(`connect failed for ${url} (again: ${TOPIC})`);
+    };
+    const r = await sendAlert("hi", { configPath: good(), fetchImpl });
+    expect(r.ok).toBe(false);
+    expect(r.detail).not.toContain(TOPIC);
+    expect(r.detail).toContain(MASK);
+  });
+  it("ntfy: each bad config is ok:false and fetch is never called", async () => {
+    let called = 0;
+    const fetchImpl = async () => (called++, new Response("{}", { status: 200 }));
+    for (const p of [join(base, "missing.json"), config("{bad"), config(JSON.stringify({ ntfy_server: "http://x.test", ntfy_topic: TOPIC })), config(JSON.stringify({ ntfy_server: SERVER, ntfy_topic: "" }))]) {
+      const r = await sendAlert("hi", { configPath: p, fetchImpl });
+      expect(r.ok).toBe(false);
+      expect(r.detail).not.toContain(TOPIC);
+    }
+    expect(called).toBe(0);
+  });
+  it("ntfy: empty text is refused before any fetch", async () => {
+    let called = 0;
+    const r = await sendAlert("  ", { configPath: good(), fetchImpl: async () => (called++, new Response("{}")) });
+    expect(r.ok).toBe(false);
+    expect(called).toBe(0);
+  });
+  it("ntfy: long text is trimmed to 400 before it is posted", async () => {
+    let body = "";
+    await sendAlert("y".repeat(900), { configPath: good(), fetchImpl: async (_u: string, i: RequestInit) => ((body = String(i.body)), new Response("{}")) });
+    expect(body.length).toBe(MAX_ALERT_CHARS);
   });
 });
 
@@ -90,7 +143,7 @@ describe("CLI", () => {
   it("exits 1 with a plain line when not sent", () => {
     const r = run("send", "--text", "cli hello", "--config", join(base, "missing.json"));
     expect(r.status).toBe(1);
-    expect(r.stdout.trim()).toBe("alert: not sent: no alert address configured (alert.json missing or has no \"to\")");
+    expect(r.stdout.trim()).toMatch(/^alert: not sent: /);
   });
   it("exits 1 for empty text", () => {
     expect(run("send", "--text", "", "--to-file", join(base, "z.log")).status).toBe(1);

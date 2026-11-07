@@ -1,27 +1,29 @@
 /**
  * Phone alert sender (FR141 (4), AC139): puts one short plain-words message on the owner's phone from a background process.
- * Channel (settled by probe, see .harness/e2e/driver-alert.md): the macOS Messages app via osascript. It uses an enabled,
- * connected iMessage account if there is one, else the enabled, connected SMS account (relayed through the paired iPhone).
- * `send` returning without error means Messages accepted the message; it is not proof of receipt.
+ * Channel: ntfy (https://ntfy.sh, a public server) - an HTTP POST of the text to <ntfy_server>/<ntfy_topic>; the ntfy phone app
+ * on the owner's iPhone is subscribed to that topic. (The earlier Messages/osascript route is gone: Messages on this Mac cannot
+ * sign in. History: git and .harness/e2e/driver-alert.md.)
  *
- * The owner's alert address (phone number or Apple ID email) is NEVER stored in the repository. It is read at send time from
- * ~/.config/harness-e2e/alert.json, shaped {"to": "..."}; keep that file mode 600 and outside the repo. It is passed to
- * osascript as an argument (not put in the script text) and never appears in results, printed lines or errors.
- * No token or third-party account is used.
+ * Config is read at send time from ~/.config/harness-e2e/alert.json (mode 600, outside the repo), shaped
+ * {"ntfy_server": "https://ntfy.sh", "ntfy_topic": "<secret>"}. The topic is a SECRET: on a public server anyone who knows it can
+ * read and post to it. It is never stored in the repository and never appears in results, printed lines or errors (it is replaced
+ * by a placeholder before any failure detail is returned).
+ * An HTTP 200 only means the server accepted the message; it is not proof that the phone received it.
  *
  * Usage (from server/):
  *   bun run scripts/e2e-alert.ts send --text '<text>' [--to-file <path>] [--config <path>]
- * Prints `alert: sent via <channel>` (exit 0) or `alert: not sent: <reason>` (exit 1). --to-file appends `<ISO time>\t<text>`
- * to a file instead (practice runs); --config overrides the alert.json path.
+ * Prints `alert: sent via ntfy (HTTP <status>, id <id>)` (exit 0) or `alert: not sent: <reason>` (exit 1). --to-file appends
+ * `<ISO time>\t<text>` to a file instead (practice runs); --config overrides the alert.json path.
  */
-import { spawn } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
 export const MAX_ALERT_CHARS = 400;
 export const DEFAULT_CONFIG_PATH = join(homedir(), ".config", "harness-e2e", "alert.json");
-const NO_ADDRESS = 'no alert address configured (alert.json missing or has no "to")';
+const TOPIC_RE = /^[A-Za-z0-9_-]{1,64}$/;
+const TOPIC_MASK = "<owner's ntfy topic>";
+const NOT_CONFIGURED = "no usable ntfy settings in alert.json (need an https ntfy_server and a valid ntfy_topic)";
 
 export interface AlertResult {
   ok: boolean;
@@ -29,74 +31,53 @@ export interface AlertResult {
   detail: string;
 }
 
+export type FetchFn = (url: string, init: RequestInit) => Promise<Response>;
+
 export interface AlertOptions {
   /** Replaces the real transport (tests, dry runs). */
   transport?: (text: string) => Promise<AlertResult>;
+  /** Replaces the HTTP call of the real transport (tests never touch the network). */
+  fetchImpl?: FetchFn;
   /** Append `<ISO time>\t<text>` to this file instead of sending. */
   toFile?: string;
   /** Path of alert.json; defaults to ~/.config/harness-e2e/alert.json. */
   configPath?: string;
 }
 
-export function readAlertAddress(configPath: string = DEFAULT_CONFIG_PATH): { ok: true; address: string } | { ok: false; reason: string } {
+export function readNtfyConfig(configPath: string = DEFAULT_CONFIG_PATH): { ok: true; server: string; topic: string } | { ok: false; reason: string } {
   try {
-    const to = (JSON.parse(readFileSync(configPath, "utf8")) as { to?: unknown })?.to;
-    if (typeof to === "string" && to.trim() !== "") return { ok: true, address: to.trim() };
+    const c = JSON.parse(readFileSync(configPath, "utf8")) as { ntfy_server?: unknown; ntfy_topic?: unknown } | null;
+    const server = c?.ntfy_server;
+    const topic = c?.ntfy_topic;
+    if (typeof server === "string" && server.startsWith("https://") && typeof topic === "string" && TOPIC_RE.test(topic)) {
+      return { ok: true, server, topic };
+    }
   } catch {
     // fall through: missing file or unreadable JSON
   }
-  return { ok: false, reason: NO_ADDRESS };
+  return { ok: false, reason: NOT_CONFIGURED };
 }
 
-const SCRIPT = [
-  "on run argv",
-  "set theText to item 1 of argv",
-  "set theAddr to item 2 of argv",
-  "with timeout of 25 seconds",
-  'tell application "Messages"',
-  "set chosen to missing value",
-  "repeat with kind in {iMessage, SMS}",
-  "repeat with a in accounts",
-  "try",
-  "if chosen is missing value and enabled of a and (connection status of a) is connected and (service type of a) is (contents of kind) then set chosen to a",
-  "end try",
-  "end repeat",
-  "end repeat",
-  'if chosen is missing value then error "no enabled, connected iMessage or SMS account in Messages"',
-  "send theText to participant theAddr of chosen",
-  "end tell",
-  "end timeout",
-  "end run",
-];
-
-/** osascript arguments: the script is fixed; text and address travel as argv, so no escaping is needed and the address stays out of the script. */
-export function buildOsascriptArgs(text: string, address: string): string[] {
-  return [...SCRIPT.flatMap((l) => ["-e", l]), text, address];
-}
-
-function runOsascript(args: string[]): Promise<{ code: number | null; err: string }> {
-  return new Promise((resolve) => {
+async function ntfyTransport(text: string, configPath?: string, fetchImpl: FetchFn = fetch): Promise<AlertResult> {
+  const channel = "ntfy";
+  const cfg = readNtfyConfig(configPath);
+  if (!cfg.ok) return { ok: false, channel, detail: cfg.reason };
+  const mask = (s: string) => s.split(cfg.topic).join(TOPIC_MASK);
+  try {
+    const url = `${cfg.server.replace(/\/+$/, "")}/${cfg.topic}`;
+    const res = await fetchImpl(url, { method: "POST", body: text, headers: { Title: "Test loop" }, signal: AbortSignal.timeout(20_000) });
+    if (!res.ok) return { ok: false, channel, detail: mask(`HTTP ${res.status}`) };
+    let id = "";
     try {
-      const p = spawn("osascript", args, { stdio: ["ignore", "ignore", "pipe"] });
-      let err = "";
-      p.stderr.on("data", (d) => (err += d));
-      p.on("error", (e) => resolve({ code: null, err: e.message }));
-      p.on("close", (code) => resolve({ code, err }));
-    } catch (e) {
-      resolve({ code: null, err: (e as Error).message });
+      const j = JSON.parse(await res.text()) as { id?: unknown };
+      if (typeof j?.id === "string") id = j.id;
+    } catch {
+      // a reply without JSON is still a success
     }
-  });
-}
-
-async function messagesTransport(text: string, configPath?: string): Promise<AlertResult> {
-  const channel = "messages";
-  const addr = readAlertAddress(configPath);
-  if (!addr.ok) return { ok: false, channel, detail: addr.reason };
-  const r = await runOsascript(buildOsascriptArgs(text, addr.address));
-  if (r.code === 0) return { ok: true, channel, detail: "accepted by Messages" };
-  // Keep the reason short and make sure the address cannot leak through it.
-  const reason = r.err.split(addr.address).join("<alert.json address>").trim().split("\n")[0].slice(0, 200);
-  return { ok: false, channel, detail: reason || `osascript exited ${r.code}` };
+    return { ok: true, channel, detail: id ? `HTTP ${res.status}, id ${mask(id)}` : `HTTP ${res.status}` };
+  } catch (e) {
+    return { ok: false, channel, detail: mask(((e as Error)?.message ?? String(e)).split("\n")[0]).slice(0, 200) };
+  }
 }
 
 export async function sendAlert(text: string, opts: AlertOptions = {}): Promise<AlertResult> {
@@ -107,7 +88,7 @@ export async function sendAlert(text: string, opts: AlertOptions = {}): Promise<
       appendFileSync(opts.toFile, `${new Date().toISOString()}\t${body}\n`);
       return { ok: true, channel: "file", detail: opts.toFile };
     }
-    return await (opts.transport ? opts.transport(body) : messagesTransport(body, opts.configPath));
+    return await (opts.transport ? opts.transport(body) : ntfyTransport(body, opts.configPath, opts.fetchImpl));
   } catch (e) {
     return { ok: false, channel: "unknown", detail: (e as Error).message };
   }
@@ -125,6 +106,6 @@ if (import.meta.main) {
     process.exit(1);
   }
   const r = await sendAlert(arg(argv, "--text") ?? "", { toFile: arg(argv, "--to-file"), configPath: arg(argv, "--config") });
-  console.log(r.ok ? `alert: sent via ${r.channel}` : `alert: not sent: ${r.detail}`);
+  console.log(r.ok ? `alert: sent via ${r.channel}${r.channel === "ntfy" ? ` (${r.detail})` : ""}` : `alert: not sent: ${r.detail}`);
   process.exit(r.ok ? 0 : 1);
 }
