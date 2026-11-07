@@ -193,6 +193,39 @@ describe("judgement steps", () => {
     expect(r.diagnosisPath).toBe(".harness/evidence/e2e/run-a/diagnosis.md");
   });
 
+  it("diagnose returns the trimmed phone_update as update", async () => {
+    const f = runFolder("run-a");
+    const bin = fakeClaude(`echo "# d" > ${f}/diagnosis.md; echo '{"fix_proposed":true,"real_server_busy":false,"phone_update":"  It stopped early.  "}' > ${f}/diagnosis.json`);
+    const r = await createSteps(config({ claudeBin: bin })).steps.diagnose("run-a");
+    expect(r).toMatchObject({ finished: true, update: "It stopped early." });
+  });
+
+  it("diagnose without a usable phone_update still finishes, with update undefined", async () => {
+    for (const pu of ["", "7", ""]) {
+      const f = runFolder("run-a");
+      const body = pu === "7" ? `"phone_update":7` : `"phone_update":"   "`;
+      const bin = fakeClaude(`echo "# d" > ${f}/diagnosis.md; echo '{"fix_proposed":true,"real_server_busy":false,${body}}' > ${f}/diagnosis.json`);
+      const r = await createSteps(config({ claudeBin: bin })).steps.diagnose("run-a");
+      expect(r.finished).toBe(true);
+      expect(r.update).toBeUndefined();
+    }
+    const f = runFolder("run-a");
+    const r = await createSteps(config({ claudeBin: fakeClaude(diagOk(f)) })).steps.diagnose("run-a");
+    expect(r.finished).toBe(true);
+    expect(r.update).toBeUndefined();
+  });
+
+  it("planFix returns the phone_update as update; without one it still finishes", async () => {
+    const f = runFolder("run-a");
+    const withUp = fakeClaude(`echo '{"milestone":"M99","phone_update":" A change will be made. "}' > ${f}/fix-plan.json`);
+    const r = await createSteps(config({ claudeBin: withUp })).steps.planFix("run-a", 1);
+    expect(r).toMatchObject({ finished: true, milestone: "M99", update: "A change will be made." });
+    const without = fakeClaude(`echo '{"milestone":"M99"}' > ${f}/fix-plan.json`);
+    const r2 = await createSteps(config({ claudeBin: without })).steps.planFix("run-a", 1);
+    expect(r2).toMatchObject({ finished: true, milestone: "M99" });
+    expect(r2.update).toBeUndefined();
+  });
+
   it("diagnose with a crashing session is not finished", async () => {
     runFolder("run-a");
     const { steps } = createSteps(config({ claudeBin: fakeClaude("exit 1") }));

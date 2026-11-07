@@ -2815,7 +2815,11 @@ C9
 
 ### Evidence
 
--
+Phase 1 (implementation), in progress; handed off after T2 (turn budget). Baseline 91dbb159 on m63zv-problem-fix-updates (tree clean apart from the owner's untracked reports/ and research_notes/, left alone). At phase open archived settled M63zs to .harness/archive/M63zs.md (milestones.md 3497 -> 3334 lines: 173-line section replaced by a 10-line stub; archive file 172 lines, trailing blank dropped).
+Design (settled at task planning): the diagnose session writes a plain `phone_update` in diagnosis.json and the plan-fix session one in fix-plan.json; the driver reads them into DiagnoseResult/PlanFixResult `update`; the core sends the problem update after the diagnosis is recorded (before the no-fix/busy/round-limit stops) and the fix update after the milestone is recorded (before build), with plain fallbacks; sent via the same alert channel (sendAlert) as stop alerts; each outcome noted on the run's round-log entry as `- Phone update (problem|fix): sent: <text>` / `not sent: <detail>`; a failed send or note never throws or stops the loop.
+- T1 — core updates + round-log note   Mid, attempt 3, PASS (.harness/evidence/M63zv-T1-verifier.log: 48 pass 0 fail, strict tsc clean). Commit 26dcf4a7.
+- T2 — driver wiring, prompts, fixture   Mid attempt 3 FAIL (practice test 3 fails: update lines counted as alerts; practice script outside allowed files, packet omission) -> Top attempt 4, PASS (.harness/evidence/M63zv-T2-verifier.log: 126 pass 0 fail, strict tsc clean incl. practice; practice test unchanged, 5 pass).
+- Remaining: T3 (Mid, NOT_EASILY_VERIFIED, .harness/tasks/M63zv-T3.md): practice-run checks for problem -> fix -> end and an update-not-sent scenario, practice evidence under .harness/evidence/M63zv/practice/, safety.md, server typecheck.
 
 ### Validation
 

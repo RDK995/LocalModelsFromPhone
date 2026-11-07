@@ -15,7 +15,7 @@ FR142 (4), (5); Edge Case "A problem or fix update fails to send: noted in the r
 Acceptance Criteria:
 - New tests in server/scripts/e2e-driver-sessions.test.ts: the diagnose prompt asks for phone_update in diagnosis.json; the plan-fix prompt asks for phone_update with a milestone; both say no questions.
 - New tests in server/scripts/e2e-driver.test.ts (using the file's existing fake-claude/test patterns): diagnose returns `update` from diagnosis.json's phone_update; without phone_update it still finishes with `update` undefined; planFix likewise for fix-plan.json.
-- The existing practice test file still passes unchanged.
+- The existing practice test file (server/scripts/e2e-driver-practice.test.ts) still passes with no change to the test file.
 - No existing test's assertions change.
 - Tests command passes with 0 failures; strict tsc passes.
 
@@ -26,6 +26,7 @@ Relevant Files:
 - server/scripts/e2e-driver-core.ts, server/scripts/e2e-round-log.ts, server/scripts/e2e-alert.ts (read only)
 
 Files Allowed To Change:
+- server/scripts/e2e-driver-practice.ts (only the alert-counting change described in Correction below)
 - server/scripts/e2e-driver.ts
 - server/scripts/e2e-driver.test.ts
 - server/scripts/e2e-driver-sessions.ts
@@ -47,3 +48,10 @@ Return:
 - Tests run
 - Test result
 - Unresolved issues
+
+Correction (orchestrator, after attempt 3): the packet originally omitted that the practice script (server/scripts/e2e-driver-practice.ts) counts every line in alerts.txt and expects exactly one alert per scenario ("full: 3 alert lines, expected 1"). FR142 (4)-(5) amend FR141 (4): the one-alert rule now means one STOP alert; information-only updates are additional. Make the practice script count stop alerts separately from update lines so its existing expected values (one stop alert per scenario, alertContains, step order, judgement counts) are unchanged and e2e-driver-practice.test.ts passes untouched. Choose a reliable way to tell an update line from a stop alert in the alert file (e.g. a marker the driver's update sender adds to the file-sink text only, such as a leading "Update: " word prefix on update texts for every channel, or the practice script matching the fixture's known phone_update texts and the core's fallback wording); state which you chose. Do not add the new T3 practice checks (problem->fix->end order, update-not-sent scenario); T3 does those. Keep ScenarioResult.alerts meaning the stop alerts, and if useful add a separate `updates: string[]` field.
+
+Previous Attempt(s):
+- Attempt 3 (Mid, sonnet): implemented the session prompts, driver wiring and fixture changes as specified; this work is UNCOMMITTED in the working tree now (server/scripts/e2e-driver.ts, e2e-driver.test.ts, e2e-driver-sessions.ts, e2e-driver-sessions.test.ts, fixtures/e2e-driver-practice/claude). Sessions/driver tests passed (123 pass) and strict tsc passed, but e2e-driver-practice.test.ts failed 3 tests ("runs the four scenarios...", "sends exactly one alert in each scenario...", "started the driver in the background...") because update lines land in alerts.txt and the practice script expects exactly one alert line; the practice script was not in the allowed files. Start from the current working tree (re-read it; do not trust this description), keep what is correct, and finish with the Correction above. The plan-fix prompt keeps the old `{"milestone": "<id>"}` wording so an existing assertion holds; keep that.
+
+Escalated: tier (Mid -> Top). The failure was a packet omission, not a capability problem; the corrected packet is above.

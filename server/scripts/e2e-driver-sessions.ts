@@ -168,7 +168,7 @@ function diagnosePrompt(ctx: SessionContext): string {
     "   ## Why",
     "   ## Proposed fix",
     "   If the cause is the model's answer rather than the code, say so under Why; the proposed fix may then be a prompt or rule change. If you propose no fix, say so under Proposed fix.",
-    `2. ${rf}diagnosis.json containing {"fix_proposed": boolean, "real_server_busy": boolean}: fix_proposed is true only when diagnosis.md proposes a fix; real_server_busy is true when the report says the real server became busy and the failure is a stall in that run.`,
+    `2. ${rf}diagnosis.json containing {"fix_proposed": boolean, "real_server_busy": boolean, "phone_update": "<text>"}: phone_update is two to four plain sentences for the owner's phone on what went wrong and the likely cause, with no file names, identifiers, acronyms or questions (it asks nothing; no questions); fix_proposed is true only when diagnosis.md proposes a fix; real_server_busy is true when the report says the real server became busy and the failure is a stall in that run.`,
     "",
     "Do not edit any code or any other file. You may commit those two files (and only them) on the current branch; nothing else is committed.",
   ].join("\n");
@@ -199,7 +199,7 @@ function planFixPrompt(ctx: SessionContext): string {
     `   ${helper} --milestone <id> --agreement '${STANDING_OK}' --note '<note>'`,
     "   The note is for the owner, in plain words: what failed, the fix being made, that it is built as its own piece of work, and that the same test runs again once it is done. No file names, identifiers or acronyms in the note. It asks nothing.",
     "5. Commit your changes (requirements, milestones, state, round log) on the current branch.",
-    `6. Write ${rf}fix-plan.json as {"milestone": "<id>"} with the new milestone's id.`,
+    `6. Write ${rf}fix-plan.json as {"milestone": "<id>"} with the new milestone's id, plus a phone update: {"milestone": "<id>", "phone_update": "<two to four plain sentences: what will change and what it should solve>"}. The phone_update is for the owner's phone: two to four plain sentences, no file names, identifiers or acronyms, and no questions (it asks nothing).`,
   ].join("\n");
 }
 

@@ -47,7 +47,7 @@ import {
   type SessionContext,
   type SessionStep,
 } from "./e2e-driver-sessions";
-import { appendRun, appendStepNote, createRoundLog, endRoundLog, setLaterFields } from "./e2e-round-log";
+import { appendRun, appendStepNote, appendUpdateNote, createRoundLog, endRoundLog, setLaterFields } from "./e2e-round-log";
 import { newRunId } from "./e2e-runner";
 
 const SERVER_DIR = resolve(import.meta.dir, "..");
@@ -108,6 +108,11 @@ function killGroup(pid: number, graceMs: number): void {
   }, graceMs).unref();
 }
 
+/** The session's plain phone update, trimmed; undefined when missing or not a non-empty string (it never makes a step unfinished). */
+function updateOf(j: Record<string, unknown>): string | undefined {
+  return typeof j.phone_update === "string" && j.phone_update.trim() !== "" ? j.phone_update.trim() : undefined;
+}
+
 /** The round log as the core's sink. A failing write is logged, never thrown, except that the log's end is always tried. */
 export function makeRoundLogSink(
   path: string,
@@ -146,6 +151,9 @@ export function makeRoundLogSink(
         return;
       }
       await guard("step", () => appendStepNote(path, runId, step, attempt, outcome));
+    },
+    async note(runId, kind, outcome) {
+      await guard("note", () => appendUpdateNote(path, runId, kind, outcome));
     },
     async end(reason) {
       endRoundLog(path, reason, iso());
@@ -332,6 +340,7 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
       if (!j || typeof j.fix_proposed !== "boolean") return { finished: false, reason: "no result: diagnosis.json is not valid" };
       return {
         finished: true,
+        update: updateOf(j),
         fixProposed: j.fix_proposed,
         realServerBusy: j.real_server_busy === true,
         diagnosisPath: `${runFolder.replace(/\/$/, "")}/diagnosis.md`,
@@ -344,7 +353,7 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
       const why = await session("plan-fix", sessionContext("plan-fix", { runId, runFolder, round }));
       if (why) return { finished: false, reason: why.reason, hardStop: why.hardStop };
       const j = readJson(join(cfg.repoRoot, runFolder, "fix-plan.json"));
-      if (j && typeof j.milestone === "string" && j.milestone) return { finished: true, milestone: j.milestone };
+      if (j && typeof j.milestone === "string" && j.milestone) return { finished: true, milestone: j.milestone, update: updateOf(j) };
       if (j && j.milestone === null && typeof j.stop === "string" && j.stop.trim() !== "") {
         return { finished: true, stop: j.stop };
       }
@@ -547,6 +556,11 @@ async function run(argv: string[]): Promise<number> {
     const r = await sendAlert(text, alertTo ? { toFile: alertTo } : {});
     log(`alert ${r.ok ? "sent" : "not sent"} via ${r.channel}: ${r.detail}`);
   };
+  const sendUpdate = async (text: string) => {
+    const r = await sendAlert(text, alertTo ? { toFile: alertTo } : {});
+    log(`update ${r.ok ? "sent" : "not sent"} via ${r.channel}: ${r.detail}`);
+    return { ok: r.ok, detail: r.detail };
+  };
   let roundLogStarted = false;
   try {
     const caff = spawn("caffeinate", ["-i", "-s", "-w", String(process.pid)], { detached: true, stdio: "ignore" });
@@ -583,6 +597,7 @@ async function run(argv: string[]): Promise<number> {
       steps,
       roundLog: makeRoundLogSink(cfg.roundLogPath, log, (id) => `${runFolderFor(cfg, id)}/`),
       alert: sendOwner,
+      update: sendUpdate,
       features,
       round: values.has("--round") ? Number(values.get("--round")) : undefined,
       start,

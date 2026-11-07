@@ -73,11 +73,24 @@ if (step === "diagnose") {
     join(cwd, rf, "diagnosis.md"),
     `## Where it went wrong\nPractice failure.\n\n## Why\nPlanted by the practice scenario.\n\n## Proposed fix\n${fix ? "Practice fix." : "No fix is proposed."}\n`,
   );
-  write(join(cwd, rf, "diagnosis.json"), JSON.stringify({ fix_proposed: fix, real_server_busy: false }) + "\n");
+  write(
+    join(cwd, rf, "diagnosis.json"),
+    JSON.stringify({
+      fix_proposed: fix,
+      real_server_busy: false,
+      phone_update: "Practice: the test stopped at a step that did not finish. The likely cause is a planted practice failure.",
+    }) + "\n",
+  );
 } else if (step === "plan-fix") {
   const rf = /the diagnosis (\S+)diagnosis\.md/.exec(prompt)?.[1] ?? "";
   setStatus(milestone, "TODO");
-  write(join(cwd, rf, "fix-plan.json"), JSON.stringify({ milestone }) + "\n");
+  write(
+    join(cwd, rf, "fix-plan.json"),
+    JSON.stringify({
+      milestone,
+      phone_update: "Practice: a small change will be made so that step finishes. It should make the test pass when it runs again.",
+    }) + "\n",
+  );
 } else if (step === "build") {
   setStatus(milestone, "REVIEW");
 } else if (step === "review") {

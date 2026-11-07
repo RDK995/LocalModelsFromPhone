@@ -49957,7 +49957,8 @@
       ],
       "follow_ups": [
         "Planned 2026-11-07 from FR142/AC140. 4 criteria; shape OK (AC1-AC2 through the driver's practice run).",
-        "T1 verifier observation: deps.log calls inside the core's sendUpdate are not themselves guarded; a throwing log would escape runLoop (real log never throws). The (b) test's toContain(\"a\") is a weak extra check."
+        "T1 verifier observation: deps.log calls inside the core's sendUpdate are not themselves guarded; a throwing log would escape runLoop (real log never throws). The (b) test's toContain(\"a\") is a weak extra check.",
+        "T2: practice isUpdateLine tells updates from stop alerts by wording (fixture 'Practice: ' prefix and the core's two fallback sentences); rewording either needs isUpdateLine changed with it."
       ],
       "complexity_signals": [],
       "ordering_decision": "After M63zu; before M63zt's re-run.",
@@ -50000,8 +50001,38 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "wiring across driver, session prompts and practice fixture; settled by driver/session tests"
           },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "FAIL",
+              "detail": "work complete but e2e-driver-practice.test.ts failed 3 tests: update lines land in alerts.txt and the practice script expects one alert; practice script was outside Files Allowed To Change (packet omission)"
+            },
+            {
+              "n": 4,
+              "tier": "Top",
+              "model": "opus",
+              "escalated": true,
+              "result": "PASS",
+              "detail": "packet corrected: practice script counts stop alerts apart from update lines (isUpdateLine); attempt 3 work kept",
+              "evidence": ".harness/evidence/M63zv-T2-verifier.log (126 pass 0 fail; strict tsc incl. practice exit 0; practice test 5 pass unchanged)"
+            }
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M63zv-T3",
+          "title": "practice run proves problem/fix updates end to end incl. failing sender; safety and typecheck evidence",
+          "packet": ".harness/tasks/M63zv-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "NOT_EASILY_VERIFIED",
+            "detail": "practice run spawns the real driver process with fakes; the evidence must be read from its alerts and round log"
+          },
           "attempts": [],
-          "status": "IN_PROGRESS"
+          "status": "TODO"
         }
       ],
       "reviews": [],

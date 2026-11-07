@@ -46,3 +46,5 @@ Return:
 - Tests run
 - Test result
 - Unresolved issues
+
+Note from T2 (committed): e2e-driver-practice.ts now exports `isUpdateLine(line)` — an alerts.txt line is an update when its text starts with "Practice: " (both fixture phone_update texts) or matches the core's two fallback wordings exactly; `ScenarioResult.alerts` holds only stop alerts and `ScenarioResult.updates: string[]` holds update lines. Build on that; if a scenario makes updates fail to send, they will be absent from alerts.txt and must be proven from the round log's `not sent` notes. This task's practice run is also the only end-to-end proof of the driver's real sendUpdate path and makeRoundLogSink.note (T2 has no direct test of those), so make the round-log checks explicit.

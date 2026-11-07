@@ -89,7 +89,10 @@ export interface ScenarioResult {
   stepOrder: string[];
   judgementSteps: number;
   judgementPids: number;
+  /** The stop alerts (one per scenario). */
   alerts: string[];
+  /** The information-only problem/fix phone updates (FR142), which go to the same alerts file but are not stop alerts. */
+  updates: string[];
   outcomeKind: string;
   has7789: boolean;
   stopOutput?: string;
@@ -104,6 +107,20 @@ const alive = (pid: number): boolean => {
     return false;
   }
 };
+
+/**
+ * True when an alerts-file line is an information-only problem/fix update rather than a stop alert (FR142 (4)-(5)): its text is
+ * either one of the practice fixture's phone_update texts (they all start "Practice: ") or the driver core's fallback update wording.
+ * Stop alerts never start that way (the core's "A test failed" stop alerts go on with " on the" or ",", never ":").
+ */
+export function isUpdateLine(line: string): boolean {
+  const text = line.slice(line.indexOf("\t") + 1);
+  return (
+    text.startsWith("Practice: ") ||
+    /^A test failed: .* The cause is written up in the round log\.$/.test(text) ||
+    /^A fix for .* has been planned and is being built now\. The same test runs again once it is done\.$/.test(text)
+  );
+}
 
 const read = (file: string): string => (existsSync(file) ? readFileSync(file, "utf8") : "");
 
@@ -221,7 +238,9 @@ async function runScenario(outDir: string, s: Scenario): Promise<ScenarioResult>
   const commands = read(join(dir, "commands.log")).split("\n").filter(Boolean).map((l) => l.split("\t"));
   const judgementPids = new Set(commands.filter((c) => JUDGEMENT.includes(c[2])).map((c) => c[1])).size;
   const judgementSteps = stepOrder.filter((x) => JUDGEMENT.includes(x)).length;
-  const alerts = read(join(dir, "alerts.txt")).split("\n").filter(Boolean);
+  const alertLines = read(join(dir, "alerts.txt")).split("\n").filter(Boolean);
+  const alerts = alertLines.filter((l) => !isUpdateLine(l));
+  const updates = alertLines.filter(isUpdateLine);
   const has7789 = read(join(dir, "commands.log")).includes("7789") || read(join(dir, "driver.log")).includes("7789");
   const result: ScenarioResult = {
     name: s.name,
@@ -239,6 +258,7 @@ async function runScenario(outDir: string, s: Scenario): Promise<ScenarioResult>
     judgementSteps,
     judgementPids,
     alerts,
+    updates,
     outcomeKind: String(outcome.kind ?? "none"),
     has7789,
     stopOutput,
@@ -283,6 +303,8 @@ function summary(results: ScenarioResult[], at: string): string {
       `- Judgement steps: ${r.judgementSteps}; distinct judgement-step pids in commands.log: ${r.judgementPids} (${r.judgementSteps === r.judgementPids ? "equal, one fresh process each" : "NOT equal"}).`,
       `- Alert lines (${r.alerts.length}):`,
       ...r.alerts.map((a) => `  - ${a}`),
+      `- Problem/fix update lines, not stop alerts (${r.updates.length}):`,
+      ...r.updates.map((u) => `  - ${u}`),
       `- outcome.json kind: ${r.outcomeKind} (expected ${s.expectedKind}).`,
       `- A command line in commands.log or driver.log contains 7789: ${r.has7789 ? "YES" : "no"}.`,
     );

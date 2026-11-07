@@ -242,6 +242,11 @@ describe("diagnose prompt", () => {
     expect(p).toMatch(/not an app failure/i);
     expect(p).toMatch(/do not edit any code/i);
   });
+  it("asks for a plain phone_update in diagnosis.json that asks nothing", () => {
+    expect(p).toContain('"phone_update"');
+    expect(p).toMatch(/phone_update[^\n]*two to four plain sentences/i);
+    expect(p).toMatch(/phone_update[^\n]*no questions/i);
+  });
   it("needs a run folder", () => {
     expect(() => sessionPrompt("diagnose", { repoRoot: REPO, roundLogPath: ROUND_LOG })).toThrow();
   });
@@ -286,6 +291,15 @@ describe("plan-fix prompt", () => {
     expect(p).toContain('{"milestone": null, "stop": "<plain reason>"}');
     expect(p).toMatch(/assertions/);
     expect(p).toMatch(/commit/i);
+  });
+});
+
+describe("plan-fix prompt phone update", () => {
+  const p = sessionPrompt("plan-fix", CTX["plan-fix"]);
+  it("asks for a plain phone_update beside the milestone, with no questions", () => {
+    expect(p).toContain('{"milestone": "<id>", "phone_update": "<');
+    expect(p).toMatch(/phone_update[^\n]*two to four plain sentences/i);
+    expect(p).toMatch(/phone_update[^\n]*no questions/i);
   });
 });
 
