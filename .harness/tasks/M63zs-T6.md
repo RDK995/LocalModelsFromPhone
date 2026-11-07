@@ -24,6 +24,8 @@ Files Allowed To Change:
 - .harness/e2e/routine.md
 
 Constraints:
+- server/scripts/e2e-driver-practice.ts is being built at the same time and may not exist yet; describe the practice run from this packet's wording (command, output folder, four scenarios: full, no-fix, failed-twice, stop-command).
+- Do not write the owner's ntfy topic, server URL from alert.json, or phone address into the routine; name only the config file path ~/.config/harness-e2e/alert.json.
 - Follow the file's existing style (plain numbered steps). Do not change any code. Never push; never `git stash`. Do not commit.
 - The project's PreToolUse hook rejects Bash commands containing the words `while` or `until`; use the Edit tool for text containing them.
 

@@ -1,0 +1,27 @@
+commit: ea2d9697fffed9627deb515286c75e8089a38e90
+command: cd /Users/ryankenny/Projects/CodingHarnessv2 && grep -c 'e2e-driver.ts' .harness/e2e/routine.md && grep -n 'diagnosis.json\|fix-plan.json\|harness:implement\|e2e-alert\|fails to finish twice\|e2e-driver-practice' .harness/e2e/routine.md
+5
+67:   the end. The alert is sent by `server/scripts/e2e-alert.ts`, on the channel recorded in `.harness/e2e/driver-alert.md`
+129:   - `diagnosis.json`, shaped `{"fix_proposed": true|false, "real_server_busy": true|false}`. `fix_proposed` is true only
+134:   file is missing or `diagnosis.json` is not valid, the step did not finish. It is retried once (see Stop: a step fails to
+148:   written), the session does not plan it. It writes `fix-plan.json` as `{"milestone": null, "stop": "<plain reason>"}`,
+166:   f. Writes `fix-plan.json` as `{"milestone": "<id>"}`.
+167:6. The driver reads `fix-plan.json`. A milestone id goes on to (4). If the file is not valid, the step did not finish and is
+181:   - Build: `/harness:implement <milestone>`, with the instruction to run exactly one phase of that milestone as the
+183:   - Review: `/harness:implement <milestone>`, with the instruction to run the independent review phase of that milestone,
+243:- a step fails to finish twice in a row (crash, no result or its time limit). The driver retries an unfinished step once and
+298:`cd server && bun run scripts/e2e-driver-practice.ts`. Its output goes to `.harness/evidence/e2e/practice/`, one folder
+304:3. failed-twice: a step that fails to finish twice in a row, so the loop stops.
+exit status: 0
+
+--- additional verifier checks (commit ea2d9697 + working tree) ---
+git status --porcelain (non-.harness): M .harness/e2e/routine.md is the only tracked change; untracked server/scripts/e2e-driver-practice.ts, e2e-driver-practice.test.ts and fixtures/e2e-driver-practice/ belong to the concurrent T5 worker (not inspected for this task); reports/ and research_notes/ are the owner's.
+git diff HEAD --stat -- .harness/e2e/routine.md: 1 file changed, 231 insertions(+), 158 deletions(-)
+Dry run section (HEAD vs working tree): identical text; only the Practice run section is inserted after it.
+Round log format: header kept; entry lines edited (Step line added; Diagnosis/Question/Note/Who-writes wording changed for driver).
+Fixed facts items 1-7 kept; item 8 rewritten for the phone alert; counters kept with busy-server rule changed to stop.
+Secret greps: grep 'ntfy.sh|https://' -> no match (exit 1); 7+ digit run -> no match (exit 1); phone-shaped digit run -> no match (exit 1).
+Topic check: ntfy_topic from ~/.config/harness-e2e/alert.json present in routine.md -> false (value not printed).
+Driver facts checked in server/scripts/e2e-driver-sessions.ts and e2e-driver.ts: SESSION_TIME_LIMITS_MS diagnose 45m, plan-fix 45m, build 3h, review 2h; RUNNER_LIMIT_MS 3h; KILL_GRACE_MS 20s; stop waits 60s; start/stop/status options and the five driver files match; diagnose codePaths server/src and server/scripts match; SESSION_DENY_RULES and bypassPermissions/--permission-prompts none match.
+Discrepancy: implementPrompt in e2e-driver-sessions.ts does not contain the red/green/refactor instruction that routine (4).2 attributes to the build session, and the review prompt says "one phase" not "independent review phase".
+Result: PASS (packet Tests command exit 0, count 5, six patterns found; all criteria mapped to routine text and source).
