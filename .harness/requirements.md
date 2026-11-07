@@ -1961,6 +1961,8 @@ FR134–FR138.)
   driver tests that fake a diagnosis.json without fix_kind (`server/scripts/e2e-driver.test.ts`, about six fixture lines)
   need `"fix_kind":"code"` added to keep finishing: a fixture change with no expect line changed, made only with the owner's
   one class-level OK.
+  Owner's class-level OK given 2026-11-07 in chat: "Yes, add it (Recommended)" (asked: about six existing tests feed the
+  loop a pretend write-up with no fix-kind entry; add that one entry, no test's expected result changes).
 
 - [FR151] **The app writes each new TypeScript step definition's outline itself; the model fills in only the body**
   (added 2026-11-07, owner direction in chat, after runs 2026-11-07T18-03-48-040Z-ye4s3b, 2026-11-07T19-36-53-905Z-0yexq1 and 2026-11-07T21-49-11-479Z-fi9mfd (their diagnosis.md under `.harness/evidence/e2e/`): the step-definition writer got the skeleton of the definitions
@@ -2010,6 +2012,10 @@ FR134–FR138.)
   slash reply and check that the step-matching feedback fires on attempt 1 (`server/src/http/jobsRedGate.test.ts`
   "M63zr-AC3" and "M63zz-AC2", and any other found when building) no longer see that feedback: changing their expect lines
   needs the owner's OK first, or part (2) is left out and only part (1) is built.
+  Owner's OK given 2026-11-07 in chat: "Yes, auto-correct (Recommended)" (asked: the app corrects quote, "/" and And
+  mistakes itself; the two existing tests that expect the first-try "/" warning are updated to expect the correction
+  instead, each correction logged). It covers "M63zr-AC3" and "M63zz-AC2" only; any other existing expect line that
+  part (2) would change is still a stop for the owner.
 
 
 ## Acceptance Criteria
