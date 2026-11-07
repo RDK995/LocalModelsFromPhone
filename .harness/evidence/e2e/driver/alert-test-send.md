@@ -36,3 +36,5 @@ Send 2:
 - Exit status: not captured separately (process exited; printed line shows success)
 - Delivery: awaiting owner confirmation (HTTP 200 is not receipt)
 - Real sends in total: 3. No further sends.
+
+- Owner receipt 2026-11-07: ARRIVED on the owner's phone (ntfy app). Owner pasted the text back verbatim: "Test from the Mac: the automatic test loop can now reach your phone through ntfy. Nothing to do."

@@ -49008,7 +49008,9 @@
         {
           "id": "M63zs-AC4",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "alert part: real ntfy send 2026-11-07T11:16:06Z HTTP 200 id xfWFFAPbhRvy, owner confirmed receipt (.harness/evidence/e2e/driver/alert-test-send.md, .harness/e2e/driver-alert.md); routine part pending T6"
+          ],
           "text": "One real alert sent by the driver's alert sender is recorded as reaching the owner's phone (the send's result filed; the owner's receipt is not asked for mid-build), and the routine (.harness/e2e/routine.md) describes the driver-run loop with every judgement step's session given only its own inputs (AC139, FR141 (4), FR137 as amended)."
         },
         {
@@ -49052,6 +49054,56 @@
               "result": "BLOCKED",
               "verifier": "no verifier: worker built nothing. Rerun 2026-11-07 after the owner said 'allowed contacts': Contacts answers 'get name' but every data query (count of phones/emails of my card, count of people) times out -1712 at 25-40 s; orchestrator re-ran 'count of phones of my card' (20 s): -1712, exit 1. No address read, nothing sent. Record: .harness/e2e/driver-alert.md",
               "accepted": false
+            },
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS (code); superseded",
+              "verifier": "phase 4: 11 pass exit 0, strict tsc exit 0 (.harness/evidence/M63zs-T1-verifier.log); two Messages sends 'Not Delivered'; owner switched channel to ntfy -> correction T1c",
+              "accepted": false
+            }
+          ]
+        },
+        {
+          "id": "M63zs-T1c",
+          "title": "alert sender sends via ntfy",
+          "packet": ".harness/tasks/M63zs-T1c.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "transport swap with a secret topic that must not leak"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "16 pass exit 0, strict tsc exit 0, leak check 0; verifier FAIL on untested secondary criteria judged acceptable by orchestrator (see milestones.md Phase 5) (.harness/evidence/M63zs-T1c-verifier.log); commit bdb038ee",
+              "accepted": true
+            }
+          ]
+        },
+        {
+          "id": "M63zs-T1d",
+          "title": "one real ntfy alert from a detached process",
+          "packet": ".harness/tasks/M63zs-T1d.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run one verified command once and file its line"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "orchestrator re-read the send output: alert: sent via ntfy (HTTP 200, id xfWFFAPbhRvy); leak check 0; owner confirmed receipt 2026-11-07; commit e15e0fe4",
+              "accepted": true
             }
           ]
         },
@@ -49193,18 +49245,7 @@
       "planning_notes": [
         "Planned 2026-11-07, split from AC139 on IMPLEMENTATION_PLUS_LIVE_PROOF (M63zs build + practice, M63zt live start). 5 criteria; shape OK (practice run through the driver's own command).",
         "2026-11-07 implementation phase 1: size 5 ACs, shape OK (practice run through the driver command), no new complexity signal; M63zp archived (state file over 400 lines). Alert channel and claude CLI flags settled in T1/T3 packets."
-      ],
-      "blocked": {
-        "problem": "The sender still cannot get the owner's own address. Contacts now answers simple requests but every request for card data times out (-1712), so the permission the owner allowed does not reach the process the harness runs in, or a further dialog is waiting. Messages itself works (SMS account connected); it only lacks a destination.",
-        "affected": "M63zs-AC4 (one real alert) and FR141 (4); T1 (alert sender), and T4/T5 which use it.",
-        "attempts": [
-          "T1 Mid attempt 3 (phase 1): CLI has no phone-notification path; osascript to Messages timed out -1712 (permission dialog); mail has no relay.",
-          "T1 Mid attempt 3 rerun (phase 2, after the owner granted Messages control): Messages answers; 4 accounts (1 SMS enabled/connected, 2 enabled/connected, service type query -10000; 3-4 disabled, one PlaceholderAccount); chats 0; self participant handle empty; iMessage ActiveAccounts and OnlineAccounts empty; Contacts my-card query -1712. Orchestrator re-checked counts and the plist.",
-          "T1 Mid attempt 3 rerun (phase 3, after the owner allowed Contacts): Contacts 'get name' answers; 'count of phones of my card', 'count of emails of my card' (25 s, 40 s) and 'count of people' (30 s) time out -1712. Orchestrator re-ran the phones count: -1712, exit 1."
-        ],
-        "remaining": "The sender needs the owner's own address (phone number or Apple ID email) from somewhere the background process can read.",
-        "recommended": "Quickest: owner creates ~/.config/harness-e2e/alert.json (mode 600, outside the repo) containing {\"to\": \"<own mobile number>\"}; the sender reads it first. Alternative: owner checks System Settings > Privacy & Security > Contacts (and Automation > Contacts) that the terminal/Claude app running the harness is switched on. Next phase reruns T1 (send over the connected SMS account), then T4, T5, T6."
-      }
+      ]
     },
     "M63zt": {
       "id": "M63zt",

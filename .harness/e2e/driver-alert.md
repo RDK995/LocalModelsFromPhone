@@ -1,6 +1,6 @@
 # Driver phone alert: channel probe (M63zs-T1, FR141 (4), AC139)
 
-Status: SENT VIA NTFY, DELIVERY AWAITING OWNER (send 3, 2026-11-07T11:16:06Z). Channel: ntfy (public server https://ntfy.sh; the owner's ntfy topic is read at send time from `~/.config/harness-e2e/alert.json` fields `ntfy_server` and `ntfy_topic`; file mode 600, outside the repo). Send result: printed `alert: sent via ntfy (HTTP 200, id xfWFFAPbhRvy)`. Delivery awaiting owner confirmation (HTTP 200 is not receipt). Previous status was: NOT DELIVERING (phase 4b, 2026-11-07). The owner reported "Nothing received." for the 10:29:08Z Messages send; Messages accepted it but no iMessage account is signed in on this Mac (see Phase 4b). Before that: WORKING (phase 4, 2026-11-07) via macOS Messages (osascript), address from `~/.config/harness-e2e/alert.json`. Earlier attempts were BLOCKED on permissions (history kept below). Sends are recorded in .harness/evidence/e2e/driver/alert-test-send.md.
+Status: WORKING, RECEIPT CONFIRMED BY OWNER (send 3, 2026-11-07T11:16:06Z; owner 2026-11-07: the alert arrived, text pasted back verbatim). Earlier status: SENT VIA NTFY, DELIVERY AWAITING OWNER. Channel: ntfy (public server https://ntfy.sh; the owner's ntfy topic is read at send time from `~/.config/harness-e2e/alert.json` fields `ntfy_server` and `ntfy_topic`; file mode 600, outside the repo). Send result: printed `alert: sent via ntfy (HTTP 200, id xfWFFAPbhRvy)`. Delivery awaiting owner confirmation (HTTP 200 is not receipt). Previous status was: NOT DELIVERING (phase 4b, 2026-11-07). The owner reported "Nothing received." for the 10:29:08Z Messages send; Messages accepted it but no iMessage account is signed in on this Mac (see Phase 4b). Before that: WORKING (phase 4, 2026-11-07) via macOS Messages (osascript), address from `~/.config/harness-e2e/alert.json`. Earlier attempts were BLOCKED on permissions (history kept below). Sends are recorded in .harness/evidence/e2e/driver/alert-test-send.md.
 
 ## 1. Claude's own phone notification
 Tried: `~/.local/bin/claude --help`, `claude agents --help`, `claude remote-control --help` (CLI 2.1.319).
@@ -51,3 +51,6 @@ One of, at the Mac, by the owner: (a) sign in to iMessage in Messages (Settings 
 - The Messages/osascript path was removed in T1c (commit bdb038ee and earlier M63zs T1c work on this branch).
 - Send 3 at 2026-11-07T11:16:06Z, from a detached process: printed `alert: sent via ntfy (HTTP 200, id xfWFFAPbhRvy)`. HTTP 200 means ntfy accepted the message, not that the phone received it. Delivery: awaiting owner confirmation.
 - Real sends in total: 3. No further sends.
+
+
+Owner receipt 2026-11-07 (relayed by the coordinator in this session): the ntfy test alert ARRIVED on the owner's phone; text pasted back verbatim: "Test from the Mac: the automatic test loop can now reach your phone through ntfy. Nothing to do." Decision: ntfy is the working alert channel (M63zs-AC4 send and receipt).
