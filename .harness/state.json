@@ -50125,8 +50125,11 @@
       "criteria": [
         {
           "id": "M63zt-AC1",
-          "status": "PENDING",
-          "evidence": [],
+          "status": "MET",
+          "evidence": [
+            ".harness/evidence/M63zt/rerun/precheck.md",
+            ".harness/evidence/M63zt-T3-verifier.log"
+          ],
           "text": "A read-only pre-check records no runner running, the test server's status, and the real server's pid and start time (GET only) before the start (AC139, FR134)."
         },
         {
@@ -50153,7 +50156,17 @@
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "read-only commands with stated outputs; nothing started, stopped or changed"
           },
-          "attempts": []
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "FAIL as written: literal `pgrep -fl e2e-driver` exit 0 with two zsh tool-wrapper shells (30717/30721); substantive checks agree (no runner, `pgrep -fl 'e2e-driver.ts run'` exit 1, status not running, no driver.pid, real server pid 54255 lstart Thu 5 Nov 22:13:12 2026, GET /v1/jobs 200 65 jobs, branch m63zt-driver-rerun, HEAD 8c3d899a, main 04bb92b7, origin/main 5f1657d5, claude 2.1.319); .harness/evidence/M63zt-T3-verifier.log",
+              "accepted": true,
+              "judgement": "packet pgrep pattern over-matched wrapper shells; criterion met on verifier's own observations; T4 pre-start check refined"
+            }
+          ]
         },
         {
           "id": "M63zt-T4",
@@ -50173,7 +50186,9 @@
       "validation": [],
       "follow_ups": [
         "Headless sessions started by the driver cannot sign in ('Not logged in · Please run /login'): e2e-driver-sessions.ts passes only GIT_TERMINAL_PROMPT, PATH, HOME. A fix to the session environment (M63zs's code) needs its own milestone; then a fresh start of the driver (M63zt-AC2 again).",
-        "2026-11-07: owner option 1 planned as FR142/AC140 -> M63zu (sign-in) and M63zv (problem/fix updates); M63zt set back to TODO for its re-run after them."
+        "2026-11-07: owner option 1 planned as FR142/AC140 -> M63zu (sign-in) and M63zv (problem/fix updates); M63zt set back to TODO for its re-run after them.",
+        "Observed at the T3 pre-check: the real server has 1 feature in state 'running'; realServerBusy in server/scripts/e2e-runner.ts counts only 'asking'/'planning' as busy, so the runner's wait-for-idle step would treat it as idle. Not in M63zt's scope; check before the driver's run step.",
+        "Task packets' `pgrep -fl e2e-driver` checks also match leftover zsh tool-wrapper shells whose command text mentions the script; use `pgrep -fl 'e2e-driver.ts run'` in future packets."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
