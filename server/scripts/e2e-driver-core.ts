@@ -21,6 +21,8 @@ export interface RunResult extends StepResult {
   realServerBusy?: boolean;
 }
 export interface DiagnoseResult extends StepResult {
+  /** Kind of fix the diagnosis proposes (FR150); "none" exactly when fixProposed is false. */
+  fixKind?: "code" | "prompt" | "both" | "none";
   fixProposed?: boolean;
   realServerBusy?: boolean;
   diagnosisPath?: string;
