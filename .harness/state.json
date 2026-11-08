@@ -54269,10 +54269,10 @@
         "FR167"
       ],
       "traces": "FR167, AC166, FR163, FR164, FR66, FR150",
-      "status": "TODO",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "cc7860c1f2cd3c5ddb0eb1ef8407acd3169d1fc0 on m63zzv-python-check-menu",
       "as_built": null,
       "criteria": [
         {
@@ -54306,7 +54306,9 @@
       "validation": [],
       "follow_ups": [
         "Planned 2026-11-08 from the owner's \"Now, alongside\". 4 criteria; signals none; one outcome. Starts after M63zzu is DONE (it needs M63zzq-M63zzr's menu paths; it does not depend on M63zzs-M63zzu's page steps).",
-        "No page or browser steps for Python (no Python front ends here)."
+        "No page or browser steps for Python (no Python front ends here).",
+        "BLOCKED 2026-11-08 before any task: FR167 (4)/AC3 contradict existing expect lines server/src/jobs/checkMenu.test.ts:19-20 (menuFor/menuStepFileContent('python') undefined) and server/src/http/jobsCheckMenuGate.test.ts:256-262 (Python job with checkMenu on records check_menu_not_available, takes today's path); FR167 (6)/AC4 make any such change a stop for the owner. Recommended: owner OKs changing exactly those lines as superseded by FR167; full Human Escalation Contract in milestones.md Follow-ups.",
+        "milestones.md ~3780 lines, archiving due at the next planning phase."
       ]
     },
     "M63zzt": {
