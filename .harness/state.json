@@ -54695,7 +54695,7 @@
         "FR168"
       ],
       "traces": "FR168, AC167, FR137, FR141, FR150",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "86aa82ca473a851065499efbf09600dd99b723df on m63zzw-leftover-project-cleared",
@@ -54800,11 +54800,18 @@
         "Pre-existing failures (verified at baseline 86aa82ca): e2e-runner.test.ts: M63zj-AC1/AC2/AC3 from the command line (feature paused: 'The checks fix-up (feature checks for job 1) did not fit the expected form 3 times'), M63zj-AC3 run folder report (Result FAIL); e2e-runner-failures.test.ts: M63zk-AC1 stuck job (feature.jobs[0] undefined), M63zk-AC1 stopped job (120 s timeout, ConnectionRefused 127.0.0.1:65000), M63zk-AC2 stall, M63zk-AC2 refused route (the 401 test at :295, 'could not reach the server'), plan guard M63zk-AC2 (ConnectionRefused). Not caused by M63zzw; outside its scope; block AC4.",
         "Archiving check 2026-11-08: milestones.md 3608 lines but every settled milestone except the most recently settled (M63zzn) is already a stub; nothing archivable.",
         "Coverage gap noted by T1 verifier: AC2's 'unreadable' file is tested as invalid JSON only, not a permissions error (same catch path).",
-        "AC3's printed FAIL line is built from result.reason (e2e-runner.ts ~560); no test captures console output (main not exported)."
+        "AC3's printed FAIL line is built from result.reason (e2e-runner.ts ~560); no test captures console output (main not exported).",
+        "Plan a separate fix milestone for the 7 pre-existing runner-test failures (owner decision 2026-11-08, \"Ship fix, repair later\")."
       ],
       "escalation": {
         "problem": "AC4 requires the focused runner tests to pass; 7 existing tests in e2e-runner.test.ts and e2e-runner-failures.test.ts fail, and the same 7 fail at the baseline commit before any M63zzw change.",
-        "recommended_decision": "Plan a separate fix milestone for the 7 pre-existing runner-test failures; meanwhile let M63zzw go to review with AC4 read as 'no new failures vs baseline'."
+        "recommended_decision": "Plan a separate fix milestone for the 7 pre-existing runner-test failures; meanwhile let M63zzw go to review with AC4 read as 'no new failures vs baseline'.",
+        "owner_decision": {
+          "date": "2026-11-08",
+          "question": "The test loop stopped because a project from an earlier test was still sitting on the test server. We built the fix for that, and its own new tests pass. But one of the finish-line checks says \"all the nearby old tests must pass\", and 7 of them fail. They were already failing before we changed anything, so we didn't break them. It's like being told to finish painting a room when someone else left a cracked window in it. What should happen?",
+          "answer": "Ship fix, repair later (Recommended) - \"Count this fix as done if it adds no new failures. Review it now, then plan a separate small job to fix the 7 old tests. The test loop can start again sooner.\"",
+          "effect": "Owner decision 2026-11-08: question asked, verbatim: \"The test loop stopped because a project from an earlier test was still sitting on the test server. We built the fix for that, and its own new tests pass. But one of the finish-line checks says \"all the nearby old tests must pass\", and 7 of them fail. They were already failing before we changed anything, so we didn't break them. It's like being told to finish painting a room when someone else left a cracked window in it. What should happen?\" Owner answer, verbatim: \"Ship fix, repair later (Recommended) - \"Count this fix as done if it adds no new failures. Review it now, then plan a separate small job to fix the 7 old tests. The test loop can start again sooner.\"\" Effect: M63zzw-AC4 is read as \"no changed or removed expect line, typecheck passes, driver group passes, and the runner group has no failures beyond the 7 that fail at baseline 86aa82ca (same names)\". A separate fix milestone is to be planned for the 7 pre-existing failures in e2e-runner.test.ts (M63zj-AC1/AC2/AC3 command line, M63zj-AC3 run-folder report) and e2e-runner-failures.test.ts (M63zk-AC1 stuck job, M63zk-AC1 stopped job, M63zk-AC2 stall, M63zk-AC2 refused route, plan guard M63zk-AC2). Status BLOCKED -> IN_PROGRESS; next: milestone review."
+        }
       }
     },
     "M64": {

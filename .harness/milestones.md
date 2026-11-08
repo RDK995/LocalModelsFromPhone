@@ -3170,7 +3170,7 @@ a3acf596861e747137f9e6e962a5218b3562a973 on m63zzt-restart-loop-trial-model
 
 ## M63zzw — Every test run starts with no project left over from an earlier run of the same feature: the loop moves a leftover aside before the run, and the report names a leftover plainly
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3223,6 +3223,10 @@ Fixing those seven failures is outside FR168 and was not asked for by this miles
 
 Recommended decision:
 Plan a separate fix milestone for the seven pre-existing runner-test failures, and let M63zzw go to review now with AC4 read as "no new failures compared with the baseline".
+
+
+Owner decision:
+Owner decision 2026-11-08: question asked, verbatim: "The test loop stopped because a project from an earlier test was still sitting on the test server. We built the fix for that, and its own new tests pass. But one of the finish-line checks says "all the nearby old tests must pass", and 7 of them fail. They were already failing before we changed anything, so we didn't break them. It's like being told to finish painting a room when someone else left a cracked window in it. What should happen?" Owner answer, verbatim: "Ship fix, repair later (Recommended) - "Count this fix as done if it adds no new failures. Review it now, then plan a separate small job to fix the 7 old tests. The test loop can start again sooner."" Effect: M63zzw-AC4 is read as "no changed or removed expect line, typecheck passes, driver group passes, and the runner group has no failures beyond the 7 that fail at baseline 86aa82ca (same names)". A separate fix milestone is to be planned for the 7 pre-existing failures in e2e-runner.test.ts (M63zj-AC1/AC2/AC3 command line, M63zj-AC3 run-folder report) and e2e-runner-failures.test.ts (M63zk-AC1 stuck job, M63zk-AC1 stopped job, M63zk-AC2 stall, M63zk-AC2 refused route, plan guard M63zk-AC2). Status BLOCKED -> IN_PROGRESS; next: milestone review.
 
 ### Review
 
