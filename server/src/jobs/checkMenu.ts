@@ -3,11 +3,13 @@
  * the blanks. The menu is data (one entry per step); the step definitions for every entry are one fixed file kept outside the server's
  * own typecheck (server/check-menu/<language>/ken-menu.steps.ts) and copied into a job's working copy as MENU_STEP_FILE.
  * The menu is append-only: a phrase once shipped is never removed or changed in meaning, so checks frozen by earlier jobs keep matching.
- * Nothing in the job pipeline uses this module yet.
+ * The menu proposal check (checkMenuProposal and its helpers) is pure; the job pipeline does not call it yet.
  */
 
 import { readFileSync } from "fs";
 import { join } from "path";
+import { NPM_NAME } from "./packageInstall";
+import { checkProposal, MAX_SCENARIOS, patternRegex, type Proposal, type Step } from "./scenarios";
 
 export type MenuBlank = "path" | "package" | "script" | "text" | "command";
 export type MenuEntry = {
@@ -139,4 +141,186 @@ export function menuFor(language: string): readonly MenuEntry[] | undefined {
 export function menuStepFileContent(language: string): string | undefined {
   const source = menuFor(language) === undefined ? undefined : MENU_STEP_SOURCES[language];
   return source === undefined ? undefined : readFileSync(source, "utf8");
+}
+
+// ---------------------------------------------------------------- the menu proposal check (FR163 (2), (3))
+
+/** The project's own commands a menu `command` blank may name. */
+export type MenuCommands = { unit?: string; typecheck?: string; lint?: string; scenarios?: string };
+
+const SCRIPT_NAME = /^[A-Za-z0-9:_-]{1,64}$/;
+const tidy = (s: string): string => s.trim().replace(/\s+/g, " ");
+
+/** Undefined when the value fits the blank's type, else the broken rule in plain words. */
+export function checkBlank(type: MenuBlank, value: string, commands: MenuCommands): string | undefined {
+  switch (type) {
+    case "path": {
+      if (value === "" || value.length > 200) return "is not a file path; use a non-empty path of at most 200 characters, such as \"src/App.tsx\"";
+      if (value.startsWith("/") || value.includes("\\") || value.split("/").includes("..")) {
+        return "is not a project-relative path; use a path inside the project with no leading \"/\", no \"..\" and no backslash, such as \"src/App.tsx\"";
+      }
+      if (["features", "node_modules", ".git"].some((d) => value === d || value.startsWith(`${d}/`))) {
+        return "is in a folder checks may not look at; use a path outside features/, node_modules/ and .git/, such as \"src/App.tsx\"";
+      }
+      return undefined;
+    }
+    case "package":
+      return value.length <= 214 && NPM_NAME.test(value) ? undefined : "is not a package name; use the npm name, such as \"react\"";
+    case "script":
+      return SCRIPT_NAME.test(value) ? undefined : "is not a script name; use letters, digits, \":\", \"_\" or \"-\" (at most 64), such as \"build\"";
+    case "text":
+      return value.trim() !== "" && value.length <= 200 && !/[\n\r]/.test(value)
+        ? undefined
+        : "is not usable text; use one line of text, not empty, at most 200 characters";
+    case "command": {
+      const cmd = tidy(value);
+      if (commands.scenarios !== undefined && cmd === tidy(commands.scenarios)) {
+        return "is the scenarios command, which checks may not run; use the project's unit, typecheck or lint command, or \"bun run <script>\"";
+      }
+      if ([commands.unit, commands.typecheck, commands.lint].some((c) => c !== undefined && tidy(c) !== "" && tidy(c) === cmd)) return undefined;
+      const m = /^bun run (\S+)$/.exec(cmd);
+      if (m && SCRIPT_NAME.test(m[1]!)) return undefined;
+      return "is not an allowed command; use the project's unit, typecheck or lint command, or \"bun run <script>\"";
+    }
+  }
+}
+
+const FILL: Record<string, string> = { "{string}": '"x"', "{int}": "1", "{float}": "1.5", "{word}": "x" };
+const fillIn = (phrase: string): string => phrase.replace(/\{[^{}]*\}/g, (ph) => FILL[ph] ?? "x");
+const safeRegex = (pattern: string): RegExp | undefined => {
+  try {
+    return patternRegex(pattern);
+  } catch {
+    return undefined;
+  }
+};
+
+/** The phrases a menu job may pick: every menu phrase, and the project's library phrases that do not clash with the menu. */
+export function offeredPhrases(menu: readonly MenuEntry[], library: string[]): { menu: string[]; library: string[] } {
+  const menuRegexes = menu.map((e) => safeRegex(e.phrase));
+  const kept = library.filter((lib) => {
+    if (menu.some((e) => e.phrase === lib)) return false;
+    const libRegex = safeRegex(lib);
+    if (libRegex !== undefined && menu.some((e) => libRegex.test(e.example))) return false;
+    const filled = fillIn(lib);
+    return !menuRegexes.some((r) => r?.test(filled));
+  });
+  return { menu: menu.map((e) => e.phrase), library: [...new Set(kept)] };
+}
+
+type Schema = Record<string, unknown>;
+
+/** The JSON schema for a menu proposal: like proposalSchema, but a step is only a listed phrase with its values, and there is no Examples table. */
+export function menuProposalSchema(offered: string[], maxScenarios: number = MAX_SCENARIOS, minScenarios: number = 1): Schema {
+  const str: Schema = { type: "string" };
+  const step: Schema = {
+    type: "object",
+    properties: { phrase: { type: "string", enum: [...offered] }, args: { type: "array", items: str } },
+    required: ["phrase", "args"],
+    additionalProperties: false,
+  };
+  const steps: Schema = { type: "array", items: step, minItems: 1 };
+  return {
+    type: "object",
+    properties: {
+      feature: str,
+      scenarios: {
+        type: "array",
+        minItems: minScenarios,
+        maxItems: maxScenarios,
+        items: {
+          type: "object",
+          properties: { name: str, label: { type: "string", enum: ["new", "keeps_working"] }, given: steps, when: steps, then: steps },
+          required: ["name", "label", "given", "when", "then"],
+          additionalProperties: false,
+        },
+      },
+      not_checked: { type: "array", items: { type: "string", maxLength: 200 }, maxItems: 5 },
+    },
+    required: ["feature", "scenarios"],
+    additionalProperties: false,
+  };
+}
+
+const POINTER = "Pick steps only from the check menu list in the request.";
+const isRec = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const GROUPS = [["given", "Given"], ["when", "When"], ["then", "Then"]] as const;
+
+export type MenuProposalResult = { ok: true; value: Proposal; notChecked: string[] } | { ok: false; reason: string };
+
+/** The typed menu proposal and its not_checked list, or the first reason it breaks the menu rules (scenario, step, blank and rule). Never throws. */
+export function checkMenuProposal(
+  value: unknown,
+  opts: { menu: readonly MenuEntry[]; library: string[]; commands: MenuCommands; maxScenarios?: number; minScenarios?: number }
+): MenuProposalResult {
+  const fail = (reason: string): { ok: false; reason: string } => ({ ok: false, reason });
+  try {
+    const offered = offeredPhrases(opts.menu, opts.library);
+    const allowed = new Set([...offered.menu, ...offered.library]);
+    const max = opts.maxScenarios ?? MAX_SCENARIOS;
+    const min = opts.minScenarios ?? 1;
+    if (!isRec(value)) return fail("The reply must be a JSON object with a feature and scenarios.");
+    // Menu-only rules on the raw reply, so the reasons name the menu rather than the step library.
+    const list = value.scenarios;
+    if (Array.isArray(list)) {
+      if (list.length < min || list.length > max) return fail(`"scenarios" must be a list of ${min} to ${max} scenarios.`);
+      for (const s of list) {
+        if (!isRec(s)) continue;
+        const at = `Scenario "${String(s.name)}"`;
+        if (s.examples !== undefined) return fail(`${at}: menu jobs take no Examples table; write each scenario with its own values.`);
+        for (const [group, kw] of GROUPS) {
+          const steps = s[group];
+          if (!Array.isArray(steps)) continue;
+          for (const st of steps) {
+            if (!isRec(st)) continue;
+            if (st.new_step !== undefined) return fail(`${at}, ${kw} step: menu jobs pick only listed steps, not a new step. ${POINTER}`);
+            if (typeof st.phrase === "string" && !allowed.has(st.phrase)) {
+              return fail(`${at}, step "${kw} ${st.phrase}": this phrase is not on the menu. ${POINTER}`);
+            }
+          }
+        }
+      }
+    }
+    // The base shape (names, labels, step groups, args) is checkProposal's; its scenario limit is fixed, so only 1 to MAX_SCENARIOS reaches it.
+    let proposal: Proposal;
+    if (Array.isArray(list) && list.length === 0) {
+      if (typeof value.feature !== "string" || value.feature.trim() === "") return fail('The proposal needs a non-empty "feature" title.');
+      proposal = { feature: value.feature, scenarios: [] };
+    } else {
+      const base = checkProposal(value, [...allowed]);
+      if (!base.ok) return fail(base.reason);
+      proposal = base.value;
+    }
+    const byPhrase = new Map(opts.menu.map((e) => [e.phrase, e]));
+    for (const sc of proposal.scenarios) {
+      const at = `Scenario "${sc.name}"`;
+      for (const [group, kw] of GROUPS) {
+        for (const st of sc[group] as Step[]) {
+          if (!("phrase" in st)) continue;
+          const entry = byPhrase.get(st.phrase);
+          if (entry === undefined || !offered.menu.includes(st.phrase)) continue; // a library phrase: the project's own step, args not blank-checked
+          const where = `${at}, step "${kw} ${st.phrase}"`;
+          if (entry.keyword !== kw) return fail(`${where}: this is a ${entry.keyword} step, so it belongs in the ${entry.keyword} group, not ${kw}.`);
+          if (st.args.length !== entry.blanks.length) {
+            return fail(`${where}: this phrase takes exactly ${entry.blanks.length} value${entry.blanks.length === 1 ? "" : "s"}, but ${st.args.length} ${st.args.length === 1 ? "was" : "were"} given.`);
+          }
+          for (const [i, blank] of entry.blanks.entries()) {
+            const rule = checkBlank(blank, st.args[i]!, opts.commands);
+            if (rule !== undefined) return fail(`${where}: "${st.args[i]}" ${rule}`);
+          }
+        }
+      }
+    }
+    let notChecked: string[] = [];
+    if (value.not_checked !== undefined) {
+      const n = value.not_checked;
+      if (!Array.isArray(n) || n.length > 5 || !n.every((x) => typeof x === "string" && x.trim() !== "" && x.length <= 200)) {
+        return fail('"not_checked" must be a list of at most 5 non-empty strings, each at most 200 characters.');
+      }
+      notChecked = [...n];
+    }
+    return { ok: true, value: proposal, notChecked };
+  } catch {
+    return fail("The reply was not a valid menu proposal.");
+  }
 }

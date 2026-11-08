@@ -29,7 +29,7 @@ export const MANIFEST_FILES: Record<PackageRegistry, string[]> = {
 
 export const INSTALL_TIMEOUT_MS = 300_000;
 
-const NPM_NAME = /^(@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/;
+export const NPM_NAME = /^(@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/;
 const PYPI_NAME = /^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$/;
 const EXACT_VERSION = /^[0-9]+(?:\.[0-9]+){0,3}(?:[-+.]?[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*)?$/;
 const MAX_REASON = 500;
