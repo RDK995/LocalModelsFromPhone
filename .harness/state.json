@@ -54557,31 +54557,133 @@
       "architecture": "C16",
       "requirements": [],
       "traces": "AC164, FR137, FR141, FR163, FR164, FR165, FR166, FR167, FR160",
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "a3acf596861e747137f9e6e962a5218b3562a973 on m63zzt-restart-loop-trial-model",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzt.md",
+        "result": "NOTHING TO RECORD; 0 of 0 files attributed (proof only); 1 claim mismatch: C16 claimed but no file outside .harness/ changed"
+      },
       "criteria": [
         {
           "id": "M63zzt-AC1",
           "text": "The pre-check is recorded: no runner or driver process running; the real server untouched (GET only, pid and start time unchanged) and `~/.phone-models` unchanged; `~/.phone-models-trial/job-model.json` names `qwen3.6:35b-a3b` with review model `qwen3.8:27b`; the branch the test server runs contains M63zzq-M63zzv and M63zzn; the test server is restarted through `bash /Users/ryankenny/.phone-models-trial/test-server.sh` and answers on the test port (AC164).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            ".harness/evidence/M63zzt/precheck.md",
+            ".harness/evidence/M63zzt-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzt-AC2",
           "text": "The driver is started once with `--round 0 --feature e2e-front-end-screen --test-server-cmd \"bash /Users/ryankenny/.phone-models-trial/test-server.sh\"`; its state shows it running; the round log gains a new run entry for e2e-front-end-screen and the run folder holds a job whose events show menu checks (`checks_frozen` with no `step_definitions` model call) or a recorded stop reason (AC164).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            ".harness/evidence/M63zzt/driver-start.md",
+            ".harness/evidence/M63zzt-T2-verifier.log",
+            ".harness/evidence/e2e/round-log.md (## Run 20)"
+          ]
         }
       ],
-      "tasks": [],
-      "reviews": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "goal": "archive settled M63zzv (state-file rule)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical text move; check-state + line reconciliation"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63zzt-T0-verifier.log"
+            }
+          ],
+          "commit": "d54c5f6c"
+        },
+        {
+          "id": "T1",
+          "goal": "read-only pre-check; test server restart through the trial wrapper",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "NOT_LOW_RISK",
+            "detail": "live environment on the owner's Mac; touching the real server or ~/.phone-models is expensive and hard to undo"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63zzt-T1-verifier.log"
+            }
+          ],
+          "commit": "8a27dbbb"
+        },
+        {
+          "id": "T2",
+          "goal": "start the e2e driver once; record its first run",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "NOT_LOW_RISK",
+            "detail": "starts a long-lived live process that must be started exactly once"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63zzt-T2-verifier.log"
+            }
+          ],
+          "commit": "phase-record commit"
+        }
+      ],
+      "reviews": [
+        {
+          "cycle": 1,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "REVIEW_FLOOR",
+          "diff_range": "a3acf596..4aeeed68",
+          "result": "PASS",
+          "criteria": {
+            "M63zzt-AC1": "PASS",
+            "M63zzt-AC2": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "artifact": null
+        }
+      ],
       "findings": [],
-      "validation": [],
+      "validation": [
+        "cd server && bun run scripts/e2e-driver.ts status (running: pid 4364)",
+        "grep -n '^## Run ' .harness/evidence/e2e/round-log.md | tail -1 (437:## Run 20)",
+        "real server 7789 pid 54255 start Thu Nov 5 22:13:12 2026 unchanged (GET only)",
+        "bash /Users/ryankenny/.phone-models-trial/test-server.sh status (running pid 3933 port 7799)",
+        "no code changed: no tests/typecheck apply"
+      ],
       "follow_ups": [
-        "Planned 2026-11-08 with M63zzq; amended the same day to the owner's \"Keep the trial model\". 2 criteria; proof only. After it: the loop's own runs; M64 stays after."
+        "Planned 2026-11-08 with M63zzq; amended the same day to the owner's \"Keep the trial model\". 2 criteria; proof only. After it: the loop's own runs; M64 stays after.",
+        "First live run (Run 20) failed in the project stage on a leftover test project (409 name taken) before any job existed, so menu checks (`checks_frozen` without a `step_definitions` call) are not shown yet; the driver diagnosed it and planned and is building fix milestone M63zzw (FR168/AC167). The menu-check proof is the loop's later runs.",
+        "Shared checkout: the driver's steps run in this same repository. It committed its diagnosis/plan (8f2e4740, 86aa82ca) on top of this milestone's branch and its build session switched the checkout to `m63zzw-leftover-project-cleared`. So `git diff <Baseline> m63zzt-restart-loop-trial-model` includes those two driver commits (not M63zzt work; M63zzt's own commits are d54c5f6c, 8a27dbbb and the phase-record commit). Review must read this branch by ref (git show/diff) and must not check it out while the driver runs. The M63zzt record was also written into the working-tree copy so the loop sees REVIEW.",
+        "precheck.md cosmetic: the restart's exit line is blank and the verification command wraps; the wrapper status after the restart shows it running."
       ]
     },
     "M63zzw": {
@@ -54593,46 +54695,117 @@
         "FR168"
       ],
       "traces": "FR168, AC167, FR137, FR141, FR150",
-      "status": "TODO",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "86aa82ca473a851065499efbf09600dd99b723df on m63zzw-leftover-project-cleared",
       "as_built": null,
       "criteria": [
         {
           "id": "M63zzw-AC1",
           "text": "With the fake test server and a testProjectsFile listing the feature's name, the run step's test-server calls are stop, status, move-aside --project <feature>, start, status, all before the runner starts; called twice for the same feature with no fix in between and the file still listing it, each runner start is preceded by a move-aside; a failing stop, move-aside or start ends the step not finished with the reason and the runner is not started (AC167 (a), (c), FR168 (1)).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            ".harness/evidence/M63zzw-T1-verifier.log",
+            "server/scripts/e2e-driver-leftover.test.ts (call list; twice; failing stop/move-aside/start)"
+          ]
         },
         {
           "id": "M63zzw-AC2",
           "text": "With no testProjectsFile, a missing or unreadable file, or a file not listing the feature, the run step's calls are today's (status, then start only when not running); main() sets testProjectsFile to the test home's projects.json and --test-projects-file overrides it (AC167 (b), FR168 (1)).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            ".harness/evidence/M63zzw-T1-verifier.log",
+            "server/scripts/e2e-driver-leftover.test.ts (no field, missing, invalid JSON, other name; paths() default and override)"
+          ]
         },
         {
           "id": "M63zzw-AC3",
           "text": "With a stub server, a 409 name_taken on POST /v1/projects gives a FAIL whose runner line, report.md reason and summary keep \"POST /v1/projects was refused with 409\" and say the project was left over from an earlier run and the test server was not cleared; a 401 there keeps today's wording (AC167 (d), FR168 (2)).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            ".harness/evidence/M63zzw-T2-verifier.log",
+            "server/scripts/e2e-runner-leftover.test.ts (409 name_taken reason/report/summary; 401 unchanged)"
+          ]
         },
         {
           "id": "M63zzw-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (the new tests, e2e-driver.test.ts, e2e-driver-core.test.ts, e2e-runner.test.ts, e2e-runner-failures.test.ts, in one foreground group) pass with counts recorded (AC167 (e), FR168 (3)).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "FAIL",
+          "evidence": [
+            ".harness/evidence/M63zzw-T1-verifier.log (driver group 118 pass 0 fail, typecheck 0)",
+            ".harness/evidence/M63zzw-T2-verifier.log (runner group 11 pass 7 fail)",
+            ".harness/evidence/M63zzw-T2-baseline-verifier.log (baseline 9 pass 7 fail, same 7)",
+            "git diff 86aa82ca -- 'server/scripts/*.test.ts' empty"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "goal": "run step moves a listed leftover project aside before the runner; testProjectsFile + --test-projects-file; shared restart helper",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "driver step control flow plus config/arg plumbing"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63zzw-T1-verifier.log"
+            }
+          ],
+          "commit": "dc01ec48"
+        },
+        {
+          "id": "T2",
+          "goal": "runner appends the leftover sentence to a POST /v1/projects 409 name_taken refusal",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one message suffix on one error path, stub-server test"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "FAIL (packet command exit 1 on 7 existing tests)",
+              "verifier": "FAIL (same 7; the same 7 fail at baseline 86aa82ca in a clean worktree; new tests 2/2 pass; typecheck 0)",
+              "evidence": ".harness/evidence/M63zzw-T2-verifier.log, .harness/evidence/M63zzw-T2-baseline-verifier.log"
+            }
+          ],
+          "commit": "afe99e70",
+          "accepted_note": "Accepted by the orchestrator: the task's own change and tests are verified; the 7 failures are pre-existing (identical set at baseline), not caused by this task."
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        "cd server && bun test scripts/e2e-driver-leftover.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-core.test.ts && bun run typecheck -> exit 0, 118 pass 0 fail (T1 verifier)",
+        "cd server && bun test scripts/e2e-runner-leftover.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts -> exit 1, 11 pass 7 fail (T2 verifier); bun run typecheck alone -> exit 0",
+        "baseline 86aa82ca worktree: bun test scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts -> exit 1, 9 pass 7 fail, same 7 names",
+        "Milestone validation command for the reviewer: cd server && bun test scripts/e2e-driver-leftover.test.ts scripts/e2e-runner-leftover.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts && bun run typecheck"
+      ],
       "follow_ups": [
         "Planned 2026-11-08 from fix loop round 1 (FR137 step 4, job-model trial), run 2026-11-08T19-58-40-104Z-bc9ly9, diagnosis fix_kind \"code\"; agreement FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome.",
         "Not in this milestone (would change an existing test's assertions): moving aside on every run whether or not a leftover is listed (e2e-driver.test.ts:147 expects exactly status then start); it is done only when the test home lists the feature's name.",
-        "Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone."
-      ]
+        "Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.",
+        "Pre-existing failures (verified at baseline 86aa82ca): e2e-runner.test.ts: M63zj-AC1/AC2/AC3 from the command line (feature paused: 'The checks fix-up (feature checks for job 1) did not fit the expected form 3 times'), M63zj-AC3 run folder report (Result FAIL); e2e-runner-failures.test.ts: M63zk-AC1 stuck job (feature.jobs[0] undefined), M63zk-AC1 stopped job (120 s timeout, ConnectionRefused 127.0.0.1:65000), M63zk-AC2 stall, M63zk-AC2 refused route (the 401 test at :295, 'could not reach the server'), plan guard M63zk-AC2 (ConnectionRefused). Not caused by M63zzw; outside its scope; block AC4.",
+        "Archiving check 2026-11-08: milestones.md 3608 lines but every settled milestone except the most recently settled (M63zzn) is already a stub; nothing archivable.",
+        "Coverage gap noted by T1 verifier: AC2's 'unreadable' file is tested as invalid JSON only, not a permissions error (same catch path).",
+        "AC3's printed FAIL line is built from result.reason (e2e-runner.ts ~560); no test captures console output (main not exported)."
+      ],
+      "escalation": {
+        "problem": "AC4 requires the focused runner tests to pass; 7 existing tests in e2e-runner.test.ts and e2e-runner-failures.test.ts fail, and the same 7 fail at the baseline commit before any M63zzw change.",
+        "recommended_decision": "Plan a separate fix milestone for the 7 pre-existing runner-test failures; meanwhile let M63zzw go to review with AC4 read as 'no new failures vs baseline'."
+      }
     },
     "M64": {
       "id": "M64",
