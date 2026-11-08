@@ -1,0 +1,26 @@
+bun test v1.4.0 (1381054db)
+
+ 5 pass
+ 0 fail
+ 48 expect() calls
+Ran 5 tests across 1 file. [18.00ms]
+bun test v1.4.0 (1381054db)
+
+ 64 pass
+ 0 fail
+ 242 expect() calls
+Ran 64 tests across 1 file. [31.83s]
+bun test v1.4.0 (1381054db)
+
+ 3 pass
+ 0 fail
+ 555 expect() calls
+Ran 3 tests across 1 file. [7.83s]
+bun test v1.4.0 (1381054db)
+
+ 7 pass
+ 0 fail
+ 54 expect() calls
+Ran 7 tests across 1 file. [52.00ms]
+$ tsc --noEmit
+EXIT 0

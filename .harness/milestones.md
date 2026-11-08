@@ -2936,7 +2936,7 @@ C16
 
 ## M63zzg — A script turns the saved fix-loop test runs into one table, a row per run showing the fix it was testing, how far it got and why it failed, and the driver refreshes it after every run and diagnosis
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2949,6 +2949,8 @@ Owns: FR153. Traces to: FR153, AC151, FR150, FR141, FR137.
 C9
 
 ### As-Built
+
+.harness/as-built/M63zzg.md — RECORDED; 4 of 8 files attributed, C9 only, 0 cross-component edges; 1 claim mismatch: C9 Location is ops/ but e2e-run-table.ts is under server/scripts/ (D-M63zs-1 records that location for the driver files only).
 
 ### Acceptance Criteria
 
@@ -2979,6 +2981,8 @@ C9
 - `cd server && bun test scripts/e2e-run-table.test.ts && bun test scripts/e2e-driver.test.ts && bun test scripts/e2e-dry-run.test.ts && bun test scripts/e2e-round-log.test.ts && bun run typecheck` — PASS (task verifiers T1b, T2): 5/0, 64/0, 3/0, 7/0, tsc exit 0; .harness/evidence/M63zzg-T1b-verifier.log, .harness/evidence/M63zzg-T2-verifier.log
 
 ### Review
+
+- Cycle 1 (2026-11-08): PASS — tier Top, reviewer opus (reason TOP_ROUTED_TASK_IN_DIFF: T1 attempt 4 ran at Top and its implementation is in the diff), diff 41cc9e14..84afe2cb, full milestone. AC1-AC5 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran e2e-run-table.test.ts 5/0, e2e-driver.test.ts 64/0, e2e-dry-run.test.ts 3/0, e2e-round-log.test.ts 7/0, typecheck exit 0, and the script over the 10 real saved runs to /tmp (rows match sources); .harness/evidence/M63zzg-review.log.
 
 ### Review Cycles
 

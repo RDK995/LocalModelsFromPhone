@@ -51861,50 +51861,58 @@
         "FR153"
       ],
       "traces": "FR153, AC151, FR150, FR141, FR137",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "41cc9e14f6be29c4d4ebcba66c4d1d863ff50eae on m63zzg-e2e-run-table",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzg.md",
+        "result": "RECORDED; 4 of 8 files attributed, C9 only, 0 cross-component edges; 1 claim mismatch: C9 Location is ops/ but e2e-run-table.ts is under server/scripts/ (D-M63zs-1 records that location for the driver files only)"
+      },
       "criteria": [
         {
           "id": "M63zzg-AC1",
           "text": "A test over small fixture run folders and a fixture round log shows run-table.md has one row per run, oldest first, with run id/start time, feature, Round, code commit, fix tested (from the previous round-log entry), fix planned, result, stage reached, where it stopped, failure reason, per-job tries (step_definitions calls, step_file_checks, step_match_check, red_gate counts) and fix_kind, and a summary with runs, passes, fails and the most common stop stage (AC151 (a), FR153 (1), (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/scripts/e2e-run-table.test.ts tests 'M63zzg-AC1: one row per run, oldest first, with every named column and the summary' and 'M63zzg-AC1: code commit falls back to the round-log entry'; T1 2d3a62fe; .harness/evidence/M63zzg-T1b-verifier.log"
+            "server/scripts/e2e-run-table.test.ts tests 'M63zzg-AC1: one row per run, oldest first, with every named column and the summary' and 'M63zzg-AC1: code commit falls back to the round-log entry'; T1 2d3a62fe; .harness/evidence/M63zzg-T1b-verifier.log",
+            ".harness/evidence/M63zzg-review.log"
           ]
         },
         {
           "id": "M63zzg-AC2",
           "text": "A test shows a missing report.md, malformed feature.json or jobs/*.json, absent diagnosis.json and a run with no round-log entry give empty cells and no crash, folders not named as run ids (driver, dry-run, practice, stdout) are skipped, and a `|` or line break in a value keeps the row on one line (AC151 (b), FR153 (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/scripts/e2e-run-table.test.ts tests 'M63zzg-AC2: missing or malformed files give empty cells...' (missing report.md, malformed feature.json and jobs/x.json, no diagnosis.json, no round-log entry, driver/dry-run/practice/stdout skipped, pipe escaped) and 'M63zzg-AC2: a line break or pipe in a value keeps the run on exactly one table line'; driver-only-filter, line-break and pipe mutants each fail; .harness/evidence/M63zzg-T1b-verifier.log"
+            "server/scripts/e2e-run-table.test.ts tests 'M63zzg-AC2: missing or malformed files give empty cells...' (missing report.md, malformed feature.json and jobs/x.json, no diagnosis.json, no round-log entry, driver/dry-run/practice/stdout skipped, pipe escaped) and 'M63zzg-AC2: a line break or pipe in a value keeps the run on exactly one table line'; driver-only-filter, line-break and pipe mutants each fail; .harness/evidence/M63zzg-T1b-verifier.log",
+            ".harness/evidence/M63zzg-review.log"
           ]
         },
         {
           "id": "M63zzg-AC3",
           "text": "A test shows two builds from the same inputs are byte-identical, and a fake token placed in a fixture's runner.log, requests.jsonl and a job's request body never appears in the output (AC151 (c), (d), FR153 (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/scripts/e2e-run-table.test.ts test 'M63zzg-AC3: two builds are byte-identical and a planted token never appears' (token planted in runner.log, requests.jsonl, job request body); .harness/evidence/M63zzg-T1b-verifier.log"
+            "server/scripts/e2e-run-table.test.ts test 'M63zzg-AC3: two builds are byte-identical and a planted token never appears' (token planted in runner.log, requests.jsonl, job request body); .harness/evidence/M63zzg-T1b-verifier.log",
+            ".harness/evidence/M63zzg-review.log"
           ]
         },
         {
           "id": "M63zzg-AC4",
           "text": "A driver test (runDriver / createSteps with a fake runner and fake claude, as the existing e2e-driver.test.ts tests) shows run-table.md is written after a run step and refreshed after a diagnose step, and that an unreadable or unwritable table path gives one driver.log line while the loop carries on with the same step results; or, if that wiring would change an existing assertion, the wiring is left out, routine.md says to run the script after each run and diagnosis, and Evidence names the assertion (AC151 (e), FR153 (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "Wiring in (no existing assertion affected). server/scripts/e2e-driver.test.ts describe 'M63zzg-AC4', 3 tests: table written after run, rewritten after diagnose (stale content replaced), refreshed when run not finished; unwritable path gives exactly one 'run table not written:' line per step with identical step results. The line is captured through an injected StepsConfig.log; default log is console.log, which is driver.log under the driver's start (code reading, not tested). T2 d3e981e9; .harness/evidence/M63zzg-T2-verifier.log"
+            "Wiring in (no existing assertion affected). server/scripts/e2e-driver.test.ts describe 'M63zzg-AC4', 3 tests: table written after run, rewritten after diagnose (stale content replaced), refreshed when run not finished; unwritable path gives exactly one 'run table not written:' line per step with identical step results. The line is captured through an injected StepsConfig.log; default log is console.log, which is driver.log under the driver's start (code reading, not tested). T2 d3e981e9; .harness/evidence/M63zzg-T2-verifier.log",
+            ".harness/evidence/M63zzg-review.log"
           ]
         },
         {
           "id": "M63zzg-AC5",
           "text": ".harness/e2e/routine.md has one line naming .harness/evidence/e2e/run-table.md; git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (e2e-run-table.test.ts, e2e-driver.test.ts, e2e-dry-run.test.ts, e2e-round-log.test.ts) pass with counts recorded (AC151, FR153 (5), (6)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            ".harness/e2e/routine.md one added line naming .harness/evidence/e2e/run-table.md and `cd server && bun run scripts/e2e-run-table.ts` (plus a blank separator line); test diffs from Baseline additions only; e2e-run-table 5/0, e2e-driver 64/0, e2e-dry-run 3/0, e2e-round-log 7/0, typecheck exit 0; .harness/evidence/M63zzg-T2-verifier.log, .harness/evidence/M63zzg-T1b-verifier.log"
+            ".harness/e2e/routine.md one added line naming .harness/evidence/e2e/run-table.md and `cd server && bun run scripts/e2e-run-table.ts` (plus a blank separator line); test diffs from Baseline additions only; e2e-run-table 5/0, e2e-driver 64/0, e2e-dry-run 3/0, e2e-round-log 7/0, typecheck exit 0; .harness/evidence/M63zzg-T2-verifier.log, .harness/evidence/M63zzg-T1b-verifier.log",
+            ".harness/evidence/M63zzg-review.log"
           ]
         }
       ],
@@ -52001,7 +52009,29 @@
           "commit": "d3e981e9"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "TOP_ROUTED_TASK_IN_DIFF",
+          "diff_range": "41cc9e14..84afe2cb",
+          "result": "PASS",
+          "criteria": {
+            "M63zzg-AC1": "PASS",
+            "M63zzg-AC2": "PASS",
+            "M63zzg-AC3": "PASS",
+            "M63zzg-AC4": "PASS",
+            "M63zzg-AC5": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "artifact": ".harness/evidence/M63zzg-review.log"
+        }
+      ],
       "findings": [],
       "validation": [
         {
