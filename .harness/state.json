@@ -53133,16 +53133,19 @@
         "FR161"
       ],
       "traces": "FR161, AC159, FR144, FR137, FR150",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "6a057a03f8df292fec0271d32e869ba5472d641d on m63zzo-runner-answers-job-questions",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzo.md",
+        "result": "RECORDED; 3 of 9 files attributed, NEW-e2e-runner (server/scripts/) observed, 1 edge; 2 claim mismatches: claimed C16 has no files in change set, server/scripts/ observed but not claimed"
+      },
       "criteria": [
         {
           "id": "M63zzo-AC1",
           "text": "With a stub server, a job waiting for answers with two questions, the first having its suggested option second and the second having no suggested option, gets exactly one POST /v1/jobs/<id>/answers with { answers: [{ question: 0, option: 1 }, { question: 1, option: 0 }] }; a second read of the same waiting round posts nothing more; the run goes on to the job's approval and sign-off and passes (AC159 (a), (b), FR161 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/scripts/e2e-runner-job-questions.test.ts: one answers POST with exact body, stale repeat ignored, run passes"
           ]
@@ -53150,7 +53153,7 @@
         {
           "id": "M63zzo-AC2",
           "text": "In that run the runner log has a line per answered question naming the job, the question and the option picked, and report.md has a \"Job questions\" section listing them; a run with no job questions has \"- none\" there (AC159 (c), FR161 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/scripts/e2e-runner-job-questions.test.ts: runner.log lines and report Job questions section; - none case"
           ]
@@ -53158,7 +53161,7 @@
         {
           "id": "M63zzo-AC3",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line (library_step and task_question still fail with \"... which the runner does not answer\"); server typecheck (`cd server && bun run typecheck`) and the focused tests (the new test, e2e-runner.test.ts, e2e-runner-package-answers.test.ts, e2e-runner-package.test.ts, e2e-runner-failures.test.ts, in one foreground group) pass with counts recorded (AC159 (d), FR161 (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zzo-T1-verifier.log: no existing test file diff; 36/0; tsc 0"
           ]
@@ -53218,7 +53221,27 @@
           "commit": "e66c8baa"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "diff_range": "6a057a03..3e250ba8",
+          "result": "PASS",
+          "criteria": {
+            "M63zzo-AC1": "PASS",
+            "M63zzo-AC2": "PASS",
+            "M63zzo-AC3": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "artifact": null
+        }
+      ],
       "findings": [],
       "validation": [
         {

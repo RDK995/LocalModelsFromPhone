@@ -3109,7 +3109,7 @@ C16
 
 ## M63zzo — The test runner answers a job's own clarifying questions with the option the job marked as suggested, instead of failing the run, and lists the answers it picked in the report
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3123,11 +3123,13 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzo.md — RECORDED; 3 of 9 files attributed, 1 edge; 2 claim mismatches (claimed C16 has no files in change set; server/scripts/ e2e runner observed but not claimed)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzo-AC1**: With a stub server, a job waiting for answers with two questions, the first having its suggested option second and the second having no suggested option, gets exactly one POST /v1/jobs/<id>/answers with { answers: [{ question: 0, option: 1 }, { question: 1, option: 0 }] }; a second read of the same waiting round posts nothing more; the run goes on to the job's approval and sign-off and passes (AC159 (a), (b), FR161 (1)).
-- [ ] **M63zzo-AC2**: In that run the runner log has a line per answered question naming the job, the question and the option picked, and report.md has a "Job questions" section listing them; a run with no job questions has "- none" there (AC159 (c), FR161 (2)).
-- [ ] **M63zzo-AC3**: git diff of existing test files from Baseline shows no changed or removed expect line (library_step and task_question still fail with "... which the runner does not answer"); server typecheck (`cd server && bun run typecheck`) and the focused tests (the new test, e2e-runner.test.ts, e2e-runner-package-answers.test.ts, e2e-runner-package.test.ts, e2e-runner-failures.test.ts, in one foreground group) pass with counts recorded (AC159 (d), FR161 (3)).
+- [x] **M63zzo-AC1**: With a stub server, a job waiting for answers with two questions, the first having its suggested option second and the second having no suggested option, gets exactly one POST /v1/jobs/<id>/answers with { answers: [{ question: 0, option: 1 }, { question: 1, option: 0 }] }; a second read of the same waiting round posts nothing more; the run goes on to the job's approval and sign-off and passes (AC159 (a), (b), FR161 (1)).
+- [x] **M63zzo-AC2**: In that run the runner log has a line per answered question naming the job, the question and the option picked, and report.md has a "Job questions" section listing them; a run with no job questions has "- none" there (AC159 (c), FR161 (2)).
+- [x] **M63zzo-AC3**: git diff of existing test files from Baseline shows no changed or removed expect line (library_step and task_question still fail with "... which the runner does not answer"); server typecheck (`cd server && bun run typecheck`) and the focused tests (the new test, e2e-runner.test.ts, e2e-runner-package-answers.test.ts, e2e-runner-package.test.ts, e2e-runner-failures.test.ts, in one foreground group) pass with counts recorded (AC159 (d), FR161 (3)).
 
 ### Baseline
 
@@ -3146,6 +3148,8 @@ C16
 `cd server && bun test scripts/e2e-runner-job-questions.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-package-answers.test.ts scripts/e2e-runner-package.test.ts scripts/e2e-runner-failures.test.ts && bun run typecheck` -> exit 0, 36 pass 0 fail, tsc --noEmit exit 0 (verifier, .harness/evidence/M63zzo-T1-verifier.log). Note: server/scripts/e2e-runner-package.test.ts is untracked in the tree (pre-existing, not this milestone's) and is run from disk.
 
 ### Review
+
+- Cycle 1: PASS — tier Mid (sonnet), reason MID_ROUTED_TASK_IN_DIFF (T1 sonnet), diff 6a057a03..3e250ba8; AC1-AC3 all PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; focused 5 files 36 pass 0 fail, typecheck clean; existing test files unchanged; no report written (PASS); log .harness/evidence/M63zzo-review.log
 
 ### Review Cycles
 
