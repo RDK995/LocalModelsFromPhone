@@ -1,0 +1,20 @@
+commit: 988d24329fc50f0aaf00dddb9b9e7f1780c8e7ca
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/importCorrections.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 13 pass
+ 0 fail
+ 31 expect() calls
+Ran 13 tests across 1 file. [10.00ms]
+bun test exit: 0
+$ tsc --noEmit
+typecheck exit: 0
+
+== mutant check (in /tmp/m63zzh-mut copies only, repo untouched) ==
+mutant 1 (dot-preceded exclusion removed): 1 fail - '(fail) ... M63zzh-AC2 ignores a member call such as world.Given(' ; 12 pass 1 fail
+mutant 2 (alias rule removed, startsWith assert): 1 fail - '(fail) ... M63zzh-AC1 leaves an aliased assert entry as written' ; 12 pass 1 fail
+
+== git status server/ ==
+?? server/scripts/e2e-runner-package.test.ts
+?? server/src/jobs/importCorrections.test.ts
+?? server/src/jobs/importCorrections.ts
