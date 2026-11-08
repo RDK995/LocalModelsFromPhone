@@ -21,14 +21,15 @@ const testHome = join(base, "test-home");
 const fixture = JSON.parse(readFileSync(join(import.meta.dir, "fixtures", "e2e", "shout-feature.json"), "utf8")) as FeatureDefinition;
 const JOB = "job-model:test";
 
-const checkFor = (name: string, step: string) => ({
+/** A check made only of check menu phrases (FR163): the real server runs with the menu on, so a new_step check is refused. */
+const checkFor = (name: string) => ({
   name,
   label: "new" as const,
-  given: [{ phrase: "the name {string}", args: ["Ann"] }],
-  when: [{ phrase: "I greet them", args: [] }],
-  then: [{ new_step: step }],
+  given: [{ phrase: "the project folder has a package.json", args: [] }],
+  when: [{ phrase: "I look at the project files", args: [] }],
+  then: [{ phrase: "the file {string} contains {string}", args: ["src/greet.ts", "toUpperCase"] }],
 });
-const ANN = checkFor("Shout at Ann", 'the loud greeting number 1 reads "HELLO, ANN!"');
+const ANN = checkFor("Shout at Ann");
 const proposalOf = (...scenarios: unknown[]) => JSON.stringify({ feature: "Greeting", scenarios });
 const question = (text: string) => ({ question: text, options: [{ label: "First choice", suggested: false }, { label: "Second choice", suggested: true }] });
 
@@ -63,7 +64,7 @@ function reply(req: any): string {
   if (kind === "feature,scenarios" && req.format.properties.scenarios?.items?.properties?.job) return JSON.stringify({ feature: "Shout option", scenarios: [{ ...ANN, job: 1 }] });
   if (kind === "request") return JSON.stringify({ request: "Make greet() able to shout" });
   if (kind === "questions") return JSON.stringify({ questions: [] });
-  if (kind === "feature,scenarios") return mode === "bad-proposal" ? "{}" : proposalOf(ANN);
+  if (kind === "feature,scenarios,not_checked") return mode === "bad-proposal" ? "{}" : proposalOf(ANN);
   if (kind === "tasks") return JSON.stringify({ tasks: [{ goal: "shout the greeting", files: ["src/greet.ts"], test_file: "src/loud.test.ts", unit_test_command: "bun test src/loud.test.ts", scenarios: ["Shout at Ann"] }] });
   if (kind.includes("action")) return JSON.stringify({ action: "finish", summary: "done" });
   return "{}";
@@ -113,7 +114,7 @@ beforeAll(async () => {
       if (u.pathname === "/api/chat" && gate) {
         const body: any = await req.clone().json().catch(() => ({}));
         const kind = kindOf(body);
-        const holdHere = (mode === "hold-questions" && kind === "enough,questions") || (mode === "hold-planning" && kind.includes("too_big")) || (mode === "hold-job" && kind.startsWith("files"));
+        const holdHere = (mode === "hold-questions" && kind === "enough,questions") || (mode === "hold-planning" && kind.includes("too_big")) || (mode === "hold-job" && kind === "tasks");
         if (holdHere) {
           gate.reached();
           await gateOpened;
