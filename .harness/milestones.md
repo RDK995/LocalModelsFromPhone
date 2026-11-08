@@ -3004,7 +3004,7 @@ Per criterion:
 
 ## M63zzl — The server doubles regex escapes that a string passed to new RegExp would lose, corrects never-set folder-like world values such as this.featuresDir to process.cwd(), and a step-definition retry after a failed lint or typecheck keeps a file that already passed instead of letting the rewrite break it
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3031,7 +3031,27 @@ C16
 
 ### Evidence
 
+Tasks:
+- T0 — Archive M63zzj detail (milestones.md over 400 lines): Cheap (haiku) attempt 1 PASS — verifier: cmp exit 0, diff only M63zzj detail + Detail pointer; 3516 -> 3463 lines; .harness/evidence/M63zzl-T0-verifier.log; BOUNDED_LOW_RISK; commit 88401d1c
+- T1 — Never-set folder-like this.<name> (Dir/Root/Path/Cwd/Folder/Directory) becomes process.cwd() in correctStepFileWorldValues: Cheap (haiku) attempt 1 PASS — verifier: 51/0 over 3 files, tsc 0; new file red on HEAD importCorrections.ts 3 of 9 fail; .harness/evidence/M63zzl-T1-verifier.log; BOUNDED_LOW_RISK; commit 5edfec39
+- T3 — Step-file retry failing the same check puts back clean files it broke (step_file_kept_previous) and re-runs the checks: Mid (sonnet) attempt 3 PASS — verifier: new 4/0, existing four files 46/0, tsc 0; main AC3 test fails on HEAD jobs.ts; flagged gap: a rejected attempt in between did not break the streak (corrected by T4); .harness/evidence/M63zzl-T3-verifier.log; ORDINARY_IMPLEMENTATION; commit 758fa721
+- T4 — Correction to T3: kept-previous rule strictly back-to-back (attempt not reaching the checks clears it): Cheap (haiku) attempt 1 PASS — verifier: 12/0 over 2 files, tsc 0; new test fails on 758fa721 jobs.ts; .harness/evidence/M63zzl-T4-verifier.log; BOUNDED_LOW_RISK; commit e3cb3f34
+- T2 — new RegExp( string/template literal first argument: lost single-backslash regex escapes doubled (regex_escape_doubled): Mid (sonnet) attempt 3 FAIL — verifier: 56/0 but no test for a file with no new RegExp(, ${...} substitution holding a string doubled wrongly, weak record assertion; red on 758fa721 confirmed 2 of 5; Top (opus) attempt 4 PASS — Escalated: tier. verifier: 60/0 over 4 files, tsc 0; all AC1 cases tested with exact assertions; red check for attempt 4 not run (sandbox denied scratch copy); attempt 3 verifier had confirmed the core AC1 test fails on 758fa721; .harness/evidence/M63zzl-T2-verifier.log; ORDINARY_IMPLEMENTATION; commit f27e1b58
+
+Per criterion:
+- M63zzl-AC1: server/src/jobs/importCorrectionsRegexEscapes.test.ts 'M63zzl-AC1' tests (template + quoted literal doubled, one record each with file/kind/detail; \n \$ doubled \u \x left; /regex/, variable, comment/string holding new RegExp( same object; no new RegExp( file same object no records; Python alone; substitution cases; comment before literal); core test fails on 758fa721; T2 f27e1b58; .harness/evidence/M63zzl-T2-verifier.log
+- M63zzl-AC2: server/src/jobs/importCorrectionsFolderValues.test.ts 'M63zzl-AC2' tests (featuresDir/projectDir/rootPath rewritten one record each; set by step/hook/constructor/existing left; this.count left and findStepTraps trap (6) reports it; projectRoot single record; Python alone); 3 of 9 fail on baseline; T1 5edfec39; .harness/evidence/M63zzl-T1-verifier.log
+- M63zzl-AC3: server/src/http/jobsKeptPreviousStepFile.test.ts 'AC3' tests: fixes A breaks B -> B put back, step_file_kept_previous names B, re-run passes, red gate runs, 2 step_definitions requests (fails on baseline); A still broken takes rewrite; no clean file broken as today; rejected attempt between breaks the streak (T4); T3 758fa721, T4 e3cb3f34; .harness/evidence/M63zzl-T3-verifier.log, .harness/evidence/M63zzl-T4-verifier.log
+- M63zzl-AC4: git diff 9ab1ecd1 --stat -- server: only jobs.ts, importCorrections.ts and three new test files; no existing test file changed; typecheck 0 and focused counts in task verifiers (T1 51/0, T2 60/0, T3 4/0 + 46/0, T4 12/0); reviewer reruns milestone validation
+
 ### Validation
+
+- cmp of archived M63zzj — PASS (task verifier T0) (.harness/evidence/M63zzl-T0-verifier.log)
+- cd server && bun test src/jobs/importCorrectionsFolderValues.test.ts src/jobs/importCorrections.test.ts src/jobs/stepTraps.test.ts && bun run typecheck — PASS (task verifier T1): 51/0, tsc 0 (.harness/evidence/M63zzl-T1-verifier.log)
+- cd server && bun test src/http/jobsKeptPreviousStepFile.test.ts && bun test src/http/jobsStepFileChecks.test.ts src/http/jobsStepDefinitionReview.test.ts src/http/jobsRedGate.test.ts src/http/jobsSameScenarioTs.test.ts && bun run typecheck — PASS (task verifier T3): 4/0, 46/0, tsc 0 (.harness/evidence/M63zzl-T3-verifier.log)
+- cd server && bun test src/http/jobsKeptPreviousStepFile.test.ts src/http/jobsStepFileChecks.test.ts && bun run typecheck — PASS (task verifier T4): 12/0, tsc 0 (.harness/evidence/M63zzl-T4-verifier.log)
+- cd server && bun test src/jobs/importCorrectionsRegexEscapes.test.ts src/jobs/importCorrections.test.ts src/jobs/importCorrectionsFolderValues.test.ts src/jobs/stepTraps.test.ts && bun run typecheck — PASS (task verifier T2 attempt 4): 60/0, tsc 0 (.harness/evidence/M63zzl-T2-verifier.log)
+- Milestone validation for the reviewer (run once): cd server && bun test src/jobs/importCorrectionsRegexEscapes.test.ts src/jobs/importCorrectionsFolderValues.test.ts src/jobs/importCorrections.test.ts src/jobs/stepTraps.test.ts && bun test src/http/jobsKeptPreviousStepFile.test.ts src/http/jobsStepFileChecks.test.ts src/http/jobsStepDefinitionReview.test.ts && bun test src/http/jobsRedGate.test.ts src/http/jobsSameScenarioTs.test.ts && bun run typecheck; and git diff 9ab1ecd1 -- 'server/**/*.test.ts' (no changed or removed expect line) — PENDING (reviewer) Focused tests only (owner 2026-10-18); no full suite.
 
 ### Review
 
@@ -3044,6 +3064,10 @@ C16
 - Planned 2026-11-08 from fix loop round 5 (FR137 step 4), run 2026-11-08T04-42-14-864Z-yflmjz, diagnosis fix_kind "code"; agreement FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
 - milestones.md is over 400 lines: archive older settled detail as T0 at the start of this milestone, as M63zzk T0 did.
 - Next after DONE: the same test feature e2e-front-end-screen runs again per routine (5); not by this milestone.
+- T1: a class getter/method named like a folder and read without a call (get featuresDir() + this.featuresDir) would be rewritten; this.rootPath() calls are left alone. Not covered by FR158 (2)'s 'set' list; trap (6) excludes class members.
+- T2: substitutionEnd does not recognise /regex/ literals inside ${...}, and maskCode/literalEnd end a template nested in ${...} at its first inner backtick (pre-existing, shared); rare in step files.
+- T2 attempt 4's red run was not independently repeated (verifier sandbox denied the scratch copy); attempt 3's verifier confirmed the core AC1 test fails on 758fa721.
+- milestones.md is ~3463 lines after T0; a larger archiving pass is due (not this milestone's scope).
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

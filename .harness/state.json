@@ -52800,7 +52800,7 @@
         "FR158"
       ],
       "traces": "FR158, AC156, FR155, FR154, FR152, FR131, FR79, FR137",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "9ab1ecd184eb899aff24ebd93422ed462ac32ede on m63zzl-regex-escapes-folder-values-kept-files",
@@ -52810,35 +52810,191 @@
           "id": "M63zzl-AC1",
           "text": "A TypeScript step file with new RegExp(`import\\s+.*?\\s+from`) and a quoted-string new RegExp(\"\\d+\\.\\w\\b\") comes out with each such escape doubled and one regex_escape_doubled record per literal; \\n, \\$, an already-doubled escape, a /regex/ literal, a non-literal first argument and a file with no new RegExp( are left byte for byte (the same object); a Python file is left alone (AC156 (a), FR158 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/importCorrectionsRegexEscapes.test.ts 'M63zzl-AC1' tests (template + quoted literal doubled, one record each with file/kind/detail; \\n \\$ doubled \\u \\x left; /regex/, variable, comment/string holding new RegExp( same object; no new RegExp( file same object no records; Python alone; substitution cases; comment before literal); core test fails on 758fa721; T2 f27e1b58; .harness/evidence/M63zzl-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzl-AC2",
           "text": "correctStepFileWorldValues rewrites unset this.featuresDir, this.projectDir and this.rootPath to process.cwd() with one record each; a folder-like name set by a step, hook, world constructor or the project's existing step files is left alone, a non-folder never-set name is left alone and trap (6) still reports it; existing this.projectRoot / this.parameters behaviour is unchanged (AC156 (b), FR158 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/importCorrectionsFolderValues.test.ts 'M63zzl-AC2' tests (featuresDir/projectDir/rootPath rewritten one record each; set by step/hook/constructor/existing left; this.count left and findStepTraps trap (6) reports it; projectRoot single record; Python alone); 3 of 9 fail on baseline; T1 5edfec39; .harness/evidence/M63zzl-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzl-AC3",
           "text": "Through the job API with a scripted model: attempt 1 fails the typecheck naming only file A; the attempt 2 answer fixes A but breaks file B (which passed); B is put back to its attempt 1 version, a step_file_kept_previous event names B, the checks run again and pass, and the job goes on to the next stage; a file named in the previous errors still takes the rewrite, and a retry whose answer breaks no clean file behaves as today (AC156 (c), FR158 (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsKeptPreviousStepFile.test.ts 'AC3' tests: fixes A breaks B -> B put back, step_file_kept_previous names B, re-run passes, red gate runs, 2 step_definitions requests (fails on baseline); A still broken takes rewrite; no clean file broken as today; rejected attempt between breaks the streak (T4); T3 758fa721, T4 e3cb3f34; .harness/evidence/M63zzl-T3-verifier.log, .harness/evidence/M63zzl-T4-verifier.log"
+          ]
         },
         {
           "id": "M63zzl-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (importCorrections.test.ts, stepTraps.test.ts, jobsStepFileChecks.test.ts, jobsStepDefinitionReview.test.ts, jobsRedGate.test.ts, jobsSameScenarioTs.test.ts and any new test file, in foreground groups) pass with counts recorded (AC156 (d), FR158 (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "git diff 9ab1ecd1 --stat -- server: only jobs.ts, importCorrections.ts and three new test files; no existing test file changed; typecheck 0 and focused counts in task verifiers (T1 51/0, T2 60/0, T3 4/0 + 46/0, T4 12/0); reviewer reruns milestone validation"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "title": "Archive M63zzj detail (milestones.md over 400 lines)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move verified by cmp"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "verifier: cmp exit 0, diff only M63zzj detail + Detail pointer; 3516 -> 3463 lines; .harness/evidence/M63zzl-T0-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "88401d1c"
+        },
+        {
+          "id": "T1",
+          "title": "Never-set folder-like this.<name> (Dir/Root/Path/Cwd/Folder/Directory) becomes process.cwd() in correctStepFileWorldValues",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "small isolated widening of a pure function; unit-test oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "verifier: 51/0 over 3 files, tsc 0; new file red on HEAD importCorrections.ts 3 of 9 fail; .harness/evidence/M63zzl-T1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "5edfec39"
+        },
+        {
+          "id": "T3",
+          "title": "Step-file retry failing the same check puts back clean files it broke (step_file_kept_previous) and re-runs the checks",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "bounded change to the step-definition attempt loop with job-API oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "verifier: new 4/0, existing four files 46/0, tsc 0; main AC3 test fails on HEAD jobs.ts; flagged gap: a rejected attempt in between did not break the streak (corrected by T4); .harness/evidence/M63zzl-T3-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "758fa721"
+        },
+        {
+          "id": "T4",
+          "title": "Correction to T3: kept-previous rule strictly back-to-back (attempt not reaching the checks clears it)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "state reset in code just written plus one job-API test"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "verifier: 12/0 over 2 files, tsc 0; new test fails on 758fa721 jobs.ts; .harness/evidence/M63zzl-T4-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "e3cb3f34"
+        },
+        {
+          "id": "T2",
+          "title": "new RegExp( string/template literal first argument: lost single-backslash regex escapes doubled (regex_escape_doubled)",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "source-text correction parsing literal escapes; unit-test oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "FAIL",
+              "detail": "verifier: 56/0 but no test for a file with no new RegExp(, ${...} substitution holding a string doubled wrongly, weak record assertion; red on 758fa721 confirmed 2 of 5"
+            },
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "detail": "Escalated: tier. verifier: 60/0 over 4 files, tsc 0; all AC1 cases tested with exact assertions; red check for attempt 4 not run (sandbox denied scratch copy); attempt 3 verifier had confirmed the core AC1 test fails on 758fa721; .harness/evidence/M63zzl-T2-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "f27e1b58"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cmp of archived M63zzj",
+          "result": "PASS (task verifier T0)",
+          "artifact": ".harness/evidence/M63zzl-T0-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/jobs/importCorrectionsFolderValues.test.ts src/jobs/importCorrections.test.ts src/jobs/stepTraps.test.ts && bun run typecheck",
+          "result": "PASS (task verifier T1): 51/0, tsc 0",
+          "artifact": ".harness/evidence/M63zzl-T1-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsKeptPreviousStepFile.test.ts && bun test src/http/jobsStepFileChecks.test.ts src/http/jobsStepDefinitionReview.test.ts src/http/jobsRedGate.test.ts src/http/jobsSameScenarioTs.test.ts && bun run typecheck",
+          "result": "PASS (task verifier T3): 4/0, 46/0, tsc 0",
+          "artifact": ".harness/evidence/M63zzl-T3-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsKeptPreviousStepFile.test.ts src/http/jobsStepFileChecks.test.ts && bun run typecheck",
+          "result": "PASS (task verifier T4): 12/0, tsc 0",
+          "artifact": ".harness/evidence/M63zzl-T4-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/jobs/importCorrectionsRegexEscapes.test.ts src/jobs/importCorrections.test.ts src/jobs/importCorrectionsFolderValues.test.ts src/jobs/stepTraps.test.ts && bun run typecheck",
+          "result": "PASS (task verifier T2 attempt 4): 60/0, tsc 0",
+          "artifact": ".harness/evidence/M63zzl-T2-verifier.log"
+        },
+        {
+          "command": "Milestone validation for the reviewer (run once): cd server && bun test src/jobs/importCorrectionsRegexEscapes.test.ts src/jobs/importCorrectionsFolderValues.test.ts src/jobs/importCorrections.test.ts src/jobs/stepTraps.test.ts && bun test src/http/jobsKeptPreviousStepFile.test.ts src/http/jobsStepFileChecks.test.ts src/http/jobsStepDefinitionReview.test.ts && bun test src/http/jobsRedGate.test.ts src/http/jobsSameScenarioTs.test.ts && bun run typecheck; and git diff 9ab1ecd1 -- 'server/**/*.test.ts' (no changed or removed expect line)",
+          "result": "PENDING (reviewer)",
+          "artifact": null
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-08 from fix loop round 5 (FR137 step 4), run 2026-11-08T04-42-14-864Z-yflmjz, diagnosis fix_kind \"code\"; agreement FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome.",
         "milestones.md is over 400 lines: archive older settled detail as T0 at the start of this milestone, as M63zzk T0 did.",
-        "Next after DONE: the same test feature e2e-front-end-screen runs again per routine (5); not by this milestone."
+        "Next after DONE: the same test feature e2e-front-end-screen runs again per routine (5); not by this milestone.",
+        "T1: a class getter/method named like a folder and read without a call (get featuresDir() + this.featuresDir) would be rewritten; this.rootPath() calls are left alone. Not covered by FR158 (2)'s 'set' list; trap (6) excludes class members.",
+        "T2: substitutionEnd does not recognise /regex/ literals inside ${...}, and maskCode/literalEnd end a template nested in ${...} at its first inner backtick (pre-existing, shared); rare in step files.",
+        "T2 attempt 4's red run was not independently repeated (verifier sandbox denied the scratch copy); attempt 3's verifier confirmed the core AC1 test fails on 758fa721.",
+        "milestones.md is ~3463 lines after T0; a larger archiving pass is due (not this milestone's scope)."
       ]
     },
     "M64": {
