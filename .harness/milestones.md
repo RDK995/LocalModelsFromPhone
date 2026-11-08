@@ -3038,7 +3038,7 @@ Per criterion:
 
 ## M63zzj — A "new" scenario that passes before the work on the last step-definition attempt is relabelled "keeps working" through the mislabel send-back instead of the job going stuck, and an approved "new" scenario that only expects the project's own typecheck, build or lint command to succeed is relabelled before any step code is written when that command already passes
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3061,6 +3061,8 @@ C16
 - [ ] **M63zzj-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (jobsMislabelSendBack.test.ts, jobsSettledLabels.test.ts, jobsUntestableSendBack.test.ts, jobsImpossibleGiven.test.ts, jobsStepFileChecks.test.ts and any new test file, in foreground groups) pass with counts recorded (AC154 (c), FR156 (3)).
 
 ### Baseline
+
+85acd476a97524a651e92ac79966874abbb3b0ab on m63zzj-new-passed-last-try-relabel
 
 ### Evidence
 
