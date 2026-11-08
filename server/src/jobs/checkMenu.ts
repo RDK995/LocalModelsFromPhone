@@ -123,6 +123,55 @@ export const TYPESCRIPT_MENU: readonly MenuEntry[] = [
     example: 'the command output contains "0 errors"',
     blanks: ["text"],
   },
+  {
+    keyword: "When",
+    phrase: "I render the component in {string}",
+    meaning: "Draws the component that the file exports by default, with the project's own React, and keeps the markup it produces.",
+    example: 'I render the component in "src/App.tsx"',
+    blanks: ["path"],
+  },
+  {
+    keyword: "When",
+    phrase: "I render the component {string} in {string}",
+    meaning: "Draws the named component exported by the file, with the project's own React, and keeps the markup it produces.",
+    example: 'I render the component "Greeting" in "src/Greeting.tsx"',
+    blanks: ["function", "path"],
+  },
+  {
+    keyword: "When",
+    phrase: "I read the page {string}",
+    meaning: "Reads a page file (such as index.html) so later steps can check the elements in it.",
+    example: 'I read the page "index.html"',
+    blanks: ["path"],
+  },
+  {
+    keyword: "Then",
+    phrase: "the page has an element {string}",
+    meaning: "The rendered or read page has at least one element with this tag.",
+    example: 'the page has an element "header"',
+    blanks: ["tag"],
+  },
+  {
+    keyword: "Then",
+    phrase: "the page has an element {string} with the text {string}",
+    meaning: "Some element with this tag has the given text inside it (tags removed, spaces collapsed).",
+    example: 'the page has an element "h1" with the text "Welcome"',
+    blanks: ["tag", "text"],
+  },
+  {
+    keyword: "Then",
+    phrase: "the page has an element {string} with the attribute {string} set to {string}",
+    meaning: "Some element with this tag has the attribute set to exactly this value.",
+    example: 'the page has an element "input" with the attribute "type" set to "text"',
+    blanks: ["tag", "attribute", "text"],
+  },
+  {
+    keyword: "Then",
+    phrase: "the page contains the text {string}",
+    meaning: "The text of the whole page (tags removed, spaces collapsed) includes the given text.",
+    example: 'the page contains the text "Hello"',
+    blanks: ["text"],
+  },
 ];
 
 /** Path of the fixed step file inside a job's working copy. */

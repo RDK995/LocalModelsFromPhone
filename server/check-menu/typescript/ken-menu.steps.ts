@@ -7,7 +7,9 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { Before, Given, Then, When } from "@cucumber/cucumber";
 
 const step = { timeout: 120000 };
@@ -19,8 +21,10 @@ type CommandRun = { command: string; status: number | null; stdout: string; stde
 let manifest: Recorded<Manifest> | undefined;
 let files: Recorded<string[]> | undefined;
 let ran: CommandRun | undefined;
+let page: Recorded<string> | undefined;
 
 Before(() => {
+  page = undefined;
   manifest = undefined;
   files = undefined;
   ran = undefined;
@@ -145,4 +149,147 @@ Then("the command output contains {string}", step, (text: string) => {
     run.stdout.includes(text) || run.stderr.includes(text),
     `the command output contains "${text}": ${describeRun(run)}`,
   );
+});
+
+// ---------------------------------------------------------------- pages (FR165): render a component, or read a page file
+
+type ModuleLike = Record<string, unknown>;
+type RenderFunctions = { createElement: (component: unknown) => unknown; renderToStaticMarkup: (element: unknown) => string };
+
+/** Registers a no-op loader for style files so a component that imports "./App.css" can be drawn. Harmless when the runtime already handles them. */
+function ignoreStyleImports(): void {
+  const runtime = (globalThis as { Bun?: { plugin?: (plugin: unknown) => void } }).Bun;
+  if (runtime?.plugin === undefined) return;
+  try {
+    runtime.plugin({
+      name: "ken-menu-ignore-styles",
+      setup(build: { onLoad: (filter: { filter: RegExp }, callback: () => unknown) => void }) {
+        build.onLoad({ filter: /\.(css|scss|sass|less)$/ }, () => ({ contents: "export default {};", loader: "js" }));
+      },
+    });
+  } catch {
+    // the runtime refused a plugin; a style import will then be reported by the render itself
+  }
+}
+
+async function loadFromProject(specifier: string): Promise<ModuleLike> {
+  const resolved = createRequire(here("package.json")).resolve(specifier);
+  return (await import(pathToFileURL(resolved).href)) as ModuleLike;
+}
+
+async function renderComponent(path: string, exportName: string): Promise<Recorded<string>> {
+  try {
+    if (!existsSync(here(path))) return { error: `Cannot find module "${path}" (no such file in the project folder)` };
+    if (!statSync(here(path)).isFile()) return { error: `"${path}" is a directory, not a file` };
+    let functions: RenderFunctions;
+    try {
+      const react = await loadFromProject("react");
+      const server = await loadFromProject("react-dom/server");
+      const createElement = (react.createElement ?? (react.default as ModuleLike | undefined)?.createElement) as RenderFunctions["createElement"] | undefined;
+      const renderToStaticMarkup = (server.renderToStaticMarkup ?? (server.default as ModuleLike | undefined)?.renderToStaticMarkup) as
+        | RenderFunctions["renderToStaticMarkup"]
+        | undefined;
+      if (typeof createElement !== "function" || typeof renderToStaticMarkup !== "function") return { error: "react or react-dom is not usable in the project folder" };
+      functions = { createElement, renderToStaticMarkup };
+    } catch (error) {
+      return { error: `react and react-dom are not installed in the project folder (${messageOf(error)})` };
+    }
+    ignoreStyleImports();
+    const loaded = (await import(pathToFileURL(here(path)).href)) as ModuleLike;
+    const component = loaded[exportName];
+    if (typeof component !== "function") return { error: `"${path}" has no ${exportName === "default" ? "default export" : `export named "${exportName}"`} that is a component function` };
+    return { value: functions.renderToStaticMarkup(functions.createElement(component)) };
+  } catch (error) {
+    return { error: messageOf(error) };
+  }
+}
+
+function readPage(path: string): Recorded<string> {
+  try {
+    if (!existsSync(here(path))) return { error: `no such file "${path}" in the project folder` };
+    if (!statSync(here(path)).isFile()) return { error: `"${path}" is a directory, not a file` };
+    return { value: readFileSync(here(path), "utf8") };
+  } catch (error) {
+    return { error: messageOf(error) };
+  }
+}
+
+function pageNow(stepText: string): string {
+  assert.ok(page !== undefined, `${stepText}: no component was rendered and no page was read before this step`);
+  if ("error" in page) {
+    assert.fail(`${stepText}: ${page.error.includes("react") ? "the component could not be rendered" : "the page could not be read or rendered"} (${page.error})`);
+  }
+  return page.value;
+}
+
+const ENTITIES: Record<string, string> = { "&amp;": "&", "&quot;": '"', "&#39;": "'", "&#x27;": "'", "&lt;": "<", "&gt;": ">" };
+const decode = (s: string): string => s.replace(/&(?:amp|quot|lt|gt|#39|#x27);/g, (e) => ENTITIES[e] ?? e);
+const textOf = (html: string): string => decode(html.replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim();
+const escapeRegex = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+type Element = { attributes: string; inner: string };
+
+/** Every element with this tag: its opening-tag attribute text and the markup between the tags (empty for void or unclosed tags). */
+function elementsOf(html: string, tag: string): Element[] {
+  const found: Element[] = [];
+  const open = new RegExp(`<${escapeRegex(tag)}(?=[\\s/>])((?:"[^"]*"|'[^']*'|[^>"'])*)>`, "gi");
+  const close = new RegExp(`</${escapeRegex(tag)}\\s*>`, "i");
+  for (const m of html.matchAll(open)) {
+    const rest = html.slice((m.index ?? 0) + m[0].length);
+    const end = close.exec(rest);
+    found.push({ attributes: m[1] ?? "", inner: m[0].endsWith("/>") || end === null ? "" : rest.slice(0, end.index) });
+  }
+  return found;
+}
+
+function attributesOf(text: string): Map<string, string> {
+  const result = new Map<string, string>();
+  for (const m of text.matchAll(/([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g)) {
+    const name = (m[1] ?? "").toLowerCase();
+    if (!result.has(name)) result.set(name, decode(m[2] ?? m[3] ?? m[4] ?? ""));
+  }
+  return result;
+}
+
+When("I render the component in {string}", step, async (path: string) => {
+  page = await renderComponent(path, "default");
+});
+
+When("I render the component {string} in {string}", step, async (name: string, path: string) => {
+  page = await renderComponent(path, name);
+});
+
+When("I read the page {string}", step, (path: string) => {
+  page = readPage(path);
+});
+
+Then("the page has an element {string}", step, (tag: string) => {
+  const html = pageNow(`the page has an element "${tag}"`);
+  assert.ok(elementsOf(html, tag).length > 0, `the page has an element "${tag}": the page has no such element (first 300 characters: ${JSON.stringify(html.slice(0, 300))})`);
+});
+
+Then("the page has an element {string} with the text {string}", step, (tag: string, text: string) => {
+  const stepText = `the page has an element "${tag}" with the text "${text}"`;
+  const html = pageNow(stepText);
+  const elements = elementsOf(html, tag);
+  assert.ok(elements.length > 0, `${stepText}: the page has no "${tag}" element`);
+  assert.ok(
+    elements.some((e) => textOf(e.inner).includes(text)),
+    `${stepText}: no "${tag}" element has this text (found: ${JSON.stringify(elements.map((e) => textOf(e.inner).slice(0, 100)))})`,
+  );
+});
+
+Then("the page has an element {string} with the attribute {string} set to {string}", step, (tag: string, attribute: string, text: string) => {
+  const stepText = `the page has an element "${tag}" with the attribute "${attribute}" set to "${text}"`;
+  const html = pageNow(stepText);
+  const elements = elementsOf(html, tag);
+  assert.ok(elements.length > 0, `${stepText}: the page has no "${tag}" element`);
+  const values = elements.map((e) => attributesOf(e.attributes).get(attribute.toLowerCase()));
+  assert.ok(values.some((v) => v === text), `${stepText}: no "${tag}" element has it (found: ${JSON.stringify(values)})`);
+});
+
+Then("the page contains the text {string}", step, (text: string) => {
+  const stepText = `the page contains the text "${text}"`;
+  const pageText = textOf(pageNow(stepText));
+  assert.ok(pageText.includes(text), `${stepText}: the page text does not contain it (first 300 characters: ${JSON.stringify(pageText.slice(0, 300))})`);
 });
