@@ -3120,7 +3120,7 @@ The reviewer runs both groups once in the foreground (focused tests only, owner 
 
 ## M63zzq — A TypeScript job's checks are picked from the server's fixed menu of tested steps with the blanks checked by code, and the job reaches planning with no model-written step code, no step-file lint and no step-definition review
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3158,13 +3158,17 @@ Tasks (phase 2, continuation 1, 2026-11-08):
 - T2 — menu proposal schema, offeredPhrases, checkBlank, checkMenuProposal, not_checked (M63zzq-AC2): Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS. Verifier: `bun test src/jobs/checkMenuProposal.test.ts src/jobs/scenarios.test.ts && bun run typecheck` exit 0, 92 pass 0 fail 316 expects (`.harness/evidence/M63zzq-T2-verifier.log`). Verifier gap (schema enum composed from offeredPhrases not tested here) closed by T3's test. Commit 0ad872ea.
 - T3 — `checkMenu` on JobsOptions -> JobService (`isMenuJob`), menu proposal request ("The check menu"), checkMenuProposal via the existing refusal/retry path, `check_menu_gaps`, `writeAndProveMenuChecks` (M63zzq-AC3, AC2 event part): Top (opus, CROSS_CUTTING), attempt 4, PASS. Verifier: `bun test src/http/jobsCheckMenu.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuProposal.test.ts src/http/jobsRedGate.test.ts src/jobs/scenarios.test.ts && bun run typecheck` exit 0, 132 pass 0 fail 848 expects (`.harness/evidence/M63zzq-T3-verifier.log`); six changed jobs.ts lines each equivalent with checkMenu off; main() not switched on. Commit 17c32169.
 
-Remaining (next phase continues here):
-- T4 (Top, CROSS_CUTTING): packet written at `.harness/tasks/M63zzq-T4.md`, not yet dispatched. Red-gate decisions by code replacing T3's interim failure path in writeAndProveMenuChecks; locked-check rung skipped for a menu job (T3's menu branch is guarded `!rewrite`); `check_menu_not_available` for a language with no menu (M63zzq-AC4).
-- AC5 evidence: expect-line diff from Baseline + focused test groups (~8 files each).
+Tasks (phase 3, continuation 2, 2026-11-08):
+- T4 — menu red-gate decisions by code (relabel round, mislabel send-back, stuck at once), locked-check rung skipped for a menu job (`task_locked_checks_skipped`), `check_menu_not_available` (M63zzq-AC4): Top (opus, CROSS_CUTTING), attempt 4, PASS. Verifier: packet's 8 files in two foreground groups, 41 pass 0 fail 387 expects and 51 pass 0 fail; jobsSettledByCommand/jobsSettledMissingFile 11 pass (relabel code extracted to `relabelApproved`); `bun run typecheck` exit 0 (`.harness/evidence/M63zzq-T4-verifier.log`). Files: server/src/jobs/jobs.ts, server/src/http/jobsCheckMenuGate.test.ts (new). checkMenu-off paths equivalent. Gap: the compile-error test is the project's typecheck failing before the work, not the gate's own compile_error kind. Commit e773dfae.
+- AC5 — `git diff --diff-filter=MDR --name-only 86fdc5d0 e773dfae -- '*.test.ts' '*.test.tsx'` empty (four new test files only); group A 132 pass 0 fail 646 expects (`.harness/evidence/M63zzq-AC5-groupA.log`); groups B and C as T4 above.
 - T1 worker note: a spawn error (missing program) fails both "the command succeeded" and "the command failed" by assertion ("failed" needs a real non-zero exit).
 - matcher note: server has no @cucumber/cucumber-expressions; tests use scenarios.ts patternRegex.
 
 ### Validation
+
+- `cd server && bun test src/jobs/checkMenu.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/scenarios.test.ts src/jobs/redGate.test.ts src/http/jobsSettledByCommand.test.ts src/http/jobsSettledMissingFile.test.ts && bun run typecheck` -> exit 0, 132 pass 0 fail (`.harness/evidence/M63zzq-AC5-groupA.log`).
+- `cd server && bun test src/http/jobsCheckMenuGate.test.ts src/http/jobsCheckMenu.test.ts src/http/jobsRedGate.test.ts src/http/jobsRedGateLabels.test.ts` -> exit 0, 41 pass 0 fail (`.harness/evidence/M63zzq-T4-verifier.log`).
+- `cd server && bun test src/http/jobsMislabelSendBack.test.ts src/http/jobsLadder.test.ts src/http/jobsRedGatePython.test.ts src/http/jobsLockedCheckSendBack.test.ts && bun run typecheck` -> exit 0, 51 pass 0 fail, tsc exit 0 (`.harness/evidence/M63zzq-T4-verifier.log`).
 
 ### Review
 
@@ -3180,6 +3184,9 @@ Remaining (next phase continues here):
 - T3 note: a feature job's saved feature checks put into a menu job's reply that hold `new_step` or an off-menu phrase would be refused by checkMenuProposal every attempt; feature-level menu picks are M63zzr (FR164) — check it there.
 - T2 note: checkBlank refuses the scenarios command only when commands.scenarios is set (always set: projects.ts REQUIRED_COMMANDS).
 - If a project's own lint or tsconfig is later changed so the menu file no longer passes (biome rules a job edits), the work stage's lint names the menu file; a fix is a follow-up only if a run shows it.
+- T4 note: AC4's compile-error test drives the project's typecheck failing before the work; the gate's own compile_error kind is classified stuck-at-once in menuGateDecision but has no dedicated test.
+- T4 note: when every new scenario passes and a keeps_working scenario also fails at a Then, the code takes the mislabel send-back (design rule d) rather than swapping both labels; swapping would save one model call (product decision).
+- T4 note: keeps_working failures carry no step/error type from runRedGate, so "at a Then with an assertion" is inferred from step text matching the scenario's Then steps and the `failed:` wording; a relabel updates job.approved_scenarios only, not job.proposals[].
 
 ## M63zzr — A feature's own planned checks are picked from the same menu, the real and test servers run with the menu switched on, and the stubbed dry run still gives one pass and the planted fail
 

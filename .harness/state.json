@@ -53449,7 +53449,7 @@
         "FR163"
       ],
       "traces": "FR163, AC161, FR66, FR67, FR71, FR78, FR79, FR84, FR131, FR132, FR150, FR156, FR159, FR162",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "86fdc5d09360d9eac665ed54f029e06f5e9b0ac5 on m63zzq-fixed-check-menu",
@@ -53459,31 +53459,43 @@
           "id": "M63zzq-AC1",
           "text": "Over a project made from the TypeScript kit (createProject), each first-menu Then fails by assertion at the Then before what it checks is there and passes after it is added, run through runRedGate; each When records rather than throws (a missing file, a failing command); the fixed step file passes the kit's `bun run lint` and `bun run typecheck` with and without FR162's jsx/DOM settings; every catalogue phrase is defined exactly once in the file and every definition is in the catalogue; no catalogue example matches another entry's phrase (AC161 (a), FR163 (1), (6)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/checkMenu.test.ts (T1, T1b): each first-menu Then fails by assertion before / passes after over a createProject kit project via runRedGate, Whens record, lint+typecheck with and without FR162 settings, single definition per phrase, no example clash; 12 pass 0 fail (.harness/evidence/M63zzq-T1b-verifier.log); rerun at e773dfae in .harness/evidence/M63zzq-AC5-groupA.log"
+          ]
         },
         {
           "id": "M63zzq-AC2",
           "text": "The menu proposal check accepts valid picks and refuses a `new_step`, an off-menu phrase and each bad blank (a path with `..`, a leading `/`, a path under `features/`, a bad npm name, a command that is not the project's unit, typecheck or lint command or `bun run <script>`, the scenarios command) with a reason naming the scenario, the step, the blank and the rule; the menu schema has no new_step branch and its phrase enum is the menu plus the project library phrases, minus a library phrase that clashes with a menu example; a `not_checked` list is accepted (at most 5) and recorded as a `check_menu_gaps` event (AC161 (b), FR163 (2), (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/checkMenuProposal.test.ts (T2): valid picks accepted, new_step / off-menu / each bad blank refused with scenario, step, blank, rule; schema has no new_step; not_checked at most 5 (.harness/evidence/M63zzq-T2-verifier.log)",
+            "server/src/http/jobsCheckMenu.test.ts (T3): schema enum = menu plus non-clashing library phrases; check_menu_gaps event (.harness/evidence/M63zzq-T3-verifier.log)"
+          ]
         },
         {
           "id": "M63zzq-AC3",
           "text": "Through the job API with a scripted model and `checkMenu` on, a TypeScript job's proposal request lists the menu, its picks are reviewed and approved, features/steps/ken-menu.steps.ts is written in the job's working copy, no `step_definitions` and no `step_definition_review` model call is made (job.model_calls), the red gate passes, the checks are frozen and committed (\"ken-code: checks frozen\") with the menu file among them, and the job goes on to planning (AC161 (c), FR163 (3), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsCheckMenu.test.ts (T3): through the job API with checkMenu on, menu listed in the proposal request, ken-menu.steps.ts written, no step_definitions / step_definition_review calls, red gate passes, 'ken-code: checks frozen' commit with the menu file, job goes to planning (.harness/evidence/M63zzq-T3-verifier.log; rerun at T4 in .harness/evidence/M63zzq-T4-verifier.log)"
+          ]
         },
         {
           "id": "M63zzq-AC4",
           "text": "Through the job API: a \"new\" check that passes before the work is relabelled keeps_working (`checks_relabelled`) when another \"new\" check fails properly, and the gate runs again and passes; every \"new\" check passing sends the checks back through the mislabel send-back, and at the cap the job is stuck naming it; a Then failing with a non-assertion error (a planted menu defect) or a compile error makes the job stuck at once with no further model call; a menu job's task that fails the same scenario on attempts 2 and 3 skips the locked-check send-back and goes to the split; a Python job (until M63zzv) and a TypeScript job with `checkMenu` off behave as today (`check_menu_not_available` for Python until then) (AC161 (d), FR163 (5), (7)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsCheckMenuGate.test.ts (T4): relabel round with checks_relabelled then red_gate failed->passed and frozen; all-new-passing -> checks_sent_back to cap, stuck naming the scenario, no step_definitions calls; planted library Then throwing TypeError -> stuck at once, one red_gate, no new request; project typecheck failing -> stuck at once, no new request; ladder task_retry_fresh < task_locked_checks_skipped < task_split, no step_definitions_sent_back; Python with checkMenu on records check_menu_not_available, TypeScript checkMenu off records nothing; existing jobsRedGatePython/jobsRedGate/jobsLadder/jobsLockedCheckSendBack/jobsMislabelSendBack/jobsRedGateLabels pass (.harness/evidence/M63zzq-T4-verifier.log)"
+          ]
         },
         {
           "id": "M63zzq-AC5",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (the new menu tests, scenarios.test.ts, redGate.test.ts, and the jobs API tests touching proposals, the red gate and the ladder such as jobsRedGate.test.ts and jobsLadder.test.ts, in foreground groups of about 8 files) pass with counts recorded (AC161 (e), FR163 (7)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "git diff --diff-filter=MDR --name-only 86fdc5d0 e773dfae -- '*.test.ts' '*.test.tsx' is empty (only 4 new test files added)",
+            "focused groups at e773dfae: group A checkMenu, checkMenuProposal, scenarios, redGate, jobsSettledByCommand, jobsSettledMissingFile 132 pass 0 fail 646 expects (.harness/evidence/M63zzq-AC5-groupA.log); group B jobsCheckMenuGate, jobsCheckMenu, jobsRedGate, jobsRedGateLabels 41 pass 0 fail 387 expects; group C jobsMislabelSendBack, jobsLadder, jobsRedGatePython, jobsLockedCheckSendBack 51 pass 0 fail (.harness/evidence/M63zzq-T4-verifier.log); bun run typecheck exit 0"
+          ]
         }
       ],
       "tasks": [
@@ -53603,21 +53615,61 @@
             "M63zzq-AC2",
             "M63zzq-AC3"
           ]
+        },
+        {
+          "id": "T4",
+          "title": "menu red-gate decisions by code, locked-check rung skipped for a menu job, check_menu_not_available",
+          "packet": ".harness/tasks/M63zzq-T4.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "CROSS_CUTTING",
+            "detail": "red-gate decisions and the task ladder in jobs.ts, coupled with the mislabel send-back, the ladder and the Python path that must stay unchanged"
+          },
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "detail": "verifier re-ran the packet's 8 files in two foreground groups of 4: 41 pass 0 fail 387 expects; 51 pass 0 fail; bun run typecheck exit 0; plus jobsSettledByCommand/jobsSettledMissingFile (relabel code extracted to relabelApproved) 11 pass 0 fail; files changed jobs.ts and new jobsCheckMenuGate.test.ts only; tests weakened NO; checkMenu-off paths equivalent (writeAndProveMenuChecks only reached when isMenuJob; ladder skip adds && isMenuJob; check_menu_not_available gated on checkMenu === true); gap: the compile-error test is the project typecheck failing before the work, not the gate's own compile_error kind (code classifies compile_error as stuck at once); artifact .harness/evidence/M63zzq-T4-verifier.log; commit e773dfae"
+            }
+          ],
+          "status": "ACCEPTED",
+          "criteria": [
+            "M63zzq-AC4"
+          ]
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/jobs/checkMenu.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/scenarios.test.ts src/jobs/redGate.test.ts src/http/jobsSettledByCommand.test.ts src/http/jobsSettledMissingFile.test.ts && bun run typecheck",
+          "result": "PASS (AC5 group A, e773dfae): 132/0, tsc 0",
+          "artifact": ".harness/evidence/M63zzq-AC5-groupA.log"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsCheckMenuGate.test.ts src/http/jobsCheckMenu.test.ts src/http/jobsRedGate.test.ts src/http/jobsRedGateLabels.test.ts",
+          "result": "PASS (task verifier T4, group B): 41/0",
+          "artifact": ".harness/evidence/M63zzq-T4-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsMislabelSendBack.test.ts src/http/jobsLadder.test.ts src/http/jobsRedGatePython.test.ts src/http/jobsLockedCheckSendBack.test.ts && bun run typecheck",
+          "result": "PASS (task verifier T4, group C): 51/0, tsc 0",
+          "artifact": ".harness/evidence/M63zzq-T4-verifier.log"
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-08 from the owner's \"Fixed menu of checks (Recommended)\" / \"Plan the fixed menu\". 5 criteria; signals none; one outcome. Order: M63zzq, M63zzr, M63zzs, M63zzu, M63zzv, M63zzn, M63zzt, then M64.",
         "milestones.md is about 3600 lines: archive one settled milestone as T0 (never M63zzp, the most recently settled; M63zzm is DEFERRED, not settled), as earlier phases did.",
         "Python menu (behave): M63zzv (owner, 2026-11-08: \"Now, alongside\"). Until it is built a Python job keeps today's path; after it, check_menu_not_available is only for a language with no menu.",
-        "If a project's own lint or tsconfig is later changed so the menu file no longer passes (biome rules a job edits), the work stage's lint names the menu file; a fix is a follow-up only if a run shows it."
+        "If a project's own lint or tsconfig is later changed so the menu file no longer passes (biome rules a job edits), the work stage's lint names the menu file; a fix is a follow-up only if a run shows it.",
+        "T4 note: AC4's compile-error test drives the project's typecheck failing before the work; the gate's own compile_error kind is classified stuck-at-once in menuGateDecision but has no dedicated test.",
+        "T4 note: when every new scenario passes and a keeps_working scenario also fails at a Then, the code takes the mislabel send-back (design rule d) rather than swapping both labels; swapping would save one model call (product decision).",
+        "T4 note: keeps_working failures carry no step/error type from runRedGate, so 'at a Then with an assertion' is inferred from step text matching the scenario's Then steps and the 'failed:' wording; a relabel updates job.approved_scenarios only, not job.proposals[]."
       ],
-      "remaining": [
-        "T4 (Top, CROSS_CUTTING): packet .harness/tasks/M63zzq-T4.md written, not yet dispatched",
-        "AC5: expect-line diff from Baseline + focused test groups"
-      ]
+      "remaining": []
     },
     "M63zzr": {
       "id": "M63zzr",
