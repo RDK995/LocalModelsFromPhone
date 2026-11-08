@@ -3151,7 +3151,7 @@ Per criterion:
 
 ## M63zzs — The menu gains page, JSON and function checks, so a React screen is checked by its rendered header, text input and submit button, and a small tool by what its function returns
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3182,10 +3182,11 @@ ff38b21eedede594c49b467512a5f96db51ad63a on m63zzs-page-json-function-checks
 - T1 tag/attribute/keypath/function blanks — Cheap, attempt 1, PASS; commit c31d1b7e; verifier: checkMenuBlanks + checkMenuProposal 36 pass 0 fail, typecheck 0 (.harness/evidence/M63zzs-T1-verifier.log).
 - T2 render, read-page and page steps; react/react-dom 19.2.3 exact devDependencies (server/bun.lock new) — Mid (ORDINARY_IMPLEMENTATION), attempt 3, accepted; commit 18509f6d; verifier: checkMenuPage + checkMenu 19 pass 1 fail (only the known 14-entry catalogue test), typecheck 0; CSS import renders via a no-op Bun.plugin style loader (.harness/evidence/M63zzs-T2-verifier.log).
 - T3 JSON and function steps — Mid (ORDINARY_IMPLEMENTATION), attempt 3, accepted; commit 3edd2116; verifier: checkMenuJsonFunction 6/0; checkMenuPage + checkMenuBlanks + checkMenuProposal 44/0; checkMenu 1 fail (same known test); typecheck 0; every Then in the fixed file passes lintThenAssertionsTs (.harness/evidence/M63zzs-T3-verifier.log).
+- T4 first-menu test becomes a prefix check (owner OK db89c322) — Cheap, attempt 1, PASS; commit 079de6c4; only server/src/jobs/checkMenu.test.ts changed: title, `TYPESCRIPT_MENU.slice(0, 14)` on the phrase assertion (14 phrases and order unchanged), added `expect(TYPESCRIPT_MENU.length).toBeGreaterThanOrEqual(14)`; other expects unchanged; verifier: checkMenu.test.ts 12/0, focused set 70 pass 0 fail, typecheck exit 0 (.harness/evidence/M63zzs-T4-verifier.log).
 
 ### Validation
 
-- `cd server && bun test src/jobs/checkMenu.test.ts src/jobs/checkMenuBlanks.test.ts src/jobs/checkMenuPage.test.ts src/jobs/checkMenuJsonFunction.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/featurePlanMenu.test.ts src/http/jobsCheckMenu.test.ts && bun run typecheck` (currently 1 known failure: checkMenu.test.ts 'has the 14 first-menu entries in order').
+- `cd server && bun test src/jobs/checkMenu.test.ts src/jobs/checkMenuBlanks.test.ts src/jobs/checkMenuPage.test.ts src/jobs/checkMenuJsonFunction.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/featurePlanMenu.test.ts src/http/jobsCheckMenu.test.ts && bun run typecheck` (after T4: 70 pass, 0 fail, typecheck exit 0). AC5 note: the only changed expect line in existing test files since Baseline is the owner-approved prefix check in checkMenu.test.ts (db89c322, T4).
 
 ### Review
 
