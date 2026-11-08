@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { correctStepFileImports } from "./importCorrections";
+import { correctStepFileImports, correctStepFileWorldValues } from "./importCorrections";
 
 const ts = (content: string, path = "features/steps/x.steps.ts") => [{ path, content }];
 const CUKE_NAMES = (...names: string[]) => `import { ${names.join(", ")} } from "@cucumber/cucumber";`;
@@ -108,5 +108,42 @@ describe("step-file import corrections (M63zzh, FR154)", () => {
     ]);
     expect(r.corrections[0].detail).toContain("assert");
     expect(r.corrections[1].detail).toContain("Given");
+  });
+});
+
+describe("world value corrections (M63zzi, FR155 part 3)", () => {
+  const F = "features/steps/x.steps.ts";
+  it("M63zzi-AC4 rewrites an unset this.projectRoot and this.parameters?.paths?.[0] to process.cwd(), one record each", () => {
+    const input = `Given("a", function () {\n  const a = this.projectRoot;\n  const b = this.parameters?.paths?.[0];\n  const c = this.parameters.paths[0];\n});\n`;
+    const r = correctStepFileWorldValues(ts(input));
+    expect(r.files[0].content).toBe(`Given("a", function () {\n  const a = process.cwd();\n  const b = process.cwd();\n  const c = process.cwd();\n});\n`);
+    expect(r.corrections.length).toBe(2);
+    expect(r.corrections.every((c) => c.file === F)).toBe(true);
+    expect(r.corrections[0].detail).toContain("this.projectRoot");
+    expect(r.corrections[1].detail).toContain("this.parameters");
+  });
+  it("M63zzi-AC4 leaves a file byte for byte when a step, hook or world constructor sets this.projectRoot", () => {
+    for (const setter of [
+      `Given("s", function () { this.projectRoot = "/x"; });\n`,
+      `Before(function () { this.projectRoot = "/x"; });\n`,
+      `class W { constructor() { this.projectRoot = "/x"; } }\nsetWorldConstructor(W);\n`,
+    ]) {
+      const input = `${setter}Then("t", function () { return this.projectRoot; });\n`;
+      const files = ts(input);
+      const r = correctStepFileWorldValues(files);
+      expect(r.files[0]).toBe(files[0]);
+      expect(r.corrections).toEqual([]);
+    }
+  });
+  it("M63zzi-AC4 counts a set in the project's existing step files", () => {
+    const files = ts(`Then("t", function () { return this.projectRoot; });\n`);
+    const r = correctStepFileWorldValues(files, [{ path: "features/steps/old.steps.ts", text: `Before(function () { this.projectRoot = "/x"; });\n` }]);
+    expect(r.files[0]).toBe(files[0]);
+  });
+  it("M63zzi-AC4 leaves a Python file alone", () => {
+    const files = [{ path: "features/steps/x.py", content: "x = this.projectRoot\n" }];
+    const r = correctStepFileWorldValues(files);
+    expect(r.files[0]).toBe(files[0]);
+    expect(r.corrections).toEqual([]);
   });
 });

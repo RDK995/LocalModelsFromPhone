@@ -25,7 +25,7 @@ import { lintThenAssertionsPy } from "./redGatePython";
 import { collectImportedFiles, readPreJobStepFiles } from "./stepReview";
 import { tidyAndCheckStepFiles } from "./stepFileChecks";
 import type { OutlineRepair } from "./outlineRepairs";
-import { correctStepFileImports, type ImportCorrection } from "./importCorrections";
+import { correctStepFileImports, correctStepFileWorldValues, type ImportCorrection, type WorldValueCorrection } from "./importCorrections";
 import { isLibraryStepRequest, validateLibraryStepRequest, type LibraryStepRequestInput } from "./libraryStepReplacement";
 import { checkFiles, formatFailures, frozenStepFileChanges, hashChecks, readStepLibraryDefinitions, readStepLibraryFiles, removeStepFilesExcept, snapshotStepFiles, repairNewStepSkeletons, stepDefinitionsRequest, stepFilesOnDisk, unmatchedNewSteps, unmatchedStepsReason, LITERAL_SLASH_HINT, stepFileChecksReason, validateStepFiles, writtenSlashOnly, type StepFile } from "./stepDefinitions";
 import { readFeatureTexts, stepParameterProblems, stepParameterReason } from "./stepParameters";
@@ -1742,6 +1742,7 @@ export class JobService {
       let removedUnusedImports: Array<{ path: string; name: string }> = [];
       let outlineRepairs: OutlineRepair[] = [];
       let importCorrections: ImportCorrection[] = [];
+      let worldValueCorrections: WorldValueCorrection[] = [];
       let replyText: string | null = null;
       let sink: ReplySink = { content: "", thinkingChars: 0 };
       // FR87: set when the setup time limit was passed by the time a step-definition call returned.
@@ -1867,6 +1868,10 @@ export class JobService {
               const imports = correctStepFileImports(repaired.files);
               files = imports.files;
               importCorrections = imports.corrections;
+              // M63zzi (FR155): this.projectRoot / this.parameters?.paths?.[0] that nothing sets become process.cwd().
+              const world = correctStepFileWorldValues(files, [...libraryAtStart].map(([path, text]) => ({ path, text })));
+              files = world.files;
+              worldValueCorrections = world.corrections;
             }
             removedRedefinitions = checked.removed ?? [];
             removedUnusedImports = checked.unusedImports ?? [];
@@ -1905,6 +1910,9 @@ export class JobService {
       }
       for (const c of importCorrections) {
         job.events.push({ at, kind: "step_definitions_import_corrections", detail: `attempt ${attempt}: ${c.file}: ${c.kind} (${c.detail})` });
+      }
+      for (const c of worldValueCorrections) {
+        job.events.push({ at, kind: "step_definitions_world_value_corrections", detail: `attempt ${attempt}: ${c.file}: ${c.kind} (${c.detail})` });
       }
       previousReply = replyText;
       let passed = false;

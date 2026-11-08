@@ -237,3 +237,29 @@ describe("M51zzt: trap (3), a new step stores its result where a later library s
     expect(runTs(newTs("  this.result = 1;"), [{ ...LIB_TS, text: LIB_TS.text + "setWorldConstructor(World);\n" }])).toEqual([]);
   });
 });
+
+describe("M63zzi: this.<name> read but never set (trap 6)", () => {
+  const REASON = (n: string) => `this.${n} is read but never set; use process.cwd() for the project folder`;
+  const run = (text: string, library: string[] = []) =>
+    findStepTraps({
+      language: "typescript",
+      files: [{ path: "features/steps/s.steps.ts", text }],
+      featureTexts: [FEATURE],
+      libraryFiles: library.map((t, i) => ({ path: `features/steps/old${i}.steps.ts`, text: t })),
+    });
+  it("M63zzi-AC5 flags a read of a this.<name> nothing sets, with the exact reason", () => {
+    const t = run('Then("I greet them", function () { return this.workDir; });\n');
+    expect(t.map((x) => [x.trap, x.detail])).toEqual([[6, REASON("workDir")]]);
+    expect(stepTrapReason(t)).toContain(REASON("workDir"));
+  });
+  it("M63zzi-AC5 does not flag a value set by a step, hook, world constructor or library file", () => {
+    const read = 'Then("I greet them", function () { return this.workDir; });\n';
+    expect(run('Given("x", function () { this.workDir = 1; });\n' + read)).toEqual([]);
+    expect(run('Before(function () { this.workDir = 1; });\n' + read)).toEqual([]);
+    expect(run("class W { constructor() { this.workDir = 1; } }\n" + read)).toEqual([]);
+    expect(run(read, ['Before(function () { this.workDir = "/a"; });\n'])).toEqual([]);
+  });
+  it("M63zzi-AC5 does not flag this.parameters reads (the correction handles them)", () => {
+    expect(run('Then("I greet them", function () { return this.parameters?.paths?.[0]; });\n')).toEqual([]);
+  });
+});

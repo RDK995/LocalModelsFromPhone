@@ -10,8 +10,9 @@
  */
 
 import { patternRegex, patternUnmodelled } from "./scenarios";
+import { worldValuesSet } from "./importCorrections";
 
-export type StepTrap = { trap: 1 | 2 | 3 | 4 | 5; file: string; step: string; detail: string };
+export type StepTrap = { trap: 1 | 2 | 3 | 4 | 5 | 6; file: string; step: string; detail: string };
 
 export type StepTrapInput = {
   language: "typescript" | "python";
@@ -428,6 +429,37 @@ function attributeTraps(input: StepTrapInput): StepTrap[] {
   return traps;
 }
 
+// ---------------------------------------------------------------- trap (6): this.<name> read but never set (TypeScript)
+
+// Provided by cucumber-js itself, so reading them is not reading a step's value. `parameters` reads are left to the
+// M63zzi correction (this.parameters?.paths?.[0] becomes process.cwd()), so the trap does not flag them either.
+const CUCUMBER_WORLD = new Set(["parameters", "attach", "log", "link"]);
+
+/** A TypeScript `this.<name>` read that no step, hook or world constructor in the new or the project's step files sets. */
+function unsetReadTraps(input: StepTrapInput): StepTrap[] {
+  if (input.language !== "typescript") return [];
+  const all = [...input.files, ...(input.libraryFiles ?? [])].map((f) => stripTsComments(f.text).replace(/\bthis\s*:/g, "thisType:"));
+  // `this` handed on whole, indexed or spread: what it holds cannot be read for certain.
+  if (all.some((t) => /(?<![\w$.])this(?![\w$])(?!\s*\.)/.test(t) )) return [];
+  const set = worldValuesSet(all);
+  const members = new Set<string>();
+  for (const t of all) for (const m of t.matchAll(/^[ \t]*(?:(?:public|private|protected|readonly|static|async|get|set)\s+)*([A-Za-z_$][\w$]*)\s*(?:[:(;?!]|$)/gm)) members.add(m[1]);
+  const traps: StepTrap[] = [];
+  for (const file of input.files) {
+    const text = stripTsComments(file.text).replace(/\bthis\s*:/g, "thisType:");
+    const seen = new Set<string>();
+    for (const m of text.matchAll(/(?<![\w$.])this\s*\.\s*([A-Za-z_$][\w$]*)/g)) {
+      const name = m[1];
+      if (seen.has(name) || set.has(name) || CUCUMBER_WORLD.has(name) || name.startsWith("_")) continue;
+      if (/^\s*\(/.test(text.slice(m.index! + m[0].length))) continue; // a method call: a class member, not a value
+      if (members.has(name)) continue;
+      seen.add(name);
+      traps.push({ trap: 6, file: file.path, step: `this.${name}`, detail: `this.${name} is read but never set; use process.cwd() for the project folder` });
+    }
+  }
+  return traps;
+}
+
 /** The known traps in the step-definition files, in file order. Empty when nothing can be shown for certain. */
 export function findStepTraps(input: StepTrapInput): StepTrap[] {
   const sentences = sentencesOf(input.featureTexts);
@@ -436,7 +468,7 @@ export function findStepTraps(input: StepTrapInput): StepTrap[] {
     if (input.language === "python") traps.push(...pythonTraps(file), ...pythonStateTraps(file, input.environmentText));
     else traps.push(...typescriptTraps(file, sentences), ...typescriptStateTraps(file));
   }
-  traps.push(...attributeTraps(input));
+  traps.push(...attributeTraps(input), ...unsetReadTraps(input));
   return traps;
 }
 
@@ -446,6 +478,7 @@ const FIX: Record<number, string> = {
   3: "Store the result under the attribute the existing library step reads (library step files cannot be changed), so that step finds it.",
   4: "Keep that value on context (this in cucumber-js), or reset it in a Before hook (cucumber-js) or before_scenario (behave) so each scenario starts clean.",
   5: "Write a pattern with the fixed words of the one scenario step it is for, so it does not fit every sentence.",
+  6: "Do not read a this.<name> value that no step or hook sets: use process.cwd() for the project folder, or set the value in a Before hook.",
 };
 
 const stateDetail = (name: string): string =>

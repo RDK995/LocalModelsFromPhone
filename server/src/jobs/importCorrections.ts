@@ -105,3 +105,61 @@ export function correctStepFileImports<T extends { path: string; content: string
   });
   return { files: out, corrections };
 }
+
+// ---------------------------------------------------------------- M63zzi (FR155 part 3): world values nothing sets
+
+export type WorldValueCorrection = { file: string; kind: "world_value_to_cwd"; detail: string };
+
+const PARAM_PATH = /this\s*\.\s*parameters\s*(?:\?\.|\.)\s*paths\s*(?:\?\.\s*)?\[\s*0\s*\]/g;
+const PROJECT_ROOT = /this\s*\.\s*projectRoot(?![\w$])/g;
+const ASSIGN_AFTER = /^\s*(?:=(?![=>])|(?:\+|-|\*|\/|\||&|\?\?|\|\||&&)=)/;
+
+/** The `this.<name>` properties some code among the files assigns, plus class fields given an initial value (step, hook, world constructor or class body alike). */
+export function worldValuesSet(texts: ReadonlyArray<string>): Set<string> {
+  const set = new Set<string>();
+  for (const text of texts) {
+    const code = maskCode(text);
+    for (const m of code.matchAll(/(?<![\w$.])this\s*\.\s*([A-Za-z_$][\w$]*)/g)) {
+      if (ASSIGN_AFTER.test(code.slice(m.index! + m[0].length))) set.add(m[1]);
+    }
+    // `this.parameters.paths = ...` also sets what a paths read looks at.
+    if (/this\s*\.\s*parameters\s*\.\s*paths\s*=(?![=>])/.test(code)) set.add("parameters.paths");
+    for (const m of code.matchAll(/^[ \t]*(?:(?:public|private|protected|readonly|static)\s+)*([A-Za-z_$][\w$]*)\s*(?::[^=;\n]*)?=(?![=>])/gm)) set.add(m[1]);
+  }
+  return set;
+}
+
+/**
+ * Correction: `this.projectRoot` and `this.parameters?.paths?.[0]` read in a TypeScript step file that nothing among the project's
+ * step files (`existing`) or these files sets become `process.cwd()`. One record per corrected file and expression. A file with
+ * nothing to correct is returned as the same object; Python files are left alone.
+ */
+export function correctStepFileWorldValues<T extends { path: string; content: string }>(
+  files: ReadonlyArray<T>,
+  existing: ReadonlyArray<{ path: string; content?: string; text?: string }> = [],
+): { files: T[]; corrections: WorldValueCorrection[] } {
+  const corrections: WorldValueCorrection[] = [];
+  const set = worldValuesSet([...files.filter((f) => f.path.endsWith(".ts")).map((f) => f.content), ...existing.filter((f) => f.path.endsWith(".ts")).map((f) => f.content ?? f.text ?? "")]);
+  const out = files.map((file) => {
+    if (!file.path.endsWith(".ts")) return file;
+    let content = file.content;
+    const swap = (re: RegExp, label: string, unset: boolean) => {
+      if (!unset) return;
+      const code = maskCode(content);
+      const hits = [...code.matchAll(re)];
+      if (!hits.length) return;
+      let next = "";
+      let at = 0;
+      for (const m of hits) {
+        next += content.slice(at, m.index) + "process.cwd()";
+        at = m.index! + m[0].length;
+      }
+      content = next + content.slice(at);
+      corrections.push({ file: file.path, kind: "world_value_to_cwd", detail: `${label} is never set, so it is now process.cwd()` });
+    };
+    swap(PROJECT_ROOT, "this.projectRoot", !set.has("projectRoot"));
+    swap(PARAM_PATH, "this.parameters?.paths?.[0]", !set.has("parameters") && !set.has("parameters.paths") && !set.has("paths"));
+    return content === file.content ? file : { ...file, content };
+  });
+  return { files: out, corrections };
+}
