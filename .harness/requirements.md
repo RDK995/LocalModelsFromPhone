@@ -1641,6 +1641,12 @@ FR134–FR138.)
   check pipeline, so the check-library route is taken as FR163-FR167 (the fixed check menu). The trial model continues with the menu:
   owner, 2026-11-08, via question in chat, answered "Keep the trial model", so the loop's restart (AC164) uses the trial
   wrapper and `qwen3.6:35b-a3b`, and the real server's `~/.phone-models` stays untouched.
+  Amended again 2026-11-08 (owner, ~22:30Z, after M63zzx was DONE and the driver was restarted at 22:23Z with
+  `--round 1 --feature e2e-front-end-screen --test-server-cmd "bash /Users/ryankenny/.phone-models-trial/test-server.sh"`:
+  "Give it 10 runs I'm going to bed now so keep it as anonymous as possible till the morning"): the loop gets 10 runs
+  overnight. The first driver gives 5 (rounds 1-5); if it ends on the round-limit stop, a watcher restarts the test
+  server through the trial wrapper and the driver once more with the same arguments (`--round 1`), for 5 more. Any
+  other stop is left as it is until the owner is back. FR150's code-first rule still applies to every fix.
 - [FR138] **Test features and the end condition** (added 2026-11-06, owner chose "Two or three
   different features" and "Auto passes, then 1 phone run (Recommended)"). There are three test
   features, each with its language, fixed request and fixed answers written in one file the
