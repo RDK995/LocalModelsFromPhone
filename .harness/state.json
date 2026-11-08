@@ -52250,7 +52250,7 @@
         "FR155"
       ],
       "traces": "FR155, AC153, FR154, FR131, FR88, FR67, FR137",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "c698c118642304a02d0bf5750112aedab2825d83 on m63zzi-impossible-given-early-stop",
@@ -52260,47 +52260,149 @@
           "id": "M63zzi-AC1",
           "text": "A test shows a red-gate given_when_error with a non-crash error (\"vite.config.ts does not exist\", an assertion failure) is recorded on the job with its step sentence and error first line, and a crash error (ERR_INVALID_ARG_TYPE, TypeError, ReferenceError) is not (AC153 (a), FR155 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/redGateGivenWhen.test.ts 'M63zzi-AC1 a missing file and an assertion failure are recorded ...' and 'M63zzi-AC1 a TypeError, ReferenceError, SyntaxError or Node argument-type error is not recorded'; server/src/http/jobsImpossibleGiven.test.ts 'M63zzi-AC1 a non-crash given_when_error is recorded on the job ...'; T2 b619fad4; .harness/evidence/M63zzi-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzi-AC2",
           "text": "Through the job API with a scripted model (as the existing jobsUntestableSendBack / jobsRedGate tests), a job whose Given failed the red gate with a non-crash error and is sent back as untestable gets a rewrite repeating that Given rejected through the existing rejected-attempt path with the stated reason in the next proposer request, and a following rewrite that checks it in a Then is accepted and offered (AC153 (b), FR155 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsImpossibleGiven.test.ts 'M63zzi-AC2 a rewrite repeating the recorded Given is rejected with the stated reason; a rewrite checking it in a Then is offered' (killed by disabling impossibleGiven); T2 b619fad4; .harness/evidence/M63zzi-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzi-AC3",
           "text": "Through the job API, two red-gate runs in a row failing on the same Given with the same error send the checks back as untestable after the second run (fewer than 4 step_definitions calls), and when the send-back was already used the job is stuck with failing_check red_gate and a reason naming the step; a different error or step on the second run keeps today's attempts (AC153 (c), FR155 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsImpossibleGiven.test.ts five 'M63zzi-AC3 ...' tests (send-back after second run with 2 step_definitions calls; non-gate attempt between does not break the run; stuck red_gate naming the step when send-back used; different error / different step keep 4 attempts); T2 b619fad4; .harness/evidence/M63zzi-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzi-AC4",
           "text": "A test shows a TypeScript step file reading `this.projectRoot` or `this.parameters?.paths?.[0]` that nothing sets is rewritten to `process.cwd()` with one correction record each, a file setting `this.projectRoot` in a step, hook or world constructor is left byte for byte, and a Python file is left (AC153 (d), FR155 (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/importCorrections.test.ts four 'M63zzi-AC4 ...' tests (rewrite one record each, setter file same object, existing step files count as setters, Python left); T1 63637507; .harness/evidence/M63zzi-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzi-AC5",
           "text": "A test shows a TypeScript step reading another `this.<name>` that no step, hook or world constructor in the project's step files or the new files sets is a step trap with the reason `this.<name> is read but never set; use process.cwd() for the project folder`, and a value set anywhere among them is not; or, if this would change an existing expect line, the trap is left out and Evidence names the assertion (AC153 (d), FR155 (3), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/stepTraps.test.ts three 'M63zzi-AC5 ...' tests (exact reason for this.workDir, set anywhere not trapped, this.parameters left to the correction); trap kept, no existing expect line affected; T1 63637507; .harness/evidence/M63zzi-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzi-AC6",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (stepTraps.test.ts, importCorrections.test.ts, jobsUntestableSendBack.test.ts, jobsRedGate.test.ts, jobsRedGatePython.test.ts and any new test file, in foreground groups) pass with counts recorded (AC153 (e), FR155 (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "git diff c698c118 -- '*.test.ts' removes no expect line (only one widened import line in importCorrections.test.ts); typecheck 0; stepTraps+importCorrections 42/0, redGateGivenWhen+jobsImpossibleGiven 12/0, jobsRedGate+jobsUntestableSendBack+jobsRedGatePython 50/0 (T1/T2 verifiers)"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "title": "Archive M63zzg detail (milestones.md over 400 lines)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move verified by cmp"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "verifier: cmp exit 0, diff only M63zzg detail + Detail pointer; .harness/evidence/M63zzi-T0-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "e78b4837"
+        },
+        {
+          "id": "T1",
+          "title": "correctStepFileWorldValues (this.projectRoot / this.parameters paths -> process.cwd()) wired at the correctStepFileImports call site with step_definitions_world_value_corrections events; unsetReadTraps step trap",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "source-text correction plus new step trap across files with jobs.ts call-site wiring"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "worker wrote no red run; verifier mutation substitute: correction disabled -> AC4 rewrite test fails, trap disabled -> AC5 flag test fails; stepTraps+importCorrections 42/0, jobsRedGate+jobsUntestableSendBack+jobsRedGatePython 50/0, tsc 0; .harness/evidence/M63zzi-T1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "63637507"
+        },
+        {
+          "id": "T2",
+          "title": "Record non-crash red-gate given_when_error on the job (red_gate_given_errors), reject proposals repeating it as Given/When, stop after two identical red-gate given_when_error runs in a row (send-back or stuck red_gate)",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "job state and decision rules in the existing step-definition loop and proposal check, scripted-model job-API tests"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "red: unit SyntaxError missing export, API file 4 pass/5 fail; verifier: 12/0 new, 50/0 http group, tsc 0; mutants: impossibleGiven off -> AC2 fails, repeat stop off -> 3 AC3 tests fail; .harness/evidence/M63zzi-T2-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "b619fad4"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cmp of archived M63zzg",
+          "result": "PASS (task verifier T0)",
+          "artifact": ".harness/evidence/M63zzi-T0-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/jobs/stepTraps.test.ts src/jobs/importCorrections.test.ts && bun test src/http/jobsRedGate.test.ts src/http/jobsUntestableSendBack.test.ts src/http/jobsRedGatePython.test.ts && bun run typecheck",
+          "result": "PASS (task verifier T1): 42/0, 50/0, tsc 0",
+          "artifact": ".harness/evidence/M63zzi-T1-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/jobs/redGateGivenWhen.test.ts src/http/jobsImpossibleGiven.test.ts && bun test src/http/jobsRedGate.test.ts src/http/jobsUntestableSendBack.test.ts src/http/jobsRedGatePython.test.ts && bun run typecheck",
+          "result": "PASS (task verifier T2): 12/0, 50/0, tsc 0",
+          "artifact": ".harness/evidence/M63zzi-T2-verifier.log"
+        },
+        {
+          "command": "milestone validation for the reviewer (run once, foreground groups): cd server && bun test src/jobs/stepTraps.test.ts src/jobs/importCorrections.test.ts src/jobs/redGateGivenWhen.test.ts && bun test src/http/jobsImpossibleGiven.test.ts && bun test src/http/jobsRedGate.test.ts src/http/jobsUntestableSendBack.test.ts src/http/jobsRedGatePython.test.ts && bun run typecheck; and git diff c698c118 -- '*.test.ts' (no changed or removed expect line). Focused tests only (owner 2026-10-18); no full suite.",
+          "result": "PENDING (reviewer)",
+          "artifact": null
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-08 from fix loop round 2 (FR137 step 4), run 2026-11-08T00-54-34-640Z-2n0rkt, diagnosis fix_kind \"code\"; agreement FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 6 criteria; signals none; one outcome.",
         "milestones.md is over 400 lines: archive older settled detail as T0 at the start of this milestone, as M63zzh T0 did.",
-        "Next after DONE: the same test feature e2e-front-end-screen runs again per routine (5); not by this milestone."
+        "Next after DONE: the same test feature e2e-front-end-screen runs again per routine (5); not by this milestone.",
+        "6 criteria (size band 6-7): run as one milestone, noted here.",
+        "unsetReadTraps also exempts this.attach/log/link (Cucumber World built-ins), this.<name>( method calls, _-prefixed names, class members, and skips when `this` is passed whole; the read scan strips comments but not strings (T1 verifier/worker notes). Reviewer to judge against FR155 (3).",
+        "The crash classifier (givenWhenErrorOf) matches message patterns because the TypeScript red gate passes only the message; redGateTypescript.ts already collects errorType - passing it through would be more exact (not this milestone's scope).",
+        "Existing test 'M39-AC2/AC3 a throwing Given' (jobsRedGate.test.ts ~line 432) now reaches stuck via the new repeat rule at attempt 4 (send-back already used); its assertions are unchanged and pass; it asserts no reason.",
+        "milestones.md is still ~3430 lines after T0 archived M63zzg; a larger archiving pass is due (not this milestone's scope)."
       ]
     },
     "M64": {
