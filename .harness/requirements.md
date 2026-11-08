@@ -1637,6 +1637,9 @@ FR134–FR138.)
   m63zzm-fixed-setup-checks. The trial is up to 3 runs of feature (a) with at most 2 loop fixes (driver `--round 3`). It
   succeeds if a run gets past check-writing into the work stage more often than under qwen3-coder-next (3 of 15 runs did,
   0 of the last 6); otherwise the check-library route is taken.
+  Trial result 2026-11-08: the trial runs (Runs 17-19 of `.harness/evidence/e2e/run-table.md`) stalled in the same
+  check pipeline, so the check-library route is taken as FR163-FR165 (the fixed check menu); the test server goes back to the
+  normal job model for the loop's restart (AC164).
 - [FR138] **Test features and the end condition** (added 2026-11-06, owner chose "Two or three
   different features" and "Auto passes, then 1 phone run (Recommended)"). There are three test
   features, each with its language, fixed request and fixed answers written in one file the
@@ -2244,6 +2247,8 @@ FR134–FR138.)
   trap and check, the reply formats, the outline and import corrections, and the runner. Existing tests' assertions are
   unchanged; any existing expect line changing is a FR137 stop.
 - [FR159] **A setup job (one the feature plan marks as only adding packages or setup files) gets fixed checks and fixed step definitions written by the server, always against the real project folder, so the model only does the work**
+  Superseded 2026-11-08 by FR163-FR165 (the fixed check menu): not built; M63zzm stays DEFERRED and its partial build on
+  branch m63zzm-fixed-setup-checks is a source for the menu's package, file and command steps.
   (added 2026-11-08, owner direction in chat after the overnight fix loop (FR137 rounds 1-5, FR154-FR158): 16 runs of test feature
   e2e-front-end-screen, 0 passes, every one stuck on job 1 ("Add React dependencies") while its checks were being set up
   (`.harness/evidence/e2e/run-table.md`). The last run, 2026-11-08T05-45-48-220Z-rnnozp (diagnosis
@@ -2359,6 +2364,113 @@ FR134–FR138.)
   (4) Unchanged: the rest of the ladder (retry, fresh retry, locked-check send-back, task question), the split request and its
   checks, other packages and Python projects, the red and green checks, the runner, the app and every prompt. Existing
   tests' assertions are unchanged; any existing expect line changing is a stop for the owner.
+- [FR163] **The fixed check menu: a TypeScript job's checks are picked from a server-owned menu of ready-made, tested steps, and the model only fills in their blanks** (added 2026-11-08, owner decision in chat after 19 runs of test feature e2e-front-end-screen with 0 passes, none reaching the work stage on job 1, nearly every one stuck in the model-written check pipeline (scenario proposal, step-definition writing, step-file lint/typecheck, step-definition review, red gate), a new edge case each time (`.harness/evidence/e2e/run-table.md`, `.harness/evidence/e2e/round-log.md` Runs 1-19, last diagnosis `.harness/evidence/e2e/2026-11-08T09-05-02-457Z-0rzj0n/diagnosis.md`: style-only lint rules in model-written step files), and after the job-model trial (FR137 amended 2026-11-08, `qwen3.6:35b-a3b`, branch trial-qwen36-job-model) hit the same wall, which by the owner's own rule meant "go back to the library approach". Agreement: owner, 2026-11-08 in chat: chose "Fixed menu of checks (Recommended)" (the server owns a library of ready-made, tested check steps; for each job the model only picks steps from that menu and fills in blanks in a strict format; the model never writes step-definition code again), then "Plan the fixed menu". FR150's standing rule (deterministic, mechanical fixes over prompt wording) applies; no fine-tuning.)
+  In plain words: the app keeps its own box of ready-made checks, each one tested here. A job no longer asks the model to write
+  check code. The model only picks checks from the box and fills in the blanks (which file, which text, which package), and the
+  server checks every pick and blank by code before anything runs.
+  (1) The menu. A new module `server/src/jobs/checkMenu.ts` holds the TypeScript menu as data: one entry per step with its
+  keyword (Given, When or Then), its exact Cucumber expression (the phrase), one plain-words meaning, one filled-in example, and
+  a type for each `{string}` blank. The step definitions for every entry are one fixed file kept in this repo outside the
+  server's own typecheck (for example `server/check-menu/typescript/ken-menu.steps.ts`), copied into a job's working copy as
+  `features/steps/ken-menu.steps.ts`. Rules for that file: it imports only `node:` modules and `@cucumber/cucumber` (the kit's
+  own dev dependency), every path is resolved from `process.cwd()` (the job's working copy; no temp folder, no `mkdtemp`),
+  nothing installs packages or reaches the network, each step has a 120 s limit, a When step never throws (it records what
+  happened on the world and a later Then reports it), and a Then step fails only through `node:assert` with a message naming
+  the step, its values and what was found. The menu is append-only: a phrase once shipped is never removed or changed in
+  meaning, only new phrases are added, so checks frozen by earlier jobs keep matching. The first menu (this item) holds:
+  Given `the project folder has a package.json`; When `I read the project's package.json`, `I look at the project files`,
+  `I run the project command {string}`; Then `the file {string} exists`, `the file {string} does not exist`,
+  `the file {string} contains {string}`, `the file {string} does not contain {string}`, `package.json lists the package {string}`
+  (under dependencies or devDependencies), `the package {string} is installed` (`node_modules/<name>/package.json` exists),
+  `package.json has the script {string}`, `the command succeeded` (exit 0), `the command failed` (exit not 0),
+  `the command output contains {string}` (stdout and stderr). FR165 adds the page, JSON and function steps.
+  (2) The blanks and their mechanical checks. Blank types: path (project-relative, no leading `/`, no `..` segment, no
+  backslash, not under `features/` or `node_modules/` or `.git/`, at most 200 characters); package (the npm name pattern of
+  `server/src/jobs/packageInstall.ts`); script (`/^[A-Za-z0-9:_-]{1,64}$/`); text (non-empty after trimming, at most 200
+  characters, no line break); command (exactly one of the project's own unit, typecheck or lint commands, or `bun run <script>`
+  with a script blank; never the scenarios command; run split on spaces without a shell). A blank that breaks its rule refuses
+  the proposal with a reason naming the scenario, the step, the blank and the rule (for example: `Scenario "Packages added",
+  step "Then the package {string} is installed": "../react" is not a package name; use the npm name, such as "react"`), and the
+  proposal is asked again within today's attempt count (FR66/FR71).
+  (3) Menu mode. `JobsOptions` gains `checkMenu?: boolean` (default off, as `featureChecks` and the other switched-on parts are),
+  passed to `JobService` beside `scenarioReview`; FR164 turns it on in `main()`. With it on, a job in a TypeScript project is
+  a menu job. A menu job's proposal request lists every menu entry (phrase, meaning, example) and its schema (`proposalSchema`
+  or a sibling) allows only `{"phrase", "args"}` steps whose phrase is a menu phrase or one of the project's existing library
+  phrases (FR66), and no `new_step`; a project library phrase that matches a menu entry's example (or whose example the menu
+  matches) is left out of the offered list, so no step can be ambiguous. A reply holding `new_step` or a phrase outside the
+  list (a model that ignores the schema) is refused with the reason and the list's place in the request. The model writes no
+  Gherkin text: the server renders the feature file from the picks (`renderFeature`). The proposal may carry an optional
+  `not_checked` list (at most 5 short texts, at most 200 characters each): what the model wanted to check but no menu step
+  fits; it is recorded as a `check_menu_gaps` event and changes nothing else. The scenario review (FR78 (A)) stays; its request
+  says the checks can use only the menu steps listed, so it judges whether they check what the job builds, not how they are
+  written. The FR156 command settling, FR131, FR132 and the owner's approval are unchanged.
+  (4) No model-written step code. For a menu job `writeAndProveChecks` writes the feature file and, when
+  `features/steps/ken-menu.steps.ts` is missing or differs from the server's copy, writes the server's copy; it makes no
+  `step_definitions` call and no `step_definition_review` call, offers no library-step replacement (FR84), and runs none of the
+  step-file tidy, lint and typecheck (FR79), outline repairs (FR152), import, world-value and escape corrections (FR154, FR158),
+  step matching, parameter or trap checks for it: the menu file is proven by this repo's own tests (6). It then runs the red
+  gate (`runRedGate`, with the menu file as the new step file when it was written by this job), and on a pass freezes and
+  commits the checks as today (`hashChecks`, "ken-code: checks frozen") and goes on to planning.
+  (5) The red gate on a menu job, decided by code. A "new" scenario that passes before the work is relabelled keeps_working by
+  the server when at least one other "new" scenario failed properly at a Then (a `checks_relabelled` event naming it); a
+  keeps_working scenario that failed at a Then with an assertion is relabelled "new" the same way; after a relabel the gate runs
+  once more on the relabelled feature. Any other scenario-choice failure (every "new" scenario passes, or a keeps_working
+  scenario fails at a Given or When) sends the checks back to the proposer through the existing mislabel send-back with the
+  gate's reason, within `MAX_MISLABEL_SEND_BACKS`; at the cap the job is stuck naming the scenario and the reason. A failure that
+  no pick can fix (a compile error, the project's typecheck failing before the work, a Given failing, an undefined, pending or
+  ambiguous step, or a Then failing with an error that is not an assertion, which would be a menu defect) makes the job stuck at
+  once naming it, with no model call. The locked-check rung of the task ladder (FR67/FR71 `sendBackLockedChecks`) is skipped for
+  a menu job (there is no step code to rewrite); the ladder goes on to its next rung.
+  (6) Every menu step has its own tests here: over a project made from the TypeScript kit, each Then fails at the Then with an
+  assertion before what it checks is there and passes after, each When records rather than throws, the fixed file passes the
+  kit's `bun run lint` and `bun run typecheck` with and without FR162's React settings, every menu phrase is defined exactly once
+  in the file and every definition is a menu entry, and no two menu examples match each other's phrases.
+  (7) Unchanged: Python projects (no menu yet: a Python job takes today's path with a `check_menu_not_available` event); any job
+  with `checkMenu` off; the work stage (tasks, red/green, package requests FR70, the file guard, FR162); the runner. Existing
+  tests' assertions are unchanged; any existing expect line changing is a stop for the owner.
+  FR159 (fixed checks for setup jobs, M63zzm, DEFERRED) is superseded by FR163-FR165: the menu's package, file and command steps
+  cover a setup job's checks without the plan's `setup_packages` / `setup_files` lists, so FR159 is not built.
+- [FR164] **The feature's own checks use the menu too, the menu is switched on in the real and test servers, and the dry run passes with it** (added 2026-11-08 with FR163, same owner decision and agreement; FR150's standing rule applies.)
+  In plain words: the checks a feature plans for all its jobs are picked from the same box, so no job is handed a check that
+  needs new check code; and the app is switched over to the box for real.
+  (1) With `checkMenu` on and a TypeScript project, the feature plan call's `checks` (FR103), the feature checks call (FR112),
+  its fix-up and rewrite calls, the re-plan call (FR106) and the per-job feature checks put into a job (FR125, FR157) use the
+  menu exactly as FR163 (2)-(3) does: menu and non-clashing project library phrases only, no `new_step`, blanks checked by
+  code, refusals asked again within today's tries. A saved feature check that holds a step outside the menu (saved before the
+  switch) is not put into a menu job: it is dropped with a `feature_check_not_on_menu` event naming it.
+  (2) `main()` in `server/src/index.ts` sets `checkMenu: true` in the jobs options, so the real server and the test server
+  (FR134, which runs the same entry point) both use the menu.
+  (3) The dry run's stubbed model (`server/scripts/e2e-stub-model.ts`) answers proposals, plan checks and feature checks with
+  menu picks, so `bun run scripts/e2e-dry-run.ts` still gives one pass then the planted fail, with its tests' assertions
+  unchanged.
+  (4) Unchanged: FR107's feature check runs (the menu file is on the branch from the first job's frozen checks; before that a
+  menu step is "not_yet_runnable" as today), Python projects, the runner and every other part. Existing tests' assertions are
+  unchanged; any existing expect line changing is a stop for the owner.
+- [FR165] **The menu gains page, JSON and function checks, so a front-end screen and a small tool can be checked by what they show and return** (added 2026-11-08 with FR163, same owner decision and agreement; the step list is drawn from what the 19 runs' job checks actually asked for: about 56 of about 295 phrasings were "rendered" header, input, button or root checks, all but one written as a regex over source text, which reviewers kept calling implementation detail. FR150's standing rule applies.)
+  In plain words: the box gets checks that draw a screen the way a browser would get it and look for its header, text box and
+  button, checks that read settings files, and checks that call a function and look at its answer.
+  (1) New menu entries (append-only, FR163 (1) rules): When `I render the component in {string}` (the file's default export)
+  and `I render the component {string} in {string}` (a named export): the file is imported from the working copy and drawn
+  with the project's own `react` and `react-dom/server` (`renderToStaticMarkup`), loaded by a non-literal import so the file
+  needs no React types; When `I read the page {string}` (an HTML file such as `index.html`); Then `the page has an element
+  {string}` (a tag name), `the page has an element {string} with the text {string}` (its text, tags removed and spaces
+  collapsed, contains the value), `the page has an element {string} with the attribute {string} set to {string}` (attributes in
+  any order and either quote), `the page contains the text {string}`; Then `the JSON file {string} has the key {string}` (a
+  dotted path), `the JSON file {string} has {string} set to {string}` (the value as text), `the JSON file {string} has {string}
+  including {string}` (an array holding the value); When `I call the function {string} in {string} with {string}` (one text
+  argument) and `I call the function {string} in {string} with no arguments` (awaited when it returns a promise); Then `the result
+  is {string}` (text form, JSON for objects), `the result contains {string}`, `the call failed with a message containing
+  {string}`. A page or result Then with nothing rendered, read or called, or whose When recorded an error (a missing file, a
+  missing export, React not installed, a parse error), fails at the Then by assertion naming that error. New blank types: tag
+  (`/^[a-z][a-z0-9-]{0,31}$/`), attribute (`/^[A-Za-z_:][A-Za-z0-9_.:-]{0,63}$/`), key path (dot-separated names, at most 8),
+  function name (an identifier).
+  (2) Each new step has its own tests as FR163 (6), the render steps over a fixture React project (React and React DOM taken
+  from a pinned local copy, no network), including a component that imports a CSS file; JSON steps over plain-JSON files (a
+  file that is not plain JSON fails by assertion saying so).
+  (3) Not in the menu (each needs a running server, a browser or user events): starting the dev server, HTTP requests, typing,
+  clicking and submitting. A job that needs them lists them in `not_checked` (FR163 (3)); its tasks' own unit tests cover them.
+  (4) Unchanged: everything outside the menu file and its catalogue. Existing tests' assertions are unchanged; any existing
+  expect line changing is a stop for the owner.
 
 ## Acceptance Criteria
 
@@ -3641,6 +3753,38 @@ All proven against the live Mac Studio and Ollama, not mocks.
     `tsconfig_set_for_react` event is recorded; a config already set, another package, or a missing or unparsable file is left
     as is; (c) existing tests' assertions are unchanged; server typecheck and the focused tests pass with counts recorded. The
     loop's next run is the live proof.
+161. **AC161** — The fixed check menu for jobs (FR163): tests show (a) over a project made from the TypeScript kit, each first
+    menu step's Then fails by assertion before what it checks exists and passes after, each When records rather than throws, the
+    fixed step file passes the kit's lint and typecheck with and without FR162's React settings, every menu phrase is defined
+    exactly once and every definition is on the menu, and no example matches another entry; (b) the menu proposal check accepts
+    valid picks, refuses `new_step`, an off-menu phrase and each bad blank (path with `..`, under `features/`, bad package name,
+    a command that is not the project's own) with a reason naming scenario, step and blank, leaves out a clashing project library
+    phrase, and records `not_checked` as `check_menu_gaps`; (c) through the job API with a scripted model and `checkMenu` on, a
+    TypeScript job's checks are picked, reviewed and approved, the menu file is written, no `step_definitions` or
+    `step_definition_review` call is made, the red gate passes, the checks are frozen and committed and the job goes on to
+    planning; (d) a "new" check that already passes is relabelled when another fails properly, every "new" check passing is sent
+    back, a check failing with a non-assertion error makes the job stuck at once, the locked-check rung is skipped, and a Python
+    job or a job with `checkMenu` off behaves as today; (e) existing tests' assertions are unchanged; server typecheck and the
+    focused tests pass with counts recorded.
+162. **AC162** — Feature checks on the menu, switched on (FR164): tests show (a) through the feature API with a scripted model and
+    `checkMenu` on, the plan's checks and the feature checks call allow only menu picks (an off-menu reply is refused and asked
+    again), the put-in checks of a menu job hold only menu steps, and a saved off-menu feature check is dropped with
+    `feature_check_not_on_menu`; (b) `main()` passes `checkMenu: true`; (c) the dry run (`bun run scripts/e2e-dry-run.ts`) gives
+    one pass then the planted fail with the menu on; (d) existing tests' assertions are unchanged; server typecheck and the
+    focused tests pass with counts recorded.
+163. **AC163** — Page, JSON and function steps (FR165): tests show (a) over a fixture React project, a component file with a
+    header, a text input and a submit button rendered by the render steps passes the page Thens for each, and before the file
+    exists (or with React missing) each page Then fails by assertion naming the error; a component importing a CSS file renders;
+    (b) `I read the page` over an HTML file with a root div passes and fails the same way; (c) the JSON steps pass and fail over
+    plain-JSON fixtures and fail by assertion on a file that is not plain JSON; (d) the function steps pass, fail, and report a
+    thrown error through `the call failed with a message containing`; (e) the new blanks are checked as FR163 (2); every new
+    step keeps FR163 (6)'s lint, typecheck, single-definition and no-clash checks; (f) existing tests' assertions are unchanged;
+    server typecheck and the focused tests pass with counts recorded.
+164. **AC164** — The fix loop restarts on the menu with the normal job model (FR137, FR163-FR165): a read-only pre-check shows the
+    test server can run the branch's code with the normal job model (`~/.phone-models/job-model.json`, qwen3-coder-next; the
+    trial's `~/.phone-models-trial` and `--test-server-cmd` wrapper not used), no runner or driver running, and the real server
+    untouched; then the driver is started once with `--round 0 --feature e2e-front-end-screen` (5 tries) and its first run has
+    started and been recorded in the round log. The loop's runs are the live proof.
 
 ## Constraints
 
@@ -5193,6 +5337,24 @@ All proven against the live Mac Studio and Ollama, not mocks.
   four parts, 1 (reset after a split) and 3 (its fully mechanical option: the server sets `jsx` and `dom` when `react-dom` is
   allowed) are taken; parts 2 (read with no line range) and 4 (runner answers task questions) are left out because each would
   change an existing test's assertions, which the fix loop may not do without the owner. Planned as M63zzp, before M64.
+
+- **2026-11-08 — The fixed check menu (FR163-FR165, AC161-AC164).** Owner decision in chat after 19 runs of
+  e2e-front-end-screen with 0 passes (none reached the work on job 1; nearly every one stuck in the model-written check
+  pipeline) and the job-model trial (qwen3.6:35b-a3b) hitting the same wall: owner chose "Fixed menu of checks (Recommended)",
+  then "Plan the fixed menu". FR150's standing rule applies; no fine-tuning (the owner wants easy model upgrades). Made by
+  Claude while planning (not shown to the owner): the strict format is today's proposal JSON (`{"phrase", "args"}`, the phrase
+  an enum in the schema), with `new_step` removed and every blank typed and checked by code; the server renders the Gherkin;
+  the menu is TypeScript only for now and a Python job keeps today's path (`check_menu_not_available`); when no menu step fits,
+  the model leaves that behaviour out of the checks and names it in `not_checked` (recorded, no new step code), and the task's
+  own unit tests cover it, while a job that cannot form one valid "new" check goes stuck as today; menu mode is a switch
+  (`checkMenu`, on in `main()`) so existing tests that script step definitions keep their assertions; the scenario review stays,
+  the step-definition call, its review, the step-file tidy/lint/typecheck and every step-code correction are skipped for menu
+  jobs; red-gate label slips are fixed by code where one check still fails properly, otherwise sent back once within the
+  mislabel cap; the locked-check rung is skipped; the menu is append-only; dev-server, HTTP and click/typing checks are not on the
+  menu. FR159 (M63zzm) is superseded, its partial build (branch m63zzm-fixed-setup-checks, `setupChecks.ts` in cb6abeab) is a
+  source for the first menu's package, file and command steps. Planned as M63zzq (FR163), M63zzr (FR164), M63zzs (FR165), then
+  M63zzn (FR160, unchanged), then M63zzt: the driver restarts with `--round 0 --feature e2e-front-end-screen`, 5 tries, on the
+  normal job model, before M64.
 
 ## Open Questions
 

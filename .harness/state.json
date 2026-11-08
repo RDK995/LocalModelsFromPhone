@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzp",
+  "current_milestone": "M63zzq",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -163,7 +163,10 @@
     "FR159": "M63zzm",
     "FR160": "M63zzn",
     "FR161": "M63zzo",
-    "FR162": "M63zzp"
+    "FR162": "M63zzp",
+    "FR163": "M63zzq",
+    "FR164": "M63zzr",
+    "FR165": "M63zzs"
   },
   "milestones": {
     "M1": {
@@ -53085,7 +53088,8 @@
         "Python setup checks (pyproject.toml, uv) are not in this milestone: the lists are kept and a Python job takes today's path.",
         "The re-plan call (FR106) does not take the setup lists; a re-planned setup job takes today's path.",
         "If the model leaves the lists out for a job that only adds packages, the job takes today's path; a code backstop is a candidate follow-up only if the next loop runs show it.",
-        "Next after DONE: M63zzn, then the driver restarts with --round 0 --feature e2e-front-end-screen, 5 tries; not by this milestone."
+        "Next after DONE: M63zzn, then the driver restarts with --round 0 --feature e2e-front-end-screen, 5 tries; not by this milestone.",
+        "Superseded 2026-11-08 by FR163-FR165 (the fixed check menu, M63zzq-M63zzs): not built; stays DEFERRED. Its partial build on branch m63zzm-fixed-setup-checks (cb6abeab setupChecks.ts fixed step file) is a source for the menu's package, file and command steps."
       ]
     },
     "M63zzn": {
@@ -53122,6 +53126,7 @@
       "validation": [],
       "follow_ups": [
         "Planned 2026-11-08 with M63zzm from the same owner direction. 2 criteria; signals none; one outcome; kept separate (seam check).",
+        "Re-ordered 2026-11-08 (fixed check menu plan): built after M63zzq, M63zzr and M63zzs; the restart is M63zzt.",
         "Next after DONE: the fix-loop driver restarts with --round 0 --feature e2e-front-end-screen, 5 tries; not by this milestone."
       ]
     },
@@ -53431,6 +53436,194 @@
         "T2: tsconfig already set and tsconfig missing are covered by unit tests (src/jobs/reactTsconfig.test.ts) only, as the packet allowed; job-level HTTP cases cover set, another package, and unparsable.",
         "Review OPTIONAL: skipped-split test in jobsSplitReset.test.ts checks event names only; could assert leftovers remain in git status at the pause.",
         "Review OPTIONAL: protected-test prune after split reset (jobs.ts:2660, T1b) is not written into FR162 (1); recorded in as-built."
+      ]
+    },
+    "M63zzq": {
+      "id": "M63zzq",
+      "title": "A TypeScript job's checks are picked from the server's fixed menu of tested steps with the blanks checked by code, and the job reaches planning with no model-written step code, no step-file lint and no step-definition review",
+      "outcome": "FR163 (AC161). Owner decision 2026-11-08 in chat: \"Fixed menu of checks (Recommended)\", then \"Plan the fixed menu\". FR150 standing rule: deterministic, mechanical fixes over prompt wording; no fine-tuning. Evidence: `.harness/evidence/e2e/run-table.md` (19 runs of e2e-front-end-screen, 0 passes, nearly all stuck in the model-written check pipeline on job 1), round-log Runs 1-19, last diagnosis `.harness/evidence/e2e/2026-11-08T09-05-02-457Z-0rzj0n/diagnosis.md`; the job-model trial (qwen3.6:35b-a3b) stalled the same way. Walking skeleton of the menu, first because the job pipeline seam (proposal -> feature file -> red gate -> freeze) is the integration most likely to be wrong. App code, server jobs module C16. Recon (planning): the proposal format is already pick-and-fill (`proposalSchema` in server/src/jobs/scenarios.ts ~line 131: library steps are `{phrase (enum), args}`, new steps `{new_step}`; `stepText` ~line 458 renders `{string}` args quoted and escaped; `checkProposal` ~line 365); the library is the project's own step files (`readStepLibrary`) plus the server store (server/src/jobs/stepLibrary.ts); `proposeScenarios` (server/src/jobs/jobs.ts ~line 3669) and `writeAndProveChecks` (~line 1685-2237: step_definitions call ~1817, tidyAndCheckStepFiles ~1971, reviewStepDefinitions ~2066, runRedGate ~2084, hashChecks/commit ~2165-2190); the locked-check rung `sendBackLockedChecks` at n === 3 in `climbLadder` (~line 2644); `JobModelOptions.scenarioReview` / `stepDefinitionReview` (~line 518) and `JobsOptions` (server/src/http/jobRoutes.ts line 18, `featureChecks` precedent line 52, passed at ~line 86) show the switch pattern; red-gate tests build a real kit project with `createProject` (server/src/jobs/redGate.test.ts). The M63zzm partial build (branch m63zzm-fixed-setup-checks, cb6abeab `server/src/jobs/setupChecks.ts` SETUP_STEP_FILE_CONTENT) has package, file and command steps to start from. Scope: checkMenu.ts catalogue (phrases, meanings, examples, blank types) and the fixed step file (first menu: 1 Given, 3 When, 10 Then, FR163 (1)); the menu proposal schema, request listing and blank checks (FR163 (2), (3)); `checkMenu` on `JobsOptions` -> `JobService` (default off; FR164 turns it on in main()); the menu path in writeAndProveChecks (FR163 (4)); the red-gate decisions by code and the skipped locked-check rung (FR163 (5)); each step's own tests (FR163 (6)); Python and checkMenu-off unchanged (FR163 (7)). Signals: none at the split threshold (one subsystem C16; about 5 production files: server/src/jobs/checkMenu.ts (new), the fixed step file (new, e.g. server/check-menu/typescript/ken-menu.steps.ts), server/src/jobs/scenarios.ts, server/src/jobs/jobs.ts, server/src/http/jobRoutes.ts; about 5 worker tasks; one outcome). Seam check: the feature-level calls and the switch-on are M63zzr, the page/JSON/function steps M63zzs.",
+      "architecture": "C16",
+      "requirements": [
+        "FR163"
+      ],
+      "traces": "FR163, AC161, FR66, FR67, FR71, FR78, FR79, FR84, FR131, FR132, FR150, FR156, FR159, FR162",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzq-AC1",
+          "text": "Over a project made from the TypeScript kit (createProject), each first-menu Then fails by assertion at the Then before what it checks is there and passes after it is added, run through runRedGate; each When records rather than throws (a missing file, a failing command); the fixed step file passes the kit's `bun run lint` and `bun run typecheck` with and without FR162's jsx/DOM settings; every catalogue phrase is defined exactly once in the file and every definition is in the catalogue; no catalogue example matches another entry's phrase (AC161 (a), FR163 (1), (6)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzq-AC2",
+          "text": "The menu proposal check accepts valid picks and refuses a `new_step`, an off-menu phrase and each bad blank (a path with `..`, a leading `/`, a path under `features/`, a bad npm name, a command that is not the project's unit, typecheck or lint command or `bun run <script>`, the scenarios command) with a reason naming the scenario, the step, the blank and the rule; the menu schema has no new_step branch and its phrase enum is the menu plus the project library phrases, minus a library phrase that clashes with a menu example; a `not_checked` list is accepted (at most 5) and recorded as a `check_menu_gaps` event (AC161 (b), FR163 (2), (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzq-AC3",
+          "text": "Through the job API with a scripted model and `checkMenu` on, a TypeScript job's proposal request lists the menu, its picks are reviewed and approved, features/steps/ken-menu.steps.ts is written in the job's working copy, no `step_definitions` and no `step_definition_review` model call is made (job.model_calls), the red gate passes, the checks are frozen and committed (\"ken-code: checks frozen\") with the menu file among them, and the job goes on to planning (AC161 (c), FR163 (3), (4)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzq-AC4",
+          "text": "Through the job API: a \"new\" check that passes before the work is relabelled keeps_working (`checks_relabelled`) when another \"new\" check fails properly, and the gate runs again and passes; every \"new\" check passing sends the checks back through the mislabel send-back, and at the cap the job is stuck naming it; a Then failing with a non-assertion error (a planted menu defect) or a compile error makes the job stuck at once with no further model call; a menu job's task that fails the same scenario on attempts 2 and 3 skips the locked-check send-back and goes to the split; a Python job and a TypeScript job with `checkMenu` off behave as today (`check_menu_not_available` for Python) (AC161 (d), FR163 (5), (7)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzq-AC5",
+          "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (the new menu tests, scenarios.test.ts, redGate.test.ts, and the jobs API tests touching proposals, the red gate and the ladder such as jobsRedGate.test.ts and jobsLadder.test.ts, in foreground groups of about 8 files) pass with counts recorded (AC161 (e), FR163 (7)).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planned 2026-11-08 from the owner's \"Fixed menu of checks (Recommended)\" / \"Plan the fixed menu\". 5 criteria; signals none; one outcome. Order: M63zzq, M63zzr, M63zzs, M63zzn, M63zzt, then M64.",
+        "milestones.md is about 3600 lines: archive one settled milestone as T0 (never M63zzp, the most recently settled; M63zzm is DEFERRED, not settled), as earlier phases did.",
+        "Python menu (behave steps) is not planned yet: a Python job keeps today's path. A candidate milestone after the restart if the owner wants it.",
+        "If a project's own lint or tsconfig is later changed so the menu file no longer passes (biome rules a job edits), the work stage's lint names the menu file; a fix is a follow-up only if a run shows it."
+      ]
+    },
+    "M63zzr": {
+      "id": "M63zzr",
+      "title": "A feature's own planned checks are picked from the same menu, the real and test servers run with the menu switched on, and the stubbed dry run still gives one pass and the planted fail",
+      "outcome": "FR164 (AC162). Same owner decision as M63zzq. App code, server jobs module C16, plus the dry-run stub. With the menu on, the feature plan call's checks (FR103; featurePlan.ts `proposalSchema(library, 2 * jobsAsked)` ~line 52 and its instructions ~lines 269/278/328 that allow new_step), the feature checks call (FR112) and its fix-up/rewrite calls, the re-plan call (FR106), and the put-in checks (FR125/FR157 `putInFeatureChecks`) use the menu as FR163 (2)-(3); a saved off-menu feature check is dropped from a menu job with `feature_check_not_on_menu`. `main()` (server/src/index.ts ~line 141 jobs options, beside `featureChecks: true`) sets `checkMenu: true`; the test server runs the same entry point (server/scripts/test-server.ts). The dry run's stub (server/scripts/e2e-stub-model.ts, whose checks use `new_step` and whose step-definition replies become unused) answers with menu picks so `bun run scripts/e2e-dry-run.ts` still gives pass then the planted fail (\"The model gave no usable scenario proposal in 3 attempts.\"). Signals: none (one subsystem plus the stub; about 5 production files: featurePlan.ts, the feature checks call module, jobs.ts put-in, index.ts, e2e-stub-model.ts; 3-4 worker tasks; one outcome).",
+      "architecture": "C16",
+      "requirements": [
+        "FR164"
+      ],
+      "traces": "FR164, AC162, FR163, FR103, FR106, FR107, FR112, FR125, FR134, FR137, FR157, FR150",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzr-AC1",
+          "text": "Through the feature API with a scripted model and `checkMenu` on, the plan's checks and the feature checks call allow only menu picks (the schemas have no new_step branch; an off-menu reply is refused with the reason and asked again within today's tries), the feature checks put into a menu job hold only menu or project library steps, and a saved feature check holding an off-menu step is dropped with a `feature_check_not_on_menu` event (AC162 (a), FR164 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzr-AC2",
+          "text": "`main()` passes `checkMenu: true` in the jobs options (shown by a test that reads the options main() builds, or through the test server's job API refusing a new_step reply); the dry run `cd server && bun run scripts/e2e-dry-run.ts --out <tmp>` exits 0 with one PASS then the planted FAIL, and its first run's job made no step_definitions call (AC162 (b), (c), FR164 (2), (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzr-AC3",
+          "text": "git diff of existing test files from Baseline shows no changed or removed expect line (scripts/e2e-dry-run.test.ts and scripts/e2e-dry-run-clean-rerun.test.ts unchanged and passing); server typecheck and the focused tests (featurePlan.test.ts, featureJobChecks.test.ts, featureChecksPutIn.test.ts, featurePlanChecks.test.ts, featureReplanChecks.test.ts, the new tests, the dry-run tests, in foreground groups of about 8 files) pass with counts recorded (AC162 (d), FR164 (4)).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planned 2026-11-08 with M63zzq. 3 criteria; signals none; one outcome. Starts after M63zzq is DONE."
+      ]
+    },
+    "M63zzs": {
+      "id": "M63zzs",
+      "title": "The menu gains page, JSON and function checks, so a React screen is checked by its rendered header, text input and submit button, and a small tool by what its function returns",
+      "outcome": "FR165 (AC163). Same owner decision as M63zzq. App code: the fixed step file and its catalogue (server/src/jobs/checkMenu.ts), plus test fixtures. Evidence base (2026-11-08 survey of the 19 runs' job JSON, `proposals[].feature` and step_definitions replies): about 295 distinct phrasings, rewritten every run; categories: source text/imports about 75, package.json about 63, \"rendered\" header/input/button/root about 56 (all but one a regex over source text; reviewers objected repeatedly, e.g. runs h0kv01, w2iwb1, 0yexq1, 0rzj0n), command exit about 52, file existence about 18, dist output about 13, server/HTTP about 9 (always removed as untestable); one react-test-renderer attempt (run xf39d4). Steps (FR165 (1)): render default / named export via the project's react and react-dom/server renderToStaticMarkup (non-literal import, no React types needed), read an HTML page, page element / element text / element attribute / page text Thens, JSON key / value / array-including Thens, call a function with one text argument or none and result / result contains / call failed Thens. Risks: bun importing a component that imports a .css file during the scenario run (proven by a fixture; if bun cannot, the render step must register a no-op loader for style files and that is part of this milestone); fixture React copies (pin react and react-dom as server devDependencies at the mobile app's version, 19.2.3, installed from the local bun cache, and link them into the fixture project; no network). Signals: none (one subsystem; about 3 production files: the step file, checkMenu.ts, server/package.json; 3-4 worker tasks; one outcome).",
+      "architecture": "C16",
+      "requirements": [
+        "FR165"
+      ],
+      "traces": "FR165, AC163, FR163, FR162, FR150",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzs-AC1",
+          "text": "Over a fixture React project, `When I render the component in \"src/App.tsx\"` (and the named-export form) of a component with a header, a text input and a submit button passes `the page has an element \"header\"`, `... with the text ...`, `the page has an element \"input\" with the attribute \"type\" set to \"text\"`, `the page has an element \"button\" with the attribute \"type\" set to \"submit\"` and `the page contains the text ...`; before the file exists, with a missing export, or with react-dom missing, each page Then fails by assertion naming the recorded error; a component importing a CSS file renders (AC163 (a), FR165 (1), (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzs-AC2",
+          "text": "`When I read the page \"index.html\"` over an HTML file with `<div id=\"root\">` passes `the page has an element \"div\" with the attribute \"id\" set to \"root\"` and fails by assertion before the file exists; the JSON steps pass and fail over plain-JSON fixtures (tsconfig.json `compilerOptions.jsx` set to `react-jsx`, `compilerOptions.lib` including `DOM`, package.json `scripts.build`) and fail by assertion saying a file is not plain JSON (AC163 (b), (c), FR165 (1), (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzs-AC3",
+          "text": "The function steps call an exported function with one text argument and with none (sync and async), pass and fail `the result is` / `the result contains`, and report a thrown error through `the call failed with a message containing`; before the function exists each result Then fails by assertion naming the error (AC163 (d), FR165 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzs-AC4",
+          "text": "The new blanks (tag, attribute, key path, function name) are checked by code as FR163 (2) with reasons naming scenario, step and blank; every new step keeps M63zzq-AC1's lint, typecheck (with and without FR162's React settings), single-definition and no-clash checks; the menu stays append-only (every first-menu phrase still defined unchanged) (AC163 (e), FR165 (1), FR163 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzs-AC5",
+          "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck and the focused menu tests pass with counts recorded (AC163 (f), FR165 (4)).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planned 2026-11-08 with M63zzq. 5 criteria; signals none; one outcome. Starts after M63zzr is DONE.",
+        "Not on the menu (FR165 (3)): dev server, HTTP, typing, clicking, submitting; a job lists them in not_checked. A follow-up only if the loop's runs show the gap blocks a pass."
+      ]
+    },
+    "M63zzt": {
+      "id": "M63zzt",
+      "title": "The fix loop restarts on the fixed menu with the normal job model: 5 fresh tries of the front-end screen test feature, started with no one at the keyboard",
+      "outcome": "AC164 (live proof; FR137, FR163-FR165). Proof only. Signals: none (proof only, no implementation). Starts only after M63zzq, M63zzr, M63zzs and M63zzn are DONE and merged to the branch the test server runs. The job-model trial is ended: the driver is started without the trial's `--test-server-cmd ~/.phone-models-trial/test-server.sh`, so the test server uses the normal job model from `~/.phone-models/job-model.json` (qwen3-coder-next:latest, review model qwen3.8:27b), unless the owner says otherwise; `~/.phone-models-trial` is left in place, unused. A read-only pre-check (no runner or driver running; test server status; real server pid and start time, GET only; the job model file the test server will read), then the driver started once with `--round 0 --feature e2e-front-end-screen` (round limit 5 = 5 tries) and no owner OK asked (FR137 standing OK). DONE once the driver is running and its first run has started and been recorded in `.harness/evidence/e2e/round-log.md`; the runs after that are the driver's own work.",
+      "architecture": "C16",
+      "requirements": [],
+      "traces": "AC164, FR137, FR141, FR163, FR164, FR165, FR160",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzt-AC1",
+          "text": "The pre-check is recorded: no runner or driver process running, the real server untouched (GET only, pid and start time unchanged), the test server's job model is the normal one (`~/.phone-models/job-model.json`; no trial wrapper in the driver command), and the branch the test server runs contains M63zzq-M63zzs and M63zzn (AC164).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzt-AC2",
+          "text": "The driver is started once with `--round 0 --feature e2e-front-end-screen` and no `--test-server-cmd` trial wrapper; its state shows it running; the round log gains a new run entry for e2e-front-end-screen and the run folder holds a job whose events show menu checks (`checks_frozen` with no `step_definitions` model call) or a recorded stop reason (AC164).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planned 2026-11-08 with M63zzq. 2 criteria; proof only. After it: the loop's own runs; M64 stays after."
       ]
     },
     "M64": {
