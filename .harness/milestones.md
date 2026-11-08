@@ -3004,7 +3004,7 @@ Per criterion:
 
 ## M63zzl — The server doubles regex escapes that a string passed to new RegExp would lose, corrects never-set folder-like world values such as this.featuresDir to process.cwd(), and a step-definition retry after a failed lint or typecheck keeps a file that already passed instead of letting the rewrite break it
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3018,12 +3018,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzl.md — RECORDED; 5 of 9 files attributed, C16, 1 edge; no claim mismatch
+
 ### Acceptance Criteria
 
-- [ ] **M63zzl-AC1**: A TypeScript step file with new RegExp(`import\s+.*?\s+from`) and a quoted-string new RegExp("\d+\.\w\b") comes out with each such escape doubled and one regex_escape_doubled record per literal; \n, \$, an already-doubled escape, a /regex/ literal, a non-literal first argument and a file with no new RegExp( are left byte for byte (the same object); a Python file is left alone (AC156 (a), FR158 (1)).
-- [ ] **M63zzl-AC2**: correctStepFileWorldValues rewrites unset this.featuresDir, this.projectDir and this.rootPath to process.cwd() with one record each; a folder-like name set by a step, hook, world constructor or the project's existing step files is left alone, a non-folder never-set name is left alone and trap (6) still reports it; existing this.projectRoot / this.parameters behaviour is unchanged (AC156 (b), FR158 (2)).
-- [ ] **M63zzl-AC3**: Through the job API with a scripted model: attempt 1 fails the typecheck naming only file A; the attempt 2 answer fixes A but breaks file B (which passed); B is put back to its attempt 1 version, a step_file_kept_previous event names B, the checks run again and pass, and the job goes on to the next stage; a file named in the previous errors still takes the rewrite, and a retry whose answer breaks no clean file behaves as today (AC156 (c), FR158 (3)).
-- [ ] **M63zzl-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (importCorrections.test.ts, stepTraps.test.ts, jobsStepFileChecks.test.ts, jobsStepDefinitionReview.test.ts, jobsRedGate.test.ts, jobsSameScenarioTs.test.ts and any new test file, in foreground groups) pass with counts recorded (AC156 (d), FR158 (4)).
+- [x] **M63zzl-AC1**: A TypeScript step file with new RegExp(`import\s+.*?\s+from`) and a quoted-string new RegExp("\d+\.\w\b") comes out with each such escape doubled and one regex_escape_doubled record per literal; \n, \$, an already-doubled escape, a /regex/ literal, a non-literal first argument and a file with no new RegExp( are left byte for byte (the same object); a Python file is left alone (AC156 (a), FR158 (1)).
+- [x] **M63zzl-AC2**: correctStepFileWorldValues rewrites unset this.featuresDir, this.projectDir and this.rootPath to process.cwd() with one record each; a folder-like name set by a step, hook, world constructor or the project's existing step files is left alone, a non-folder never-set name is left alone and trap (6) still reports it; existing this.projectRoot / this.parameters behaviour is unchanged (AC156 (b), FR158 (2)).
+- [x] **M63zzl-AC3**: Through the job API with a scripted model: attempt 1 fails the typecheck naming only file A; the attempt 2 answer fixes A but breaks file B (which passed); B is put back to its attempt 1 version, a step_file_kept_previous event names B, the checks run again and pass, and the job goes on to the next stage; a file named in the previous errors still takes the rewrite, and a retry whose answer breaks no clean file behaves as today (AC156 (c), FR158 (3)).
+- [x] **M63zzl-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (importCorrections.test.ts, stepTraps.test.ts, jobsStepFileChecks.test.ts, jobsStepDefinitionReview.test.ts, jobsRedGate.test.ts, jobsSameScenarioTs.test.ts and any new test file, in foreground groups) pass with counts recorded (AC156 (d), FR158 (4)).
 
 ### Baseline
 
@@ -3051,9 +3053,11 @@ Per criterion:
 - cd server && bun test src/http/jobsKeptPreviousStepFile.test.ts && bun test src/http/jobsStepFileChecks.test.ts src/http/jobsStepDefinitionReview.test.ts src/http/jobsRedGate.test.ts src/http/jobsSameScenarioTs.test.ts && bun run typecheck — PASS (task verifier T3): 4/0, 46/0, tsc 0 (.harness/evidence/M63zzl-T3-verifier.log)
 - cd server && bun test src/http/jobsKeptPreviousStepFile.test.ts src/http/jobsStepFileChecks.test.ts && bun run typecheck — PASS (task verifier T4): 12/0, tsc 0 (.harness/evidence/M63zzl-T4-verifier.log)
 - cd server && bun test src/jobs/importCorrectionsRegexEscapes.test.ts src/jobs/importCorrections.test.ts src/jobs/importCorrectionsFolderValues.test.ts src/jobs/stepTraps.test.ts && bun run typecheck — PASS (task verifier T2 attempt 4): 60/0, tsc 0 (.harness/evidence/M63zzl-T2-verifier.log)
-- Milestone validation for the reviewer (run once): cd server && bun test src/jobs/importCorrectionsRegexEscapes.test.ts src/jobs/importCorrectionsFolderValues.test.ts src/jobs/importCorrections.test.ts src/jobs/stepTraps.test.ts && bun test src/http/jobsKeptPreviousStepFile.test.ts src/http/jobsStepFileChecks.test.ts src/http/jobsStepDefinitionReview.test.ts && bun test src/http/jobsRedGate.test.ts src/http/jobsSameScenarioTs.test.ts && bun run typecheck; and git diff 9ab1ecd1 -- 'server/**/*.test.ts' (no changed or removed expect line) — PENDING (reviewer) Focused tests only (owner 2026-10-18); no full suite.
+- Milestone validation for the reviewer (run once): cd server && bun test src/jobs/importCorrectionsRegexEscapes.test.ts src/jobs/importCorrectionsFolderValues.test.ts src/jobs/importCorrections.test.ts src/jobs/stepTraps.test.ts && bun test src/http/jobsKeptPreviousStepFile.test.ts src/http/jobsStepFileChecks.test.ts src/http/jobsStepDefinitionReview.test.ts && bun test src/http/jobsRedGate.test.ts src/http/jobsSameScenarioTs.test.ts && bun run typecheck; and git diff 9ab1ecd1 -- 'server/**/*.test.ts' (no changed or removed expect line) — PASS (reviewer cycle 1): 60/0, 26/0, 25/0, tsc 0; no existing test file changed (.harness/evidence/M63zzl-review.log). Focused tests only (owner 2026-10-18); no full suite.
 
 ### Review
+
+- Cycle 1: PASS — tier Top (opus), reason TOP_ROUTED_TASK_IN_DIFF (T2 attempt 4 opus), diff 9ab1ecd1..c2d0000a; AC1-AC4 all PASS; findings 0 BLOCKER, 0 IMPORTANT, 3 OPTIONAL; focused tests 60/0, 26/0, 25/0, typecheck 0; existing test files unchanged (only 3 new test files); no report written (PASS); log .harness/evidence/M63zzl-review.log
 
 ### Review Cycles
 
@@ -3068,6 +3072,10 @@ Per criterion:
 - T2: substitutionEnd does not recognise /regex/ literals inside ${...}, and maskCode/literalEnd end a template nested in ${...} at its first inner backtick (pre-existing, shared); rare in step files.
 - T2 attempt 4's red run was not independently repeated (verifier sandbox denied the scratch copy); attempt 3's verifier confirmed the core AC1 test fails on 758fa721.
 - milestones.md is ~3463 lines after T0; a larger archiving pass is due (not this milestone's scope).
+- Reviewer cycle 1 OPTIONAL: correctStepFileWorldValues scans maskCode output, which blanks template literals incl. ${...}, so `${this.featuresDir}/x` is not corrected while trap (6) still flags it (pre-existing masking, FR155); candidate follow-up milestone.
+- Reviewer cycle 1 OPTIONAL: a world getter `get featuresDir()` read as this.featuresDir is rewritten to process.cwd() (probe confirmed; same as T1 follow-up); skip the member set trap (6) uses.
+- Reviewer cycle 1 OPTIONAL: importCorrectionsRegexEscapes.test.ts 'leaves other escapes, doubled escapes and substitutions alone' compares strings, not same object; add expect(r.files[0]).toBe(files[0]).
+- Reviewer note (requirement, not a finding): the triggering run used path.join(this.featuresDir, '..', 'package.json'); with featuresDir -> process.cwd() that points one folder above the project. FR158 (2) choice for the owner of FR158 to judge.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
