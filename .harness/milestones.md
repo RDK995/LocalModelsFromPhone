@@ -3050,6 +3050,47 @@ Per criterion:
 - At the mislabel cap a last-attempt new_passed sign falls through to today's path (stuck with failing_check scenario_proposal via the untestable send-back path); the AC2 (i) test asserts stuck, send-back count and proposal count, not failing_check, and passes with the T1 rule disabled (it guards unchanged behaviour).
 - milestones.md is still ~3445 lines after T0 archived M63zzh; a larger archiving pass is due (not this milestone's scope).
 
+## M63zzk — A feature job's proposal is never rejected for a starting step the server put in itself from a saved feature check, and a "new" typecheck or lint scenario whose Givens name a project file that does not yet exist is not settled "keeps working" by running the command
+
+Status: TODO
+
+### Outcome
+
+FR157 (AC155). Fix loop round 4's fix (FR137 step 4). Run 2026-11-08T03-38-33-579Z-9omrmd, diagnosis `.harness/evidence/e2e/2026-11-08T03-38-33-579Z-9omrmd/diagnosis.md`, its proposed fix parts 1-2 (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). App code. Cause: job ec20072c ("Create React entry point and static screen layout") went stuck with "The model gave no usable scenario proposal in 3 attempts.": the untestable send-back was used, so putInFeatureChecks put the saved feature checks into each reply word for word, one holding the When `the contents of "src/main.tsx" are read` recorded in red_gate_given_errors; impossibleGiven checked the whole merged proposal, so every reply was rejected for a step the model could not change. Before that, settleScenariosByCommand set "Project compiles with the static layout in place" keeps_working because typecheck passed on the empty starter, though its Given names src/main.tsx and src/App.tsx, which the job creates; two keeps_working send-backs followed. Signals: none (one subsystem, the server jobs module C16: server/src/jobs/jobs.ts proposal loop ~line 3686-3710 (putInFeatureChecks, impossibleGiven ~line 479, openUntestableSendBack ~line 321, usedUntestableSendBack ~line 334), settleScenariosByCommand ~line 2206; server/src/jobs/settledCommandScenarios.ts commandSettledCandidates; tests beside server/src/http/jobsImpossibleGiven.test.ts and server/src/http/jobsSettledByCommand.test.ts (or a new jobs API test file); 1-2 production files; 2 worker tasks; one outcome: the job is no longer stuck on a check it cannot fix). Part 1: when feature checks were put in by code (send-back not open), impossibleGiven runs only on the model-written scenarios (those after the first job.feature_checks.length); when a put-in feature check holds a recorded impossible Given/When, the proposal attempts are not spent: untestable send-back unused -> it is opened with a reason naming the check and step; used -> stuck at once with a reason naming the feature check and its step. The rejection message says "Given" or "When" by keyword. Part 2: in the up-front settling, a candidate whose Givens name a quoted project file path (a quoted word with "/" or a file extension) missing from the untouched worktree is skipped (keeps new, no command run). Unchanged: FR155 for model-written scenarios and for rewrites while the send-back is open, the FR131 single send-back limit, attempt counts, the mislabel cap, every other check and hint, reply formats, the runner. Recon (planning): red_gate_given_errors is set in tests only by jobsImpossibleGiven.test.ts, whose jobs are not feature jobs with put-in checks; jobsSettledByCommand.test.ts Givens ("the project is set up") name no file; so no existing expect line should change; if building finds one, that is a FR137 stop. No existing expect line may change. Built red, green, refactor. Focused tests and server typecheck only (`cd server && bun run typecheck`; owner 2026-10-18); no full suite. The owner's real server (127.0.0.1:7789) is not touched, and the fix-loop driver is not started. No live run in this milestone: the loop's next run of e2e-front-end-screen is the proof.
+
+Owns: FR157. Traces to: FR157, AC155, FR156, FR155, FR131, FR125, FR137.
+
+### Architecture
+
+C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzk-AC1**: Through the job API with a scripted model, a feature job that has used its untestable send-back and whose saved feature check holds a When recorded in red_gate_given_errors gets a reply whose own scenarios are valid: the reply is not rejected for the put-in step, and the job does not spend 3 proposal attempts on the same rejection; it is made stuck at once with a reason naming the feature check and the step (AC155 (a), FR157 (1)).
+- [ ] **M63zzk-AC2**: Through the job API, the same put-in impossible step on a feature job that has not used its untestable send-back opens that send-back (reasons name the check and the step) so the check can be rewritten; a model-written scenario holding a recorded impossible When is still rejected, and the message says "When" (a Given says "Given") (AC155 (a), FR157 (1), (3)).
+- [ ] **M63zzk-AC3**: Through the job API, an approved new scenario whose When runs the project's typecheck command and whose Then only expects success, with a Given naming a quoted file (for example "src/main.tsx") missing from the untouched worktree, keeps its new label with no checks_settled_by_command event and no command run for it; the same scenario with no file-naming Given (or naming an existing file) is still settled keeps_working (AC155 (b), FR157 (2)).
+- [ ] **M63zzk-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (jobsImpossibleGiven.test.ts, jobsSettledByCommand.test.ts, settledCommandScenarios.test.ts, jobsUntestableSendBack.test.ts, featureJobOwnChecks.test.ts, jobsMislabelSendBack.test.ts and any new test file, in foreground groups) pass with counts recorded (AC155 (c), FR157 (3)).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-08 from fix loop round 4 (FR137 step 4), run 2026-11-08T03-38-33-579Z-9omrmd, diagnosis fix_kind "code"; agreement FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
+- milestones.md is over 400 lines: archive older settled detail as T0 at the start of this milestone, as M63zzj T0 did.
+- Next after DONE: the same test feature e2e-front-end-screen runs again per routine (5); not by this milestone.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED

@@ -290,3 +290,28 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-08T02:35:27.653Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The first job of the front end screen test got stuck while writing its checks, so the feature paused. One of its two checks only said the project's type check should pass, but the empty starter project already passes it, so that check could never fail first as the rules demand. The models labelled it as new work by mistake, and the app only corrects that label after seeing the same sign twice in a row, which never happened because the earlier tries failed for other reasons. The proposed fix is for the app to correct such labels itself, both up front and on the last try.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: The app will now fix a check's label by itself when a check meant to describe new work already passes on the untouched project. It will do this on the last try, where it used to give up, and for simple 'the type check, build or lint passes' checks it will test the starter project before any test code is written. This should stop jobs getting stuck on a check that could never fail first, so the front end screen test can get past its first job.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 14
+- Round: 3
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-08T03-38-33-579Z-9omrmd
+- Run folder: .harness/evidence/e2e/2026-11-08T03-38-33-579Z-9omrmd/
+- Code commit: 480b9cc0cb8521702da2f91ab67b45fed751a71a
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature 0d4d6c33-f97a-4818-8eec-f468c8bf6583): job ec20072c-7891-439a-b9db-de745c36373f became stuck: The model gave no usable scenario proposal in 3 attempts.; the feature became paused: Job 1 (Create React entry point and static screen layout) is stuck: The model gave no usable scenario proposal in 3 attempts.
+- Diagnosis: .harness/evidence/e2e/2026-11-08T03-38-33-579Z-9omrmd/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzk
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The first job of the front end screen test got stuck before any app code was written. The app kept turning down the model's test plans because of a step the app itself puts back in from the saved feature checks, so nothing the model wrote could pass. Earlier, the app had also wrongly called a "the project still compiles" check already passing, though it started from files the job had not made yet. The fix: the app stops blaming the model for steps it put in itself, and stops calling such checks already passing. This is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-08T04:12:01.550Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The first job of the screen feature got stuck before any app code was written. The server kept turning down the model's test plans because of a step the server itself kept adding back from the saved feature checks, so nothing the model wrote could pass. Before that, the server had wrongly marked a 'project still compiles' test as already passing, even though it needed files the job had not made yet, and this caused two pointless restarts. Both are code problems, and the fix is to stop checking the steps the server adds itself, and to stop marking such tests as already passing.

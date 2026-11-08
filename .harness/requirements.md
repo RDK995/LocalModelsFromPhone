@@ -2159,6 +2159,39 @@ FR134–FR138.)
   the runner, the FR131 single send-back limit and the mislabel send-back cap. Existing tests' assertions are unchanged;
   any existing expect line changing is a FR137 stop.
 
+- [FR157] **A feature job's proposal is never rejected for a starting step the server put in itself from a saved feature check, and a "new" typecheck or lint scenario whose Givens name a project file that does not yet exist is not settled "keeps working" by running the command**
+  (added 2026-11-08, fix loop round 4 (FR137 step 4), after run 2026-11-08T03-38-33-579Z-9omrmd on test feature
+  e2e-front-end-screen paused with job ec20072c ("Create React entry point and static screen layout") stuck with "The model
+  gave no usable scenario proposal in 3 attempts." Cause, two code paths working against each other: (a) the job had
+  already used its FR131 untestable send-back, so the server put the saved feature checks into each reply word for word
+  (FR125, `putInFeatureChecks`), and one of them held the When step `the contents of "src/main.tsx" are read`, which the
+  red gate had recorded as failing before the work (`red_gate_given_errors`, FR155 (1)); the FR155 impossible-step check
+  (`impossibleGiven`) looked at the whole merged proposal, so every reply was rejected for a step the model could not
+  remove or edit, and all 3 proposal attempts were spent on the same rejection (the message also called the When a Given);
+  (b) before that, the FR156 (2) up-front settling (`commandSettledCandidates` / `settleScenariosByCommand`) set
+  "Project compiles with the static layout in place" to "keeps working" because `bun run typecheck` passed on the empty
+  starter, though its Given "the project contains src/main.tsx and src/App.tsx" names files the job creates, so it could
+  only fail before the work; that gave two keeps-working send-backs in a row and led into (a). Diagnosis at
+  `.harness/evidence/e2e/2026-11-08T03-38-33-579Z-9omrmd/diagnosis.md`, its proposed fix parts 1-2 (fix_kind "code"; no prompt change). Agreement:
+  FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)").)
+  In plain words: the server stops blaming the model for a step the server itself put back in, and stops calling a
+  "the project still compiles" check already passing when that check starts from files the job has not made yet.
+  (1) In the scenario proposal loop of `server/src/jobs/jobs.ts` (~line 3686-3710), when the saved feature checks were put
+  in by code (`putInFeatureChecks`, the untestable send-back not open), the FR155 impossible-step check runs only on the
+  scenarios the model wrote (not on the put-in feature checks, which come first in the merged proposal). When a put-in
+  feature check itself holds a recorded impossible Given or When step, the proposal attempts are not spent on it: if the
+  job has not used its FR131 untestable send-back, that send-back is opened so the check can be rewritten (its reasons
+  name the check and the step); otherwise the job is made stuck at once with a reason naming the feature check and its
+  impossible step, instead of "no usable scenario proposal in 3 attempts". The rejection message for a model-written
+  step says "Given" or "When" by the step's keyword.
+  (2) In the FR156 (2) up-front settling, a candidate scenario is skipped (keeps its "new" label, no command run for it)
+  when any of its Given steps names a quoted project file path (a quoted word holding a "/" or a file extension, for
+  example "src/main.tsx") that does not exist in the untouched job worktree. Givens naming no file, or only files that
+  exist, are settled as today.
+  (3) Unchanged: the FR155 rule for model-written scenarios and for rewrites while the untestable send-back is open, the
+  FR131 single send-back limit, the attempt counts, the mislabel cap, every other check and hint, the reply formats and
+  the runner. Existing tests' assertions are unchanged; any existing expect line changing is a FR137 stop.
+
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -3385,6 +3418,17 @@ All proven against the live Mac Studio and Ollama, not mocks.
     succeeds" on a starter that already typechecks is relabelled "keeps working" with a job event before the step
     definitions are requested, and one whose command fails keeps its label; (c) existing tests' assertions are unchanged;
     server typecheck and the focused tests pass with counts recorded. The loop's next run is the live proof.
+
+155. **AC155** — No rejection for a put-in step; no command settling over missing files (FR157): tests show
+    (a) through the job API with a scripted model, a feature job that has used its untestable send-back, whose saved
+    feature check holds a When recorded as impossible before the work, does not spend 3 proposal attempts on the same
+    rejection: a reply whose own scenarios are valid is not rejected for the put-in step, and the job is either sent back
+    (send-back unused) or made stuck at once with a reason naming the feature check and the step (send-back used); a
+    model-written impossible When is still rejected and the message says "When"; (b) an approved "new" scenario of the
+    form "the project's typecheck command succeeds" whose Given names a quoted file missing from the worktree keeps its
+    "new" label with no command run for it, while the same scenario with no file-naming Given is still settled; (c)
+    existing tests' assertions are unchanged; server typecheck and the focused tests pass with counts recorded. The loop's
+    next run is the live proof.
 
 ## Constraints
 
@@ -4896,6 +4940,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
   is no Given/When error, so the existing keeps-working-failed and impossible-Given rules keep their outcomes; part 2
   recognises the command scenario by its When naming typecheck, build or lint and its Thens only expecting success, and
   falls back to the mislabel send-back when relabelling would leave no new scenario. Planned as M63zzj, before M64.
+
+- **2026-11-08 — No rejection for a step the server put in; no "already passes" over missing files (FR157, AC155).**
+  Fix loop round 4 (FR137 step 4): run 2026-11-08T03-38-33-579Z-9omrmd, diagnosis
+  `.harness/evidence/e2e/2026-11-08T03-38-33-579Z-9omrmd/diagnosis.md`, its proposed fix (fix_kind "code"; parts 1-2, no
+  prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude while
+  writing (not shown to the owner): of the diagnosis's options for a put-in check holding an impossible step, both are
+  kept, (a) open the untestable send-back when unused, else (b) stuck at once with a naming reason; for part 2 the
+  stricter "only package.json" variant is not taken, the missing-quoted-file rule is. Planned as M63zzk, before M64.
 
 ## Open Questions
 
