@@ -1,0 +1,45 @@
+VERIFIER LOG — M63zzx-T3 (server/scripts/e2e-runner.test.ts)
+Commit at check: 8c58cd3561a04f3bd365d8d7cf559c0f983c6b83 (working tree uncommitted)
+Diff base: 3893f3d3
+
+== Run 0 (attempt, not a result) ==
+Command: cd server && timeout 170 bun test scripts/e2e-runner.test.ts
+Exit: 127  "(eval):1: command not found: timeout" (macOS shell has no timeout binary; no tests ran)
+Same for: timeout 170 bun run typecheck (exit 127, not run)
+
+== Run 1: bun test ==
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-runner.test.ts
+Exit: 1
+Key lines:
+scripts/e2e-runner.test.ts:
+158 |     expect(posts.filter((p) => p === "/v1/jobs/{id}/approve").length).toBe(2); // the first checks, then the FR131 rewrite
+error: expect(received).toBe(expected)
+Expected: 2
+Received: 1
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner.test.ts:158:71)
+(fail) e2e runner (FR135) > M63zj-AC1/AC2/AC3: from the command line it takes a feature from a new project to done, using only the phone's routes [5957.01ms]
+ 7 pass
+ 1 fail
+ 694 expect() calls
+Ran 8 tests across 1 file. [6.58s]
+
+== Run 2: typecheck ==
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck
+Exit: 0
+Output: $ tsc --noEmit
+
+== Expect-line diff vs 3893f3d3 ==
+Command: git diff 3893f3d3 -- server/scripts/e2e-runner.test.ts | grep -E '^[-+].*expect\('
+Exit: 1 (no matches)
+Output: (none)
+
+== Skip / todo / only / timeout scan of the diff ==
+Only match: a comment line "+/** A check made only of check menu phrases ..." (word "only", not a skip). No timeout change in diff. Diff stat: 8 insertions, 19 deletions.
+
+== Seam check ==
+server/src/index.ts:133 `checkMenu: true,` hardcoded in mainJobsOptions (:119). Only env read in mainJobsOptions is PHONE_MODELS_JOB_SETUP_MINUTES.
+server/scripts/test-server.ts childEnv(): drops all caller PHONE_MODELS_* keys; testServerEnv() sets only PORT, TOKEN_FILE, JOBS_DIR, FEATURES_DIR, WORKTREES_DIR, PROJECTS_FILE, JOB_MODEL_FILE, CODING_MODELS_FILE, OLLAMA_URL. Spawns `bun src/index.ts`.
+No checkMenu toggle found in src/index.ts or scripts/ (grep). Other checkMenu:false paths exist only in unit tests that construct services directly.
+
+== Not run ==
+Lines :180 (expect(last?.n).toBe(2)) not reached: bun stops at first failing expect in that test. Not verified; would require editing the file, which the verifier may not do.

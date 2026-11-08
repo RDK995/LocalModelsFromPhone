@@ -1,0 +1,48 @@
+diff --git a/server/scripts/e2e-runner.test.ts b/server/scripts/e2e-runner.test.ts
+index cb3e55f9..46474766 100644
+--- a/server/scripts/e2e-runner.test.ts
++++ b/server/scripts/e2e-runner.test.ts
+@@ -20,24 +20,16 @@ const featureFile = join(import.meta.dir, "fixtures", "e2e", "shout-feature.json
+ const JOB = "job-model:test";
+ const passRunDir = join(base, "run-pass");
+ 
+-const checkFor = (name: string, step: string) => ({
++/** A check made only of check menu phrases (FR163): the server runs with the check menu on (FR164), so no check holds a new step. */
++const checkFor = (name: string, contains: string) => ({
+   name,
+   label: "new" as const,
+-  given: [{ phrase: "the name {string}", args: ["Ann"] }],
+-  when: [{ phrase: "I greet them", args: [] }],
+-  then: [{ new_step: step }],
+-});
+-const ANN_REWRITTEN = checkFor("Shout loudly at Ann", 'the shouted greeting for Ann reads "HELLO, ANN!"');
+-const ANN = checkFor("Shout at Ann", 'the loud greeting number 1 reads "HELLO, ANN!"');
+-const HEAD = 'import assert from "node:assert/strict";\nimport { Then } from "@cucumber/cucumber";\n';
+-const REWRITTEN_STEPS = JSON.stringify({
+-  files: [
+-    {
+-      path: "features/steps/shouted.steps.ts",
+-      content: `import { greet } from "../../src/greet.ts";\n${HEAD}const loud = greet as (name: string, loud?: boolean) => string;\nThen("the shouted greeting for Ann reads {string}", (expected: string) => {\n  assert.equal(loud("Ann", true), expected);\n});\n`,
+-    },
+-  ],
++  given: [{ phrase: "the project folder has a package.json", args: [] }],
++  when: [{ phrase: "I look at the project files", args: [] }],
++  then: [{ phrase: "the file {string} contains {string}", args: ["src/greet.ts", contains] }],
+ });
++/** Fails on the greeting starter kit (src/greet.ts has no toUpperCase) and passes once the code is written. */
++const ANN = checkFor("Shout loudly at Ann", "toUpperCase");
+ const GREET_LOUD = "export function greet(name: string, loud = false): string {\n  return loud ? `HELLO, ${name.toUpperCase()}!` : `Hello, ${name}!`;\n}\n";
+ const LOUD = "src/loud.test.ts";
+ const FAILING_TEST =
+@@ -69,10 +61,7 @@ function reply(req: any): string {
+   }
+   if (kind === "request") return JSON.stringify({ request: "Make greet() able to shout" });
+   if (kind === "questions") return JSON.stringify({ questions: [] });
+-  if (kind === "feature,scenarios") {
+-    return seen("proposal") === 1 ? proposalOf(checkFor("Plain hello", "the quiet greeting reads nothing")) : proposalOf(ANN_REWRITTEN);
+-  }
+-  if (keys[0] === "files") return seen("files-seen") <= 4 ? "{}" : REWRITTEN_STEPS;
++  if (kind === "feature,scenarios,not_checked") return proposalOf(ANN);
+   if (kind === "tasks") {
+     return JSON.stringify({ tasks: [{ goal: "shout the greeting", files: ["src/greet.ts"], test_file: LOUD, unit_test_command: `bun test ${LOUD}`, scenarios: ["Shout loudly at Ann"] }] });
+   }

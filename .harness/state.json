@@ -54869,7 +54869,7 @@
       "architecture": "C16",
       "requirements": [],
       "traces": "FR168 (3), AC167 (e), owner decision 2026-11-08 on M63zzw",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "adff7097073d415d529fb7cb37e1910c22e71071 on m63zzx-runner-tests-pass-again",
@@ -54885,13 +54885,17 @@
           "id": "M63zzx-AC2",
           "text": "In server/scripts/e2e-runner-failures.test.ts, M63zk-AC1 stuck job, M63zk-AC1 stopped job, M63zk-AC2 stall, M63zk-AC2 refused route and plan guard M63zk-AC2 pass, and the file has 0 failing tests (FR168 (3), AC167 (e)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzx-T2-verifier.log: bun test scripts/e2e-runner-failures.test.ts 8 pass 0 fail, typecheck 0, no expect line in diff (commit 8c58cd35)"
+          ]
         },
         {
           "id": "M63zzx-AC3",
           "text": "The cause of each of the 7 failures is recorded in Evidence with the commit that introduced it, and the fix is in test-loop code or the tests' stub fixtures, not in loosened assertions (FR168 (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzx/causes.md: all 7 from 9872f3f3 (M63zzr T3, main() checkMenu: true); parent 16d8c970 passes both files 8/8"
+          ]
         },
         {
           "id": "M63zzx-AC4",
@@ -54920,6 +54924,69 @@
               "evidence": ".harness/evidence/M63zzx-T0-worker.log"
             }
           ],
+          "commit": "3893f3d3"
+        },
+        {
+          "id": "T1",
+          "goal": "bisect and record the cause of each of the 7 failures",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "bisection with a clear oracle; no production change"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PENDING at handback (dispatched)",
+              "evidence": ".harness/evidence/M63zzx/causes.md"
+            }
+          ],
+          "commit": null
+        },
+        {
+          "id": "T2",
+          "goal": "e2e-runner-failures.test.ts passes via stub fixtures only",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "cause known; fixture rewrite with clear oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63zzx-T2-verifier.log"
+            }
+          ],
+          "commit": "8c58cd35"
+        },
+        {
+          "id": "T3",
+          "goal": "e2e-runner.test.ts passes via stub fixtures only, or prove it cannot",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "cause known; one open question about FR131 assertions"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "BLOCKED",
+              "verifier": "FAIL (0-fail criterion unmet; worker account confirmed: 7 pass/1 fail at :158, no expect change, typecheck 0, no checkMenu seam)",
+              "evidence": ".harness/evidence/M63zzx-T3-verifier.log"
+            }
+          ],
           "commit": null
         }
       ],
@@ -54927,8 +54994,20 @@
       "findings": [],
       "validation": [],
       "follow_ups": [
-        "Planned 2026-11-08 from the owner decision on M63zzw (\"Ship fix, repair later\"); 4 criteria; signals none expected; one outcome. Implement nothing until picked up."
-      ]
+        "Planned 2026-11-08 from the owner decision on M63zzw (\"Ship fix, repair later\"); 4 criteria; signals none expected; one outcome. Implement nothing until picked up.",
+        "Side finding (T3): openUntestableSendBack (server/src/jobs/jobs.ts ~:382-393) returns null once any proposal is approved, so FR130 send-back is reachable only before the first approval. Out of scope."
+      ],
+      "escalation": {
+        "problem": "e2e-runner.test.ts 'M63zj-AC1/AC2/AC3 from the command line' cannot pass with fixture-only changes: lines 158 (approve count toBe(2)) and 180 (last?.n toBe(2)) assert the FR131 send-back after step-definition exhaustion, which a check-menu job (always on since 9872f3f3) cannot reach.",
+        "affected": "M63zzx-AC1, M63zzx-AC4 (no changed expect line); FR168 (3), AC167 (e)",
+        "attempts": [
+          "T1 bisect: all 7 failures from 9872f3f3; 16d8c970 passes 8/8 both files",
+          "T2: e2e-runner-failures.test.ts fixed by stub fixtures, 8/8, committed 8c58cd35",
+          "T3: menu-form stub gives 7/8 in e2e-runner.test.ts (patch saved .harness/evidence/M63zzx/T3-partial.patch, not committed); five routes to a second approval tried (mislabel send-back, FR130 then mislabel, mislabel then FR130, failing Given/When, FR139) all fail; no existing seam turns the menu off for the test server (verifier confirmed index.ts:133, test-server.ts)"
+        ],
+        "remaining": "lines 158 and 180 (and their comments) describe pre-menu behaviour",
+        "recommended": "Owner OK to change the two expect lines from 2 to 1 (the test then checks what a menu job does: one approval, proposal 1 named 'Shout loudly at Ann'), under the 2026-11-08 standing rule for tests of replaced behaviour; alternative: approve a small production test switch to run that one test with the menu off."
+      }
     },
     "M64": {
       "id": "M64",

@@ -1,0 +1,23 @@
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-runner.test.ts:
+153 |     expect(posts[0]).toBe("/v1/projects");
+154 |     expect(posts).toContain("/v1/features");
+155 |     expect(posts).toContain("/v1/features/{id}/answers");
+156 |     expect(posts).toContain("/v1/features/{id}/enough");
+157 |     expect(posts).toContain("/v1/features/{id}/plan/approve");
+158 |     expect(posts.filter((p) => p === "/v1/jobs/{id}/approve").length).toBe(2); // the first checks, then the FR131 rewrite
+                                                                            ^
+error: expect(received).toBe(expected)
+
+Expected: 2
+Received: 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner.test.ts:158:71)
+(fail) e2e runner (FR135) > M63zj-AC1/AC2/AC3: from the command line it takes a feature from a new project to done, using only the phone's routes [6066.43ms]
+
+ 7 pass
+ 1 fail
+ 706 expect() calls
+Ran 8 tests across 1 file. [6.69s]
+$ tsc --noEmit

@@ -3210,7 +3210,7 @@ Owner decision 2026-11-08: question asked, verbatim: "The test loop stopped beca
 
 ## M63zzx — The runner's own tests pass again: the 7 runner tests that already failed before M63zzw pass, with no test's assertions loosened
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -3237,7 +3237,31 @@ adff7097073d415d529fb7cb37e1910c22e71071 on m63zzx-runner-tests-pass-again
 
 ### Evidence
 
-- Tasks: T0 archive M63zzn detail (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 PASS (orchestrator cmp IDENTICAL, 3708 -> 3665 lines).
+- Tasks: T0 archive M63zzn detail (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 PASS (orchestrator cmp IDENTICAL, 3708 -> 3665 lines), 3893f3d3.
+- M63zzx-AC3 (causes): .harness/evidence/M63zzx/causes.md. All 7 failures come from 9872f3f3 "M63zzr T3: main() switches the check menu on" (server/src/index.ts mainJobsOptions sets checkMenu: true; server/src/jobs/checkMenu.ts ~:662 rejects then:[{new_step}] checks; proposal reply shape became feature,scenarios,not_checked). Parent 16d8c970 passes both files 8/8. The planning hypothesis (M63zzu/M63zzv) was wrong. e2e-runner.test.ts: command-line test = that cause; run folder report = reads the command-line run's report (no cause of its own). e2e-runner-failures.test.ts: stuck job = that cause (no job, feature.jobs[0] undefined); stopped job = that cause plus a hold on a `files` model call a menu job never makes -> 120 s timeout kills the shared test server; stall, refused route, plan guard pass alone and failed only from that cascade (127.0.0.1:65000 was the test server's own port). Untracked server/scripts/e2e-runner-package.test.ts cannot affect these tests (own Bun.serve port 0 and mkdtemp folder). T1 verifier dispatched: .harness/evidence/M63zzx-T1-verifier.log.
+- M63zzx-AC2 (MET): .harness/evidence/M63zzx-T2-verifier.log - `cd server && bun test scripts/e2e-runner-failures.test.ts && bun run typecheck` exit 0, 8 pass 0 fail, 6.52 s; diff grep for expect lines empty; expect( lines 34 before and after; fixture-only (menu check like MENU_CHECK, not_checked proposal key, hold at kind === "tasks"). Commit 8c58cd35.
+- M63zzx-AC1 (NOT MET, blocked): .harness/evidence/M63zzx-T3-verifier.log - menu-form stub gives 7 pass / 1 fail in e2e-runner.test.ts (run folder report now passes); the command-line test fails at :158 `expect(posts.filter((p) => p === "/v1/jobs/{id}/approve").length).toBe(2); // the first checks, then the FR131 rewrite` (received 1), and :180 `expect(last?.n).toBe(2);` is expected to fail next (not reached). Partial fixture patch saved, not committed: .harness/evidence/M63zzx/T3-partial.patch (file restored to 8c58cd35).
+- Tasks: T1 bisect (Mid/sonnet, ORDINARY_IMPLEMENTATION), attempt 3 PASS, verifier pending at handback. T2 failures-file fixtures (Mid/sonnet, ORDINARY_IMPLEMENTATION), attempt 3 PASS, verifier PASS, 8c58cd35. T3 runner-file fixtures (Mid/sonnet, ORDINARY_IMPLEMENTATION), attempt 3 BLOCKED (requirement conflict, not capability: ladder not climbed), verifier FAIL on the 0-fail criterion with the worker's account confirmed.
+
+### Escalation
+
+Problem:
+The command-line test in server/scripts/e2e-runner.test.ts cannot pass with stub-fixture changes alone. Two of its expect lines (:158 approve count toBe(2), :180 last?.n toBe(2)) assert the FR131 rewrite: a second approval after the job runs out of step definitions. Since 9872f3f3 (M63zzr T3) the server always runs with the check menu on, and a menu job has no step definitions, so that send-back cannot happen.
+
+Requirement/milestone affected:
+M63zzx-AC1 and M63zzx-AC4 (no changed expect line); FR168 (3), AC167 (e).
+
+Attempts made:
+1. T1 bisect: all 7 failures introduced by 9872f3f3; 16d8c970 passes both files 8/8.
+2. T2: e2e-runner-failures.test.ts fixed by fixtures only, 8/8, committed 8c58cd35.
+3. T3: menu-form stubs give 7/8. Five routes to a genuine second approval tried and ruled out: mislabel send-back (put-in check binding forces two scenarios, plan rejected 3 times); FR130 review send-back then mislabel (two names, not one); mislabel then FR130 (openUntestableSendBack returns null after the first approval); a failing Given/When (the menu's steps cannot fail there); FR139 removal (job's own scenarios only).
+4. No existing switch turns the menu off for the test server: server/src/index.ts:133 hardcodes checkMenu: true; server/scripts/test-server.ts passes no such key (verifier confirmed).
+
+Remaining issue:
+Lines 158 and 180 (and their comments at ~:158 and ~:174) describe pre-menu behaviour that the product no longer has.
+
+Recommended decision:
+Owner OK to change those two lines from 2 to 1, so the test checks what a menu job does (one approval; the approved proposal is number 1, still named "Shout loudly at Ann", line 181 unchanged). This fits the 2026-11-08 standing rule for tests of behaviour a requirement replaced, recorded in follow_ups. Alternative: allow a small production test switch to run that one test with the menu off (more code, keeps testing a path the product no longer uses).
 
 ### Validation
 
@@ -3249,6 +3273,7 @@ adff7097073d415d529fb7cb37e1910c22e71071 on m63zzx-runner-tests-pass-again
 
 ### Follow-ups
 
+- Side finding (T3): openUntestableSendBack (server/src/jobs/jobs.ts ~:382-393) returns null once any proposal is approved, so the FR130 send-back is reachable only before the first approval. Out of scope.
 - Planned 2026-11-08 from the owner decision on M63zzw ("Ship fix, repair later"); 4 criteria; signals none expected; one outcome. Implement nothing until picked up.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
