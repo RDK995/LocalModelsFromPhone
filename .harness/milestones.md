@@ -3120,7 +3120,7 @@ The reviewer runs both groups once in the foreground (focused tests only, owner 
 
 ## M63zzq — A TypeScript job's checks are picked from the server's fixed menu of tested steps with the blanks checked by code, and the job reaches planning with no model-written step code, no step-file lint and no step-definition review
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3134,13 +3134,15 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzq.md — RECORDED; 10 of 16 files attributed, C16 and C4 observed (C4 jobRoutes switch not claimed), 2 edges; 3 claim mismatches: C4 unclaimed, uncommitted e2e-runner test files outside commits, 6 unmapped report/research files
+
 ### Acceptance Criteria
 
-- [ ] **M63zzq-AC1**: Over a project made from the TypeScript kit (createProject), each first-menu Then fails by assertion at the Then before what it checks is there and passes after it is added, run through runRedGate; each When records rather than throws (a missing file, a failing command); the fixed step file passes the kit's `bun run lint` and `bun run typecheck` with and without FR162's jsx/DOM settings; every catalogue phrase is defined exactly once in the file and every definition is in the catalogue; no catalogue example matches another entry's phrase (AC161 (a), FR163 (1), (6)).
-- [ ] **M63zzq-AC2**: The menu proposal check accepts valid picks and refuses a `new_step`, an off-menu phrase and each bad blank (a path with `..`, a leading `/`, a path under `features/`, a bad npm name, a command that is not the project's unit, typecheck or lint command or `bun run <script>`, the scenarios command) with a reason naming the scenario, the step, the blank and the rule; the menu schema has no new_step branch and its phrase enum is the menu plus the project library phrases, minus a library phrase that clashes with a menu example; a `not_checked` list is accepted (at most 5) and recorded as a `check_menu_gaps` event (AC161 (b), FR163 (2), (3)).
-- [ ] **M63zzq-AC3**: Through the job API with a scripted model and `checkMenu` on, a TypeScript job's proposal request lists the menu, its picks are reviewed and approved, features/steps/ken-menu.steps.ts is written in the job's working copy, no `step_definitions` and no `step_definition_review` model call is made (job.model_calls), the red gate passes, the checks are frozen and committed ("ken-code: checks frozen") with the menu file among them, and the job goes on to planning (AC161 (c), FR163 (3), (4)).
-- [ ] **M63zzq-AC4**: Through the job API: a "new" check that passes before the work is relabelled keeps_working (`checks_relabelled`) when another "new" check fails properly, and the gate runs again and passes; every "new" check passing sends the checks back through the mislabel send-back, and at the cap the job is stuck naming it; a Then failing with a non-assertion error (a planted menu defect) or a compile error makes the job stuck at once with no further model call; a menu job's task that fails the same scenario on attempts 2 and 3 skips the locked-check send-back and goes to the split; a Python job (until M63zzv) and a TypeScript job with `checkMenu` off behave as today (`check_menu_not_available` for Python until then) (AC161 (d), FR163 (5), (7)).
-- [ ] **M63zzq-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (the new menu tests, scenarios.test.ts, redGate.test.ts, and the jobs API tests touching proposals, the red gate and the ladder such as jobsRedGate.test.ts and jobsLadder.test.ts, in foreground groups of about 8 files) pass with counts recorded (AC161 (e), FR163 (7)).
+- [x] **M63zzq-AC1**: Over a project made from the TypeScript kit (createProject), each first-menu Then fails by assertion at the Then before what it checks is there and passes after it is added, run through runRedGate; each When records rather than throws (a missing file, a failing command); the fixed step file passes the kit's `bun run lint` and `bun run typecheck` with and without FR162's jsx/DOM settings; every catalogue phrase is defined exactly once in the file and every definition is in the catalogue; no catalogue example matches another entry's phrase (AC161 (a), FR163 (1), (6)).
+- [x] **M63zzq-AC2**: The menu proposal check accepts valid picks and refuses a `new_step`, an off-menu phrase and each bad blank (a path with `..`, a leading `/`, a path under `features/`, a bad npm name, a command that is not the project's unit, typecheck or lint command or `bun run <script>`, the scenarios command) with a reason naming the scenario, the step, the blank and the rule; the menu schema has no new_step branch and its phrase enum is the menu plus the project library phrases, minus a library phrase that clashes with a menu example; a `not_checked` list is accepted (at most 5) and recorded as a `check_menu_gaps` event (AC161 (b), FR163 (2), (3)).
+- [x] **M63zzq-AC3**: Through the job API with a scripted model and `checkMenu` on, a TypeScript job's proposal request lists the menu, its picks are reviewed and approved, features/steps/ken-menu.steps.ts is written in the job's working copy, no `step_definitions` and no `step_definition_review` model call is made (job.model_calls), the red gate passes, the checks are frozen and committed ("ken-code: checks frozen") with the menu file among them, and the job goes on to planning (AC161 (c), FR163 (3), (4)).
+- [x] **M63zzq-AC4**: Through the job API: a "new" check that passes before the work is relabelled keeps_working (`checks_relabelled`) when another "new" check fails properly, and the gate runs again and passes; every "new" check passing sends the checks back through the mislabel send-back, and at the cap the job is stuck naming it; a Then failing with a non-assertion error (a planted menu defect) or a compile error makes the job stuck at once with no further model call; a menu job's task that fails the same scenario on attempts 2 and 3 skips the locked-check send-back and goes to the split; a Python job (until M63zzv) and a TypeScript job with `checkMenu` off behave as today (`check_menu_not_available` for Python until then) (AC161 (d), FR163 (5), (7)).
+- [x] **M63zzq-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (the new menu tests, scenarios.test.ts, redGate.test.ts, and the jobs API tests touching proposals, the red gate and the ladder such as jobsRedGate.test.ts and jobsLadder.test.ts, in foreground groups of about 8 files) pass with counts recorded (AC161 (e), FR163 (7)).
 
 ### Baseline
 
@@ -3172,6 +3174,8 @@ Tasks (phase 3, continuation 2, 2026-11-08):
 
 ### Review
 
+- Cycle 1: PASS — tier Top (opus), reason TOP_ROUTED_TASK_IN_DIFF (T3, T4 Top), diff 86fdc5d0..2fee5b76; AC1-AC5 all PASS; findings 0 BLOCKER, 0 IMPORTANT, 2 OPTIONAL; group A 132 pass 0 fail, group B 41 pass 0 fail, group C 51 pass 0 fail, typecheck clean; existing test files unchanged (four new only); no report written (PASS); log .harness/evidence/M63zzq-review.log
+
 ### Review Cycles
 
 0
@@ -3187,6 +3191,8 @@ Tasks (phase 3, continuation 2, 2026-11-08):
 - T4 note: AC4's compile-error test drives the project's typecheck failing before the work; the gate's own compile_error kind is classified stuck-at-once in menuGateDecision but has no dedicated test.
 - T4 note: when every new scenario passes and a keeps_working scenario also fails at a Then, the code takes the mislabel send-back (design rule d) rather than swapping both labels; swapping would save one model call (product decision).
 - T4 note: keeps_working failures carry no step/error type from runRedGate, so "at a Then with an assertion" is inferred from step text matching the scenario's Then steps and the `failed:` wording; a relabel updates job.approved_scenarios only, not job.proposals[].
+- Review OPTIONAL: a project library step that defines a menu phrase is dropped from the offered list but still defined in the project's step file, so picking that menu step makes the red gate report ambiguous and the job stuck; server-store library phrases not in the job's copy would be undefined. Not possible with today's projects; handle in M63zzr when the menu is switched on.
+- Review OPTIONAL: the menu step file keeps state in module-level variables (reset per scenario) rather than on the Cucumber World as FR163 (1) words it; same behaviour, wording only.
 
 ## M63zzr — A feature's own planned checks are picked from the same menu, the real and test servers run with the menu switched on, and the stubbed dry run still gives one pass and the planted fail
 
