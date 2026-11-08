@@ -1757,7 +1757,7 @@ export class JobService {
       if (!job) return;
       if (attempt > 1) removeStepFilesExcept(worktree, preJob);
       // Set when this attempt's red-gate run repeats a mislabel sign of the last red-gate run for the same scenario.
-      let mislabelled: { signs: Array<{ scenario: string; sign: MislabelSign }>; output: string } | null = null;
+      let mislabelled: { signs: Array<{ scenario: string; sign: MislabelSign }>; output: string; lastRun?: boolean } | null = null;
       // Set when this attempt's red-gate run failed a Given/When the same way as the last red-gate run (M63zzi).
       let repeatedGiven: { step: string; error: string } | null = null;
       await this.ensureJobModel(id);
@@ -2082,6 +2082,16 @@ export class JobService {
                 const repeated = signs.filter((x) => lastSigns.has(key(x)));
                 lastSigns = new Set(signs.map(key));
                 if (repeated.length > 0) mislabelled = { signs: repeated, output: previous.slice(0, 4000) };
+                // M63zzj (FR156 part 1): on the final attempt (not a rewrite) a red-gate run whose only failures are new scenarios that passed
+                // before the work (every other new scenario failed properly, so no other failure kind) is sent back at once; there is no later run to repeat it.
+                else if (
+                  attempt === MAX_STEP_DEFINITION_ATTEMPTS &&
+                  !rewrite &&
+                  signs.length > 0 &&
+                  gate.failures.every((f) => f.kind === "passed" && f.scenario !== undefined) &&
+                  sendBacksUsed(job) < MAX_MISLABEL_SEND_BACKS
+                )
+                  mislabelled = { signs, output: previous.slice(0, 4000), lastRun: true };
                 // M63zzi (FR155 parts 1, 2): record the Givens that failed with a non-crash error; the same one twice in a row stops the attempts.
                 const givenErrors = gate.failures.map(givenWhenErrorOf).filter((x): x is { step: string; error: string } => x !== null);
                 const givenKey = (x: { step: string; error: string }) => JSON.stringify([x.step, x.error]);
@@ -2191,7 +2201,7 @@ export class JobService {
    */
   private async sendBackMislabelled(
     job: Job,
-    found: { signs: Array<{ scenario: string; sign: MislabelSign }>; output: string },
+    found: { signs: Array<{ scenario: string; sign: MislabelSign }>; output: string; lastRun?: boolean },
     stepsTried: string[]
   ): Promise<void> {
     const at = now();
@@ -2211,7 +2221,9 @@ export class JobService {
     }
     const approved = [...job.proposals].reverse().find((p) => p.decision?.kind === "approved" && !p.checks_sent_back);
     const note: MislabelSendBack = {
-      reasons: found.signs.map((x) => ({ scenario: x.scenario, sign: x.sign, reason: `Scenario "${x.scenario}" ${MISLABEL_WORDS[x.sign].happened}, on 2 red-gate runs in a row.` })),
+      reasons: found.signs.map((x) => ({ scenario: x.scenario, sign: x.sign, reason: found.lastRun
+          ? `Scenario "${x.scenario}" passed before the work on the last red-gate run, so it is not new.`
+          : `Scenario "${x.scenario}" ${MISLABEL_WORDS[x.sign].happened}, on 2 red-gate runs in a row.` })),
       output: found.output,
     };
     // The job goes back to a job that has not started: its worktree and branch are deleted (as in a throw-away), so
