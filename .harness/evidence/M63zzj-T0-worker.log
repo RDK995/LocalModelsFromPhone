@@ -1,0 +1,7 @@
+commit: 347318f14c6416405444a9941c9de2f8b8155cbc
+cmd: git show HEAD:.harness/milestones.md | sed -n '2904,2968p' | cmp - .harness/archive/M63zzh.md
+cmp exit=0
+wc before=3498 after=    3445 archive=      65
+cmd: git diff --stat -- .harness/milestones.md
+ .harness/milestones.md | 55 +-------------------------------------------------
+ 1 file changed, 1 insertion(+), 54 deletions(-)
