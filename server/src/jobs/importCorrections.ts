@@ -1,4 +1,4 @@
-export type ImportCorrectionKind = "assert_default_import" | "cucumber_import_added";
+export type ImportCorrectionKind = "assert_default_import" | "cucumber_import_added" | "regex_escape_doubled";
 export type ImportCorrection = { file: string; kind: ImportCorrectionKind; detail: string };
 
 const NAMED_ASSERT = /import\s*\{([^}]*)\}\s*from\s*(["'])node:assert(?:\/strict)?\2;?/g;
@@ -93,6 +93,94 @@ function fixCucumberImport(path: string, src: string, corrections: ImportCorrect
   return src.slice(0, innerStart) + lead + names + trail + src.slice(innerStart + inner.length);
 }
 
+const NEW_REGEXP = /new\s+RegExp\s*\(/g;
+const LOST_ESCAPES = new Set("sSdDwWbB./()[]{}+*?|^-");
+
+/** End (exclusive) of the quote or template literal opening at `start`, skipping `${...}` substitutions; -1 when it never closes. */
+function quotedEnd(src: string, start: number): number {
+  const quote = src[start];
+  for (let i = start + 1; i < src.length; i++) {
+    const c = src[i];
+    if (c === "\\") i++;
+    else if (c === quote) return i + 1;
+    else if (quote === "`" && c === "$" && src[i + 1] === "{") {
+      const end = substitutionEnd(src, i);
+      if (end < 0) return -1;
+      i = end - 1;
+    }
+  }
+  return -1;
+}
+
+/** End (exclusive, after the closing `}`) of the `${...}` substitution at `start`, skipping nested literals and comments; -1 when it never closes. */
+function substitutionEnd(src: string, start: number): number {
+  let depth = 1;
+  for (let i = start + 2; i < src.length; i++) {
+    const c = src[i];
+    if (c === '"' || c === "'" || c === "`") {
+      const end = quotedEnd(src, i);
+      if (end < 0) return -1;
+      i = end - 1;
+    } else if (c === "/" && (src[i + 1] === "/" || src[i + 1] === "*")) {
+      i = skipComment(src, i) - 1;
+    } else if (c === "{") depth++;
+    else if (c === "}" && --depth === 0) return i + 1;
+  }
+  return -1;
+}
+
+/** End (exclusive) of the `//` or `/* *\/` comment at `start`. */
+function skipComment(src: string, start: number): number {
+  if (src[start + 1] === "/") {
+    const nl = src.indexOf("\n", start);
+    return nl < 0 ? src.length : nl;
+  }
+  const close = src.indexOf("*/", start + 2);
+  return close < 0 ? src.length : close + 2;
+}
+
+/** Correction 3: a lost regex escape (`\s`, `\d`, ...) in the first-argument literal of `new RegExp(` is doubled. */
+function fixRegexEscapes(path: string, src: string, corrections: ImportCorrection[]): string {
+  if (!src.includes("RegExp")) return src;
+  const code = maskCode(src);
+  let out = "";
+  let pos = 0;
+  for (const m of code.matchAll(NEW_REGEXP)) {
+    let start = m.index! + m[0].length;
+    for (;;) {
+      if (/\s/.test(src[start] ?? "")) start++;
+      else if (src[start] === "/" && (src[start + 1] === "/" || src[start + 1] === "*")) start = skipComment(src, start);
+      else break;
+    }
+    if (start < pos || !/["'`]/.test(src[start] ?? "")) continue;
+    const end = quotedEnd(src, start);
+    if (end < 0) continue;
+    const quote = src[start];
+    let lit = "";
+    let count = 0;
+    for (let i = start; i < end; i++) {
+      const c = src[i];
+      if (c === "\\") {
+        const n = src[i + 1];
+        if (LOST_ESCAPES.has(n)) {
+          lit += "\\\\" + n;
+          count++;
+        } else lit += c + n;
+        i++;
+      } else if (quote === "`" && c === "$" && src[i + 1] === "{") {
+        const j = substitutionEnd(src, i);
+        lit += src.slice(i, j);
+        i = j - 1;
+      } else lit += c;
+    }
+    if (!count) continue;
+    corrections.push({ file: path, kind: "regex_escape_doubled", detail: `new RegExp(${src.slice(start, end).slice(0, 60)}) lost ${count} regex escape(s); now doubled` });
+    out += src.slice(pos, start) + lit;
+    pos = end;
+  }
+  return pos ? out + src.slice(pos) : src;
+}
+
 export function correctStepFileImports<T extends { path: string; content: string }>(
   files: ReadonlyArray<T>,
 ): { files: T[]; corrections: ImportCorrection[] } {
@@ -100,7 +188,8 @@ export function correctStepFileImports<T extends { path: string; content: string
   const out = files.map((file) => {
     if (!file.path.endsWith(".ts")) return file;
     const withAssert = fixAssertImport(file.path, file.content, corrections);
-    const content = fixCucumberImport(file.path, withAssert, corrections);
+    const withCucumber = fixCucumberImport(file.path, withAssert, corrections);
+    const content = fixRegexEscapes(file.path, withCucumber, corrections);
     return content === file.content ? file : { ...file, content };
   });
   return { files: out, corrections };
