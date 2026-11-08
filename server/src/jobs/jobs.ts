@@ -2654,6 +2654,9 @@ export class JobService {
           job.plan!.tasks.splice(index, 1, ...into);
           for (const sub of into) ctx.ladders.set(sub, { ...ladder });
           ctx.ladders.delete(task);
+          await resetJobWorktree(worktree); // FR162: the first sub-task starts from the last commit, not from files the failed attempt left behind
+          // FR162: the reset deleted the failed task's uncommitted red test, so only protected tests still intact at the last commit stay protected
+          job.protected_tests = (job.protected_tests ?? []).filter((t) => existsSync(join(worktree, t.path)) && sha256Of(join(worktree, t.path)) === t.sha256);
           step("task_split", `split into ${into.length} smaller tasks: ${into.map((t) => t.goal).join("; ")}`);
           continue;
         }

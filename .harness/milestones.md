@@ -3129,6 +3129,8 @@ ad3ed5afbae5e8b9a3e1fcbdc1ff3794324135ad on m63zzp-split-reset-react-tsconfig
 
 ### Evidence
 
+- T1 (split reset) + T1b (protected-test prune after reset): Mid attempt 3 FAIL (red assertion could not fail; no tracked leftover) -> Top attempt 4 PASS (test strengthened, exposed guard defect) -> follow-on T1b Mid PASS. Verifier: `bun test src/http/jobsSplitReset.test.ts src/http/jobsSplitNewTest.test.ts src/http/jobsSplitReplay04.test.ts src/http/jobsLadder.test.ts && bun run typecheck` exit 0, 17 pass / 0 fail; red on HEAD jobs.ts 2 fail, reset-only 1 fail (guard). Log `.harness/evidence/M63zzp-T1-verifier.log`. (AC1)
+
 ### Validation
 
 ### Review
