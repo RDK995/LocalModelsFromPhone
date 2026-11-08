@@ -268,3 +268,14 @@ describe("the fixed file passes the kit's lint and typecheck", () => {
     expect({ code: types.code, output: types.code === 0 ? "" : types.output }).toEqual({ code: 0, output: "" });
   }, 300_000);
 });
+
+describe("a file Then on a directory fails by assertion, not by an error (FR163)", () => {
+  it("both file contains Thens fail at the Then when the path is a directory", async () => {
+    mkdirSync(join(folder, "src"), { recursive: true });
+    const feature = featureOf([
+      { name: "directory contains", steps: [GIVEN, LOOK, 'Then the file "src" contains "x"'], fail: () => {}, pass: () => {} },
+      { name: "directory does not contain", steps: [GIVEN, LOOK, 'Then the file "src" does not contain "x"'], fail: () => {}, pass: () => {} },
+    ]);
+    expect(await gate(feature)).toEqual({ ok: true });
+  }, 180_000);
+});

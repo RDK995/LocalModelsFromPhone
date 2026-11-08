@@ -1,0 +1,10 @@
+commit: 37ce8189 M63zzq T1: the TypeScript check menu catalogue and fixed step file, each step tested over the kit (FR163 (1), (6), AC161 (a)); archive M63zzo; phase handoff (CONTINUE)
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/checkMenu.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 12 pass
+ 0 fail
+ 249 expect() calls
+Ran 12 tests across 1 file. [8.09s]
+$ tsc --noEmit
+EXIT_STATUS=0

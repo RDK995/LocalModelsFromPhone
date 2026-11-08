@@ -6,7 +6,7 @@
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { Before, Given, Then, When } from "@cucumber/cucumber";
 
@@ -43,6 +43,13 @@ function manifestNow(stepText: string): Manifest {
   manifest = manifest ?? readManifest();
   assert.ok("value" in manifest, `${stepText}: package.json could not be read (${"error" in manifest ? manifest.error : ""})`);
   return manifest.value;
+}
+
+/** The text of a regular file in the project folder. A missing path or a directory fails the step through node:assert, not through a read error. */
+function fileTextNow(stepText: string, path: string): string {
+  assert.ok(existsSync(here(path)), `${stepText}: found no such file`);
+  assert.ok(statSync(here(path)).isFile(), `${stepText}: "${path}" is a directory, not a file`);
+  return readFileSync(here(path), "utf8");
 }
 
 function commandNow(stepText: string): CommandRun {
@@ -94,14 +101,12 @@ Then("the file {string} does not exist", step, (path: string) => {
 });
 
 Then("the file {string} contains {string}", step, (path: string, text: string) => {
-  assert.ok(existsSync(here(path)), `the file "${path}" contains "${text}": found no such file`);
-  const content = readFileSync(here(path), "utf8");
+  const content = fileTextNow(`the file "${path}" contains "${text}"`, path);
   assert.ok(content.includes(text), `the file "${path}" contains "${text}": the file does not contain it (first 300 characters: ${JSON.stringify(content.slice(0, 300))})`);
 });
 
 Then("the file {string} does not contain {string}", step, (path: string, text: string) => {
-  assert.ok(existsSync(here(path)), `the file "${path}" does not contain "${text}": found no such file`);
-  const content = readFileSync(here(path), "utf8");
+  const content = fileTextNow(`the file "${path}" does not contain "${text}"`, path);
   assert.ok(!content.includes(text), `the file "${path}" does not contain "${text}": the file contains it`);
 });
 
