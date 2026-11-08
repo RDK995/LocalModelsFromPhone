@@ -3148,7 +3148,7 @@ Tasks (phase 3, continuation 2, 2026-11-08):
 
 ## M63zzr — A feature's own planned checks are picked from the same menu, the real and test servers run with the menu switched on, and the stubbed dry run still gives one pass and the planted fail
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3174,7 +3174,27 @@ C16
 
 ### Evidence
 
+Tasks (phase 1, 2026-11-08; the orchestrator was cut off after T3 and recorded nothing past Baseline; re-entry recorded these from the packets, commits and verifier logs):
+- T1 — feature checks call, re-plan checks and fix-up calls pick from the menu (featureChecksMenuSchema, featureMenuOf, menu instruction variants, checkMenuProposal in validateFeatureChecks/keepValidChecks), plus archive of M63zzp (M63zzr-AC1): Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS. Verifier: 8 files 60 pass 0 fail 476 expects, `bun run typecheck` exit 0 (`.harness/evidence/M63zzr-T1-verifier.log`). Commit 71e090d1.
+- T2 — a menu job drops saved off-menu feature checks with one `feature_check_not_on_menu` event each (M63zzr-AC1): Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS. Verifier: 6 files 36 pass 0 fail 243 expects, tsc exit 0 (`.harness/evidence/M63zzr-T2-verifier.log`). Commit 8e7c5e81.
+- T2b — a menu job's proposal request no longer carries the feature check steps block (M63zzr-AC1): Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS. Verifier: 4 files 16 pass 0 fail 130 expects, tsc exit 0 (`.harness/evidence/M63zzr-T2b-verifier.log`). Commit 16d8c970.
+- T3 — `mainJobsOptions` in server/src/index.ts sets `checkMenu: true`; the dry-run stub answers with menu picks (M63zzr-AC2): Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS. Verifier: 4 files 19 pass 0 fail 533 expects, tsc exit 0, dry run exit 0 PASS then planted FAIL, 0 step_definitions calls (`.harness/evidence/M63zzr-T3-verifier.log`). Commit 9872f3f3.
+
+Tasks (phase 1 continuation, 2026-11-08):
+- V — milestone-level re-verification at HEAD 9872f3f3: verifier (Cheap, BOUNDED_LOW_RISK), PASS. Group A 50 pass 0 fail, group B 37 pass 0 fail, typecheck exit 0, dry run exit 0 with PASS e2e-front-end-screen then planted FAIL e2e-word-count ("The model gave no usable scenario proposal in 3 attempts."), PASS run `.harness/evidence/e2e/dry-run/2026-11-08T13-36-52-414Z-rtqyo0` has 0 `step_definitions` in jobs/*.json and requests.jsonl; `git diff --name-status 4274413e HEAD -- '*.test.ts'` only A lines (`.harness/evidence/M63zzr-V-verifier.log`).
+
+Per criterion:
+- M63zzr-AC1: server/src/http/featureChecksMenu.test.ts (schema has no new_step; new_step, off-menu phrase and bad blank refused with the reason and asked again; checkMenu off unchanged), server/src/jobs/featurePlanMenu.test.ts (re-plan and fix-up calls send the menu schema and re-ask), server/src/http/featureChecksPutInMenu.test.ts (saved new_step / off-menu checks dropped with `feature_check_not_on_menu`, kept menu check put in), server/src/http/featureJobCheckStepsMenu.test.ts.
+- M63zzr-AC2: server/src/indexJobsOptions.test.ts (`mainJobsOptions({}).checkMenu` is true beside `featureChecks`); dry run as task V.
+- M63zzr-AC3: test-file diff only additions (5 new files); dry-run tests unchanged and passing in group B; counts below.
+
 ### Validation
+
+- `cd server && bun test --timeout 600000 src/http/featurePlan.test.ts src/jobs/featurePlan.test.ts src/jobs/featureJobChecks.test.ts src/http/featureChecksPutIn.test.ts src/http/featurePlanChecks.test.ts src/http/featureReplanChecks.test.ts src/http/featureChecksMenu.test.ts src/http/featureChecksPutInMenu.test.ts` -> exit 0, 50 pass 0 fail, 378 expects (`.harness/evidence/M63zzr-V-verifier.log`).
+- `cd server && bun test --timeout 600000 src/http/featureJobCheckStepsMenu.test.ts src/jobs/featurePlanMenu.test.ts src/indexJobsOptions.test.ts src/index.test.ts scripts/e2e-dry-run.test.ts scripts/e2e-dry-run-clean-rerun.test.ts src/http/jobsCheckMenu.test.ts src/http/jobsCheckMenuGate.test.ts` -> exit 0, 37 pass 0 fail, 727 expects (same log).
+- `cd server && bun run typecheck` -> exit 0 (same log).
+- `cd server && bun run scripts/e2e-dry-run.ts` -> exit 0, one PASS then the planted FAIL (same log).
+- `git diff --name-status 4274413e HEAD -- '*.test.ts'` -> only A lines (same log).
 
 ### Review
 
@@ -3185,6 +3205,9 @@ C16
 ### Follow-ups
 
 - Planned 2026-11-08 with M63zzq. 3 criteria; signals none; one outcome. Starts after M63zzq is DONE.
+- Re-entry 2026-11-08: the first orchestrator was cut off after committing T1-T3 (each with its own verifier log); task V re-verified the whole milestone at HEAD.
+- scripts/e2e-dry-run.ts ignores `--out` and writes to .harness/evidence/e2e/dry-run/; AC2's command names `--out <tmp>`. Not changed (outside this milestone's scope).
+- Archiving: milestones.md stays ~3800 lines of stubs; M63zzp archived in T1, nothing else settled is unarchived (M63zzq is the most recently settled).
 
 ## M63zzs — The menu gains page, JSON and function checks, so a React screen is checked by its rendered header, text input and submit button, and a small tool by what its function returns
 

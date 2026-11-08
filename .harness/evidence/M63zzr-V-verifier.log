@@ -1,0 +1,65 @@
+== HEAD: 9872f3f33e7c9f744fd1690c7fecae63421db5f5
+== branch: m63zzr-feature-checks-menu
+== Test 1
+bun test v1.4.0 (1381054db)
+
+ 50 pass
+ 0 fail
+ 378 expect() calls
+Ran 50 tests across 8 files. [50.40s]
+== EXIT: 0
+== Test 2
+bun test v1.4.0 (1381054db)
+
+src/http/jobsCheckMenu.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+ 37 pass
+ 0 fail
+ 727 expect() calls
+Ran 37 tests across 8 files. [47.18s]
+== EXIT: 0
+== Test 3
+$ tsc --noEmit
+== EXIT: 0
+== Test 4
+PASS e2e-front-end-screen (feature 488507ca-31bd-4537-a44a-8d2e83fc73b6): the feature is done with all 1 planned jobs approved
+FAIL e2e-word-count (feature 8ebb69e3-39b9-4272-a5ea-05a5e43552e0): job cf391f1c-4285-4394-9204-befa9667cd84 became stuck: The model gave no usable scenario proposal in 3 attempts.; the feature became paused: Job 1 (Job 1) is stuck: The model gave no usable scenario proposal in 3 attempts.
+The dry run went as planned: one pass, then one planted fail. Round log: /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/e2e/dry-run/round-log.md
+== EXIT: 0
+== Step 4 grep: PASS run folder .harness/evidence/e2e/dry-run/2026-11-08T13-36-52-414Z-rtqyo0 (e2e-front-end-screen)
+== grep -c step_definitions jobs/*.json:
+0
+== grep -c step_definitions requests.jsonl:
+0
+== Test 5
+== git diff --name-status 4274413e HEAD -- '*.test.ts'
+A	server/src/http/featureChecksMenu.test.ts
+A	server/src/http/featureChecksPutInMenu.test.ts
+A	server/src/http/featureJobCheckStepsMenu.test.ts
+A	server/src/indexJobsOptions.test.ts
+A	server/src/jobs/featurePlanMenu.test.ts
+== EXIT: 0
+
+== COMMANDS RUN (verbatim, cwd noted)
+T1 (cd server): bun test --timeout 600000 src/http/featurePlan.test.ts src/jobs/featurePlan.test.ts src/jobs/featureJobChecks.test.ts src/http/featureChecksPutIn.test.ts src/http/featurePlanChecks.test.ts src/http/featureReplanChecks.test.ts src/http/featureChecksMenu.test.ts src/http/featureChecksPutInMenu.test.ts  -> exit 0
+T2 (cd server): bun test --timeout 600000 src/http/featureJobCheckStepsMenu.test.ts src/jobs/featurePlanMenu.test.ts src/indexJobsOptions.test.ts src/index.test.ts scripts/e2e-dry-run.test.ts scripts/e2e-dry-run-clean-rerun.test.ts src/http/jobsCheckMenu.test.ts src/http/jobsCheckMenuGate.test.ts -> exit 0
+T3 (cd server): bun run typecheck (tsc --noEmit) -> exit 0
+T4 (cd server): bun run scripts/e2e-dry-run.ts -> exit 0
+T5: git diff --name-status 4274413e HEAD -- '*.test.ts' -> exit 0
+Dry-run PASS run folder: .harness/evidence/e2e/dry-run/2026-11-08T13-36-52-414Z-rtqyo0 (job JSON steps: plan, proposal, questions, scenario_review, worker; step_definitions count 0)

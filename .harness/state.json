@@ -53712,7 +53712,7 @@
         "FR164"
       ],
       "traces": "FR164, AC162, FR163, FR103, FR106, FR107, FR112, FR125, FR134, FR137, FR157, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "4274413e22d083a701a22cb728789cf26a92d27c on m63zzr-feature-checks-menu",
@@ -53722,29 +53722,175 @@
           "id": "M63zzr-AC1",
           "text": "Through the feature API with a scripted model and `checkMenu` on, the plan's checks and the feature checks call allow only menu picks (the schemas have no new_step branch; an off-menu reply is refused with the reason and asked again within today's tries), the feature checks put into a menu job hold only menu or project library steps, and a saved feature check holding an off-menu step is dropped with a `feature_check_not_on_menu` event (AC162 (a), FR164 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/featureChecksMenu.test.ts (menu schema has no new_step, new_step and off-menu/bad blank refused with reason and re-asked), server/src/jobs/featurePlanMenu.test.ts (re-plan and fix-up calls use the menu schema and re-ask), server/src/http/featureChecksPutInMenu.test.ts (off-menu saved checks dropped with feature_check_not_on_menu; put-in holds only menu/library), server/src/http/featureJobCheckStepsMenu.test.ts; group A 50/0 and group B 37/0 at 9872f3f3 (.harness/evidence/M63zzr-V-verifier.log)"
+          ]
         },
         {
           "id": "M63zzr-AC2",
           "text": "`main()` passes `checkMenu: true` in the jobs options (shown by a test that reads the options main() builds, or through the test server's job API refusing a new_step reply); the dry run `cd server && bun run scripts/e2e-dry-run.ts --out <tmp>` exits 0 with one PASS then the planted FAIL, and its first run's job made no step_definitions call (AC162 (b), (c), FR164 (2), (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/indexJobsOptions.test.ts: mainJobsOptions({}).checkMenu === true (passes in group B); dry run exit 0: PASS e2e-front-end-screen then planted FAIL e2e-word-count 'The model gave no usable scenario proposal in 3 attempts.'; PASS run .harness/evidence/e2e/dry-run/2026-11-08T13-36-52-414Z-rtqyo0 has 0 step_definitions in jobs/*.json and requests.jsonl (.harness/evidence/M63zzr-V-verifier.log). Note: e2e-dry-run.ts ignores --out and writes to .harness/evidence/e2e/dry-run/"
+          ]
         },
         {
           "id": "M63zzr-AC3",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line (scripts/e2e-dry-run.test.ts and scripts/e2e-dry-run-clean-rerun.test.ts unchanged and passing); server typecheck and the focused tests (featurePlan.test.ts, featureJobChecks.test.ts, featureChecksPutIn.test.ts, featurePlanChecks.test.ts, featureReplanChecks.test.ts, the new tests, the dry-run tests, in foreground groups of about 8 files) pass with counts recorded (AC162 (d), FR164 (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "git diff --name-status 4274413e HEAD -- '*.test.ts': only A (5 new files); e2e-dry-run.test.ts and e2e-dry-run-clean-rerun.test.ts unchanged and pass in group B; typecheck exit 0; group A 50 pass 0 fail, group B 37 pass 0 fail (.harness/evidence/M63zzr-V-verifier.log)"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "feature checks, re-plan checks and fix-up calls pick from the check menu (featureChecksMenuSchema, featureMenuOf, menu instructions, checkMenuProposal in validateFeatureChecks/keepValidChecks); archive M63zzp",
+          "packet": ".harness/tasks/M63zzr-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "feature work across featurePlan.ts with an API-level oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "verifier: 8 files 60 pass 0 fail 476 expects, tsc exit 0 (.harness/evidence/M63zzr-T1-verifier.log)"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "71e090d1"
+        },
+        {
+          "id": "T2",
+          "title": "a menu job drops saved off-menu feature checks with feature_check_not_on_menu",
+          "packet": ".harness/tasks/M63zzr-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "bounded change in the jobs.ts proposal stage, API-level oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "verifier: 6 files 36 pass 0 fail 243 expects, tsc exit 0 (.harness/evidence/M63zzr-T2-verifier.log)"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "8e7c5e81"
+        },
+        {
+          "id": "T2b",
+          "title": "menu job's proposal request omits the feature check steps block",
+          "packet": ".harness/tasks/M63zzr-T2b.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one condition plus a stated assertion"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "verifier: 4 files 16 pass 0 fail 130 expects, tsc exit 0 (.harness/evidence/M63zzr-T2b-verifier.log)"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "16d8c970"
+        },
+        {
+          "id": "T3",
+          "title": "main() sets checkMenu: true (mainJobsOptions); dry-run stub answers with menu picks",
+          "packet": ".harness/tasks/M63zzr-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "one-line switch plus stub rewrite; oracle is the dry run"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "verifier: 4 files 19 pass 0 fail 533 expects, tsc exit 0, dry run exit 0 PASS then planted FAIL, 0 step_definitions (.harness/evidence/M63zzr-T3-verifier.log)"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "9872f3f3"
+        },
+        {
+          "id": "V",
+          "title": "milestone-level re-verification at HEAD 9872f3f3 after the earlier orchestrator was cut off",
+          "packet": ".harness/tasks/M63zzr-V.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "verifier re-run of committed focused tests; no implementation"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "verifier",
+              "result": "PASS",
+              "detail": "group A 50/0 (378 expects), group B 37/0 (727 expects), tsc 0, dry run exit 0 PASS+planted FAIL, 0 step_definitions, test diff only A lines (.harness/evidence/M63zzr-V-verifier.log)"
+            }
+          ],
+          "status": "ACCEPTED"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test --timeout 600000 src/http/featurePlan.test.ts src/jobs/featurePlan.test.ts src/jobs/featureJobChecks.test.ts src/http/featureChecksPutIn.test.ts src/http/featurePlanChecks.test.ts src/http/featureReplanChecks.test.ts src/http/featureChecksMenu.test.ts src/http/featureChecksPutInMenu.test.ts",
+          "result": "PASS: 50 pass 0 fail, 378 expects (HEAD 9872f3f3)",
+          "artifact": ".harness/evidence/M63zzr-V-verifier.log"
+        },
+        {
+          "command": "cd server && bun test --timeout 600000 src/http/featureJobCheckStepsMenu.test.ts src/jobs/featurePlanMenu.test.ts src/indexJobsOptions.test.ts src/index.test.ts scripts/e2e-dry-run.test.ts scripts/e2e-dry-run-clean-rerun.test.ts src/http/jobsCheckMenu.test.ts src/http/jobsCheckMenuGate.test.ts",
+          "result": "PASS: 37 pass 0 fail, 727 expects (HEAD 9872f3f3)",
+          "artifact": ".harness/evidence/M63zzr-V-verifier.log"
+        },
+        {
+          "command": "cd server && bun run typecheck",
+          "result": "PASS: exit 0",
+          "artifact": ".harness/evidence/M63zzr-V-verifier.log"
+        },
+        {
+          "command": "cd server && bun run scripts/e2e-dry-run.ts",
+          "result": "PASS: exit 0, one PASS then the planted FAIL; 0 step_definitions calls in the PASS run",
+          "artifact": ".harness/evidence/M63zzr-V-verifier.log"
+        },
+        {
+          "command": "git diff --name-status 4274413e HEAD -- '*.test.ts'",
+          "result": "only A lines (5 new test files)",
+          "artifact": ".harness/evidence/M63zzr-V-verifier.log"
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-08 with M63zzq. 3 criteria; signals none; one outcome. Starts after M63zzq is DONE.",
-        "Picked up 2026-11-08: size 3 criteria (run), shape OK (AC1 through the feature API, AC2 through main() and the dry run CLI), signals none. Archived M63zzp (milestones.md 3809 -> 3761 lines, archive/M63zzp.md 60 lines). Untracked files outside .harness at baseline (reports/*, research_notes/*, server/scripts/e2e-runner-package.test.ts) are not this milestone's and are left alone."
-      ]
+        "Picked up 2026-11-08: size 3 criteria (run), shape OK (AC1 through the feature API, AC2 through main() and the dry run CLI), signals none. Archived M63zzp (milestones.md 3809 -> 3761 lines, archive/M63zzp.md 60 lines). Untracked files outside .harness at baseline (reports/*, research_notes/*, server/scripts/e2e-runner-package.test.ts) are not this milestone's and are left alone.",
+        "Re-entry 2026-11-08: an earlier orchestrator was cut off after committing T1-T3 with per-task verifier logs; re-verified at HEAD by task V.",
+        "scripts/e2e-dry-run.ts ignores --out (writes to .harness/evidence/e2e/dry-run/); AC2 names --out <tmp>. Not changed here (outside scope).",
+        "milestones.md is ~3800 lines of archived stubs; nothing further archivable beyond M63zzp (archived in T1)."
+      ],
+      "remaining": []
     },
     "M63zzs": {
       "id": "M63zzs",
