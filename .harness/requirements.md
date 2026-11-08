@@ -2192,6 +2192,45 @@ FR134–FR138.)
   FR131 single send-back limit, the attempt counts, the mislabel cap, every other check and hint, the reply formats and
   the runner. Existing tests' assertions are unchanged; any existing expect line changing is a FR137 stop.
 
+- [FR158] **The server doubles regex escapes that a string passed to `new RegExp(` would lose, widens the never-set world-value correction to folder-like names, and a step-definition retry after a failed lint or typecheck keeps a file that already passed instead of letting the rewrite break it**
+  (added 2026-11-08, fix loop round 5 (FR137 step 4), after run 2026-11-08T04-42-14-864Z-yflmjz on test feature e2e-front-end-screen paused with
+  job 21735ef0 ("Add Vite, React, and Tailwind dependencies and config") stuck with "step definitions failed their checks
+  4 times; the last failure was the typecheck". Cause, three mechanical slips the server neither corrects nor guards:
+  (a) round 1: the step `Then the file imports from {string}` built ``new RegExp(`import\s+.*?\s+from ...`)``; inside a
+  template literal `\s` is just `s`, so the pattern could never match; the step-definition review named it four times and
+  the model sent the same pattern back each time, so all 4 attempts and then the untestable send-back were spent;
+  (b) round 2 attempt 1: both files read `this.featuresDir`, which nothing sets; FR155 (3)'s correction only rewrites
+  `this.projectRoot` and `this.parameters?.paths?.[0]`, so trap (6) caught it but it cost an attempt;
+  (c) round 2 attempt 4: the retry after a typecheck failure replaced every file, and `vite_config.ts`, which had passed the
+  typecheck on attempt 3 and was not named in its errors, came back with an undeclared name (TS2304), so the job went stuck.
+  Diagnosis at `.harness/evidence/e2e/2026-11-08T04-42-14-864Z-yflmjz/diagnosis.md`, its proposed fix parts 1-3 (fix_kind "code"; no prompt change). Agreement:
+  FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)").)
+  In plain words: the server itself fixes a pattern-writing slip that silently drops a character, treats any never-set
+  folder value like the project folder, and on a retry keeps a file that was already fine instead of letting the model
+  break it again.
+  (1) A new correction in `server/src/jobs/importCorrections.ts`, run in the same place in `server/src/jobs/jobs.ts`
+  (~line 1901-1910, after `correctStepFileImports` and `correctStepFileWorldValues`) for TypeScript step files only: where
+  `new RegExp(` has a string or template literal as its first argument, each single-backslash escape in that literal that
+  the language drops or turns into another character for a regex (`\s \S \d \D \w \W \b \B` and `\. \/ \( \) \[ \] \{ \} \+ \* \? \| \^ \-`)
+  becomes a doubled backslash. Escapes that already mean something in a string are left as written (`\n \t \r \0 \\ \' \" \``,
+  `\$`, line continuations, `\u`/`\x` escapes); an already-doubled escape, a `/regex/` literal, a non-literal first argument
+  and any text outside that first argument are unchanged; a file with nothing to correct is the same object. One correction
+  record per corrected file and literal, recorded with the other import corrections (kind `regex_escape_doubled`).
+  (2) `correctStepFileWorldValues` also rewrites a read of `this.<name>` to `process.cwd()` when nothing among the step files
+  and the project's existing step files sets `<name>` and the name looks like a folder: it ends in `Dir`, `Root`, `Path`,
+  `Cwd`, `Folder` or `Directory` (case-insensitive; for example `featuresDir`, `projectDir`, `rootPath`), one record each as
+  today. A name that is set anywhere, any other name, and Python files are unchanged; trap (6) stays the fallback for names
+  this does not cover.
+  (3) In the step-definitions attempt loop, when an attempt follows one whose lint or typecheck failed (`step_file_checks`),
+  and this attempt's same check fails too, each file that passed the previous attempt's check (its path did not appear in
+  that check's output), was changed by this answer, and is now named in the output is put back to the previous attempt's
+  version; the checks are then run once more on the result and the attempt is judged on that run. A `step_file_kept_previous`
+  event names each file put back. Files named in the previous errors, new files and unchanged files take the model's answer
+  as today.
+  (4) Unchanged: the attempt counts, the FR131 single send-back limit, the step-definition review, trap (6) and every other
+  trap and check, the reply formats, the outline and import corrections, and the runner. Existing tests' assertions are
+  unchanged; any existing expect line changing is a FR137 stop.
+
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -3429,6 +3468,17 @@ All proven against the live Mac Studio and Ollama, not mocks.
     "new" label with no command run for it, while the same scenario with no file-naming Given is still settled; (c)
     existing tests' assertions are unchanged; server typecheck and the focused tests pass with counts recorded. The loop's
     next run is the live proof.
+
+156. **AC156** — Regex escapes, folder-like world values and kept clean files (FR158): tests show (a) a TypeScript step file
+    with ``new RegExp(`import\s+.*?\s+from`)`` (and the same in a quoted string, with `\d`, `\w`, `\b`, `\.`) comes out
+    with each such escape doubled and one correction record, while `\n`, `\$`, an already-doubled escape, a `/regex/`
+    literal and a file with no `new RegExp(` are left byte for byte; (b) an unset `this.featuresDir` (and `this.projectDir`,
+    `this.rootPath`) becomes `process.cwd()` with one record each, a set one or a non-folder name is left alone, and trap (6)
+    still reports a non-folder never-set name; (c) through the job API with a scripted model, a retry after a typecheck
+    failure whose answer breaks a file that passed before keeps that file's previous version, records
+    `step_file_kept_previous`, and passes the checks when the files named in the errors are fixed, while a file named in the
+    errors still takes the rewrite; (d) existing tests' assertions are unchanged; server typecheck and the focused tests pass
+    with counts recorded. The loop's next run is the live proof.
 
 ## Constraints
 
@@ -4948,6 +4998,13 @@ All proven against the live Mac Studio and Ollama, not mocks.
   writing (not shown to the owner): of the diagnosis's options for a put-in check holding an impossible step, both are
   kept, (a) open the untestable send-back when unused, else (b) stuck at once with a naming reason; for part 2 the
   stricter "only package.json" variant is not taken, the missing-quoted-file rule is. Planned as M63zzk, before M64.
+
+- **2026-11-08 — Lost regex escapes doubled, folder-like world values corrected, clean files kept on a retry (FR158, AC156).**
+  Fix loop round 5 (FR137 step 4): run 2026-11-08T04-42-14-864Z-yflmjz, diagnosis
+  `.harness/evidence/e2e/2026-11-08T04-42-14-864Z-yflmjz/diagnosis.md`, its proposed fix (fix_kind "code"; parts 1-3, no prompt change). Agreement:
+  FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude while writing (not shown to the owner): of the diagnosis's two options for part 1 the
+  automatic correction (its preferred one) is taken, not a new trap; part 3 puts a clean file back only when this attempt's
+  same check names it, then reruns the checks once. Planned as M63zzl, before M64.
 
 ## Open Questions
 

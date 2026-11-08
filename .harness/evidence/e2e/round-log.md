@@ -315,3 +315,28 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-08T04:12:01.550Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The first job of the screen feature got stuck before any app code was written. The server kept turning down the model's test plans because of a step the server itself kept adding back from the saved feature checks, so nothing the model wrote could pass. Before that, the server had wrongly marked a 'project still compiles' test as already passing, even though it needed files the job had not made yet, and this caused two pointless restarts. Both are code problems, and the fix is to stop checking the steps the server adds itself, and to stop marking such tests as already passing.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: The app will stop turning down the model's test plans because of a step the app itself copied in from the saved feature checks. If one of those saved checks really cannot work, the app will either send it back to be rewritten or stop the job straight away with a clear reason, instead of wasting every try. It will also stop calling a 'the project still compiles' check already passing when that check starts from files the job has not made yet. This should let the front end screen test get past its first job.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 15
+- Round: 4
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-08T04-42-14-864Z-yflmjz
+- Run folder: .harness/evidence/e2e/2026-11-08T04-42-14-864Z-yflmjz/
+- Code commit: 9938cb6f0a6f4c17e9164e408253a83ad7ecd037
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature ed58c96b-625d-4a3c-96c7-3bc683833f11): job 21735ef0-dbfd-4590-8178-1bf414465783 became stuck: The step definitions failed their checks 4 times; the last failure was the typecheck.; the feature became paused: Job 1 (Add Vite, React, and Tailwind dependencies and config) is stuck: The step definitions failed their checks 4 times; the last failure was the typecheck.
+- Diagnosis: .harness/evidence/e2e/2026-11-08T04-42-14-864Z-yflmjz/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzl
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The first job of the front end screen test got stuck while writing its own tests, and the feature paused. The model kept writing a text-matching pattern that silently loses a character, so it could never match, and it repeated that mistake on every try. On the next round it also used a folder value nothing sets, and one retry broke a file that had already passed. The fix: the app corrects that pattern slip and the unset folder value by itself, and a retry keeps a file that was already fine instead of letting it be broken again. This is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-08T05:12:17.695Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The first job of the front-end screen test got stuck while writing its own tests, and the feature paused after about half an hour. In the first round, the model kept writing a text-matching pattern that silently loses a character, so it could never match, and it repeated the same mistake four times even after being told exactly what was wrong. In the second round, each retry fixed one problem but rewrote a file that was already fine and broke it. The plan is to have the server fix that pattern mistake and one more common slip by itself, and to keep files that already passed instead of letti...

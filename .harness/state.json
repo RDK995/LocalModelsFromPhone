@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzk",
+  "current_milestone": "M63zzl",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -158,7 +158,8 @@
     "FR154": "M63zzh",
     "FR155": "M63zzi",
     "FR156": "M63zzj",
-    "FR157": "M63zzk"
+    "FR157": "M63zzk",
+    "FR158": "M63zzl"
   },
   "milestones": {
     "M1": {
@@ -52788,6 +52789,56 @@
         "T1's new send-back branch sets untestable_review_sent_back like FR130 but does not reset reviewNote/reviewReasons or reload the job (verifier: harmless, runs at attempt 1 before any review).",
         "While the untestable send-back is open, a rewrite keeping the same impossible step is still rejected per attempt (FR157 (3) unchanged), so the 3-attempt path can still run there.",
         "milestones.md is ~3453 lines after T0; a larger archiving pass is due (not this milestone's scope)."
+      ]
+    },
+    "M63zzl": {
+      "id": "M63zzl",
+      "title": "The server doubles regex escapes that a string passed to new RegExp would lose, corrects never-set folder-like world values such as this.featuresDir to process.cwd(), and a step-definition retry after a failed lint or typecheck keeps a file that already passed instead of letting the rewrite break it",
+      "outcome": "FR158 (AC156). Fix loop round 5's fix (FR137 step 4). Run 2026-11-08T04-42-14-864Z-yflmjz, diagnosis `.harness/evidence/e2e/2026-11-08T04-42-14-864Z-yflmjz/diagnosis.md`, its proposed fix parts 1-3 (fix_kind \"code\"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). App code. Cause: job 21735ef0 (\"Add Vite, React, and Tailwind dependencies and config\") went stuck with \"step definitions failed their checks 4 times; the last failure was the typecheck\". Round 1: `Then the file imports from {string}` built new RegExp(`import\\s+.*?\\s+from ...`), where the template literal drops the backslash, so the pattern never matched; the step-definition review named it 4 times, the model repeated it, the untestable send-back was spent. Round 2: attempt 1 read the never-set this.featuresDir (trap (6), not corrected); attempts 2-3 were ordinary lint/typecheck slips; attempt 4 rewrote vite_config.ts, which had passed the typecheck on attempt 3, and broke it (TS2304 project.cwd). Signals: none (one subsystem, the server jobs module C16: server/src/jobs/importCorrections.ts (correctStepFileImports, correctStepFileWorldValues ~line 137, worldValuesSet, PROJECT_ROOT/PARAM_PATH); server/src/jobs/jobs.ts correction call site ~line 1901-1910 and the step_file_checks failure block ~line 1962-1980 (tidyAndCheckStepFiles, previous, lastFailure); server/src/jobs/stepTraps.ts trap (6) ~line 432 unchanged; tests beside server/src/jobs/importCorrections.test.ts and server/src/http/jobsStepFileChecks.test.ts (or a new jobs API test file); 2 production files; 3 worker tasks; one outcome: mechanical step-file slips no longer use up the step-definition attempts). Part 1: a TypeScript step file's new RegExp( whose first argument is a string or template literal gets each single-backslash regex escape the language would lose (\\s \\S \\d \\D \\w \\W \\b \\B \\. \\/ \\( \\) \\[ \\] \\{ \\} \\+ \\* \\? \\| \\^ \\-) doubled; string escapes with meaning (\\n \\t \\r \\0 \\\\ \\' \\\" \\` \\$, line continuations, \\u/\\x), already-doubled escapes, /regex/ literals, non-literal arguments and other text are unchanged; same object when nothing changes; one record per file and literal (kind regex_escape_doubled), recorded with the import corrections. Part 2: correctStepFileWorldValues also rewrites an unset this.<name> ending in Dir, Root, Path, Cwd, Folder or Directory (case-insensitive) to process.cwd(), one record each; set names, other names and Python files unchanged; trap (6) the fallback. Part 3: when an attempt follows a step_file_checks failure and the same check fails again, each file that passed the previous check (path not in its output), was changed by this answer and is now named in the output is put back to its previous version, the checks run once more and the attempt is judged on that run; a step_file_kept_previous event names each file put back; files named in the previous errors, new files and unchanged files take the answer as today. Unchanged: attempt counts, the FR131 single send-back limit, the step-definition review, trap (6) and every other trap and check, reply formats, outline and import corrections, the runner. Recon (planning): importCorrections.test.ts world-value tests use only this.projectRoot / this.parameters; stepTraps.test.ts trap (6) tests call the trap directly with this.workDir, so the correction does not reach them; no jobs API test reads a folder-like never-set name; jobsStepFileChecks.test.ts retries fix the file named in the errors, so keeping clean files should not change their outcome; so no existing expect line should change; if building finds one, that is a FR137 stop. No existing expect line may change. Built red, green, refactor. Focused tests and server typecheck only (`cd server && bun run typecheck`; owner 2026-10-18); no full suite. The owner's real server (127.0.0.1:7789) is not touched, and the fix-loop driver is not started. No live run in this milestone: the loop's next run of e2e-front-end-screen is the proof.",
+      "architecture": "C16",
+      "requirements": [
+        "FR158"
+      ],
+      "traces": "FR158, AC156, FR155, FR154, FR152, FR131, FR79, FR137",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzl-AC1",
+          "text": "A TypeScript step file with new RegExp(`import\\s+.*?\\s+from`) and a quoted-string new RegExp(\"\\d+\\.\\w\\b\") comes out with each such escape doubled and one regex_escape_doubled record per literal; \\n, \\$, an already-doubled escape, a /regex/ literal, a non-literal first argument and a file with no new RegExp( are left byte for byte (the same object); a Python file is left alone (AC156 (a), FR158 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzl-AC2",
+          "text": "correctStepFileWorldValues rewrites unset this.featuresDir, this.projectDir and this.rootPath to process.cwd() with one record each; a folder-like name set by a step, hook, world constructor or the project's existing step files is left alone, a non-folder never-set name is left alone and trap (6) still reports it; existing this.projectRoot / this.parameters behaviour is unchanged (AC156 (b), FR158 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzl-AC3",
+          "text": "Through the job API with a scripted model: attempt 1 fails the typecheck naming only file A; the attempt 2 answer fixes A but breaks file B (which passed); B is put back to its attempt 1 version, a step_file_kept_previous event names B, the checks run again and pass, and the job goes on to the next stage; a file named in the previous errors still takes the rewrite, and a retry whose answer breaks no clean file behaves as today (AC156 (c), FR158 (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzl-AC4",
+          "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (importCorrections.test.ts, stepTraps.test.ts, jobsStepFileChecks.test.ts, jobsStepDefinitionReview.test.ts, jobsRedGate.test.ts, jobsSameScenarioTs.test.ts and any new test file, in foreground groups) pass with counts recorded (AC156 (d), FR158 (4)).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planned 2026-11-08 from fix loop round 5 (FR137 step 4), run 2026-11-08T04-42-14-864Z-yflmjz, diagnosis fix_kind \"code\"; agreement FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome.",
+        "milestones.md is over 400 lines: archive older settled detail as T0 at the start of this milestone, as M63zzk T0 did.",
+        "Next after DONE: the same test feature e2e-front-end-screen runs again per routine (5); not by this milestone."
       ]
     },
     "M64": {
