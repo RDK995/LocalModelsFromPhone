@@ -54556,10 +54556,10 @@
       "architecture": "C16",
       "requirements": [],
       "traces": "AC164, FR137, FR141, FR163, FR164, FR165, FR166, FR167, FR160",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "a3acf596861e747137f9e6e962a5218b3562a973 on m63zzt-restart-loop-trial-model",
       "as_built": null,
       "criteria": [
         {

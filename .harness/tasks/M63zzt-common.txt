@@ -1,0 +1,12 @@
+Run rules (no exception):
+- Never push. Never commit, merge, or switch branches; the orchestrator commits. Work only on the current branch m63zzt-restart-loop-trial-model.
+- Never restart the owner's real server com.harness.server (no launchctl); 127.0.0.1:7789 GET requests only. The test server on 127.0.0.1:7799 is not the owner's.
+- Never run git stash. Never discard uncommitted work (no git reset --hard, git checkout -- <path>, git restore, git clean). Others' uncommitted changes in the tree (.harness/evidence/e2e/*, reports/, research_notes/, anything you did not write) are left alone.
+- No shell polling: no while/until loops, no sleep-and-check. Run long commands once in the foreground with a timeout. Never background a command.
+- Tokens are never copied into any file, commit, log or message.
+- Tests: only the focused tests named in your packet plus `cd server && bun run typecheck`. Never the whole suite; server test files in foreground groups of at most ~8 files.
+- Keep existing tests' assertions unchanged: do not change or remove any existing expect line in any existing test file, EXCEPT the lines your packet explicitly names as "updated under the owner's standing rule". If anything else seems to need an existing assertion changed, stop and return BLOCKED naming file:line.
+- Downloads from the normal package registries (npm, PyPI via uv) are allowed if needed (e.g. `uv sync` in a test project made from kits/python).
+- This session runs unattended; nobody will answer questions. Anything needing the owner: return BLOCKED with the reason.
+- Never kill or signal any process you did not start yourself in this task (in particular never kill a runner, driver, or Claude session). Never start a second driver.
+- Waiting for a file to change is allowed only as ONE blocking foreground command per Bash call that exits on the event, e.g. `perl -e 'alarm 580; exec @ARGV' sh -c "tail -n0 -F <file> | grep -m1 -E '<pattern>'"` with Bash timeout 600000 (macOS has no `timeout` command). Not a loop.
