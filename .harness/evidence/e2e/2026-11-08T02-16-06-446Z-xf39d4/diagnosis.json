@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The first job of the front end screen test got stuck while writing its checks, so the feature paused. One of its two checks only said the project's type check should pass, but the empty starter project already passes it, so that check could never fail first as the rules demand. The models labelled it as new work by mistake, and the app only corrects that label after seeing the same sign twice in a row, which never happened because the earlier tries failed for other reasons. The proposed fix is for the app to correct such labels itself, both up front and on the last try."
+}
