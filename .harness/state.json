@@ -53272,10 +53272,10 @@
         "FR162"
       ],
       "traces": "FR162, AC160, FR70, FR71, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "ad3ed5afbae5e8b9a3e1fcbdc1ff3794324135ad on m63zzp-split-reset-react-tsconfig",
       "as_built": null,
       "criteria": [
         {
@@ -53297,7 +53297,28 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "title": "Archive M63zzl detail (milestones.md over 400 lines)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "orchestrator",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "harness state bookkeeping; mechanical move verified by diff (archive identical to removed section); 3622 -> 3559 lines (-75 +12), archive 74 lines"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "orchestrator",
+              "result": "PASS",
+              "detail": "diff of HEAD:milestones.md lines 2952-3025 against .harness/archive/M63zzl.md: identical"
+            }
+          ],
+          "status": "ACCEPTED"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
