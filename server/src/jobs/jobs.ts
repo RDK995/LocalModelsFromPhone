@@ -1760,6 +1760,9 @@ export class JobService {
     // M63zzi (FR155 part 2): the non-crash given_when_errors of the last red-gate run, keyed by step and error. Same rules as lastSigns:
     // an attempt that did not reach the red gate neither breaks nor extends a streak; a red-gate run without one ends it.
     let lastGivenErrors = new Set<string>();
+    // M63zzl (FR158 part 3): the last attempt's lint or typecheck failure (check, output, the post-tidy content of each file it wrote);
+    // null unless the previous attempt that reached the checks failed them, so the rule only applies to back-to-back failures.
+    let lastCheckFailure: { check: string; output: string; contents: Map<string, string> } | null = null;
     for (let attempt = 1; attempt <= MAX_STEP_DEFINITION_ATTEMPTS; attempt++) {
       const job = this.store.load(id);
       if (!job) return;
@@ -1961,8 +1964,30 @@ export class JobService {
           }
           // FR79: safe fixes, then lint and typecheck, on just these files; the red gate then proves the fixed files. FR78 (B): then a fresh-context review of the step definitions, before the red gate.
           const replacedFiles = [...new Set(applied.map((a) => a.where))];
-          const tidy = await tidyAndCheckStepFiles({ folder: worktree, language, commands, stepFiles: written, ...(replacedFiles.length > 0 ? { checkOnlyFiles: replacedFiles } : {}) });
+          const runChecks = () => tidyAndCheckStepFiles({ folder: worktree, language, commands, stepFiles: written, ...(replacedFiles.length > 0 ? { checkOnlyFiles: replacedFiles } : {}) });
+          let tidy = await runChecks();
           at = now();
+          // M63zzl (FR158 part 3): a file that passed the previous attempt's check, was changed by this answer and is now named in the
+          // same check's errors is put back to the previous version; the checks run once more and the attempt is judged on that run.
+          if (!tidy.ok && lastCheckFailure && lastCheckFailure.check === tidy.check) {
+            const prior = lastCheckFailure;
+            const failedOutput = tidy.output;
+            const putBack = written.filter((p) => {
+              const was = prior.contents.get(p);
+              return was !== undefined && !prior.output.includes(p) && failedOutput.includes(p) && readFileSync(join(worktree, p), "utf8") !== was;
+            });
+            if (putBack.length > 0) {
+              for (const p of putBack) {
+                writeFileSync(join(worktree, p), prior.contents.get(p) as string);
+                job.events.push({ at, kind: "step_file_kept_previous", detail: `attempt ${attempt}: kept the previous version of ${p} (it passed the ${prior.check} and this answer broke it)` });
+              }
+              tidy = await runChecks();
+              at = now();
+            }
+          }
+          lastCheckFailure = tidy.ok
+            ? null
+            : { check: tidy.check, output: tidy.output, contents: new Map(written.map((p) => [p, readFileSync(join(worktree, p), "utf8")] as const)) };
           if (!tidy.ok) {
             const firstLine = tidy.output.split("\n")[0];
             // M63zzc (FR149 (2)): a quoted-value hint goes before the raw output when the named line is such a step call.
