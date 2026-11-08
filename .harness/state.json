@@ -54695,7 +54695,7 @@
         "FR168"
       ],
       "traces": "FR168, AC167, FR137, FR141, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "86aa82ca473a851065499efbf09600dd99b723df on m63zzw-leftover-project-cleared",
@@ -54731,8 +54731,9 @@
         {
           "id": "M63zzw-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (the new tests, e2e-driver.test.ts, e2e-driver-core.test.ts, e2e-runner.test.ts, e2e-runner-failures.test.ts, in one foreground group) pass with counts recorded (AC167 (e), FR168 (3)).",
-          "status": "FAIL",
+          "status": "PASS",
           "evidence": [
+            ".harness/evidence/M63zzw-T3-verifier.log (AC4 met under the owner's 2026-11-08 reading (\"Ship fix, repair later\"), not as literally written: T3 verifier at fbcd459a (.harness/evidence/M63zzw-T3-verifier.log): git diff 86aa82ca -- 'server/scripts/*.test.ts' adds only the two new test files, no changed or removed expect line; typecheck exit 0; driver group 118 pass 0 fail; runner group 11 pass 7 fail, the failing set equal to the 7 baseline names exactly, the 2 new leftover tests pass. The 7 are repaired by M63zzx.)",
             ".harness/evidence/M63zzw-T1-verifier.log (driver group 118 pass 0 fail, typecheck 0)",
             ".harness/evidence/M63zzw-T2-verifier.log (runner group 11 pass 7 fail)",
             ".harness/evidence/M63zzw-T2-baseline-verifier.log (baseline 9 pass 7 fail, same 7)",
@@ -54783,6 +54784,27 @@
           ],
           "commit": "afe99e70",
           "accepted_note": "Accepted by the orchestrator: the task's own change and tests are verified; the 7 failures are pre-existing (identical set at baseline), not caused by this task."
+        },
+        {
+          "id": "T3",
+          "goal": "re-establish AC4 evidence under the owner's 2026-11-08 reading (validation only, no code change)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "verifier (pinned)",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "re-run of stated commands against a stated oracle; no worker, verifier only"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "verifier",
+              "result": "PASS",
+              "verifier": "PASS (failing set == 7 baseline names; no expect line changed)",
+              "evidence": ".harness/evidence/M63zzw-T3-verifier.log"
+            }
+          ],
+          "commit": null
         }
       ],
       "reviews": [],
@@ -54791,7 +54813,8 @@
         "cd server && bun test scripts/e2e-driver-leftover.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-core.test.ts && bun run typecheck -> exit 0, 118 pass 0 fail (T1 verifier)",
         "cd server && bun test scripts/e2e-runner-leftover.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts -> exit 1, 11 pass 7 fail (T2 verifier); bun run typecheck alone -> exit 0",
         "baseline 86aa82ca worktree: bun test scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts -> exit 1, 9 pass 7 fail, same 7 names",
-        "Milestone validation command for the reviewer: cd server && bun test scripts/e2e-driver-leftover.test.ts scripts/e2e-runner-leftover.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts && bun run typecheck"
+        "Milestone validation command for the reviewer: cd server && bun test scripts/e2e-driver-leftover.test.ts scripts/e2e-runner-leftover.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts && bun run typecheck",
+        "T3 verifier at fbcd459a: typecheck exit 0; driver group exit 0, 118 pass 0 fail; runner group exit 1, 11 pass 7 fail, failing set == the 7 baseline names (owner reading of AC4); removed-expect grep no match (.harness/evidence/M63zzw-T3-verifier.log)"
       ],
       "follow_ups": [
         "Planned 2026-11-08 from fix loop round 1 (FR137 step 4, job-model trial), run 2026-11-08T19-58-40-104Z-bc9ly9, diagnosis fix_kind \"code\"; agreement FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome.",
@@ -54801,7 +54824,7 @@
         "Archiving check 2026-11-08: milestones.md 3608 lines but every settled milestone except the most recently settled (M63zzn) is already a stub; nothing archivable.",
         "Coverage gap noted by T1 verifier: AC2's 'unreadable' file is tested as invalid JSON only, not a permissions error (same catch path).",
         "AC3's printed FAIL line is built from result.reason (e2e-runner.ts ~560); no test captures console output (main not exported).",
-        "Plan a separate fix milestone for the 7 pre-existing runner-test failures (owner decision 2026-11-08, \"Ship fix, repair later\")."
+        "Separate fix milestone for the 7 pre-existing runner-test failures planned as M63zzx (owner decision 2026-11-08, \"Ship fix, repair later\")."
       ],
       "escalation": {
         "problem": "AC4 requires the focused runner tests to pass; 7 existing tests in e2e-runner.test.ts and e2e-runner-failures.test.ts fail, and the same 7 fail at the baseline commit before any M63zzw change.",
@@ -54813,6 +54836,52 @@
           "effect": "Owner decision 2026-11-08: question asked, verbatim: \"The test loop stopped because a project from an earlier test was still sitting on the test server. We built the fix for that, and its own new tests pass. But one of the finish-line checks says \"all the nearby old tests must pass\", and 7 of them fail. They were already failing before we changed anything, so we didn't break them. It's like being told to finish painting a room when someone else left a cracked window in it. What should happen?\" Owner answer, verbatim: \"Ship fix, repair later (Recommended) - \"Count this fix as done if it adds no new failures. Review it now, then plan a separate small job to fix the 7 old tests. The test loop can start again sooner.\"\" Effect: M63zzw-AC4 is read as \"no changed or removed expect line, typecheck passes, driver group passes, and the runner group has no failures beyond the 7 that fail at baseline 86aa82ca (same names)\". A separate fix milestone is to be planned for the 7 pre-existing failures in e2e-runner.test.ts (M63zj-AC1/AC2/AC3 command line, M63zj-AC3 run-folder report) and e2e-runner-failures.test.ts (M63zk-AC1 stuck job, M63zk-AC1 stopped job, M63zk-AC2 stall, M63zk-AC2 refused route, plan guard M63zk-AC2). Status BLOCKED -> IN_PROGRESS; next: milestone review."
         }
       }
+    },
+    "M63zzx": {
+      "id": "M63zzx",
+      "title": "The runner's own tests pass again: the 7 runner tests that already failed before M63zzw pass, with no test's assertions loosened",
+      "outcome": "Repair milestone planned 2026-11-08 by owner decision on M63zzw (\"Ship fix, repair later (Recommended)\" - \"Count this fix as done if it adds no new failures. Review it now, then plan a separate small job to fix the 7 old tests.\"; recorded verbatim in M63zzw's Owner decision and state.json M63zzw.escalation.owner_decision). Traces to FR168 (3) and AC167 (e) (existing tests' assertions unchanged; focused tests pass); owns no new FR. The 7 tests, verified failing at 86aa82ca (before M63zzw) and at M63zzw's HEAD (.harness/evidence/M63zzw-T2-baseline-verifier.log): e2e-runner.test.ts: M63zj-AC1/AC2/AC3 from the command line (feature paused: 'The checks fix-up (feature checks for job 1) did not fit the expected form 3 times'), M63zj-AC3 run folder report (Result FAIL); e2e-runner-failures.test.ts: M63zk-AC1 stuck job (feature.jobs[0] undefined), M63zk-AC1 stopped job (120 s timeout, ConnectionRefused 127.0.0.1:65000), M63zk-AC2 stall, M63zk-AC2 refused route (the 401 test at :295, 'could not reach the server'), plan guard M63zk-AC2 (ConnectionRefused). Candidate cause, unverified: the check-menu changes in M63zzu/M63zzv, which the runner tests' stub model does not answer in the expected form; the ConnectionRefused on 127.0.0.1:65000 is the tests' own stub server, not the owner's server. Approach: find each failure's actual cause first (bisect from a commit where the files passed), then fix the test-loop code or the tests' stub fixtures (stub model replies, stub server setup) so the existing assertions hold. No existing expect line may change or be removed; if a fix needs one to change, that is a stop for the owner (a class-level OK for same-kind breakages may be offered). Focused tests and server typecheck only (owner 2026-10-18); no full suite. The owner's real server (127.0.0.1:7789) is not touched and the fix-loop driver is not started. Signals: none expected (test-loop code and test fixtures under server/scripts/; one outcome); re-check at pick-up once the cause is known.",
+      "architecture": "C16",
+      "requirements": [],
+      "traces": "FR168 (3), AC167 (e), owner decision 2026-11-08 on M63zzw",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzx-AC1",
+          "text": "In server/scripts/e2e-runner.test.ts, M63zj-AC1/AC2/AC3 from the command line and M63zj-AC3 run folder report pass, and the file has 0 failing tests (FR168 (3), AC167 (e)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzx-AC2",
+          "text": "In server/scripts/e2e-runner-failures.test.ts, M63zk-AC1 stuck job, M63zk-AC1 stopped job, M63zk-AC2 stall, M63zk-AC2 refused route and plan guard M63zk-AC2 pass, and the file has 0 failing tests (FR168 (3), AC167 (e)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzx-AC3",
+          "text": "The cause of each of the 7 failures is recorded in Evidence with the commit that introduced it, and the fix is in test-loop code or the tests' stub fixtures, not in loosened assertions (FR168 (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzx-AC4",
+          "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (e2e-runner-leftover.test.ts, e2e-runner.test.ts, e2e-runner-failures.test.ts, e2e-driver-leftover.test.ts, e2e-driver.test.ts, e2e-driver-core.test.ts, plus the test file of any other production file changed, in foreground groups) pass with 0 failures and counts recorded (AC167 (e), FR168 (3)).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planned 2026-11-08 from the owner decision on M63zzw (\"Ship fix, repair later\"); 4 criteria; signals none expected; one outcome. Implement nothing until picked up."
+      ]
     },
     "M64": {
       "id": "M64",
