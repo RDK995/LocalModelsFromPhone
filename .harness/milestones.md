@@ -2975,7 +2975,7 @@ Detail: `.harness/archive/M63zzm.md`
 
 ## M63zzn — The fix-loop run table's "Stage reached" comes from where each run actually stopped, so a run stuck on a job shows jobs, not plan
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2989,10 +2989,12 @@ C16
 
 ### As-Built
 
+- .harness/as-built/M63zzn.md — RECORDED; 3 of 9 files attributed; NEW-e2e-tooling observed; 2 edges; 1 claim mismatch: C16 (server/src/jobs/) claimed but no file under it changed; NEW-e2e-tooling observed but not claimed.
+
 ### Acceptance Criteria
 
-- [ ] **M63zzn-AC1**: Over small fixture run folders, and through the script's command line (`bun run scripts/e2e-run-table.ts --evidence-dir <dir> --out <path>`) writing the table file, "Stage reached" is jobs for "Where it stopped: while the jobs were running, ...", <name> for "in the <name> stage", done for "it did not stop early", and the last finished stage of "How long each stage took" for any other text or no line; the "Most common stop stage" line counts the same value (AC158 (a), FR160 (1)).
-- [ ] **M63zzn-AC2**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused test server/scripts/e2e-run-table.test.ts pass with counts recorded (AC158 (b), FR160 (2)).
+- [x] **M63zzn-AC1**: Over small fixture run folders, and through the script's command line (`bun run scripts/e2e-run-table.ts --evidence-dir <dir> --out <path>`) writing the table file, "Stage reached" is jobs for "Where it stopped: while the jobs were running, ...", <name> for "in the <name> stage", done for "it did not stop early", and the last finished stage of "How long each stage took" for any other text or no line; the "Most common stop stage" line counts the same value (AC158 (a), FR160 (1)).
+- [x] **M63zzn-AC2**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused test server/scripts/e2e-run-table.test.ts pass with counts recorded (AC158 (b), FR160 (2)).
 
 ### Baseline
 
@@ -3011,6 +3013,8 @@ C16
 - `git diff 5f1d31202ac9637423de53f694de60a7c65b1bf2 HEAD -- server/scripts/e2e-run-table.test.ts | grep '^-' | grep expect` — empty
 
 ### Review
+
+- Cycle 1: PASS — reviewer tier Mid (sonnet, review floor over a Cheap/haiku implementation), diff 5f1d3120..fff934ce; AC1-AC2 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; log .harness/evidence/M63zzn-review.log (focused test 11 pass 0 fail, 60 expect; typecheck exit 0; test diff from Baseline removes no expect line).
 
 ### Review Cycles
 
