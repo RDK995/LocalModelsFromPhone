@@ -208,7 +208,7 @@ export function validateFeatureChecks(
     for (let from = 0; from < stripped.length; from += CHECK_CHUNK) {
       const chunk = { feature: value.feature, scenarios: stripped.slice(from, from + CHECK_CHUNK) };
       const checked = menu
-        ? checkMenuProposal(chunk, { menu: menu.menu, library, commands: menu.commands, maxScenarios: CHECK_CHUNK, minScenarios: 1 })
+        ? checkMenuProposal(chunk, { menu: menu.menu, library, commands: menu.commands, maxScenarios: CHECK_CHUNK, minScenarios: 1, keyedLibrary })
         : checkProposal(chunk, library, keyedLibrary);
       if (!checked.ok) return bad(`the feature checks do not fit the scenario form: ${checked.reason}`);
       title = checked.value.feature;
@@ -256,7 +256,7 @@ export function keepValidChecks(
       });
       const chunk = { feature, scenarios: stripped };
       const form = menu
-        ? () => checkMenuProposal(chunk, { menu: menu.menu, library, commands: menu.commands, maxScenarios: CHECK_CHUNK, minScenarios: 1 })
+        ? () => checkMenuProposal(chunk, { menu: menu.menu, library, commands: menu.commands, maxScenarios: CHECK_CHUNK, minScenarios: 1, keyedLibrary })
         : () => checkProposal(chunk, library, keyedLibrary);
       const checked = own.length >= 1 && own.length <= MAX_CHECKS_PER_JOB && unique ? form() : undefined;
       if (checked?.ok) kept.push(...checked.value.scenarios.map((scenario) => ({ scenario, job: j })));

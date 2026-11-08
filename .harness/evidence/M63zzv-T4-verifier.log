@@ -1,0 +1,11 @@
+Commit: 6046614a704ecb77b80a2fc219e7c1298ef266ed
+Command: cd server && bun test src/http/jobsPythonCheckMenu.test.ts src/http/featuresPythonCheckMenu.test.ts src/http/jobsCheckMenuGate.test.ts src/jobs/featurePlanMenu.test.ts && bun run typecheck
+Started: 2026-11-08T19:38:32Z
+bun test v1.4.0 (1381054db)
+
+ 16 pass
+ 0 fail
+ 114 expect() calls
+Ran 16 tests across 4 files. [24.90s]
+$ tsc --noEmit
+EXIT_STATUS=0

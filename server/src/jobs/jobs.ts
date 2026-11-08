@@ -3936,7 +3936,7 @@ export class JobService {
       const kept: NonNullable<Job["feature_checks"]> = [];
       const dropped: Array<{ name: string; reason: string }> = [];
       for (const c of first.feature_checks) {
-        const verdict = checkMenuProposal({ feature: "Feature checks", scenarios: [c] }, { menu: menuOffer.menu, library, commands: project.commands ?? TYPESCRIPT_COMMANDS, maxScenarios: 1, minScenarios: 1 });
+        const verdict = checkMenuProposal({ feature: "Feature checks", scenarios: [c] }, { menu: menuOffer.menu, library, commands: project.commands ?? (language === "python" ? PYTHON_COMMANDS : TYPESCRIPT_COMMANDS), maxScenarios: 1, minScenarios: 1, keyedLibrary });
         if (verdict.ok) kept.push(c);
         else dropped.push({ name: c.name, reason: verdict.reason });
       }
@@ -4042,7 +4042,7 @@ export class JobService {
             // FR67 (amended 2026-10-22): a scenario the red gate settled as keeps working is set so by code, whatever the proposer wrote.
             relabelled = applySettledLabels(parsed, settledKeepsWorking(job));
             const checked: { ok: true; value: Proposal; notChecked?: string[] } | { ok: false; reason: string; libraryMatch?: { step: string; pattern: string } } = menu
-              ? checkMenuProposal(parsed, { menu, library, commands: project.commands ?? TYPESCRIPT_COMMANDS })
+              ? checkMenuProposal(parsed, { menu, library, commands: project.commands ?? (language === "python" ? PYTHON_COMMANDS : TYPESCRIPT_COMMANDS), keyedLibrary })
               : checkProposal(parsed, library, keyedLibrary, true);
             if (checked.ok) {
               notChecked = checked.notChecked ?? [];

@@ -4,7 +4,7 @@
  * step definitions, no step definition review) and the job goes on to planning. Scripted model, real Python-kit project, real red gate.
  */
 import { describe, it, expect, afterAll } from "bun:test";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
@@ -124,5 +124,45 @@ describe("M63zzv-T3: a Python job takes the menu path (FR167 (4))", () => {
     const after = requests.slice(before);
     expect(after.filter((r) => typeof r.format === "object" && r.format?.properties?.files)).toHaveLength(0);
     expect(after.filter((r) => typeof r.format === "object" && r.format?.properties?.scenarios)).toHaveLength(0);
+  }, 600000);
+});
+
+describe("M63zzv-T4: a Python library phrase is keyed to its own keyword on the menu path", () => {
+  it("a project phrase used under a keyword it is not defined under is refused with the reason, and the next valid picks are accepted", async () => {
+    const steps = join(base, "root", "pydemo", "features", "steps");
+    mkdirSync(steps, { recursive: true });
+    writeFileSync(join(steps, "shop_steps.py"), 'from behave import given\n\n@given("the shop is open")\ndef step_shop_open(context):\n    pass\n');
+    const refused = JSON.stringify({
+      feature: "Shop",
+      scenarios: [
+        {
+          name: "The shop opens",
+          label: "new",
+          given: [pick("the project folder has a pyproject.toml")],
+          when: [pick("the shop is open")],
+          then: [pick('the file "{path}" exists', "src/shop.py")],
+        },
+      ],
+    });
+    const valid = JSON.stringify({
+      feature: "Shout",
+      scenarios: [
+        scenario("The shout file is added", "new", pick('the file "{path}" exists', "src/shout.py")),
+        scenario("The project file stays", "keeps_working", pick('the file "{path}" exists', "pyproject.toml")),
+      ],
+    });
+    replies.push(JSON.stringify({ questions: [] }), refused, valid);
+    const start = requests.length;
+    const made = (await (await postJson("/v1/jobs", { project: "pydemo", request: "add a shop module" })).json()) as any;
+    const offered = await waitUntil(made.id, (j) => {
+      if (j.state === "stuck") throw new Error(`stuck: ${JSON.stringify(j.events)}`);
+      return j.state === "waiting_for_you" && j.waiting_for === "approval" && j.proposals.length === 1;
+    }, "approval");
+    const sent = requests.slice(start).filter((r) => typeof r.format === "object" && r.format?.properties?.scenarios);
+    expect(sent).toHaveLength(2);
+    expect(userText(sent[1])).toContain('"The shop opens"');
+    expect(userText(sent[1])).toContain("not defined under When");
+    expect(JSON.stringify(offered.proposals)).toContain("The shout file is added");
+    expect(JSON.stringify(offered.proposals)).not.toContain("The shop opens");
   }, 600000);
 });
