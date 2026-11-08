@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The first job in the front-end screen test got stuck before any app code was written, because its test files kept failing the project's tidiness check. Each time the model fixed one complaint, it tripped a different style rule, and after four tries the job gave up. The likely cause is that the server treats harmless style rules in its own generated test files as hard failures, and its automatic tidy-up cannot fix those rules. Your real server stayed idle the whole time."
+}
