@@ -3151,7 +3151,7 @@ Per criterion:
 
 ## M63zzs — The menu gains page, JSON and function checks, so a React screen is checked by its rendered header, text input and submit button, and a small tool by what its function returns
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3165,13 +3165,15 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzs.md — RECORDED; 7 of 14 files attributed, C16, C9 observed, 0 edges; 1 claim mismatch: C9 observed but not claimed (from the uncommitted, unrelated server/scripts/e2e-runner-package.test.ts in the working tree, not in the milestone's commits)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzs-AC1**: Over a fixture React project, `When I render the component in "src/App.tsx"` (and the named-export form) of a component with a header, a text input and a submit button passes `the page has an element "header"`, `... with the text ...`, `the page has an element "input" with the attribute "type" set to "text"`, `the page has an element "button" with the attribute "type" set to "submit"` and `the page contains the text ...`; before the file exists, with a missing export, or with react-dom missing, each page Then fails by assertion naming the recorded error; a component importing a CSS file renders (AC163 (a), FR165 (1), (2)).
-- [ ] **M63zzs-AC2**: `When I read the page "index.html"` over an HTML file with `<div id="root">` passes `the page has an element "div" with the attribute "id" set to "root"` and fails by assertion before the file exists; the JSON steps pass and fail over plain-JSON fixtures (tsconfig.json `compilerOptions.jsx` set to `react-jsx`, `compilerOptions.lib` including `DOM`, package.json `scripts.build`) and fail by assertion saying a file is not plain JSON (AC163 (b), (c), FR165 (1), (2)).
-- [ ] **M63zzs-AC3**: The function steps call an exported function with one text argument and with none (sync and async), pass and fail `the result is` / `the result contains`, and report a thrown error through `the call failed with a message containing`; before the function exists each result Then fails by assertion naming the error (AC163 (d), FR165 (1)).
-- [ ] **M63zzs-AC4**: The new blanks (tag, attribute, key path, function name) are checked by code as FR163 (2) with reasons naming scenario, step and blank; every new step keeps M63zzq-AC1's lint, typecheck (with and without FR162's React settings), single-definition and no-clash checks; the menu stays append-only (every first-menu phrase still defined unchanged) (AC163 (e), FR165 (1), FR163 (1)).
-- [ ] **M63zzs-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck and the focused menu tests pass with counts recorded (AC163 (f), FR165 (4)).
+- [x] **M63zzs-AC1**: Over a fixture React project, `When I render the component in "src/App.tsx"` (and the named-export form) of a component with a header, a text input and a submit button passes `the page has an element "header"`, `... with the text ...`, `the page has an element "input" with the attribute "type" set to "text"`, `the page has an element "button" with the attribute "type" set to "submit"` and `the page contains the text ...`; before the file exists, with a missing export, or with react-dom missing, each page Then fails by assertion naming the recorded error; a component importing a CSS file renders (AC163 (a), FR165 (1), (2)).
+- [x] **M63zzs-AC2**: `When I read the page "index.html"` over an HTML file with `<div id="root">` passes `the page has an element "div" with the attribute "id" set to "root"` and fails by assertion before the file exists; the JSON steps pass and fail over plain-JSON fixtures (tsconfig.json `compilerOptions.jsx` set to `react-jsx`, `compilerOptions.lib` including `DOM`, package.json `scripts.build`) and fail by assertion saying a file is not plain JSON (AC163 (b), (c), FR165 (1), (2)).
+- [x] **M63zzs-AC3**: The function steps call an exported function with one text argument and with none (sync and async), pass and fail `the result is` / `the result contains`, and report a thrown error through `the call failed with a message containing`; before the function exists each result Then fails by assertion naming the error (AC163 (d), FR165 (1)).
+- [x] **M63zzs-AC4**: The new blanks (tag, attribute, key path, function name) are checked by code as FR163 (2) with reasons naming scenario, step and blank; every new step keeps M63zzq-AC1's lint, typecheck (with and without FR162's React settings), single-definition and no-clash checks; the menu stays append-only (every first-menu phrase still defined unchanged) (AC163 (e), FR165 (1), FR163 (1)).
+- [x] **M63zzs-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck and the focused menu tests pass with counts recorded (AC163 (f), FR165 (4)).
 
 ### Baseline
 
@@ -3189,6 +3191,8 @@ ff38b21eedede594c49b467512a5f96db51ad63a on m63zzs-page-json-function-checks
 - `cd server && bun test src/jobs/checkMenu.test.ts src/jobs/checkMenuBlanks.test.ts src/jobs/checkMenuPage.test.ts src/jobs/checkMenuJsonFunction.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/featurePlanMenu.test.ts src/http/jobsCheckMenu.test.ts && bun run typecheck` (after T4: 70 pass, 0 fail, typecheck exit 0). AC5 note: the only changed expect line in existing test files since Baseline is the owner-approved prefix check in checkMenu.test.ts (db89c322, T4).
 
 ### Review
+
+- Cycle 1: PASS — tier Mid (sonnet), reason MID_ROUTED_TASK_IN_DIFF (T2, T3 Mid), diff ff38b21e..469d7a4d, full milestone scope; AC1-AC5 all PASS (AC5 judged with owner OK db89c322); findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; focused 7 files 70 pass 0 fail, typecheck exit 0; reviewer did not trace the AC1 header/input/button fixture or the typecheck-without-React-settings check line by line; no report written (PASS); log .harness/evidence/M63zzs-review.log
 
 ### Review Cycles
 
