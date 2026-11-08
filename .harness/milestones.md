@@ -3294,7 +3294,7 @@ Owner decision:
 
 ## M63zzy — A task the plan leaves with no unit test command runs the project's own unit tests, so a correct config-only task is no longer failed every try
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3308,11 +3308,13 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzy.md` — RECORDED (C16, C9 observed; 1 claim mismatch: untracked server/scripts/e2e-runner-package.test.ts is pre-existing uncommitted work, not this milestone's).
+
 ### Acceptance Criteria
 
-- [ ] **M63zzy-AC1**: planChecks for a config-only task (files ["src/index.css"]) with unit_test_command "" or only spaces gives a unit check whose argv is the project's unit command (["bun", "test"] for the TypeScript commands; ["uv", "run", "pytest"] for Python commands whose unit is bare pytest while another command uses uv run), never an empty argv; a non-blank unit_test_command gives today's argv (AC168 (a), (c), FR169 (1)).
-- [ ] **M63zzy-AC2**: A plan holding that task is accepted by validatePlan, and runTaskChecks over it with a stub runner that passes runs the project's unit command for the unit check and records no "The unit command is empty." (AC168 (b), FR169 (1)).
-- [ ] **M63zzy-AC3**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (the new test, src/jobs/taskChecks.test.ts, src/jobs/taskPlan.test.ts, src/http/featureRetryKeepsChecks.test.ts, src/http/impossibleChecksRemovedRoutes.test.ts, in one foreground group) pass with counts recorded (AC168 (d), FR169 (2)).
+- [x] **M63zzy-AC1**: planChecks for a config-only task (files ["src/index.css"]) with unit_test_command "" or only spaces gives a unit check whose argv is the project's unit command (["bun", "test"] for the TypeScript commands; ["uv", "run", "pytest"] for Python commands whose unit is bare pytest while another command uses uv run), never an empty argv; a non-blank unit_test_command gives today's argv (AC168 (a), (c), FR169 (1)).
+- [x] **M63zzy-AC2**: A plan holding that task is accepted by validatePlan, and runTaskChecks over it with a stub runner that passes runs the project's unit command for the unit check and records no "The unit command is empty." (AC168 (b), FR169 (1)).
+- [x] **M63zzy-AC3**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (the new test, src/jobs/taskChecks.test.ts, src/jobs/taskPlan.test.ts, src/http/featureRetryKeepsChecks.test.ts, src/http/impossibleChecksRemovedRoutes.test.ts, in one foreground group) pass with counts recorded (AC168 (d), FR169 (2)).
 
 ### Baseline
 
@@ -3330,6 +3332,8 @@ C16
 - `cd server && bun test src/jobs/taskChecksBlankUnit.test.ts src/jobs/taskChecks.test.ts src/jobs/taskPlan.test.ts src/http/featureRetryKeepsChecks.test.ts src/http/impossibleChecksRemovedRoutes.test.ts` → 82 pass / 0 fail, exit 0; `cd server && bun run typecheck` → exit 0. Artifact `.harness/evidence/M63zzy-T1-verifier.log`.
 
 ### Review
+
+- Cycle 1: PASS — reviewer tier Mid (sonnet, review floor; only task Cheap/haiku), diff 9bb9f823..0ab22001; AC1-AC3 PASS; 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; log `.harness/evidence/M63zzy-review.log`.
 
 ### Review Cycles
 
