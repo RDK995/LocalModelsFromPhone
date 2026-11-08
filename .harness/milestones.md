@@ -3348,7 +3348,7 @@ C16
 
 ## M63zzz — A scenario the plan puts on two tasks with no file in common runs only on the later one, so an earlier task is no longer gated on files it may not touch
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3362,12 +3362,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzz.md — RECORDED; 5 of 11 files attributed; components C16, NEW-e2e-runner-tests (context: C4); 5 edges; 1 claim mismatch: NEW-e2e-runner-tests (server/scripts/e2e-runner-package.test.ts, uncommitted, header names M63zx) observed but not claimed
+
 ### Acceptance Criteria
 
-- [ ] **M63zzz-AC1**: gateSharedScenariosLate (or its named equivalent in taskPlan.ts), given task 2 files ["index.html"] and task 3 files ["src/main.tsx", "src/App.tsx"] both naming scenario S, returns task 2 scenarios [] and task 3 scenarios ["S"] and reports S as moved to task 3; planChecks for that task 2 has no scenarios check and for task 3 still runs S (AC169 (a), FR170 (1)).
-- [ ] **M63zzz-AC2**: Two tasks sharing a file and both naming S both keep S with nothing moved; a plan with no shared scenario comes back unchanged with nothing moved; every approved scenario is still named by some task after the change (AC169 (b), FR170 (1), (3)).
-- [ ] **M63zzz-AC3**: Through the jobs service with a stub model: an accepted job plan and an accepted split plan holding a disjoint pair that share S are saved/used with S only on the later task and exactly one plan_normalised event naming S; a plan where nothing moves records no plan_normalised event (AC169 (c), FR170 (2)).
-- [ ] **M63zzz-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (the new tests, src/jobs/taskPlan.test.ts, src/jobs/taskChecks.test.ts, src/http/jobsStop.test.ts, src/http/jobsRestart.test.ts, src/http/jobsPlanThirdAttempt.test.ts in one foreground group; scripts/m51-live-jobs.test.ts in its own foreground call) pass with counts recorded (AC169 (d), FR170 (3)).
+- [x] **M63zzz-AC1**: gateSharedScenariosLate (or its named equivalent in taskPlan.ts), given task 2 files ["index.html"] and task 3 files ["src/main.tsx", "src/App.tsx"] both naming scenario S, returns task 2 scenarios [] and task 3 scenarios ["S"] and reports S as moved to task 3; planChecks for that task 2 has no scenarios check and for task 3 still runs S (AC169 (a), FR170 (1)).
+- [x] **M63zzz-AC2**: Two tasks sharing a file and both naming S both keep S with nothing moved; a plan with no shared scenario comes back unchanged with nothing moved; every approved scenario is still named by some task after the change (AC169 (b), FR170 (1), (3)).
+- [x] **M63zzz-AC3**: Through the jobs service with a stub model: an accepted job plan and an accepted split plan holding a disjoint pair that share S are saved/used with S only on the later task and exactly one plan_normalised event naming S; a plan where nothing moves records no plan_normalised event (AC169 (c), FR170 (2)).
+- [x] **M63zzz-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (the new tests, src/jobs/taskPlan.test.ts, src/jobs/taskChecks.test.ts, src/http/jobsStop.test.ts, src/http/jobsRestart.test.ts, src/http/jobsPlanThirdAttempt.test.ts in one foreground group; scripts/m51-live-jobs.test.ts in its own foreground call) pass with counts recorded (AC169 (d), FR170 (3)).
 
 ### Baseline
 
@@ -3387,6 +3389,8 @@ C16
 - `cd server && bun test src/http/jobsPlanSharedScenario.test.ts src/jobs/taskPlanSharedScenario.test.ts src/jobs/taskPlan.test.ts src/jobs/taskChecks.test.ts src/http/jobsStop.test.ts src/http/jobsRestart.test.ts src/http/jobsPlanThirdAttempt.test.ts` -> 91 pass 0 fail exit 0; `cd server && bun test scripts/m51-live-jobs.test.ts` -> 22/0 exit 0; `cd server && bun run typecheck` -> exit 0 (.harness/evidence/M63zzz-T2-verifier.log).
 
 ### Review
+
+- Cycle 1 (2026-11-08): PASS — reviewer tier Mid, model sonnet, reason REVIEW_FLOOR; diff 8065aa19..24f595e6. AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS. Reviewer re-ran focused group 91 pass 0 fail, scripts/m51-live-jobs.test.ts 22/0, typecheck clean; no existing test file modified since Baseline. Findings 0/0/0. No report file (PASS).
 
 ### Review Cycles
 
