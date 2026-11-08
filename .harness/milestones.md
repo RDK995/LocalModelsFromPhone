@@ -2975,7 +2975,7 @@ Detail: `.harness/archive/M63zzm.md`
 
 ## M63zzn — The fix-loop run table's "Stage reached" comes from where each run actually stopped, so a run stuck on a job shows jobs, not plan
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3000,7 +3000,15 @@ C16
 
 ### Evidence
 
+- T0 archive settled M63zzu, M63zzm — Cheap (haiku), attempt 1, PASS; verifier PASS (`.harness/evidence/M63zzn-T0-verifier.log`); commit c04c40dc.
+- T1 stopStage from "Where it stopped" + 6 new M63zzn-AC1 tests (cases jobs/verify/done/fallback, summary count, CLI `bun run scripts/e2e-run-table.ts --evidence-dir --out`) — Cheap (haiku), attempt 1, PASS; red 6 pass/5 fail before, green 11/0 after; verifier PASS (`.harness/evidence/M63zzn-T1-verifier.log`); commit 6e6ec192.
+- AC1: server/scripts/e2e-run-table.test.ts M63zzn-AC1 tests; AC2: no removed expect line in the test diff from Baseline, typecheck exit 0, focused test 11 pass 0 fail.
+
 ### Validation
+
+- `cd server && bun test scripts/e2e-run-table.test.ts` — 11 pass, 0 fail, 60 expect()
+- `cd server && bun run typecheck` — exit 0
+- `git diff 5f1d31202ac9637423de53f694de60a7c65b1bf2 HEAD -- server/scripts/e2e-run-table.test.ts | grep '^-' | grep expect` — empty
 
 ### Review
 
@@ -3013,6 +3021,8 @@ C16
 - Planned 2026-11-08 with M63zzm from the same owner direction. 2 criteria; signals none; one outcome; kept separate (seam check).
 - Re-ordered 2026-11-08 (fixed check menu plan): built after M63zzq, M63zzr, M63zzs, M63zzu and M63zzv; the restart is M63zzt.
 - Next after DONE: the fix-loop driver restarts with --round 0 --feature e2e-front-end-screen, 5 tries; not by this milestone.
+- milestones.md is ~3620 lines after archiving M63zzu, M63zzm; nearly all remaining sections are already stubs, so the ~400-line target is not reachable by archiving alone.
+- Untracked server/scripts/e2e-runner-package.test.ts (dated 2026-11-07, not this milestone's) sits in the tree; left untouched.
 
 ## M63zzo — The test runner answers a job's own clarifying questions with the option the job marked as suggested, instead of failing the run, and lists the answers it picked in the report
 

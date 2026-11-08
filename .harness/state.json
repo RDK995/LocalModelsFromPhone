@@ -53103,7 +53103,7 @@
         "FR160"
       ],
       "traces": "FR160, AC158, FR153, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "5f1d31202ac9637423de53f694de60a7c65b1bf2 on m63zzn-stop-stage-from-report",
@@ -53113,23 +53113,78 @@
           "id": "M63zzn-AC1",
           "text": "Over small fixture run folders, and through the script's command line (`bun run scripts/e2e-run-table.ts --evidence-dir <dir> --out <path>`) writing the table file, \"Stage reached\" is jobs for \"Where it stopped: while the jobs were running, ...\", <name> for \"in the <name> stage\", done for \"it did not stop early\", and the last finished stage of \"How long each stage took\" for any other text or no line; the \"Most common stop stage\" line counts the same value (AC158 (a), FR160 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzn-T1-verifier.log",
+            ".harness/evidence/M63zzn-T1-worker.log"
+          ]
         },
         {
           "id": "M63zzn-AC2",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused test server/scripts/e2e-run-table.test.ts pass with counts recorded (AC158 (b), FR160 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzn-T1-verifier.log",
+            ".harness/evidence/M63zzn-T1-worker.log"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "goal": "archive settled M63zzu, M63zzm (state-file rule)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical text move; check-state + line reconciliation"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63zzn-T0-verifier.log"
+            }
+          ],
+          "commit": "c04c40dc"
+        },
+        {
+          "id": "T1",
+          "goal": "stopStage(report) from 'Where it stopped' with lastStage fallback; red/green tests incl. CLI",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one small pure function in one file, stated mapping, focused test oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63zzn-T1-verifier.log"
+            }
+          ],
+          "commit": "6e6ec192"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        "cd server && bun test scripts/e2e-run-table.test.ts (11 pass, 0 fail, 60 expect)",
+        "cd server && bun run typecheck (exit 0)",
+        "git diff 5f1d31202ac9637423de53f694de60a7c65b1bf2 HEAD -- server/scripts/e2e-run-table.test.ts | grep '^-' | grep expect (empty)"
+      ],
       "follow_ups": [
         "Planned 2026-11-08 with M63zzm from the same owner direction. 2 criteria; signals none; one outcome; kept separate (seam check).",
         "Re-ordered 2026-11-08 (fixed check menu plan): built after M63zzq, M63zzr, M63zzs, M63zzu and M63zzv; the restart is M63zzt.",
-        "Next after DONE: the fix-loop driver restarts with --round 0 --feature e2e-front-end-screen, 5 tries; not by this milestone."
+        "Next after DONE: the fix-loop driver restarts with --round 0 --feature e2e-front-end-screen, 5 tries; not by this milestone.",
+        "milestones.md is ~3620 lines after archiving M63zzu, M63zzm; nearly all remaining sections are already stubs, so the ~400-line target is not reachable by archiving alone.",
+        "Untracked server/scripts/e2e-runner-package.test.ts (dated 2026-11-07, not this milestone's) sits in the tree; left untouched."
       ]
     },
     "M63zzo": {
