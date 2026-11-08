@@ -16,15 +16,18 @@ const step = { timeout: 120000 };
 
 type Manifest = { dependencies?: Record<string, string>; devDependencies?: Record<string, string>; scripts?: Record<string, string> };
 type Recorded<T> = { value: T } | { error: string };
+type CallRecord = { value: unknown } | { error: string } | { thrown: string };
 type CommandRun = { command: string; status: number | null; stdout: string; stderr: string; error: string };
 
 let manifest: Recorded<Manifest> | undefined;
 let files: Recorded<string[]> | undefined;
 let ran: CommandRun | undefined;
 let page: Recorded<string> | undefined;
+let call: CallRecord | undefined;
 
 Before(() => {
   page = undefined;
+  call = undefined;
   manifest = undefined;
   files = undefined;
   ran = undefined;
@@ -292,4 +295,107 @@ Then("the page contains the text {string}", step, (text: string) => {
   const stepText = `the page contains the text "${text}"`;
   const pageText = textOf(pageNow(stepText));
   assert.ok(pageText.includes(text), `${stepText}: the page text does not contain it (first 300 characters: ${JSON.stringify(pageText.slice(0, 300))})`);
+});
+
+// ---------------------------------------------------------------- JSON files and function calls (FR165)
+
+/** The parsed JSON of a file. A missing file, a directory, or text that is not plain JSON fails the step by assertion. */
+function jsonNow(stepText: string, path: string): unknown {
+  const text = fileTextNow(stepText, path);
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    return assert.fail(`${stepText}: "${path}" is not plain JSON, so it cannot be checked (${messageOf(error)})`);
+  }
+}
+
+/** The value at a dotted key path; found is false when any step along the path is missing. */
+function valueAt(root: unknown, keyPath: string): { found: boolean; value?: unknown } {
+  let current = root;
+  for (const key of keyPath.split(".")) {
+    if (typeof current !== "object" || current === null || !Object.prototype.hasOwnProperty.call(current, key)) return { found: false };
+    current = (current as Record<string, unknown>)[key];
+  }
+  return { found: true, value: current };
+}
+
+const asText = (value: unknown): string => (typeof value === "string" ? value : value === undefined ? "undefined" : (JSON.stringify(value) ?? String(value)));
+
+function jsonValueNow(stepText: string, path: string, keyPath: string): unknown {
+  const found = valueAt(jsonNow(stepText, path), keyPath);
+  assert.ok(found.found, `${stepText}: "${path}" has no value at "${keyPath}"`);
+  return found.value;
+}
+
+async function callFunction(name: string, path: string, args: string[]): Promise<CallRecord> {
+  try {
+    if (!existsSync(here(path))) return { error: `no such file "${path}" in the project folder` };
+    if (!statSync(here(path)).isFile()) return { error: `"${path}" is a directory, not a file` };
+    const loaded = (await import(pathToFileURL(here(path)).href)) as ModuleLike;
+    if (!Object.prototype.hasOwnProperty.call(loaded, name)) return { error: `"${path}" has no such export "${name}"` };
+    const fn = loaded[name];
+    if (typeof fn !== "function") return { error: `the export "${name}" of "${path}" is not a function` };
+    try {
+      return { value: await (fn as (...a: string[]) => unknown)(...args) };
+    } catch (thrown) {
+      return { thrown: messageOf(thrown) };
+    }
+  } catch (error) {
+    return { error: messageOf(error) };
+  }
+}
+
+/** The recorded result of the call; fails by assertion when nothing was called, the call could not be made, or the call threw. */
+function resultNow(stepText: string): unknown {
+  assert.ok(call !== undefined, `${stepText}: no function was called before this step`);
+  if ("error" in call) assert.fail(`${stepText}: the function could not be called (${call.error})`);
+  if ("thrown" in call) assert.fail(`${stepText}: the call threw an error (${call.thrown})`);
+  return call.value;
+}
+
+Then("the JSON file {string} has the key {string}", step, (path: string, keyPath: string) => {
+  const stepText = `the JSON file "${path}" has the key "${keyPath}"`;
+  assert.ok(valueAt(jsonNow(stepText, path), keyPath).found, `${stepText}: "${path}" has no value at "${keyPath}"`);
+});
+
+Then("the JSON file {string} has {string} set to {string}", step, (path: string, keyPath: string, text: string) => {
+  const stepText = `the JSON file "${path}" has "${keyPath}" set to "${text}"`;
+  const value = jsonValueNow(stepText, path, keyPath);
+  assert.ok(asText(value) === text, `${stepText}: the value there is ${JSON.stringify(asText(value).slice(0, 300))}`);
+});
+
+Then("the JSON file {string} has {string} including {string}", step, (path: string, keyPath: string, text: string) => {
+  const stepText = `the JSON file "${path}" has "${keyPath}" including "${text}"`;
+  const value = jsonValueNow(stepText, path, keyPath);
+  assert.ok(Array.isArray(value), `${stepText}: the value there is not a list (${JSON.stringify(asText(value).slice(0, 300))})`);
+  assert.ok(value.some((item) => asText(item) === text), `${stepText}: the list does not hold it (found: ${JSON.stringify(value.map(asText)).slice(0, 300)})`);
+});
+
+When("I call the function {string} in {string} with {string}", step, async (name: string, path: string, text: string) => {
+  call = await callFunction(name, path, [text]);
+});
+
+When("I call the function {string} in {string} with no arguments", step, async (name: string, path: string) => {
+  call = await callFunction(name, path, []);
+});
+
+Then("the result is {string}", step, (text: string) => {
+  const stepText = `the result is "${text}"`;
+  const result = asText(resultNow(stepText));
+  assert.ok(result === text, `${stepText}: the result is ${JSON.stringify(result.slice(0, 300))}`);
+});
+
+Then("the result contains {string}", step, (text: string) => {
+  const stepText = `the result contains "${text}"`;
+  const result = asText(resultNow(stepText));
+  assert.ok(result.includes(text), `${stepText}: the result does not contain it (the result is ${JSON.stringify(result.slice(0, 300))})`);
+});
+
+Then("the call failed with a message containing {string}", step, (text: string) => {
+  const stepText = `the call failed with a message containing "${text}"`;
+  assert.ok(call !== undefined, `${stepText}: no function was called before this step`);
+  if ("error" in call) assert.fail(`${stepText}: the function could not be called (${call.error})`);
+  assert.ok("thrown" in call, `${stepText}: the call succeeded and did not fail`);
+  const message = call.thrown;
+  assert.ok(message.includes(text), `${stepText}: the error message is ${JSON.stringify(message.slice(0, 300))}`);
 });

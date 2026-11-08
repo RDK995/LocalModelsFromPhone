@@ -1,0 +1,44 @@
+bun test v1.4.0 (1381054db)
+
+src/jobs/checkMenu.test.ts:
+17 |   it("has the 14 first-menu entries in order, found by language", () => {
+18 |     expect(menuFor("typescript")).toBe(TYPESCRIPT_MENU);
+19 |     expect(menuFor("python")).toBeUndefined();
+20 |     expect(menuStepFileContent("python")).toBeUndefined();
+21 |     expect(MENU_STEP_FILE).toBe("features/steps/ken-menu.steps.ts");
+22 |     expect(TYPESCRIPT_MENU.map((e) => `${e.keyword} ${e.phrase}`)).toEqual([
+                                                                        ^
+error: expect(received).toEqual(expected)
+
+@@ -15,2 +15,17 @@
+    "Then the command output contains {string}",
++   "When I render the component in {string}",
++   "When I render the component {string} in {string}",
++   "When I read the page {string}",
++   "Then the page has an element {string}",
++   "Then the page has an element {string} with the text {string}",
++   "Then the page has an element {string} with the attribute {string} set to {string}",
++   "Then the page contains the text {string}",
++   "Then the JSON file {string} has the key {string}",
++   "Then the JSON file {string} has {string} set to {string}",
++   "Then the JSON file {string} has {string} including {string}",
++   "When I call the function {string} in {string} with {string}",
++   "When I call the function {string} in {string} with no arguments",
++   "Then the result is {string}",
++   "Then the result contains {string}",
++   "Then the call failed with a message containing {string}",
+  ]
+
+- Expected  - 0
++ Received  + 15
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/checkMenu.test.ts:22:68)
+(fail) the TypeScript check menu catalogue (FR163) > has the 14 first-menu entries in order, found by language [0.28ms]
+
+ 17 pass
+ 1 fail
+ 956 expect() calls
+Ran 18 tests across 2 files. [9.89s]
+exit 1
+$ tsc --noEmit
+typecheck exit 0

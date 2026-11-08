@@ -172,6 +172,62 @@ export const TYPESCRIPT_MENU: readonly MenuEntry[] = [
     example: 'the page contains the text "Hello"',
     blanks: ["text"],
   },
+  {
+    keyword: "Then",
+    phrase: "the JSON file {string} has the key {string}",
+    meaning: "The JSON file (plain JSON, no comments) has a value at this dotted key path, such as compilerOptions.jsx.",
+    example: 'the JSON file "package.json" has the key "scripts.build"',
+    blanks: ["path", "keypath"],
+  },
+  {
+    keyword: "Then",
+    phrase: "the JSON file {string} has {string} set to {string}",
+    meaning: "The value at this dotted key path in the JSON file, written as text (strings as they are, other values as JSON), equals the given text.",
+    example: 'the JSON file "tsconfig.json" has "compilerOptions.jsx" set to "react-jsx"',
+    blanks: ["path", "keypath", "text"],
+  },
+  {
+    keyword: "Then",
+    phrase: "the JSON file {string} has {string} including {string}",
+    meaning: "The value at this dotted key path in the JSON file is a list that holds an item equal to the given text.",
+    example: 'the JSON file "tsconfig.json" has "compilerOptions.lib" including "DOM"',
+    blanks: ["path", "keypath", "text"],
+  },
+  {
+    keyword: "When",
+    phrase: "I call the function {string} in {string} with {string}",
+    meaning: "Calls the named exported function of the file with this one text argument (waiting for it if it is async) and records what it returned or threw.",
+    example: 'I call the function "slugify" in "src/slugify.ts" with "Hello World"',
+    blanks: ["function", "path", "text"],
+  },
+  {
+    keyword: "When",
+    phrase: "I call the function {string} in {string} with no arguments",
+    meaning: "Calls the named exported function of the file with no arguments (waiting for it if it is async) and records what it returned or threw.",
+    example: 'I call the function "loadItems" in "src/items.ts" with no arguments',
+    blanks: ["function", "path"],
+  },
+  {
+    keyword: "Then",
+    phrase: "the result is {string}",
+    meaning: "What the function returned, written as text (strings as they are, other values as JSON), equals the given text.",
+    example: 'the result is "hello-world"',
+    blanks: ["text"],
+  },
+  {
+    keyword: "Then",
+    phrase: "the result contains {string}",
+    meaning: "What the function returned, written as text, includes the given text.",
+    example: 'the result contains "world"',
+    blanks: ["text"],
+  },
+  {
+    keyword: "Then",
+    phrase: "the call failed with a message containing {string}",
+    meaning: "The function threw an error (or its promise was rejected) and the error message includes the given text.",
+    example: 'the call failed with a message containing "empty name"',
+    blanks: ["text"],
+  },
 ];
 
 /** Path of the fixed step file inside a job's working copy. */
