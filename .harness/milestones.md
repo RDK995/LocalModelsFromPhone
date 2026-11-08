@@ -3222,7 +3222,7 @@ ff38b21eedede594c49b467512a5f96db51ad63a on m63zzs-page-json-function-checks
 
 ## M63zzu — The menu gains browser-like checks in a simulated page: a job's checks can open a React screen, type into its text box, click its button and see the message it shows
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3245,7 +3245,15 @@ C16
 
 ### Baseline
 
+ebb18d3b5d8eaa1d512eec4afb33e626aea5d615 on m63zzu-browser-checks
+
 ### Evidence
+
+- Size check at pick-up: 4 criteria; signals none (one subsystem C16; 5 production files; 3-4 worker tasks; one outcome); AC2 runs through the job API. Run.
+- T1 selector blank — Cheap (BOUNDED_LOW_RISK), attempt 1, PASS; commit 56fa8ddf; verifier: checkMenuSelectorBlank + checkMenuBlanks + checkMenuProposal 39 pass 0 fail, typecheck 0 (.harness/evidence/M63zzu-T1-verifier.log).
+- T2 open/type/click/field steps, happy-dom + @happy-dom/global-registrator 20.12.0 exact server devDependencies — Mid (ORDINARY_IMPLEMENTATION) attempt 3 FAIL (verifier: no test showed the simulated page/registrator removed after a scenario; unparseable-selector test asserted only the selector text) -> Top attempt 4, PASS; commit 2be754dc; teardown is an AfterStep hook on the scenario's last (or a non-passing) step plus Before/AfterAll backstops, because a per-scenario After hook changes existing tests' exact cucumber step counts; verifier: 7 menu test files 75 pass 0 fail, typecheck 0 (.harness/evidence/M63zzu-T2-verifier.log).
+- T3 happy-dom install before the red gate (interactionDeps.ts, jobs.ts, interactionDeps.test.ts, jobsInteractionDeps.test.ts) — Mid (ORDINARY_IMPLEMENTATION) attempt 3 FAIL: verifier run exit 1, 41 pass 1 fail (job API case (b) stuck "no usable questions", order/timing-dependent; worker had claimed 42/0); case (a) lacks the planning/running assertion (.harness/evidence/M63zzu-T3-verifier.log). Attempt 3's work is uncommitted in the working tree.
+- Remaining (handoff at turn budget): T3 attempt 4 at Top (opus) with the Previous Attempt block in .harness/tasks/M63zzu-T3.md; then verify, commit, record Validation, set REVIEW.
 
 ### Validation
 
