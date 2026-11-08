@@ -3109,7 +3109,7 @@ C16
 
 ## M63zzo — The test runner answers a job's own clarifying questions with the option the job marked as suggested, instead of failing the run, and lists the answers it picked in the report
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3135,7 +3135,15 @@ C16
 
 ### Evidence
 
+- T0 (Cheap haiku, attempt 1, PASS; commit 3bc442b3): M63zzk detail archived to .harness/archive/M63zzk.md, cmp exit 0 against 6a057a03 lines 2940-3004; .harness/evidence/M63zzo-T0-verifier.log.
+- T1 (Mid sonnet, attempt 3, PASS, routed ORDINARY_IMPLEMENTATION; commit e66c8baa): tendJob answers waiting_for "answers" via answerJobQuestions in server/scripts/e2e-runner.ts; new server/scripts/e2e-runner-job-questions.test.ts. Verifier: focused 5 files 36 pass 0 fail, tsc exit 0; red on baseline runner (scratch copy) 0 pass 2 fail, stop reason "job j1 is waiting for answers, which the runner does not answer"; .harness/evidence/M63zzo-T1-verifier.log, worker log .harness/evidence/M63zzo-T1-worker.log.
+- M63zzo-AC1: e2e-runner-job-questions.test.ts case "M63zzo-AC1/AC2" asserts the one answers body [{question 0, option 1}, {question 1, option 0}], exactly one POST despite a stale repeat read, approve and sign-off seen, result.pass true.
+- M63zzo-AC2: same case asserts runner.log lines per question and report.md "## Job questions" lines; second case asserts "## Job questions" then "- none".
+- M63zzo-AC3: git diff 6a057a03 -- 'server/scripts/*.test.ts' empty (verifier); library_step/task_question "does not answer" expects unchanged and passing; typecheck exit 0; 36/0 over the five focused files.
+
 ### Validation
+
+`cd server && bun test scripts/e2e-runner-job-questions.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-package-answers.test.ts scripts/e2e-runner-package.test.ts scripts/e2e-runner-failures.test.ts && bun run typecheck` -> exit 0, 36 pass 0 fail, tsc --noEmit exit 0 (verifier, .harness/evidence/M63zzo-T1-verifier.log). Note: server/scripts/e2e-runner-package.test.ts is untracked in the tree (pre-existing, not this milestone's) and is run from disk.
 
 ### Review
 
@@ -3148,6 +3156,8 @@ C16
 - Planned 2026-11-08 from fix loop round 4 (FR137 step 4, job-model trial), run 2026-11-08T07-38-26-452Z-z6mkfx, diagnosis fix_kind "code"; agreement FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 3 criteria; signals none; one outcome.
 - Not in this milestone (owner decision): a feature job skipping its own question step because the feature's question rounds already gathered the answers; it would change owner-visible behaviour and an existing test that expects a remade feature job to ask.
 - M63zzn (TODO) is not built first; it is a reporting fix and does not block the loop.
+- milestones.md is still about 3570 lines after archiving M63zzk; one settled milestone per phase is archived (precedent), the backlog remains.
+- server/scripts/e2e-runner-package.test.ts is untracked (named in AC3, pre-existing, owner's tree); committing it is not this milestone's call.
 - Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
