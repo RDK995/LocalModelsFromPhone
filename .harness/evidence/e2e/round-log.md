@@ -453,3 +453,27 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-08T19:58:40.435Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The front end screen test stopped straight away because the test server still had the project from an earlier run under the same name, so it would not make a new one. Nothing was built and the model was never asked anything. The loop only clears old test projects after a fix, not before every run, so the fix is to have it clear them every time.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: Before each test run, the loop will now check whether the test server still holds a project left over from an earlier run with the same name, and move it out of the way first. That should stop runs failing in their first second before any work starts. If a leftover ever still gets through, the report will say so plainly instead of looking like an app failure.
+- Step: build attempt 1: finished
+- Loop ended (last entry only): milestone M63zzw is blocked, 2026-11-08T20:18:29.805Z
+
+## Run 21
+- Round: 1
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-08T22-23-29-893Z-eejxrr
+- Run folder: .harness/evidence/e2e/2026-11-08T22-23-29-893Z-eejxrr/
+- Code commit: 06c062d4fcd53ee0fed4ab926d56f685e20e0e5f
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature cd03ef65-acec-40f9-a17c-3c44726eb35b): job 20ac251e-afcb-4ca0-8241-56c497fcd650 is waiting for task_question, which the runner does not answer
+- Diagnosis: .harness/evidence/e2e/2026-11-08T22-23-29-893Z-eejxrr/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzy
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The test stopped while adding the styling for the new screen. The plan left one step without a test command, and the app treated that blank as a test that fails every time, so a correct style sheet could never pass. The fix makes a blank test command run the project's normal tests instead. It is being built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-08T22:43:58.966Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The test run stopped while setting up the styling for the new screen, on the step that creates the style sheet. The style sheet itself ended up correct, but the plan left that step's test command blank, and the app counts a blank test command as a failure every time. After several retries it gave up and waited for a reply that never came. The fix is to have the app use the project's normal test command whenever a step leaves it blank.

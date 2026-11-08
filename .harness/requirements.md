@@ -2570,6 +2570,25 @@ FR134–FR138.)
   (3) Unchanged: `restart` and when the driver core calls it (the restart after a built fix still moves aside), the server's
   `createProject` (refusing a taken name is right), `test-server.ts`, the runner's other failures, the app and every prompt.
   Existing tests' assertions are unchanged; any existing expect line changing is a stop for the owner.
+- [FR169] **A task the plan leaves with no unit test command runs the project's own unit tests instead of failing every try** (added
+  2026-11-08, fix loop round 2 (FR137 step 4) during the job-model trial: run 2026-11-08T22-23-29-893Z-eejxrr, diagnosis
+  `.harness/evidence/e2e/2026-11-08T22-23-29-893Z-eejxrr/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: the plan for the second job gave its third task (making the style sheet) a blank unit test command. The
+  plan check let that through, because the task only touched a style file. The task's checks then turned the blank command into
+  a check that fails every time ("The unit command is empty.", exit 127). The model's style sheet was correct after its own lint
+  fix, but no edit it could make would ever pass that check, so the job retried ten times, split, and stopped on a stalled-task
+  question. From now on a blank unit test command in a task means "run the project's own unit tests", the same as the other
+  tasks in that job ran.
+  (1) `planChecks` in `server/src/jobs/taskChecks.ts`: when the task's `unit_test_command` is empty or only spaces, the `unit`
+  check's argv is the project's own unit command (`unitTestArgv(commands.unit, commands)`, so a Python project's bare tool still
+  gets `uv run`); otherwise it is today's `unitTestArgv(task.unit_test_command, commands)`. Every caller of `planChecks`
+  (`runTaskChecks`' callers and the worker's run-a-check action in `workerActions.ts`) gets this with no change of its own.
+  (2) Unchanged: `unitTestArgv` itself (an empty command still gives `[]`, as `taskChecks.test.ts:139` expects), plan
+  validation in `taskPlan.ts` and the plan it returns (the diagnosis's backstop of filling the blank in at plan acceptance is
+  not taken, because `taskPlan.test.ts:75` expects a blank command's plan to be returned exactly as given), the red and
+  fail-first stages, the final checks, the allow-list, `runTaskChecks`' handling of an empty argv, and every prompt.
+  Existing tests' assertions are unchanged; any existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -3910,6 +3929,13 @@ All proven against the live Mac Studio and Ollama, not mocks.
     runner is not started; runner tests with a stub server show (d) a 409 `name_taken` on `POST /v1/projects` gives a FAIL whose
     reason and report.md say the project was left over from an earlier run, while a 401 there keeps today's wording; (e) existing
     tests' assertions are unchanged; server typecheck and the focused tests pass with counts recorded.
+168. **AC168** — Blank unit test command runs the project's unit tests (FR169): tests show (a) `planChecks` for a config-only
+    task (`files: ["src/index.css"]`) with `unit_test_command` `""` or only spaces gives a `unit` check whose argv is the project's
+    unit command (`["bun", "test"]` for a TypeScript project; `uv run` in front of a bare Python tool when the project uses
+    `uv run`), never an empty argv; (b) a plan with that task is accepted by plan validation, and `runTaskChecks` over it with a
+    passing stub runs the project's unit command and does not record "The unit command is empty."; (c) a non-blank
+    `unit_test_command` gives today's argv; (d) existing tests' assertions are unchanged; server typecheck and the focused tests
+    pass with counts recorded.
 
 ## Constraints
 
@@ -5502,6 +5528,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   run-step test that expects exactly the calls status then start, and the fix loop may not change an existing test's
   assertions; the restart after a built fix is kept as it is. Parts 2 (runner wording for 409 `name_taken`) and 3 (tests) are
   taken as written. Planned as M63zzw, before M64.
+
+- **2026-11-08 — A blank unit test command runs the project's own unit tests (FR169, AC168).** Fix loop round 2 (FR137 step
+  4), during the job-model trial: run 2026-11-08T22-23-29-893Z-eejxrr, diagnosis
+  `.harness/evidence/e2e/2026-11-08T22-23-29-893Z-eejxrr/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude while writing (not shown to
+  the owner): of the diagnosis's three parts, 1 (the task's checks use the project's unit command for a blank one; the first of
+  its two options) and 3 (tests) are taken; part 2 (filling the blank in when the plan is accepted) is left out because
+  `taskPlan.test.ts:75` expects a blank command's plan to come back unchanged, and the fix loop may not change an existing
+  test's assertions. Planned as M63zzy, before M64.
 
 ## Open Questions
 
