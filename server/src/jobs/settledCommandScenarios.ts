@@ -41,3 +41,21 @@ export function commandSettledCandidates(scenarios: readonly ProposedScenario[])
   }
   return out;
 }
+
+/**
+ * M63zzk (FR157 part 2): the quoted project file paths named by a scenario's Given steps, for example "src/main.tsx" or "package.json".
+ * A quoted word (no spaces) holding a "/" or a file extension; for a library-phrase step its arguments count as the quoted parts.
+ * A scenario whose Given names a file the untouched worktree lacks cannot be settled by running the command there.
+ */
+export function givenFilePaths(scenario: Pick<ProposedScenario, "given">): string[] {
+  const out: string[] = [];
+  const consider = (word: string) => {
+    if (/\s/.test(word) || word === "" || word.includes("://")) return;
+    if (word.includes("/") || /\.[A-Za-z][A-Za-z0-9]*$/.test(word)) if (!out.includes(word)) out.push(word);
+  };
+  for (const step of scenario.given) {
+    for (const m of stepText(step).matchAll(/"([^"]*)"|'([^']*)'|“([^”]*)”/g)) consider(m[1] ?? m[2] ?? m[3] ?? "");
+    if (!("new_step" in step)) for (const arg of step.args) consider(String(arg));
+  }
+  return out;
+}

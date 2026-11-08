@@ -36,7 +36,7 @@ import { discardTidyUp, refactorMessage } from "./taskRefactor";
 import { changedPaths, commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
 import { failingScenarios } from "./failingScenarios";
 import { CHECK_TIMEOUT_MS, run as runCommandOnce, runFinalChecks, runTaskChecks, type CheckName } from "./taskChecks";
-import { commandSettledCandidates, type SettledCommandName } from "./settledCommandScenarios";
+import { commandSettledCandidates, givenFilePaths, type SettledCommandName } from "./settledCommandScenarios";
 import { allowedUnitTestCommands } from "./allowList";
 import {
   NEW_TEST_SAME_TASK_RULE, PLAN_SCHEMA, RED_GREEN_CONFIG_ONLY_RULE, RED_GREEN_PLAN_SCHEMA, RED_GREEN_TEST_COMMAND_RULE,
@@ -2210,7 +2210,12 @@ export class JobService {
   private async settleScenariosByCommand(job: Job, worktree: string, language: string): Promise<boolean> {
     const approved = job.approved_scenarios;
     if (!approved) return false;
-    const candidates = commandSettledCandidates(approved.proposal.scenarios);
+    // M63zzk (FR157 part 2): a scenario whose Given names a quoted project file missing from the untouched worktree keeps its label.
+    const byName = new Map(approved.proposal.scenarios.map((s) => [s.name, s]));
+    const candidates = commandSettledCandidates(approved.proposal.scenarios).filter((c) => {
+      const scenario = byName.get(c.name);
+      return !scenario || givenFilePaths(scenario).every((p) => existsSync(join(worktree, p)));
+    });
     if (candidates.length === 0) return false;
     const project = this.resolveProject(job.project);
     const commands = project?.commands ?? (language === "python" ? PYTHON_COMMANDS : TYPESCRIPT_COMMANDS);

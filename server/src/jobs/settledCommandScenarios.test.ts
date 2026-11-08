@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { commandSettledCandidates } from "./settledCommandScenarios";
+import { commandSettledCandidates, givenFilePaths } from "./settledCommandScenarios";
 import type { ProposedScenario } from "./scenarios";
 
 const sc = (name: string, when: string, then: string, label: "new" | "keeps_working" = "new"): ProposedScenario => ({
@@ -34,5 +34,21 @@ describe("M63zzj commandSettledCandidates", () => {
         sc("other", "the typecheck command runs", "the page looks right"),
       ])
     ).toEqual([]);
+  });
+});
+
+describe("M63zzk givenFilePaths", () => {
+  const sc = (...given: any[]) => ({ given }) as any;
+  it("finds several quoted paths in one new step", () => {
+    expect(givenFilePaths(sc({ new_step: 'the project contains "src/main.tsx" and "src/App.tsx"' }))).toEqual(["src/main.tsx", "src/App.tsx"]);
+  });
+  it("finds a bare file name with an extension and single-quoted paths", () => {
+    expect(givenFilePaths(sc({ new_step: "a file 'package.json' and \"README.md\"" }))).toEqual(["package.json", "README.md"]);
+  });
+  it("uses the arguments of a library-phrase step", () => {
+    expect(givenFilePaths(sc({ phrase: "the file {string} exists", args: ["src/a.ts"] }))).toEqual(["src/a.ts"]);
+  });
+  it("ignores steps naming no file, plain quoted words and quoted sentences", () => {
+    expect(givenFilePaths(sc({ new_step: 'the project is set up with "hello" and "a b/c.d"' }))).toEqual([]);
   });
 });
