@@ -15,6 +15,7 @@ import { FeatureLiveWords, LiveWords, type FeatureLiveWordsView, type LiveWordsV
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
 import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
 import { DEFAULT_WORKTREES_DIR, JobStore, type FeatureJobRequestRecord, type Job, type JobAnswer, type JobProposal, type LibraryStepRequest, type MislabelSendBack, type MislabelSign, type PackageRequest, type TaskQuestion } from "./jobStore";
+import { setTsconfigForReact } from "./reactTsconfig";
 import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, runInstall, validatePackageRequest, type InstallRunner, type PackageRequestInput } from "./packageInstall";
 import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
 import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS, TYPESCRIPT_FILE_COMMANDS, PYTHON_FILE_COMMANDS } from "./createProject";
@@ -3176,6 +3177,19 @@ export class JobService {
               feedback = installed.text;
               if (installed.ok) manifestFiles.push(...MANIFEST_FILES[answered.registry]);
               else isError = true;
+              if (installed.ok && answered.registry === "npm" && answered.package === "react-dom" && language === "typescript") {
+                // FR162 (2): react-dom means React code, so the server sets tsconfig.json up for it and lets the task commit it.
+                const tsconfig = setTsconfigForReact(worktree);
+                if (tsconfig.kind === "set") {
+                  manifestFiles.push("tsconfig.json");
+                  job.events.push({ at: now(), kind: "tsconfig_set_for_react", detail: `task ${index + 1}: set ${tsconfig.set.join(", ")} in tsconfig.json for react-dom` });
+                  feedback += `\nThe server set ${tsconfig.set.join(", ")} in tsconfig.json for React.`;
+                  this.save(job);
+                } else if (tsconfig.kind === "not_set") {
+                  job.events.push({ at: now(), kind: "tsconfig_not_set", detail: `task ${index + 1}: tsconfig.json was not set for react-dom: ${tsconfig.reason}` });
+                  this.save(job);
+                }
+              }
             } else {
               feedback = `The owner refused ${answered.registry} package ${spec}. Continue the task without it.`;
             }

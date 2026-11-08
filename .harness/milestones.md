@@ -3103,7 +3103,7 @@ C16
 
 ## M63zzp — A split task starts from the last commit so its first piece is not blamed for the failed try's leftovers, and allowing react-dom in a TypeScript project also sets the project's config for React so its type check can pass
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3130,8 +3130,16 @@ ad3ed5afbae5e8b9a3e1fcbdc1ff3794324135ad on m63zzp-split-reset-react-tsconfig
 ### Evidence
 
 - T1 (split reset) + T1b (protected-test prune after reset): Mid attempt 3 FAIL (red assertion could not fail; no tracked leftover) -> Top attempt 4 PASS (test strengthened, exposed guard defect) -> follow-on T1b Mid PASS. Verifier: `bun test src/http/jobsSplitReset.test.ts src/http/jobsSplitNewTest.test.ts src/http/jobsSplitReplay04.test.ts src/http/jobsLadder.test.ts && bun run typecheck` exit 0, 17 pass / 0 fail; red on HEAD jobs.ts 2 fail, reset-only 1 fail (guard). Log `.harness/evidence/M63zzp-T1-verifier.log`. (AC1)
+- T2 (react-dom sets tsconfig.json for React): Mid attempt 3 PASS. New server/src/jobs/reactTsconfig.ts (+ .test.ts), hook in jobs.ts add_package branch, server/src/http/jobsReactTsconfig.test.ts. Verifier: `bun test src/jobs/reactTsconfig.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsPackages.test.ts src/jobs/packageInstall.test.ts && bun run typecheck` exit 0, 35 pass / 0 fail; red with HEAD jobs.ts: set and unparsable cases fail. Log `.harness/evidence/M63zzp-T2-verifier.log`. (AC2)
+- No existing test file changed from Baseline (`git diff ad3ed5af -- '*.test.ts'` shows only the three new test files), per both verifiers. (AC3)
 
 ### Validation
+
+`cd server && bun test src/http/jobsSplitReset.test.ts src/http/jobsSplitNewTest.test.ts src/http/jobsSplitReplay04.test.ts src/http/jobsLadder.test.ts && bun run typecheck` -> exit 0, 17 pass 0 fail, tsc exit 0 (.harness/evidence/M63zzp-T1-verifier.log).
+
+`cd server && bun test src/jobs/reactTsconfig.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsPackages.test.ts src/jobs/packageInstall.test.ts && bun run typecheck` -> exit 0, 35 pass 0 fail, tsc exit 0 (.harness/evidence/M63zzp-T2-verifier.log).
+
+The reviewer runs both groups once in the foreground (focused tests only, owner 2026-10-18; no full suite).
 
 ### Review
 
@@ -3144,6 +3152,9 @@ ad3ed5afbae5e8b9a3e1fcbdc1ff3794324135ad on m63zzp-split-reset-react-tsconfig
 - Planned 2026-11-08 from fix loop round 5 (FR137 step 4, job-model trial), run 2026-11-08T08-00-05-876Z-w2iwb1, diagnosis fix_kind "code"; agreement FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 3 criteria; signals none; one outcome.
 - Not in this milestone (owner decision, each changes an existing test's assertions): diagnosis part 2 (a read with no line range read as the whole file) and part 4 (the test runner answering a task question).
 - Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.
+- milestones.md is ~3560 lines, far past the 400-line archive threshold; this phase archived only M63zzl. A dedicated archiving pass over older settled milestones is due.
+- T2: an already-set tsconfig.json and a missing one are covered by unit tests (src/jobs/reactTsconfig.test.ts) only, as the packet allowed; job-level HTTP cases cover set, another package, and unparsable.
+
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
