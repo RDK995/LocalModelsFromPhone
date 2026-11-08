@@ -230,3 +230,27 @@ export function validatePlan(
   if (reasons.length > 0) return { ok: false, reasons };
   return { ok: true, plan: { tasks: tasks as PlannedTask[] } };
 }
+
+/**
+ * FR170: a scenario named by task i and by a later task j that shares no file with i is removed from i, so an earlier
+ * task is never gated on files it may not touch. The last task naming the scenario always keeps it. Never mutates the input.
+ * `moved` has one entry per removal; `from` and `to` are 1-based task numbers (`to` is the last task naming the scenario).
+ */
+export function gateSharedScenariosLate(tasks: PlannedTask[]): {
+  tasks: PlannedTask[];
+  moved: { scenario: string; from: number; to: number }[];
+} {
+  const moved: { scenario: string; from: number; to: number }[] = [];
+  const out = tasks.map((t, i) => {
+    const scenarios = t.scenarios.filter((s) => {
+      const later = tasks.map((_, j) => j).filter((j) => j > i && tasks[j].scenarios.includes(s));
+      if (later.length === 0) return true;
+      const sharesNoFile = later.some((j) => !tasks[j].files.some((f) => t.files.some((g) => stripDotSlash(g) === stripDotSlash(f))));
+      if (!sharesNoFile) return true;
+      moved.push({ scenario: s, from: i + 1, to: later[later.length - 1] + 1 });
+      return false;
+    });
+    return { ...t, scenarios };
+  });
+  return { tasks: out, moved };
+}

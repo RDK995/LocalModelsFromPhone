@@ -1,0 +1,13 @@
+# M63zzz-T1 worker log
+# commit: 8065aa19c55a2b723f22525301dd0490615770a4
+## bun test (taskPlanSharedScenario, taskPlan, taskChecks)
+bun test v1.4.0 (1381054db)
+
+ 71 pass
+ 0 fail
+ 199 expect() calls
+Ran 71 tests across 3 files. [1481.00ms]
+TEST_EXIT=0
+## bun run typecheck
+$ tsc --noEmit
+TYPECHECK_EXIT=0

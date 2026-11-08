@@ -1,0 +1,13 @@
+=== VERIFIER LOG M63zzz-T1 ===
+commit: 8065aa19c55a2b723f22525301dd0490615770a4 (8065aa19 M63zzz planned: a scenario shared by two tasks with no file in common runs only on the later one (FR170/AC169, fix loop round 3))
+date: 2026-11-08T23:20:10Z
+command: cd server && bun test src/jobs/taskPlanSharedScenario.test.ts src/jobs/taskPlan.test.ts src/jobs/taskChecks.test.ts && bun run typecheck
+---
+bun test v1.4.0 (1381054db)
+
+ 71 pass
+ 0 fail
+ 199 expect() calls
+Ran 71 tests across 3 files. [1381.00ms]
+$ tsc --noEmit
+--- EXIT STATUS: 0 ---

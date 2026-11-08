@@ -3348,7 +3348,7 @@ C16
 
 ## M63zzz — A scenario the plan puts on two tasks with no file in common runs only on the later one, so an earlier task is no longer gated on files it may not touch
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3370,6 +3370,8 @@ C16
 - [ ] **M63zzz-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (the new tests, src/jobs/taskPlan.test.ts, src/jobs/taskChecks.test.ts, src/http/jobsStop.test.ts, src/http/jobsRestart.test.ts, src/http/jobsPlanThirdAttempt.test.ts in one foreground group; scripts/m51-live-jobs.test.ts in its own foreground call) pass with counts recorded (AC169 (d), FR170 (3)).
 
 ### Baseline
+
+8065aa19c55a2b723f22525301dd0490615770a4 on m63zzz-shared-scenario-later-task
 
 ### Evidence
 

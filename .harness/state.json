@@ -55183,10 +55183,10 @@
         "FR170"
       ],
       "traces": "FR170, AC169, FR137, FR141, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "8065aa19c55a2b723f22525301dd0490615770a4 on m63zzz-shared-scenario-later-task",
       "as_built": null,
       "criteria": [
         {
