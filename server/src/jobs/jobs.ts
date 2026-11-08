@@ -43,6 +43,7 @@ import { allowedUnitTestCommands } from "./allowList";
 import {
   NEW_TEST_SAME_TASK_RULE, PLAN_SCHEMA, RED_GREEN_CONFIG_ONLY_RULE, RED_GREEN_PLAN_SCHEMA, RED_GREEN_TEST_COMMAND_RULE,
   RED_GREEN_TEST_FILE_RULE, RED_GREEN_TEST_NOT_COUNTED_RULE, UNIT_TEST_FILE_RULE, validatePlan, type PlannedTask,
+  gateSharedScenariosLate,
 } from "./taskPlan";
 import { failureOutputForModel } from "./trimOutput";
 import { WORKER_ACTION_SCHEMA, applyEdit, editFormNote, parseWorkerAction } from "./workerTurn";
@@ -62,6 +63,9 @@ import { MAX_SEND_BACKS, SETUP_LIMIT_REASON_PREFIX, jobActionRefusal, sendBackLi
 export const MAX_QUESTION_ATTEMPTS = 3;
 export const MAX_PROPOSAL_ATTEMPTS = 3;
 const ordinal = (n: number): string => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th"}`;
+/** FR170: the plan_normalised event's detail, one clause per scenario moved to the later task. */
+const movedDetail = (moved: readonly { scenario: string; from: number; to: number }[]): string =>
+  moved.map((m) => `Scenario "${m.scenario}" moved from task ${m.from} to task ${m.to}`).join("; ");
 const sameJson = (text: string, value: unknown): boolean => {
   try {
     return JSON.stringify(JSON.parse(text)) === JSON.stringify(value);
@@ -2786,8 +2790,10 @@ export class JobService {
       });
       job.updated_at = at;
       if (accepted) {
-        job.plan = { at, tasks: accepted.tasks };
+        const gated = gateSharedScenariosLate(accepted.tasks);
+        job.plan = { at, tasks: gated.tasks };
         job.events.push({ at, kind: "plan_accepted", detail: `${accepted.tasks.length} task(s)` });
+        if (gated.moved.length > 0) job.events.push({ at, kind: "plan_normalised", detail: movedDetail(gated.moved) });
         this.save(job);
         return job.plan;
       }
@@ -3125,6 +3131,11 @@ export class JobService {
       }
       job.model_calls.push({ at: now(), step: "split", model: this.jobModelName, duration_ms: Date.now() - startedAt, outcome, ...requestRecord(sink), ...replyRecord(sink.content, sink.thinkingChars), ...(detail === undefined ? {} : { detail }) });
       job.updated_at = now();
+      if (into) {
+        const gated = gateSharedScenariosLate(into);
+        into = gated.tasks;
+        if (gated.moved.length > 0) job.events.push({ at: now(), kind: "plan_normalised", detail: movedDetail(gated.moved) });
+      }
       this.save(job);
       if (into) return into;
     }
