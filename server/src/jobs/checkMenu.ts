@@ -11,7 +11,7 @@ import { join } from "path";
 import { NPM_NAME } from "./packageInstall";
 import { checkProposal, MAX_SCENARIOS, patternRegex, placeholderCount, type Proposal, type Step } from "./scenarios";
 
-export type MenuBlank = "path" | "package" | "script" | "text" | "command" | "tag" | "attribute" | "keypath" | "function";
+export type MenuBlank = "path" | "package" | "script" | "text" | "command" | "tag" | "attribute" | "keypath" | "function" | "selector";
 export type MenuEntry = {
   keyword: "Given" | "When" | "Then";
   /** The exact Cucumber expression. */
@@ -310,6 +310,10 @@ export function checkBlank(type: MenuBlank, value: string, commands: MenuCommand
       return FUNCTION_NAME.test(value)
         ? undefined
         : "is not a function name; use a JavaScript name of letters, digits, \"_\" or \"$\", not starting with a digit (at most 64), such as \"greet\"";
+    case "selector":
+      return value.trim() !== "" && value.length <= 200 && !/[\n\r]/.test(value)
+        ? undefined
+        : "is not a CSS selector; use one line of at most 200 characters, such as \"input[type=text]\"";
   }
 }
 

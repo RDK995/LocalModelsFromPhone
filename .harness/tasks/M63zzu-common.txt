@@ -1,0 +1,9 @@
+Run rules (no exception):
+- Never push. Never commit, merge, or switch branches; the orchestrator commits. Work only on the current branch m63zzu-browser-checks.
+- Never restart the owner's real server com.harness.server (no launchctl); 127.0.0.1:7789 GET requests only. The test server on 127.0.0.1:7799 is not the owner's.
+- Never run git stash. Never discard uncommitted work (no git reset --hard, git checkout -- <path>, git restore, git clean). Others' uncommitted changes in the tree (.harness/evidence/e2e/*, reports/, research_notes/, server/scripts/e2e-runner-package.test.ts) are left alone.
+- No shell polling: no while/until loops, no sleep-and-check. Run long commands once in the foreground with a timeout.
+- Tokens are never copied into any file, commit, log or message.
+- Tests: only the focused tests named here plus `cd server && bun run typecheck`. Never the whole suite. Never background a command.
+- Keep existing tests' assertions unchanged: do not change or remove any existing expect line in any existing test file. (Only owner exception: the menu-prefix test in server/src/jobs/checkMenu.test.ts may be extended so earlier entries stay present, unchanged, in order with new ones appended — it is already a prefix check and should need no change.) If a fix seems to need an existing assertion changed, stop and return BLOCKED.
+- Downloads from the normal npm registry are allowed if needed.
