@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The test build stopped on its second small step and asked for help, which the test runner cannot give. That step only had to make the web page's starting file, and it did, but it was also being marked against a check that needs files a later step is meant to create. The plan put the same check on two steps, and the app allowed it, so the earlier step could never pass. The fix is to only apply a shared check at the last step that lists it."
+}
