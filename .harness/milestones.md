@@ -3160,6 +3160,47 @@ C16
 - Planned 2026-11-08 with M63zzm from the same owner direction. 2 criteria; signals none; one outcome; kept separate (seam check).
 - Next after DONE: the fix-loop driver restarts with --round 0 --feature e2e-front-end-screen, 5 tries; not by this milestone.
 
+## M63zzo — The test runner answers a job's own clarifying questions with the option the job marked as suggested, instead of failing the run, and lists the answers it picked in the report
+
+Status: TODO
+
+### Outcome
+
+FR161 (AC159). Fix loop round 4's fix (FR137 step 4), during the job-model trial. Run 2026-11-08T07-38-26-452Z-z6mkfx, diagnosis `.harness/evidence/e2e/2026-11-08T07-38-26-452Z-z6mkfx/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Test-runner code only. Cause: job 1 (990063cb, "Build the App component and CSS") asked three clarifying questions on qwen3.6:35b-a3b (package manager, Vite config format, React render call; each with a suggested option) and went to waiting_for_you / waiting_for "answers"; tendJob in server/scripts/e2e-runner.ts (~line 369-392) handles only "package" and "approval" and failed the run with "is waiting for answers, which the runner does not answer". The server behaved as built. Fix: tendJob handles waiting_for "answers": once per job round (a set keyed by job id and question count, beside answeredPackages ~line 290), POST /v1/jobs/<id>/answers with { answers: [{ question: n, option: k }] } for every question, k = first option with suggested: true, else 0; a runner log line per answer (say) and a "Job questions" section in report.md (~line 460, beside "Package requests"), "- none" when empty. Unchanged: other waiting_for values (library_step and task_question still fail with today's reason), chooseAnswers and the feature question rounds, the server, the app and every prompt. Signals: none (1 production file, server/scripts/e2e-runner.ts; 1-2 worker tasks; one outcome). Recon (planning): e2e-runner-package-answers.test.ts and e2e-runner-package.test.ts expect library_step and task_question to fail with "... which the runner does not answer" (kept); no test expects "answers" to fail; no existing test matches report.md section lists exactly; so no existing expect line should change; if building finds one, that is a FR137 stop. No existing expect line may change. New test beside e2e-runner-package-answers.test.ts (e.g. server/scripts/e2e-runner-job-questions.test.ts). Built red, green, refactor. Focused tests (the new test plus e2e-runner.test.ts, e2e-runner-package-answers.test.ts, e2e-runner-package.test.ts, e2e-runner-failures.test.ts in one foreground group) and server typecheck only (owner 2026-10-18); no full suite. The owner's real server (127.0.0.1:7789) is not touched, and the fix-loop driver is not started. No live run in this milestone: the loop's next run of e2e-front-end-screen is the proof.
+
+Owns: FR161. Traces to: FR161, AC159, FR144, FR137, FR150.
+
+### Architecture
+
+C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzo-AC1**: With a stub server, a job waiting for answers with two questions, the first having its suggested option second and the second having no suggested option, gets exactly one POST /v1/jobs/<id>/answers with { answers: [{ question: 0, option: 1 }, { question: 1, option: 0 }] }; a second read of the same waiting round posts nothing more; the run goes on to the job's approval and sign-off and passes (AC159 (a), (b), FR161 (1)).
+- [ ] **M63zzo-AC2**: In that run the runner log has a line per answered question naming the job, the question and the option picked, and report.md has a "Job questions" section listing them; a run with no job questions has "- none" there (AC159 (c), FR161 (2)).
+- [ ] **M63zzo-AC3**: git diff of existing test files from Baseline shows no changed or removed expect line (library_step and task_question still fail with "... which the runner does not answer"); server typecheck (`cd server && bun run typecheck`) and the focused tests (the new test, e2e-runner.test.ts, e2e-runner-package-answers.test.ts, e2e-runner-package.test.ts, e2e-runner-failures.test.ts, in one foreground group) pass with counts recorded (AC159 (d), FR161 (3)).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-08 from fix loop round 4 (FR137 step 4, job-model trial), run 2026-11-08T07-38-26-452Z-z6mkfx, diagnosis fix_kind "code"; agreement FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 3 criteria; signals none; one outcome.
+- Not in this milestone (owner decision): a feature job skipping its own question step because the feature's question rounds already gathered the answers; it would change owner-visible behaviour and an existing test that expects a remade feature job to ask.
+- M63zzn (TODO) is not built first; it is a reporting fix and does not block the loop.
+- Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED

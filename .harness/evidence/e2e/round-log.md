@@ -340,3 +340,47 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-08T05:12:17.695Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The first job of the front-end screen test got stuck while writing its own tests, and the feature paused after about half an hour. In the first round, the model kept writing a text-matching pattern that silently loses a character, so it could never match, and it repeated the same mistake four times even after being told exactly what was wrong. In the second round, each retry fixed one problem but rewrote a file that was already fine and broke it. The plan is to have the server fix that pattern mistake and one more common slip by itself, and to keep files that already passed instead of letti...
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: The app will now fix by itself a pattern-writing slip that silently drops a character, so the model's text checks can actually match. It will also treat any folder setting the tests forget to fill in as the project folder, instead of failing on it. And when a retry rewrites a file that had already passed, the app will keep the good version. This should stop the first job of the front end screen test from using up all its tries on these small slips.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 16
+- Round: 5
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-08T05-45-48-220Z-rnnozp
+- Run folder: .harness/evidence/e2e/2026-11-08T05-45-48-220Z-rnnozp/
+- Code commit: 370fb1ddc7bebcc7b7cf96432ad4b0dea3ff2dd0
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature 9e5f2feb-f20e-42a1-86cd-b3815499c3ce): job 5e1093c4-f081-4727-b87c-832e859111ae became stuck: The model gave no usable scenario proposal in 3 attempts.; the feature became paused: Job 1 (Add React dependencies) is stuck: The model gave no usable scenario proposal in 3 attempts.
+- Diagnosis: .harness/evidence/e2e/2026-11-08T05-45-48-220Z-rnnozp/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: -
+- Date: 2026-11-08T06:16:32.067Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The first job of the new screen feature, adding the React libraries, got stuck while picking its checks and never started coding. Its fixed checks set up their own scratch folder and installed the libraries there, so they passed before any work was done and could never prove the job. The server kept those checks locked with no way to replace them, and it quietly threw away the model's better check because it shared a name with a locked one. The fix is to let the server reopen a locked check that already passes, and to stop silently dropping a check because of its name.
+- Loop ended (last entry only): round limit 5 reached, 2026-11-08T06:18:22.099Z
+
+## Run 17
+- Round: 3
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-08T07-38-26-452Z-z6mkfx
+- Run folder: .harness/evidence/e2e/2026-11-08T07-38-26-452Z-z6mkfx/
+- Code commit: 4be1504b1f1adcd332106ac08204775efcd56c7f
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature 901bd2be-5c61-4954-b69c-32bcad1feef7): job 990063cb-1c95-488b-be28-d48683b6614f is waiting for answers, which the runner does not answer
+- Diagnosis: .harness/evidence/e2e/2026-11-08T07-38-26-452Z-z6mkfx/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzo
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The test stopped at the first job because that job asked three small questions of its own, and the test robot had no way to answer them. The fix teaches the test robot to pick the answer the job itself suggested, the way you most likely would, and to list the answers it picked in the run report. It is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-08T07:50:08.055Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The test stopped at the first job, before any code was written, because that job asked three small questions of its own and the test robot has no way to answer job questions. The new trial model asked them even though the feature had already settled the important choices, and each question had an obvious suggested answer. The fix is to teach the test robot to pick the suggested answer for job questions, the way you would, and note it in the report.

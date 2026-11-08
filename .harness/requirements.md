@@ -2318,6 +2318,23 @@ FR134–FR138.)
   long each stage took"). The "Most common stop stage" summary line counts the same value.
   (2) Unchanged: every other column, the summary's other lines, the table layout, the command line, and the driver's refresh.
   Existing tests' assertions are unchanged; any existing expect line changing is a stop for the owner.
+- [FR161] **The test runner answers a job's own questions with the suggested option** (added 2026-11-08, fix loop round 4
+  (FR137 step 4) during the job-model trial: run 2026-11-08T07-38-26-452Z-z6mkfx, diagnosis
+  `.harness/evidence/e2e/2026-11-08T07-38-26-452Z-z6mkfx/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: when a job in a test run stops to ask the owner a few questions, the test runner picks the answer the job
+  itself suggested, the way the owner most likely would, instead of failing the run; it says which answers it picked.
+  (1) `tendJob` in `server/scripts/e2e-runner.ts` handles a job in `waiting_for_you` with `waiting_for` "answers": it posts
+  `POST /v1/jobs/<id>/answers` once with `{ answers: [{ question: n, option: k }] }` for every question shown, where `k` is
+  the first option marked `suggested: true`, or option 0 when none is. A set of answered rounds keyed by job id and question
+  count makes sure a stale read never answers the same round twice.
+  (2) Each answer is written to the runner log, and report.md gets a "Job questions" section listing per job each question and
+  the option picked (or "- none"), the same way FR144's "Package requests" section is written.
+  (3) Unchanged: every other `waiting_for` value (approval, package, and the ones the runner does not answer, such as
+  library_step and task_question, which still fail the run with today's reason), the feature's question rounds
+  (`chooseAnswers`), the server and the app (a feature job may still ask its own questions; skipping that step is a separate
+  owner decision, not part of this item), and every prompt. Existing tests' assertions are unchanged; any existing expect
+  line changing is a stop for the owner.
 
 ## Acceptance Criteria
 
@@ -3587,6 +3604,12 @@ All proven against the live Mac Studio and Ollama, not mocks.
     not stop early", and today's last-finished stage for any other text or no line, also through the script's command line
     writing the table file; the "Most common stop stage" line counts the same value; (b) existing tests' assertions are
     unchanged; server typecheck and the focused run-table test pass with counts recorded.
+159. **AC159** — Job questions answered by the test runner (FR161): runner tests with a stub server show (a) a job waiting
+    for answers whose suggested option is not the first gets exactly one answers post choosing that option for each question
+    (option 0 where none is suggested), and the run goes on to the job's approval; (b) a repeated read of the same waiting
+    round posts nothing more; (c) the runner log and report.md's "Job questions" section name each question and the option
+    picked; (d) existing tests' assertions are unchanged (library_step and task_question still fail with today's reason);
+    server typecheck and the focused runner tests pass with counts recorded. The loop's next run is the live proof.
 
 ## Constraints
 
@@ -5124,6 +5147,13 @@ All proven against the live Mac Studio and Ollama, not mocks.
   send-back); Python setup checks are left for later; the run-table stage reads the runner's "Where it stopped" line and
   falls back to today's value. Planned as M63zzm (FR159) then M63zzn (FR160), before M64; the fix loop restarts afterwards
   (`--round 0 --feature e2e-front-end-screen`, 5 tries) and its next run is the proof.
+
+- **2026-11-08 — The test runner answers a job's own questions with its suggested option (FR161, AC159).** Fix loop
+  round 4 (FR137 step 4), during the job-model trial: run 2026-11-08T07-38-26-452Z-z6mkfx, diagnosis
+  `.harness/evidence/e2e/2026-11-08T07-38-26-452Z-z6mkfx/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt
+  change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude while writing (not shown to the owner): the first option marked suggested is
+  taken when several are; the diagnosis's optional app change (a feature job skipping its own question step) is not part of
+  this fix and needs the owner's word. Planned as M63zzo, before M64.
 
 ## Open Questions
 
