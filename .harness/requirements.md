@@ -2057,6 +2057,34 @@ FR134–FR138.)
   (6) Unchanged: the runner, the run folders, the round log and its format, every driver step and stop rule, the phone
   alerts. Existing tests' assertions are unchanged. The owner's real server (127.0.0.1:7789) is not touched.
 
+- [FR154] **The server corrects two mechanical import mistakes in TypeScript step files before the checks**
+  (added 2026-11-08, fix loop round 1 (FR137 step 4), after run 2026-11-08T00-02-22-848Z-yqctm8 on test feature
+  e2e-front-end-screen paused with job 67170a4c stuck: all four step-definition attempts were used up; attempt 1 lost to a
+  raw line break inside a regex, attempts 2 and 3 to typecheck errors from `import { assert } from "node:assert/strict"`
+  (TS2724, the module's assert is its default export) and a `Given(` call missing from the `@cucumber/cucumber` import
+  (TS2304), so the step-definition review's fair feedback on attempt 4 came with no attempt left; diagnosis at
+  `.harness/evidence/e2e/2026-11-08T00-02-22-848Z-yqctm8/diagnosis.md`, its proposed fix (fix_kind "code"). Agreement:
+  FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)").) In plain words: when the model's step file imports the assert helper the wrong way, or calls a
+  Given/When/Then/Before/After keyword it forgot to import, the server puts the import right itself before the checks run,
+  so those small mistakes no longer use up the attempts and the model keeps its tries for the reviewer's feedback.
+  (1) For TypeScript, before the step files are written and checked (in the step-definitions stage of
+  `server/src/jobs/jobs.ts`, beside M63zzf's skeleton repair after `validateStepFiles`), an import line
+  `import { assert[, <others>] } from "node:assert/strict"` (or from `"node:assert"`, either quote style, `assert` in any
+  position of the list) is rewritten to `import assert from "node:assert/strict";` and, when other names were listed, a
+  second line `import { <others> } from "node:assert/strict";`. An `import { assert as <alias> }` or a file that already
+  has a default assert import is left as written.
+  (2) For TypeScript, also before the checks: for each of Given, When, Then, Before, After called in the file (a call, not
+  a property such as `x.Given(`) and not imported, the name is added to the file's first
+  `import { ... } from "@cucumber/cucumber"` line; when the file has no such line, one is inserted at the top listing the
+  missing names. Names already listed, And/But handling (FR152 (1)) and namespace imports are unchanged.
+  (3) Every correction is recorded as a job event (as the removed-unused-import and outline-repair events are), naming the
+  file and the correction; a file that needs neither correction is left byte for byte as written; the model's reply as
+  stored and sent back is unchanged. The corrections apply whether or not the job has new steps.
+  (4) Unchanged: every check, the attempt count, the hints and when they fire, the step-definition review, Python, the reply
+  format and the runner. No automatic change is made for a raw line break inside a regex, nor for over-narrow regexes (the
+  review already catches those). Existing tests' assertions are unchanged; any existing expect line changing is a FR137
+  stop.
+
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -3252,6 +3280,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
     driver.log while the loop carries on, or, if that wiring would change an existing assertion, it is left out and recorded.
     routine.md names the table. Existing tests' assertions are unchanged. Server typecheck and the focused tests pass with
     counts recorded.
+
+152. **AC152** — Import mistakes corrected before the checks (FR154): tests show (a) this run's lines
+    `import { assert } from "node:assert/strict";` and `import { assert, fail } from "node:assert/strict";` become the
+    default import (plus `import { fail } from "node:assert/strict";` for the second), and an aliased or already-default
+    import is left alone; (b) a file importing `{ Before, Then, When }` from `@cucumber/cucumber` and calling `Given(` gains
+    `Given` in that line, a file with no such line gets one at the top, and a `x.Given(` property call adds nothing; (c) a
+    file needing no correction is left byte for byte; (d) through the job API with a scripted model, a reply with the wrong
+    assert import and a missing Given import is corrected before the checks, with one job event per correction and the
+    reply stored unchanged. Existing tests' assertions are unchanged. Server typecheck and the focused tests pass with counts
+    recorded. The loop's next run is the live proof.
 
 ## Constraints
 
@@ -4739,6 +4777,13 @@ All proven against the live Mac Studio and Ollama, not mocks.
   empty); tries are plain counts of step-definition model calls and check events per job; the driver refreshes it after
   run and diagnose steps and a table failure only logs. Planned as M63zzg, before M64, so it is in place before the loop
   is restarted.
+
+- **2026-11-08 — Import mistakes in step files corrected by the server (FR154, AC152).** Fix loop round 1 (FR137
+  step 4): run 2026-11-08T00-02-22-848Z-yqctm8, diagnosis
+  `.harness/evidence/e2e/2026-11-08T00-02-22-848Z-yqctm8/diagnosis.md`, its proposed fix (fix_kind "code"; parts 1-3). Agreement:
+  FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude while writing (not shown to the owner): Before and After are
+  included with Given/When/Then in the missing-keyword correction (the diagnosis lists them); an aliased assert import and
+  namespace imports are left alone; the corrections also run for jobs with no new steps. Planned as M63zzh, before M64.
 
 ## Open Questions
 
