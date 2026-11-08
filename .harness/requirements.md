@@ -2335,6 +2335,30 @@ FR134–FR138.)
   (`chooseAnswers`), the server and the app (a feature job may still ask its own questions; skipping that step is a separate
   owner decision, not part of this item), and every prompt. Existing tests' assertions are unchanged; any existing expect
   line changing is a stop for the owner.
+- [FR162] **A split task starts from the last commit, and allowing the React page packages also sets the TypeScript config for them** (added 2026-11-08, fix loop round 5
+  (FR137 step 4) during the job-model trial: run 2026-11-08T08-00-05-876Z-w2iwb1, diagnosis
+  `.harness/evidence/e2e/2026-11-08T08-00-05-876Z-w2iwb1/diagnosis.md`, its proposed fix parts 1 and 3 (fix_kind "code"; no
+  prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: when a coding step is split into smaller steps, the leftovers of the failed try are cleared first, so the
+  first smaller step is not blamed for files it never touched; and when a job's request for the React page package is allowed
+  in a TypeScript project, the server also switches on the project settings React pages need, so the type check can pass.
+  (1) In the task ladder in `server/src/jobs/jobs.ts`, right after a usable split (`splitTask` returns sub-tasks and the plan is
+  replaced, before `continue`), `resetJobWorktree(worktree)` runs, so every sub-task starts from the last commit; a skipped
+  split is unchanged.
+  (2) After an install the owner allowed (`installPackage`) succeeds for npm package `react-dom` in a TypeScript project whose
+  worktree has a root `tsconfig.json` that parses as plain JSON, the server sets
+  `compilerOptions.jsx` to `"react-jsx"` when it is missing, and adds `"DOM"` to `compilerOptions.lib` when `lib` is set and
+  has no `dom` entry (case-insensitive); nothing else in the file changes and a value already set is kept. When the file
+  changed, `tsconfig.json` joins that task's allowed manifest files for the file guard (as FR70's manifest files do), and a
+  `tsconfig_set_for_react` event names what was set. A file that is missing or does not parse is left alone with a
+  `tsconfig_not_set` event giving the reason.
+  (3) Not in this item (each would change an existing test's assertions, so it needs the owner's word): the diagnosis's part 2
+  (a `read` with no line range read as the whole file; `server/src/http/jobsWorkerActions.test.ts` expects "missing a field")
+  and part 4 (the test runner answering a task question; `server/scripts/e2e-runner-package*.test.ts` expect task_question to
+  fail the run with today's reason, kept by FR161 (3)).
+  (4) Unchanged: the rest of the ladder (retry, fresh retry, locked-check send-back, task question), the split request and its
+  checks, other packages and Python projects, the red and green checks, the runner, the app and every prompt. Existing
+  tests' assertions are unchanged; any existing expect line changing is a stop for the owner.
 
 ## Acceptance Criteria
 
@@ -3610,6 +3634,13 @@ All proven against the live Mac Studio and Ollama, not mocks.
     round posts nothing more; (c) the runner log and report.md's "Job questions" section name each question and the option
     picked; (d) existing tests' assertions are unchanged (library_step and task_question still fail with today's reason);
     server typecheck and the focused runner tests pass with counts recorded. The loop's next run is the live proof.
+160. **AC160** — Clean split start and React config (FR162): job tests with a scripted model show (a) a task whose failed
+    attempt leaves uncommitted files and then splits has a clean worktree at the first sub-task's start, and that sub-task's
+    red stage does not name those files; (b) an allowed `react-dom` install in a TypeScript project whose `tsconfig.json` has
+    no `jsx` and a `lib` without `dom` leaves `jsx` "react-jsx" and `DOM` in `lib`, the task may commit `tsconfig.json`, and a
+    `tsconfig_set_for_react` event is recorded; a config already set, another package, or a missing or unparsable file is left
+    as is; (c) existing tests' assertions are unchanged; server typecheck and the focused tests pass with counts recorded. The
+    loop's next run is the live proof.
 
 ## Constraints
 
@@ -5154,6 +5185,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
   change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude while writing (not shown to the owner): the first option marked suggested is
   taken when several are; the diagnosis's optional app change (a feature job skipping its own question step) is not part of
   this fix and needs the owner's word. Planned as M63zzo, before M64.
+
+- **2026-11-08 — A split task starts from the last commit; allowing react-dom sets the TypeScript config for React (FR162, AC160).**
+  Fix loop round 5 (FR137 step 4), during the job-model trial: run 2026-11-08T08-00-05-876Z-w2iwb1, diagnosis
+  `.harness/evidence/e2e/2026-11-08T08-00-05-876Z-w2iwb1/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt
+  change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude while writing (not shown to the owner): of the diagnosis's
+  four parts, 1 (reset after a split) and 3 (its fully mechanical option: the server sets `jsx` and `dom` when `react-dom` is
+  allowed) are taken; parts 2 (read with no line range) and 4 (runner answers task questions) are left out because each would
+  change an existing test's assertions, which the fix loop may not do without the owner. Planned as M63zzp, before M64.
 
 ## Open Questions
 

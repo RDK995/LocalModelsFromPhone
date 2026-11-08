@@ -384,3 +384,28 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-08T07:50:08.055Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The test stopped at the first job, before any code was written, because that job asked three small questions of its own and the test robot has no way to answer job questions. The new trial model asked them even though the feature had already settled the important choices, and each question had an obvious suggested answer. The fix is to teach the test robot to pick the suggested answer for job questions, the way you would, and note it in the report.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: When a job in the test run stops to ask a few questions of its own, the test robot will now pick the answer the job itself suggested, the way you most likely would, and list those answers in the run report. This should let the test get past the first job's questions and on to the actual coding, instead of stopping before any work starts.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 18
+- Round: 4
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-08T08-00-05-876Z-w2iwb1
+- Run folder: .harness/evidence/e2e/2026-11-08T08-00-05-876Z-w2iwb1/
+- Code commit: 821612939f6342fa9294a6d7e5291c3132988589
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature eab60710-3f38-4407-9999-0d70605f066b): job 92eec110-c461-4a5b-af63-af93530def6e is waiting for task_question, which the runner does not answer
+- Diagnosis: .harness/evidence/e2e/2026-11-08T08-00-05-876Z-w2iwb1/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzp
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The test stopped on the job that builds the welcome page: the starter project was never set up for React pages, so every try failed the type check, and when the step was split into smaller pieces the leftovers from the failed try were not cleared, so the first piece failed straight away. The fix clears those leftovers before a split step starts again, and switches on the React page settings by itself as soon as the React page package is allowed. It is built as its own piece of work, and the same test runs again once it is done. Two smaller fixes the check also suggested are left for you, because they would change what existing tests check.
+- Date: 2026-11-08T08:19:55.231Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The test run stopped when the coding job hit a step that kept failing and asked how to go on, and the test runner does not know how to answer that kind of question yet. The deeper cause is that the starter project was never set up for React pages, so every attempt failed the type check. The helper also could not read the settings file to fix it. When the step was split into smaller pieces, the leftovers from the failed try were not cleaned up first, so the smaller piece failed straight away.

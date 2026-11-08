@@ -3164,6 +3164,46 @@ C16
 - server/scripts/e2e-runner-package.test.ts is untracked (named in AC3, pre-existing, owner's tree); committing it is not this milestone's call.
 - Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.
 
+## M63zzp — A split task starts from the last commit so its first piece is not blamed for the failed try's leftovers, and allowing react-dom in a TypeScript project also sets the project's config for React so its type check can pass
+
+Status: TODO
+
+### Outcome
+
+FR162 (AC160). Fix loop round 5's fix (FR137 step 4), during the job-model trial. Run 2026-11-08T08-00-05-876Z-w2iwb1, diagnosis `.harness/evidence/e2e/2026-11-08T08-00-05-876Z-w2iwb1/diagnosis.md`, its proposed fix parts 1 and 3 (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Server job code only. Cause: job 92eec110 task 2 (create src/App.tsx and src/main.tsx) failed the typecheck twice with TS17004/TS6142/TS7026/TS2584 because the project's tsconfig.json has no jsx and no dom lib (task 1 owned it but left it unchanged; task 2 may not edit it); the task was then split, and the first sub-task's red stage failed at once naming kit-placeholder.test.ts, src/App.tsx and src/main.tsx left uncommitted by attempt 3, because the ladder in server/src/jobs/jobs.ts (~line 2637-2660) calls resetJobWorktree only at n === 2; the job then asked a task question, which the runner does not answer. Fix: (1) after a usable split (job.plan tasks replaced, before continue, ~line 2657) await resetJobWorktree(worktree); (2) after installPackage (~line 3504) succeeds for npm react-dom in a TypeScript project whose worktree root tsconfig.json parses as plain JSON: set compilerOptions.jsx "react-jsx" when missing, add "DOM" to compilerOptions.lib when lib is set without dom (case-insensitive), keep everything else; when changed, push "tsconfig.json" onto that task's manifestFiles (~line 3174, as MANIFEST_FILES are) and record a tsconfig_set_for_react event; missing/unparsable file left alone with a tsconfig_not_set event. Same in both worker loops that handle add_package (~line 3156 and ~line 3370). Not in this milestone (each changes an existing test's assertions, owner's word needed): diagnosis part 2 (read with no line range; src/http/jobsWorkerActions.test.ts:168 expects "missing a field") and part 4 (runner answers task_question; scripts/e2e-runner-package*.test.ts:200-204 expect it to fail the run, kept by FR161 (3)). Signals: none (1 production file, server/src/jobs/jobs.ts, perhaps a small helper beside packageInstall.ts; 2 worker tasks; one outcome: the job gets past task 2). Recon (planning): src/http/jobsSplitNewTest.test.ts (M51zzn) leaves an uncommitted new test before the split and checks only the split call, its reason and task_split, so the reset should change no expect line; no existing test installs react-dom against a tsconfig.json. No existing expect line may change; if building finds one, that is a FR137 stop. New tests beside jobsSplitNewTest.test.ts and jobsPackages.test.ts. Built red, green, refactor. Focused tests (the new tests plus src/http/jobsSplitNewTest.test.ts, src/http/jobsSplitReplay04.test.ts, src/http/jobsLadder.test.ts, src/http/jobsPackages.test.ts, in foreground groups of about 8 files) and server typecheck only (owner 2026-10-18); no full suite. The owner's real server (127.0.0.1:7789) is not touched, and the fix-loop driver is not started. No live run in this milestone: the loop's next run of e2e-front-end-screen is the proof.
+
+Owns: FR162. Traces to: FR162, AC160, FR70, FR71, FR137, FR150.
+
+### Architecture
+
+C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzp-AC1**: With a scripted model, a task whose failed attempt leaves uncommitted files (including a new test file) and then splits has no uncommitted changes at the first sub-task's start, and that sub-task's red stage does not name those files; a skipped split behaves as today (AC160 (a), FR162 (1)).
+- [ ] **M63zzp-AC2**: With a scripted model in a TypeScript project whose tsconfig.json has no jsx and a lib without dom, an allowed react-dom install leaves compilerOptions.jsx "react-jsx" and "DOM" in lib with the rest unchanged, the task commits tsconfig.json past the file guard, and a tsconfig_set_for_react event is recorded; a tsconfig.json already set, another package, and a missing or unparsable tsconfig.json are left unchanged (the last two with a tsconfig_not_set event) (AC160 (b), FR162 (2)).
+- [ ] **M63zzp-AC3**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (the new tests, src/http/jobsSplitNewTest.test.ts, src/http/jobsSplitReplay04.test.ts, src/http/jobsLadder.test.ts, src/http/jobsPackages.test.ts, in foreground groups) pass with counts recorded (AC160 (c), FR162 (4)).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-08 from fix loop round 5 (FR137 step 4, job-model trial), run 2026-11-08T08-00-05-876Z-w2iwb1, diagnosis fix_kind "code"; agreement FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 3 criteria; signals none; one outcome.
+- Not in this milestone (owner decision, each changes an existing test's assertions): diagnosis part 2 (a read with no line range read as the whole file) and part 4 (the test runner answering a task question).
+- Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED
