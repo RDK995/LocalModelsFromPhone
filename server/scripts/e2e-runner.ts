@@ -289,6 +289,9 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
   /** FR144: the package requests already answered ("job:request number"), and the report lines naming each. */
   const answeredPackages = new Set<string>();
   const packageLog: string[] = [];
+  /** FR161: the job question rounds already answered ("job:number of questions"), and the report lines naming each answer. */
+  const answeredJobQuestions = new Set<string>();
+  const jobQuestionLog: string[] = [];
   const signedOff = new Set<string>();
   let answeredRounds = 0;
   let lastAnsweredRound = 0;
@@ -378,6 +381,10 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
         await answerPackage(id, job);
         return;
       }
+      if (job.waiting_for === "answers") {
+        await answerJobQuestions(id, job);
+        return;
+      }
       if (job.waiting_for !== "approval") throw new RunFailed(`job ${id} is waiting for ${job.waiting_for}, which the runner does not answer`);
       const key = `${id}:${(job.proposals ?? []).length}`;
       if (!approvedProposals.has(key)) {
@@ -403,6 +410,23 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
     say(`${text}; the runner ${answer === "allow" ? "allowed" : "refused"} it`);
     packageLog.push(`- job ${id}, request ${pending.n}: ${pending.registry} ${pending.package}@${pending.version} (${pending.reason}): ${answer === "allow" ? "allowed" : "refused"}`);
     await call("POST", `/v1/jobs/${id}/package/${answer}`, {});
+  }
+
+  /** FR161: answers a job's own questions once per waiting round, each with the option marked suggested (else the first), and says so in the log and report. */
+  async function answerJobQuestions(id: string, job: any): Promise<void> {
+    const questions: Array<{ question: string; options: Array<{ label: string; suggested: boolean }> }> = job.questions ?? [];
+    const key = `${id}:${questions.length}`;
+    if (answeredJobQuestions.has(key)) return;
+    answeredJobQuestions.add(key);
+    const answers = questions.map((q, n) => {
+      const found = (q.options ?? []).findIndex((o) => o.suggested === true);
+      const option = found >= 0 ? found : 0;
+      const label = q.options?.[option]?.label ?? "";
+      say(`job ${id} asked question ${n} "${q.question}"; the runner picked option ${option} "${label}"`);
+      jobQuestionLog.push(`- job ${id}, question ${n} "${q.question}": option ${option} "${label}"`);
+      return { question: n, option };
+    });
+    await call("POST", `/v1/jobs/${id}/answers`, { answers });
   }
 
   async function finish(feature: any): Promise<RunResult> {
@@ -460,6 +484,10 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
       "## Package requests",
       "",
       ...(packageLog.length > 0 ? packageLog : ["- none"]),
+      "",
+      "## Job questions",
+      "",
+      ...(jobQuestionLog.length > 0 ? jobQuestionLog : ["- none"]),
       "",
       "## Jobs",
       "",
