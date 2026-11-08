@@ -1,0 +1,43 @@
+import type { ProposedScenario, Step } from "./scenarios";
+
+/**
+ * M63zzj (FR156 part 2): a scenario labelled new whose When runs one of the project's own commands (typecheck, build or lint) and
+ * whose Then only expects that command to succeed. If the command already passes on the untouched worktree, the scenario cannot
+ * fail before the work, so it is not new. This module only recognises the form; jobs.ts runs the command and sets the label.
+ */
+export type SettledCommandName = "typecheck" | "build" | "lint";
+
+const COMMAND_WORDS: ReadonlyArray<[SettledCommandName, RegExp]> = [
+  ["typecheck", /\btype[\s-]?check/i],
+  ["build", /\bbuild\b/i],
+  ["lint", /\blint\b/i],
+];
+const SUCCESS = /\b(succeeds?|succeeded|passes|passed|exits? with (?:a |an )?(?:success(?:ful)?|zero)(?: code| status)?|exits? (?:with )?(?:code |status )?(?:0|zero)|(?:reports?|has|shows?|with|without|produces?) no (?:type )?errors?|without errors)\b/i;
+const SPECIFIC = /["'“]|\b(output|outputs|prints?|shows?|contains?|message|warnings?|includes?|lists?|files?|directory|folder|bundle)\b/i;
+
+/** A step's plain text: a new step's text, or a library phrase with its arguments put in place of its placeholders. */
+function stepText(step: Step): string {
+  if ("new_step" in step) return step.new_step;
+  const args = [...step.args];
+  return step.phrase.replace(/\{[a-z]+\}/g, (m) => args.shift() ?? m);
+}
+
+/** The command a When names, or null when its steps do not all name the same one. */
+function commandOfWhen(when: readonly Step[]): SettledCommandName | null {
+  if (when.length === 0) return null;
+  const names = when.map((s) => COMMAND_WORDS.find(([, re]) => re.test(stepText(s)))?.[0] ?? null);
+  return names[0] !== null && names.every((n) => n === names[0]) ? names[0] : null;
+}
+
+/** The scenarios labelled new that are of the form above, with the command each names. */
+export function commandSettledCandidates(scenarios: readonly ProposedScenario[]): Array<{ name: string; command: SettledCommandName }> {
+  const out: Array<{ name: string; command: SettledCommandName }> = [];
+  for (const s of scenarios) {
+    if (s.label !== "new" || s.examples) continue;
+    const command = commandOfWhen(s.when);
+    if (command === null || s.then.length === 0) continue;
+    if (!s.then.every((t) => SUCCESS.test(stepText(t)) && !SPECIFIC.test(stepText(t)))) continue;
+    out.push({ name: s.name, command });
+  }
+  return out;
+}

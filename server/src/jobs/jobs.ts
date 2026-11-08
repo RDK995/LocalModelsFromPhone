@@ -35,7 +35,8 @@ import { checkRedStage, usesRedGreen, type RedResult } from "./taskRedGreen";
 import { discardTidyUp, refactorMessage } from "./taskRefactor";
 import { changedPaths, commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
 import { failingScenarios } from "./failingScenarios";
-import { CHECK_TIMEOUT_MS, runFinalChecks, runTaskChecks, type CheckName } from "./taskChecks";
+import { CHECK_TIMEOUT_MS, run as runCommandOnce, runFinalChecks, runTaskChecks, type CheckName } from "./taskChecks";
+import { commandSettledCandidates, type SettledCommandName } from "./settledCommandScenarios";
 import { allowedUnitTestCommands } from "./allowList";
 import {
   NEW_TEST_SAME_TASK_RULE, PLAN_SCHEMA, RED_GREEN_CONFIG_ONLY_RULE, RED_GREEN_PLAN_SCHEMA, RED_GREEN_TEST_COMMAND_RULE,
@@ -1694,6 +1695,9 @@ export class JobService {
       stuck(first, `Project "${first.project}" can no longer be found.`);
       return;
     }
+    // M63zzj (FR156 part 2): before the step definitions are first requested (not in a rewrite), a new scenario that only runs a project
+    // command that already passes is settled by code. A send-back ends this stage.
+    if (!rewrite && (await this.settleScenariosByCommand(first, worktree, language))) return;
     const featurePath = `features/job-${id}.feature`;
     try {
       mkdirSync(join(worktree, "features"), { recursive: true });
@@ -2193,6 +2197,65 @@ export class JobService {
   }
 
   /**
+   * M63zzj (FR156 part 2): each approved scenario labelled new whose When names the project's typecheck / build / lint command and whose
+   * Then only expects success is checked by running that command once on the untouched worktree. A pass sets the scenario to
+   * keeps_working (the approved checks and their feature text, with a job event); if no new scenario would be left, the checks go back
+   * as a mislabel instead (within MAX_MISLABEL_SEND_BACKS; at the cap the label stays). A failing, unrunnable or unconfigured command
+   * leaves the label. Returns true when the job was sent back (or ended), so the caller stops.
+   */
+  private async settleScenariosByCommand(job: Job, worktree: string, language: string): Promise<boolean> {
+    const approved = job.approved_scenarios;
+    if (!approved) return false;
+    const candidates = commandSettledCandidates(approved.proposal.scenarios);
+    if (candidates.length === 0) return false;
+    const project = this.resolveProject(job.project);
+    const commands = project?.commands ?? (language === "python" ? PYTHON_COMMANDS : TYPESCRIPT_COMMANDS);
+    const configured = commands as unknown as Partial<Record<SettledCommandName, string>>;
+    const ran = new Map<SettledCommandName, { command: string; output: string } | null>();
+    for (const { command: name } of candidates) {
+      if (ran.has(name)) continue;
+      const command = (configured[name] ?? "").trim();
+      if (command === "") {
+        ran.set(name, null);
+        continue;
+      }
+      const result = await runCommandOnce(command.split(/\s+/), worktree, CHECK_TIMEOUT_MS);
+      ran.set(name, result.code === 0 && !result.timedOut ? { command, output: result.output } : null);
+    }
+    const settled = candidates.filter((c) => ran.get(c.command) !== null);
+    if (settled.length === 0) return false;
+    const names = new Set(settled.map((c) => c.name));
+    const left = approved.proposal.scenarios.filter((s) => s.label === "new" && !names.has(s.name));
+    if (left.length === 0) {
+      if (sendBacksUsed(job) >= MAX_MISLABEL_SEND_BACKS) return false;
+      const commandOf = (scenario: string) => ran.get(settled.find((c) => c.name === scenario)!.command)!.command;
+      await this.sendBackMislabelled(
+        job,
+        {
+          signs: settled.map((c) => ({ scenario: c.name, sign: "new_passed" as MislabelSign })),
+          output: settled.map((c) => `${commandOf(c.name)}: exited 0 before the work`).join("\n"),
+          reasonFor: (scenario) => `Scenario "${scenario}" only runs the project's ${settled.find((c) => c.name === scenario)!.command} command ("${commandOf(scenario)}"), which already succeeds before the work, so it is not new.`,
+        },
+        []
+      );
+      return true;
+    }
+    const at = now();
+    for (const s of approved.proposal.scenarios) if (names.has(s.name)) s.label = "keeps_working";
+    approved.feature = renderFeature(approved.proposal);
+    approved.plain_text = {
+      ...approved.plain_text,
+      text: approved.plain_text.text.replace(/^(\s*Scenario(?: Outline)?: )(.*) \(new\)$/gm, (all, lead: string, name: string) => (names.has(name) ? `${lead}${name} (keeps working)` : all)),
+    };
+    for (const c of settled) {
+      job.events.push({ at, kind: "checks_settled_by_command", detail: `"${c.name}" set to keeps_working: the project's ${c.command} command ("${ran.get(c.command)!.command}") already succeeds before the work. ${SETTLED_LABEL_WHY}` });
+    }
+    job.updated_at = at;
+    this.save(job);
+    return false;
+  }
+
+  /**
    * FR67 (amended 2026-10-20): the same scenario showed the same mislabel sign on two red-gate runs in a row. Within
    * MAX_MISLABEL_SEND_BACKS the step-definition attempts stop and the job goes back to the scenario proposer: the approved
    * proposal is marked `checks_sent_back` (its decision stays "approved"; it is not an owner rejection) and the next proposal is
@@ -2201,7 +2264,7 @@ export class JobService {
    */
   private async sendBackMislabelled(
     job: Job,
-    found: { signs: Array<{ scenario: string; sign: MislabelSign }>; output: string; lastRun?: boolean },
+    found: { signs: Array<{ scenario: string; sign: MislabelSign }>; output: string; lastRun?: boolean; reasonFor?: (scenario: string) => string },
     stepsTried: string[]
   ): Promise<void> {
     const at = now();
@@ -2221,7 +2284,9 @@ export class JobService {
     }
     const approved = [...job.proposals].reverse().find((p) => p.decision?.kind === "approved" && !p.checks_sent_back);
     const note: MislabelSendBack = {
-      reasons: found.signs.map((x) => ({ scenario: x.scenario, sign: x.sign, reason: found.lastRun
+      reasons: found.signs.map((x) => ({ scenario: x.scenario, sign: x.sign, reason: found.reasonFor
+        ? found.reasonFor(x.scenario)
+        : found.lastRun
           ? `Scenario "${x.scenario}" passed before the work on the last red-gate run, so it is not new.`
           : `Scenario "${x.scenario}" ${MISLABEL_WORDS[x.sign].happened}, on 2 red-gate runs in a row.` })),
       output: found.output,
