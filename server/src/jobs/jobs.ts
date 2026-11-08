@@ -16,11 +16,12 @@ import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestio
 import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
 import { DEFAULT_WORKTREES_DIR, JobStore, type FeatureJobRequestRecord, type Job, type JobAnswer, type JobProposal, type LibraryStepRequest, type MislabelSendBack, type MislabelSign, type PackageRequest, type TaskQuestion } from "./jobStore";
 import { setTsconfigForReact } from "./reactTsconfig";
+import { interactionDepsArgv, interactionDepsLabel, listsInteractionDeps, usesInteractionSteps } from "./interactionDeps";
 import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, runInstall, validatePackageRequest, type InstallRunner, type PackageRequestInput } from "./packageInstall";
 import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
 import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS, TYPESCRIPT_FILE_COMMANDS, PYTHON_FILE_COMMANDS } from "./createProject";
 import type { ProjectCommands } from "./projects";
-import { runRedGate, usesReplacedStep, givenWhenErrorOf, type GateFailure, type GateInput } from "./redGate";
+import { DEFAULT_GATE_TIMEOUT_MS, runRedGate, usesReplacedStep, givenWhenErrorOf, type GateFailure, type GateInput } from "./redGate";
 import { lintThenAssertionsTs } from "./redGateTypescript";
 import { lintThenAssertionsPy } from "./redGatePython";
 import { collectImportedFiles, readPreJobStepFiles } from "./stepReview";
@@ -2353,6 +2354,35 @@ export class JobService {
     }
     job.events.push({ at: now(), kind: "check_menu_written", detail: wrote ? MENU_STEP_FILE : `${MENU_STEP_FILE} (already the server's copy)` });
     this.save(job);
+    // M63zzu (FR166 (2), (6)): checks that open, type or click need happy-dom in the project; added before the red gate.
+    let addedDeps = false;
+    let featureText = "";
+    try {
+      featureText = readFileSync(join(worktree, featurePath), "utf8");
+    } catch {}
+    if (usesInteractionSteps(featureText)) {
+      let packageText = "";
+      try {
+        packageText = readFileSync(join(worktree, "package.json"), "utf8");
+      } catch {}
+      if (!listsInteractionDeps(packageText)) {
+        const label = interactionDepsLabel();
+        let result: { exit_status: number; output: string; timed_out: boolean };
+        try {
+          result = await (this.limits.installRunner ?? runInstall)(worktree, interactionDepsArgv(), DEFAULT_GATE_TIMEOUT_MS);
+        } catch (error) {
+          result = { exit_status: 1, output: `The install could not run: ${error instanceof Error ? error.message : String(error)}`, timed_out: false };
+        }
+        if (result.exit_status !== 0 || result.timed_out) {
+          const first = result.output.split("\n").find((l) => l.trim()) ?? (result.timed_out ? "the install timed out" : `exit ${result.exit_status}`);
+          stuck(`Could not add the browser-check packages ${label}: ${first}`, result.output);
+          return;
+        }
+        addedDeps = true;
+        job.events.push({ at: now(), kind: "interaction_deps_added", detail: `Added ${label} (the checks open, type or click in a simulated page)` });
+        this.save(job);
+      }
+    }
     let at = now();
     const stepsTried: string[] = [];
     // FR163 (5): one relabel round at most; after it the gate runs once more and any failure is decided without relabelling.
@@ -2412,7 +2442,7 @@ export class JobService {
     job.frozen_checks = hashChecks(worktree, language, at);
     try {
       // Commit the frozen checks first so each later task commit holds only that task's work.
-      job.frozen_checks.commit = await this.commitUnlessStopped(id, worktree, job.frozen_checks.files.map((f) => f.path), "ken-code: checks frozen");
+      job.frozen_checks.commit = await this.commitUnlessStopped(id, worktree, [...job.frozen_checks.files.map((f) => f.path), ...(addedDeps ? ["package.json", "bun.lock"].filter((f) => existsSync(join(worktree, f))) : [])], "ken-code: checks frozen");
     } catch (error) {
       stuck(`Could not commit the frozen checks: ${error instanceof Error ? error.message : String(error)}`);
       return;
