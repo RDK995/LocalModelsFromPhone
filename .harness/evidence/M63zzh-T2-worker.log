@@ -1,0 +1,31 @@
+## RED (wiring disabled)
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedGate.test.ts:
+(fail) step definitions and the red gate > M63zzh-AC4: wrong assert and missing Given imports in a TypeScript step file are corrected before the files are written and checked, with one event each, and the stored reply is unchanged [240002.43ms]
+  ^ this test timed out after 240000ms.
+
+ 0 pass
+ 22 filtered out
+ 1 fail
+Ran 1 test across 1 file. [240.14s]
+exit 1
+
+Red reason: with wiring disabled attempt 1 fails the step-file typecheck (named assert import, Given not imported); the scripted model has no second reply, so the job never freezes and waitForFrozen timed out at 240s (0 pass 1 fail).
+
+## GREEN
+
+ 23 pass
+ 0 fail
+ 203 expect() calls
+Ran 23 tests across 1 file. [88.61s]
+---
+bun test v1.4.0 (1381054db)
+
+ 88 pass
+ 0 fail
+ 223 expect() calls
+Ran 88 tests across 2 files. [27.00ms]
+---
+$ tsc --noEmit
+typecheck exit 0

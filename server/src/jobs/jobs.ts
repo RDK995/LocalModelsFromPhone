@@ -25,6 +25,7 @@ import { lintThenAssertionsPy } from "./redGatePython";
 import { collectImportedFiles, readPreJobStepFiles } from "./stepReview";
 import { tidyAndCheckStepFiles } from "./stepFileChecks";
 import type { OutlineRepair } from "./outlineRepairs";
+import { correctStepFileImports, type ImportCorrection } from "./importCorrections";
 import { isLibraryStepRequest, validateLibraryStepRequest, type LibraryStepRequestInput } from "./libraryStepReplacement";
 import { checkFiles, formatFailures, frozenStepFileChanges, hashChecks, readStepLibraryDefinitions, readStepLibraryFiles, removeStepFilesExcept, snapshotStepFiles, repairNewStepSkeletons, stepDefinitionsRequest, stepFilesOnDisk, unmatchedNewSteps, unmatchedStepsReason, LITERAL_SLASH_HINT, stepFileChecksReason, validateStepFiles, writtenSlashOnly, type StepFile } from "./stepDefinitions";
 import { readFeatureTexts, stepParameterProblems, stepParameterReason } from "./stepParameters";
@@ -1740,6 +1741,7 @@ export class JobService {
       let removedRedefinitions: Array<{ pattern: string; where: string }> = [];
       let removedUnusedImports: Array<{ path: string; name: string }> = [];
       let outlineRepairs: OutlineRepair[] = [];
+      let importCorrections: ImportCorrection[] = [];
       let replyText: string | null = null;
       let sink: ReplySink = { content: "", thinkingChars: 0 };
       // FR87: set when the setup time limit was passed by the time a step-definition call returned.
@@ -1860,6 +1862,12 @@ export class JobService {
             const repaired = repairNewStepSkeletons(job, language, worktree, preJob, checked.files);
             files = repaired.files;
             outlineRepairs = repaired.repairs;
+            // M63zzh (FR154): TypeScript import mistakes are corrected too; Python files are left alone.
+            if (language === "typescript") {
+              const imports = correctStepFileImports(repaired.files);
+              files = imports.files;
+              importCorrections = imports.corrections;
+            }
             removedRedefinitions = checked.removed ?? [];
             removedUnusedImports = checked.unusedImports ?? [];
             outcome = "ok";
@@ -1894,6 +1902,9 @@ export class JobService {
       }
       for (const r of outlineRepairs) {
         job.events.push({ at, kind: "step_definitions_outline_repairs", detail: `attempt ${attempt}: ${r.file}: ${r.kind} "${r.step}"` });
+      }
+      for (const c of importCorrections) {
+        job.events.push({ at, kind: "step_definitions_import_corrections", detail: `attempt ${attempt}: ${c.file}: ${c.kind} (${c.detail})` });
       }
       previousReply = replyText;
       let passed = false;

@@ -184,6 +184,23 @@ const andReply = reply(
   `${HEAD_AND}${SHOUT_THEN}And("the greeting is loud", () => {\n  assert.equal("quiet", "loud");\n});\n`
 );
 
+// M63zzh (FR154): a new Given step; the reply has the named assert import and omits Given from the Cucumber import.
+const loudGiven = JSON.stringify({
+  feature: "Greeting",
+  scenarios: [
+    {
+      name: "Shout with the speaker on",
+      given: [{ new_step: "the loudspeaker is on" }],
+      when: [library("I greet them")],
+      then: [{ new_step: 'the greeting shouts "HELLO, ANN!"' }],
+    },
+  ],
+});
+const importsReply = reply(
+  "features/steps/speaker.steps.ts",
+  `import { assert } from "node:assert/strict";\nimport { Then } from "@cucumber/cucumber";\nGiven("the loudspeaker is on", () => {});\n${SHOUT_THEN}`
+);
+
 // M51c: the example the step-definition request shows for the TypeScript kit, copied verbatim.
 const FAREWELL_STEPS = `import assert from "node:assert/strict";
 import { Before, Then, When } from "@cucumber/cucumber";
@@ -615,5 +632,23 @@ describe("step definitions and the red gate", () => {
     expect(onDisk.split("\n")[1]).not.toContain("And");
     const calls = job.model_calls.filter((c: any) => c.step === "step_definitions");
     expect(JSON.parse(calls[calls.length - 1].reply).files[0].content).toContain('And("the greeting is loud"');
+  }, 240000);
+
+  it("M63zzh-AC4: wrong assert and missing Given imports in a TypeScript step file are corrected before the files are written and checked, with one event each, and the stored reply is unchanged", async () => {
+    const { id, from } = await approved(loudGiven, [importsReply]);
+    const job = await waitForFrozen(id);
+    expect(requests.slice(from).filter((r) => r.format?.properties?.files).length).toBe(1);
+    expect(job.events.filter((e: any) => e.kind === "step_file_checks" && e.detail.includes("failed")).length).toBe(0);
+    const file = "features/steps/speaker.steps.ts";
+    const onDisk = readFileSync(join(job.worktree.path, file), "utf-8");
+    expect(onDisk).toContain('import assert from "node:assert/strict";');
+    expect(onDisk).not.toContain("import { assert }");
+    expect(onDisk.split("\n").find((l) => l.includes("@cucumber/cucumber"))).toContain("Given");
+    const events = job.events.filter((e: any) => e.kind === "step_definitions_import_corrections");
+    expect(events.length).toBe(2);
+    expect(events.filter((e: any) => e.detail.includes(file) && e.detail.includes("assert_default_import")).length).toBe(1);
+    expect(events.filter((e: any) => e.detail.includes(file) && e.detail.includes("cucumber_import_added")).length).toBe(1);
+    const calls = job.model_calls.filter((c: any) => c.step === "step_definitions");
+    expect(JSON.parse(calls[calls.length - 1].reply).files[0].content).toContain('import { assert } from "node:assert/strict"');
   }, 240000);
 });
