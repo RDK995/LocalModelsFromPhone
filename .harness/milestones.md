@@ -3017,6 +3017,49 @@ Per criterion:
 - AC4's one-request assertion counts requests whose format has a files property (only step_definitions has it), not by step name (T2 verifier note).
 - milestones.md is still ~3400 lines after T0 archived M63zzf; a larger archiving pass is due (not this milestone's scope).
 
+## M63zzi — A rewrite cannot bring back a starting step that already failed before the work, the same starting-step failure twice in a row ends the step-definition attempts early, and a step file reading a world value nothing sets is corrected or caught before the red gate
+
+Status: TODO
+
+### Outcome
+
+FR155 (AC153). Fix loop round 2's fix (FR137 step 4). Run 2026-11-08T00-54-34-640Z-2n0rkt, diagnosis `.harness/evidence/e2e/2026-11-08T00-54-34-640Z-2n0rkt/diagnosis.md`, its proposed fix parts 1-3 (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). App code. Cause: job f7c84f44 ("Add Vite + React toolchain") went stuck at the red gate: its scenario's Given `the file vite.config.ts exists at the project root` asserts a file the job creates, so it fails before the work every time (given_when_error "vite.config.ts does not exist"); the FR131 untestable send-back fired, but the rewrite returned the same Given word for word and nothing compared it with the failed step; round 2's attempts 1-2 were lost to `this.projectRoot`, a world value nothing sets (ERR_INVALID_ARG_TYPE in path.join), and attempts 3-4 repeated the same given_when_error. Signals: none (one subsystem, the server jobs module C16: server/src/jobs/jobs.ts proposal check beside the M51zq / M51zzp same / earlier repeat detection (~line 3520-3600) and the step-definition attempt loop beside the mislabel repeat (~line 2040-2120) and sendBackUntestable (~line 2201); the red-gate failure read from server/src/jobs/redGate.ts results; a new trap beside trap (3) in server/src/jobs/stepTraps.ts (~line 262-428); the world-value correction beside correctStepFileImports in server/src/jobs/importCorrections.ts; tests beside the existing ones in server/src/jobs/stepTraps.test.ts, server/src/jobs/importCorrections.test.ts, server/src/http/jobsUntestableSendBack.test.ts and server/src/http/jobsRedGate.test.ts (or a new jobs API test file); 3-4 production files; 2-3 worker tasks; one outcome: an impossible starting step no longer burns a whole round). Part 1: each red-gate given_when_error whose error is not a code crash (not TypeError, ReferenceError, SyntaxError or a Node argument-type error such as ERR_INVALID_ARG_TYPE) is recorded on the job (step sentence, error first line); a proposal in the untestable send-back or any later round holding such a sentence (arguments filled in) as a Given or When is invalid and goes back through the existing rejected-attempt path with the reason `The step "<sentence>" failed before the work in the red gate (<error>). What the job creates cannot be a Given; check it in a Then step instead.` Part 2: two red-gate runs in a row of the same proposal ending in given_when_error on the same sentence with the same error first line stop the attempts: sendBackUntestable when unused, else stuck (failing_check red_gate, reason naming the step and that it failed the same way twice before the work); attempts that did not reach the red gate in between do not break the run. Part 3: for TypeScript, `this.projectRoot`, `this.parameters?.paths?.[0]` and `this.parameters.paths[0]` that nothing sets become `process.cwd()` before the checks (one job event per correction, unaffected file byte for byte, stored reply unchanged), and a new trap flags any other `this.<name>` read that no step, hook or world constructor in the project's step files or the new files sets, reason `this.<name> is read but never set; use process.cwd() for the project folder`. Unchanged: every other check, the attempt count, the hints, the reply formats, the runner, the FR131 single send-back limit. Recon (planning): the existing untestable send-back tests (jobsUntestableSendBack.test.ts) fail with unusable replies that never reach the red gate, and the existing red-gate tests (jobsRedGate.test.ts, jobsRedGatePython.test.ts) have no two given_when_error runs in a row on the same step, so parts 1 and 2 change no existing expect line; if building finds one, that is a FR137 stop. If part 3's trap would change an existing expect line, the trap is left out and recorded and the correction alone is kept. No existing expect line may change. Built red, green, refactor. Focused tests and server typecheck only (`cd server && bun run typecheck`; owner 2026-10-18); no full suite. The owner's real server (127.0.0.1:7789) is not touched, and the fix-loop driver is not started. No live run in this milestone: the loop's next run of e2e-front-end-screen is the proof.
+
+Owns: FR155. Traces to: FR155, AC153, FR154, FR131, FR88, FR67, FR137.
+
+### Architecture
+
+C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzi-AC1**: A test shows a red-gate given_when_error with a non-crash error ("vite.config.ts does not exist", an assertion failure) is recorded on the job with its step sentence and error first line, and a crash error (ERR_INVALID_ARG_TYPE, TypeError, ReferenceError) is not (AC153 (a), FR155 (1)).
+- [ ] **M63zzi-AC2**: Through the job API with a scripted model (as the existing jobsUntestableSendBack / jobsRedGate tests), a job whose Given failed the red gate with a non-crash error and is sent back as untestable gets a rewrite repeating that Given rejected through the existing rejected-attempt path with the stated reason in the next proposer request, and a following rewrite that checks it in a Then is accepted and offered (AC153 (b), FR155 (1)).
+- [ ] **M63zzi-AC3**: Through the job API, two red-gate runs in a row failing on the same Given with the same error send the checks back as untestable after the second run (fewer than 4 step_definitions calls), and when the send-back was already used the job is stuck with failing_check red_gate and a reason naming the step; a different error or step on the second run keeps today's attempts (AC153 (c), FR155 (2)).
+- [ ] **M63zzi-AC4**: A test shows a TypeScript step file reading `this.projectRoot` or `this.parameters?.paths?.[0]` that nothing sets is rewritten to `process.cwd()` with one correction record each, a file setting `this.projectRoot` in a step, hook or world constructor is left byte for byte, and a Python file is left (AC153 (d), FR155 (3)).
+- [ ] **M63zzi-AC5**: A test shows a TypeScript step reading another `this.<name>` that no step, hook or world constructor in the project's step files or the new files sets is a step trap with the reason `this.<name> is read but never set; use process.cwd() for the project folder`, and a value set anywhere among them is not; or, if this would change an existing expect line, the trap is left out and Evidence names the assertion (AC153 (d), FR155 (3), (4)).
+- [ ] **M63zzi-AC6**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (stepTraps.test.ts, importCorrections.test.ts, jobsUntestableSendBack.test.ts, jobsRedGate.test.ts, jobsRedGatePython.test.ts and any new test file, in foreground groups) pass with counts recorded (AC153 (e), FR155 (4)).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-08 from fix loop round 2 (FR137 step 4), run 2026-11-08T00-54-34-640Z-2n0rkt, diagnosis fix_kind "code"; agreement FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 6 criteria; signals none; one outcome.
+- milestones.md is over 400 lines: archive older settled detail as T0 at the start of this milestone, as M63zzh T0 did.
+- Next after DONE: the same test feature e2e-front-end-screen runs again per routine (5); not by this milestone.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED

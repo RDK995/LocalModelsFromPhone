@@ -2085,6 +2085,46 @@ FR134–FR138.)
   review already catches those). Existing tests' assertions are unchanged; any existing expect line changing is a FR137
   stop.
 
+- [FR155] **A rewrite cannot bring back a starting step that already failed before the work, the same starting-step failure twice in a row ends the step-definition attempts early, and a step file reading a world value nothing sets is caught before the red gate**
+  (added 2026-11-08, fix loop round 2 (FR137 step 4), after run 2026-11-08T00-54-34-640Z-2n0rkt on test feature
+  e2e-front-end-screen paused with job f7c84f44 ("Add Vite + React toolchain") stuck at the red gate: its scenario's Given
+  `the file vite.config.ts exists at the project root` asserts a file the job itself creates, so it fails before the work
+  every time (`given_when_error`, "vite.config.ts does not exist"); the FR131 untestable send-back fired once, but the
+  rewrite returned the same Given word for word and nothing compared it with the step that had failed; two more attempts
+  were lost to a step file reading `this.projectRoot`, a world value nothing sets (`The "paths[0]" property must be of type
+  string, got undefined`); diagnosis at `.harness/evidence/e2e/2026-11-08T00-54-34-640Z-2n0rkt/diagnosis.md`, its proposed
+  fix parts 1-3 (fix_kind "code"). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)").)
+  In plain words: when a check's starting step needs something the job is supposed to make, and that step has already
+  failed before the work, the server no longer accepts a rewrite that brings the same step back; it sends it back with the
+  reason. When the same starting step fails the same way twice in a row, the server stops spending attempts on the step
+  file and goes straight to the send-back (or to stuck if that was already used). And a step file that reads a made-up
+  world value is caught before the red gate with a plain reason, and the two common made-up project-folder forms are
+  replaced by the real project folder.
+  (1) Each red-gate `given_when_error` (a Given or When failing before any Then) whose error is not a code crash (not a
+  TypeError, ReferenceError, SyntaxError or a Node argument-type error such as `ERR_INVALID_ARG_TYPE`; for example "does not
+  exist" or an assertion failure) is recorded on the job: the step sentence and the error's first line. When the proposer
+  replies during an untestable send-back (FR131) or in any later proposal round of the job, the proposal check in
+  `server/src/jobs/jobs.ts` (beside the M51zq / M51zzp `same` / `earlier` repeat detection, ~line 3520-3600) treats a
+  proposal as invalid when a scenario holds, as a Given or When, a step whose sentence (with its arguments filled in)
+  equals a recorded one. It goes back to the proposer through the existing rejected-attempt path with the reason: `The
+  step "<sentence>" failed before the work in the red gate (<error>). What the job creates cannot be a Given; check it in a
+  Then step instead.` The attempt count and the rejected-attempt path are unchanged.
+  (2) In the step-definition attempt loop of `server/src/jobs/jobs.ts`: when two red-gate runs in a row of the same
+  proposal both end in `given_when_error` on the same step sentence with the same error first line, the remaining
+  attempts are not spent: the job goes to the untestable send-back (`sendBackUntestable`) when it has not been used, else
+  stuck with failing_check `red_gate` and a reason naming the step and saying it failed the same way twice before the
+  work. Attempts that did not reach the red gate in between do not break "in a row". Python and TypeScript alike.
+  (3) For TypeScript, a new step-trap check beside trap (3) in `server/src/jobs/stepTraps.ts`: a `this.<name>` read in a
+  step that no step, hook or world constructor in the project's step files or the new files ever sets is a trap, with
+  the reason `this.<name> is read but never set; use process.cwd() for the project folder`, sent back as other traps are.
+  Before that check, in `server/src/jobs/importCorrections.ts` (beside the M63zzh corrections), the forms
+  `this.projectRoot` and `this.parameters?.paths?.[0]` (and `this.parameters.paths[0]`), when nothing sets them, are
+  rewritten to `process.cwd()`, each as one job event naming file and correction, the same way the M63zzh import
+  corrections are; a file needing none is byte for byte unchanged; the stored reply is unchanged.
+  (4) Unchanged: every other check, the attempt count, the hints, the reply formats, the runner, the FR131 single
+  send-back limit. Existing tests' assertions are unchanged; any existing expect line changing is a FR137 stop (if
+  building part (3)'s trap would change one, that trap is left out and recorded, and the auto-correction alone is kept).
+
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -3289,6 +3329,17 @@ All proven against the live Mac Studio and Ollama, not mocks.
     file needing no correction is left byte for byte; (d) through the job API with a scripted model, a reply with the wrong
     assert import and a missing Given import is corrected before the checks, with one job event per correction and the
     reply stored unchanged. Existing tests' assertions are unchanged. Server typecheck and the focused tests pass with counts
+    recorded. The loop's next run is the live proof.
+
+153. **AC153** — Impossible starting steps stopped early and made-up world values caught (FR155): tests show (a) a
+    `given_when_error` with a non-crash error is recorded with its sentence and error, and a crash error
+    (`ERR_INVALID_ARG_TYPE`, TypeError) is not; (b) through the job API with a scripted model, a rewrite after the
+    untestable send-back that repeats the failed Given is rejected through the rejected-attempt path with the stated reason,
+    and a rewrite that moves it to a Then is accepted; (c) two red-gate runs in a row failing on the same Given with the
+    same error send the checks back (or make the job stuck when the send-back was used) without the remaining attempts;
+    (d) a TypeScript step reading `this.projectRoot` that nothing sets is rewritten to `process.cwd()` with one job event,
+    and a read of another never-set `this.<name>` is a trap with the stated reason, while a value set by any step, hook or
+    world is not; (e) existing tests' assertions are unchanged; server typecheck and the focused tests pass with counts
     recorded. The loop's next run is the live proof.
 
 ## Constraints
@@ -4784,6 +4835,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
   FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude while writing (not shown to the owner): Before and After are
   included with Given/When/Then in the missing-keyword correction (the diagnosis lists them); an aliased assert import and
   namespace imports are left alone; the corrections also run for jobs with no new steps. Planned as M63zzh, before M64.
+
+- **2026-11-08 — Impossible starting steps stopped early, made-up world values caught (FR155, AC153).** Fix loop round 2
+  (FR137 step 4): run 2026-11-08T00-54-34-640Z-2n0rkt, diagnosis
+  `.harness/evidence/e2e/2026-11-08T00-54-34-640Z-2n0rkt/diagnosis.md`, its proposed fix (fix_kind "code"; parts 1-3, no
+  prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude while
+  writing (not shown to the owner): a "code crash" error is a TypeError, ReferenceError, SyntaxError or Node argument-type
+  error; "in a row" counts red-gate runs only; the fallback if the new trap would change an existing expect line is to keep
+  the auto-correction alone. Planned as M63zzi, before M64.
 
 ## Open Questions
 

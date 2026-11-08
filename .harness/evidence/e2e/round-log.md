@@ -239,3 +239,29 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-08T00:26:18.286Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The test project for the bare React start page got stuck while writing its checks: it used up all four tries and was paused. Two of the tries were wasted on small, predictable mistakes in the lines that load other code, which the app could fix by itself before checking. By the time the checks were clean, the reviewer found them too strict, and there were no tries left to act on that. The plan is to have the app correct those small mistakes automatically, so the model keeps its tries for the real feedback.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: The app will now fix two small, predictable mistakes in the test code by itself before checking it: loading the assert helper the wrong way, and using a step word without loading it first. These mistakes used up two of the four tries in the last run, so the reviewer's useful feedback arrived when no tries were left. With the app correcting them, the model keeps its tries for real feedback, and the same test runs again once the change is built.
+- Step: build attempt 1: finished
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 12
+- Round: 1
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-08T00-54-34-640Z-2n0rkt
+- Run folder: .harness/evidence/e2e/2026-11-08T00-54-34-640Z-2n0rkt/
+- Code commit: c706a15b9b4e2f990cd29953b257200dd4886397
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature df22d625-9e8f-4730-ba4c-49c841c2bf88): job f7c84f44-17df-423b-95b7-01f8e8fb7d9a became stuck: The step definitions failed their checks 4 times; the last failure was the red gate.; the feature became paused: Job 1 (Add Vite + React toolchain) is stuck: The step definitions failed their checks 4 times; the last failure was the red gate.
+- Diagnosis: .harness/evidence/e2e/2026-11-08T00-54-34-640Z-2n0rkt/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzi
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The first job of the front-end screen feature got stuck because one of its checks asked for a file to exist before the job had made it, and the rewrite brought the same check back unchanged. The fix makes the server refuse a rewrite that repeats a starting step which already failed before the work, stop retrying early when the same starting step fails the same way twice, and catch or correct test code that looks up a project folder value nobody set. This is being built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-08T01:25:32.206Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The first job of the front-end screen feature got stuck while writing its tests, and the feature paused. One check required the settings file the job was meant to create to already exist before any work began, so it could never pass that early test. When the checks were sent back to be rewritten, the same impossible step came back word for word, and nothing in the server caught the repeat. A smaller slip, where the tests looked up a project folder value that was never set, wasted two more tries.
