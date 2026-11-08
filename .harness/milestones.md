@@ -2985,7 +2985,7 @@ Per criterion:
 
 ## M63zzj — A "new" scenario that passes before the work on the last step-definition attempt is relabelled "keeps working" through the mislabel send-back instead of the job going stuck, and an approved "new" scenario that only expects the project's own typecheck, build or lint command to succeed is relabelled before any step code is written when that command already passes
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2999,13 +2999,15 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzj.md — RECORDED; 5 of 12 files attributed, C16, 2 edges (1 production, 1 test-only); no claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M63zzj-AC1**: Through the job API with a scripted model (as the existing jobsMislabelSendBack tests), step-definition attempts 1-3 failing before the red gate and attempt 4's red-gate run failing one new scenario properly while another new scenario passes lead to a mislabel send-back naming the passing scenario with a reason saying it passed before the work on the last red-gate run (not stuck, not the untestable send-back), and the next proposal is offered with that scenario as keeps_working and the settled-label note (AC154 (a), FR156 (1)).
-- [ ] **M63zzj-AC2**: Through the job API, a last-attempt new_passed sign when the job has already used MAX_MISLABEL_SEND_BACKS makes the job stuck as today; a last-attempt run that also has a keeps_working_failed sign or a non-crash given_when_error keeps today's outcome; a new_passed sign on an earlier attempt alone still needs two red-gate runs in a row (AC154 (a), FR156 (1), (3)).
-- [ ] **M63zzj-AC3**: Through the job API, an approved new scenario whose When runs the project's typecheck command and whose Then only expects success, on a starter project that already typechecks, is relabelled keeps_working in the approved checks with a job event naming it and SETTLED_LABEL_WHY before the first step_definitions request; the same scenario on a project whose typecheck fails keeps its label; a scenario not of that form is not checked (AC154 (b), FR156 (2)).
-- [ ] **M63zzj-AC4**: Through the job API, when the up-front relabelling would leave no new scenario, the job takes the mislabel send-back for it (within the cap) instead of going on (AC154 (b), FR156 (2)).
-- [ ] **M63zzj-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (jobsMislabelSendBack.test.ts, jobsSettledLabels.test.ts, jobsUntestableSendBack.test.ts, jobsImpossibleGiven.test.ts, jobsStepFileChecks.test.ts and any new test file, in foreground groups) pass with counts recorded (AC154 (c), FR156 (3)).
+- [x] **M63zzj-AC1**: Through the job API with a scripted model (as the existing jobsMislabelSendBack tests), step-definition attempts 1-3 failing before the red gate and attempt 4's red-gate run failing one new scenario properly while another new scenario passes lead to a mislabel send-back naming the passing scenario with a reason saying it passed before the work on the last red-gate run (not stuck, not the untestable send-back), and the next proposal is offered with that scenario as keeps_working and the settled-label note (AC154 (a), FR156 (1)).
+- [x] **M63zzj-AC2**: Through the job API, a last-attempt new_passed sign when the job has already used MAX_MISLABEL_SEND_BACKS makes the job stuck as today; a last-attempt run that also has a keeps_working_failed sign or a non-crash given_when_error keeps today's outcome; a new_passed sign on an earlier attempt alone still needs two red-gate runs in a row (AC154 (a), FR156 (1), (3)).
+- [x] **M63zzj-AC3**: Through the job API, an approved new scenario whose When runs the project's typecheck command and whose Then only expects success, on a starter project that already typechecks, is relabelled keeps_working in the approved checks with a job event naming it and SETTLED_LABEL_WHY before the first step_definitions request; the same scenario on a project whose typecheck fails keeps its label; a scenario not of that form is not checked (AC154 (b), FR156 (2)).
+- [x] **M63zzj-AC4**: Through the job API, when the up-front relabelling would leave no new scenario, the job takes the mislabel send-back for it (within the cap) instead of going on (AC154 (b), FR156 (2)).
+- [x] **M63zzj-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (jobsMislabelSendBack.test.ts, jobsSettledLabels.test.ts, jobsUntestableSendBack.test.ts, jobsImpossibleGiven.test.ts, jobsStepFileChecks.test.ts and any new test file, in foreground groups) pass with counts recorded (AC154 (c), FR156 (3)).
 
 ### Baseline
 
@@ -3031,6 +3033,8 @@ Per criterion:
 - Task verifiers: T0 cmp 0; T1 6/0, 34/0, tsc 0; T2 8/0, 40/0, tsc 0.
 
 ### Review
+
+- Cycle 1: PASS — tier Mid (sonnet), reason MID_ROUTED_TASK_IN_DIFF, diff 85acd476..10fdfcb9; AC1-AC5 all PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; focused tests 14/0, 18/0, 16/0, typecheck clean; existing test files unchanged (only added files); no report written (PASS)
 
 ### Review Cycles
 
