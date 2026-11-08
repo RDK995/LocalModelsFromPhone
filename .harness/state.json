@@ -53712,10 +53712,10 @@
         "FR164"
       ],
       "traces": "FR164, AC162, FR163, FR103, FR106, FR107, FR112, FR125, FR134, FR137, FR157, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "4274413e22d083a701a22cb728789cf26a92d27c on m63zzr-feature-checks-menu",
       "as_built": null,
       "criteria": [
         {
@@ -53742,7 +53742,8 @@
       "findings": [],
       "validation": [],
       "follow_ups": [
-        "Planned 2026-11-08 with M63zzq. 3 criteria; signals none; one outcome. Starts after M63zzq is DONE."
+        "Planned 2026-11-08 with M63zzq. 3 criteria; signals none; one outcome. Starts after M63zzq is DONE.",
+        "Picked up 2026-11-08: size 3 criteria (run), shape OK (AC1 through the feature API, AC2 through main() and the dry run CLI), signals none. Archived M63zzp (milestones.md 3809 -> 3761 lines, archive/M63zzp.md 60 lines). Untracked files outside .harness at baseline (reports/*, research_notes/*, server/scripts/e2e-runner-package.test.ts) are not this milestone's and are left alone."
       ]
     },
     "M63zzs": {

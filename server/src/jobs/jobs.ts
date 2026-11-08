@@ -53,7 +53,7 @@ import { changedPathsBetween, commitsSince, createJobWorktree, deleteJobBranch, 
 import { addToStepLibrary, readServerStepLibrary } from "./stepLibrary";
 import { proposalSchema, placeholderCount, NEW_STEP_EXAMPLE, NEW_STEP_PLACE, NEW_STEP_OWN_VALUES, NEW_STEP_PLAIN_WORDS_RULE, LIBRARY_WHEN_IGNORES_DETAIL, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, checkProposal, NO_NEW_SCENARIO_REASON, MAX_SCENARIOS, type Proposal, type ProposedScenario } from "./scenarios";
 import { SCENARIO_REVIEW_EXAMPLES, STEP_DEFINITION_REVIEW_EXAMPLES } from "./reviewExamples";
-import { MENU_STEP_FILE, checkMenuProposal, menuFor, menuProposalSchema, menuStepFileContent, offeredPhrases, type MenuEntry } from "./checkMenu";
+import { MENU_STEP_FILE, checkMenuBlock, checkMenuProposal, menuFor, menuProposalSchema, menuStepFileContent, offeredPhrases, type MenuEntry } from "./checkMenu";
 import { handoffPromptBlock, featureCheckStepsBlock, featureChecksBlock } from "./featureHandoff";
 import { putInFeatureChecks } from "./featureJobChecks";
 import { MAX_SEND_BACKS, SETUP_LIMIT_REASON_PREFIX, jobActionRefusal, sendBackLimitRefusal, sendBackStateRefusal } from "./jobActions";
@@ -347,17 +347,6 @@ const MENU_PROPOSAL_SYSTEM =
   "concrete values taken from the owner's request and answers (a real file path, text, package, script or command), never parameter names such as \"name\" or \"value\". " +
   "If something the job should do cannot be checked with any menu step, leave it out and name it in the optional \"not_checked\" list (at most 5 short texts). " +
   PROVABLE_CHECK_RULE + " Reply with JSON only.";
-
-/** FR163 (3): the check menu as a numbered list (keyword, phrase, meaning, example), then the project's library phrases a menu job may also use. */
-function checkMenuBlock(menu: readonly MenuEntry[], library: string[]): string {
-  const values = (n: number) => (n === 0 ? "takes no values (args: [])" : `takes ${n} value${n === 1 ? "" : "s"} (args: ${n} string${n === 1 ? "" : "s"})`);
-  const entries = menu.map((e, i) => `${i + 1}. ${e.keyword} "${e.phrase}" - ${values(e.blanks.length)}. ${e.meaning} Example: ${e.keyword} ${e.example}`);
-  const text =
-    `The check menu (the only steps a scenario may use, with each {string} filled in; there are no new steps, no Scenario Outline and no Examples table):\n${entries.join("\n")}`;
-  if (library.length === 0) return text;
-  const lines = library.map((phrase) => `- "${phrase}" - ${values(placeholderCount(phrase))}`);
-  return `${text}\n\nThe project's library step phrases, which may be used too (use a phrase exactly, with exactly this many values in args):\n${lines.join("\n")}`;
-}
 
 /** FR67 / FR71 (amended 2026-10-23): send-backs used by the job, of both kinds; they share MAX_MISLABEL_SEND_BACKS. */
 function sendBacksUsed(job: Job): number {

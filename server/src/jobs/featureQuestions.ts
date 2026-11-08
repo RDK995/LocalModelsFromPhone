@@ -7,6 +7,7 @@ import { buildCodeMap, listScenarioNames } from "./codeMap";
 import { featureCallLogger, recordTurnedDown, thinkingCatcher, type Feature, type FeatureQuestion, type FeatureStore } from "./featureStore";
 import { readServerStepLibrary } from "./stepLibrary";
 import { readStepLibrary } from "./scenarios";
+import type { MenuCommands } from "./checkMenu";
 
 /** FR115: at most this many rounds of questions are asked; after the last round's answers the feature goes to planning. */
 export const MAX_FEATURE_QUESTION_ROUNDS = 3;
@@ -157,6 +158,10 @@ export interface FeatureQuestionDeps {
   onPlanning?: (id: string) => void;
   /** FR101: the feature's model call waits for the Mac (true) or has started after waiting (false). */
   onWait?: (id: string, waiting: boolean) => void;
+  /** FR164: the feature's checks calls pick from the check menu (for a language that has one). */
+  checkMenu?: boolean;
+  /** FR164: the project's own commands (a menu `command` blank may name them); undefined when the project is unknown. */
+  projectCommands?: (name: string) => MenuCommands | undefined;
 }
 
 /**

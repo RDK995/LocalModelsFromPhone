@@ -145,6 +145,15 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
     chat: featureModel,
     jobsDir: options.jobsDir,
     projectFolder,
+    checkMenu: options.checkMenu,
+    projectCommands: (name) => {
+      if (!projects) return undefined;
+      try {
+        return readProjectsConfig(projects.configFile).projects.find((p) => p.name === name)?.commands;
+      } catch {
+        return undefined;
+      }
+    },
     onPlanning: (id) => startPlan(id),
     // FR101: the record says the feature waits for the Mac while its model call waits for a running job; only the flag changes.
     onWait: (id, waiting) => {

@@ -3068,55 +3068,7 @@ FR162 (AC160). Fix loop round 5's fix (FR137 step 4), during the job-model trial
 
 Owns: FR162. Traces to: FR162, AC160, FR70, FR71, FR137, FR150.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzp.md — RECORDED; 5 of 12 files attributed, C16 observed, 1 edge; 3 claim mismatches (tsconfig hook at one add_package site only, the refactor-stage branch refuses package requests; protected-test prune at jobs.ts:2660 not in Fix (1) text; 7 untracked non-.harness files outside commits)
-
-### Acceptance Criteria
-
-- [x] **M63zzp-AC1**: With a scripted model, a task whose failed attempt leaves uncommitted files (including a new test file) and then splits has no uncommitted changes at the first sub-task's start, and that sub-task's red stage does not name those files; a skipped split behaves as today (AC160 (a), FR162 (1)).
-- [x] **M63zzp-AC2**: With a scripted model in a TypeScript project whose tsconfig.json has no jsx and a lib without dom, an allowed react-dom install leaves compilerOptions.jsx "react-jsx" and "DOM" in lib with the rest unchanged, the task commits tsconfig.json past the file guard, and a tsconfig_set_for_react event is recorded; a tsconfig.json already set, another package, and a missing or unparsable tsconfig.json are left unchanged (the last two with a tsconfig_not_set event) (AC160 (b), FR162 (2)).
-- [x] **M63zzp-AC3**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (the new tests, src/http/jobsSplitNewTest.test.ts, src/http/jobsSplitReplay04.test.ts, src/http/jobsLadder.test.ts, src/http/jobsPackages.test.ts, in foreground groups) pass with counts recorded (AC160 (c), FR162 (4)).
-
-### Baseline
-
-ad3ed5afbae5e8b9a3e1fcbdc1ff3794324135ad on m63zzp-split-reset-react-tsconfig
-
-### Evidence
-
-- T1 (split reset) + T1b (protected-test prune after reset): Mid attempt 3 FAIL (red assertion could not fail; no tracked leftover) -> Top attempt 4 PASS (test strengthened, exposed guard defect) -> follow-on T1b Mid PASS. Verifier: `bun test src/http/jobsSplitReset.test.ts src/http/jobsSplitNewTest.test.ts src/http/jobsSplitReplay04.test.ts src/http/jobsLadder.test.ts && bun run typecheck` exit 0, 17 pass / 0 fail; red on HEAD jobs.ts 2 fail, reset-only 1 fail (guard). Log `.harness/evidence/M63zzp-T1-verifier.log`. (AC1)
-- T2 (react-dom sets tsconfig.json for React): Mid attempt 3 PASS. New server/src/jobs/reactTsconfig.ts (+ .test.ts), hook in jobs.ts add_package branch, server/src/http/jobsReactTsconfig.test.ts. Verifier: `bun test src/jobs/reactTsconfig.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsPackages.test.ts src/jobs/packageInstall.test.ts && bun run typecheck` exit 0, 35 pass / 0 fail; red with HEAD jobs.ts: set and unparsable cases fail. Log `.harness/evidence/M63zzp-T2-verifier.log`. (AC2)
-- No existing test file changed from Baseline (`git diff ad3ed5af -- '*.test.ts'` shows only the three new test files), per both verifiers. (AC3)
-
-### Validation
-
-`cd server && bun test src/http/jobsSplitReset.test.ts src/http/jobsSplitNewTest.test.ts src/http/jobsSplitReplay04.test.ts src/http/jobsLadder.test.ts && bun run typecheck` -> exit 0, 17 pass 0 fail, tsc exit 0 (.harness/evidence/M63zzp-T1-verifier.log).
-
-`cd server && bun test src/jobs/reactTsconfig.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsPackages.test.ts src/jobs/packageInstall.test.ts && bun run typecheck` -> exit 0, 35 pass 0 fail, tsc exit 0 (.harness/evidence/M63zzp-T2-verifier.log).
-
-The reviewer runs both groups once in the foreground (focused tests only, owner 2026-10-18; no full suite).
-
-### Review
-
-- Cycle 1: PASS — tier Top (opus), reason TOP_ROUTED_TASK_IN_DIFF (T1 attempt 4 Top), diff ad3ed5af..080bd29a; AC1-AC3 all PASS; findings 0 BLOCKER, 0 IMPORTANT, 2 OPTIONAL; split group 17 pass 0 fail, package group 35 pass 0 fail, typecheck clean; existing test files unchanged; no report written (PASS); log .harness/evidence/M63zzp-review.log
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-08 from fix loop round 5 (FR137 step 4, job-model trial), run 2026-11-08T08-00-05-876Z-w2iwb1, diagnosis fix_kind "code"; agreement FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 3 criteria; signals none; one outcome.
-- Not in this milestone (owner decision, each changes an existing test's assertions): diagnosis part 2 (a read with no line range read as the whole file) and part 4 (the test runner answering a task question).
-- Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.
-- milestones.md is ~3560 lines, far past the 400-line archive threshold; this phase archived only M63zzl. A dedicated archiving pass over older settled milestones is due.
-- T2: an already-set tsconfig.json and a missing one are covered by unit tests (src/jobs/reactTsconfig.test.ts) only, as the packet allowed; job-level HTTP cases cover set, another package, and unparsable.
-- Review OPTIONAL: the skipped-split test in jobsSplitReset.test.ts checks event names only; it could assert the leftovers are still in git status at the pause.
-- Review OPTIONAL: the protected-test prune after the split reset (jobs.ts:2660, T1b) is not written into FR162 (1); recorded in the as-built.
+Detail: `.harness/archive/M63zzp.md`
 
 ## M63zzq — A TypeScript job's checks are picked from the server's fixed menu of tested steps with the blanks checked by code, and the job reaches planning with no model-written step code, no step-file lint and no step-definition review
 
@@ -3196,7 +3148,7 @@ Tasks (phase 3, continuation 2, 2026-11-08):
 
 ## M63zzr — A feature's own planned checks are picked from the same menu, the real and test servers run with the menu switched on, and the stubbed dry run still gives one pass and the planted fail
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3217,6 +3169,8 @@ C16
 - [ ] **M63zzr-AC3**: git diff of existing test files from Baseline shows no changed or removed expect line (scripts/e2e-dry-run.test.ts and scripts/e2e-dry-run-clean-rerun.test.ts unchanged and passing); server typecheck and the focused tests (featurePlan.test.ts, featureJobChecks.test.ts, featureChecksPutIn.test.ts, featurePlanChecks.test.ts, featureReplanChecks.test.ts, the new tests, the dry-run tests, in foreground groups of about 8 files) pass with counts recorded (AC162 (d), FR164 (4)).
 
 ### Baseline
+
+4274413e22d083a701a22cb728789cf26a92d27c on m63zzr-feature-checks-menu
 
 ### Evidence
 

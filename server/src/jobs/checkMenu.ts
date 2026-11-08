@@ -9,7 +9,7 @@
 import { readFileSync } from "fs";
 import { join } from "path";
 import { NPM_NAME } from "./packageInstall";
-import { checkProposal, MAX_SCENARIOS, patternRegex, type Proposal, type Step } from "./scenarios";
+import { checkProposal, MAX_SCENARIOS, patternRegex, placeholderCount, type Proposal, type Step } from "./scenarios";
 
 export type MenuBlank = "path" | "package" | "script" | "text" | "command";
 export type MenuEntry = {
@@ -240,6 +240,17 @@ export function menuProposalSchema(offered: string[], maxScenarios: number = MAX
     required: ["feature", "scenarios"],
     additionalProperties: false,
   };
+}
+
+/** FR163 (3): the check menu as a numbered list (keyword, phrase, meaning, example), then the project's library phrases a menu job may also use. */
+export function checkMenuBlock(menu: readonly MenuEntry[], library: string[]): string {
+  const values = (n: number) => (n === 0 ? "takes no values (args: [])" : `takes ${n} value${n === 1 ? "" : "s"} (args: ${n} string${n === 1 ? "" : "s"})`);
+  const entries = menu.map((e, i) => `${i + 1}. ${e.keyword} "${e.phrase}" - ${values(e.blanks.length)}. ${e.meaning} Example: ${e.keyword} ${e.example}`);
+  const text =
+    `The check menu (the only steps a scenario may use, with each {string} filled in; there are no new steps, no Scenario Outline and no Examples table):\n${entries.join("\n")}`;
+  if (library.length === 0) return text;
+  const lines = library.map((phrase) => `- "${phrase}" - ${values(placeholderCount(phrase))}`);
+  return `${text}\n\nThe project's library step phrases, which may be used too (use a phrase exactly, with exactly this many values in args):\n${lines.join("\n")}`;
 }
 
 const POINTER = "Pick steps only from the check menu list in the request.";

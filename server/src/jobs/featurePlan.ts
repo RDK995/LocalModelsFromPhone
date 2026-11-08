@@ -9,6 +9,8 @@ import { featureCallLogger, recordTurnedDown, thinkingCatcher, type Feature, typ
 import { checkProposal, proposalSchema, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, type Proposal } from "./scenarios";
 import { readServerStepLibrary } from "./stepLibrary";
 import { PROVABLE_CHECK_RULE } from "./provableCheckRule";
+import { checkMenuBlock, checkMenuProposal, menuFor, menuProposalSchema, offeredPhrases, type MenuCommands, type MenuEntry } from "./checkMenu";
+import { TYPESCRIPT_COMMANDS } from "./createProject";
 
 /** FR103: a plan holds at most this many jobs; a bigger feature is answered "too big". */
 export const MAX_FEATURE_JOBS = 6;
@@ -56,6 +58,39 @@ export function featureChecksSchema(library: string[], jobsAsked: number = MAX_F
   item.required = [...((item.required as string[] | undefined) ?? []), "job"];
   return schema;
 }
+
+/**
+ * FR164 (1): the menu variant of the checks call's schema: FR163's menu proposal schema (menu and non-clashing library phrases only,
+ * no `new_step`), each scenario also naming its job by number, and no `not_checked` list (a feature checks answer has none).
+ */
+export function featureChecksMenuSchema(menu: readonly MenuEntry[], library: string[], jobsAsked: number = MAX_FEATURE_JOBS): Schema {
+  const offered = offeredPhrases(menu, library);
+  const schema = JSON.parse(JSON.stringify(menuProposalSchema([...offered.menu, ...offered.library], 2 * jobsAsked, 1))) as Schema;
+  delete (schema.properties as Schema).not_checked;
+  const item = ((schema.properties as Schema).scenarios as Schema).items as Schema;
+  (item.properties as Schema).job = { type: "integer" };
+  item.required = [...((item.required as string[] | undefined) ?? []), "job"];
+  return schema;
+}
+
+/** FR164: the check menu a feature's checks calls pick from, with the project's commands the `command` blanks may name. */
+export type FeatureMenu = { menu: readonly MenuEntry[]; commands: MenuCommands };
+
+/** FR164 (2): the menu for this feature's checks calls: only with `checkMenu` on and a menu for the feature's language; decided per call. */
+export function featureMenuOf(deps: FeatureQuestionDeps, feature: Feature): FeatureMenu | undefined {
+  if (deps.checkMenu !== true) return undefined;
+  const menu = menuFor(feature.language === "python" ? "python" : "typescript");
+  if (menu === undefined) return undefined;
+  return { menu, commands: deps.projectCommands?.(feature.project) ?? TYPESCRIPT_COMMANDS };
+}
+
+/** FR164: the schema of a checks call, menu or not. */
+const checksSchemaFor = (library: string[], jobsAsked: number, menu?: FeatureMenu): Schema =>
+  menu ? featureChecksMenuSchema(menu.menu, library, jobsAsked) : featureChecksSchema(library, jobsAsked);
+
+/** FR164: a checks call's user message, ending with the check menu block when on the menu. */
+const withMenuBlock = (text: string, library: string[], menu?: FeatureMenu): string =>
+  menu ? `${text}\n\n${checkMenuBlock(menu.menu, offeredPhrases(menu.menu, library).library)}` : text;
 
 /** FR106: the schema of a re-plan reply: only the new jobs. */
 export function featureReplanSchema(): Schema {
@@ -136,6 +171,8 @@ export function validateFeatureChecks(
   replan?: { firstJob: number; keptNames: string[] },
   /** FR116 fix-up: `jobs` is the whole list; only the jobs in `onlyJobs` are asked for; no name may repeat one in `keptNames`. */
   fixup?: { onlyJobs: number[]; keptNames: string[] },
+  /** FR164: the check menu; each chunk is then checked with checkMenuProposal instead of checkProposal. */
+  menu?: FeatureMenu,
 ): FeatureChecksReply {
   try {
     if (!isObject(value) || !Array.isArray(value.scenarios)) return bad("the feature checks are missing");
@@ -169,7 +206,10 @@ export function validateFeatureChecks(
     const scenarios: Proposal["scenarios"] = [];
     let title = "";
     for (let from = 0; from < stripped.length; from += CHECK_CHUNK) {
-      const checked = checkProposal({ feature: value.feature, scenarios: stripped.slice(from, from + CHECK_CHUNK) }, library, keyedLibrary);
+      const chunk = { feature: value.feature, scenarios: stripped.slice(from, from + CHECK_CHUNK) };
+      const checked = menu
+        ? checkMenuProposal(chunk, { menu: menu.menu, library, commands: menu.commands, maxScenarios: CHECK_CHUNK, minScenarios: 1 })
+        : checkProposal(chunk, library, keyedLibrary);
       if (!checked.ok) return bad(`the feature checks do not fit the scenario form: ${checked.reason}`);
       title = checked.value.feature;
       scenarios.push(...checked.value.scenarios);
@@ -192,6 +232,8 @@ export function keepValidChecks(
   jobs: FeaturePlanJob[],
   library: string[],
   keyedLibrary?: Parameters<typeof checkProposal>[2],
+  /** FR164: the check menu; a job's checks are then checked with checkMenuProposal. */
+  menu?: FeatureMenu,
 ): { inForm: boolean; kept: Array<Required<KeptCheck>>; missing: number[] } {
   const all = jobs.map((_, i) => i + 1);
   try {
@@ -212,7 +254,11 @@ export function keepValidChecks(
         const { job: _job, ...rest } = s as Record<string, unknown>;
         return rest;
       });
-      const checked = own.length >= 1 && own.length <= MAX_CHECKS_PER_JOB && unique ? checkProposal({ feature, scenarios: stripped }, library, keyedLibrary) : undefined;
+      const chunk = { feature, scenarios: stripped };
+      const form = menu
+        ? () => checkMenuProposal(chunk, { menu: menu.menu, library, commands: menu.commands, maxScenarios: CHECK_CHUNK, minScenarios: 1 })
+        : () => checkProposal(chunk, library, keyedLibrary);
+      const checked = own.length >= 1 && own.length <= MAX_CHECKS_PER_JOB && unique ? form() : undefined;
       if (checked?.ok) kept.push(...checked.value.scenarios.map((scenario) => ({ scenario, job: j })));
       else missing.push(j);
     }
@@ -279,6 +325,17 @@ export const FEATURE_REPLAN_CHECKS_INSTRUCTION =
   PROVABLE_CHECK_RULE + " " +
   'Reply with JSON only, in the shape {"feature": "...", "scenarios": [{"name": "...", "job": 2, "label": "new", "given": [...], "when": [...], "then": [...]}]}.';
 
+/** FR164 (6): the sentence of the menu variants of the three checks instructions, in place of the one allowing new step phrases. */
+const NEW_STEPS_SENTENCE = 'You may use new step phrases ("new_step") where no library phrase fits, but you must not use a library phrase that checks something else.';
+const MENU_STEPS_SENTENCE =
+  "Every step must be one of the check menu steps (or the project's library steps) listed in the request, given as " +
+  '{"phrase": the phrase exactly as listed, "args": one value for each {string}, in order}; there are no new steps: do not use new_step, ' +
+  "do not invent a phrase, and do not write an Examples table. Fill every value with concrete values from the owner's description and answers.";
+const menuVariant = (instruction: string): string => {
+  if (!instruction.includes(NEW_STEPS_SENTENCE)) throw new Error("the checks instruction has no new-step sentence");
+  return instruction.replace(NEW_STEPS_SENTENCE, MENU_STEPS_SENTENCE);
+};
+
 /** FR112: the user message of the checks call: the question prompt, the job list and any rejected plans' notes. */
 export async function buildFeatureChecksPrompt(feature: Feature, folder: string, jobsDir: string, jobs: FeaturePlanJob[]): Promise<string> {
   const base = await buildFeatureQuestionPrompt(feature, folder, jobsDir);
@@ -328,6 +385,10 @@ export const FEATURE_CHECKS_FIXUP_INSTRUCTION =
   "Check only what those jobs build, and give each check a name no shown check has. You may use new step phrases (\"new_step\") where no library phrase fits, but you must not use a library phrase that checks something else. " +
   PROVABLE_CHECK_RULE + " " +
   'Reply with JSON only, in the shape {"feature": "...", "scenarios": [{"name": "...", "job": 3, "label": "new", "given": [...], "when": [...], "then": [...]}]}.';
+
+export const FEATURE_CHECKS_MENU_INSTRUCTION = menuVariant(FEATURE_CHECKS_INSTRUCTION);
+export const FEATURE_REPLAN_CHECKS_MENU_INSTRUCTION = menuVariant(FEATURE_REPLAN_CHECKS_INSTRUCTION);
+export const FEATURE_CHECKS_FIXUP_MENU_INSTRUCTION = menuVariant(FEATURE_CHECKS_FIXUP_INSTRUCTION);
 
 /** "job 3", "jobs 1 and 2", "jobs 1, 2 and 3". */
 const jobsPhrase = (numbers: number[]): string =>
@@ -466,7 +527,7 @@ export async function legacyChecksFixUp(deps: FeatureQuestionDeps, feature: Feat
   const folder = deps.projectFolder(feature.project);
   if (!entry || folder === null) return null;
   const { library, keyedLibrary } = await loadChecksLibrary(deps, feature, folder);
-  const { kept, missing } = keepValidChecks(entry.answer, entry.jobs, library, keyedLibrary);
+  const { kept, missing } = keepValidChecks(entry.answer, entry.jobs, library, keyedLibrary, featureMenuOf(deps, feature));
   const feature_title = isObject(entry.answer) && nonEmpty(entry.answer.feature) ? entry.answer.feature : undefined;
   return { title: feature.title, jobs: entry.jobs, kept, missing, ...(feature_title ? { feature_title } : {}) };
 }
@@ -490,6 +551,7 @@ export async function runFeatureChecksFixUp(deps: FeatureQuestionDeps, id: strin
     const folder = deps.projectFolder(feature.project);
     if (folder === null) return pause(`The project "${feature.project}" can no longer be found.`);
     const { library, keyedLibrary } = await loadChecksLibrary(deps, feature, folder);
+    const menu = featureMenuOf(deps, feature);
     let detail = "";
     for (let attempt = 1; attempt <= MAX_FEATURE_PLAN_ATTEMPTS; attempt++) {
       // FR119: each attempt asks only for the jobs still missing; a retry is a new conversation with one line on the last answer.
@@ -499,10 +561,10 @@ export async function runFeatureChecksFixUp(deps: FeatureQuestionDeps, id: strin
       const keptNames = current.kept.map((k) => k.scenario.name);
       const prompt = await buildFeatureChecksFixUpPrompt(feature, folder, deps.jobsDir, current.jobs, current.kept, asked);
       const messages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
-        { role: "system", content: FEATURE_CHECKS_FIXUP_INSTRUCTION },
-        { role: "user", content: withTryAgainNote(attempt === 1 ? prompt : `${prompt}\n\nThe last answer was turned down: ${detail}.`, note) },
+        { role: "system", content: menu ? FEATURE_CHECKS_FIXUP_MENU_INSTRUCTION : FEATURE_CHECKS_FIXUP_INSTRUCTION },
+        { role: "user", content: withMenuBlock(withTryAgainNote(attempt === 1 ? prompt : `${prompt}\n\nThe last answer was turned down: ${detail}.`, note), library, menu) },
       ];
-      const schema = featureChecksSchema(library, asked.length);
+      const schema = checksSchemaFor(library, asked.length, menu);
       const thought = thinkingCatcher();
       const content = await deps.chat(messages, schema, attempt, "feature_checks", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id), id, thought.onThinking);
       let parsed: unknown;
@@ -511,7 +573,7 @@ export async function runFeatureChecksFixUp(deps: FeatureQuestionDeps, id: strin
       } catch {
         parsed = undefined;
       }
-      const reply = validateFeatureChecks(parsed, current.jobs, library, keyedLibrary, undefined, { onlyJobs: asked, keptNames });
+      const reply = validateFeatureChecks(parsed, current.jobs, library, keyedLibrary, undefined, { onlyJobs: asked, keptNames }, menu);
       const fresh = stillPlanning();
       if (!fresh) return; // late reply: the feature has moved on
       const entry = {
@@ -532,7 +594,7 @@ export async function runFeatureChecksFixUp(deps: FeatureQuestionDeps, id: strin
         return;
       }
       // FR119: each job asked that got 1-2 valid checks keeps them at once, in the fix-up record and the saved job list.
-      const added = keepValidChecks(parsed, current.jobs, library, keyedLibrary)
+      const added = keepValidChecks(parsed, current.jobs, library, keyedLibrary, menu)
         .kept.filter((k) => asked.includes(k.job) && !keptNames.includes(k.scenario.name))
         .map(({ scenario, job }) => ({ scenario, job }));
       const kept = [...current.kept, ...added];
@@ -579,6 +641,7 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string, note
     const folder = deps.projectFolder(feature.project);
     if (folder === null) return pause(`The project "${feature.project}" can no longer be found.`);
     const { library, keyedLibrary } = await loadChecksLibrary(deps, feature, folder);
+    const menu = featureMenuOf(deps, feature);
     // FR112: the checks call, made after the plan call returned a job list; same attempts and re-ask as the plan call.
     // For a re-plan (`rp`), `list.jobs` is the whole list (kept + new), the answer holds checks for the new jobs only, and a good
     // answer is stored on the re-plan (with the new job list) instead of on the plan.
@@ -586,7 +649,9 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string, note
       const current = stillPlanning();
       if (!current) return;
       type SavedCheck = { scenario: Proposal["scenarios"][number]; job: number };
-      const instruction = rp ? FEATURE_REPLAN_CHECKS_INSTRUCTION : FEATURE_CHECKS_INSTRUCTION;
+      const instruction = rp
+        ? menu ? FEATURE_REPLAN_CHECKS_MENU_INSTRUCTION : FEATURE_REPLAN_CHECKS_INSTRUCTION
+        : menu ? FEATURE_CHECKS_MENU_INSTRUCTION : FEATURE_CHECKS_INSTRUCTION;
       const firstJob = rp ? rp.from : 1;
       const allAsked = Array.from({ length: list.jobs.length - firstJob + 1 }, (_, i) => firstJob + i);
       const keptNames = rp ? rp.kept.map((k) => k.scenario.name) : [];
@@ -609,25 +674,25 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string, note
         const asked = allAsked.filter((j) => !saved.some((c) => c.job === j));
         const known = [...saved.map((c) => c.scenario.name), ...keptNames];
         let messages: Array<{ role: "system" | "user" | "assistant"; content: string }>;
-        let schema: ReturnType<typeof featureChecksSchema>;
+        let schema: Schema;
         let validate: (value: unknown) => FeatureChecksReply;
         // A resumed call that already holds some saved checks starts like a retry: only the jobs still without, nothing turned down.
         if (attempt === 1 && !(resumed && saved.length > 0)) {
-          schema = featureChecksSchema(library, rp ? rp.newJobs.length : list.jobs.length);
+          schema = checksSchemaFor(library, rp ? rp.newJobs.length : list.jobs.length, menu);
           messages = [
             { role: "system", content: instruction },
-            { role: "user", content: withTryAgainNote(rp ? await buildFeatureReplanChecksPrompt(current, folder, deps.jobsDir, list.jobs, rp.kept) : await buildFeatureChecksPrompt(current, folder, deps.jobsDir, list.jobs), note) },
+            { role: "user", content: withMenuBlock(withTryAgainNote(rp ? await buildFeatureReplanChecksPrompt(current, folder, deps.jobsDir, list.jobs, rp.kept) : await buildFeatureChecksPrompt(current, folder, deps.jobsDir, list.jobs), note), library, menu) },
           ];
           const rules = rp ? { firstJob: rp.from, keptNames } : undefined;
-          validate = (value) => validateFeatureChecks(value, list.jobs, library, keyedLibrary, rules);
+          validate = (value) => validateFeatureChecks(value, list.jobs, library, keyedLibrary, rules, undefined, menu);
         } else {
-          schema = featureChecksSchema(library, asked.length);
+          schema = checksSchemaFor(library, asked.length, menu);
           const base = await buildFeatureChecksFixUpPrompt(current, folder, deps.jobsDir, list.jobs, [...(rp ? rp.kept : []), ...saved], asked);
           messages = [
             { role: "system", content: instruction },
-            { role: "user", content: withTryAgainNote(checksDetail === "" ? base : `${base}\n\nThe last answer was turned down: ${checksDetail}.`, note) },
+            { role: "user", content: withMenuBlock(withTryAgainNote(checksDetail === "" ? base : `${base}\n\nThe last answer was turned down: ${checksDetail}.`, note), library, menu) },
           ];
-          validate = (value) => validateFeatureChecks(value, list.jobs, library, keyedLibrary, undefined, { onlyJobs: asked, keptNames: known });
+          validate = (value) => validateFeatureChecks(value, list.jobs, library, keyedLibrary, undefined, { onlyJobs: asked, keptNames: known }, menu);
         }
         const thought = thinkingCatcher();
         const content = await deps.chat(messages, schema, attempt, "feature_checks", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id), id, thought.onThinking);
@@ -641,7 +706,7 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string, note
         const fresh = stillPlanning();
         if (!fresh) return; // late reply: the feature has moved on
         // FR119: each job asked that got 1-2 valid checks keeps them at once, whether or not the answer as a whole is accepted.
-        const added: SavedCheck[] = keepValidChecks(parsed, list.jobs, library, keyedLibrary)
+        const added: SavedCheck[] = keepValidChecks(parsed, list.jobs, library, keyedLibrary, menu)
           .kept.filter((k) => asked.includes(k.job) && !known.includes(k.scenario.name))
           .map(({ scenario, job }) => ({ scenario, job }));
         const savedAfter = [...saved, ...added].sort((a, b) => a.job - b.job);
