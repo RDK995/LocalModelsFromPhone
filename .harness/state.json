@@ -53927,7 +53927,7 @@
         "FR165"
       ],
       "traces": "FR165, AC163, FR163, FR162, FR150",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "ff38b21eedede594c49b467512a5f96db51ad63a on m63zzs-page-json-function-checks",
@@ -53964,15 +53964,83 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "tag/attribute/keypath/function blanks",
+          "packet": ".harness/tasks/M63zzs-T1.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "small isolated pure function with unit tests"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M63zzs-T1-verifier.log"
+            }
+          ],
+          "commit": "c31d1b7e",
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "T2",
+          "title": "render, read-page and page steps; react/react-dom 19.2.3 pinned",
+          "packet": ".harness/tasks/M63zzs-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "step code with a runtime unknown (.tsx/.css in the cucumber run) and a dependency pin"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS (verifier exit 1 = only the known 14-entry catalogue test, as the packet predicted; typecheck 0)",
+              "evidence": ".harness/evidence/M63zzs-T2-verifier.log"
+            }
+          ],
+          "commit": "18509f6d",
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "T3",
+          "title": "JSON and function steps",
+          "packet": ".harness/tasks/M63zzs-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "step code with tests over a kit project"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS (verifier exit 1 = only the known 14-entry catalogue test; separate runs 6/0 and 44/0; typecheck 0)",
+              "evidence": ".harness/evidence/M63zzs-T3-verifier.log"
+            }
+          ],
+          "commit": "3edd2116",
+          "status": "ACCEPTED"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        "cd server && bun test src/jobs/checkMenu.test.ts src/jobs/checkMenuBlanks.test.ts src/jobs/checkMenuPage.test.ts src/jobs/checkMenuJsonFunction.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/featurePlanMenu.test.ts src/http/jobsCheckMenu.test.ts && bun run typecheck"
+      ],
       "follow_ups": [
         "Planned 2026-11-08 with M63zzq. 5 criteria; signals none; one outcome. Starts after M63zzr is DONE.",
         "Typing, clicking and submitting are M63zzu (owner, 2026-11-08: \"Add browser checks\"); dev server and HTTP stay off the menu (FR166 (5)).",
         "BLOCKED 2026-11-08 before any task was routed (Human Escalation Contract): Problem: the milestone pins react and react-dom at 19.2.3 (the mobile app's react version) as server devDependencies, installed offline from the local bun cache. react-dom 19.2.3 is not in the local bun cache and not anywhere else on this Mac, so that pin cannot be installed without the network, and the run's rules forbid network installs. Requirement/milestone affected: M63zzs Outcome (fixture React copies, 'pin react and react-dom ... 19.2.3, installed from the local bun cache'); M63zzs-AC1 (render steps over a fixture React project); FR165 (2) ('React and React DOM taken from a pinned local copy, no network'), AC163 (a). Attempts made: 1. ~/.bun/install/cache holds react@19.2.3 but react-dom only at 18.2.0, 18.3.1, 19.3.0 and 19.3.1 (`ls ~/.bun/install/cache | grep react-dom`; the react-dom manifest folder lists the same four). 2. Searched the repository's node_modules: mobile/node_modules/react-dom is 19.3.0 (pulled in transitively; mobile/package.json pins react 19.2.3 and does not list react-dom). No react-dom@19.2.x under ~/Projects or ~/.npm. 3. Checked whether a mixed pair would work: react-dom 19.3.0 declares peer react ^19.3.0 and 19.3.1 declares ^19.3.1, and react-dom's server renderers (cjs/react-dom-server.bun.*.js, .node.*.js) carry the 'Incompatible React versions' runtime check, so react 19.2.3 with any cached react-dom 19.3.x fails at render time. 4. The only matching pair in the cache besides 18.x is react 19.3.1 + react-dom 19.3.1 (both cached). Remaining issue: which React version the server's test copy is pinned to. The menu steps use each job project's own react and react-dom (FR165 (1)); the server pin only feeds this repo's fixture tests, so the version affects only how closely those tests match the mobile app. Recommended decision: pin react and react-dom at 19.3.1 (both in the local cache, installs offline) for the fixture tests, and amend the M63zzs Outcome's '19.2.3' accordingly. Alternative: allow one network install of react-dom 19.2.3. No code was changed; the next run starts M63zzs from Baseline unchanged.",
-        "Owner's answer 2026-11-08, via question in chat (the pinned react-dom 19.2.3 is not in the local bun cache; use the cached 19.3.1 pair or download): \"We should allow downloads of new software that is needed\". So build sessions may install a needed package from the language's normal registry (npm for bun) when it is not in the local cache; M63zzs pins react and react-dom at the mobile app's version 19.2.3 and installs them from the npm registry (network allowed). Unblocked: status TODO, starts from Baseline."
+        "Owner's answer 2026-11-08, via question in chat (the pinned react-dom 19.2.3 is not in the local bun cache; use the cached 19.3.1 pair or download): \"We should allow downloads of new software that is needed\". So build sessions may install a needed package from the language's normal registry (npm for bun) when it is not in the local cache; M63zzs pins react and react-dom at the mobile app's version 19.2.3 and installs them from the npm registry (network allowed). Unblocked: status TODO, starts from Baseline.",
+        "BLOCKED 2026-11-08 after T1-T3 were built and accepted (Human Escalation Contract): Problem: FR165 (1) appends the new page, JSON and function phrases to the TypeScript check menu (TYPESCRIPT_MENU, returned by menuFor and read by jobs.ts/featurePlan.ts). The existing test server/src/jobs/checkMenu.test.ts 'has the 14 first-menu entries in order, found by language' asserts `expect(menuFor(\"typescript\")).toBe(TYPESCRIPT_MENU)` and `expect(TYPESCRIPT_MENU.map(...)).toEqual([<exactly the 14 first-menu phrases>])`, so any appended entry fails it. FR165 (4) and this run's rules make changing an existing expect a stop for the owner. Requirement/milestone affected: FR165 (1), (4); AC163 (f); M63zzs-AC4 (append-only), M63zzs-AC5 (no changed or removed expect line; focused tests pass). Attempts made: 1. Looked for a design that keeps the assertion as written: menuFor must return TYPESCRIPT_MENU by identity (toBe) and the pipeline reads menuFor (jobs.ts:728, featurePlan.ts:82), so a separate list would need jobs.ts/featurePlan.ts changes outside 'the menu file and its catalogue' (FR165 (4)) and the new steps would still not be on the menu the test pins; no honest alternative. 2. Built the whole milestone anyway (T1 c31d1b7e blanks, T2 18509f6d render/page steps + react/react-dom 19.2.3 pin, T3 JSON/function steps): new tests checkMenuBlanks 15/0, checkMenuPage + checkMenuBlanks + checkMenuProposal 44/0, checkMenuJsonFunction 6/0; checkMenu.test.ts 19 tests, 18 pass, 1 fail = only this test (its diff shows only the 15 appended phrases as extra); server typecheck exit 0. Remaining issue: the one existing test's expected list. Recommended decision: allow appending the 15 new phrases to the end of that test's expected list (added lines only; the 14 existing lines, their order and the toBe line unchanged, so the first menu stays pinned exactly). Alternative: keep the test untouched and add a separate first-14-prefix test, which still leaves this test failing, so it is not workable without editing it.",
+        "Render/page/JSON/function failure tests run cucumber directly rather than runRedGate, because the gate's fixture typecheck needs @types/react in a React fixture (T2/T3 note). Page element matching is regex-based; for nested elements with the same tag the text check reads up to the first closing tag."
       ],
       "planning_notes": [
         "Size/shape: 5 criteria (run it); shape OK (render/JSON/function steps run through the scenario runner over fixture projects); signals none. Blocked on the react-dom 19.2.3 offline pin before task routing.",

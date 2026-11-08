@@ -3151,7 +3151,7 @@ Per criterion:
 
 ## M63zzs — The menu gains page, JSON and function checks, so a React screen is checked by its rendered header, text input and submit button, and a small tool by what its function returns
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -3179,7 +3179,13 @@ ff38b21eedede594c49b467512a5f96db51ad63a on m63zzs-page-json-function-checks
 
 ### Evidence
 
+- T1 tag/attribute/keypath/function blanks — Cheap, attempt 1, PASS; commit c31d1b7e; verifier: checkMenuBlanks + checkMenuProposal 36 pass 0 fail, typecheck 0 (.harness/evidence/M63zzs-T1-verifier.log).
+- T2 render, read-page and page steps; react/react-dom 19.2.3 exact devDependencies (server/bun.lock new) — Mid (ORDINARY_IMPLEMENTATION), attempt 3, accepted; commit 18509f6d; verifier: checkMenuPage + checkMenu 19 pass 1 fail (only the known 14-entry catalogue test), typecheck 0; CSS import renders via a no-op Bun.plugin style loader (.harness/evidence/M63zzs-T2-verifier.log).
+- T3 JSON and function steps — Mid (ORDINARY_IMPLEMENTATION), attempt 3, accepted; commit 3edd2116; verifier: checkMenuJsonFunction 6/0; checkMenuPage + checkMenuBlanks + checkMenuProposal 44/0; checkMenu 1 fail (same known test); typecheck 0; every Then in the fixed file passes lintThenAssertionsTs (.harness/evidence/M63zzs-T3-verifier.log).
+
 ### Validation
+
+- `cd server && bun test src/jobs/checkMenu.test.ts src/jobs/checkMenuBlanks.test.ts src/jobs/checkMenuPage.test.ts src/jobs/checkMenuJsonFunction.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/featurePlanMenu.test.ts src/http/jobsCheckMenu.test.ts && bun run typecheck` (currently 1 known failure: checkMenu.test.ts 'has the 14 first-menu entries in order').
 
 ### Review
 
@@ -3203,6 +3209,10 @@ ff38b21eedede594c49b467512a5f96db51ad63a on m63zzs-page-json-function-checks
   Recommended decision: pin react and react-dom at 19.3.1 (both in the local cache, installs offline) for the fixture tests, and amend the M63zzs Outcome's '19.2.3' accordingly. Alternative: allow one network install of react-dom 19.2.3. No code was changed; the next run starts M63zzs from Baseline unchanged.
 - milestones.md was 3790 lines at phase open; M63zzq detail archived to .harness/archive/M63zzq.md (75 lines moved, 12 left; file now 3726 lines). Still over 400 because the remaining unsettled milestones (M63zzm DEFERRED onwards) cannot be archived.
 - Owner's answer 2026-11-08, via question in chat (the pinned react-dom 19.2.3 is not in the local bun cache; use the cached 19.3.1 pair or download): "We should allow downloads of new software that is needed". So build sessions may install a needed package from the language's normal registry (npm for bun) when it is not in the local cache; M63zzs pins react and react-dom at the mobile app's version 19.2.3 and installs them from the npm registry (network allowed). Unblocked: status TODO, starts from Baseline.
+- BLOCKED 2026-11-08 after T1-T3 were built and accepted (Human Escalation Contract): Problem: FR165 (1) appends the new page, JSON and function phrases to the TypeScript check menu (TYPESCRIPT_MENU, returned by menuFor and read by jobs.ts/featurePlan.ts). The existing test server/src/jobs/checkMenu.test.ts 'has the 14 first-menu entries in order, found by language' asserts `expect(menuFor("typescript")).toBe(TYPESCRIPT_MENU)` and `expect(TYPESCRIPT_MENU.map(...)).toEqual([<exactly the 14 first-menu phrases>])`, so any appended entry fails it. FR165 (4) and this run's rules make changing an existing expect a stop for the owner. Requirement/milestone affected: FR165 (1), (4); AC163 (f); M63zzs-AC4 (append-only), M63zzs-AC5 (no changed or removed expect line; focused tests pass). Attempts made: 1. Looked for a design that keeps the assertion as written: menuFor must return TYPESCRIPT_MENU by identity (toBe) and the pipeline reads menuFor (jobs.ts:728, featurePlan.ts:82), so a separate list would need jobs.ts/featurePlan.ts changes outside 'the menu file and its catalogue' (FR165 (4)) and the new steps would still not be on the menu the test pins; no honest alternative. 2. Built the whole milestone anyway (T1 c31d1b7e blanks, T2 18509f6d render/page steps + react/react-dom 19.2.3 pin, T3 JSON/function steps): new tests checkMenuBlanks 15/0, checkMenuPage + checkMenuBlanks + checkMenuProposal 44/0, checkMenuJsonFunction 6/0; checkMenu.test.ts 19 tests, 18 pass, 1 fail = only this test (its diff shows only the 15 appended phrases as extra); server typecheck exit 0. Remaining issue: the one existing test's expected list. Recommended decision: allow appending the 15 new phrases to the end of that test's expected list (added lines only; the 14 existing lines, their order and the toBe line unchanged, so the first menu stays pinned exactly). Alternative: keep the test untouched and add a separate first-14-prefix test, which still leaves this test failing, so it is not workable without editing it.
+- Render/page/JSON/function failure tests run cucumber directly rather than runRedGate, because the gate's fixture typecheck needs @types/react in a React fixture. Page element matching is regex-based; for nested same-tag elements the text check reads up to the first closing tag.
+- milestones.md is about 3750 lines; nothing archivable (only M63zzr is settled with detail, and it is the most recently settled).
+
 
 ## M63zzu — The menu gains browser-like checks in a simulated page: a job's checks can open a React screen, type into its text box, click its button and see the message it shows
 
