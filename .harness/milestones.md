@@ -2971,45 +2971,11 @@ FR159 (AC157). Owner direction 2026-11-08 in chat, not a fix loop round. Agreeme
 
 Owns: FR159. Traces to: FR159, AC157, FR125, FR157, FR156, FR132, FR131, FR112, FR103, FR79, FR70, FR150.
 
-### Architecture
-
-C16
-
-### As-Built
-
-### Acceptance Criteria
-
-- [ ] **M63zzm-AC1**: The feature plan check accepts a job with valid setup_packages and setup_files and keeps them on the job; it refuses a bad npm name, a path with .., a leading /, a backslash, a path under features/, a repeat and an over-long list, each with a reason naming the job number and entry; a plan without the lists validates to the same object as today; FEATURE_PLAN_INSTRUCTION names the two lists and still does not contain "feature checks" (AC157 (a), FR159 (1)).
-- [ ] **M63zzm-AC2**: Over fixture project folders, the setup builder makes only the scenarios with something missing (packages not listed, not installed, files not present), adds the keeps_working typecheck scenario only when the typecheck command passes, gives no proposal with a reason when nothing is missing, there is no package.json, or features/steps/ken-setup.steps.ts exists with other content, reuses it when identical, and its proposal passes checkProposal; the fixed step file, run by runRedGate in a fixture TypeScript project, fails each new check at a Then before the packages and files are there and passes every check after they are added, with no temp folder used (AC157 (b), FR159 (2)).
-- [ ] **M63zzm-AC3**: Through the job API with a scripted model, a feature whose plan marks job 1 as a setup job (setup_packages) gets the server's checks: no proposal, scenario_review, step_definitions or step_definition_review model call for that job; a setup_checks_used event; no job.feature_checks left; the feature's saved checks for job 1 replaced by the server's; ken-setup.steps.ts written in the job's working copy; the red gate passed; checks frozen and committed; the job on to planning (AC157 (c), FR159 (3)).
-- [ ] **M63zzm-AC4**: Through the job API: a non-setup feature job behaves as today (proposal path, putInFeatureChecks); a setup job with nothing missing takes today's path with a setup_checks_not_used event; a setup job whose server checks fail the red gate (a new check already passing in the fixture is forced) goes stuck at once naming the server's setup checks, with no further model call, no mislabel or untestable send-back and no settled keeps_working label (AC157 (d), FR159 (3), (4)).
-- [ ] **M63zzm-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (featurePlan.test.ts, featureJobChecks.test.ts, redGate.test.ts, the new setup tests, and the jobs API tests touching feature jobs and the red gate such as jobsRedGate.test.ts, in foreground groups of about 8 files) pass with counts recorded (AC157 (e), FR159 (4)).
-
-### Baseline
-
-### Evidence
-
-### Validation
-
-### Review
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-08 from owner direction in chat ("Fixed checks for setup (Recommended)"), not a fix loop round. 5 criteria; signals none; one outcome.
-- milestones.md is over 400 lines (about 3530): archive older settled detail as T0 at the start of this milestone, as M63zzl T0 did.
-- Python setup checks (pyproject.toml, uv) are not in this milestone: the lists are kept and a Python job takes today's path.
-- The re-plan call (FR106) does not take the setup lists; a re-planned setup job takes today's path.
-- If the model leaves the lists out for a job that only adds packages, the job takes today's path; a code backstop is a candidate follow-up only if the next loop runs show it.
-- Next after DONE: M63zzn, then the driver restarts with --round 0 --feature e2e-front-end-screen, 5 tries; not by this milestone.
-- Superseded 2026-11-08 by FR163-FR167 (the fixed check menu, M63zzq-M63zzv): not built; stays DEFERRED. Its partial build on branch m63zzm-fixed-setup-checks (cb6abeab setupChecks.ts fixed step file) is a source for the menu's package, file and command steps.
+Detail: `.harness/archive/M63zzm.md`
 
 ## M63zzn — The fix-loop run table's "Stage reached" comes from where each run actually stopped, so a run stuck on a job shows jobs, not plan
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3029,6 +2995,8 @@ C16
 - [ ] **M63zzn-AC2**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused test server/scripts/e2e-run-table.test.ts pass with counts recorded (AC158 (b), FR160 (2)).
 
 ### Baseline
+
+5f1d31202ac9637423de53f694de60a7c65b1bf2 on m63zzn-stop-stage-from-report
 
 ### Evidence
 
@@ -3116,56 +3084,7 @@ FR166 (AC165). Owner's answer 2026-11-08, via question in chat (whether running-
 
 Owns: FR166. Traces to: FR166, AC165, FR163, FR165, FR70, FR150.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzu.md — RECORDED; 8 of 14 files attributed; C16 and EXT-npm observed (C4 test-only context); 2 edges; 4 claim mismatches: C16 not in architecture.md Components list (only via D-M36-1); step file at server/check-menu/typescript/ outside C16's recorded server/src/jobs/; npm registry edge for happy-dom install not in architecture; server/package.json and bun.lock unattributed
-
-### Acceptance Criteria
-
-- [x] **M63zzu-AC1**: Over a fixture React project with a form (header, text input, submit button that shows "Thanks, <typed text>" on submit), `When I open the component in "src/App.tsx"`, `When I type "Ada" into "input[type=text]"`, `When I click the button with the text "Submit"` make `Then the page contains the text "Thanks, Ada"` and `Then the field "input[type=text]" has the value "Ada"` pass; before the file exists, with a selector that matches nothing, with a selector that does not parse, and with a button that does nothing, each Then fails by assertion naming the recorded error; the named-export open and `I click "<selector>"` forms behave the same (AC165 (a), FR166 (3), (4)).
-- [x] **M63zzu-AC2**: Through the job API with a scripted model and `checkMenu` on, a menu job whose approved checks use an open step in a project without happy-dom gets happy-dom and its global registrator added as exact dev dependencies (an `interaction_deps_added` event; package.json and bun.lock in the "ken-code: checks frozen" commit, not in frozen_checks), passes the red gate and goes on to planning; a job whose checks use no open, type or click step adds nothing; a failed install (forced) makes the job stuck at once naming it with no further model call (AC165 (b), FR166 (2)).
-- [x] **M63zzu-AC3**: The selector blank is checked by code (length, no line break) with a reason naming scenario, step and blank; every new step keeps M63zzq-AC1's lint, typecheck (with and without FR162's React settings), single-definition and no-clash checks; every earlier menu phrase is still defined unchanged (AC165 (c), FR166 (3), FR163 (1)).
-- [x] **M63zzu-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck and the focused tests (the menu tests, the new dependency-step job API test, jobsPackages.test.ts, packageInstall.test.ts, in foreground groups of about 8 files) pass with counts recorded (AC165 (d), FR166 (6)).
-
-### Baseline
-
-ebb18d3b5d8eaa1d512eec4afb33e626aea5d615 on m63zzu-browser-checks
-
-### Evidence
-
-- Size check at pick-up: 4 criteria; signals none (one subsystem C16; 5 production files; 3-4 worker tasks; one outcome); AC2 runs through the job API. Run.
-- T1 selector blank — Cheap (BOUNDED_LOW_RISK), attempt 1, PASS; commit 56fa8ddf; verifier: checkMenuSelectorBlank + checkMenuBlanks + checkMenuProposal 39 pass 0 fail, typecheck 0 (.harness/evidence/M63zzu-T1-verifier.log).
-- T2 open/type/click/field steps, happy-dom + @happy-dom/global-registrator 20.12.0 exact server devDependencies — Mid (ORDINARY_IMPLEMENTATION) attempt 3 FAIL (verifier: no test showed the simulated page/registrator removed after a scenario; unparseable-selector test asserted only the selector text) -> Top attempt 4, PASS; commit 2be754dc; teardown is an AfterStep hook on the scenario's last (or a non-passing) step plus Before/AfterAll backstops, because a per-scenario After hook changes existing tests' exact cucumber step counts; verifier: 7 menu test files 75 pass 0 fail, typecheck 0 (.harness/evidence/M63zzu-T2-verifier.log).
-- T3 happy-dom install before the red gate (interactionDeps.ts, jobs.ts, interactionDeps.test.ts, jobsInteractionDeps.test.ts) — Mid (ORDINARY_IMPLEMENTATION) attempt 3 FAIL: verifier run exit 1, 41 pass 1 fail (job API case (b) stuck "no usable questions", order/timing-dependent; worker had claimed 42/0); case (a) lacks the planning/running assertion (.harness/evidence/M63zzu-T3-verifier.log). -> Top attempt 4, PASS; commit 615c598b; root cause was in the new test, not jobs.ts: case (a) waited only for checks_frozen, so its job was still planning and took (b)'s replies from the file's shared scripted-reply queue; (a) and (b) now wait for their job to settle (stuck at the plan step, as jobsCheckMenuGate.test.ts does) and (a) asserts a plan call; worker ran packet Tests twice, 42 pass 0 fail each; verifier: exit 0, 42 pass 0 fail, 391 expects, typecheck 0 (.harness/evidence/M63zzu-T3-verifier.log).
-- All tasks accepted (T1-T3); phase complete, REVIEW. AC1 and AC3 by T1/T2 menu tests; AC2 by T3 job API test; AC4 is the reviewer's Validation run. checkMenu.test.ts was not changed (the owner-approved menu-prefix extension was not needed).
-
-### Validation
-
-- Group 1 (menu): cd server && bun test src/jobs/checkMenuInteraction.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuPage.test.ts src/jobs/checkMenuJsonFunction.test.ts src/jobs/checkMenuBlanks.test.ts src/jobs/checkMenuSelectorBlank.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/featurePlanMenu.test.ts
-- Group 2 (job API and install): cd server && bun test src/http/jobsInteractionDeps.test.ts src/jobs/interactionDeps.test.ts src/http/jobsCheckMenuGate.test.ts src/http/jobsCheckMenu.test.ts src/http/jobsPackages.test.ts src/jobs/packageInstall.test.ts
-- cd server && bun run typecheck
-- AC4 expect-line check: git diff ebb18d3b HEAD -- on existing test files (none of the pre-Baseline test files is changed: the diff adds only new test files).
-- Task-level results: T2 verifier 7 menu files 75 pass 0 fail; T3 verifier group 2 42 pass 0 fail; typecheck 0.
-
-### Review
-
-- Cycle 1: PASS — tier Top (opus), reason TOP_ROUTED_TASK_IN_DIFF (T2, T3 accepted at Top), diff ebb18d3b..b2eb64ba, full milestone scope; AC1-AC4 all PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran group 1 (8 menu files) 78 pass 0 fail, group 2 (6 files) 42 pass 0 fail, typecheck exit 0; AC4: no pre-Baseline test file changed; no report written (PASS); reviewer kept only run tails, no full validation log under .harness/evidence/
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-08 from the owner's "Add browser checks". 4 criteria; signals none; one outcome. Starts after M63zzs is DONE.
-- Still outside the menu (FR166 (5)): dev server, HTTP and network, layout and CSS visibility, navigation, a page's own scripts; a job lists them in not_checked.
-- If the cached happy-dom version is gone from the bun cache when this is built, the build pins the version the server install puts there and records it; no real browser is used either way.
-- Owner OK 2026-11-08, via question in chat: "Yes, for both (Recommended)" — M63zzu may extend the same menu-prefix test in server/src/jobs/checkMenu.test.ts the same way (earlier menu entries still present, unchanged, in order; new entries appended). No other expect line may change.
-
+Detail: `.harness/archive/M63zzu.md`
 
 ## M63zzv — Python projects get their own fixed check menu for behave with the same rules, so a Python job's checks are picked and filled in too and no Python check code is written by the model
 
