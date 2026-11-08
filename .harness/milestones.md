@@ -3348,7 +3348,7 @@ C16
 
 ## M63zzz — A scenario the plan puts on two tasks with no file in common runs only on the later one, so an earlier task is no longer gated on files it may not touch
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3375,7 +3375,16 @@ C16
 
 ### Evidence
 
+- T1 (Cheap haiku, attempt 1, PASS; commit 44cfe705): gateSharedScenariosLate in server/src/jobs/taskPlan.ts; tests server/src/jobs/taskPlanSharedScenario.test.ts. Verifier .harness/evidence/M63zzz-T1-verifier.log: taskPlanSharedScenario+taskPlan+taskChecks 71/0 exit 0, typecheck exit 0.
+- T2 (Mid sonnet, attempt 3, PASS; commit a5bc2708): server/src/jobs/jobs.ts applies it to the accepted job plan and accepted split plan, one plan_normalised event only when something moved; test server/src/http/jobsPlanSharedScenario.test.ts. Verifier .harness/evidence/M63zzz-T2-verifier.log.
+- M63zzz-AC1: taskPlanSharedScenario.test.ts 'AC169(a)' tests (task 2 [], task 3 [S], moved [{S,2,3}]; planChecks task 2 no scenarios check, task 3 runs ^S$).
+- M63zzz-AC2: taskPlanSharedScenario.test.ts 'AC169(b)' tests (shared file keeps S on both; no-shared plan deep-equal, moved []; every named scenario still named).
+- M63zzz-AC3: jobsPlanSharedScenario.test.ts 'M63zzz-AC3 (a)', '(b)', '(c)'.
+- M63zzz-AC4: git diff 8065aa19 -- '*.test.ts' removes no expect line (existing test files unchanged); focused group 91/0, m51-live-jobs 22/0, typecheck exit 0.
+
 ### Validation
+
+- `cd server && bun test src/http/jobsPlanSharedScenario.test.ts src/jobs/taskPlanSharedScenario.test.ts src/jobs/taskPlan.test.ts src/jobs/taskChecks.test.ts src/http/jobsStop.test.ts src/http/jobsRestart.test.ts src/http/jobsPlanThirdAttempt.test.ts` -> 91 pass 0 fail exit 0; `cd server && bun test scripts/m51-live-jobs.test.ts` -> 22/0 exit 0; `cd server && bun run typecheck` -> exit 0 (.harness/evidence/M63zzz-T2-verifier.log).
 
 ### Review
 
@@ -3388,6 +3397,8 @@ C16
 - Planned 2026-11-08 from fix loop round 3 (FR137 step 4, job-model trial), run 2026-11-08T22-53-22-143Z-webw58, diagnosis fix_kind "code"; agreement FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
 - Not in this milestone (would change an existing test's assertions): moving a shared scenario off an earlier task that shares a file with the later one (scripts/m51-live-jobs.test.ts ~line 233 relies on task 1 being gated by its shared scenario); normalising inside validatePlan (its tests expect plans back as given).
 - Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.
+- gateSharedScenariosLate compares files after stripping a leading './' (existing stripDotSlash); no test covers that normalisation (verifier note, T1).
+- .harness/milestones.md is ~3800 lines, past the ~400-line archiving threshold; archiving settled milestones was not done in this phase.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
