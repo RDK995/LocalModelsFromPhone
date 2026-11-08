@@ -2994,7 +2994,7 @@ Per criterion:
 
 ## M63zzk — A feature job's proposal is never rejected for a starting step the server put in itself from a saved feature check, and a "new" typecheck or lint scenario whose Givens name a project file that does not yet exist is not settled "keeps working" by running the command
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3008,12 +3008,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzk.md — RECORDED; 6 of 12 files attributed, C16 (+C9 from untracked server/scripts/e2e-runner-package.test.ts, not M63zzk's), 1 edge; 1 claim mismatch (that untracked file)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzk-AC1**: Through the job API with a scripted model, a feature job that has used its untestable send-back and whose saved feature check holds a When recorded in red_gate_given_errors gets a reply whose own scenarios are valid: the reply is not rejected for the put-in step, and the job does not spend 3 proposal attempts on the same rejection; it is made stuck at once with a reason naming the feature check and the step (AC155 (a), FR157 (1)).
-- [ ] **M63zzk-AC2**: Through the job API, the same put-in impossible step on a feature job that has not used its untestable send-back opens that send-back (reasons name the check and the step) so the check can be rewritten; a model-written scenario holding a recorded impossible When is still rejected, and the message says "When" (a Given says "Given") (AC155 (a), FR157 (1), (3)).
-- [ ] **M63zzk-AC3**: Through the job API, an approved new scenario whose When runs the project's typecheck command and whose Then only expects success, with a Given naming a quoted file (for example "src/main.tsx") missing from the untouched worktree, keeps its new label with no checks_settled_by_command event and no command run for it; the same scenario with no file-naming Given (or naming an existing file) is still settled keeps_working (AC155 (b), FR157 (2)).
-- [ ] **M63zzk-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (jobsImpossibleGiven.test.ts, jobsSettledByCommand.test.ts, settledCommandScenarios.test.ts, jobsUntestableSendBack.test.ts, featureJobOwnChecks.test.ts, jobsMislabelSendBack.test.ts and any new test file, in foreground groups) pass with counts recorded (AC155 (c), FR157 (3)).
+- [x] **M63zzk-AC1**: Through the job API with a scripted model, a feature job that has used its untestable send-back and whose saved feature check holds a When recorded in red_gate_given_errors gets a reply whose own scenarios are valid: the reply is not rejected for the put-in step, and the job does not spend 3 proposal attempts on the same rejection; it is made stuck at once with a reason naming the feature check and the step (AC155 (a), FR157 (1)).
+- [x] **M63zzk-AC2**: Through the job API, the same put-in impossible step on a feature job that has not used its untestable send-back opens that send-back (reasons name the check and the step) so the check can be rewritten; a model-written scenario holding a recorded impossible When is still rejected, and the message says "When" (a Given says "Given") (AC155 (a), FR157 (1), (3)).
+- [x] **M63zzk-AC3**: Through the job API, an approved new scenario whose When runs the project's typecheck command and whose Then only expects success, with a Given naming a quoted file (for example "src/main.tsx") missing from the untouched worktree, keeps its new label with no checks_settled_by_command event and no command run for it; the same scenario with no file-naming Given (or naming an existing file) is still settled keeps_working (AC155 (b), FR157 (2)).
+- [x] **M63zzk-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (jobsImpossibleGiven.test.ts, jobsSettledByCommand.test.ts, settledCommandScenarios.test.ts, jobsUntestableSendBack.test.ts, featureJobOwnChecks.test.ts, jobsMislabelSendBack.test.ts and any new test file, in foreground groups) pass with counts recorded (AC155 (c), FR157 (3)).
 
 ### Baseline
 
@@ -3038,6 +3040,8 @@ Per criterion:
 - Task verifiers: T0 cmp 0; T1 5/0, 18/0, tsc 0; T2 11/0, 13/0, tsc 0.
 
 ### Review
+
+- Cycle 1: PASS — tier Mid (sonnet), reason MID_ROUTED_TASK_IN_DIFF, diff dc4a0d7e..5da22f54; AC1-AC4 all PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; focused tests 16/0, 18/0, 13/0, typecheck clean; existing test files: only the settledCommandScenarios.test.ts import line extended, no expect line changed or removed; reviewer note (not a finding): AC1's fix checks before the model call, so no reply is requested, meeting AC1's substance; no report written (PASS); log .harness/evidence/M63zzk-review.log
 
 ### Review Cycles
 
