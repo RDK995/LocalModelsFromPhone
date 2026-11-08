@@ -161,4 +161,58 @@ describe("run table", () => {
     expect(writeRunTable(ev, log, out)).toBe(out);
     expect(readFileSync(out, "utf8")).toBe(a);
   });
+
+  // M63zzn: the "Stage reached" cell comes from the report's "Where it stopped" line; lastStage is the fallback.
+  const stopReport = (stopLine: string | undefined, stages: string[], result = "FAIL") =>
+    `# End-to-end run: e2e-front-end-screen\n\n- Feature: e2e-front-end-screen (feature abc)\n- Code commit: ${"a".repeat(40)}\n- Result: ${result}\n${stopLine === undefined ? "" : `${stopLine}\n`}- The server's reason: boom\n\n## How long each stage took\n\n${stages.map((s) => `- ${s}: 1.0 s`).join("\n")}\n- total: 9.0 s\n\n## Jobs\n\n- j1\n`;
+
+  /** The "Stage reached" cell (column 8, zero-based 7) of a single run whose report has the given "Where it stopped" line. */
+  const stageCell = (stopLine: string | undefined, stages = ["project", "plan"]) => {
+    mk(R1, { "report.md": stopReport(stopLine, stages) });
+    const row = buildRunTable(ev, join(root, "no-log.md")).split("\n").find((l) => l.includes(R1))!;
+    return cellsOf(row)[7];
+  };
+
+  test("M63zzn-AC1: a 'while the jobs were running' stop gives stage jobs, not the last finished stage", () => {
+    expect(stageCell('- Where it stopped: while the jobs were running, at job j1, with the feature in state "jobs"')).toBe("jobs");
+  });
+
+  test("M63zzn-AC1: an 'in the <name> stage' stop gives that stage name", () => {
+    expect(stageCell('- Where it stopped: in the verify stage, with the feature in state "verify"')).toBe("verify");
+    expect(stageCell('- Where it stopped: in the plan stage, with the feature in state "plan"', ["project"])).toBe("plan");
+    expect(stageCell('- Where it stopped: in the my_stage-2 stage, with the feature in state "x"')).toBe("my_stage-2");
+  });
+
+  test("M63zzn-AC1: a stop that did not stop early gives stage done", () => {
+    expect(stageCell("- Where it stopped: it did not stop early; the feature reached done", ["project", "plan"])).toBe("done");
+  });
+
+  test("M63zzn-AC1: other stop text and a report with no 'Where it stopped' line fall back to the last finished stage", () => {
+    expect(stageCell("- Where it stopped: at job j1")).toBe("plan");
+    expect(stageCell("- Where it stopped: somewhere odd, with words")).toBe("plan");
+    expect(stageCell(undefined)).toBe("plan");
+  });
+
+  test("M63zzn-AC1: the 'Most common stop stage' summary counts the new stage values", () => {
+    const stop = '- Where it stopped: while the jobs were running, at job j1, with the feature in state "jobs"';
+    mk(R1, { "report.md": stopReport(stop, ["project", "plan"]) });
+    mk(R2, { "report.md": stopReport(stop, ["project", "plan"]) });
+    mk(R3, { "report.md": stopReport("- Where it stopped: at job j1", ["project", "plan"]) });
+    const out = buildRunTable(ev, join(root, "no-log.md"));
+    expect(out).toContain("- Most common stop stage: jobs (2)");
+  });
+
+  test("M63zzn-AC1: the CLI writes a table with stage jobs and counts it in the summary", () => {
+    mk(R1, { "report.md": stopReport('- Where it stopped: while the jobs were running, at job j1, with the feature in state "jobs"', ["project", "plan"]) });
+    const out = join(root, "table.md");
+    const serverDir = join(import.meta.dir, "..");
+    const run = Bun.spawnSync([process.execPath, "run", "scripts/e2e-run-table.ts", "--evidence-dir", ev, "--round-log", join(root, "no-log.md"), "--out", out], {
+      cwd: serverDir,
+    });
+    expect(run.exitCode).toBe(0);
+    const text = readFileSync(out, "utf8");
+    const row = text.split("\n").find((l) => l.includes(R1))!;
+    expect(cellsOf(row)[7]).toBe("jobs");
+    expect(text).toContain("- Most common stop stage: jobs (1)");
+  });
 });

@@ -80,6 +80,15 @@ function lastStage(report: string): string {
   return stage;
 }
 
+/** The stage a run stopped in, read from the report's "Where it stopped" line (M63zzn); lastStage is the fallback. */
+function stopStage(report: string): string {
+  const text = reportField(report, "Where it stopped");
+  if (text.startsWith("it did not stop early")) return "done";
+  if (text.startsWith("while the jobs were running")) return "jobs";
+  const m = /^in the ([A-Za-z0-9_-]+) stage\b/.exec(text);
+  return m ? m[1] : lastStage(report);
+}
+
 const clip = (text: string, max: number) => (text.length > max ? `${text.slice(0, max - 3)}...` : text);
 const cell = (text: string) => text.replace(/\r?\n|\r/g, " ").replace(/\|/g, "\\|").trim();
 
@@ -112,7 +121,7 @@ function buildRow(evidenceDir: string, runId: string, entries: LogEntry[]): Row 
   const prev = idx > 0 ? entries[idx - 1] : undefined;
 
   const result = reportField(report, "Result").toUpperCase();
-  const stage = lastStage(report);
+  const stage = stopStage(report);
   const featureName = str(feature?.project) || (/^# End-to-end run: (.+)$/m.exec(report)?.[1].trim() ?? "") || (entry?.fields.get("Feature") ?? "");
   const commit = (/^[0-9a-f]{7,40}$/.test(reportField(report, "Code commit")) ? reportField(report, "Code commit") : entry?.fields.get("Code commit") ?? "").slice(0, 8);
   const t = /^(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z/.exec(runId);
