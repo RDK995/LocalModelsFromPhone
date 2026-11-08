@@ -3170,7 +3170,7 @@ a3acf596861e747137f9e6e962a5218b3562a973 on m63zzt-restart-loop-trial-model
 
 ## M63zzw — Every test run starts with no project left over from an earlier run of the same feature: the loop moves a leftover aside before the run, and the report names a leftover plainly
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3183,6 +3183,8 @@ Owns: FR168. Traces to: FR168, AC167, FR137, FR141, FR150.
 C16
 
 ### As-Built
+
+.harness/as-built/M63zzw.md — RECORDED; 5 of 8 files attributed; components C9 (C4, C16 context only); 2 edges; 2 claim mismatches: C16 claimed but no changed file constitutes C16; C9 observed but not claimed
 
 ### Acceptance Criteria
 
@@ -3231,6 +3233,8 @@ Owner decision:
 Owner decision 2026-11-08: question asked, verbatim: "The test loop stopped because a project from an earlier test was still sitting on the test server. We built the fix for that, and its own new tests pass. But one of the finish-line checks says "all the nearby old tests must pass", and 7 of them fail. They were already failing before we changed anything, so we didn't break them. It's like being told to finish painting a room when someone else left a cracked window in it. What should happen?" Owner answer, verbatim: "Ship fix, repair later (Recommended) - "Count this fix as done if it adds no new failures. Review it now, then plan a separate small job to fix the 7 old tests. The test loop can start again sooner."" Effect: M63zzw-AC4 is read as "no changed or removed expect line, typecheck passes, driver group passes, and the runner group has no failures beyond the 7 that fail at baseline 86aa82ca (same names)". A separate fix milestone is to be planned for the 7 pre-existing failures in e2e-runner.test.ts (M63zj-AC1/AC2/AC3 command line, M63zj-AC3 run-folder report) and e2e-runner-failures.test.ts (M63zk-AC1 stuck job, M63zk-AC1 stopped job, M63zk-AC2 stall, M63zk-AC2 refused route, plan guard M63zk-AC2). Status BLOCKED -> IN_PROGRESS; next: milestone review.
 
 ### Review
+
+- Cycle 1 (2026-11-08): PASS — reviewer tier Mid, model sonnet, reason REVIEW_FLOOR; diff 86aa82ca..9ddd62a6. AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS (graded under the owner decision of 2026-11-08: runner group 11 pass, 7 fail, exactly the baseline names; driver group 118 pass 0 fail; typecheck exit 0; no existing expect line changed). Findings 0/0/0. No report file (PASS). Log `.harness/evidence/M63zzw-review.log`.
 
 ### Review Cycles
 
