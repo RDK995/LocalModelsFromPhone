@@ -3151,7 +3151,7 @@ Per criterion:
 
 ## M63zzs — The menu gains page, JSON and function checks, so a React screen is checked by its rendered header, text input and submit button, and a small tool by what its function returns
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3212,6 +3212,7 @@ ff38b21eedede594c49b467512a5f96db51ad63a on m63zzs-page-json-function-checks
 - BLOCKED 2026-11-08 after T1-T3 were built and accepted (Human Escalation Contract): Problem: FR165 (1) appends the new page, JSON and function phrases to the TypeScript check menu (TYPESCRIPT_MENU, returned by menuFor and read by jobs.ts/featurePlan.ts). The existing test server/src/jobs/checkMenu.test.ts 'has the 14 first-menu entries in order, found by language' asserts `expect(menuFor("typescript")).toBe(TYPESCRIPT_MENU)` and `expect(TYPESCRIPT_MENU.map(...)).toEqual([<exactly the 14 first-menu phrases>])`, so any appended entry fails it. FR165 (4) and this run's rules make changing an existing expect a stop for the owner. Requirement/milestone affected: FR165 (1), (4); AC163 (f); M63zzs-AC4 (append-only), M63zzs-AC5 (no changed or removed expect line; focused tests pass). Attempts made: 1. Looked for a design that keeps the assertion as written: menuFor must return TYPESCRIPT_MENU by identity (toBe) and the pipeline reads menuFor (jobs.ts:728, featurePlan.ts:82), so a separate list would need jobs.ts/featurePlan.ts changes outside 'the menu file and its catalogue' (FR165 (4)) and the new steps would still not be on the menu the test pins; no honest alternative. 2. Built the whole milestone anyway (T1 c31d1b7e blanks, T2 18509f6d render/page steps + react/react-dom 19.2.3 pin, T3 JSON/function steps): new tests checkMenuBlanks 15/0, checkMenuPage + checkMenuBlanks + checkMenuProposal 44/0, checkMenuJsonFunction 6/0; checkMenu.test.ts 19 tests, 18 pass, 1 fail = only this test (its diff shows only the 15 appended phrases as extra); server typecheck exit 0. Remaining issue: the one existing test's expected list. Recommended decision: allow appending the 15 new phrases to the end of that test's expected list (added lines only; the 14 existing lines, their order and the toBe line unchanged, so the first menu stays pinned exactly). Alternative: keep the test untouched and add a separate first-14-prefix test, which still leaves this test failing, so it is not workable without editing it.
 - Render/page/JSON/function failure tests run cucumber directly rather than runRedGate, because the gate's fixture typecheck needs @types/react in a React fixture. Page element matching is regex-based; for nested same-tag elements the text check reads up to the first closing tag.
 - milestones.md is about 3750 lines; nothing archivable (only M63zzr is settled with detail, and it is the most recently settled).
+- Owner OK 2026-11-08, via question in chat (the exact 14-entry menu test in server/src/jobs/checkMenu.test.ts 'has the 14 first-menu entries in order, found by language' fails once FR165's steps are appended; change it to say the first 14 entries are still there unchanged and in order, with more allowed after them, for M63zzs and M63zzu): "Yes, for both (Recommended)". So M63zzs may change that one test's assertions as described (prefix check of the 14 first-menu phrases, in order, unchanged; menuFor still returns TYPESCRIPT_MENU) and no other expect line. Unblocked: status IN_PROGRESS; T1-T3 stay accepted; finish the phase from there.
 
 
 ## M63zzu — The menu gains browser-like checks in a simulated page: a job's checks can open a React screen, type into its text box, click its button and see the message it shows
@@ -3254,6 +3255,8 @@ C16
 - Planned 2026-11-08 from the owner's "Add browser checks". 4 criteria; signals none; one outcome. Starts after M63zzs is DONE.
 - Still outside the menu (FR166 (5)): dev server, HTTP and network, layout and CSS visibility, navigation, a page's own scripts; a job lists them in not_checked.
 - If the cached happy-dom version is gone from the bun cache when this is built, the build pins the version the server install puts there and records it; no real browser is used either way.
+- Owner OK 2026-11-08, via question in chat: "Yes, for both (Recommended)" — M63zzu may extend the same menu-prefix test in server/src/jobs/checkMenu.test.ts the same way (earlier menu entries still present, unchanged, in order; new entries appended). No other expect line may change.
+
 
 ## M63zzv — Python projects get their own fixed check menu for behave with the same rules, so a Python job's checks are picked and filled in too and no Python check code is written by the model
 
