@@ -2466,7 +2466,7 @@ FR134–FR138.)
   (`/^[a-z][a-z0-9-]{0,31}$/`), attribute (`/^[A-Za-z_:][A-Za-z0-9_.:-]{0,63}$/`), key path (dot-separated names, at most 8),
   function name (an identifier).
   (2) Each new step has its own tests as FR163 (6), the render steps over a fixture React project (React and React DOM taken
-  from a pinned local copy, no network), including a component that imports a CSS file; JSON steps over plain-JSON files (a
+  pinned at the mobile app's version, installed from the npm registry when not in the local cache: owner 2026-11-08, "We should allow downloads of new software that is needed"), including a component that imports a CSS file; JSON steps over plain-JSON files (a
   file that is not plain JSON fails by assertion saying so).
   (3) Not in this item: typing, clicking and submitting are FR166; starting the dev server and HTTP requests stay off the menu
   (FR166 (5)).
