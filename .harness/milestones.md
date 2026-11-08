@@ -3103,7 +3103,7 @@ C16
 
 ## M63zzp — A split task starts from the last commit so its first piece is not blamed for the failed try's leftovers, and allowing react-dom in a TypeScript project also sets the project's config for React so its type check can pass
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3117,11 +3117,13 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzp.md — RECORDED; 5 of 12 files attributed, C16 observed, 1 edge; 3 claim mismatches (tsconfig hook at one add_package site only, the refactor-stage branch refuses package requests; protected-test prune at jobs.ts:2660 not in Fix (1) text; 7 untracked non-.harness files outside commits)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzp-AC1**: With a scripted model, a task whose failed attempt leaves uncommitted files (including a new test file) and then splits has no uncommitted changes at the first sub-task's start, and that sub-task's red stage does not name those files; a skipped split behaves as today (AC160 (a), FR162 (1)).
-- [ ] **M63zzp-AC2**: With a scripted model in a TypeScript project whose tsconfig.json has no jsx and a lib without dom, an allowed react-dom install leaves compilerOptions.jsx "react-jsx" and "DOM" in lib with the rest unchanged, the task commits tsconfig.json past the file guard, and a tsconfig_set_for_react event is recorded; a tsconfig.json already set, another package, and a missing or unparsable tsconfig.json are left unchanged (the last two with a tsconfig_not_set event) (AC160 (b), FR162 (2)).
-- [ ] **M63zzp-AC3**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (the new tests, src/http/jobsSplitNewTest.test.ts, src/http/jobsSplitReplay04.test.ts, src/http/jobsLadder.test.ts, src/http/jobsPackages.test.ts, in foreground groups) pass with counts recorded (AC160 (c), FR162 (4)).
+- [x] **M63zzp-AC1**: With a scripted model, a task whose failed attempt leaves uncommitted files (including a new test file) and then splits has no uncommitted changes at the first sub-task's start, and that sub-task's red stage does not name those files; a skipped split behaves as today (AC160 (a), FR162 (1)).
+- [x] **M63zzp-AC2**: With a scripted model in a TypeScript project whose tsconfig.json has no jsx and a lib without dom, an allowed react-dom install leaves compilerOptions.jsx "react-jsx" and "DOM" in lib with the rest unchanged, the task commits tsconfig.json past the file guard, and a tsconfig_set_for_react event is recorded; a tsconfig.json already set, another package, and a missing or unparsable tsconfig.json are left unchanged (the last two with a tsconfig_not_set event) (AC160 (b), FR162 (2)).
+- [x] **M63zzp-AC3**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (the new tests, src/http/jobsSplitNewTest.test.ts, src/http/jobsSplitReplay04.test.ts, src/http/jobsLadder.test.ts, src/http/jobsPackages.test.ts, in foreground groups) pass with counts recorded (AC160 (c), FR162 (4)).
 
 ### Baseline
 
@@ -3143,6 +3145,8 @@ The reviewer runs both groups once in the foreground (focused tests only, owner 
 
 ### Review
 
+- Cycle 1: PASS — tier Top (opus), reason TOP_ROUTED_TASK_IN_DIFF (T1 attempt 4 Top), diff ad3ed5af..080bd29a; AC1-AC3 all PASS; findings 0 BLOCKER, 0 IMPORTANT, 2 OPTIONAL; split group 17 pass 0 fail, package group 35 pass 0 fail, typecheck clean; existing test files unchanged; no report written (PASS); log .harness/evidence/M63zzp-review.log
+
 ### Review Cycles
 
 0
@@ -3154,7 +3158,8 @@ The reviewer runs both groups once in the foreground (focused tests only, owner 
 - Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.
 - milestones.md is ~3560 lines, far past the 400-line archive threshold; this phase archived only M63zzl. A dedicated archiving pass over older settled milestones is due.
 - T2: an already-set tsconfig.json and a missing one are covered by unit tests (src/jobs/reactTsconfig.test.ts) only, as the packet allowed; job-level HTTP cases cover set, another package, and unparsable.
-
+- Review OPTIONAL: the skipped-split test in jobsSplitReset.test.ts checks event names only; it could assert the leftovers are still in git status at the pause.
+- Review OPTIONAL: the protected-test prune after the split reset (jobs.ts:2660, T1b) is not written into FR162 (1); recorded in the as-built.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
