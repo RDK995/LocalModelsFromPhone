@@ -168,7 +168,8 @@
     "FR164": "M63zzr",
     "FR165": "M63zzs",
     "FR166": "M63zzu",
-    "FR167": "M63zzv"
+    "FR167": "M63zzv",
+    "FR168": "M63zzw"
   },
   "milestones": {
     "M1": {
@@ -54581,6 +54582,56 @@
       "validation": [],
       "follow_ups": [
         "Planned 2026-11-08 with M63zzq; amended the same day to the owner's \"Keep the trial model\". 2 criteria; proof only. After it: the loop's own runs; M64 stays after."
+      ]
+    },
+    "M63zzw": {
+      "id": "M63zzw",
+      "title": "Every test run starts with no project left over from an earlier run of the same feature: the loop moves a leftover aside before the run, and the report names a leftover plainly",
+      "outcome": "FR168 (AC167). Fix loop round 1's fix (FR137 step 4), during the job-model trial. Run 2026-11-08T19-58-40-104Z-bc9ly9, diagnosis `.harness/evidence/e2e/2026-11-08T19-58-40-104Z-bc9ly9/diagnosis.md`, its proposed fix (fix_kind \"code\"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). Test-loop code only. Cause: the runner (server/scripts/e2e-runner.ts run(), ~line 301) always makes the project under the feature's fixed name; the test home's projects.json still held e2e-front-end-screen from an earlier run, so POST /v1/projects answered 409 name_taken and the run failed at 0.3 s with no job and no model call. Leftovers were only moved aside by steps.restart(feature, true) (server/scripts/e2e-driver.ts ~line 398), which the driver core calls after a built fix or on --start-at build; steps.run (~line 315) only checks the test server is up. The server behaved as built. Fix: (1) new optional StepsConfig field testProjectsFile (main() sets testServerPaths(defaultTestHome()).projectsFile, overridable with --test-projects-file); when it lists a project named the feature, steps.run first does stop, status not running, move-aside --project <feature>, start, status running (one helper shared with restart, not a copy), any failure ending the step not finished with the reason and the runner not started; absent field, missing or unreadable file, or no matching name: today's calls (status, then start only when not running). (2) e2e-runner.ts: a 409 with error code name_taken on POST /v1/projects keeps today's reason text and adds \"a project with this name was left over from an earlier run; the test server was not cleared\" (FAIL line, report reason and summary). Unchanged: restart and when the core calls it, createProject, test-server.ts, the runner's other failures, the app and every prompt. Signals: none (2 production files, server/scripts/e2e-driver.ts and server/scripts/e2e-runner.ts; 2 worker tasks; one outcome). Recon (planning): e2e-driver.test.ts:147 expects run-step calls exactly [\"status\", \"start\"] with a config that sets no testProjectsFile, so it keeps passing; e2e-driver.test.ts:386-403 (restart) keep their call lists; e2e-runner-failures.test.ts:295 expects /POST \\/v1\\/projects was refused with 401/ (kept); no test expects 409 name_taken wording. No existing expect line may change; if building finds one, that is a FR137 stop. New tests beside them (e.g. server/scripts/e2e-driver-leftover.test.ts, server/scripts/e2e-runner-leftover.test.ts). Built red, green, refactor. Focused tests (the new tests plus e2e-driver.test.ts, e2e-driver-core.test.ts, e2e-runner.test.ts, e2e-runner-failures.test.ts in one foreground group) and server typecheck only (owner 2026-10-18); no full suite. The owner's real server (127.0.0.1:7789) is not touched, and the fix-loop driver is not started. No live run in this milestone: the loop's next run of e2e-front-end-screen is the proof.",
+      "architecture": "C16",
+      "requirements": [
+        "FR168"
+      ],
+      "traces": "FR168, AC167, FR137, FR141, FR150",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzw-AC1",
+          "text": "With the fake test server and a testProjectsFile listing the feature's name, the run step's test-server calls are stop, status, move-aside --project <feature>, start, status, all before the runner starts; called twice for the same feature with no fix in between and the file still listing it, each runner start is preceded by a move-aside; a failing stop, move-aside or start ends the step not finished with the reason and the runner is not started (AC167 (a), (c), FR168 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzw-AC2",
+          "text": "With no testProjectsFile, a missing or unreadable file, or a file not listing the feature, the run step's calls are today's (status, then start only when not running); main() sets testProjectsFile to the test home's projects.json and --test-projects-file overrides it (AC167 (b), FR168 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzw-AC3",
+          "text": "With a stub server, a 409 name_taken on POST /v1/projects gives a FAIL whose runner line, report.md reason and summary keep \"POST /v1/projects was refused with 409\" and say the project was left over from an earlier run and the test server was not cleared; a 401 there keeps today's wording (AC167 (d), FR168 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzw-AC4",
+          "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (the new tests, e2e-driver.test.ts, e2e-driver-core.test.ts, e2e-runner.test.ts, e2e-runner-failures.test.ts, in one foreground group) pass with counts recorded (AC167 (e), FR168 (3)).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planned 2026-11-08 from fix loop round 1 (FR137 step 4, job-model trial), run 2026-11-08T19-58-40-104Z-bc9ly9, diagnosis fix_kind \"code\"; agreement FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome.",
+        "Not in this milestone (would change an existing test's assertions): moving aside on every run whether or not a leftover is listed (e2e-driver.test.ts:147 expects exactly status then start); it is done only when the test home lists the feature's name.",
+        "Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone."
       ]
     },
     "M64": {

@@ -409,3 +409,47 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-08T08:19:55.231Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The test run stopped when the coding job hit a step that kept failing and asked how to go on, and the test runner does not know how to answer that kind of question yet. The deeper cause is that the starter project was never set up for React pages, so every attempt failed the type check. The helper also could not read the settings file to fix it. When the step was split into smaller pieces, the leftovers from the failed try were not cleaned up first, so the smaller piece failed straight away.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: When a coding step is split into smaller pieces, the leftovers from the failed try will be cleared first, so the first piece is no longer blamed for files it never touched. When a job is allowed to add the React page package, the server will also switch on the project settings React pages need, so the type check can pass. This should let the welcome page job get past the step it kept failing on. Two smaller fixes are left for you to decide on, because they would change what existing tests check.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 19
+- Round: 5
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-08T09-05-02-457Z-0rzj0n
+- Run folder: .harness/evidence/e2e/2026-11-08T09-05-02-457Z-0rzj0n/
+- Code commit: 90161e6169275a62ac650d5cc1e068b0c096a047
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature c5859bd9-1cf5-4e99-b909-0e95006dde2d): job c5150c2a-3609-477b-93f3-f906ac4539db became stuck: The step definitions failed their checks 4 times; the last failure was the lint.; the feature became paused: Job 1 (Scaffold the Vite + React entry point) is stuck: The step definitions failed their checks 4 times; the last failure was the lint.
+- Diagnosis: .harness/evidence/e2e/2026-11-08T09-05-02-457Z-0rzj0n/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: -
+- Date: 2026-11-08T09:30:37.567Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The first job in the front-end screen test got stuck before any app code was written, because its test files kept failing the project's tidiness check. Each time the model fixed one complaint, it tripped a different style rule, and after four tries the job gave up. The likely cause is that the server treats harmless style rules in its own generated test files as hard failures, and its automatic tidy-up cannot fix those rules. Your real server stayed idle the whole time.
+- Loop ended (last entry only): round limit 5 reached, 2026-11-08T09:31:43.849Z
+
+## Run 20
+- Round: 0
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-08T19-58-40-104Z-bc9ly9
+- Run folder: .harness/evidence/e2e/2026-11-08T19-58-40-104Z-bc9ly9/
+- Code commit: 8a27dbbbd556a26f7128dbb8168d84621b3a9625
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen: POST /v1/projects was refused with 409: A project named "e2e-front-end-screen" already exists.
+- Diagnosis: .harness/evidence/e2e/2026-11-08T19-58-40-104Z-bc9ly9/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzw
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The front end screen test stopped in its first second because the test server still had the project from an earlier run with the same name, so it refused to make a new one; nothing was built and the model was never asked anything. The fix makes the loop move any such leftover project out of the way before each run, and makes the report say plainly when a leftover was the cause. This is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-08T19:58:40.435Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The front end screen test stopped straight away because the test server still had the project from an earlier run under the same name, so it would not make a new one. Nothing was built and the model was never asked anything. The loop only clears old test projects after a fix, not before every run, so the fix is to have it clear them every time.

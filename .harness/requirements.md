@@ -2541,7 +2541,29 @@ FR134–FR138.)
   under its keyword, no example matching another entry.
   (6) Unchanged: the TypeScript menu, the runner, and the work stage for Python jobs. Existing tests' assertions are unchanged;
   any existing expect line changing is a stop for the owner.
-
+- [FR168] **Every test run starts with no project left over from an earlier run of the same feature** (added 2026-11-08, fix
+  loop round 1 (FR137 step 4) during the job-model trial: run 2026-11-08T19-58-40-104Z-bc9ly9, diagnosis
+  `.harness/evidence/e2e/2026-11-08T19-58-40-104Z-bc9ly9/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: the test loop makes a project with the test feature's own fixed name every time it runs it. The test server
+  still held the project from an earlier run of the same feature, so it refused to make a new one and the run failed in its
+  first 0.3 seconds, before any job or model call. Leftovers were only cleared after a fix had been built, not before every
+  run. From now on the loop clears a leftover project (moving it aside, nothing deleted) before it starts the run, and if one
+  ever still gets through, the report says plainly that it was a leftover and not an app failure.
+  (1) The driver's run step (`steps.run` in `server/scripts/e2e-driver.ts`) reads the test home's `projects.json` (a new optional
+  `StepsConfig` field, `testProjectsFile`; `main()` sets it to `testServerPaths(defaultTestHome()).projectsFile`, overridable with
+  `--test-projects-file`). When that file lists a project whose name is the feature's name, the run step does what
+  `restart(feature, true)` does before calling the runner: test server stop, status shows not running, `move-aside --project
+  <feature>`, start, status shows running (one shared helper, not a copy). Any of those failing ends the step not finished with
+  the reason, and the runner is not started. When the field is absent, the file is missing or unreadable, or no entry has the
+  feature's name, the run step is exactly today's (status, then start only when not running), so the existing run-step tests'
+  call lists stay as they are.
+  (2) Back-stop in `server/scripts/e2e-runner.ts`: when `POST /v1/projects` answers 409 with error code `name_taken`, the
+  failure reason keeps today's text ("POST /v1/projects was refused with 409: ...") and adds "a project with this name was left
+  over from an earlier run; the test server was not cleared", in the runner's FAIL line, report.md's reason and summary.
+  (3) Unchanged: `restart` and when the driver core calls it (the restart after a built fix still moves aside), the server's
+  `createProject` (refusing a taken name is right), `test-server.ts`, the runner's other failures, the app and every prompt.
+  Existing tests' assertions are unchanged; any existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -3874,6 +3896,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
     job's checks are picked from the Python menu, the file is written, no step_definitions or step_definition_review call is
     made, the red gate passes and the job goes on to planning, and a Python feature's plan checks allow only Python menu picks;
     (d) existing tests' assertions are unchanged; server typecheck and the focused tests pass with counts recorded.
+167. **AC167** — Leftover test project cleared before a run (FR168): driver tests with the fake test server show (a) with
+    `testProjectsFile` listing the feature's name, the run step's test-server calls are stop, status, `move-aside --project
+    <feature>`, start, status, all before the runner starts, and calling the run step twice for the same feature with no fix in
+    between moves aside before each runner start when the file lists it; (b) with the file absent, missing or not listing the
+    feature, the calls are today's; (c) a failing stop, move-aside or start ends the step not finished with the reason and the
+    runner is not started; runner tests with a stub server show (d) a 409 `name_taken` on `POST /v1/projects` gives a FAIL whose
+    reason and report.md say the project was left over from an earlier run, while a 401 there keeps today's wording; (e) existing
+    tests' assertions are unchanged; server typecheck and the focused tests pass with counts recorded.
 
 ## Constraints
 
@@ -5457,6 +5487,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   `setupChecks.ts` in cb6abeab) is a source for the first menu's package, file and command steps. Planned as M63zzq (FR163),
   M63zzr (FR164), M63zzs (FR165), M63zzu (FR166), M63zzv (FR167), then M63zzn (FR160, unchanged), then M63zzt: the driver
   restarts with `--round 0 --feature e2e-front-end-screen`, 5 tries, on the trial model, before M64.
+
+- **2026-11-08 — Every test run starts with no leftover project of the same name (FR168, AC167).** Fix loop round 1
+  (FR137 step 4), during the job-model trial: run 2026-11-08T19-58-40-104Z-bc9ly9, diagnosis `.harness/evidence/e2e/2026-11-08T19-58-40-104Z-bc9ly9/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt
+  change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude while writing (not shown to the owner): the diagnosis's
+  part 1 (move aside before every run) is taken in a form that only stops, moves aside and restarts the test server when the
+  test home's `projects.json` actually lists the feature's name, because doing it on every run would change the existing
+  run-step test that expects exactly the calls status then start, and the fix loop may not change an existing test's
+  assertions; the restart after a built fix is kept as it is. Parts 2 (runner wording for 409 `name_taken`) and 3 (tests) are
+  taken as written. Planned as M63zzw, before M64.
 
 ## Open Questions
 
