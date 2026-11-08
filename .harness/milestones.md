@@ -3222,7 +3222,7 @@ ff38b21eedede594c49b467512a5f96db51ad63a on m63zzs-page-json-function-checks
 
 ## M63zzu — The menu gains browser-like checks in a simulated page: a job's checks can open a React screen, type into its text box, click its button and see the message it shows
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3236,12 +3236,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzu.md — RECORDED; 8 of 14 files attributed; C16 and EXT-npm observed (C4 test-only context); 2 edges; 4 claim mismatches: C16 not in architecture.md Components list (only via D-M36-1); step file at server/check-menu/typescript/ outside C16's recorded server/src/jobs/; npm registry edge for happy-dom install not in architecture; server/package.json and bun.lock unattributed
+
 ### Acceptance Criteria
 
-- [ ] **M63zzu-AC1**: Over a fixture React project with a form (header, text input, submit button that shows "Thanks, <typed text>" on submit), `When I open the component in "src/App.tsx"`, `When I type "Ada" into "input[type=text]"`, `When I click the button with the text "Submit"` make `Then the page contains the text "Thanks, Ada"` and `Then the field "input[type=text]" has the value "Ada"` pass; before the file exists, with a selector that matches nothing, with a selector that does not parse, and with a button that does nothing, each Then fails by assertion naming the recorded error; the named-export open and `I click "<selector>"` forms behave the same (AC165 (a), FR166 (3), (4)).
-- [ ] **M63zzu-AC2**: Through the job API with a scripted model and `checkMenu` on, a menu job whose approved checks use an open step in a project without happy-dom gets happy-dom and its global registrator added as exact dev dependencies (an `interaction_deps_added` event; package.json and bun.lock in the "ken-code: checks frozen" commit, not in frozen_checks), passes the red gate and goes on to planning; a job whose checks use no open, type or click step adds nothing; a failed install (forced) makes the job stuck at once naming it with no further model call (AC165 (b), FR166 (2)).
-- [ ] **M63zzu-AC3**: The selector blank is checked by code (length, no line break) with a reason naming scenario, step and blank; every new step keeps M63zzq-AC1's lint, typecheck (with and without FR162's React settings), single-definition and no-clash checks; every earlier menu phrase is still defined unchanged (AC165 (c), FR166 (3), FR163 (1)).
-- [ ] **M63zzu-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck and the focused tests (the menu tests, the new dependency-step job API test, jobsPackages.test.ts, packageInstall.test.ts, in foreground groups of about 8 files) pass with counts recorded (AC165 (d), FR166 (6)).
+- [x] **M63zzu-AC1**: Over a fixture React project with a form (header, text input, submit button that shows "Thanks, <typed text>" on submit), `When I open the component in "src/App.tsx"`, `When I type "Ada" into "input[type=text]"`, `When I click the button with the text "Submit"` make `Then the page contains the text "Thanks, Ada"` and `Then the field "input[type=text]" has the value "Ada"` pass; before the file exists, with a selector that matches nothing, with a selector that does not parse, and with a button that does nothing, each Then fails by assertion naming the recorded error; the named-export open and `I click "<selector>"` forms behave the same (AC165 (a), FR166 (3), (4)).
+- [x] **M63zzu-AC2**: Through the job API with a scripted model and `checkMenu` on, a menu job whose approved checks use an open step in a project without happy-dom gets happy-dom and its global registrator added as exact dev dependencies (an `interaction_deps_added` event; package.json and bun.lock in the "ken-code: checks frozen" commit, not in frozen_checks), passes the red gate and goes on to planning; a job whose checks use no open, type or click step adds nothing; a failed install (forced) makes the job stuck at once naming it with no further model call (AC165 (b), FR166 (2)).
+- [x] **M63zzu-AC3**: The selector blank is checked by code (length, no line break) with a reason naming scenario, step and blank; every new step keeps M63zzq-AC1's lint, typecheck (with and without FR162's React settings), single-definition and no-clash checks; every earlier menu phrase is still defined unchanged (AC165 (c), FR166 (3), FR163 (1)).
+- [x] **M63zzu-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck and the focused tests (the menu tests, the new dependency-step job API test, jobsPackages.test.ts, packageInstall.test.ts, in foreground groups of about 8 files) pass with counts recorded (AC165 (d), FR166 (6)).
 
 ### Baseline
 
@@ -3264,6 +3266,8 @@ ebb18d3b5d8eaa1d512eec4afb33e626aea5d615 on m63zzu-browser-checks
 - Task-level results: T2 verifier 7 menu files 75 pass 0 fail; T3 verifier group 2 42 pass 0 fail; typecheck 0.
 
 ### Review
+
+- Cycle 1: PASS — tier Top (opus), reason TOP_ROUTED_TASK_IN_DIFF (T2, T3 accepted at Top), diff ebb18d3b..b2eb64ba, full milestone scope; AC1-AC4 all PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran group 1 (8 menu files) 78 pass 0 fail, group 2 (6 files) 42 pass 0 fail, typecheck exit 0; AC4: no pre-Baseline test file changed; no report written (PASS); reviewer kept only run tails, no full validation log under .harness/evidence/
 
 ### Review Cycles
 
