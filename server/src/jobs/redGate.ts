@@ -46,6 +46,22 @@ export interface GateInput {
   existing?: { featureFiles: string[]; patterns: Array<{ pattern: string; keyword?: string }> };
 }
 
+/** M63zzi (FR155): an error that shows the step's code crashed (a bug in the step definition), not a precondition the job itself would create. */
+const CRASH_ERROR =
+  /^\s*(?:[\w.]*\.)?(?:TypeError|ReferenceError|SyntaxError)\b|ERR_INVALID_ARG|argument must be (?:of type|one of)|is not a function|is not a constructor|is not iterable|is not defined|Cannot (?:read|set|destructure) propert|Cannot destructure|Unexpected token|Invalid or unexpected token|before initialization/;
+
+/**
+ * M63zzi (FR155 part 1): the step and the error's first line of a given_when_error that is NOT a code crash (a missing file, an assertion
+ * failure: the step needs what the job itself creates); null for a crash, another failure kind, or a failure with no error text.
+ */
+export function givenWhenErrorOf(failure: GateFailure): { step: string; error: string } | null {
+  if (failure.kind !== "given_when_error" || !failure.step) return null;
+  const m = /before any Then step(?: could fail)?: ([\s\S]*)$/.exec(failure.detail);
+  const error = m?.[1].trim().split("\n")[0].trim() ?? "";
+  if (error === "" || CRASH_ERROR.test(error)) return null;
+  return { step: failure.step, error };
+}
+
 /** The reason sent to the model when an existing scenario using a replaced library step does not pass (FR84). `how` is e.g. `failed: <message>`. */
 export function existingScenarioDetail(scenario: string, file: string, step: string, how: string): string {
   return `Existing scenario "${scenario}" (${file}) uses the replaced library step and must still pass, but step "${step}" ${how}. Fix the replacement so the project's existing behaviour still passes.`;

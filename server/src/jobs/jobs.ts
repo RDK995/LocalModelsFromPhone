@@ -19,7 +19,7 @@ import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, runInstall, validat
 import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
 import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS, TYPESCRIPT_FILE_COMMANDS, PYTHON_FILE_COMMANDS } from "./createProject";
 import type { ProjectCommands } from "./projects";
-import { runRedGate, usesReplacedStep, type GateFailure, type GateInput } from "./redGate";
+import { runRedGate, usesReplacedStep, givenWhenErrorOf, type GateFailure, type GateInput } from "./redGate";
 import { lintThenAssertionsTs } from "./redGateTypescript";
 import { lintThenAssertionsPy } from "./redGatePython";
 import { collectImportedFiles, readPreJobStepFiles } from "./stepReview";
@@ -457,6 +457,28 @@ function markStuck(job: Job, at: string, detail: string): void {
   job.state = "stuck";
   job.events.push({ at, kind: "stuck", detail });
   job.stuck ??= { reason: detail, failing_check: null, output: "", steps_tried: [] };
+}
+
+/** M63zzi: the concrete text (arguments filled in, example rows substituted) of every Given and When step of the proposal. */
+function givenWhenTexts(p: Proposal): string[] {
+  const out: string[] = [];
+  for (const sc of p.scenarios) {
+    const texts = renderPlainText({ ...p, scenarios: [sc] }).steps.slice(0, sc.given.length + sc.when.length).map((s) => s.text);
+    if (!sc.examples) out.push(...texts);
+    else {
+      for (const row of sc.examples.rows) {
+        out.push(...texts.map((t) => sc.examples!.header.reduce((acc, h, i) => acc.split(`<${h}>`).join(row[i] ?? ""), t)));
+      }
+    }
+  }
+  return out;
+}
+
+/** M63zzi (FR155 part 1): the first recorded red-gate given_when_error whose step the proposal holds as a Given or When, or null. */
+function impossibleGiven(p: Proposal, recorded: ReadonlyArray<{ step: string; error: string }>): { step: string; error: string } | null {
+  if (recorded.length === 0) return null;
+  const texts = new Set(givenWhenTexts(p));
+  return recorded.find((r) => texts.has(r.step)) ?? null;
 }
 
 export class JobError extends Error {
@@ -1727,12 +1749,17 @@ export class JobService {
     // typecheck, the frozen-file or step matching check, FR78 (B)'s review, the replacement assertion lint, or a gate that could
     // not run) is not a red-gate run: it neither breaks nor extends a streak. A red-gate run without a given sign ends its streak.
     let lastSigns = new Set<string>();
+    // M63zzi (FR155 part 2): the non-crash given_when_errors of the last red-gate run, keyed by step and error. Same rules as lastSigns:
+    // an attempt that did not reach the red gate neither breaks nor extends a streak; a red-gate run without one ends it.
+    let lastGivenErrors = new Set<string>();
     for (let attempt = 1; attempt <= MAX_STEP_DEFINITION_ATTEMPTS; attempt++) {
       const job = this.store.load(id);
       if (!job) return;
       if (attempt > 1) removeStepFilesExcept(worktree, preJob);
       // Set when this attempt's red-gate run repeats a mislabel sign of the last red-gate run for the same scenario.
       let mislabelled: { signs: Array<{ scenario: string; sign: MislabelSign }>; output: string } | null = null;
+      // Set when this attempt's red-gate run failed a Given/When the same way as the last red-gate run (M63zzi).
+      let repeatedGiven: { step: string; error: string } | null = null;
       await this.ensureJobModel(id);
       let startedAt = Date.now();
       let outcome: "ok" | "invalid" | "error" = "error";
@@ -2055,6 +2082,15 @@ export class JobService {
                 const repeated = signs.filter((x) => lastSigns.has(key(x)));
                 lastSigns = new Set(signs.map(key));
                 if (repeated.length > 0) mislabelled = { signs: repeated, output: previous.slice(0, 4000) };
+                // M63zzi (FR155 parts 1, 2): record the Givens that failed with a non-crash error; the same one twice in a row stops the attempts.
+                const givenErrors = gate.failures.map(givenWhenErrorOf).filter((x): x is { step: string; error: string } => x !== null);
+                const givenKey = (x: { step: string; error: string }) => JSON.stringify([x.step, x.error]);
+                for (const g of givenErrors) {
+                  job.red_gate_given_errors ??= [];
+                  if (!job.red_gate_given_errors.some((r) => givenKey(r) === givenKey(g))) job.red_gate_given_errors.push(g);
+                }
+                repeatedGiven = givenErrors.find((g) => lastGivenErrors.has(givenKey(g))) ?? null;
+                lastGivenErrors = new Set(givenErrors.map(givenKey));
               }
             }
             }
@@ -2118,6 +2154,17 @@ export class JobService {
       // FR67 (amended 2026-10-23): during a rewrite the approved features may not change, so a mislabel streak is an ordinary failure.
       if (mislabelled && !rewrite) {
         await this.sendBackMislabelled(job, mislabelled, stepsTried);
+        return;
+      }
+      // M63zzi (FR155 part 2): the same Given/When failed the red gate the same way twice in a row before the work; more attempts will not help.
+      if (repeatedGiven && !rewrite) {
+        if (!usedUntestableSendBack(job)) {
+          await this.sendBackUntestable(job, stepsTried);
+          return;
+        }
+        const reason = `The step "${repeatedGiven.step}" failed the same way twice before the work (${repeatedGiven.error}); what the job creates cannot be a Given.`;
+        job.stuck = { reason, failing_check: "red_gate", output: (previous ?? "").slice(0, 4000), steps_tried: stepsTried };
+        stuck(job, reason);
         return;
       }
       if (attempt === MAX_STEP_DEFINITION_ATTEMPTS && !rewrite && !usedUntestableSendBack(job)) {
@@ -3577,8 +3624,12 @@ export class JobService {
             // FR67 (amended 2026-10-22): a scenario the red gate settled as keeps working is set so by code, whatever the proposer wrote.
             relabelled = applySettledLabels(parsed, settledKeepsWorking(job));
             const checked = checkProposal(parsed, library, keyedLibrary, true);
-            if (checked.ok) proposal = checked.value;
-            else {
+            if (checked.ok) {
+              // M63zzi (FR155 part 1): a Given or When the red gate already found impossible before the work is rejected like any invalid proposal.
+              const impossible = impossibleGiven(checked.value, job.red_gate_given_errors ?? []);
+              if (impossible) detail = `The step "${impossible.step}" failed before the work in the red gate (${impossible.error}). What the job creates cannot be a Given; check it in a Then step instead.`;
+              else proposal = checked.value;
+            } else {
               detail =
                 checked.reason === NO_NEW_SCENARIO_REASON && relabelled.length > 0
                   ? `${checked.reason} The server set ${relabelled.map((n) => `"${n}"`).join(", ")} to keeps_working because ${relabelled.length === 1 ? "it" : "they"} passed before the work, so ${relabelled.length === 1 ? "it" : "they"} cannot be new. Make a different scenario new.`

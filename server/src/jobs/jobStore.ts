@@ -318,6 +318,12 @@ export interface Job {
    * removals stay in force for every later review of the job.
    */
   removed_checks?: Array<{ scenario: string; reason: string; review: number }>;
+  /**
+   * M63zzi (FR155 part 1): each Given/When step that failed the red gate (given_when_error) with an error that is not a code crash, with the
+   * error's first line, in the order seen, without duplicates. A later proposal holding one of these steps as a Given or When is rejected:
+   * what the job itself creates cannot be a Given.
+   */
+  red_gate_given_errors?: Array<{ step: string; error: string }>;
   /** FR105: on a feature job made with the rewrite on: the plan's request (`request` is the rewritten one, or the same on fallback). */
   planned_request?: string;
   /** FR105: whether the feature model rewrote the planned request or the planned request was used. */
