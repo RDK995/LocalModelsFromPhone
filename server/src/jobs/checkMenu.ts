@@ -11,7 +11,8 @@ import { join } from "path";
 import { NPM_NAME } from "./packageInstall";
 import { checkProposal, MAX_SCENARIOS, patternRegex, placeholderCount, type Proposal, type Step } from "./scenarios";
 
-export type MenuBlank = "path" | "package" | "script" | "text" | "command" | "tag" | "attribute" | "keypath" | "function" | "selector";
+export type MenuBlank = "path" | "package" | "script" | "text" | "command" | "tag" | "attribute" | "keypath" | "function" | "selector"
+  | "pypath" | "pytext" | "pyvalue" | "pypackage" | "pycommand" | "pyfunction";
 export type MenuEntry = {
   keyword: "Given" | "When" | "Then";
   /** The exact Cucumber expression. */
@@ -272,16 +273,183 @@ export const TYPESCRIPT_MENU: readonly MenuEntry[] = [
   },
 ];
 
+/** FR167: the Python check menu (behave parse patterns with quoted named fields); its step definitions are server/check-menu/python/ken_menu_steps.py. */
+export const PYTHON_MENU: readonly MenuEntry[] = [
+  {
+    keyword: "Given",
+    phrase: "the project folder has a pyproject.toml",
+    meaning: "The project has a pyproject.toml file at its top level.",
+    example: "the project folder has a pyproject.toml",
+    blanks: [],
+  },
+  {
+    keyword: "When",
+    phrase: "I read the project's pyproject.toml",
+    meaning: "Reads pyproject.toml so later steps can check its packages.",
+    example: "I read the project's pyproject.toml",
+    blanks: [],
+  },
+  {
+    keyword: "When",
+    phrase: "I look at the project files",
+    meaning: "Looks at the files in the project folder so later steps can check them.",
+    example: "I look at the project files",
+    blanks: [],
+  },
+  {
+    keyword: "When",
+    phrase: "I run the project command \"{command}\"",
+    meaning: "Runs one of the project's own commands (no shell) and records how it ended and what it printed.",
+    example: "I run the project command \"uv run pytest\"",
+    blanks: ["pycommand"],
+  },
+  {
+    keyword: "When",
+    phrase: "I call the function \"{name}\" in \"{path}\" with \"{value}\"",
+    meaning: "Calls the named function of the Python file with this one text argument (waiting for it if it is async) and records what it returned or raised.",
+    example: "I call the function \"slugify\" in \"src/kit/slug.py\" with \"Hello World\"",
+    blanks: ["pyfunction", "pypath", "pyvalue"],
+  },
+  {
+    keyword: "When",
+    phrase: "I call the function \"{name}\" in \"{path}\" with no arguments",
+    meaning: "Calls the named function of the Python file with no arguments (waiting for it if it is async) and records what it returned or raised.",
+    example: "I call the function \"load_items\" in \"src/kit/items.py\" with no arguments",
+    blanks: ["pyfunction", "pypath"],
+  },
+  {
+    keyword: "Then",
+    phrase: "the file \"{path}\" exists",
+    meaning: "The file is in the project folder.",
+    example: "the file \"src/kit/slug.py\" exists",
+    blanks: ["pypath"],
+  },
+  {
+    keyword: "Then",
+    phrase: "the file \"{path}\" does not exist",
+    meaning: "The file is not in the project folder.",
+    example: "the file \"src/kit/old.py\" does not exist",
+    blanks: ["pypath"],
+  },
+  {
+    keyword: "Then",
+    phrase: "the file \"{path}\" contains \"{text}\"",
+    meaning: "The file's text includes the given text.",
+    example: "the file \"src/kit/slug.py\" contains \"def slugify\"",
+    blanks: ["pypath", "pytext"],
+  },
+  {
+    keyword: "Then",
+    phrase: "the file \"{path}\" does not contain \"{text}\"",
+    meaning: "The file's text does not include the given text.",
+    example: "the file \"src/kit/slug.py\" does not contain \"TODO\"",
+    blanks: ["pypath", "pytext"],
+  },
+  {
+    keyword: "Then",
+    phrase: "pyproject.toml lists the package \"{name}\"",
+    meaning: "The package is listed under project dependencies or in a dependency group in pyproject.toml (names compared the way pip does, ignoring version).",
+    example: "pyproject.toml lists the package \"requests\"",
+    blanks: ["pypackage"],
+  },
+  {
+    keyword: "Then",
+    phrase: "the package \"{name}\" is installed",
+    meaning: "The package is installed in the project's Python environment.",
+    example: "the package \"requests\" is installed",
+    blanks: ["pypackage"],
+  },
+  {
+    keyword: "Then",
+    phrase: "the command succeeded",
+    meaning: "The command that was run ended with exit status 0.",
+    example: "the command succeeded",
+    blanks: [],
+  },
+  {
+    keyword: "Then",
+    phrase: "the command failed",
+    meaning: "The command that was run ended with an exit status that is not 0.",
+    example: "the command failed",
+    blanks: [],
+  },
+  {
+    keyword: "Then",
+    phrase: "the command output contains \"{text}\"",
+    meaning: "The command's output (standard output or error output) includes the given text.",
+    example: "the command output contains \"passed\"",
+    blanks: ["pytext"],
+  },
+  {
+    keyword: "Then",
+    phrase: "the JSON file \"{path}\" has the key \"{key}\"",
+    meaning: "The JSON file (plain JSON, no comments) has a value at this dotted key path, such as scripts.build.",
+    example: "the JSON file \"data/config.json\" has the key \"server.port\"",
+    blanks: ["pypath", "keypath"],
+  },
+  {
+    keyword: "Then",
+    phrase: "the JSON file \"{path}\" has \"{key}\" set to \"{value}\"",
+    meaning: "The value at this dotted key path in the JSON file, written as text (strings as they are, other values as JSON), equals the given text.",
+    example: "the JSON file \"data/config.json\" has \"server.port\" set to \"8080\"",
+    blanks: ["pypath", "keypath", "pyvalue"],
+  },
+  {
+    keyword: "Then",
+    phrase: "the TOML file \"{path}\" has the key \"{key}\"",
+    meaning: "The TOML file has a value at this dotted key path, such as tool.ruff.line-length.",
+    example: "the TOML file \"pyproject.toml\" has the key \"tool.ruff.line-length\"",
+    blanks: ["pypath", "keypath"],
+  },
+  {
+    keyword: "Then",
+    phrase: "the TOML file \"{path}\" has \"{key}\" set to \"{value}\"",
+    meaning: "The value at this dotted key path in the TOML file, written as text (strings as they are, other values as JSON), equals the given text.",
+    example: "the TOML file \"pyproject.toml\" has \"tool.ruff.line-length\" set to \"100\"",
+    blanks: ["pypath", "keypath", "pyvalue"],
+  },
+  {
+    keyword: "Then",
+    phrase: "the result is \"{value}\"",
+    meaning: "What the function returned, written as text (strings as they are, other values as JSON), equals the given text.",
+    example: "the result is \"hello-world\"",
+    blanks: ["pyvalue"],
+  },
+  {
+    keyword: "Then",
+    phrase: "the result contains \"{text}\"",
+    meaning: "What the function returned, written as text, includes the given text.",
+    example: "the result contains \"world\"",
+    blanks: ["pytext"],
+  },
+  {
+    keyword: "Then",
+    phrase: "the call failed with a message containing \"{text}\"",
+    meaning: "The function raised an error and the error message includes the given text.",
+    example: "the call failed with a message containing \"empty name\"",
+    blanks: ["pytext"],
+  },
+];
+
 /** Path of the fixed step file inside a job's working copy. */
 export const MENU_STEP_FILE = "features/steps/ken-menu.steps.ts";
 
 const MENU_STEP_SOURCES: Readonly<Record<string, string>> = {
   typescript: join(import.meta.dir, "..", "..", "check-menu", "typescript", "ken-menu.steps.ts"),
+  python: join(import.meta.dir, "..", "..", "check-menu", "python", "ken_menu_steps.py"),
 };
 
-/** The menu for a project language; undefined when the language has none (Python comes later). */
+/** Path of the Python fixed step file inside a job's working copy. */
+export const PYTHON_MENU_STEP_FILE = "features/steps/ken_menu_steps.py";
+
+/** Path of the fixed step file inside a job's working copy for a language; undefined when the language has no menu. */
+export function menuStepFilePath(language: string): string | undefined {
+  return language === "typescript" ? MENU_STEP_FILE : language === "python" ? PYTHON_MENU_STEP_FILE : undefined;
+}
+
+/** The menu for a project language; undefined when the language has none. */
 export function menuFor(language: string): readonly MenuEntry[] | undefined {
-  return language === "typescript" ? TYPESCRIPT_MENU : undefined;
+  return language === "typescript" ? TYPESCRIPT_MENU : language === "python" ? PYTHON_MENU : undefined;
 }
 
 /** The text of the fixed step file for a language; undefined when the language has no menu. */
@@ -302,6 +470,8 @@ const KEYPATH_NAME = /^[A-Za-z0-9_$@-]+$/;
 const KEYPATH_MAX_SEGMENTS = 8;
 const KEYPATH_MAX_LENGTH = 200;
 const FUNCTION_NAME = /^[A-Za-z_$][A-Za-z0-9_$]{0,63}$/;
+const PY_PACKAGE_NAME = /^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$/;
+const PY_FUNCTION_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
 const tidy = (s: string): string => s.trim().replace(/\s+/g, " ");
 
 /** Undefined when the value fits the blank's type, else the broken rule in plain words. */
@@ -352,6 +522,37 @@ export function checkBlank(type: MenuBlank, value: string, commands: MenuCommand
       return FUNCTION_NAME.test(value)
         ? undefined
         : "is not a function name; use a JavaScript name of letters, digits, \"_\" or \"$\", not starting with a digit (at most 64), such as \"greet\"";
+    case "pypath": {
+      if (value.includes('"')) return "may not hold a double quote (the field sits inside quotes in the step text)";
+      if (value === "" || value.length > 200) return "is not a file path; use a non-empty path of at most 200 characters, such as \"src/kit/app.py\"";
+      if (value.startsWith("/") || value.includes("\\") || value.split("/").includes("..")) {
+        return "is not a project-relative path; use a path inside the project with no leading \"/\", no \"..\" and no backslash, such as \"src/kit/app.py\"";
+      }
+      if (["features", ".venv", ".git"].some((d) => value === d || value.startsWith(`${d}/`))) {
+        return "is in a folder checks may not look at; use a path outside features/, .venv/ and .git/, such as \"src/kit/app.py\"";
+      }
+      return undefined;
+    }
+    case "pytext":
+    case "pyvalue": {
+      if (value.includes('"')) return "may not hold a double quote (the field sits inside quotes in the step text)";
+      if (value.length > 200 || /[\n\r]/.test(value)) return "is not usable text; use one line of text of at most 200 characters";
+      return type === "pytext" && value.trim() === "" ? "is not usable text; use one line of text, not empty, at most 200 characters" : undefined;
+    }
+    case "pypackage":
+      return value.length <= 214 && PY_PACKAGE_NAME.test(value) ? undefined : "is not a package name; use the PyPI name, such as \"requests\"";
+    case "pycommand": {
+      const cmd = tidy(value);
+      if (commands.scenarios !== undefined && cmd === tidy(commands.scenarios)) {
+        return "is the scenarios command, which checks may not run; use the project's unit, typecheck or lint command";
+      }
+      if ([commands.unit, commands.typecheck, commands.lint].some((c) => c !== undefined && tidy(c) !== "" && tidy(c) === cmd)) return undefined;
+      return "is not an allowed command; use the project's unit, typecheck or lint command";
+    }
+    case "pyfunction":
+      return PY_FUNCTION_NAME.test(value)
+        ? undefined
+        : "is not a function name; use a Python name of letters, digits or \"_\", not starting with a digit (at most 64), such as \"greet\"";
     case "selector":
       return value.trim() !== "" && value.length <= 200 && !/[\n\r]/.test(value)
         ? undefined

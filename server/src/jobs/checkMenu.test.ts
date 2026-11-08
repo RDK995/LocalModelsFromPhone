@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { dirname, join } from "path";
-import { MENU_STEP_FILE, TYPESCRIPT_MENU, menuFor, menuStepFileContent } from "./checkMenu";
+import { MENU_STEP_FILE, PYTHON_MENU, TYPESCRIPT_MENU, menuFor, menuStepFileContent } from "./checkMenu";
 import { createProject } from "./createProject";
 import { runRedGate, type GateResult } from "./redGate";
 import { patternRegex } from "./scenarios";
@@ -16,8 +16,8 @@ const fixedFile = (): string => {
 describe("the TypeScript check menu catalogue (FR163)", () => {
   it("has the 14 first-menu entries first, in order, found by language", () => {
     expect(menuFor("typescript")).toBe(TYPESCRIPT_MENU);
-    expect(menuFor("python")).toBeUndefined();
-    expect(menuStepFileContent("python")).toBeUndefined();
+    expect(menuFor("python")).toBe(PYTHON_MENU);
+    expect(menuStepFileContent("python")).toBe(readFileSync(join(import.meta.dir, "..", "..", "check-menu", "python", "ken_menu_steps.py"), "utf8"));
     expect(MENU_STEP_FILE).toBe("features/steps/ken-menu.steps.ts");
     expect(TYPESCRIPT_MENU.slice(0, 14).map((e) => `${e.keyword} ${e.phrase}`)).toEqual([
       "Given the project folder has a package.json",
