@@ -54,7 +54,7 @@ import { changedPathsBetween, commitsSince, createJobWorktree, deleteJobBranch, 
 import { addToStepLibrary, readServerStepLibrary } from "./stepLibrary";
 import { proposalSchema, placeholderCount, NEW_STEP_EXAMPLE, NEW_STEP_PLACE, NEW_STEP_OWN_VALUES, NEW_STEP_PLAIN_WORDS_RULE, LIBRARY_WHEN_IGNORES_DETAIL, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, checkProposal, NO_NEW_SCENARIO_REASON, MAX_SCENARIOS, type Proposal, type ProposedScenario } from "./scenarios";
 import { SCENARIO_REVIEW_EXAMPLES, STEP_DEFINITION_REVIEW_EXAMPLES } from "./reviewExamples";
-import { MENU_STEP_FILE, checkMenuBlock, checkMenuProposal, menuFor, menuProposalSchema, menuStepFileContent, offeredPhrases, type MenuEntry } from "./checkMenu";
+import { checkMenuBlock, checkMenuProposal, menuFor, menuProposalSchema, menuStepFilePath, menuStepFileContent, offeredPhrases, type MenuEntry } from "./checkMenu";
 import { handoffPromptBlock, featureCheckStepsBlock, featureChecksBlock } from "./featureHandoff";
 import { putInFeatureChecks } from "./featureJobChecks";
 import { MAX_SEND_BACKS, SETUP_LIMIT_REASON_PREFIX, jobActionRefusal, sendBackLimitRefusal, sendBackStateRefusal } from "./jobActions";
@@ -2340,7 +2340,8 @@ export class JobService {
       stuck(`The check menu has no step file for ${language}.`);
       return;
     }
-    const menuPath = join(worktree, MENU_STEP_FILE);
+    const menuStepFile = menuStepFilePath(language) ?? "";
+    const menuPath = join(worktree, menuStepFile);
     let wrote = false;
     try {
       if (!existsSync(menuPath) || readFileSync(menuPath, "utf8") !== content) {
@@ -2352,7 +2353,7 @@ export class JobService {
       stuck(`Could not write the check menu step file: ${error instanceof Error ? error.message : String(error)}`);
       return;
     }
-    job.events.push({ at: now(), kind: "check_menu_written", detail: wrote ? MENU_STEP_FILE : `${MENU_STEP_FILE} (already the server's copy)` });
+    job.events.push({ at: now(), kind: "check_menu_written", detail: wrote ? menuStepFile : `${menuStepFile} (already the server's copy)` });
     this.save(job);
     // M63zzu (FR166 (2), (6)): checks that open, type or click need happy-dom in the project; added before the red gate.
     let addedDeps = false;
@@ -2360,7 +2361,7 @@ export class JobService {
     try {
       featureText = readFileSync(join(worktree, featurePath), "utf8");
     } catch {}
-    if (usesInteractionSteps(featureText)) {
+    if (language === "typescript" && usesInteractionSteps(featureText)) {
       let packageText = "";
       try {
         packageText = readFileSync(join(worktree, "package.json"), "utf8");
@@ -2389,7 +2390,7 @@ export class JobService {
     for (let round = 1; ; round++) {
       let gate: Awaited<ReturnType<typeof runRedGate>>;
       try {
-        gate = await runRedGate({ folder: worktree, language, featureFiles: [featurePath], stepFiles: wrote ? [MENU_STEP_FILE] : [] });
+        gate = await runRedGate({ folder: worktree, language, featureFiles: [featurePath], stepFiles: wrote ? [menuStepFile] : [] });
       } catch (error) {
         const reason = `The red gate could not run: ${error instanceof Error ? error.message : String(error)}`;
         job.events.push({ at: now(), kind: "red_gate", detail: `menu checks: failed\n${reason}` });
@@ -3946,9 +3947,9 @@ export class JobService {
         this.save(first);
       }
     }
-    // FR163 (7): menu mode is on but the project's language has no menu (Python until FR167): today's path, said once.
+    // FR163 (7): menu mode is on but the project's language has no menu (FR167: Python has one now): today's path, said once.
     if (this.models.checkMenu === true && !menu && !first.events.some((e) => e.kind === "check_menu_not_available")) {
-      first.events.push({ at: now(), kind: "check_menu_not_available", detail: `No check menu for ${language} projects yet; the checks are written as before.` });
+      first.events.push({ at: now(), kind: "check_menu_not_available", detail: `No check menu for ${language} projects; the checks are written as before.` });
       this.save(first);
     }
     // FR71: what the give-up shows: the last reply (or rejection note) and one line per unusable attempt.

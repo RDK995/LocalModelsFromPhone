@@ -10,7 +10,7 @@ import { checkProposal, proposalSchema, readStepLibrary, readStepLibraryEntries,
 import { readServerStepLibrary } from "./stepLibrary";
 import { PROVABLE_CHECK_RULE } from "./provableCheckRule";
 import { checkMenuBlock, checkMenuProposal, menuFor, menuProposalSchema, offeredPhrases, type MenuCommands, type MenuEntry } from "./checkMenu";
-import { TYPESCRIPT_COMMANDS } from "./createProject";
+import { PYTHON_COMMANDS, TYPESCRIPT_COMMANDS } from "./createProject";
 
 /** FR103: a plan holds at most this many jobs; a bigger feature is answered "too big". */
 export const MAX_FEATURE_JOBS = 6;
@@ -81,7 +81,7 @@ export function featureMenuOf(deps: FeatureQuestionDeps, feature: Feature): Feat
   if (deps.checkMenu !== true) return undefined;
   const menu = menuFor(feature.language === "python" ? "python" : "typescript");
   if (menu === undefined) return undefined;
-  return { menu, commands: deps.projectCommands?.(feature.project) ?? TYPESCRIPT_COMMANDS };
+  return { menu, commands: deps.projectCommands?.(feature.project) ?? (feature.language === "python" ? PYTHON_COMMANDS : TYPESCRIPT_COMMANDS) };
 }
 
 /** FR164: the schema of a checks call, menu or not. */

@@ -1,0 +1,9 @@
+commit: 553a07b133fcd026042c6e51c58e36a3187bef40
+command: cd server && bun test src/http/jobsPythonCheckMenu.test.ts src/http/jobsCheckMenuGate.test.ts src/http/featuresPythonCheckMenu.test.ts src/jobs/featurePlanMenu.test.ts src/jobs/redGatePython.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 35 pass
+ 0 fail
+ 143 expect() calls
+Ran 35 tests across 5 files. [38.59s]
+bun test exit: 0

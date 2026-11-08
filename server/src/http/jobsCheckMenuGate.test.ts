@@ -1,6 +1,6 @@
 /**
  * M63zzq-T4 (FR163 (5), (7), AC161 (d)): the red gate on a menu job is decided by code, the task ladder skips the locked-check rung for
- * a menu job, and a project with no menu (Python until M63zzv) or a job with `checkMenu` off takes today's path. Through the job API with
+ * a menu job, and a job with `checkMenu` off takes today's path. Through the job API with
  * a scripted model, real kit projects, the real red gate and the real checks. The scenario and step-definition reviews are off.
  *
  * The planted menu defect: the menu step file is the server's copy (the server rewrites it), so the defect is planted as a project
@@ -245,21 +245,27 @@ describe("M63zzq-T4: the red gate on a menu job is decided by code (FR163 (5), (
     expect(job.task_splits).toHaveLength(1);
   }, 400000);
 
-  it("M63zzq-AC4 (unchanged): a Python job with checkMenu on records check_menu_not_available and takes today's path; a TypeScript job with checkMenu off records nothing new", async () => {
+  it("M63zzv-T3: a Python job with checkMenu on is a menu job and records no check_menu_not_available; a TypeScript job with checkMenu off records nothing new", async () => {
     const pyReply = JSON.stringify({
       feature: "Greeting",
-      scenarios: [{ name: "Shout at Ann", label: "new", given: [{ phrase: 'the name "{name}"', args: ["Ann"] }], when: [{ phrase: "I greet them", args: [] }], then: [{ new_step: 'the greeting shouts "HELLO, ANN!"' }] }],
+      scenarios: [
+        {
+          name: "Shout at Ann",
+          label: "new",
+          given: [pick("the project folder has a pyproject.toml")],
+          when: [pick("I look at the project files")],
+          then: [pick('the file "{path}" exists', "src/shout.py")],
+        },
+      ],
     });
     const from = requests.length;
     const py = await newJob(menu, "pydemo", pyReply, "shout at people");
     const pyJob = await menu.get(`/v1/jobs/${py}`);
-    const events = pyJob.events.filter((e: any) => e.kind === "check_menu_not_available");
-    expect(events).toHaveLength(1);
-    expect(events[0].detail).toContain("python");
+    expect(kinds(pyJob)).not.toContain("check_menu_not_available");
     const pyProposal = requests.slice(from).filter((r) => typeof r.format === "object" && r.format?.properties?.scenarios)[0];
-    expect(userText(pyProposal)).not.toContain("The check menu");
-    expect(pyProposal.format.properties.not_checked).toBeUndefined();
-    expect(pyJob.proposals[0].proposal.scenarios[0].then[0]).toEqual({ new_step: 'the greeting shouts "HELLO, ANN!"' });
+    expect(userText(pyProposal)).toContain("The check menu");
+    expect(pyProposal.format.properties.not_checked).toBeDefined();
+    expect(pyJob.proposals[0].proposal.scenarios[0].then[0]).toEqual(pick('the file "{path}" exists', "src/shout.py"));
 
     const tsReply = JSON.stringify({
       feature: "Greeting",
