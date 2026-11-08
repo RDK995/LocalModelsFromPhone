@@ -460,26 +460,30 @@ function markStuck(job: Job, at: string, detail: string): void {
   job.stuck ??= { reason: detail, failing_check: null, output: "", steps_tried: [] };
 }
 
-/** M63zzi: the concrete text (arguments filled in, example rows substituted) of every Given and When step of the proposal. */
-function givenWhenTexts(p: Proposal): string[] {
-  const out: string[] = [];
+/** M63zzi: the concrete text (arguments filled in, example rows substituted) of every Given and When step of the proposal, with its keyword. */
+function givenWhenTexts(p: Proposal): Array<{ keyword: "Given" | "When"; text: string }> {
+  const out: Array<{ keyword: "Given" | "When"; text: string }> = [];
   for (const sc of p.scenarios) {
-    const texts = renderPlainText({ ...p, scenarios: [sc] }).steps.slice(0, sc.given.length + sc.when.length).map((s) => s.text);
+    const texts = renderPlainText({ ...p, scenarios: [sc] }).steps.slice(0, sc.given.length + sc.when.length).map((s, i) => ({ keyword: (i < sc.given.length ? "Given" : "When") as "Given" | "When", text: s.text }));
     if (!sc.examples) out.push(...texts);
     else {
       for (const row of sc.examples.rows) {
-        out.push(...texts.map((t) => sc.examples!.header.reduce((acc, h, i) => acc.split(`<${h}>`).join(row[i] ?? ""), t)));
+        out.push(...texts.map((t) => ({ keyword: t.keyword, text: sc.examples!.header.reduce((acc, h, i) => acc.split(`<${h}>`).join(row[i] ?? ""), t.text) })));
       }
     }
   }
   return out;
 }
 
-/** M63zzi (FR155 part 1): the first recorded red-gate given_when_error whose step the proposal holds as a Given or When, or null. */
-function impossibleGiven(p: Proposal, recorded: ReadonlyArray<{ step: string; error: string }>): { step: string; error: string } | null {
+/** M63zzi (FR155 part 1): the first recorded red-gate given_when_error whose step the proposal holds as a Given or When, or null. M63zzk (FR157 part 1): with the step's keyword. */
+function impossibleGiven(p: Proposal, recorded: ReadonlyArray<{ step: string; error: string }>): { step: string; error: string; keyword: "Given" | "When" } | null {
   if (recorded.length === 0) return null;
-  const texts = new Set(givenWhenTexts(p));
-  return recorded.find((r) => texts.has(r.step)) ?? null;
+  const texts = givenWhenTexts(p);
+  for (const r of recorded) {
+    const hit = texts.find((t) => t.text === r.step);
+    if (hit) return { ...r, keyword: hit.keyword };
+  }
+  return null;
 }
 
 export class JobError extends Error {
@@ -3671,6 +3675,40 @@ export class JobService {
         let relabelled: string[] = [];
         let earlierRepeat = ""; // M51zzp: set when the reply equals an earlier (not the previous) rejected reply of the round
         const sink: ReplySink = { content: "", thinkingChars: 0 };
+        // M63zzk (FR157 part 1): a put-in feature check that itself holds a recorded impossible Given or When cannot be fixed by the model, so no attempt is spent on it.
+        if (job.feature && job.feature_checks?.length && !openUntestableSendBack(job) && (job.red_gate_given_errors ?? []).length > 0) {
+          let badCheck: { name: string; step: string; error: string; keyword: "Given" | "When" } | null = null;
+          for (const c of job.feature_checks) {
+            const hit = impossibleGiven({ feature: "", scenarios: [c] } as Proposal, job.red_gate_given_errors!);
+            if (hit) {
+              badCheck = { name: c.name, ...hit };
+              break;
+            }
+          }
+          if (badCheck) {
+            const sentAt = now();
+            if (!usedUntestableSendBack(job)) {
+              const reasons = [`${badCheck.name}: The ${badCheck.keyword} step "${badCheck.step}" failed before the work in the red gate (${badCheck.error}), so no test can start from it.`];
+              job.untestable_review_sent_back = { at: sentAt, reasons, feature_checks: structuredClone(job.feature_checks) };
+              job.events.push({ at: sentAt, kind: "checks_sent_back_untestable", detail: `The feature checks were sent back to be rewritten because a feature check holds a step that cannot work before the work: ${reasons.join("; ")}` });
+              job.updated_at = sentAt;
+              this.save(job);
+              rejectedAttempt = null;
+              roundRejections = [];
+              round = -1; // the rewrite starts the proposal rounds afresh
+              rewrite = true;
+              continue;
+            }
+            const reason = `The feature check "${badCheck.name}" holds the step "${badCheck.step}", which failed before the work in the red gate (${badCheck.error}); the checks were already sent back once, so the job cannot go on.`;
+            job.stuck = { reason, failing_check: "scenario_proposal", output: "", steps_tried: stepsTried };
+            this.pauseSetupClock(job); // FR87: setup ends here
+            markStuck(job, sentAt, reason);
+            job.waiting_for = null;
+            job.updated_at = sentAt;
+            this.save(job);
+            return;
+          }
+        }
         try {
           const content = await this.chatLogged(this.proposalRequest(job, language, library, rejectedAttempt), "proposal", attempt, undefined, sink, { jobId: job.id });
           lastOutput = content;
@@ -3703,8 +3741,10 @@ export class JobService {
             const checked = checkProposal(parsed, library, keyedLibrary, true);
             if (checked.ok) {
               // M63zzi (FR155 part 1): a Given or When the red gate already found impossible before the work is rejected like any invalid proposal.
-              const impossible = impossibleGiven(checked.value, job.red_gate_given_errors ?? []);
-              if (impossible) detail = `The step "${impossible.step}" failed before the work in the red gate (${impossible.error}). What the job creates cannot be a Given; check it in a Then step instead.`;
+              // M63zzk (FR157 part 1): the feature checks put in by code come first and the model cannot change them; only the model's own scenarios are checked.
+              const putIn = job.feature && job.feature_checks?.length && !openUntestableSendBack(job) ? job.feature_checks.length : 0;
+              const impossible = impossibleGiven(putIn > 0 ? { ...checked.value, scenarios: checked.value.scenarios.slice(putIn) } : checked.value, job.red_gate_given_errors ?? []);
+              if (impossible) detail = `The step "${impossible.step}" failed before the work in the red gate (${impossible.error}). What the job creates cannot be a ${impossible.keyword}; check it in a Then step instead.`;
               else proposal = checked.value;
             } else {
               detail =
