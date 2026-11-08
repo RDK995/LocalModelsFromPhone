@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzq",
+  "current_milestone": "M63zzs",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -53927,10 +53927,10 @@
         "FR165"
       ],
       "traces": "FR165, AC163, FR163, FR162, FR150",
-      "status": "TODO",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "ff38b21eedede594c49b467512a5f96db51ad63a on m63zzs-page-json-function-checks",
       "as_built": null,
       "criteria": [
         {
@@ -53970,7 +53970,11 @@
       "validation": [],
       "follow_ups": [
         "Planned 2026-11-08 with M63zzq. 5 criteria; signals none; one outcome. Starts after M63zzr is DONE.",
-        "Typing, clicking and submitting are M63zzu (owner, 2026-11-08: \"Add browser checks\"); dev server and HTTP stay off the menu (FR166 (5))."
+        "Typing, clicking and submitting are M63zzu (owner, 2026-11-08: \"Add browser checks\"); dev server and HTTP stay off the menu (FR166 (5)).",
+        "BLOCKED 2026-11-08 before any task was routed (Human Escalation Contract): Problem: the milestone pins react and react-dom at 19.2.3 (the mobile app's react version) as server devDependencies, installed offline from the local bun cache. react-dom 19.2.3 is not in the local bun cache and not anywhere else on this Mac, so that pin cannot be installed without the network, and the run's rules forbid network installs. Requirement/milestone affected: M63zzs Outcome (fixture React copies, 'pin react and react-dom ... 19.2.3, installed from the local bun cache'); M63zzs-AC1 (render steps over a fixture React project); FR165 (2) ('React and React DOM taken from a pinned local copy, no network'), AC163 (a). Attempts made: 1. ~/.bun/install/cache holds react@19.2.3 but react-dom only at 18.2.0, 18.3.1, 19.3.0 and 19.3.1 (`ls ~/.bun/install/cache | grep react-dom`; the react-dom manifest folder lists the same four). 2. Searched the repository's node_modules: mobile/node_modules/react-dom is 19.3.0 (pulled in transitively; mobile/package.json pins react 19.2.3 and does not list react-dom). No react-dom@19.2.x under ~/Projects or ~/.npm. 3. Checked whether a mixed pair would work: react-dom 19.3.0 declares peer react ^19.3.0 and 19.3.1 declares ^19.3.1, and react-dom's server renderers (cjs/react-dom-server.bun.*.js, .node.*.js) carry the 'Incompatible React versions' runtime check, so react 19.2.3 with any cached react-dom 19.3.x fails at render time. 4. The only matching pair in the cache besides 18.x is react 19.3.1 + react-dom 19.3.1 (both cached). Remaining issue: which React version the server's test copy is pinned to. The menu steps use each job project's own react and react-dom (FR165 (1)); the server pin only feeds this repo's fixture tests, so the version affects only how closely those tests match the mobile app. Recommended decision: pin react and react-dom at 19.3.1 (both in the local cache, installs offline) for the fixture tests, and amend the M63zzs Outcome's '19.2.3' accordingly. Alternative: allow one network install of react-dom 19.2.3. No code was changed; the next run starts M63zzs from Baseline unchanged."
+      ],
+      "planning_notes": [
+        "Size/shape: 5 criteria (run it); shape OK (render/JSON/function steps run through the scenario runner over fixture projects); signals none. Blocked on the react-dom 19.2.3 offline pin before task routing."
       ]
     },
     "M63zzu": {
