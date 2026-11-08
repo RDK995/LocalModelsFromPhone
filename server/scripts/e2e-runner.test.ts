@@ -9,7 +9,7 @@ import { chooseAnswers, defaultRunDir, everyJobHasCheck, responseExcerpt } from 
 
 /**
  * M63zj-T1 / FR135: the runner, started from the command line, plays the owner against the test server with a stubbed model:
- * new project, the feature's request, the question round, the plan, the proposed checks (with one FR131 rewrite) and sign-off,
+ * new project, the feature's request, the question round, the plan, the proposed checks (one approval; the check menu is on) and sign-off,
  * ending as a pass when the feature is done with every planned job approved.
  */
 
@@ -20,24 +20,16 @@ const featureFile = join(import.meta.dir, "fixtures", "e2e", "shout-feature.json
 const JOB = "job-model:test";
 const passRunDir = join(base, "run-pass");
 
-const checkFor = (name: string, step: string) => ({
+/** A check made only of check menu phrases (FR163): the server runs with the check menu on (FR164), so no check holds a new step. */
+const checkFor = (name: string, contains: string) => ({
   name,
   label: "new" as const,
-  given: [{ phrase: "the name {string}", args: ["Ann"] }],
-  when: [{ phrase: "I greet them", args: [] }],
-  then: [{ new_step: step }],
+  given: [{ phrase: "the project folder has a package.json", args: [] }],
+  when: [{ phrase: "I look at the project files", args: [] }],
+  then: [{ phrase: "the file {string} contains {string}", args: ["src/greet.ts", contains] }],
 });
-const ANN_REWRITTEN = checkFor("Shout loudly at Ann", 'the shouted greeting for Ann reads "HELLO, ANN!"');
-const ANN = checkFor("Shout at Ann", 'the loud greeting number 1 reads "HELLO, ANN!"');
-const HEAD = 'import assert from "node:assert/strict";\nimport { Then } from "@cucumber/cucumber";\n';
-const REWRITTEN_STEPS = JSON.stringify({
-  files: [
-    {
-      path: "features/steps/shouted.steps.ts",
-      content: `import { greet } from "../../src/greet.ts";\n${HEAD}const loud = greet as (name: string, loud?: boolean) => string;\nThen("the shouted greeting for Ann reads {string}", (expected: string) => {\n  assert.equal(loud("Ann", true), expected);\n});\n`,
-    },
-  ],
-});
+/** Fails on the greeting starter kit (src/greet.ts has no toUpperCase) and passes once the code is written. */
+const ANN = checkFor("Shout loudly at Ann", "toUpperCase");
 const GREET_LOUD = "export function greet(name: string, loud = false): string {\n  return loud ? `HELLO, ${name.toUpperCase()}!` : `Hello, ${name}!`;\n}\n";
 const LOUD = "src/loud.test.ts";
 const FAILING_TEST =
@@ -69,10 +61,7 @@ function reply(req: any): string {
   }
   if (kind === "request") return JSON.stringify({ request: "Make greet() able to shout" });
   if (kind === "questions") return JSON.stringify({ questions: [] });
-  if (kind === "feature,scenarios") {
-    return seen("proposal") === 1 ? proposalOf(checkFor("Plain hello", "the quiet greeting reads nothing")) : proposalOf(ANN_REWRITTEN);
-  }
-  if (keys[0] === "files") return seen("files-seen") <= 4 ? "{}" : REWRITTEN_STEPS;
+  if (kind === "feature,scenarios,not_checked") return proposalOf(ANN);
   if (kind === "tasks") {
     return JSON.stringify({ tasks: [{ goal: "shout the greeting", files: ["src/greet.ts"], test_file: LOUD, unit_test_command: `bun test ${LOUD}`, scenarios: ["Shout loudly at Ann"] }] });
   }
@@ -166,7 +155,7 @@ describe("e2e runner (FR135)", () => {
     expect(posts).toContain("/v1/features/{id}/answers");
     expect(posts).toContain("/v1/features/{id}/enough");
     expect(posts).toContain("/v1/features/{id}/plan/approve");
-    expect(posts.filter((p) => p === "/v1/jobs/{id}/approve").length).toBe(2); // the first checks, then the FR131 rewrite
+    expect(posts.filter((p) => p === "/v1/jobs/{id}/approve").length).toBe(1); // one approval: a check menu job never runs out of steps (FR164), so there is no FR131 rewrite
     expect(posts).toContain("/v1/jobs/{id}/sign-off/approve");
     for (const r of log) {
       expect(PHONE_ROUTES.some((re) => re.test(`${r.method} ${r.path}`))).toBe(true);
@@ -182,13 +171,13 @@ describe("e2e runner (FR135)", () => {
     expect(bodies("POST", /^\/v1\/features$/).map((b: any) => b.description)).toEqual([fixture.request]);
     // AC3: the question round is answered with the first offered option.
     expect(bodies("POST", /^\/v1\/features\/[^/]+\/answers$/)).toEqual([{ answers: ["First choice"] }]);
-    // AC5: the job's last approved proposal is the FR131 rewrite, proposal 2.
+    // AC5: the job's last approved proposal is proposal 1 (check menu on, FR164: no FR131 rewrite).
     const featureId = /\(feature ([^)]+)\)/.exec(out)?.[1] ?? "";
     const feature = await getJson(`/v1/features/${featureId}`);
     const job = await getJson(`/v1/jobs/${feature.jobs[0].id}`);
     const approved = (job.proposals as any[]).filter((p) => p.decision?.kind === "approved");
     const last = approved[approved.length - 1];
-    expect(last?.n).toBe(2);
+    expect(last?.n).toBe(1);
     expect(last?.proposal.scenarios.map((s: any) => s.name)).toEqual(["Shout loudly at Ann"]);
   }, 300000);
 

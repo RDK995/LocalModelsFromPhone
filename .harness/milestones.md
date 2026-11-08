@@ -3210,7 +3210,7 @@ Owner decision 2026-11-08: question asked, verbatim: "The test loop stopped beca
 
 ## M63zzx — The runner's own tests pass again: the 7 runner tests that already failed before M63zzw pass, with no test's assertions loosened
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3262,6 +3262,9 @@ Lines 158 and 180 (and their comments at ~:158 and ~:174) describe pre-menu beha
 
 Recommended decision:
 Owner OK to change those two lines from 2 to 1, so the test checks what a menu job does (one approval; the approved proposal is number 1, still named "Shout loudly at Ann", line 181 unchanged). This fits the 2026-11-08 standing rule for tests of behaviour a requirement replaced, recorded in follow_ups. Alternative: allow a small production test switch to run that one test with the menu off (more code, keeps testing a path the product no longer uses).
+
+Owner decision:
+2026-11-08, in chat via a question from the implement session. Question: "Six of the seven broken runner tests are fixed now. The last one checks that a job gets approved twice ... Since the check menu was switched on for every job, jobs pick from a fixed menu and never run out, so the second approval can't happen any more. ... What should I do?" Options: "Change the test (Recommended)" (two numbers go from 2 to 1 so the test checks one approval, which fits the 8 Nov rule about tests of replaced behaviour); "Add a test-only switch"; "Leave it for now". Owner chose: "Change the test (Recommended)". Status BLOCKED -> IN_PROGRESS; T3 resumed as T3b.
 
 ### Validation
 
