@@ -2,6 +2,5 @@
   "fix_proposed": true,
   "real_server_busy": false,
   "fix_kind": "code",
-  "why_not_code": "",
   "phone_update": "The first job of the front-end screen feature got stuck while writing its tests, and the feature paused. One check required the settings file the job was meant to create to already exist before any work began, so it could never pass that early test. When the checks were sent back to be rewritten, the same impossible step came back word for word, and nothing in the server caught the repeat. A smaller slip, where the tests looked up a project folder value that was never set, wasted two more tries."
 }
