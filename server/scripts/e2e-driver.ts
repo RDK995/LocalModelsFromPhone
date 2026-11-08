@@ -55,6 +55,7 @@ import {
 import { appendRun, appendStepNote, appendUpdateNote, createRoundLog, endRoundLog, setLaterFields } from "./e2e-round-log";
 import { writeRunTable } from "./e2e-run-table";
 import { newRunId } from "./e2e-runner";
+import { defaultTestHome, testServerPaths } from "./test-server";
 
 const SERVER_DIR = resolve(import.meta.dir, "..");
 const REPO_ROOT = resolve(SERVER_DIR, "..");
@@ -78,6 +79,8 @@ export interface StepsConfig {
   testServerCmd: string[];
   /** The owner's real server, for the runner's read-only busy check; absent: not passed at all. */
   realUrl?: string;
+  /** The test home's projects.json; when it lists the feature's name the run step moves that leftover project aside first (FR168). Absent: never checked. */
+  testProjectsFile?: string;
   runnerLimitMs?: number;
   /** Replaces every judgement step's time limit (short limits for tests and practice runs). */
   sessionLimitMs?: number;
@@ -311,16 +314,51 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
     }
   }
 
+  /** True when the test home's projects.json lists a project named `feature`; a missing, unreadable or invalid file is "not listed". */
+  function leftoverListed(feature: string): boolean {
+    if (!cfg.testProjectsFile) return false;
+    try {
+      const file = JSON.parse(readFileSync(cfg.testProjectsFile, "utf8"));
+      return Array.isArray(file?.projects) && file.projects.some((p: { name?: unknown } | null) => p?.name === feature);
+    } catch {
+      return false;
+    }
+  }
+
+  /** Stop the test server, optionally move the feature's project aside, start it again; each stage is checked. */
+  async function restartServer(feature: string, moveAside: boolean): Promise<{ finished: false; reason: string; movedLine?: string } | { finished: true; movedLine?: string }> {
+    const stopped = await testServer(["stop"]);
+    if (stopped.code !== 0) return { finished: false, reason: `test server stop ${exitText(stopped)}` };
+    const gone = await testServer(["status"]);
+    if (gone.code !== 0 || !/^not running/.test(gone.output.trim())) return { finished: false, reason: "the test server is still running after stop" };
+    let movedLine: string | undefined;
+    if (moveAside) {
+      const m = await testServer(["move-aside", "--project", feature]);
+      if (m.code !== 0) return { finished: false, reason: `move-aside ${exitText(m)}` };
+      movedLine = m.output.split("\n").find((l) => l.startsWith("moved: ") || l.startsWith("nothing to move: "))?.trim();
+    }
+    const started = await testServer(["start"]);
+    if (started.code !== 0) return { finished: false, reason: `test server start ${exitText(started)}`, movedLine };
+    const up = await testServer(["status"]);
+    if (up.code !== 0 || !/^running/.test(up.output.trim())) return { finished: false, reason: "the test server is not running after start", movedLine };
+    return { finished: true, movedLine };
+  }
+
   const steps: DriverSteps = {
     async run(feature) {
       beginStep("run", { feature });
       const head = await git(["rev-parse", "HEAD"]);
       const codeCommit = head.code === 0 ? head.output.trim() : undefined;
-      const st = await testServer(["status"]);
-      if (st.code !== 0) return { finished: false, reason: `test server status ${exitText(st)}` };
-      if (!/^running/.test(st.output.trim())) {
-        const started = await testServer(["start"]);
-        if (started.code !== 0) return { finished: false, reason: `test server start ${exitText(started)}` };
+      if (leftoverListed(feature)) {
+        const again = await restartServer(feature, true);
+        if (!again.finished) return { finished: false, reason: again.reason, codeCommit };
+      } else {
+        const st = await testServer(["status"]);
+        if (st.code !== 0) return { finished: false, reason: `test server status ${exitText(st)}` };
+        if (!/^running/.test(st.output.trim())) {
+          const started = await testServer(["start"]);
+          if (started.code !== 0) return { finished: false, reason: `test server start ${exitText(started)}` };
+        }
       }
       mkdirSync(cfg.evidenceDir, { recursive: true });
       const before = new Set(readdirSync(cfg.evidenceDir));
@@ -397,21 +435,7 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
 
     async restart(feature, moveAside) {
       beginStep("restart", { feature, moveAside });
-      const stopped = await testServer(["stop"]);
-      if (stopped.code !== 0) return { finished: false, reason: `test server stop ${exitText(stopped)}` };
-      const gone = await testServer(["status"]);
-      if (gone.code !== 0 || !/^not running/.test(gone.output.trim())) return { finished: false, reason: "the test server is still running after stop" };
-      let movedLine: string | undefined;
-      if (moveAside) {
-        const m = await testServer(["move-aside", "--project", feature]);
-        if (m.code !== 0) return { finished: false, reason: `move-aside ${exitText(m)}` };
-        movedLine = m.output.split("\n").find((l) => l.startsWith("moved: ") || l.startsWith("nothing to move: "))?.trim();
-      }
-      const started = await testServer(["start"]);
-      if (started.code !== 0) return { finished: false, reason: `test server start ${exitText(started)}`, movedLine };
-      const up = await testServer(["status"]);
-      if (up.code !== 0 || !/^running/.test(up.output.trim())) return { finished: false, reason: "the test server is not running after start", movedLine };
-      return { finished: true, movedLine };
+      return restartServer(feature, moveAside);
     },
 
     async branchCheck() {
@@ -521,7 +545,7 @@ export async function signInCheck(opts: { claudeBin?: string; pluginDir?: string
 
 const VALUE_OPTIONS = [
   "--state-dir", "--round-log", "--features", "--evidence-dir", "--claude-bin", "--runner-cmd", "--test-server-cmd", "--alert-to-file",
-  "--round", "--start-at", "--milestone", "--feature", "--real-url", "--plugin-dir", "--repo-root", "--runner-limit-ms", "--session-limit-ms", "--stop-wait-ms",
+  "--round", "--start-at", "--milestone", "--feature", "--real-url", "--plugin-dir", "--repo-root", "--runner-limit-ms", "--session-limit-ms", "--stop-wait-ms", "--test-projects-file",
 ];
 
 export function parseArgs(argv: string[]): { values: Map<string, string>; noRealUrl: boolean } {
@@ -550,7 +574,7 @@ function readPid(file: string): number | undefined {
   }
 }
 
-function paths(argv: string[]) {
+export function paths(argv: string[]) {
   const { values, noRealUrl } = parseArgs(argv);
   const repoRoot = resolve(values.get("--repo-root") ?? REPO_ROOT);
   const at = (name: string, fallback: string) => resolve(repoRoot, values.get(name) ?? fallback);
@@ -570,6 +594,7 @@ function paths(argv: string[]) {
     realUrl: noRealUrl ? undefined : (values.get("--real-url") ?? DEFAULT_REAL_URL),
     runnerLimitMs: num("--runner-limit-ms"),
     sessionLimitMs: num("--session-limit-ms"),
+    testProjectsFile: values.has("--test-projects-file") ? resolve(values.get("--test-projects-file")!) : testServerPaths(defaultTestHome()).projectsFile,
   };
   return {
     values,
