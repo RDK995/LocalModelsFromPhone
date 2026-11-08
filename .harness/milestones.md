@@ -3283,7 +3283,7 @@ ebb18d3b5d8eaa1d512eec4afb33e626aea5d615 on m63zzu-browser-checks
 
 ## M63zzv — Python projects get their own fixed check menu for behave with the same rules, so a Python job's checks are picked and filled in too and no Python check code is written by the model
 
-Status: BLOCKED
+Status: TODO
 
 ### Outcome
 
@@ -3333,6 +3333,7 @@ cc7860c1f2cd3c5ddb0eb1ef8407acd3169d1fc0 on m63zzv-python-check-menu
   Remaining issue: building FR167 needs the owner's OK to change the expect lines named above; nothing else is in the way (size 4 criteria, shape OK through the job API, no split signals).
   Recommended decision: allow exactly these expect lines to change, as superseded by FR167 -- checkMenu.test.ts:19-20 become the Python menu being found (menuFor("python") is the Python catalogue, menuStepFileContent("python") is the ken_menu_steps.py text), and the Python half of jobsCheckMenuGate.test.ts:248-262 becomes "a Python job with checkMenu on is a menu job and records no check_menu_not_available" (the TypeScript checkMenu-off half, 264-272, unchanged). Every other existing expect line stays as it is, and each changed line is listed in Evidence. Then rerun M63zzv as planned (baseline above; branch m63zzv-python-check-menu has only this record). Alternative: keep Python off the menu (FR167 not built now) and restart the fix loop on TypeScript only.
 - State file size: milestones.md is ~3780 lines, far past the ~400-line archiving threshold; not archived in this blocked phase (no planning happened). Archive settled milestones at the next implementation phase that plans work.
+- Owner's answer 2026-11-08, via question in chat: "Update both + standing rule (Recommended)". checkMenu.test.ts:19-20 (Python has no menu) and jobsCheckMenuGate.test.ts:248-262 (Python job records check_menu_not_available and takes today's path) are updated to the new behaviour FR167 brings; standing rule recorded in requirements Decisions 2026-11-08. Unblocked: status TODO, starts from Baseline.
 
 ## M63zzt — The fix loop restarts on the fixed menu with the trial job model: 5 fresh tries of the front-end screen test feature, started with no one at the keyboard
 
