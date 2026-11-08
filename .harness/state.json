@@ -54941,11 +54941,11 @@
               "tier": "Mid",
               "model": "sonnet",
               "result": "PASS",
-              "verifier": "PENDING at handback (dispatched)",
-              "evidence": ".harness/evidence/M63zzx/causes.md"
+              "verifier": "FAIL as reported, judged ACCEPTED by orchestrator: verifier confirmed 16d8c970 8/8 both files, 9872f3f3 (its child) fails the same 2+5 tests, fresh worktree at 3893f3d3 fails the same 5, mechanism index.ts:133; its main-tree 8/8 at 3893f3d3 was T2's concurrent working-tree edit; its 'cascade contradicted' reads stuck-job as cascade, which causes.md does not claim",
+              "evidence": ".harness/evidence/M63zzx/causes.md; .harness/evidence/M63zzx-T1-verifier.log"
             }
           ],
-          "commit": null
+          "commit": "f0658626"
         },
         {
           "id": "T2",
@@ -54995,7 +54995,8 @@
       "validation": [],
       "follow_ups": [
         "Planned 2026-11-08 from the owner decision on M63zzw (\"Ship fix, repair later\"); 4 criteria; signals none expected; one outcome. Implement nothing until picked up.",
-        "Side finding (T3): openUntestableSendBack (server/src/jobs/jobs.ts ~:382-393) returns null once any proposal is approved, so FR130 send-back is reachable only before the first approval. Out of scope."
+        "Side finding (T3): openUntestableSendBack (server/src/jobs/jobs.ts ~:382-393) returns null once any proposal is approved, so FR130 send-back is reachable only before the first approval. Out of scope.",
+        "Environment (T1 verifier 2026-11-08): a test server from an earlier session (pid 3933, `bun src/index.ts` in the main tree's server dir, started 19:56) still listens on 127.0.0.1:7799 and logs job-model calls. Not stopped; owner to decide."
       ],
       "escalation": {
         "problem": "e2e-runner.test.ts 'M63zj-AC1/AC2/AC3 from the command line' cannot pass with fixture-only changes: lines 158 (approve count toBe(2)) and 180 (last?.n toBe(2)) assert the FR131 send-back after step-definition exhaustion, which a check-menu job (always on since 9872f3f3) cannot reach.",
