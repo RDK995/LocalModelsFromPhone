@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The first job of the new screen feature, adding the React libraries, got stuck while picking its checks and never started coding. Its fixed checks set up their own scratch folder and installed the libraries there, so they passed before any work was done and could never prove the job. The server kept those checks locked with no way to replace them, and it quietly threw away the model's better check because it shared a name with a locked one. The fix is to let the server reopen a locked check that already passes, and to stop silently dropping a check because of its name."
+}
