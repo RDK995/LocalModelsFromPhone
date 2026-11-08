@@ -3,7 +3,7 @@
  * the blanks. The menu is data (one entry per step); the step definitions for every entry are one fixed file kept outside the server's
  * own typecheck (server/check-menu/<language>/ken-menu.steps.ts) and copied into a job's working copy as MENU_STEP_FILE.
  * The menu is append-only: a phrase once shipped is never removed or changed in meaning, so checks frozen by earlier jobs keep matching.
- * The menu proposal check (checkMenuProposal and its helpers) is pure; the job pipeline does not call it yet.
+ * The menu proposal check (checkMenuProposal and its helpers) is pure; the job pipeline calls it for a menu job (JobService, FR163 (3)).
  */
 
 import { readFileSync } from "fs";

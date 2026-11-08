@@ -53,6 +53,7 @@ import { changedPathsBetween, commitsSince, createJobWorktree, deleteJobBranch, 
 import { addToStepLibrary, readServerStepLibrary } from "./stepLibrary";
 import { proposalSchema, placeholderCount, NEW_STEP_EXAMPLE, NEW_STEP_PLACE, NEW_STEP_OWN_VALUES, NEW_STEP_PLAIN_WORDS_RULE, LIBRARY_WHEN_IGNORES_DETAIL, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, checkProposal, NO_NEW_SCENARIO_REASON, MAX_SCENARIOS, type Proposal, type ProposedScenario } from "./scenarios";
 import { SCENARIO_REVIEW_EXAMPLES, STEP_DEFINITION_REVIEW_EXAMPLES } from "./reviewExamples";
+import { MENU_STEP_FILE, checkMenuProposal, menuFor, menuProposalSchema, menuStepFileContent, offeredPhrases, type MenuEntry } from "./checkMenu";
 import { handoffPromptBlock, featureCheckStepsBlock, featureChecksBlock } from "./featureHandoff";
 import { putInFeatureChecks } from "./featureJobChecks";
 import { MAX_SEND_BACKS, SETUP_LIMIT_REASON_PREFIX, jobActionRefusal, sendBackLimitRefusal, sendBackStateRefusal } from "./jobActions";
@@ -284,6 +285,28 @@ interface StepDefinitionRewrite {
 function fixRoundBase(job: Job): string | null {
   const last = [...job.decisions].reverse().find((d) => d.kind === "send_back");
   return last?.base_commit && last.base_commit !== job.worktree?.base_commit ? last.base_commit : null;
+}
+
+/** FR163 (3): the system message of a menu job's proposal request: steps come only from the check menu; the model writes no step code. */
+const MENU_PROPOSAL_SYSTEM =
+  "You propose 1 to 3 behaviour scenarios (Given/When/Then) for a coding job. Every step must be one of the steps of the check menu " +
+  "(or one of the project's library steps) listed in the request, given as {\"phrase\": the phrase exactly as listed, \"args\": one value for each {string} in it, in order}. " +
+  "There are no new steps: do not use new_step, do not invent a phrase, and do not write a Scenario Outline or an Examples table; give each scenario its own values. " +
+  "Put each step in the group of its keyword (Given, When or Then). Label every scenario: \"new\" for behaviour this job adds (it must fail before the work is done) " +
+  "or \"keeps_working\" for behaviour the project already has that must keep passing; at least one scenario must be \"new\". Fill every value with " +
+  "concrete values taken from the owner's request and answers (a real file path, text, package, script or command), never parameter names such as \"name\" or \"value\". " +
+  "If something the job should do cannot be checked with any menu step, leave it out and name it in the optional \"not_checked\" list (at most 5 short texts). " +
+  PROVABLE_CHECK_RULE + " Reply with JSON only.";
+
+/** FR163 (3): the check menu as a numbered list (keyword, phrase, meaning, example), then the project's library phrases a menu job may also use. */
+function checkMenuBlock(menu: readonly MenuEntry[], library: string[]): string {
+  const values = (n: number) => (n === 0 ? "takes no values (args: [])" : `takes ${n} value${n === 1 ? "" : "s"} (args: ${n} string${n === 1 ? "" : "s"})`);
+  const entries = menu.map((e, i) => `${i + 1}. ${e.keyword} "${e.phrase}" - ${values(e.blanks.length)}. ${e.meaning} Example: ${e.keyword} ${e.example}`);
+  const text =
+    `The check menu (the only steps a scenario may use, with each {string} filled in; there are no new steps, no Scenario Outline and no Examples table):\n${entries.join("\n")}`;
+  if (library.length === 0) return text;
+  const lines = library.map((phrase) => `- "${phrase}" - ${values(placeholderCount(phrase))}`);
+  return `${text}\n\nThe project's library step phrases, which may be used too (use a phrase exactly, with exactly this many values in args):\n${lines.join("\n")}`;
 }
 
 /** FR67 / FR71 (amended 2026-10-23): send-backs used by the job, of both kinds; they share MAX_MISLABEL_SEND_BACKS. */
@@ -519,6 +542,8 @@ export interface JobModelOptions {
   scenarioReview?: boolean;
   /** FR78 (B): review the new step definitions before the red gate. Default true; only tests that script step-definition replies turn it off. */
   stepDefinitionReview?: boolean;
+  /** FR163 (3): menu mode; a job whose project language has a check menu is a menu job (see `isMenuJob`). Default off. */
+  checkMenu?: boolean;
   replyInProgress?: () => boolean;
   /**
    * FR77: reads the installed Ollama version before a job starts; a version other than the pinned one first re-runs
@@ -654,6 +679,21 @@ export class JobService {
    * FR62(b) constants). With an unusable config they throw rather than fall back: the routes and the start path refuse
    * first, so this is unreachable, and if a path were ever missed its model call fails instead of using another model.
    */
+  /**
+   * FR163 (3): the check menu a job picks its checks from, or undefined when it is not a menu job (menu mode off, or the
+   * project's language has no menu). Read from the switch and the project's language at each stage, never stored.
+   */
+  private menuOf(job: Job): readonly MenuEntry[] | undefined {
+    if (this.models.checkMenu !== true) return undefined;
+    const language = this.resolveProject(job.project)?.language;
+    return language === undefined ? undefined : menuFor(language);
+  }
+
+  /** FR163 (3): true when the job's checks come from the server's check menu (menu mode on and a menu for the project's language). */
+  isMenuJob(job: Job): boolean {
+    return this.menuOf(job) !== undefined;
+  }
+
   private get jobModelName(): string {
     this.refuseUnusableConfig();
     return this.models.config?.model ?? JOB_MODEL;
@@ -1720,6 +1760,11 @@ export class JobService {
     }
     first.events.push({ at: now(), kind: "feature_written", detail: featurePath });
     this.save(first);
+    // FR163 (4): a menu job writes no step code; the fixed menu step file goes in and the red gate runs straight away.
+    if (!rewrite && this.isMenuJob(first)) {
+      await this.writeAndProveMenuChecks(id, worktree, language, featurePath);
+      return;
+    }
 
     // Step files present before the first attempt: only these are refused; every retry starts from this state.
     const preJob = new Set(stepFilesOnDisk(worktree));
@@ -2227,6 +2272,93 @@ export class JobService {
       }
       this.save(job);
     }
+  }
+
+  /**
+   * FR163 (4): the menu job's checks. The approved feature file is already written; the server's menu step file is written when it is
+   * missing or differs, then the red gate runs with no model call (no step definitions, no review, no FR84 replacement, no FR79 tidy,
+   * lint or typecheck, no FR152 / FR154 / FR158 corrections, no step matching, parameter or trap checks). On a pass the checks are
+   * frozen and committed and planning follows. On a failure, a mislabel goes back through the mislabel send-back (within its cap);
+   * any other failure makes the job stuck naming it (M63zzq-T4 decides these by code).
+   */
+  private async writeAndProveMenuChecks(id: string, worktree: string, language: "typescript" | "python", featurePath: string): Promise<void> {
+    const job = this.store.load(id);
+    if (!job || job.state === "thrown_away") return;
+    const stuck = (detail: string, output = "", stepsTried: string[] = []) => {
+      const at = now();
+      job.stuck = { reason: detail, failing_check: "red_gate", output: output.slice(0, 4000), steps_tried: stepsTried };
+      this.pauseSetupClock(job); // FR87: setup ends here
+      markStuck(job, at, detail);
+      job.waiting_for = null;
+      job.updated_at = at;
+      this.save(job);
+    };
+    const content = menuStepFileContent(language);
+    if (content === undefined) {
+      stuck(`The check menu has no step file for ${language}.`);
+      return;
+    }
+    const menuPath = join(worktree, MENU_STEP_FILE);
+    let wrote = false;
+    try {
+      if (!existsSync(menuPath) || readFileSync(menuPath, "utf8") !== content) {
+        mkdirSync(dirname(menuPath), { recursive: true });
+        writeFileSync(menuPath, content);
+        wrote = true;
+      }
+    } catch (error) {
+      stuck(`Could not write the check menu step file: ${error instanceof Error ? error.message : String(error)}`);
+      return;
+    }
+    job.events.push({ at: now(), kind: "check_menu_written", detail: wrote ? MENU_STEP_FILE : `${MENU_STEP_FILE} (already the server's copy)` });
+    this.save(job);
+    let at: string;
+    let gate: Awaited<ReturnType<typeof runRedGate>>;
+    try {
+      gate = await runRedGate({ folder: worktree, language, featureFiles: [featurePath], stepFiles: wrote ? [MENU_STEP_FILE] : [] });
+    } catch (error) {
+      const reason = `The red gate could not run: ${error instanceof Error ? error.message : String(error)}`;
+      job.events.push({ at: now(), kind: "red_gate", detail: `menu checks: failed\n${reason}` });
+      stuck(reason, reason, [`menu checks: red gate could not run - ${reason.split("\n")[0]}`]);
+      return;
+    }
+    at = now();
+    const fresh = this.store.load(id);
+    if (!fresh || fresh.state === "thrown_away") return;
+    Object.assign(job, fresh);
+    if (!gate.ok) {
+      const failures = formatFailures(gate.failures, "", 2000);
+      const output = formatFailures(gate.failures, gate.output, 4000);
+      job.events.push({ at, kind: "red_gate", detail: `menu checks: failed\n${failures}` });
+      const stepsTried = [`menu checks: red gate failed - ${failures.split("\n")[0].replace(/^- /, "")}`];
+      const signs = mislabelSigns(gate.failures);
+      if (signs.length > 0 && gate.failures.every((f) => f.kind === "passed" || f.kind === "keeps_working_failed")) {
+        await this.sendBackMislabelled(job, { signs, output: output.slice(0, 4000), lastRun: true }, stepsTried);
+        return;
+      }
+      stuck(`The menu checks failed the red gate: ${failures.split("\n")[0].replace(/^- /, "")}`, output, stepsTried);
+      return;
+    }
+    job.events.push({ at, kind: "red_gate", detail: "menu checks: passed" });
+    job.updated_at = at;
+    // FR87: the red gate is setup work with no model call in flight; if the limit was passed meanwhile, do not go on to planning.
+    if (this.setupLimitPassed(job, SETUP_STAGE.redGate)) return;
+    job.frozen_checks = hashChecks(worktree, language, at);
+    try {
+      // Commit the frozen checks first so each later task commit holds only that task's work.
+      job.frozen_checks.commit = await this.commitUnlessStopped(id, worktree, job.frozen_checks.files.map((f) => f.path), "ken-code: checks frozen");
+    } catch (error) {
+      stuck(`Could not commit the frozen checks: ${error instanceof Error ? error.message : String(error)}`);
+      return;
+    }
+    job.state = "running";
+    job.stage = "planning";
+    job.waiting_for = null;
+    // FR87: setup is over.
+    this.pauseSetupClock(job);
+    job.events.push({ at, kind: "checks_frozen", detail: `${job.frozen_checks.files.length} file(s); menu checks` });
+    this.save(job);
+    await this.runJob(id);
   }
 
   /**
@@ -3700,6 +3832,9 @@ export class JobService {
       language === "python"
         ? [...(await readStepLibraryEntries(project.folder, language)), ...serverPhrases.map((pattern) => ({ keyword: "any" as const, pattern }))]
         : undefined;
+    // FR163 (3): a menu job picks only menu phrases and the library phrases that do not clash with the menu.
+    const menu = this.menuOf(first);
+    const menuOffer = menu ? { menu, offered: offeredPhrases(menu, library) } : undefined;
     // FR71: what the give-up shows: the last reply (or rejection note) and one line per unusable attempt.
     let lastOutput = "";
     let rejectedAttempt: { reply: string; reason: string } | null = null;
@@ -3724,6 +3859,7 @@ export class JobService {
         let libraryMatch: { step: string; pattern: string } | undefined;
         let relabelled: string[] = [];
         let earlierRepeat = ""; // M51zzp: set when the reply equals an earlier (not the previous) rejected reply of the round
+        let notChecked: string[] = []; // FR163 (3): what a menu reply says no menu step can check
         const sink: ReplySink = { content: "", thinkingChars: 0 };
         // M63zzk (FR157 part 1): a put-in feature check that itself holds a recorded impossible Given or When cannot be fixed by the model, so no attempt is spent on it.
         if (job.feature && job.feature_checks?.length && !openUntestableSendBack(job) && (job.red_gate_given_errors ?? []).length > 0) {
@@ -3760,7 +3896,7 @@ export class JobService {
           }
         }
         try {
-          const content = await this.chatLogged(this.proposalRequest(job, language, library, rejectedAttempt), "proposal", attempt, undefined, sink, { jobId: job.id });
+          const content = await this.chatLogged(this.proposalRequest(job, language, library, rejectedAttempt, menuOffer), "proposal", attempt, undefined, sink, { jobId: job.id });
           lastOutput = content;
           let parsed: unknown;
           try {
@@ -3788,8 +3924,11 @@ export class JobService {
           if (parsed !== undefined) {
             // FR67 (amended 2026-10-22): a scenario the red gate settled as keeps working is set so by code, whatever the proposer wrote.
             relabelled = applySettledLabels(parsed, settledKeepsWorking(job));
-            const checked = checkProposal(parsed, library, keyedLibrary, true);
+            const checked: { ok: true; value: Proposal; notChecked?: string[] } | { ok: false; reason: string; libraryMatch?: { step: string; pattern: string } } = menu
+              ? checkMenuProposal(parsed, { menu, library, commands: project.commands ?? TYPESCRIPT_COMMANDS })
+              : checkProposal(parsed, library, keyedLibrary, true);
             if (checked.ok) {
+              notChecked = checked.notChecked ?? [];
               // M63zzi (FR155 part 1): a Given or When the red gate already found impossible before the work is rejected like any invalid proposal.
               // M63zzk (FR157 part 1): the feature checks put in by code come first and the model cannot change them; only the model's own scenarios are checked.
               const putIn = job.feature && job.feature_checks?.length && !openUntestableSendBack(job) ? job.feature_checks.length : 0;
@@ -3852,6 +3991,8 @@ export class JobService {
         job.updated_at = at;
         if (this.setupLimitPassed(job, SETUP_STAGE.proposal)) return;
         if (proposal) {
+          // FR163 (3): a menu reply's not_checked list is recorded and changes nothing else.
+          if (notChecked.length > 0) job.events.push({ at, kind: "check_menu_gaps", detail: `What no menu step can check yet:\n${notChecked.map((t) => `- ${t}`).join("\n")}` });
           // FR139: a scenario removed earlier as impossible to test is removed again by code if a rewrite brings it back (same name), so it is never reviewed or offered.
           const removedBefore = new Map(removedChecksOf(job).map((r) => [r.scenario, r.reason]));
           const featureCheckNames = new Set((job.feature_checks ?? []).map((c) => c.name));
@@ -4227,6 +4368,13 @@ export class JobService {
     const parts = this.requestParts(job, language);
     parts.push(`The proposal to review (each scenario shows its label, "(new)" or "(keeps working)"; a step marked "(new)" is a step that does not exist yet):\n${proposalText}`);
     parts.push(library.length > 0 ? `The project's existing step library:\n${library.map((phrase) => `- "${phrase}"`).join("\n")}` : "The project's existing step library is empty.");
+    // FR163 (3): a menu job's checks are picked from the server's fixed check menu.
+    const menu = this.menuOf(job);
+    if (menu) {
+      parts.push(
+        `These checks can use only the menu steps listed below (the server's fixed check menu, with every quoted value filled in) and the project's library steps, so judge whether they check what the job builds, not how the steps are written:\n${menu.map((e) => `- ${e.keyword} "${e.phrase}"`).join("\n")}`
+      );
+    }
     // FR78 (A) (amended 2026-10-22): after a send-back the review is given the sent-back note and the labels the red gate has settled.
     const sentBack = mislabelSendBacks(job);
     if (sentBack.length > 0) {
@@ -4269,7 +4417,14 @@ export class JobService {
     };
   }
 
-  private proposalRequest(job: Job, language: string, library: string[], rejected: { reply: string; reason: string } | null = null): OllamaChatRequest {
+  private proposalRequest(
+    job: Job,
+    language: string,
+    library: string[],
+    rejected: { reply: string; reason: string } | null = null,
+    /** FR163 (3): set for a menu job; the request lists the menu and the schema allows only the offered phrases. */
+    menuOffer?: { menu: readonly MenuEntry[]; offered: { menu: string[]; library: string[] } }
+  ): OllamaChatRequest {
     const notes = job.proposals.flatMap((p) =>
       p.decision?.kind === "rejected" ? [`Proposal ${p.n} was rejected. The owner's note: ${p.decision.note}`] : []
     );
@@ -4329,7 +4484,8 @@ export class JobService {
         );
       }
     }
-    if (library.length > 0) {
+    if (menuOffer) parts.push(checkMenuBlock(menuOffer.menu, menuOffer.offered.library));
+    else if (library.length > 0) {
       const lines = library.map((phrase) => {
         const n = placeholderCount(phrase);
         return n === 0 ? `- "${phrase}" - takes no values (args: [])` : `- "${phrase}" - takes ${n} value${n === 1 ? "" : "s"} (args: ${n} string${n === 1 ? "" : "s"})`;
@@ -4341,7 +4497,7 @@ export class JobService {
       messages: [
         {
           role: "system",
-          content:
+          content: menuOffer ? MENU_PROPOSAL_SYSTEM :
             "You propose 1 to 3 behaviour scenarios (Given/When/Then) for a coding job. Use the existing step phrases " +
             "for steps that already exist. The proposal MUST include at least one new step (new_step) that checks the " +
             "behaviour the job asks for. A new step looks like this, as one entry in a steps list: " + NEW_STEP_EXAMPLE + ". " + NEW_STEP_PLACE + " " +
@@ -4359,7 +4515,11 @@ export class JobService {
           : []),
       ],
       // FR125: a feature job's put-in feature checks leave room for 0 to (3 - n) scenarios of the model's own.
-      format: job.feature && job.feature_checks?.length && !untestable ? proposalSchema(library, Math.max(0, MAX_SCENARIOS - job.feature_checks.length), 0) : proposalSchema(library),
+      format: menuOffer
+        ? job.feature && job.feature_checks?.length && !untestable
+          ? menuProposalSchema([...menuOffer.offered.menu, ...menuOffer.offered.library], Math.max(0, MAX_SCENARIOS - job.feature_checks.length), 0)
+          : menuProposalSchema([...menuOffer.offered.menu, ...menuOffer.offered.library])
+        : job.feature && job.feature_checks?.length && !untestable ? proposalSchema(library, Math.max(0, MAX_SCENARIOS - job.feature_checks.length), 0) : proposalSchema(library),
       options: { num_ctx: this.jobNumCtx },
       think: false,
     };

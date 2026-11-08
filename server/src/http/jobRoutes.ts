@@ -50,6 +50,11 @@ export interface JobsOptions {
   featureRewrite?: boolean;
   /** FR107: after each approved feature job, the feature's checks run against the feature branch in the background. Off unless true; needs `featureJobs`. */
   featureChecks?: boolean;
+  /**
+   * FR163 (3): menu mode. A job in a project whose language has a check menu (TypeScript) picks its checks from the server's fixed
+   * menu and gets the fixed menu step file; no step code is asked of the model. Off unless true (FR164 turns it on in main()).
+   */
+  checkMenu?: boolean;
 }
 
 /** FR127: a job as served: the stored record plus the actions it would accept now and whether its work space exists (never stored). */
@@ -95,6 +100,7 @@ export function buildJobRoutes(
     replyInProgress: models.replyInProgress,
     scenarioReview: options.scenarioReview,
     stepDefinitionReview: options.stepDefinitionReview,
+    checkMenu: options.checkMenu,
     ollamaVersion: models.ollamaVersion,
     installedModels: models.installedModels,
     config: configResult?.ok ? { model: configResult.model, numCtx: configResult.numCtx, reviewModel: configResult.reviewModel } : undefined,
