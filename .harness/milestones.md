@@ -3210,7 +3210,7 @@ Owner decision 2026-11-08: question asked, verbatim: "The test loop stopped beca
 
 ## M63zzx — The runner's own tests pass again: the 7 runner tests that already failed before M63zzw pass, with no test's assertions loosened
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3224,12 +3224,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzx.md — RECORDED; 3 of 9 files attributed; components C9 (context: C4, C11); 2 edges; 2 claim mismatches: C16 claimed but no file under server/src/ changed; C9 observed but not claimed
+
 ### Acceptance Criteria
 
-- [ ] **M63zzx-AC1**: In server/scripts/e2e-runner.test.ts, M63zj-AC1/AC2/AC3 from the command line and M63zj-AC3 run folder report pass, and the file has 0 failing tests (FR168 (3), AC167 (e)).
-- [ ] **M63zzx-AC2**: In server/scripts/e2e-runner-failures.test.ts, M63zk-AC1 stuck job, M63zk-AC1 stopped job, M63zk-AC2 stall, M63zk-AC2 refused route and plan guard M63zk-AC2 pass, and the file has 0 failing tests (FR168 (3), AC167 (e)).
-- [ ] **M63zzx-AC3**: The cause of each of the 7 failures is recorded in Evidence with the commit that introduced it, and the fix is in test-loop code or the tests' stub fixtures, not in loosened assertions (FR168 (3)).
-- [ ] **M63zzx-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (e2e-runner-leftover.test.ts, e2e-runner.test.ts, e2e-runner-failures.test.ts, e2e-driver-leftover.test.ts, e2e-driver.test.ts, e2e-driver-core.test.ts, plus the test file of any other production file changed, in foreground groups) pass with 0 failures and counts recorded (AC167 (e), FR168 (3)).
+- [x] **M63zzx-AC1**: In server/scripts/e2e-runner.test.ts, M63zj-AC1/AC2/AC3 from the command line and M63zj-AC3 run folder report pass, and the file has 0 failing tests (FR168 (3), AC167 (e)).
+- [x] **M63zzx-AC2**: In server/scripts/e2e-runner-failures.test.ts, M63zk-AC1 stuck job, M63zk-AC1 stopped job, M63zk-AC2 stall, M63zk-AC2 refused route and plan guard M63zk-AC2 pass, and the file has 0 failing tests (FR168 (3), AC167 (e)).
+- [x] **M63zzx-AC3**: The cause of each of the 7 failures is recorded in Evidence with the commit that introduced it, and the fix is in test-loop code or the tests' stub fixtures, not in loosened assertions (FR168 (3)).
+- [x] **M63zzx-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (e2e-runner-leftover.test.ts, e2e-runner.test.ts, e2e-runner-failures.test.ts, e2e-driver-leftover.test.ts, e2e-driver.test.ts, e2e-driver-core.test.ts, plus the test file of any other production file changed, in foreground groups) pass with 0 failures and counts recorded (AC167 (e), FR168 (3)).
 
 ### Baseline
 
@@ -3276,6 +3278,8 @@ Owner decision:
 
 ### Review
 
+- Cycle 1 (2026-11-08): PASS — reviewer tier Mid, model sonnet, reason REVIEW_FLOOR; diff adff7097..f81adb5c. AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS (graded under the owner decision of 2026-11-08: only e2e-runner.test.ts:158 and :180 expect lines changed, 2->1). Reviewer re-ran runner group 18 pass 0 fail, typecheck exit 0, driver group 117/1 then 118/0 (flaky timing test outside the diff). Findings 0/0/0. No report file (PASS).
+
 ### Review Cycles
 
 0
@@ -3286,6 +3290,7 @@ Owner decision:
 - Environment (T1 verifier 2026-11-08): a test server from an earlier session (pid 3933, `bun src/index.ts` in the main tree's server dir, started 19:56) still listens on 127.0.0.1:7799 and logs job-model calls. Not stopped; owner to decide.
 - Side finding (T3): openUntestableSendBack (server/src/jobs/jobs.ts ~:382-393) returns null once any proposal is approved, so the FR130 send-back is reachable only before the first approval. Out of scope.
 - Planned 2026-11-08 from the owner decision on M63zzw ("Ship fix, repair later"); 4 criteria; signals none expected; one outcome. Implement nothing until picked up.
+- Reviewer (2026-11-08) saw one flaky driver test: 'a session past its (short) time limit is killed and not finished' failed once (413 ms timing), passed on re-run; files untouched by M63zzx. Not fixed here.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

@@ -54869,16 +54869,19 @@
       "architecture": "C16",
       "requirements": [],
       "traces": "FR168 (3), AC167 (e), owner decision 2026-11-08 on M63zzw",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "adff7097073d415d529fb7cb37e1910c22e71071 on m63zzx-runner-tests-pass-again",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzx.md",
+        "result": "RECORDED; 3 of 9 files attributed; components C9 (context: C4, C11); 2 edges; 2 claim mismatches: C16 claimed but no file under server/src/ changed; C9 observed but not claimed"
+      },
       "criteria": [
         {
           "id": "M63zzx-AC1",
           "text": "In server/scripts/e2e-runner.test.ts, M63zj-AC1/AC2/AC3 from the command line and M63zj-AC3 run folder report pass, and the file has 0 failing tests (FR168 (3), AC167 (e)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zzx-T3b-verifier.log: bun test scripts/e2e-runner.test.ts 8 pass 0 fail, typecheck 0 (commit deb60992); command-line test and run folder report pass"
           ]
@@ -54886,7 +54889,7 @@
         {
           "id": "M63zzx-AC2",
           "text": "In server/scripts/e2e-runner-failures.test.ts, M63zk-AC1 stuck job, M63zk-AC1 stopped job, M63zk-AC2 stall, M63zk-AC2 refused route and plan guard M63zk-AC2 pass, and the file has 0 failing tests (FR168 (3), AC167 (e)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zzx-T2-verifier.log: bun test scripts/e2e-runner-failures.test.ts 8 pass 0 fail, typecheck 0, no expect line in diff (commit 8c58cd35)"
           ]
@@ -54894,7 +54897,7 @@
         {
           "id": "M63zzx-AC3",
           "text": "The cause of each of the 7 failures is recorded in Evidence with the commit that introduced it, and the fix is in test-loop code or the tests' stub fixtures, not in loosened assertions (FR168 (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zzx/causes.md: all 7 from 9872f3f3 (M63zzr T3, main() checkMenu: true); parent 16d8c970 passes both files 8/8",
             "Fixes are stub fixtures only (8c58cd35, deb60992); the only assertion change is the two owner-approved FR131 lines (2 -> 1), owner decision 2026-11-08"
@@ -54903,7 +54906,7 @@
         {
           "id": "M63zzx-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (e2e-runner-leftover.test.ts, e2e-runner.test.ts, e2e-runner-failures.test.ts, e2e-driver-leftover.test.ts, e2e-driver.test.ts, e2e-driver-core.test.ts, plus the test file of any other production file changed, in foreground groups) pass with 0 failures and counts recorded (AC167 (e), FR168 (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zzx-AC4-focused.log: runner group (leftover, runner, failures) 18 pass 0 fail 12.98s; driver group (driver-leftover, driver, driver-core) 118 pass 0 fail 38.32s; typecheck exit 0; no production file changed (diff adff7097..HEAD under server/mobile: the two test files only). Expect-line diff from Baseline: e2e-runner-failures.test.ts none; e2e-runner.test.ts exactly the two owner-approved lines (exception to 'no changed expect line', owner decision 2026-11-08), nothing else"
           ]
@@ -55016,7 +55019,29 @@
           "commit": "deb60992"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "REVIEW_FLOOR",
+          "diff_range": "adff7097..f81adb5c",
+          "result": "PASS",
+          "criteria": {
+            "M63zzx-AC1": "PASS",
+            "M63zzx-AC2": "PASS",
+            "M63zzx-AC3": "PASS",
+            "M63zzx-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "artifact": null,
+          "note": "AC4 graded under the owner decision of 2026-11-08 (two expect lines at e2e-runner.test.ts:158,:180 changed 2->1). Reviewer re-ran: runner group 18 pass 0 fail; typecheck exit 0; driver group 117/1 then 118/0 on re-run (timing test 'a session past its (short) time limit is killed and not finished', untouched by this diff, judged flaky)."
+        }
+      ],
       "findings": [],
       "validation": [
         {
@@ -55029,7 +55054,8 @@
         "Planned 2026-11-08 from the owner decision on M63zzw (\"Ship fix, repair later\"); 4 criteria; signals none expected; one outcome. Implement nothing until picked up.",
         "Side finding (T3): openUntestableSendBack (server/src/jobs/jobs.ts ~:382-393) returns null once any proposal is approved, so FR130 send-back is reachable only before the first approval. Out of scope.",
         "Environment (T1 verifier 2026-11-08): a test server from an earlier session (pid 3933, `bun src/index.ts` in the main tree's server dir, started 19:56) still listens on 127.0.0.1:7799 and logs job-model calls. Not stopped; owner to decide.",
-        "Owner-approved expect-line changes (decision 2026-11-08, 'Change the test (Recommended)'; standing rule for tests of replaced behaviour): server/scripts/e2e-runner.test.ts:158 old `expect(posts.filter((p) => p === \"/v1/jobs/{id}/approve\").length).toBe(2); // the first checks, then the FR131 rewrite` new `expect(posts.filter((p) => p === \"/v1/jobs/{id}/approve\").length).toBe(1); // one approval: a check menu job never runs out of steps (FR164), so there is no FR131 rewrite`; server/scripts/e2e-runner.test.ts:180 old `expect(last?.n).toBe(2);` new `expect(last?.n).toBe(1);` (commit deb60992)."
+        "Owner-approved expect-line changes (decision 2026-11-08, 'Change the test (Recommended)'; standing rule for tests of replaced behaviour): server/scripts/e2e-runner.test.ts:158 old `expect(posts.filter((p) => p === \"/v1/jobs/{id}/approve\").length).toBe(2); // the first checks, then the FR131 rewrite` new `expect(posts.filter((p) => p === \"/v1/jobs/{id}/approve\").length).toBe(1); // one approval: a check menu job never runs out of steps (FR164), so there is no FR131 rewrite`; server/scripts/e2e-runner.test.ts:180 old `expect(last?.n).toBe(2);` new `expect(last?.n).toBe(1);` (commit deb60992).",
+        "Reviewer (2026-11-08) saw one flaky driver test: 'a session past its (short) time limit is killed and not finished' failed once (413 ms timing), passed on re-run; files untouched by M63zzx. Not fixed here."
       ],
       "escalation": {
         "problem": "e2e-runner.test.ts 'M63zj-AC1/AC2/AC3 from the command line' cannot pass with fixture-only changes: lines 158 (approve count toBe(2)) and 180 (last?.n toBe(2)) assert the FR131 send-back after step-definition exhaustion, which a check-menu job (always on since 9872f3f3) cannot reach.",
