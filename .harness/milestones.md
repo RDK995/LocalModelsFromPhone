@@ -2954,7 +2954,7 @@ C9
 
 ## M63zzh — The server corrects two mechanical import mistakes in TypeScript step files before the checks: a named assert import from node:assert becomes the default import, and a Given/When/Then/Before/After call missing from the Cucumber import is added to it
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2967,6 +2967,8 @@ Owns: FR154. Traces to: FR154, AC152, FR152, FR67, FR137.
 C16
 
 ### As-Built
+
+.harness/as-built/M63zzh.md — RECORDED; 4 of 8 files attributed, C16 only, 1 test-only edge (C16 test to C4 createServer), no claim mismatches
 
 ### Acceptance Criteria
 
@@ -3000,6 +3002,8 @@ Per criterion:
 - Task verifiers: T1 13/0 + tsc 0; T2 23/0, 88/0, tsc 0.
 
 ### Review
+
+- Cycle 1: PASS — tier Mid (sonnet), reason MID_ROUTED_TASK_IN_DIFF, diff 988d2432..e1ae9d68; AC1-AC5 all PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; .harness/evidence/M63zzh-review.log
 
 ### Review Cycles
 
