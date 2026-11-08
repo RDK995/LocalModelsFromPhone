@@ -54119,7 +54119,7 @@
         "FR166"
       ],
       "traces": "FR166, AC165, FR163, FR165, FR70, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "ebb18d3b5d8eaa1d512eec4afb33e626aea5d615 on m63zzu-browser-checks",
@@ -54210,16 +54210,25 @@
               "tier": "Mid",
               "result": "FAIL",
               "why": "job API case (b) fails order/timing-dependent; (a) lacks planning assertion"
+            },
+            {
+              "n": 4,
+              "tier": "Top",
+              "result": "PASS",
+              "why": "root cause in new test: shared scripted-reply queue raced with job (a) still planning; tests now wait for each job to settle"
             }
           ],
-          "commit": null,
-          "evidence": ".harness/evidence/M63zzu-T3-verifier.log",
-          "next": "attempt 4 Top (opus); attempt 3 work uncommitted in tree"
+          "commit": "615c598b",
+          "evidence": ".harness/evidence/M63zzu-T3-verifier.log"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        "cd server && bun test src/jobs/checkMenuInteraction.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuPage.test.ts src/jobs/checkMenuJsonFunction.test.ts src/jobs/checkMenuBlanks.test.ts src/jobs/checkMenuSelectorBlank.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/featurePlanMenu.test.ts (T2 verifier on 7 of these: 75 pass, 0 fail)",
+        "cd server && bun test src/http/jobsInteractionDeps.test.ts src/jobs/interactionDeps.test.ts src/http/jobsCheckMenuGate.test.ts src/http/jobsCheckMenu.test.ts src/http/jobsPackages.test.ts src/jobs/packageInstall.test.ts && bun run typecheck (T3 verifier: 42 pass, 0 fail, typecheck exit 0)",
+        "git diff ebb18d3b HEAD on pre-Baseline test files: none changed (AC4)"
+      ],
       "follow_ups": [
         "Planned 2026-11-08 from the owner's \"Add browser checks\". 4 criteria; signals none; one outcome. Starts after M63zzs is DONE.",
         "Still outside the menu (FR166 (5)): dev server, HTTP and network, layout and CSS visibility, navigation, a page's own scripts; a job lists them in not_checked.",

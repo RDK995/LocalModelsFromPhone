@@ -3222,7 +3222,7 @@ ff38b21eedede594c49b467512a5f96db51ad63a on m63zzs-page-json-function-checks
 
 ## M63zzu — The menu gains browser-like checks in a simulated page: a job's checks can open a React screen, type into its text box, click its button and see the message it shows
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3252,10 +3252,16 @@ ebb18d3b5d8eaa1d512eec4afb33e626aea5d615 on m63zzu-browser-checks
 - Size check at pick-up: 4 criteria; signals none (one subsystem C16; 5 production files; 3-4 worker tasks; one outcome); AC2 runs through the job API. Run.
 - T1 selector blank — Cheap (BOUNDED_LOW_RISK), attempt 1, PASS; commit 56fa8ddf; verifier: checkMenuSelectorBlank + checkMenuBlanks + checkMenuProposal 39 pass 0 fail, typecheck 0 (.harness/evidence/M63zzu-T1-verifier.log).
 - T2 open/type/click/field steps, happy-dom + @happy-dom/global-registrator 20.12.0 exact server devDependencies — Mid (ORDINARY_IMPLEMENTATION) attempt 3 FAIL (verifier: no test showed the simulated page/registrator removed after a scenario; unparseable-selector test asserted only the selector text) -> Top attempt 4, PASS; commit 2be754dc; teardown is an AfterStep hook on the scenario's last (or a non-passing) step plus Before/AfterAll backstops, because a per-scenario After hook changes existing tests' exact cucumber step counts; verifier: 7 menu test files 75 pass 0 fail, typecheck 0 (.harness/evidence/M63zzu-T2-verifier.log).
-- T3 happy-dom install before the red gate (interactionDeps.ts, jobs.ts, interactionDeps.test.ts, jobsInteractionDeps.test.ts) — Mid (ORDINARY_IMPLEMENTATION) attempt 3 FAIL: verifier run exit 1, 41 pass 1 fail (job API case (b) stuck "no usable questions", order/timing-dependent; worker had claimed 42/0); case (a) lacks the planning/running assertion (.harness/evidence/M63zzu-T3-verifier.log). Attempt 3's work is uncommitted in the working tree.
-- Remaining (handoff at turn budget): T3 attempt 4 at Top (opus) with the Previous Attempt block in .harness/tasks/M63zzu-T3.md; then verify, commit, record Validation, set REVIEW.
+- T3 happy-dom install before the red gate (interactionDeps.ts, jobs.ts, interactionDeps.test.ts, jobsInteractionDeps.test.ts) — Mid (ORDINARY_IMPLEMENTATION) attempt 3 FAIL: verifier run exit 1, 41 pass 1 fail (job API case (b) stuck "no usable questions", order/timing-dependent; worker had claimed 42/0); case (a) lacks the planning/running assertion (.harness/evidence/M63zzu-T3-verifier.log). -> Top attempt 4, PASS; commit 615c598b; root cause was in the new test, not jobs.ts: case (a) waited only for checks_frozen, so its job was still planning and took (b)'s replies from the file's shared scripted-reply queue; (a) and (b) now wait for their job to settle (stuck at the plan step, as jobsCheckMenuGate.test.ts does) and (a) asserts a plan call; worker ran packet Tests twice, 42 pass 0 fail each; verifier: exit 0, 42 pass 0 fail, 391 expects, typecheck 0 (.harness/evidence/M63zzu-T3-verifier.log).
+- All tasks accepted (T1-T3); phase complete, REVIEW. AC1 and AC3 by T1/T2 menu tests; AC2 by T3 job API test; AC4 is the reviewer's Validation run. checkMenu.test.ts was not changed (the owner-approved menu-prefix extension was not needed).
 
 ### Validation
+
+- Group 1 (menu): cd server && bun test src/jobs/checkMenuInteraction.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuPage.test.ts src/jobs/checkMenuJsonFunction.test.ts src/jobs/checkMenuBlanks.test.ts src/jobs/checkMenuSelectorBlank.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/featurePlanMenu.test.ts
+- Group 2 (job API and install): cd server && bun test src/http/jobsInteractionDeps.test.ts src/jobs/interactionDeps.test.ts src/http/jobsCheckMenuGate.test.ts src/http/jobsCheckMenu.test.ts src/http/jobsPackages.test.ts src/jobs/packageInstall.test.ts
+- cd server && bun run typecheck
+- AC4 expect-line check: git diff ebb18d3b HEAD -- on existing test files (none of the pre-Baseline test files is changed: the diff adds only new test files).
+- Task-level results: T2 verifier 7 menu files 75 pass 0 fail; T3 verifier group 2 42 pass 0 fail; typecheck 0.
 
 ### Review
 
