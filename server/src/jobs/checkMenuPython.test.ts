@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { dirname, join } from "path";
 import { PYTHON_COMMANDS, createProject } from "./createProject";
@@ -132,6 +132,16 @@ async function behave(scenarios: Scenario[]): Promise<{ code: number; output: st
   const [out, err, code] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text(), proc.exited]);
   return { code, output: out + err };
 }
+/** Each scenario's own outcome by name (behave's JSON report), so a test never depends on totals that other files in the project could change. */
+async function outcomes(scenarios: Scenario[]): Promise<Record<string, string>> {
+  put("features/job.feature", featureOf(scenarios));
+  const report = join(root, "outcomes.json");
+  rmSync(report, { force: true });
+  const proc = Bun.spawn(["uv", "run", "behave", "-f", "json", "-o", report, "--no-summary", "features/job.feature"], { cwd: folder, stdout: "pipe", stderr: "pipe", stdin: "ignore" });
+  await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text(), proc.exited]);
+  const parsed = JSON.parse(readFileSync(report, "utf8")) as { elements: { name: string; status: string }[] }[];
+  return Object.fromEntries(parsed.flatMap((f) => f.elements.map((e) => [e.name, e.status] as const)));
+}
 async function gate(scenarios: Scenario[]): Promise<GateResult> {
   put("features/job.feature", featureOf(scenarios));
   return runRedGate({ folder, language: "python", featureFiles: ["features/job.feature"], stepFiles: [STEP_FILE], timeoutMs: 120_000 });
@@ -220,6 +230,8 @@ describe("file, pyproject and package steps", () => {
 
 describe("command steps", () => {
   it("record the command; Thens fail by assertion before and pass after; a bad command is recorded, not raised", async () => {
+    // Set up exactly the files this test relies on: test_menu.py is the only test file, so `uv run pytest` depends on nothing else.
+    for (const f of readdirSync(join(folder, "tests"))) if (f.endsWith(".py")) drop(`tests/${f}`);
     put("tests/test_menu.py", "def test_x() -> None:\n    assert 1 == 2\n");
     const run = 'When I run the project command "uv run pytest"';
     const before = [
@@ -232,18 +244,22 @@ describe("command steps", () => {
     expect(b.output).toContain("ASSERT FAILED");
     expect(b.output).toContain('command "uv run pytest" exited with 1');
     expect(b.output).toContain("no project command was run before this step");
+    expect(await outcomes(before)).toEqual({ ok: "failed", out: "failed", none: "failed" });
     put("tests/test_menu.py", "def test_x() -> None:\n    assert 1 + 1 == 2  # fine\n");
-    const after = await behave([
-      { name: "ok", steps: [run, "Then the command succeeded", 'Then the command output contains "2 passed"'] },
+    const afterScenarios = [
+      { name: "ok", steps: [run, "Then the command succeeded", 'Then the command output contains "1 passed"'] },
       { name: "bad", steps: ['When I run the project command "definitely-not-a-program-xyz"', "Then the command failed"] },
       { name: "unbalanced", steps: ["When I run the project command \"uv run 'pytest\"", "Then the command failed"] },
-    ]);
-    expect(after.output).toContain("1 scenario passed");
-    expect(after.output).toContain("1 failed");
+    ];
+    // A command that did not run is recorded, not raised: "the command failed" then fails by assertion naming that it did not run.
+    expect(await outcomes(afterScenarios)).toEqual({ ok: "passed", bad: "failed", unbalanced: "failed" });
+    const after = await behave(afterScenarios);
+    expect(after.output).toContain("ASSERT FAILED");
     expect(after.output).toContain("did not run");
+    expect(after.output).not.toContain("Traceback");
     put("tests/test_menu.py", "def test_x() -> None:\n    assert 1 == 2\n");
-    const failing = await behave([{ name: "f", steps: [run, "Then the command failed", 'Then the command output contains "1 failed"'] }]);
-    expect(failing.output).toContain("1 scenario passed");
+    const failing = [{ name: "f", steps: [run, "Then the command failed", 'Then the command output contains "1 failed"'] }];
+    expect(await outcomes(failing)).toEqual({ f: "passed" });
     drop("tests/test_menu.py");
   }, 240_000);
 
@@ -368,4 +384,92 @@ describe("function steps", () => {
     expect(r.output).toContain("the call succeeded and did not fail");
     for (const f of ["slug", "items", "boom"]) drop(`src/kit/menu_${f}.py`);
   }, 120_000);
+});
+
+// M63zzv-AC1: every Then in the menu has a fail-by-assertion-before case (through runRedGate) and a pass-after case, by construction of this table.
+describe("every Then step fails by assertion before and passes after", () => {
+  type Case = { before: string[]; setBefore: () => void; after: string[]; setAfter: () => void };
+  const READ = "When I read the project's pyproject.toml";
+  const CALL = 'When I call the function "slugify" in "src/kit/cov_slug.py" with "Hello World"';
+  const SLUG_OK = "def slugify(text: str) -> str:\n    return text.lower().replace(' ', '-')\n";
+  const RUN = 'When I run the project command "uv run pytest"';
+  const testFile = (passes: boolean): (() => void) => () => put("tests/test_cov.py", `def test_x() -> None:\n    assert ${passes ? "1 == 1" : "1 == 2"}\n`);
+  let pyproject = "";
+  const withDependencies = (list: string): string => pyproject.replace(/^dependencies = \[.*\]$/m, `dependencies = [${list}]`);
+  const noop = (): void => {};
+  const CASES: Record<string, Case> = {
+    'the file "{path}" exists': {
+      before: ['Then the file "cov/a.txt" exists'], setBefore: () => drop("cov/a.txt"), after: ['Then the file "cov/a.txt" exists'], setAfter: () => put("cov/a.txt", "x\n"),
+    },
+    'the file "{path}" does not exist': {
+      before: ['Then the file "cov/b.txt" does not exist'], setBefore: () => put("cov/b.txt", "x\n"), after: ['Then the file "cov/b.txt" does not exist'], setAfter: () => drop("cov/b.txt"),
+    },
+    'the file "{path}" contains "{text}"': {
+      before: ['Then the file "cov/c.txt" contains "needle"'], setBefore: () => put("cov/c.txt", "hay\n"), after: ['Then the file "cov/c.txt" contains "needle"'], setAfter: () => put("cov/c.txt", "needle\n"),
+    },
+    'the file "{path}" does not contain "{text}"': {
+      before: ['Then the file "cov/d.txt" does not contain "needle"'], setBefore: () => put("cov/d.txt", "needle\n"), after: ['Then the file "cov/d.txt" does not contain "needle"'], setAfter: () => put("cov/d.txt", "hay\n"),
+    },
+    'pyproject.toml lists the package "{name}"': {
+      before: [READ, 'Then pyproject.toml lists the package "colorama"'], setBefore: () => put("pyproject.toml", withDependencies("")),
+      after: [READ, 'Then pyproject.toml lists the package "colorama"'], setAfter: () => put("pyproject.toml", withDependencies('"colorama>=0.4"')),
+    },
+    'the package "{name}" is installed': {
+      before: ['Then the package "no-such-package-xyz" is installed'], setBefore: noop, after: ['Then the package "behave" is installed'], setAfter: noop,
+    },
+    "the command succeeded": { before: [RUN, "Then the command succeeded"], setBefore: testFile(false), after: [RUN, "Then the command succeeded"], setAfter: testFile(true) },
+    "the command failed": { before: [RUN, "Then the command failed"], setBefore: testFile(true), after: [RUN, "Then the command failed"], setAfter: testFile(false) },
+    'the command output contains "{text}"': {
+      before: [RUN, 'Then the command output contains "1 passed"'], setBefore: testFile(false), after: [RUN, 'Then the command output contains "1 passed"'], setAfter: testFile(true),
+    },
+    'the JSON file "{path}" has the key "{key}"': {
+      before: ['Then the JSON file "cov/c.json" has the key "a.b"'], setBefore: () => put("cov/c.json", '{"a": {}}'), after: ['Then the JSON file "cov/c.json" has the key "a.b"'], setAfter: () => put("cov/c.json", '{"a": {"b": 1}}'),
+    },
+    'the JSON file "{path}" has "{key}" set to "{value}"': {
+      before: ['Then the JSON file "cov/c.json" has "a.b" set to "2"'], setBefore: () => put("cov/c.json", '{"a": {"b": 1}}'), after: ['Then the JSON file "cov/c.json" has "a.b" set to "2"'], setAfter: () => put("cov/c.json", '{"a": {"b": 2}}'),
+    },
+    'the TOML file "{path}" has the key "{key}"': {
+      before: ['Then the TOML file "cov/c.toml" has the key "tool.name"'], setBefore: () => put("cov/c.toml", "[tool]\n"), after: ['Then the TOML file "cov/c.toml" has the key "tool.name"'], setAfter: () => put("cov/c.toml", "[tool]\nname = 'x'\n"),
+    },
+    'the TOML file "{path}" has "{key}" set to "{value}"': {
+      before: ['Then the TOML file "cov/c.toml" has "tool.name" set to "y"'], setBefore: () => put("cov/c.toml", "[tool]\nname = 'x'\n"), after: ['Then the TOML file "cov/c.toml" has "tool.name" set to "y"'], setAfter: () => put("cov/c.toml", "[tool]\nname = 'y'\n"),
+    },
+    'the result is "{value}"': {
+      before: [CALL, 'Then the result is "hello-world"'], setBefore: () => drop("src/kit/cov_slug.py"), after: [CALL, 'Then the result is "hello-world"'], setAfter: () => put("src/kit/cov_slug.py", SLUG_OK),
+    },
+    'the result contains "{text}"': {
+      before: [CALL, 'Then the result contains "world"'], setBefore: () => drop("src/kit/cov_slug.py"), after: [CALL, 'Then the result contains "world"'], setAfter: () => put("src/kit/cov_slug.py", SLUG_OK),
+    },
+    'the call failed with a message containing "{text}"': {
+      before: [CALL, 'Then the call failed with a message containing "boom"'], setBefore: () => put("src/kit/cov_slug.py", SLUG_OK),
+      after: [CALL, 'Then the call failed with a message containing "boom"'], setAfter: () => put("src/kit/cov_slug.py", "def slugify(text: str) -> str:\n    raise ValueError('boom ' + text)\n"),
+    },
+  };
+  const thens = PYTHON_MENU.filter((e) => e.keyword === "Then");
+
+  it("has a case for every Then in the menu, and for nothing else", () => {
+    expect(Object.keys(CASES).sort()).toEqual(thens.map((e) => e.phrase).sort());
+    for (const e of thens) {
+      expect(CASES[e.phrase]!.before.some((s) => s.startsWith("Then ") && patternRegex(`Then ${e.phrase}`.replace(/"\{[^{}]*\}"/g, "{string}")).test(s))).toBe(true);
+    }
+  });
+
+  for (const e of thens) {
+    it(`Then ${e.phrase}`, async () => {
+      pyproject = pyproject || (await Bun.file(join(folder, "pyproject.toml")).text());
+      for (const f of readdirSync(join(folder, "tests"))) if (f.endsWith(".py")) drop(`tests/${f}`);
+      const c = CASES[e.phrase]!;
+      c.setBefore();
+      const scenarios = (steps: string[]): Scenario[] => [{ name: "case", steps }];
+      expect(await gate(scenarios(c.before))).toEqual({ ok: true });
+      const before = await behave(scenarios(c.before));
+      expect(before.output).toContain("ASSERT FAILED");
+      expect(await outcomes(scenarios(c.before))).toEqual({ case: "failed" });
+      c.setAfter();
+      expect(await outcomes(scenarios(c.after))).toEqual({ case: "passed" });
+      put("pyproject.toml", pyproject);
+      for (const f of ["tests/test_cov.py", "src/kit/cov_slug.py"]) drop(f);
+      drop("cov");
+    }, 240_000);
+  }
 });

@@ -1,0 +1,12 @@
+commit: 553a07b133fcd026042c6e51c58e36a3187bef40 (working tree, uncommitted T2 changes)
+command: cd server && bun test src/jobs/checkMenuPython.test.ts src/jobs/checkMenuPythonProposal.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuBlanks.test.ts && bun run typecheck
+---output---
+bun test v1.4.0 (1381054db)
+
+ 96 pass
+ 0 fail
+ 2250 expect() calls
+Ran 96 tests across 5 files. [44.48s]
+bun test exit status: 0
+$ tsc --noEmit
+typecheck exit status: 0

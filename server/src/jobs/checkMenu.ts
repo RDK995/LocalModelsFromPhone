@@ -9,7 +9,7 @@
 import { readFileSync } from "fs";
 import { join } from "path";
 import { NPM_NAME } from "./packageInstall";
-import { checkProposal, MAX_SCENARIOS, patternRegex, placeholderCount, type Proposal, type Step } from "./scenarios";
+import { checkProposal, MAX_SCENARIOS, patternRegex, placeholderCount, type LibraryEntry, type Proposal, type Step } from "./scenarios";
 
 export type MenuBlank = "path" | "package" | "script" | "text" | "command" | "tag" | "attribute" | "keypath" | "function" | "selector"
   | "pypath" | "pytext" | "pyvalue" | "pypackage" | "pycommand" | "pyfunction";
@@ -637,7 +637,7 @@ export type MenuProposalResult = { ok: true; value: Proposal; notChecked: string
 /** The typed menu proposal and its not_checked list, or the first reason it breaks the menu rules (scenario, step, blank and rule). Never throws. */
 export function checkMenuProposal(
   value: unknown,
-  opts: { menu: readonly MenuEntry[]; library: string[]; commands: MenuCommands; maxScenarios?: number; minScenarios?: number }
+  opts: { menu: readonly MenuEntry[]; library: string[]; commands: MenuCommands; maxScenarios?: number; minScenarios?: number; keyedLibrary?: readonly LibraryEntry[] }
 ): MenuProposalResult {
   const fail = (reason: string): { ok: false; reason: string } => ({ ok: false, reason });
   try {
@@ -673,7 +673,7 @@ export function checkMenuProposal(
       if (typeof value.feature !== "string" || value.feature.trim() === "") return fail('The proposal needs a non-empty "feature" title.');
       proposal = { feature: value.feature, scenarios: [] };
     } else {
-      const base = checkProposal(value, [...allowed]);
+      const base = checkProposal(value, [...allowed], opts.keyedLibrary);
       if (!base.ok) return fail(base.reason);
       proposal = base.value;
     }
@@ -684,7 +684,15 @@ export function checkMenuProposal(
         for (const st of sc[group] as Step[]) {
           if (!("phrase" in st)) continue;
           const entry = byPhrase.get(st.phrase);
-          if (entry === undefined || !offered.menu.includes(st.phrase)) continue; // a library phrase: the project's own step, args not blank-checked
+          if (entry === undefined || !offered.menu.includes(st.phrase)) {
+            // A library phrase: the project's own step, args not blank-checked. Python (M51e) keys a library step by keyword, so it is only usable under its own.
+            const keyed = opts.keyedLibrary;
+            if (keyed !== undefined && !keyed.some((e) => e.pattern === st.phrase && (e.keyword === group || e.keyword === "step" || e.keyword === "any"))) {
+              const own = keyed.filter((e) => e.pattern === st.phrase).map((e) => e.keyword);
+              return fail(`${at}, step "${kw} ${st.phrase}": this library step is not defined under ${kw}${own.length > 0 ? ` (it is a ${own.join("/")} step)` : ""}. ${POINTER}`);
+            }
+            continue;
+          }
           const where = `${at}, step "${kw} ${st.phrase}"`;
           if (entry.keyword !== kw) return fail(`${where}: this is a ${entry.keyword} step, so it belongs in the ${entry.keyword} group, not ${kw}.`);
           if (st.args.length !== entry.blanks.length) {
