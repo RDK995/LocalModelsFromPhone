@@ -11,7 +11,7 @@ import { join } from "path";
 import { NPM_NAME } from "./packageInstall";
 import { checkProposal, MAX_SCENARIOS, patternRegex, placeholderCount, type Proposal, type Step } from "./scenarios";
 
-export type MenuBlank = "path" | "package" | "script" | "text" | "command";
+export type MenuBlank = "path" | "package" | "script" | "text" | "command" | "tag" | "attribute" | "keypath" | "function";
 export type MenuEntry = {
   keyword: "Given" | "When" | "Then";
   /** The exact Cucumber expression. */
@@ -149,6 +149,12 @@ export function menuStepFileContent(language: string): string | undefined {
 export type MenuCommands = { unit?: string; typecheck?: string; lint?: string; scenarios?: string };
 
 const SCRIPT_NAME = /^[A-Za-z0-9:_-]{1,64}$/;
+const TAG_NAME = /^[a-z][a-z0-9-]{0,31}$/;
+const ATTRIBUTE_NAME = /^[A-Za-z_:][A-Za-z0-9_.:-]{0,63}$/;
+const KEYPATH_NAME = /^[A-Za-z0-9_$@-]+$/;
+const KEYPATH_MAX_SEGMENTS = 8;
+const KEYPATH_MAX_LENGTH = 200;
+const FUNCTION_NAME = /^[A-Za-z_$][A-Za-z0-9_$]{0,63}$/;
 const tidy = (s: string): string => s.trim().replace(/\s+/g, " ");
 
 /** Undefined when the value fits the blank's type, else the broken rule in plain words. */
@@ -182,6 +188,23 @@ export function checkBlank(type: MenuBlank, value: string, commands: MenuCommand
       if (m && SCRIPT_NAME.test(m[1]!)) return undefined;
       return "is not an allowed command; use the project's unit, typecheck or lint command, or \"bun run <script>\"";
     }
+    case "tag":
+      return TAG_NAME.test(value) ? undefined : "is not an HTML tag name; use lowercase letters, digits and \"-\", starting with a letter (at most 32), such as \"header\"";
+    case "attribute":
+      return ATTRIBUTE_NAME.test(value)
+        ? undefined
+        : "is not an attribute name; use letters, digits, \"_\", \".\", \":\" or \"-\", starting with a letter, \"_\" or \":\" (at most 64), such as \"aria-label\"";
+    case "keypath": {
+      const segments = value.split(".");
+      const ok = value.length <= KEYPATH_MAX_LENGTH && segments.length <= KEYPATH_MAX_SEGMENTS && segments.every((g) => KEYPATH_NAME.test(g));
+      return ok
+        ? undefined
+        : "is not a key path; use 1 to 8 names joined by \".\", each made of letters, digits, \"_\", \"$\", \"@\" or \"-\" (at most 200 characters), such as \"compilerOptions.jsx\"";
+    }
+    case "function":
+      return FUNCTION_NAME.test(value)
+        ? undefined
+        : "is not a function name; use a JavaScript name of letters, digits, \"_\" or \"$\", not starting with a digit (at most 64), such as \"greet\"";
   }
 }
 

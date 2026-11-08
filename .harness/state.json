@@ -53927,7 +53927,7 @@
         "FR165"
       ],
       "traces": "FR165, AC163, FR163, FR162, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "ff38b21eedede594c49b467512a5f96db51ad63a on m63zzs-page-json-function-checks",
@@ -53975,7 +53975,8 @@
         "Owner's answer 2026-11-08, via question in chat (the pinned react-dom 19.2.3 is not in the local bun cache; use the cached 19.3.1 pair or download): \"We should allow downloads of new software that is needed\". So build sessions may install a needed package from the language's normal registry (npm for bun) when it is not in the local cache; M63zzs pins react and react-dom at the mobile app's version 19.2.3 and installs them from the npm registry (network allowed). Unblocked: status TODO, starts from Baseline."
       ],
       "planning_notes": [
-        "Size/shape: 5 criteria (run it); shape OK (render/JSON/function steps run through the scenario runner over fixture projects); signals none. Blocked on the react-dom 19.2.3 offline pin before task routing."
+        "Size/shape: 5 criteria (run it); shape OK (render/JSON/function steps run through the scenario runner over fixture projects); signals none. Blocked on the react-dom 19.2.3 offline pin before task routing.",
+        "2026-11-08 implementation phase: size 5 criteria (run it); shape OK (steps exercised through the scenario runner/red gate over kit fixture projects); signals none. Tasks: T1 blanks (Cheap), T2 render/read-page/page steps + react/react-dom 19.2.3 pin (Mid), T3 JSON/function steps (Mid). Known conflict: server/src/jobs/checkMenu.test.ts 'has the 14 first-menu entries in order' asserts the exact 14-entry menu, so appending FR165's entries breaks an existing assertion (FR165 (4) stop)."
       ]
     },
     "M63zzu": {

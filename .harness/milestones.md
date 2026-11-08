@@ -3151,7 +3151,7 @@ Per criterion:
 
 ## M63zzs — The menu gains page, JSON and function checks, so a React screen is checked by its rendered header, text input and submit button, and a small tool by what its function returns
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
