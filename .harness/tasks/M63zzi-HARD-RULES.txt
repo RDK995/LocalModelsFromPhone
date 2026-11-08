@@ -1,0 +1,8 @@
+HARD RULES (no exceptions):
+- Never push. Never commit on, merge into or switch to main/master. Work stays on branch m63zzi-impossible-given-early-stop. Workers and verifiers do NOT commit at all; the orchestrator commits.
+- Never restart the owner's real server com.harness.server (no launchctl); only GET requests to 127.0.0.1:7789. 127.0.0.1:7799 is a test server.
+- Never git stash, git reset --hard, git checkout -- <path>, git restore, git clean. The tree has others' uncommitted changes under .harness/evidence/e2e/ and untracked reports/, research_notes/, server/scripts/e2e-runner-package.test.ts: leave them alone.
+- No shell polling loops (no while/until, no sleep-and-check). Run long commands once in the foreground with a timeout; never background test runs.
+- Never copy tokens into any file, commit, log or message.
+- Tests: the focused tests named in the packet plus `cd server && bun run typecheck` only. No full server suite; if more is needed, run foreground groups of ~8 files.
+- Keep existing tests' assertions unchanged. A test edit keeping assertions unchanged is fine; if a fix needs an existing test's assertions changed, STOP and return FAIL naming the assertion.

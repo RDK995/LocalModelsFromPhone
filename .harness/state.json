@@ -52250,10 +52250,10 @@
         "FR155"
       ],
       "traces": "FR155, AC153, FR154, FR131, FR88, FR67, FR137",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "c698c118642304a02d0bf5750112aedab2825d83 on m63zzi-impossible-given-early-stop",
       "as_built": null,
       "criteria": [
         {

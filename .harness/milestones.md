@@ -2899,58 +2899,7 @@ FR153 (AC151). Owner direction 2026-11-07 in chat; agreement: owner, 2026-11-07 
 
 Owns: FR153. Traces to: FR153, AC151, FR150, FR141, FR137.
 
-### Architecture
-
-C9
-
-### As-Built
-
-.harness/as-built/M63zzg.md — RECORDED; 4 of 8 files attributed, C9 only, 0 cross-component edges; 1 claim mismatch: C9 Location is ops/ but e2e-run-table.ts is under server/scripts/ (D-M63zs-1 records that location for the driver files only).
-
-### Acceptance Criteria
-
-- [x] **M63zzg-AC1**: A test over small fixture run folders and a fixture round log shows run-table.md has one row per run, oldest first, with run id/start time, feature, Round, code commit, fix tested (from the previous round-log entry), fix planned, result, stage reached, where it stopped, failure reason, per-job tries (step_definitions calls, step_file_checks, step_match_check, red_gate counts) and fix_kind, and a summary with runs, passes, fails and the most common stop stage (AC151 (a), FR153 (1), (2)).
-- [x] **M63zzg-AC2**: A test shows a missing report.md, malformed feature.json or jobs/*.json, absent diagnosis.json and a run with no round-log entry give empty cells and no crash, folders not named as run ids (driver, dry-run, practice, stdout) are skipped, and a `|` or line break in a value keeps the row on one line (AC151 (b), FR153 (3)).
-- [x] **M63zzg-AC3**: A test shows two builds from the same inputs are byte-identical, and a fake token placed in a fixture's runner.log, requests.jsonl and a job's request body never appears in the output (AC151 (c), (d), FR153 (3)).
-- [x] **M63zzg-AC4**: A driver test (runDriver / createSteps with a fake runner and fake claude, as the existing e2e-driver.test.ts tests) shows run-table.md is written after a run step and refreshed after a diagnose step, and that an unreadable or unwritable table path gives one driver.log line while the loop carries on with the same step results; or, if that wiring would change an existing assertion, the wiring is left out, routine.md says to run the script after each run and diagnosis, and Evidence names the assertion (AC151 (e), FR153 (4)).
-- [x] **M63zzg-AC5**: .harness/e2e/routine.md has one line naming .harness/evidence/e2e/run-table.md; git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (e2e-run-table.test.ts, e2e-driver.test.ts, e2e-dry-run.test.ts, e2e-round-log.test.ts) pass with counts recorded (AC151, FR153 (5), (6)).
-
-### Baseline
-
-41cc9e14f6be29c4d4ebcba66c4d1d863ff50eae on m63zzg-e2e-run-table
-
-### Evidence
-
-- T0 — archive M63zzb-M63zze detail   Cheap, attempt 1, PASS (57f93f62; four cmp exit 0; .harness/evidence/M63zzg-T0-verifier.log)
-- T1 — run-table builder and CLI (server/scripts/e2e-run-table.ts + test)   Mid attempt 3 FAIL (no test for a line break in a value) → Top attempt 4 FAIL (Escalated: tier; skip clause asserted only for driver; implementation correct) → closed by T1b (2d3a62fe)
-- T1b — AC2 skip assertions for dry-run/practice/stdout   Cheap, attempt 1, PASS (2d3a62fe; 5/0, 48 expects, tsc 0; driver-only, line-break and pipe mutants fail; .harness/evidence/M63zzg-T1b-verifier.log)
-- T2 — driver refresh after run and diagnose, routine.md line   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (d3e981e9; .harness/evidence/M63zzg-T2-verifier.log)
-- M63zzg-AC1: e2e-run-table.test.ts "M63zzg-AC1: one row per run, oldest first, with every named column and the summary" and "M63zzg-AC1: code commit falls back to the round-log entry".
-- M63zzg-AC2: e2e-run-table.test.ts "M63zzg-AC2: missing or malformed files give empty cells..." and "M63zzg-AC2: a line break or pipe in a value keeps the run on exactly one table line"; mutants confirm both.
-- M63zzg-AC3: e2e-run-table.test.ts "M63zzg-AC3: two builds are byte-identical and a planted token never appears" (runner.log, requests.jsonl, job request body).
-- M63zzg-AC4: wiring in, no existing assertion affected (fallback not used). e2e-driver.test.ts describe "M63zzg-AC4", 3 tests; the failure line is captured through an injected StepsConfig.log, whose default console.log is driver.log under the driver (code reading).
-- M63zzg-AC5: routine.md one added line naming .harness/evidence/e2e/run-table.md; test diffs from Baseline additions only; counts under Validation.
-
-### Validation
-
-- `cd server && bun test scripts/e2e-run-table.test.ts && bun test scripts/e2e-driver.test.ts && bun test scripts/e2e-dry-run.test.ts && bun test scripts/e2e-round-log.test.ts && bun run typecheck` — PASS (task verifiers T1b, T2): 5/0, 64/0, 3/0, 7/0, tsc exit 0; .harness/evidence/M63zzg-T1b-verifier.log, .harness/evidence/M63zzg-T2-verifier.log
-
-### Review
-
-- Cycle 1 (2026-11-08): PASS — tier Top, reviewer opus (reason TOP_ROUTED_TASK_IN_DIFF: T1 attempt 4 ran at Top and its implementation is in the diff), diff 41cc9e14..84afe2cb, full milestone. AC1-AC5 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran e2e-run-table.test.ts 5/0, e2e-driver.test.ts 64/0, e2e-dry-run.test.ts 3/0, e2e-round-log.test.ts 7/0, typecheck exit 0, and the script over the 10 real saved runs to /tmp (rows match sources); .harness/evidence/M63zzg-review.log.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-07 from owner direction in chat ("Yes, add it"; "Let's add the logging too before we kick the loop back off"). 5 criteria; shape OK (pure builder over fixture folders plus a driver run through runDriver, as the M63zs driver tests); signals none; one outcome.
-- Fallback named in the Outcome: if driver wiring would change an existing assertion, leave it out and run the script from the routine; record it.
-- milestones.md is over 400 lines: archive older settled detail as T0 at the start of this milestone, as M63zzf T0 did.
-- Next after DONE: the fix-loop driver is restarted with --round 3 --feature e2e-front-end-screen (2 tries left); not by this milestone.
-- T1 ladder note: T1 failed verification at Mid (attempt 3) and Top (attempt 4), each time only for a missing test assertion; the implementation was correct both times. The last gap was closed as separate Cheap task T1b with the assertions stated in its packet, rather than escalating; the reviewer may judge this.
-- fix_kind is empty for every existing real run: their diagnosis.json files predate M63zzd's fix_kind field.
+Detail: `.harness/archive/M63zzg.md`
 
 ## M63zzh — The server corrects two mechanical import mistakes in TypeScript step files before the checks: a named assert import from node:assert becomes the default import, and a Given/When/Then/Before/After call missing from the Cucumber import is added to it
 
@@ -3019,7 +2968,7 @@ Per criterion:
 
 ## M63zzi — A rewrite cannot bring back a starting step that already failed before the work, the same starting-step failure twice in a row ends the step-definition attempts early, and a step file reading a world value nothing sets is corrected or caught before the red gate
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3043,6 +2992,8 @@ C16
 - [ ] **M63zzi-AC6**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (stepTraps.test.ts, importCorrections.test.ts, jobsUntestableSendBack.test.ts, jobsRedGate.test.ts, jobsRedGatePython.test.ts and any new test file, in foreground groups) pass with counts recorded (AC153 (e), FR155 (4)).
 
 ### Baseline
+
+c698c118642304a02d0bf5750112aedab2825d83 on m63zzi-impossible-given-early-stop
 
 ### Evidence
 
