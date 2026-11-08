@@ -1,0 +1,10 @@
+commit: 56fa8ddf1d6029ca55869fff19c4681b559cb8de (plus uncommitted M63zzu-T2 work)
+$ bun test src/jobs/checkMenuInteraction.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuPage.test.ts src/jobs/checkMenuJsonFunction.test.ts src/jobs/checkMenuBlanks.test.ts src/jobs/checkMenuSelectorBlank.test.ts src/jobs/checkMenuProposal.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 75 pass
+ 0 fail
+ 1586 expect() calls
+Ran 75 tests across 7 files. [15.34s]
+$ tsc --noEmit
+exit: 0

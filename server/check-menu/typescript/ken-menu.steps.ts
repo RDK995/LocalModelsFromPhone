@@ -1,6 +1,6 @@
 /**
  * FR163: the server's fixed check menu for TypeScript projects. One step definition per menu phrase (server/src/jobs/checkMenu.ts).
- * Copied into a job's working copy as features/steps/ken-menu.steps.ts. Imports only node: modules and @cucumber/cucumber; every path
+ * Copied into a job's working copy as features/steps/ken-menu.steps.ts. Imports only node: modules and @cucumber/cucumber (react, react-dom and happy-dom are loaded from the project folder at run time); every path
  * comes from process.cwd(); no temp folder, no install, no network. A When never throws: it records what happened and a later Then
  * reports it through node:assert.
  */
@@ -10,13 +10,19 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { Before, Given, Then, When } from "@cucumber/cucumber";
+import { AfterAll, AfterStep, Before, Given, Then, When } from "@cucumber/cucumber";
 
 const step = { timeout: 120000 };
 
 type Manifest = { dependencies?: Record<string, string>; devDependencies?: Record<string, string>; scripts?: Record<string, string> };
 type Recorded<T> = { value: T } | { error: string };
 type CallRecord = { value: unknown } | { error: string } | { thrown: string };
+type ActFunction = (callback: () => unknown) => Promise<void>;
+type SimElement = { value?: string; click: () => void; dispatchEvent: (event: unknown) => boolean; textContent: string | null };
+type SimDocument = { body: { innerHTML: string; appendChild: (child: unknown) => unknown }; createElement: (tag: string) => unknown; querySelector: (selector: string) => SimElement | null; querySelectorAll: (selector: string) => ArrayLike<SimElement> };
+type SimWindow = Record<string, new (type: string, init?: Record<string, unknown>) => unknown> & { document: SimDocument };
+/** The simulated browser page of one scenario: the registered globals, React's act, and the mounted root. */
+type SimulatedPage = { act: ActFunction; root: { render: (element: unknown) => void; unmount: () => void } | undefined; unregister: () => Promise<void> };
 type CommandRun = { command: string; status: number | null; stdout: string; stderr: string; error: string };
 
 let manifest: Recorded<Manifest> | undefined;
@@ -24,8 +30,10 @@ let files: Recorded<string[]> | undefined;
 let ran: CommandRun | undefined;
 let page: Recorded<string> | undefined;
 let call: CallRecord | undefined;
+let sim: SimulatedPage | undefined;
 
-Before(() => {
+Before(async () => {
+  await closeSimulatedPage(); // the previous scenario's simulated page (FR166), if any, is removed before this one starts
   page = undefined;
   call = undefined;
   manifest = undefined;
@@ -398,4 +406,183 @@ Then("the call failed with a message containing {string}", step, (text: string) 
   assert.ok("thrown" in call, `${stepText}: the call succeeded and did not fail`);
   const message = call.thrown;
   assert.ok(message.includes(text), `${stepText}: the error message is ${JSON.stringify(message.slice(0, 300))}`);
+});
+
+// ---------------------------------------------------------------- a simulated browser page (FR166): open, type, click
+
+const nameOf = (stepText: string, error: unknown): string => `${stepText}: ${messageOf(error)}`;
+
+/** Takes the simulated page down after a scenario (or before a new one opens): unmounts the root inside act, then removes the globals. */
+async function closeSimulatedPage(): Promise<void> {
+  const open = sim;
+  sim = undefined;
+  if (open === undefined) return;
+  try {
+    const root = open.root;
+    if (root !== undefined) await open.act(() => root.unmount());
+  } catch {
+    // the component failed while unmounting; the page is removed all the same
+  } finally {
+    await open.unregister();
+  }
+}
+
+// An After hook would count as a step in the run summary, so the page is removed by an AfterStep (which runs inside a step) once the
+// scenario's last step has run or a step did not pass (the rest are skipped). Before and AfterAll catch anything left (e.g. an undefined step).
+AfterStep(async ({ pickle, pickleStep, result }) => {
+  if (pickle.steps[pickle.steps.length - 1]?.id === pickleStep.id || String(result?.status) !== "PASSED") await closeSimulatedPage();
+});
+
+AfterAll(async () => {
+  await closeSimulatedPage();
+});
+
+const windowNow = (): SimWindow => (globalThis as unknown as { window: SimWindow }).window;
+
+/** Loads a package the way the project's own files do (this file sits inside the project), so React is the one copy the component uses. */
+async function loadAsProjectFile(specifier: string): Promise<ModuleLike> {
+  return (await import(specifier)) as ModuleLike;
+}
+
+/** Opens a component in a fresh simulated page with the project's own React; records the page markup or the error. */
+async function openComponent(stepText: string, path: string, exportName: string): Promise<void> {
+  await closeSimulatedPage();
+  try {
+    if (!existsSync(here(path))) {
+      page = { error: nameOf(stepText, new Error(`Cannot find module "${path}" (no such file in the project folder)`)) };
+      return;
+    }
+    if (!statSync(here(path)).isFile()) {
+      page = { error: `${stepText}: "${path}" is a directory, not a file` };
+      return;
+    }
+    let registered: { register: () => void; unregister: () => Promise<void> } | undefined;
+    try {
+      const registrator = await loadAsProjectFile("@happy-dom/global-registrator");
+      registered = (registrator.GlobalRegistrator ?? (registrator.default as ModuleLike | undefined)?.GlobalRegistrator) as typeof registered;
+    } catch (error) {
+      page = { error: `${stepText}: happy-dom is not installed in the project folder (${messageOf(error)})` };
+      return;
+    }
+    if (registered === undefined) {
+      page = { error: `${stepText}: happy-dom is not usable in the project folder` };
+      return;
+    }
+    const globalRegistrator = registered;
+    // the page must exist before react-dom loads: it looks for a browser when it starts
+    globalRegistrator.register();
+    sim = { act: async (callback) => callback() as unknown as void, root: undefined, unregister: () => globalRegistrator.unregister() };
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    let react: ModuleLike;
+    let client: ModuleLike;
+    try {
+      react = await loadAsProjectFile("react");
+      client = await loadAsProjectFile("react-dom/client");
+    } catch (error) {
+      page = { error: `${stepText}: react and react-dom are not installed in the project folder (${messageOf(error)})` };
+      return;
+    }
+    const reactApi = (react.default as ModuleLike | undefined) ?? react;
+    const act = (react.act ?? reactApi.act) as ActFunction | undefined;
+    const createElement = (react.createElement ?? reactApi.createElement) as ((component: unknown) => unknown) | undefined;
+    const createRoot = (client.createRoot ?? (client.default as ModuleLike | undefined)?.createRoot) as ((container: unknown) => NonNullable<SimulatedPage["root"]>) | undefined;
+    if (typeof act !== "function" || typeof createElement !== "function" || typeof createRoot !== "function") {
+      page = { error: `${stepText}: react or react-dom is not usable in the project folder` };
+      return;
+    }
+    sim.act = act;
+    ignoreStyleImports();
+    const loaded = (await import(pathToFileURL(here(path)).href)) as ModuleLike;
+    const component = loaded[exportName];
+    if (typeof component !== "function") {
+      page = { error: `${stepText}: "${path}" has no ${exportName === "default" ? "default export" : `export named "${exportName}"`} that is a component function` };
+      return;
+    }
+    const container = windowNow().document.createElement("div");
+    windowNow().document.body.appendChild(container);
+    const root = createRoot(container);
+    sim.root = root;
+    await act(() => root.render(createElement(component)));
+    page = { value: windowNow().document.body.innerHTML };
+  } catch (error) {
+    page = { error: nameOf(stepText, error) };
+  }
+}
+
+/** Runs an interaction on the first element a selector finds, inside act, and refreshes the recorded page markup. Records, never throws. */
+async function interact(stepText: string, find: (document: SimDocument) => SimElement | string, act: (element: SimElement, window: SimWindow) => void): Promise<void> {
+  if (page !== undefined && "error" in page) return; // the open already failed; keep that error
+  if (sim === undefined) {
+    page = { error: `${stepText}: nothing was opened before this step (open a component first)` };
+    return;
+  }
+  try {
+    const document = windowNow().document;
+    const found = find(document);
+    if (typeof found === "string") {
+      page = { error: `${stepText}: ${found}` };
+      return;
+    }
+    await sim.act(() => act(found, windowNow()));
+    page = { value: document.body.innerHTML };
+  } catch (error) {
+    page = { error: nameOf(stepText, error) };
+  }
+}
+
+const bySelector =
+  (selector: string) =>
+  (document: SimDocument): SimElement | string => {
+    let found: SimElement | null;
+    try {
+      found = document.querySelector(selector);
+    } catch (error) {
+      return `"${selector}" is not a selector that parses (${messageOf(error)})`;
+    }
+    return found ?? `the page has no element matching "${selector}"`;
+  };
+
+When("I open the component in {string}", step, async (path: string) => {
+  await openComponent(`I open the component in "${path}"`, path, "default");
+});
+
+When("I open the component {string} in {string}", step, async (name: string, path: string) => {
+  await openComponent(`I open the component "${name}" in "${path}"`, path, name);
+});
+
+When("I type {string} into {string}", step, async (text: string, selector: string) => {
+  await interact(`I type "${text}" into "${selector}"`, bySelector(selector), (element, window) => {
+    const owner = window[element instanceof (window.HTMLTextAreaElement as unknown as new () => object) ? "HTMLTextAreaElement" : "HTMLInputElement"] as unknown as { prototype: object };
+    const setter = Object.getOwnPropertyDescriptor(owner.prototype, "value")?.set;
+    if (setter === undefined) throw new Error("the page has no native value setter for this element");
+    setter.call(element, text);
+    element.dispatchEvent(new window.Event("input", { bubbles: true }));
+    element.dispatchEvent(new window.Event("change", { bubbles: true }));
+  });
+});
+
+When("I click {string}", step, async (selector: string) => {
+  await interact(`I click "${selector}"`, bySelector(selector), (element) => element.click());
+});
+
+When("I click the button with the text {string}", step, async (text: string) => {
+  await interact(
+    `I click the button with the text "${text}"`,
+    (document) => Array.from(document.querySelectorAll("button, input[type=submit]")).find((b) => (b.textContent ?? "").includes(text) || (b.value ?? "").includes(text)) ?? `the page has no button with the text "${text}"`,
+    (element) => element.click(),
+  );
+});
+
+Then("the field {string} has the value {string}", step, (selector: string, text: string) => {
+  const stepText = `the field "${selector}" has the value "${text}"`;
+  assert.ok(sim !== undefined || (page !== undefined && "error" in page), `${stepText}: nothing was opened before this step`);
+  if (page !== undefined && "error" in page) assert.fail(`${stepText}: the page could not be opened or used (${page.error})`);
+  let field: SimElement | null;
+  try {
+    field = windowNow().document.querySelector(selector);
+  } catch (error) {
+    return assert.fail(`${stepText}: the selector cannot be used (${messageOf(error)})`);
+  }
+  assert.ok(field !== null, `${stepText}: the page has no element matching "${selector}"`);
+  assert.ok(field.value === text, `${stepText}: the field holds ${JSON.stringify(String(field.value).slice(0, 300))}`);
 });

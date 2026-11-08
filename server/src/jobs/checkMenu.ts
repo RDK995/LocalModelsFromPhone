@@ -228,6 +228,48 @@ export const TYPESCRIPT_MENU: readonly MenuEntry[] = [
     example: 'the call failed with a message containing "empty name"',
     blanks: ["text"],
   },
+  {
+    keyword: "When",
+    phrase: "I open the component in {string}",
+    meaning: "Opens the component that the file exports by default in a simulated browser page, with the project's own React, so later steps can type and click in it.",
+    example: 'I open the component in "src/App.tsx"',
+    blanks: ["path"],
+  },
+  {
+    keyword: "When",
+    phrase: "I open the component {string} in {string}",
+    meaning: "Opens the named component exported by the file in a simulated browser page, with the project's own React, so later steps can type and click in it.",
+    example: 'I open the component "Form" in "src/Form.tsx"',
+    blanks: ["function", "path"],
+  },
+  {
+    keyword: "When",
+    phrase: "I type {string} into {string}",
+    meaning: "Types the text into the first field on the opened page that matches the selector, the way a person would (the page reacts to it).",
+    example: 'I type "Ada" into "input[type=text]"',
+    blanks: ["text", "selector"],
+  },
+  {
+    keyword: "When",
+    phrase: "I click {string}",
+    meaning: "Clicks the first element on the opened page that matches the selector; clicking a submit button submits its form.",
+    example: 'I click "button[type=submit]"',
+    blanks: ["selector"],
+  },
+  {
+    keyword: "When",
+    phrase: "I click the button with the text {string}",
+    meaning: "Clicks the first button (or submit input) on the opened page whose text or value includes the given text.",
+    example: 'I click the button with the text "Submit"',
+    blanks: ["text"],
+  },
+  {
+    keyword: "Then",
+    phrase: "the field {string} has the value {string}",
+    meaning: "The first field on the opened page that matches the selector currently holds exactly the given value.",
+    example: 'the field "input[type=text]" has the value "Ada"',
+    blanks: ["selector", "text"],
+  },
 ];
 
 /** Path of the fixed step file inside a job's working copy. */
