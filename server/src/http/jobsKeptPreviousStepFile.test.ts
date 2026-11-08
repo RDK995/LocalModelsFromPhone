@@ -141,4 +141,14 @@ describe("M63zzl (FR158 part 3): a retry after a failed check keeps a file that 
     expect(checks.length).toBe(2);
     expect(checks[1]).toContain("attempt 2: passed");
   }, 240000);
+
+  it("AC3: attempt 2 is unusable after attempt 1 failed the typecheck: attempt 3 breaks B and nothing is kept (the streak is broken)", async () => {
+    const { id } = await approved("tsdemo", shoutTs, [two(aBad, bGood), "not a step file reply", two(aGood, bBad)]);
+    const job = await waitFor(id, "stuck");
+    expect(eventsOf(job, "step_file_kept_previous")).toEqual([]);
+    const checks = eventsOf(job, "step_file_checks");
+    expect(checks.length).toBe(2);
+    expect(checks[0]).toContain("attempt 1: failed (typecheck)");
+    expect(checks[1]).toContain("attempt 3: failed (typecheck)");
+  }, 240000);
 });

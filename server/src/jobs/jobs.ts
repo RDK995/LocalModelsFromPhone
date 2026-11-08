@@ -1767,6 +1767,9 @@ export class JobService {
       const job = this.store.load(id);
       if (!job) return;
       if (attempt > 1) removeStepFilesExcept(worktree, preJob);
+      // M63zzl (FR158 part 3): only the attempt directly before this one counts; an attempt that does not reach the checks clears it.
+      const priorCheckFailure = lastCheckFailure;
+      lastCheckFailure = null;
       // Set when this attempt's red-gate run repeats a mislabel sign of the last red-gate run for the same scenario.
       let mislabelled: { signs: Array<{ scenario: string; sign: MislabelSign }>; output: string; lastRun?: boolean } | null = null;
       // Set when this attempt's red-gate run failed a Given/When the same way as the last red-gate run (M63zzi).
@@ -1969,8 +1972,8 @@ export class JobService {
           at = now();
           // M63zzl (FR158 part 3): a file that passed the previous attempt's check, was changed by this answer and is now named in the
           // same check's errors is put back to the previous version; the checks run once more and the attempt is judged on that run.
-          if (!tidy.ok && lastCheckFailure && lastCheckFailure.check === tidy.check) {
-            const prior = lastCheckFailure;
+          if (!tidy.ok && priorCheckFailure && priorCheckFailure.check === tidy.check) {
+            const prior = priorCheckFailure;
             const failedOutput = tidy.output;
             const putBack = written.filter((p) => {
               const was = prior.contents.get(p);
