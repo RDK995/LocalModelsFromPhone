@@ -477,3 +477,28 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-08T22:43:58.966Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The test run stopped while setting up the styling for the new screen, on the step that creates the style sheet. The style sheet itself ended up correct, but the plan left that step's test command blank, and the app counts a blank test command as a failure every time. After several retries it gave up and waited for a reply that never came. The fix is to have the app use the project's normal test command whenever a step leaves it blank.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: When a step in a job's plan leaves its test command blank, the app will now run the project's normal tests for that step instead of counting the blank as a failure. That should stop a correct step, like the style sheet in this run, from being retried over and over until the job gives up. The same test runs again once this change is built.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 22
+- Round: 2
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-08T22-53-22-143Z-webw58
+- Run folder: .harness/evidence/e2e/2026-11-08T22-53-22-143Z-webw58/
+- Code commit: 20ee4144f74cb68f377f884379c81055cec5b8d8
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature 6c3fc006-e4ad-4847-860a-1b41b42e598c): job 38c43666-3a84-4aa9-981f-c321a2322bfb is waiting for task_question, which the runner does not answer
+- Diagnosis: .harness/evidence/e2e/2026-11-08T22-53-22-143Z-webw58/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzz
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The test build stopped on its second small step. That step only had to make the web page starting file and it did, but it was also being marked against a check that needs files only a later step is allowed to make, so it could never pass. The fix: when the plan puts the same check on two steps that work on different files, only the later step runs it. This is being built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-08T23:14:32.678Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The test build stopped on its second small step and asked for help, which the test runner cannot give. That step only had to make the web page's starting file, and it did, but it was also being marked against a check that needs files a later step is meant to create. The plan put the same check on two steps, and the app allowed it, so the earlier step could never pass. The fix is to only apply a shared check at the last step that lists it.

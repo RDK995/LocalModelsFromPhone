@@ -2589,6 +2589,29 @@ FR134–FR138.)
   not taken, because `taskPlan.test.ts:75` expects a blank command's plan to be returned exactly as given), the red and
   fail-first stages, the final checks, the allow-list, `runTaskChecks`' handling of an empty argv, and every prompt.
   Existing tests' assertions are unchanged; any existing expect line changing is a stop for the owner.
+- [FR170] **A scenario the plan puts on two tasks with no file in common is checked only on the later one, so an earlier task is never gated on files it may not touch** (added
+  2026-11-08, fix loop round 3 (FR137 step 4) during the job-model trial: run 2026-11-08T22-53-22-143Z-webw58, diagnosis
+  `.harness/evidence/e2e/2026-11-08T22-53-22-143Z-webw58/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change), narrowed as below.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: the first job's plan put the scenario "Scaffold files exist and Tailwind is wired in" on both task 2 (which
+  only makes `index.html`) and task 3 (which makes `src/main.tsx` and `src/App.tsx`). Plan validation allows one scenario on
+  several tasks, and each task's checks run every scenario it lists as a pass/fail gate. So task 2 was checked for files only
+  task 3 may write; its `index.html` was correct, but no try could ever pass, the split gave nothing usable and the job stopped
+  on a task question the runner does not answer. From now on, when the plan names one scenario on more than one task, an earlier
+  task that shares no file with a later task naming it does not run it; the later task does.
+  (1) A pure function in `server/src/jobs/taskPlan.ts` (e.g. `gateSharedScenariosLate(tasks)`) returns the tasks with, for each
+  scenario name, that name removed from task i's `scenarios` when some later task j (j > i) also lists it and tasks i and j have
+  no file in common; it also returns the names it moved (task number, scenario). A task left with `scenarios: []` is fine
+  (validation already allows it). Every approved scenario stays covered, because the last task that names it always keeps it.
+  (2) `server/src/jobs/jobs.ts` applies it to the accepted plan before `job.plan` is saved (around line 2789) and to an accepted
+  split plan before it is used (around line 3107-3120); when anything moved, it records one job event `plan_normalised` whose
+  detail names each moved scenario and the task it now runs on. No event when nothing moved.
+  (3) Unchanged: `validatePlan` and the plan it returns (its existing tests expect plans back exactly as given), `planChecks`, the
+  final full scenarios run (still checks every scenario), plans already saved on existing jobs, and every prompt. Two tasks that
+  share a file keep a shared scenario on both (this narrows the diagnosis's "last task only": `scripts/m51-live-jobs.test.ts`
+  ~line 233 has two tasks on `src/greet.ts` both naming "Shout at Ann" and depends on task 1 being gated by it).
+  Existing tests' assertions are unchanged; any existing expect line changing is a stop for the owner.
+
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -3936,6 +3959,13 @@ All proven against the live Mac Studio and Ollama, not mocks.
     passing stub runs the project's unit command and does not record "The unit command is empty."; (c) a non-blank
     `unit_test_command` gives today's argv; (d) existing tests' assertions are unchanged; server typecheck and the focused tests
     pass with counts recorded.
+169. **AC169** — A shared scenario runs only on the later task with no file in common (FR170): tests show (a) the new function,
+    given task 2 `files: ["index.html"]` and task 3 `files: ["src/main.tsx", "src/App.tsx"]` both naming scenario S, gives task 2
+    `scenarios: []` and task 3 `scenarios: ["S"]` and reports S as moved; `planChecks` for that task 2 has no `scenarios` check
+    and for task 3 still runs S; (b) two tasks sharing a file and naming S both keep S, and a plan with no shared scenario comes
+    back unchanged with nothing moved; (c) an accepted job plan and an accepted split plan with such a pair are saved/used with
+    the scenario only on the later task and one `plan_normalised` event, and with no event when nothing moved; (d) existing
+    tests' assertions are unchanged; server typecheck and the focused tests pass with counts recorded.
 
 ## Constraints
 
@@ -5537,6 +5567,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   its two options) and 3 (tests) are taken; part 2 (filling the blank in when the plan is accepted) is left out because
   `taskPlan.test.ts:75` expects a blank command's plan to come back unchanged, and the fix loop may not change an existing
   test's assertions. Planned as M63zzy, before M64.
+- **2026-11-08 — A scenario shared by two tasks with no file in common runs only on the later one (FR170, AC169).** Fix loop
+  round 3 (FR137 step 4), during the job-model trial: run 2026-11-08T22-53-22-143Z-webw58, diagnosis
+  `.harness/evidence/e2e/2026-11-08T22-53-22-143Z-webw58/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude while writing (not shown to
+  the owner): the diagnosis's fix (gate a shared scenario only on the last task naming it, for plans and splits, with a
+  `plan_normalised` event) is taken, narrowed to tasks that share no file, because `scripts/m51-live-jobs.test.ts` (~line 233)
+  plans two tasks on the same file naming the same scenario and its assertions rely on the first being gated by it; the fix
+  loop may not change an existing test's assertions. Done after acceptance, not inside `validatePlan`, so its tests are
+  untouched. Planned as M63zzz, before M64.
 
 ## Open Questions
 
