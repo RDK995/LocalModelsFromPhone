@@ -3899,6 +3899,23 @@ export class JobService {
     // FR163 (3): a menu job picks only menu phrases and the library phrases that do not clash with the menu.
     const menu = this.menuOf(first);
     const menuOffer = menu ? { menu, offered: offeredPhrases(menu, library) } : undefined;
+    // FR164 (1): a saved feature check that is not on the menu (saved before the switch) is not put into a menu job: it is dropped once,
+    // with an event naming it, so every later reader of the job's feature checks agrees.
+    if (menuOffer && first.feature && first.feature_checks?.length) {
+      const kept: NonNullable<Job["feature_checks"]> = [];
+      const dropped: Array<{ name: string; reason: string }> = [];
+      for (const c of first.feature_checks) {
+        const verdict = checkMenuProposal({ feature: "Feature checks", scenarios: [c] }, { menu: menuOffer.menu, library, commands: project.commands ?? TYPESCRIPT_COMMANDS, maxScenarios: 1, minScenarios: 1 });
+        if (verdict.ok) kept.push(c);
+        else dropped.push({ name: c.name, reason: verdict.reason });
+      }
+      if (dropped.length > 0) {
+        if (kept.length > 0) first.feature_checks = kept;
+        else delete first.feature_checks;
+        for (const d of dropped) first.events.push({ at: now(), kind: "feature_check_not_on_menu", detail: `The saved feature check "${d.name}" is not on the check menu, so it was left out: ${d.reason}` });
+        this.save(first);
+      }
+    }
     // FR163 (7): menu mode is on but the project's language has no menu (Python until FR167): today's path, said once.
     if (this.models.checkMenu === true && !menu && !first.events.some((e) => e.kind === "check_menu_not_available")) {
       first.events.push({ at: now(), kind: "check_menu_not_available", detail: `No check menu for ${language} projects yet; the checks are written as before.` });
