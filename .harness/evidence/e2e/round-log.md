@@ -265,3 +265,28 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-08T01:25:32.206Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The first job of the front-end screen feature got stuck while writing its tests, and the feature paused. One check required the settings file the job was meant to create to already exist before any work began, so it could never pass that early test. When the checks were sent back to be rewritten, the same impossible step came back word for word, and nothing in the server caught the repeat. A smaller slip, where the tests looked up a project folder value that was never set, wasted two more tries.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: The server will now refuse a rewritten check that brings back a starting step which already failed before any work was done, and will explain why so the check is moved to the end where it belongs. If the same starting step fails the same way twice in a row, it will stop wasting the remaining tries and send the checks back straight away. It will also fix or flag test code that looks up a project folder value nobody set. Together these should stop a job from burning a whole round of tries on a check that could never pass.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 13
+- Round: 2
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-08T02-16-06-446Z-xf39d4
+- Run folder: .harness/evidence/e2e/2026-11-08T02-16-06-446Z-xf39d4/
+- Code commit: e8da7a8925841e9c47c3209f0c88a47698c2bb69
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature d02d5920-f008-4d8f-8b20-cfc64c97a88a): job 450a6b80-d33a-46e9-bb07-cb861eec29dd became stuck: The step definitions failed their checks 4 times; the last failure was the red gate.; the feature became paused: Job 1 (Create React app with header, input, and submit button) is stuck: The step definitions failed their checks 4 times; the last failure was the red gate.
+- Diagnosis: .harness/evidence/e2e/2026-11-08T02-16-06-446Z-xf39d4/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzj
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The first job of the front end screen test got stuck while its checks were being written. One check said the project type check should pass, but the empty starter already passes it, so it could never fail first, and the app only fixes such a wrong label after seeing it twice in a row, which never happened. The fix: the app corrects that label itself on the last try, and checks plain "type check, build or lint passes" checks against the untouched project before any test code is written. This is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-08T02:35:27.653Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The first job of the front end screen test got stuck while writing its checks, so the feature paused. One of its two checks only said the project's type check should pass, but the empty starter project already passes it, so that check could never fail first as the rules demand. The models labelled it as new work by mistake, and the app only corrects that label after seeing the same sign twice in a row, which never happened because the earlier tries failed for other reasons. The proposed fix is for the app to correct such labels itself, both up front and on the last try.

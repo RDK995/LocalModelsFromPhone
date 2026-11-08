@@ -2125,6 +2125,40 @@ FR134–FR138.)
   send-back limit. Existing tests' assertions are unchanged; any existing expect line changing is a FR137 stop (if
   building part (3)'s trap would change one, that trap is left out and recorded, and the auto-correction alone is kept).
 
+- [FR156] **A "new" scenario that passes before the work on the last step-definition attempt is relabelled "keeps working" through the mislabel send-back instead of the job going stuck, and an approved "new" scenario that only expects the project's own typecheck, build or lint command to succeed is relabelled before any step code is written when that command already passes**
+  (added 2026-11-08, fix loop round 3 (FR137 step 4), after run 2026-11-08T02-16-06-446Z-xf39d4 on test feature
+  e2e-front-end-screen paused with job 450a6b80 ("Create React app with header, input, and submit button") stuck at the
+  red gate (failing_check `red_gate`): its scenario "Project typechecks successfully with static layout" was labelled
+  "new" but the untouched starter project already passes `tsc --noEmit`, so it can never fail before the work; attempts 1-3
+  never reached the red gate (two typecheck failures, one step-definition review fail), and attempt 4, the last allowed,
+  was the only red-gate run: the other new scenario failed properly and this one passed. The FR67 mislabel path needs the
+  same sign on two red-gate runs in a row, which could not form, so the job went stuck on the attempt limit; diagnosis at
+  `.harness/evidence/e2e/2026-11-08T02-16-06-446Z-xf39d4/diagnosis.md`, its proposed fix parts 1-2 (fix_kind "code"; no
+  prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)").)
+  In plain words: when a check that is supposed to describe new work already passes on the untouched project, the server
+  now corrects its label itself instead of wasting the job. It does this on the last try, where it could not before, and,
+  for the plain "the project's type check / build / lint passes" kind of check, already before any step code is written.
+  (1) In the step-definition attempt loop of `server/src/jobs/jobs.ts` (beside the `lastSigns` mislabel streak, ~line
+  1747-2160): when the red-gate run of the final attempt (`attempt === MAX_STEP_DEFINITION_ATTEMPTS`, not a rewrite) has
+  mislabel signs that are all `new_passed`, has no `keeps_working_failed` sign, no non-crash `given_when_error` and no
+  no-assertion finding, and every other "new" scenario failed properly, the job is not marked stuck and does not take the
+  FR131 untestable send-back: it takes the existing FR67 mislabel send-back (`sendBackMislabelled`) for those scenarios,
+  so they are settled as "keeps working" (`settledKeepsWorking` / `applySettledLabels`, with `SETTLED_LABEL_WHY` in the
+  owner's note) and the job goes on. The send-back's reason says the scenario passed before the work on the last
+  red-gate run (not "on 2 red-gate runs in a row"). It counts toward MAX_MISLABEL_SEND_BACKS; at the cap the job is stuck
+  as today. A sign on an earlier attempt keeps today's two-in-a-row rule.
+  (2) Before the step definitions are first requested for approved checks (not a rewrite), each "new" scenario whose When
+  step runs the project's own typecheck, build or lint command (its sentence names typecheck / type check, build or lint)
+  and whose Then steps only expect that command to succeed (succeeds, passes, exits with a success code, no errors) is
+  checked by running that command (the project's `commands.typecheck`, `commands.build` or `commands.lint`) once on the
+  untouched job worktree. When it already passes, the scenario's label is set to "keeps working" in the approved checks
+  in code, with a job event naming the scenario and `SETTLED_LABEL_WHY` in the owner's note, and the job goes on. When
+  relabelling would leave no "new" scenario, the job instead takes the mislabel send-back for it (within the cap). A
+  command that fails, cannot run, or a project without that command leaves the label as approved. Python and TypeScript alike.
+  (3) Unchanged: the two-in-a-row rule for earlier attempts, the attempt count, every check and hint, the reply formats,
+  the runner, the FR131 single send-back limit and the mislabel send-back cap. Existing tests' assertions are unchanged;
+  any existing expect line changing is a FR137 stop.
+
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -3341,6 +3375,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
     and a read of another never-set `this.<name>` is a trap with the stated reason, while a value set by any step, hook or
     world is not; (e) existing tests' assertions are unchanged; server typecheck and the focused tests pass with counts
     recorded. The loop's next run is the live proof.
+
+154. **AC154** — A "new" scenario passing before the work is relabelled on the last try and up front (FR156): tests show
+    (a) through the job API with a scripted model, step-definition attempts 1-3 failing before the red gate and attempt 4's
+    red-gate run failing one new scenario properly and passing another new scenario lead to a mislabel send-back naming
+    that scenario (not stuck, not the untestable send-back), and the next proposal carries it as "keeps working" with the
+    settled-label note; at the send-back cap the job is stuck as today; a last-attempt run with a keeps-working failure or
+    a Given/When error keeps today's outcome; (b) an approved "new" scenario of the form "the project's typecheck command
+    succeeds" on a starter that already typechecks is relabelled "keeps working" with a job event before the step
+    definitions are requested, and one whose command fails keeps its label; (c) existing tests' assertions are unchanged;
+    server typecheck and the focused tests pass with counts recorded. The loop's next run is the live proof.
 
 ## Constraints
 
@@ -4843,6 +4887,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   writing (not shown to the owner): a "code crash" error is a TypeError, ReferenceError, SyntaxError or Node argument-type
   error; "in a row" counts red-gate runs only; the fallback if the new trap would change an existing expect line is to keep
   the auto-correction alone. Planned as M63zzi, before M64.
+
+- **2026-11-08 — "New" checks that already pass are relabelled on the last try and before step code (FR156, AC154).**
+  Fix loop round 3 (FR137 step 4): run 2026-11-08T02-16-06-446Z-xf39d4, diagnosis
+  `.harness/evidence/e2e/2026-11-08T02-16-06-446Z-xf39d4/diagnosis.md`, its proposed fix (fix_kind "code"; parts 1-2, no
+  prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude while
+  writing (not shown to the owner): part 1 applies only when every mislabel sign of the last run is "new passed" and there
+  is no Given/When error, so the existing keeps-working-failed and impossible-Given rules keep their outcomes; part 2
+  recognises the command scenario by its When naming typecheck, build or lint and its Thens only expecting success, and
+  falls back to the mislabel send-back when relabelling would leave no new scenario. Planned as M63zzj, before M64.
 
 ## Open Questions
 

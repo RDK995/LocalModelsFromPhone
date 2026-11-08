@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzi",
+  "current_milestone": "M63zzj",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -156,7 +156,8 @@
     "FR152": "M63zzf",
     "FR153": "M63zzg",
     "FR154": "M63zzh",
-    "FR155": "M63zzi"
+    "FR155": "M63zzi",
+    "FR156": "M63zzj"
   },
   "milestones": {
     "M1": {
@@ -52435,6 +52436,62 @@
         "The crash classifier (givenWhenErrorOf) matches message patterns because the TypeScript red gate passes only the message; redGateTypescript.ts already collects errorType - passing it through would be more exact (not this milestone's scope).",
         "Existing test 'M39-AC2/AC3 a throwing Given' (jobsRedGate.test.ts ~line 432) now reaches stuck via the new repeat rule at attempt 4 (send-back already used); its assertions are unchanged and pass; it asserts no reason.",
         "milestones.md is still ~3430 lines after T0 archived M63zzg; a larger archiving pass is due (not this milestone's scope)."
+      ]
+    },
+    "M63zzj": {
+      "id": "M63zzj",
+      "title": "A \"new\" scenario that passes before the work on the last step-definition attempt is relabelled \"keeps working\" through the mislabel send-back instead of the job going stuck, and an approved \"new\" scenario that only expects the project's own typecheck, build or lint command to succeed is relabelled before any step code is written when that command already passes",
+      "outcome": "FR156 (AC154). Fix loop round 3's fix (FR137 step 4). Run 2026-11-08T02-16-06-446Z-xf39d4, diagnosis `.harness/evidence/e2e/2026-11-08T02-16-06-446Z-xf39d4/diagnosis.md`, its proposed fix parts 1-2 (fix_kind \"code\"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). App code. Cause: job 450a6b80 (\"Create React app with header, input, and submit button\") went stuck at the red gate on the attempt limit: its scenario \"Project typechecks successfully with static layout\" was labelled new, but the untouched starter already passes `tsc --noEmit`, so it can never fail before the work; attempts 1-3 never reached the red gate (two typecheck failures, one step-definition review fail) and attempt 4, the last, was the only red-gate run (the other new scenario failed properly, this one passed); the FR67 mislabel path needs the same sign on two red-gate runs in a row (`lastSigns`), which could not form. Signals: none (one subsystem, the server jobs module C16: server/src/jobs/jobs.ts step-definition attempt loop beside the `lastSigns` mislabel streak and the M63zzi repeated-Given stop (~line 1747-2185), sendBackMislabelled (~line 2186), settledKeepsWorking / applySettledLabels / SETTLED_LABEL_WHY (~line 224-246), the start of the step-definition stage after approval; the project commands from server/src/jobs/projects.ts; tests beside server/src/http/jobsMislabelSendBack.test.ts and server/src/http/jobsSettledLabels.test.ts (or a new jobs API test file); 1-2 production files; 2 worker tasks; one outcome: a \"new\" check that already passes no longer wastes the job). Part 1: when the final attempt's red-gate run (attempt === MAX_STEP_DEFINITION_ATTEMPTS, not a rewrite) has mislabel signs that are all new_passed, no keeps_working_failed sign, no non-crash given_when_error and no no-assertion finding, and every other new scenario failed properly, the job takes sendBackMislabelled for those scenarios (before the FR131 untestable send-back and the stuck branch), with a reason saying the scenario passed before the work on the last red-gate run; it counts toward MAX_MISLABEL_SEND_BACKS (at the cap, stuck as today); earlier attempts keep the two-in-a-row rule. Part 2: before the step definitions are first requested for approved checks (not a rewrite), a new scenario whose When names typecheck / type check, build or lint and whose Thens only expect success (succeeds, passes, exits with a success code, no errors) has that project command (commands.typecheck / build / lint) run once on the untouched job worktree; if it passes, the scenario is set to keeps_working in the approved checks in code with a job event naming it and SETTLED_LABEL_WHY in the owner's note; if that would leave no new scenario, the mislabel send-back is taken instead (within the cap); a failing, unrunnable or missing command leaves the label. Unchanged: the two-in-a-row rule for earlier attempts, the attempt count, every check and hint, the reply formats, the runner, the FR131 single send-back limit, the mislabel cap. Recon (planning): no existing test ends its last attempt with only a new_passed sign (jobsMislabelSendBack.test.ts 'a mislabel sign followed by a different result' ends on a keeps_working_failed sign; jobsStepFileChecks.test.ts gate failures are unmatched steps), so part 1 changes no existing expect line; if building finds one, that is a FR137 stop. No existing expect line may change. Built red, green, refactor. Focused tests and server typecheck only (`cd server && bun run typecheck`; owner 2026-10-18); no full suite. The owner's real server (127.0.0.1:7789) is not touched, and the fix-loop driver is not started. No live run in this milestone: the loop's next run of e2e-front-end-screen is the proof.",
+      "architecture": "C16",
+      "requirements": [
+        "FR156"
+      ],
+      "traces": "FR156, AC154, FR155, FR131, FR67, FR137",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzj-AC1",
+          "text": "Through the job API with a scripted model (as the existing jobsMislabelSendBack tests), step-definition attempts 1-3 failing before the red gate and attempt 4's red-gate run failing one new scenario properly while another new scenario passes lead to a mislabel send-back naming the passing scenario with a reason saying it passed before the work on the last red-gate run (not stuck, not the untestable send-back), and the next proposal is offered with that scenario as keeps_working and the settled-label note (AC154 (a), FR156 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzj-AC2",
+          "text": "Through the job API, a last-attempt new_passed sign when the job has already used MAX_MISLABEL_SEND_BACKS makes the job stuck as today; a last-attempt run that also has a keeps_working_failed sign or a non-crash given_when_error keeps today's outcome; a new_passed sign on an earlier attempt alone still needs two red-gate runs in a row (AC154 (a), FR156 (1), (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzj-AC3",
+          "text": "Through the job API, an approved new scenario whose When runs the project's typecheck command and whose Then only expects success, on a starter project that already typechecks, is relabelled keeps_working in the approved checks with a job event naming it and SETTLED_LABEL_WHY before the first step_definitions request; the same scenario on a project whose typecheck fails keeps its label; a scenario not of that form is not checked (AC154 (b), FR156 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzj-AC4",
+          "text": "Through the job API, when the up-front relabelling would leave no new scenario, the job takes the mislabel send-back for it (within the cap) instead of going on (AC154 (b), FR156 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzj-AC5",
+          "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (jobsMislabelSendBack.test.ts, jobsSettledLabels.test.ts, jobsUntestableSendBack.test.ts, jobsImpossibleGiven.test.ts, jobsStepFileChecks.test.ts and any new test file, in foreground groups) pass with counts recorded (AC154 (c), FR156 (3)).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planned 2026-11-08 from fix loop round 3 (FR137 step 4), run 2026-11-08T02-16-06-446Z-xf39d4, diagnosis fix_kind \"code\"; agreement FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 5 criteria; signals none; one outcome.",
+        "milestones.md is over 400 lines: archive older settled detail as T0 at the start of this milestone, as M63zzi T0 did.",
+        "Next after DONE: the same test feature e2e-front-end-screen runs again per routine (5); not by this milestone."
       ]
     },
     "M64": {
