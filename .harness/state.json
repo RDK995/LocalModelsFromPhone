@@ -53712,34 +53712,40 @@
         "FR164"
       ],
       "traces": "FR164, AC162, FR163, FR103, FR106, FR107, FR112, FR125, FR134, FR137, FR157, FR150",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "4274413e22d083a701a22cb728789cf26a92d27c on m63zzr-feature-checks-menu",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzr.md",
+        "result": "RECORDED; 11 of 19 files attributed, C16, C4, C9 observed (C7 context), 3 edges; 2 claim mismatches: C4 and C9 observed but not claimed"
+      },
       "criteria": [
         {
           "id": "M63zzr-AC1",
           "text": "Through the feature API with a scripted model and `checkMenu` on, the plan's checks and the feature checks call allow only menu picks (the schemas have no new_step branch; an off-menu reply is refused with the reason and asked again within today's tries), the feature checks put into a menu job hold only menu or project library steps, and a saved feature check holding an off-menu step is dropped with a `feature_check_not_on_menu` event (AC162 (a), FR164 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/http/featureChecksMenu.test.ts (menu schema has no new_step, new_step and off-menu/bad blank refused with reason and re-asked), server/src/jobs/featurePlanMenu.test.ts (re-plan and fix-up calls use the menu schema and re-ask), server/src/http/featureChecksPutInMenu.test.ts (off-menu saved checks dropped with feature_check_not_on_menu; put-in holds only menu/library), server/src/http/featureJobCheckStepsMenu.test.ts; group A 50/0 and group B 37/0 at 9872f3f3 (.harness/evidence/M63zzr-V-verifier.log)"
+            "server/src/http/featureChecksMenu.test.ts (menu schema has no new_step, new_step and off-menu/bad blank refused with reason and re-asked), server/src/jobs/featurePlanMenu.test.ts (re-plan and fix-up calls use the menu schema and re-ask), server/src/http/featureChecksPutInMenu.test.ts (off-menu saved checks dropped with feature_check_not_on_menu; put-in holds only menu/library), server/src/http/featureJobCheckStepsMenu.test.ts; group A 50/0 and group B 37/0 at 9872f3f3 (.harness/evidence/M63zzr-V-verifier.log)",
+            "cycle 1 review PASS (sonnet); group A 50/0, group B 37/0, typecheck exit 0 (.harness/evidence/M63zzr-review.log)"
           ]
         },
         {
           "id": "M63zzr-AC2",
           "text": "`main()` passes `checkMenu: true` in the jobs options (shown by a test that reads the options main() builds, or through the test server's job API refusing a new_step reply); the dry run `cd server && bun run scripts/e2e-dry-run.ts --out <tmp>` exits 0 with one PASS then the planted FAIL, and its first run's job made no step_definitions call (AC162 (b), (c), FR164 (2), (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/indexJobsOptions.test.ts: mainJobsOptions({}).checkMenu === true (passes in group B); dry run exit 0: PASS e2e-front-end-screen then planted FAIL e2e-word-count 'The model gave no usable scenario proposal in 3 attempts.'; PASS run .harness/evidence/e2e/dry-run/2026-11-08T13-36-52-414Z-rtqyo0 has 0 step_definitions in jobs/*.json and requests.jsonl (.harness/evidence/M63zzr-V-verifier.log). Note: e2e-dry-run.ts ignores --out and writes to .harness/evidence/e2e/dry-run/"
+            "server/src/indexJobsOptions.test.ts: mainJobsOptions({}).checkMenu === true (passes in group B); dry run exit 0: PASS e2e-front-end-screen then planted FAIL e2e-word-count 'The model gave no usable scenario proposal in 3 attempts.'; PASS run .harness/evidence/e2e/dry-run/2026-11-08T13-36-52-414Z-rtqyo0 has 0 step_definitions in jobs/*.json and requests.jsonl (.harness/evidence/M63zzr-V-verifier.log). Note: e2e-dry-run.ts ignores --out and writes to .harness/evidence/e2e/dry-run/",
+            "cycle 1 review PASS (sonnet); group A 50/0, group B 37/0, typecheck exit 0 (.harness/evidence/M63zzr-review.log)"
           ]
         },
         {
           "id": "M63zzr-AC3",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line (scripts/e2e-dry-run.test.ts and scripts/e2e-dry-run-clean-rerun.test.ts unchanged and passing); server typecheck and the focused tests (featurePlan.test.ts, featureJobChecks.test.ts, featureChecksPutIn.test.ts, featurePlanChecks.test.ts, featureReplanChecks.test.ts, the new tests, the dry-run tests, in foreground groups of about 8 files) pass with counts recorded (AC162 (d), FR164 (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "git diff --name-status 4274413e HEAD -- '*.test.ts': only A (5 new files); e2e-dry-run.test.ts and e2e-dry-run-clean-rerun.test.ts unchanged and pass in group B; typecheck exit 0; group A 50 pass 0 fail, group B 37 pass 0 fail (.harness/evidence/M63zzr-V-verifier.log)"
+            "git diff --name-status 4274413e HEAD -- '*.test.ts': only A (5 new files); e2e-dry-run.test.ts and e2e-dry-run-clean-rerun.test.ts unchanged and pass in group B; typecheck exit 0; group A 50 pass 0 fail, group B 37 pass 0 fail (.harness/evidence/M63zzr-V-verifier.log)",
+            "cycle 1 review PASS (sonnet); group A 50/0, group B 37/0, typecheck exit 0 (.harness/evidence/M63zzr-review.log)"
           ]
         }
       ],
@@ -53854,7 +53860,27 @@
           "status": "ACCEPTED"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "diff_range": "4274413e..a02c9f28",
+          "result": "PASS",
+          "criteria": {
+            "M63zzr-AC1": "PASS",
+            "M63zzr-AC2": "PASS",
+            "M63zzr-AC3": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "artifact": null
+        }
+      ],
       "findings": [],
       "validation": [
         {

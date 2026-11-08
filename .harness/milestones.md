@@ -3148,7 +3148,7 @@ Tasks (phase 3, continuation 2, 2026-11-08):
 
 ## M63zzr — A feature's own planned checks are picked from the same menu, the real and test servers run with the menu switched on, and the stubbed dry run still gives one pass and the planted fail
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3162,11 +3162,13 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzr.md — RECORDED; 11 of 19 files attributed, C16, C4, C9 observed (C7 context), 3 edges; 2 claim mismatches: C4 and C9 observed but not claimed
+
 ### Acceptance Criteria
 
-- [ ] **M63zzr-AC1**: Through the feature API with a scripted model and `checkMenu` on, the plan's checks and the feature checks call allow only menu picks (the schemas have no new_step branch; an off-menu reply is refused with the reason and asked again within today's tries), the feature checks put into a menu job hold only menu or project library steps, and a saved feature check holding an off-menu step is dropped with a `feature_check_not_on_menu` event (AC162 (a), FR164 (1)).
-- [ ] **M63zzr-AC2**: `main()` passes `checkMenu: true` in the jobs options (shown by a test that reads the options main() builds, or through the test server's job API refusing a new_step reply); the dry run `cd server && bun run scripts/e2e-dry-run.ts --out <tmp>` exits 0 with one PASS then the planted FAIL, and its first run's job made no step_definitions call (AC162 (b), (c), FR164 (2), (3)).
-- [ ] **M63zzr-AC3**: git diff of existing test files from Baseline shows no changed or removed expect line (scripts/e2e-dry-run.test.ts and scripts/e2e-dry-run-clean-rerun.test.ts unchanged and passing); server typecheck and the focused tests (featurePlan.test.ts, featureJobChecks.test.ts, featureChecksPutIn.test.ts, featurePlanChecks.test.ts, featureReplanChecks.test.ts, the new tests, the dry-run tests, in foreground groups of about 8 files) pass with counts recorded (AC162 (d), FR164 (4)).
+- [x] **M63zzr-AC1**: Through the feature API with a scripted model and `checkMenu` on, the plan's checks and the feature checks call allow only menu picks (the schemas have no new_step branch; an off-menu reply is refused with the reason and asked again within today's tries), the feature checks put into a menu job hold only menu or project library steps, and a saved feature check holding an off-menu step is dropped with a `feature_check_not_on_menu` event (AC162 (a), FR164 (1)).
+- [x] **M63zzr-AC2**: `main()` passes `checkMenu: true` in the jobs options (shown by a test that reads the options main() builds, or through the test server's job API refusing a new_step reply); the dry run `cd server && bun run scripts/e2e-dry-run.ts --out <tmp>` exits 0 with one PASS then the planted FAIL, and its first run's job made no step_definitions call (AC162 (b), (c), FR164 (2), (3)).
+- [x] **M63zzr-AC3**: git diff of existing test files from Baseline shows no changed or removed expect line (scripts/e2e-dry-run.test.ts and scripts/e2e-dry-run-clean-rerun.test.ts unchanged and passing); server typecheck and the focused tests (featurePlan.test.ts, featureJobChecks.test.ts, featureChecksPutIn.test.ts, featurePlanChecks.test.ts, featureReplanChecks.test.ts, the new tests, the dry-run tests, in foreground groups of about 8 files) pass with counts recorded (AC162 (d), FR164 (4)).
 
 ### Baseline
 
@@ -3197,6 +3199,8 @@ Per criterion:
 - `git diff --name-status 4274413e HEAD -- '*.test.ts'` -> only A lines (same log).
 
 ### Review
+
+- Cycle 1: PASS — tier Mid (sonnet), reason MID_ROUTED_TASK_IN_DIFF (T1, T2, T3 Mid), diff 4274413e..a02c9f28, full milestone scope; AC1-AC3 all PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; group A 50 pass 0 fail, group B 37 pass 0 fail, typecheck clean; reviewer did not rerun the dry run itself (dry-run tests passed; PASS/planted FAIL/0 step_definitions from the verifier log); no report written (PASS); log .harness/evidence/M63zzr-review.log
 
 ### Review Cycles
 
