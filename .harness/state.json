@@ -52064,10 +52064,10 @@
         "FR154"
       ],
       "traces": "FR154, AC152, FR152, FR67, FR137",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "988d24329fc50f0aaf00dddb9b9e7f1780c8e7ca on m63zzh-step-file-import-fixes",
       "as_built": null,
       "criteria": [
         {

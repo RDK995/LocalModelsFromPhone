@@ -2887,52 +2887,7 @@ FR152 (AC150). Owner direction 2026-11-07 in chat; agreement: owner, 2026-11-07 
 
 Owns: FR152. Traces to: FR152, AC150, FR151, FR149, FR146.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzf.md — RECORDED; 1 claim mismatch: C9 file server/scripts/e2e-runner-package.test.ts observed, but it is uncommitted work outside this milestone's commits (not part of M63zzf).
-
-### Acceptance Criteria
-
-- [x] **M63zzf-AC1**: A test shows a written And( or But( call is rewritten to the effective keyword of the new step it defines (else the nearest earlier call's keyword, else Given), the @cucumber/cucumber import gains that name and drops And/But, and a file needing no correction is returned byte for byte (AC150 (a), FR152 (1), (3)).
-- [x] **M63zzf-AC2**: (Only if the owner allows FR152 (2) and its named test changes.) A test shows a call whose expression is a new step's text with quotes copied in (escaped or not), with quotes removed, or the outline expression without escapes, gets the outline's expression; an empty parameter list gets the typed parameters; a non-fitting parameter list is left as written (AC150 (b), FR152 (2)).
-- [x] **M63zzf-AC3**: A test through the job API with a scripted model shows a reply using And( passes the step-file checks and step matching on attempt 1 and reaches the red gate, with a step_definitions_outline_repairs event naming the file and step, and the reply stored unchanged (AC150 (c), FR152 (1), (3)).
-- [x] **M63zzf-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line other than those the owner allowed under FR152 (4), named in Evidence; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (stepDefinitions.test.ts; jobsRedGate.test.ts and jobsRedGatePython.test.ts run whole) pass with counts recorded (AC150, FR152 (4)).
-
-### Baseline
-
-90d74eb2bc8a6d0b487ff30555b9731343d5af4e on m63zzf-skeleton-repairs
-
-### Evidence
-
-- T0 — archive M63zza detail        Cheap, attempt 1, PASS (c3be5cbb; cmp exit 0; .harness/evidence/M63zzf-T0-verifier.log)
-- T1 — pure TS skeleton corrector (server/src/jobs/outlineRepairs.ts)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (40ecd247; stepDefinitions.test.ts 75/0, tsc 0; .harness/evidence/M63zzf-T1-verifier.log)
-- T2 — wiring into jobs.ts step-definitions stage, step_definitions_outline_repairs events, job-API test, owner-allowed test updates   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (5cbc78a2; .harness/evidence/M63zzf-T2-verifier.log)
-- M63zzf-AC1: stepDefinitions.test.ts, 4 tests named M63zzf-AC1 (T1 40ecd247).
-- M63zzf-AC2: stepDefinitions.test.ts, 7 tests named M63zzf-AC2 (T1 40ecd247); in scope by owner OK 2026-11-07 "Yes, auto-correct (Recommended)".
-- M63zzf-AC3: jobsRedGate.test.ts test "M63zzf-AC3" (~line 600): one step_definitions request, no step_match_check, gate "attempt 1: passed", and_but_keyword repair event naming features/steps/loud.steps.ts and the step, on-disk file has Then( and no And(, stored reply still has And( (T2 5cbc78a2).
-- M63zzf-AC4: removed/changed existing expect lines since Baseline are only inside the owner-allowed jobsRedGate.test.ts blocks "M63zr-AC3" (now: copied_quotes + parameters repair events, no step_match_check, 1 request, attempt 1 passed) and "M63zz-AC2" (now: copied_quotes repair events for both steps, no step_match_check, attempt 1 fails the red gate because the corrected Then body passes, attempt 2 passes); jobsRedGatePython.test.ts unchanged; stepDefinitions.test.ts additions only. Scan: no other existing fixture feeds And(/But( or copied-quote literals.
-
-### Validation
-
-- `cd server && bun test src/jobs/stepDefinitions.test.ts && bun test src/http/jobsRedGate.test.ts && bun test src/http/jobsRedGatePython.test.ts && bun run typecheck` — PASS (task verifier, T2): 75/0, 22/0, 22/0, tsc exit 0; .harness/evidence/M63zzf-T2-verifier.log
-
-### Review
-
-- Cycle 1 (2026-11-07): PASS — tier Mid, reviewer sonnet (reason ORDINARY_IMPLEMENTATION; all tasks Mid/Cheap), diff 90d74eb2..b99a58ea. AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran stepDefinitions.test.ts 75/0, jobsRedGate.test.ts 22/0, jobsRedGatePython.test.ts 22/0, typecheck exit 0; .harness/evidence/M63zzf-review.log.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-07 from owner direction in chat. 4 criteria; shape OK (job API with a scripted model); signals none; one outcome. Split from the outline change with M63zze.
-- Owner stop named in the Outcome: part 2 (quote/slash corrections) changes what jobsRedGate.test.ts M63zr-AC3 and M63zz-AC2 see on attempt 1; ask before building it.
-- Next after DONE: the fix-loop driver is restarted with --round 3 --feature e2e-front-end-screen (2 tries left); not by this milestone.
+Detail: `.harness/archive/M63zzf.md`
 
 ## M63zzg — A script turns the saved fix-loop test runs into one table, a row per run showing the fix it was testing, how far it got and why it failed, and the driver refreshes it after every run and diagnosis
 
@@ -2999,7 +2954,7 @@ C9
 
 ## M63zzh — The server corrects two mechanical import mistakes in TypeScript step files before the checks: a named assert import from node:assert becomes the default import, and a Given/When/Then/Before/After call missing from the Cucumber import is added to it
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3022,6 +2977,8 @@ C16
 - [ ] **M63zzh-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (stepDefinitions.test.ts, jobsRedGate.test.ts, and any new test file) pass with counts recorded (AC152, FR154 (4)).
 
 ### Baseline
+
+988d24329fc50f0aaf00dddb9b9e7f1780c8e7ca on m63zzh-step-file-import-fixes
 
 ### Evidence
 

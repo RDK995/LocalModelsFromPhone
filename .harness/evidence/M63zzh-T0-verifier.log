@@ -1,0 +1,101 @@
+Verifier run: 2026-11-08T00:35:44Z
+Commit: 988d24329fc50f0aaf00dddb9b9e7f1780c8e7ca M63zzh planned: server corrects step-file import mistakes before the checks (FR154/AC152, fix loop round 1)
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2 && git show HEAD:.harness/milestones.md | sed -n '2880,2936p' | cmp - .harness/archive/M63zzf.md && git diff --stat -- .harness/milestones.md
+cmp exit=0
+ .harness/milestones.md | 51 ++++----------------------------------------------
+ 1 file changed, 4 insertions(+), 47 deletions(-)
+diff-stat exit=0
+--- chained exit status:
+ .harness/milestones.md | 51 ++++----------------------------------------------
+ 1 file changed, 4 insertions(+), 47 deletions(-)
+chain exit=0
+--- git status (scoped):
+ M .harness/milestones.md
+?? .harness/archive/M63zzf.md
+?? .harness/evidence/M63zzh-T0-worker.log
+--- HEAD M63zz headings:
+2808:## M63zz — The early step-matching check stops counting a step written with a slash as a match for every line, so missing or slash-copied lines are sent back with the reason, and a red-gate dry run's undefined steps are explained the same way
+2820:## M63zza — In the red stage a failing unit-test run is called a success and the worker is told to send finish, and the repeat guard ignores run timings, so a worker no longer re-runs the same failing test until its turns run out
+2832:## M63zzb — Step-definition checks on page markup accept every ordinary way of writing it, and the step-definition review fails checks that reject a correct result, so a correct page is no longer turned down by a too-strict frozen check
+2844:## M63zzc — Quoted values in a step are written as {string}: the step-definition request states the rule with an example, and the lint and step-matching feedback point back to it, so a quoted step is no longer pasted in broken or stripped of its quotes
+2856:## M63zzd — The fix loop prefers a code fix over new instructions: the diagnosis must say which kind of fix it proposes and why a prompt-only fix has no code alternative, and the driver checks it
+2868:## M63zze — The app writes each new TypeScript step definition's outline itself (Given/When/Then, {string} for quoted values, special characters escaped, typed parameters) and the step-definitions request asks the model to fill in only the bodies
+2880:## M63zzf — The server corrects the step-definition skeleton against the outlines before the checks: And/But calls get the effective keyword, and (with the owner's OK) copied or dropped quotes and unescaped characters get the outline's expression
+2937:## M63zzg — A script turns the saved fix-loop test runs into one table, a row per run showing the fix it was testing, how far it got and why it failed, and the driver refreshes it after every run and diagnosis
+3000:## M63zzh — The server corrects two mechanical import mistakes in TypeScript step files before the checks: a named assert import from node:assert becomes the default import, and a Given/When/Then/Before/After call missing from the Cucumber import is added to it
+--- working tree M63zze/M63zzf/M63zzg neighbour lines:
+2868:## M63zze — The app writes each new TypeScript step definition's outline itself (Given/When/Then, {string} for quoted values, special characters escaped, typed parameters) and the step-definitions request asks the model to fill in only the bodies
+2880:## M63zzf — The server corrects the step-definition skeleton against the outlines before the checks: And/But calls get the effective keyword, and (with the owner's OK) copied or dropped quotes and unescaped characters get the outline's expression
+2892:## M63zzg — A script turns the saved fix-loop test runs into one table, a row per run showing the fix it was testing, how far it got and why it failed, and the driver refreshes it after every run and diagnosis
+--- M63zze archived neighbour shape (working tree lines 2866-2880):
+cat: illegal option -- A
+usage: cat [-belnstuv] [file ...]
+--- M63zzf replacement shape (working tree lines 2876-2895):
+Owns: FR151. Traces to: FR151, AC149, FR149, FR146, FR140.
+
+Detail: `.harness/archive/M63zze.md`
+
+## M63zzf — The server corrects the step-definition skeleton against the outlines before the checks: And/But calls get the effective keyword, and (with the ow
+
+Status: DONE
+
+### Outcome
+
+FR152 (AC150). Owner direction 2026-11-07 in chat; agreement: owner, 2026-11-07 in chat: "Every fix should be deterministic or mechanical where possible I'm als
+
+Owns: FR152. Traces to: FR152, AC150, FR151, FR149, FR146.
+
+Detail: `.harness/archive/M63zzf.md`
+
+## M63zzg — A script turns the saved fix-loop test runs into one table, a row per run showing the fix it was testing, how far it got and why it failed, and th
+
+Status: DONE
+
+--- archive file head/tail:
+## M63zzf — The server corrects the step-definition skeleton against the outlines before the checks: And/But calls get the effective keyword, and (with the owner's OK) copied or dropped quotes and unescaped characters get the outline's expression
+
+Status: DONE
+
+### Outcome
+
+FR152 (AC150). Owner di
+...
+- Owner stop named in the Outcome: part 2 (quote/slash corrections) changes what jobsRedGate.test.ts M63zr-AC3 and M63zz-AC2 see on attempt 1; ask before buildi
+- Next after DONE: the fix-loop driver is restarted with --round 3 --feature e2e-front-end-screen (2 tries left); not by this milestone.
+
+--- archive vs HEAD neighbour (M63zze) shape check:
+## M63zze — The app writes each new TypeScript step definition's outline itself (Given/When/Then, {string} for quoted values, special characters escaped, type
+
+Status: DONE
+
+### Outcome
+--- M63zze neighbour lines 2866-2880 in working tree milestones.md:
+2866: Detail: `.harness/archive/M63zzd.md`
+2867: 
+2868: ## M63zze — The app writes each new TypeScript step definition's outline itself (Given/When/Then, {string} f
+2869: 
+2870: Status: DONE
+2871: 
+2872: ### Outcome
+2873: 
+2874: FR151 (AC149). Owner direction 2026-11-07 in chat; agreement: owner, 2026-11-07 in chat: "Every fix should be 
+2875: 
+2876: Owns: FR151. Traces to: FR151, AC149, FR149, FR146, FR140.
+2877: 
+2878: Detail: `.harness/archive/M63zze.md`
+2879: 
+2880: ## M63zzf — The server corrects the step-definition skeleton against the outlines before the checks: And/But
+--- M63zzf replacement lines 2880-2892 (working tree):
+2880: ## M63zzf — The server corrects the step-definition skeleton against the outlines before the checks: And/But
+2881: 
+2882: Status: DONE
+2883: 
+2884: ### Outcome
+2885: 
+2886: FR152 (AC150). Owner direction 2026-11-07 in chat; agreement: owner, 2026-11-07 in chat: "Every fix should be 
+2887: 
+2888: Owns: FR152. Traces to: FR152, AC150, FR151, FR149, FR146.
+2889: 
+2890: Detail: `.harness/archive/M63zzf.md`
+2891: 
+2892: ## M63zzg — A script turns the saved fix-loop test runs into one table, a row per run showing the fix it was
