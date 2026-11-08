@@ -247,6 +247,56 @@ function applySettledLabels(parsed: unknown, settled: ReadonlySet<string>): stri
   return changed;
 }
 
+/**
+ * The approved checks with the named scenarios set to the given labels: the proposal, the rendered feature and the plain text's
+ * scenario headings (M63zzj FR156 part 2, FR163 (5)).
+ */
+function relabelApproved(approved: NonNullable<Job["approved_scenarios"]>, to: ReadonlyMap<string, "new" | "keeps_working">): void {
+  for (const s of approved.proposal.scenarios) {
+    const label = to.get(s.name);
+    if (label !== undefined) s.label = label;
+  }
+  approved.feature = renderFeature(approved.proposal);
+  approved.plain_text = {
+    ...approved.plain_text,
+    text: approved.plain_text.text.replace(/^(\s*Scenario(?: Outline)?: )(.*) \((new|keeps working)\)$/gm, (all, lead: string, name: string) => {
+      const label = to.get(name);
+      return label === undefined ? all : `${lead}${name} (${label === "new" ? "new" : "keeps working"})`;
+    }),
+  };
+}
+
+/** FR163 (5): the red-gate failure kinds no choice of menu checks can fix; the job is stuck at once. */
+const MENU_UNFIXABLE = new Set<GateFailure["kind"]>(["compile_error", "no_assertion", "dry_run", "undefined", "pending", "ambiguous", "given_when_error", "then_not_assertion", "existing_scenario_failed"]);
+
+/**
+ * FR163 (5): what the red gate's failures on a menu job call for. `unfixable`: failures no pick can fix. `sendBack`: the scenario-choice
+ * failures that go to the mislabel send-back (every new scenario passed, or a keeps_working scenario failed at a Given or When).
+ * Otherwise `relabel`: new scenarios that passed while another new scenario failed properly, and keeps_working scenarios that failed at a
+ * Then (an assertion, as far as the gate's report shows; the next run proves it).
+ */
+function menuGateDecision(
+  failures: readonly GateFailure[],
+  scenarios: readonly ProposedScenario[]
+): { unfixable: GateFailure[]; sendBack: boolean; relabel: Map<string, "new" | "keeps_working"> } {
+  const unfixable = failures.filter((f) => MENU_UNFIXABLE.has(f.kind) || f.scenario === undefined);
+  const relabel = new Map<string, "new" | "keeps_working">();
+  const failed = new Set(failures.map((f) => f.scenario));
+  // A new scenario the gate reports nothing about failed at a Then by an assertion, as a new scenario should.
+  const failedProperly = scenarios.filter((s) => s.label !== "keeps_working" && !failed.has(s.name));
+  let sendBack = failedProperly.length === 0;
+  for (const f of failures) {
+    if (f.kind === "passed" && f.scenario !== undefined) relabel.set(f.scenario, "keeps_working");
+    if (f.kind !== "keeps_working_failed" || f.scenario === undefined || f.step === undefined) continue;
+    const sc = scenarios.find((s) => s.name === f.scenario);
+    const thens = sc ? renderPlainText({ feature: "", scenarios: [sc] }).steps.slice(sc.given.length + sc.when.length).map((s) => s.text) : [];
+    if (!thens.includes(f.step)) sendBack = true; // failed at a Given or When
+    else if (!f.detail.includes(`step "${f.step}" failed:`)) unfixable.push(f); // ended undefined, pending, ambiguous or skipped
+    else relabel.set(f.scenario, "new");
+  }
+  return { unfixable, sendBack, relabel };
+}
+
 /** FR71: why one attempt at a task failed. */
 interface AttemptFailure {
   reason: string;
@@ -2278,8 +2328,10 @@ export class JobService {
    * FR163 (4): the menu job's checks. The approved feature file is already written; the server's menu step file is written when it is
    * missing or differs, then the red gate runs with no model call (no step definitions, no review, no FR84 replacement, no FR79 tidy,
    * lint or typecheck, no FR152 / FR154 / FR158 corrections, no step matching, parameter or trap checks). On a pass the checks are
-   * frozen and committed and planning follows. On a failure, a mislabel goes back through the mislabel send-back (within its cap);
-   * any other failure makes the job stuck naming it (M63zzq-T4 decides these by code).
+   * frozen and committed and planning follows. A failure is decided by code (FR163 (5), `menuGateDecision`): one that no pick can fix
+   * makes the job stuck at once with no model call; a new scenario that passed while another failed properly, or a keeps_working one
+   * that failed at a Then, is relabelled (`checks_relabelled`) and the gate runs once more; any other scenario-choice failure, or a
+   * failure after the relabel, goes back through the mislabel send-back with the gate's reason (within its cap).
    */
   private async writeAndProveMenuChecks(id: string, worktree: string, language: "typescript" | "python", featurePath: string): Promise<void> {
     const job = this.store.load(id);
@@ -2312,32 +2364,57 @@ export class JobService {
     }
     job.events.push({ at: now(), kind: "check_menu_written", detail: wrote ? MENU_STEP_FILE : `${MENU_STEP_FILE} (already the server's copy)` });
     this.save(job);
-    let at: string;
-    let gate: Awaited<ReturnType<typeof runRedGate>>;
-    try {
-      gate = await runRedGate({ folder: worktree, language, featureFiles: [featurePath], stepFiles: wrote ? [MENU_STEP_FILE] : [] });
-    } catch (error) {
-      const reason = `The red gate could not run: ${error instanceof Error ? error.message : String(error)}`;
-      job.events.push({ at: now(), kind: "red_gate", detail: `menu checks: failed\n${reason}` });
-      stuck(reason, reason, [`menu checks: red gate could not run - ${reason.split("\n")[0]}`]);
-      return;
-    }
-    at = now();
-    const fresh = this.store.load(id);
-    if (!fresh || fresh.state === "thrown_away") return;
-    Object.assign(job, fresh);
-    if (!gate.ok) {
+    let at = now();
+    const stepsTried: string[] = [];
+    // FR163 (5): one relabel round at most; after it the gate runs once more and any failure is decided without relabelling.
+    for (let round = 1; ; round++) {
+      let gate: Awaited<ReturnType<typeof runRedGate>>;
+      try {
+        gate = await runRedGate({ folder: worktree, language, featureFiles: [featurePath], stepFiles: wrote ? [MENU_STEP_FILE] : [] });
+      } catch (error) {
+        const reason = `The red gate could not run: ${error instanceof Error ? error.message : String(error)}`;
+        job.events.push({ at: now(), kind: "red_gate", detail: `menu checks: failed\n${reason}` });
+        stepsTried.push(`menu checks: red gate could not run - ${reason.split("\n")[0]}`);
+        stuck(reason, reason, stepsTried);
+        return;
+      }
+      at = now();
+      const fresh = this.store.load(id);
+      if (!fresh || fresh.state === "thrown_away") return;
+      Object.assign(job, fresh);
+      if (gate.ok) break;
       const failures = formatFailures(gate.failures, "", 2000);
       const output = formatFailures(gate.failures, gate.output, 4000);
       job.events.push({ at, kind: "red_gate", detail: `menu checks: failed\n${failures}` });
-      const stepsTried = [`menu checks: red gate failed - ${failures.split("\n")[0].replace(/^- /, "")}`];
-      const signs = mislabelSigns(gate.failures);
-      if (signs.length > 0 && gate.failures.every((f) => f.kind === "passed" || f.kind === "keeps_working_failed")) {
-        await this.sendBackMislabelled(job, { signs, output: output.slice(0, 4000), lastRun: true }, stepsTried);
+      stepsTried.push(`menu checks: red gate failed - ${failures.split("\n")[0].replace(/^- /, "")}`);
+      const approved = job.approved_scenarios;
+      const decision = menuGateDecision(gate.failures, approved?.proposal.scenarios ?? []);
+      if (decision.unfixable.length > 0 || !approved) {
+        const first = formatFailures(decision.unfixable.length > 0 ? decision.unfixable : gate.failures, "", 2000).split("\n")[0].replace(/^- /, "");
+        stuck(`The menu checks failed the red gate in a way no choice of checks can fix: ${first}`, output, stepsTried);
         return;
       }
-      stuck(`The menu checks failed the red gate: ${failures.split("\n")[0].replace(/^- /, "")}`, output, stepsTried);
-      return;
+      if (decision.sendBack || round > 1 || decision.relabel.size === 0) {
+        const signs = mislabelSigns(gate.failures);
+        const reasonOf = new Map(gate.failures.map((f) => [f.scenario, f.detail]));
+        await this.sendBackMislabelled(job, { signs, output: output.slice(0, 4000), reasonFor: (scenario) => reasonOf.get(scenario) ?? "" }, stepsTried);
+        return;
+      }
+      relabelApproved(approved, decision.relabel);
+      try {
+        writeFileSync(join(worktree, featurePath), approved.feature);
+      } catch (error) {
+        stuck(`Could not write the feature file: ${error instanceof Error ? error.message : String(error)}`, "", stepsTried);
+        return;
+      }
+      const why = (name: string, label: "new" | "keeps_working") =>
+        label === "keeps_working"
+          ? `"${name}" set to keeps_working: it passed before the work while another new scenario failed at a Then as it should. ${SETTLED_LABEL_WHY}`
+          : `"${name}" set to new: it is labelled keeps_working but failed at a Then with an assertion before the work.`;
+      job.events.push({ at, kind: "checks_relabelled", detail: [...decision.relabel].map(([name, label]) => why(name, label)).join(" ") });
+      stepsTried.push(`menu checks: relabelled ${[...decision.relabel.keys()].map((n) => `"${n}"`).join(", ")}; the red gate runs again`);
+      job.updated_at = at;
+      this.save(job);
     }
     job.events.push({ at, kind: "red_gate", detail: "menu checks: passed" });
     job.updated_at = at;
@@ -2411,12 +2488,7 @@ export class JobService {
       return true;
     }
     const at = now();
-    for (const s of approved.proposal.scenarios) if (names.has(s.name)) s.label = "keeps_working";
-    approved.feature = renderFeature(approved.proposal);
-    approved.plain_text = {
-      ...approved.plain_text,
-      text: approved.plain_text.text.replace(/^(\s*Scenario(?: Outline)?: )(.*) \(new\)$/gm, (all, lead: string, name: string) => (names.has(name) ? `${lead}${name} (keeps working)` : all)),
-    };
+    relabelApproved(approved, new Map([...names].map((n) => [n, "keeps_working" as const])));
     for (const c of settled) {
       job.events.push({ at, kind: "checks_settled_by_command", detail: `"${c.name}" set to keeps_working: the project's ${c.command} command ("${ran.get(c.command)!.command}") already succeeds before the work. ${SETTLED_LABEL_WHY}` });
     }
@@ -2774,7 +2846,10 @@ export class JobService {
       }
       // FR71's rung (FR67, amended 2026-10-23): the fresh retry and the latest earlier attempt that reached a check failed at the scenario check on the same scenario.
       const locked = n === 3 ? sameLockedScenario(prior, result, task.scenarios) : null;
-      if (locked !== null && priorAttempt !== null && sendBacksUsed(job) < MAX_MISLABEL_SEND_BACKS) {
+      if (locked !== null && priorAttempt !== null && sendBacksUsed(job) < MAX_MISLABEL_SEND_BACKS && this.isMenuJob(job)) {
+        // FR163 (5): a menu job has no step code to rewrite, so the locked-check rung is skipped and the ladder goes on to the split.
+        step("task_locked_checks_skipped", `the locked-check send-back for scenario "${locked}" was skipped: a menu job has no step code to rewrite`);
+      } else if (locked !== null && priorAttempt !== null && sendBacksUsed(job) < MAX_MISLABEL_SEND_BACKS) {
         const pausedMs = await this.sendBackLockedChecks(job, index, worktree, ctx, locked, result, priorAttempt, label, stuck);
         return pausedMs === null ? false : { restartPausedMs: pausedMs };
       }
@@ -3835,6 +3910,11 @@ export class JobService {
     // FR163 (3): a menu job picks only menu phrases and the library phrases that do not clash with the menu.
     const menu = this.menuOf(first);
     const menuOffer = menu ? { menu, offered: offeredPhrases(menu, library) } : undefined;
+    // FR163 (7): menu mode is on but the project's language has no menu (Python until FR167): today's path, said once.
+    if (this.models.checkMenu === true && !menu && !first.events.some((e) => e.kind === "check_menu_not_available")) {
+      first.events.push({ at: now(), kind: "check_menu_not_available", detail: `No check menu for ${language} projects yet; the checks are written as before.` });
+      this.save(first);
+    }
     // FR71: what the give-up shows: the last reply (or rejection note) and one line per unusable attempt.
     let lastOutput = "";
     let rejectedAttempt: { reply: string; reason: string } | null = null;
