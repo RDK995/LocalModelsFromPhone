@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The test run stopped when the coding job hit a step that kept failing and asked how to go on, and the test runner does not know how to answer that kind of question yet. The deeper cause is that the starter project was never set up for React pages, so every attempt failed the type check. The helper also could not read the settings file to fix it. When the step was split into smaller pieces, the leftovers from the failed try were not cleaned up first, so the smaller piece failed straight away."
+}
