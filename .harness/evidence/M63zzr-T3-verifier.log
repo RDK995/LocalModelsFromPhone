@@ -1,0 +1,21 @@
+COMMIT: 8e7c5e8182e1e008bb1dcec988c3f5335f664359
+COMMAND: cd server && bun test --timeout 600000 src/indexJobsOptions.test.ts src/index.test.ts scripts/e2e-dry-run.test.ts scripts/e2e-dry-run-clean-rerun.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 19 pass
+ 0 fail
+ 533 expect() calls
+Ran 19 tests across 4 files. [19.49s]
+$ tsc --noEmit
+EXIT STATUS: 0
+
+=== DRY RUN (cd server && bun run scripts/e2e-dry-run.ts --out "$(mktemp -d)/dry") ===
+EXIT STATUS: 0 (the script ignores --out; it wrote to .harness/evidence/e2e/dry-run/)
+PASS e2e-front-end-screen (feature 0a77bcde-2309-463b-979c-4d490050ef9d): the feature is done with all 1 planned jobs approved
+FAIL e2e-word-count (feature 0396c927-e7ac-48cf-9a8c-426eb3161d39): job c391f031-4059-40d8-8005-f60c359ef253 became stuck: The model gave no usable scenario proposal in 3 attempts.; the feature became paused: Job 1 (Job 1) is stuck: The model gave no usable scenario proposal in 3 attempts.
+The dry run went as planned: one pass, then one planted fail. Round log: /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/e2e/dry-run/round-log.md
+=== FIRST RUN (PASS) folder: .harness/evidence/e2e/dry-run/2026-11-08T13-32-54-181Z-0uxta2 job 9454da3b-272b-4f27-977c-65c4318de881 ===
+model_calls steps: questions, proposal, scenario_review, plan, worker x5 (9 calls)
+grep step_definition|step-definition|step_definition_review in run folder: 0 matches
+grep new_step in run folder: 1 match (the proposal schema prompt text, not a call)
+library_step_requests: [] package_requests: [] stuck: null state: approved

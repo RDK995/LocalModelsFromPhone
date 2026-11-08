@@ -1,7 +1,9 @@
 /**
  * The stubbed model the dry run (e2e-dry-run.ts) uses in place of the real one (FR137). A fake Ollama behind a small front that
  * answers /api/version (the server reads the pinned version from there). The replies are copied from the M63zj runner test's
- * full pass (a question round, a plan, a first set of checks that is rewritten once, a failing test then the code).
+ * full pass (a question round, a plan, a set of checks, a failing test then the code). The server runs with the check menu on (FR164),
+ * so every check the stub sends is made only of check menu phrases (no new steps): the job needs no step_definitions call and no
+ * step-definition review. The check fails on the greeting starter kit (src/greet.ts has no toUpperCase) and passes once the code is written.
  *
  * Planted failure: after plant(), the model never gives a usable scenario proposal (it answers "{}"), so the server sets the job
  * stuck with "The model gave no usable scenario proposal in 3 attempts." Everything else is answered as in the pass.
@@ -11,24 +13,14 @@ import { FAKE_REVIEW_MODEL, startFakeOllama, type FakeOllama } from "./fake-olla
 
 export const STUB_JOB_MODEL = "job-model:test";
 
-const checkFor = (name: string, step: string) => ({
-  name,
+/** A check made only of check menu phrases (FR163): fails on the starter kit's greet.ts, passes once GREET_LOUD is written. */
+const MENU_CHECK = {
+  name: "Shout loudly at Ann",
   label: "new" as const,
-  given: [{ phrase: "the name {string}", args: ["Ann"] }],
-  when: [{ phrase: "I greet them", args: [] }],
-  then: [{ new_step: step }],
-});
-const ANN_REWRITTEN = checkFor("Shout loudly at Ann", 'the shouted greeting for Ann reads "HELLO, ANN!"');
-const ANN = checkFor("Shout at Ann", 'the loud greeting number 1 reads "HELLO, ANN!"');
-const HEAD = 'import assert from "node:assert/strict";\nimport { Then } from "@cucumber/cucumber";\n';
-const REWRITTEN_STEPS = JSON.stringify({
-  files: [
-    {
-      path: "features/steps/shouted.steps.ts",
-      content: `import { greet } from "../../src/greet.ts";\n${HEAD}const loud = greet as (name: string, loud?: boolean) => string;\nThen("the shouted greeting for Ann reads {string}", (expected: string) => {\n  assert.equal(loud("Ann", true), expected);\n});\n`,
-    },
-  ],
-});
+  given: [{ phrase: "the project folder has a package.json", args: [] }],
+  when: [{ phrase: "I look at the project files", args: [] }],
+  then: [{ phrase: "the file {string} contains {string}", args: ["src/greet.ts", "toUpperCase"] }],
+};
 const GREET_LOUD = "export function greet(name: string, loud = false): string {\n  return loud ? `HELLO, ${name.toUpperCase()}!` : `Hello, ${name}!`;\n}\n";
 const LOUD = "src/loud.test.ts";
 const FAILING_TEST =
@@ -66,20 +58,16 @@ export function startStubModel(): StubModel {
     const n = seen(kind);
     if (kind === "enough,questions") return JSON.stringify({ enough: false, questions: [question(n === 1 ? "Which style?" : "Anything else?")] });
     if (kind.includes("too_big")) {
-      return JSON.stringify({ too_big: false, title: "Shout option", jobs: [{ title: "Job 1", request: "Do the change number 1", builds_on: [] }], checks: { feature: "Shout option", scenarios: [ANN] } });
+      return JSON.stringify({ too_big: false, title: "Shout option", jobs: [{ title: "Job 1", request: "Do the change number 1", builds_on: [] }], checks: { feature: "Shout option", scenarios: [MENU_CHECK] } });
     }
     if (kind === "feature,scenarios" && req.format.properties.scenarios?.items?.properties?.job) {
-      return JSON.stringify({ feature: "Shout option", scenarios: [{ ...ANN, job: 1 }] });
+      return JSON.stringify({ feature: "Shout option", scenarios: [{ ...MENU_CHECK, job: 1 }] });
     }
     if (kind === "request") return JSON.stringify({ request: "Make greet() able to shout" });
     if (kind === "questions") return JSON.stringify({ questions: [] });
-    if (kind === "feature,scenarios") {
-      if (planted) return "{}";
-      return seen("proposal") === 1 ? proposalOf(checkFor("Plain hello", "the quiet greeting reads nothing")) : proposalOf(ANN_REWRITTEN);
-    }
-    if (keys[0] === "files") return seen("files-seen") <= 4 ? "{}" : REWRITTEN_STEPS;
+    if (kind === "feature,scenarios,not_checked") return planted ? "{}" : proposalOf(MENU_CHECK);
     if (kind === "tasks") {
-      return JSON.stringify({ tasks: [{ goal: "shout the greeting", files: ["src/greet.ts"], test_file: LOUD, unit_test_command: `bun test ${LOUD}`, scenarios: ["Shout loudly at Ann"] }] });
+      return JSON.stringify({ tasks: [{ goal: "shout the greeting", files: ["src/greet.ts"], test_file: LOUD, unit_test_command: `bun test ${LOUD}`, scenarios: [MENU_CHECK.name] }] });
     }
     if (kind.includes("action")) return WORKER[seen("worker-seen") - 1] ?? JSON.stringify({ action: "finish", summary: "done" });
     unscripted.push(kind);

@@ -115,6 +115,26 @@ export function parseSetupMinutes(value: string | undefined): number | undefined
   return Number.isFinite(minutes) && minutes > 0 ? minutes * 60 * 1000 : undefined;
 }
 
+/** The job service options main() builds: every feature stage on, and the check menu (FR164 (4)). */
+export function mainJobsOptions(env: Record<string, string | undefined>) {
+  const setupLimitMs = parseSetupMinutes(env.PHONE_MODELS_JOB_SETUP_MINUTES);
+  return {
+    jobsDir: env.PHONE_MODELS_JOBS_DIR || DEFAULT_JOBS_DIR,
+    featuresDir: env.PHONE_MODELS_FEATURES_DIR || DEFAULT_FEATURES_DIR,
+    worktreesDir: env.PHONE_MODELS_WORKTREES_DIR || DEFAULT_WORKTREES_DIR,
+    queueMode: parseQueueMode(env.PHONE_MODELS_JOB_QUEUE_MODE),
+    taskLimits: setupLimitMs === undefined ? { redGreen: true, refactor: true } : { setupLimitMs, redGreen: true, refactor: true },
+    loadJobModel: true,
+    featureQuestions: true,
+    featurePlanning: true,
+    featureJobs: true,
+    featureRewrite: true,
+    featureChecks: true,
+    checkMenu: true,
+    jobModel: readJobModelConfig(env.PHONE_MODELS_JOB_MODEL_FILE || DEFAULT_JOB_MODEL_FILE),
+  };
+}
+
 export function main(env: Record<string, string | undefined> = process.env): void {
   const tokenFile = env.PHONE_MODELS_TOKEN_FILE || DEFAULT_TOKEN_FILE;
   const port = parsePortOverride(env.PHONE_MODELS_PORT) ?? DEFAULT_PORT;
@@ -127,7 +147,6 @@ export function main(env: Record<string, string | undefined> = process.env): voi
   const ollama = new OllamaClient(env.PHONE_MODELS_OLLAMA_URL || OLLAMA_URL);
   const webTools = createWebTools({ baseUrl: env.PHONE_MODELS_SEARCH_URL || SEARCH_URL });
   const budgetMs = parseResearchBudget(env.PHONE_MODELS_RESEARCH_BUDGET_MS);
-  const setupLimitMs = parseSetupMinutes(env.PHONE_MODELS_JOB_SETUP_MINUTES);
   const manager = new GenerationManager(ollama, webTools, budgetMs === undefined ? {} : { budgetMs });
   const server = createServer({
     ollama,
@@ -137,20 +156,7 @@ export function main(env: Record<string, string | undefined> = process.env): voi
     researchModel: parseResearchModel(env.PHONE_MODELS_RESEARCH_MODEL),
     codingModels: readCodingModelsConfig(env.PHONE_MODELS_CODING_MODELS_FILE || DEFAULT_CODING_MODELS_FILE),
     projects: { configFile: projectsFile },
-    jobs: {
-      jobsDir: env.PHONE_MODELS_JOBS_DIR || DEFAULT_JOBS_DIR,
-      featuresDir: env.PHONE_MODELS_FEATURES_DIR || DEFAULT_FEATURES_DIR,
-      worktreesDir: env.PHONE_MODELS_WORKTREES_DIR || DEFAULT_WORKTREES_DIR,
-      queueMode: parseQueueMode(env.PHONE_MODELS_JOB_QUEUE_MODE),
-      taskLimits: setupLimitMs === undefined ? { redGreen: true, refactor: true } : { setupLimitMs, redGreen: true, refactor: true },
-      loadJobModel: true,
-      featureQuestions: true,
-      featurePlanning: true,
-      featureJobs: true,
-      featureRewrite: true,
-      featureChecks: true,
-      jobModel: readJobModelConfig(env.PHONE_MODELS_JOB_MODEL_FILE || DEFAULT_JOB_MODEL_FILE),
-    },
+    jobs: mainJobsOptions(env),
   });
 
   if (server.hostname !== LISTEN_HOST) {
