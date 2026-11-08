@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The test stopped at the first job, before any code was written, because that job asked three small questions of its own and the test robot has no way to answer job questions. The new trial model asked them even though the feature had already settled the important choices, and each question had an obvious suggested answer. The fix is to teach the test robot to pick the suggested answer for job questions, the way you would, and note it in the report."
+}
