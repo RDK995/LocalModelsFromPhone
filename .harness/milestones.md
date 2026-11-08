@@ -3169,7 +3169,7 @@ ebb18d3b5d8eaa1d512eec4afb33e626aea5d615 on m63zzu-browser-checks
 
 ## M63zzv — Python projects get their own fixed check menu for behave with the same rules, so a Python job's checks are picked and filled in too and no Python check code is written by the model
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3196,6 +3196,12 @@ cc7860c1f2cd3c5ddb0eb1ef8407acd3169d1fc0 on m63zzv-python-check-menu
 
 ### Evidence
 
+- T0 archive settled M63zzr, M63zzs - Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS - 8a086689 - .harness/evidence/M63zzv-T0-worker.log (check-state exit 0 before/after; 3790 -> 3676 lines, reconciled)
+- T1 PYTHON_MENU (22 entries) + server/check-menu/python/ken_menu_steps.py + checkMenuPython.test.ts - Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS - 553a07b1 - .harness/evidence/M63zzv-T1-verifier.log (48 pass 0 fail; typecheck 0; pyright 0 errors, ruff clean in a kit copy)
+- T2 checkMenuProposal keyedLibrary + Python blank refusals (checkMenuPythonProposal.test.ts) + every Then fail-before/pass-after via runRedGate - Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS - 2ae355ae - .harness/evidence/M63zzv-T2-verifier.log (96 pass 0 fail; typecheck 0)
+- T3 Python jobs/features on the menu path (jobsPythonCheckMenu.test.ts, featuresPythonCheckMenu.test.ts) - Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS - a8f1362f - .harness/evidence/M63zzv-T3-verifier.log (35 pass 0 fail; typecheck 0)
+- T4 keyedLibrary + Python command fallback at the menu call sites - Cheap, not yet run (.harness/tasks/M63zzv-T4.md)
+
 ### Validation
 
 ### Review
@@ -3220,6 +3226,12 @@ cc7860c1f2cd3c5ddb0eb1ef8407acd3169d1fc0 on m63zzv-python-check-menu
   Recommended decision: allow exactly these expect lines to change, as superseded by FR167 -- checkMenu.test.ts:19-20 become the Python menu being found (menuFor("python") is the Python catalogue, menuStepFileContent("python") is the ken_menu_steps.py text), and the Python half of jobsCheckMenuGate.test.ts:248-262 becomes "a Python job with checkMenu on is a menu job and records no check_menu_not_available" (the TypeScript checkMenu-off half, 264-272, unchanged). Every other existing expect line stays as it is, and each changed line is listed in Evidence. Then rerun M63zzv as planned (baseline above; branch m63zzv-python-check-menu has only this record). Alternative: keep Python off the menu (FR167 not built now) and restart the fix loop on TypeScript only.
 - State file size: milestones.md is ~3780 lines, far past the ~400-line archiving threshold; not archived in this blocked phase (no planning happened). Archive settled milestones at the next implementation phase that plans work.
 - Owner's answer 2026-11-08, via question in chat: "Update both + standing rule (Recommended)". checkMenu.test.ts:19-20 (Python has no menu) and jobsCheckMenuGate.test.ts:248-262 (Python job records check_menu_not_available and takes today's path) are updated to the new behaviour FR167 brings; standing rule recorded in requirements Decisions 2026-11-08. Unblocked: status TODO, starts from Baseline.
+- test updated under the owner's standing rule: server/src/jobs/checkMenu.test.ts:19 old `expect(menuFor("python")).toBeUndefined();` new `expect(menuFor("python")).toBe(PYTHON_MENU);` (T1).
+- test updated under the owner's standing rule: server/src/jobs/checkMenu.test.ts:20 old `expect(menuStepFileContent("python")).toBeUndefined();` new `expect(menuStepFileContent("python")).toBe(readFileSync(join(import.meta.dir, "..", "..", "check-menu", "python", "ken_menu_steps.py"), "utf8"));` (T1).
+- test updated under the owner's standing rule: server/src/http/jobsCheckMenuGate.test.ts:248-268 (T3), Python half only: `expect(events).toHaveLength(1);` and `expect(events[0].detail).toContain("python");` -> `expect(kinds(pyJob)).not.toContain("check_menu_not_available");`; `expect(userText(pyProposal)).not.toContain("The check menu");` -> `.toContain("The check menu")`; `expect(pyProposal.format.properties.not_checked).toBeUndefined();` -> `.toBeDefined()`; then[0] `{ new_step: 'the greeting shouts "HELLO, ANN!"' }` -> `pick('the file "{path}" exists', "src/shout.py")`; title renamed; TypeScript half unchanged.
+- T2 verifier: the new_step refusal names scenario and "Then step" but no step text; accepted by the orchestrator (shared, unchanged FR163 refusal text; a new_step has no menu phrase).
+- Handoff 2026-11-08 (orchestrator turn budget): remaining in this implementation phase is T4 (.harness/tasks/M63zzv-T4.md), then record the AC4 validation command and set REVIEW.
+- M63zzm (DEFERRED) left unarchived: no recorded human decision closing it was found by T0.
 
 ## M63zzt — The fix loop restarts on the fixed menu with the trial job model: 5 fresh tries of the front-end screen test feature, started with no one at the keyboard
 

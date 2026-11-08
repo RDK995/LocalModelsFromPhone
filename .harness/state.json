@@ -54269,7 +54269,7 @@
         "FR167"
       ],
       "traces": "FR167, AC166, FR163, FR164, FR66, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "cc7860c1f2cd3c5ddb0eb1ef8407acd3169d1fc0 on m63zzv-python-check-menu",
@@ -54300,7 +54300,84 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "goal": "archive settled M63zzr, M63zzs (state-file rule)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical text move; check-state + line reconciliation"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS"
+            }
+          ],
+          "commit": "8a086689",
+          "evidence": ".harness/evidence/M63zzv-T0-worker.log"
+        },
+        {
+          "id": "T1",
+          "goal": "PYTHON_MENU catalogue + ken_menu_steps.py + per-step tests (AC1)",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new step file and catalogue; clear oracle"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS"
+            }
+          ],
+          "commit": "553a07b1",
+          "evidence": ".harness/evidence/M63zzv-T1-verifier.log"
+        },
+        {
+          "id": "T2",
+          "goal": "Python menu proposal check, keyed form, blank-rule refusals (AC2); fail-before for every Then (AC1)",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "proposal check + tests"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS"
+            }
+          ],
+          "commit": "2ae355ae",
+          "evidence": ".harness/evidence/M63zzv-T2-verifier.log"
+        },
+        {
+          "id": "T3",
+          "goal": "Python jobs/features on the menu path via job and feature API (AC3)",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "wiring existing menu path for a second language"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS"
+            }
+          ],
+          "commit": "a8f1362f",
+          "evidence": ".harness/evidence/M63zzv-T3-verifier.log"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
@@ -54309,7 +54386,13 @@
         "No page or browser steps for Python (no Python front ends here).",
         "BLOCKED 2026-11-08 before any task: FR167 (4)/AC3 contradict existing expect lines server/src/jobs/checkMenu.test.ts:19-20 (menuFor/menuStepFileContent('python') undefined) and server/src/http/jobsCheckMenuGate.test.ts:256-262 (Python job with checkMenu on records check_menu_not_available, takes today's path); FR167 (6)/AC4 make any such change a stop for the owner. Recommended: owner OKs changing exactly those lines as superseded by FR167; full Human Escalation Contract in milestones.md Follow-ups.",
         "milestones.md ~3780 lines, archiving due at the next planning phase.",
-        "Owner's answer 2026-11-08, via question in chat: \"Update both + standing rule (Recommended)\". checkMenu.test.ts:19-20 (Python has no menu) and jobsCheckMenuGate.test.ts:248-262 (Python job records check_menu_not_available and takes today's path) are updated to the new behaviour FR167 brings; standing rule recorded in requirements Decisions 2026-11-08. Unblocked: status TODO, starts from Baseline."
+        "Owner's answer 2026-11-08, via question in chat: \"Update both + standing rule (Recommended)\". checkMenu.test.ts:19-20 (Python has no menu) and jobsCheckMenuGate.test.ts:248-262 (Python job records check_menu_not_available and takes today's path) are updated to the new behaviour FR167 brings; standing rule recorded in requirements Decisions 2026-11-08. Unblocked: status TODO, starts from Baseline.",
+        "test updated under the owner's standing rule: server/src/jobs/checkMenu.test.ts:19 old `expect(menuFor(\"python\")).toBeUndefined();` new `expect(menuFor(\"python\")).toBe(PYTHON_MENU);` (T1, 553a07b1)",
+        "test updated under the owner's standing rule: server/src/jobs/checkMenu.test.ts:20 old `expect(menuStepFileContent(\"python\")).toBeUndefined();` new `expect(menuStepFileContent(\"python\")).toBe(readFileSync(join(import.meta.dir, \"..\", \"..\", \"check-menu\", \"python\", \"ken_menu_steps.py\"), \"utf8\"));` (T1)",
+        "test updated under the owner's standing rule: server/src/http/jobsCheckMenuGate.test.ts:248-268 (T3, a8f1362f) Python half: `expect(events).toHaveLength(1);` + `expect(events[0].detail).toContain(\"python\");` -> `expect(kinds(pyJob)).not.toContain(\"check_menu_not_available\");`; `expect(userText(pyProposal)).not.toContain(\"The check menu\");` -> `.toContain(\"The check menu\")`; `expect(pyProposal.format.properties.not_checked).toBeUndefined();` -> `.toBeDefined()`; then[0] `toEqual({ new_step: 'the greeting shouts \"HELLO, ANN!\"' })` -> `toEqual(pick('the file \"{path}\" exists', \"src/shout.py\"))`; title renamed; TypeScript half unchanged",
+        "T2 verifier noted the new_step refusal reason names scenario and step position (\"Then step\") but not a step text; orchestrator accepted: this is the shared, unchanged FR163 refusal text (checkMenu.ts), and a new_step has no menu phrase to name",
+        "Remaining for this implementation phase: T4 (.harness/tasks/M63zzv-T4.md, Cheap) - pass keyedLibrary to the 4 checkMenuProposal menu call sites and a Python-aware command fallback in jobs.ts; then record AC4 validation command and set REVIEW",
+        "M63zzm (DEFERRED, superseded by FR163-FR167) left unarchived: T0 could not see a recorded human decision closing it"
       ]
     },
     "M63zzt": {
