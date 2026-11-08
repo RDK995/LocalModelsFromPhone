@@ -1624,6 +1624,19 @@ FR134–FR138.)
   driver restarts with `--round 0 --feature e2e-front-end-screen`, so it may take up to 5 more fixes
   overnight; FR150's code-first rule applies to every one of them (mechanical, deterministic fixes
   or tool calls before prompt wording).
+  Amended again 2026-11-08 (job-model trial before the check-library route) (
+  owner in chat after the overnight loop made 5 code fixes and no run passed job 1's check-writing stage, and
+  after being offered a fixed check library: "Okay before we do the check library let's use the quen model you suggested
+  for writing the test checks to see if it gets any further if you run into the same models then lets go baxk to the
+  library of check approach", then "Can we revert m63zzm for now and come back to it if we need to go down the library
+  route"). The job model config is one model for every job step, so the trial runs the whole job (questions, proposals,
+  step definitions, work) on `qwen3.6:35b-a3b` with `qwen3.8:27b` still the review model, on the TEST server only: its
+  config is `~/.phone-models-trial/job-model.json`, reached through `~/.phone-models-trial/test-server.sh` (test-server.ts
+  with `--real-home ~/.phone-models-trial`), given to the driver as `--test-server-cmd`. The real server's
+  `~/.phone-models/job-model.json` is unchanged. M63zzm (FR159) is DEFERRED; its partial build stays on branch
+  m63zzm-fixed-setup-checks. The trial is up to 3 runs of feature (a) with at most 2 loop fixes (driver `--round 3`). It
+  succeeds if a run gets past check-writing into the work stage more often than under qwen3-coder-next (3 of 15 runs did,
+  0 of the last 6); otherwise the check-library route is taken.
 - [FR138] **Test features and the end condition** (added 2026-11-06, owner chose "Two or three
   different features" and "Auto passes, then 1 phone run (Recommended)"). There are three test
   features, each with its language, fixed request and fixed answers written in one file the
