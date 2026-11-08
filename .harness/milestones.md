@@ -2985,7 +2985,7 @@ Per criterion:
 
 ## M63zzj — A "new" scenario that passes before the work on the last step-definition attempt is relabelled "keeps working" through the mislabel send-back instead of the job going stuck, and an approved "new" scenario that only expects the project's own typecheck, build or lint command to succeed is relabelled before any step code is written when that command already passes
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3013,7 +3013,22 @@ C16
 
 ### Evidence
 
+Tasks:
+- T0 — Archive M63zzh detail (milestones.md over 400 lines): Cheap (haiku), BOUNDED_LOW_RISK; attempt 1 PASS; 18bc0e5f; verifier: cmp exit 0, diff only M63zzh detail + Detail pointer, 3498 -> 3445 lines; .harness/evidence/M63zzj-T0-verifier.log
+- T1 — Last-attempt (attempt === MAX_STEP_DEFINITION_ATTEMPTS, not a rewrite) red-gate run whose failures are all new_passed takes sendBackMislabelled (lastRun reason "passed before the work on the last red-gate run"), within MAX_MISLABEL_SEND_BACKS: Mid (sonnet), ORDINARY_IMPLEMENTATION; attempt 3 PASS; 7ea6986f; worker red by disabling the rule; verifier: 6/0 new, 34/0 existing, tsc 0; mutant rule off -> AC1 test fails; .harness/evidence/M63zzj-T1-verifier.log
+- T2 — settleScenariosByCommand before the feature file / first step_definitions request (not a rewrite): new scenario with typecheck/lint When and success-only Thens, command run once via taskChecks run; pass -> keeps_working + checks_settled_by_command event with SETTLED_LABEL_WHY, none left new -> mislabel send-back within cap: Mid (sonnet), ORDINARY_IMPLEMENTATION; attempt 3 PASS; d064e2a6; no pre-implementation red captured; verifier: 8/0 new, 40/0 existing, tsc 0; mutant call off -> AC3 relabel and AC4 tests fail; .harness/evidence/M63zzj-T2-verifier.log
+
+Per criterion:
+- M63zzj-AC1: server/src/http/jobsLastAttemptMislabel.test.ts 'M63zzj-AC1 attempts 1-3 fail before the red gate ...' (killed by disabling the T1 rule); T1 7ea6986f; .harness/evidence/M63zzj-T1-verifier.log
+- M63zzj-AC2: server/src/http/jobsLastAttemptMislabel.test.ts 'M63zzj-AC2' tests: (i) cap used -> stuck; (ii) keeps_working_failed and (iii) non-crash given_when_error keep today's stuck outcome; (iv) earlier-attempt sign alone still needs two in a row; T1 7ea6986f; .harness/evidence/M63zzj-T1-verifier.log
+- M63zzj-AC3: server/src/http/jobsSettledByCommand.test.ts 'M63zzj-AC3' tests (relabel + event before feature_written and the first step_definitions request carries @keeps_working; failing typecheck keeps new; unrunnable command keeps new; scenario not of the form not run); server/src/jobs/settledCommandScenarios.test.ts; T2 d064e2a6; .harness/evidence/M63zzj-T2-verifier.log
+- M63zzj-AC4: server/src/http/jobsSettledByCommand.test.ts 'M63zzj-AC4 ...' (checks_sent_back new_passed, no feature_written, 0 step_definitions calls, next proposal carries the reason); T2 d064e2a6; .harness/evidence/M63zzj-T2-verifier.log
+- M63zzj-AC5: git diff 85acd476 -- 'server/**/*.test.ts' changes no tracked test file (only new files); typecheck 0; new 6/0 and 8/0; the six existing focused files 40/0 (T2 verifier)
+
 ### Validation
+
+- Milestone validation for the reviewer (run once): cd server && bun test src/http/jobsLastAttemptMislabel.test.ts src/http/jobsSettledByCommand.test.ts src/jobs/settledCommandScenarios.test.ts && bun test src/http/jobsMislabelSendBack.test.ts src/http/jobsSettledLabels.test.ts src/http/jobsUntestableSendBack.test.ts && bun test src/http/jobsImpossibleGiven.test.ts src/http/jobsStepFileChecks.test.ts && bun run typecheck; and git diff 85acd476 -- '*.test.ts' (no changed or removed expect line). Focused tests only (owner 2026-10-18); no full suite.
+- Task verifiers: T0 cmp 0; T1 6/0, 34/0, tsc 0; T2 8/0, 40/0, tsc 0.
 
 ### Review
 
@@ -3026,6 +3041,10 @@ C16
 - Planned 2026-11-08 from fix loop round 3 (FR137 step 4), run 2026-11-08T02-16-06-446Z-xf39d4, diagnosis fix_kind "code"; agreement FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 5 criteria; signals none; one outcome.
 - milestones.md is over 400 lines: archive older settled detail as T0 at the start of this milestone, as M63zzi T0 did.
 - Next after DONE: the same test feature e2e-front-end-screen runs again per routine (5); not by this milestone.
+- ProjectCommands has no build command, so FR156 part 2 settles typecheck and lint scenarios only; a "build" scenario counts as no command configured and keeps its label (T2 worker). Reviewer to judge against FR156 (2).
+- SETTLED_LABEL_WHY for an up-front relabel with new scenarios left is carried in the checks_settled_by_command event detail (the job goes on, so there is no owner send-back note); in the AC4 send-back the reason names the typecheck pass (T2 worker).
+- At the mislabel cap a last-attempt new_passed sign falls through to today's path (stuck with failing_check scenario_proposal via the untestable send-back path); the AC2 (i) test asserts stuck, send-back count and proposal count, not failing_check, and passes with the T1 rule disabled (it guards unchanged behaviour).
+- milestones.md is still ~3445 lines after T0 archived M63zzh; a larger archiving pass is due (not this milestone's scope).
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
