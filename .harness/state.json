@@ -53449,10 +53449,10 @@
         "FR163"
       ],
       "traces": "FR163, AC161, FR66, FR67, FR71, FR78, FR79, FR84, FR131, FR132, FR150, FR156, FR159, FR162",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "86fdc5d09360d9eac665ed54f029e06f5e9b0ac5 on m63zzq-fixed-check-menu",
       "as_built": null,
       "criteria": [
         {
@@ -53486,7 +53486,52 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "title": "Archive M63zzo detail (milestones.md over 400 lines)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "orchestrator",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "harness state bookkeeping; mechanical move: 3822 -> 3777 lines (-57 +12 stub), archive .harness/archive/M63zzo.md 56 lines + newline"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "orchestrator",
+              "result": "PASS",
+              "detail": "removed section written unchanged to archive; line counts reconcile"
+            }
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "T1",
+          "title": "checkMenu.ts catalogue (14 entries) + fixed step file server/check-menu/typescript/ken-menu.steps.ts + checkMenu.test.ts over the TypeScript kit",
+          "packet": ".harness/tasks/M63zzq-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new module and step file with kit-project tests"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "verifier re-ran bun test src/jobs/checkMenu.test.ts (11 pass, 0 fail, 248 expects) && bun run typecheck: exit 0; files within allowed; tests weakened NO; artifact .harness/evidence/M63zzq-T1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "criteria": [
+            "M63zzq-AC1"
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

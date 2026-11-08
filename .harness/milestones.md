@@ -3056,52 +3056,7 @@ FR161 (AC159). Fix loop round 4's fix (FR137 step 4), during the job-model trial
 
 Owns: FR161. Traces to: FR161, AC159, FR144, FR137, FR150.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzo.md — RECORDED; 3 of 9 files attributed, 1 edge; 2 claim mismatches (claimed C16 has no files in change set; server/scripts/ e2e runner observed but not claimed)
-
-### Acceptance Criteria
-
-- [x] **M63zzo-AC1**: With a stub server, a job waiting for answers with two questions, the first having its suggested option second and the second having no suggested option, gets exactly one POST /v1/jobs/<id>/answers with { answers: [{ question: 0, option: 1 }, { question: 1, option: 0 }] }; a second read of the same waiting round posts nothing more; the run goes on to the job's approval and sign-off and passes (AC159 (a), (b), FR161 (1)).
-- [x] **M63zzo-AC2**: In that run the runner log has a line per answered question naming the job, the question and the option picked, and report.md has a "Job questions" section listing them; a run with no job questions has "- none" there (AC159 (c), FR161 (2)).
-- [x] **M63zzo-AC3**: git diff of existing test files from Baseline shows no changed or removed expect line (library_step and task_question still fail with "... which the runner does not answer"); server typecheck (`cd server && bun run typecheck`) and the focused tests (the new test, e2e-runner.test.ts, e2e-runner-package-answers.test.ts, e2e-runner-package.test.ts, e2e-runner-failures.test.ts, in one foreground group) pass with counts recorded (AC159 (d), FR161 (3)).
-
-### Baseline
-
-6a057a03f8df292fec0271d32e869ba5472d641d on m63zzo-runner-answers-job-questions
-
-### Evidence
-
-- T0 (Cheap haiku, attempt 1, PASS; commit 3bc442b3): M63zzk detail archived to .harness/archive/M63zzk.md, cmp exit 0 against 6a057a03 lines 2940-3004; .harness/evidence/M63zzo-T0-verifier.log.
-- T1 (Mid sonnet, attempt 3, PASS, routed ORDINARY_IMPLEMENTATION; commit e66c8baa): tendJob answers waiting_for "answers" via answerJobQuestions in server/scripts/e2e-runner.ts; new server/scripts/e2e-runner-job-questions.test.ts. Verifier: focused 5 files 36 pass 0 fail, tsc exit 0; red on baseline runner (scratch copy) 0 pass 2 fail, stop reason "job j1 is waiting for answers, which the runner does not answer"; .harness/evidence/M63zzo-T1-verifier.log, worker log .harness/evidence/M63zzo-T1-worker.log.
-- M63zzo-AC1: e2e-runner-job-questions.test.ts case "M63zzo-AC1/AC2" asserts the one answers body [{question 0, option 1}, {question 1, option 0}], exactly one POST despite a stale repeat read, approve and sign-off seen, result.pass true.
-- M63zzo-AC2: same case asserts runner.log lines per question and report.md "## Job questions" lines; second case asserts "## Job questions" then "- none".
-- M63zzo-AC3: git diff 6a057a03 -- 'server/scripts/*.test.ts' empty (verifier); library_step/task_question "does not answer" expects unchanged and passing; typecheck exit 0; 36/0 over the five focused files.
-
-### Validation
-
-`cd server && bun test scripts/e2e-runner-job-questions.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-package-answers.test.ts scripts/e2e-runner-package.test.ts scripts/e2e-runner-failures.test.ts && bun run typecheck` -> exit 0, 36 pass 0 fail, tsc --noEmit exit 0 (verifier, .harness/evidence/M63zzo-T1-verifier.log). Note: server/scripts/e2e-runner-package.test.ts is untracked in the tree (pre-existing, not this milestone's) and is run from disk.
-
-### Review
-
-- Cycle 1: PASS — tier Mid (sonnet), reason MID_ROUTED_TASK_IN_DIFF (T1 sonnet), diff 6a057a03..3e250ba8; AC1-AC3 all PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; focused 5 files 36 pass 0 fail, typecheck clean; existing test files unchanged; no report written (PASS); log .harness/evidence/M63zzo-review.log
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-08 from fix loop round 4 (FR137 step 4, job-model trial), run 2026-11-08T07-38-26-452Z-z6mkfx, diagnosis fix_kind "code"; agreement FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 3 criteria; signals none; one outcome.
-- Not in this milestone (owner decision): a feature job skipping its own question step because the feature's question rounds already gathered the answers; it would change owner-visible behaviour and an existing test that expects a remade feature job to ask.
-- M63zzn (TODO) is not built first; it is a reporting fix and does not block the loop.
-- milestones.md is still about 3570 lines after archiving M63zzk; one settled milestone per phase is archived (precedent), the backlog remains.
-- server/scripts/e2e-runner-package.test.ts is untracked (named in AC3, pre-existing, owner's tree); committing it is not this milestone's call.
-- Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.
+Detail: `.harness/archive/M63zzo.md`
 
 ## M63zzp — A split task starts from the last commit so its first piece is not blamed for the failed try's leftovers, and allowing react-dom in a TypeScript project also sets the project's config for React so its type check can pass
 
@@ -3165,7 +3120,7 @@ The reviewer runs both groups once in the foreground (focused tests only, owner 
 
 ## M63zzq — A TypeScript job's checks are picked from the server's fixed menu of tested steps with the blanks checked by code, and the job reaches planning with no model-written step code, no step-file lint and no step-definition review
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3189,7 +3144,22 @@ C16
 
 ### Baseline
 
+86fdc5d09360d9eac665ed54f029e06f5e9b0ac5 on m63zzq-fixed-check-menu (tree had only others' uncommitted .harness/evidence/e2e/ changes and unrelated untracked reports; nothing committed as baseline)
+
 ### Evidence
+
+Tasks (phase 1, 2026-11-08):
+- T0 — archive M63zzo detail: orchestrator, Cheap, PASS (3822 -> 3777 lines, .harness/archive/M63zzo.md 56 lines).
+- T1 — catalogue + fixed step file + tests (M63zzq-AC1): Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS. Verifier: `cd server && bun test src/jobs/checkMenu.test.ts && bun run typecheck` exit 0, 11 pass 0 fail 248 expects (`.harness/evidence/M63zzq-T1-verifier.log`). Files: server/src/jobs/checkMenu.ts, server/src/jobs/checkMenu.test.ts, server/check-menu/typescript/ken-menu.steps.ts.
+
+Remaining (next phase continues here):
+- T1b (Cheap): in ken-menu.steps.ts the "the file {string} contains/does not contain {string}" Thens call readFileSync after existsSync; a directory path throws EISDIR (not an assertion). Make them fail by node:assert (path is not a file) and add a test case (verifier finding on T1).
+- T2 (Mid): menu proposal schema/check, blank checks, library-clash filter, not_checked -> check_menu_gaps (M63zzq-AC2).
+- T3 (Top, CROSS_CUTTING): checkMenu on JobsOptions -> JobService; menu proposal request; menu path in writeAndProveChecks (M63zzq-AC3).
+- T4 (Mid/Top): red-gate decisions by code, locked-check rung skipped, Python / checkMenu-off unchanged with check_menu_not_available (M63zzq-AC4).
+- AC5 evidence: expect-line diff from Baseline + focused test groups.
+- T1 worker note: a spawn error (missing program) fails both "the command succeeded" and "the command failed" by assertion ("failed" needs a real non-zero exit).
+- matcher note: server has no @cucumber/cucumber-expressions; tests use scenarios.ts patternRegex.
 
 ### Validation
 

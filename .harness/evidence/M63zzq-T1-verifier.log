@@ -1,0 +1,12 @@
+commit: 86fdc5d09360d9eac665ed54f029e06f5e9b0ac5
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/checkMenu.test.ts && bun run typecheck
+date: 2026-11-08T12:03:09Z
+----
+bun test v1.4.0 (1381054db)
+
+ 11 pass
+ 0 fail
+ 248 expect() calls
+Ran 11 tests across 1 file. [7.39s]
+$ tsc --noEmit
+EXIT STATUS: 0
