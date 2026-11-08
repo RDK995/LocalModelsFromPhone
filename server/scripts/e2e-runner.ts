@@ -224,7 +224,10 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
     }
     if (!res.ok) {
       const said = json?.error?.message ?? json?.message ?? text.slice(0, 200);
-      throw new RunFailed(`${method} ${path} was refused with ${res.status}: ${said}`);
+      // FR168: the server answers a name it already has with name_taken; the project is then left over from an earlier run.
+      const leftover = method === "POST" && path === "/v1/projects" && res.status === 409 && json?.error === "name_taken";
+      const note = leftover ? "; a project with this name was left over from an earlier run; the test server was not cleared" : "";
+      throw new RunFailed(`${method} ${path} was refused with ${res.status}: ${said}${note}`);
     }
     return json;
   }

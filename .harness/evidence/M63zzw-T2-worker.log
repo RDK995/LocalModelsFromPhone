@@ -1,0 +1,281 @@
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-runner.test.ts:
+FAIL e2e-shout (feature d694e1c1-144e-46e4-880b-52a91288d5dc): the feature became paused: The checks fix-up (feature checks for job 1) did not fit the expected form 3 times: the feature checks do not fit the scenario form: Scenario "Shout at Ann", Then step: menu jobs pick only listed steps, not a new step. Pick steps only from the check menu list in the request..
+
+152 |     let out = "";
+153 |     child.stdout.on("data", (d) => (out += d));
+154 |     child.stderr.on("data", (d) => (out += d));
+155 |     const code: number = await new Promise((resolve) => child.on("close", (c) => resolve(c ?? -1)));
+156 |     if (code !== 0) console.error(out);
+157 |     expect(code).toBe(0);
+                       ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner.test.ts:157:18)
+(fail) e2e runner (FR135) > M63zj-AC1/AC2/AC3: from the command line it takes a feature from a new project to done, using only the phone's routes [921.26ms]
+197 |     const fixture = JSON.parse(readFileSync(featureFile, "utf8")) as { name: string };
+198 |     const sha = execFileSync("git", ["rev-parse", "HEAD"], { cwd: join(import.meta.dir, "..", "..") }).toString().trim();
+199 |     const report = readFileSync(join(passRunDir, "report.md"), "utf8");
+200 |     expect(report).toContain(fixture.name);
+201 |     expect(report).toContain(sha);
+202 |     expect(report).toContain("PASS");
+                         ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "PASS"
+Received: "# End-to-end run: e2e-shout\n\n- Feature: e2e-shout (feature d694e1c1-144e-46e4-880b-52a91288d5dc)\n- Code commit: 86aa82ca473a851065499efbf09600dd99b723df\n- Result: FAIL\n- Where it stopped: in the questions stage, with the feature in state \"paused\"\n- The server's reason: the feature became paused: The checks fix-up (feature checks for job 1) did not fit the expected form 3 times: the feature checks do not fit the scenario form: Scenario \"Shout at Ann\", Then step: menu jobs pick only listed steps, not a new step. Pick steps only from the check menu list in the request..\n- The owner's real server: not checked\n- Summary: the feature became paused: The checks fix-up (feature checks for job 1) did not fit the expected form 3 times: the feature checks do not fit the scenario form: Scenario \"Shout at Ann\", Then step: menu jobs pick only listed steps, not a new step. Pick steps only from the check menu list in the request..\n\n## How long each stage took\n\n- project: 0.6 s\n- questions: 0.2 s\n- total: 0.9 s\n\n## Package requests\n\n- none\n\n## Job questions\n\n- none\n\n## Jobs\n\n- none\n"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner.test.ts:202:20)
+(fail) e2e runner (FR135) > M63zj-AC3: the run folder holds the report, the feature and job records, the request log and the project's git log [22.70ms]
+
+scripts/e2e-runner-failures.test.ts:
+256 |   it("M63zk-AC1: the current job becomes stuck: FAIL naming the job and the server's reason", async () => {
+257 |     mode = "bad-proposal";
+258 |     const { dir, run } = failedRun(NAME("jstuck"));
+259 |     const result = await run;
+260 |     const feature = await featureOf(NAME("jstuck"));
+261 |     const job = await ask("GET", `/v1/jobs/${feature.jobs[0].id}`);
+                                                           ^
+TypeError: undefined is not an object (evaluating 'feature.jobs[0]')
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-failures.test.ts:261:54)
+(fail) e2e runner failure stops (FR135) > M63zk-AC1: the current job becomes stuck: FAIL naming the job and the server's reason [296.52ms]
+killed 1 dangling process
+76 | let port = 0;
+77 | const url = () => `http://127.0.0.1:${port}`;
+78 | 
+79 | /** A request by the test itself to the test server (never in the runner's log). */
+80 | async function ask(method: "GET" | "POST", path: string): Promise<any> {
+81 |   const res = await fetch(`${url()}${path}`, { method, headers: { authorization: `Bearer ${tokenOf()}`, "content-type": "application/json" }, body: method === "POST" ? "{}" : undefined });
+                         ^
+TypeError: Unable to connect. Is the computer able to access the url?
+  path: "http://127.0.0.1:64718/v1/features",
+ errno: 0,
+  code: "ConnectionRefused"
+
+      at async ask (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-failures.test.ts:81:21)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-failures.test.ts:155:26)
+(fail) e2e runner failure stops (FR135) > M63zk-AC1: the current job becomes stopped: FAIL naming the job [120015.59ms]
+  ^ this test timed out after 120000ms.
+181 | }
+182 | 
+183 | /** M63zk-AC3, shared by every failing run: the log, the project and the run folder. */
+184 | function expectFailedRunFolder(dir: string, result: RunResult, reason: RegExp, projectMade: boolean): any[] {
+185 |   expect(result.pass).toBe(false);
+186 |   expect(result.reason).toMatch(reason);
+                              ^
+error: expect(received).toMatch(expected)
+
+Expected substring or pattern: /nothing in the feature's or current job's record changed for/
+Received: "the runner could not reach the server: Unable to connect. Is the computer able to access the url?"
+
+      at expectFailedRunFolder (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-failures.test.ts:186:25)
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-failures.test.ts:289:5)
+76 | let port = 0;
+77 | const url = () => `http://127.0.0.1:${port}`;
+78 | 
+79 | /** A request by the test itself to the test server (never in the runner's log). */
+80 | async function ask(method: "GET" | "POST", path: string): Promise<any> {
+81 |   const res = await fetch(`${url()}${path}`, { method, headers: { authorization: `Bearer ${tokenOf()}`, "content-type": "application/json" }, body: method === "POST" ? "{}" : undefined });
+                         ^
+TypeError: Unable to connect. Is the computer able to access the url?
+  path: "http://127.0.0.1:64718/v1/features",
+ errno: 0,
+  code: "ConnectionRefused"
+
+      at async ask (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-failures.test.ts:81:21)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-failures.test.ts:155:26)
+(fail) e2e runner failure stops (FR135) > M63zk-AC2: nothing in the feature's or job's record changes for the stall time: FAIL saying so [29.14ms]
+181 | }
+182 | 
+183 | /** M63zk-AC3, shared by every failing run: the log, the project and the run folder. */
+184 | function expectFailedRunFolder(dir: string, result: RunResult, reason: RegExp, projectMade: boolean): any[] {
+185 |   expect(result.pass).toBe(false);
+186 |   expect(result.reason).toMatch(reason);
+                              ^
+error: expect(received).toMatch(expected)
+
+Expected substring or pattern: /POST \/v1\/projects was refused with 401/
+Received: "the runner could not reach the server: Unable to connect. Is the computer able to access the url?"
+
+      at expectFailedRunFolder (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-failures.test.ts:186:25)
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-failures.test.ts:295:5)
+76 | let port = 0;
+77 | const url = () => `http://127.0.0.1:${port}`;
+78 | 
+79 | /** A request by the test itself to the test server (never in the runner's log). */
+80 | async function ask(method: "GET" | "POST", path: string): Promise<any> {
+81 |   const res = await fetch(`${url()}${path}`, { method, headers: { authorization: `Bearer ${tokenOf()}`, "content-type": "application/json" }, body: method === "POST" ? "{}" : undefined });
+                         ^
+TypeError: Unable to connect. Is the computer able to access the url?
+  path: "http://127.0.0.1:64718/v1/features",
+ errno: 0,
+  code: "ConnectionRefused"
+
+      at async ask (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-failures.test.ts:81:21)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-failures.test.ts:155:26)
+(fail) e2e runner failure stops (FR135) > M63zk-AC2: a route that refuses ends the run as FAIL [20.87ms]
+76 | let port = 0;
+77 | const url = () => `http://127.0.0.1:${port}`;
+78 | 
+79 | /** A request by the test itself to the test server (never in the runner's log). */
+80 | async function ask(method: "GET" | "POST", path: string): Promise<any> {
+81 |   const res = await fetch(`${url()}${path}`, { method, headers: { authorization: `Bearer ${tokenOf()}`, "content-type": "application/json" }, body: method === "POST" ? "{}" : undefined });
+                         ^
+TypeError: Unable to connect. Is the computer able to access the url?
+  path: "http://127.0.0.1:64718/v1/features",
+ errno: 0,
+  code: "ConnectionRefused"
+
+      at async ask (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-failures.test.ts:81:21)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-failures.test.ts:155:26)
+(fail) e2e runner plan guard (FR135) > M63zk-AC2: a plan with a job with no checks ends the run as FAIL and the plan is not approved [121.86ms]
+
+ 11 pass
+ 7 fail
+ 132 expect() calls
+Ran 18 tests across 3 files. [123.57s]
+$ tsc --noEmit
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-runner.test.ts:
+FAIL e2e-shout (feature ba0147b1-9aa2-438d-87cd-a4098b012f2d): the feature became paused: The checks fix-up (feature checks for job 1) did not fit the expected form 3 times: the feature checks do not fit the scenario form: Scenario "Shout at Ann", Then step: menu jobs pick only listed steps, not a new step. Pick steps only from the check menu list in the request..
+
+152 |     let out = "";
+153 |     child.stdout.on("data", (d) => (out += d));
+154 |     child.stderr.on("data", (d) => (out += d));
+155 |     const code: number = await new Promise((resolve) => child.on("close", (c) => resolve(c ?? -1)));
+156 |     if (code !== 0) console.error(out);
+157 |     expect(code).toBe(0);
+                       ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner.test.ts:157:18)
+(fail) e2e runner (FR135) > M63zj-AC1/AC2/AC3: from the command line it takes a feature from a new project to done, using only the phone's routes [343.50ms]
+197 |     const fixture = JSON.parse(readFileSync(featureFile, "utf8")) as { name: string };
+198 |     const sha = execFileSync("git", ["rev-parse", "HEAD"], { cwd: join(import.meta.dir, "..", "..") }).toString().trim();
+199 |     const report = readFileSync(join(passRunDir, "report.md"), "utf8");
+200 |     expect(report).toContain(fixture.name);
+201 |     expect(report).toContain(sha);
+202 |     expect(report).toContain("PASS");
+                         ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "PASS"
+Received: "# End-to-end run: e2e-shout\n\n- Feature: e2e-shout (feature ba0147b1-9aa2-438d-87cd-a4098b012f2d)\n- Code commit: 86aa82ca473a851065499efbf09600dd99b723df\n- Result: FAIL\n- Where it stopped: in the questions stage, with the feature in state \"paused\"\n- The server's reason: the feature became paused: The checks fix-up (feature checks for job 1) did not fit the expected form 3 times: the feature checks do not fit the scenario form: Scenario \"Shout at Ann\", Then step: menu jobs pick only listed steps, not a new step. Pick steps only from the check menu list in the request..\n- The owner's real server: not checked\n- Summary: the feature became paused: The checks fix-up (feature checks for job 1) did not fit the expected form 3 times: the feature checks do not fit the scenario form: Scenario \"Shout at Ann\", Then step: menu jobs pick only listed steps, not a new step. Pick steps only from the check menu list in the request..\n\n## How long each stage took\n\n- project: 0.1 s\n- questions: 0.2 s\n- total: 0.3 s\n\n## Package requests\n\n- none\n\n## Job questions\n\n- none\n\n## Jobs\n\n- none\n"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner.test.ts:202:20)
+(fail) e2e runner (FR135) > M63zj-AC3: the run folder holds the report, the feature and job records, the request log and the project's git log [17.48ms]
+
+scripts/e2e-runner-failures.test.ts:
+256 |   it("M63zk-AC1: the current job becomes stuck: FAIL naming the job and the server's reason", async () => {
+257 |     mode = "bad-proposal";
+258 |     const { dir, run } = failedRun(NAME("jstuck"));
+259 |     const result = await run;
+260 |     const feature = await featureOf(NAME("jstuck"));
+261 |     const job = await ask("GET", `/v1/jobs/${feature.jobs[0].id}`);
+                                                           ^
+TypeError: undefined is not an object (evaluating 'feature.jobs[0]')
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-failures.test.ts:261:54)
+(fail) e2e runner failure stops (FR135) > M63zk-AC1: the current job becomes stuck: FAIL naming the job and the server's reason [310.90ms]
+killed 1 dangling process
+76 | let port = 0;
+77 | const url = () => `http://127.0.0.1:${port}`;
+78 | 
+79 | /** A request by the test itself to the test server (never in the runner's log). */
+80 | async function ask(method: "GET" | "POST", path: string): Promise<any> {
+81 |   const res = await fetch(`${url()}${path}`, { method, headers: { authorization: `Bearer ${tokenOf()}`, "content-type": "application/json" }, body: method === "POST" ? "{}" : undefined });
+                         ^
+TypeError: The socket connection was closed unexpectedly. For more information, pass `verbose: true` in the second argument to fetch()
+  path: "http://127.0.0.1:64791/v1/features",
+ errno: 0,
+  code: "ECONNRESET"
+
+      at async ask (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-failures.test.ts:81:21)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-failures.test.ts:155:26)
+(fail) e2e runner failure stops (FR135) > M63zk-AC1: the current job becomes stopped: FAIL naming the job [120017.24ms]
+  ^ this test timed out after 120000ms.
+181 | }
+182 | 
+183 | /** M63zk-AC3, shared by every failing run: the log, the project and the run folder. */
+184 | function expectFailedRunFolder(dir: string, result: RunResult, reason: RegExp, projectMade: boolean): any[] {
+185 |   expect(result.pass).toBe(false);
+186 |   expect(result.reason).toMatch(reason);
+                              ^
+error: expect(received).toMatch(expected)
+
+Expected substring or pattern: /nothing in the feature's or current job's record changed for/
+Received: "the runner could not reach the server: Unable to connect. Is the computer able to access the url?"
+
+      at expectFailedRunFolder (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-failures.test.ts:186:25)
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-failures.test.ts:289:5)
+76 | let port = 0;
+77 | const url = () => `http://127.0.0.1:${port}`;
+78 | 
+79 | /** A request by the test itself to the test server (never in the runner's log). */
+80 | async function ask(method: "GET" | "POST", path: string): Promise<any> {
+81 |   const res = await fetch(`${url()}${path}`, { method, headers: { authorization: `Bearer ${tokenOf()}`, "content-type": "application/json" }, body: method === "POST" ? "{}" : undefined });
+                         ^
+TypeError: Unable to connect. Is the computer able to access the url?
+  path: "http://127.0.0.1:64791/v1/features",
+ errno: 0,
+  code: "ConnectionRefused"
+
+      at async ask (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-failures.test.ts:81:21)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-failures.test.ts:155:26)
+(fail) e2e runner failure stops (FR135) > M63zk-AC2: nothing in the feature's or job's record changes for the stall time: FAIL saying so [29.69ms]
+181 | }
+182 | 
+183 | /** M63zk-AC3, shared by every failing run: the log, the project and the run folder. */
+184 | function expectFailedRunFolder(dir: string, result: RunResult, reason: RegExp, projectMade: boolean): any[] {
+185 |   expect(result.pass).toBe(false);
+186 |   expect(result.reason).toMatch(reason);
+                              ^
+error: expect(received).toMatch(expected)
+
+Expected substring or pattern: /POST \/v1\/projects was refused with 401/
+Received: "the runner could not reach the server: Unable to connect. Is the computer able to access the url?"
+
+      at expectFailedRunFolder (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-failures.test.ts:186:25)
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-failures.test.ts:295:5)
+76 | let port = 0;
+77 | const url = () => `http://127.0.0.1:${port}`;
+78 | 
+79 | /** A request by the test itself to the test server (never in the runner's log). */
+80 | async function ask(method: "GET" | "POST", path: string): Promise<any> {
+81 |   const res = await fetch(`${url()}${path}`, { method, headers: { authorization: `Bearer ${tokenOf()}`, "content-type": "application/json" }, body: method === "POST" ? "{}" : undefined });
+                         ^
+TypeError: Unable to connect. Is the computer able to access the url?
+  path: "http://127.0.0.1:64791/v1/features",
+ errno: 0,
+  code: "ConnectionRefused"
+
+      at async ask (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-failures.test.ts:81:21)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-failures.test.ts:155:26)
+(fail) e2e runner failure stops (FR135) > M63zk-AC2: a route that refuses ends the run as FAIL [19.43ms]
+76 | let port = 0;
+77 | const url = () => `http://127.0.0.1:${port}`;
+78 | 
+79 | /** A request by the test itself to the test server (never in the runner's log). */
+80 | async function ask(method: "GET" | "POST", path: string): Promise<any> {
+81 |   const res = await fetch(`${url()}${path}`, { method, headers: { authorization: `Bearer ${tokenOf()}`, "content-type": "application/json" }, body: method === "POST" ? "{}" : undefined });
+                         ^
+TypeError: Unable to connect. Is the computer able to access the url?
+  path: "http://127.0.0.1:64791/v1/features",
+ errno: 0,
+  code: "ConnectionRefused"
+
+      at async ask (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-failures.test.ts:81:21)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-failures.test.ts:155:26)
+(fail) e2e runner plan guard (FR135) > M63zk-AC2: a plan with a job with no checks ends the run as FAIL and the plan is not approved [111.15ms]
+
+ 9 pass
+ 7 fail
+ 123 expect() calls
+Ran 16 tests across 2 files. [122.78s]
