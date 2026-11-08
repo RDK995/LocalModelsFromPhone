@@ -54269,35 +54269,46 @@
         "FR167"
       ],
       "traces": "FR167, AC166, FR163, FR164, FR66, FR150",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "cc7860c1f2cd3c5ddb0eb1ef8407acd3169d1fc0 on m63zzv-python-check-menu",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzv.md",
+        "result": "RECORDED; 11 of 17 files attributed; C16, NEW-check-menu, C9 observed; 3 edges; 3 claim mismatches: NEW-check-menu observed but not claimed; C9 test file (uncommitted, header M63zx) observed but not claimed; C16 responsibility text does not name the check menu"
+      },
       "criteria": [
         {
           "id": "M63zzv-AC1",
           "text": "Over a project made from the Python kit (createProject, `uv sync`), each Python menu Then fails by assertion at the Then before what it checks is there and passes after, run through runRedGate; each When records rather than raises; features/steps/ken_menu_steps.py passes the kit's `uv run pyright` and `uv run ruff check`; each catalogue entry is defined once under its own keyword and every definition is in the catalogue; no example matches another entry (AC166 (a), FR167 (1), (2), (5)).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            ".harness/evidence/M63zzv-review.log"
+          ]
         },
         {
           "id": "M63zzv-AC2",
           "text": "The Python menu proposal check accepts valid keyed picks and refuses a new_step, an off-menu phrase, a phrase under the wrong keyword, a bad package name, a command that is not the project's unit, typecheck or lint command, `uv run behave`, and a value holding a double quote, each with a reason naming scenario, step and blank (AC166 (b), FR167 (3)).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            ".harness/evidence/M63zzv-review.log"
+          ]
         },
         {
           "id": "M63zzv-AC3",
           "text": "Through the job API with a scripted model and `checkMenu` on, a Python job's checks are picked from the Python menu, ken_menu_steps.py is written, no step_definitions or step_definition_review call is made, the red gate passes and the job goes on to planning; through the feature API a Python feature's plan checks allow only Python menu picks; no Python job records check_menu_not_available (AC166 (c), FR167 (4)).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            ".harness/evidence/M63zzv-review.log"
+          ]
         },
         {
           "id": "M63zzv-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck and the focused tests (the Python menu tests, redGatePython.test.ts, the Python jobs API tests, in foreground groups of about 8 files) pass with counts recorded (AC166 (d), FR167 (6)).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            ".harness/evidence/M63zzv-review.log"
+          ]
         }
       ],
       "tasks": [
@@ -54397,28 +54408,49 @@
           "evidence": ".harness/evidence/M63zzv-T4-verifier.log"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "diff_range": "cc7860c1..da261772",
+          "result": "PASS",
+          "criteria": {
+            "M63zzv-AC1": "PASS",
+            "M63zzv-AC2": "PASS",
+            "M63zzv-AC3": "PASS",
+            "M63zzv-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "artifact": null
+        }
+      ],
       "findings": [],
       "validation": [
         {
           "command": "cd server && bun test src/jobs/checkMenu.test.ts src/jobs/checkMenuPython.test.ts src/jobs/checkMenuPythonProposal.test.ts src/jobs/redGatePython.test.ts src/jobs/featurePlanMenu.test.ts",
           "run_by": "reviewer",
-          "result": null
+          "result": "83 pass, 0 fail (5 files)"
         },
         {
           "command": "cd server && bun test src/http/jobsPythonCheckMenu.test.ts src/http/featuresPythonCheckMenu.test.ts src/http/jobsCheckMenuGate.test.ts",
           "run_by": "reviewer",
-          "result": null
+          "result": "13 pass, 0 fail (3 files)"
         },
         {
           "command": "cd server && bun run typecheck",
           "run_by": "reviewer",
-          "result": null
+          "result": "tsc --noEmit clean"
         },
         {
           "command": "git diff cc7860c1 HEAD -- 'server/**/*.test.ts' | grep -E '^-[^-].*expect' (only the standing-rule lines listed in Follow-ups may appear)",
           "run_by": "reviewer",
-          "result": null
+          "result": "only the 7 standing-rule expect lines listed in follow_ups"
         }
       ],
       "follow_ups": [
@@ -54434,7 +54466,8 @@
         "Remaining for this implementation phase: T4 (.harness/tasks/M63zzv-T4.md, Cheap) - pass keyedLibrary to the 4 checkMenuProposal menu call sites and a Python-aware command fallback in jobs.ts; then record AC4 validation command and set REVIEW",
         "M63zzm (DEFERRED, superseded by FR163-FR167) left unarchived: T0 could not see a recorded human decision closing it",
         "T4 verifier: the language-aware command fallback in jobs.ts (3939, 4045) is checked by typecheck only, not at runtime; worker's RED run (new test failed before the fix) not re-run by the verifier.",
-        "milestones.md still ~3690 lines, far past the ~400-line archiving threshold; only M63zzr/M63zzs archived this milestone (T0). A dedicated archive pass of settled milestones is due."
+        "milestones.md still ~3690 lines, far past the ~400-line archiving threshold; only M63zzr/M63zzs archived this milestone (T0). A dedicated archive pass of settled milestones is due.",
+        "Review cycle 1 (sonnet): reviewer noted, not a finding, that the PYTHON_COMMANDS fallback in jobs.ts (used only when a project has no commands of its own) was not confirmed as test-covered."
       ]
     },
     "M63zzt": {

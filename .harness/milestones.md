@@ -3169,7 +3169,7 @@ ebb18d3b5d8eaa1d512eec4afb33e626aea5d615 on m63zzu-browser-checks
 
 ## M63zzv — Python projects get their own fixed check menu for behave with the same rules, so a Python job's checks are picked and filled in too and no Python check code is written by the model
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3183,12 +3183,14 @@ C16
 
 ### As-Built
 
+- .harness/as-built/M63zzv.md — RECORDED; 11 of 17 files attributed; C16, NEW-check-menu, C9 observed; 3 edges; 3 claim mismatches (NEW-check-menu observed but not claimed; C9 test file uncommitted, header M63zx, observed but not claimed; C16 responsibility text does not name the check menu).
+
 ### Acceptance Criteria
 
-- [ ] **M63zzv-AC1**: Over a project made from the Python kit (createProject, `uv sync`), each Python menu Then fails by assertion at the Then before what it checks is there and passes after, run through runRedGate; each When records rather than raises; features/steps/ken_menu_steps.py passes the kit's `uv run pyright` and `uv run ruff check`; each catalogue entry is defined once under its own keyword and every definition is in the catalogue; no example matches another entry (AC166 (a), FR167 (1), (2), (5)).
-- [ ] **M63zzv-AC2**: The Python menu proposal check accepts valid keyed picks and refuses a new_step, an off-menu phrase, a phrase under the wrong keyword, a bad package name, a command that is not the project's unit, typecheck or lint command, `uv run behave`, and a value holding a double quote, each with a reason naming scenario, step and blank (AC166 (b), FR167 (3)).
-- [ ] **M63zzv-AC3**: Through the job API with a scripted model and `checkMenu` on, a Python job's checks are picked from the Python menu, ken_menu_steps.py is written, no step_definitions or step_definition_review call is made, the red gate passes and the job goes on to planning; through the feature API a Python feature's plan checks allow only Python menu picks; no Python job records check_menu_not_available (AC166 (c), FR167 (4)).
-- [ ] **M63zzv-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck and the focused tests (the Python menu tests, redGatePython.test.ts, the Python jobs API tests, in foreground groups of about 8 files) pass with counts recorded (AC166 (d), FR167 (6)).
+- [x] **M63zzv-AC1**: Over a project made from the Python kit (createProject, `uv sync`), each Python menu Then fails by assertion at the Then before what it checks is there and passes after, run through runRedGate; each When records rather than raises; features/steps/ken_menu_steps.py passes the kit's `uv run pyright` and `uv run ruff check`; each catalogue entry is defined once under its own keyword and every definition is in the catalogue; no example matches another entry (AC166 (a), FR167 (1), (2), (5)).
+- [x] **M63zzv-AC2**: The Python menu proposal check accepts valid keyed picks and refuses a new_step, an off-menu phrase, a phrase under the wrong keyword, a bad package name, a command that is not the project's unit, typecheck or lint command, `uv run behave`, and a value holding a double quote, each with a reason naming scenario, step and blank (AC166 (b), FR167 (3)).
+- [x] **M63zzv-AC3**: Through the job API with a scripted model and `checkMenu` on, a Python job's checks are picked from the Python menu, ken_menu_steps.py is written, no step_definitions or step_definition_review call is made, the red gate passes and the job goes on to planning; through the feature API a Python feature's plan checks allow only Python menu picks; no Python job records check_menu_not_available (AC166 (c), FR167 (4)).
+- [x] **M63zzv-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck and the focused tests (the Python menu tests, redGatePython.test.ts, the Python jobs API tests, in foreground groups of about 8 files) pass with counts recorded (AC166 (d), FR167 (6)).
 
 ### Baseline
 
@@ -3212,6 +3214,8 @@ For the reviewer to run once (foreground, groups under 8 files):
 - AC4 expect check: `git diff cc7860c1 HEAD -- 'server/**/*.test.ts' | grep -E '^-[^-].*expect' (only the standing-rule lines listed in Follow-ups may appear)`
 
 ### Review
+
+- Cycle 1: PASS — reviewer tier Mid (sonnet, ORDINARY_IMPLEMENTATION), diff cc7860c1..da261772; AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; log .harness/evidence/M63zzv-review.log (jobs group 83 pass 0 fail; http group 13 pass 0 fail; typecheck clean; expect-line check shows only the standing-rule lines).
 
 ### Review Cycles
 
@@ -3241,6 +3245,7 @@ For the reviewer to run once (foreground, groups under 8 files):
 - T4 verifier: the language-aware command fallback in jobs.ts (3939, 4045) is checked by typecheck only, not at runtime; the worker's RED run was not re-run by the verifier.
 - milestones.md still ~3690 lines, far past the ~400-line archiving threshold; a dedicated archive pass of settled milestones is due.
 - M63zzm (DEFERRED) left unarchived: no recorded human decision closing it was found by T0.
+- Review cycle 1 (sonnet): reviewer noted, not a finding, that the PYTHON_COMMANDS fallback in jobs.ts (used only when a project has no commands of its own) was not confirmed as test-covered.
 
 ## M63zzt — The fix loop restarts on the fixed menu with the trial job model: 5 fresh tries of the front-end screen test feature, started with no one at the keyboard
 
