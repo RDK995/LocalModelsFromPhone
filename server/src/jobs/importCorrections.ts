@@ -111,7 +111,8 @@ export function correctStepFileImports<T extends { path: string; content: string
 export type WorldValueCorrection = { file: string; kind: "world_value_to_cwd"; detail: string };
 
 const PARAM_PATH = /this\s*\.\s*parameters\s*(?:\?\.|\.)\s*paths\s*(?:\?\.\s*)?\[\s*0\s*\]/g;
-const PROJECT_ROOT = /this\s*\.\s*projectRoot(?![\w$])/g;
+const WORLD_READ = /(?<![\w$.])this\s*\.\s*([A-Za-z_$][\w$]*)/g;
+const FOLDER_NAME = /(?:Dir|Root|Path|Cwd|Folder|Directory)$/i;
 const ASSIGN_AFTER = /^\s*(?:=(?![=>])|(?:\+|-|\*|\/|\||&|\?\?|\|\||&&)=)/;
 
 /** The `this.<name>` properties some code among the files assigns, plus class fields given an initial value (step, hook, world constructor or class body alike). */
@@ -130,9 +131,10 @@ export function worldValuesSet(texts: ReadonlyArray<string>): Set<string> {
 }
 
 /**
- * Correction: `this.projectRoot` and `this.parameters?.paths?.[0]` read in a TypeScript step file that nothing among the project's
- * step files (`existing`) or these files sets become `process.cwd()`. One record per corrected file and expression. A file with
- * nothing to correct is returned as the same object; Python files are left alone.
+ * Correction: `this.<name>` read in a TypeScript step file, where `<name>` looks like a folder (ends in Dir, Root, Path, Cwd, Folder
+ * or Directory, any case) and nothing among the project's step files (`existing`) or these files sets it, becomes `process.cwd()`;
+ * so do `this.parameters?.paths?.[0]` reads that nothing sets. Method calls are left alone. One record per corrected file and name
+ * (or expression). A file with nothing to correct is returned as the same object; Python files are left alone.
  */
 export function correctStepFileWorldValues<T extends { path: string; content: string }>(
   files: ReadonlyArray<T>,
@@ -143,22 +145,38 @@ export function correctStepFileWorldValues<T extends { path: string; content: st
   const out = files.map((file) => {
     if (!file.path.endsWith(".ts")) return file;
     let content = file.content;
-    const swap = (re: RegExp, label: string, unset: boolean) => {
-      if (!unset) return;
-      const code = maskCode(content);
-      const hits = [...code.matchAll(re)];
-      if (!hits.length) return;
+    const rewrite = (spans: ReadonlyArray<{ index: number; length: number }>) => {
       let next = "";
       let at = 0;
-      for (const m of hits) {
-        next += content.slice(at, m.index) + "process.cwd()";
-        at = m.index! + m[0].length;
+      for (const s of spans) {
+        next += content.slice(at, s.index) + "process.cwd()";
+        at = s.index + s.length;
       }
       content = next + content.slice(at);
-      corrections.push({ file: file.path, kind: "world_value_to_cwd", detail: `${label} is never set, so it is now process.cwd()` });
     };
-    swap(PROJECT_ROOT, "this.projectRoot", !set.has("projectRoot"));
-    swap(PARAM_PATH, "this.parameters?.paths?.[0]", !set.has("parameters") && !set.has("parameters.paths") && !set.has("paths"));
+    // Folder-like `this.<name>` reads nothing sets, one record per name in order of first read.
+    const code = maskCode(content);
+    const spans: { index: number; length: number }[] = [];
+    const names: string[] = [];
+    for (const m of code.matchAll(WORLD_READ)) {
+      const name = m[1];
+      if (!FOLDER_NAME.test(name) || set.has(name)) continue;
+      if (/^\s*\(/.test(code.slice(m.index! + m[0].length))) continue; // a method call, not a value
+      spans.push({ index: m.index!, length: m[0].length });
+      if (!names.includes(name)) names.push(name);
+    }
+    if (spans.length) {
+      rewrite(spans);
+      for (const name of names) corrections.push({ file: file.path, kind: "world_value_to_cwd", detail: `this.${name} is never set, so it is now process.cwd()` });
+    }
+    // `this.parameters?.paths?.[0]`, unset.
+    if (!set.has("parameters") && !set.has("parameters.paths") && !set.has("paths")) {
+      const paramSpans = [...maskCode(content).matchAll(PARAM_PATH)].map((m) => ({ index: m.index!, length: m[0].length }));
+      if (paramSpans.length) {
+        rewrite(paramSpans);
+        corrections.push({ file: file.path, kind: "world_value_to_cwd", detail: "this.parameters?.paths?.[0] is never set, so it is now process.cwd()" });
+      }
+    }
     return content === file.content ? file : { ...file, content };
   });
   return { files: out, corrections };
