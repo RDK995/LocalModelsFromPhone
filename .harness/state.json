@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzl",
+  "current_milestone": "M63zzm",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -159,7 +159,9 @@
     "FR155": "M63zzi",
     "FR156": "M63zzj",
     "FR157": "M63zzk",
-    "FR158": "M63zzl"
+    "FR158": "M63zzl",
+    "FR159": "M63zzm",
+    "FR160": "M63zzn"
   },
   "milestones": {
     "M1": {
@@ -53023,6 +53025,102 @@
         "Reviewer cycle 1 OPTIONAL: a world getter `get featuresDir()` read as this.featuresDir is rewritten to process.cwd() (probe confirmed; same as T1 follow-up); skip the member set trap (6) uses.",
         "Reviewer cycle 1 OPTIONAL: importCorrectionsRegexEscapes.test.ts 'leaves other escapes, doubled escapes and substitutions alone' compares strings, not same object; add expect(r.files[0]).toBe(files[0]).",
         "Reviewer note (requirement, not a finding): the triggering run used path.join(this.featuresDir, '..', 'package.json'); with featuresDir -> process.cwd() that points one folder above the project. FR158 (2) choice for the owner of FR158 to judge."
+      ]
+    },
+    "M63zzm": {
+      "id": "M63zzm",
+      "title": "A job that only adds packages or setup files gets fixed checks and step definitions written by the server against the real project folder, so the model only does the work and the checks cannot pass before it",
+      "outcome": "FR159 (AC157). Owner direction 2026-11-08 in chat, not a fix loop round. Agreement: owner, 2026-11-08 in chat: asked \"Overnight the loop made 5 code fixes, but the test still never got past its first job (\"add the React packages\"). Each run found a new small way to get stuck while setting up the checks for that job. I think more of the same won't get there. What next?\", answered \"Fixed checks for setup (Recommended)\" (option text: \"Jobs that only set things up (add packages, create the project) get the same built-in checks every time instead of model-invented ones. I plan it, it gets built and reviewed (about an hour), then the loop runs again with 5 tries.\"). FR150 standing rule: deterministic, mechanical fixes over prompt wording. Evidence: `.harness/evidence/e2e/run-table.md` (16 runs, 0 passes, all stuck on job 1 \"Add React dependencies\" while its checks were set up); last diagnosis `.harness/evidence/e2e/2026-11-08T05-45-48-220Z-rnnozp/diagnosis.md` (feature checks ran bun add in a scratch temp folder, passed before the work, were settled keeps_working and locked in by putInFeatureChecks / applySettledLabels; name-only matching dropped the model's scenario). FR146-FR158 (M63zz..M63zzl) patched single cases; this replaces the model-invented checks for setup jobs. App code, server jobs module C16. Recognition rule (FR159 (1)): a job item of the feature plan may carry setup_packages (npm names, packageInstall.ts npm pattern, at most 12, no repeats) and setup_files (project-relative, no leading /, no .., no backslash, not under features/, at most 6, no repeats); a setup job is one with at least one non-empty list; a bad list refuses the plan (FR103 3 tries); absent/empty lists leave the validated job object as today; one added sentence in FEATURE_PLAN_INSTRUCTION (must still not contain \"feature checks\", featurePlan.test.ts). Checks (FR159 (2)): new server/src/jobs/setupChecks.ts builds up to 4 scenarios from the lists and the job's working copy, each only with something missing: (a) packages listed in package.json (new), (b) packages installed, node_modules/<name>/package.json (new), (c) setup files exist (new), (d) project typecheck still passes (keeps_working, only when it exits 0 now); fixed step file features/steps/ken-setup.steps.ts (constant content; paths from process.cwd(); no temp folder, no install, no network; command step without a shell; 120 s step limit); reused when already present with identical content; no proposal (with reason) when nothing is missing, no package.json, or the step file differs. Job flow (FR159 (3)): featureJobs.startFeatureJob carries the lists onto the job; jobs.ts proposeScenarios (after the FR132 carried_checks branch ~line 3665) takes the server proposal as approved_scenarios and queues the job like carried checks, event setup_checks_used, drops job.feature_checks, replaces the plan's checks for that job via onFeatureChecksRewritten / replaceFeatureChecksOfJob; writeAndProveChecks (~line 1684) writes the fixed file instead of the step_definitions call, runs step-file checks and runRedGate, freezes/commits and goes to planning on a pass; any failure is stuck at once (no retry, no mislabel/untestable send-back, no settled label). Feature-check interaction: a setup job holds no model feature checks once server checks are used, so putInFeatureChecks (featureJobChecks.ts) and applySettledLabels (jobs.ts ~line 235) never run for it, and every new setup check comes from something missing in the real folder, so it cannot be locked into checks that pass before the work. Unchanged (FR159 (4)): non-setup jobs on every path; a setup job with no proposal takes today's path (event setup_checks_not_used); Python (lists kept, today's path; follow-up); FR112 checks call; work stage, FR70 package requests, file guard, locked-check rewrite, runner. Signals: none (one subsystem C16; expected production files featurePlan.ts, featureStore.ts, packageInstall.ts (export the npm pattern), setupChecks.ts (new), featureJobs.ts, jobs.ts, maybe jobStore.ts for the Job type: about 6-7; about 5 worker tasks incl. T0 archive; one outcome; no concurrency or lifecycle change; no live proof inside). Recon (planning): featurePlan.test.ts asserts only schema.properties.too_big defined, schema.properties.checks undefined and the instruction containing \"more than 6\" / \"too big\" and not \"feature checks\"; plan jobs compare without setup keys when absent; non-setup job API tests do not set the lists; so no existing expect line should change; if building finds one, that is a stop for the owner. No existing expect line may change. Built red, green, refactor. Focused tests and server typecheck only (`cd server && bun run typecheck`; owner 2026-10-18); no full suite. The owner's real server (127.0.0.1:7789) is not touched, and the fix-loop driver is not started. No live run in this milestone: the loop's next run of e2e-front-end-screen (driver restarted afterwards with --round 0 --feature e2e-front-end-screen, 5 tries) is the proof.",
+      "architecture": "C16",
+      "requirements": [
+        "FR159"
+      ],
+      "traces": "FR159, AC157, FR125, FR157, FR156, FR132, FR131, FR112, FR103, FR79, FR70, FR150",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzm-AC1",
+          "text": "The feature plan check accepts a job with valid setup_packages and setup_files and keeps them on the job; it refuses a bad npm name, a path with .., a leading /, a backslash, a path under features/, a repeat and an over-long list, each with a reason naming the job number and entry; a plan without the lists validates to the same object as today; FEATURE_PLAN_INSTRUCTION names the two lists and still does not contain \"feature checks\" (AC157 (a), FR159 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzm-AC2",
+          "text": "Over fixture project folders, the setup builder makes only the scenarios with something missing (packages not listed, not installed, files not present), adds the keeps_working typecheck scenario only when the typecheck command passes, gives no proposal with a reason when nothing is missing, there is no package.json, or features/steps/ken-setup.steps.ts exists with other content, reuses it when identical, and its proposal passes checkProposal; the fixed step file, run by runRedGate in a fixture TypeScript project, fails each new check at a Then before the packages and files are there and passes every check after they are added, with no temp folder used (AC157 (b), FR159 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzm-AC3",
+          "text": "Through the job API with a scripted model, a feature whose plan marks job 1 as a setup job (setup_packages) gets the server's checks: no proposal, scenario_review, step_definitions or step_definition_review model call for that job; a setup_checks_used event; no job.feature_checks left; the feature's saved checks for job 1 replaced by the server's; ken-setup.steps.ts written in the job's working copy; the red gate passed; checks frozen and committed; the job on to planning (AC157 (c), FR159 (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzm-AC4",
+          "text": "Through the job API: a non-setup feature job behaves as today (proposal path, putInFeatureChecks); a setup job with nothing missing takes today's path with a setup_checks_not_used event; a setup job whose server checks fail the red gate (a new check already passing in the fixture is forced) goes stuck at once naming the server's setup checks, with no further model call, no mislabel or untestable send-back and no settled keeps_working label (AC157 (d), FR159 (3), (4)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzm-AC5",
+          "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (featurePlan.test.ts, featureJobChecks.test.ts, redGate.test.ts, the new setup tests, and the jobs API tests touching feature jobs and the red gate such as jobsRedGate.test.ts, in foreground groups of about 8 files) pass with counts recorded (AC157 (e), FR159 (4)).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planned 2026-11-08 from owner direction in chat (\"Fixed checks for setup (Recommended)\"), not a fix loop round. 5 criteria; signals none; one outcome.",
+        "milestones.md is over 400 lines (about 3530): archive older settled detail as T0 at the start of this milestone, as M63zzl T0 did.",
+        "Python setup checks (pyproject.toml, uv) are not in this milestone: the lists are kept and a Python job takes today's path.",
+        "The re-plan call (FR106) does not take the setup lists; a re-planned setup job takes today's path.",
+        "If the model leaves the lists out for a job that only adds packages, the job takes today's path; a code backstop is a candidate follow-up only if the next loop runs show it.",
+        "Next after DONE: M63zzn, then the driver restarts with --round 0 --feature e2e-front-end-screen, 5 tries; not by this milestone."
+      ]
+    },
+    "M63zzn": {
+      "id": "M63zzn",
+      "title": "The fix-loop run table's \"Stage reached\" comes from where each run actually stopped, so a run stuck on a job shows jobs, not plan",
+      "outcome": "FR160 (AC158). Owner direction 2026-11-08 in chat (same request as FR159; agreement: owner, 2026-11-08 in chat: asked \"Overnight the loop made 5 code fixes, but the test still never got past its first job (\"add the React packages\"). Each run found a new small way to get stuck while setting up the checks for that job. I think more of the same won't get there. What next?\", answered \"Fixed checks for setup (Recommended)\" (option text: \"Jobs that only set things up (add packages, create the project) get the same built-in checks every time instead of model-invented ones. I plan it, it gets built and reviewed (about an hour), then the loop runs again with 5 tries.\")). Small reporting fix to the FR153 run table: lastStage in server/scripts/e2e-run-table.ts (~line 71) reads the last entry of the report's \"How long each stage took\" list, which holds only finished stages, so every row says \"plan\". The stage now comes from the report's \"Where it stopped\" line as server/scripts/e2e-runner.ts (~line 450) writes it: \"it did not stop early\" -> done, \"while the jobs were running\" -> jobs, \"in the <name> stage\" -> <name>; any other text or no line -> today's value; \"Most common stop stage\" counts the same value. Kept separate from M63zzm (seam check: an independently demonstrable outcome in a different part of the code, the e2e scripts). Signals: none (1 production file, 1-2 worker tasks, one outcome). Recon (planning): e2e-run-table.test.ts fixtures write \"Where it stopped: at job j1\" with a stage list ending in jobs and expect \"jobs\" and \"Most common stop stage: jobs (1)\"; that text does not match the new patterns, so the fallback keeps them; no existing expect line should change; if building finds one, that is a stop for the owner. No existing expect line may change. Built red, green, refactor. Focused test (server/scripts/e2e-run-table.test.ts) and server typecheck only (owner 2026-10-18). The owner's real server is not touched, the fix-loop driver is not started, and .harness/evidence/e2e/driver/* is not touched; the driver's next refresh rewrites run-table.md.",
+      "architecture": "C16",
+      "requirements": [
+        "FR160"
+      ],
+      "traces": "FR160, AC158, FR153, FR150",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzn-AC1",
+          "text": "Over small fixture run folders, and through the script's command line (`bun run scripts/e2e-run-table.ts --evidence-dir <dir> --out <path>`) writing the table file, \"Stage reached\" is jobs for \"Where it stopped: while the jobs were running, ...\", <name> for \"in the <name> stage\", done for \"it did not stop early\", and the last finished stage of \"How long each stage took\" for any other text or no line; the \"Most common stop stage\" line counts the same value (AC158 (a), FR160 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzn-AC2",
+          "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused test server/scripts/e2e-run-table.test.ts pass with counts recorded (AC158 (b), FR160 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planned 2026-11-08 with M63zzm from the same owner direction. 2 criteria; signals none; one outcome; kept separate (seam check).",
+        "Next after DONE: the fix-loop driver restarts with --round 0 --feature e2e-front-end-screen, 5 tries; not by this milestone."
       ]
     },
     "M64": {

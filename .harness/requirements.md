@@ -2230,6 +2230,81 @@ FR134–FR138.)
   (4) Unchanged: the attempt counts, the FR131 single send-back limit, the step-definition review, trap (6) and every other
   trap and check, the reply formats, the outline and import corrections, and the runner. Existing tests' assertions are
   unchanged; any existing expect line changing is a FR137 stop.
+- [FR159] **A setup job (one the feature plan marks as only adding packages or setup files) gets fixed checks and fixed step definitions written by the server, always against the real project folder, so the model only does the work**
+  (added 2026-11-08, owner direction in chat after the overnight fix loop (FR137 rounds 1-5, FR154-FR158): 16 runs of test feature
+  e2e-front-end-screen, 0 passes, every one stuck on job 1 ("Add React dependencies") while its checks were being set up
+  (`.harness/evidence/e2e/run-table.md`). The last run, 2026-11-08T05-45-48-220Z-rnnozp (diagnosis
+  `.harness/evidence/e2e/2026-11-08T05-45-48-220Z-rnnozp/diagnosis.md`): the job's feature checks ran `bun add` / `bun install`
+  inside a scratch temp folder made in `Before`, so they passed before the work; the red gate settled them `keeps_working`;
+  `putInFeatureChecks` (FR125/FR157) then put them into every later proposal and its name-only match silently dropped the
+  model's better scenario, `applySettledLabels` forced the labels, and the job went stuck at `scenario_proposal`. Agreement:
+  owner, 2026-11-08 in chat: asked "Overnight the loop made 5 code fixes, but the test still never got past its first job ("add the React packages"). Each run found a new small way to get stuck while setting up the checks for that job. I think more of the same won't get there. What next?", answered "Fixed checks for setup (Recommended)" (option text: "Jobs that only set things up (add packages, create the project) get the same built-in checks every time instead of model-invented ones. I plan it, it gets built and reviewed (about an hour), then the loop runs again with 5 tries."). FR150's standing rule (deterministic, mechanical fixes over prompt wording) applies.)
+  In plain words: a job that only adds packages or creates setup files no longer asks the model to invent its checks. The
+  server writes the same checks every time (each package is listed and installed, each file exists, the typecheck still
+  passes), runs them against the real project, and the model only does the work.
+  (1) Recognition rule. Each job item of the feature plan call (`featurePlanSchema` and `validateFeaturePlan` in
+  `server/src/jobs/featurePlan.ts`; the plan job type in `server/src/jobs/featureStore.ts`) may carry two optional lists:
+  `setup_packages` (npm package names, each matching the npm name pattern of `server/src/jobs/packageInstall.ts`, at most 12,
+  no repeats) and `setup_files` (project-relative paths of files the job creates: no leading `/`, no `..` segment, no
+  backslash, not under `features/`, at most 6, no repeats). A job is a setup job exactly when at least one of the two lists is
+  non-empty. A list that breaks a rule refuses the plan with a reason naming the job number and the entry, and the plan is
+  asked again as any refused plan is (FR103, 3 tries). An absent or empty list leaves the job as today, and the validated job
+  then has no such key (so a plan without the lists validates to the same object as today). The plan instruction gains one
+  sentence telling the model to put the packages and files of a job that only adds packages or setup/config files in these
+  two lists (the instruction still does not contain the words "feature checks"). The re-plan call (FR106) is unchanged.
+  (2) The checks. A new module `server/src/jobs/setupChecks.ts` builds, for a TypeScript project, from a job's setup lists and
+  its working copy (the folder the red gate runs in), a proposal of up to four scenarios. Each scenario is included only when
+  it has at least one Then step:
+  (a) "The setup packages are listed in package.json" (label new): `Given the project folder has a package.json`, `When I
+  read the project's package.json`, and one `Then package.json lists the package "<name>"` (under dependencies or
+  devDependencies) per setup package not listed there yet;
+  (b) "The setup packages are installed" (label new): the same Given, `When I look in the project's node_modules folder`, and
+  one `Then the package "<name>" is installed` (`node_modules/<name>/package.json` exists) per setup package not installed yet;
+  (c) "The setup files exist" (label new): the same Given, `When I look for the setup files`, and one `Then the file "<path>"
+  exists` per setup file not present yet;
+  (d) "The project's typecheck still passes" (label keeps_working): the same Given, `When I run the project command "<the
+  project's typecheck command>"`, `Then the command succeeded`; included only when the project has a typecheck command and it
+  exits 0 in the working copy when the checks are built (one run, with the step-file checks' time limit).
+  The step definitions for these phrases are one fixed file, `features/steps/ken-setup.steps.ts`, whose content is a constant
+  in `setupChecks.ts`: every path is resolved from `process.cwd()` (the working copy; no temp folder, no `mkdtemp`), the
+  command step runs the given command there without a shell, each step has a 120 s time limit, and nothing installs or
+  reaches the network. When that file already exists with exactly this content (an earlier setup job) it is used as it is;
+  with any other content, when the working copy has no `package.json`, or when no scenario has a Then step (nothing is
+  missing), the builder gives no proposal and says why.
+  (3) The job flow. `startFeatureJob` (`server/src/jobs/featureJobs.ts`) carries the planned job's setup lists onto the job's
+  feature record. In `server/src/jobs/jobs.ts`, when a setup job's checks are first chosen (`proposeScenarios`, after the FR132
+  carried-checks branch) and (2) gives a proposal, the job takes it as its approved scenarios with no proposal call, no
+  scenario review and no owner wait (queued the way the FR132 carried-checks path queues it), records a `setup_checks_used`
+  event naming the scenarios, drops its model-written feature checks (`job.feature_checks`), and has the feature's saved
+  checks for that plan job replaced by the server's through the existing feature-checks store update (`onFeatureChecksRewritten`
+  / `replaceFeatureChecksOfJob`). In `writeAndProveChecks` the server writes the fixed step file instead of asking for step
+  definitions (no `step_definitions` or `step_definition_review` call), runs the same step-file checks (lint, typecheck) and
+  the red gate on it, and on a pass freezes and commits the checks as today and goes on to planning. Any failure there
+  (the step-file checks, or the red gate, including a "new" check that passes before the work) makes the job stuck at once
+  with that failure named as a failure of the server's setup checks: no model retry, no mislabel or untestable send-back, and
+  no settled `keeps_working` label for a setup job. How this meets the feature checks (FR125/FR157): a setup job holds no
+  model-written feature checks once its server checks are used, so `putInFeatureChecks` and `applySettledLabels` never run for
+  it, and it can never be locked into checks that pass before the work, because every "new" setup check is built from
+  something missing in the real project folder at the moment the checks are built.
+  (4) Unchanged: non-setup jobs on every path (including `putInFeatureChecks`, `applySettledLabels`, the mislabel and
+  untestable send-backs, FR125, FR131, FR157); a setup job for which (2) gives no proposal takes today's path, with a
+  `setup_checks_not_used` event giving the reason; Python projects (the lists are accepted and kept, the job takes today's path;
+  Python setup checks are a follow-up); the feature checks call (FR112), which may still write checks for a setup job that are
+  then replaced as in (3); the work stage (tasks, package requests FR70, the file guard), the locked-check rewrite after the
+  work, and the runner. Existing tests' assertions are unchanged; any existing expect line changing is a stop for the owner.
+- [FR160] **The run table's "Stage reached" comes from where the run actually stopped, not from the last stage that finished**
+  (added 2026-11-08, in the same owner chat as FR159, as a small reporting fix to the FR153 run table: every row of
+  `.harness/evidence/e2e/run-table.md` shows "plan" in "Stage reached", even for runs that stopped while the jobs were
+  running, because `lastStage` in `server/scripts/e2e-run-table.ts` takes the last entry of the report's "How long each stage
+  took" list, which holds only stages that ended. Agreement: owner, 2026-11-08 in chat: asked "Overnight the loop made 5 code fixes, but the test still never got past its first job ("add the React packages"). Each run found a new small way to get stuck while setting up the checks for that job. I think more of the same won't get there. What next?", answered "Fixed checks for setup (Recommended)" (option text: "Jobs that only set things up (add packages, create the project) get the same built-in checks every time instead of model-invented ones. I plan it, it gets built and reviewed (about an hour), then the loop runs again with 5 tries."); this fix was raised with it in the same planning request.
+  FR150's standing rule applies.)
+  In plain words: the table says where each run got stuck, so a row stuck on a job says "jobs", not "plan".
+  (1) `server/scripts/e2e-run-table.ts` takes the stage from the report's "Where it stopped" line as the runner writes it
+  (`server/scripts/e2e-runner.ts`): "it did not stop early..." gives `done`, "while the jobs were running..." gives `jobs`,
+  and "in the <name> stage..." gives `<name>`. Any other text, or no such line, gives today's value (the last stage in "How
+  long each stage took"). The "Most common stop stage" summary line counts the same value.
+  (2) Unchanged: every other column, the summary's other lines, the table layout, the command line, and the driver's refresh.
+  Existing tests' assertions are unchanged; any existing expect line changing is a stop for the owner.
 
 ## Acceptance Criteria
 
@@ -3479,6 +3554,26 @@ All proven against the live Mac Studio and Ollama, not mocks.
     `step_file_kept_previous`, and passes the checks when the files named in the errors are fixed, while a file named in the
     errors still takes the rewrite; (d) existing tests' assertions are unchanged; server typecheck and the focused tests pass
     with counts recorded. The loop's next run is the live proof.
+157. **AC157** — Fixed checks for setup jobs (FR159): tests show (a) the plan check accepts a job with valid `setup_packages`
+    and `setup_files`, refuses a bad package name, a path with `..`, a path under `features/`, a repeat or an over-long list
+    with a reason naming the job and entry, and validates a plan without the lists to the same object as today; (b) the setup
+    builder, over fixture project folders, makes only the scenarios with something missing (packages not listed, not installed,
+    files not present), adds the typecheck scenario only when the command passes, gives no proposal (with a reason) when nothing
+    is missing, there is no package.json, or the fixed step file exists with other content, and its proposal passes the
+    proposal check; and the fixed step file, run by the red gate in a fixture TypeScript project, fails the "new" checks at a
+    Then before the packages and files are there and passes every check after they are added; (c) through the job API with a
+    scripted model, a feature whose plan marks job 1 as a setup job gets the server's checks with no proposal, scenario review,
+    step-definitions or step-definition-review call, a `setup_checks_used` event, no model feature checks left on the job, the
+    feature's saved checks for that job replaced, the fixed step file written in the job's working copy, the red gate passed,
+    the checks frozen, and the job on to planning; (d) a non-setup job behaves as today, a setup job with nothing missing takes
+    today's path with `setup_checks_not_used`, and a setup job whose server checks fail the red gate goes stuck at once with no
+    send-back and no settled label; (e) existing tests' assertions are unchanged; server typecheck and the focused tests pass
+    with counts recorded. The loop's next run is the live proof.
+158. **AC158** — Run table stage from the stop point (FR160): tests over small fixture run folders show (a) "Stage reached"
+    is `jobs` for "Where it stopped: while the jobs were running, ...", `<name>` for "in the <name> stage", `done` for "it did
+    not stop early", and today's last-finished stage for any other text or no line, also through the script's command line
+    writing the table file; the "Most common stop stage" line counts the same value; (b) existing tests' assertions are
+    unchanged; server typecheck and the focused run-table test pass with counts recorded.
 
 ## Constraints
 
@@ -5005,6 +5100,17 @@ All proven against the live Mac Studio and Ollama, not mocks.
   FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude while writing (not shown to the owner): of the diagnosis's two options for part 1 the
   automatic correction (its preferred one) is taken, not a new trap; part 3 puts a clean file back only when this attempt's
   same check names it, then reruns the checks once. Planned as M63zzl, before M64.
+- **2026-11-08 — Fixed checks for setup jobs; run table stage from the stop point (FR159-FR160, AC157-AC158).** Owner
+  direction in chat, not a fix loop round, after 16 runs of e2e-front-end-screen with 0 passes, all stuck on job 1 while its
+  checks were set up (`.harness/evidence/e2e/run-table.md`; last diagnosis
+  `.harness/evidence/e2e/2026-11-08T05-45-48-220Z-rnnozp/diagnosis.md`). Agreement: owner, 2026-11-08 in chat: asked "Overnight the loop made 5 code fixes, but the test still never got past its first job ("add the React packages"). Each run found a new small way to get stuck while setting up the checks for that job. I think more of the same won't get there. What next?", answered "Fixed checks for setup (Recommended)" (option text: "Jobs that only set things up (add packages, create the project) get the same built-in checks every time instead of model-invented ones. I plan it, it gets built and reviewed (about an hour), then the loop runs again with 5 tries."). FR150's
+  standing rule (deterministic, mechanical fixes first) applies. Made by Claude while planning (not shown to the owner): the
+  setup-job rule is two optional lists on the feature plan's job items (`setup_packages`, `setup_files`), checked by code, not
+  a guess from the job's wording; the server checks never run an install or use a temp folder; a "new" setup check is made only
+  for something missing when the checks are built; a failing server check makes the job stuck at once (no model retry, no
+  send-back); Python setup checks are left for later; the run-table stage reads the runner's "Where it stopped" line and
+  falls back to today's value. Planned as M63zzm (FR159) then M63zzn (FR160), before M64; the fix loop restarts afterwards
+  (`--round 0 --feature e2e-front-end-screen`, 5 tries) and its next run is the proof.
 
 ## Open Questions
 
