@@ -54269,7 +54269,7 @@
         "FR167"
       ],
       "traces": "FR167, AC166, FR163, FR164, FR66, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "cc7860c1f2cd3c5ddb0eb1ef8407acd3169d1fc0 on m63zzv-python-check-menu",
@@ -54376,11 +54376,51 @@
           ],
           "commit": "a8f1362f",
           "evidence": ".harness/evidence/M63zzv-T3-verifier.log"
+        },
+        {
+          "id": "T4",
+          "goal": "thread keyedLibrary and Python command fallback into the four menu call sites; job-API wrong-keyword refusal test (AC2, AC3)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "existing optional argument threaded through four call sites; stated assertion"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS"
+            }
+          ],
+          "commit": "605d4391",
+          "evidence": ".harness/evidence/M63zzv-T4-verifier.log"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/jobs/checkMenu.test.ts src/jobs/checkMenuPython.test.ts src/jobs/checkMenuPythonProposal.test.ts src/jobs/redGatePython.test.ts src/jobs/featurePlanMenu.test.ts",
+          "run_by": "reviewer",
+          "result": null
+        },
+        {
+          "command": "cd server && bun test src/http/jobsPythonCheckMenu.test.ts src/http/featuresPythonCheckMenu.test.ts src/http/jobsCheckMenuGate.test.ts",
+          "run_by": "reviewer",
+          "result": null
+        },
+        {
+          "command": "cd server && bun run typecheck",
+          "run_by": "reviewer",
+          "result": null
+        },
+        {
+          "command": "git diff cc7860c1 HEAD -- 'server/**/*.test.ts' | grep -E '^-[^-].*expect' (only the standing-rule lines listed in Follow-ups may appear)",
+          "run_by": "reviewer",
+          "result": null
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-08 from the owner's \"Now, alongside\". 4 criteria; signals none; one outcome. Starts after M63zzu is DONE (it needs M63zzq-M63zzr's menu paths; it does not depend on M63zzs-M63zzu's page steps).",
         "No page or browser steps for Python (no Python front ends here).",
@@ -54392,7 +54432,9 @@
         "test updated under the owner's standing rule: server/src/http/jobsCheckMenuGate.test.ts:248-268 (T3, a8f1362f) Python half: `expect(events).toHaveLength(1);` + `expect(events[0].detail).toContain(\"python\");` -> `expect(kinds(pyJob)).not.toContain(\"check_menu_not_available\");`; `expect(userText(pyProposal)).not.toContain(\"The check menu\");` -> `.toContain(\"The check menu\")`; `expect(pyProposal.format.properties.not_checked).toBeUndefined();` -> `.toBeDefined()`; then[0] `toEqual({ new_step: 'the greeting shouts \"HELLO, ANN!\"' })` -> `toEqual(pick('the file \"{path}\" exists', \"src/shout.py\"))`; title renamed; TypeScript half unchanged",
         "T2 verifier noted the new_step refusal reason names scenario and step position (\"Then step\") but not a step text; orchestrator accepted: this is the shared, unchanged FR163 refusal text (checkMenu.ts), and a new_step has no menu phrase to name",
         "Remaining for this implementation phase: T4 (.harness/tasks/M63zzv-T4.md, Cheap) - pass keyedLibrary to the 4 checkMenuProposal menu call sites and a Python-aware command fallback in jobs.ts; then record AC4 validation command and set REVIEW",
-        "M63zzm (DEFERRED, superseded by FR163-FR167) left unarchived: T0 could not see a recorded human decision closing it"
+        "M63zzm (DEFERRED, superseded by FR163-FR167) left unarchived: T0 could not see a recorded human decision closing it",
+        "T4 verifier: the language-aware command fallback in jobs.ts (3939, 4045) is checked by typecheck only, not at runtime; worker's RED run (new test failed before the fix) not re-run by the verifier.",
+        "milestones.md still ~3690 lines, far past the ~400-line archiving threshold; only M63zzr/M63zzs archived this milestone (T0). A dedicated archive pass of settled milestones is due."
       ]
     },
     "M63zzt": {

@@ -3169,7 +3169,7 @@ ebb18d3b5d8eaa1d512eec4afb33e626aea5d615 on m63zzu-browser-checks
 
 ## M63zzv — Python projects get their own fixed check menu for behave with the same rules, so a Python job's checks are picked and filled in too and no Python check code is written by the model
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3200,9 +3200,16 @@ cc7860c1f2cd3c5ddb0eb1ef8407acd3169d1fc0 on m63zzv-python-check-menu
 - T1 PYTHON_MENU (22 entries) + server/check-menu/python/ken_menu_steps.py + checkMenuPython.test.ts - Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS - 553a07b1 - .harness/evidence/M63zzv-T1-verifier.log (48 pass 0 fail; typecheck 0; pyright 0 errors, ruff clean in a kit copy)
 - T2 checkMenuProposal keyedLibrary + Python blank refusals (checkMenuPythonProposal.test.ts) + every Then fail-before/pass-after via runRedGate - Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS - 2ae355ae - .harness/evidence/M63zzv-T2-verifier.log (96 pass 0 fail; typecheck 0)
 - T3 Python jobs/features on the menu path (jobsPythonCheckMenu.test.ts, featuresPythonCheckMenu.test.ts) - Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS - a8f1362f - .harness/evidence/M63zzv-T3-verifier.log (35 pass 0 fail; typecheck 0)
-- T4 keyedLibrary + Python command fallback at the menu call sites - Cheap, not yet run (.harness/tasks/M63zzv-T4.md)
+- T4 keyedLibrary + Python command fallback at the four menu call sites (jobs.ts 3939, 4045; featurePlan.ts 211, 259) + job-API wrong-keyword refusal test - Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS - 605d4391 - .harness/evidence/M63zzv-T4-verifier.log (4 files 16 pass 0 fail; typecheck 0; no existing expect line changed)
 
 ### Validation
+
+For the reviewer to run once (foreground, groups under 8 files):
+
+- `cd server && bun test src/jobs/checkMenu.test.ts src/jobs/checkMenuPython.test.ts src/jobs/checkMenuPythonProposal.test.ts src/jobs/redGatePython.test.ts src/jobs/featurePlanMenu.test.ts`
+- `cd server && bun test src/http/jobsPythonCheckMenu.test.ts src/http/featuresPythonCheckMenu.test.ts src/http/jobsCheckMenuGate.test.ts`
+- `cd server && bun run typecheck`
+- AC4 expect check: `git diff cc7860c1 HEAD -- 'server/**/*.test.ts' | grep -E '^-[^-].*expect' (only the standing-rule lines listed in Follow-ups may appear)`
 
 ### Review
 
@@ -3231,6 +3238,8 @@ cc7860c1f2cd3c5ddb0eb1ef8407acd3169d1fc0 on m63zzv-python-check-menu
 - test updated under the owner's standing rule: server/src/http/jobsCheckMenuGate.test.ts:248-268 (T3), Python half only: `expect(events).toHaveLength(1);` and `expect(events[0].detail).toContain("python");` -> `expect(kinds(pyJob)).not.toContain("check_menu_not_available");`; `expect(userText(pyProposal)).not.toContain("The check menu");` -> `.toContain("The check menu")`; `expect(pyProposal.format.properties.not_checked).toBeUndefined();` -> `.toBeDefined()`; then[0] `{ new_step: 'the greeting shouts "HELLO, ANN!"' }` -> `pick('the file "{path}" exists', "src/shout.py")`; title renamed; TypeScript half unchanged.
 - T2 verifier: the new_step refusal names scenario and "Then step" but no step text; accepted by the orchestrator (shared, unchanged FR163 refusal text; a new_step has no menu phrase).
 - Handoff 2026-11-08 (orchestrator turn budget): remaining in this implementation phase is T4 (.harness/tasks/M63zzv-T4.md), then record the AC4 validation command and set REVIEW.
+- T4 verifier: the language-aware command fallback in jobs.ts (3939, 4045) is checked by typecheck only, not at runtime; the worker's RED run was not re-run by the verifier.
+- milestones.md still ~3690 lines, far past the ~400-line archiving threshold; a dedicated archive pass of settled milestones is due.
 - M63zzm (DEFERRED) left unarchived: no recorded human decision closing it was found by T0.
 
 ## M63zzt — The fix loop restarts on the fixed menu with the trial job model: 5 fresh tries of the front-end screen test feature, started with no one at the keyboard
