@@ -3152,12 +3152,15 @@ Tasks (phase 1, 2026-11-08):
 - T0 — archive M63zzo detail: orchestrator, Cheap, PASS (3822 -> 3777 lines, .harness/archive/M63zzo.md 56 lines).
 - T1 — catalogue + fixed step file + tests (M63zzq-AC1): Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS. Verifier: `cd server && bun test src/jobs/checkMenu.test.ts && bun run typecheck` exit 0, 11 pass 0 fail 248 expects (`.harness/evidence/M63zzq-T1-verifier.log`). Files: server/src/jobs/checkMenu.ts, server/src/jobs/checkMenu.test.ts, server/check-menu/typescript/ken-menu.steps.ts.
 
+Tasks (phase 2, continuation 1, 2026-11-08):
+- T0 — archiving: nothing archivable (every settled milestone before M63zzp already has a Detail pointer; M63zzp is the most recently settled, M64 BLOCKED, M63zzm DEFERRED). File stays ~3800 lines of stubs.
+- T1b — directory path in the file contains/does-not-contain Thens fails by assertion (M63zzq-AC1): Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS (worker's own FAIL was only the parallel T2 file mid-edit at typecheck). Verifier: `cd server && bun test src/jobs/checkMenu.test.ts && bun run typecheck` exit 0, 12 pass 0 fail 249 expects (`.harness/evidence/M63zzq-T1b-verifier.log`). Commit fe4aa08f.
+- T2 — menu proposal schema, offeredPhrases, checkBlank, checkMenuProposal, not_checked (M63zzq-AC2): Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS. Verifier: `bun test src/jobs/checkMenuProposal.test.ts src/jobs/scenarios.test.ts && bun run typecheck` exit 0, 92 pass 0 fail 316 expects (`.harness/evidence/M63zzq-T2-verifier.log`). Verifier gap (schema enum composed from offeredPhrases not tested here) closed by T3's test. Commit 0ad872ea.
+- T3 — `checkMenu` on JobsOptions -> JobService (`isMenuJob`), menu proposal request ("The check menu"), checkMenuProposal via the existing refusal/retry path, `check_menu_gaps`, `writeAndProveMenuChecks` (M63zzq-AC3, AC2 event part): Top (opus, CROSS_CUTTING), attempt 4, PASS. Verifier: `bun test src/http/jobsCheckMenu.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuProposal.test.ts src/http/jobsRedGate.test.ts src/jobs/scenarios.test.ts && bun run typecheck` exit 0, 132 pass 0 fail 848 expects (`.harness/evidence/M63zzq-T3-verifier.log`); six changed jobs.ts lines each equivalent with checkMenu off; main() not switched on. Commit 17c32169.
+
 Remaining (next phase continues here):
-- T1b (Cheap): in ken-menu.steps.ts the "the file {string} contains/does not contain {string}" Thens call readFileSync after existsSync; a directory path throws EISDIR (not an assertion). Make them fail by node:assert (path is not a file) and add a test case (verifier finding on T1).
-- T2 (Mid): menu proposal schema/check, blank checks, library-clash filter, not_checked -> check_menu_gaps (M63zzq-AC2).
-- T3 (Top, CROSS_CUTTING): checkMenu on JobsOptions -> JobService; menu proposal request; menu path in writeAndProveChecks (M63zzq-AC3).
-- T4 (Mid/Top): red-gate decisions by code, locked-check rung skipped, Python / checkMenu-off unchanged with check_menu_not_available (M63zzq-AC4).
-- AC5 evidence: expect-line diff from Baseline + focused test groups.
+- T4 (Top, CROSS_CUTTING): packet written at `.harness/tasks/M63zzq-T4.md`, not yet dispatched. Red-gate decisions by code replacing T3's interim failure path in writeAndProveMenuChecks; locked-check rung skipped for a menu job (T3's menu branch is guarded `!rewrite`); `check_menu_not_available` for a language with no menu (M63zzq-AC4).
+- AC5 evidence: expect-line diff from Baseline + focused test groups (~8 files each).
 - T1 worker note: a spawn error (missing program) fails both "the command succeeded" and "the command failed" by assertion ("failed" needs a real non-zero exit).
 - matcher note: server has no @cucumber/cucumber-expressions; tests use scenarios.ts patternRegex.
 
@@ -3174,6 +3177,8 @@ Remaining (next phase continues here):
 - Planned 2026-11-08 from the owner's "Fixed menu of checks (Recommended)" / "Plan the fixed menu". 5 criteria; signals none; one outcome. Order: M63zzq, M63zzr, M63zzs, M63zzu, M63zzv, M63zzn, M63zzt, then M64.
 - milestones.md is about 3600 lines: archive one settled milestone as T0 (never M63zzp, the most recently settled; M63zzm is DEFERRED, not settled), as earlier phases did.
 - Python menu (behave): M63zzv (owner, 2026-11-08: "Now, alongside"). Until it is built a Python job keeps today's path; after it, check_menu_not_available is only for a language with no menu.
+- T3 note: a feature job's saved feature checks put into a menu job's reply that hold `new_step` or an off-menu phrase would be refused by checkMenuProposal every attempt; feature-level menu picks are M63zzr (FR164) — check it there.
+- T2 note: checkBlank refuses the scenarios command only when commands.scenarios is set (always set: projects.ts REQUIRED_COMMANDS).
 - If a project's own lint or tsconfig is later changed so the menu file no longer passes (biome rules a job edits), the work stage's lint names the menu file; a fix is a follow-up only if a run shows it.
 
 ## M63zzr — A feature's own planned checks are picked from the same menu, the real and test servers run with the menu switched on, and the stubbed dry run still gives one pass and the planted fail

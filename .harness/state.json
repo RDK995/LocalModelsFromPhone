@@ -53530,6 +53530,79 @@
           "criteria": [
             "M63zzq-AC1"
           ]
+        },
+        {
+          "id": "T1b",
+          "title": "menu file contains/does-not-contain Thens fail by assertion on a directory",
+          "packet": ".harness/tasks/M63zzq-T1b.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "two-step fix in one fixed file plus one stated test"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "worker reported FAIL only because the parallel T2 file was mid-edit at its typecheck; verifier re-ran bun test src/jobs/checkMenu.test.ts && bun run typecheck: exit 0, 12 pass 0 fail 249 expects; files allowed; tests weakened NO (only added lines); artifact .harness/evidence/M63zzq-T1b-verifier.log; commit fe4aa08f"
+            }
+          ],
+          "status": "ACCEPTED",
+          "criteria": [
+            "M63zzq-AC1"
+          ]
+        },
+        {
+          "id": "T2",
+          "title": "menu proposal schema, offeredPhrases, checkBlank, checkMenuProposal, not_checked",
+          "packet": ".harness/tasks/M63zzq-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "pure validation functions with stated rules"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "verifier re-ran bun test src/jobs/checkMenuProposal.test.ts src/jobs/scenarios.test.ts && bun run typecheck: exit 0, 92 pass 0 fail 316 expects; packageInstall.ts diff only export NPM_NAME; tests weakened NO; verifier flagged one test gap (schema enum = menu + kept library not composed in a test) - judged closed by T3 jobsCheckMenu.test.ts lines 144-145; latent: checkBlank refuses the scenarios command only when commands.scenarios is set (always set per projects.ts REQUIRED_COMMANDS); artifact .harness/evidence/M63zzq-T2-verifier.log; commit 0ad872ea"
+            }
+          ],
+          "status": "ACCEPTED",
+          "criteria": [
+            "M63zzq-AC2"
+          ]
+        },
+        {
+          "id": "T3",
+          "title": "checkMenu switch, menu proposal request/check, check_menu_gaps, writeAndProveMenuChecks",
+          "packet": ".harness/tasks/M63zzq-T3.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "CROSS_CUTTING",
+            "detail": "threads a switch through HTTP options, JobService, proposal request and writeAndProveChecks; off path must stay unchanged"
+          },
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "detail": "verifier re-ran bun test src/http/jobsCheckMenu.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuProposal.test.ts src/http/jobsRedGate.test.ts src/jobs/scenarios.test.ts && bun run typecheck: exit 0, 132 pass 0 fail 848 expects; six changed jobs.ts lines each equivalent when off; main() does not set checkMenu; no existing test file changed; deviations noted: interim red-gate failure path (mislabel send-back or stuck red_gate) and !rewrite guard, both replaced/handled in T4; artifact .harness/evidence/M63zzq-T3-verifier.log; commit 17c32169"
+            }
+          ],
+          "status": "ACCEPTED",
+          "criteria": [
+            "M63zzq-AC2",
+            "M63zzq-AC3"
+          ]
         }
       ],
       "reviews": [],
@@ -53540,6 +53613,10 @@
         "milestones.md is about 3600 lines: archive one settled milestone as T0 (never M63zzp, the most recently settled; M63zzm is DEFERRED, not settled), as earlier phases did.",
         "Python menu (behave): M63zzv (owner, 2026-11-08: \"Now, alongside\"). Until it is built a Python job keeps today's path; after it, check_menu_not_available is only for a language with no menu.",
         "If a project's own lint or tsconfig is later changed so the menu file no longer passes (biome rules a job edits), the work stage's lint names the menu file; a fix is a follow-up only if a run shows it."
+      ],
+      "remaining": [
+        "T4 (Top, CROSS_CUTTING): packet .harness/tasks/M63zzq-T4.md written, not yet dispatched",
+        "AC5: expect-line diff from Baseline + focused test groups"
       ]
     },
     "M63zzr": {
