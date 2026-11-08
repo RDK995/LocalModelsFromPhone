@@ -3210,7 +3210,7 @@ Owner decision 2026-11-08: question asked, verbatim: "The test loop stopped beca
 
 ## M63zzx — The runner's own tests pass again: the 7 runner tests that already failed before M63zzw pass, with no test's assertions loosened
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3243,6 +3243,10 @@ adff7097073d415d529fb7cb37e1910c22e71071 on m63zzx-runner-tests-pass-again
 - M63zzx-AC1 (NOT MET, blocked): .harness/evidence/M63zzx-T3-verifier.log - menu-form stub gives 7 pass / 1 fail in e2e-runner.test.ts (run folder report now passes); the command-line test fails at :158 `expect(posts.filter((p) => p === "/v1/jobs/{id}/approve").length).toBe(2); // the first checks, then the FR131 rewrite` (received 1), and :180 `expect(last?.n).toBe(2);` is expected to fail next (not reached). Partial fixture patch saved, not committed: .harness/evidence/M63zzx/T3-partial.patch (file restored to 8c58cd35).
 - Tasks: T1 bisect (Mid/sonnet, ORDINARY_IMPLEMENTATION), attempt 3 PASS, verifier FAIL on wording, judged accepted (core claim reproduced). T2 failures-file fixtures (Mid/sonnet, ORDINARY_IMPLEMENTATION), attempt 3 PASS, verifier PASS, 8c58cd35. T3 runner-file fixtures (Mid/sonnet, ORDINARY_IMPLEMENTATION), attempt 3 BLOCKED (requirement conflict, not capability: ladder not climbed), verifier FAIL on the 0-fail criterion with the worker's account confirmed.
 
+- M63zzx-AC1 (MET after owner decision): .harness/evidence/M63zzx-T3b-verifier.log - `cd server && bun test scripts/e2e-runner.test.ts && bun run typecheck` exit 0, 8 pass 0 fail; saved fixture patch applied plus the two owner-approved expect lines 2 -> 1. Commit deb60992.
+- M63zzx-AC3: fixes are stub fixtures only (8c58cd35, deb60992); no production file changed. The only assertion change is the two owner-approved lines below.
+- M63zzx-AC4: .harness/evidence/M63zzx-AC4-focused.log - runner group (e2e-runner-leftover, e2e-runner, e2e-runner-failures) 18 pass 0 fail 12.98 s; driver group (e2e-driver-leftover, e2e-driver, e2e-driver-core) 118 pass 0 fail 38.32 s; typecheck exit 0; foreground, no full suite. Expect-line diff from Baseline: e2e-runner-failures.test.ts none; e2e-runner.test.ts exactly :158 approve count toBe(2) -> toBe(1) and :180 last?.n toBe(2) -> toBe(1). These two lines are the owner-approved exception to AC4's 'no changed expect line' (Owner decision 2026-11-08 under Escalation); no other expect line changed.
+- Tasks: T3b apply saved patch + two approved edits (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 PASS, verifier PASS, deb60992.
 ### Escalation
 
 Problem:
@@ -3268,6 +3272,8 @@ Owner decision:
 
 ### Validation
 
+- `cd server && bun test scripts/e2e-runner-leftover.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts` 18/0; `cd server && bun test scripts/e2e-driver-leftover.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-core.test.ts` 118/0; `cd server && bun run typecheck` 0. Artifact .harness/evidence/M63zzx-AC4-focused.log.
+
 ### Review
 
 ### Review Cycles
@@ -3276,6 +3282,7 @@ Owner decision:
 
 ### Follow-ups
 
+- Owner-approved expect-line changes (2026-11-08, "Change the test (Recommended)"; standing rule for tests of replaced behaviour), commit deb60992: server/scripts/e2e-runner.test.ts:158 old `expect(posts.filter((p) => p === "/v1/jobs/{id}/approve").length).toBe(2); // the first checks, then the FR131 rewrite` new `expect(posts.filter((p) => p === "/v1/jobs/{id}/approve").length).toBe(1); // one approval: a check menu job never runs out of steps (FR164), so there is no FR131 rewrite`; server/scripts/e2e-runner.test.ts:180 old `expect(last?.n).toBe(2);` new `expect(last?.n).toBe(1);`.
 - Environment (T1 verifier 2026-11-08): a test server from an earlier session (pid 3933, `bun src/index.ts` in the main tree's server dir, started 19:56) still listens on 127.0.0.1:7799 and logs job-model calls. Not stopped; owner to decide.
 - Side finding (T3): openUntestableSendBack (server/src/jobs/jobs.ts ~:382-393) returns null once any proposal is approved, so the FR130 send-back is reachable only before the first approval. Out of scope.
 - Planned 2026-11-08 from the owner decision on M63zzw ("Ship fix, repair later"); 4 criteria; signals none expected; one outcome. Implement nothing until picked up.

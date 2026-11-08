@@ -1,0 +1,65 @@
+=== CMD 1: cd server && bun test scripts/e2e-runner-leftover.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts
+bun test v1.4.0 (1381054db)
+bun test v1.4.0 (1381054db)
+
+ 18 pass
+ 0 fail
+ 1809 expect() calls
+Ran 18 tests across 3 files. [12.98s]
+
+ 18 pass
+ 0 fail
+ 1809 expect() calls
+Ran 18 tests across 3 files. [12.98s]
+=== CMD 1 EXIT: 0
+=== CMD 2: cd server && bun test scripts/e2e-driver-leftover.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-core.test.ts
+bun test v1.4.0 (1381054db)
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-driver-leftover.test.ts:
+2026-11-08T22:07:01.187Z run table not written: ENOENT: no such file or directory, open '/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/e2e-driver-leftover-D6NpRJ/repo/.harness/evidence/e2e/run-table.md'
+
+scripts/e2e-driver-leftover.test.ts:
+2026-11-08T22:07:01.187Z run table not written: ENOENT: no such file or directory, open '/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/e2e-driver-leftover-D6NpRJ/repo/.harness/evidence/e2e/run-table.md'
+2026-11-08T22:07:01.601Z run table not written: ENOENT: no such file or directory, open '/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/e2e-driver-leftover-rWARYG/repo/.harness/evidence/e2e/run-table.md'
+2026-11-08T22:07:01.601Z run table not written: ENOENT: no such file or directory, open '/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/e2e-driver-leftover-rWARYG/repo/.harness/evidence/e2e/run-table.md'
+2026-11-08T22:07:02.011Z run table not written: ENOENT: no such file or directory, open '/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/e2e-driver-leftover-xt5mIh/repo/.harness/evidence/e2e/run-table.md'
+2026-11-08T22:07:02.011Z run table not written: ENOENT: no such file or directory, open '/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/e2e-driver-leftover-xt5mIh/repo/.harness/evidence/e2e/run-table.md'
+
+ 118 pass
+ 0 fail
+ 498 expect() calls
+Ran 118 tests across 3 files. [38.32s]
+
+ 118 pass
+ 0 fail
+ 498 expect() calls
+Ran 118 tests across 3 files. [38.32s]
+=== CMD 2 EXIT: 0
+=== CMD 3: cd server && bun run typecheck
+$ tsc --noEmit
+$ tsc --noEmit
+=== CMD 3 EXIT: 0
+=== CMD 4: git diff --name-only adff7097 HEAD -- server mobile
+server/scripts/e2e-runner-failures.test.ts
+server/scripts/e2e-runner.test.ts
+=== CMD 4 EXIT: 0
+=== CMD 5a: git diff --stat adff7097 HEAD -- 'server/**/*.test.ts'
+ server/scripts/e2e-runner-failures.test.ts | 15 +++++++------
+ server/scripts/e2e-runner.test.ts          | 35 ++++++++++--------------------
+ 2 files changed, 20 insertions(+), 30 deletions(-)
+=== CMD 5a EXIT: 0
+=== CMD 5b: git diff adff7097 HEAD -- 'server/**/*.test.ts' | grep -E '^[-+].*expect\('
+-    expect(posts.filter((p) => p === "/v1/jobs/{id}/approve").length).toBe(2); // the first checks, then the FR131 rewrite
++    expect(posts.filter((p) => p === "/v1/jobs/{id}/approve").length).toBe(1); // one approval: a check menu job never runs out of steps (FR164), so there is no FR131 rewrite
+-    expect(last?.n).toBe(2);
++    expect(last?.n).toBe(1);
+=== CMD 5b EXIT: 0
+=== CMD 5c: git diff adff7097 HEAD -- server/scripts/e2e-runner-failures.test.ts | grep -E '^[-+].*expect\('
+=== CMD 5c EXIT: 1
+=== CMD 5c: git diff adff7097 HEAD -- server/scripts/e2e-runner.test.ts | grep -E '^[-+].*expect\('
+-    expect(posts.filter((p) => p === "/v1/jobs/{id}/approve").length).toBe(2); // the first checks, then the FR131 rewrite
++    expect(posts.filter((p) => p === "/v1/jobs/{id}/approve").length).toBe(1); // one approval: a check menu job never runs out of steps (FR164), so there is no FR131 rewrite
+-    expect(last?.n).toBe(2);
++    expect(last?.n).toBe(1);
+=== CMD 5c EXIT: 0

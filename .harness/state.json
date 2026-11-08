@@ -54869,7 +54869,7 @@
       "architecture": "C16",
       "requirements": [],
       "traces": "FR168 (3), AC167 (e), owner decision 2026-11-08 on M63zzw",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "adff7097073d415d529fb7cb37e1910c22e71071 on m63zzx-runner-tests-pass-again",
@@ -54879,7 +54879,9 @@
           "id": "M63zzx-AC1",
           "text": "In server/scripts/e2e-runner.test.ts, M63zj-AC1/AC2/AC3 from the command line and M63zj-AC3 run folder report pass, and the file has 0 failing tests (FR168 (3), AC167 (e)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzx-T3b-verifier.log: bun test scripts/e2e-runner.test.ts 8 pass 0 fail, typecheck 0 (commit deb60992); command-line test and run folder report pass"
+          ]
         },
         {
           "id": "M63zzx-AC2",
@@ -54894,14 +54896,17 @@
           "text": "The cause of each of the 7 failures is recorded in Evidence with the commit that introduced it, and the fix is in test-loop code or the tests' stub fixtures, not in loosened assertions (FR168 (3)).",
           "status": "PENDING",
           "evidence": [
-            ".harness/evidence/M63zzx/causes.md: all 7 from 9872f3f3 (M63zzr T3, main() checkMenu: true); parent 16d8c970 passes both files 8/8"
+            ".harness/evidence/M63zzx/causes.md: all 7 from 9872f3f3 (M63zzr T3, main() checkMenu: true); parent 16d8c970 passes both files 8/8",
+            "Fixes are stub fixtures only (8c58cd35, deb60992); the only assertion change is the two owner-approved FR131 lines (2 -> 1), owner decision 2026-11-08"
           ]
         },
         {
           "id": "M63zzx-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (e2e-runner-leftover.test.ts, e2e-runner.test.ts, e2e-runner-failures.test.ts, e2e-driver-leftover.test.ts, e2e-driver.test.ts, e2e-driver-core.test.ts, plus the test file of any other production file changed, in foreground groups) pass with 0 failures and counts recorded (AC167 (e), FR168 (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzx-AC4-focused.log: runner group (leftover, runner, failures) 18 pass 0 fail 12.98s; driver group (driver-leftover, driver, driver-core) 118 pass 0 fail 38.32s; typecheck exit 0; no production file changed (diff adff7097..HEAD under server/mobile: the two test files only). Expect-line diff from Baseline: e2e-runner-failures.test.ts none; e2e-runner.test.ts exactly the two owner-approved lines (exception to 'no changed expect line', owner decision 2026-11-08), nothing else"
+          ]
         }
       ],
       "tasks": [
@@ -54988,15 +54993,43 @@
             }
           ],
           "commit": null
+        },
+        {
+          "id": "T3b",
+          "goal": "apply T3 partial fixture patch and change the two owner-approved expect lines 2 -> 1",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "apply a verified saved patch plus two literal edits the owner approved"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS (8 pass 0 fail, typecheck 0, expect grep exactly the 4 approved lines, non-expect changes = saved patch + 2 comment edits)",
+              "evidence": ".harness/evidence/M63zzx-T3b-verifier.log"
+            }
+          ],
+          "commit": "deb60992"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test scripts/e2e-runner-leftover.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts; cd server && bun test scripts/e2e-driver-leftover.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-core.test.ts; cd server && bun run typecheck",
+          "result": "18/0, 118/0, exit 0",
+          "artifact": ".harness/evidence/M63zzx-AC4-focused.log"
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-08 from the owner decision on M63zzw (\"Ship fix, repair later\"); 4 criteria; signals none expected; one outcome. Implement nothing until picked up.",
         "Side finding (T3): openUntestableSendBack (server/src/jobs/jobs.ts ~:382-393) returns null once any proposal is approved, so FR130 send-back is reachable only before the first approval. Out of scope.",
-        "Environment (T1 verifier 2026-11-08): a test server from an earlier session (pid 3933, `bun src/index.ts` in the main tree's server dir, started 19:56) still listens on 127.0.0.1:7799 and logs job-model calls. Not stopped; owner to decide."
+        "Environment (T1 verifier 2026-11-08): a test server from an earlier session (pid 3933, `bun src/index.ts` in the main tree's server dir, started 19:56) still listens on 127.0.0.1:7799 and logs job-model calls. Not stopped; owner to decide.",
+        "Owner-approved expect-line changes (decision 2026-11-08, 'Change the test (Recommended)'; standing rule for tests of replaced behaviour): server/scripts/e2e-runner.test.ts:158 old `expect(posts.filter((p) => p === \"/v1/jobs/{id}/approve\").length).toBe(2); // the first checks, then the FR131 rewrite` new `expect(posts.filter((p) => p === \"/v1/jobs/{id}/approve\").length).toBe(1); // one approval: a check menu job never runs out of steps (FR164), so there is no FR131 rewrite`; server/scripts/e2e-runner.test.ts:180 old `expect(last?.n).toBe(2);` new `expect(last?.n).toBe(1);` (commit deb60992)."
       ],
       "escalation": {
         "problem": "e2e-runner.test.ts 'M63zj-AC1/AC2/AC3 from the command line' cannot pass with fixture-only changes: lines 158 (approve count toBe(2)) and 180 (last?.n toBe(2)) assert the FR131 send-back after step-definition exhaustion, which a check-menu job (always on since 9872f3f3) cannot reach.",
