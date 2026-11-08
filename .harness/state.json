@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzx",
+  "current_milestone": "M63zzy",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -55080,10 +55080,10 @@
         "FR169"
       ],
       "traces": "FR169, AC168, FR137, FR141, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "9bb9f823053d964466d03ed8f8af79b90fa04aac on m63zzy-blank-unit-runs-project-unit",
       "as_built": null,
       "criteria": [
         {

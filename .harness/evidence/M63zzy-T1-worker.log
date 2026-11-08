@@ -1,0 +1,12 @@
+# M63zzy-T1 worker log; commit 9bb9f823053d964466d03ed8f8af79b90fa04aac
+## bun test (focused group)
+bun test v1.4.0 (1381054db)
+
+ 82 pass
+ 0 fail
+ 427 expect() calls
+Ran 82 tests across 5 files. [24.23s]
+exit=0
+## bun run typecheck
+$ tsc --noEmit
+exit=0

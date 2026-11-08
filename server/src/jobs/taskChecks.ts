@@ -56,12 +56,16 @@ export function unitTestArgv(command: string, commands: ProjectCommands): string
   return usesUvRun && BARE_PYTHON_TOOLS.has(argv[0]) ? ["uv", "run", ...argv] : argv;
 }
 
-/** The checks to run for a task, in order. Cucumber-js and behave both take `--name <regex>`. */
+/**
+ * The checks to run for a task, in order. Cucumber-js and behave both take `--name <regex>`. A blank `unit_test_command`
+ * (a config-only task has none) runs the project's own unit command (M63zzy), not an empty argv.
+ */
 export function planChecks(commands: ProjectCommands, task: PlannedTask): Array<{ check: CheckName; argv: string[] }> {
+  const unitCommand = task.unit_test_command.trim() === "" ? commands.unit : task.unit_test_command;
   const checks: Array<{ check: CheckName; argv: string[] }> = [
     { check: "lint", argv: words(commands.lint) },
     { check: "typecheck", argv: words(commands.typecheck) },
-    { check: "unit", argv: unitTestArgv(task.unit_test_command, commands) },
+    { check: "unit", argv: unitTestArgv(unitCommand, commands) },
   ];
   if (task.scenarios.length > 0) {
     checks.push({ check: "scenarios", argv: [...words(commands.scenarios), ...task.scenarios.flatMap((n) => ["--name", `^${escapeRegex(n)}$`])] });
