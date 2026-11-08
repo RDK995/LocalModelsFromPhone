@@ -4516,7 +4516,7 @@ export class JobService {
     );
     const parts = this.requestParts(job, language);
     if (job.handoff_note) parts.push(handoffPromptBlock(job.handoff_note));
-    if (job.feature && job.feature_check_steps?.length) parts.push(featureCheckStepsBlock(job.feature_check_steps));
+    if (job.feature && job.feature_check_steps?.length && !this.isMenuJob(job)) parts.push(featureCheckStepsBlock(job.feature_check_steps));
     // FR131: while the untestable send-back is open the feature checks are offered as rewritable instead of as fixed.
     const untestable = openUntestableSendBack(job);
     const rewritable = untestable && job.feature && job.feature_checks?.length ? job.feature_checks : null;
