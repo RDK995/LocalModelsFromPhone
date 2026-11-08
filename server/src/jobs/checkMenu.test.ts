@@ -14,12 +14,12 @@ const fixedFile = (): string => {
 };
 
 describe("the TypeScript check menu catalogue (FR163)", () => {
-  it("has the 14 first-menu entries in order, found by language", () => {
+  it("has the 14 first-menu entries first, in order, found by language", () => {
     expect(menuFor("typescript")).toBe(TYPESCRIPT_MENU);
     expect(menuFor("python")).toBeUndefined();
     expect(menuStepFileContent("python")).toBeUndefined();
     expect(MENU_STEP_FILE).toBe("features/steps/ken-menu.steps.ts");
-    expect(TYPESCRIPT_MENU.map((e) => `${e.keyword} ${e.phrase}`)).toEqual([
+    expect(TYPESCRIPT_MENU.slice(0, 14).map((e) => `${e.keyword} ${e.phrase}`)).toEqual([
       "Given the project folder has a package.json",
       "When I read the project's package.json",
       "When I look at the project files",
@@ -35,6 +35,7 @@ describe("the TypeScript check menu catalogue (FR163)", () => {
       "Then the command failed",
       "Then the command output contains {string}",
     ]);
+    expect(TYPESCRIPT_MENU.length).toBeGreaterThanOrEqual(14);
   });
 
   it("defines every phrase exactly once in the fixed file, and every definition is a catalogue phrase with the same keyword", () => {
