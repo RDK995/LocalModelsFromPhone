@@ -52628,7 +52628,7 @@
         "FR157"
       ],
       "traces": "FR157, AC155, FR156, FR155, FR131, FR125, FR137",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "dc4a0d7e0a256d0e94e08a3638e2ab1e17332c1c on m63zzk-put-in-step-missing-file-settle",
@@ -52638,35 +52638,132 @@
           "id": "M63zzk-AC1",
           "text": "Through the job API with a scripted model, a feature job that has used its untestable send-back and whose saved feature check holds a When recorded in red_gate_given_errors gets a reply whose own scenarios are valid: the reply is not rejected for the put-in step, and the job does not spend 3 proposal attempts on the same rejection; it is made stuck at once with a reason naming the feature check and the step (AC155 (a), FR157 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsPutInImpossibleStep.test.ts 'M63zzk-AC1 send-back already used: the job is stuck at once naming the check and the step, with no proposal attempts spent' (fails on baseline jobs.ts); T1 1ebd0df7; .harness/evidence/M63zzk-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzk-AC2",
           "text": "Through the job API, the same put-in impossible step on a feature job that has not used its untestable send-back opens that send-back (reasons name the check and the step) so the check can be rewritten; a model-written scenario holding a recorded impossible When is still rejected, and the message says \"When\" (a Given says \"Given\") (AC155 (a), FR157 (1), (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsPutInImpossibleStep.test.ts 'M63zzk-AC2 send-back not yet used: it is opened ...' and 'M63zzk-AC2 a model-written scenario holding a recorded impossible When ... says When' (both fail on baseline) and the Given-message guard; T1 1ebd0df7; .harness/evidence/M63zzk-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzk-AC3",
           "text": "Through the job API, an approved new scenario whose When runs the project's typecheck command and whose Then only expects success, with a Given naming a quoted file (for example \"src/main.tsx\") missing from the untouched worktree, keeps its new label with no checks_settled_by_command event and no command run for it; the same scenario with no file-naming Given (or naming an existing file) is still settled keeps_working (AC155 (b), FR157 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsSettledMissingFile.test.ts 'M63zzk-AC3' tests: missing file keeps new, no event, no command run; existing+missing still skipped (both fail on baseline); existing file only and no file-naming Given still settled; server/src/jobs/settledCommandScenarios.test.ts 'M63zzk givenFilePaths' tests; T2 7b928e69; .harness/evidence/M63zzk-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzk-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the milestone's focused tests (jobsImpossibleGiven.test.ts, jobsSettledByCommand.test.ts, settledCommandScenarios.test.ts, jobsUntestableSendBack.test.ts, featureJobOwnChecks.test.ts, jobsMislabelSendBack.test.ts and any new test file, in foreground groups) pass with counts recorded (AC155 (c), FR157 (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "git diff dc4a0d7e -- 'server/**/*.test.ts': only settledCommandScenarios.test.ts tracked-file change = import line extended with givenFilePaths plus added tests, no expect line changed or removed; new files jobsPutInImpossibleStep.test.ts, jobsSettledMissingFile.test.ts; typecheck 0; focused counts T1 5/0 + 18/0, T2 11/0 + 13/0 (task verifiers); reviewer reruns milestone validation"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "title": "Archive M63zzi detail (milestones.md over 400 lines)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move verified by cmp"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "verifier: cmp exit 0, diff only M63zzi detail + Detail pointer; 3509 -> 3453 lines; .harness/evidence/M63zzk-T0-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "c8544df0"
+        },
+        {
+          "id": "T1",
+          "title": "Put-in feature check not checked for an impossible step with the model's scenarios; opens send-back if unused else stuck at once; Given/When by keyword (FR157 part 1)",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "decision rule in the proposal loop with job-API tests"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "new file 5/0, jobsImpossibleGiven+featureJobOwnChecks+jobsUntestableSendBack 18/0, tsc 0; verifier mutation: baseline jobs.ts -> 3 of 5 new tests fail (AC1, AC2 send-back, AC2 When); .harness/evidence/M63zzk-T1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "1ebd0df7"
+        },
+        {
+          "id": "T2",
+          "title": "Up-front command settling skips a candidate whose Givens name a quoted file missing from the worktree (FR157 part 2)",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "skip rule in settleScenariosByCommand with job-API tests"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "new file + settledCommandScenarios.test.ts 11/0, jobsSettledByCommand+jobsMislabelSendBack 13/0, tsc 0; verifier mutation: baseline jobs.ts -> 2 of 5 new tests fail (missing file; existing+missing); verifier flagged the replaced import line in settledCommandScenarios.test.ts (not an expect line; accepted by orchestrator); .harness/evidence/M63zzk-T2-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "7b928e69"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cmp of archived M63zzi",
+          "result": "PASS (task verifier T0)",
+          "artifact": ".harness/evidence/M63zzk-T0-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsPutInImpossibleStep.test.ts && bun test src/http/jobsImpossibleGiven.test.ts src/http/featureJobOwnChecks.test.ts src/http/jobsUntestableSendBack.test.ts && bun run typecheck",
+          "result": "PASS (task verifier T1): 5/0, 18/0, tsc 0",
+          "artifact": ".harness/evidence/M63zzk-T1-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsSettledMissingFile.test.ts src/jobs/settledCommandScenarios.test.ts && bun test src/http/jobsSettledByCommand.test.ts src/http/jobsMislabelSendBack.test.ts && bun run typecheck",
+          "result": "PASS (task verifier T2): 11/0, 13/0, tsc 0",
+          "artifact": ".harness/evidence/M63zzk-T2-verifier.log"
+        },
+        {
+          "command": "Milestone validation for the reviewer (run once): cd server && bun test src/http/jobsPutInImpossibleStep.test.ts src/http/jobsSettledMissingFile.test.ts src/jobs/settledCommandScenarios.test.ts && bun test src/http/jobsImpossibleGiven.test.ts src/http/featureJobOwnChecks.test.ts src/http/jobsUntestableSendBack.test.ts && bun test src/http/jobsSettledByCommand.test.ts src/http/jobsMislabelSendBack.test.ts && bun run typecheck; and git diff dc4a0d7e -- 'server/**/*.test.ts' (no changed or removed expect line)",
+          "result": "PENDING (reviewer)",
+          "artifact": null
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-08 from fix loop round 4 (FR137 step 4), run 2026-11-08T03-38-33-579Z-9omrmd, diagnosis fix_kind \"code\"; agreement FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome.",
         "milestones.md is over 400 lines: archive older settled detail as T0 at the start of this milestone, as M63zzj T0 did.",
-        "Next after DONE: the same test feature e2e-front-end-screen runs again per routine (5); not by this milestone."
+        "Next after DONE: the same test feature e2e-front-end-screen runs again per routine (5); not by this milestone.",
+        "T1 checks a put-in feature check for a recorded impossible step before the proposal model call (allowed by the T1 packet), so in AC1 no reply is requested at all; the AC1 test asserts stuck reason, failing_check scenario_proposal, fewer than 3 proposal requests and 0 proposal_rejected events (verifier notes the bound is loose; the fix makes 0). Reviewer to judge against AC1's wording 'gets a reply whose own scenarios are valid'.",
+        "T1's new send-back branch sets untestable_review_sent_back like FR130 but does not reset reviewNote/reviewReasons or reload the job (verifier: harmless, runs at attempt 1 before any review).",
+        "While the untestable send-back is open, a rewrite keeping the same impossible step is still rejected per attempt (FR157 (3) unchanged), so the 3-attempt path can still run there.",
+        "milestones.md is ~3453 lines after T0; a larger archiving pass is due (not this milestone's scope)."
       ]
     },
     "M64": {
