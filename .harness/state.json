@@ -55080,7 +55080,7 @@
         "FR169"
       ],
       "traces": "FR169, AC168, FR137, FR141, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "9bb9f823053d964466d03ed8f8af79b90fa04aac on m63zzy-blank-unit-runs-project-unit",
@@ -55090,29 +55090,64 @@
           "id": "M63zzy-AC1",
           "text": "planChecks for a config-only task (files [\"src/index.css\"]) with unit_test_command \"\" or only spaces gives a unit check whose argv is the project's unit command ([\"bun\", \"test\"] for the TypeScript commands; [\"uv\", \"run\", \"pytest\"] for Python commands whose unit is bare pytest while another command uses uv run), never an empty argv; a non-blank unit_test_command gives today's argv (AC168 (a), (c), FR169 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzy-T1-verifier.log (AC1: server/src/jobs/taskChecksBlankUnit.test.ts lines 17-40)"
+          ]
         },
         {
           "id": "M63zzy-AC2",
           "text": "A plan holding that task is accepted by validatePlan, and runTaskChecks over it with a stub runner that passes runs the project's unit command for the unit check and records no \"The unit command is empty.\" (AC168 (b), FR169 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzy-T1-verifier.log (AC2: server/src/jobs/taskChecksBlankUnit.test.ts lines 44-64)"
+          ]
         },
         {
           "id": "M63zzy-AC3",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (the new test, src/jobs/taskChecks.test.ts, src/jobs/taskPlan.test.ts, src/http/featureRetryKeepsChecks.test.ts, src/http/impossibleChecksRemovedRoutes.test.ts, in one foreground group) pass with counts recorded (AC168 (d), FR169 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzy-T1-verifier.log (AC3: no server/**/*.test.ts diff vs baseline; 82 pass/0 fail across 5 files; typecheck exit 0)"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "goal": "planChecks uses the project's unit command when unit_test_command is blank",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one-line change in planChecks with stated input/output and test oracle; one production file"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS: focused group 82/0 exit 0, typecheck exit 0, files within allowed list, no test file changed vs baseline",
+              "evidence": ".harness/evidence/M63zzy-T1-verifier.log"
+            }
+          ],
+          "commit": "bc6fe9ee"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/jobs/taskChecksBlankUnit.test.ts src/jobs/taskChecks.test.ts src/jobs/taskPlan.test.ts src/http/featureRetryKeepsChecks.test.ts src/http/impossibleChecksRemovedRoutes.test.ts; cd server && bun run typecheck",
+          "result": "82/0, exit 0; typecheck exit 0",
+          "artifact": ".harness/evidence/M63zzy-T1-verifier.log"
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-08 from fix loop round 2 (FR137 step 4, job-model trial), run 2026-11-08T22-23-29-893Z-eejxrr, diagnosis fix_kind \"code\"; agreement FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 3 criteria; signals none; one outcome.",
         "Not in this milestone (would change an existing test's assertions): filling a blank unit_test_command in when the plan is accepted (taskPlan.test.ts:75 expects the blank plan back unchanged); changing unitTestArgv for a blank command (taskChecks.test.ts:139 expects []).",
-        "Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone."
+        "Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.",
+        "State file is ~3750 lines (over the 400-line archiving threshold); archiving of settled milestones (e.g. M63zzs-M63zzw) was not done in this phase - archive stubs for 258 milestones already exceed 400 lines."
       ]
     },
     "M64": {

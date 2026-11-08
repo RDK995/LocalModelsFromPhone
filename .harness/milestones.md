@@ -3294,7 +3294,7 @@ Owner decision:
 
 ## M63zzy — A task the plan leaves with no unit test command runs the project's own unit tests, so a correct config-only task is no longer failed every try
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3320,7 +3320,14 @@ C16
 
 ### Evidence
 
+- T1 — planChecks blank unit_test_command → project unit command: Cheap (haiku), attempt 1, PASS; verifier PASS; commit bc6fe9ee. Evidence `.harness/evidence/M63zzy-T1-verifier.log`.
+- M63zzy-AC1: server/src/jobs/taskChecksBlankUnit.test.ts lines 17-40 (blank, spaces, tab → ["bun","test"] TS; ["uv","run","pytest"] for bare-pytest Python and PYTHON_COMMANDS; non-blank → today's argv).
+- M63zzy-AC2: server/src/jobs/taskChecksBlankUnit.test.ts lines 44-64 (validatePlan ok; runTaskChecks unit record command "bun test", exit 0, no "The unit command is empty.").
+- M63zzy-AC3: `git diff 9bb9f823 -- 'server/**/*.test.ts'` empty; focused group 82 pass / 0 fail across 5 files; typecheck exit 0.
+
 ### Validation
+
+- `cd server && bun test src/jobs/taskChecksBlankUnit.test.ts src/jobs/taskChecks.test.ts src/jobs/taskPlan.test.ts src/http/featureRetryKeepsChecks.test.ts src/http/impossibleChecksRemovedRoutes.test.ts` → 82 pass / 0 fail, exit 0; `cd server && bun run typecheck` → exit 0. Artifact `.harness/evidence/M63zzy-T1-verifier.log`.
 
 ### Review
 
@@ -3333,6 +3340,7 @@ C16
 - Planned 2026-11-08 from fix loop round 2 (FR137 step 4, job-model trial), run 2026-11-08T22-23-29-893Z-eejxrr, diagnosis fix_kind "code"; agreement FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 3 criteria; signals none; one outcome.
 - Not in this milestone (would change an existing test's assertions): filling a blank unit_test_command in when the plan is accepted (taskPlan.test.ts:75 expects the blank plan back unchanged); changing unitTestArgv for a blank command (taskChecks.test.ts:139 expects []).
 - Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.
+- State file is ~3750 lines (over the 400-line archiving threshold); archiving of settled milestones (e.g. M63zzs-M63zzw) was not done in this phase - archive stubs for 258 milestones already exceed 400 lines.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
