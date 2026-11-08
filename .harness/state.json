@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzn",
+  "current_milestone": "M63zzx",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -54869,10 +54869,10 @@
       "architecture": "C16",
       "requirements": [],
       "traces": "FR168 (3), AC167 (e), owner decision 2026-11-08 on M63zzw",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "adff7097073d415d529fb7cb37e1910c22e71071 on m63zzx-runner-tests-pass-again",
       "as_built": null,
       "criteria": [
         {
@@ -54900,7 +54900,29 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "goal": "archive settled M63zzn (state-file rule)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical text move; check-state + line reconciliation"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "orchestrator cmp IDENTICAL (archive vs HEAD section), check-state exit 0",
+              "evidence": ".harness/evidence/M63zzx-T0-worker.log"
+            }
+          ],
+          "commit": null
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
