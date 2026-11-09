@@ -11,7 +11,7 @@ import type { AllowListLanguage } from "./allowList";
 import type { ProjectCommands } from "./projects";
 import { CHECK_TIMEOUT_MS, REFUSED_EXIT_STATUS, run, unitTestArgv, words } from "./taskChecks";
 import { addMissingBunTestImports, brokenRunnerNameOnly, crashBeforeTests, crashReason } from "./redCrash";
-import { fixedValuesReason, onlyFixedValueChecks, outOfTaskPaths, outOfTaskReason, taskCodeFiles, testUsesTaskFiles, usesNoTaskFileReason } from "./redTestShape";
+import { alwaysThrowingTests, alwaysThrowsReason, fixedValuesReason, hasNoChecks, noChecksReason, onlyFixedValueChecks, outOfTaskPaths, outOfTaskReason, taskCodeFiles, testUsesTaskFiles, usesNoTaskFileReason } from "./redTestShape";
 import { changedPaths } from "./taskGuards";
 import { isConfigOnlyTask, type PlannedTask } from "./taskPlan";
 import { failureOutputForModel } from "./trimOutput";
@@ -52,7 +52,7 @@ export async function checkRedStage(input: {
   /** The project's one-file lint command; `{file}` is replaced by the test file. Without `{file}` the whole command runs and only lines naming the file count. */
   lintFile: string;
   timeoutMs?: number;
-  /** The task's planned files. When given, a JS/TS red test that does not use them, or checks only fixed values, is turned down before lint and unit run (FR181 (1), (2)). */
+  /** The task's planned files. When given, a JS/TS red test that does not use them, checks only fixed values, has no checks, or always throws, is turned down before lint and unit run (FR181 (1), (2); FR183). */
   taskFiles?: readonly string[];
   /**
    * FR182 (2): path (without "./") -> 1-based number of the planned task that owns it. Used only to name the owning tasks in the
@@ -90,6 +90,10 @@ export async function checkRedStage(input: {
       return { ok: false, runs, ...added, reason: usesNoTaskFileReason(testFile, taskCodeFiles(testFile, input.taskFiles)) };
     }
     if (onlyFixedValueChecks(source)) return { ok: false, runs, ...added, reason: fixedValuesReason(testFile) };
+    // FR183 (3): a test that always throws, or has no checks at all, can never pass; turned down before FR182's check, lint and unit run.
+    const throwing = alwaysThrowingTests(source);
+    if (throwing.length > 0) return { ok: false, runs, ...added, reason: alwaysThrowsReason(testFile, throwing) };
+    if (hasNoChecks(source)) return { ok: false, runs, ...added, reason: noChecksReason(testFile) };
     // FR182 (2): a test that reads project files this task may not create, and that do not exist, is turned down before lint and unit run.
     const outside = outOfTaskPaths(testFile, source, input.taskFiles, (p) => existsSync(join(worktree, p)));
     if (outside.length > 0) return { ok: false, runs, ...added, reason: outOfTaskReason(testFile, outside, input.taskFiles, input.fileOwners) };

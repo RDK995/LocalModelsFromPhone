@@ -263,3 +263,35 @@ describe("red stage reads of files the task may not create (FR182)", () => {
     expect(kinds(job)).not.toContain("red_passed");
   }, 240000);
 });
+
+// FR183 (5), AC182 (d): run rbu9pd's src/main.test.tsx (task 3 of a plan) has no check but an unconditional throw.
+const RBU9PD_MAIN_TEST = String.raw`import { describe, it } from "bun:test";
+import { expect } from "bun:test";
+
+// This test verifies that src/main.tsx exists and references App.
+// Since main.tsx does not exist yet, this test should fail with a module resolution error.
+describe("src/main.tsx", () => {
+  it("should import the App component and render it into #root", async () => {
+    const mod = await import("./main");
+    // If we reach here, main.tsx exists. We expect it to not exist yet for this red stage.
+    throw new Error("src/main.tsx should not exist yet in the red stage");
+  });
+});
+`;
+
+describe("red stage test that always throws (FR183, AC182 (d))", () => {
+  it("a red test whose only check is an unconditional throw is sent back naming the test and is never protected", async () => {
+    // the previous test's job may still be using the shared scripted replies; let it stop first
+    await waitUntil(currentJobId, (j) => j.state === "stuck", "stuck");
+    const plan = planOf({ goal: "mount the app", files: ["src/main.tsx"], test_file: "src/main.test.tsx", unit_test_command: "bun test src/main.test.tsx", scenarios: ["Shout at Ann"] });
+    const write = edit("src/main.test.tsx", "", RBU9PD_MAIN_TEST);
+    const id = await approved([plan, write, finish, write, finish, write, finish]);
+    const job = await waitUntil(id, (j) => checkFailedEvents(j).some((d) => d.includes("always throws")), "a check_failed event for the always-throwing test");
+    const detail = checkFailedEvents(job).find((d) => d.includes("always throws")) as string;
+    expect(detail).toContain('always throws in "should import the App component and render it into #root"');
+    // the rejected stage ran no lint or unit command, and the test was not locked
+    expect(reds(job)).toEqual([]);
+    expect(job.protected_tests.some((p: any) => p.sha256 === sha(RBU9PD_MAIN_TEST))).toBe(false);
+    expect(kinds(job)).not.toContain("red_passed");
+  }, 240000);
+});

@@ -286,3 +286,80 @@ describe("checkRedStage reads of files the task may not create (FR182)", () => {
     expect(r.runs.length).toBe(1);
   }, 60000);
 });
+
+// FR183 (3), (4), (5): a red test with no checks, or whose test body always throws, is turned down before FR182's check, lint and the unit run.
+// Run 2026-11-09T19-44-39-431Z-rbu9pd, job 30a7f91b, task 3: src/main.test.tsx, copied verbatim from .harness/tasks/M63zzzm-rbu9pd-main.test.tsx.txt.
+const RBU9PD_MAIN_TEST = String.raw`import { describe, it } from "bun:test";
+import { expect } from "bun:test";
+
+// This test verifies that src/main.tsx exists and references App.
+// Since main.tsx does not exist yet, this test should fail with a module resolution error.
+describe("src/main.tsx", () => {
+  it("should import the App component and render it into #root", async () => {
+    const mod = await import("./main");
+    // If we reach here, main.tsx exists. We expect it to not exist yet for this red stage.
+    throw new Error("src/main.tsx should not exist yet in the red stage");
+  });
+});
+`;
+
+describe("checkRedStage tests with no checks or that always throw (FR183)", () => {
+  const dirs: string[] = [];
+  afterAll(() => {
+    for (const d of dirs) rmSync(d, { recursive: true, force: true });
+  });
+  const git = (cwd: string, ...args: string[]) => {
+    const r = Bun.spawnSync(["git", ...args], { cwd });
+    if (r.exitCode !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr.toString()}`);
+  };
+  /** A real git worktree with a baseline commit, then `file` written so it is the only changed path. */
+  function repoWith(file: string, source: string): string {
+    const dir = mkdtempSync(join(tmpdir(), "red-nochecks-"));
+    dirs.push(dir);
+    git(dir, "init", "-q");
+    git(dir, "config", "user.name", "t");
+    git(dir, "config", "user.email", "t@example.com");
+    writeFileSync(join(dir, "README.md"), "base\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-q", "-m", "base");
+    mkdirSync(dirname(join(dir, file)), { recursive: true });
+    writeFileSync(join(dir, file), source);
+    return dir;
+  }
+  const TEST = "src/main.test.tsx";
+  // runs is empty exactly when no lint or unit command ran.
+  const stage = (worktree: string, taskFiles?: string[]) =>
+    checkRedStage({ worktree, testFile: TEST, unitTestCommand: `bun test ${TEST}`, commands: TYPESCRIPT_COMMANDS, language: "typescript", lintFile: "", ...(taskFiles ? { taskFiles } : {}) });
+  const THROW = 'throw new Error("src/main.tsx should not exist yet in the red stage");';
+  const WITH_EXPECT = RBU9PD_MAIN_TEST.replace(THROW, 'expect(await import("./main")).toBeDefined();');
+  const NO_CHECKS = 'import { describe, it } from "bun:test";\n\ndescribe("main", () => {\n  it("loads", async () => {\n    const mod = await import("./main");\n    void mod;\n  });\n});\n';
+
+  it("turns down the rbu9pd test as always throwing, without running anything", async () => {
+    const r = await stage(repoWith(TEST, RBU9PD_MAIN_TEST), ["src/main.tsx"]);
+    expect(r.ok).toBe(false);
+    expect(r.reason).toBe('Red stage: src/main.test.tsx always throws in "should import the App component and render it into #root", so it can never pass. Check what the task\'s code does with expect(...).');
+    expect(r.runs).toEqual([]);
+  }, 60000);
+
+  it("accepts the rbu9pd test with the throw replaced by an expect, as a valid red (Cannot find module './main')", async () => {
+    const r = await stage(repoWith(TEST, WITH_EXPECT), ["src/main.tsx"]);
+    expect(r.ok).toBe(true);
+    expect(r.runs.length).toBe(1);
+    expect(r.runs[0].exit_status).not.toBe(0);
+    expect(r.runs[0].output).toContain("./main");
+  }, 60000);
+
+  it("turns down a test with no checks and no throw, without running anything", async () => {
+    const r = await stage(repoWith(TEST, NO_CHECKS), ["src/main.tsx"]);
+    expect(r.ok).toBe(false);
+    expect(r.reason).toBe("Red stage: src/main.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).");
+    expect(r.runs).toEqual([]);
+  }, 60000);
+
+  it("without taskFiles the rbu9pd test behaves as today: the unit command runs", async () => {
+    const r = await stage(repoWith(TEST, RBU9PD_MAIN_TEST));
+    expect(r.reason).not.toContain("always throws");
+    expect(r.reason).not.toContain("no checks");
+    expect(r.runs.length).toBe(1);
+  }, 60000);
+});
