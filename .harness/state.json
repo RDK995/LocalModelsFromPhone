@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzze",
+  "current_milestone": "M63zzzf",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -176,7 +176,8 @@
     "FR172": "M63zzzb",
     "FR173": "M63zzzc",
     "FR174": "M63zzzd",
-    "FR175": "M63zzze"
+    "FR175": "M63zzze",
+    "FR176": "M63zzzf"
   },
   "milestones": {
     "M1": {
@@ -56190,6 +56191,55 @@
         ".harness/milestones.md is ~3750 lines, far past the ~400-line archiving threshold; archiving settled milestones was not done in this unattended phase (large mechanical move, out of this milestone's scope) and should be done in a dedicated housekeeping pass."
       ],
       "blocker": null
+    },
+    "M63zzzf": {
+      "id": "M63zzzf",
+      "title": "A task that changes the project's package list without its lockfile has the lockfile brought up to date and committed with it, and a job whose branch still has a stale lockfile goes stuck itself, so a hand-edited package list cannot stall the next job",
+      "outcome": "FR176 (AC175). Fix loop round 5's fix (FR137 steps 3 and 4), during the job-model trial. Run 2026-11-09T09-27-37-643Z-5qru72, diagnosis `.harness/evidence/e2e/2026-11-09T09-27-37-643Z-5qru72/diagnosis.md`, its proposed fix parts 1 and 2 (fix_kind \"code\"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). Cause: job 8a3eaaa7 of e2e-front-end-screen had package.json as a task file; the worker hand-edited it to add react, react-dom, vite and @vitejs/plugin-react (task 1 commit ef1a843; no package request; bun.lock untouched); guardAndCommit (server/src/jobs/jobs.ts ~line 3855) only checks which files changed and the task checks only read package.json, so the job reached ready_for_sign_off; job 7f64b023 then went stuck 0.1 s after approval because createJobWorktree (server/src/jobs/worktree.ts ~line 41) runs `bun install --frozen-lockfile` on the feature branch (\"lockfile had changes, but lockfile is frozen\"). Fix (FR176 (1)-(3)): (1) in guardAndCommit, after the guard and fail-first pass and before commitUnlessStopped: when result.changed includes the manifest (package.json / pyproject.toml), manifestFiles is empty, the lockfile (bun.lock / uv.lock) is not in result.changed, and the manifest's dependency sections (TS: dependencies, devDependencies, optionalDependencies, peerDependencies; Python: [project].dependencies, [project].optional-dependencies, [dependency-groups]) differ from the worktree HEAD's copy, run the frozen check (`bun install --frozen-lockfile`; Python `uv lock --check`) through `this.limits.installRunner ?? runInstall` with `this.limits.installTimeoutMs ?? INSTALL_TIMEOUT_MS`; on failure run the sync (`bun install`; Python `uv lock` then `uv sync`) and, on success, add the lockfile to the committed paths; a failed or timed-out sync rejects the task like a failed check (nothing committed, check_failed event with the first output line, output returned to the worker). Each run is pushed to job.checks as check \"lockfile_sync\". A small pure helper (e.g. server/src/jobs/lockfileSync.ts: dependencySectionsChanged(language, before, after), frozenCheckArgv, syncArgvs) keeps the decision unit-testable. (2) just before captureSignOff / ready_for_sign_off (server/src/jobs/jobs.ts ~line 2699): when the diff base_commit..HEAD of the job worktree changes the dependency sections and not the lockfile, run the frozen check; a failure goes through the existing stuck() with its output. (3) prompts, the package-request path (FR70), the file guard rules, createJobWorktree, the FR166 interaction-deps install and task checks unchanged; existing tests' assertions unchanged (the fakes in jobsPackages.test.ts and jobsInteractionDeps.test.ts write bun.lock with package.json, so they trigger nothing); made-up model answer edits only under the owner's standing class-level OK, each listed in Evidence. Any other existing expect line changing is a FR137 stop. Signals: none (1-2 production files: server/src/jobs/jobs.ts plus the new helper; about 2 worker tasks (pure helper with unit tests; the commit-time sync and sign-off backstop wired into jobs.ts with job-API tests using a fake install runner); one outcome: a dependency change cannot leave a stale lockfile on the feature branch). New tests beside the existing ones (e.g. server/src/jobs/lockfileSync.test.ts; server/src/http/jobsLockfileSync.test.ts following jobsPackages.test.ts's fake-runner pattern). Built red, green, refactor. Focused tests only (owner 2026-10-18), each group run in the foreground, never backgrounded: group 1 `bun test src/jobs/lockfileSync.test.ts src/http/jobsLockfileSync.test.ts`; group 2 `bun test src/http/jobsPackages.test.ts src/http/jobsInteractionDeps.test.ts src/http/jobsAllowList.test.ts src/jobs/packageInstall.test.ts`; group 3 `bun test src/http/jobsFailFirst.test.ts src/http/jobsChangedFiles.test.ts src/http/jobsChangedFilesApproved.test.ts src/http/jobsCheckMenuGate.test.ts src/http/jobsProgressFields.test.ts`; then `bun run typecheck`; no full suite. The owner's real server (127.0.0.1:7789) is not touched, and the fix-loop driver is not started. No live run in this milestone: the loop's next run of e2e-front-end-screen is the proof.",
+      "architecture": "C16",
+      "requirements": [
+        "FR176"
+      ],
+      "traces": "FR176, AC175, FR69, FR70, FR104, FR137, FR141, FR150, FR166",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzf-AC1",
+          "text": "The pure helper says dependency sections changed for an added or changed entry in dependencies, devDependencies, optionalDependencies or peerDependencies (and the Python [project].dependencies, [project].optional-dependencies, [dependency-groups]) and not for a scripts-only or name-only change; it returns `bun install --frozen-lockfile` / `uv lock --check` as the frozen check and `bun install` / `uv lock`, `uv sync` as the sync (AC175 (a), (c), (e), FR176 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzf-AC2",
+          "text": "Through the job API with a fake install runner: a task whose worker adds a dependency to package.json without bun.lock, frozen check failing and sync writing bun.lock, is committed with bun.lock and package.json (runner saw the frozen check then `bun install` in the job worktree, lockfile_sync recorded); with the sync failing the task commits nothing and a check_failed event carries the install output; a scripts-only package.json change and an owner-allowed install run no lockfile command; the Python path commits uv.lock (AC175 (a)-(c), (e), FR176 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzf-AC3",
+          "text": "Through the job API, a job whose branch reaches the end with dependency sections changed from base_commit, bun.lock unchanged and a failing frozen check ends stuck with that output, not ready_for_sign_off (AC175 (d), FR176 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzf-AC4",
+          "text": "git diff of existing test files from Baseline shows no changed or removed expect line, with any made-up model answer edits listed in Evidence; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC175 (f), FR176 (3)).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planned 2026-11-09 from fix loop round 5 (FR137 steps 3 and 4, job-model trial), run 2026-11-09T09-27-37-643Z-5qru72, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome.",
+        "Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone."
+      ]
     },
     "M64": {
       "id": "M64",

@@ -2777,6 +2777,40 @@ FR134–FR138.)
   `'{"action":"read","path":"a","start_line":"1","end_line":2}'` stays in it). Tests may also change only their made-up model
   answers with assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect
   line changing is a stop for the owner.
+- [FR176] **A task that changes the project's package list without updating the lockfile has the lockfile brought up to date and committed with it (or is sent back if that fails), and a job whose finished branch still has a stale lockfile goes stuck itself, so a hand-edited package list can never stall the next job** (added
+  2026-11-09, fix loop round 5 (FR137 steps 3 and 4) during the job-model trial: run 2026-11-09T09-27-37-643Z-5qru72, diagnosis
+  `.harness/evidence/e2e/2026-11-09T09-27-37-643Z-5qru72/diagnosis.md`, its proposed fix parts 1 and 2 (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: in run 2026-11-09T09-27-37-643Z-5qru72 of e2e-front-end-screen, job 1 (8a3eaaa7) had `package.json` as a task file, and the
+  worker added react, react-dom, vite and @vitejs/plugin-react by editing the manifest by hand (task 1 commit ef1a843, no package
+  request, `bun.lock` untouched). The file guard (`guardAndCommit`, `server/src/jobs/jobs.ts`) only checks which files changed,
+  and the task's checks only read `package.json`, so the job reached `ready_for_sign_off`. Job 2 (7f64b023) went `stuck` 0.1 s
+  after approval: `createJobWorktree` (`server/src/jobs/worktree.ts`) runs `bun install --frozen-lockfile` on the feature branch,
+  and bun stopped with "lockfile had changes, but lockfile is frozen".
+  (1) **Lockfile brought up to date at commit time.** In `guardAndCommit`, after the guard and fail-first pass and before the
+  commit: when the changed files include the manifest (`package.json` for TypeScript, `pyproject.toml` for Python), the task made
+  no allowed install (`manifestFiles` empty), the lockfile (`bun.lock` / `uv.lock`) is not among the changed files, and the
+  manifest's dependency sections differ from the worktree's HEAD (TypeScript: `dependencies`, `devDependencies`,
+  `optionalDependencies`, `peerDependencies`; Python: `[project].dependencies`, `[project].optional-dependencies`,
+  `[dependency-groups]`), the server runs the frozen check in the job worktree (`bun install --frozen-lockfile`; Python
+  `uv lock --check`) through the job's install runner (`limits.installRunner ?? runInstall`, time limit
+  `limits.installTimeoutMs ?? INSTALL_TIMEOUT_MS`). If it passes, the commit goes on as now. If it fails, the server runs the sync
+  (`bun install`; Python `uv lock` then `uv sync`); when that succeeds the lockfile is added to the paths committed with the task.
+  When the sync fails or times out, the task is rejected like any failed check: nothing is committed, a `check_failed` event
+  carries the first output line, and the worker's next attempt sees the install output. Each run is recorded in `job.checks` as
+  check `lockfile_sync` with its command, exit status and output. Downloads from the normal registry are allowed (owner
+  2026-11-08).
+  (2) **Backstop before hand-off.** Just before a job is marked `ready_for_sign_off`, when the job branch's diff from its
+  `base_commit` changes the manifest's dependency sections (as in (1)) and does not change the lockfile, the server runs the
+  same frozen check on the job worktree's tip. If it fails, *this* job goes `stuck` with that output (the existing `stuck`
+  path), so a stale lockfile never reaches the feature branch.
+  (3) Unchanged: every prompt, the package request path (`installCommand`/`runInstall`, FR70), the file guard's rules,
+  `createJobWorktree`'s frozen install, interaction-deps install (FR166), the task's checks. A task or job whose dependency
+  sections did not change, or whose lockfile changed alongside, runs no extra command. Existing tests' assertions are unchanged
+  (the fake install runners in `server/src/http/jobsPackages.test.ts` and `server/src/http/jobsInteractionDeps.test.ts` write
+  `bun.lock` with the manifest, so their recorded install lists stay the same); tests may change only their made-up model
+  answers with assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect
+  line changing is a stop for the owner.
 
 ## Acceptance Criteria
 
@@ -4180,6 +4214,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
     "The previous attempt failed" note, and one failure of sub-task 2 is followed by a `task_retry` event for it, not a
     `task_question`; (d) existing tests' assertions are unchanged apart from the two named in FR175 (3) and read-reply assertions differing only by the FR175 (1) note; server typecheck and the
     focused tests pass with counts recorded.
+175. **AC175** - A hand-edited package list gets its lockfile, or the task is sent back; a stale lockfile makes its own job stuck (FR176):
+    tests show (a) through the job API with a fake install runner, a task whose worker adds a dependency to `package.json`
+    without touching `bun.lock`, with the frozen check failing and the sync writing `bun.lock`, is committed with both
+    `package.json` and `bun.lock`, the runner saw `bun install --frozen-lockfile` then `bun install` in the job worktree, and a
+    `lockfile_sync` check is recorded; (b) the same with the sync failing commits nothing for that task and records a
+    `check_failed` event carrying the install output; (c) a task changing only `package.json`'s `scripts`, or one whose install
+    the owner allowed, runs no lockfile command; (d) a job whose branch reaches the end with dependency sections changed and
+    `bun.lock` unchanged (e.g. through a non-task commit) and a failing frozen check ends `stuck` with that output, not
+    `ready_for_sign_off`; (e) the Python path runs `uv lock --check` then `uv lock` and `uv sync` and commits `uv.lock`;
+    (f) existing tests' assertions are unchanged; server typecheck and the focused tests pass with counts recorded.
 
 ## Constraints
 
@@ -5833,6 +5877,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
   `end_line` is given, `start_line` is 1; the `bad`-list entry `'{"action":"read","path":"a"}'` in
   `server/src/jobs/workerActions.test.ts` ~line 30 checks the same old behaviour and is moved under the 2026-11-08 standing rule
   (recorded in follow_ups), since the owner's question named only the job-API check. Planned as M63zzze, before M64.
+- **2026-11-09 - A hand-edited package list gets its lockfile updated at commit time, and a job with a stale lockfile goes stuck itself (FR176, AC175).** Fix loop
+  round 5 (FR137 steps 3 and 4), during the job-model trial: run 2026-11-09T09-27-37-643Z-5qru72, diagnosis
+  `.harness/evidence/e2e/2026-11-09T09-27-37-643Z-5qru72/diagnosis.md`, its proposed fix parts 1 and 2 (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude while writing (not shown to the owner): the commands run only when the
+  manifest's dependency sections changed and the lockfile did not, so a package-request install and the browser-check packages
+  install (both write the lockfile) run nothing extra and existing tests keep their recorded install lists; the Python frozen
+  check is `uv lock --check`, because `uv sync --frozen` uses the lockfile as it is without checking it against
+  `pyproject.toml`. Planned as M63zzzf, before M64.
 
 ## Open Questions
 
