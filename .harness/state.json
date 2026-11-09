@@ -56962,28 +56962,103 @@
           "id": "M63zzzj-AC1",
           "text": "The plan and split requests' format is PLAN_FORM_SCHEMA (goal, files, scenarios only) and their system prompts no longer ask for unit_test_command or test_file (no allowed-commands sentence, UNIT_TEST_FILE_RULE or red/green test-file sentences), for both job kinds; PLAN_SCHEMA and RED_GREEN_PLAN_SCHEMA unchanged (AC179 (a), FR180 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 PLAN_FORM_SCHEMA + taskPlanDerive.test.ts schema tests; T2 jobs.ts lines ~2779/3132 format PLAN_FORM_SCHEMA, jobsPlanDerive.test.ts AC179a tests (6c982624)"
+          ]
         },
         {
           "id": "M63zzzj-AC2",
           "text": "The pure derive helper fills a goal/files/scenarios-only reply (red/green: test file, command; then settings file and check placement in the shared step) so validatePlan accepts it; a reply carrying the old fields keeps a usable test file and command and replaces an unusable one (incl. a command naming a different test file); a job without the red/green rule gets \"\" (the project's own unit command); it never mutates its input (AC179 (b), (c), (d), FR180 (1), (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 taskPlanDerive.test.ts (61beafbd) + T2 fixes (6c982624)"
+          ]
         },
         {
           "id": "M63zzzj-AC3",
           "text": "Through the job API, a goal/files/scenarios-only reply is accepted on the first plan call and on a split, with one plan_test_file_added event naming each filled task and the existing settings-file / placement events; a job without the red/green rule runs the project's own unit command; a plan validatePlan still rejects (e.g. an uncovered scenario) is re-planned and goes stuck after MAX_PLAN_ATTEMPTS as today (AC179 (b), (d), (e), FR180 (3), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 server/src/http/jobsPlanDerive.test.ts (10 tests, 6c982624)"
+          ]
         },
         {
           "id": "M63zzzj-AC4",
           "text": "Only the listed existing tests change: the group-OK list checks filled and recorded; the Needs owner OK list is changed only after the owner's OK is recorded (else BLOCKED); git diff of existing test files from Baseline shows no other changed or removed expect line; the M63zzzi replay score is recorded before and after, no id in accepted.json is rejected and newly accepted ids are added; server typecheck and the focused test groups pass with counts recorded (AC179 (f), (g), FR180 (5), (6)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Replay before: accepted 38 of 51, 6 context incomplete (Baseline); after T2: 40 of 51, no accepted id rejected; T3 pending"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "goal": "archive M63zzzh detail (milestones.md 3815 -> 3772 before M63zzzj edits)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of settled text"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "check-state exit 0; archive cmp identical",
+              "evidence": ".harness/evidence/M63zzzj-T0-verifier.log"
+            }
+          ],
+          "commit": "97a850d2",
+          "packet": ".harness/tasks/M63zzzj-T0.md"
+        },
+        {
+          "id": "T1",
+          "goal": "PLAN_FORM_SCHEMA and pure derive helper with unit tests",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "pure helper with stated inputs/outputs; nothing calls it yet"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "focused tests exit 0, 92/0, typecheck 0, replay 38 of 51",
+              "evidence": ".harness/evidence/M63zzzj-T1-verifier.log"
+            }
+          ],
+          "commit": "61beafbd",
+          "packet": ".harness/tasks/M63zzzj-T1.md"
+        },
+        {
+          "id": "T2",
+          "goal": "wire derive into acceptPlanReply; PLAN_FORM_SCHEMA and shorter prompts in jobs.ts; job-API tests",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "wiring into plan/split accept path plus job-API tests"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "task check exit 0, 49/0, typecheck 0, replay 40 of 51; groups fail only the 11 listed tests",
+              "evidence": ".harness/evidence/M63zzzj-T2-verifier.log"
+            }
+          ],
+          "commit": "6c982624",
+          "packet": ".harness/tasks/M63zzzj-T2.md"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
@@ -56993,7 +57068,8 @@
         "Group-OK test changes (FR150 record, each to check filled and recorded): (1) server/src/http/jobsAllowList.test.ts 'M44a-AC1 (M51l): a planner unit test command that is not on the allow-list is refused at planning with the reason and never run' (~190-219): old 3 plan calls invalid with detail `unit_test_command \"touch <marker>\" is not allowed` / \"not on the allow-list\"; plans[1] carries \"Your previous plan was rejected\" and the reason; 3 plan_rejected; last event stuck naming the command; job.plan null; no worker request; no unit check; new the first plan call ok (one plan request, no plan_rejected); job.plan.tasks[0].unit_test_command \"\" (the project's own unit command, FR169); one plan_test_file_added event naming task 1 and the replaced command; the marker file never exists and no recorded command or unit check contains `touch` (name updated to \"... is replaced at planning and never run\"; made-up replies: the 2 extra copies of the bad plan dropped, fix and finish added). (2) server/src/http/jobsPlanAllowList.test.ts 'M51l-AC1: a Python plan with 'python -m pytest' is rejected naming it, the retry carries the reason, and 'uv run pytest' is accepted' (~121-135): old calls[0].outcome invalid, detail `\"python -m pytest tests/test_greet.py -q\" is not allowed`; plan_rejected; plans[1] carries the rejection; job.plan.tasks[0].unit_test_command \"uv run pytest tests/test_greet.py -q\"; new calls[0].outcome ok, one plan request, no plan_rejected; job.plan.tasks[0].unit_test_command \"\"; one plan_test_file_added naming task 1 and the replaced command (name updated; the now-unused second reply planOf(good) dropped). (3) server/src/http/jobsLadder.test.ts 'M51l-AC1: a split whose unit_test_command the allow-list refuses is rejected naming the command, and the retry carries the reason' (~270-290 (lines 281-288)): old plans.length 3; plans[1] no \"rejected\"; plans[2] carries \"Your previous split was rejected\" and `unit_test_command \"npx jest src/greet.test.ts\" is not allowed`; splitCalls[0] invalid with that detail; task_splits []; new plans.length 2; splitCalls[0] ok; task_splits has one entry whose into[0] and into[1] unit_test_command are \"\"; one plan_test_file_added naming tasks 1 and 2 and the replaced command (name updated; made-up replies after the split adjusted so the job settles; lines 279-280 are under Needs owner OK). (4) server/src/http/jobsSplitNewTest.test.ts 'M51zzn-AC1: a split that runs an uncommitted new test without giving it to the sub-task is refused with a fix-it reason, and the planner is asked again' (~144-158): old splitCalls[0] invalid, detail contains `runs the test file \"${NEW_TEST}\"` and `Add \"${NEW_TEST}\" to task 1's files`; plans.length 3; plans[2] carries \"Your previous split was rejected\" and the fix-it text; splitCalls[1] ok; task_split; new splitCalls[0] ok; plans.length 2; task_splits[0].into[0].unit_test_command \"\"; one plan_test_file_added naming task 1; task_split recorded (name updated; the now-unused second reply codeAndTestSplit dropped).",
         "Interpretations (recorded, not shown to the owner): the server-added tsconfig.json / placement files stay outside the 2-file cap (applied after validatePlan's check inside the one shared step), so no plan accepted today is turned down; a job without the red/green rule gets \"\" (FR169's project's own unit command) rather than a test file; fills are recorded only for an accepted plan; PLAN_SCHEMA and RED_GREEN_PLAN_SCHEMA stay exported unchanged and a new PLAN_FORM_SCHEMA is sent. validatePlan's shape reason still names unit_test_command; it can only appear for a reply without a tasks list or with a malformed goal/files/scenarios, and changing it is outside \"as strict as now\".",
         "Risk: for a job without the red/green rule (tests and old jobs only; the real server always runs red/green, server/src/index.ts:126), a sub-task command running an uncommitted new test it does not own now becomes the project's own unit command instead of being sent back, so that test may be lost from the split (jobsSplitNewTest M51zzn-AC1).",
-        "Owner's OK recorded 2026-11-09 for all seven Needs owner OK items (1)-(7), in chat after M63zzzi DONE. Question, word for word: \"The replay test is being built now; that piece needed nothing from you. The second piece (the smaller plan form) has a snag. Your group OK covers tests that change from 'turned down' to 'filled in and recorded'. The planner found 4 of those, and they're fine. It found 7 more that your OK doesn't quite cover: • 6 tests check the wording of what we ask the model, for example that the request still mentions 'test file' or the test command. Removing those from the form is the whole point of the change, so these checks would be updated to match the shorter request. • 1 test sends a plan with two problems: one the server can now fix, and one it can't. The plan is still turned down, but for one reason instead of two, so the test would expect just the remaining reason. None of these lets a bad plan through; they follow from the change you already agreed to. Can the build update these 7 as well?\" Answer, word for word: \"Yes, update all 7 (Recommended)\". T3 may change those assertions exactly as listed; any other assertion change is still a stop."
+        "Owner's OK recorded 2026-11-09 for all seven Needs owner OK items (1)-(7), in chat after M63zzzi DONE. Question, word for word: \"The replay test is being built now; that piece needed nothing from you. The second piece (the smaller plan form) has a snag. Your group OK covers tests that change from 'turned down' to 'filled in and recorded'. The planner found 4 of those, and they're fine. It found 7 more that your OK doesn't quite cover: • 6 tests check the wording of what we ask the model, for example that the request still mentions 'test file' or the test command. Removing those from the form is the whole point of the change, so these checks would be updated to match the shorter request. • 1 test sends a plan with two problems: one the server can now fix, and one it can't. The plan is still turned down, but for one reason instead of two, so the test would expect just the remaining reason. None of these lets a bad plan through; they follow from the change you already agreed to. Can the build update these 7 as well?\" Answer, word for word: \"Yes, update all 7 (Recommended)\". T3 may change those assertions exactly as listed; any other assertion change is still a stop.",
+        "Handoff 2026-11-09 after T2: T3 (11 listed existing-test changes, accepted.json +2 ids, groups 1-4, replay after) remains."
       ],
       "depends_on": [
         "M63zzzi"
