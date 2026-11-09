@@ -397,4 +397,19 @@ describe("checkRedStage serverFiles (FR184 (3))", () => {
     expect(without.reason).toContain("bunfig.toml also changed");
     expect((await stage(repoWithServerFiles(), ["bunfig.toml"])).ok).toBe(true);
   }, 60000);
+
+  it("FR185 (1): an install's package.json and bun.lock listed as serverFiles do not count as other changes; any other file still does", async () => {
+    const dir = repoWithServerFiles();
+    writeFileSync(join(dir, "package.json"), "{}\n");
+    writeFileSync(join(dir, "bun.lock"), "# lock\n");
+    const ok = await stage(dir, ["bunfig.toml", "package.json", "bun.lock"]);
+    expect(ok.reason).not.toContain("only the test file");
+    expect(ok.ok).toBe(true);
+    const dir2 = repoWithServerFiles();
+    writeFileSync(join(dir2, "package.json"), "{}\n");
+    writeFileSync(join(dir2, "other.ts"), "x\n");
+    const bad = await stage(dir2, ["bunfig.toml", "package.json"]);
+    expect(bad.ok).toBe(false);
+    expect(bad.reason).toContain("only the test file a.test.ts may change, but other.ts also changed");
+  }, 60000);
 });

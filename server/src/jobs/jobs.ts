@@ -3502,7 +3502,7 @@ export class JobService {
         // FR184 (3): a test that draws a screen gets the simulated page before its red check; the server's files do not count as the worker's changes.
         const redSetup = await this.domPreloadForTest(job, index, worktree, testFile);
         manifestFiles.push(...redSetup.files);
-        const red = await this.checkRed(job, index, worktree, redSetup.files);
+        const red = await this.checkRed(job, index, worktree, [...new Set(manifestFiles)]);
         if (!red.ok) {
           this.recordStage(job, index, ctx, "red", "failed", red.reason);
           lastCheck = red.output ? { check: "red", scenarios: [], output: red.output } : null;
@@ -3928,6 +3928,9 @@ export class JobService {
     for (const r of result.runs) job.checks.push({ at: now(), task: taskIndex, check: "red", ...r });
     if (result.importsAdded?.length) {
       job.events.push({ at: now(), kind: "red_test_imports_added", detail: importsAddedDetail(taskIndex + 1, task.test_file ?? "", result.importsAdded) });
+    }
+    if (result.outOfTaskCheckerFault?.length) {
+      job.events.push({ at: now(), kind: "out_of_task_checker_fault", detail: `task ${taskIndex + 1}: the out-of-task check flagged the task's own files ${result.outOfTaskCheckerFault.join(", ")}; dropped` });
     }
     if (!result.ok) {
       await resetJobWorktree(worktree);

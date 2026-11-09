@@ -6,7 +6,7 @@ import {
   testUsesTaskFiles,
   usesNoTaskFileReason,
 } from "./redTestShape";
-import { outOfTaskPaths, outOfTaskReason } from "./redTestShape";
+import { outOfTaskDecision, outOfTaskPaths, outOfTaskReason, splitOutOfTaskPaths } from "./redTestShape";
 import { alwaysThrowingTests, alwaysThrowsReason, hasNoChecks, noChecksReason } from "./redTestShape";
 import { createHash } from "crypto";
 
@@ -601,5 +601,67 @@ test.each(["a"])("src/lib/each.ts", () => {});
     const taskFiles = Object.freeze([...C0SINU_TASKS]);
     expect(outOfTaskPaths("src/routes/+page.test.ts", C0SINU_PAGE_TEST, taskFiles, () => false)).toEqual([]);
     expect(taskFiles).toEqual(C0SINU_TASKS);
+  });
+});
+
+describe("splitOutOfTaskPaths (FR185 (3))", () => {
+  it("drops a task path, with or without ./, and keeps the others in order", () => {
+    const paths = ["src/a.ts", "./src/b.ts", "src/other.ts", "lib/z.ts"];
+    const r = splitOutOfTaskPaths(paths, ["./src/a.ts", "src/b.ts"]);
+    expect(r.dropped).toEqual(["src/a.ts", "./src/b.ts"]);
+    expect(r.kept).toEqual(["src/other.ts", "lib/z.ts"]);
+  });
+
+  it("keeps everything when no path is a task file", () => {
+    const r = splitOutOfTaskPaths(["x.ts", "y.ts"], ["src/a.ts"]);
+    expect(r).toEqual({ kept: ["x.ts", "y.ts"], dropped: [] });
+  });
+
+  it("does not mutate its inputs", () => {
+    const paths = ["src/a.ts", "x.ts"];
+    const files = ["./src/a.ts"];
+    splitOutOfTaskPaths(paths, files);
+    expect(paths).toEqual(["src/a.ts", "x.ts"]);
+    expect(files).toEqual(["./src/a.ts"]);
+  });
+});
+
+describe("outOfTaskDecision (FR185 (3), AC184 (c))", () => {
+  const TEST = "src/routes/+page.test.ts";
+  const TASKS = ["src/routes/+page.svelte", "./src/lib/count.ts", TEST];
+  // The "reads ..., which" part of the rejection: the paths the worker is told are out of task.
+  const named = (reason: string): string => reason.slice(reason.indexOf(" reads ") + 7, reason.indexOf(", which this task may not create"));
+
+  it("a mixed list is turned down naming only the non-task path, never a task file (with or without ./)", () => {
+    const r = outOfTaskDecision(TEST, ["./src/routes/+page.svelte", "src/other.ts", "src/lib/count.ts"], TASKS);
+    expect(r.reason).not.toBeNull();
+    expect(named(r.reason!)).toBe("src/other.ts");
+    expect(r.reason!).toContain("reads src/other.ts, which this task may not create");
+    expect(r.dropped).toEqual(["./src/routes/+page.svelte", "src/lib/count.ts"]);
+  });
+
+  it("names the owner task of a kept path, as outOfTaskReason does", () => {
+    const owners = new Map([["src/other.ts", 3]]);
+    const r = outOfTaskDecision(TEST, ["src/other.ts", "src/lib/count.ts"], TASKS, owners);
+    expect(r.reason).toBe(outOfTaskReason(TEST, ["src/other.ts"], TASKS, owners));
+  });
+
+  it("an all-task list is not turned down and every path is dropped", () => {
+    const r = outOfTaskDecision(TEST, ["src/routes/+page.svelte", "./src/lib/count.ts"], TASKS);
+    expect(r).toEqual({ reason: null, dropped: ["src/routes/+page.svelte", "./src/lib/count.ts"] });
+  });
+
+  it("an empty list is not turned down and drops nothing", () => {
+    expect(outOfTaskDecision(TEST, [], TASKS)).toEqual({ reason: null, dropped: [] });
+  });
+
+  it("does not mutate its inputs", () => {
+    const flagged = ["src/lib/count.ts", "x.ts"];
+    const tasks = [...TASKS];
+    const owners = new Map([["x.ts", 2]]);
+    outOfTaskDecision(TEST, flagged, tasks, owners);
+    expect(flagged).toEqual(["src/lib/count.ts", "x.ts"]);
+    expect(tasks).toEqual(TASKS);
+    expect([...owners]).toEqual([["x.ts", 2]]);
   });
 });

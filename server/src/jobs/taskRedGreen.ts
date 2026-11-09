@@ -11,7 +11,7 @@ import type { AllowListLanguage } from "./allowList";
 import type { ProjectCommands } from "./projects";
 import { CHECK_TIMEOUT_MS, REFUSED_EXIT_STATUS, run, unitTestArgv, words } from "./taskChecks";
 import { addMissingBunTestImports, brokenRunnerNameOnly, crashBeforeTests, crashReason } from "./redCrash";
-import { alwaysThrowingTests, alwaysThrowsReason, fixedValuesReason, hasNoChecks, noChecksReason, onlyFixedValueChecks, outOfTaskPaths, outOfTaskReason, taskCodeFiles, testUsesTaskFiles, usesNoTaskFileReason } from "./redTestShape";
+import { alwaysThrowingTests, alwaysThrowsReason, fixedValuesReason, hasNoChecks, noChecksReason, onlyFixedValueChecks, outOfTaskDecision, outOfTaskPaths, taskCodeFiles, testUsesTaskFiles, usesNoTaskFileReason } from "./redTestShape";
 import { changedPaths } from "./taskGuards";
 import { isConfigOnlyTask, type PlannedTask } from "./taskPlan";
 import { failureOutputForModel } from "./trimOutput";
@@ -41,6 +41,8 @@ export interface RedResult {
   lintMode?: "file" | "project";
   /** The bun:test names the server added to the test file's import (FR174 (2)); absent when nothing was added. */
   importsAdded?: string[];
+  /** FR185 (3): task files the out-of-task check flagged and the server dropped; recorded as an event, never sent to the worker. */
+  outOfTaskCheckerFault?: string[];
 }
 
 export async function checkRedStage(input: {
@@ -83,7 +85,7 @@ export async function checkRedStage(input: {
       importsAdded = fixed.added;
     }
   }
-  const added = importsAdded.length > 0 ? { importsAdded } : {};
+  let added: { importsAdded?: string[]; outOfTaskCheckerFault?: string[] } = importsAdded.length > 0 ? { importsAdded } : {};
 
   // FR181 (1), (2): the test must use the task's code and check something that can change; no lint or unit run otherwise.
   if (input.taskFiles !== undefined && /\.(ts|tsx|js|jsx|mjs|cjs)$/.test(testFile) && existsSync(testPath)) {
@@ -98,7 +100,10 @@ export async function checkRedStage(input: {
     if (hasNoChecks(source)) return { ok: false, runs, ...added, reason: noChecksReason(testFile) };
     // FR182 (2): a test that reads project files this task may not create, and that do not exist, is turned down before lint and unit run.
     const outside = outOfTaskPaths(testFile, source, input.taskFiles, (p) => existsSync(join(worktree, p)));
-    if (outside.length > 0) return { ok: false, runs, ...added, reason: outOfTaskReason(testFile, outside, input.taskFiles, input.fileOwners) };
+    // FR185 (3): a task file is never named as out of task; a list of only task files is a checker fault and red carries on.
+    const decision = outOfTaskDecision(testFile, outside, input.taskFiles, input.fileOwners);
+    if (decision.dropped.length > 0) added = { ...added, outOfTaskCheckerFault: decision.dropped };
+    if (decision.reason !== null) return { ok: false, runs, ...added, reason: decision.reason };
   }
 
   const named = input.lintFile.includes("{file}");

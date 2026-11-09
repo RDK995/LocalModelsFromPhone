@@ -168,6 +168,18 @@ export function outOfTaskPaths(
 }
 
 /**
+ * FR185 (3): splits out-of-task paths into the ones to name (`kept`) and the ones that are the task's own files
+ * (`dropped`, compared without a leading "./"). A task file is never out of task. Never mutates its inputs.
+ */
+export function splitOutOfTaskPaths(paths: readonly string[], taskFiles: readonly string[]): { kept: string[]; dropped: string[] } {
+  const tasks = new Set(taskFiles.map(withoutDotSlash));
+  const kept: string[] = [];
+  const dropped: string[] = [];
+  for (const p of paths) (tasks.has(withoutDotSlash(p)) ? dropped : kept).push(p);
+  return { kept, dropped };
+}
+
+/**
  * FR182 (2): the red-stage rejection for out-of-task paths. `owners` maps a path to the 1-based number
  * of the task that owns it; when any path has an owner, the owner task numbers are named.
  */
@@ -182,6 +194,21 @@ export function outOfTaskReason(
   const nums = [...new Set(paths.map((p) => owners?.get(p)).filter((n): n is number => n !== undefined))];
   const owned = nums.length === 0 ? "" : ` (they belong to task ${nums.join(", task ")})`;
   return `Red stage: ${testFile} reads ${paths.join(", ")}, which this task may not create${owned}. Test only this task's files: ${files.join(", ")}.`;
+}
+
+/**
+ * FR185 (3): the red stage's out-of-task decision. Task files among `flagged` are dropped first, so the rejection
+ * names only the remaining paths; `reason` is null (carry on) when nothing is left. `dropped` lists the task files
+ * the check wrongly flagged (a checker fault, recorded as an event and never sent to the worker). Never mutates its inputs.
+ */
+export function outOfTaskDecision(
+  testFile: string,
+  flagged: readonly string[],
+  taskFiles: readonly string[],
+  owners?: ReadonlyMap<string, number>,
+): { reason: string | null; dropped: string[] } {
+  const { kept, dropped } = splitOutOfTaskPaths(flagged, taskFiles);
+  return { reason: kept.length > 0 ? outOfTaskReason(testFile, kept, taskFiles, owners) : null, dropped };
 }
 
 /** The text between an opening paren (at `open`) and its matching close paren, or null when unclosed. */
