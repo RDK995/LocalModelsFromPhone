@@ -3296,6 +3296,12 @@ C16, C9
 
 ### Evidence
 
+Tasks (T0-T2 recorded 2026-11-09 by a continuation orchestrator from commits and verifier logs; the first orchestrator was cut off before recording):
+- T0 — archive M63zzzg detail. Cheap, attempt 1, PASS (commit 02b28e36). check-state.py exit 0; archive cmp IDENTICAL to HEAD lines 3202-3257. `.harness/evidence/M63zzzi-T0-verifier.log`.
+- T1 — shared accept step acceptPlanReply (server/src/jobs/planAccept.ts), planTasks and splitTask call it. Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (commit b40275ae). Group 1 exit 0 (106 pass, 0 fail); group 2 exit 0 (30 pass, 0 fail); group 3 exit 0 (28 pass, 0 fail); typecheck exit 0. Files: jobs.ts, planAccept.ts (new), planAccept.test.ts (new), taskPlanPlaceholder.ts, taskPlanScenarioFiles.ts (all allowed). `.harness/evidence/M63zzzi-T1-verifier.log`. (AC2)
+- T2 — collector server/scripts/plan-replay-collect.ts + 51 fixtures under server/fixtures/plan-replies/replies/. Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (commit f9d1cffd). plan-replay-collect.test.ts exit 0 (6 pass, fake run folder); typecheck exit 0; CLI over the real evidence into a fresh dir: "wrote 51 fixtures", diff -r against committed IDENTICAL; independent count 36 plan + 15 split = 51; the 6 splits after an earlier commit (w2iwb1 92eec110 x2, eejxrr 20ac251e x2, webw58 38c43666 x2) name "files committed by earlier tasks". `.harness/evidence/M63zzzi-T2-verifier.log`. (AC1)
+- Existing test files: `git diff --name-status 17356efc f9d1cffd -- '*.test.ts'` shows only two added files (planAccept.test.ts, plan-replay-collect.test.ts); no existing test file changed. (AC5, partial)
+
 ### Validation
 
 ### Review

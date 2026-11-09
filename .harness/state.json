@@ -56758,7 +56758,77 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "goal": "archive M63zzzg detail (milestones.md 3837 -> 3792); M63zzzi IN_PROGRESS, baseline",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of settled text"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "check-state.py exit 0; archive cmp IDENTICAL to HEAD lines 3202-3257; diff only M63zzzg section + M63zzzi status/baseline",
+              "evidence": ".harness/evidence/M63zzzi-T0-verifier.log",
+              "note": "attempt count reconstructed 2026-11-09 by continuation orchestrator from commits and verifier logs (previous orchestrator cut off before recording); one worker log per task"
+            }
+          ],
+          "commit": "02b28e36",
+          "packet": ".harness/tasks/M63zzzi-T0.md"
+        },
+        {
+          "id": "T1",
+          "goal": "shared accept step acceptPlanReply (planAccept.ts) with injected files view; planTasks and splitTask call it",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "behaviour-preserving extraction from jobs.ts across two call sites; event order kept exactly"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "group 1 exit 0 106 pass 0 fail; group 2 exit 0 30 pass 0 fail; group 3 exit 0 28 pass 0 fail; typecheck exit 0; files within allowed list; no existing test file changed (git diff --name-status 17356efc HEAD -- '*.test.ts' shows only A)",
+              "evidence": ".harness/evidence/M63zzzi-T1-verifier.log",
+              "note": "attempt count reconstructed 2026-11-09 by continuation orchestrator from commits and verifier logs (previous orchestrator cut off before recording); one worker log per task"
+            }
+          ],
+          "commit": "b40275ae",
+          "packet": ".harness/tasks/M63zzzi-T1.md"
+        },
+        {
+          "id": "T2",
+          "goal": "plan reply fixture collector and CLI (plan-replay-collect.ts) + 51 fixtures",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new parser of saved job records and prompt text; verified by fixture counts"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "plan-replay-collect.test.ts exit 0 6 pass 0 fail; typecheck exit 0; CLI into fresh dir wrote 51 fixtures, diff -r vs committed IDENTICAL; independent python count 36 plan + 15 split; 6 splits name 'files committed by earlier tasks'",
+              "evidence": ".harness/evidence/M63zzzi-T2-verifier.log",
+              "note": "attempt count reconstructed 2026-11-09 by continuation orchestrator from commits and verifier logs (previous orchestrator cut off before recording); one worker log per task"
+            }
+          ],
+          "commit": "f9d1cffd",
+          "packet": ".harness/tasks/M63zzzi-T2.md"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
