@@ -1,0 +1,12 @@
+# M63zzzg-T1 worker log
+commit: 6287c9012c918525b21a837a62b48d7ef83a2f5b
+## bun test (focused)
+bun test v1.4.0 (1381054db)
+
+ 100 pass
+ 0 fail
+ 253 expect() calls
+Ran 100 tests across 5 files. [122.00ms]
+$ tsc --noEmit
+## typecheck
+$ tsc --noEmit

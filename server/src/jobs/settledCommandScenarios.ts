@@ -49,13 +49,27 @@ export function commandSettledCandidates(scenarios: readonly ProposedScenario[])
  */
 export function givenFilePaths(scenario: Pick<ProposedScenario, "given">): string[] {
   const out: string[] = [];
+  collectFilePaths(scenario.given, out);
+  return out;
+}
+
+/** M63zzzg (FR177 part 1): the quoted project file paths in every step (Given, When and Then) of a scenario, in order, without repeats. */
+export function scenarioFilePaths(scenario: Pick<ProposedScenario, "given" | "when" | "then">): string[] {
+  const out: string[] = [];
+  collectFilePaths(scenario.given, out);
+  collectFilePaths(scenario.when, out);
+  collectFilePaths(scenario.then, out);
+  return out;
+}
+
+/** The file-path detection shared by givenFilePaths and scenarioFilePaths: appends each new path found in `steps` to `out`. */
+function collectFilePaths(steps: readonly Step[], out: string[]): void {
   const consider = (word: string) => {
     if (/\s/.test(word) || word === "" || word.includes("://")) return;
     if (word.includes("/") || /\.[A-Za-z][A-Za-z0-9]*$/.test(word)) if (!out.includes(word)) out.push(word);
   };
-  for (const step of scenario.given) {
+  for (const step of steps) {
     for (const m of stepText(step).matchAll(/"([^"]*)"|'([^']*)'|“([^”]*)”/g)) consider(m[1] ?? m[2] ?? m[3] ?? "");
     if (!("new_step" in step)) for (const arg of step.args) consider(String(arg));
   }
-  return out;
 }
