@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The test run stopped at the second job. Its setup could not install the project's packages. The first job had added four new packages to the project's package list, but it never updated the matching record of exact versions, so the strict install refused to run. The app checks which files a job changed but never checks that the package list and that record still agree, so the proposed fix is for the app to repair or reject that mismatch itself before saving a job's work."
+}
