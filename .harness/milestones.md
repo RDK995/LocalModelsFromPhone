@@ -3320,7 +3320,7 @@ f752f37be92e1b0014a395dfc7188981e41c7ad8 on m63zzzj-plan-form-derive
 
 ## M63zzzk — A red-stage test that never uses the task's code or can never pass is turned down before it is locked, bun:test names imported from the wrong package are moved to the bun:test import, and a red test failing only on a broken bun:test name counts as a crash
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3349,7 +3349,13 @@ C16
 
 - T0 archive M63zzzi: orchestrator bookkeeping (no worker); milestones.md 3830 -> 3777 (65 lines out, 12-line stub in); `.harness/archive/M63zzzi.md` 64 lines.
 
+- T1 pure helpers (server/src/jobs/redTestShape.ts new; redCrash.ts addMissingBunTestImports move + brokenRunnerNameOnly; tests redTestShape.test.ts new, redCrash.test.ts appended): Cheap (haiku) attempt 1 PASS; verifier 76/0, typecheck 0; commit b7450e05; `.harness/evidence/M63zzzk-T1-verifier.log`. AC1, AC2.
+- T2 wiring (taskRedGreen.ts checkRedStage taskFiles + shape checks before lint + broken-name crash after crashBeforeTests; jobs.ts checkRed one line `taskFiles: task.files`; taskRedGreen.test.ts appended (two import lines extended); new server/src/http/jobsRedTestShape.test.ts): Mid (sonnet) attempt 3 PASS; verifier groups 76/0, 18/0+26/0, 36/0, typecheck 0; commit edacca9c; `.harness/evidence/M63zzzk-T2-verifier.log`. AC3, AC4.
+- Made-up answer edits (owner's class-level OK, assertions unchanged): server/src/http/jobsRedGreen.test.ts:159 `import { shout } from "./shout.ts"` -> `import { shout } from "./greet.ts"`. No other existing test answer changed; no existing expect line changed or removed (verifier).
+
 ### Validation
+
+- `cd server && bun test src/jobs/redTestShape.test.ts src/jobs/redCrash.test.ts src/jobs/taskRedGreen.test.ts` 76/0; `bun test src/http/jobsRedTestShape.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedGreen.test.ts` 18/0; `bun test src/http/jobsRedGreenOldJob.test.ts src/http/jobsRedGate.test.ts` 26/0; `bun test src/http/jobsRedGateLabels.test.ts src/http/jobsRedGatePython.test.ts src/http/jobsPlanRedGreen.test.ts src/jobs/planReplay.test.ts` 36/0; `bun run typecheck` 0. Group 2 split in two to stay in the foreground. Artifact `.harness/evidence/M63zzzk-T2-verifier.log`. Reviewer reruns.
 
 ### Review
 
@@ -3362,6 +3368,9 @@ C16
 - Planned 2026-11-09 from fix loop round 1 (FR137 steps 3 and 4, job-model trial), run 2026-11-09T17-29-38-313Z-faso38, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
 - Not taken (follow-up): the diagnosis's fix 5, sending a task back to red (unlock and rewrite the test) when the green loop guard fires on an error whose top frame is inside the locked red test, instead of a task_question the unattended runner cannot answer. It changes loop-guard behaviour that existing tests check, so it needs its own plan.
 - Later risk noted by the diagnosis: the run's third approved scenario uses step phrases not in the four-step check menu ("I render the component in {string}", "the page has an element ..."); to be looked at if the run gets past task 1.
+- Made-up answer edit note: jobsRedGreen.test.ts:158 comment ("the module it imports is not written yet") now loosely worded after the :159 edit.
+- addMissingBunTestImports move does not check whether bun:test already binds a moved name (expect from both bun:test and vitest would be bound twice); outside FR181.
+- testUsesTaskFiles scans string literals per line; an apostrophe in a same-line comment can pair with the wrong quote and miss a path.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

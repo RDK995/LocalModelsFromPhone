@@ -57143,7 +57143,7 @@
         "FR181"
       ],
       "traces": "FR181, AC180, FR118, FR137, FR150, FR174, FR178, FR180",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "7f662a46028dcfd35cba7bd75c886fcc40f6442a on m63zzzk-red-test-shape",
@@ -57195,15 +57195,69 @@
             }
           ],
           "packet": null
+        },
+        {
+          "id": "T1",
+          "goal": "pure helpers redTestShape.ts (testUsesTaskFiles, onlyFixedValueChecks, reasons), wrong-package bun:test import move and brokenRunnerNameOnly in redCrash.ts, unit tests incl. faso38 fixture",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "pure helpers with stated inputs/outputs; nothing calls the new ones yet"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "task tests exit 0, 76/0 across 4 files; typecheck 0; redCrash.test.ts 142 insertions, 0 deletions; Tests Weakened NO",
+              "evidence": ".harness/evidence/M63zzzk-T1-verifier.log"
+            }
+          ],
+          "commit": "b7450e05",
+          "packet": ".harness/tasks/M63zzzk-T1.md"
+        },
+        {
+          "id": "T2",
+          "goal": "wire shape checks and broken-runner-name crash into checkRedStage; jobs.ts checkRed passes task.files; direct tests and new job-API test",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "wiring into the red gate plus job-API tests and possible made-up-answer edits"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "group 1 76/0; group 2a 18/0, 2b 26/0; group 3 36/0; typecheck 0; jobs.ts one added line; no expect line changed in existing tests; Tests Weakened NO",
+              "evidence": ".harness/evidence/M63zzzk-T2-verifier.log"
+            }
+          ],
+          "commit": "edacca9c",
+          "packet": ".harness/tasks/M63zzzk-T2.md"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test <groups 1, 2 (as 2a+2b), 3 from Outcome> && bun run typecheck",
+          "result": "PASS",
+          "detail": "76/0; 18/0 + 26/0; 36/0 (incl. planReplay, accepted 40 of 54 printed); typecheck 0 (verifier run at edacca9c)",
+          "artifact": ".harness/evidence/M63zzzk-T2-verifier.log"
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-09 from fix loop round 1 (FR137 steps 3 and 4, job-model trial), run 2026-11-09T17-29-38-313Z-faso38, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome.",
         "Not taken (follow-up): the diagnosis's fix 5, sending a task back to red (unlock and rewrite the test) when the green loop guard fires on an error whose top frame is inside the locked red test, instead of a task_question the unattended runner cannot answer. It changes loop-guard behaviour that existing tests check, so it needs its own plan.",
-        "Later risk noted by the diagnosis: the run's third approved scenario uses step phrases not in the four-step check menu (\"I render the component in {string}\", \"the page has an element ...\"); to be looked at if the run gets past task 1."
+        "Later risk noted by the diagnosis: the run's third approved scenario uses step phrases not in the four-step check menu (\"I render the component in {string}\", \"the page has an element ...\"); to be looked at if the run gets past task 1.",
+        "Made-up answer edit under owner's class-level OK: server/src/http/jobsRedGreen.test.ts:159 MISSING_IMPORT_TEST `import { shout } from \"./shout.ts\"` -> `import { shout } from \"./greet.ts\"` (no expect line changed); the comment on line 158 ('the module it imports is not written yet') is now loosely worded.",
+        "addMissingBunTestImports move does not check whether bun:test already binds a moved name (a file importing expect from both bun:test and vitest would get it twice); not covered by FR181.",
+        "testUsesTaskFiles scans string literals per line; an apostrophe in a same-line comment can pair with the wrong quote and miss a path (T1 worker note)."
       ],
       "depends_on": [
         "M63zzzj"
