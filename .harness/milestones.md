@@ -3349,7 +3349,7 @@ Cycle 2: PASS, tier Mid (sonnet), reason CORRECTION_REVIEW (correction diff cont
 
 ## M63zzzf — A task that changes the project's package list without its lockfile has the lockfile brought up to date and committed with it, and a job whose branch still has a stale lockfile goes stuck itself, so a hand-edited package list cannot stall the next job
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3371,6 +3371,8 @@ C16
 - [ ] **M63zzzf-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line, with any made-up model answer edits listed in Evidence; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC175 (f), FR176 (3)).
 
 ### Baseline
+
+9c646f32816633c507ac628cc14f6d185ea83541 on m63zzzf-lockfile-sync (tree had only others' uncommitted .harness/evidence/e2e/..., reports/, research_notes/, server/scripts/e2e-runner-package.test.ts, .harness/as-built/M63zzt.md; not owned by this milestone, left uncommitted and untouched)
 
 ### Evidence
 
