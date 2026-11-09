@@ -57833,7 +57833,7 @@
       ],
       "traces": "FR185, AC184, FR184, FR182, FR118, FR137, FR150, FR70",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "edd161dba1ae45ffb11de6fc4eeb7bd462fc470e on m63zzzo-red-check-server-install-title",
       "as_built": null,
@@ -57851,7 +57851,8 @@
           "text": "A path that is one of the task's files is never named in the out-of-task rejection; when every flagged path is a task file, red is not turned down for out-of-task paths and an out_of_task_checker_fault event records the dropped paths, not sent to the worker (AC184 (b), FR185 (3)).",
           "status": "PENDING",
           "evidence": [
-            "server/src/jobs/redTestShape.ts outOfTaskDecision + splitOutOfTaskPaths used by checkRedStage (taskRedGreen.ts:103-106); redTestShape.test.ts 'outOfTaskDecision' (mixed list names only the non-task path, with/without './'; all-task -> reason null + dropped; empty; no mutation) and 'splitOutOfTaskPaths' tests; jobs.ts:3932-3934 pushes out_of_task_checker_fault (job.events only, not worker feedback; code read by verifier); branch unreachable from real inputs (verifier-confirmed) (.harness/evidence/M63zzzo-T2-verifier-a4.log)"
+            "server/src/jobs/redTestShape.ts outOfTaskDecision + splitOutOfTaskPaths used by checkRedStage (taskRedGreen.ts:103-106); redTestShape.test.ts 'outOfTaskDecision' (mixed list names only the non-task path, with/without './'; all-task -> reason null + dropped; empty; no mutation) and 'splitOutOfTaskPaths' tests; jobs.ts:3932-3934 pushes out_of_task_checker_fault (job.events only, not worker feedback; code read by verifier); branch unreachable from real inputs (verifier-confirmed) (.harness/evidence/M63zzzo-T2-verifier-a4.log)",
+            "fix cycle 1 C1: server/src/http/jobsOutOfTaskFault.test.ts — checkRedStage carries on with outOfTaskCheckerFault (ok true); job API records out_of_task_checker_fault naming the task file, no check_failed, nothing sent to the fake model names it; 3/0, group 1 134/0 (.harness/evidence/M63zzzo-C1-verifier.log); commit 1001f70e"
           ]
         },
         {
@@ -57945,6 +57946,50 @@
           ],
           "commit": "1e7c152a",
           "packet": ".harness/tasks/M63zzzo-T2.md"
+        },
+        {
+          "id": "C1",
+          "goal": "Finding 1: tests of the checker-fault path (checkRedStage keeps outOfTaskCheckerFault and carries on; job records out_of_task_checker_fault, worker not told) via mock.module of outOfTaskPaths for a sentinel test file",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new test file with bun module mocking through checkRedStage and the job API; mock leakage must be contained"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS: 3/0 alone; 134/0 with redTestShape/taskRedGreen/packageInstall; planReplay 5/0; typecheck 0; production diff empty; no tests weakened; assertions cover (a) and (b) incl. fake-model messages",
+              "evidence": ".harness/evidence/M63zzzo-C1-verifier.log"
+            }
+          ],
+          "commit": "1001f70e",
+          "packet": ".harness/tasks/M63zzzo-C1.md"
+        },
+        {
+          "id": "C2",
+          "goal": "Finding 2: test labels name the right criteria (titles/comment only)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "rename test titles and a header comment; no assertion change"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS: 98/0 (jobsRedInstall, redTestShape), planReplay 5/0, typecheck 0; diff only title/comment strings",
+              "evidence": ".harness/evidence/M63zzzo-C2-verifier.log"
+            }
+          ],
+          "commit": "96755621",
+          "packet": ".harness/tasks/M63zzzo-C2.md"
         }
       ],
       "reviews": [
@@ -57966,29 +58011,55 @@
             "important": 1,
             "optional": 1
           },
-          "pre_correction": "144e1bc321c9cd146a9c013292f0009aca735918"
+          "pre_correction": "144e1bc321c9cd146a9c013292f0009aca735918",
+          "correction_diff": "144e1bc321c9cd146a9c013292f0009aca735918..HEAD",
+          "correction_files": [
+            "server/src/http/jobsOutOfTaskFault.test.ts",
+            "server/src/http/jobsRedInstall.test.ts",
+            "server/src/jobs/redTestShape.test.ts"
+          ],
+          "files_outside_findings": "none; F1 asked for a new test file (jobsOutOfTaskFault.test.ts), F2 names jobsRedInstall.test.ts and redTestShape.test.ts; no production file changed",
+          "note": "F1 corrected by C1 (Mid sonnet, attempt 3, PASS, 1001f70e); F2 corrected by C2 (Cheap haiku, attempt 1, PASS, 96755621).",
+          "resolved_findings": [
+            "F1",
+            "F2"
+          ],
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "TOP_ROUTED_TASK_IN_DIFF",
+          "tier_note": "derived by the skill's review-tier rule: the cycle-1 diff holds T2 accepted at Top (opus) attempt 4; the report itself does not state the tier"
         }
       ],
       "findings": [
         {
           "id": "F1",
           "severity": "IMPORTANT",
-          "status": "OPEN",
-          "summary": "AC2/AC184 (b): no test shows checkRedStage carrying on with outOfTaskCheckerFault (taskRedGreen.ts:103-106) or JobService.checkRed recording out_of_task_checker_fault without telling the worker (jobs.ts:3932-3934)."
+          "status": "FIXED",
+          "summary": "AC2/AC184 (b): no test shows checkRedStage carrying on with outOfTaskCheckerFault (taskRedGreen.ts:103-106) or JobService.checkRed recording out_of_task_checker_fault without telling the worker (jobs.ts:3932-3934).",
+          "fixed_by": "C1",
+          "commit": "1001f70e"
         },
         {
           "id": "F2",
           "severity": "OPTIONAL",
-          "status": "OPEN",
-          "summary": "Test labels point at the wrong criteria: jobsRedInstall.test.ts says M63zzzo-AC1 / AC184 (b) for AC3 / AC184 (c); redTestShape.test.ts describe 'outOfTaskDecision (FR185 (3), AC184 (c))' covers AC184 (b)."
+          "status": "FIXED",
+          "summary": "Test labels point at the wrong criteria: jobsRedInstall.test.ts says M63zzzo-AC1 / AC184 (b) for AC3 / AC184 (c); redTestShape.test.ts describe 'outOfTaskDecision (FR185 (3), AC184 (c))' covers AC184 (b).",
+          "fixed_by": "C2",
+          "commit": "96755621"
         }
       ],
       "validation": [
         {
-          "command": "cd server && bun test src/jobs/redTestShape.test.ts src/jobs/taskRedGreen.test.ts src/jobs/packageInstall.test.ts && bun test src/http/jobsRedInstall.test.ts src/http/jobsDomTestPreload.test.ts src/http/jobsPackages.test.ts src/http/jobsReactTsconfig.test.ts && bun test src/http/jobsRedTestShape.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedGate.test.ts src/http/jobsPlanRedGreen.test.ts && bun test src/http/jobsLockfileSync.test.ts src/http/jobsInteractionDeps.test.ts src/jobs/planReplay.test.ts && bun run typecheck",
+          "command": "cd server && bun test src/http/jobsOutOfTaskFault.test.ts src/jobs/redTestShape.test.ts src/jobs/taskRedGreen.test.ts src/jobs/packageInstall.test.ts && bun test src/http/jobsRedInstall.test.ts src/http/jobsDomTestPreload.test.ts src/http/jobsPackages.test.ts src/http/jobsReactTsconfig.test.ts && bun test src/http/jobsRedTestShape.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedGate.test.ts src/http/jobsPlanRedGreen.test.ts && bun test src/http/jobsLockfileSync.test.ts src/http/jobsInteractionDeps.test.ts src/jobs/planReplay.test.ts && bun run typecheck",
           "result": "PASS",
           "detail": "131/0; 22/0; 43/0; 17/0; typecheck 0 (verifier run on T2 attempt 4 tree, committed as 1e7c152a)",
           "artifact": ".harness/evidence/M63zzzo-T2-verifier-a4.log"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsOutOfTaskFault.test.ts && bun test src/http/jobsOutOfTaskFault.test.ts src/jobs/redTestShape.test.ts src/jobs/taskRedGreen.test.ts src/jobs/packageInstall.test.ts && bun test src/jobs/planReplay.test.ts && bun run typecheck",
+          "result": "PASS",
+          "detail": "fix cycle 1: 3/0; 134/0; 5/0; typecheck 0 (verifier at 96755621 + C1 tree, committed 1001f70e)",
+          "artifact": ".harness/evidence/M63zzzo-C1-verifier.log"
         }
       ],
       "follow_ups": [
