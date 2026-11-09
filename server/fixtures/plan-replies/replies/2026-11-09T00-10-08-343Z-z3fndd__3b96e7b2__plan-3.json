@@ -1,0 +1,122 @@
+{
+  "id": "2026-11-09T00-10-08-343Z-z3fndd__3b96e7b2__plan-3",
+  "run_id": "2026-11-09T00-10-08-343Z-z3fndd",
+  "job_id": "3b96e7b2-f033-427f-8be3-2c0b31f12485",
+  "step": "plan",
+  "at": "2026-11-09T00:24:26.661Z",
+  "outcome": "ok",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Create the index.html page with the required form structure and correct script/link tags.\",\n      \"files\": [\n        \"src/index.html\"\n      ],\n      \"unit_test_command\": \"bun test src/index.html.test.ts\",\n      \"scenarios\": [\n        \"HTML page has the required form structure\",\n        \"HTML page links stylesheet and loads module script\"\n      ],\n      \"test_file\": \"src/index.html.test.ts\"\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [
+      "bun test",
+      "bun run test"
+    ],
+    "approved_scenarios": [
+      {
+        "name": "HTML page has the required form structure",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I read the page {string}",
+            "args": [
+              "src/index.html"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string} with the text {string}",
+            "args": [
+              "h1",
+              "Text Input Form"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+            "args": [
+              "input",
+              "placeholder",
+              "Enter text"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string}",
+            "args": [
+              "button"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "HTML page links stylesheet and loads module script",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/index.html",
+              "styles.css"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/index.html",
+              "main.ts"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/index.html",
+              "type=\"module\""
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "HTML page has the required form structure",
+      "HTML page links stylesheet and loads module script"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "cucumber.json",
+      "features/job-3b96e7b2-f033-427f-8be3-2c0b31f12485.feature",
+      "features/job-8197af01-1779-4597-b29c-253d56dc45c4.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "src/styles.css",
+      "tsconfig.json"
+    ]
+  },
+  "missing": [
+    "tsconfig.json content"
+  ]
+}

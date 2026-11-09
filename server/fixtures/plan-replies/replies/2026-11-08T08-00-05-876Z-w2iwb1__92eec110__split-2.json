@@ -1,0 +1,99 @@
+{
+  "id": "2026-11-08T08-00-05-876Z-w2iwb1__92eec110__split-2",
+  "run_id": "2026-11-08T08-00-05-876Z-w2iwb1",
+  "job_id": "92eec110-c461-4a5b-af63-af93530def6e",
+  "step": "split",
+  "at": "2026-11-08T08:19:32.476Z",
+  "outcome": "ok",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Create the src/App.tsx component that renders a heading with 'Welcome'\",\n      \"files\": [\n        \"src/App.tsx\"\n      ],\n      \"unit_test_command\": \"bun test src/__tests__/app.test.ts\",\n      \"scenarios\": [\n        \"Component source contains Welcome heading\"\n      ],\n      \"test_file\": \"src/__tests__/app.test.ts\"\n    },\n    {\n      \"goal\": \"Create the src/main.tsx entry point that mounts the App component to the DOM\",\n      \"files\": [\n        \"src/main.tsx\"\n      ],\n      \"unit_test_command\": \"bun test src/__tests__/main.test.ts\",\n      \"scenarios\": [\n        \"Entry point mounts component to root\"\n      ],\n      \"test_file\": \"src/__tests__/main.test.ts\"\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": null,
+    "allowed_unit_commands": [
+      "bun test",
+      "bun run test"
+    ],
+    "approved_scenarios": [
+      {
+        "name": "Entry point mounts component to root",
+        "label": "new",
+        "given": [
+          {
+            "new_step": "I have the project source tree including a React TSX component file"
+          }
+        ],
+        "when": [
+          {
+            "new_step": "I read the \"src/main.tsx\" entry point file"
+          }
+        ],
+        "then": [
+          {
+            "new_step": "the file contains code that renders a component tree into an element with id \"root\""
+          }
+        ]
+      },
+      {
+        "name": "Component source contains Welcome heading",
+        "label": "new",
+        "given": [
+          {
+            "new_step": "I have the project source tree including a React TSX component file"
+          }
+        ],
+        "when": [
+          {
+            "new_step": "I read the main React component source file"
+          }
+        ],
+        "then": [
+          {
+            "new_step": "the component JSX contains a heading tag with text \"Welcome\""
+          }
+        ]
+      },
+      {
+        "name": "Project compiles without errors",
+        "label": "keeps_working",
+        "given": [
+          {
+            "new_step": "the project has a tsconfig.json and a package.json with react and react-dom dependencies"
+          }
+        ],
+        "when": [
+          {
+            "new_step": "I run the typecheck script defined in package.json"
+          }
+        ],
+        "then": [
+          {
+            "new_step": "the command exits with code 0 and reports no type errors"
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "Entry point mounts component to root",
+      "Component source contains Welcome heading"
+    ],
+    "files": null,
+    "parent_task": {
+      "goal": "Create the main React component and entry point",
+      "files": [
+        "src/App.tsx",
+        "src/main.tsx"
+      ],
+      "unit_test_command": "bun test kit-placeholder.test.ts",
+      "scenarios": [
+        "Entry point mounts component to root",
+        "Component source contains Welcome heading"
+      ],
+      "test_file": "kit-placeholder.test.ts"
+    }
+  },
+  "missing": [
+    "language",
+    "files committed by earlier tasks",
+    "tsconfig.json content"
+  ]
+}

@@ -1,0 +1,39 @@
+# M63zzzi-T2 verifier evidence
+# commit: b40275aea4d1faa825d3943b9e9f38922e6263a7
+# date: 2026-11-09T15:33:05Z
+
+## Packet Tests (run from server/)
+=== commit: b40275aea4d1faa825d3943b9e9f38922e6263a7
+=== cmd: bun test scripts/plan-replay-collect.test.ts
+bun test v1.4.0 (1381054db)
+
+ 6 pass
+ 0 fail
+ 32 expect() calls
+Ran 6 tests across 1 file. [27.00ms]
+=== exit: 0
+=== cmd: bun run typecheck
+$ tsc --noEmit
+=== exit: 0
+
+## CLI into fresh temp out dir, from repo root's server/ cwd
+=== cmd: bun run scripts/plan-replay-collect.ts --evidence /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/e2e --out <fresh mktemp dir>
+wrote 51 fixtures, 0 already existed
+6 name "files committed by earlier tasks":
+  2026-11-08T08-00-05-876Z-w2iwb1__92eec110__split-1
+  2026-11-08T08-00-05-876Z-w2iwb1__92eec110__split-2
+  2026-11-08T22-23-29-893Z-eejxrr__20ac251e__split-1
+  2026-11-08T22-23-29-893Z-eejxrr__20ac251e__split-2
+  2026-11-08T22-53-22-143Z-webw58__38c43666__split-1
+  2026-11-08T22-53-22-143Z-webw58__38c43666__split-2
+=== exit: 0
+=== diff -r committed server/fixtures/plan-replies/replies vs fresh out replies: IDENTICAL (exit 0), 51 files
+
+## Independent counts (python3 -I over .harness/evidence/e2e/2026-*/jobs/*.json)
+job files: 37; run folders under 2026-* with jobs/: 32; plan model_calls 36, split model_calls 15, total 51
+fixtures: plan 36, split 15; missing: plan 'tsconfig.json content' x36; split 'files committed by earlier tasks' x6, 'language' x6, 'tsconfig.json content' x15; language typescript 36 plan + 9 split, null 6 split
+reply+at byte-equal to source model_call for 51 of 51 fixtures
+
+## Typecheck
+=== cmd: bunx tsc --noEmit -p tsconfig.json  (exit 0)
+=== cmd: bunx tsc --noEmit --strict --module esnext --moduleResolution bundler --target esnext --types bun-types --skipLibCheck scripts/plan-replay-collect.ts scripts/plan-replay-collect.test.ts  (exit 0)

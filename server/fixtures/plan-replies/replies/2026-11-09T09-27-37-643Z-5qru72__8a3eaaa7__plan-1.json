@@ -1,0 +1,151 @@
+{
+  "id": "2026-11-09T09-27-37-643Z-5qru72__8a3eaaa7__plan-1",
+  "run_id": "2026-11-09T09-27-37-643Z-5qru72",
+  "job_id": "8a3eaaa7-e2d0-420e-8b53-fa5dfef2e145",
+  "step": "plan",
+  "at": "2026-11-09T09:45:44.278Z",
+  "outcome": "ok",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Update package.json to add React, react-dom, vite, and @vitejs/plugin-react dependencies and scripts.\",\n      \"files\": [\n        \"package.json\"\n      ],\n      \"unit_test_command\": \"bun test\",\n      \"scenarios\": [\n        \"package.json declares React, Vite, the React plugin, and a dev script\"\n      ],\n      \"test_file\": \"\"\n    },\n    {\n      \"goal\": \"Create vite.config.ts to configure Vite with the React plugin.\",\n      \"files\": [\n        \"vite.config.ts\"\n      ],\n      \"unit_test_command\": \"bun test\",\n      \"scenarios\": [\n        \"vite.config.ts uses the React plugin\",\n        \"vite.config.ts imports plugin-react from @vitejs/plugin-react\"\n      ],\n      \"test_file\": \"\"\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [
+      "bun test",
+      "bun run test"
+    ],
+    "approved_scenarios": [
+      {
+        "name": "package.json declares React, Vite, the React plugin, and a dev script",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I read the project's package.json",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "react"
+            ]
+          },
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "react-dom"
+            ]
+          },
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "vite"
+            ]
+          },
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "@vitejs/plugin-react"
+            ]
+          },
+          {
+            "phrase": "package.json has the script {string}",
+            "args": [
+              "dev"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "vite.config.ts uses the React plugin",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "vite.config.ts"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "vite.config.ts",
+              "plugin-react"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "vite.config.ts imports plugin-react from @vitejs/plugin-react",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "vite.config.ts"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "vite.config.ts",
+              "@vitejs/plugin-react"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "package.json declares React, Vite, the React plugin, and a dev script",
+      "vite.config.ts uses the React plugin",
+      "vite.config.ts imports plugin-react from @vitejs/plugin-react"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "cucumber.json",
+      "features/job-8a3eaaa7-e2d0-420e-8b53-fa5dfef2e145.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "tsconfig.json"
+    ]
+  },
+  "missing": [
+    "tsconfig.json content"
+  ]
+}

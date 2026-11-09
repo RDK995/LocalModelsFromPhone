@@ -1,0 +1,154 @@
+{
+  "id": "2026-11-08T22-23-29-893Z-eejxrr__20ac251e__split-1",
+  "run_id": "2026-11-08T22-23-29-893Z-eejxrr",
+  "job_id": "20ac251e-afcb-4ca0-8241-56c497fcd650",
+  "step": "split",
+  "at": "2026-11-08T22:43:51.322Z",
+  "outcome": "invalid",
+  "detail": "Task 1 names the scenario \"package.json has tailwindcss devDependency\", which is not one of the approved scenarios. Use the exact name of an approved scenario, or remove \"package.json has tailwindcss devDependency\" from task 1.\nTask 1 names the scenario \"package.json has @tailwindcss/vite devDependency\", which is not one of the approved scenarios. Use the exact name of an approved scenario, or remove \"package.json has @tailwindcss/vite devDependency\" from task 1.\nTask 2 names the scenario \"vite.config.ts includes tailwindcss plugin\", which is not one of the approved scenarios. Use the exact name of an approved scenario, or remove \"vite.config.ts includes tailwindcss plugin\" from task 2.",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Add tailwindcss and @tailwindcss/vite to devDependencies in package.json\",\n      \"files\": [\n        \"package.json\"\n      ],\n      \"unit_test_command\": \"\",\n      \"scenarios\": [\n        \"package.json has tailwindcss devDependency\",\n        \"package.json has @tailwindcss/vite devDependency\"\n      ],\n      \"test_file\": \"\"\n    },\n    {\n      \"goal\": \"Configure Vite with the @tailwindcss/vite plugin\",\n      \"files\": [\n        \"vite.config.ts\"\n      ],\n      \"unit_test_command\": \"\",\n      \"scenarios\": [\n        \"vite.config.ts includes tailwindcss plugin\"\n      ],\n      \"test_file\": \"\"\n    },\n    {\n      \"goal\": \"Create src/index.css with Tailwind import\",\n      \"files\": [\n        \"src/index.css\"\n      ],\n      \"unit_test_command\": \"\",\n      \"scenarios\": [\n        \"src/index.css exists and imports Tailwind\"\n      ],\n      \"test_file\": \"\"\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": null,
+    "allowed_unit_commands": [
+      "bun test",
+      "bun run test"
+    ],
+    "approved_scenarios": [
+      {
+        "name": "package.json lists all required dependencies",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I read the project's package.json",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "react"
+            ]
+          },
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "react-dom"
+            ]
+          },
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "vite"
+            ]
+          },
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "@vitejs/plugin-react"
+            ]
+          },
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "tailwindcss"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "src/index.css exists and imports Tailwind",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "src/index.css"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/index.css",
+              "tailwind"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "vite.config.ts includes the Tailwind Vite plugin",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I read the project's package.json",
+            "args": []
+          },
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "vite.config.ts"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "vite.config.ts",
+              "@tailwindcss/vite"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "src/index.css exists and imports Tailwind"
+    ],
+    "files": null,
+    "parent_task": {
+      "goal": "Create src/index.css with Tailwind import",
+      "files": [
+        "src/index.css"
+      ],
+      "unit_test_command": "",
+      "scenarios": [
+        "src/index.css exists and imports Tailwind"
+      ],
+      "test_file": ""
+    }
+  },
+  "missing": [
+    "language",
+    "files committed by earlier tasks",
+    "tsconfig.json content"
+  ]
+}

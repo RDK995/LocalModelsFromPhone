@@ -1,0 +1,10 @@
+bun test scripts/plan-replay-collect.test.ts -> 6 pass 0 fail
+bun run typecheck -> see below (tsconfig include is src/**/* only; scripts not covered)
+wrote 51 fixtures, 0 already existed
+6 name "files committed by earlier tasks":
+  2026-11-08T08-00-05-876Z-w2iwb1__92eec110__split-1
+  2026-11-08T08-00-05-876Z-w2iwb1__92eec110__split-2
+  2026-11-08T22-23-29-893Z-eejxrr__20ac251e__split-1
+  2026-11-08T22-23-29-893Z-eejxrr__20ac251e__split-2
+  2026-11-08T22-53-22-143Z-webw58__38c43666__split-1
+  2026-11-08T22-53-22-143Z-webw58__38c43666__split-2

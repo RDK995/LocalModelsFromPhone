@@ -1,0 +1,102 @@
+{
+  "id": "2026-11-07T21-17-04-272Z-vjzpxi__72660f04__split-1",
+  "run_id": "2026-11-07T21-17-04-272Z-vjzpxi",
+  "job_id": "72660f04-11f4-4d66-a093-1d3392b6c526",
+  "step": "split",
+  "at": "2026-11-07T21:36:56.840Z",
+  "outcome": "ok",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Create index.html with semantic header, labeled text input, and submit button inside body\",\n      \"files\": [\n        \"index.html\"\n      ],\n      \"unit_test_command\": \"bun test kit-placeholder.test.ts\",\n      \"scenarios\": [\n        \"index.html contains the required screen elements and asset references\"\n      ],\n      \"test_file\": \"kit-placeholder.test.ts\"\n    },\n    {\n      \"goal\": \"Ensure index.html includes stylesheet link and script tag pointing to src/app.ts\",\n      \"files\": [\n        \"index.html\"\n      ],\n      \"unit_test_command\": \"bun test kit-placeholder.test.ts\",\n      \"scenarios\": [\n        \"index.html is usable without any JavaScript execution\"\n      ],\n      \"test_file\": \"kit-placeholder.test.ts\"\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [
+      "bun test",
+      "bun run test"
+    ],
+    "approved_scenarios": [
+      {
+        "name": "index.html contains the required screen elements and asset references",
+        "label": "new",
+        "given": [
+          {
+            "new_step": "the project root directory contains a file named index.html"
+          }
+        ],
+        "when": [
+          {
+            "new_step": "I read the full text of index.html"
+          }
+        ],
+        "then": [
+          {
+            "new_step": "the text contains a <header> element that includes visible title text"
+          },
+          {
+            "new_step": "the text contains a <label> element associated with a <input> of type text"
+          },
+          {
+            "new_step": "the text contains a <button> element of type submit"
+          },
+          {
+            "new_step": "the text contains a <link> element referencing a stylesheet file"
+          },
+          {
+            "new_step": "the text contains a <script> element whose src attribute points to a file under \"src/\""
+          }
+        ]
+      },
+      {
+        "name": "index.html is usable without any JavaScript execution",
+        "label": "new",
+        "given": [
+          {
+            "new_step": "the project root directory contains a file named index.html"
+          }
+        ],
+        "when": [
+          {
+            "new_step": "I parse the HTML and inspect the body element's static child structure"
+          }
+        ],
+        "then": [
+          {
+            "new_step": "the <header>, the labelled text input, and the submit button are all direct or nested children of <body> and do not depend on a <script> tag to be inserted into the DOM"
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "index.html contains the required screen elements and asset references",
+      "index.html is usable without any JavaScript execution"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "cucumber.json",
+      "features/job-72660f04-11f4-4d66-a093-1d3392b6c526.feature",
+      "features/steps/.gitkeep",
+      "features/steps/job-72660f04-11f4-4d66-a093-1d3392b6c526.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "tsconfig.json"
+    ],
+    "parent_task": {
+      "goal": "Create index.html with semantic structure, form elements, stylesheet link, and script tag pointing to src/app.ts",
+      "files": [
+        "index.html"
+      ],
+      "unit_test_command": "bun test kit-placeholder.test.ts",
+      "scenarios": [
+        "index.html contains the required screen elements and asset references",
+        "index.html is usable without any JavaScript execution"
+      ],
+      "test_file": "kit-placeholder.test.ts"
+    }
+  },
+  "missing": [
+    "tsconfig.json content"
+  ]
+}
