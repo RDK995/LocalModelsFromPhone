@@ -17,7 +17,7 @@ const stripDotSlash = (path: string): string => path.replace(/^(\.\/)+/, "");
 const isPlainObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** The test file name for a source file: `.test` before a JS/TS extension, else the last extension dropped and `.test.ts` added. */
-function testNameFor(file: string): string {
+export function testNameFor(file: string): string {
   const slash = file.lastIndexOf("/");
   const dir = file.slice(0, slash + 1);
   const name = file.slice(slash + 1);
