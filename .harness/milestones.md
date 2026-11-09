@@ -3197,51 +3197,7 @@ FR176 (AC175). Fix loop round 5's fix (FR137 steps 3 and 4), during the job-mode
 
 Owns: FR176. Traces to: FR176, AC175, FR69, FR70, FR104, FR137, FR141, FR150, FR166.
 
-### Architecture
-
-C16
-
-### As-Built
-
-`.harness/as-built/M63zzzf.md` — RECORDED; 6 of 12 files attributed; components C16, NEW-e2e-runner-tooling; 3 edges; claim mismatches 3 (C16 defined by D-M36-1, not under ## Components; NEW-e2e-runner-tooling and reports/, research_notes/ are others' uncommitted files).
-
-### Acceptance Criteria
-
-- [x] **M63zzzf-AC1**: The pure helper says dependency sections changed for an added or changed entry in dependencies, devDependencies, optionalDependencies or peerDependencies (and the Python [project].dependencies, [project].optional-dependencies, [dependency-groups]) and not for a scripts-only or name-only change; it returns `bun install --frozen-lockfile` / `uv lock --check` as the frozen check and `bun install` / `uv lock`, `uv sync` as the sync (AC175 (a), (c), (e), FR176 (1)).
-- [x] **M63zzzf-AC2**: Through the job API with a fake install runner: a task whose worker adds a dependency to package.json without bun.lock, frozen check failing and sync writing bun.lock, is committed with bun.lock and package.json (runner saw the frozen check then `bun install` in the job worktree, lockfile_sync recorded); with the sync failing the task commits nothing and a check_failed event carries the install output; a scripts-only package.json change and an owner-allowed install run no lockfile command; the Python path commits uv.lock (AC175 (a)-(c), (e), FR176 (1)).
-- [x] **M63zzzf-AC3**: Through the job API, a job whose branch reaches the end with dependency sections changed from base_commit, bun.lock unchanged and a failing frozen check ends stuck with that output, not ready_for_sign_off (AC175 (d), FR176 (2)).
-- [x] **M63zzzf-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line, with any made-up model answer edits listed in Evidence; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC175 (f), FR176 (3)).
-
-### Baseline
-
-9c646f32816633c507ac628cc14f6d185ea83541 on m63zzzf-lockfile-sync (tree had only others' uncommitted .harness/evidence/e2e/..., reports/, research_notes/, server/scripts/e2e-runner-package.test.ts, .harness/as-built/M63zzt.md; not owned by this milestone, left uncommitted and untouched)
-
-### Evidence
-
-- T1 — pure helper server/src/jobs/lockfileSync.ts + server/src/jobs/lockfileSync.test.ts: Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS. Verifier: `cd server && bun test src/jobs/lockfileSync.test.ts && bun run typecheck` exit 0, 19 pass 0 fail (27 expect), tsc clean; files within allowed list; tests weakened NO. AC1: 19 tests named "M63zzzf-AC1" (TS four sections, changed version, scripts-only / name-only / key-order false, null and unparsable cases; Python [project].dependencies, [project.optional-dependencies], [dependency-groups] true, name-only / [tool.x] / comment-only false; exact argv and file names). Commit 04f43222. `.harness/evidence/M63zzzf-T1-verifier.log`.
-- T2 — commit-time sync in guardAndCommit (after fail-first, before commitUnlessStopped; private syncLockfile) + new server/src/http/jobsLockfileSync.test.ts: Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS. Verifier: `cd server && bun test src/http/jobsLockfileSync.test.ts src/jobs/lockfileSync.test.ts src/http/jobsPackages.test.ts src/http/jobsInteractionDeps.test.ts && bun run typecheck` exit 0, 36 pass 0 fail (158 expect), tsc clean; files within allowed list; no existing test file changed. AC2: tests "M63zzzf-AC2" (a) commit has bun.lock + package.json, runner order frozen then `bun install`, cwd the job worktree, two lockfile_sync checks; (b) sync fails: no task_committed, no task commit, check_failed, next worker request carries the install output; (c) scripts-only and owner-allowed install run no lockfile command; (d) Python `uv lock --check`, `uv lock`, `uv sync`, commit has uv.lock (test config sets pydemo task commands to `uv run --frozen`, see Follow-ups). Commit 73aa74e4. `.harness/evidence/M63zzzf-T2-verifier.log`.
-- T3 — sign-off backstop in runJob (after runFinalChecks, before captureSignOff), JobCheck widened to include "lockfile_sync" (T2's cast removed), check_failed detail one line with the failed command and first install output line: Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS. Verifier: `cd server && bun test src/http/jobsLockfileSync.test.ts src/http/jobsPackages.test.ts src/http/jobsProgressFields.test.ts && bun run typecheck` exit 0, 18 pass 0 fail (147 expect), tsc clean; files within allowed list; tests weakened NO (one assertion added to the new test (b)). AC3: tests "M63zzzf-AC3" (1) frozen check passes at task time, fails at the end: stuck, no ready_for_sign_off, output line in events, lockfile_sync check task null exit 1; (2) end check passes: ready_for_sign_off; (3) scripts-only: no lockfile command, ready_for_sign_off. AC2 (b) also asserts the check_failed detail contains the install output line. Commit 177d8c90. `.harness/evidence/M63zzzf-T3-verifier.log`.
-- AC4 (implementation-side): `git diff 9c646f32 HEAD --stat -- server/` = new lockfileSync.ts, lockfileSync.test.ts, jobsLockfileSync.test.ts; edits jobs.ts (+80/-), jobStore.ts (1 line). No existing test file changed; no made-up model answer edits. Typecheck and the three focused groups are for the reviewer's single run (### Validation).
-
-### Validation
-
-Reviewer runs once, from server/, each group in the foreground, never backgrounded, no full suite (owner 2026-10-18): group 1 `bun test src/jobs/lockfileSync.test.ts src/http/jobsLockfileSync.test.ts`; group 2 `bun test src/http/jobsPackages.test.ts src/http/jobsInteractionDeps.test.ts src/http/jobsAllowList.test.ts src/jobs/packageInstall.test.ts`; group 3 `bun test src/http/jobsFailFirst.test.ts src/http/jobsChangedFiles.test.ts src/http/jobsChangedFilesApproved.test.ts src/http/jobsCheckMenuGate.test.ts src/http/jobsProgressFields.test.ts`; then `bun run typecheck`. Artifacts: `.harness/evidence/M63zzzf-T1-verifier.log`, `.harness/evidence/M63zzzf-T2-verifier.log`, `.harness/evidence/M63zzzf-T3-verifier.log`. Status: reviewer ran 2026-11-09: group 1 27 pass 0 fail, group 2 32/0, group 3 24/0, typecheck clean (`.harness/evidence/M63zzzf-review.log`).
-
-### Review
-
-- Cycle 1 (full milestone, diff 9c646f32..699a0cd8): PASS, reviewer tier Mid (sonnet), reason MILESTONE_REVIEW. AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. No report file (PASS). Validation log `.harness/evidence/M63zzzf-review.log`.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-09 from fix loop round 5 (FR137 steps 3 and 4, job-model trial), run 2026-11-09T09-27-37-643Z-5qru72, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
-- Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.
-- Python path in real jobs: T2's worker found that plain `uv run ...` task checks (the default Python commands, createProject.ts) re-lock uv.lock themselves, so the file guard rejects a task that hand-edits pyproject.toml before the FR176 step runs; test (d) sets pydemo's task commands to `uv run --frozen ...`. Not verified by the verifier; out of FR176 scope (task checks unchanged by FR176 (3)). Candidate for a later fix-loop round.
-- The inline `optional-dependencies = ...` form inside [project] is handled by lockfileSync.ts but has no unit test (verifier T1).
-- .harness/milestones.md is ~3800 lines, far past the ~400-line archiving threshold; archiving of settled milestones was not done in this phase (large mechanical move better done as its own step).
+Detail: `.harness/archive/M63zzzf.md`
 
 ## M63zzzg — A scenario placed on a task that cannot reach a file it names is moved to the later task that lists that file, or the file is added to the task, so no task is gated on a file it may not write
 
@@ -3302,7 +3258,7 @@ Reviewer runs once, from server/, each group in the foreground, never background
 
 ## M63zzzh — A source task whose plan leaves out its test file, names a file that is not a test, or gives a test command that names no test file gets the test file and command filled in by the server, so the plan is accepted instead of being sent back
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3324,6 +3280,8 @@ C16
 - [ ] **M63zzzh-AC4**: The owner-approved change (2026-11-09, answer "A"): server/src/http/jobsPlanRedGreen.test.ts 'a source task without test_file is re-planned with the reason' now checks that the plan with no test_file is accepted on the first plan call with test_file tests/test_farewell.py and command uv run pytest tests/test_farewell.py, and that one plan_test_file_added event names task 1 and tests/test_farewell.py; git diff of existing test files from Baseline shows no other changed or removed expect line, with any made-up model answer edits listed in Evidence; validatePlan and its direct tests unchanged; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC177 (e), (f), FR178 (5)).
 
 ### Baseline
+
+ff379d83f1935cc4a167bc1de7660b77b2676b05 on m63zzzh-fill-test-file (tree had only others' uncommitted .harness/evidence/e2e/..., reports/, research_notes/, server/scripts/e2e-runner-package.test.ts, .harness/as-built/M63zzt.md, .harness/evidence/M63zzt*; not owned by this milestone, left uncommitted and untouched)
 
 ### Evidence
 
