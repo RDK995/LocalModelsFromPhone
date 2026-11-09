@@ -3492,7 +3492,8 @@ a5b96b66a92521688b344fa7c9dd12d044ee3d29 on m63zzzb-plain-page-checks (tree had 
 - T1 (Mid entry) attempt 3 sonnet FAIL (coverage: no test for jobs.ts saved-feature-check move path or featurePlan moved_steps) -> attempt 4 Top opus (Escalated: tier) PASS: added jobsMenuStepMovedFeatureChecks.test.ts, featurePlanMovedSteps.test.ts; verifier 89 pass 0 fail, 10 files, typecheck 0 (.harness/evidence/M63zzzb-T1-verifier-a4.log); verifier's only flag (element-text meaning prose untested) judged non-behavioural, prose matches packet at checkMenu.ts:284. Commit 5e6111fb.
 - T2 (Mid) attempt 3 sonnet PASS, 22/0, commit 451aed31 (.harness/evidence/M63zzzb-T2-verifier.log).
 - T3 (Mid) attempt 3 sonnet PASS: rule (7)/untestable set-aside in job scenario review before FR139 removal, one event scenario_review_browser_objection_set_aside; verifier 49 pass 0 fail, 7 files, typecheck 0 (.harness/evidence/M63zzzb-T3-verifier.log). Commit 6aecaff4.
-- AC1: checkMenuPlainPageMenu.test.ts, interactionDepsPlainPage.test.ts. AC2: checkMenuPlainPage.test.ts. AC3: checkMenuMoveGroup.test.ts, jobsMenuStepMoved.test.ts, jobsMenuStepMovedFeatureChecks.test.ts, featurePlanMovedSteps.test.ts, scenarioReviewMenuInteraction.test.ts. AC4: see Validation.
+- Cycle 1 C1 (finding I1; Cheap haiku, attempt 1, PASS): new test in server/src/jobs/checkMenuMoveGroup.test.ts, a When menu step ("I look at the project files") under a non-empty Given moves to the end of When, Given keeps its step, r.moved = [{from: "Given", to: "When"}]. Verifier: `bun test src/jobs/checkMenuMoveGroup.test.ts` exit 0, 7 pass 0 fail, 19 expect; typecheck exit 0; 13 insertions 0 deletions; tests weakened NO (.harness/evidence/M63zzzb-C1-verifier.log). Packet .harness/tasks/M63zzzb-C1.md.
+- AC1: checkMenuPlainPageMenu.test.ts, interactionDepsPlainPage.test.ts. AC2: checkMenuPlainPage.test.ts. AC3: checkMenuMoveGroup.test.ts (incl. cycle 1 When-under-Given test), jobsMenuStepMoved.test.ts, jobsMenuStepMovedFeatureChecks.test.ts, featurePlanMovedSteps.test.ts, scenarioReviewMenuInteraction.test.ts. AC4: see Validation.
 
 ### Validation
 
@@ -3505,15 +3506,22 @@ At 6aecaff4 (.harness/evidence/M63zzzb-AC4-validation.log):
 
 ### Review
 
+- Cycle 1: tier Top, model opus, reason_code MILESTONE_REVIEW, diff a5b96b66a92521688b344fa7c9dd12d044ee3d29..220096e0 (whole milestone). Verdict CHANGES REQUIRED, scope SUBSTANTIVE; AC1 PASS, AC2 PASS, AC3 FAIL, AC4 PASS; 0 BLOCKER, 1 IMPORTANT, 2 OPTIONAL. Report .harness/reviews/M63zzzb-cycle1.md; log .harness/evidence/M63zzzb-review.log.
+- Pre-correction: 220096e0ec6137b21aebd7252dd427dc8448a23d (cycle 1 correction diff = `git diff 220096e0ec6137b21aebd7252dd427dc8448a23d HEAD`).
+- Findings: I1 IMPORTANT (no test for the AC3-named When-under-Given move) routed as correction C1; O1 OPTIONAL (moved opening step lands after interactions; needs FR172 (4) amendment) -> Follow-ups; O2 OPTIONAL (move event pushed before impossibleGiven can reject) -> Follow-ups.
+- Cycle 1 correction files (`git diff --name-only 220096e0ec6137b21aebd7252dd427dc8448a23d HEAD`, excluding .harness/): server/src/jobs/checkMenuMoveGroup.test.ts. No correction changed a file that no cycle-1 finding named (I1 names this file). No production file changed.
+
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 
 - Planned 2026-11-09 from fix loop round 5 (FR137 step 4, job-model trial), run 2026-11-09T00-10-08-343Z-z3fndd, diagnosis fix_kind "code"; agreement FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals 5 production files, about 3 tasks; one outcome.
 - Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.
 - T3 matcher citesOnlyRuleSeven (server/src/jobs/interactionDeps.ts) accepts '(7)', 'rule 7', 'rule (7)' but only '(7)' is tested; T1/T3 red-first not observed; element-text menu entry meaning prose (checkMenu.ts:284) not asserted by a test.
+- O1 (cycle 1, OPTIONAL, needs an FR172 (4) amendment first): a step moved from an earlier group (e.g. Given 'I open the page ...') goes to the end of When, after the interactions, so the accepted check fails at run time with "nothing was opened". Proposed: earlier-group moves go to the start of the target group, later-group moves to the end. Not implemented.
+- O2 (cycle 1, OPTIONAL): server/src/jobs/jobs.ts ~4067-4076 pushes checks_menu_steps_moved before the impossibleGiven check can still reject the proposal; push it only in the `else proposal = checked.value` branch. Not implemented this cycle (non-blocking).
 - .harness/milestones.md is ~3930 lines, past the ~400-line archiving threshold; archiving not done in this phase and remains due.
 
 

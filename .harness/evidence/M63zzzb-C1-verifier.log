@@ -1,0 +1,25 @@
+=== M63zzzb-C1 verifier log ===
+Date: 2026-11-09T01:00:43Z
+Commit: 220096e0ec6137b21aebd7252dd427dc8448a23d
+
+--- Command: cd server && bun test src/jobs/checkMenuMoveGroup.test.ts
+Commit: 220096e0ec6137b21aebd7252dd427dc8448a23d
+Command: cd server && bun test src/jobs/checkMenuMoveGroup.test.ts
+bun test v1.4.0 (1381054db)
+
+ 7 pass
+ 0 fail
+ 19 expect() calls
+Ran 7 tests across 1 file. [101.00ms]
+EXIT=0
+
+--- Command: cd server && bun run typecheck
+$ tsc --noEmit
+EXIT=0
+
+--- Command: git diff HEAD --stat -- server/
+ server/src/jobs/checkMenuMoveGroup.test.ts | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+--- Command: git status --porcelain -- server/
+ M server/src/jobs/checkMenuMoveGroup.test.ts
+?? server/scripts/e2e-runner-package.test.ts

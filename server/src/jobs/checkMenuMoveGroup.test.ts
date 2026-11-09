@@ -75,4 +75,17 @@ describe("checkMenuProposal moves a misplaced menu step", () => {
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.reason).toContain("this library step is not defined under When");
   });
+
+  test("a When menu step under Given moves to the end of When, order kept, and the move is reported", () => {
+    const r = checkMenuProposal(
+      proposal(scenario({ given: [step("the project folder has a package.json"), step("I look at the project files")] })),
+      opts
+    );
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const sc = r.value.scenarios[0]!;
+    expect(sc.when.map((s: any) => s.phrase)).toEqual(["I read the project's package.json", "I look at the project files"]);
+    expect(sc.given.map((s: any) => s.phrase)).toEqual(["the project folder has a package.json"]);
+    expect(r.moved).toEqual([{ scenario: "Moves", step: "When I look at the project files", from: "Given", to: "When" }]);
+  });
 });
