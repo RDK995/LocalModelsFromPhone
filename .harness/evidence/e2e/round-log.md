@@ -813,3 +813,28 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-09T20:00:11.564Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The first job of the front-end screen feature got stuck on its third step and stopped to ask a question the test runner cannot answer. The test written for that step could never pass: it always threw an error, even once the right file existed. The check that is meant to turn down tests like that only looks at tests that make at least one check, and this one made none, so it slipped through. The fix is to make that check also turn down tests with no checks, or with an error that always fires.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: The checker that looks at each step's test before it is locked will now also send back a test that checks nothing, or one that always ends in an error no matter what the code does. Until now it only looked at tests that make at least one check, which is how the third step's broken test slipped through. This should stop the screen test from getting stuck on a test it could never pass. The same test runs again once this is built.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 36
+- Round: 3
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-09T20-40-12-856Z-44zbdm
+- Run folder: .harness/evidence/e2e/2026-11-09T20-40-12-856Z-44zbdm/
+- Code commit: 20c87c10418bcf40b60acd7f85f1c80cec06cde8
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature b8f3a95e-3424-46ca-bd45-e341b2d7a87a): job eaf552a4-803a-49f4-bb8b-b13455df9d9f is waiting for task_question, which the runner does not answer
+- Diagnosis: .harness/evidence/e2e/2026-11-09T20-40-12-856Z-44zbdm/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzn
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The screen test stopped on its second job: the screen and its test were both fine, but the test could not run because the test runner had no simulated web page to draw the screen on, and nothing the job was allowed to do could add one. The fix makes the server set that simulated page up by itself whenever a job's test draws a screen. This is being built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-09T21:06:06.917Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The second job wrote a working screen and a sensible test, but the test could not run because the test runner had no simulated web page to draw the screen on. The model saw this, asked for extra packages, and then stopped to ask a question that the unattended run cannot answer. The real cause is that the server sets up a simulated page only for its own checks, not for the job's tests. The fix is for the server to set that page up automatically whenever a job's tests draw a screen.

@@ -3050,6 +3050,49 @@ FR134–FR138.)
   class-level OK), each edit listed in Evidence. Any other existing expect line changing is a stop for the owner. The diagnosis's
   optional second change (sending a job back to red when the green loop guard sees an always-throwing locked test) is not part
   of FR183; it stays open as its own plan.
+- [FR184] **A TypeScript job whose unit test draws a screen gets a simulated page for `bun test`, set up by the server** (added
+  2026-11-09, fix loop round 4 (FR137 steps 3 and 4) during the job-model trial: run 2026-11-09T20-40-12-856Z-44zbdm, diagnosis
+  `.harness/evidence/e2e/2026-11-09T20-40-12-856Z-44zbdm/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: in run 2026-11-09T20-40-12-856Z-44zbdm of e2e-front-end-screen, job eaf552a4's task 1 (add `src/App.tsx`) wrote a
+  red test `src/App.test.tsx` that renders with `@testing-library/react` and `@testing-library/user-event`. Red passed on
+  "Cannot find module './App'" and the test was locked. Green then failed with `ReferenceError: document is not defined` (in
+  `render`) and `undefined is not an object (evaluating 'document[isPrepared]')` (in `user-event` `setup`): the component was
+  fine, but `bun test` had no page. The server adds happy-dom only for the check menu's open/type/click steps (M63zzu,
+  `server/src/jobs/interactionDeps.ts`, jobs.ts ~line 2352-2380), and nothing registers it for a task's unit test. The worker
+  installed jsdom, happy-dom and jest-dom (one name did not exist), which cannot help without a preload; the split failed twice
+  and the job asked a `task_question` the unattended runner does not answer.
+  (1) **Preload helper.** A helper beside `reactTsconfig.ts` (e.g. `server/src/jobs/domTestPreload.ts`,
+  `setDomTestPreload(worktree)`) writes, when missing, a preload file (e.g. `test/happydom.ts`:
+  `import { GlobalRegistrator } from "@happy-dom/global-registrator"; GlobalRegistrator.register();`) and adds or merges
+  `[test] preload = ["./test/happydom.ts"]` into the worktree's root `bunfig.toml`, keeping every other setting (an existing
+  preload list keeps its entries and gains this one once). It returns set (with the files it wrote) / unchanged / not set with a
+  plain reason (e.g. a `bunfig.toml` whose `[test] preload` is not a plain one-line list), like `ReactTsconfigResult`. Running it
+  twice changes nothing.
+  (2) **Which tests need it.** A pure helper (e.g. `needsDomTestPreload(source)`) is true when the test source imports
+  (`import ... from`, `import(...)`, `require(...)`) `react-dom`, `react-dom/<sub>` or `@testing-library/<name>`. The same words in
+  comments, or in strings that are not import specifiers, do not count.
+  (3) **When the server sets it up.** In a TypeScript project, in jobs.ts: (a) before the red stage's checks (`checkRed`, before
+  `checkRedStage`) and before a finished task's checks (`checkTask`) when the task's test file meets (2); and (b) after an allowed
+  npm install of an `@testing-library/<name>` package (beside the FR162 tsconfig step). Each time, when package.json does not list
+  both `happy-dom` and `@happy-dom/global-registrator` (`listsInteractionDeps`), the server installs them pinned to
+  `HAPPY_DOM_VERSION` (`interactionDepsArgv`, through the install runner), then runs (1). `bunfig.toml`, the preload file and the
+  manifest files are added to the task's committable files (`manifestFiles`), so the guard lets the task commit them; a
+  `dom_test_preload_set` event names the task and the files, and one plain line is added to the worker's feedback. A failed
+  install or a not-set result records `dom_test_preload_not_set` with the reason and the checks run as today (no stuck).
+  Because a red turn-down or a fresh retry resets the worktree, (a) runs again each time; with everything in place it changes
+  nothing and records no event.
+  (4) **Measured on the real failure.** A fixture with a Bun TypeScript project and a red test that uses `@testing-library/react`
+  `render` (as in run 44zbdm's `src/App.test.tsx`): after (1), `bun test` no longer fails with `document is not defined`.
+  Through the job API, a red/green job whose red test imports `@testing-library/react` gets the install (fake install runner)
+  and the preload, records the event, and its task commit includes `bunfig.toml` and the preload file.
+  (5) Unchanged: every prompt, the red gate's checks (FR181-FR183), the check menu's own happy-dom step (M63zzu), the FR162 tsconfig
+  step, the Python path, and a job whose test does not meet (2). An allowed `react-dom` install alone does not set the preload (its
+  test, if it draws a screen, triggers (3)(a)), so the FR162 test's committed-file list stays as it is. Existing tests'
+  assertions are unchanged; tests may change only their made-up model answers with assertions unchanged (owner's standing
+  class-level OK), each edit listed in Evidence. Any other existing expect line changing is a stop for the owner. The
+  diagnosis's optional red-gate guard (turn red down when its output says `document is not defined`) is not part of FR184; it
+  stays open as its own plan.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -4538,6 +4581,17 @@ All proven against the live Mac Studio and Ollama, not mocks.
     job API, a red/green job whose worker writes such a test records `check_failed` with the new reason and the test is not
     locked; (e) existing tests' assertions are unchanged (made-up answers only, listed); the plan replay keeps every accepted id;
     server typecheck and the focused tests pass with counts recorded.
+183. **AC183** - A TypeScript job whose unit test draws a screen gets a simulated page for `bun test` (FR184):
+    tests show (a) the preload helper writes the preload file and `[test] preload` into a missing `bunfig.toml`, merges into an
+    existing one keeping its other settings and preload entries, changes nothing on a second run, and reports not set with a
+    reason for a shape it cannot merge; (b) the needs-a-page helper is true for imports of `@testing-library/react`,
+    `react-dom/client` (import, dynamic import and require) and false for the same words in a comment or a plain string, and
+    inputs are not mutated; (c) in a fixture Bun TypeScript project whose red test calls `@testing-library/react` `render`,
+    after the helper `bun test` no longer fails with `document is not defined`; (d) through the job API, a red/green job whose red
+    test imports `@testing-library/react` gets the pinned install and the preload, records `dom_test_preload_set`, and its task
+    commit includes `bunfig.toml` and the preload file, while a job whose test does not and a lone `react-dom` install leave
+    `bunfig.toml` alone; (e) existing tests' assertions are unchanged (made-up answers only, listed); the plan replay keeps every
+    accepted id; server typecheck and the focused tests pass with counts recorded.
 
 ## Constraints
 
@@ -6256,6 +6310,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
   inside an `if`, `else` or `catch` counts as a hand-written check, so a test that checks by throwing on a wrong value is not
   turned down; the diagnosis's optional loop-guard change is not taken here (still open from M63zzzk, its own plan). Planned as
   M63zzzm, before M64.
+- **2026-11-09 - A TypeScript job whose unit test draws a screen gets a simulated page for `bun test`, set up by the server (FR184, AC183).** Fix loop
+  round 4 (FR137 steps 3 and 4), during the job-model trial: run 2026-11-09T20-40-12-856Z-44zbdm, diagnosis
+  `.harness/evidence/e2e/2026-11-09T20-40-12-856Z-44zbdm/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). In plain words: the
+  second job's screen and test were fine, but the test could not run because the test runner had no simulated page to draw on,
+  and nothing the job could do would add one; now the server sets that page up whenever a job's test draws a screen.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in writing (not shown to the owner): the
+  set-up is triggered by the test's own imports and by an allowed `@testing-library` install, not by a lone `react-dom` install
+  (that would change the committed-file list an existing FR162 test checks); it also runs before a finished task's checks, since a
+  retry resets the worktree; a failed set-up records an event and the checks run as today rather than the job going stuck; the
+  diagnosis's optional red-gate guard is not taken here (its own plan). Planned as M63zzzn, before M64.
 
 ## Open Questions
 

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzm",
+  "current_milestone": "M63zzzn",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -184,7 +184,8 @@
     "FR180": "M63zzzj",
     "FR181": "M63zzzk",
     "FR182": "M63zzzl",
-    "FR183": "M63zzzm"
+    "FR183": "M63zzzm",
+    "FR184": "M63zzzn"
   },
   "milestones": {
     "M1": {
@@ -57643,6 +57644,62 @@
       ],
       "depends_on": [
         "M63zzzl"
+      ]
+    },
+    "M63zzzn": {
+      "id": "M63zzzn",
+      "title": "A TypeScript job whose unit test draws a screen gets a simulated page for bun test, set up by the server, so a React component test can pass",
+      "outcome": "FR184 (AC183). Fix loop round 4's fix (FR137 steps 3 and 4), during the job-model trial. Run 2026-11-09T20-40-12-856Z-44zbdm, diagnosis `.harness/evidence/e2e/2026-11-09T20-40-12-856Z-44zbdm/diagnosis.md`, its proposed fix (fix_kind \"code\"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). FR150's standing rule applies. What failed: job eaf552a4 task 1 (add src/App.tsx) wrote red test src/App.test.tsx using @testing-library/react render and @testing-library/user-event; red passed on \"Cannot find module './App'\" and the test was locked; green failed with `ReferenceError: document is not defined` and `undefined is not an object (evaluating 'document[isPrepared]')` because bun test had no page (no DOM preload); the server adds happy-dom only for the check menu's open/type/click steps (M63zzu, server/src/jobs/interactionDeps.ts, jobs.ts ~line 2352-2380); the worker installed jsdom/happy-dom/jest-dom (one 404), which cannot help without a preload; the split failed twice and the job asked a task_question the unattended runner does not answer. Fix (FR184 (1)-(4)): (1) a helper beside reactTsconfig.ts (e.g. server/src/jobs/domTestPreload.ts setDomTestPreload(worktree)) writes, when missing, a preload file (e.g. test/happydom.ts: import { GlobalRegistrator } from \"@happy-dom/global-registrator\"; GlobalRegistrator.register();) and adds or merges `[test] preload = [\"./test/happydom.ts\"]` into the root bunfig.toml keeping every other setting and existing preload entries; returns set (files written) / unchanged / not_set with a reason, like ReactTsconfigResult; idempotent. (2) a pure helper (e.g. needsDomTestPreload(source)) is true when the test imports (import from, import(), require()) react-dom, react-dom/<sub> or @testing-library/<name>; comments and non-specifier strings do not count. (3) in jobs.ts, TypeScript projects only: (a) in checkRed before checkRedStage and in checkTask before the checks, when the task's test file meets (2); (b) after an allowed npm @testing-library/<name> install (beside the FR162 tsconfig step, ~line 3454); each time, when listsInteractionDeps(package.json) is false, install happy-dom and @happy-dom/global-registrator pinned to HAPPY_DOM_VERSION (interactionDepsArgv, through the install runner), then run (1); bunfig.toml, the preload file and the manifest files are added to the task's manifestFiles; event dom_test_preload_set (task and files) and one plain feedback line; a failed install or not_set records dom_test_preload_not_set with the reason and the checks run as today (no stuck). (a) re-runs after each worktree reset; with everything in place it changes nothing and records no event. (4) a fixture Bun TypeScript project with a red test calling @testing-library/react render (as run 44zbdm's src/App.test.tsx): after (1), bun test no longer fails with document is not defined (happy-dom resolvable, e.g. the server's own node_modules linked); job-API test with a fake install runner. Unchanged: prompts, the red gate's checks (FR181-FR183), the check menu's happy-dom step (M63zzu), the FR162 tsconfig step, the Python path, jobs whose test does not meet (2). A lone react-dom install does not set the preload, so jobsReactTsconfig.test.ts's committed-file list stays. Existing tests' assertions unchanged; made-up model answers may be edited with assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is a stop for the owner. Not taken: the diagnosis's optional red-gate guard on \"document is not defined\" output (its own plan). Planned tasks: T0 archive M63zzzl detail to .harness/archive/ (Cheap); T1 helpers setDomTestPreload and needsDomTestPreload with unit tests incl. the fixture bun test run (Cheap); T2 wiring in jobs.ts (checkRed, checkTask, the @testing-library install branch) with a job-API test (e.g. server/src/http/jobsDomTestPreload.test.ts) for AC183 (d), plus any listed made-up answer edits (Mid). Signals: none (production files server/src/jobs/domTestPreload.ts, server/src/jobs/jobs.ts; one outcome: a unit test that draws a screen can run because the server gives bun test a simulated page). Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group run in the foreground, never backgrounded: group 1 `bun test src/jobs/domTestPreload.test.ts src/jobs/reactTsconfig.test.ts src/jobs/interactionDeps.test.ts`; group 2 `bun test src/http/jobsDomTestPreload.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsInteractionDeps.test.ts`; group 3 `bun test src/http/jobsPackages.test.ts src/http/jobsRedTestShape.test.ts src/http/jobsRedGreen.test.ts`; group 4 `bun test src/http/jobsRedGate.test.ts src/http/jobsPlanRedGreen.test.ts src/jobs/planReplay.test.ts`; then `bun run typecheck`; no full suite. The owner's real server (127.0.0.1:7789) is not touched, and the fix-loop driver is not started. No live run in this milestone; once DONE the same test feature runs again (fix loop).",
+      "architecture": "C16",
+      "requirements": [
+        "FR184"
+      ],
+      "traces": "FR184, AC183, FR183, FR166, FR162, FR137, FR150, FR70",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzn-AC1",
+          "text": "Preload helper: writes the preload file and [test] preload into a missing bunfig.toml; merges into an existing bunfig.toml keeping its other settings and preload entries; a second run changes nothing; a shape it cannot merge is reported not set with a reason. needsDomTestPreload is true for imports of @testing-library/react and react-dom/client (import, dynamic import, require) and false for the same words in a comment or plain string; inputs are not mutated (AC183 (a), (b), FR184 (1), (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzn-AC2",
+          "text": "In a fixture Bun TypeScript project whose red test calls @testing-library/react render (as run 44zbdm's src/App.test.tsx), after the helper runs bun test no longer fails with document is not defined (AC183 (c), FR184 (4)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzn-AC3",
+          "text": "Through the job API, a red/green job whose red test imports @testing-library/react gets the pinned happy-dom install (fake install runner) and the preload, records dom_test_preload_set, and its task commit includes bunfig.toml and the preload file; a job whose test does not import them, and a lone react-dom install, leave bunfig.toml alone; a failed install records dom_test_preload_not_set and the checks run as today (AC183 (d), FR184 (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzn-AC4",
+          "text": "git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the red gate's checks, the check menu's happy-dom step and the FR162 tsconfig step unchanged; the plan replay keeps every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC183 (e), FR184 (5)).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planned 2026-11-09 from fix loop round 4 (FR137 steps 3 and 4, job-model trial), run 2026-11-09T20-40-12-856Z-44zbdm, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome.",
+        "A lone react-dom install does not trigger the preload (narrowed from the diagnosis), because jobsReactTsconfig.test.ts checks the exact committed files after a react-dom install; the test-file import trigger covers React tests.",
+        "The set-up also runs before a finished task's checks (checkTask), because a red turn-down or fresh retry resets the worktree and would drop uncommitted preload files.",
+        "Not taken: the diagnosis's optional red-gate guard (turn red down when its output says document is not defined / window is not defined); its own plan.",
+        "Seen in the run, not the cause: the split planner named a scenario that was not approved (\"App clears the input on submit\") and left out test_file, twice; left for its own plan.",
+        "Still open from M63zzzk: sending a task back to red when the green loop guard fires on an error inside the locked test (its own plan)."
+      ],
+      "depends_on": [
+        "M63zzzm"
       ]
     },
     "M64": {
