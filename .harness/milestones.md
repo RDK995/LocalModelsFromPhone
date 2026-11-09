@@ -3265,7 +3265,7 @@ d59c69cd764758479d6ddc30c92b32612127926e on m63zzzd-red-crash-sent-back
 
 ## M63zzze — A worker read without line numbers reads the file from line 1 under the same 400-line cap, and only the first sub-task of a split inherits the parent's used-up retries, so a later sub-task's slip does not go straight to the owner
 
-Status: TODO
+Status: BLOCKED
 
 ### Outcome
 
@@ -3288,7 +3288,28 @@ C16
 
 ### Baseline
 
+3c0079d66c895d037e205a1c710176bdafc049ec on m63zzze-read-default-fresh-subtask-ladder
+
 ### Evidence
+
+- T1 — read defaults (parseWorkerAction case "read") + unit/job-API tests: Cheap (haiku, BOUNDED_LOW_RISK) attempt 1, worker PASS, verifier FAIL on one AC1 clause; command exit 0, 45 pass 0 fail, typecheck exit 0; files within allowed list; only the two authorised test removals; `.harness/evidence/M63zzze-T1-verifier.log`. Not committed: left uncommitted in server/src/jobs/workerTurn.ts, server/src/jobs/workerActions.test.ts, server/src/http/jobsWorkerActions.test.ts pending the decision below. Ladder not climbed: the failure is a contradiction in the criterion, not a coding difficulty.
+- T2 — split fresh ladder (Mid, sonnet, ORDINARY_IMPLEMENTATION): packet `.harness/tasks/M63zzze-T2.md` written, not dispatched (milestone BLOCKED).
+
+Problem:
+M63zzze-AC1 asks that a read with no line numbers of a file longer than 400 lines comes back "stopped at 400 lines with the Stopped at 400 lines note". FR175 (1) sets the default range to exactly lines 1-400 (end_line = start_line + MAX_READ_LINES - 1) and says readRange is unchanged. readRange (server/src/jobs/workerActions.ts lines 99-102) adds the note only when `end - start + 1 > MAX_READ_LINES`; for 1-400 that is 400 > 400, false, so no note. FR175's text ("readRange ... already ... adds the 'Stopped at 400 lines' note") assumed otherwise.
+
+Requirement/milestone affected:
+FR175 (1), AC174 (a), M63zzze-AC1 (note clause only). AC2 is met by T1; AC3 (T2) is independent and unstarted.
+
+Attempts made:
+1. T1 Cheap attempt 1: all T1 tests pass (45/0, typecheck 0); the new long-file test shows header `lines 1-400 of 1000:`, lines `1: l0` .. `400: l399`, no `401: `, and no note. Verifier confirmed readRange's condition verbatim and that no allowed file can produce the note without changing readRange or the default.
+2. Checked the repository for a resolution: readRange is the only producer of the note; the pre-existing test that asserts "Stopped at" uses an explicit end_line 1000 and is unchanged.
+
+Remaining issue:
+The note clause cannot be met without either rewording AC1 or changing readRange / the default, each of which FR175 rules out.
+
+Recommended decision:
+(a) Drop the note clause from AC1 for the defaulted read: the reply header already says "lines 1-400 of N", so the model can see there is more. Other choices: (b) let readRange add the note whenever the file continues past the shown lines (also changes replies to existing explicit reads); (c) default to 401 lines asked so readRange clamps and adds the note (changes FR175 (1)'s "lines 1-400" parse result).
 
 ### Validation
 

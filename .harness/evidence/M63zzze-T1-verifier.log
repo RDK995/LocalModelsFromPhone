@@ -1,0 +1,10 @@
+Commit: 3c0079d66c895d037e205a1c710176bdafc049ec
+Command: cd server && bun test src/jobs/workerActions.test.ts src/http/jobsWorkerActions.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 45 pass
+ 0 fail
+ 198 expect() calls
+Ran 45 tests across 2 files. [58.99s]
+$ tsc --noEmit
+EXIT STATUS: 0
