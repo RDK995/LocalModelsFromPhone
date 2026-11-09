@@ -40,8 +40,8 @@ Constraints:
 - Red, green, refactor.
 
 Tests:
-cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/checkMenuMoveGroup.test.ts src/jobs/checkMenuPlainPageMenu.test.ts src/http/jobsMenuStepMoved.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/checkMenuPythonProposal.test.ts src/jobs/checkMenuBlanks.test.ts src/jobs/checkMenuSelectorBlank.test.ts && bun run typecheck
-(run once in the foreground; omit checkMenuPlainPageMenu.test.ts from the command if you did not create it, and say so)
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/checkMenuMoveGroup.test.ts src/jobs/checkMenuPlainPageMenu.test.ts src/http/jobsMenuStepMoved.test.ts src/http/jobsMenuStepMovedFeatureChecks.test.ts src/jobs/featurePlanMovedSteps.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/checkMenuPythonProposal.test.ts src/jobs/checkMenuBlanks.test.ts src/jobs/checkMenuSelectorBlank.test.ts && bun run typecheck
+(run once in the foreground; 10 test files in one bun invocation is acceptable here — these are fast unit/http tests)
 
 Return:
 - Summary

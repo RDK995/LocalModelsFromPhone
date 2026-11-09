@@ -9,7 +9,7 @@ import { featureCallLogger, recordTurnedDown, thinkingCatcher, type Feature, typ
 import { checkProposal, proposalSchema, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, type Proposal } from "./scenarios";
 import { readServerStepLibrary } from "./stepLibrary";
 import { PROVABLE_CHECK_RULE } from "./provableCheckRule";
-import { checkMenuBlock, checkMenuProposal, menuFor, menuProposalSchema, offeredPhrases, type MenuCommands, type MenuEntry } from "./checkMenu";
+import { checkMenuBlock, checkMenuProposal, menuFor, menuProposalSchema, movedStepsDetail, offeredPhrases, type MenuCommands, type MenuEntry, type MenuStepMove } from "./checkMenu";
 import { PYTHON_COMMANDS, TYPESCRIPT_COMMANDS } from "./createProject";
 
 /** FR103: a plan holds at most this many jobs; a bigger feature is answered "too big". */
@@ -155,7 +155,7 @@ export function validateFeaturePlan(value: unknown, _library?: string[]): Featur
 }
 
 export type FeatureChecksReply =
-  | { ok: true; proposal: Proposal; check_jobs: number[]; checks_feature: string; checks_text: string }
+  | { ok: true; proposal: Proposal; check_jobs: number[]; checks_feature: string; checks_text: string; /** FR172 (4): menu steps moved to their own group, only when some moved. */ moved?: MenuStepMove[] }
   | { ok: false; detail: string };
 
 /**
@@ -205,6 +205,7 @@ export function validateFeatureChecks(
     });
     const scenarios: Proposal["scenarios"] = [];
     let title = "";
+    const moved: MenuStepMove[] = [];
     for (let from = 0; from < stripped.length; from += CHECK_CHUNK) {
       const chunk = { feature: value.feature, scenarios: stripped.slice(from, from + CHECK_CHUNK) };
       const checked = menu
@@ -213,9 +214,10 @@ export function validateFeatureChecks(
       if (!checked.ok) return bad(`the feature checks do not fit the scenario form: ${checked.reason}`);
       title = checked.value.feature;
       scenarios.push(...checked.value.scenarios);
+      moved.push(...((checked as { moved?: MenuStepMove[] }).moved ?? []));
     }
     const proposal: Proposal = { feature: title, scenarios };
-    return { ok: true, proposal, check_jobs, checks_feature: renderFeature(proposal), checks_text: renderPlainText(proposal).text };
+    return { ok: true, proposal, check_jobs, checks_feature: renderFeature(proposal), checks_text: renderPlainText(proposal).text, ...(moved.length > 0 ? { moved } : {}) };
   } catch {
     return bad("the answer could not be read");
   }
@@ -585,6 +587,7 @@ export async function runFeatureChecksFixUp(deps: FeatureQuestionDeps, id: strin
         ...(reply.ok ? {} : { detail: reply.detail }),
         fixup: true,
         fixup_jobs: asked,
+        ...(reply.ok && reply.moved ? { moved_steps: movedStepsDetail(reply.moved) } : {}),
       };
       const checks_proposals = [...(fresh.checks_proposals ?? []), entry];
       if (reply.ok) {
@@ -729,6 +732,7 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string, note
           ...(reply.ok ? {} : { detail: reply.detail }),
           ...(rp ? { replan_from: rp.from } : {}),
           ...(attempt > 1 ? { asked_jobs: asked } : {}),
+          ...(reply.ok && reply.moved ? { moved_steps: movedStepsDetail(reply.moved) } : {}),
         };
         const checks_proposals = [...(fresh.checks_proposals ?? []), entry];
         // The plan's (or the re-plan's) checks are the saved checks and this answer's, in job order.

@@ -55,7 +55,7 @@ import { changedPathsBetween, commitsSince, createJobWorktree, deleteJobBranch, 
 import { addToStepLibrary, readServerStepLibrary } from "./stepLibrary";
 import { proposalSchema, placeholderCount, NEW_STEP_EXAMPLE, NEW_STEP_PLACE, NEW_STEP_OWN_VALUES, NEW_STEP_PLAIN_WORDS_RULE, LIBRARY_WHEN_IGNORES_DETAIL, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, checkProposal, NO_NEW_SCENARIO_REASON, MAX_SCENARIOS, type Proposal, type ProposedScenario } from "./scenarios";
 import { SCENARIO_REVIEW_EXAMPLES, STEP_DEFINITION_REVIEW_EXAMPLES } from "./reviewExamples";
-import { checkMenuBlock, checkMenuProposal, menuFor, menuProposalSchema, menuStepFilePath, menuStepFileContent, offeredPhrases, type MenuEntry } from "./checkMenu";
+import { checkMenuBlock, checkMenuProposal, movedStepsDetail, menuFor, menuProposalSchema, menuStepFilePath, menuStepFileContent, offeredPhrases, type MenuEntry, type MenuStepMove } from "./checkMenu";
 import { handoffPromptBlock, featureCheckStepsBlock, featureChecksBlock } from "./featureHandoff";
 import { putInFeatureChecks } from "./featureJobChecks";
 import { MAX_SEND_BACKS, SETUP_LIMIT_REASON_PREFIX, jobActionRefusal, sendBackLimitRefusal, sendBackStateRefusal } from "./jobActions";
@@ -3946,10 +3946,19 @@ export class JobService {
     if (menuOffer && first.feature && first.feature_checks?.length) {
       const kept: NonNullable<Job["feature_checks"]> = [];
       const dropped: Array<{ name: string; reason: string }> = [];
+      const movedSteps: MenuStepMove[] = [];
       for (const c of first.feature_checks) {
         const verdict = checkMenuProposal({ feature: "Feature checks", scenarios: [c] }, { menu: menuOffer.menu, library, commands: project.commands ?? (language === "python" ? PYTHON_COMMANDS : TYPESCRIPT_COMMANDS), maxScenarios: 1, minScenarios: 1, keyedLibrary });
-        if (verdict.ok) kept.push(c);
-        else dropped.push({ name: c.name, reason: verdict.reason });
+        if (verdict.ok) {
+          // FR172 (4): a saved check with a menu step under the wrong group is kept with the step moved to its own group.
+          kept.push(verdict.moved ? verdict.value.scenarios[0]! : c);
+          if (verdict.moved) movedSteps.push(...verdict.moved);
+        } else dropped.push({ name: c.name, reason: verdict.reason });
+      }
+      if (movedSteps.length > 0) {
+        first.feature_checks = kept;
+        first.events.push({ at: now(), kind: "checks_menu_steps_moved", detail: movedStepsDetail(movedSteps) });
+        this.save(first);
       }
       if (dropped.length > 0) {
         if (kept.length > 0) first.feature_checks = kept;
@@ -4052,11 +4061,13 @@ export class JobService {
           if (parsed !== undefined) {
             // FR67 (amended 2026-10-22): a scenario the red gate settled as keeps working is set so by code, whatever the proposer wrote.
             relabelled = applySettledLabels(parsed, settledKeepsWorking(job));
-            const checked: { ok: true; value: Proposal; notChecked?: string[] } | { ok: false; reason: string; libraryMatch?: { step: string; pattern: string } } = menu
+            const checked: { ok: true; value: Proposal; notChecked?: string[]; moved?: MenuStepMove[] } | { ok: false; reason: string; libraryMatch?: { step: string; pattern: string } } = menu
               ? checkMenuProposal(parsed, { menu, library, commands: project.commands ?? (language === "python" ? PYTHON_COMMANDS : TYPESCRIPT_COMMANDS), keyedLibrary })
               : checkProposal(parsed, library, keyedLibrary, true);
             if (checked.ok) {
               notChecked = checked.notChecked ?? [];
+              // FR172 (4): menu steps moved to their own group are recorded as one event.
+              if (checked.moved) job.events.push({ at: now(), kind: "checks_menu_steps_moved", detail: movedStepsDetail(checked.moved) });
               // M63zzi (FR155 part 1): a Given or When the red gate already found impossible before the work is rejected like any invalid proposal.
               // M63zzk (FR157 part 1): the feature checks put in by code come first and the model cannot change them; only the model's own scenarios are checked.
               const putIn = job.feature && job.feature_checks?.length && !openUntestableSendBack(job) ? job.feature_checks.length : 0;

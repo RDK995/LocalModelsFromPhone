@@ -11,7 +11,7 @@ import { join } from "path";
 import { NPM_NAME } from "./packageInstall";
 import { checkProposal, MAX_SCENARIOS, patternRegex, placeholderCount, type LibraryEntry, type Proposal, type Step } from "./scenarios";
 
-export type MenuBlank = "path" | "package" | "script" | "text" | "command" | "tag" | "attribute" | "keypath" | "function" | "selector"
+export type MenuBlank = "path" | "package" | "script" | "text" | "command" | "tag" | "attribute" | "keypath" | "function" | "selector" | "value"
   | "pypath" | "pytext" | "pyvalue" | "pypackage" | "pycommand" | "pyfunction";
 export type MenuEntry = {
   keyword: "Given" | "When" | "Then";
@@ -245,6 +245,13 @@ export const TYPESCRIPT_MENU: readonly MenuEntry[] = [
   },
   {
     keyword: "When",
+    phrase: "I open the page {string}",
+    meaning: "Opens the HTML file in the simulated browser page and runs only its <script type=\"module\" src> files (inline scripts and non-module scripts are not run), so later steps can look at it, type and click in it.",
+    example: 'I open the page "src/index.html"',
+    blanks: ["path"],
+  },
+  {
+    keyword: "When",
     phrase: "I type {string} into {string}",
     meaning: "Types the text into the first field on the opened page that matches the selector, the way a person would (the page reacts to it).",
     example: 'I type "Ada" into "input[type=text]"',
@@ -269,6 +276,13 @@ export const TYPESCRIPT_MENU: readonly MenuEntry[] = [
     phrase: "the field {string} has the value {string}",
     meaning: "The first field on the opened page that matches the selector currently holds exactly the given value.",
     example: 'the field "input[type=text]" has the value "Ada"',
+    blanks: ["selector", "value"],
+  },
+  {
+    keyword: "Then",
+    phrase: "the element {string} has the text {string}",
+    meaning: "On the opened simulated page, the first element the selector matches has the given text inside it (spaces collapsed).",
+    example: 'the element "p#result" has the text "Ada"',
     blanks: ["selector", "text"],
   },
 ];
@@ -539,6 +553,8 @@ export function checkBlank(type: MenuBlank, value: string, commands: MenuCommand
       if (value.length > 200 || /[\n\r]/.test(value)) return "is not usable text; use one line of text of at most 200 characters";
       return type === "pytext" && value.trim() === "" ? "is not usable text; use one line of text, not empty, at most 200 characters" : undefined;
     }
+    case "value":
+      return value.length <= 200 && !/[\n\r]/.test(value) ? undefined : "is not usable text; use one line of text of at most 200 characters (it may be empty)";
     case "pypackage":
       return value.length <= 214 && PY_PACKAGE_NAME.test(value) ? undefined : "is not a package name; use the PyPI name, such as \"requests\"";
     case "pycommand": {
@@ -632,7 +648,19 @@ const POINTER = "Pick steps only from the check menu list in the request.";
 const isRec = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const GROUPS = [["given", "Given"], ["when", "When"], ["then", "Then"]] as const;
 
-export type MenuProposalResult = { ok: true; value: Proposal; notChecked: string[] } | { ok: false; reason: string };
+/** FR172 (4): a menu step that was listed under another group and was moved to the end of its own group. */
+export type MenuStepMove = { scenario: string; step: string; from: "Given" | "When" | "Then"; to: "Given" | "When" | "Then" };
+export type MenuProposalResult = { ok: true; value: Proposal; notChecked: string[]; moved?: MenuStepMove[] } | { ok: false; reason: string };
+
+/** One plain-words line naming each moved step, for a job event. */
+export function movedStepsDetail(moved: readonly MenuStepMove[]): string {
+  return `Menu steps listed under the wrong group were moved to their own group: ${moved.map((m) => `${m.step} (scenario "${m.scenario}", from ${m.from} to ${m.to})`).join("; ")}.`;
+}
+
+const fillBlanks = (phrase: string, args: string[]): string => {
+  let i = 0;
+  return phrase.replace(/\{string\}/g, () => `"${args[i++] ?? ""}"`);
+};
 
 /** The typed menu proposal and its not_checked list, or the first reason it breaks the menu rules (scenario, step, blank and rule). Never throws. */
 export function checkMenuProposal(
@@ -678,6 +706,40 @@ export function checkMenuProposal(
       proposal = base.value;
     }
     const byPhrase = new Map(opts.menu.map((e) => [e.phrase, e]));
+    // FR172 (4): a menu step listed under another group goes to the end of its own group, unless that would empty a group the scenario had.
+    const moved: MenuStepMove[] = [];
+    let refusal: string | undefined;
+    proposal = {
+      ...proposal,
+      scenarios: proposal.scenarios.map((sc) => {
+        const next: Record<(typeof GROUPS)[number][0], Step[]> = { given: [], when: [], then: [] };
+        const appended: Record<(typeof GROUPS)[number][0], Step[]> = { given: [], when: [], then: [] };
+        const own: MenuStepMove[] = [];
+        let firstRefusal: string | undefined;
+        for (const [group, kw] of GROUPS) {
+          for (const st of sc[group] as Step[]) {
+            const entry = "phrase" in st && offered.menu.includes(st.phrase) ? byPhrase.get(st.phrase) : undefined;
+            if (entry === undefined || entry.keyword === kw) {
+              next[group].push(st);
+              continue;
+            }
+            const target = GROUPS.find(([, k]) => k === entry.keyword)![0];
+            appended[target].push(st);
+            own.push({ scenario: sc.name, step: `${entry.keyword} ${fillBlanks((st as { phrase: string }).phrase, (st as { args: string[] }).args)}`, from: kw, to: entry.keyword });
+            firstRefusal ??= `Scenario "${sc.name}", step "${kw} ${(st as { phrase: string }).phrase}": this is a ${entry.keyword} step, so it belongs in the ${entry.keyword} group, not ${kw}.`;
+          }
+        }
+        if (own.length === 0) return sc;
+        const result = { given: [...next.given, ...appended.given], when: [...next.when, ...appended.when], then: [...next.then, ...appended.then] };
+        if (GROUPS.some(([g]) => (sc[g] as Step[]).length > 0 && result[g].length === 0)) {
+          refusal ??= firstRefusal;
+          return sc;
+        }
+        moved.push(...own);
+        return { ...sc, ...result };
+      }),
+    };
+    if (refusal !== undefined) return fail(refusal);
     for (const sc of proposal.scenarios) {
       const at = `Scenario "${sc.name}"`;
       for (const [group, kw] of GROUPS) {
@@ -713,7 +775,7 @@ export function checkMenuProposal(
       }
       notChecked = [...n];
     }
-    return { ok: true, value: proposal, notChecked };
+    return { ok: true, value: proposal, notChecked, ...(moved.length > 0 ? { moved } : {}) };
   } catch {
     return fail("The reply was not a valid menu proposal.");
   }
