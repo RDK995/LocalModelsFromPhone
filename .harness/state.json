@@ -55844,7 +55844,7 @@
         "FR174"
       ],
       "traces": "FR174, AC173, FR118, FR137, FR141, FR150, FR173",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "d59c69cd764758479d6ddc30c92b32612127926e on m63zzzd-red-crash-sent-back",
@@ -55854,34 +55854,95 @@
           "id": "M63zzzd-AC1",
           "text": "The pure crash helper flags the run's exact bun output (# Unhandled error between tests, ReferenceError: describe is not defined, 0 pass) and a pytest collection NameError, and does not flag bun Cannot find module, bun Export named '...' not found in module, an ordinary (fail) assertion, a TypeError inside a test, or pytest ModuleNotFoundError (AC173 (a), FR174 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/redCrash.test.ts (crashBeforeTests: real run output flagged; pytest NameError flagged; Cannot find module, Export named, (fail), TypeError in test, pytest ModuleNotFoundError null) - T1 verifier 26/0, .harness/evidence/M63zzzd-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzzd-AC2",
           "text": "checkRedStage on a worktree whose test file calls an undefined name at top level returns ok false with a reason naming the file and the error and the unit run recorded, while a test importing a missing module still returns ok true; the import helper adds describe to import { test, expect } from 'bun:test' when describe is called, leaves a file with nothing missing or without a named bun:test import unchanged, and checkRedStage rewrites such a file and reports the added names (AC173 (b)-(c), FR174 (1)-(2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/taskRedGreen.test.ts new block (crash rejected with crashReason and unit run recorded; missing module ok true; describe added on disk with importsAdded [describe]; nothing missing byte-for-byte) and redCrash.test.ts addMissingBunTestImports cases - T2 verifier group 1 48/0, .harness/evidence/M63zzzd-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzzd-AC3",
           "text": "Through the job API, a red attempt whose test crashes on load is rejected with check_failed and leaves no protected_tests entry for it, and a red attempt missing only the describe import gets one red_test_imports_added event and is accepted (AC173 (d), FR174 (1)-(3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsRedCrash.test.ts (crash -> check_failed 'crashed before any test ran', no protected_tests entry for crashing file; missing describe -> exactly one red_test_imports_added before red_passed) - T2 verifier group 1, .harness/evidence/M63zzzd-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzzd-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (in foreground groups of about 8 files) pass with counts recorded (AC173 (e), FR174).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "git diff d59c69cd HEAD -- server: only removed test line is the extended bun:test import in taskRedGreen.test.ts, no expect line changed; focused groups 48/0, 25/0, 3/0 and typecheck exit 0 - .harness/evidence/M63zzzd-T2-verifier.log"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "goal": "Pure helpers crashBeforeTests, crashReason, BUN_TEST_NAMES, addMissingBunTestImports, importsAddedDetail in server/src/jobs/redCrash.ts with unit tests (real bun 1.4.0 run output as fixture)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "small isolated pure functions with stated input and output, new files only"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "command exit 0, 26 pass 0 fail (33 expect, 1 file), typecheck exit 0, files within allowed list, tests weakened NO, implementation matches packet spec",
+              "evidence": ".harness/evidence/M63zzzd-T1-verifier.log"
+            }
+          ],
+          "commit": "bdf9d35d",
+          "packet": ".harness/tasks/M63zzzd-T1.md"
+        },
+        {
+          "id": "T2",
+          "goal": "Wire the helpers into checkRedStage (import fix before lint, crash rejection after non-zero unit exit, RedResult.importsAdded) and checkRed (red_test_imports_added event), with checkRedStage worktree tests and job-API test server/src/http/jobsRedCrash.test.ts",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "wiring in the red-stage check and one job path plus a job-API test that must fake a red/green job"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "three foreground groups exit 0: 48/0 (4 files), 25/0 (4 files), 3/0 (1 file); typecheck exit 0; files within allowed list (jobs.ts: import + checkRed only); tests weakened NO (only taskRedGreen.test.ts import lines extended)",
+              "evidence": ".harness/evidence/M63zzzd-T2-verifier.log"
+            }
+          ],
+          "commit": "88e30f29",
+          "packet": ".harness/tasks/M63zzzd-T2.md"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/jobs/redCrash.test.ts src/jobs/taskRedGreen.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedGreen.test.ts && bun test src/http/jobsRefactor.test.ts src/http/jobsStages.test.ts src/http/jobsFailFirst.test.ts src/http/jobsSplitReset.test.ts && bun test src/http/jobsRedGreenOldJob.test.ts && bun run typecheck",
+          "exit": 0,
+          "result": "48 pass 0 fail (4 files); 25 pass 0 fail (4 files); 3 pass 0 fail (1 file); tsc --noEmit exit 0. Run each bun test group in the foreground (group 2 ~120s).",
+          "artifact": ".harness/evidence/M63zzzd-T2-verifier.log"
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-09 from fix loop round 3 (FR137 step 4, job-model trial), run 2026-11-09T02-15-53-178Z-3xz2oe, diagnosis fix_kind \"code\"; agreement FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome.",
-        "Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone."
+        "Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.",
+        "addMissingBunTestImports counts bun:test names called inside comments or strings as calls (spec regex has no comment/string exclusion); harmless extra import at worst."
       ]
     },
     "M64": {

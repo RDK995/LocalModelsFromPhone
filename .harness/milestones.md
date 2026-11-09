@@ -3212,7 +3212,7 @@ C16
 
 ## M63zzzd — A red-stage test file that crashes while loading is sent back instead of locked, and a TypeScript test missing a bun:test import gets it added, so a broken test cannot stall a job
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3239,7 +3239,13 @@ d59c69cd764758479d6ddc30c92b32612127926e on m63zzzd-red-crash-sent-back
 
 ### Evidence
 
+- T1 — redCrash.ts pure helpers: Cheap (haiku) attempt 1, PASS; verifier 26/0, typecheck 0; commit bdf9d35d; `.harness/evidence/M63zzzd-T1-verifier.log`.
+- T2 — wiring in checkRedStage/checkRed + tests: Mid (sonnet, ORDINARY_IMPLEMENTATION) attempt 3, PASS; verifier 48/0, 25/0, 3/0, typecheck 0; commit 88e30f29; `.harness/evidence/M63zzzd-T2-verifier.log`.
+- AC1: `server/src/jobs/redCrash.test.ts`. AC2: new block in `server/src/jobs/taskRedGreen.test.ts` + redCrash.test.ts import cases. AC3: `server/src/http/jobsRedCrash.test.ts`. AC4: `git diff d59c69cd HEAD -- server` removes no expect line (only the extended bun:test import line in taskRedGreen.test.ts); focused groups and typecheck pass.
+
 ### Validation
+
+- `cd server && bun test src/jobs/redCrash.test.ts src/jobs/taskRedGreen.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedGreen.test.ts` (48/0), then `bun test src/http/jobsRefactor.test.ts src/http/jobsStages.test.ts src/http/jobsFailFirst.test.ts src/http/jobsSplitReset.test.ts` (25/0), then `bun test src/http/jobsRedGreenOldJob.test.ts` (3/0), then `bun run typecheck` (exit 0). Run each group in the foreground.
 
 ### Review
 
@@ -3250,6 +3256,7 @@ d59c69cd764758479d6ddc30c92b32612127926e on m63zzzd-red-crash-sent-back
 ### Follow-ups
 
 - Planned 2026-11-09 from fix loop round 3 (FR137 step 4, job-model trial), run 2026-11-09T02-15-53-178Z-3xz2oe, diagnosis fix_kind "code"; agreement FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
+- addMissingBunTestImports counts bun:test names called inside comments or strings as calls (spec regex has no comment/string exclusion); harmless extra import at worst.
 - Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
