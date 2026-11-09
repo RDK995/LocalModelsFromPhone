@@ -3245,7 +3245,7 @@ Reviewer runs once, from server/, each group in the foreground, never background
 
 ## M63zzzg — A scenario placed on a task that cannot reach a file it names is moved to the later task that lists that file, or the file is added to the task, so no task is gated on a file it may not write
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3259,12 +3259,14 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzg.md` — RECORDED (2 claim mismatches: C16 defined in D-M36-1 not the Components list; untracked server/scripts/e2e-runner-package.test.ts observed, not claimed)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzg-AC1**: The all-steps path helper returns the quoted project file paths from Given, When and Then steps (including library-phrase arguments) and skips words with spaces, `://`, or no `/` and no extension; givenFilePaths' existing results are unchanged (AC176 (d), FR177 (1)).
-- [ ] **M63zzzg-AC2**: The pure placement helper on run el70k7's plan (task 1 index.html, src/main.tsx, tsconfig.json with both scenarios naming src/App.tsx; task 2 src/App.tsx, tsconfig.json, no scenarios) moves both scenarios to task 2 and reports both moves naming src/App.tsx; a path no task lists and the worktree lacks is added to its task's files and reported; a plan whose paths are all reachable (own task, earlier task, or in the worktree) comes back unchanged with nothing reported; the input is not mutated (AC176 (a)-(c), FR177 (2)-(4)).
-- [ ] **M63zzzg-AC3**: Through the job API, an accepted plan like el70k7's records a plan_normalised event naming the move and src/App.tsx with task 1 no longer carrying the scenarios, a plan with an unlisted path records plan_files_added with the path in the task's files, and an all-reachable plan records neither; the split accept path applies the same step (AC176 (e), FR177 (5)).
-- [ ] **M63zzzg-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line, with any made-up model answer edits listed in Evidence; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC176 (f), FR177 (6)).
+- [x] **M63zzzg-AC1**: The all-steps path helper returns the quoted project file paths from Given, When and Then steps (including library-phrase arguments) and skips words with spaces, `://`, or no `/` and no extension; givenFilePaths' existing results are unchanged (AC176 (d), FR177 (1)).
+- [x] **M63zzzg-AC2**: The pure placement helper on run el70k7's plan (task 1 index.html, src/main.tsx, tsconfig.json with both scenarios naming src/App.tsx; task 2 src/App.tsx, tsconfig.json, no scenarios) moves both scenarios to task 2 and reports both moves naming src/App.tsx; a path no task lists and the worktree lacks is added to its task's files and reported; a plan whose paths are all reachable (own task, earlier task, or in the worktree) comes back unchanged with nothing reported; the input is not mutated (AC176 (a)-(c), FR177 (2)-(4)).
+- [x] **M63zzzg-AC3**: Through the job API, an accepted plan like el70k7's records a plan_normalised event naming the move and src/App.tsx with task 1 no longer carrying the scenarios, a plan with an unlisted path records plan_files_added with the path in the task's files, and an all-reachable plan records neither; the split accept path applies the same step (AC176 (e), FR177 (5)).
+- [x] **M63zzzg-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line, with any made-up model answer edits listed in Evidence; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC176 (f), FR177 (6)).
 
 ### Baseline
 
@@ -3283,6 +3285,8 @@ C16
 Reviewer runs once, from server/, each group in the foreground, never backgrounded, no full suite (owner 2026-10-18): group 1 `bun test src/jobs/taskPlanScenarioFiles.test.ts src/jobs/settledCommandScenarios.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanSharedScenario.test.ts src/jobs/taskPlanPlaceholder.test.ts`; group 2 `bun test src/http/jobsPlanScenarioFiles.test.ts src/http/jobsPlanSharedScenario.test.ts src/http/jobsPlanPlaceholderTsconfig.test.ts src/http/jobsSplitReset.test.ts src/http/jobsSplitNewTest.test.ts`; group 3 `bun test src/http/jobsSplitFreshLadder.test.ts src/http/jobsSplitReplay04.test.ts src/http/jobsChangedFiles.test.ts src/http/jobsProgressFields.test.ts`; then `bun run typecheck`. Diff: 6287c901..HEAD.
 
 ### Review
+
+- Cycle 1 (whole milestone, diff 6287c901..HEAD): PASS, reviewer tier Mid (sonnet; highest routed task tier Mid). AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Groups 1/2/3: 100/21/11 pass, 0 fail; typecheck exit 0. `.harness/evidence/M63zzzg-review.log`
 
 ### Review Cycles
 

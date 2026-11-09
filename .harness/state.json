@@ -56377,16 +56377,19 @@
         "FR177"
       ],
       "traces": "FR177, AC176, FR104, FR137, FR141, FR150, FR157, FR170, FR173",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "6287c9012c918525b21a837a62b48d7ef83a2f5b on m63zzzg-scenario-files-reachable",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzg.md",
+        "result": "RECORDED; 7 of 13 files attributed; components C16, NEW-e2e-harness; 1 edge; claim mismatches 2 (C16 defined by D-M36-1 not in ## Components; untracked server/scripts/e2e-runner-package.test.ts observed, not claimed)"
+      },
       "criteria": [
         {
           "id": "M63zzzg-AC1",
           "text": "The all-steps path helper returns the quoted project file paths from Given, When and Then steps (including library-phrase arguments) and skips words with spaces, `://`, or no `/` and no extension; givenFilePaths' existing results are unchanged (AC176 (d), FR177 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/jobs/settledCommandScenarios.test.ts: 5 new tests M63zzzg-AC1 (Given/When/Then paths, library-phrase arg, spaces/:// /no-extension skipped, repeats once, givenFilePaths still [] for When/Then-only); existing givenFilePaths tests untouched and pass (T1 verifier, .harness/evidence/M63zzzg-T1-verifier.log)"
           ]
@@ -56394,7 +56397,7 @@
         {
           "id": "M63zzzg-AC2",
           "text": "The pure placement helper on run el70k7's plan (task 1 index.html, src/main.tsx, tsconfig.json with both scenarios naming src/App.tsx; task 2 src/App.tsx, tsconfig.json, no scenarios) moves both scenarios to task 2 and reports both moves naming src/App.tsx; a path no task lists and the worktree lacks is added to its task's files and reported; a plan whose paths are all reachable (own task, earlier task, or in the worktree) comes back unchanged with nothing reported; the input is not mutated (AC176 (a)-(c), FR177 (2)-(4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/jobs/taskPlanScenarioFiles.test.ts: el70k7 plan moves both scenarios 1->2 with exact detail naming src/App.tsx; unlisted src/extra.ts added to task 1 and reported; all-reachable own/earlier/worktree variants unchanged with nothing reported; ./ prefix match; structuredClone non-mutation check; unknown name stays (T1 verifier)"
           ]
@@ -56402,7 +56405,7 @@
         {
           "id": "M63zzzg-AC3",
           "text": "Through the job API, an accepted plan like el70k7's records a plan_normalised event naming the move and src/App.tsx with task 1 no longer carrying the scenarios, a plan with an unlisted path records plan_files_added with the path in the task's files, and an all-reachable plan records neither; the split accept path applies the same step (AC176 (e), FR177 (5)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsPlanScenarioFiles.test.ts: M63zzzg-AC3 (a) plan path el70k7-like move (plan_normalised naming move and src/App.tsx, task 1 scenarios []), (b) plan_files_added with src/extra.ts in task 1 files, (c) all-reachable records neither, (d) split accept path moves the scenario to sub-task 2 with plan_normalised naming src/louder.ts (T2 verifier, .harness/evidence/M63zzzg-T2-verifier.log)"
           ]
@@ -56410,7 +56413,7 @@
         {
           "id": "M63zzzg-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line, with any made-up model answer edits listed in Evidence; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC176 (f), FR177 (6)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "git diff 6287c901 HEAD -- server: only removed line in an existing test file is the import line of settledCommandScenarios.test.ts (extended with scenarioFilePaths); no expect line changed or removed; no made-up model answer edits. Task-level: typecheck exit 0, group 1 100/0, group 2 21/0, group 3 11/0; reviewer reruns once"
           ]
@@ -56484,7 +56487,31 @@
           "packet": ".harness/tasks/M63zzzg-T2.md"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MILESTONE_REVIEW",
+          "tier_note": "highest task tier Mid (T2 sonnet; T0, T1 haiku)",
+          "diff_range": "6287c9012c918525b21a837a62b48d7ef83a2f5b..08d8a529",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63zzzg-review.log",
+          "criteria": {
+            "M63zzzg-AC1": "PASS",
+            "M63zzzg-AC2": "PASS",
+            "M63zzzg-AC3": "PASS",
+            "M63zzzg-AC4": "PASS"
+          },
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Full-milestone scope. Reviewer re-ran group 1 100/0, group 2 21/0, group 3 11/0, typecheck exit 0; only removed line in an existing test file is the extended import in settledCommandScenarios.test.ts; no expect changed."
+        }
+      ],
       "findings": [],
       "validation": [
         {
