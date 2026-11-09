@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "why_not_code": "",
+  "phone_update": "The test run stopped at the very first job, building a small form screen, because its plan was turned down three times in a row. The plan was actually fine: it named a test file in the normal style for screen components. Our server's rule for spotting test files only knows the plain style and not the screen-component style, so it kept refusing a good answer. The fix is a small code change so the server recognises that kind of test file too."
+}
