@@ -56952,42 +56952,49 @@
         "FR180"
       ],
       "traces": "FR180, AC179, FR118, FR137, FR150, FR169, FR170, FR173, FR176, FR177, FR178, FR179",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "f752f37be92e1b0014a395dfc7188981e41c7ad8 on m63zzzj-plan-form-derive",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M63zzzj.md",
+        "result": "RECORDED — 15/22 files attributed; component C16 (C7, C4 context); 2 edges; no claim mismatches"
+      },
       "criteria": [
         {
           "id": "M63zzzj-AC1",
           "text": "The plan and split requests' format is PLAN_FORM_SCHEMA (goal, files, scenarios only) and their system prompts no longer ask for unit_test_command or test_file (no allowed-commands sentence, UNIT_TEST_FILE_RULE or red/green test-file sentences), for both job kinds; PLAN_SCHEMA and RED_GREEN_PLAN_SCHEMA unchanged (AC179 (a), FR180 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T1 PLAN_FORM_SCHEMA + taskPlanDerive.test.ts schema tests; T2 jobs.ts lines ~2779/3132 format PLAN_FORM_SCHEMA, jobsPlanDerive.test.ts AC179a tests (6c982624)"
+            "T1 PLAN_FORM_SCHEMA + taskPlanDerive.test.ts schema tests; T2 jobs.ts lines ~2779/3132 format PLAN_FORM_SCHEMA, jobsPlanDerive.test.ts AC179a tests (6c982624)",
+            "cycle-1 review PASS (sonnet), .harness/evidence/M63zzzj-review.log"
           ]
         },
         {
           "id": "M63zzzj-AC2",
           "text": "The pure derive helper fills a goal/files/scenarios-only reply (red/green: test file, command; then settings file and check placement in the shared step) so validatePlan accepts it; a reply carrying the old fields keeps a usable test file and command and replaces an unusable one (incl. a command naming a different test file); a job without the red/green rule gets \"\" (the project's own unit command); it never mutates its input (AC179 (b), (c), (d), FR180 (1), (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T1 taskPlanDerive.test.ts (61beafbd) + T2 fixes (6c982624)"
+            "T1 taskPlanDerive.test.ts (61beafbd) + T2 fixes (6c982624)",
+            "cycle-1 review PASS (sonnet), .harness/evidence/M63zzzj-review.log"
           ]
         },
         {
           "id": "M63zzzj-AC3",
           "text": "Through the job API, a goal/files/scenarios-only reply is accepted on the first plan call and on a split, with one plan_test_file_added event naming each filled task and the existing settings-file / placement events; a job without the red/green rule runs the project's own unit command; a plan validatePlan still rejects (e.g. an uncovered scenario) is re-planned and goes stuck after MAX_PLAN_ATTEMPTS as today (AC179 (b), (d), (e), FR180 (3), (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T2 server/src/http/jobsPlanDerive.test.ts (10 tests, 6c982624)"
+            "T2 server/src/http/jobsPlanDerive.test.ts (10 tests, 6c982624)",
+            "cycle-1 review PASS (sonnet), .harness/evidence/M63zzzj-review.log"
           ]
         },
         {
           "id": "M63zzzj-AC4",
           "text": "Only the listed existing tests change: the group-OK list checks filled and recorded; the Needs owner OK list is changed only after the owner's OK is recorded (else BLOCKED); git diff of existing test files from Baseline shows no other changed or removed expect line; the M63zzzi replay score is recorded before and after, no id in accepted.json is rejected and newly accepted ids are added; server typecheck and the focused test groups pass with counts recorded (AC179 (f), (g), FR180 (5), (6)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "Replay before 38 of 51 (Baseline), after 40 of 51, gateLost []; accepted.json +h0kv01 plan-2, +g6w57k plan-1, none removed; T3 (398e8478) changed only the 11 listed tests; groups 1-4 142/0, 39/0, 26/0, 21/0; typecheck 0 (.harness/evidence/M63zzzj-T3-verifier.log)"
+            "Replay before 38 of 51 (Baseline), after 40 of 51, gateLost []; accepted.json +h0kv01 plan-2, +g6w57k plan-1, none removed; T3 (398e8478) changed only the 11 listed tests; groups 1-4 142/0, 39/0, 26/0, 21/0; typecheck 0 (.harness/evidence/M63zzzj-T3-verifier.log)",
+            "cycle-1 review PASS (sonnet), .harness/evidence/M63zzzj-review.log"
           ]
         }
       ],
@@ -57081,7 +57088,29 @@
           "packet": ".harness/tasks/M63zzzj-T3.md"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "diff_range": "f752f37be92e1b0014a395dfc7188981e41c7ad8..9d0327a7",
+          "artifact": null,
+          "review_log": ".harness/evidence/M63zzzj-review.log",
+          "per_criterion": {
+            "M63zzzj-AC1": "PASS",
+            "M63zzzj-AC2": "PASS",
+            "M63zzzj-AC3": "PASS",
+            "M63zzzj-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          }
+        }
+      ],
       "findings": [],
       "validation": [
         {

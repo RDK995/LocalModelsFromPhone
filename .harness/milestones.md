@@ -3290,7 +3290,7 @@ Run 2026-11-09 at 2b17c3df by a verifier, each group once in the foreground from
 
 ## M63zzzj — The job model's plan asks only for each task's goal, files and checks, and the server works out the test file, the test command, the settings file and where each check sits, writing down each thing it fills in
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3327,12 +3327,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzj.md — RECORDED: 15/22 files attributed; C16 (C7, C4 context); 2 edges; no claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzj-AC1**: The plan and split requests' format is PLAN_FORM_SCHEMA (goal, files, scenarios only) and their system prompts no longer ask for unit_test_command or test_file (no allowed-commands sentence, UNIT_TEST_FILE_RULE or red/green test-file sentences), for both job kinds; PLAN_SCHEMA and RED_GREEN_PLAN_SCHEMA unchanged (AC179 (a), FR180 (1)).
-- [ ] **M63zzzj-AC2**: The pure derive helper fills a goal/files/scenarios-only reply (red/green: test file, command; then settings file and check placement in the shared step) so validatePlan accepts it; a reply carrying the old fields keeps a usable test file and command and replaces an unusable one (incl. a command naming a different test file); a job without the red/green rule gets "" (the project's own unit command); it never mutates its input (AC179 (b), (c), (d), FR180 (1), (2)).
-- [ ] **M63zzzj-AC3**: Through the job API, a goal/files/scenarios-only reply is accepted on the first plan call and on a split, with one plan_test_file_added event naming each filled task and the existing settings-file / placement events; a job without the red/green rule runs the project's own unit command; a plan validatePlan still rejects (e.g. an uncovered scenario) is re-planned and goes stuck after MAX_PLAN_ATTEMPTS as today (AC179 (b), (d), (e), FR180 (3), (4)).
-- [ ] **M63zzzj-AC4**: Only the listed existing tests change: the group-OK list checks filled and recorded; the Needs owner OK list is changed only after the owner's OK is recorded (else BLOCKED); git diff of existing test files from Baseline shows no other changed or removed expect line; the M63zzzi replay score is recorded before and after, no id in accepted.json is rejected and newly accepted ids are added; server typecheck and the focused test groups pass with counts recorded (AC179 (f), (g), FR180 (5), (6)).
+- [x] **M63zzzj-AC1**: The plan and split requests' format is PLAN_FORM_SCHEMA (goal, files, scenarios only) and their system prompts no longer ask for unit_test_command or test_file (no allowed-commands sentence, UNIT_TEST_FILE_RULE or red/green test-file sentences), for both job kinds; PLAN_SCHEMA and RED_GREEN_PLAN_SCHEMA unchanged (AC179 (a), FR180 (1)).
+- [x] **M63zzzj-AC2**: The pure derive helper fills a goal/files/scenarios-only reply (red/green: test file, command; then settings file and check placement in the shared step) so validatePlan accepts it; a reply carrying the old fields keeps a usable test file and command and replaces an unusable one (incl. a command naming a different test file); a job without the red/green rule gets "" (the project's own unit command); it never mutates its input (AC179 (b), (c), (d), FR180 (1), (2)).
+- [x] **M63zzzj-AC3**: Through the job API, a goal/files/scenarios-only reply is accepted on the first plan call and on a split, with one plan_test_file_added event naming each filled task and the existing settings-file / placement events; a job without the red/green rule runs the project's own unit command; a plan validatePlan still rejects (e.g. an uncovered scenario) is re-planned and goes stuck after MAX_PLAN_ATTEMPTS as today (AC179 (b), (d), (e), FR180 (3), (4)).
+- [x] **M63zzzj-AC4**: Only the listed existing tests change: the group-OK list checks filled and recorded; the Needs owner OK list is changed only after the owner's OK is recorded (else BLOCKED); git diff of existing test files from Baseline shows no other changed or removed expect line; the M63zzzi replay score is recorded before and after, no id in accepted.json is rejected and newly accepted ids are added; server typecheck and the focused test groups pass with counts recorded (AC179 (f), (g), FR180 (5), (6)).
 
 ### Baseline
 
@@ -3354,6 +3356,8 @@ f752f37be92e1b0014a395dfc7188981e41c7ad8 on m63zzzj-plan-form-derive
 - Focused, from server/ (owner 2026-10-18, no full suite): the four group commands in the Outcome plus `bun run typecheck`; T3 verifier run: group 1 142 pass 0 fail, group 2 39/0, group 3 26/0, group 4 21/0, typecheck exit 0 (.harness/evidence/M63zzzj-T3-verifier.log). Replay `cd server && bun test src/jobs/planReplay.test.ts`: before 38 of 51, after 40 of 51, no accepted.json id rejected. AC4 diff check: `git diff f752f37be92e1b0014a395dfc7188981e41c7ad8 -- server/src` on existing test files.
 
 ### Review
+
+- Cycle 1: PASS — reviewer tier Mid (sonnet, ORDINARY_IMPLEMENTATION), diff f752f37b..9d0327a7, AC1-AC4 PASS, findings 0/0/0; re-ran groups 1-4 (142/0, 39/0, 26/0, 21/0), typecheck exit 0, replay 40 of 51; .harness/evidence/M63zzzj-review.log
 
 ### Review Cycles
 
