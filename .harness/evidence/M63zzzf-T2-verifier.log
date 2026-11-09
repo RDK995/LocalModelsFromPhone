@@ -1,0 +1,30 @@
+Commit: 04f43222837acef2036ebf91f79e674c72f02c7c
+Command: cd server && bun test src/http/jobsLockfileSync.test.ts src/jobs/lockfileSync.test.ts src/http/jobsPackages.test.ts src/http/jobsInteractionDeps.test.ts && bun run typecheck
+Started: 2026-11-09T10:11:09Z
+----
+bun test v1.4.0 (1381054db)
+
+ 36 pass
+ 0 fail
+ 158 expect() calls
+Ran 36 tests across 4 files. [60.66s]
+$ tsc --noEmit
+Finished: 2026-11-09T10:12:12Z
+
+==== Verifier checks (after the run above) ====
+Changed files outside .harness/ (git status / git diff HEAD --stat -- server/src):
+  M server/src/jobs/jobs.ts                 (allowed)
+  ?? server/src/http/jobsLockfileSync.test.ts (allowed, new)
+  Existing test files: no diff (only jobs.ts shows under server/src).
+  Not this task: server/scripts/e2e-runner-package.test.ts (untracked, outside server/src, not this task's).
+Tests weakened: NO (no existing test file changed; new file only).
+Exit note: the bun test exit code was not captured separately (piped through tee); the evidence is the "36 pass / 0 fail" summary line. typecheck exit status captured as 0.
+Criteria:
+  AC2 (a) TS commit package.json + bun.lock, runner order frozen then bun install, cwd = worktree, lockfile_sync recorded: jobsLockfileSync.test.ts test (a).
+  AC2 (b) sync failure: no task_committed, no task commit, check_failed detail has explanation first line, worker's next request has "sync-broke": test (b).
+          Gap: the check_failed detail carries only the explanation line (per packet step 5); install output is in the lockfile_sync check and the worker's next request, not in the check_failed event.
+  AC2 (c) scripts-only: lockfileCalls() == [] and commit = package.json + src/greet.ts; owner-allowed: only ["bun","add",...] run: test (c).
+  AC2 (d) Python: runner argv order uv lock --check, uv lock, uv sync; commit pyproject.toml + src/kit/greet.py + uv.lock: test (d).
+          Caveat: the test's setup rewrites pydemo task commands to "uv run --frozen ...". Default Python commands (createProject.ts lines 32-39, PYTHON_FILE_COMMANDS line 39) are plain "uv run ...". Worker says plain uv run re-locks uv.lock and the guard rejects; not verified by me.
+Install runner callers in server/src/jobs: jobs.ts:2388 (interaction deps), jobs.ts:3779 (installPackage), jobs.ts:3941 (new syncLockfile). None in worktree.ts.
+Red-before-Green (tests failing on the pre-change code): not checked; would need reverting, which the rules forbid.

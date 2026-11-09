@@ -36,7 +36,8 @@ import { runFailFirst } from "./taskFailFirst";
 import { importsAddedDetail } from "./redCrash";
 import { checkRedStage, usesRedGreen, type RedResult } from "./taskRedGreen";
 import { discardTidyUp, refactorMessage } from "./taskRefactor";
-import { changedPaths, commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
+import { changedPaths, commitPaths, git, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
+import { dependencySectionsChanged, frozenCheckArgv, lockFiles, lockfileToCommit, manifestFile, syncArgvs } from "./lockfileSync";
 import { failingScenarios } from "./failingScenarios";
 import { CHECK_TIMEOUT_MS, run as runCommandOnce, runFinalChecks, runTaskChecks, type CheckName } from "./taskChecks";
 import { commandSettledCandidates, givenFilePaths, type SettledCommandName } from "./settledCommandScenarios";
@@ -3893,7 +3894,23 @@ export class JobService {
         this.save(job);
         return { ok: false, output };
       }
-      const sha = await this.commitUnlessStopped(job.id, worktree, result.changed, `ken-code: task ${taskIndex + 1}: ${task.goal}`);
+      // FR176 (1): a package list changed without its lockfile gets the lockfile brought up to date and committed with it.
+      const manifest = manifestFile(language);
+      let toCommit = result.changed;
+      if (manifestFiles.length === 0 && result.changed.includes(manifest) && !lockFiles(language).some((f) => result.changed.includes(f))) {
+        const headCopy = await git(worktree, ["show", `HEAD:${manifest}`]);
+        const worktreeCopy = existsSync(join(worktree, manifest)) ? readFileSync(join(worktree, manifest), "utf-8") : null;
+        if (dependencySectionsChanged(language, headCopy.code === 0 ? headCopy.out : null, worktreeCopy)) {
+          const failure = await this.syncLockfile(job, taskIndex, worktree, language);
+          if (failure) {
+            job.events.push({ at: now(), kind: "check_failed", detail: `task ${taskIndex + 1}: ${failure.split("\n")[0]}` });
+            this.save(job);
+            return { ok: false, output: failure };
+          }
+          toCommit = [...new Set([...result.changed, lockfileToCommit(language)])];
+        }
+      }
+      const sha = await this.commitUnlessStopped(job.id, worktree, toCommit, `ken-code: task ${taskIndex + 1}: ${task.goal}`);
       for (const p of ff.newTests) {
         const entry = { path: p, sha256: sha256Of(join(worktree, p)) };
         job.protected_tests = [...(job.protected_tests ?? []).filter((t) => t.path !== p), entry];
@@ -3909,6 +3926,33 @@ export class JobService {
       this.save(job);
       return { ok: false, output };
     }
+  }
+
+  /**
+   * FR176 (1): runs the frozen lockfile check in the worktree and, when it fails, the sync commands in order.
+   * Every run is recorded as a "lockfile_sync" check. Returns null when the lockfile is in step (or was brought
+   * up to date), otherwise the text that explains the failure, with the failed command and its install output.
+   */
+  private async syncLockfile(job: Job, taskIndex: number, worktree: string, language: "typescript" | "python"): Promise<string | null> {
+    const timeoutMs = this.limits.installTimeoutMs ?? INSTALL_TIMEOUT_MS;
+    const run = async (argv: string[]): Promise<{ ok: boolean; output: string }> => {
+      let result: { exit_status: number; output: string; timed_out: boolean };
+      try {
+        result = await (this.limits.installRunner ?? runInstall)(worktree, argv, timeoutMs);
+      } catch (error) {
+        result = { exit_status: 1, output: `The command could not run: ${error instanceof Error ? error.message : String(error)}`, timed_out: false };
+      }
+      job.checks.push({ at: now(), task: taskIndex, check: "lockfile_sync" as CheckName, // jobStore.ts's JobCheck type does not list this name yet
+        command: argv.join(" "), exit_status: result.exit_status, output: result.output });
+      this.save(job);
+      return { ok: result.exit_status === 0 && !result.timed_out, output: result.output };
+    };
+    if ((await run(frozenCheckArgv(language))).ok) return null;
+    for (const argv of syncArgvs(language)) {
+      const step = await run(argv);
+      if (!step.ok) return `The package list changed without its lockfile, and bringing the lockfile up to date failed, so nothing was committed.\n${argv.join(" ")}:\n${step.output}`;
+    }
+    return null;
   }
 
   private awaitingApproval(job: Job): Job["proposals"][number] {
