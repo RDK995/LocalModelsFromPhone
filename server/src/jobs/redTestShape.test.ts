@@ -7,6 +7,8 @@ import {
   usesNoTaskFileReason,
 } from "./redTestShape";
 import { outOfTaskPaths, outOfTaskReason } from "./redTestShape";
+import { alwaysThrowingTests, alwaysThrowsReason, hasNoChecks, noChecksReason } from "./redTestShape";
+import { createHash } from "crypto";
 
 // faso38 red-stage test (diagnosis.md): it imports the bun:test names from 'expect' and never imports the page.
 const FASO38_SOURCE = `import { describe, it } from 'bun:test';
@@ -327,5 +329,209 @@ describe("outOfTaskReason (FR182 (2))", () => {
     expect(outOfTaskReason("package.test.ts", ["vite.config.ts"], ["package.test.ts", "./package.json"])).toBe(
       "Red stage: package.test.ts reads vite.config.ts, which this task may not create. Test only this task's files: ./package.json.",
     );
+  });
+});
+
+// Run 2026-11-09T19-44-39-431Z-rbu9pd, job 30a7f91b, task 3: the red test src/main.test.tsx, copied verbatim (FR183).
+// Its only check is an unconditional throw, so the red gate must turn it down. Source: .harness/tasks/M63zzzm-rbu9pd-main.test.tsx.txt.
+const RBU9PD_MAIN_TEST = String.raw`import { describe, it } from "bun:test";
+import { expect } from "bun:test";
+
+// This test verifies that src/main.tsx exists and references App.
+// Since main.tsx does not exist yet, this test should fail with a module resolution error.
+describe("src/main.tsx", () => {
+  it("should import the App component and render it into #root", async () => {
+    const mod = await import("./main");
+    // If we reach here, main.tsx exists. We expect it to not exist yet for this red stage.
+    throw new Error("src/main.tsx should not exist yet in the red stage");
+  });
+});
+`;
+
+const RBU9PD_THROW = 'throw new Error("src/main.tsx should not exist yet in the red stage");';
+const RBU9PD_EXPECT = 'expect(await import("./main")).toBeDefined();';
+
+describe("hasNoChecks (FR183 (1), AC182(a))", () => {
+  it("is true for the rbu9pd red test, whose only throw is unconditional", () => {
+    expect(hasNoChecks(RBU9PD_MAIN_TEST)).toBe(true);
+  });
+
+  it("is false when the rbu9pd test body has an expect call in place of the throw", () => {
+    expect(hasNoChecks(RBU9PD_MAIN_TEST.replace(RBU9PD_THROW, RBU9PD_EXPECT))).toBe(false);
+  });
+
+  it("is true when expect is only imported", () => {
+    expect(hasNoChecks(`import { expect } from "bun:test";\n`)).toBe(true);
+  });
+
+  it("is true when expect, assert, matchers and throw appear only in comments and string literals", () => {
+    const source = `import { describe, it } from "bun:test";
+// expect(x).toBe(1) and assert(ok) and throw new Error("no")
+/* expect(1).toBe(2); assert.equal(a, b); */
+it("expect(x).toBe(1)", () => { const s = "throw new Error()"; const t = 'assert(ok)'; const u = "x.toEqual(1)"; });
+`;
+    expect(hasNoChecks(source)).toBe(true);
+  });
+
+  it("is false for an expect call with an expression argument", () => {
+    expect(hasNoChecks(`expect(1 + f()).toBe(2);`)).toBe(false);
+  });
+
+  it("is false for assert(ok)", () => {
+    expect(hasNoChecks(`assert(ok);`)).toBe(false);
+  });
+
+  it("is false for assert.equal(a, b)", () => {
+    expect(hasNoChecks(`assert.equal(a, b);`)).toBe(false);
+  });
+
+  it("is false for expectTypeOf(x)", () => {
+    expect(hasNoChecks(`expectTypeOf(x);`)).toBe(false);
+  });
+
+  it("is false for a matcher alone, such as p.rejects or x.toStrictEqual(y)", () => {
+    expect(hasNoChecks(`const q = p.rejects;`)).toBe(false);
+    expect(hasNoChecks(`x.toStrictEqual(y);`)).toBe(false);
+  });
+
+  it("is false for a throw inside an if block", () => {
+    expect(hasNoChecks(`if (f() !== 2) { throw new Error("bad"); }`)).toBe(false);
+  });
+
+  it("is false for a braceless if throw", () => {
+    expect(hasNoChecks(`if (!ok) throw new Error("bad");`)).toBe(false);
+  });
+
+  it("is false for a throw inside an else block", () => {
+    expect(hasNoChecks(`if (a) { g(); } else { throw new Error("bad"); }`)).toBe(false);
+  });
+
+  it("is false for a throw inside a catch block", () => {
+    expect(hasNoChecks(`try { g(); } catch (e) { throw e; }`)).toBe(false);
+  });
+
+  it("is true for obj.expect(1) only", () => {
+    expect(hasNoChecks(`obj.expect(1);`)).toBe(true);
+  });
+
+  it("is true for a top-level unconditional throw only", () => {
+    expect(hasNoChecks(`it("x", () => { throw new Error("x"); });`)).toBe(true);
+  });
+});
+
+describe("alwaysThrowingTests (FR183 (2), AC182(b))", () => {
+  it("names the rbu9pd test, whose body throws at top level", () => {
+    expect(alwaysThrowingTests(RBU9PD_MAIN_TEST)).toEqual(["should import the App component and render it into #root"]);
+  });
+
+  it("names nothing once the rbu9pd throw is replaced by an expect call", () => {
+    expect(alwaysThrowingTests(RBU9PD_MAIN_TEST.replace(RBU9PD_THROW, RBU9PD_EXPECT))).toEqual([]);
+  });
+
+  it("names nothing for a throw inside an if block", () => {
+    expect(alwaysThrowingTests(`it("a", () => { if (x) { throw new Error("x"); } });`)).toEqual([]);
+  });
+
+  it("names nothing for a braceless if throw", () => {
+    expect(alwaysThrowingTests(`it("a", () => { if (x) throw new Error("x"); });`)).toEqual([]);
+  });
+
+  it("names nothing for a throw inside a catch block", () => {
+    expect(alwaysThrowingTests(`it("a", () => { try { f(); } catch (e) { throw e; } });`)).toEqual([]);
+  });
+
+  it("names nothing for a throw inside a try block", () => {
+    expect(alwaysThrowingTests(`it("a", () => { try { throw new Error("x"); } catch (e) {} });`)).toEqual([]);
+  });
+
+  it("names nothing for a throw inside a for loop", () => {
+    expect(alwaysThrowingTests(`it("a", () => { for (const x of xs) { throw new Error("x"); } });`)).toEqual([]);
+  });
+
+  it("names nothing for a throw inside a switch case", () => {
+    expect(alwaysThrowingTests(`it("a", () => { switch (n) { case 1: throw new Error("x"); } });`)).toEqual([]);
+  });
+
+  it("names nothing for a throw inside a nested arrow function", () => {
+    expect(alwaysThrowingTests(`it("a", () => { const f = () => { throw new Error("x"); }; });`)).toEqual([]);
+  });
+
+  it("names nothing for a throw that appears only in a comment or a string", () => {
+    const source = `it("a", () => { // throw new Error("x")\n const s = "throw new Error('x')"; /* throw e; */ });`;
+    expect(alwaysThrowingTests(source)).toEqual([]);
+  });
+
+  it("names two tests that both throw at top level, in source order, skipping a test that does not throw", () => {
+    const source = `it("first", () => { throw new Error("1"); });
+it("skipped", () => { expect(1).toBe(1); });
+test.only("third", () => { throw new Error("3"); });
+`;
+    expect(alwaysThrowingTests(source)).toEqual(["first", "third"]);
+  });
+
+  it("counts function () {} callbacks, async and single-parameter callbacks", () => {
+    const source = `it("f", function () { throw new Error("x"); });
+it("g", async function () { throw new Error("x"); });
+test("h", (done) => { throw new Error("x"); });
+`;
+    expect(alwaysThrowingTests(source)).toEqual(["f", "g", "h"]);
+  });
+
+  it("names a test that throws twice once", () => {
+    expect(alwaysThrowingTests(`it("twice", () => { throw new Error("a"); throw new Error("b"); });`)).toEqual(["twice"]);
+  });
+
+  it("does not treat describe, obj.it or fit as test calls", () => {
+    const source = `describe("d", () => { throw new Error("x"); });
+obj.it("o", () => { throw new Error("x"); });
+fit("f", () => { throw new Error("x"); });
+`;
+    expect(alwaysThrowingTests(source)).toEqual([]);
+  });
+
+  it("uses the trimmed raw text of a first argument that is not a string literal", () => {
+    expect(alwaysThrowingTests(`const name = "n";\nit(name, () => { throw new Error("x"); });`)).toEqual(["name"]);
+  });
+
+  it("is not changed by the source it reads (inputs are not mutated)", () => {
+    const source = RBU9PD_MAIN_TEST;
+    const copy = `${source}`;
+    alwaysThrowingTests(source);
+    hasNoChecks(source);
+    expect(source).toEqual(copy);
+  });
+});
+
+describe("noChecksReason and alwaysThrowsReason (FR183 (3), (4))", () => {
+  it("gives the exact no-checks reason", () => {
+    expect(noChecksReason("src/main.test.tsx")).toBe(
+      "Red stage: src/main.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).",
+    );
+  });
+
+  it("gives the exact always-throws reason for one name", () => {
+    expect(alwaysThrowsReason("x.test.ts", ["a"])).toBe(
+      'Red stage: x.test.ts always throws in "a", so it can never pass. Check what the task\'s code does with expect(...).',
+    );
+  });
+
+  it("gives the exact always-throws reason for two names, in the order given", () => {
+    expect(alwaysThrowsReason("x.test.ts", ["a", "b"])).toBe(
+      'Red stage: x.test.ts always throws in "a", "b", so it can never pass. Check what the task\'s code does with expect(...).',
+    );
+  });
+
+  it("does not mutate the names it is given", () => {
+    const names = ["a", "b"];
+    const copy = [...names];
+    alwaysThrowsReason("x.test.ts", names);
+    expect(names).toEqual(copy);
+  });
+});
+
+describe("RBU9PD_MAIN_TEST fixture (FR183 (1), (2))", () => {
+  it("is byte-identical to the verbatim red test (sha256 of the protected test in job 30a7f91b)", () => {
+    const hash = createHash("sha256").update(RBU9PD_MAIN_TEST).digest("hex");
+    expect(hash).toBe("673afa108165fab717b68c08a270d9f3e012dc1f20843643514855ddf697811c");
   });
 });

@@ -1,8 +1,9 @@
 /**
- * Pure checks on a red-stage test file for FR181 (1)-(2) and FR182 (1). A test that never uses the
+ * Pure checks on a red-stage test file for FR181 (1)-(2), FR182 (1) and FR183 (1)-(2). A test that never uses the
  * task's code cannot fail because that code is missing, a test whose checks all compare fixed values
  * can never pass, and a test that reads files the task may not create (FR182 (1)) is not red for this
- * task. Nothing calls these yet.
+ * task. A test with no checks at all, or whose test body always throws (FR183 (1)-(2)), can never pass either.
+ * Nothing calls these yet.
  */
 
 import { posix } from "path";
@@ -198,4 +199,224 @@ export function usesNoTaskFileReason(testFile: string, files: readonly string[])
 /** FR181 (2): the red-stage rejection when every check compares fixed values. */
 export function fixedValuesReason(testFile: string): string {
   return `Red stage: every check in ${testFile} compares fixed values, so it can never pass. Check what the task's code does.`;
+}
+
+// FR183: an `assert(`, `assert.<name>(` or `expectTypeOf(` call, not preceded by `.` or an identifier character.
+const ASSERT_CALL = /(?<![.\w$])(?:assert\s*\(|assert\.\w+\s*\(|expectTypeOf\s*\()/;
+// FR183 (1)(a): `expect.` used the same way as an `expect(` call (e.g. `expect.assertions(1)`).
+const EXPECT_MEMBER = /(?<![.\w$])expect\.\w/;
+// FR183 (1)(c): a matcher call, or a bare matcher such as `.toBe` or `.rejects`.
+const MATCHER = /\.(?:toBe|toEqual|toThrow|toContain)\b|\.to[A-Z]\w*\s*\(|\.(?:rejects|resolves)\b/;
+const THROW_KEYWORD = /(?<![.\w$])throw\b/g;
+// FR183 (2): a test call, `it(`, `test(`, `it.only(` or `test.only(`, not preceded by `.` or an identifier character.
+const TEST_CALL = /(?<![.\w$])(?:it|test)(?:\.only)?\s*\(/g;
+// FR183 (2): the start of a test callback with a `{` body, up to and including that `{`.
+const CALLBACK_HEAD = /^\s*(?:async\s+)?(?:function\s*\*?\s*[\w$]*\s*\([^)]*\)|\(\s*[^()]*\)\s*=>|[\w$]+\s*=>)\s*\{/;
+
+/**
+ * FR183 (1)-(2): the source with every index and newline kept, where the contents of `//` and block
+ * comments and of string literals (including template literals) are replaced by spaces. Scans of the
+ * result therefore see code only.
+ */
+function codeOnly(source: string): string {
+  const out = source.split("");
+  const blank = (from: number, to: number): void => {
+    for (let k = from; k < to; k++) if (out[k] !== "\n") out[k] = " ";
+  };
+  let i = 0;
+  while (i < source.length) {
+    const c = source[i];
+    if (c === "/" && source[i + 1] === "/") {
+      const newline = source.indexOf("\n", i);
+      const end = newline === -1 ? source.length : newline;
+      blank(i, end);
+      i = end;
+    } else if (c === "/" && source[i + 1] === "*") {
+      const close = source.indexOf("*/", i + 2);
+      const end = close === -1 ? source.length : close + 2;
+      blank(i, end);
+      i = end;
+    } else if (c === "'" || c === '"' || c === "`") {
+      let k = i + 1;
+      while (k < source.length && source[k] !== c) {
+        if (source[k] === "\\") k++;
+        else if (source[k] === "\n" && c !== "`") break;
+        k++;
+      }
+      const end = Math.min(k + 1, source.length);
+      blank(i, end);
+      i = end;
+    } else {
+      i++;
+    }
+  }
+  return out.join("");
+}
+
+/** The index of the last non-whitespace character at or before `index`, or -1. */
+function prevSignificant(code: string, index: number): number {
+  let k = index;
+  while (k >= 0 && /\s/.test(code[k])) k--;
+  return k;
+}
+
+/** The identifier that ends at `end` (inclusive), or "" when none does. */
+function wordEndingAt(code: string, end: number): string {
+  let start = end;
+  while (start >= 0 && /[\w$]/.test(code[start])) start--;
+  return code.slice(start + 1, end + 1);
+}
+
+/** The index of the `(`, `[` or `{` that matches the closing bracket at `close`, or -1. */
+function matchingOpen(code: string, close: number): number {
+  let depth = 0;
+  for (let k = close; k >= 0; k--) {
+    const c = code[k];
+    if (")]}".includes(c)) depth++;
+    else if ("([{".includes(c)) {
+      depth--;
+      if (depth === 0) return k;
+    }
+  }
+  return -1;
+}
+
+/** The index of the bracket that closes the one at `open`, or -1. */
+function matchingClose(code: string, open: number): number {
+  let depth = 0;
+  for (let k = open; k < code.length; k++) {
+    const c = code[k];
+    if ("([{".includes(c)) depth++;
+    else if (")]}".includes(c)) {
+      depth--;
+      if (depth === 0) return k;
+    }
+  }
+  return -1;
+}
+
+/**
+ * FR183 (1)(d), (2): when the statement at `index` is the braceless body of `if (...)`, `else`, a loop
+ * (`for (...)` or `while (...)`) or `do`, that keyword; otherwise null.
+ */
+function bracelessBodyOwner(code: string, index: number): "if" | "else" | "loop" | "do" | null {
+  const p = prevSignificant(code, index - 1);
+  if (p < 0) return null;
+  if (code[p] === ")") {
+    const open = matchingOpen(code, p);
+    if (open < 0) return null;
+    const word = wordEndingAt(code, prevSignificant(code, open - 1));
+    if (word === "if") return "if";
+    if (word === "for" || word === "while") return "loop";
+    return null;
+  }
+  const word = wordEndingAt(code, p);
+  if (word === "else" || word === "do") return word;
+  return null;
+}
+
+/** FR183 (1)(d): true when the `{` at `brace` opens the block of an `if (...)`, `else` or `catch`. */
+function isConditionalBlock(code: string, brace: number): boolean {
+  const p = prevSignificant(code, brace - 1);
+  if (p < 0) return false;
+  if (code[p] === ")") {
+    const open = matchingOpen(code, p);
+    return open >= 0 && ["if", "catch"].includes(wordEndingAt(code, prevSignificant(code, open - 1)));
+  }
+  return ["else", "catch"].includes(wordEndingAt(code, p));
+}
+
+/** The `{` positions that enclose `index`, innermost first. */
+function enclosingBraces(code: string, index: number): number[] {
+  const found: number[] = [];
+  let depth = 0;
+  for (let k = index - 1; k >= 0; k--) {
+    const c = code[k];
+    if (c === "}") depth++;
+    else if (c === "{") {
+      if (depth === 0) found.push(k);
+      else depth--;
+    }
+  }
+  return found;
+}
+
+/** FR183 (1)(d): a `throw` inside an if, else or catch block at any depth, or the braceless body of `if` or `else`. */
+function isConditionalThrow(code: string, throwIndex: number): boolean {
+  const owner = bracelessBodyOwner(code, throwIndex);
+  if (owner === "if" || owner === "else") return true;
+  return enclosingBraces(code, throwIndex).some((brace) => isConditionalBlock(code, brace));
+}
+
+/** Every `throw` keyword position in the code-only view. */
+function throwPositions(code: string): number[] {
+  return [...code.matchAll(THROW_KEYWORD)].map((m) => m.index ?? 0);
+}
+
+/**
+ * FR183 (1): true when the test has no check at all: no expect, assert, expectTypeOf or matcher call,
+ * and no throw inside a conditional block. Comments and string literals do not count.
+ */
+export function hasNoChecks(source: string): boolean {
+  const code = codeOnly(source);
+  if (code.search(EXPECT_CALL) !== -1 || EXPECT_MEMBER.test(code) || ASSERT_CALL.test(code) || MATCHER.test(code)) {
+    return false;
+  }
+  return !throwPositions(code).some((t) => isConditionalThrow(code, t));
+}
+
+/**
+ * FR183 (2): the names of the test calls (`it`, `test`, `it.only`, `test.only`) whose callback body has a
+ * `throw` statement at its own top level, in source order. A throw in a nested block, a loop, a nested
+ * function or a braceless if/else/loop body does not count, and a throw in a comment or string never does.
+ */
+export function alwaysThrowingTests(source: string): string[] {
+  const code = codeOnly(source);
+  const throws = throwPositions(code);
+  const names: string[] = [];
+  for (const call of code.matchAll(TEST_CALL)) {
+    const open = (call.index ?? 0) + call[0].length - 1;
+    const close = matchingClose(code, open);
+    if (close < 0) continue;
+
+    let depth = 0;
+    let comma = -1;
+    for (let k = open + 1; k < close && comma < 0; k++) {
+      const c = code[k];
+      if ("([{".includes(c)) depth++;
+      else if (")]}".includes(c)) depth--;
+      else if (c === "," && depth === 0) comma = k;
+    }
+    if (comma < 0) continue;
+
+    const head = CALLBACK_HEAD.exec(code.slice(comma + 1, close));
+    if (head === null) continue;
+    const bodyOpen = comma + head[0].length;
+    const bodyClose = matchingClose(code, bodyOpen);
+    if (bodyClose < 0) continue;
+
+    const hasTopLevelThrow = throws.some(
+      (t) =>
+        t > bodyOpen &&
+        t < bodyClose &&
+        enclosingBraces(code, t)[0] === bodyOpen &&
+        bracelessBodyOwner(code, t) === null,
+    );
+    if (!hasTopLevelThrow) continue;
+
+    const rawFirst = source.slice(open + 1, comma).trim();
+    const literal = code.slice(open + 1, comma).trim() === "" ? /^(['"`])([\s\S]*)\1$/.exec(rawFirst) : null;
+    names.push(literal ? literal[2] : rawFirst);
+  }
+  return names;
+}
+
+/** FR183 (3): the red-stage rejection when the test has no checks at all. */
+export function noChecksReason(testFile: string): string {
+  return `Red stage: ${testFile} has no checks, so it can never pass. Check what the task's code does with expect(...).`;
+}
+
+/** FR183 (4): the red-stage rejection when the test body always throws. `names` are the always-throwing tests. */
+export function alwaysThrowsReason(testFile: string, names: readonly string[]): string {
+  return `Red stage: ${testFile} always throws in ${names.map((n) => `"${n}"`).join(", ")}, so it can never pass. Check what the task's code does with expect(...).`;
 }

@@ -1,0 +1,12 @@
+import { describe, it } from "bun:test";
+import { expect } from "bun:test";
+
+// This test verifies that src/main.tsx exists and references App.
+// Since main.tsx does not exist yet, this test should fail with a module resolution error.
+describe("src/main.tsx", () => {
+  it("should import the App component and render it into #root", async () => {
+    const mod = await import("./main");
+    // If we reach here, main.tsx exists. We expect it to not exist yet for this red stage.
+    throw new Error("src/main.tsx should not exist yet in the red stage");
+  });
+});
