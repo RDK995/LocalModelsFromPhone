@@ -2771,8 +2771,8 @@ FR134–FR138.)
   first sub-task's inherited ladder, the FR162 reset and protected-test filter after a split. Existing tests' assertions are
   unchanged except: (a) the owner-approved one: the `rejected` table entry "a read without line numbers" in
   `server/src/http/jobsWorkerActions.test.ts` (~line 168, expecting "missing a field") is removed and replaced by a test that a
-  read with only `path` succeeds and returns the file's lines starting at line 1; (b) under the 2026-11-08 standing rule (a test
-  that checks exactly the old behaviour being replaced may be updated, recorded in follow_ups): the entry
+  read with only `path` succeeds and returns the file's lines starting at line 1; (b) owner OK 2026-11-09, asked "Is the second one OK too?" (a second, lower-level check of the same
+  old behaviour), answer word for word "Yes, both (Recommended)": the entry
   `'{"action":"read","path":"a"}'` in the `bad` list of `server/src/jobs/workerActions.test.ts` (~line 30, "parseWorkerAction"
   rejects) checks the same old behaviour and is moved out of that list (the wrong-type read
   `'{"action":"read","path":"a","start_line":"1","end_line":2}'` stays in it). Tests may also change only their made-up model

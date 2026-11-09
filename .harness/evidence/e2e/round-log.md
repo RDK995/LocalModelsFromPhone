@@ -639,8 +639,8 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Diagnosis: .harness/evidence/e2e/2026-11-09T03-04-11-833Z-6elirq/diagnosis.md
 - Question to owner (word for word): Given that the 400-line cap stays exactly as it is, so the model can't get more text than it already can, should the loop rewrite that one check and build both parts of the fix?
 - Owner's answer (word for word): Yes, both parts (Recommended)
-- Question 2 to owner (word for word): -
-- Owner's answer 2 (word for word): -
+- Question 2 to owner (word for word): One small thing before the loop restarts. When I asked you a minute ago, I said only one check would need rewriting. The helper writing up the fix found a second check that tests the exact same thing: that a request to look at a file with no lines given gets turned down. It's a smaller, lower-level copy of the first one. It would need the same rewrite, from "gets turned down" to "gets the file". The check next to it, which makes sure a request with nonsense line numbers still gets turned down, stays as it is. Is the second one OK too?
+- Owner's answer 2 (word for word): Yes, both (Recommended)
 - Fix milestone: M63zzze
 - Agreement: owner's answer above (2026-11-09) plus FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
 - Date: 2026-11-09T03:28:02.304Z
