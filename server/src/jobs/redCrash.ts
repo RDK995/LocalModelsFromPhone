@@ -1,7 +1,9 @@
 /**
  * Pure helpers for FR174: a red-stage test file that crashes while loading is sent
  * back instead of accepted, and bun:test names the file calls but does not import
- * are added to its bun:test import. Nothing calls these yet.
+ * are added to its bun:test import. FR181 (3): bun:test names imported from 'expect', 'vitest'
+ * or '@jest/globals' are moved into the bun:test import. FR181 (4): a run whose only failures
+ * are bun:test names the runner does not provide is recognised. Nothing calls these yet.
  */
 
 const BUN_UNHANDLED_HEADER = "# Unhandled error between tests";
@@ -106,13 +108,109 @@ export function crashReason(testFile: string, errorLine: string): string {
   return `Red stage: ${testFile} crashed before any test ran (${errorLine}). Fix the test file so its tests run and fail on the missing code.`;
 }
 
-/** FR174 (2): add bun:test names the file calls but does not import or declare. */
+// FR181 (4): the two runner errors that name a bun:test function the runner does not provide. Group 1 or 2 is the name.
+const BROKEN_RUNNER_NAME = /^(?:TypeError: ([$\w]+) is not a function|ReferenceError: ([$\w]+) is not defined)/;
+const BUN_FAIL_LINE = /^\(fail\)/;
+const BUN_FAIL_SUMMARY = /^(\d+) fail$/;
+
+/**
+ * FR181 (4): the first error line when the run has a failure and every error line is a bun:test
+ * name the runner does not provide (`TypeError: expect is not a function`); otherwise null.
+ */
+export function brokenRunnerNameOnly(output: string): string | null {
+  const lines = output.split("\n").map((line) => line.trim());
+  const failed = lines.some((line) => BUN_FAIL_LINE.test(line) || Number(BUN_FAIL_SUMMARY.exec(line)?.[1] ?? 0) > 0);
+  if (!failed) return null;
+
+  const errorLines = lines.filter((line) => ERROR_LINE.test(line));
+  if (errorLines.length === 0) return null;
+  const onlyBrokenNames = errorLines.every((line) => {
+    const match = BROKEN_RUNNER_NAME.exec(line);
+    const name = match?.[1] ?? match?.[2];
+    return name !== undefined && BUN_TEST_NAMES.includes(name);
+  });
+  return onlyBrokenNames ? errorLines[0] : null;
+}
+
+// FR181 (3): a named import from a runner package that is not bun:test. Group 1 is the braces contents;
+// group 2 is the quote; group 3 is the package. A trailing newline is part of the match so a removed import leaves no blank line.
+const WRONG_PACKAGE_NAMED_IMPORT = /\bimport\s*\{([^}]*)\}\s*from\s*(["'])(expect|vitest|@jest\/globals)\2;?(\r?\n)?/g;
+// The imported name of an import entry, before any `as`.
+const IMPORT_ENTRY_NAME = /^([$\w]+)(?:\s+as\s+[$\w]+)?$/;
+
+function importEntries(braces: string): string[] {
+  return braces
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter((entry) => entry !== "");
+}
+
+interface SourceEdit {
+  start: number;
+  end: number;
+  text: string;
+}
+
+/**
+ * FR181 (3): moves the bun:test names imported from 'expect', 'vitest' or '@jest/globals' into the
+ * file's single named bun:test import, or into a new one. Two or more named bun:test imports: nothing moves.
+ */
+function moveWrongPackageBunNames(source: string): { source: string; moved: string[] } {
+  const bunImports = [...source.matchAll(BUN_TEST_NAMED_IMPORT)].filter((m) => m[1] === undefined);
+  if (bunImports.length >= 2) return { source, moved: [] };
+
+  const moved: string[] = [];
+  const edits: SourceEdit[] = [];
+  let first: SourceEdit | undefined;
+  for (const m of source.matchAll(WRONG_PACKAGE_NAMED_IMPORT)) {
+    const entries = importEntries(m[1]);
+    const take = entries.filter((entry) => BUN_TEST_NAMES.includes(IMPORT_ENTRY_NAME.exec(entry)?.[1] ?? ""));
+    if (take.length === 0) continue;
+    const keep = entries.filter((entry) => !take.includes(entry));
+    for (const entry of take) if (!moved.includes(entry)) moved.push(entry);
+
+    const index = m.index ?? 0;
+    const edit: SourceEdit = {
+      start: index,
+      end: index + m[0].length,
+      text: keep.length === 0 ? "" : m[0].replace(`{${m[1]}}`, () => `{ ${keep.join(", ")} }`),
+    };
+    edits.push(edit);
+    if (first === undefined) first = edit;
+  }
+  if (moved.length === 0) return { source, moved };
+
+  if (bunImports.length === 1) {
+    const bun = bunImports[0];
+    const start = (bun.index ?? 0) + bun[0].indexOf("{");
+    const end = start + bun[2].length + 2;
+    const names = [...importEntries(bun[2]), ...moved];
+    edits.push({ start, end, text: `{ ${names.join(", ")} }` });
+  } else if (first !== undefined) {
+    // No named bun:test import: the new line takes the place of the first removed import, or goes just before it.
+    first.text = `import { ${moved.join(", ")} } from "bun:test";\n${first.text}`;
+  }
+
+  let result = source;
+  for (const edit of [...edits].sort((a, b) => b.start - a.start)) {
+    result = result.slice(0, edit.start) + edit.text + result.slice(edit.end);
+  }
+  return { source: result, moved };
+}
+
+/** FR174 (2): add bun:test names the file calls but does not import or declare, after FR181 (3) has moved the wrong-package names. */
 export function addMissingBunTestImports(
   file: string,
   source: string,
 ): { source: string; added: string[] } {
+  if (!JS_TS_FILE.test(file)) return { source, added: [] };
+  const moved = moveWrongPackageBunNames(source);
+  const called = addCalledBunTestNames(moved.source);
+  return { source: called.source, added: [...moved.moved, ...called.added] };
+}
+
+function addCalledBunTestNames(source: string): { source: string; added: string[] } {
   const unchanged = { source, added: [] as string[] };
-  if (!JS_TS_FILE.test(file)) return unchanged;
 
   const namedImports = [...source.matchAll(BUN_TEST_NAMED_IMPORT)].filter((m) => m[1] === undefined);
   if (namedImports.length !== 1) return unchanged;

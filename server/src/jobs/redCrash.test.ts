@@ -6,6 +6,7 @@ import {
   addMissingBunTestImports,
   importsAddedDetail,
 } from "./redCrash";
+import { brokenRunnerNameOnly } from "./redCrash";
 
 // Verbatim bun 1.4.0 output from the real run 2026-11-09T02-15-53-178Z-3xz2oe (FR174 (1)).
 const REAL_BUN_CRASH = `bun test v1.4.0 (1381054db)
@@ -316,5 +317,146 @@ describe("importsAddedDetail (FR174 (2))", () => {
     expect(importsAddedDetail(1, "index.test.ts", ["describe", "it"])).toBe(
       "task 1: index.test.ts: added describe, it to its bun:test import",
     );
+  });
+});
+
+// Verbatim bun 1.4.0 output from the real run 2026-11-09T17-29-38-313Z-faso38 (FR181 (4)).
+const REAL_BROKEN_RUNNER = `bun test v1.4.0 (1381054db)
+
+src/routes/+page.test.ts:
+3 | 
+4 | // Placeholder test that fails because +page.svelte doesn't exist yet.
+5 | describe('Welcome page', () => {
+6 |   it('displays a Welcome heading', () => {
+7 |     // This will fail when the file is missing or incomplete.
+8 |     expect(false).toBe(true);
+            ^
+TypeError: expect is not a function. (In 'expect(!1)', 'expect' is undefined)
+      at <anonymous> (/tmp/wt/src/routes/+page.test.ts:8:5)
+(fail) Welcome page > displays a Welcome heading [0.14ms]
+
+ 0 pass
+ 1 fail
+Ran 1 test across 1 file. [80.00ms]
+`;
+
+const REAL_BROKEN_RUNNER_ERROR_LINE = "TypeError: expect is not a function. (In 'expect(!1)', 'expect' is undefined)";
+
+describe("addMissingBunTestImports moves wrong-package bun:test names (FR181 (3), AC180(c))", () => {
+  it("moves expect from 'expect' into the bun:test import for the faso38 fixture", () => {
+    const source = `import { describe, it } from 'bun:test';
+import { expect } from 'expect';
+describe('Welcome page', () => { it('displays a Welcome heading', () => { expect(false).toBe(true); }); });
+`;
+    const out = addMissingBunTestImports("src/routes/+page.test.ts", source);
+    expect(out.source).toBe(`import { describe, it, expect } from 'bun:test';
+describe('Welcome page', () => { it('displays a Welcome heading', () => { expect(false).toBe(true); }); });
+`);
+    expect(out.source).not.toContain("from 'expect'");
+    expect(out.added).toEqual(["expect"]);
+  });
+
+  it("replaces a fully moved vitest import in place with a bun:test line and keeps the names in source order", () => {
+    const source = `import { describe, it, expect } from 'vitest';
+describe('x', () => { it('y', () => { expect(1).toBe(1); }); });
+`;
+    const out = addMissingBunTestImports("a.test.ts", source);
+    expect(out.source).toBe(`import { describe, it, expect } from "bun:test";
+describe('x', () => { it('y', () => { expect(1).toBe(1); }); });
+`);
+    expect(out.added).toEqual(["describe", "it", "expect"]);
+  });
+
+  it("keeps the non-bun:test names in the jest import and appends the moved name to the bun:test import", () => {
+    const source = `import { describe, vi } from '@jest/globals';
+import { it } from "bun:test";
+describe('x', () => { it('y', () => { vi.fn(); }); });
+`;
+    const out = addMissingBunTestImports("a.test.ts", source);
+    expect(out.source).toBe(`import { vi } from '@jest/globals';
+import { it, describe } from "bun:test";
+describe('x', () => { it('y', () => { vi.fn(); }); });
+`);
+    expect(out.added).toEqual(["describe"]);
+  });
+
+  it("leaves a default import from 'expect' unchanged", () => {
+    const source = `import expect from 'expect';
+describe("x", () => { expect(1).toBe(1); });
+`;
+    expect(addMissingBunTestImports("a.test.ts", source)).toEqual({ source, added: [] });
+  });
+
+  it("leaves a namespace import from 'vitest' unchanged", () => {
+    const source = `import * as e from 'vitest';
+describe("x", () => { e.expect(1).toBe(1); });
+`;
+    expect(addMissingBunTestImports("a.test.ts", source)).toEqual({ source, added: [] });
+  });
+
+  it("leaves a .py file unchanged even when it has a vitest-style import", () => {
+    const source = `import { describe } from 'vitest';
+describe("x")
+`;
+    expect(addMissingBunTestImports("test_a.py", source)).toEqual({ source, added: [] });
+  });
+});
+
+describe("brokenRunnerNameOnly (FR181 (4), AC180(d))", () => {
+  it("returns the TypeError line for the real faso38 output, where expect is not a function", () => {
+    expect(brokenRunnerNameOnly(REAL_BROKEN_RUNNER)).toBe(REAL_BROKEN_RUNNER_ERROR_LINE);
+  });
+
+  it("returns null when the TypeError names a function that is not a bun:test name", () => {
+    const shout = REAL_BROKEN_RUNNER.replace(
+      REAL_BROKEN_RUNNER_ERROR_LINE,
+      "TypeError: shout is not a function. (In 'shout(!1)', 'shout' is undefined)",
+    );
+    expect(brokenRunnerNameOnly(shout)).toBeNull();
+  });
+
+  it("returns the ReferenceError line for describe when describe is not defined", () => {
+    const output = `bun test v1.4.0 (1381054db)
+
+index.test.ts:
+1 | describe("x", () => {});
+    ^
+ReferenceError: describe is not defined
+      at <anonymous> (/tmp/index.test.ts:1:1)
+(fail) x
+
+ 0 pass
+ 1 fail
+Ran 1 test across 1 file. [3.00ms]
+`;
+    expect(brokenRunnerNameOnly(output)).toBe("ReferenceError: describe is not defined");
+  });
+
+  it("returns null when an expect TypeError is accompanied by a ReferenceError for greet", () => {
+    const output = `${REAL_BROKEN_RUNNER}ReferenceError: greet is not defined\n`;
+    expect(brokenRunnerNameOnly(output)).toBeNull();
+  });
+
+  it("returns null for passing output with no failure", () => {
+    const output = `bun test v1.4.0 (1381054db)
+
+src/a.test.ts:
+(pass) a [0.10ms]
+
+ 1 pass
+ 0 fail
+Ran 1 test across 1 file. [8.00ms]
+`;
+    expect(brokenRunnerNameOnly(output)).toBeNull();
+  });
+
+  it("returns null when the output has a failure but no error line", () => {
+    const output = `bun test v1.4.0 (1381054db)\n(fail) a [0.10ms]\n\n 0 pass\n 1 fail\n`;
+    expect(brokenRunnerNameOnly(output)).toBeNull();
+  });
+
+  it("counts a ' N fail' summary line with N > 0 as a failure", () => {
+    const output = REAL_BROKEN_RUNNER.replace("(fail) Welcome page > displays a Welcome heading [0.14ms]\n", "");
+    expect(brokenRunnerNameOnly(output)).toBe(REAL_BROKEN_RUNNER_ERROR_LINE);
   });
 });
