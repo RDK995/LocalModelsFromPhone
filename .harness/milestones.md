@@ -3245,7 +3245,7 @@ Reviewer runs once, from server/, each group in the foreground, never background
 
 ## M63zzzg — A scenario placed on a task that cannot reach a file it names is moved to the later task that lists that file, or the file is added to the task, so no task is gated on a file it may not write
 
-Status: TODO
+Status: REVIEW
 
 ### Outcome
 
@@ -3268,9 +3268,19 @@ C16
 
 ### Baseline
 
+6287c9012c918525b21a837a62b48d7ef83a2f5b on m63zzzg-scenario-files-reachable (tree had only others' uncommitted .harness/evidence/e2e/..., reports/, research_notes/, server/scripts/e2e-runner-package.test.ts, .harness/as-built/M63zzt.md; not owned by this milestone, left uncommitted and untouched)
+
 ### Evidence
 
+- T0 — archive M63zzzc-M63zzze detail (milestones.md 3862 -> 3702; 160 = 193 archived - 33 stub lines): Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS. Verifier: check-state.py exit 0, archives byte-identical to HEAD sections. Commit bd5e5c88. `.harness/evidence/M63zzzg-T0-verifier.log`
+- T1 — scenarioFilePaths (shared private collector with givenFilePaths, behaviour unchanged) + new server/src/jobs/taskPlanScenarioFiles.ts (placeScenariosWhereTheirFilesAre, scenarioMovedDetail, filesAddedDetail) + tests: Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS. Verifier: group 1 + typecheck exit 0, 100 pass 0 fail (253 expect), tsc clean; files within allowed list; tests weakened NO. Commit 201de8dd. `.harness/evidence/M63zzzg-T1-verifier.log`
+- T2 — private placeScenariosByFiles in jobs.ts, wired on the plan accept path and the split accept path after gateSharedScenariosLate and before fixPlaceholderAndTsconfig; new server/src/http/jobsPlanScenarioFiles.test.ts (M63zzzg-AC3 (a) move, (b) plan_files_added, (c) all-reachable neither, (d) split path): Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS. Verifier: group 2 exit 0 21 pass 0 fail; group 3 exit 0 11 pass 0 fail; typecheck exit 0; no existing test file changed. Commit e063d944. `.harness/evidence/M63zzzg-T2-verifier.log`
+- AC1: settledCommandScenarios.test.ts, 5 new M63zzzg-AC1 tests. AC2: taskPlanScenarioFiles.test.ts (el70k7 3-file plan as written, unlisted path, three all-reachable variants, ./ match, non-mutation, unknown name). AC3: jobsPlanScenarioFiles.test.ts (a)-(d).
+- AC4 (implementation-side): `git diff 6287c901 HEAD --stat -- server` = new taskPlanScenarioFiles.ts/.test.ts, jobsPlanScenarioFiles.test.ts; edits jobs.ts (+10/-1), settledCommandScenarios.ts, settledCommandScenarios.test.ts (only removed line: the import line, extended with scenarioFilePaths; new tests appended). No expect line changed or removed; no made-up model answer edits.
+
 ### Validation
+
+Reviewer runs once, from server/, each group in the foreground, never backgrounded, no full suite (owner 2026-10-18): group 1 `bun test src/jobs/taskPlanScenarioFiles.test.ts src/jobs/settledCommandScenarios.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanSharedScenario.test.ts src/jobs/taskPlanPlaceholder.test.ts`; group 2 `bun test src/http/jobsPlanScenarioFiles.test.ts src/http/jobsPlanSharedScenario.test.ts src/http/jobsPlanPlaceholderTsconfig.test.ts src/http/jobsSplitReset.test.ts src/http/jobsSplitNewTest.test.ts`; group 3 `bun test src/http/jobsSplitFreshLadder.test.ts src/http/jobsSplitReplay04.test.ts src/http/jobsChangedFiles.test.ts src/http/jobsProgressFields.test.ts`; then `bun run typecheck`. Diff: 6287c901..HEAD.
 
 ### Review
 
@@ -3283,6 +3293,8 @@ C16
 - Planned 2026-11-09 from fix loop round 1 (FR137 steps 3 and 4, job-model trial), run 2026-11-09T10-53-16-590Z-el70k7, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
 - Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.
 - Not in scope (diagnosis): the scenario reviewer objected four times to the file-existence scenario and the proposal was approved anyway; separate quality point, did not cause the stall.
+- Interpretation (FR177 (4), mixed case): when a scenario both moves and names a path no task lists, the path is added to the task carrying the scenario after the move (the later task), not the original task N; both satisfy reachability. Untested edge cases: two later tasks listing the path, two unreachable paths, the mixed case.
+- jobsPlanScenarioFiles.test.ts's el70k7 plan uses 2-file tasks (no tsconfig.json) because validatePlan caps tasks at MAX_TASK_FILES=2 (server/src/jobs/taskPlan.ts:22); the pure-helper test uses the 3-file plan as written.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
