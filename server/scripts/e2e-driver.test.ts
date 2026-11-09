@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { createSteps, makeRoundLogSink, runFolderFor, signInCheck, type StepsConfig } from "./e2e-driver";
+import { createSteps, makeRoundLogSink, paths, runFolderFor, signInCheck, type StepsConfig } from "./e2e-driver";
 
 /** M63zs-T4 / FR141: the driver command's real steps and its start / status / stop lifecycle, with tiny fake executables only. */
 
@@ -889,5 +889,88 @@ describe("M63zzg-AC4: the run table is refreshed by the run and diagnose steps (
     expect(d.finished).toBe(true);
     expect(d.fixProposed).toBe(true);
     expect(lines).toHaveLength(2);
+  });
+});
+
+/** M63zzzi-T4 / FR179 (3), (4), AC178 (d): each run's new plan / split replies are added to the plan-replay fixtures. */
+describe("M63zzzi-T4: plan replies added after each run (FR179 (3), (4))", () => {
+  const JOB_ID = "abcdef12-0000-4000-8000-000000000000";
+  const FILES = ["package.json", "src/a.ts"];
+  const planUser = `The owner's request:\nr\n\nThe approved scenarios (the feature file):\nF\n\nEvery approved scenario, with its label:\n- "adds one" (new)\nEach one must be listed.\n\nThe files in the project:\n${FILES.join("\n")}\n\nYour previous plan was rejected for these reasons; plan again and fix every one:\n- x`;
+  const job = {
+    id: JOB_ID,
+    task_rule: "red_green",
+    approved_scenarios: { proposal: { scenarios: [{ name: "adds one", label: "new", given: "g", when: "w", then: "t" }] } },
+    events: [],
+    model_calls: [
+      {
+        at: "2026-01-01T00:00:01.000Z",
+        step: "plan",
+        outcome: "ok",
+        reply: "reply",
+        request: { messages: [{ role: "system", content: "You do things." }, { role: "user", content: planUser }], format: {} },
+      },
+    ],
+  };
+
+  /** Fake runner that also leaves a run folder with one job file holding a plan call; `extra` is shell run after that. */
+  function fakeRunnerWithJob(extra = ""): string {
+    writeFileSync(join(T, "job.json"), JSON.stringify(job));
+    return exe(
+      "runner-job",
+      `echo "$@" >> ${T}/runner-args
+prev=""
+out=""
+for a in "$@"; do
+  if [ "$prev" = "--out-dir" ]; then out="$a"; fi
+  prev="$a"
+done
+mkdir -p "$out/jobs"
+cp ${T}/job.json "$out/jobs/${JOB_ID}.json"
+${extra}
+echo "PASS f: all good"
+exit 0`,
+    );
+  }
+
+  it("M63zzzi-T4: a run adds its plan reply to the fixture folder and never writes accepted.json", async () => {
+    const { steps } = createSteps(config({ runnerCmd: [fakeRunnerWithJob()], planRepliesDir: join(T, "fx") }));
+    const r = await steps.run("f1");
+    expect(r.finished).toBe(true);
+    expect(readdirSync(join(T, "fx", "replies"))).toEqual([`${r.runId}__abcdef12__plan-1.json`]);
+    expect(existsSync(join(T, "fx", "accepted.json"))).toBe(false);
+  });
+
+  it("M63zzzi-T4: an existing fixture file is left untouched (idempotent by id)", async () => {
+    const keep = `mkdir -p ${T}/fx/replies; echo KEEP > ${T}/fx/replies/$(basename "$out")__abcdef12__plan-1.json`;
+    const { steps } = createSteps(config({ runnerCmd: [fakeRunnerWithJob(keep)], planRepliesDir: join(T, "fx") }));
+    const r = await steps.run("f1");
+    expect(r.finished).toBe(true);
+    expect(readdirSync(join(T, "fx", "replies"))).toEqual([`${r.runId}__abcdef12__plan-1.json`]);
+    expect(readFileSync(join(T, "fx", "replies", `${r.runId}__abcdef12__plan-1.json`), "utf8")).toBe("KEEP\n");
+  });
+
+  it("M63zzzi-T4: a failing add gives one log line and the same step result", async () => {
+    writeFileSync(join(T, "blocker"), "a file, not a folder");
+    const lines: string[] = [];
+    const plain = await createSteps(config({ runnerCmd: [fakeRunnerWithJob()] })).steps.run("f1");
+    const { steps } = createSteps(config({ runnerCmd: [fakeRunnerWithJob()], planRepliesDir: join(T, "blocker", "fx"), log: (l) => lines.push(l) }));
+    const r = await steps.run("f1");
+    expect(r.finished).toBe(plain.finished);
+    expect(r.result).toBe(plain.result);
+    expect(typeof r.runId).toBe("string");
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toStartWith("plan replies not added: ");
+  });
+
+  it("M63zzzi-T4: with no planRepliesDir nothing is written", async () => {
+    const r = await createSteps(config({ runnerCmd: [fakeRunnerWithJob()] })).steps.run("f1");
+    expect(r.finished).toBe(true);
+    expect(existsSync(join(repo, ".harness", "evidence", "e2e", String(r.runId), "jobs"))).toBe(true);
+    expect(readdirSync(T, { recursive: true }).some((n) => String(n).includes("replies"))).toBe(false);
+  });
+
+  it("M63zzzi-T4: paths() defaults the plan replies folder to server/fixtures/plan-replies", () => {
+    expect(paths([]).cfg.planRepliesDir).toEndWith("server/fixtures/plan-replies");
   });
 });

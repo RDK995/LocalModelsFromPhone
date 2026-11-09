@@ -201,7 +201,7 @@ function planFixPrompt(ctx: SessionContext): string {
     "4. Record on the round log entry of this run, from the repository root:",
     `   ${helper} --milestone <id> --agreement '${STANDING_OK}' --note '<note>'`,
     "   The note is for the owner, in plain words: what failed, the fix being made, that it is built as its own piece of work, and that the same test runs again once it is done. No file names, identifiers or acronyms in the note. It asks nothing.",
-    "5. Commit your changes (requirements, milestones, state, round log) on the current branch.",
+    "5. Commit your changes (requirements, milestones, state, round log, and any new files under server/fixtures/plan-replies/) on the current branch.",
     `6. Write ${rf}fix-plan.json as {"milestone": "<id>"} with the new milestone's id, plus a phone update: {"milestone": "<id>", "phone_update": "<two to four plain sentences: what will change and what it should solve>"}. The phone_update is for the owner's phone: two to four plain sentences, no file names, identifiers or acronyms, and no questions (it asks nothing).`,
   ].join("\n");
 }
@@ -224,7 +224,7 @@ function implementPrompt(step: "build" | "review", ctx: SessionContext): string 
     "",
     "If the /harness:implement skill is not available in this session, do not follow its steps by hand; set the milestone BLOCKED (Human Escalation Contract) saying the harness was not loaded, and return.",
     "The owner is not asked anything. Anything the skill would ask the owner becomes BLOCKED with the Human Escalation Contract, written where the skill records it; then return.",
-    "Tests: focused tests for the milestone and the server typecheck (`cd server && bun run typecheck`) only. If the full server suite is needed, run it only in foreground groups of about 8 files, never in the background.",
+    "Tests: focused tests for the milestone and the server typecheck (`cd server && bun run typecheck`) only. If the full server suite is needed, run it only in foreground groups of about 8 files, never in the background. Always include the plan replay test among them: `cd server && bun test src/jobs/planReplay.test.ts`.",
     "Keep existing tests' assertions unchanged. A test edit that keeps the assertions unchanged is fine; a fix that needs an existing test's assertions changed is BLOCKED.",
   ].join("\n");
 }

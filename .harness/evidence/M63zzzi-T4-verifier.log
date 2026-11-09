@@ -1,0 +1,44 @@
+VERIFIER LOG M63zzzi-T4
+commit: e49ce572081e5beccdcccaef3a0cc92d1ba21b9b (working tree uncommitted on top)
+date: 2026-11-09
+
+=== Check 1: focused tests (from server/) ===
+command: bun test scripts/e2e-driver.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-driver-leftover.test.ts scripts/plan-replay-collect.test.ts
+bun test v1.4.0 (1381054db)
+(stderr from leftover test, expected log lines)
+2026-11-09T15:43:15.541Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-9yft4S/repo/.harness/evidence/e2e/run-table.md'
+2026-11-09T15:43:15.907Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-oZo7wx/repo/.harness/evidence/e2e/run-table.md'
+2026-11-09T15:43:16.267Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-of1THa/repo/.harness/evidence/e2e/run-table.md'
+ 177 pass
+ 0 fail
+ 733 expect() calls
+Ran 177 tests across 4 files. [40.22s]
+exit status: 0
+
+=== Check 2: typecheck (from server/) ===
+command: bun run typecheck
+$ tsc --noEmit
+exit status: 0
+
+=== Check 3: test-file weakening scan (git diff e49ce572 -- two test files) ===
+removed lines: 1 (import line only; new import adds `paths`, keeps all other names)
+  -import { createSteps, makeRoundLogSink, runFolderFor, signInCheck, type StepsConfig } from "./e2e-driver";
+  +import { createSteps, makeRoundLogSink, paths, runFolderFor, signInCheck, type StepsConfig } from "./e2e-driver";
+removed or changed expect lines: NONE
+added expect lines: 17
+skip/todo/only/xfail markers added: NONE
+
+=== Check 4: fixtures and accepted.json ===
+git diff --quiet e49ce572 -- server/fixtures/ : unchanged
+server/fixtures/plan-replies/accepted.json is tracked, not modified
+
+=== Check 5: changed files (excluding .harness/) ===
+M server/scripts/e2e-driver-sessions.test.ts   (allowed)
+M server/scripts/e2e-driver-sessions.ts        (allowed)
+M server/scripts/e2e-driver.test.ts            (allowed)
+M server/scripts/e2e-driver.ts                 (allowed)
+Not the worker's (pre-existing, outside task list, not attributed): reports/M51 series audit.md, reports/Model roles and upgrade options.md, research_notes/Model roles and upgrade options/, server/scripts/e2e-runner-package.test.ts
+
+=== Not run ===
+- Red-then-green proof (requires reverting the change; not done, read-only verifier)
+- e2e-driver-core.test.ts (named in Acceptance Criteria, not in the packet's Tests command)

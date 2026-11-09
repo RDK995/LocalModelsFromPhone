@@ -55,6 +55,7 @@ import {
 import { appendRun, appendStepNote, appendUpdateNote, createRoundLog, endRoundLog, setLaterFields } from "./e2e-round-log";
 import { writeRunTable } from "./e2e-run-table";
 import { newRunId } from "./e2e-runner";
+import { addRunReplies } from "./plan-replay-collect";
 import { defaultTestHome, testServerPaths } from "./test-server";
 
 const SERVER_DIR = resolve(import.meta.dir, "..");
@@ -89,6 +90,8 @@ export interface StepsConfig {
   runTablePath?: string;
   /** Where the one "run table not written" line goes; absent: stdout, which is driver.log. */
   log?: (line: string) => void;
+  /** Where each run's new plan / split replies are added (FR179 (4)); absent: none are added. */
+  planRepliesDir?: string;
 }
 
 interface ChildResult {
@@ -314,6 +317,17 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
     }
   }
 
+  /** Adds the run's new plan / split replies to the plan-replay fixtures (FR179 (3), (4)); a failure is one log line and never changes the step result. */
+  function addPlanReplies(runId: string): void {
+    if (!cfg.planRepliesDir) return;
+    try {
+      addRunReplies(join(cfg.evidenceDir, runId), cfg.planRepliesDir);
+    } catch (e) {
+      const msg = (e instanceof Error ? e.message : String(e)).replace(/\s*\n\s*/g, " ");
+      (cfg.log ?? ((l) => console.log(`${iso()} ${l}`)))(`plan replies not added: ${msg}`);
+    }
+  }
+
   /** True when the test home's projects.json lists a project named `feature`; a missing, unreadable or invalid file is "not listed". */
   function leftoverListed(feature: string): boolean {
     if (!cfg.testProjectsFile) return false;
@@ -448,9 +462,12 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
   const runOnly = steps.run;
   const diagnoseOnly = steps.diagnose;
   steps.run = async (feature) => {
+    let result: Awaited<ReturnType<typeof runOnly>> | undefined;
     try {
-      return await runOnly(feature);
+      result = await runOnly(feature);
+      return result;
     } finally {
+      if (result?.runId) addPlanReplies(result.runId);
       refreshRunTable();
     }
   };
@@ -595,6 +612,7 @@ export function paths(argv: string[]) {
     runnerLimitMs: num("--runner-limit-ms"),
     sessionLimitMs: num("--session-limit-ms"),
     testProjectsFile: values.has("--test-projects-file") ? resolve(values.get("--test-projects-file")!) : testServerPaths(defaultTestHome()).projectsFile,
+    planRepliesDir: at("--plan-replies-dir", "server/fixtures/plan-replies"),
   };
   return {
     values,

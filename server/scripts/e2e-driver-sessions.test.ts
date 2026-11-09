@@ -505,3 +505,13 @@ describe("M63zzd-AC1: code fix preferred over new instructions (FR150)", () => {
     expect(p).toMatch(/"prompt"[^\n]*quotes[^\n]*why_not_code/i);
   });
 });
+
+/** M63zzzi-T4 / FR179 (3), (4): the plan-fix commit step names the plan replies folder; build and review name the replay test. */
+describe("M63zzzi-T4: plan replay in the session prompts (FR179 (3), (4))", () => {
+  it("M63zzzi-T4: the plan-fix commit step names server/fixtures/plan-replies/", () => {
+    expect(sessionPrompt("plan-fix", CTX["plan-fix"])).toContain("server/fixtures/plan-replies/");
+  });
+  it.each(["build", "review"] as const)("M63zzzi-T4: the %s prompt names the plan replay test as a focused test", (step) => {
+    expect(sessionPrompt(step, CTX[step])).toContain("bun test src/jobs/planReplay.test.ts");
+  });
+});
