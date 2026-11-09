@@ -3330,7 +3330,7 @@ C16
 
 ## M63zzzl — A red-stage test that reads a file this task may not create, and that does not exist yet, is turned down before it is locked, and a planned task's goal no longer names files given to another task
 
-Status: TODO
+Status: REVIEW
 
 ### Outcome
 
@@ -3353,9 +3353,20 @@ C16
 
 ### Baseline
 
+fca375f791339b06c55467f8ef42a4da681e7f29 on m63zzzl-red-test-out-of-task
+
 ### Evidence
 
+- Size check: 4 criteria; signals none; AC2 exercises the job API. Not split.
+- T0 archive M63zzzj: Cheap (haiku) attempt 1 PASS; milestones.md 3835 -> 3787, `.harness/archive/M63zzzj.md` 83 lines, cmp identical; commit 98bcb6f2; `.harness/evidence/M63zzzl-T0-verifier.log`.
+- T1 pure helpers outOfTaskPaths + outOfTaskReason (server/src/jobs/redTestShape.ts; tests appended to redTestShape.test.ts incl. the tbjuyo package.test.ts fixture, cmp identical to `.harness/tasks/M63zzzl-tbjuyo-package.test.ts.txt`): Cheap (haiku) attempt 1 PASS; verifier 42/0, typecheck 0; commit 4198906f; `.harness/evidence/M63zzzl-T1-verifier.log`. AC1.
+- T3 goal strip in plan derivation (server/src/jobs/taskPlanDerive.ts DerivedChange, goal_paths_removed, derivedFieldsDetail "goal no longer names ..."; 11 tests appended to taskPlanDerive.test.ts incl. the tbjuyo plan): Mid (sonnet) attempt 3 PASS; verifier 50/0, 21/0, 54/0, and the six other plan_test_file_added job-API files 36/0, typecheck 0; commit 0d6e587c; `.harness/evidence/M63zzzl-T3-verifier.log`. AC3.
+- T2 wiring (taskRedGreen.ts checkRedStage fileOwners + turn-down after FR181 checks, before lint; jobs.ts checkRed owner map from other plan tasks; 5 tests appended to taskRedGreen.test.ts, 1 job-API test appended to jobsRedTestShape.test.ts): Mid (sonnet) attempt 3 PASS; verifier 96/0, 19/0, 26/0, 36/0, typecheck 0; commit 11934550; `.harness/evidence/M63zzzl-T2-verifier.log`. AC2, AC4.
+- Made-up answer edits: none. No existing expect line changed or removed (verifiers: 0 removed lines in every existing test file). Prompts, green stage and loop guard untouched (files changed: redTestShape.ts, taskPlanDerive.ts, taskRedGreen.ts, jobs.ts checkRed only). AC4.
+
 ### Validation
+
+- `cd server && bun test src/jobs/redTestShape.test.ts src/jobs/taskPlanDerive.test.ts src/jobs/taskRedGreen.test.ts` 96/0; `bun test src/http/jobsRedTestShape.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedGreen.test.ts` 19/0; `bun test src/http/jobsRedGreenOldJob.test.ts src/http/jobsRedGate.test.ts` 26/0; `bun test src/http/jobsRedGateLabels.test.ts src/http/jobsRedGatePython.test.ts src/http/jobsPlanRedGreen.test.ts src/jobs/planReplay.test.ts` 36/0; `bun run typecheck` 0. Artifact `.harness/evidence/M63zzzl-T2-verifier.log`. Reviewer reruns.
 
 ### Review
 
@@ -3368,6 +3379,12 @@ C16
 - Planned 2026-11-09 from fix loop round 2 (FR137 steps 3 and 4, job-model trial), run 2026-11-09T18-33-53-308Z-tbjuyo, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
 - Of the diagnosis's plan-wording options (move the file into the task, or strip it from the goal) only stripping is taken, so the 2-file cap is never broken.
 - Still open from M63zzzk: sending a task back to red when the green loop guard fires on an error inside the locked test (its own plan).
+- Task list re-cut at planning: the planned T1 (both helpers) was split into T1 (redTestShape helper, Cheap) and T3 (goal strip in taskPlanDerive, Mid) because derivePlanFields is already wired into plan acceptance; T0, T1, T3 ran concurrently on disjoint files.
+- T2 worker reports it wrote the implementation before its new tests, so red-first was not observed for T2's tests (they pass; verifier confirmed they assert the exact reason and empty runs).
+- jobsRedTestShape.test.ts new job-API test returns at the first check_failed while the job keeps running (later worker calls get {} replies); last test in the file and all groups pass, but the job is not stopped before afterAll.
+- outOfTaskPaths treats a non-import literal with '/' but no known file extension (e.g. text/html, lodash/fp) as a bare package specifier and does not flag it; non-import candidates need one of a fixed list of project file extensions. Reason text lists task files as given (a ./ prefix is kept).
+- goal strip tidies only commas and brackets (FR182 (3)); a removal like 'a.ts and b.ts.' leaves 'a.ts and.'.
+- Untracked server/fixtures/plan-replies/replies/2026-11-09T18-33-53-308Z-tbjuyo__ab1b6ec1__{plan-1,split-1,split-2}.json and server/scripts/e2e-runner-package.test.ts are in the tree, not from this milestone; left uncommitted.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

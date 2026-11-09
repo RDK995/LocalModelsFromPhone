@@ -57310,45 +57310,155 @@
         "FR182"
       ],
       "traces": "FR182, AC181, FR181, FR180, FR137, FR150, FR174, FR178",
-      "status": "TODO",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "fca375f791339b06c55467f8ef42a4da681e7f29 on m63zzzl-red-test-out-of-task",
       "as_built": null,
       "criteria": [
         {
           "id": "M63zzzl-AC1",
           "text": "Pure helper: with task files [package.json, index.html] and nothing existing, run tbjuyo's package.test.ts gives [vite.config.ts, src/main.tsx]; the task's own files, an existing file, the test file itself, react, bun:test, node:fs and URLs are not flagged; an extensionless relative import is not flagged when its .ts or index file exists; inputs are not mutated (AC181 (a), FR182 (1), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 redTestShape.ts outOfTaskPaths/outOfTaskReason + redTestShape.test.ts (4198906f), verifier 42/0"
+          ]
         },
         {
           "id": "M63zzzl-AC2",
           "text": "checkRedStage given those task files turns the tbjuyo fixture down with the new reason naming vite.config.ts and src/main.tsx and runs no unit command for it, and accepts it (as a valid red) with those two checks removed; without taskFiles it behaves as today. Through the job API, a red/green job whose worker writes such a test records check_failed with the new reason naming the owning task(s) and the test is not locked (AC181 (b), (c), FR182 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 taskRedGreen.ts checkRedStage fileOwners + turn-down, jobs.ts checkRed owner map, taskRedGreen.test.ts (5 tests) + jobsRedTestShape.test.ts job-API test (11934550), verifier 96/0, 19/0"
+          ]
         },
         {
           "id": "M63zzzl-AC3",
           "text": "Plan derivation removes another task's file path from a task's goal and records the change, leaves a goal naming only its own files byte-for-byte as before, and moves no file between tasks (AC181 (d), FR182 (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T3 taskPlanDerive.ts goal strip + DerivedChange + derivedFieldsDetail clause, taskPlanDerive.test.ts 11 tests (0d6e587c), verifier 50/0 + 36/0 job-API"
+          ]
         },
         {
           "id": "M63zzzl-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the green stage and the loop guard unchanged; the plan replay keeps every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC181 (e), FR182 (5)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1/T2/T3 verifiers: 0 removed lines in every existing test file; no made-up answer edits; files touched only redTestShape.ts, taskPlanDerive.ts, taskRedGreen.ts, jobs.ts checkRed (no prompt, green stage or loop guard); planReplay in group 4 36/0; typecheck 0"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "goal": "archive M63zzzj detail (milestones.md 3835 -> 3787; archive 83 lines)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of settled milestone text, verified by line reconciliation"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "cmp of HEAD lines 3238-3320 vs archive exit 0; one diff hunk inside the section; 3835-49+1=3787",
+              "evidence": ".harness/evidence/M63zzzl-T0-verifier.log"
+            }
+          ],
+          "commit": "98bcb6f2",
+          "packet": ".harness/tasks/M63zzzl-T0.md"
+        },
+        {
+          "id": "T1",
+          "goal": "pure helpers outOfTaskPaths and outOfTaskReason in redTestShape.ts, unit tests incl. tbjuyo fixture",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "pure helper with stated inputs/outputs; nothing calls it yet"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "redTestShape.test.ts 42/0, typecheck 0; test diff adds only (one import line + appended describes); fixture cmp identical; Tests Weakened NO",
+              "evidence": ".harness/evidence/M63zzzl-T1-verifier.log"
+            }
+          ],
+          "commit": "4198906f",
+          "packet": ".harness/tasks/M63zzzl-T1.md"
+        },
+        {
+          "id": "T3",
+          "goal": "plan derivation strips another task's file path from a task's goal, DerivedChange + derivedFieldsDetail clause",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "derivePlanFields is already wired into plan acceptance, so the change reaches every job's plan; job-API fallout to check"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "groups 50/0, 21/0, 54/0, six plan_test_file_added job-API files 36/0, typecheck 0; taskPlanDerive.test.ts 85 added 0 removed; no made-up answer edits",
+              "evidence": ".harness/evidence/M63zzzl-T3-verifier.log"
+            }
+          ],
+          "commit": "0d6e587c",
+          "packet": ".harness/tasks/M63zzzl-T3.md"
+        },
+        {
+          "id": "T2",
+          "goal": "checkRedStage fileOwners + outOfTaskPaths turn-down before lint; jobs.ts checkRed owner map; taskRedGreen.test.ts and jobsRedTestShape.test.ts appended",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "wiring across checkRedStage and the job runner with a job-API test"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "groups 96/0, 19/0, 26/0, 36/0 (incl. planReplay), typecheck 0; jobs.ts hunk only in checkRed; test diffs 0 removed lines; fixtures cmp identical; no made-up answer edits",
+              "evidence": ".harness/evidence/M63zzzl-T2-verifier.log"
+            }
+          ],
+          "commit": "11934550",
+          "packet": ".harness/tasks/M63zzzl-T2.md"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/jobs/redTestShape.test.ts src/jobs/taskPlanDerive.test.ts src/jobs/taskRedGreen.test.ts && bun test src/http/jobsRedTestShape.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedGreen.test.ts && bun test src/http/jobsRedGreenOldJob.test.ts src/http/jobsRedGate.test.ts && bun test src/http/jobsRedGateLabels.test.ts src/http/jobsRedGatePython.test.ts src/http/jobsPlanRedGreen.test.ts src/jobs/planReplay.test.ts && bun run typecheck",
+          "result": "PASS",
+          "detail": "96/0; 19/0; 26/0; 36/0; typecheck 0 (verifier run at 0d6e587c + T2 tree, committed as 11934550)",
+          "artifact": ".harness/evidence/M63zzzl-T2-verifier.log"
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-09 from fix loop round 2 (FR137 steps 3 and 4, job-model trial), run 2026-11-09T18-33-53-308Z-tbjuyo, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome.",
         "Of the diagnosis's plan-wording options (move the file into the task, or strip it from the goal) only stripping is taken, so the 2-file cap is never broken.",
-        "Still open from M63zzzk: sending a task back to red when the green loop guard fires on an error inside the locked test (its own plan)."
+        "Still open from M63zzzk: sending a task back to red when the green loop guard fires on an error inside the locked test (its own plan).",
+        "Task list re-cut at planning: the planned T1 (both helpers) was split into T1 (redTestShape helper, Cheap) and T3 (goal strip in taskPlanDerive, Mid) because derivePlanFields is already wired into plan acceptance; T0, T1, T3 ran concurrently on disjoint files.",
+        "T2 worker reports it wrote the implementation before its new tests, so red-first was not observed for T2's tests (they pass; verifier confirmed they assert the exact reason and empty runs).",
+        "jobsRedTestShape.test.ts new job-API test returns at the first check_failed while the job keeps running (later worker calls get {} replies); last test in the file and all groups pass, but the job is not stopped before afterAll.",
+        "outOfTaskPaths treats a non-import literal with '/' but no known file extension (e.g. text/html, lodash/fp) as a bare package specifier and does not flag it; non-import candidates need one of a fixed list of project file extensions. Reason text lists task files as given (a ./ prefix is kept).",
+        "goal strip tidies only commas and brackets (FR182 (3)); a removal like 'a.ts and b.ts.' leaves 'a.ts and.'.",
+        "Untracked server/fixtures/plan-replies/replies/2026-11-09T18-33-53-308Z-tbjuyo__ab1b6ec1__{plan-1,split-1,split-2}.json and server/scripts/e2e-runner-package.test.ts are in the tree, not from this milestone; left uncommitted."
       ],
       "depends_on": [
         "M63zzzk"
