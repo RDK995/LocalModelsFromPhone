@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The first job finished, but the second job could not start because the project's package list and its lock file no longer matched. The first job's model wrote new packages into the package list by hand, and nothing ever installed them, so every check passed on leftovers from an earlier try that had been thrown away. The likely fix is in code: check that the package list and lock file match before saving any task, and only let packages be added through the proper install route."
+}
