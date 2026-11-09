@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The first job got stuck building the React start page and ended up waiting on a question the test run can't answer. The project's starter settings don't allow React page code to compile, and the job wasn't allowed to change those settings, so it kept failing however many packages it added. After the task was split in two, the first half was told to put its test in the kit's empty placeholder file, which says it holds no tests, so it wrote nothing. The fix is to let such a task change those settings and to always give each task its own new test file."
+}
