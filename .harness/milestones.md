@@ -3349,7 +3349,7 @@ Cycle 2: PASS, tier Mid (sonnet), reason CORRECTION_REVIEW (correction diff cont
 
 ## M63zzzf — A task that changes the project's package list without its lockfile has the lockfile brought up to date and committed with it, and a job whose branch still has a stale lockfile goes stuck itself, so a hand-edited package list cannot stall the next job
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3363,12 +3363,14 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzf.md` — RECORDED; 6 of 12 files attributed; components C16, NEW-e2e-runner-tooling; 3 edges; claim mismatches 3 (C16 defined by D-M36-1, not under ## Components; NEW-e2e-runner-tooling and reports/, research_notes/ are others' uncommitted files).
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzf-AC1**: The pure helper says dependency sections changed for an added or changed entry in dependencies, devDependencies, optionalDependencies or peerDependencies (and the Python [project].dependencies, [project].optional-dependencies, [dependency-groups]) and not for a scripts-only or name-only change; it returns `bun install --frozen-lockfile` / `uv lock --check` as the frozen check and `bun install` / `uv lock`, `uv sync` as the sync (AC175 (a), (c), (e), FR176 (1)).
-- [ ] **M63zzzf-AC2**: Through the job API with a fake install runner: a task whose worker adds a dependency to package.json without bun.lock, frozen check failing and sync writing bun.lock, is committed with bun.lock and package.json (runner saw the frozen check then `bun install` in the job worktree, lockfile_sync recorded); with the sync failing the task commits nothing and a check_failed event carries the install output; a scripts-only package.json change and an owner-allowed install run no lockfile command; the Python path commits uv.lock (AC175 (a)-(c), (e), FR176 (1)).
-- [ ] **M63zzzf-AC3**: Through the job API, a job whose branch reaches the end with dependency sections changed from base_commit, bun.lock unchanged and a failing frozen check ends stuck with that output, not ready_for_sign_off (AC175 (d), FR176 (2)).
-- [ ] **M63zzzf-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line, with any made-up model answer edits listed in Evidence; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC175 (f), FR176 (3)).
+- [x] **M63zzzf-AC1**: The pure helper says dependency sections changed for an added or changed entry in dependencies, devDependencies, optionalDependencies or peerDependencies (and the Python [project].dependencies, [project].optional-dependencies, [dependency-groups]) and not for a scripts-only or name-only change; it returns `bun install --frozen-lockfile` / `uv lock --check` as the frozen check and `bun install` / `uv lock`, `uv sync` as the sync (AC175 (a), (c), (e), FR176 (1)).
+- [x] **M63zzzf-AC2**: Through the job API with a fake install runner: a task whose worker adds a dependency to package.json without bun.lock, frozen check failing and sync writing bun.lock, is committed with bun.lock and package.json (runner saw the frozen check then `bun install` in the job worktree, lockfile_sync recorded); with the sync failing the task commits nothing and a check_failed event carries the install output; a scripts-only package.json change and an owner-allowed install run no lockfile command; the Python path commits uv.lock (AC175 (a)-(c), (e), FR176 (1)).
+- [x] **M63zzzf-AC3**: Through the job API, a job whose branch reaches the end with dependency sections changed from base_commit, bun.lock unchanged and a failing frozen check ends stuck with that output, not ready_for_sign_off (AC175 (d), FR176 (2)).
+- [x] **M63zzzf-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line, with any made-up model answer edits listed in Evidence; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC175 (f), FR176 (3)).
 
 ### Baseline
 
@@ -3383,9 +3385,11 @@ C16
 
 ### Validation
 
-Reviewer runs once, from server/, each group in the foreground, never backgrounded, no full suite (owner 2026-10-18): group 1 `bun test src/jobs/lockfileSync.test.ts src/http/jobsLockfileSync.test.ts`; group 2 `bun test src/http/jobsPackages.test.ts src/http/jobsInteractionDeps.test.ts src/http/jobsAllowList.test.ts src/jobs/packageInstall.test.ts`; group 3 `bun test src/http/jobsFailFirst.test.ts src/http/jobsChangedFiles.test.ts src/http/jobsChangedFilesApproved.test.ts src/http/jobsCheckMenuGate.test.ts src/http/jobsProgressFields.test.ts`; then `bun run typecheck`. Artifacts: `.harness/evidence/M63zzzf-T1-verifier.log`, `.harness/evidence/M63zzzf-T2-verifier.log`, `.harness/evidence/M63zzzf-T3-verifier.log`. Status: pending the reviewer's run.
+Reviewer runs once, from server/, each group in the foreground, never backgrounded, no full suite (owner 2026-10-18): group 1 `bun test src/jobs/lockfileSync.test.ts src/http/jobsLockfileSync.test.ts`; group 2 `bun test src/http/jobsPackages.test.ts src/http/jobsInteractionDeps.test.ts src/http/jobsAllowList.test.ts src/jobs/packageInstall.test.ts`; group 3 `bun test src/http/jobsFailFirst.test.ts src/http/jobsChangedFiles.test.ts src/http/jobsChangedFilesApproved.test.ts src/http/jobsCheckMenuGate.test.ts src/http/jobsProgressFields.test.ts`; then `bun run typecheck`. Artifacts: `.harness/evidence/M63zzzf-T1-verifier.log`, `.harness/evidence/M63zzzf-T2-verifier.log`, `.harness/evidence/M63zzzf-T3-verifier.log`. Status: reviewer ran 2026-11-09: group 1 27 pass 0 fail, group 2 32/0, group 3 24/0, typecheck clean (`.harness/evidence/M63zzzf-review.log`).
 
 ### Review
+
+- Cycle 1 (full milestone, diff 9c646f32..699a0cd8): PASS, reviewer tier Mid (sonnet), reason MILESTONE_REVIEW. AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. No report file (PASS). Validation log `.harness/evidence/M63zzzf-review.log`.
 
 ### Review Cycles
 
