@@ -42,6 +42,7 @@ import { failingScenarios } from "./failingScenarios";
 import { CHECK_TIMEOUT_MS, run as runCommandOnce, runFinalChecks, runTaskChecks, type CheckName } from "./taskChecks";
 import { commandSettledCandidates, givenFilePaths, type SettledCommandName } from "./settledCommandScenarios";
 import { allowedUnitTestCommands } from "./allowList";
+import { fillRedGreenReply, testFileAddedDetail, type TestFileFill } from "./taskPlanFillTestFile";
 import {
   NEW_TEST_SAME_TASK_RULE, PLAN_SCHEMA, RED_GREEN_CONFIG_ONLY_RULE, RED_GREEN_PLAN_SCHEMA, RED_GREEN_TEST_COMMAND_RULE,
   RED_GREEN_TEST_FILE_RULE, RED_GREEN_TEST_NOT_COUNTED_RULE, UNIT_TEST_FILE_RULE, validatePlan, type PlannedTask,
@@ -2759,6 +2760,7 @@ export class JobService {
     const language = project?.language === "python" ? "python" : "typescript";
     return {
       check: (argv: string[]) => checkCommandInWorktree(worktree, argv, commands, language),
+      runner: allowedUnitTestCommands(commands, language)[0],
       sentence: ` The unit test command must start with one of these allowed commands (a test file or flags may follow): ${allowedUnitTestCommands(commands, language).join(", ")}.`,
     };
   }
@@ -2813,10 +2815,17 @@ export class JobService {
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
       let accepted: { tasks: import("./taskPlan").PlannedTask[] } | null = null;
+      let filled: TestFileFill[] = [];
       const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
         const content = await this.chatLogged(request, "plan", attempt, this.signalFor(job.id), sink, { jobId: job.id });
-        const checked = validatePlan(content, { approvedScenarioNames: names, worktreePath: worktree, checkUnitCommand: unitRules.check, ...(job.task_rule === "red_green" ? { redGreen: true } : {}) });
+        let reply: unknown = content;
+        if (job.task_rule === "red_green") {
+          const fill = fillRedGreenReply(content, { worktreePath: worktree, runner: unitRules.runner });
+          reply = fill.reply;
+          filled = fill.changes;
+        }
+        const checked = validatePlan(reply, { approvedScenarioNames: names, worktreePath: worktree, checkUnitCommand: unitRules.check, ...(job.task_rule === "red_green" ? { redGreen: true } : {}) });
         if (checked.ok) {
           accepted = checked.plan;
           outcome = "ok";
@@ -2844,6 +2853,7 @@ export class JobService {
         const gated = gateSharedScenariosLate(accepted.tasks);
         job.plan = { at, tasks: gated.tasks };
         job.events.push({ at, kind: "plan_accepted", detail: `${accepted.tasks.length} task(s)` });
+        if (filled.length > 0) job.events.push({ at, kind: "plan_test_file_added", detail: testFileAddedDetail(filled) });
         if (gated.moved.length > 0) job.events.push({ at, kind: "plan_normalised", detail: movedDetail(gated.moved) });
         job.plan.tasks = fixPlaceholderAndTsconfig(job, placeScenariosByFiles(job, gated.tasks, worktree, at), worktree, at);
         this.save(job);
@@ -3160,10 +3170,17 @@ export class JobService {
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
       let into: PlannedTask[] | null = null;
+      let filled: TestFileFill[] = [];
       const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
         const content = await this.chatLogged(request, "plan", attempt, this.signalFor(job.id), sink, { jobId: job.id, step: "split" });
-        const checked = validatePlan(content, { approvedScenarioNames: task.scenarios, worktreePath: worktree, checkUnitCommand: unitRules.check, trackedFiles, ...(job.task_rule === "red_green" ? { redGreen: true } : {}) });
+        let reply: unknown = content;
+        if (job.task_rule === "red_green") {
+          const fill = fillRedGreenReply(content, { worktreePath: worktree, runner: unitRules.runner });
+          reply = fill.reply;
+          filled = fill.changes;
+        }
+        const checked = validatePlan(reply, { approvedScenarioNames: task.scenarios, worktreePath: worktree, checkUnitCommand: unitRules.check, trackedFiles, ...(job.task_rule === "red_green" ? { redGreen: true } : {}) });
         reasons = checked.ok ? [] : checked.reasons;
         if (checked.ok) {
           if (checked.plan.tasks.length < 2) reasons.push(`The split has ${checked.plan.tasks.length} task; it needs 2 or more.`);
@@ -3185,6 +3202,7 @@ export class JobService {
       job.model_calls.push({ at: now(), step: "split", model: this.jobModelName, duration_ms: Date.now() - startedAt, outcome, ...requestRecord(sink), ...replyRecord(sink.content, sink.thinkingChars), ...(detail === undefined ? {} : { detail }) });
       job.updated_at = now();
       if (into) {
+        if (filled.length > 0) job.events.push({ at: now(), kind: "plan_test_file_added", detail: testFileAddedDetail(filled) });
         const gated = gateSharedScenariosLate(into);
         into = gated.tasks;
         if (gated.moved.length > 0) job.events.push({ at: now(), kind: "plan_normalised", detail: movedDetail(gated.moved) });

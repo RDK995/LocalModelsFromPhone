@@ -7,7 +7,7 @@ import { createProject } from "../jobs/createProject";
 import { RED_GREEN_CONFIG_ONLY_RULE, RED_GREEN_TEST_COMMAND_RULE, RED_GREEN_TEST_FILE_RULE, RED_GREEN_TEST_NOT_COUNTED_RULE } from "../jobs/taskPlan";
 
 /**
- * M63p-T1 (FR118): a job planned under the red/green rule asks for a test_file per task, accepts 2 files plus the test file, and re-plans a source task without one.
+ * M63p-T1 (FR118): a job planned under the red/green rule asks for a test_file per task, accepts 2 files plus the test file, and the server fills in a source task's missing test file (FR178).
  */
 
 const base = mkdtempSync(join(tmpdir(), "jobs-plan-redgreen-"));
@@ -112,17 +112,19 @@ describe("red/green planning (M63p T1)", () => {
     await waitUntil(id, (j) => j.state !== "queued" && j.state !== "running", "the job to settle");
   }, 240000);
 
-  it("a source task without test_file is re-planned with the reason", async () => {
-    const id = await approved([plan(noTestFile), plan(good)]);
+  it("a source task without test_file has it filled in and is accepted on the first plan call", async () => {
+    const id = await approved([plan(noTestFile)]);
     const job = await waitUntil(id, (j) => kinds(j).includes("plan_accepted"), "plan_accepted");
     const calls = job.model_calls.filter((c: any) => c.step === "plan");
-    expect(calls[0].outcome).toBe("invalid");
-    expect(calls[0].detail).toContain("Task 1");
-    expect(calls[0].detail).toContain("test_file");
-    const plans = planRequests();
-    expect(plans[1].messages[1].content).toContain("Your previous plan was rejected");
-    expect(plans[1].messages[1].content).toContain("test_file");
+    expect(calls[0].outcome).toBe("ok");
+    expect(planRequests().length).toBe(1);
+    expect(kinds(job)).not.toContain("plan_rejected");
     expect(job.plan.tasks[0].test_file).toBe("tests/test_farewell.py");
+    expect(job.plan.tasks[0].unit_test_command).toBe("uv run pytest tests/test_farewell.py");
+    const added = job.events.filter((e: any) => e.kind === "plan_test_file_added");
+    expect(added.length).toBe(1);
+    expect(added[0].detail).toContain("task 1");
+    expect(added[0].detail).toContain("tests/test_farewell.py");
     await waitUntil(id, (j) => j.state !== "queued" && j.state !== "running", "the job to settle");
   }, 240000);
 });
