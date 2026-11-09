@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzc",
+  "current_milestone": "M63zzzd",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -55844,42 +55844,49 @@
         "FR174"
       ],
       "traces": "FR174, AC173, FR118, FR137, FR141, FR150, FR173",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "d59c69cd764758479d6ddc30c92b32612127926e on m63zzzd-red-crash-sent-back",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzd.md",
+        "result": "RECORDED; 6 of 10 files attributed; components C16; 1 edge; claim mismatches NONE"
+      },
       "criteria": [
         {
           "id": "M63zzzd-AC1",
           "text": "The pure crash helper flags the run's exact bun output (# Unhandled error between tests, ReferenceError: describe is not defined, 0 pass) and a pytest collection NameError, and does not flag bun Cannot find module, bun Export named '...' not found in module, an ordinary (fail) assertion, a TypeError inside a test, or pytest ModuleNotFoundError (AC173 (a), FR174 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/jobs/redCrash.test.ts (crashBeforeTests: real run output flagged; pytest NameError flagged; Cannot find module, Export named, (fail), TypeError in test, pytest ModuleNotFoundError null) - T1 verifier 26/0, .harness/evidence/M63zzzd-T1-verifier.log"
+            "server/src/jobs/redCrash.test.ts (crashBeforeTests: real run output flagged; pytest NameError flagged; Cannot find module, Export named, (fail), TypeError in test, pytest ModuleNotFoundError null) - T1 verifier 26/0, .harness/evidence/M63zzzd-T1-verifier.log",
+            "Review cycle 1 (sonnet) PASS; reviewer re-ran focused groups 48/0, 25/0, 3/0 and typecheck exit 0; .harness/evidence/M63zzzd-review.log"
           ]
         },
         {
           "id": "M63zzzd-AC2",
           "text": "checkRedStage on a worktree whose test file calls an undefined name at top level returns ok false with a reason naming the file and the error and the unit run recorded, while a test importing a missing module still returns ok true; the import helper adds describe to import { test, expect } from 'bun:test' when describe is called, leaves a file with nothing missing or without a named bun:test import unchanged, and checkRedStage rewrites such a file and reports the added names (AC173 (b)-(c), FR174 (1)-(2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/jobs/taskRedGreen.test.ts new block (crash rejected with crashReason and unit run recorded; missing module ok true; describe added on disk with importsAdded [describe]; nothing missing byte-for-byte) and redCrash.test.ts addMissingBunTestImports cases - T2 verifier group 1 48/0, .harness/evidence/M63zzzd-T2-verifier.log"
+            "server/src/jobs/taskRedGreen.test.ts new block (crash rejected with crashReason and unit run recorded; missing module ok true; describe added on disk with importsAdded [describe]; nothing missing byte-for-byte) and redCrash.test.ts addMissingBunTestImports cases - T2 verifier group 1 48/0, .harness/evidence/M63zzzd-T2-verifier.log",
+            "Review cycle 1 (sonnet) PASS; reviewer re-ran focused groups 48/0, 25/0, 3/0 and typecheck exit 0; .harness/evidence/M63zzzd-review.log"
           ]
         },
         {
           "id": "M63zzzd-AC3",
           "text": "Through the job API, a red attempt whose test crashes on load is rejected with check_failed and leaves no protected_tests entry for it, and a red attempt missing only the describe import gets one red_test_imports_added event and is accepted (AC173 (d), FR174 (1)-(3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/http/jobsRedCrash.test.ts (crash -> check_failed 'crashed before any test ran', no protected_tests entry for crashing file; missing describe -> exactly one red_test_imports_added before red_passed) - T2 verifier group 1, .harness/evidence/M63zzzd-T2-verifier.log"
+            "server/src/http/jobsRedCrash.test.ts (crash -> check_failed 'crashed before any test ran', no protected_tests entry for crashing file; missing describe -> exactly one red_test_imports_added before red_passed) - T2 verifier group 1, .harness/evidence/M63zzzd-T2-verifier.log",
+            "Review cycle 1 (sonnet) PASS; reviewer re-ran focused groups 48/0, 25/0, 3/0 and typecheck exit 0; .harness/evidence/M63zzzd-review.log"
           ]
         },
         {
           "id": "M63zzzd-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (in foreground groups of about 8 files) pass with counts recorded (AC173 (e), FR174).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "git diff d59c69cd HEAD -- server: only removed test line is the extended bun:test import in taskRedGreen.test.ts, no expect line changed; focused groups 48/0, 25/0, 3/0 and typecheck exit 0 - .harness/evidence/M63zzzd-T2-verifier.log"
+            "git diff d59c69cd HEAD -- server: only removed test line is the extended bun:test import in taskRedGreen.test.ts, no expect line changed; focused groups 48/0, 25/0, 3/0 and typecheck exit 0 - .harness/evidence/M63zzzd-T2-verifier.log",
+            "Review cycle 1 (sonnet) PASS; reviewer re-ran focused groups 48/0, 25/0, 3/0 and typecheck exit 0; .harness/evidence/M63zzzd-review.log"
           ]
         }
       ],
@@ -55929,7 +55936,30 @@
           "packet": ".harness/tasks/M63zzzd-T2.md"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MILESTONE_REVIEW",
+          "tier_note": "highest task tier Mid (T2 sonnet); T1 Cheap",
+          "diff_range": "d59c69cd764758479d6ddc30c92b32612127926e..3b100ec2",
+          "artifact": null,
+          "criteria": {
+            "M63zzzd-AC1": "PASS",
+            "M63zzzd-AC2": "PASS",
+            "M63zzzd-AC3": "PASS",
+            "M63zzzd-AC4": "PASS"
+          },
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Whole-milestone scope. Reviewer re-ran the focused groups: 48/0, 25/0, 3/0 (76 pass 0 fail); typecheck exit 0; only removed expect-matching line is the extended bun:test import in taskRedGreen.test.ts, no assertion changed. Minor note (comment/string names counted as calls) already a Follow-up."
+        }
+      ],
       "findings": [],
       "validation": [
         {

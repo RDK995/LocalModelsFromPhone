@@ -3212,7 +3212,7 @@ C16
 
 ## M63zzzd — A red-stage test file that crashes while loading is sent back instead of locked, and a TypeScript test missing a bun:test import gets it added, so a broken test cannot stall a job
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3226,12 +3226,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzd.md — RECORDED; 6 of 10 files attributed; components C16; 1 edge; claim mismatches NONE.
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzd-AC1**: The pure crash helper flags the run's exact bun output (# Unhandled error between tests, ReferenceError: describe is not defined, 0 pass) and a pytest collection NameError, and does not flag bun Cannot find module, bun Export named '...' not found in module, an ordinary (fail) assertion, a TypeError inside a test, or pytest ModuleNotFoundError (AC173 (a), FR174 (1)).
-- [ ] **M63zzzd-AC2**: checkRedStage on a worktree whose test file calls an undefined name at top level returns ok false with a reason naming the file and the error and the unit run recorded, while a test importing a missing module still returns ok true; the import helper adds describe to import { test, expect } from 'bun:test' when describe is called, leaves a file with nothing missing or without a named bun:test import unchanged, and checkRedStage rewrites such a file and reports the added names (AC173 (b)-(c), FR174 (1)-(2)).
-- [ ] **M63zzzd-AC3**: Through the job API, a red attempt whose test crashes on load is rejected with check_failed and leaves no protected_tests entry for it, and a red attempt missing only the describe import gets one red_test_imports_added event and is accepted (AC173 (d), FR174 (1)-(3)).
-- [ ] **M63zzzd-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (in foreground groups of about 8 files) pass with counts recorded (AC173 (e), FR174).
+- [x] **M63zzzd-AC1**: The pure crash helper flags the run's exact bun output (# Unhandled error between tests, ReferenceError: describe is not defined, 0 pass) and a pytest collection NameError, and does not flag bun Cannot find module, bun Export named '...' not found in module, an ordinary (fail) assertion, a TypeError inside a test, or pytest ModuleNotFoundError (AC173 (a), FR174 (1)).
+- [x] **M63zzzd-AC2**: checkRedStage on a worktree whose test file calls an undefined name at top level returns ok false with a reason naming the file and the error and the unit run recorded, while a test importing a missing module still returns ok true; the import helper adds describe to import { test, expect } from 'bun:test' when describe is called, leaves a file with nothing missing or without a named bun:test import unchanged, and checkRedStage rewrites such a file and reports the added names (AC173 (b)-(c), FR174 (1)-(2)).
+- [x] **M63zzzd-AC3**: Through the job API, a red attempt whose test crashes on load is rejected with check_failed and leaves no protected_tests entry for it, and a red attempt missing only the describe import gets one red_test_imports_added event and is accepted (AC173 (d), FR174 (1)-(3)).
+- [x] **M63zzzd-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (in foreground groups of about 8 files) pass with counts recorded (AC173 (e), FR174).
 
 ### Baseline
 
@@ -3248,6 +3250,8 @@ d59c69cd764758479d6ddc30c92b32612127926e on m63zzzd-red-crash-sent-back
 - `cd server && bun test src/jobs/redCrash.test.ts src/jobs/taskRedGreen.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedGreen.test.ts` (48/0), then `bun test src/http/jobsRefactor.test.ts src/http/jobsStages.test.ts src/http/jobsFailFirst.test.ts src/http/jobsSplitReset.test.ts` (25/0), then `bun test src/http/jobsRedGreenOldJob.test.ts` (3/0), then `bun run typecheck` (exit 0). Run each group in the foreground.
 
 ### Review
+
+- Cycle 1: tier Mid, model sonnet, reason_code MILESTONE_REVIEW, diff d59c69cd764758479d6ddc30c92b32612127926e..3b100ec2 (whole milestone). Verdict PASS; AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran the focused groups (48/0, 25/0, 3/0) and typecheck (exit 0); log .harness/evidence/M63zzzd-review.log. No report file (PASS).
 
 ### Review Cycles
 
