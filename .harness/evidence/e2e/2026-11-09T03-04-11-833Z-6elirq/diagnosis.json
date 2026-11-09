@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The first job finished, but the second job, which adds the styling file, stopped and waited for an answer from you that the test never gives. The model asked three times to read a whole file without saying which lines, the app turned each request down, and it gave up on that step. Because that step came from splitting a bigger step, it wrongly took on the earlier step's used-up retries and old error message, so it went straight to asking you instead of trying again. The fix is to let a read with no lines given show the whole file, and to give each later piece of a split a fresh set of retries."
+}
