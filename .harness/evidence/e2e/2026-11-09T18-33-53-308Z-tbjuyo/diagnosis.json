@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The run stopped on the very first step of the screen feature, where it sets up the basic app files. The test written for that step also checked two files that a later step is meant to create, and this step was not allowed to touch them, so the test could never pass. The checker that should turn down impossible tests let it through, so the job got stuck and ended up asking for help nobody was there to give. The fix is to have that checker turn down any test that relies on files the step cannot create."
+}
