@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzo",
+  "current_milestone": "M63zzzp",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -186,7 +186,8 @@
     "FR182": "M63zzzl",
     "FR183": "M63zzzm",
     "FR184": "M63zzzn",
-    "FR185": "M63zzzo"
+    "FR185": "M63zzzo",
+    "FR186": "M63zzzp"
   },
   "milestones": {
     "M1": {
@@ -58104,6 +58105,67 @@
       ],
       "depends_on": [
         "M63zzzn"
+      ]
+    },
+    "M63zzzp": {
+      "id": "M63zzzp",
+      "title": "Every red-stage test the job model has really written is kept as a replay set, and a seconds-long test replays each one through the red stage's content checks, prints a good / fake score and fails when a good test is turned down or a fake one accepted",
+      "outcome": "FR186 (AC185). Owner's answer 2026-11-09 ~22:20Z in chat. Agreement: owner's answer, word for word (recorded in requirements.md Decisions / Clarifications 2026-11-09 \"Every real red-stage test is kept as a replay set\"): question \"Do you want me to plan that now, so it's built after Run 38, the last try? Or wait and see how Run 38 goes first?\" (\"that\" being \"I'd extend the replay idea to tests: save every test the model has really written in the first, deliberately failing stage, and replay each one through the server's checks. Good tests must stay accepted; known fake tests must stay turned down. Fixes like tonight's would then be checked against dozens of real examples in seconds, instead of being found an hour later in a live run.\"); answer \"Yes plan so we can build then add 5 more loops after it I'm going to bed now\"; plus FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). Modelled on M63zzzi (FR179). Built before the fix loop's next round (\"add 5 more loops after it\": the driver restarts with 5 tries once this is DONE; not part of this milestone). Saved red tests (investigated at planning, 2026-11-09, by a throwaway script; the build recounts exactly and records any difference): 38 run folders `.harness/evidence/e2e/2026-*/`, 45 job records, all task_rule red_green, project e2e-front-end-screen (TypeScript, runner bun test); 23 jobs in 19 runs have red-stage worker conversations (first user message starts \"This is the red stage.\"; it holds the goal, the \"Unit tests:\" command, the test file's text before the attempt (or \"(new file, does not exist yet)\") and each task file's text or \"(new file, does not exist yet)\"); 21 jobs in 17 runs have `task_stages` red entries (46: 27 passed, 19 failed; each with at, task (0-based), attempt, result, detail). A worker `finish` followed first by a red verdict (a `red_passed` event or a `check_failed` with \"Red stage:\") is a red finish: about 49 (30 accepted, 19 turned down at the time; about 46 distinct texts); finishes followed by a green verdict are green finishes, not fixtures. The test text at a finish is the prompt's before-text with the conversation's assistant edit actions on the test file applied in order (whole-content edits replace; search/replace edits apply once; an edit that cannot be applied makes the text \"not recoverable\" and the fixture context incomplete); all 49 were recoverable at planning. No `red_test_*` events exist in the saved runs yet (the collector reads them if present). Where context comes from: (i) task files, test_file and the plan's file owners: the job's plan in effect at the finish (`plan` / `earlier_plans`, matched by the task's test_file and the red prompt's task-file blocks; splits renumber tasks); (ii) language and runner: the plan-call prompt's \"Language:\" line and the red prompt's \"Unit tests:\" line; (iii) files existing at the finish: the job's plan-call \"The files in the project:\" listing, plus task files the red prompt shows with text, plus files the server set up as named in earlier events (dom_test_preload_set, plan_tsconfig_added and the like); complete only when no task_committed event of the job precedes the finish (about 13 finishes follow an earlier commit: \"files committed by earlier tasks\" missing). An incomplete view answers exists() true for listed files and records any other path it is asked about; the fixture is reported context incomplete only when the verdict would depend on such an answer (the out-of-task read step), so a verdict reached earlier (for example always-throws) is still judged. Labels (FR186 (2)): good = red accepted at the time and that task later committed (`task_committed` \"task <n>\" after it; about 15 candidates at planning); fake, hand-labelled from the diagnoses in a committed labels file with the diagnosis path: faso38 job 3fd82fa7 task 1 attempt-4 test (`expect(false).toBe(true)` with `expect` from 'expect', finish ~17:49:33Z), tbjuyo job ab1b6ec1 task 1 package.test.ts (reads files later tasks create), rbu9pd job 30a7f91b task 3 src/main.test.tsx (always throws), c0sinu job 93fdfa37 task 1 attempt-3 test (`expect(false).toBe(true)`, never imports the page); 44zbdm names no fake (its diagnosis calls the test fine; the failure was the missing page), recorded; good by hand: the c0sinu job 93fdfa37 task 1 test of attempts 1-2 (imports ./+page.svelte, `describe('+page.svelte', ...)`), wrongly turned down. Everything else unlabelled. Fix (FR186 (1)-(5)): (a) shared content check: a pure function (e.g. redContentCheck({ testFile, source, taskFiles, fileOwners, exists }) in new server/src/jobs/redContent.ts) taken out of checkRedStage (server/src/jobs/taskRedGreen.ts ~lines 79-107): the addMissingBunTestImports repair, then for JS/TS test files with taskFiles given, testUsesTaskFiles, onlyFixedValueChecks, alwaysThrowingTests, hasNoChecks, outOfTaskPaths + outOfTaskDecision, in today's order with today's reasons; it returns { reason | null, source (repaired), importsAdded, outOfTaskCheckerFault }; checkRedStage reads the file, calls it with exists = existsSync under the worktree, writes the repaired source back when imports were added, and returns the same RedResult as today; lint, unit run, timeout, crash and broken-runner checks and the changed-files checks stay in checkRedStage unchanged. jobsOutOfTaskFault.test.ts mocks redTestShape's module; the extraction keeps outOfTaskPaths imported from ./redTestShape so that mock still applies. (b) fixtures: a pure collector (e.g. collectRedTests(runFolder) in new server/scripts/red-test-collect.ts, CLI `bun run scripts/red-test-collect.ts --evidence <dir> --out <dir>`) writes one JSON per red finish at server/fixtures/red-tests/tests/<runId>__<job8>__t<task>-a<attempt>.json (a second finish in the same attempt adds -<n>), holding id, run_id, job_id, task, attempt, at, saved verdict and reason, test_file, text, task_files, task_rule, language, runner, file_owners, files, auto_label (good when the rule in FR186 (2) holds, else none) and missing: [named parts]; the first set is committed. (c) labels: server/fixtures/red-tests/labels.json { fake: [{ id, diagnosis, why }], good: [{ id, diagnosis, why }] } hand-made from the five diagnoses as above; a fixture's label is labels.json first, then auto_label, else unlabelled. (d) replay test: server/src/jobs/redReplay.test.ts over a pure server/src/jobs/redReplay.ts (replayRedTests(fixtures, labels, check = redContentCheck) gives per fixture accepted / turned down (first reason) / context incomplete; gateWrong(results, knownWrong) gives good tests turned down and fake tests accepted outside the list): no model, network, real worktree or run of the replayed test, a few seconds; prints \"red tests: good accepted G of Gt, fake turned down F of Ft, unlabelled accepted U of Ut, K context incomplete\", one line per wrong verdict (id and first reason), and one line naming the out-of-scope checks (lint, unit exit code, timeout, crash before tests, broken runner name; only-the-test-file, no test change, server-installed files); fails when gateWrong is not empty; a test-only broken check (e.g. one that accepts everything, and one that turns everything down) fails the gate on a fake and on a good fixture, and an unlabelled change does not. (e) known-wrong list: server/fixtures/red-tests/known-wrong.json, the sorted ids wrong at baseline (expected empty or small; each listed in Evidence with its reason); later milestones only remove ids; the baseline score is recorded in Evidence. (f) driver hook: server/scripts/e2e-driver.ts createSteps adds the run's new red tests (unlabelled; idempotent by id; never added to labels.json or known-wrong.json) beside addPlanReplies (~line 321 / 470) with StepsConfig redTestsDir (paths() default server/fixtures/red-tests, flag --red-tests-dir; unset writes nothing); a failure is one log line `red tests not added: <msg>` and never changes the step result; server/scripts/e2e-driver-sessions.ts planFixPrompt step 5 also names server/fixtures/red-tests/, and implementPrompt's \"Tests:\" line names `cd server && bun test src/jobs/redReplay.test.ts` with the plan replay test. (g) unchanged: every red check's behaviour and reasons, prompts, the plan replay and accepted.json, the green stage; existing tests' assertions unchanged (new tests only; made-up model answer edits only under the owner's standing class-level OK, each listed in Evidence). Any other existing expect line changing is a stop for the owner. Planned tasks: T0 archive M63zzzn detail to .harness/archive/ (milestones.md is ~3930 lines with this entry; Cheap); T1 shared content check redContent.ts with unit tests on the faso38 / rbu9pd / c0sinu shapes and an injected exists view, checkRedStage calls it, groups 2 and 3 pass unchanged (Mid); T2 collector and CLI with a fake-run-folder test (red and green finishes told apart, search/replace edits applied, an unappliable edit marked, missing context named), the fixtures and labels.json committed (Mid); T3 redReplay.ts and redReplay.test.ts, the baseline score recorded, known-wrong.json written from it (Mid); T4 driver hook and the two session prompt lines, with new tests in scripts/e2e-driver.test.ts and scripts/e2e-driver-sessions.test.ts (Cheap). Signals: none (production files server/src/jobs/taskRedGreen.ts, server/scripts/e2e-driver.ts and server/scripts/e2e-driver-sessions.ts (one line each), new server/src/jobs/redContent.ts, server/src/jobs/redReplay.ts, server/scripts/red-test-collect.ts; one outcome: a seconds-long, labelled score of every saved red test with a gate). Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group run in the foreground, never backgrounded: group 1 `bun test src/jobs/redContent.test.ts src/jobs/redReplay.test.ts src/jobs/redTestShape.test.ts src/jobs/redCrash.test.ts src/jobs/taskRedGreen.test.ts src/jobs/planReplay.test.ts`; group 2 `bun test src/http/jobsRedTestShape.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsRedGate.test.ts src/http/jobsRedGateLabels.test.ts src/http/jobsRedGatePython.test.ts src/http/jobsOutOfTaskFault.test.ts`; group 3 `bun test src/http/jobsRedInstall.test.ts src/http/jobsDomTestPreload.test.ts src/http/jobsPlanRedGreen.test.ts`; group 4 `bun test scripts/red-test-collect.test.ts scripts/plan-replay-collect.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-driver-core.test.ts`; then `bun run typecheck`; no full suite. The owner's real server (127.0.0.1:7789) is not touched, and the fix-loop driver is not started. No live run in this milestone.",
+      "architecture": "C16, C9",
+      "requirements": [
+        "FR186"
+      ],
+      "traces": "FR186, AC185, FR179, FR181, FR182, FR183, FR185, FR118, FR137, FR141, FR150",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzp-AC1",
+          "text": "The collector, on a fake run folder and on the saved run folders, writes one fixture per red-stage finish (about 49 at planning, count recorded; green finishes not included), each with run id, job id, task, attempt, saved verdict and reason, the test text at the finish, task files, test_file, task rule, language and runner, file owners, and the files that existed or the named missing part (\"files committed by earlier tasks\" after an earlier commit); labels.json names the faso38, tbjuyo, rbu9pd and c0sinu fake tests and the c0sinu good test, each with its diagnosis (AC185 (a), FR186 (1), (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzp-AC2",
+          "text": "checkRedStage and the replay call the one shared content check (bun:test import repair, uses-the-task's-code, fixed values, always throws, no checks, out-of-task reads with the checker-fault rule) with an injected exists view; its unit tests cover the faso38, rbu9pd and c0sinu shapes on disk and on a listed view; the existing red-stage tests (groups 2 and 3) pass with assertions unchanged and the same reasons and events (AC185 (b), FR186 (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzp-AC3",
+          "text": "The replay test runs with no model, network, real worktree or run of the replayed test in seconds, prints \"red tests: good accepted G of Gt, fake turned down F of Ft, unlabelled accepted U of Ut, K context incomplete\", the first reason per wrong verdict and the out-of-scope checks; it fails when a good test outside known-wrong.json is turned down or such a fake test accepted (test-only accept-all and reject-all checks), not on an unlabelled change; the baseline score and known-wrong.json are recorded in Evidence (AC185 (c), (d), FR186 (3), (4)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzp-AC4",
+          "text": "The driver adds a run's new red tests, unlabelled, beside the plan replies after each run (tested with a fake run folder; idempotent; never added to labels.json or known-wrong.json; a failure is one log line), the plan-fix commit step names server/fixtures/red-tests/, and the build / review session prompt's Tests line names the red replay test with the plan replay test (AC185 (e), FR186 (5)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzp-AC5",
+          "text": "Existing tests' assertions unchanged (git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits listed in Evidence); the plan replay keeps every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC185 (f), FR186 (6)).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planned 2026-11-09 from the owner's answer in chat ~22:20Z (FR186); agreement: owner's answer, word for word: \"Yes plan so we can build then add 5 more loops after it I'm going to bed now\", to the question \"Do you want me to plan that now, so it's built after Run 38, the last try? Or wait and see how Run 38 goes first?\"; plus FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 5 criteria; signals none; one outcome. Planned by hand while the owner was asleep; no question asked.",
+        "Interpretation (recorded): \"fake\" read from the five diagnoses as a test that could never pass; 44zbdm gives no fake (its diagnosis calls the test fine). Counts at planning come from a throwaway survey; the collector's exact counts are what the build records.",
+        "Context gap: files committed by earlier tasks are named by no event (as in M63zzzi); a fixture after an earlier commit is context incomplete only when its verdict depends on an exists() answer for an unlisted path. To close the gap later, the red check could save its file view in the job record; not in this milestone's scope.",
+        "Out of scope by FR186 (3): lint, unit exit code, timeout, crash before tests, broken runner name, and the changed-files checks (only the test file, no test change, server-installed files); replaying them needs a real run or git.",
+        "Not by this milestone: the fix loop's next round (owner: \"add 5 more loops after it\") restarts once this is DONE, from the driver, with 5 tries."
+      ],
+      "depends_on": [
+        "M63zzzo"
       ]
     },
     "M64": {

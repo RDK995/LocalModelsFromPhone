@@ -3132,6 +3132,49 @@ FR134–FR138.)
   answers with assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line
   changing is a stop for the owner. The diagnosis's later note (a Svelte loader in the `bun test` preload so a `.svelte` file can
   be imported) is not part of FR185; it stays open as its own plan.
+
+- [FR186] **Every red-stage test the job model has really written is kept as a replay set; a fast test replays each one through the red stage's content checks, reports how many good tests are accepted and fake tests turned down, and fails when a good test is turned down or a fake test accepted** (added
+  2026-11-09, owner's answer in chat ~22:20Z. Agreement: owner's answer 2026-11-09, word for word, recorded in Decisions / Clarifications under this date (answer "Yes plan so we can build then add 5 more loops after it I'm going to bed now"), plus FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Modelled on FR179.)
+  In plain words: FR179 gave plan replies a replay set with a no-worse gate; the red stage has none. FR181 (M63zzzk), FR182
+  (M63zzzl) and FR183 (M63zzzm) each added a red-stage content check tested only against the one bad test that prompted it, and in
+  run 2026-11-09T21-48-31-247Z-c0sinu the FR182 check wrongly turned down a good test ("reads +page.svelte, which this task may
+  not create" for the task's own file; fixed by FR185). Replaying every real red test takes seconds and catches such a fix
+  turning down good tests, or letting fake ones through, before an hour-long live run does.
+  (1) **Replay set.** Committed fixtures under `server/fixtures/` (next to `plan-replies/`), one per red-stage test file the job
+  model really wrote and finished in the saved runs (`.harness/evidence/e2e/2026-*/jobs/*.json`: the worker `model_calls` whose
+  first user message is the red-stage prompt, their edit actions on the task's test file up to each `finish`, and the job's
+  `task_stages` red entries, `red_passed` events and `check_failed` events with a "Red stage:" reason, plus any `red_test_*`
+  events). Each fixture holds: run id, job id, task number, attempt, the saved verdict and reason, the test file text at the
+  finish, the task's files and `test_file`, the task rule, the project's language and unit runner (the red prompt's "Unit tests:"
+  line), the planned file owners, and the files existing at that time where recoverable (the job's plan-call "The files in the
+  project:" listing, the red prompt's task-file blocks, and files the server set up as named in its events); where that is not
+  recoverable (for example after an earlier task's commit, whose files no event names) the fixture names the missing part.
+  Nothing is guessed.
+  (2) **Labels.** "good": a red test the server accepted and with which the task later passed its green stage (the task was
+  committed). "fake": a red test the diagnoses of runs 2026-11-09 faso38, tbjuyo, rbu9pd, 44zbdm and c0sinu name as one that
+  could never pass (a placeholder, constant checks, never touches the task's code, always throws, or reads files the task may not
+  create). The good test run c0sinu wrongly turned down is labelled "good". Everything else is "unlabelled": scored, not gated.
+  The hand-made labels sit in a committed file next to the fixtures, each with the diagnosis it comes from.
+  (3) **Replay test.** A fast test (seconds; no model, no network, no real worktree, and the replayed test itself is never run)
+  feeds each fixture through the red stage's content checks: the same code `checkRedStage` and the red helpers in
+  `server/src/jobs/` use (the bun:test import repair, uses-the-task's-code, fixed-value checks, always-throws, no checks, and the
+  out-of-task read check with its checker-fault rule), taken out into one shared pure function if needed, with an injected file
+  view as FR179 did. Out of scope, and named as such in the test's output: the checks that need the test actually run (lint,
+  unit exit code, timeout, crash before tests, broken runner name), and the changed-files checks (only the test file changed,
+  no test change, the server-installed files). A fixture whose verdict would depend on a file-exists answer its missing context
+  cannot give is counted "context incomplete" instead. It prints
+  "red tests: good accepted G of Gt, fake turned down F of Ft, unlabelled accepted U of Ut, K context incomplete" and, for each
+  wrong verdict, the fixture id and the first reason.
+  (4) **Gate.** The test fails when a good test is turned down or a fake test is accepted, except fixtures named in a committed
+  known-wrong list made at baseline; that list only shrinks (a fix that makes one right removes it). The baseline score and the
+  known-wrong list are recorded in the milestone's Evidence.
+  (5) **Growing set.** After each fix-loop run, the e2e driver adds that run's new red tests (unlabelled) to the fixture set, next
+  to where it adds plan replies (FR179 (4)); the plan-fix session's commit step names the new folder, and the build / review
+  session prompt's "Tests:" line names the red replay test together with the plan replay test.
+  (6) Unchanged: every red-stage check's behaviour and reasons, prompts, the plan replay, and the green stage. Existing tests'
+  assertions are unchanged (new tests only); tests may change only their made-up model answers with assertions unchanged
+  (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is a stop for the
+  owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -4639,6 +4682,18 @@ All proven against the live Mac Studio and Ollama, not mocks.
     followed by a red finish changing only the test file passes the changed-files check and keeps the install, while a worker-changed
     other file is still turned down; (d) existing tests' assertions are unchanged (made-up answers only, listed); the plan replay
     keeps every accepted id; server typecheck and the focused tests pass with counts recorded.
+185. **AC185** - Every real red-stage test is replayed through the red stage's content checks with a labelled score and a gate (FR186):
+    tests show (a) the collector, on a fake run folder and on the saved runs, writes one fixture per finished red-stage test (count
+    recorded) with its test text, task files, test file, task rule, language and runner, file owners and the files that existed,
+    or the named missing part; (b) `checkRedStage` and the replay use the same content-check code with an injected file view, and
+    the existing red-stage tests pass with assertions unchanged; (c) the replay runs in seconds with no model, network, real
+    worktree or run of the replayed test, prints the "red tests: good accepted G of Gt, fake turned down F of Ft, unlabelled
+    accepted U of Ut, K context incomplete" line and the first reason per wrong verdict, and names the out-of-scope checks; (d) it
+    fails when a good test outside the known-wrong list is turned down or such a fake test is accepted (shown with a test-only
+    broken check), the c0sinu good test is labelled good, and the baseline score and known-wrong list are recorded; (e) the driver
+    adds a run's new red tests, unlabelled, beside the plan replies (idempotent; a failure is one log line), and the session
+    prompts name the folder and the red replay test; (f) existing tests' assertions are unchanged (made-up answers only, listed);
+    the plan replay keeps every accepted id; server typecheck and the focused tests pass with counts recorded.
 
 ## Constraints
 
@@ -6376,6 +6431,18 @@ All proven against the live Mac Studio and Ollama, not mocks.
   file. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in writing (not shown to the
   owner): an all-task-files rejection becomes a recorded checker fault rather than a turn-down; a worker's own add_package during red
   and the diagnosis's later Svelte loader note are not taken here (their own plans). Planned as M63zzzo, before M64.
+- **2026-11-09 - Every real red-stage test is kept as a replay set, scored with good / fake labels and gated (FR186, AC185).** Owner's answer in chat, ~22:20Z, before going to bed.
+  Question, word for word: "Do you want me to plan that now, so it's built after Run 38, the last try? Or wait and see how Run 38 goes first?" "That" being, word for word: "I'd extend the replay idea to tests: save every test the model has really written in the first, deliberately failing stage, and replay each one through the server's checks. Good tests must stay accepted; known fake tests must stay turned down. Fixes like tonight's would then be checked against dozens of real examples in seconds, instead of being found an hour later in a live run."
+  Answer, word for word: "Yes plan so we can build then add 5 more loops after it I'm going to bed now"
+  Plus FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). In plain words: save every first-stage test the
+  model really wrote, replay each through the server's checks in seconds, keep good tests accepted and known fake ones turned
+  down. Made by Claude while writing (not shown to the owner): "good" means the server accepted the test and the task was later
+  committed; "fake" is read from the five diagnoses as a test that could never pass (so it covers tbjuyo's test reading another
+  task's files and rbu9pd's always-throwing test, and 44zbdm, whose test the diagnosis calls fine, gives no fake); the c0sinu good
+  test is labelled good by hand; checks that run the test or look at git's changed files are out of scope and named; a fixture is
+  "context incomplete" only when its verdict would depend on a file-exists answer its saved run cannot give; wrong verdicts at
+  baseline go on a known-wrong list that only shrinks; the driver adds new red tests unlabelled. "Add 5 more loops after it" is
+  the fix loop's next round (5 tries) once this is built, not part of this requirement. Planned as M63zzzp, before M64.
 
 ## Open Questions
 
