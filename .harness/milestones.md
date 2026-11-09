@@ -3347,7 +3347,7 @@ Cycle 1: PASS (tier Mid, reviewer sonnet, reason ORDINARY_IMPLEMENTATION; diff f
 
 ## M63zzzm — A red-stage test that has no checks at all, or whose test body always throws, is turned down before it is locked
 
-Status: TODO
+Status: REVIEW
 
 ### Outcome
 
@@ -3369,9 +3369,20 @@ C16
 
 ### Baseline
 
+8ea69ef9e6bd79837df94ec8d13694af6983c397 on m63zzzm-red-test-no-checks
+
 ### Evidence
 
+- Size check: 3 criteria; signals none; AC2 exercises the job API. Not split.
+- T0 archive M63zzzk: Cheap (haiku) attempt 1 PASS; milestones.md 3850 -> 3804, `.harness/archive/M63zzzk.md` 58 lines, cmp identical with HEAD lines 3273-3330; commit 82e87450; `.harness/evidence/M63zzzm-T0-verifier.log`.
+- Fixture: run rbu9pd's src/main.test.tsx reconstructed from the job record (model_calls[38] protected-test text), sha256 673afa10...811c equal to the job's protected_tests hash; `.harness/tasks/M63zzzm-rbu9pd-main.test.tsx.txt`.
+- T1 pure helpers hasNoChecks, alwaysThrowingTests, noChecksReason, alwaysThrowsReason (server/src/jobs/redTestShape.ts; tests appended to redTestShape.test.ts incl. the rbu9pd fixture with a sha256 guard): Cheap (haiku) attempt 1 PASS; verifier 78/0, typecheck 0; commit 54137789; `.harness/evidence/M63zzzm-T1-verifier.log`. AC1.
+- T2 wiring (taskRedGreen.ts checkRedStage: always-throws then no-checks, after onlyFixedValueChecks and before FR182's outOfTaskPaths, no lint or unit run; 4 tests appended to taskRedGreen.test.ts incl. the throw-replaced-by-expect valid red really run; 1 job-API test appended to jobsRedTestShape.test.ts asserting the check_failed detail and that the test is not in protected_tests): Mid (sonnet) attempt 3 PASS; verifier 136/0, 20/0, 26/0, 36/0, typecheck 0; commit cbeae3d9; `.harness/evidence/M63zzzm-T2-verifier.log`. AC2.
+- Made-up answer edits: none. No existing expect line changed or removed (verifiers: 0 removed lines in every existing test file). Production files changed: redTestShape.ts, taskRedGreen.ts only; prompts, green stage, loop guard, jobs.ts, onlyFixedValueChecks and FR182's check untouched. AC3.
+
 ### Validation
+
+- `cd server && bun test src/jobs/redTestShape.test.ts src/jobs/taskRedGreen.test.ts src/jobs/taskPlanDerive.test.ts` 136/0; `bun test src/http/jobsRedTestShape.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedGreen.test.ts` 20/0; `bun test src/http/jobsRedGreenOldJob.test.ts src/http/jobsRedGate.test.ts` 26/0; `bun test src/http/jobsRedGateLabels.test.ts src/http/jobsRedGatePython.test.ts src/http/jobsPlanRedGreen.test.ts src/jobs/planReplay.test.ts` 36/0; `bun run typecheck` 0. Artifact `.harness/evidence/M63zzzm-T2-verifier.log`. Reviewer reruns.
 
 ### Review
 
@@ -3385,6 +3396,7 @@ C16
 - onlyFixedValueChecks is left unchanged (its 'false when there is no expect call' test stays); the new checks are separate helpers. A throw inside if/else/catch counts as a hand-written check.
 - Not taken: the diagnosis's optional loop-guard change (send a job back to red when green keeps failing on an always-throwing locked test); still open from M63zzzk as its own plan.
 - Seen in the run, not the cause: plan derivation added package names (@types/react, @types/react-dom) and a check argument with a leading slash (/src/main.tsx) to task file lists (plan_files_added); left for its own plan.
+- Implementation 2026-11-09: always-throws is checked before no-checks so the rbu9pd fixture (caught by both) gets the always-throws reason, as FR183 (4) says it is turned down by (2). The code-only view blanks template literals whole (including ${...}) and does not treat regex literals specially; a check only inside a template interpolation is not counted (T1 verifier). Baseline tree had others' uncommitted e2e evidence and untracked files; not committed, not owned by this milestone.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

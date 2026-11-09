@@ -57500,40 +57500,121 @@
         "FR183"
       ],
       "traces": "FR183, AC182, FR182, FR181, FR180, FR137, FR150, FR174, FR178",
-      "status": "TODO",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "8ea69ef9e6bd79837df94ec8d13694af6983c397 on m63zzzm-red-test-no-checks",
       "as_built": null,
       "criteria": [
         {
           "id": "M63zzzm-AC1",
           "text": "Pure helpers: hasNoChecks is true for run rbu9pd's src/main.test.tsx and for a test whose only mention of expect is in a comment or string, and false for a test with an expect( call, an assert call, a matcher call, or a throw inside an if; alwaysThrowingTests names the rbu9pd test and names nothing for a throw inside an if, a catch, a loop or a nested arrow function, nor for a throw only in a comment or string; inputs are not mutated (AC182 (a), (b), FR183 (1), (2), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 redTestShape.ts hasNoChecks/alwaysThrowingTests + reasons, redTestShape.test.ts incl. rbu9pd fixture (54137789), verifier 78/0"
+          ]
         },
         {
           "id": "M63zzzm-AC2",
           "text": "checkRedStage given task file src/main.tsx turns the rbu9pd fixture down with the new reason and runs no unit command for it, and accepts the expect(await import(\"./main\")).toBeDefined() version as a valid red; without taskFiles it behaves as today. Through the job API, a red/green job whose worker writes such a test records check_failed with the new reason and the test is not locked (AC182 (c), (d), FR183 (3), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 taskRedGreen.ts FR183 block + 4 taskRedGreen.test.ts tests + jobsRedTestShape.test.ts job-API test (cbeae3d9), verifier 136/0, 20/0"
+          ]
         },
         {
           "id": "M63zzzm-AC3",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the green stage, the loop guard, onlyFixedValueChecks and FR182's check unchanged; the plan replay keeps every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC182 (e), FR183 (5)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Verifiers: 0 removed/changed lines in existing test files; made-up answer edits none; only redTestShape.ts and taskRedGreen.ts changed in production code; planReplay in group 4 36/0; typecheck 0"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "goal": "archive M63zzzk detail (milestones.md 3850 -> 3804; archive 58 lines)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of settled milestone text, verified by line reconciliation"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "cmp of HEAD lines 3273-3330 vs archive exit 0; one diff hunk inside the section; 3850-47+1=3804",
+              "evidence": ".harness/evidence/M63zzzm-T0-verifier.log"
+            }
+          ],
+          "commit": "82e87450",
+          "packet": ".harness/tasks/M63zzzm-T0.md"
+        },
+        {
+          "id": "T1",
+          "goal": "pure helpers hasNoChecks, alwaysThrowingTests, noChecksReason, alwaysThrowsReason in redTestShape.ts; unit tests incl. rbu9pd fixture (sha256 673afa10...811c)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "pure source-scanning helpers with stated inputs/outputs; nothing calls them yet"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "redTestShape.test.ts 78/0, typecheck 0; test diff 0 removed lines; fixture byte-identical; spot inputs as specified; template literals blanked whole (allowed by packet)",
+              "evidence": ".harness/evidence/M63zzzm-T1-verifier.log"
+            }
+          ],
+          "commit": "54137789",
+          "packet": ".harness/tasks/M63zzzm-T1.md"
+        },
+        {
+          "id": "T2",
+          "goal": "checkRedStage FR183 block (always-throws then no-checks) after onlyFixedValueChecks, before FR182; 4 direct tests in taskRedGreen.test.ts; 1 job-API test in jobsRedTestShape.test.ts",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "wiring into checkRedStage with direct and job-API tests"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "groups 136/0, 20/0, 26/0, 36/0 (incl. planReplay), typecheck 0; only allowed files; 0 removed lines in test files; fixtures cmp identical; no made-up answer edits",
+              "evidence": ".harness/evidence/M63zzzm-T2-verifier.log"
+            }
+          ],
+          "commit": "cbeae3d9",
+          "packet": ".harness/tasks/M63zzzm-T2.md"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/jobs/redTestShape.test.ts src/jobs/taskRedGreen.test.ts src/jobs/taskPlanDerive.test.ts && bun test src/http/jobsRedTestShape.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedGreen.test.ts && bun test src/http/jobsRedGreenOldJob.test.ts src/http/jobsRedGate.test.ts && bun test src/http/jobsRedGateLabels.test.ts src/http/jobsRedGatePython.test.ts src/http/jobsPlanRedGreen.test.ts src/jobs/planReplay.test.ts && bun run typecheck",
+          "result": "PASS",
+          "detail": "136/0; 20/0; 26/0; 36/0; typecheck 0 (verifier run at 54137789 + T2 tree, committed as cbeae3d9)",
+          "artifact": ".harness/evidence/M63zzzm-T2-verifier.log"
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-09 from fix loop round 3 (FR137 steps 3 and 4, job-model trial), run 2026-11-09T19-44-39-431Z-rbu9pd, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 3 criteria; signals none; one outcome.",
         "onlyFixedValueChecks is left unchanged (its 'false when there is no expect call' test stays); the new checks are separate helpers. A throw inside if/else/catch counts as a hand-written check.",
         "Not taken: the diagnosis's optional loop-guard change (send a job back to red when green keeps failing on an always-throwing locked test); still open from M63zzzk as its own plan.",
-        "Seen in the run, not the cause: plan derivation added package names (@types/react, @types/react-dom) and a check argument with a leading slash (/src/main.tsx) to task file lists (plan_files_added); left for its own plan."
+        "Seen in the run, not the cause: plan derivation added package names (@types/react, @types/react-dom) and a check argument with a leading slash (/src/main.tsx) to task file lists (plan_files_added); left for its own plan.",
+        "Implementation 2026-11-09: always-throws is checked before no-checks so the rbu9pd fixture (caught by both) gets the always-throws reason, as FR183 (4) says it is turned down by (2). The code-only view blanks template literals whole (including ${...}) and does not treat regex literals specially; a check only inside a template interpolation is not counted (T1 verifier). Baseline tree had others' uncommitted e2e evidence and untracked files; not committed, not owned by this milestone."
       ],
       "depends_on": [
         "M63zzzl"
