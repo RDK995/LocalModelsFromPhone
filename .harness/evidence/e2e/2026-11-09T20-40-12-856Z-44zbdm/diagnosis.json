@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The second job wrote a working screen and a sensible test, but the test could not run because the test runner had no simulated web page to draw the screen on. The model saw this, asked for extra packages, and then stopped to ask a question that the unattended run cannot answer. The real cause is that the server sets up a simulated page only for its own checks, not for the job's tests. The fix is for the server to set that page up automatically whenever a job's tests draw a screen."
+}
