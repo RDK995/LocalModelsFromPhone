@@ -3209,52 +3209,7 @@ FR177 (AC176). Fix loop round 1's fix (FR137 steps 3 and 4), during the job-mode
 
 Owns: FR177. Traces to: FR177, AC176, FR104, FR137, FR141, FR150, FR157, FR170, FR173.
 
-### Architecture
-
-C16
-
-### As-Built
-
-`.harness/as-built/M63zzzg.md` — RECORDED (2 claim mismatches: C16 defined in D-M36-1 not the Components list; untracked server/scripts/e2e-runner-package.test.ts observed, not claimed)
-
-### Acceptance Criteria
-
-- [x] **M63zzzg-AC1**: The all-steps path helper returns the quoted project file paths from Given, When and Then steps (including library-phrase arguments) and skips words with spaces, `://`, or no `/` and no extension; givenFilePaths' existing results are unchanged (AC176 (d), FR177 (1)).
-- [x] **M63zzzg-AC2**: The pure placement helper on run el70k7's plan (task 1 index.html, src/main.tsx, tsconfig.json with both scenarios naming src/App.tsx; task 2 src/App.tsx, tsconfig.json, no scenarios) moves both scenarios to task 2 and reports both moves naming src/App.tsx; a path no task lists and the worktree lacks is added to its task's files and reported; a plan whose paths are all reachable (own task, earlier task, or in the worktree) comes back unchanged with nothing reported; the input is not mutated (AC176 (a)-(c), FR177 (2)-(4)).
-- [x] **M63zzzg-AC3**: Through the job API, an accepted plan like el70k7's records a plan_normalised event naming the move and src/App.tsx with task 1 no longer carrying the scenarios, a plan with an unlisted path records plan_files_added with the path in the task's files, and an all-reachable plan records neither; the split accept path applies the same step (AC176 (e), FR177 (5)).
-- [x] **M63zzzg-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line, with any made-up model answer edits listed in Evidence; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC176 (f), FR177 (6)).
-
-### Baseline
-
-6287c9012c918525b21a837a62b48d7ef83a2f5b on m63zzzg-scenario-files-reachable (tree had only others' uncommitted .harness/evidence/e2e/..., reports/, research_notes/, server/scripts/e2e-runner-package.test.ts, .harness/as-built/M63zzt.md; not owned by this milestone, left uncommitted and untouched)
-
-### Evidence
-
-- T0 — archive M63zzzc-M63zzze detail (milestones.md 3862 -> 3702; 160 = 193 archived - 33 stub lines): Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS. Verifier: check-state.py exit 0, archives byte-identical to HEAD sections. Commit bd5e5c88. `.harness/evidence/M63zzzg-T0-verifier.log`
-- T1 — scenarioFilePaths (shared private collector with givenFilePaths, behaviour unchanged) + new server/src/jobs/taskPlanScenarioFiles.ts (placeScenariosWhereTheirFilesAre, scenarioMovedDetail, filesAddedDetail) + tests: Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS. Verifier: group 1 + typecheck exit 0, 100 pass 0 fail (253 expect), tsc clean; files within allowed list; tests weakened NO. Commit 201de8dd. `.harness/evidence/M63zzzg-T1-verifier.log`
-- T2 — private placeScenariosByFiles in jobs.ts, wired on the plan accept path and the split accept path after gateSharedScenariosLate and before fixPlaceholderAndTsconfig; new server/src/http/jobsPlanScenarioFiles.test.ts (M63zzzg-AC3 (a) move, (b) plan_files_added, (c) all-reachable neither, (d) split path): Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS. Verifier: group 2 exit 0 21 pass 0 fail; group 3 exit 0 11 pass 0 fail; typecheck exit 0; no existing test file changed. Commit e063d944. `.harness/evidence/M63zzzg-T2-verifier.log`
-- AC1: settledCommandScenarios.test.ts, 5 new M63zzzg-AC1 tests. AC2: taskPlanScenarioFiles.test.ts (el70k7 3-file plan as written, unlisted path, three all-reachable variants, ./ match, non-mutation, unknown name). AC3: jobsPlanScenarioFiles.test.ts (a)-(d).
-- AC4 (implementation-side): `git diff 6287c901 HEAD --stat -- server` = new taskPlanScenarioFiles.ts/.test.ts, jobsPlanScenarioFiles.test.ts; edits jobs.ts (+10/-1), settledCommandScenarios.ts, settledCommandScenarios.test.ts (only removed line: the import line, extended with scenarioFilePaths; new tests appended). No expect line changed or removed; no made-up model answer edits.
-
-### Validation
-
-Reviewer runs once, from server/, each group in the foreground, never backgrounded, no full suite (owner 2026-10-18): group 1 `bun test src/jobs/taskPlanScenarioFiles.test.ts src/jobs/settledCommandScenarios.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanSharedScenario.test.ts src/jobs/taskPlanPlaceholder.test.ts`; group 2 `bun test src/http/jobsPlanScenarioFiles.test.ts src/http/jobsPlanSharedScenario.test.ts src/http/jobsPlanPlaceholderTsconfig.test.ts src/http/jobsSplitReset.test.ts src/http/jobsSplitNewTest.test.ts`; group 3 `bun test src/http/jobsSplitFreshLadder.test.ts src/http/jobsSplitReplay04.test.ts src/http/jobsChangedFiles.test.ts src/http/jobsProgressFields.test.ts`; then `bun run typecheck`. Diff: 6287c901..HEAD.
-
-### Review
-
-- Cycle 1 (whole milestone, diff 6287c901..HEAD): PASS, reviewer tier Mid (sonnet; highest routed task tier Mid). AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Groups 1/2/3: 100/21/11 pass, 0 fail; typecheck exit 0. `.harness/evidence/M63zzzg-review.log`
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-09 from fix loop round 1 (FR137 steps 3 and 4, job-model trial), run 2026-11-09T10-53-16-590Z-el70k7, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
-- Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.
-- Not in scope (diagnosis): the scenario reviewer objected four times to the file-existence scenario and the proposal was approved anyway; separate quality point, did not cause the stall.
-- Interpretation (FR177 (4), mixed case): when a scenario both moves and names a path no task lists, the path is added to the task carrying the scenario after the move (the later task), not the original task N; both satisfy reachability. Untested edge cases: two later tasks listing the path, two unreachable paths, the mixed case.
-- jobsPlanScenarioFiles.test.ts's el70k7 plan uses 2-file tasks (no tsconfig.json) because validatePlan caps tasks at MAX_TASK_FILES=2 (server/src/jobs/taskPlan.ts:22); the pure-helper test uses the 3-file plan as written.
+Detail: `.harness/archive/M63zzzg.md`
 
 ## M63zzzh — A source task whose plan leaves out its test file, names a file that is not a test, or gives a test command that names no test file gets the test file and command filled in by the server, so the plan is accepted instead of being sent back
 
@@ -3313,7 +3268,7 @@ Reviewer runs once, from server/, each group in the foreground, never background
 
 ## M63zzzi — Every plan the job model has really written is kept as a replay set, and a seconds-long test replays them all through the server's plan checks, prints a score and fails when a reply that passed before is now turned down
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3336,6 +3291,8 @@ C16, C9
 - [ ] **M63zzzi-AC5**: Existing tests' assertions unchanged (git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits listed in Evidence); server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC178 (e)).
 
 ### Baseline
+
+17356efc0ec5e8e9ef9146b5c3aed6d8ed536b21 on m63zzzi-plan-replay
 
 ### Evidence
 

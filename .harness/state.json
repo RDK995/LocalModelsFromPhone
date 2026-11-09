@@ -56721,10 +56721,10 @@
         "FR179"
       ],
       "traces": "FR179, AC178, FR118, FR137, FR141, FR150, FR153, FR170, FR173, FR177, FR178",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "17356efc0ec5e8e9ef9146b5c3aed6d8ed536b21 on m63zzzi-plan-replay",
       "as_built": null,
       "criteria": [
         {

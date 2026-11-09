@@ -1,0 +1,19 @@
+commit: 17356efc0ec5e8e9ef9146b5c3aed6d8ed536b21
+command: cd /Users/ryankenny/Projects/CodingHarnessv2 && python3 /Users/ryankenny/Tools/AgenticCodingHarness/scripts/check-state.py .harness/state.json --milestones .harness/milestones.md --requirements .harness/requirements.md && wc -l .harness/milestones.md .harness/archive/M63zzzg.md
+---
+OK: 274 milestone(s), state schema v1
+    3792 .harness/milestones.md
+      56 .harness/archive/M63zzzg.md
+    3848 total
+exit status: 0
+--- verifier extra checks (commit 17356efc0ec5e8e9ef9146b5c3aed6d8ed536b21) ---
+cmp archive vs git show HEAD:.harness/milestones.md lines 3202-3257:
+IDENTICAL
+HEAD total lines:     3835
+git diff --stat HEAD -- .harness/milestones.md:
+ .harness/milestones.md | 51 ++++----------------------------------------------
+ 1 file changed, 4 insertions(+), 47 deletions(-)
+git diff -U0 hunk headers:
+@@ -3212,46 +3212 @@ Owns: FR177. Traces to: FR177, AC176, FR104, FR137, FR141, FR150, FR157, FR170,
+@@ -3316 +3271 @@ Reviewer runs once, from server/, each group in the foreground, never background
+@@ -3339,0 +3295,2 @@ C16, C9
