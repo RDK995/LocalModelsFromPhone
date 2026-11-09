@@ -56201,7 +56201,7 @@
         "FR176"
       ],
       "traces": "FR176, AC175, FR69, FR70, FR104, FR137, FR141, FR150, FR166",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "9c646f32816633c507ac628cc14f6d185ea83541 on m63zzzf-lockfile-sync",
@@ -56211,34 +56211,129 @@
           "id": "M63zzzf-AC1",
           "text": "The pure helper says dependency sections changed for an added or changed entry in dependencies, devDependencies, optionalDependencies or peerDependencies (and the Python [project].dependencies, [project].optional-dependencies, [dependency-groups]) and not for a scripts-only or name-only change; it returns `bun install --frozen-lockfile` / `uv lock --check` as the frozen check and `bun install` / `uv lock`, `uv sync` as the sync (AC175 (a), (c), (e), FR176 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/lockfileSync.test.ts, 19 tests named M63zzzf-AC1 (four TS sections, version change, scripts-only/name-only/key-order false, null cases, unparsable; Python [project].dependencies, [project.optional-dependencies], [dependency-groups] true, name-only/[tool.x]/comment-only false; exact argv and file names) - T1 commit 04f43222, .harness/evidence/M63zzzf-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzzf-AC2",
           "text": "Through the job API with a fake install runner: a task whose worker adds a dependency to package.json without bun.lock, frozen check failing and sync writing bun.lock, is committed with bun.lock and package.json (runner saw the frozen check then `bun install` in the job worktree, lockfile_sync recorded); with the sync failing the task commits nothing and a check_failed event carries the install output; a scripts-only package.json change and an owner-allowed install run no lockfile command; the Python path commits uv.lock (AC175 (a)-(c), (e), FR176 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsLockfileSync.test.ts tests M63zzzf-AC2 (a) TS commit has bun.lock+package.json, runner calls frozen then `bun install` with cwd the job worktree, two lockfile_sync checks; (b) sync fails: no task_committed, no task commit, check_failed detail one line containing the install output line, next worker request carries the output; (c) scripts-only and owner-allowed install run no lockfile command; (d) Python `uv lock --check`, `uv lock`, `uv sync` and commit has uv.lock - T2 73aa74e4, T3 177d8c90; .harness/evidence/M63zzzf-T2-verifier.log, M63zzzf-T3-verifier.log"
+          ]
         },
         {
           "id": "M63zzzf-AC3",
           "text": "Through the job API, a job whose branch reaches the end with dependency sections changed from base_commit, bun.lock unchanged and a failing frozen check ends stuck with that output, not ready_for_sign_off (AC175 (d), FR176 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsLockfileSync.test.ts tests M63zzzf-AC3 (1) frozen check passes at task time, fails at end: job stuck, no ready_for_sign_off, output line in events, lockfile_sync check task null exit 1; (2) end check passes: ready_for_sign_off; (3) scripts-only: no lockfile command, ready_for_sign_off - T3 177d8c90, .harness/evidence/M63zzzf-T3-verifier.log"
+          ]
         },
         {
           "id": "M63zzzf-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line, with any made-up model answer edits listed in Evidence; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC175 (f), FR176 (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "implementation-side: `git diff 9c646f32 HEAD --stat -- server/` shows only new files lockfileSync.ts, lockfileSync.test.ts, jobsLockfileSync.test.ts and edits to jobs.ts, jobStore.ts; no existing test file changed; no made-up model answer edits. Typecheck and the three focused groups are for the reviewer's single run."
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "goal": "pure helper server/src/jobs/lockfileSync.ts (dependencySectionsChanged, frozenCheckArgv, syncArgvs, manifestFile, lockFiles, lockfileToCommit) + unit tests",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "small isolated pure module with stated input/output"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "`cd server && bun test src/jobs/lockfileSync.test.ts && bun run typecheck` exit 0, 19 pass 0 fail 27 expect, tsc clean; files within allowed list; tests weakened NO",
+              "evidence": ".harness/evidence/M63zzzf-T1-verifier.log"
+            }
+          ],
+          "commit": "04f43222",
+          "packet": ".harness/tasks/M63zzzf-T1.md"
+        },
+        {
+          "id": "T2",
+          "goal": "commit-time lockfile sync in guardAndCommit (frozen check, then sync, lockfile added to the commit; failed sync rejects the task) + job-API tests server/src/http/jobsLockfileSync.test.ts",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "wiring into the job commit path with multi-turn fake-model and fake install runner job-API tests"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "`cd server && bun test src/http/jobsLockfileSync.test.ts src/jobs/lockfileSync.test.ts src/http/jobsPackages.test.ts src/http/jobsInteractionDeps.test.ts && bun run typecheck` exit 0, 36 pass 0 fail 158 expect, tsc clean; files within allowed list; tests weakened NO; caveat: Python test (d) sets pydemo task commands to `uv run --frozen` in its config",
+              "evidence": ".harness/evidence/M63zzzf-T2-verifier.log"
+            }
+          ],
+          "commit": "73aa74e4",
+          "packet": ".harness/tasks/M63zzzf-T2.md"
+        },
+        {
+          "id": "T3",
+          "goal": "sign-off backstop in runJob (frozen check on base_commit..HEAD dependency change without lockfile; failure -> stuck); JobCheck type widened; check_failed detail carries the install output line",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "small end-of-job addition plus job-API tests on T2's harness"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "`cd server && bun test src/http/jobsLockfileSync.test.ts src/http/jobsPackages.test.ts src/http/jobsProgressFields.test.ts && bun run typecheck` exit 0, 18 pass 0 fail 147 expect, tsc clean; files within allowed list; tests weakened NO (one assertion added to the new test (b))",
+              "evidence": ".harness/evidence/M63zzzf-T3-verifier.log"
+            }
+          ],
+          "commit": "177d8c90",
+          "packet": ".harness/tasks/M63zzzf-T3.md"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/jobs/lockfileSync.test.ts src/http/jobsLockfileSync.test.ts",
+          "result": "pending reviewer"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsPackages.test.ts src/http/jobsInteractionDeps.test.ts src/http/jobsAllowList.test.ts src/jobs/packageInstall.test.ts",
+          "result": "pending reviewer"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsFailFirst.test.ts src/http/jobsChangedFiles.test.ts src/http/jobsChangedFilesApproved.test.ts src/http/jobsCheckMenuGate.test.ts src/http/jobsProgressFields.test.ts",
+          "result": "pending reviewer"
+        },
+        {
+          "command": "cd server && bun run typecheck",
+          "result": "pending reviewer"
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-09 from fix loop round 5 (FR137 steps 3 and 4, job-model trial), run 2026-11-09T09-27-37-643Z-5qru72, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome.",
-        "Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone."
+        "Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.",
+        "Python path in real jobs: T2's worker found that plain `uv run ...` task checks (the default Python commands, createProject.ts) re-lock uv.lock themselves, so the file guard rejects a task that hand-edits pyproject.toml before the FR176 step runs; test (d) sets pydemo's task commands to `uv run --frozen ...`. Not verified by the verifier; out of FR176 scope (task checks unchanged by FR176 (3)). Candidate for a later fix-loop round.",
+        "The inline `optional-dependencies = ...` form inside [project] is handled by lockfileSync.ts but has no unit test (verifier T1).",
+        ".harness/milestones.md is ~3800 lines, far past the ~400-line archiving threshold; archiving of settled milestones was not done in this phase (large mechanical move better done as its own step)."
       ]
     },
     "M64": {
