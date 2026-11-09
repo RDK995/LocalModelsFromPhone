@@ -3347,7 +3347,7 @@ Cycle 1: PASS (tier Mid, reviewer sonnet, reason ORDINARY_IMPLEMENTATION; diff f
 
 ## M63zzzm — A red-stage test that has no checks at all, or whose test body always throws, is turned down before it is locked
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3361,11 +3361,13 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzm.md` — RECORDED — 12/18 files attributed; components C16, C9; 1 edge; 3 claim mismatches: C9 untracked test not claimed (others' uncommitted work); 13 uncommitted files outside the milestone's commits; C16 has no ## Components entry (defined only in D-M36-1)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzm-AC1**: Pure helpers: hasNoChecks is true for run rbu9pd's src/main.test.tsx and for a test whose only mention of expect is in a comment or string, and false for a test with an expect( call, an assert call, a matcher call, or a throw inside an if; alwaysThrowingTests names the rbu9pd test and names nothing for a throw inside an if, a catch, a loop or a nested arrow function, nor for a throw only in a comment or string; inputs are not mutated (AC182 (a), (b), FR183 (1), (2), (4)).
-- [ ] **M63zzzm-AC2**: checkRedStage given task file src/main.tsx turns the rbu9pd fixture down with the new reason and runs no unit command for it, and accepts the expect(await import("./main")).toBeDefined() version as a valid red; without taskFiles it behaves as today. Through the job API, a red/green job whose worker writes such a test records check_failed with the new reason and the test is not locked (AC182 (c), (d), FR183 (3), (4)).
-- [ ] **M63zzzm-AC3**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the green stage, the loop guard, onlyFixedValueChecks and FR182's check unchanged; the plan replay keeps every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC182 (e), FR183 (5)).
+- [x] **M63zzzm-AC1**: Pure helpers: hasNoChecks is true for run rbu9pd's src/main.test.tsx and for a test whose only mention of expect is in a comment or string, and false for a test with an expect( call, an assert call, a matcher call, or a throw inside an if; alwaysThrowingTests names the rbu9pd test and names nothing for a throw inside an if, a catch, a loop or a nested arrow function, nor for a throw only in a comment or string; inputs are not mutated (AC182 (a), (b), FR183 (1), (2), (4)).
+- [x] **M63zzzm-AC2**: checkRedStage given task file src/main.tsx turns the rbu9pd fixture down with the new reason and runs no unit command for it, and accepts the expect(await import("./main")).toBeDefined() version as a valid red; without taskFiles it behaves as today. Through the job API, a red/green job whose worker writes such a test records check_failed with the new reason and the test is not locked (AC182 (c), (d), FR183 (3), (4)).
+- [x] **M63zzzm-AC3**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the green stage, the loop guard, onlyFixedValueChecks and FR182's check unchanged; the plan replay keeps every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC182 (e), FR183 (5)).
 
 ### Baseline
 
@@ -3386,6 +3388,8 @@ C16
 
 ### Review
 
+Cycle 1: PASS (tier Mid, reviewer sonnet, reason ORDINARY_IMPLEMENTATION; diff 8ea69ef9..4453d0ee; AC1-AC3 PASS; findings 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL; log `.harness/evidence/M63zzzm-review.log`).
+
 ### Review Cycles
 
 0
@@ -3397,6 +3401,8 @@ C16
 - Not taken: the diagnosis's optional loop-guard change (send a job back to red when green keeps failing on an always-throwing locked test); still open from M63zzzk as its own plan.
 - Seen in the run, not the cause: plan derivation added package names (@types/react, @types/react-dom) and a check argument with a leading slash (/src/main.tsx) to task file lists (plan_files_added); left for its own plan.
 - Implementation 2026-11-09: always-throws is checked before no-checks so the rbu9pd fixture (caught by both) gets the always-throws reason, as FR183 (4) says it is turned down by (2). The code-only view blanks template literals whole (including ${...}) and does not treat regex literals specially; a check only inside a template interpolation is not counted (T1 verifier). Baseline tree had others' uncommitted e2e evidence and untracked files; not committed, not owned by this milestone.
+- Review cycle 1 OPTIONAL (not taken): codeOnly in redTestShape.ts reads a regex literal containing a quote (e.g. /["']/) as the start of a string and blanks later code, so an always-throwing test after it could be missed (fails open); same limitation as the regex-literal note above. Reviewer's group 3 run was moved to the background by the shell's 120s limit and its output read after; not polled.
+
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
