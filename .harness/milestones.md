@@ -3460,7 +3460,7 @@ b457c1fb8bbc5562c5288b2f303865cc8a39cfbe on m63zzza-tsx-test-file-names
 
 ## M63zzzb — A check can open a plain web page and type, click and check it, an empty field and an element by selector can be checked, and a menu step under the wrong heading is moved, so a plain TypeScript page's behaviour can be checked
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3489,7 +3489,19 @@ a5b96b66a92521688b344fa7c9dd12d044ee3d29 on m63zzzb-plain-page-checks (tree had 
 
 - Handoff 2026-11-09 (turn budget). Tasks: T1 Mid attempt 3 FAIL (coverage only: verifier exit 0, 80/0, typecheck 0, but no test for the jobs.ts ~3950 saved-check move path or featurePlan moved_steps; code left uncommitted for attempt 4, Top, packet .harness/tasks/M63zzzb-T1.md with Previous Attempt block). T2 Mid attempt 3 PASS (verifier .harness/evidence/M63zzzb-T2-verifier.log: 22 pass 0 fail, 105 expect, 4 files, typecheck exit 0), committed. Remaining: T1 attempt 4, then T3 (FR172 (5) review set-aside in jobs.ts ~4148, new test server/src/http/scenarioReviewMenuInteraction.test.ts), then milestone validation record and REVIEW.
 
+- T1 (Mid entry) attempt 3 sonnet FAIL (coverage: no test for jobs.ts saved-feature-check move path or featurePlan moved_steps) -> attempt 4 Top opus (Escalated: tier) PASS: added jobsMenuStepMovedFeatureChecks.test.ts, featurePlanMovedSteps.test.ts; verifier 89 pass 0 fail, 10 files, typecheck 0 (.harness/evidence/M63zzzb-T1-verifier-a4.log); verifier's only flag (element-text meaning prose untested) judged non-behavioural, prose matches packet at checkMenu.ts:284. Commit 5e6111fb.
+- T2 (Mid) attempt 3 sonnet PASS, 22/0, commit 451aed31 (.harness/evidence/M63zzzb-T2-verifier.log).
+- T3 (Mid) attempt 3 sonnet PASS: rule (7)/untestable set-aside in job scenario review before FR139 removal, one event scenario_review_browser_objection_set_aside; verifier 49 pass 0 fail, 7 files, typecheck 0 (.harness/evidence/M63zzzb-T3-verifier.log). Commit 6aecaff4.
+- AC1: checkMenuPlainPageMenu.test.ts, interactionDepsPlainPage.test.ts. AC2: checkMenuPlainPage.test.ts. AC3: checkMenuMoveGroup.test.ts, jobsMenuStepMoved.test.ts, jobsMenuStepMovedFeatureChecks.test.ts, featurePlanMovedSteps.test.ts, scenarioReviewMenuInteraction.test.ts. AC4: see Validation.
+
 ### Validation
+
+At 6aecaff4 (.harness/evidence/M63zzzb-AC4-validation.log):
+- `git diff a5b96b66 HEAD --diff-filter=MD --name-only -- '*.test.ts'` empty; removed lines in any test file: 0.
+- `cd server && bun test src/jobs/checkMenuMoveGroup.test.ts src/jobs/checkMenuPlainPageMenu.test.ts src/jobs/featurePlanMovedSteps.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/checkMenuPythonProposal.test.ts src/jobs/checkMenuBlanks.test.ts src/jobs/checkMenuSelectorBlank.test.ts` exit 0, 84 pass 0 fail, 1754 expect.
+- `cd server && bun test src/jobs/checkMenuPlainPage.test.ts src/jobs/interactionDepsPlainPage.test.ts src/jobs/checkMenuInteraction.test.ts src/http/jobsMenuStepMoved.test.ts src/http/jobsMenuStepMovedFeatureChecks.test.ts src/http/scenarioReviewMenuInteraction.test.ts src/http/jobsInteractionDeps.test.ts` exit 0, 33 pass 0 fail, 159 expect.
+- `cd server && bun test src/http/scenarioReviewProvableRule.test.ts src/http/jobsUntestableSendBack.test.ts` exit 0, 11 pass 0 fail, 76 expect.
+- `cd server && bun run typecheck` exit 0.
 
 ### Review
 
@@ -3501,6 +3513,9 @@ a5b96b66a92521688b344fa7c9dd12d044ee3d29 on m63zzzb-plain-page-checks (tree had 
 
 - Planned 2026-11-09 from fix loop round 5 (FR137 step 4, job-model trial), run 2026-11-09T00-10-08-343Z-z3fndd, diagnosis fix_kind "code"; agreement FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals 5 production files, about 3 tasks; one outcome.
 - Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.
+- T3 matcher citesOnlyRuleSeven (server/src/jobs/interactionDeps.ts) accepts '(7)', 'rule 7', 'rule (7)' but only '(7)' is tested; T1/T3 red-first not observed; element-text menu entry meaning prose (checkMenu.ts:284) not asserted by a test.
+- .harness/milestones.md is ~3930 lines, past the ~400-line archiving threshold; archiving not done in this phase and remains due.
+
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
