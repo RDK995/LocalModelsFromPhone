@@ -196,6 +196,10 @@ describe("the FR71 split resets the job worktree to the last commit (M63zzp)", (
     const violations = [...after.map((e: any) => String(e.detail)), ...job.checks.map((c: any) => String(c.output))].filter((t) => t.includes(`Protected test file ${NEW_TEST}`));
     expect({ committed: after.some((e: any) => e.kind === "task_committed" && e.detail.startsWith("task 1:")), violations }).toEqual({ committed: true, violations: [] });
     expect(Bun.spawnSync(["git", "show", "--stat", "--format=%s", "HEAD"], { cwd: worktreeOf(api) }).stdout.toString()).toContain(SUB_TEST);
+    // The job is not finished (sub-task 2 starts with a fresh ladder and keeps calling the shared fake model); stop it so it
+    // cannot consume the next test's queued replies.
+    await api.post(`/v1/jobs/${job.id}/stop`);
+    await waitUntil(api, job.id, (j) => j.state !== "running", "the job to stop");
   }, 240000);
 
   it("M63zzp-AC1: a skipped split (no usable plan) records task_split_skipped and carries on as before", async () => {

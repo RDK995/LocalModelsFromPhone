@@ -1,0 +1,22 @@
+commit: 1260e26132a2314a189106a072fd59124e475fd3
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsSplitReset.test.ts && bun test src/http/jobsSplitFreshLadder.test.ts src/http/jobsLadder.test.ts src/http/jobsSplitReset.test.ts src/http/jobsSplitNewTest.test.ts && bun run typecheck
+--- step 1 ---
+bun test v1.4.0 (1381054db)
+
+ 4 pass
+ 0 fail
+ 12 expect() calls
+Ran 4 tests across 1 file. [17.01s]
+STEP1 EXIT: 0
+--- step 2 ---
+bun test v1.4.0 (1381054db)
+
+ 17 pass
+ 0 fail
+ 153 expect() calls
+Ran 17 tests across 4 files. [71.12s]
+STEP2 EXIT: 0
+--- step 3 ---
+$ tsc --noEmit
+STEP3 EXIT: 0
+OVERALL: step1=0 step2=0 step3=0

@@ -3323,6 +3323,9 @@ Reviewer runs once, from server/, each group in the foreground, never background
 
 ### Review
 
+Cycle 1: CHANGES REQUIRED (SUBSTANTIVE), tier Mid (sonnet) — .harness/reviews/M63zzze-cycle1.md (Finding 1 BLOCKER: jobsSplitReset.test.ts last test "M63zzp-AC1: a skipped split ..." fails on HEAD, passes on Baseline); AC1 PASS, AC2 PASS, AC3 PASS, AC4 FAIL; reviewer validation group 2 16 pass/1 fail, groups 1/3/4 and typecheck clean — .harness/evidence/M63zzze-review.log
+Pre-correction: 1260e26132a2314a189106a072fd59124e475fd3 (taken before any correction was routed)
+
 ### Review Cycles
 
 0
