@@ -2893,6 +2893,56 @@ FR134–FR138.)
   change only their made-up model answers with assertions unchanged (owner's standing class-level OK), each edit listed in
   Evidence. Any other existing expect line changing is a stop for the owner.
 
+- [FR179] **Every plan and split reply the job model has really written is kept as a replay set; a fast test replays them all through the server's plan checks, reports how many are accepted, and fails when a reply accepted before is now rejected** (added
+  2026-11-09, owner's requirements round after the fix loop paused under FR178 option A. Agreement: owner's answers 2026-11-09, word for word, recorded in Decisions / Clarifications under this date (question "Should that score be allowed to block a build?", answer "Block if it gets worse (Recommended)"; confirmation of the whole round, answer "Yes"). Built before FR180 so FR180's effect is measured.)
+  In plain words: the fix loop has found one plan-form hole per hour-long run. The 32 runs to 2026-11-09 saved 51 real
+  plan-type replies (36 `plan`, 15 `split`; 26 rejected at the time) in `.harness/evidence/e2e/<run>/jobs/<job>.json` `model_calls`.
+  Replaying them takes seconds and shows many holes at once, and stops a fix from silently breaking a reply that used to pass.
+  (1) **Replay set.** A committed fixture set under `server/` holds, per saved `plan` / `split` model call: the run id, job id,
+  step, the reply text, and the context the server's plan path needs to judge it (task rule, approved scenarios, the allowed
+  unit commands, which project files existed, and for a split the parent task), taken from the job record and its run folder.
+  Where a saved run lacks part of that context, the fixture says which part, and the replay reports that reply as "context
+  incomplete" (counted separately, never as accepted or rejected) instead of guessing.
+  (2) **Replay test.** A fast test (seconds, no model, no network, no real worktree) feeds each reply through the same code the
+  plan-accept paths in `server/src/jobs/jobs.ts` use: parse, every server fill/normalise step, then `validatePlan`. It prints a
+  score ("accepted N of M, K context incomplete") and, for each rejected reply, the first rejection reason.
+  (3) **Gate: no reply gets worse.** A committed list names the replies accepted today. The test fails when a listed reply is
+  now rejected. A reply newly accepted is added to the list by the milestone that made it pass (the list only grows). Plan-code
+  milestones and the fix loop's build and review sessions run the replay test as one of their focused tests.
+  (4) **Growing set.** After each fix-loop run, the e2e driver adds that run's new `plan` / `split` replies to the fixture set,
+  committed with the run's other loop files; new replies start outside the accepted list.
+  (5) **Scope.** Plan-form checks only: it does not judge whether the work after a plan goes well (real runs still do that), and
+  it does not replay worker, proposal or step-definition replies. The baseline score is recorded before FR180 is built.
+
+- [FR180] **The job model's plan says only each task's goal, files and checks; the server works out each task's test file, test command, the settings and lock files a task needs, and which task each check sits on, recording each thing it fills in** (added
+  2026-11-09, same requirements round as FR179. Agreement: owner's answers 2026-11-09, word for word, recorded in Decisions / Clarifications under this date (group test OK: "One OK for the group (Recommended)"; backup plan: "Stop as today"; confirmation: "Yes").)
+  In plain words: M63zzz-M63zzzh each taught the server to repair one more plan field after the model got it wrong
+  (`gateSharedScenariosLate`, `placeScenariosByFiles`, `fixPlaceholderAndTsconfig`, the FR176 lockfile sync,
+  `fillRedGreenTestFiles`). This removes the derivable fields from what the model is asked for, so the server owns them every
+  time instead of patching them case by case.
+  (1) **Smaller form.** The plan and split schemas sent to the job model, and their prompt text, ask per task only for `goal`,
+  `files` and `scenarios`. `unit_test_command` and `test_file` are no longer asked for. A reply that still carries them (older
+  replies, the FR179 set) is accepted; a supplied value the server can use as-is (a valid, in-project test file for the task) may
+  be kept, anything else is replaced by the derived value.
+  (2) **Derived by the server, before `validatePlan`, on both plan-accept paths (job plan and split re-plan):** each source
+  task's test file (FR178 naming), its unit test command (the project's allowed unit runner plus that test file; for a job
+  without the red/green rule, the project's own unit command as FR169), the settings file a task needs (FR173), lockfile
+  handling (FR176, unchanged), and the placement of each check on the task that can reach its files (FR170, FR177). One shared
+  step does all of this, replacing the separate after-acceptance fix-ups where they overlap; behaviour they already give is kept.
+  (3) **Recorded.** Each fill is recorded as a job event naming the task and what was filled, as `plan_test_file_added` and
+  `plan_files_added` do today.
+  (4) **Still strict.** `validatePlan` runs after the derivation, as strict as now. A plan it still rejects goes back to the
+  model as today; after `MAX_PLAN_ATTEMPTS` bad plans the job goes `stuck` as today (no server-written backup plan: owner chose
+  "Stop as today").
+  (5) **Tests.** Under the owner's group OK: an existing test whose assertions check that a plan with a derivable field missing
+  or wrong is turned down / re-planned may be changed to check that the field is filled in and the fill recorded. Every such test
+  is listed in the milestone (file, test name, old and new expect) before building. Any other assertion change is a stop for the
+  owner. Tests may change made-up model answers with assertions unchanged (standing class-level OK).
+  (6) **Measured.** The FR179 replay score is recorded before and after; no reply in the accepted list may be rejected, and the
+  score is expected to rise. Model-agnostic: no model-specific prompt wording.
+  (7) **Afterwards.** Once FR179 and FR180 are built and reviewed, the fix loop restarts on the same trial job model wrapper
+  with round 0 (5 tries), and the owner is told the replay score before and after.
+
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -4330,6 +4380,23 @@ All proven against the live Mac Studio and Ollama, not mocks.
     the plan is accepted on the first try with `tests/test_farewell.py` filled in and the event recorded; (f) existing tests'
     assertions are otherwise unchanged, `validatePlan` and its tests unchanged; server typecheck and the focused tests pass with
     counts recorded.
+
+178. **AC178** - Saved plan replies are replayed with a score and a no-worse gate (FR179): tests show (a) the fixture set holds
+    every saved `plan` / `split` model call from the run folders to date (51 at planning time, count recorded), each with its
+    context or a named missing part; (b) the replay test runs with no model, network or real worktree in seconds and prints
+    "accepted N of M, K context incomplete" plus the first reason per rejected reply; (c) a reply in the accepted list that is
+    made to fail (a test-only broken normaliser) fails the test, and a newly accepted reply does not; (d) the driver adds a run's
+    new plan/split replies to the set (tested with a fake run folder); (e) the baseline score is recorded in the milestone's
+    Evidence; existing tests' assertions unchanged; server typecheck and focused tests pass with counts recorded.
+
+179. **AC179** - The plan form asks only for goal, files and checks; the server derives the rest (FR180): tests show (a) the plan
+    and split schemas and prompt text no longer ask for `unit_test_command` or `test_file`; (b) a reply with only goal, files and
+    scenarios is filled (test file, command, settings file, check placement) and accepted, with one event per fill; (c) a reply
+    still carrying the old fields is accepted, a usable supplied test file kept, an unusable one replaced; (d) a job without the
+    red/green rule gets the project's own unit command; (e) a plan `validatePlan` still rejects is re-planned and goes `stuck`
+    after `MAX_PLAN_ATTEMPTS` as today; (f) every changed existing test is listed in the milestone with old and new expect and
+    checks fill-and-record, no other assertion changed; (g) the FR179 replay score is recorded before and after, no accepted
+    reply lost; server typecheck and focused tests pass with counts recorded.
 
 ## Constraints
 
@@ -6009,6 +6076,13 @@ All proven against the live Mac Studio and Ollama, not mocks.
   the task's files, are not filled (the diagnosis suggested appending to the former; left out as outside the owner-approved scope,
   so they are rejected as today); Python tests are named `tests/test_<base>.py`; the event is recorded only when the plan is
   accepted. Planned as M63zzzh, before M64.
+
+- **2026-11-09 - Replay set of saved plan replies with a no-worse gate (FR179, AC178); the job model's plan form asks only for goal, files and checks, the server derives the rest (FR180, AC179); no server-written backup plan.** Owner's requirements round in chat after the fix loop paused under FR178 option A. Questions and answers, word for word:
+  Q1 "Change 1 takes the fields the server can work out off the model's plan form, so the model can no longer get them wrong. A few existing tests send a plan with one of those fields wrong and check that it gets turned down. After this change, those plans get fixed and accepted instead, so each of those tests would need to check 'fixed and written down' rather than 'turned down'. I'd expect a handful of tests, and I'd list every one in the plan. Can I treat them as one group under a single OK, on the condition that each updated test checks the fix happened and was recorded?" Answer: "One OK for the group (Recommended)".
+  Q2 "Change 2: when the model sends a broken plan three times, the server writes a plain plan itself instead of stopping the job. One catch: a task may only change 2 files, so 'one task with everything' isn't allowed. What should the server's plain plan look like?" Answer: "Please explain this change and its impacts". After a plain explanation (rare once change 1 is in, 2 of 32 runs stopped this way; cruder plan, slower jobs; would be marked; applies to the real app too; still stops with no usable files), Q2b "With that in mind: after three bad plans, what should the server do?" Answer: "Stop as today".
+  Q3 "Change 3 keeps every plan the model ever really wrote and replays them through the server's checks in a few seconds, producing a score like '30 of 51 accepted'. Should that score be allowed to block a build?" Answer: "Block if it gets worse (Recommended)".
+  Confirmation of the summary (replay first; smaller form second; no backup plan; afterwards restart the loop on the trial model with 5 tries and report the score before and after): "Yes".
+  Made by Claude while writing (not shown to the owner): fixtures are committed under server/ with the context each reply needs, and a reply lacking context is counted "context incomplete"; the accepted list only grows; the driver appends new replies after each run; a supplied usable test file may be kept; the separate after-acceptance fix-ups are folded into one derivation step where they overlap.
 
 ## Open Questions
 
