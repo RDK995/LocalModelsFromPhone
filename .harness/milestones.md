@@ -3268,7 +3268,7 @@ Reviewer runs once, from server/, each group in the foreground, never background
 
 ## M63zzzi — Every plan the job model has really written is kept as a replay set, and a seconds-long test replays them all through the server's plan checks, prints a score and fails when a reply that passed before is now turned down
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3282,13 +3282,15 @@ C16, C9
 
 ### As-Built
 
+.harness/as-built/M63zzzi.md — RECORDED; 66 of 69 files attributed; components C9, C16; 2 edges; claim mismatches 2 (C16 has no ### C16 entry in architecture.md Components, defined only in D-M36-1; uncommitted unrelated files in the tree are Unmapped)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzi-AC1**: The collector, on a fake run folder and on the 32 real run folders, writes one fixture per saved plan / split model call (51 at planning: 36 plan, 15 split; count recorded), each with run id, job id, step, reply, saved outcome, and its context (task rule, approved scenarios and names, allowed unit commands and language, file list, parent task for a split) or the named missing part; the 6 splits after an earlier task's commit name "files committed by earlier tasks" (AC178 (a), FR179 (1)).
-- [ ] **M63zzzi-AC2**: Both plan-accept paths in jobs.ts call the one shared accept step with an injected files view and unit-command check; its unit tests cover plan and split mode on disk and on a listed view; the existing plan and split job-API tests (groups 2 and 3) pass with assertions unchanged and the same events in the same order (FR179 (2)).
-- [ ] **M63zzzi-AC3**: The replay test runs with no model, network or real worktree in seconds, prints "accepted N of M, K context incomplete" plus the first reason per rejected reply, and the baseline score is recorded in Evidence; accepted.json lists the replies accepted at baseline; a test-only broken accept function makes a listed reply fail the gate and a newly accepted reply does not (AC178 (b), (c), (e), FR179 (2), (3), (5)).
-- [ ] **M63zzzi-AC4**: The driver adds a run's new plan / split replies to the fixture set after each run (tested with a fake run folder; idempotent; new replies not in accepted.json; a failure is one log line), the plan-fix commit step names server/fixtures/plan-replies/, and the build / review session prompt names the replay test as a focused test (AC178 (d), FR179 (3), (4)).
-- [ ] **M63zzzi-AC5**: Existing tests' assertions unchanged (git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits listed in Evidence); server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC178 (e)).
+- [x] **M63zzzi-AC1**: The collector, on a fake run folder and on the 32 real run folders, writes one fixture per saved plan / split model call (51 at planning: 36 plan, 15 split; count recorded), each with run id, job id, step, reply, saved outcome, and its context (task rule, approved scenarios and names, allowed unit commands and language, file list, parent task for a split) or the named missing part; the 6 splits after an earlier task's commit name "files committed by earlier tasks" (AC178 (a), FR179 (1)).
+- [x] **M63zzzi-AC2**: Both plan-accept paths in jobs.ts call the one shared accept step with an injected files view and unit-command check; its unit tests cover plan and split mode on disk and on a listed view; the existing plan and split job-API tests (groups 2 and 3) pass with assertions unchanged and the same events in the same order (FR179 (2)).
+- [x] **M63zzzi-AC3**: The replay test runs with no model, network or real worktree in seconds, prints "accepted N of M, K context incomplete" plus the first reason per rejected reply, and the baseline score is recorded in Evidence; accepted.json lists the replies accepted at baseline; a test-only broken accept function makes a listed reply fail the gate and a newly accepted reply does not (AC178 (b), (c), (e), FR179 (2), (3), (5)).
+- [x] **M63zzzi-AC4**: The driver adds a run's new plan / split replies to the fixture set after each run (tested with a fake run folder; idempotent; new replies not in accepted.json; a failure is one log line), the plan-fix commit step names server/fixtures/plan-replies/, and the build / review session prompt names the replay test as a focused test (AC178 (d), FR179 (3), (4)).
+- [x] **M63zzzi-AC5**: Existing tests' assertions unchanged (git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits listed in Evidence); server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC178 (e)).
 
 ### Baseline
 
@@ -3316,6 +3318,8 @@ Run 2026-11-09 at 2b17c3df by a verifier, each group once in the foreground from
 - `bun run typecheck` exit 0
 
 ### Review
+
+- Cycle 1 (whole milestone, diff 17356efc..330babe6): PASS, reviewer tier Mid (sonnet; highest routed task tier Mid). AC1-AC5 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Groups 1/2/3/4: 111/30/28/209 pass, 0 fail (group 1 printed `accepted 38 of 51, 6 context incomplete`); typecheck exit 0. Only removed test line is an import line. `.harness/evidence/M63zzzi-review.log`.
 
 ### Review Cycles
 
