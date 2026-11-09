@@ -57832,16 +57832,19 @@
         "FR185"
       ],
       "traces": "FR185, AC184, FR184, FR182, FR118, FR137, FR150, FR70",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 1,
       "review_override": null,
       "baseline": "edd161dba1ae45ffb11de6fc4eeb7bd462fc470e on m63zzzo-red-check-server-install-title",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M63zzzo.md",
+        "result": "RECORDED — 8 of 24 files attributed; components C16, C9 (uncommitted, not claimed), C4 (context only); 1 edge; 2 claim mismatches: C9 test file observed but not claimed; C16 has no entry in architecture.md ## Components (defined only by decision records D-M36-1 onward)"
+      },
       "criteria": [
         {
           "id": "M63zzzo-AC1",
           "text": "outOfTaskPaths: a string literal that is the first argument of describe/it/test naming a file, and a literal with no / whose base name equals a task file's base name or that resolves next to the test file to a task file or existing file, is not flagged; run c0sinu's shape (import Page from './+page.svelte' and describe('+page.svelte', ...) in src/routes/+page.test.ts, task file src/routes/+page.svelte) gives []; a read of missing non-task src/lib/other.ts in the same file, and a bare missing non-task vite.config.ts beside a root test, are still flagged; inputs are not mutated (AC184 (a), FR185 (2), (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/jobs/redTestShape.test.ts describe 'outOfTaskPaths (FR185 (2), AC184(a))' (9 tests: titles incl. .only/.skip/.todo/.each, base-name rule, existing-file-next-to-test rule, c0sinu shape -> [], src/lib/other.ts and root vite.config.ts still flagged, frozen taskFiles, slash literal with task base name still flagged); T1 verifier 114/0 (.harness/evidence/M63zzzo-T1-verifier.log); group 1 131/0 (.harness/evidence/M63zzzo-T2-verifier-a4.log)"
           ]
@@ -57849,7 +57852,7 @@
         {
           "id": "M63zzzo-AC2",
           "text": "A path that is one of the task's files is never named in the out-of-task rejection; when every flagged path is a task file, red is not turned down for out-of-task paths and an out_of_task_checker_fault event records the dropped paths, not sent to the worker (AC184 (b), FR185 (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/jobs/redTestShape.ts outOfTaskDecision + splitOutOfTaskPaths used by checkRedStage (taskRedGreen.ts:103-106); redTestShape.test.ts 'outOfTaskDecision' (mixed list names only the non-task path, with/without './'; all-task -> reason null + dropped; empty; no mutation) and 'splitOutOfTaskPaths' tests; jobs.ts:3932-3934 pushes out_of_task_checker_fault (job.events only, not worker feedback; code read by verifier); branch unreachable from real inputs (verifier-confirmed) (.harness/evidence/M63zzzo-T2-verifier-a4.log)",
             "fix cycle 1 C1: server/src/http/jobsOutOfTaskFault.test.ts — checkRedStage carries on with outOfTaskCheckerFault (ok true); job API records out_of_task_checker_fault naming the task file, no check_failed, nothing sent to the fake model names it; 3/0, group 1 134/0 (.harness/evidence/M63zzzo-C1-verifier.log); commit 1001f70e"
@@ -57858,7 +57861,7 @@
         {
           "id": "M63zzzo-AC3",
           "text": "Through the job API, a red/green job whose task 1 makes an owner-allowed npm install (fake install runner changing package.json and bun.lock) and then finishes red with only the test file changed passes the only-the-test-file check, and package.json/bun.lock are still changed in the worktree after red; a red finish where the worker changed another non-server file is still turned down and reset (AC184 (c), FR185 (1), (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsRedInstall.test.ts: allowed npm install via fake installRunner then red finish with only the test file -> red passes, package.json/bun.lock still changed; after the install another changed non-server file src/side.ts -> 'only the test file' rejection and file reset; jobs.ts:3505 passes [...new Set(manifestFiles)]; taskRedGreen.test.ts FR185 (1); group 2 22/0 (.harness/evidence/M63zzzo-T2-verifier-a4.log)"
           ]
@@ -57866,7 +57869,7 @@
         {
           "id": "M63zzzo-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, FR181/FR183 checks, FR182's specifier and slash-literal rules and FR184's set-up unchanged; the plan replay keeps every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC184 (d), FR185 (5)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "git diff edd161db 1e7c152a -U0 -- '*.test.ts' '*.test.tsx': the only removed line is the redTestShape.test.ts import line widened to add names; no expect line changed or removed; no made-up model answer edits; no hunk in prompts, FR181/FR183 checks, FR182 specifier/slash-literal rules, FR184 set-up (domTestPreload*), green checks; planReplay in group 4 17/0; typecheck 0 (.harness/evidence/M63zzzo-T2-verifier-a4.log)"
           ]
@@ -58028,24 +58031,50 @@
           "model": "opus",
           "reason_code": "TOP_ROUTED_TASK_IN_DIFF",
           "tier_note": "derived by the skill's review-tier rule: the cycle-1 diff holds T2 accepted at Top (opus) attempt 4; the report itself does not state the tier"
+        },
+        {
+          "cycle": 2,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "tier_note": "correction tasks since Pre-correction: C1 Mid sonnet, C2 Cheap haiku; highest Mid -> sonnet",
+          "diff_range": "144e1bc321c9cd146a9c013292f0009aca735918..c43dd97e",
+          "scope": "correction diff (no file outside the findings changed)",
+          "artifact": null,
+          "review_log": ".harness/evidence/M63zzzo-review.log",
+          "per_criterion": {
+            "M63zzzo-AC1": "PASS",
+            "M63zzzo-AC2": "PASS",
+            "M63zzzo-AC3": "PASS",
+            "M63zzzo-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "validation": "reviewer: jobsOutOfTaskFault+redTestShape+taskRedGreen+packageInstall 134/0; jobsRedInstall+jobsRedTestShape+jobsRedGreen+jobsRedGate+jobsPlanRedGreen+planReplay 51/0; typecheck 0; full suite not run"
         }
       ],
       "findings": [
         {
           "id": "F1",
           "severity": "IMPORTANT",
-          "status": "FIXED",
+          "status": "RESOLVED",
           "summary": "AC2/AC184 (b): no test shows checkRedStage carrying on with outOfTaskCheckerFault (taskRedGreen.ts:103-106) or JobService.checkRed recording out_of_task_checker_fault without telling the worker (jobs.ts:3932-3934).",
           "fixed_by": "C1",
-          "commit": "1001f70e"
+          "commit": "1001f70e",
+          "resolved_by": "C1 (1001f70e), confirmed by cycle-2 review PASS (sonnet)"
         },
         {
           "id": "F2",
           "severity": "OPTIONAL",
-          "status": "FIXED",
+          "status": "RESOLVED",
           "summary": "Test labels point at the wrong criteria: jobsRedInstall.test.ts says M63zzzo-AC1 / AC184 (b) for AC3 / AC184 (c); redTestShape.test.ts describe 'outOfTaskDecision (FR185 (3), AC184 (c))' covers AC184 (b).",
           "fixed_by": "C2",
-          "commit": "96755621"
+          "commit": "96755621",
+          "resolved_by": "C2 (96755621), confirmed by cycle-2 review PASS (sonnet)"
         }
       ],
       "validation": [

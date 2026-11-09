@@ -3375,7 +3375,7 @@ Cycle 1: PASS (tier Mid, reviewer sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 2
 
 ## M63zzzo — The red stage's checks no longer turn down a good test because of the server's own package install or a test's title
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3389,12 +3389,14 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzo.md` — RECORDED — 8 of 24 files attributed; components C16, C9 (uncommitted, not claimed), C4 (context only); 1 edge; 2 claim mismatches: C9 test file observed but not claimed; C16 has no entry in architecture.md ## Components (defined only by decision records D-M36-1 onward)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzo-AC1**: outOfTaskPaths: a string literal that is the first argument of describe/it/test naming a file, and a literal with no / whose base name equals a task file's base name or that resolves next to the test file to a task file or existing file, is not flagged; run c0sinu's shape (import Page from './+page.svelte' and describe('+page.svelte', ...) in src/routes/+page.test.ts, task file src/routes/+page.svelte) gives []; a read of missing non-task src/lib/other.ts in the same file, and a bare missing non-task vite.config.ts beside a root test, are still flagged; inputs are not mutated (AC184 (a), FR185 (2), (4)).
-- [ ] **M63zzzo-AC2**: A path that is one of the task's files is never named in the out-of-task rejection; when every flagged path is a task file, red is not turned down for out-of-task paths and an out_of_task_checker_fault event records the dropped paths, not sent to the worker (AC184 (b), FR185 (3)).
-- [ ] **M63zzzo-AC3**: Through the job API, a red/green job whose task 1 makes an owner-allowed npm install (fake install runner changing package.json and bun.lock) and then finishes red with only the test file changed passes the only-the-test-file check, and package.json/bun.lock are still changed in the worktree after red; a red finish where the worker changed another non-server file is still turned down and reset (AC184 (c), FR185 (1), (4)).
-- [ ] **M63zzzo-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, FR181/FR183 checks, FR182's specifier and slash-literal rules and FR184's set-up unchanged; the plan replay keeps every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC184 (d), FR185 (5)).
+- [x] **M63zzzo-AC1**: outOfTaskPaths: a string literal that is the first argument of describe/it/test naming a file, and a literal with no / whose base name equals a task file's base name or that resolves next to the test file to a task file or existing file, is not flagged; run c0sinu's shape (import Page from './+page.svelte' and describe('+page.svelte', ...) in src/routes/+page.test.ts, task file src/routes/+page.svelte) gives []; a read of missing non-task src/lib/other.ts in the same file, and a bare missing non-task vite.config.ts beside a root test, are still flagged; inputs are not mutated (AC184 (a), FR185 (2), (4)).
+- [x] **M63zzzo-AC2**: A path that is one of the task's files is never named in the out-of-task rejection; when every flagged path is a task file, red is not turned down for out-of-task paths and an out_of_task_checker_fault event records the dropped paths, not sent to the worker (AC184 (b), FR185 (3)).
+- [x] **M63zzzo-AC3**: Through the job API, a red/green job whose task 1 makes an owner-allowed npm install (fake install runner changing package.json and bun.lock) and then finishes red with only the test file changed passes the only-the-test-file check, and package.json/bun.lock are still changed in the worktree after red; a red finish where the worker changed another non-server file is still turned down and reset (AC184 (c), FR185 (1), (4)).
+- [x] **M63zzzo-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, FR181/FR183 checks, FR182's specifier and slash-literal rules and FR184's set-up unchanged; the plan replay keeps every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC184 (d), FR185 (5)).
 
 ### Baseline
 
@@ -3425,6 +3427,7 @@ Corrections (verifier-confirmed, committed):
 Cycle-1 validation (verifier, foreground, one process at a time): `bun test src/http/jobsOutOfTaskFault.test.ts` 3/0; `bun test src/http/jobsOutOfTaskFault.test.ts src/jobs/redTestShape.test.ts src/jobs/taskRedGreen.test.ts src/jobs/packageInstall.test.ts` 134/0; `bun test src/http/jobsRedInstall.test.ts src/jobs/redTestShape.test.ts` 98/0; planReplay 5/0; typecheck exit 0. Groups 2-4 not otherwise re-run (only jobsRedInstall.test.ts titles changed there); the reviewer re-runs.
 Correction diff: git diff 144e1bc321c9cd146a9c013292f0009aca735918 HEAD
 Files changed by corrections: server/src/http/jobsOutOfTaskFault.test.ts (new), server/src/http/jobsRedInstall.test.ts, server/src/jobs/redTestShape.test.ts (plus .harness/ records). No file outside the findings' scope: Finding 1 asked for a new test file, Finding 2 names the other two. No production file changed.
+Cycle 2: PASS (tier Mid, reviewer sonnet, reason MID_ROUTED_TASK_IN_DIFF — corrections C1 Mid, C2 Cheap; diff 144e1bc3..c43dd97e, correction diff only; AC1-AC4 PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer groups 134/0 and 51/0 incl. planReplay, typecheck 0; full suite not run).
 
 ### Review Cycles
 
