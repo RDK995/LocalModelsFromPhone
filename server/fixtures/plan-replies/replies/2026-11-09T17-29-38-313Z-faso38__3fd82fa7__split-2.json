@@ -1,0 +1,156 @@
+{
+  "id": "2026-11-09T17-29-38-313Z-faso38__3fd82fa7__split-2",
+  "run_id": "2026-11-09T17-29-38-313Z-faso38",
+  "job_id": "3fd82fa7-e26c-4655-808a-fce6ce02a9fb",
+  "step": "split",
+  "at": "2026-11-09T17:49:16.866Z",
+  "outcome": "ok",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Add the 'Welcome' heading to src/routes/+page.svelte.\",\n      \"files\": [\n        \"src/routes/+page.svelte\"\n      ],\n      \"scenarios\": [\n        \"Page displays Welcome header\"\n      ]\n    },\n    {\n      \"goal\": \"Add the Name input field with label and placeholder to src/routes/+page.svelte.\",\n      \"files\": [\n        \"src/routes/+page.svelte\"\n      ],\n      \"scenarios\": [\n        \"Page displays Name label and Your name placeholder\",\n        \"Page displays Welcome header and Name input with placeholder\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "Page displays Welcome header",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "src/routes/+page.svelte"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/routes/+page.svelte",
+              "Welcome"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Page displays Name label and Your name placeholder",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "src/routes/+page.svelte"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/routes/+page.svelte",
+              "Name"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/routes/+page.svelte",
+              "Your name"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Page displays Welcome header and Name input with placeholder",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I render the component in {string}",
+            "args": [
+              "src/routes/+page.svelte"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string} with the text {string}",
+            "args": [
+              "h1",
+              "Welcome"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+            "args": [
+              "input",
+              "placeholder",
+              "Your name"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "Page displays Welcome header",
+      "Page displays Name label and Your name placeholder",
+      "Page displays Welcome header and Name input with placeholder"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "cucumber.json",
+      "features/job-3fd82fa7-e26c-4655-808a-fce6ce02a9fb.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "tsconfig.json"
+    ],
+    "parent_task": {
+      "goal": "Create the initial page layout with a Welcome heading and a Name input field to satisfy all approved scenarios.",
+      "files": [
+        "src/routes/+page.svelte"
+      ],
+      "scenarios": [
+        "Page displays Welcome header",
+        "Page displays Name label and Your name placeholder",
+        "Page displays Welcome header and Name input with placeholder"
+      ],
+      "unit_test_command": "bun test src/routes/+page.test.ts",
+      "test_file": "src/routes/+page.test.ts"
+    }
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}
