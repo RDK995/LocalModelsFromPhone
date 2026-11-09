@@ -3355,7 +3355,7 @@ Cycle 1: PASS (tier Mid, reviewer sonnet, reason ORDINARY_IMPLEMENTATION; diff 8
 
 ## M63zzzn — A TypeScript job whose unit test draws a screen gets a simulated page for bun test, set up by the server, so a React component test can pass
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3369,12 +3369,14 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzn.md` — RECORDED — 19 of 25 files attributed; components C16, NEW-e2e-loop-runner; 2 edges; 2 claim mismatches: NEW-e2e-loop-runner observed and not claimed (others' uncommitted e2e evidence in the tree); C16 has no ### C16 entry under ## Components (defined only in decision records)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzn-AC1**: Preload helper: writes the preload file and [test] preload into a missing bunfig.toml; merges into an existing bunfig.toml keeping its other settings and preload entries; a second run changes nothing; a shape it cannot merge is reported not set with a reason. needsDomTestPreload is true for imports of @testing-library/react and react-dom/client (import, dynamic import, require) and false for the same words in a comment or plain string; inputs are not mutated (AC183 (a), (b), FR184 (1), (2)).
-- [ ] **M63zzzn-AC2**: In a fixture Bun TypeScript project whose red test calls @testing-library/react render (as run 44zbdm's src/App.test.tsx), after the helper runs bun test no longer fails with document is not defined (AC183 (c), FR184 (4)).
-- [ ] **M63zzzn-AC3**: Through the job API, a red/green job whose red test imports @testing-library/react gets the pinned happy-dom install (fake install runner) and the preload, records dom_test_preload_set, and its task commit includes bunfig.toml and the preload file; a job whose test does not import them, and a lone react-dom install, leave bunfig.toml alone; a failed install records dom_test_preload_not_set and the checks run as today (AC183 (d), FR184 (3)).
-- [ ] **M63zzzn-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the red gate's checks, the check menu's happy-dom step and the FR162 tsconfig step unchanged; the plan replay keeps every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC183 (e), FR184 (5)).
+- [x] **M63zzzn-AC1**: Preload helper: writes the preload file and [test] preload into a missing bunfig.toml; merges into an existing bunfig.toml keeping its other settings and preload entries; a second run changes nothing; a shape it cannot merge is reported not set with a reason. needsDomTestPreload is true for imports of @testing-library/react and react-dom/client (import, dynamic import, require) and false for the same words in a comment or plain string; inputs are not mutated (AC183 (a), (b), FR184 (1), (2)).
+- [x] **M63zzzn-AC2**: In a fixture Bun TypeScript project whose red test calls @testing-library/react render (as run 44zbdm's src/App.test.tsx), after the helper runs bun test no longer fails with document is not defined (AC183 (c), FR184 (4)).
+- [x] **M63zzzn-AC3**: Through the job API, a red/green job whose red test imports @testing-library/react gets the pinned happy-dom install (fake install runner) and the preload, records dom_test_preload_set, and its task commit includes bunfig.toml and the preload file; a job whose test does not import them, and a lone react-dom install, leave bunfig.toml alone; a failed install records dom_test_preload_not_set and the checks run as today (AC183 (d), FR184 (3)).
+- [x] **M63zzzn-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the red gate's checks, the check menu's happy-dom step and the FR162 tsconfig step unchanged; the plan replay keeps every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC183 (e), FR184 (5)).
 
 ### Baseline
 
@@ -3397,6 +3399,8 @@ C16
 - `cd server && bun test src/jobs/domTestPreload.test.ts src/jobs/reactTsconfig.test.ts src/jobs/interactionDeps.test.ts src/jobs/taskRedGreen.test.ts && bun test src/http/jobsDomTestPreload.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsInteractionDeps.test.ts && bun test src/http/jobsPackages.test.ts src/http/jobsRedTestShape.test.ts src/http/jobsRedGreen.test.ts && bun test src/http/jobsRedGate.test.ts src/http/jobsPlanRedGreen.test.ts src/jobs/planReplay.test.ts && bun run typecheck` — PASS: 74/0; 15/0; 25/0; 31/0; typecheck 0 (verifier run on d714d0fa + T2 tree, committed as 80fad321) (.harness/evidence/M63zzzn-T2-verifier.log)
 
 ### Review
+
+Cycle 1: PASS (tier Mid, reviewer sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 2802fc51..58ac3d44, full milestone; AC1-AC4 PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; log `.harness/evidence/M63zzzn-review.log`).
 
 ### Review Cycles
 
