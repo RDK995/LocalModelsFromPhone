@@ -57655,48 +57655,143 @@
         "FR184"
       ],
       "traces": "FR184, AC183, FR183, FR166, FR162, FR137, FR150, FR70",
-      "status": "TODO",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "2802fc5170a04b257c6cc5a874c642fcf5e6f11b on m63zzzn-dom-test-preload",
       "as_built": null,
       "criteria": [
         {
           "id": "M63zzzn-AC1",
           "text": "Preload helper: writes the preload file and [test] preload into a missing bunfig.toml; merges into an existing bunfig.toml keeping its other settings and preload entries; a second run changes nothing; a shape it cannot merge is reported not set with a reason. needsDomTestPreload is true for imports of @testing-library/react and react-dom/client (import, dynamic import, require) and false for the same words in a comment or plain string; inputs are not mutated (AC183 (a), (b), FR184 (1), (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/domTestPreload.test.ts AC1 tests (bunfig shapes, not_set writes nothing, idempotent, needsDomTestPreload true/false cases, input unchanged); T1 verifier 52/0 (.harness/evidence/M63zzzn-T1-verifier.log)"
+          ]
         },
         {
           "id": "M63zzzn-AC2",
           "text": "In a fixture Bun TypeScript project whose red test calls @testing-library/react render (as run 44zbdm's src/App.test.tsx), after the helper runs bun test no longer fails with document is not defined (AC183 (c), FR184 (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/domTestPreload.test.ts AC2: real bun test of run 44zbdm's src/App.test.tsx in a fixture project, 'document is not defined' before the helper, absent after; AppPlain variant exits 0 (.harness/evidence/M63zzzn-T1-verifier.log)"
+          ]
         },
         {
           "id": "M63zzzn-AC3",
           "text": "Through the job API, a red/green job whose red test imports @testing-library/react gets the pinned happy-dom install (fake install runner) and the preload, records dom_test_preload_set, and its task commit includes bunfig.toml and the preload file; a job whose test does not import them, and a lone react-dom install, leave bunfig.toml alone; a failed install records dom_test_preload_not_set and the checks run as today (AC183 (d), FR184 (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsDomTestPreload.test.ts cases a-f (pinned install via installRunner, dom_test_preload_set, task commit has bunfig.toml and test/happydom.ts; no-import job, lone react-dom install untouched; failed install -> dom_test_preload_not_set and job reaches ready_for_sign_off; @testing-library install trigger; already in place -> no event) 15/0 in group 2 (.harness/evidence/M63zzzn-T2-verifier.log)"
+          ]
         },
         {
           "id": "M63zzzn-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the red gate's checks, the check menu's happy-dom step and the FR162 tsconfig step unchanged; the plan replay keeps every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC183 (e), FR184 (5)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 verifier: git diff -U0 d714d0fa of server test files has 0 removed lines; no made-up answer edits; no hunk in prompts, the check menu happy-dom step or the FR162 tsconfig step; checkRedStage change is the optional serverFiles exclusion only (FR181-FR183 checks untouched); planReplay in group 4 31/0; typecheck 0 (.harness/evidence/M63zzzn-T2-verifier.log)"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "goal": "archive M63zzzl detail (milestones.md 3866 -> 3815; archive 63 lines)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of settled milestone text, verified by line reconciliation"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "orchestrator cmp of HEAD lines 3285-3347 vs archive identical; one diff hunk inside the section (1+/52-); 3866-51=3815",
+              "evidence": ".harness/evidence/M63zzzn-T0-worker.log"
+            }
+          ],
+          "commit": "a172c24b",
+          "packet": ".harness/tasks/M63zzzn-T0.md"
+        },
+        {
+          "id": "T1",
+          "goal": "setDomTestPreload and needsDomTestPreload in new server/src/jobs/domTestPreload.ts; unit tests incl. real fixture bun test run of run 44zbdm's red test; devDependencies @testing-library/react 16.3.3, @testing-library/dom 10.4.2",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "two helpers with stated inputs and outputs, nothing calls them yet; settled by unit tests"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "BLOCKED",
+              "verifier": "not verified: worker reported 51/52, the AppPlain variant as the packet specified could not pass (packet error: second test sets input.value then expects \"\")",
+              "evidence": ".harness/evidence/M63zzzn-T1-worker.log"
+            },
+            {
+              "attempt": 2,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "52/0 across 3 files, typecheck 0; only allowed files; embedded red test matches 44zbdm fixture; before-helper output has 'document is not defined', after does not, AppPlain exits 0. Verifier FAIL on one packet line (no test that the worktree path string argument is unchanged); orchestrator judged it immaterial (a JS string cannot be mutated) and accepted",
+              "evidence": ".harness/evidence/M63zzzn-T1-verifier.log"
+            }
+          ],
+          "commit": "d714d0fa",
+          "packet": ".harness/tasks/M63zzzn-T1.md"
+        },
+        {
+          "id": "T2",
+          "goal": "jobs.ts wiring: setUpDomTestPreload before checkRed and checkTask when the test imports react-dom/@testing-library, and after an allowed npm @testing-library/<name> install; checkRedStage optional serverFiles excluded from the red changed-file check; job-API test jobsDomTestPreload.test.ts cases a-f",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "wiring into workTask with a job-API test; care with the red stage's changed-file check"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "groups 74/0, 15/0, 25/0, 31/0 (incl. planReplay), typecheck 0; only allowed files; 0 removed lines in test files; no prompt, check-menu or FR162 hunk; no made-up answer edits",
+              "evidence": ".harness/evidence/M63zzzn-T2-verifier.log"
+            }
+          ],
+          "commit": "80fad321",
+          "packet": ".harness/tasks/M63zzzn-T2.md"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/jobs/domTestPreload.test.ts src/jobs/reactTsconfig.test.ts src/jobs/interactionDeps.test.ts src/jobs/taskRedGreen.test.ts && bun test src/http/jobsDomTestPreload.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsInteractionDeps.test.ts && bun test src/http/jobsPackages.test.ts src/http/jobsRedTestShape.test.ts src/http/jobsRedGreen.test.ts && bun test src/http/jobsRedGate.test.ts src/http/jobsPlanRedGreen.test.ts src/jobs/planReplay.test.ts && bun run typecheck",
+          "result": "PASS",
+          "detail": "74/0; 15/0; 25/0; 31/0; typecheck 0 (verifier run on d714d0fa + T2 tree, committed as 80fad321)",
+          "artifact": ".harness/evidence/M63zzzn-T2-verifier.log"
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-09 from fix loop round 4 (FR137 steps 3 and 4, job-model trial), run 2026-11-09T20-40-12-856Z-44zbdm, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome.",
         "A lone react-dom install does not trigger the preload (narrowed from the diagnosis), because jobsReactTsconfig.test.ts checks the exact committed files after a react-dom install; the test-file import trigger covers React tests.",
         "The set-up also runs before a finished task's checks (checkTask), because a red turn-down or fresh retry resets the worktree and would drop uncommitted preload files.",
         "Not taken: the diagnosis's optional red-gate guard (turn red down when its output says document is not defined / window is not defined); its own plan.",
         "Seen in the run, not the cause: the split planner named a scenario that was not approved (\"App clears the input on submit\") and left out test_file, twice; left for its own plan.",
-        "Still open from M63zzzk: sending a task back to red when the green loop guard fires on an error inside the locked test (its own plan)."
+        "Still open from M63zzzk: sending a task back to red when the green loop guard fires on an error inside the locked test (its own plan).",
+        "Implementation note: the red stage's changed-file check (checkRedStage, FR118) gained an optional serverFiles input so the server's own set-up files (bunfig.toml, test/happydom.ts, package.json/bun.lock from the pinned install) are not counted as other changes; without it the set-up before checkRedStage that FR184 (3)(a) asks for would turn every such red down. FR181-FR183 checks unchanged.",
+        "jobsDomTestPreload.test.ts setup runs a real `bun add` (happy-dom, @happy-dom/global-registrator, @testing-library/dom@10.4.0) in a temp project for case f; needs the registry or bun cache. Could be replaced by a hand-written fixture.",
+        "setUpDomTestPreload returns no feedback line when the pinned install succeeded but the preload helper returned not_set (dom_test_preload_not_set is recorded); feedback line wording is not asserted by any test; no test covers the Python early return.",
+        "Seen while building, not changed: a worker add_package during the red stage still makes red fail (package.json/tsconfig.json count as other changes), for any package (existing FR118 behaviour).",
+        "T1 attempt 1 failed on a packet error (AppPlain variant kept a test that sets input.value then expects \"\"); packet corrected, attempt 2 passed."
       ],
       "depends_on": [
         "M63zzzm"

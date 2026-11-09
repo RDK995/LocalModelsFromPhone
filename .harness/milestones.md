@@ -3355,7 +3355,7 @@ Cycle 1: PASS (tier Mid, reviewer sonnet, reason ORDINARY_IMPLEMENTATION; diff 8
 
 ## M63zzzn — A TypeScript job whose unit test draws a screen gets a simulated page for bun test, set up by the server, so a React component test can pass
 
-Status: TODO
+Status: REVIEW
 
 ### Outcome
 
@@ -3378,9 +3378,23 @@ C16
 
 ### Baseline
 
+2802fc5170a04b257c6cc5a874c642fcf5e6f11b on m63zzzn-dom-test-preload
+
 ### Evidence
 
+- T0 — archive M63zzzl detail (milestones.md 3866 -> 3815; archive 63 lines): Cheap attempt 1, PASS — orchestrator cmp of HEAD lines 3285-3347 vs archive identical; one diff hunk inside the section (1+/52-); 3866-51=3815 (.harness/evidence/M63zzzn-T0-worker.log); commit a172c24b
+- T1 — setDomTestPreload and needsDomTestPreload in new server/src/jobs/domTestPreload.ts: Cheap attempt 1, BLOCKED — not verified: worker reported 51/52, the AppPlain variant as the packet specified could not pass (packet error: second test sets input.value then expects "") (.harness/evidence/M63zzzn-T1-worker.log); commit d714d0fa
+- T1 — setDomTestPreload and needsDomTestPreload in new server/src/jobs/domTestPreload.ts: Cheap attempt 2, PASS — 52/0 across 3 files, typecheck 0; only allowed files; embedded red test matches 44zbdm fixture; before-helper output has 'document is not defined', after does not, AppPlain exits 0. Verifier FAIL on one packet line (no test that the worktree path string argument is unchanged); orchestrator judged it immaterial (a JS string cannot be mutated) and accepted (.harness/evidence/M63zzzn-T1-verifier.log); commit d714d0fa
+- T2 — jobs.ts wiring: setUpDomTestPreload before checkRed and checkTask when the test imports react-dom/@testing-library, and after an allowed npm @testing-library/<name> install: Mid attempt 3, PASS — groups 74/0, 15/0, 25/0, 31/0 (incl. planReplay), typecheck 0; only allowed files; 0 removed lines in test files; no prompt, check-menu or FR162 hunk; no made-up answer edits (.harness/evidence/M63zzzn-T2-verifier.log); commit 80fad321
+- M63zzzn-AC1: server/src/jobs/domTestPreload.test.ts AC1 tests (bunfig shapes, not_set writes nothing, idempotent, needsDomTestPreload true/false cases, input unchanged); T1 verifier 52/0 (.harness/evidence/M63zzzn-T1-verifier.log)
+- M63zzzn-AC2: server/src/jobs/domTestPreload.test.ts AC2: real bun test of run 44zbdm's src/App.test.tsx in a fixture project, 'document is not defined' before the helper, absent after; AppPlain variant exits 0 (.harness/evidence/M63zzzn-T1-verifier.log)
+- M63zzzn-AC3: server/src/http/jobsDomTestPreload.test.ts cases a-f (pinned install via installRunner, dom_test_preload_set, task commit has bunfig.toml and test/happydom.ts; no-import job, lone react-dom install untouched; failed install -> dom_test_preload_not_set and job reaches ready_for_sign_off; @testing-library install trigger; already in place -> no event) 15/0 in group 2 (.harness/evidence/M63zzzn-T2-verifier.log)
+- M63zzzn-AC4: T2 verifier: git diff -U0 d714d0fa of server test files has 0 removed lines; no made-up answer edits; no hunk in prompts, the check menu happy-dom step or the FR162 tsconfig step; checkRedStage change is the optional serverFiles exclusion only (FR181-FR183 checks untouched); planReplay in group 4 31/0; typecheck 0 (.harness/evidence/M63zzzn-T2-verifier.log)
+- AC4 (orchestrator continuation check, 2026-11-09): `git diff 2802fc51 HEAD -- '*.test.ts' '*.test.tsx'` has no removed line; server changes since Baseline are only bun.lock, package.json, domTestPreload.ts(+test), jobsDomTestPreload.test.ts, jobs.ts, taskRedGreen.ts(+test); no prompt, interactionDeps.ts or reactTsconfig.ts change; planReplay.test.ts asserts gateLost(...) == [] and passed (31/0 group 4).
+
 ### Validation
+
+- `cd server && bun test src/jobs/domTestPreload.test.ts src/jobs/reactTsconfig.test.ts src/jobs/interactionDeps.test.ts src/jobs/taskRedGreen.test.ts && bun test src/http/jobsDomTestPreload.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsInteractionDeps.test.ts && bun test src/http/jobsPackages.test.ts src/http/jobsRedTestShape.test.ts src/http/jobsRedGreen.test.ts && bun test src/http/jobsRedGate.test.ts src/http/jobsPlanRedGreen.test.ts src/jobs/planReplay.test.ts && bun run typecheck` — PASS: 74/0; 15/0; 25/0; 31/0; typecheck 0 (verifier run on d714d0fa + T2 tree, committed as 80fad321) (.harness/evidence/M63zzzn-T2-verifier.log)
 
 ### Review
 
@@ -3396,6 +3410,11 @@ C16
 - Not taken: the diagnosis's optional red-gate guard (turn red down when its output says document is not defined / window is not defined); its own plan.
 - Seen in the run, not the cause: the split planner named a scenario that was not approved ("App clears the input on submit") and left out test_file, twice; left for its own plan.
 - Still open from M63zzzk: sending a task back to red when the green loop guard fires on an error inside the locked test (its own plan).
+- Implementation note: the red stage's changed-file check (checkRedStage, FR118) gained an optional serverFiles input so the server's own set-up files (bunfig.toml, test/happydom.ts, package.json/bun.lock from the pinned install) are not counted as other changes; without it the set-up before checkRedStage that FR184 (3)(a) asks for would turn every such red down. FR181-FR183 checks unchanged.
+- jobsDomTestPreload.test.ts setup runs a real `bun add` (happy-dom, @happy-dom/global-registrator, @testing-library/dom@10.4.0) in a temp project for case f; needs the registry or bun cache. Could be replaced by a hand-written fixture.
+- setUpDomTestPreload returns no feedback line when the pinned install succeeded but the preload helper returned not_set (dom_test_preload_not_set is recorded); feedback line wording is not asserted by any test; no test covers the Python early return.
+- Seen while building, not changed: a worker add_package during the red stage still makes red fail (package.json/tsconfig.json count as other changes), for any package (existing FR118 behaviour).
+- T1 attempt 1 failed on a packet error (AppPlain variant kept a test that sets input.value then expects ""); packet corrected, attempt 2 passed.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
