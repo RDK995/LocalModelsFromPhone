@@ -527,3 +527,28 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-09T00:02:16.376Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The test run stopped at the very first job, building a small form screen, because its plan was turned down three times in a row. The plan was actually fine: it named a test file in the normal style for screen components. Our server's rule for spotting test files only knows the plain style and not the screen-component style, so it kept refusing a good answer. The fix is a small code change so the server recognises that kind of test file too.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: The app will now recognise test files named in the usual style for screen components, not just the plain style. That means a correct plan for building a screen, like the small form in this run, is no longer turned down again and again until the job gets stuck. The same test runs again once this change is built.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 24
+- Round: 4
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-09T00-10-08-343Z-z3fndd
+- Run folder: .harness/evidence/e2e/2026-11-09T00-10-08-343Z-z3fndd/
+- Code commit: 08e748ac0c3ebeee880b156d286f894d31bd672a
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature b06d65bb-b40f-45ac-b6f7-c4248164aacf): job 6a08a167-c84f-4e9c-961b-e47a40acb262 became stuck: The model gave no usable scenario proposal in 3 attempts.; the feature became paused: Job 3 (Add the submit handler in TypeScript) is stuck: The model gave no usable scenario proposal in 3 attempts.
+- Diagnosis: .harness/evidence/e2e/2026-11-09T00-10-08-343Z-z3fndd/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzb
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The test build stopped on its third job, the one that makes the form react when it is submitted, because it could not write checks for it. The checks could only open a screen built with one particular screen library, not a plain web page, so they could only look for words in the code, and those were rightly turned down. The fix lets checks open a plain web page and type and click in it, check that a box is empty, point at a part of the page by its name, and puts steps listed under the wrong heading in the right place instead of refusing them. This is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-09T00:30:32.231Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The third job, which adds the code that reacts when the form is submitted, got stuck while writing its checks, so the feature paused. The app has no check that can open a plain web page and type and click in it; that only works for one kind of screen library, so the checks could only look for words in the code, and the reviewer rightly turned those down. Small gaps also wasted tries: a check for an empty box is refused, a pointer to the result paragraph by its name is refused, and steps under the wrong heading are rejected instead of being moved. The proposed fix is code only: add a plain-p...

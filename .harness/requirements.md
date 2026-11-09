@@ -2630,6 +2630,49 @@ FR134–FR138.)
   the test-only-task check in `taskPlan.ts`) gets the wider rule with no change of its own. Unchanged: every prompt, `SOURCE_EXT`'s
   members, and the rest of plan validation. Existing tests' assertions are unchanged (recon: `taskGuards.test.ts:112-113` and
   `taskPlan.test.ts:371` stay true under the wider rule); any existing expect line changing is a stop for the owner.
+- [FR172] **A check can open a plain web page (an HTML file and the module scripts it loads) in the simulated page and then type, click and check it; a field can be checked for an empty value; an element can be checked by selector; and a menu step put under the wrong heading is moved, not refused** (added
+  2026-11-09, fix loop round 5 (FR137 step 4) during the job-model trial: run 2026-11-09T00-10-08-343Z-z3fndd, diagnosis
+  `.harness/evidence/e2e/2026-11-09T00-10-08-343Z-z3fndd/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: job 3 ("Add the submit handler in TypeScript") of e2e-front-end-screen never got past writing its checks. The
+  owner asked for behaviour of a plain TypeScript script with no framework (type into the box, press submit, the text appears,
+  the box is cleared), but the only check-menu steps that can type and click start by opening a React component, so the model
+  could only check words in the source, which the reviewer rightly refused. Small gaps also used up its tries: an empty field
+  value is refused, "the element with this text" takes only a tag name (the model twice gave `#result`), and a When step listed
+  under Given is refused although its group is fixed. From now on the menu covers a plain page, those gaps are closed, and the
+  reviewer's "needs a browser" objection is set aside for scenarios made only of menu interaction steps.
+  (1) **Open a plain page.** The TypeScript menu (`TYPESCRIPT_MENU`, `server/src/jobs/checkMenu.ts`) gains `When I open the page
+  {string}` with a `path` blank, and `server/check-menu/typescript/ken-menu.steps.ts` gains its definition: it closes any
+  simulated page, registers the project's happy-dom (the same way `openComponent` does, with the same plain errors when happy-dom
+  is missing), refuses a missing file or a directory, puts the HTML file's head and body into the simulated document without
+  running its scripts, then imports, in document order, each `<script type="module" src="...">` it names (a `src` starting with
+  "/" is from the project folder, otherwise from the HTML file's folder; a `src` outside the project, or a missing file, is a
+  plain error), each with a fresh query so a script runs again in every scenario; then it fires `DOMContentLoaded` on the document
+  and `load` on the window, and records the page markup. Inline scripts and non-module scripts are not run (its meaning says so).
+  After it, "I type", "I click", "I click the button with the text", "the field ... has the value" and the element checks work on
+  it as they do after "I open the component". `usesInteractionSteps` (`server/src/jobs/interactionDeps.ts`) counts "I open the
+  page" as an interaction step, so the happy-dom packages are added before the red gate.
+  (2) **Empty field values.** "the field {string} has the value {string}" takes a new blank kind for its second blank that holds
+  one line of at most 200 characters with no line break and may be empty (like the Python menu's `pyvalue`); the `text` blank
+  itself is unchanged (still refuses empty and blank text).
+  (3) **Element by selector.** The TypeScript menu gains `Then the element {string} has the text {string}` with blanks
+  `selector`, `text`: on the opened simulated page, the first element the selector matches has the given text inside it (spaces
+  collapsed); nothing opened, an unparsable selector or no match is a plain failure. "the page has an element {string} with the
+  text {string}" keeps its `tag` blank unchanged.
+  (4) **Misplaced menu steps are moved.** In `checkMenuProposal`, a menu step (an entry of the menu with a fixed keyword) listed
+  under another group is moved to the end of its own group, keeping the order, when after all moves the scenario's given, when and
+  then groups that had steps before still each have at least one; otherwise the proposal is refused with today's reason ("this is
+  a X step, so it belongs in the X group, not Y"). Library phrases keep today's rule. An accepted proposal reports what was moved
+  (only when something moved), and the job and feature-plan callers record one event naming each moved step.
+  (5) **"Needs a browser" set aside for menu interaction scenarios.** In the job scenario review (FR78 (A)), a fail reason that is
+  marked untestable, or whose text cites rule (7) and no other numbered rule, and names one of the job's own scenarios that holds
+  at least one menu interaction step (open the page or component, type, click) and only menu steps, is set aside before FR139's
+  removal and the pass/fail decision, with one event naming it; if no reason is left, the review passes.
+  Unchanged: every prompt and rule text, the `text` and `tag` blanks, every existing menu entry's phrase and keyword, library
+  phrase rules. Existing tests' assertions are unchanged (recon: `checkMenuProposal.test.ts:59-62` puts a Then step as the only
+  Given step, so moving would empty Given and it is still refused naming the step; `checkMenuPythonProposal.test.ts:69-73` puts a
+  Then step as the only When step, still refused with "belongs in the Then group"; `checkMenuProposal.test.ts:131` still refuses
+  blank `text`); any existing expect line changing is a stop for the owner.
 
 ## Acceptance Criteria
 
@@ -3991,6 +4034,17 @@ All proven against the live Mac Studio and Ollama, not mocks.
     task with test_file `src/components/X.test.tsx` and unit_test_command `bun test src/components/X.test.tsx` (no "not a test
     file" reason), and still rejects test_file `src/components/X.tsx` with "not a test file" and a hint naming ".test.tsx";
     (c) existing tests' assertions are unchanged; server typecheck and the focused tests pass with counts recorded.
+171. **AC171** - Plain web pages can be checked, and the menu gaps are closed (FR172): tests show (a) the TypeScript menu
+    has "I open the page {string}" (When, `path`) and "the element {string} has the text {string}" (Then, `selector`, `text`), and
+    `usesInteractionSteps` is true for a feature with `When I open the page "src/index.html"`; (b) in a temporary project with
+    happy-dom installed, a scenario that opens an HTML page whose module script (TypeScript) adds a submit handler, types into
+    the field, clicks submit, and then checks the element `#result` has the typed text and the field has the value "" passes, and
+    fails with plain reasons for a missing page, a missing script and nothing opened; a script runs again in a second scenario;
+    (c) `checkMenuProposal` accepts `the field "input" has the value ""` and `the element "p#result" has the text "Ada"`, still
+    refuses blank `text`; (d) it moves a When step listed under Given (Given still non-empty) into When in order and reports the
+    move, and still refuses when a move would empty a group; (e) a job scenario review whose only fail reason cites rule (7)
+    against a menu-only interaction scenario passes with one event, and a reason citing another rule still fails;
+    (f) existing tests' assertions are unchanged; server typecheck and the focused tests pass with counts recorded.
 
 ## Constraints
 
@@ -5607,6 +5661,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude while writing (not shown to
   the owner): the diagnosis's fix is taken as written (widen `isTestFile`, share the extension list with `SOURCE_EXT`, hint
   names ".test.tsx", new tests); recon found no existing expect line that the wider rule changes. Planned as M63zzza, before M64.
+- **2026-11-09 - Checks can open a plain web page and type, click and check it; empty field values, element-by-selector and moved misplaced steps (FR172, AC171).** Fix loop
+  round 5 (FR137 step 4), during the job-model trial: run 2026-11-09T00-10-08-343Z-z3fndd, diagnosis
+  `.harness/evidence/e2e/2026-11-09T00-10-08-343Z-z3fndd/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude while writing (not shown to
+  the owner): the diagnosis's five fixes are taken in one milestone. Where it gave a choice, the choice that changes no existing
+  test was taken: a new blank kind for the field value (not a wider `text`), a new selector step (not changing the tag step's
+  blank). Its fix 4 ("reject only when moving would leave a group empty") is read as: a group that had steps may not be emptied
+  by moving, so `checkMenuProposal.test.ts:59-62` (a lone misplaced Given step) is still refused. Fix 5's "cites only that rule"
+  is read as: marked untestable, or citing rule (7) and no other numbered rule. Planned as M63zzzb, before M64.
 
 ## Open Questions
 

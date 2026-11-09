@@ -172,7 +172,8 @@
     "FR168": "M63zzw",
     "FR169": "M63zzy",
     "FR170": "M63zzz",
-    "FR171": "M63zzza"
+    "FR171": "M63zzza",
+    "FR172": "M63zzzb"
   },
   "milestones": {
     "M1": {
@@ -55411,6 +55412,55 @@
         "Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.",
         "scripts/m51-branch-checks.sh carries a comment listing the old isTestFile patterns (.test.ts/.spec.ts only); comment now stale, outside this milestone's files; not changed.",
         ".harness/milestones.md is ~3860 lines, past the ~400-line archiving threshold; archiving settled milestones not done in this phase (unattended fix-loop milestone; minimal unrelated changes)."
+      ]
+    },
+    "M63zzzb": {
+      "id": "M63zzzb",
+      "title": "A check can open a plain web page and type, click and check it, an empty field and an element by selector can be checked, and a menu step under the wrong heading is moved, so a plain TypeScript page's behaviour can be checked",
+      "outcome": "FR172 (AC171). Fix loop round 5's fix (FR137 step 4), during the job-model trial. Run 2026-11-09T00-10-08-343Z-z3fndd, diagnosis `.harness/evidence/e2e/2026-11-09T00-10-08-343Z-z3fndd/diagnosis.md`, its proposed fix (fix_kind \"code\"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). Cause: job 6a08a167 (\"Add the submit handler in TypeScript\") of e2e-front-end-screen went stuck at scenario_proposal (\"The model gave no usable scenario proposal in 3 attempts\"). The only menu steps that type and click start with \"I open the component\" (server/src/jobs/checkMenu.ts ~line 232-245), which open a React component, not src/index.html and its module script, so the model could only check source words (reviews 1-3 refused them, rules 3 and 5). Attempts were also lost to: a When step under Given (checkMenuProposal ~line 697 refuses instead of moving; MenuEntry.keyword is fixed), \"p#result\"/\"#result\" in the tag blank of \"the page has an element {string} with the text {string}\", and `the field \"input\" has the value \"\"` refused by the text blank (checkBlank ~line 495-497). Review 2 also refused type/click as \"needs a browser\" (rule (7)), though menu steps run in the simulated page. Fix (FR172 (1)-(5)): (1) TYPESCRIPT_MENU gains When \"I open the page {string}\" (path); server/check-menu/typescript/ken-menu.steps.ts defines it: closes any simulated page, registers the project's happy-dom like openComponent, refuses a missing file or directory, loads the HTML head and body without running scripts, imports each <script type=\"module\" src> in order (\"/\" = project folder, else the HTML file's folder; outside the project or missing = plain error) with a fresh query per scenario, fires DOMContentLoaded and load, records the markup; usesInteractionSteps (server/src/jobs/interactionDeps.ts) counts it. (2) the field-value step's second blank becomes a new blank kind: one line, at most 200 characters, may be empty; `text` unchanged. (3) TYPESCRIPT_MENU gains Then \"the element {string} has the text {string}\" (selector, text) on the opened page; the tag step unchanged. (4) checkMenuProposal moves a menu step listed under another group to the end of its own group, in order, when every group that had steps still has one; otherwise today's refusal; library phrases unchanged; the accepted value reports moves only when something moved and the job (server/src/jobs/jobs.ts) and feature-plan (server/src/jobs/featurePlan.ts) callers record one event. (5) In the job scenario review (jobs.ts ~line 4148), a fail reason marked untestable or citing rule (7) and no other numbered rule, naming one of the job's own scenarios that holds a menu interaction step and only menu steps, is set aside before FR139's removal and the decision, with one event; no reason left = pass. Unchanged: every prompt and rule text, the text and tag blanks, every existing menu entry's phrase and keyword, library phrase rules. Recon (planning): checkMenuProposal.test.ts:59-62 (lone misplaced Given step: moving would empty Given, still refused naming the step), checkMenuPythonProposal.test.ts:69-73 (lone misplaced When step, still \"belongs in the Then group\"), checkMenuProposal.test.ts:131 (blank text refused) stay true; src/http/jobsInteractionDeps.test.ts scripts no failing review. No existing expect line may change; if building finds one, that is a FR137 stop. Signals: 5 production files (checkMenu.ts, ken-menu.steps.ts, interactionDeps.ts, jobs.ts, featurePlan.ts); about 3 worker tasks (menu entries + blanks + moving; the page step definition + interaction detection; the review set-aside); one outcome (a plain page's behaviour can be checked). New tests beside the existing ones (e.g. server/src/jobs/checkMenuPlainPage.test.ts, server/src/jobs/checkMenuMoveGroup.test.ts, server/src/http/scenarioReviewMenuInteraction.test.ts). Built red, green, refactor. Focused tests (the new tests plus src/jobs/checkMenu.test.ts, src/jobs/checkMenuProposal.test.ts, src/jobs/checkMenuPythonProposal.test.ts, src/jobs/checkMenuBlanks.test.ts, src/jobs/checkMenuSelectorBlank.test.ts, src/jobs/checkMenuInteraction.test.ts, src/http/jobsInteractionDeps.test.ts, src/http/scenarioReviewProvableRule.test.ts, src/http/jobsUntestableSendBack.test.ts, in foreground groups of about 8 files) and server typecheck only (owner 2026-10-18); no full suite. The owner's real server (127.0.0.1:7789) is not touched, and the fix-loop driver is not started. No live run in this milestone: the loop's next run of e2e-front-end-screen is the proof.",
+      "architecture": "C16",
+      "requirements": [
+        "FR172"
+      ],
+      "traces": "FR172, AC171, FR137, FR141, FR150, FR163, FR166",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzb-AC1",
+          "text": "TYPESCRIPT_MENU has When \"I open the page {string}\" (path) and Then \"the element {string} has the text {string}\" (selector, text); \"the field {string} has the value {string}\" takes a blank kind that allows \"\" but not a line break or more than 200 characters; checkBlank(\"text\", \"  \") is still refused; usesInteractionSteps is true for a feature with When I open the page \"src/index.html\" (AC171 (a), (c), FR172 (1)-(3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzb-AC2",
+          "text": "In a temporary project with happy-dom installed, a scenario that opens an HTML page whose TypeScript module script adds a submit handler, types into the field, clicks submit, then checks the element \"#result\" has the typed text and the field has the value \"\" passes; a missing page, a missing script and a step with nothing opened fail with plain reasons; the script runs again in a second scenario (AC171 (b), FR172 (1)-(3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzb-AC3",
+          "text": "checkMenuProposal moves a When menu step listed under Given (Given still non-empty) to the end of When in order and reports the move, the job caller records one event; a move that would empty a group is still refused with today's reason; a scenario review whose only fail reason cites rule (7) (or is marked untestable) against a job's own menu-only interaction scenario passes with one event, and a reason citing another rule still fails (AC171 (d), (e), FR172 (4), (5)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzb-AC4",
+          "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (in foreground groups of about 8 files) pass with counts recorded (AC171 (f), FR172).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planned 2026-11-09 from fix loop round 5 (FR137 step 4, job-model trial), run 2026-11-09T00-10-08-343Z-z3fndd, diagnosis fix_kind \"code\"; agreement FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals 5 production files, about 3 tasks; one outcome.",
+        "Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone."
       ]
     },
     "M64": {
