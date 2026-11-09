@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The second of three jobs got stuck and ended up asking a question the test runner never answers. The style sheet it added could not pass the type check, because the starter project has no type declaration for style sheet imports and the job was not allowed to add one. When the app split the job in two, it also gave the first half a check that needs a file only the second half may change, so that half could never pass. Both are code gaps with mechanical fixes: add the style sheet declaration automatically, and place each check with the part of the job that owns its file."
+}
