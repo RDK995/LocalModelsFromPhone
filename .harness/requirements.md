@@ -2981,6 +2981,40 @@ FR134–FR138.)
   fixes (1)-(3) alone would have stopped this run's test before it was locked. Existing tests' assertions are unchanged; tests may
   change only their made-up model answers with assertions unchanged (owner's standing class-level OK), each edit listed in
   Evidence. Any other existing expect line changing is a stop for the owner.
+
+- [FR182] **A red-stage test that reads a file this task may not create, and that does not exist yet, is turned down before it is locked; and a planned task's goal no longer names files given to another task** (added
+  2026-11-09, fix loop round 2 (FR137 steps 3 and 4) during the job-model trial: run 2026-11-09T18-33-53-308Z-tbjuyo, diagnosis
+  `.harness/evidence/e2e/2026-11-09T18-33-53-308Z-tbjuyo/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: in run 2026-11-09T18-33-53-308Z-tbjuyo of e2e-front-end-screen, job ab1b6ec1's task 1 (files `package.json`, `index.html`) wrote a red
+  test `package.test.ts` whose six checks included `readFileSync("vite.config.ts")` and `readFileSync("src/main.tsx")`, files the
+  plan gave to tasks 2 and 3. FR181's red gate accepted it (it does use the task's files and its checks are not all fixed values),
+  so it was locked; green made 4 of 6 pass, every edit to the other two files was refused as outside the task, retries and the
+  loop guard followed, the split got no usable answer, and the job asked a `task_question` the unattended runner does not answer.
+  Task 1's goal text also said "create the entry point files (index.html, vite.config.ts, src/main.tsx)".
+  (1) **Only this task's files or files that exist.** A pure helper beside `testUsesTaskFiles` in server/src/jobs/redTestShape.ts
+  (e.g. `outOfTaskPaths(testFile, source, taskFiles, exists)`) collects the test's string literals that look like project files
+  (contain `/` or end in a file extension, are not bare package specifiers, `node:`/`bun:` names or URLs), resolving relative
+  import specifiers from the test file's folder as `testUsesTaskFiles` does and other literals (such as `readFileSync` /
+  `existsSync` arguments) from the project root, and returns, in order and without repeats, those that are neither one of the
+  task's `files`, the test file itself, nor an existing file in the worktree (`exists` is given by the caller, so the helper stays
+  pure). Import specifiers without an extension count as existing when any usual JS/TS extension or `index` file exists.
+  (2) **Turned down before it is locked.** On the job path (when `checkRedStage` is given `taskFiles`, JS/TS test files only),
+  after FR181's (1) and (2) checks and before the lint and unit run, a non-empty list turns red down with
+  `Red stage: <test file> reads <paths>, which this task may not create<owners>. Test only this task's files: <task files>.`,
+  where `<owners>` is ` (they belong to task N[, task M])` when the caller passes which planned task owns each path, and empty
+  otherwise. No unit command runs for it; the worker rewrites the test inside its attempt, as for FR181's turn-downs. Without
+  `taskFiles` nothing changes.
+  (3) **Plan goal wording.** In the server's plan derivation step (FR180, server/src/jobs/taskPlanDerive.ts), a task whose `goal`
+  names a file path that is in another task's `files` and not in its own has that path removed from the goal text (with a
+  leftover empty bracket or dangling comma tidied), and the change is recorded with the other derived-field changes. Files are
+  never moved between tasks (the 2-file cap stays as it is).
+  (4) **Measured on the real reply.** Run 2026-11-09T18-33-53-308Z-tbjuyo's `package.test.ts` is a fixture: with task files `package.json`, `index.html`
+  it is turned down naming `vite.config.ts` and `src/main.tsx`; the same test with those two checks removed passes the step. The
+  FR179 plan replay keeps every accepted id.
+  (5) Unchanged: every prompt, the green stage, the loop guard, the Python red path. Existing tests' assertions are unchanged;
+  tests may change only their made-up model answers with assertions unchanged (owner's standing class-level OK), each edit listed
+  in Evidence. Any other existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -4448,6 +4482,17 @@ All proven against the live Mac Studio and Ollama, not mocks.
     the faso38-style placeholder records a `check_failed` with the new reason and the test is not locked, and a wrong-package
     import is recorded by `red_test_imports_added`; (f) existing tests' assertions are unchanged (made-up answers only, listed);
     server typecheck and the focused tests pass with counts recorded.
+
+181. **AC181** - A red test reading a file the task may not create and that does not exist yet is turned down; a task's goal no longer names another task's files (FR182):
+    tests show (a) the helper flags `vite.config.ts` and `src/main.tsx` in run tbjuyo's `package.test.ts` with task files
+    `package.json`, `index.html` and an empty project, and flags nothing for the task's own files, an existing file, the test file
+    itself, or `react`, `bun:test`, `node:fs` and URLs; inputs are not mutated; (b) `checkRedStage` given those task files turns
+    the fixture down with the new reason naming both paths and runs no unit command for it, and accepts it with those two checks
+    removed; without `taskFiles` it behaves as today; (c) through the job API, a red/green job whose worker writes such a test
+    records `check_failed` with the new reason naming the owning task and the test is not locked; (d) plan derivation removes
+    another task's file path from a goal and records the change, leaves a goal naming only its own files byte-for-byte as before,
+    and moves no file; (e) existing tests' assertions are unchanged (made-up answers only, listed); the plan replay keeps every
+    accepted id; server typecheck and the focused tests pass with counts recorded.
 
 ## Constraints
 
@@ -6146,6 +6191,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
   literal, so one real check is enough; the crash rule is narrowed to bun:test names so a missing function under test stays a
   valid red; the diagnosis's fix 5 (send back to red from the green loop guard) is not taken in this milestone, as it changes
   loop-guard behaviour existing tests check. Planned as M63zzzk, before M64.
+
+- **2026-11-09 - A red-stage test that reads a file this task may not create is turned down before it is locked; a task's goal no longer names another task's files (FR182, AC181).** Fix loop
+  round 2 (FR137 steps 3 and 4), during the job-model trial: run 2026-11-09T18-33-53-308Z-tbjuyo, diagnosis
+  `.harness/evidence/e2e/2026-11-09T18-33-53-308Z-tbjuyo/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). In plain words: the first step's test also checked two files a
+  later step was meant to create, so it could never pass, and the red gate let it through; now such a test is sent back to be
+  rewritten, and the plan's step description stops naming other steps' files.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in writing (not shown to the owner): of the
+  diagnosis's two options for the plan wording (move the file into the task, or strip it from the goal) only stripping is taken,
+  so the 2-file cap is never broken; files that already exist in the worktree at red time count as allowed (they were committed
+  by earlier tasks or the project); which task owns a path is named only when the caller can tell. Planned as M63zzzl, before M64.
 
 ## Open Questions
 
