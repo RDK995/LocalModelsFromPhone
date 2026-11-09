@@ -53,14 +53,39 @@ function matchesCandidate(resolved: string, candidate: string): boolean {
   return resolved === candidate || resolved === withoutExtension;
 }
 
+// FR185 (2): the start of a describe, it or test call (or its .only, .skip, .todo or .each form), right before its first argument.
+const TEST_TITLE_PREFIX = /(?<![.\w$])(?:describe|it|test)(?:\.(?:only|skip|todo|each))?\s*\(\s*$/;
+// FR185 (2): the end of a describe.each, it.each or test.each call, whose title is the argument of the call that follows.
+const EACH_CALL_END = /(?<![.\w$])(?:describe|it|test)\.each\s*$/;
+
+/**
+ * FR185 (2): true when the string literal at `index` of the code-only view is the first argument of a
+ * describe, it or test call, including the `test.each(table)("title")` form.
+ */
+function isTestTitle(code: string, index: number): boolean {
+  if (TEST_TITLE_PREFIX.test(code.slice(0, index))) return true;
+  const paren = prevSignificant(code, index - 1);
+  if (code[paren] !== "(") return false;
+  const close = prevSignificant(code, paren - 1);
+  if (code[close] !== ")") return false;
+  const open = matchingOpen(code, close);
+  return open >= 0 && EACH_CALL_END.test(code.slice(0, open));
+}
+
 /**
  * Every string literal in the source, in order, with whether it is an import, export, require or
- * import() specifier. Backtick literals containing `${` are left out.
+ * import() specifier, and whether it is a describe, it or test title (FR185 (2)). Backtick literals
+ * containing `${` are left out.
  */
-function stringLiterals(source: string): { literal: string; isSpecifier: boolean }[] {
+function stringLiterals(source: string): { literal: string; isSpecifier: boolean; isTitle: boolean }[] {
+  const code = codeOnly(source);
   return [...source.matchAll(STRING_LITERAL)]
     .filter((m) => !(m[1] === "`" && m[2].includes("${")))
-    .map((m) => ({ literal: m[2], isSpecifier: SPECIFIER_PREFIX.test(source.slice(0, m.index ?? 0)) }));
+    .map((m) => ({
+      literal: m[2],
+      isSpecifier: SPECIFIER_PREFIX.test(source.slice(0, m.index ?? 0)),
+      isTitle: isTestTitle(code, m.index ?? 0),
+    }));
 }
 
 /**
@@ -109,13 +134,20 @@ function literalCandidate(testFile: string, literal: string, tasks: readonly str
   const path = withoutDotSlash(posix.normalize(literal));
   if (!isInProject(path)) return null;
   if (path === withoutDotSlash(testFile) || tasks.includes(path) || exists(path)) return null;
+  if (!literal.includes("/")) {
+    // FR185 (2): a bare name with a task file's base name, or one that resolves next to the test file to a task file or an existing file.
+    if (tasks.some((task) => posix.basename(task) === literal)) return null;
+    const near = resolveSpecifier(testFile, `./${literal}`);
+    if (tasks.includes(near) || exists(near)) return null;
+  }
   return path;
 }
 
 /**
  * FR182 (1): the project files a red-stage test reads that the task may not create. Candidates come
  * from import specifiers and from other string literals; `exists` takes a path relative to the project
- * root. Returns the paths in order of first appearance, without repeats. Never mutates its inputs.
+ * root. A describe, it or test title is never a candidate (FR185 (2)). Returns the paths in order of first
+ * appearance, without repeats. Never mutates its inputs.
  */
 export function outOfTaskPaths(
   testFile: string,
@@ -125,7 +157,8 @@ export function outOfTaskPaths(
 ): string[] {
   const tasks = taskFiles.map(withoutDotSlash);
   const found: string[] = [];
-  for (const { literal, isSpecifier } of stringLiterals(source)) {
+  for (const { literal, isSpecifier, isTitle } of stringLiterals(source)) {
+    if (isTitle) continue;
     const path = isSpecifier
       ? importCandidate(testFile, literal, tasks, exists)
       : literalCandidate(testFile, literal, tasks, exists);

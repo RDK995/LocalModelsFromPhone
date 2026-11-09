@@ -535,3 +535,71 @@ describe("RBU9PD_MAIN_TEST fixture (FR183 (1), (2))", () => {
     expect(hash).toBe("673afa108165fab717b68c08a270d9f3e012dc1f20843643514855ddf697811c");
   });
 });
+
+// Run 2026-11-09T21-48-31-247Z-c0sinu, task 1: the red test src/routes/+page.test.ts for src/routes/+page.svelte (FR185 (2)).
+// Its describe title is '+page.svelte', which must not be read as the project-root path +page.svelte.
+const C0SINU_PAGE_TEST = String.raw`import { describe, it, expect } from "bun:test";
+import { render } from "@testing-library/svelte";
+import Page from "./+page.svelte";
+
+describe('+page.svelte', () => {
+  test('renders', () => {
+    const { container } = render(Page);
+    expect(container).toBeDefined();
+  });
+});
+`;
+const C0SINU_TASKS = ["src/routes/+page.svelte", "src/routes/+page.test.ts"];
+
+describe("outOfTaskPaths (FR185 (2), AC184(a))", () => {
+  it("names nothing for the c0sinu red test, whose describe title is a file name", () => {
+    expect(outOfTaskPaths("src/routes/+page.test.ts", C0SINU_PAGE_TEST, C0SINU_TASKS, () => false)).toEqual([]);
+  });
+
+  it("names nothing for a describe, it, test title that is a file name, with or without .only/.skip/.todo/.each", () => {
+    const source = `describe('+page.svelte', () => {});
+describe.only("src/lib/other.ts", () => {});
+it.skip('other.ts', () => {});
+test.todo("src/lib/more.ts");
+test.each(["a"])("src/lib/each.ts", () => {});
+`;
+    expect(outOfTaskPaths("src/routes/+page.test.ts", source, C0SINU_TASKS, () => false)).toEqual([]);
+  });
+
+  it("still flags a missing non-task file with a slash read by readFileSync", () => {
+    const source = `import { readFileSync } from "fs";\nreadFileSync('src/lib/other.ts');\n`;
+    expect(outOfTaskPaths("src/routes/+page.test.ts", source, C0SINU_TASKS, () => false)).toEqual(["src/lib/other.ts"]);
+  });
+
+  it("still flags a bare missing non-task file read by a root-level test", () => {
+    const source = `readFileSync('vite.config.ts');\n`;
+    expect(outOfTaskPaths("app.test.ts", source, ["app.ts", "app.test.ts"], () => false)).toEqual(["vite.config.ts"]);
+  });
+
+  it("does not flag a bare name whose base name equals a task file's base name", () => {
+    const source = `readFileSync('+page.svelte');\n`;
+    expect(outOfTaskPaths("src/routes/+page.test.ts", source, C0SINU_TASKS, () => false)).toEqual([]);
+  });
+
+  it("does not flag a bare name that resolves next to the test file to an existing file", () => {
+    const source = `readFileSync('helper.ts');\n`;
+    const exists = (path: string) => path === "src/routes/helper.ts";
+    expect(outOfTaskPaths("src/routes/+page.test.ts", source, C0SINU_TASKS, exists)).toEqual([]);
+  });
+
+  it("still flags a slash literal whose base name is a task file's base name", () => {
+    const source = `readFileSync('lib/+page.svelte');\n`;
+    expect(outOfTaskPaths("src/routes/+page.test.ts", source, C0SINU_TASKS, () => false)).toEqual(["lib/+page.svelte"]);
+  });
+
+  it("still flags a file-like literal that is not a test title or a specifier", () => {
+    const source = `const text = foo("vite.config.ts");\n`;
+    expect(outOfTaskPaths("app.test.ts", source, ["app.ts"], () => false)).toEqual(["vite.config.ts"]);
+  });
+
+  it("does not mutate a frozen taskFiles array", () => {
+    const taskFiles = Object.freeze([...C0SINU_TASKS]);
+    expect(outOfTaskPaths("src/routes/+page.test.ts", C0SINU_PAGE_TEST, taskFiles, () => false)).toEqual([]);
+    expect(taskFiles).toEqual(C0SINU_TASKS);
+  });
+});
