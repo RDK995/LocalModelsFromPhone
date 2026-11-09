@@ -56721,7 +56721,7 @@
         "FR179"
       ],
       "traces": "FR179, AC178, FR118, FR137, FR141, FR150, FR153, FR170, FR173, FR177, FR178",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "17356efc0ec5e8e9ef9146b5c3aed6d8ed536b21 on m63zzzi-plan-replay",
@@ -56731,31 +56731,41 @@
           "id": "M63zzzi-AC1",
           "text": "The collector, on a fake run folder and on the 32 real run folders, writes one fixture per saved plan / split model call (51 at planning: 36 plan, 15 split; count recorded), each with run id, job id, step, reply, saved outcome, and its context (task rule, approved scenarios and names, allowed unit commands and language, file list, parent task for a split) or the named missing part; the 6 splits after an earlier task's commit name \"files committed by earlier tasks\" (AC178 (a), FR179 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzi-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzzi-AC2",
           "text": "Both plan-accept paths in jobs.ts call the one shared accept step with an injected files view and unit-command check; its unit tests cover plan and split mode on disk and on a listed view; the existing plan and split job-API tests (groups 2 and 3) pass with assertions unchanged and the same events in the same order (FR179 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzi-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzzi-AC3",
           "text": "The replay test runs with no model, network or real worktree in seconds, prints \"accepted N of M, K context incomplete\" plus the first reason per rejected reply, and the baseline score is recorded in Evidence; accepted.json lists the replies accepted at baseline; a test-only broken accept function makes a listed reply fail the gate and a newly accepted reply does not (AC178 (b), (c), (e), FR179 (2), (3), (5)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzi-T3-verifier.log"
+          ]
         },
         {
           "id": "M63zzzi-AC4",
           "text": "The driver adds a run's new plan / split replies to the fixture set after each run (tested with a fake run folder; idempotent; new replies not in accepted.json; a failure is one log line), the plan-fix commit step names server/fixtures/plan-replies/, and the build / review session prompt names the replay test as a focused test (AC178 (d), FR179 (3), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzi-T4-verifier.log"
+          ]
         },
         {
           "id": "M63zzzi-AC5",
           "text": "Existing tests' assertions unchanged (git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits listed in Evidence); server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC178 (e)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzi-validation.log"
+          ]
         }
       ],
       "tasks": [
@@ -56849,11 +56859,55 @@
           ],
           "commit": "c27b23d4",
           "packet": ".harness/tasks/M63zzzi-T3.md"
+        },
+        {
+          "id": "T4",
+          "goal": "driver adds each run's new plan / split replies to server/fixtures/plan-replies (planRepliesDir, failure one log line); plan-fix commit step and build/review Tests line name them",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "thread one optional config field and call an existing function beside refreshRunTable; two prompt lines; test-settled"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "bun test scripts/e2e-driver.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-driver-leftover.test.ts scripts/plan-replay-collect.test.ts exit 0 (177 pass, 0 fail); typecheck exit 0; files within allowed list; tests weakened NO (only removed test line: an import gaining `paths`)",
+              "evidence": ".harness/evidence/M63zzzi-T4-verifier.log",
+              "note": "worker reported one flaky pre-existing timing test (session past 300 ms limit) failing once; not reproduced by the verifier or validation run"
+            }
+          ],
+          "commit": "2b17c3df",
+          "packet": ".harness/tasks/M63zzzi-T4.md"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/jobs/planAccept.test.ts src/jobs/planReplay.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanFillTestFile.test.ts src/jobs/taskPlanPlaceholder.test.ts src/jobs/taskPlanScenarioFiles.test.ts",
+          "owner": "reviewer"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsPlanFillTestFile.test.ts src/http/jobsPlanRedGreen.test.ts src/http/jobsPlanPlaceholderTsconfig.test.ts src/http/jobsPlanScenarioFiles.test.ts src/http/jobsPlan.test.ts src/http/jobsPlanThirdAttempt.test.ts",
+          "owner": "reviewer"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsSplitReset.test.ts src/http/jobsSplitFreshLadder.test.ts src/http/jobsSplitNewTest.test.ts src/http/jobsLadder.test.ts src/http/jobsPlanAllowList.test.ts src/http/jobsPlanTestFile.test.ts src/http/jobsPlanTestOnlyTask.test.ts",
+          "owner": "reviewer"
+        },
+        {
+          "command": "cd server && bun test scripts/plan-replay-collect.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-driver-core.test.ts",
+          "owner": "reviewer"
+        },
+        {
+          "command": "cd server && bun run typecheck",
+          "owner": "reviewer"
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-09 from the owner's requirements round after the fix loop paused (FR178 option A); agreement: Owner's answers 2026-11-09 in chat, word for word (recorded in requirements.md Decisions / Clarifications 2026-11-09 \"Replay set of saved plan replies with a no-worse gate\"): Q3 \"Change 3 keeps every plan the model ever really wrote and replays them through the server's checks in a few seconds, producing a score like '30 of 51 accepted'. Should that score be allowed to block a build?\" Answer: \"Block if it gets worse (Recommended)\". Confirmation of the summary (replay first; smaller form second; no backup plan; afterwards restart the loop on the trial model with 5 tries and report the score before and after): \"Yes\". 5 criteria; signals none; one outcome. Planned by hand.",
         "Context gaps found at planning: the 6 splits after an earlier task commit (w2iwb1 92eec110 x2, eejxrr 20ac251e x2, webw58 38c43666 x2) lack the tracked-file set and are context incomplete; tsconfig.json content is saved in no run (verdict-neutral). Not taken: guessing the tracked set from earlier tasks' planned files (FR179 (1) says report, not guess). To close the gap later, splitTask could save its trackedFiles in the model call record; not in this milestone's scope.",

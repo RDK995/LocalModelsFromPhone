@@ -3268,7 +3268,7 @@ Reviewer runs once, from server/, each group in the foreground, never background
 
 ## M63zzzi — Every plan the job model has really written is kept as a replay set, and a seconds-long test replays them all through the server's plan checks, prints a score and fails when a reply that passed before is now turned down
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3303,9 +3303,17 @@ Tasks (T0-T2 recorded 2026-11-09 by a continuation orchestrator from commits and
 - Existing test files: `git diff --name-status 17356efc f9d1cffd -- '*.test.ts'` shows only two added files (planAccept.test.ts, plan-replay-collect.test.ts); no existing test file changed. (AC5, partial)
 - T3 — replay server/src/jobs/planReplay.ts + planReplay.test.ts + server/fixtures/plan-replies/accepted.json. Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (commit c27b23d4). `bun test src/jobs/planReplay.test.ts src/jobs/planAccept.test.ts` exit 0 (13 pass, 0 fail, 26 ms); typecheck exit 0. Baseline score: **accepted 38 of 51, 6 context incomplete** (plan 32 accepted / 4 rejected / 0 incomplete; split 6 / 3 / 6). First rejection reasons: 2x split "Task 1 names the file \"src/App.tsx\", which is not one of the failing task's files."; 1 each: approved scenario "Project type-checks and builds without errors" not covered; unit_test_command "bun run build" not allowed; unit_test_command "bun test kit-placeholder.test.ts" does not run the test_file; two "test_file ... is also listed in its files". accepted.json: 38 sorted ids, verifier-checked equal to the real replay. Gate: always-reject accept loses 38 listed ids; accept-everything loses 0. No tracked server file changed. `.harness/evidence/M63zzzi-T3-verifier.log`. (AC3)
 
-Remaining (for the continuation): T4 — AC4: the e2e driver adds a run's new plan / split replies to the fixture set after each run (fake run folder test; idempotent; new replies not added to accepted.json; a failure is one log line), the plan-fix commit step names server/fixtures/plan-replies/, and the build / review session prompt names src/jobs/planReplay.test.ts as a focused test. Then milestone Validation (focused groups 1-4 from Outcome, each in the foreground, plus typecheck; AC5 git diff of existing test files) and REVIEW.
+- T4 — driver hook + two session prompt lines. Cheap (BOUNDED_LOW_RISK), attempt 1, PASS (commit 2b17c3df). StepsConfig.planRepliesDir (absent: not collected; paths() default server/fixtures/plan-replies, flag --plan-replies-dir); createSteps addPlanReplies(runId) calls addRunReplies(join(evidenceDir, runId), planRepliesDir) in the steps.run wrapper's finally, before refreshRunTable(), only when the result has a runId; a throw is one line `plan replies not added: <msg>` and the step result is unchanged. planFixPrompt step 5 names server/fixtures/plan-replies/; implementPrompt's Tests line names `cd server && bun test src/jobs/planReplay.test.ts`. New tests: 5 in scripts/e2e-driver.test.ts (fixture written as <runId>__<job8>__plan-1.json and no accepted.json; existing fixture untouched (idempotent); failing add gives one log line and the same finished/result; unset dir writes nothing; paths() default), 3 in scripts/e2e-driver-sessions.test.ts. Verifier: `bun test scripts/e2e-driver.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-driver-leftover.test.ts scripts/plan-replay-collect.test.ts` exit 0 (177 pass, 0 fail); typecheck exit 0; tests weakened NO. Worker noted the pre-existing timing test "a session past its (short) time limit is killed and not finished" failed once in its runs; not reproduced by the verifier or the validation run. `.harness/evidence/M63zzzi-T4-verifier.log`. (AC4)
+- Existing test files (AC5): `git diff --name-status 17356efc 2b17c3df -- '*.test.ts'`: M server/scripts/e2e-driver-sessions.test.ts (no removed line), M server/scripts/e2e-driver.test.ts (one removed line: the import from ./e2e-driver, now also importing `paths`; no expect line), A plan-replay-collect.test.ts, A planAccept.test.ts, A planReplay.test.ts. No existing expect line changed or removed; no made-up model answer edits. `.harness/evidence/M63zzzi-validation.log`.
 
 ### Validation
+
+Run 2026-11-09 at 2b17c3df by a verifier, each group once in the foreground from server/ (`.harness/evidence/M63zzzi-validation.log`); the reviewer re-runs:
+- group 1 `bun test src/jobs/planAccept.test.ts src/jobs/planReplay.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanFillTestFile.test.ts src/jobs/taskPlanPlaceholder.test.ts src/jobs/taskPlanScenarioFiles.test.ts` exit 0, 111 pass, 0 fail; printed `accepted 38 of 51, 6 context incomplete`
+- group 2 `bun test src/http/jobsPlanFillTestFile.test.ts src/http/jobsPlanRedGreen.test.ts src/http/jobsPlanPlaceholderTsconfig.test.ts src/http/jobsPlanScenarioFiles.test.ts src/http/jobsPlan.test.ts src/http/jobsPlanThirdAttempt.test.ts` exit 0, 30 pass, 0 fail
+- group 3 `bun test src/http/jobsSplitReset.test.ts src/http/jobsSplitFreshLadder.test.ts src/http/jobsSplitNewTest.test.ts src/http/jobsLadder.test.ts src/http/jobsPlanAllowList.test.ts src/http/jobsPlanTestFile.test.ts src/http/jobsPlanTestOnlyTask.test.ts` exit 0, 28 pass, 0 fail
+- group 4 `bun test scripts/plan-replay-collect.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-driver-core.test.ts` exit 0, 209 pass, 0 fail
+- `bun run typecheck` exit 0
 
 ### Review
 
