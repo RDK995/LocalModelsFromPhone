@@ -3406,7 +3406,7 @@ C16
 
 ## M63zzza — A test file named in the React component style (name.test.tsx, and the other JavaScript and TypeScript test names) is accepted as a test file, so a correct plan for a screen component is no longer refused
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3419,6 +3419,8 @@ Owns: FR171. Traces to: FR171, AC170, FR137, FR141, FR150.
 C16
 
 ### As-Built
+
+.harness/as-built/M63zzza.md — RECORDED; 4 of 10 files attributed; components C16, C9 (uncommitted test file, claimed: no); 0 edges; 1 claim mismatch: C9 observed (uncommitted server/scripts/e2e-runner-package.test.ts) but not claimed
 
 ### Acceptance Criteria
 
@@ -3442,6 +3444,8 @@ b457c1fb8bbc5562c5288b2f303865cc8a39cfbe on m63zzza-tsx-test-file-names
 - `cd server && bun test src/jobs/taskGuardsTestFileExt.test.ts src/jobs/taskGuards.test.ts src/jobs/taskPlan.test.ts src/jobs/taskFailFirst.test.ts src/jobs/allowList.test.ts && bun run typecheck` -> 118 pass 0 fail (394 expect() calls, 5 files) exit 0; tsc --noEmit exit 0 (.harness/evidence/M63zzza-T1-verifier.log).
 
 ### Review
+
+- Cycle 1 (2026-11-09): PASS — reviewer tier Mid, model sonnet, reason REVIEW_FLOOR; diff b457c1fb..049395ee. AC1 PASS, AC2 PASS, AC3 PASS. Reviewer re-ran focused group 118 pass 0 fail (394 expect, 5 files), typecheck exit 0 (.harness/evidence/M63zzza-review.log); no existing test file changed. Findings 0/0/0. No report file (PASS).
 
 ### Review Cycles
 
