@@ -3265,7 +3265,7 @@ d59c69cd764758479d6ddc30c92b32612127926e on m63zzzd-red-crash-sent-back
 
 ## M63zzze — A worker read without line numbers reads the file from line 1 under the same 400-line cap, and only the first sub-task of a split inherits the parent's used-up retries, so a later sub-task's slip does not go straight to the owner
 
-Status: TODO
+Status: REVIEW
 
 ### Outcome
 
@@ -3293,7 +3293,11 @@ C16
 ### Evidence
 
 - T1 — read defaults (parseWorkerAction case "read") + unit/job-API tests: Cheap (haiku, BOUNDED_LOW_RISK) attempt 1, worker PASS, verifier FAIL on one AC1 clause; command exit 0, 45 pass 0 fail, typecheck exit 0; files within allowed list; only the two authorised test removals; `.harness/evidence/M63zzze-T1-verifier.log`. Not committed: left uncommitted in server/src/jobs/workerTurn.ts, server/src/jobs/workerActions.test.ts, server/src/http/jobsWorkerActions.test.ts pending the decision below. Ladder not climbed: the failure is a contradiction in the criterion, not a coding difficulty.
-- T2 — split fresh ladder (Mid, sonnet, ORDINARY_IMPLEMENTATION): packet `.harness/tasks/M63zzze-T2.md` written, not dispatched (milestone BLOCKED).
+- T1 attempt 2 (after the owner's decision) — Cheap (haiku, BOUNDED_LOW_RISK), PASS: kept attempt 1's work and added readRange's note `(Stopped at line ${end} of ${total}; ask for the next range to read more.)` for any read with end < total, replacing the capped-only note. Verifier: `cd server && bun test src/jobs/workerActions.test.ts src/http/jobsWorkerActions.test.ts && bun run typecheck` exit 0, 47 pass 0 fail (204 expect), typecheck 0; files within allowed list; tests weakened NO. AC1: tests `defaults a read with no line numbers to lines 1 to MAX_READ_LINES (FR175)`, `still rejects a read whose present line number is not an integer (FR175)`, `a read with no line numbers returns a short file whole, numbered from 1 (FR175)`, `a read with no line numbers of a long file is capped at lines 1 to MAX_READ_LINES (FR175)` (asserts `(Stopped at line 400 of 1000; ...)`), `an explicit read that stops before the file end says where it stopped (FR175)` (`(Stopped at line 10 of 1000; ...)`), `a read that reaches the last line of the file has no stop note (FR175)` in server/src/jobs/workerActions.test.ts. AC2: `FR175: a read with only a path is not invalid, and the next call carries the file from line 1` in server/src/http/jobsWorkerActions.test.ts; rejected entry removed. Commit 0868519b. `.harness/evidence/M63zzze-T1-verifier.log`.
+- T2 — split fresh ladder: Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3. Worker returned FAIL only because the unchanged existing test jobsSplitReset.test.ts "a skipped split (no usable plan) records task_split_skipped" failed while T1's worker was running bun tests at the same time; it reported its AC3 work done. Verifier, no other load, ran `cd server && bun test src/http/jobsSplitFreshLadder.test.ts src/http/jobsLadder.test.ts src/http/jobsSplitReset.test.ts src/http/jobsSplitNewTest.test.ts && bun run typecheck` twice: exit 0, 17 pass 0 fail (153 expect) both times, that test passing; typecheck 0; files within allowed list; no existing test file changed. Accepted on the verifier's evidence, no rung climbed. AC3: `M63zzze-AC3: sub-task 1 carries the parent's failure; sub-task 2 starts clean and one failed attempt is a retry, not a question` in server/src/http/jobsSplitFreshLadder.test.ts (sub1FirstRequestCarriesParentFailure true, sub2FirstRequestCarriesNote false, sub2Retried true, questionAsked false). Commit 12d2c3bb. `.harness/evidence/M63zzze-T2-verifier.log`.
+- AC4 (implementation-side): the only changed or removed existing test lines are the two FR175 (3)(a),(b) entries (verifier T1); no read-reply assertion needed the note change; no made-up model answer edits. Typecheck and the four focused groups are for the reviewer's single run (### Validation).
+
+History (the earlier block, kept as recorded):
 
 Problem:
 M63zzze-AC1 asks that a read with no line numbers of a file longer than 400 lines comes back "stopped at 400 lines with the Stopped at 400 lines note". FR175 (1) sets the default range to exactly lines 1-400 (end_line = start_line + MAX_READ_LINES - 1) and says readRange is unchanged. readRange (server/src/jobs/workerActions.ts lines 99-102) adds the note only when `end - start + 1 > MAX_READ_LINES`; for 1-400 that is 400 > 400, false, so no note. FR175's text ("readRange ... already ... adds the 'Stopped at 400 lines' note") assumed otherwise.
@@ -3315,6 +3319,8 @@ Recommended decision (as offered):
 
 ### Validation
 
+Reviewer runs once, from server/, each group in the foreground, never backgrounded, no full suite (owner 2026-10-18): group 1 `bun test src/jobs/workerActions.test.ts src/http/jobsWorkerActions.test.ts`; group 2 `bun test src/http/jobsSplitFreshLadder.test.ts src/http/jobsLadder.test.ts src/http/jobsSplitReset.test.ts src/http/jobsSplitNewTest.test.ts`; group 3 `bun test src/http/jobsLockedCheckSendBack.test.ts src/http/jobsSplitReplay04.test.ts src/http/jobsLockedCheckReplay02.test.ts src/http/jobsLockedCheckReplay05.test.ts`; group 4 `bun test src/http/jobsChangedFiles.test.ts src/http/jobsChangedFilesApproved.test.ts src/http/jobsCheckMenuGate.test.ts src/http/jobsPlanPlaceholderTsconfig.test.ts src/http/jobsProgressFields.test.ts`; then `bun run typecheck`. Artifacts: `.harness/evidence/M63zzze-T1-verifier.log`, `.harness/evidence/M63zzze-T2-verifier.log`. Status: pending the reviewer's run.
+
 ### Review
 
 ### Review Cycles
@@ -3326,6 +3332,8 @@ Recommended decision (as offered):
 - Planned 2026-11-09 from fix loop round 3 (FR137 step 4, job-model trial), run 2026-11-09T03-04-11-833Z-6elirq, diagnosis fix_kind "code"; agreement: Owner's OK 2026-11-09, via the fix loop's question (Run 28): "Given that the 400-line cap stays exactly as it is, so the model can't get more text than it already can, should the loop rewrite that one check and build both parts of the fix?" Owner's answer, word for word: "Yes, both parts (Recommended)". plus FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
 - 2026-11-08 standing rule applied at planning: server/src/jobs/workerActions.test.ts ~line 30, `bad` list entry '{"action":"read","path":"a"}' (old: parseWorkerAction returns an error; new: it returns a read of lines 1-400) checks exactly the behaviour FR175 (1) replaces; the owner's question named only the job-API check, so the owner is told here.
 - Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.
+- 2026-11-09 implementation: no existing read-reply assertion needed changing for the FR175 (1) note (the existing long-read test asserts toContain("Stopped at"), still true, unchanged). The only changed existing test lines are the two named in FR175 (3)(a),(b). No made-up model answer edits.
+- .harness/milestones.md is ~3750 lines, far past the ~400-line archiving threshold; archiving settled milestones was not done in this unattended phase (large mechanical move, outside this milestone) and should be done in a dedicated housekeeping pass.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
