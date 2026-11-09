@@ -57143,10 +57143,10 @@
         "FR181"
       ],
       "traces": "FR181, AC180, FR118, FR137, FR150, FR174, FR178, FR180",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "7f662a46028dcfd35cba7bd75c886fcc40f6442a on m63zzzk-red-test-shape",
       "as_built": null,
       "criteria": [
         {
@@ -57174,7 +57174,29 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "goal": "archive M63zzzi detail (milestones.md 3830 -> 3777; archive 64 lines + 12-line stub = 65 removed + 12)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "none",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "orchestrator's own .harness state bookkeeping, done by the orchestrator under the archiving rule; no worker"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "orchestrator",
+              "model": "none",
+              "result": "PASS",
+              "verifier": "wc -l reconciled 3830-65+12=3777; check-state run before commit",
+              "evidence": ".harness/archive/M63zzzi.md"
+            }
+          ],
+          "packet": null
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

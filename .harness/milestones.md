@@ -3233,60 +3233,7 @@ FR179 (AC178). Owner's requirements round 2026-11-09 after the fix loop paused u
 
 Owns: FR179. Traces to: FR179, AC178, FR118, FR137, FR141, FR150, FR153, FR170, FR173, FR177, FR178.
 
-### Architecture
-
-C16, C9
-
-### As-Built
-
-.harness/as-built/M63zzzi.md — RECORDED; 66 of 69 files attributed; components C9, C16; 2 edges; claim mismatches 2 (C16 has no ### C16 entry in architecture.md Components, defined only in D-M36-1; uncommitted unrelated files in the tree are Unmapped)
-
-### Acceptance Criteria
-
-- [x] **M63zzzi-AC1**: The collector, on a fake run folder and on the 32 real run folders, writes one fixture per saved plan / split model call (51 at planning: 36 plan, 15 split; count recorded), each with run id, job id, step, reply, saved outcome, and its context (task rule, approved scenarios and names, allowed unit commands and language, file list, parent task for a split) or the named missing part; the 6 splits after an earlier task's commit name "files committed by earlier tasks" (AC178 (a), FR179 (1)).
-- [x] **M63zzzi-AC2**: Both plan-accept paths in jobs.ts call the one shared accept step with an injected files view and unit-command check; its unit tests cover plan and split mode on disk and on a listed view; the existing plan and split job-API tests (groups 2 and 3) pass with assertions unchanged and the same events in the same order (FR179 (2)).
-- [x] **M63zzzi-AC3**: The replay test runs with no model, network or real worktree in seconds, prints "accepted N of M, K context incomplete" plus the first reason per rejected reply, and the baseline score is recorded in Evidence; accepted.json lists the replies accepted at baseline; a test-only broken accept function makes a listed reply fail the gate and a newly accepted reply does not (AC178 (b), (c), (e), FR179 (2), (3), (5)).
-- [x] **M63zzzi-AC4**: The driver adds a run's new plan / split replies to the fixture set after each run (tested with a fake run folder; idempotent; new replies not in accepted.json; a failure is one log line), the plan-fix commit step names server/fixtures/plan-replies/, and the build / review session prompt names the replay test as a focused test (AC178 (d), FR179 (3), (4)).
-- [x] **M63zzzi-AC5**: Existing tests' assertions unchanged (git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits listed in Evidence); server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC178 (e)).
-
-### Baseline
-
-17356efc0ec5e8e9ef9146b5c3aed6d8ed536b21 on m63zzzi-plan-replay
-
-### Evidence
-
-Tasks (T0-T2 recorded 2026-11-09 by a continuation orchestrator from commits and verifier logs; the first orchestrator was cut off before recording):
-- T0 — archive M63zzzg detail. Cheap, attempt 1, PASS (commit 02b28e36). check-state.py exit 0; archive cmp IDENTICAL to HEAD lines 3202-3257. `.harness/evidence/M63zzzi-T0-verifier.log`.
-- T1 — shared accept step acceptPlanReply (server/src/jobs/planAccept.ts), planTasks and splitTask call it. Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (commit b40275ae). Group 1 exit 0 (106 pass, 0 fail); group 2 exit 0 (30 pass, 0 fail); group 3 exit 0 (28 pass, 0 fail); typecheck exit 0. Files: jobs.ts, planAccept.ts (new), planAccept.test.ts (new), taskPlanPlaceholder.ts, taskPlanScenarioFiles.ts (all allowed). `.harness/evidence/M63zzzi-T1-verifier.log`. (AC2)
-- T2 — collector server/scripts/plan-replay-collect.ts + 51 fixtures under server/fixtures/plan-replies/replies/. Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (commit f9d1cffd). plan-replay-collect.test.ts exit 0 (6 pass, fake run folder); typecheck exit 0; CLI over the real evidence into a fresh dir: "wrote 51 fixtures", diff -r against committed IDENTICAL; independent count 36 plan + 15 split = 51; the 6 splits after an earlier commit (w2iwb1 92eec110 x2, eejxrr 20ac251e x2, webw58 38c43666 x2) name "files committed by earlier tasks". `.harness/evidence/M63zzzi-T2-verifier.log`. (AC1)
-- Existing test files: `git diff --name-status 17356efc f9d1cffd -- '*.test.ts'` shows only two added files (planAccept.test.ts, plan-replay-collect.test.ts); no existing test file changed. (AC5, partial)
-- T3 — replay server/src/jobs/planReplay.ts + planReplay.test.ts + server/fixtures/plan-replies/accepted.json. Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (commit c27b23d4). `bun test src/jobs/planReplay.test.ts src/jobs/planAccept.test.ts` exit 0 (13 pass, 0 fail, 26 ms); typecheck exit 0. Baseline score: **accepted 38 of 51, 6 context incomplete** (plan 32 accepted / 4 rejected / 0 incomplete; split 6 / 3 / 6). First rejection reasons: 2x split "Task 1 names the file \"src/App.tsx\", which is not one of the failing task's files."; 1 each: approved scenario "Project type-checks and builds without errors" not covered; unit_test_command "bun run build" not allowed; unit_test_command "bun test kit-placeholder.test.ts" does not run the test_file; two "test_file ... is also listed in its files". accepted.json: 38 sorted ids, verifier-checked equal to the real replay. Gate: always-reject accept loses 38 listed ids; accept-everything loses 0. No tracked server file changed. `.harness/evidence/M63zzzi-T3-verifier.log`. (AC3)
-
-- T4 — driver hook + two session prompt lines. Cheap (BOUNDED_LOW_RISK), attempt 1, PASS (commit 2b17c3df). StepsConfig.planRepliesDir (absent: not collected; paths() default server/fixtures/plan-replies, flag --plan-replies-dir); createSteps addPlanReplies(runId) calls addRunReplies(join(evidenceDir, runId), planRepliesDir) in the steps.run wrapper's finally, before refreshRunTable(), only when the result has a runId; a throw is one line `plan replies not added: <msg>` and the step result is unchanged. planFixPrompt step 5 names server/fixtures/plan-replies/; implementPrompt's Tests line names `cd server && bun test src/jobs/planReplay.test.ts`. New tests: 5 in scripts/e2e-driver.test.ts (fixture written as <runId>__<job8>__plan-1.json and no accepted.json; existing fixture untouched (idempotent); failing add gives one log line and the same finished/result; unset dir writes nothing; paths() default), 3 in scripts/e2e-driver-sessions.test.ts. Verifier: `bun test scripts/e2e-driver.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-driver-leftover.test.ts scripts/plan-replay-collect.test.ts` exit 0 (177 pass, 0 fail); typecheck exit 0; tests weakened NO. Worker noted the pre-existing timing test "a session past its (short) time limit is killed and not finished" failed once in its runs; not reproduced by the verifier or the validation run. `.harness/evidence/M63zzzi-T4-verifier.log`. (AC4)
-- Existing test files (AC5): `git diff --name-status 17356efc 2b17c3df -- '*.test.ts'`: M server/scripts/e2e-driver-sessions.test.ts (no removed line), M server/scripts/e2e-driver.test.ts (one removed line: the import from ./e2e-driver, now also importing `paths`; no expect line), A plan-replay-collect.test.ts, A planAccept.test.ts, A planReplay.test.ts. No existing expect line changed or removed; no made-up model answer edits. `.harness/evidence/M63zzzi-validation.log`.
-
-### Validation
-
-Run 2026-11-09 at 2b17c3df by a verifier, each group once in the foreground from server/ (`.harness/evidence/M63zzzi-validation.log`); the reviewer re-runs:
-- group 1 `bun test src/jobs/planAccept.test.ts src/jobs/planReplay.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanFillTestFile.test.ts src/jobs/taskPlanPlaceholder.test.ts src/jobs/taskPlanScenarioFiles.test.ts` exit 0, 111 pass, 0 fail; printed `accepted 38 of 51, 6 context incomplete`
-- group 2 `bun test src/http/jobsPlanFillTestFile.test.ts src/http/jobsPlanRedGreen.test.ts src/http/jobsPlanPlaceholderTsconfig.test.ts src/http/jobsPlanScenarioFiles.test.ts src/http/jobsPlan.test.ts src/http/jobsPlanThirdAttempt.test.ts` exit 0, 30 pass, 0 fail
-- group 3 `bun test src/http/jobsSplitReset.test.ts src/http/jobsSplitFreshLadder.test.ts src/http/jobsSplitNewTest.test.ts src/http/jobsLadder.test.ts src/http/jobsPlanAllowList.test.ts src/http/jobsPlanTestFile.test.ts src/http/jobsPlanTestOnlyTask.test.ts` exit 0, 28 pass, 0 fail
-- group 4 `bun test scripts/plan-replay-collect.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-driver-core.test.ts` exit 0, 209 pass, 0 fail
-- `bun run typecheck` exit 0
-
-### Review
-
-- Cycle 1 (whole milestone, diff 17356efc..330babe6): PASS, reviewer tier Mid (sonnet; highest routed task tier Mid). AC1-AC5 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Groups 1/2/3/4: 111/30/28/209 pass, 0 fail (group 1 printed `accepted 38 of 51, 6 context incomplete`); typecheck exit 0. Only removed test line is an import line. `.harness/evidence/M63zzzi-review.log`.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-09 from the owner's requirements round after the fix loop paused (FR178 option A); agreement: Owner's answers 2026-11-09 in chat, word for word (recorded in requirements.md Decisions / Clarifications 2026-11-09 "Replay set of saved plan replies with a no-worse gate"): Q3 "Change 3 keeps every plan the model ever really wrote and replays them through the server's checks in a few seconds, producing a score like '30 of 51 accepted'. Should that score be allowed to block a build?" Answer: "Block if it gets worse (Recommended)". Confirmation of the summary (replay first; smaller form second; no backup plan; afterwards restart the loop on the trial model with 5 tries and report the score before and after): "Yes". 5 criteria; signals none; one outcome. Planned by hand.
-- Context gaps found at planning: the 6 splits after an earlier task commit (w2iwb1 92eec110 x2, eejxrr 20ac251e x2, webw58 38c43666 x2) lack the tracked-file set and are context incomplete; tsconfig.json content is saved in no run (verdict-neutral). Not taken: guessing the tracked set from earlier tasks' planned files (FR179 (1) says report, not guess). To close the gap later, splitTask could save its trackedFiles in the model call record; not in this milestone's scope.
-- Approximation (recorded): the replay's "files existed" is the plan prompt's git ls-files listing; jobs.ts's plan path checks the disk (existsSync), which also sees untracked or ignored files (e.g. node_modules). No saved reply is known to depend on that difference.
+Detail: `.harness/archive/M63zzzi.md`
 
 ## M63zzzj — The job model's plan asks only for each task's goal, files and checks, and the server works out the test file, the test command, the settings file and where each check sits, writing down each thing it fills in
 
@@ -3373,7 +3320,7 @@ f752f37be92e1b0014a395dfc7188981e41c7ad8 on m63zzzj-plan-form-derive
 
 ## M63zzzk — A red-stage test that never uses the task's code or can never pass is turned down before it is locked, bun:test names imported from the wrong package are moved to the bun:test import, and a red test failing only on a broken bun:test name counts as a crash
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3396,7 +3343,11 @@ C16
 
 ### Baseline
 
+7f662a46028dcfd35cba7bd75c886fcc40f6442a on m63zzzk-red-test-shape
+
 ### Evidence
+
+- T0 archive M63zzzi: orchestrator bookkeeping (no worker); milestones.md 3830 -> 3777 (65 lines out, 12-line stub in); `.harness/archive/M63zzzi.md` 64 lines.
 
 ### Validation
 
