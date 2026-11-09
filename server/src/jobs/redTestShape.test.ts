@@ -626,7 +626,7 @@ describe("splitOutOfTaskPaths (FR185 (3))", () => {
   });
 });
 
-describe("outOfTaskDecision (FR185 (3), AC184 (c))", () => {
+describe("outOfTaskDecision (FR185 (3), AC184 (b))", () => {
   const TEST = "src/routes/+page.test.ts";
   const TASKS = ["src/routes/+page.svelte", "./src/lib/count.ts", TEST];
   // The "reads ..., which" part of the rejection: the paths the worker is told are out of task.

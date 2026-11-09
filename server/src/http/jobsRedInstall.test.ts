@@ -6,7 +6,7 @@ import { createServer, setValidToken, type OllamaStateClient } from "./server";
 import { createProject } from "../jobs/createProject";
 
 /**
- * M63zzzo-T2 (FR185 (1), AC184 (b)): the files the server itself changes for an owner-allowed npm install (package.json,
+ * M63zzzo-T2 (FR185 (1), AC184 (c)): the files the server itself changes for an owner-allowed npm install (package.json,
  * bun.lock) do not count as the worker's other changes in the red stage, so a red finish that changed only the test file
  * passes and the install survives; any other changed file is still turned down with the "only the test file" reason.
  */
@@ -138,7 +138,7 @@ describe("the server's own allowed install does not count as the worker's red ch
     await createProject(configFile, { name: "demo", language: "typescript" });
   }, 240000);
 
-  it("M63zzzo-AC1: an allowed npm install, then a red finish that changed only the test file, passes red and keeps package.json and bun.lock", async () => {
+  it("M63zzzo-AC3: an allowed npm install, then a red finish that changed only the test file, passes red and keeps package.json and bun.lock", async () => {
     onInstall = addsPackage;
     const job = await runJob("demo", [planOf(task), addPackage("zod", "3.23.8"), writeTest(PLAIN_TEST), finish, fix, finish], true);
     expect(job.state).toBe("ready_for_sign_off");
@@ -153,7 +153,7 @@ describe("the server's own allowed install does not count as the worker's red ch
     expect(gitOut(job.worktree.path, "show", `${taskSha(job.worktree.path)}:package.json`)).toContain('"zod"');
   }, 240000);
 
-  it("M63zzzo-AC1: after the allowed install, another changed non-server file still fails red with the only-the-test-file reason and is reset", async () => {
+  it("M63zzzo-AC3: after the allowed install, another changed non-server file still fails red with the only-the-test-file reason and is reset", async () => {
     // the red stage only lets the worker edit the test file, so the other change is made by the install step itself
     onInstall = (cwd) => {
       writeFileSync(join(cwd, "src/side.ts"), "export const side = 1;\n");
