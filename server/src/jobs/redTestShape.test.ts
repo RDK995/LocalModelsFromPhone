@@ -6,6 +6,7 @@ import {
   testUsesTaskFiles,
   usesNoTaskFileReason,
 } from "./redTestShape";
+import { outOfTaskPaths, outOfTaskReason } from "./redTestShape";
 
 // faso38 red-stage test (diagnosis.md): it imports the bun:test names from 'expect' and never imports the page.
 const FASO38_SOURCE = `import { describe, it } from 'bun:test';
@@ -150,5 +151,181 @@ describe("reason builders (FR181 (1))", () => {
     expect(
       taskCodeFiles(PAGE_TEST, ["src/routes/+page.svelte", "package.json", PAGE_TEST, "src/routes/other.test.ts"]),
     ).toEqual(["src/routes/+page.svelte"]);
+  });
+});
+
+// Run 2026-11-09T18-33-53-308Z-tbjuyo's package.test.ts (job ab1b6ec1, task 1), copied verbatim (FR182).
+// It reads vite.config.ts and src/main.tsx, which that task may not create.
+const TBJUYO_PACKAGE_TEST = String.raw`import { describe, it, expect } from "bun:test";
+import { readFileSync } from "fs";
+
+describe("React dependencies", () => {
+  it("should have react in devDependencies", () => {
+    const packageJson = JSON.parse(readFileSync("package.json", "utf-8"));
+    expect(packageJson.devDependencies).toHaveProperty("react");
+  });
+
+  it("should have @vitejs/plugin-react in devDependencies", () => {
+    const packageJson = JSON.parse(readFileSync("package.json", "utf-8"));
+    expect(packageJson.devDependencies).toHaveProperty("@vitejs/plugin-react");
+  });
+
+  it("should have react-dom in devDependencies", () => {
+    const packageJson = JSON.parse(readFileSync("package.json", "utf-8"));
+    expect(packageJson.devDependencies).toHaveProperty("react-dom");
+  });
+});
+
+describe("Entry point files", () => {
+  it("should have index.html", () => {
+    const html = readFileSync("index.html", "utf-8");
+    expect(html.length).toBeGreaterThan(0);
+    expect(html).toContain("<div id=\"root\"></div>");
+  });
+
+  it("should have vite.config.ts", () => {
+    const config = readFileSync("vite.config.ts", "utf-8");
+    expect(config.length).toBeGreaterThan(0);
+    expect(config).toContain("react()");
+  });
+
+  it("should have src/main.tsx", () => {
+    const main = readFileSync("src/main.tsx", "utf-8");
+    expect(main.length).toBeGreaterThan(0);
+    expect(main).toContain("ReactDOM.createRoot");
+  });
+});
+`;
+
+describe("outOfTaskPaths (FR182 (1), AC181(a))", () => {
+  it("flags the out-of-task files the tbjuyo red test reads, in order of first appearance", () => {
+    expect(outOfTaskPaths("package.test.ts", TBJUYO_PACKAGE_TEST, ["package.json", "index.html"], () => false)).toEqual([
+      "vite.config.ts",
+      "src/main.tsx",
+    ]);
+  });
+
+  it("returns nothing once the two out-of-task checks are removed from the tbjuyo test", () => {
+    const withoutChecks = TBJUYO_PACKAGE_TEST.replace(/  it\("should have vite\.config\.ts"[\s\S]*?\n  \}\);\n/, "").replace(
+      /  it\("should have src\/main\.tsx"[\s\S]*?\n  \}\);\n/,
+      "",
+    );
+    expect(withoutChecks).not.toContain("vite.config.ts");
+    expect(withoutChecks).not.toContain("src/main.tsx");
+    expect(outOfTaskPaths("package.test.ts", withoutChecks, ["package.json", "index.html"], () => false)).toEqual([]);
+  });
+
+  it("flags only src/main.tsx when vite.config.ts exists", () => {
+    const exists = (path: string) => path === "vite.config.ts";
+    expect(outOfTaskPaths("package.test.ts", TBJUYO_PACKAGE_TEST, ["package.json", "index.html"], exists)).toEqual([
+      "src/main.tsx",
+    ]);
+  });
+
+  it("does not flag the task's own files or the test file", () => {
+    const source = `readFileSync("package.json");\nreadFileSync("index.html");\nreadFileSync("./package.test.ts");\n`;
+    expect(outOfTaskPaths("package.test.ts", source, ["package.json", "index.html"], () => false)).toEqual([]);
+  });
+
+  it("does not flag packages, builtins, URLs, HTML, calls or code names", () => {
+    const source = String.raw`import React from "react";
+import { test } from "bun:test";
+import fs from "node:fs";
+import { readFile } from "fs";
+import plugin from "@vitejs/plugin-react";
+const url = "https://example.com/a.js";
+const type = "text/html";
+const html = "<div id=\"root\"></div>";
+const call = "react()";
+const name = "ReactDOM.createRoot";
+`;
+    expect(outOfTaskPaths("package.test.ts", source, ["package.json"], () => false)).toEqual([]);
+  });
+
+  it("does not flag an extensionless relative import that resolves to an existing file", () => {
+    const source = `import { greet } from "./greet";\n`;
+    expect(outOfTaskPaths("src/greet.test.ts", source, [], (p) => p === "src/greet.ts")).toEqual([]);
+    expect(outOfTaskPaths("src/greet.test.ts", source, [], (p) => p === "src/greet/index.ts")).toEqual([]);
+  });
+
+  it("flags an extensionless relative import as the bare path when nothing exists", () => {
+    const source = `import { greet } from "./greet";\n`;
+    expect(outOfTaskPaths("src/greet.test.ts", source, ["package.json"], () => false)).toEqual(["src/greet"]);
+  });
+
+  it("does not flag an extensionless relative import when its .ts file is a task file", () => {
+    const source = `import { greet } from "./greet";\n`;
+    expect(outOfTaskPaths("src/greet.test.ts", source, ["src/greet.ts"], () => false)).toEqual([]);
+  });
+
+  it("does not flag a .js import specifier whose .ts file is a task file", () => {
+    const source = `import x from "../src/a.js";\n`;
+    expect(outOfTaskPaths("tests/a.test.ts", source, ["src/a.ts"], () => false)).toEqual([]);
+  });
+
+  it("lists a repeated path once, in order of first appearance", () => {
+    const source = `import { a } from "./lib/a.ts";\nreadFileSync("src/main.tsx");\nreadFileSync("vite.config.ts");\nreadFileSync("src/main.tsx");\n`;
+    expect(outOfTaskPaths("package.test.ts", source, ["package.json"], () => false)).toEqual([
+      "lib/a.ts",
+      "src/main.tsx",
+      "vite.config.ts",
+    ]);
+  });
+
+  it("does not mutate its inputs", () => {
+    const taskFiles = ["package.json", "index.html"];
+    const copy = [...taskFiles];
+    outOfTaskPaths("package.test.ts", TBJUYO_PACKAGE_TEST, taskFiles, () => false);
+    expect(taskFiles).toEqual(copy);
+  });
+});
+
+describe("outOfTaskReason (FR182 (2))", () => {
+  const TASK_FILES = ["package.json", "index.html", "package.test.ts"];
+
+  it("names the paths and their owner tasks", () => {
+    const owners = new Map([
+      ["vite.config.ts", 2],
+      ["src/main.tsx", 3],
+    ]);
+    expect(outOfTaskReason("package.test.ts", ["vite.config.ts", "src/main.tsx"], TASK_FILES, owners)).toBe(
+      "Red stage: package.test.ts reads vite.config.ts, src/main.tsx, which this task may not create (they belong to task 2, task 3). Test only this task's files: package.json, index.html.",
+    );
+  });
+
+  it("names one owner task when only one path has an owner", () => {
+    const owners = new Map([["vite.config.ts", 2]]);
+    expect(outOfTaskReason("package.test.ts", ["vite.config.ts", "src/main.tsx"], TASK_FILES, owners)).toBe(
+      "Red stage: package.test.ts reads vite.config.ts, src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: package.json, index.html.",
+    );
+  });
+
+  it("lists a shared owner task once", () => {
+    const owners = new Map([
+      ["vite.config.ts", 2],
+      ["src/main.tsx", 2],
+    ]);
+    expect(outOfTaskReason("package.test.ts", ["vite.config.ts", "src/main.tsx"], TASK_FILES, owners)).toBe(
+      "Red stage: package.test.ts reads vite.config.ts, src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: package.json, index.html.",
+    );
+  });
+
+  it("has no owner bracket without an owners map", () => {
+    expect(outOfTaskReason("package.test.ts", ["vite.config.ts", "src/main.tsx"], TASK_FILES)).toBe(
+      "Red stage: package.test.ts reads vite.config.ts, src/main.tsx, which this task may not create. Test only this task's files: package.json, index.html.",
+    );
+  });
+
+  it("has no owner bracket when the owners map names none of the paths", () => {
+    const owners = new Map([["other.ts", 4]]);
+    expect(outOfTaskReason("package.test.ts", ["vite.config.ts", "src/main.tsx"], TASK_FILES, owners)).toBe(
+      "Red stage: package.test.ts reads vite.config.ts, src/main.tsx, which this task may not create. Test only this task's files: package.json, index.html.",
+    );
+  });
+
+  it("leaves the test file out of the task file list", () => {
+    expect(outOfTaskReason("package.test.ts", ["vite.config.ts"], ["package.test.ts", "./package.json"])).toBe(
+      "Red stage: package.test.ts reads vite.config.ts, which this task may not create. Test only this task's files: ./package.json.",
+    );
   });
 });

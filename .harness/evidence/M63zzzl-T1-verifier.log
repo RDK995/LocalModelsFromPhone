@@ -1,0 +1,11 @@
+commit: fca375f791339b06c55467f8ef42a4da681e7f29 (working tree uncommitted for T1 files)
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/redTestShape.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 42 pass
+ 0 fail
+ 55 expect() calls
+Ran 42 tests across 1 file. [14.00ms]
+exit status (bun test): 0
+$ tsc --noEmit
+exit status (typecheck): 0

@@ -1,0 +1,11 @@
+== bun test src/jobs/redTestShape.test.ts
+bun test v1.4.0 (1381054db)
+
+ 42 pass
+ 0 fail
+ 55 expect() calls
+Ran 42 tests across 1 file. [16.00ms]
+exit=0
+== bun run typecheck
+$ tsc --noEmit
+exit=0

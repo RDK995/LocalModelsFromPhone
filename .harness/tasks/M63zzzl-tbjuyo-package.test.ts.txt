@@ -1,0 +1,39 @@
+import { describe, it, expect } from "bun:test";
+import { readFileSync } from "fs";
+
+describe("React dependencies", () => {
+  it("should have react in devDependencies", () => {
+    const packageJson = JSON.parse(readFileSync("package.json", "utf-8"));
+    expect(packageJson.devDependencies).toHaveProperty("react");
+  });
+
+  it("should have @vitejs/plugin-react in devDependencies", () => {
+    const packageJson = JSON.parse(readFileSync("package.json", "utf-8"));
+    expect(packageJson.devDependencies).toHaveProperty("@vitejs/plugin-react");
+  });
+
+  it("should have react-dom in devDependencies", () => {
+    const packageJson = JSON.parse(readFileSync("package.json", "utf-8"));
+    expect(packageJson.devDependencies).toHaveProperty("react-dom");
+  });
+});
+
+describe("Entry point files", () => {
+  it("should have index.html", () => {
+    const html = readFileSync("index.html", "utf-8");
+    expect(html.length).toBeGreaterThan(0);
+    expect(html).toContain("<div id=\"root\"></div>");
+  });
+
+  it("should have vite.config.ts", () => {
+    const config = readFileSync("vite.config.ts", "utf-8");
+    expect(config.length).toBeGreaterThan(0);
+    expect(config).toContain("react()");
+  });
+
+  it("should have src/main.tsx", () => {
+    const main = readFileSync("src/main.tsx", "utf-8");
+    expect(main.length).toBeGreaterThan(0);
+    expect(main).toContain("ReactDOM.createRoot");
+  });
+});
