@@ -3211,7 +3211,7 @@ At 6aecaff4 (.harness/evidence/M63zzzb-AC4-validation.log):
 
 ## M63zzzc — A task is never told to put its test in the starter kit's placeholder file, and a task that adds a .tsx file may change the TypeScript settings, so a React entry point can be built and tested
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3225,12 +3225,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzc.md — RECORDED; 5 of 11 files attributed; components C16 (context: C4); 1 edge; 1 claim mismatch: C9 observed in untracked server/scripts/e2e-runner-package.test.ts (not this milestone's work), not claimed.
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzc-AC1**: A pure helper turns a source task with test_file kit-placeholder.test.ts and files ["index.html"] into test_file index.test.ts with unit_test_command "bun test index.test.ts", and files ["src/main.tsx"] into src/main.test.tsx with "bun test src/main.test.tsx"; "./kit-placeholder.test.ts" is treated the same; a config-only task and a task with another test file are unchanged (AC172 (a), FR173 (1)).
-- [ ] **M63zzzc-AC2**: With a worktree tsconfig.json without jsx, or with lib ["ES2022"], a task with src/main.tsx gets tsconfig.json added to its files once; a task without a .tsx file, a missing or unparsable tsconfig.json, and one with jsx set and dom in lib add nothing (AC172 (b), FR173 (2)).
-- [ ] **M63zzzc-AC3**: Through the job API on a TypeScript kit project, an accepted job plan and an accepted split whose task names kit-placeholder.test.ts and src/main.tsx come out with test_file src/main.test.tsx, unit_test_command "bun test src/main.test.tsx" and tsconfig.json in files, with one plan_test_file_set and one plan_tsconfig_added event and no plan_normalised event from these changes (AC172 (c), FR173 (1)-(3)).
-- [ ] **M63zzzc-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (in foreground groups of about 8 files) pass with counts recorded (AC172 (d), FR173).
+- [x] **M63zzzc-AC1**: A pure helper turns a source task with test_file kit-placeholder.test.ts and files ["index.html"] into test_file index.test.ts with unit_test_command "bun test index.test.ts", and files ["src/main.tsx"] into src/main.test.tsx with "bun test src/main.test.tsx"; "./kit-placeholder.test.ts" is treated the same; a config-only task and a task with another test file are unchanged (AC172 (a), FR173 (1)).
+- [x] **M63zzzc-AC2**: With a worktree tsconfig.json without jsx, or with lib ["ES2022"], a task with src/main.tsx gets tsconfig.json added to its files once; a task without a .tsx file, a missing or unparsable tsconfig.json, and one with jsx set and dom in lib add nothing (AC172 (b), FR173 (2)).
+- [x] **M63zzzc-AC3**: Through the job API on a TypeScript kit project, an accepted job plan and an accepted split whose task names kit-placeholder.test.ts and src/main.tsx come out with test_file src/main.test.tsx, unit_test_command "bun test src/main.test.tsx" and tsconfig.json in files, with one plan_test_file_set and one plan_tsconfig_added event and no plan_normalised event from these changes (AC172 (c), FR173 (1)-(3)).
+- [x] **M63zzzc-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (in foreground groups of about 8 files) pass with counts recorded (AC172 (d), FR173).
 
 ### Baseline
 
@@ -3252,6 +3254,8 @@ C16
 
 ### Review
 
+- Cycle 1: tier Mid, model sonnet, reason_code MILESTONE_REVIEW, diff 9ef0fe8ac5ef4f2e951bcd5b6950f27328722f0a..261c4905 (whole milestone). Verdict PASS; AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (O1 -> Follow-ups). Reviewer re-ran the focused group (100 pass 0 fail, 313 expect, 8 files) and typecheck (exit 0). No report file (PASS).
+
 ### Review Cycles
 
 0
@@ -3262,6 +3266,7 @@ C16
 - Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.
 - Not in this milestone: diagnosis fix 3 (a sub-task made by a split gets one ordinary retry before the owner question), marked optional by the diagnosis.
 - 2026-11-09 implementation phase: archived M63zzt, M63zzw, M63zzx, M63zzy, M63zzz, M63zzza detail to .harness/archive/ (milestones.md 3987 -> 3668 lines). The file stays over 400 lines because of about 264 settled-milestone stubs; trimming stubs is outside the archiving rule.
+- Review cycle 1 OPTIONAL O1 (not implemented): the header comment in server/src/jobs/taskPlanPlaceholder.ts still says nothing calls the helpers yet; jobs.ts now calls them.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
