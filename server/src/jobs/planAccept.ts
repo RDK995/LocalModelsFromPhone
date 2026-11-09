@@ -1,5 +1,5 @@
 /**
- * FR179 (2): the plan-accept step shared by the plan and split paths of jobs.ts: fill (red/green), validatePlan, the split-only
+ * FR179 (2): the plan-accept step shared by the plan and split paths of jobs.ts: derive (FR180), validatePlan, the split-only
  * checks, then the server's normalisers. Project files are reached only through an injected view, so a saved file listing can
  * stand in for a real worktree.
  */
@@ -7,7 +7,7 @@
 import { existsSync, readFileSync } from "fs";
 import { join } from "path";
 import { gateSharedScenariosLate, validatePlan, type PlannedTask } from "./taskPlan";
-import { fillRedGreenReply, testFileAddedDetail } from "./taskPlanFillTestFile";
+import { derivePlanReply, derivedFieldsDetail } from "./taskPlanDerive";
 import { filesAddedDetail, placeScenariosWhereTheirFilesAre, scenarioMovedDetail } from "./taskPlanScenarioFiles";
 import { addTsconfigForTsx, setPlaceholderTestFiles, testFileSetDetail, tsconfigAddedDetail } from "./taskPlanPlaceholder";
 import type { ProposedScenario } from "./scenarios";
@@ -63,12 +63,15 @@ const movedDetail = (moved: readonly { scenario: string; from: number; to: numbe
 /** FR179 (2): one model reply through the whole accept step; the events are in the order the job records them (plan_accepted is the caller's). */
 export function acceptPlanReply(content: string, ctx: PlanAcceptContext): PlanAcceptResult {
   const events: PlanAcceptEvent[] = [];
-  let reply: unknown = content;
-  if (ctx.redGreen) {
-    const fill = fillRedGreenReply(content, { worktreePath: ctx.files.root, runner: ctx.runner });
-    reply = fill.reply;
-    if (fill.changes.length > 0) events.push({ kind: "plan_test_file_added", detail: testFileAddedDetail(fill.changes) });
-  }
+  const derived = derivePlanReply(content, {
+    redGreen: ctx.redGreen,
+    runner: ctx.runner,
+    files: ctx.files,
+    checkUnitCommand: ctx.checkUnitCommand,
+    ...(ctx.trackedFiles === undefined ? {} : { trackedFiles: ctx.trackedFiles }),
+  });
+  const reply = derived.reply;
+  if (derived.changes.length > 0) events.push({ kind: "plan_test_file_added", detail: derivedFieldsDetail(derived.changes) });
   const checked = validatePlan(reply, {
     approvedScenarioNames: ctx.approvedScenarioNames,
     worktreePath: ctx.files.root,

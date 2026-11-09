@@ -43,10 +43,7 @@ import { CHECK_TIMEOUT_MS, run as runCommandOnce, runFinalChecks, runTaskChecks,
 import { commandSettledCandidates, givenFilePaths, type SettledCommandName } from "./settledCommandScenarios";
 import { allowedUnitTestCommands } from "./allowList";
 import { acceptPlanReply, diskFilesView, type PlanAcceptEvent } from "./planAccept";
-import {
-  NEW_TEST_SAME_TASK_RULE, PLAN_SCHEMA, RED_GREEN_CONFIG_ONLY_RULE, RED_GREEN_PLAN_SCHEMA, RED_GREEN_TEST_COMMAND_RULE,
-  RED_GREEN_TEST_FILE_RULE, RED_GREEN_TEST_NOT_COUNTED_RULE, UNIT_TEST_FILE_RULE, type PlannedTask,
-} from "./taskPlan";
+import { NEW_TEST_SAME_TASK_RULE, PLAN_FORM_SCHEMA, type PlannedTask } from "./taskPlan";
 import { failureOutputForModel } from "./trimOutput";
 import { WORKER_ACTION_SCHEMA, applyEdit, editFormNote, parseWorkerAction } from "./workerTurn";
 import { canonicalAction, detectLoop, type TurnRecord } from "./loopGuards";
@@ -463,12 +460,6 @@ interface RunContext {
   redTests: Map<PlannedTask, { path: string; content: Buffer }>;
 }
 const MAX_FILE_CHARS = 8000;
-
-/** FR118: the extra planning-prompt sentences of a red/green job; empty for an old-rule job. */
-const redGreenSentences = (job: Job): string =>
-  job.task_rule === "red_green"
-    ? ` ${RED_GREEN_TEST_FILE_RULE} ${RED_GREEN_TEST_COMMAND_RULE} ${RED_GREEN_TEST_NOT_COUNTED_RULE} ${RED_GREEN_CONFIG_ONLY_RULE}`
-    : "";
 
 /** Per-task limits (FR62(c)); the defaults are the Decisions values, tests may shrink them or supply a clock (ms). */
 export interface TaskLimits {
@@ -2779,13 +2770,13 @@ export class JobService {
             role: "system",
             content:
               "You split a coding job into tasks. Each task has a goal, 1 or 2 files to change (relative paths inside the project, " +
-              "no .., new files allowed), the command that runs its unit tests, and the names of the approved scenarios it " +
+              "no .., new files allowed) and the names of the approved scenarios it " +
               "delivers. Every approved scenario must be named by at least one task, using its exact name." +
-              unitRules.sentence + " " + UNIT_TEST_FILE_RULE + " " + NEW_TEST_SAME_TASK_RULE + redGreenSentences(job) + " Reply with JSON only.",
+              " " + NEW_TEST_SAME_TASK_RULE + " Reply with JSON only.",
           },
           { role: "user", content: parts.join("\n\n") },
         ],
-        format: job.task_rule === "red_green" ? RED_GREEN_PLAN_SCHEMA : PLAN_SCHEMA,
+        format: PLAN_FORM_SCHEMA,
         options: { num_ctx: this.jobNumCtx },
         think: false,
       };
@@ -3132,13 +3123,13 @@ export class JobService {
             role: "system",
             content:
               "A task of a coding job keeps failing. Split it into 2 or more smaller tasks, in the order to do them. Each smaller task " +
-              "has a goal, files to change chosen only from the failing task's files, the command that runs its unit tests, and scenario " +
+              "has a goal, files to change chosen only from the failing task's files, and scenario " +
               "names chosen only from the failing task's scenarios; together they must name every one of its scenarios." +
-              unitRules.sentence + " " + UNIT_TEST_FILE_RULE + " " + NEW_TEST_SAME_TASK_RULE + redGreenSentences(job) + " Reply with JSON only.",
+              " " + NEW_TEST_SAME_TASK_RULE + " Reply with JSON only.",
           },
           { role: "user", content: parts.join("\n\n") },
         ],
-        format: job.task_rule === "red_green" ? RED_GREEN_PLAN_SCHEMA : PLAN_SCHEMA,
+        format: PLAN_FORM_SCHEMA,
         options: { num_ctx: this.jobNumCtx },
         think: false,
       };

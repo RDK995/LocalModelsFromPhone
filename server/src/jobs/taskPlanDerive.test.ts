@@ -133,10 +133,21 @@ describe("derivePlanFields red/green source task (FR180 (3) d, AC179 (b))", () =
   });
 
   it("M63zzzj-AC179b: a task whose files are all test files gets no test_file and is returned unchanged", () => {
-    const tasks = [{ goal: "g", files: ["src/greet.test.ts"], scenarios: ["S1"] }];
+    const tasks = [{ goal: "g", files: ["src/greet.test.ts"], unit_test_command: "bun test src/greet.test.ts", scenarios: ["S1"] }];
     const out = derivePlanFields(tasks, opts(worktree(), { redGreen: true }));
     expect(out.tasks[0]).toBe(tasks[0]);
     expect(out.changes).toEqual([]);
+  });
+
+  it("M63zzzj-AC179b: with no test file derivable, a missing or non-string command still becomes \"\" and is recorded", () => {
+    const tasks = [
+      { goal: "g", files: ["src/greet.test.ts"], scenarios: ["S1"] },
+      { goal: "g", files: ["src/other.test.ts"], unit_test_command: 7, scenarios: ["S1"] },
+    ];
+    const out = derivePlanFields(tasks, opts(worktree(), { redGreen: true }));
+    expect((out.tasks[0] as any).unit_test_command).toBe("");
+    expect((out.tasks[1] as any).unit_test_command).toBe("");
+    expect(out.changes).toEqual([{ index: 0, unit_test_command: "" }, { index: 1, unit_test_command: "" }]);
   });
 });
 
@@ -265,6 +276,13 @@ describe("derivedFieldsDetail (FR180 (2))", () => {
 
   it("M63zzzj-AC179d: writes an empty command as the project's own unit tests", () => {
     expect(derivedFieldsDetail([{ index: 0, unit_test_command: "" }])).toBe("task 1: command (the project's own unit tests)");
+  });
+
+  it("M63zzzj-AC179d: writes a test_file change to \"\" as `test_file \"\"` with no trailing space", () => {
+    expect(derivedFieldsDetail([{ index: 0, test_file: "" }])).toBe('task 1: test_file ""');
+    expect(derivedFieldsDetail([{ index: 0, test_file: "", unit_test_command: "" }])).toBe(
+      'task 1: test_file "", command (the project\'s own unit tests)'
+    );
   });
 
   it("M63zzzj-AC179d: joins several changes with \"; \"", () => {

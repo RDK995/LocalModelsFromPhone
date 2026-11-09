@@ -60,7 +60,8 @@ function deriveRedGreenSource(task: Record<string, unknown>, opts: DerivePlanOpt
   const filled = fillRedGreenTestFiles([withCommand], { worktreePath: opts.files.root, runner: opts.runner }).tasks[0] as Record<string, unknown>;
   const testFile = filled.test_file;
   if (typeof testFile !== "string" || testFile.trim() === "" || !pathInsideWorktree(testFile, opts.files.root) || !isTestFile(testFile)) {
-    return task; // no test file could be derived: validatePlan turns the task down as before
+    // no test file could be derived: validatePlan turns the task down for its real reason, so the command shape must not hide it
+    return typeof task.unit_test_command === "string" ? task : withCommand;
   }
   const files = filled.files as string[];
   const command = filled.unit_test_command as string;
@@ -123,7 +124,7 @@ export function derivedFieldsDetail(changes: readonly TestFileFill[]): string {
   return changes
     .map((c) => {
       const parts: string[] = [];
-      if (c.test_file !== undefined) parts.push(`test_file ${c.test_file}`);
+      if (c.test_file !== undefined) parts.push(c.test_file === "" ? `test_file ""` : `test_file ${c.test_file}`);
       if (c.unit_test_command !== undefined) {
         parts.push(`command ${c.unit_test_command === "" ? "(the project's own unit tests)" : c.unit_test_command}`);
       }
