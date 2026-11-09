@@ -19,6 +19,7 @@ export function placeScenariosWhereTheirFilesAre(
   tasks: PlannedTask[],
   scenarios: readonly Pick<ProposedScenario, "name" | "given" | "when" | "then">[],
   worktree: string,
+  exists: (path: string) => boolean = (path) => existsSync(join(worktree, path)),
 ): { tasks: PlannedTask[]; moved: ScenarioMove[]; added: FileAdded[] } {
   const byName = new Map<string, Pick<ProposedScenario, "name" | "given" | "when" | "then">>();
   for (const s of scenarios) if (!byName.has(s.name)) byName.set(s.name, s);
@@ -27,7 +28,7 @@ export function placeScenariosWhereTheirFilesAre(
   const listed = tasks.map((t) => new Set(t.files.map(stripDotSlash)));
   const isListed = (path: string) => listed.some((files) => files.has(path));
   const reachable = (i: number, path: string) =>
-    listed[i].has(path) || listed.slice(0, i).some((files) => files.has(path)) || existsSync(join(worktree, path));
+    listed[i].has(path) || listed.slice(0, i).some((files) => files.has(path)) || exists(path);
 
   const files = tasks.map((t) => [...t.files]);
   const fileSets = tasks.map((t) => new Set(t.files.map(stripDotSlash)));

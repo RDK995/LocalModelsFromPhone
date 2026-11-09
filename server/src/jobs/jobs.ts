@@ -42,14 +42,11 @@ import { failingScenarios } from "./failingScenarios";
 import { CHECK_TIMEOUT_MS, run as runCommandOnce, runFinalChecks, runTaskChecks, type CheckName } from "./taskChecks";
 import { commandSettledCandidates, givenFilePaths, type SettledCommandName } from "./settledCommandScenarios";
 import { allowedUnitTestCommands } from "./allowList";
-import { fillRedGreenReply, testFileAddedDetail, type TestFileFill } from "./taskPlanFillTestFile";
+import { acceptPlanReply, diskFilesView, type PlanAcceptEvent } from "./planAccept";
 import {
   NEW_TEST_SAME_TASK_RULE, PLAN_SCHEMA, RED_GREEN_CONFIG_ONLY_RULE, RED_GREEN_PLAN_SCHEMA, RED_GREEN_TEST_COMMAND_RULE,
-  RED_GREEN_TEST_FILE_RULE, RED_GREEN_TEST_NOT_COUNTED_RULE, UNIT_TEST_FILE_RULE, validatePlan, type PlannedTask,
-  gateSharedScenariosLate,
+  RED_GREEN_TEST_FILE_RULE, RED_GREEN_TEST_NOT_COUNTED_RULE, UNIT_TEST_FILE_RULE, type PlannedTask,
 } from "./taskPlan";
-import { filesAddedDetail, placeScenariosWhereTheirFilesAre, scenarioMovedDetail } from "./taskPlanScenarioFiles";
-import { addTsconfigForTsx, setPlaceholderTestFiles, testFileSetDetail, tsconfigAddedDetail } from "./taskPlanPlaceholder";
 import { failureOutputForModel } from "./trimOutput";
 import { WORKER_ACTION_SCHEMA, applyEdit, editFormNote, parseWorkerAction } from "./workerTurn";
 import { canonicalAction, detectLoop, type TurnRecord } from "./loopGuards";
@@ -68,24 +65,6 @@ import { MAX_SEND_BACKS, SETUP_LIMIT_REASON_PREFIX, jobActionRefusal, sendBackLi
 export const MAX_QUESTION_ATTEMPTS = 3;
 export const MAX_PROPOSAL_ATTEMPTS = 3;
 const ordinal = (n: number): string => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th"}`;
-/** FR170: the plan_normalised event's detail, one clause per scenario moved to the later task. */
-const movedDetail = (moved: readonly { scenario: string; from: number; to: number }[]): string =>
-  moved.map((m) => `Scenario "${m.scenario}" moved from task ${m.from} to task ${m.to}`).join("; ");
-/** FR177: each scenario placed on a task that can reach the files it quotes; a move records one plan_normalised event, files added to a task one plan_files_added event. */
-function placeScenariosByFiles(job: Job, tasks: PlannedTask[], worktree: string, at: string): PlannedTask[] {
-  const placed = placeScenariosWhereTheirFilesAre(tasks, job.approved_scenarios?.proposal.scenarios ?? [], worktree);
-  if (placed.moved.length > 0) job.events.push({ at, kind: "plan_normalised", detail: scenarioMovedDetail(placed.moved) });
-  if (placed.added.length > 0) job.events.push({ at, kind: "plan_files_added", detail: filesAddedDetail(placed.added) });
-  return placed.tasks;
-}
-/** FR173: the accepted tasks with the kit placeholder test file replaced and tsconfig.json added for .tsx; each change records one event. */
-function fixPlaceholderAndTsconfig(job: Job, tasks: PlannedTask[], worktree: string, at: string): PlannedTask[] {
-  const named = setPlaceholderTestFiles(tasks);
-  const withConfig = addTsconfigForTsx(named.tasks, worktree);
-  if (named.changed.length > 0) job.events.push({ at, kind: "plan_test_file_set", detail: testFileSetDetail(named.changed) });
-  if (withConfig.added.length > 0) job.events.push({ at, kind: "plan_tsconfig_added", detail: tsconfigAddedDetail(withConfig.added) });
-  return withConfig.tasks;
-}
 const sameJson = (text: string, value: unknown): boolean => {
   try {
     return JSON.stringify(JSON.parse(text)) === JSON.stringify(value);
@@ -2814,20 +2793,21 @@ export class JobService {
       const startedAt = Date.now();
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
-      let accepted: { tasks: import("./taskPlan").PlannedTask[] } | null = null;
-      let filled: TestFileFill[] = [];
+      let accepted: { tasks: PlannedTask[]; count: number; events: PlanAcceptEvent[] } | null = null;
       const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
         const content = await this.chatLogged(request, "plan", attempt, this.signalFor(job.id), sink, { jobId: job.id });
-        let reply: unknown = content;
-        if (job.task_rule === "red_green") {
-          const fill = fillRedGreenReply(content, { worktreePath: worktree, runner: unitRules.runner });
-          reply = fill.reply;
-          filled = fill.changes;
-        }
-        const checked = validatePlan(reply, { approvedScenarioNames: names, worktreePath: worktree, checkUnitCommand: unitRules.check, ...(job.task_rule === "red_green" ? { redGreen: true } : {}) });
+        const checked = acceptPlanReply(content, {
+          mode: "plan",
+          redGreen: job.task_rule === "red_green",
+          runner: unitRules.runner,
+          approvedScenarioNames: names,
+          approvedScenarios: job.approved_scenarios?.proposal.scenarios ?? [],
+          checkUnitCommand: unitRules.check,
+          files: diskFilesView(worktree),
+        });
         if (checked.ok) {
-          accepted = checked.plan;
+          accepted = { tasks: checked.tasks, count: checked.acceptedCount, events: checked.events };
           outcome = "ok";
         } else {
           outcome = "invalid";
@@ -2850,12 +2830,9 @@ export class JobService {
       });
       job.updated_at = at;
       if (accepted) {
-        const gated = gateSharedScenariosLate(accepted.tasks);
-        job.plan = { at, tasks: gated.tasks };
-        job.events.push({ at, kind: "plan_accepted", detail: `${accepted.tasks.length} task(s)` });
-        if (filled.length > 0) job.events.push({ at, kind: "plan_test_file_added", detail: testFileAddedDetail(filled) });
-        if (gated.moved.length > 0) job.events.push({ at, kind: "plan_normalised", detail: movedDetail(gated.moved) });
-        job.plan.tasks = fixPlaceholderAndTsconfig(job, placeScenariosByFiles(job, gated.tasks, worktree, at), worktree, at);
+        job.plan = { at, tasks: accepted.tasks };
+        job.events.push({ at, kind: "plan_accepted", detail: `${accepted.count} task(s)` });
+        for (const e of accepted.events) job.events.push({ at, kind: e.kind as Job["events"][number]["kind"], detail: e.detail });
         this.save(job);
         return job.plan;
       }
@@ -3170,28 +3147,28 @@ export class JobService {
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
       let into: PlannedTask[] | null = null;
-      let filled: TestFileFill[] = [];
+      let intoEvents: PlanAcceptEvent[] = [];
       const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
         const content = await this.chatLogged(request, "plan", attempt, this.signalFor(job.id), sink, { jobId: job.id, step: "split" });
-        let reply: unknown = content;
-        if (job.task_rule === "red_green") {
-          const fill = fillRedGreenReply(content, { worktreePath: worktree, runner: unitRules.runner });
-          reply = fill.reply;
-          filled = fill.changes;
-        }
-        const checked = validatePlan(reply, { approvedScenarioNames: task.scenarios, worktreePath: worktree, checkUnitCommand: unitRules.check, trackedFiles, ...(job.task_rule === "red_green" ? { redGreen: true } : {}) });
-        reasons = checked.ok ? [] : checked.reasons;
+        const checked = acceptPlanReply(content, {
+          mode: "split",
+          redGreen: job.task_rule === "red_green",
+          runner: unitRules.runner,
+          approvedScenarioNames: task.scenarios,
+          approvedScenarios: job.approved_scenarios?.proposal.scenarios ?? [],
+          checkUnitCommand: unitRules.check,
+          ...(trackedFiles === undefined ? {} : { trackedFiles }),
+          files: diskFilesView(worktree),
+          parentTaskFiles: task.files,
+        });
         if (checked.ok) {
-          if (checked.plan.tasks.length < 2) reasons.push(`The split has ${checked.plan.tasks.length} task; it needs 2 or more.`);
-          checked.plan.tasks.forEach((t, i) => {
-            for (const f of t.files) if (!task.files.includes(f)) reasons.push(`Task ${i + 1} names the file "${f}", which is not one of the failing task's files.`);
-          });
-        }
-        if (checked.ok && reasons.length === 0) {
-          into = checked.plan.tasks;
+          reasons = [];
+          into = checked.tasks;
+          intoEvents = checked.events;
           outcome = "ok";
         } else {
+          reasons = checked.reasons;
           outcome = "invalid";
           detail = reasons.join("\n");
         }
@@ -3202,12 +3179,7 @@ export class JobService {
       job.model_calls.push({ at: now(), step: "split", model: this.jobModelName, duration_ms: Date.now() - startedAt, outcome, ...requestRecord(sink), ...replyRecord(sink.content, sink.thinkingChars), ...(detail === undefined ? {} : { detail }) });
       job.updated_at = now();
       if (into) {
-        if (filled.length > 0) job.events.push({ at: now(), kind: "plan_test_file_added", detail: testFileAddedDetail(filled) });
-        const gated = gateSharedScenariosLate(into);
-        into = gated.tasks;
-        if (gated.moved.length > 0) job.events.push({ at: now(), kind: "plan_normalised", detail: movedDetail(gated.moved) });
-        into = placeScenariosByFiles(job, into, worktree, now());
-        into = fixPlaceholderAndTsconfig(job, into, worktree, now());
+        for (const e of intoEvents) job.events.push({ at: now(), kind: e.kind as Job["events"][number]["kind"], detail: e.detail });
       }
       this.save(job);
       if (into) return into;

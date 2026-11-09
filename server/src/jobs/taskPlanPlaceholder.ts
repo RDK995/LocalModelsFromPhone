@@ -44,16 +44,24 @@ export function setPlaceholderTestFiles(tasks: PlannedTask[]): {
 }
 
 /** FR173 (2): when the worktree's tsconfig.json cannot compile .tsx, tasks writing a .tsx file also list tsconfig.json. */
-export function addTsconfigForTsx(tasks: PlannedTask[], worktree: string): {
+export function addTsconfigForTsx(
+  tasks: PlannedTask[],
+  worktree: string,
+  view: { exists(path: string): boolean; readText(path: string): string | undefined } = {
+    exists: (path) => existsSync(join(worktree, path)),
+    readText: (path) => readFileSync(join(worktree, path), "utf8"),
+  },
+): {
   tasks: PlannedTask[];
   added: number[];
 } {
   const unchanged = { tasks, added: [] as number[] };
-  const configPath = join(worktree, "tsconfig.json");
-  if (!existsSync(configPath)) return unchanged;
+  if (!view.exists("tsconfig.json")) return unchanged;
   let parsed: unknown;
   try {
-    parsed = JSON.parse(readFileSync(configPath, "utf8"));
+    const text = view.readText("tsconfig.json");
+    if (text === undefined) return unchanged;
+    parsed = JSON.parse(text);
   } catch {
     return unchanged;
   }
