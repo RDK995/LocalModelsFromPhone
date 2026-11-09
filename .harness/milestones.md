@@ -3265,7 +3265,7 @@ d59c69cd764758479d6ddc30c92b32612127926e on m63zzzd-red-crash-sent-back
 
 ## M63zzze — A worker read without line numbers reads the file from line 1 under the same 400-line cap, and only the first sub-task of a split inherits the parent's used-up retries, so a later sub-task's slip does not go straight to the owner
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3279,12 +3279,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzze.md — RECORDED; 7 of 14 files attributed; components C16; 1 edge; claim mismatches NONE
+
 ### Acceptance Criteria
 
-- [ ] **M63zzze-AC1**: parseWorkerAction turns {"action":"read","path":"a"} into a read of lines 1-400, one with only start_line 5 into lines 5-404, and one with only end_line 7 into lines 1-7, and still rejects a read whose start_line or end_line is present but not an integer; readRange with the defaulted range returns a short file whole from `1: ` and a file longer than 400 lines stopped at line 400 ending with `(Stopped at line 400 of N; ask for the next range to read more.)`; an explicit read of lines 1-10 of a longer file ends with `(Stopped at line 10 of N; ...)`, and a read that reaches the file's last line has no note (AC174 (a), FR175 (1), owner 2026-11-09 "Add the note to every read").
-- [ ] **M63zzze-AC2**: Through the job API, a worker reply {"action":"read","path":"src/greet.ts"} is recorded with a non-invalid outcome and the next worker request carries the file's lines starting at `1: `; the old rejected-table entry "a read without line numbers" is gone from server/src/http/jobsWorkerActions.test.ts (the owner-approved change, 2026-11-09: "Yes, both parts (Recommended)") (AC174 (b), FR175 (1), (3)(a)).
-- [ ] **M63zzze-AC3**: Through the job API, after a task is split into three, sub-task 1's first worker request still carries the parent's last failure, sub-task 2's first worker request carries no "The previous attempt failed" note, and one failed attempt of sub-task 2 is followed by a task_retry event for it, not a task_question (AC174 (c), FR175 (2)).
-- [ ] **M63zzze-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line other than the two named in FR175 (3) and read-reply assertions differing only by the FR175 (1) note (the jobsWorkerActions.test.ts rejected entry, owner-approved; the workerActions.test.ts bad-list read entry, 2026-11-08 standing rule, recorded in Follow-ups), with any made-up model answer edits listed in Evidence; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC174 (d), FR175).
+- [x] **M63zzze-AC1**: parseWorkerAction turns {"action":"read","path":"a"} into a read of lines 1-400, one with only start_line 5 into lines 5-404, and one with only end_line 7 into lines 1-7, and still rejects a read whose start_line or end_line is present but not an integer; readRange with the defaulted range returns a short file whole from `1: ` and a file longer than 400 lines stopped at line 400 ending with `(Stopped at line 400 of N; ask for the next range to read more.)`; an explicit read of lines 1-10 of a longer file ends with `(Stopped at line 10 of N; ...)`, and a read that reaches the file's last line has no note (AC174 (a), FR175 (1), owner 2026-11-09 "Add the note to every read").
+- [x] **M63zzze-AC2**: Through the job API, a worker reply {"action":"read","path":"src/greet.ts"} is recorded with a non-invalid outcome and the next worker request carries the file's lines starting at `1: `; the old rejected-table entry "a read without line numbers" is gone from server/src/http/jobsWorkerActions.test.ts (the owner-approved change, 2026-11-09: "Yes, both parts (Recommended)") (AC174 (b), FR175 (1), (3)(a)).
+- [x] **M63zzze-AC3**: Through the job API, after a task is split into three, sub-task 1's first worker request still carries the parent's last failure, sub-task 2's first worker request carries no "The previous attempt failed" note, and one failed attempt of sub-task 2 is followed by a task_retry event for it, not a task_question (AC174 (c), FR175 (2)).
+- [x] **M63zzze-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line other than the two named in FR175 (3) and read-reply assertions differing only by the FR175 (1) note (the jobsWorkerActions.test.ts rejected entry, owner-approved; the workerActions.test.ts bad-list read entry, 2026-11-08 standing rule, recorded in Follow-ups), with any made-up model answer edits listed in Evidence; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC174 (d), FR175).
 
 ### Baseline
 
@@ -3330,6 +3332,8 @@ Corrections (verifier-confirmed, committed):
 Cycle-1 validation (verifier, foreground, one at a time): `cd server && bun test src/http/jobsSplitReset.test.ts` exit 0, 4 pass 0 fail (12 expect); group 2 `bun test src/http/jobsSplitFreshLadder.test.ts src/http/jobsLadder.test.ts src/http/jobsSplitReset.test.ts src/http/jobsSplitNewTest.test.ts` exit 0, 17 pass 0 fail (153 expect); `bun run typecheck` exit 0. Groups 1, 3, 4 not re-run (no file they cover changed); the reviewer re-runs.
 Correction diff: git diff 1260e26132a2314a189106a072fd59124e475fd3 HEAD
 Files changed by corrections: server/src/http/jobsSplitReset.test.ts (plus .harness/ records). No file outside the finding's scope: Finding 1 names jobsSplitReset.test.ts.
+
+Cycle 2: PASS, tier Mid (sonnet), reason CORRECTION_REVIEW (correction diff contains only C1, Mid sonnet); scope correction diff 1260e26132a2314a189106a072fd59124e475fd3..12effa37, every criterion re-graded: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran group 1 47/0, group 2 17/0 (incl. the previously failing M63zzp-AC1 skipped-split test), group 3 22/0, group 4 23/0, typecheck exit 0 — .harness/evidence/M63zzze-review.log
 
 ### Review Cycles
 
