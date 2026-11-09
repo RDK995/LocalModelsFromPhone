@@ -62,6 +62,32 @@ export const RED_GREEN_PLAN_SCHEMA: Record<string, unknown> = (() => {
   };
 })();
 
+/**
+ * FR180 (1): the smaller plan form a job model answers in. The server derives each task's test_file and
+ * unit_test_command (taskPlanDerive.ts); the model names only the goal, files and scenarios.
+ */
+export const PLAN_FORM_SCHEMA: Record<string, unknown> = {
+  type: "object",
+  properties: {
+    tasks: {
+      type: "array",
+      minItems: 1,
+      items: {
+        type: "object",
+        properties: {
+          goal: { type: "string" },
+          files: { type: "array", items: { type: "string" }, minItems: 1, maxItems: MAX_TASK_FILES },
+          scenarios: { type: "array", items: { type: "string" } },
+        },
+        required: ["goal", "files", "scenarios"],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ["tasks"],
+  additionalProperties: false,
+};
+
 const CONFIG_EXT = /\.(json|jsonc|yaml|yml|toml|ini|cfg|conf|env|lock)$/;
 const STYLE_EXT = /\.(css|scss|sass|less)$/;
 const DOC_EXT = /\.(md|mdx|rst|txt)$/;
