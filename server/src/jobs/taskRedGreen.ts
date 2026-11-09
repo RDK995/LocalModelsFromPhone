@@ -5,9 +5,12 @@
  * because the code the test imports is not written yet. Each run is returned as a record for `job.checks` (check "red").
  */
 
+import { existsSync, readFileSync, writeFileSync } from "fs";
+import { join } from "path";
 import type { AllowListLanguage } from "./allowList";
 import type { ProjectCommands } from "./projects";
 import { CHECK_TIMEOUT_MS, REFUSED_EXIT_STATUS, run, unitTestArgv, words } from "./taskChecks";
+import { addMissingBunTestImports, crashBeforeTests, crashReason } from "./redCrash";
 import { changedPaths } from "./taskGuards";
 import { isConfigOnlyTask, type PlannedTask } from "./taskPlan";
 import { failureOutputForModel } from "./trimOutput";
@@ -35,6 +38,8 @@ export interface RedResult {
   output?: string;
   /** How the lint was run, for the summary: "the file" (the lint command takes {file}) or "the project" (output lines naming the file only). */
   lintMode?: "file" | "project";
+  /** The bun:test names the server added to the test file's import (FR174 (2)); absent when nothing was added. */
+  importsAdded?: string[];
 }
 
 export async function checkRedStage(input: {
@@ -59,6 +64,17 @@ export async function checkRedStage(input: {
     return { ok: false, runs, reason: `Red stage: there was no test change; ${testFile} is the same as before. Write or extend the test in ${testFile} so it fails until the task's code exists.` };
   }
 
+  let importsAdded: string[] = [];
+  const testPath = join(worktree, testFile);
+  if (existsSync(testPath)) {
+    const fixed = addMissingBunTestImports(testFile, readFileSync(testPath, "utf8"));
+    if (fixed.added.length > 0) {
+      writeFileSync(testPath, fixed.source);
+      importsAdded = fixed.added;
+    }
+  }
+  const added = importsAdded.length > 0 ? { importsAdded } : {};
+
   const named = input.lintFile.includes("{file}");
   const lintArgv = words(input.lintFile).map((w) => w.split("{file}").join(testFile));
   if (lintArgv.length > 0) {
@@ -69,7 +85,7 @@ export async function checkRedStage(input: {
     const output = r.timedOut ? `The lint of ${testFile} did not finish within ${timeoutMs} ms and was stopped.\n${r.output}` : failureOutputForModel(r.output, [testFile]);
     runs.push({ command, exit_status: r.timedOut ? 1 : failed ? r.code : 0, output: failed ? output : "" });
     if (failed) {
-      return { ok: false, runs, output, lintMode: named ? "file" : "project", reason: `Red stage: the lint of ${testFile} failed (${command}, exit ${r.code}). Fix the lint errors in the test file.` };
+      return { ok: false, runs, output, lintMode: named ? "file" : "project", ...added, reason: `Red stage: the lint of ${testFile} failed (${command}, exit ${r.code}). Fix the lint errors in the test file.` };
     }
   }
 
@@ -78,22 +94,25 @@ export async function checkRedStage(input: {
   const allowed = argv.length === 0 ? ({ ok: true } as const) : checkCommandInWorktree(worktree, argv, input.commands, input.language);
   if (!allowed.ok) {
     runs.push({ command, exit_status: REFUSED_EXIT_STATUS, output: allowed.reason });
-    return { ok: false, runs, reason: `Red stage: the unit test command could not run. ${allowed.reason}` };
+    return { ok: false, runs, ...added, reason: `Red stage: the unit test command could not run. ${allowed.reason}` };
   }
   if (argv.length === 0) {
     runs.push({ command, exit_status: 127, output: "The unit test command is empty." });
-    return { ok: false, runs, reason: "Red stage: the unit test command is empty, so the test could not be shown to fail." };
+    return { ok: false, runs, reason: "Red stage: the unit test command is empty, so the test could not be shown to fail.", ...added };
   }
   const r = await run(argv, worktree, timeoutMs);
   if (r.timedOut) {
     const output = `The unit tests did not finish within ${timeoutMs} ms and were stopped.\n${r.output}`;
     runs.push({ command, exit_status: 1, output: failureOutputForModel(output, [testFile]) });
-    return { ok: false, runs, reason: `Red stage: the unit tests (${command}) did not finish within ${timeoutMs} ms, so the test could not be shown to fail.` };
+    return { ok: false, runs, ...added, reason: `Red stage: the unit tests (${command}) did not finish within ${timeoutMs} ms, so the test could not be shown to fail.` };
   }
   if (r.code === 0) {
     runs.push({ command, exit_status: 0, output: "" });
-    return { ok: false, runs, reason: "Red stage: the new test passed before any code was written, so it does not test the change. Write a test that fails until the task's code exists." };
+    return { ok: false, runs, ...added, reason: "Red stage: the new test passed before any code was written, so it does not test the change. Write a test that fails until the task's code exists." };
   }
-  runs.push({ command, exit_status: r.code, output: failureOutputForModel(r.output, [testFile]) });
-  return { ok: true, runs, reason: "" };
+  const shown = failureOutputForModel(r.output, [testFile]);
+  runs.push({ command, exit_status: r.code, output: shown });
+  const crash = crashBeforeTests(r.output);
+  if (crash !== null) return { ok: false, runs, output: shown, reason: crashReason(testFile, crash), ...added };
+  return { ok: true, runs, reason: "", ...added };
 }

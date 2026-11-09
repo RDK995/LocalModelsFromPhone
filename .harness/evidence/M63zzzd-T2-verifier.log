@@ -1,0 +1,39 @@
+HEAD: bdf9d35d4b5de9dee6d46ea97d4ddc42f75fbff8
+=== GROUP 1 cmd: cd server && bun test src/jobs/redCrash.test.ts src/jobs/taskRedGreen.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedGreen.test.ts
+bun test v1.4.0 (1381054db)
+
+ 48 pass
+ 0 fail
+ 153 expect() calls
+Ran 48 tests across 4 files. [73.84s]
+GROUP1 EXIT STATUS: 0
+=== GROUP 2 cmd: cd server && bun test src/http/jobsRefactor.test.ts src/http/jobsStages.test.ts src/http/jobsFailFirst.test.ts src/http/jobsSplitReset.test.ts
+bun test v1.4.0 (1381054db)
+
+ 25 pass
+ 0 fail
+ 126 expect() calls
+Ran 25 tests across 4 files. [119.29s]
+GROUP2 EXIT STATUS: 0
+=== GROUP 3 cmd: cd server && bun test src/http/jobsRedGreenOldJob.test.ts
+bun test v1.4.0 (1381054db)
+
+ 3 pass
+ 0 fail
+ 20 expect() calls
+Ran 3 tests across 1 file. [10.42s]
+GROUP3 EXIT STATUS: 0
+=== TYPECHECK cmd: bun run typecheck
+$ tsc --noEmit
+TYPECHECK EXIT STATUS: 0
+=== STATIC CHECKS
+git diff --name-only bdf9d35d -- server/:
+server/src/jobs/jobs.ts
+server/src/jobs/taskRedGreen.test.ts
+server/src/jobs/taskRedGreen.ts
+untracked: server/src/http/jobsRedCrash.test.ts
+redCrash.ts + redCrash.test.ts unchanged vs bdf9d35d: yes
+taskRedGreen.test.ts removed lines (-, excluding ---):
+-import { describe, it, expect } from "bun:test";
+-import { usesRedGreen } from "./taskRedGreen";
+=== END

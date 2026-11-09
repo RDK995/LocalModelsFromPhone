@@ -33,6 +33,7 @@ import { checkFiles, formatFailures, frozenStepFileChanges, hashChecks, readStep
 import { readFeatureTexts, stepParameterProblems, stepParameterReason } from "./stepParameters";
 import { findStepTraps, stepTrapReason } from "./stepTraps";
 import { runFailFirst } from "./taskFailFirst";
+import { importsAddedDetail } from "./redCrash";
 import { checkRedStage, usesRedGreen, type RedResult } from "./taskRedGreen";
 import { discardTidyUp, refactorMessage } from "./taskRefactor";
 import { changedPaths, commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
@@ -3809,6 +3810,9 @@ export class JobService {
           lintFile: project?.commands?.lint_file ?? defaults.lint_file,
         });
     for (const r of result.runs) job.checks.push({ at: now(), task: taskIndex, check: "red", ...r });
+    if (result.importsAdded?.length) {
+      job.events.push({ at: now(), kind: "red_test_imports_added", detail: importsAddedDetail(taskIndex + 1, task.test_file ?? "", result.importsAdded) });
+    }
     if (!result.ok) {
       await resetJobWorktree(worktree);
       job.events.push({ at: now(), kind: "check_failed", detail: `task ${taskIndex + 1}: ${result.reason.split("\n")[0]}` });
