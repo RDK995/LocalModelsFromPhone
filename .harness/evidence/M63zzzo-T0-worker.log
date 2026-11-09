@@ -1,0 +1,27 @@
+# M63zzzo-T0 worker log
+HEAD: edd161dba1ae45ffb11de6fc4eeb7bd462fc470e
+## git diff --stat -- .harness/milestones.md
+ .harness/milestones.md | 53 ++++----------------------------------------------
+ 1 file changed, 4 insertions(+), 49 deletions(-)
+## wc -l
+    3837 .harness/milestones.md
+      59 .harness/archive/M63zzzm.md
+    3896 total
+before-edit milestones.md lines:     3884
+## cmp archive vs HEAD lines 3297-3355
+cmp: identical
+## cmp archive vs pre-edit working-tree lines 3297-3355
+cmp: identical
+## milestones.md: pre-edit lines 1-3296 and post-edit lines 1-3306 identical
+cmp: identical
+## milestones.md: pre-edit lines 3356-end and post-edit tail identical
+stdin /dev/fd/14 differ: char 1, line 1
+## M63zzzo section still has orchestrator edits
+0
+## corrected tail check: pre-edit lines 3356-end vs post-edit lines 3309-end
+cmp: identical
+## M63zzzo section (from its heading to end of file) pre vs post
+cmp: identical
+## M63zzzm heading count in milestones.md (expect 1, the kept heading), and Detail pointer line
+1
+3307:Detail: `.harness/archive/M63zzzm.md`

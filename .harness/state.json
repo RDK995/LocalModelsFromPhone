@@ -57832,10 +57832,10 @@
         "FR185"
       ],
       "traces": "FR185, AC184, FR184, FR182, FR118, FR137, FR150, FR70",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "edd161dba1ae45ffb11de6fc4eeb7bd462fc470e on m63zzzo-red-check-server-install-title",
       "as_built": null,
       "criteria": [
         {
