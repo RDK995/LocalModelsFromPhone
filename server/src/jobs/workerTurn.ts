@@ -9,7 +9,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import { dirname } from "path";
 import { applySearchReplace } from "../edits/forgivingApplier";
 import { SHORT_FILE_LINES } from "./jobModel";
-import { resolveInside } from "./workerActions";
+import { MAX_READ_LINES, resolveInside } from "./workerActions";
 
 export const CHECK_NAMES = ["lint", "typecheck", "unit", "scenarios"] as const;
 export type WorkerAction =
@@ -71,7 +71,11 @@ export function parseWorkerAction(content: string): { action: WorkerAction } | {
       if (str("path") && str("search") && str("replace") && v.content === undefined) return { action: { action: "edit", path: v.path, search: v.search, replace: v.replace } };
       break;
     case "read":
-      if (str("path") && int("start_line") && int("end_line")) return { action: { action: "read", path: v.path, start_line: v.start_line, end_line: v.end_line } };
+      // FR175: an absent line number defaults (start 1; end start + MAX_READ_LINES - 1); a present one must be an integer.
+      if (str("path") && (v.start_line === undefined || int("start_line")) && (v.end_line === undefined || int("end_line"))) {
+        const start_line: number = v.start_line ?? 1;
+        return { action: { action: "read", path: v.path, start_line, end_line: v.end_line ?? start_line + MAX_READ_LINES - 1 } };
+      }
       break;
     case "search":
       if (str("query") && (v.path === undefined || str("path"))) {

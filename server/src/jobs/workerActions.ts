@@ -95,11 +95,9 @@ export function readRange(worktree: string, action: Extract<WorkerAction, { acti
   const total = lines.length;
   const start = Math.max(1, Math.min(action.start_line, total));
   let end = Math.max(start, Math.min(action.end_line, total));
-  let note = "";
-  if (end - start + 1 > MAX_READ_LINES) {
-    end = start + MAX_READ_LINES - 1;
-    note = `\n(Stopped at ${MAX_READ_LINES} lines; ask for the next range to read more.)`;
-  }
+  if (end - start + 1 > MAX_READ_LINES) end = start + MAX_READ_LINES - 1;
+  // FR175: any read that stops before the file end says where it stopped (explicit or defaulted).
+  const note = end < total ? `\n(Stopped at line ${end} of ${total}; ask for the next range to read more.)` : "";
   const body = lines.slice(start - 1, end).map((l, i) => `${start + i}: ${l}`).join("\n");
   return { ok: true, text: `${action.path} lines ${start}-${end} of ${total}:\n${body}${note}` };
 }

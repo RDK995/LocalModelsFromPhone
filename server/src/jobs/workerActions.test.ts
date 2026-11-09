@@ -27,9 +27,19 @@ describe("parseWorkerAction", () => {
     expect(parseWorkerAction('{"action":"finish","summary":"s"}')).toEqual({ action: { action: "finish", summary: "s" } });
   });
   it("rejects bad replies with a reason", () => {
-    for (const bad of ["nope", "[]", "null", '{"action":"rm"}', '{"action":"read","path":"a"}', '{"action":"read","path":"a","start_line":"1","end_line":2}', '{"action":"check","check":"deploy"}', '{"action":"check","check":"unit","command":"bun test"}', '{"action":"check","command":5}', '{"action":"check"}', '{"action":"search","query":1}']) {
+    for (const bad of ["nope", "[]", "null", '{"action":"rm"}', '{"action":"read","path":"a","start_line":"1","end_line":2}', '{"action":"check","check":"deploy"}', '{"action":"check","check":"unit","command":"bun test"}', '{"action":"check","command":5}', '{"action":"check"}', '{"action":"search","query":1}']) {
       const r = parseWorkerAction(bad);
       expect("error" in r).toBe(true);
+    }
+  });
+  it("defaults a read with no line numbers to lines 1 to MAX_READ_LINES (FR175)", () => {
+    expect(parseWorkerAction('{"action":"read","path":"a"}')).toEqual({ action: { action: "read", path: "a", start_line: 1, end_line: MAX_READ_LINES } });
+    expect(parseWorkerAction('{"action":"read","path":"a","start_line":5}')).toEqual({ action: { action: "read", path: "a", start_line: 5, end_line: 5 + MAX_READ_LINES - 1 } });
+    expect(parseWorkerAction('{"action":"read","path":"a","end_line":7}')).toEqual({ action: { action: "read", path: "a", start_line: 1, end_line: 7 } });
+  });
+  it("still rejects a read whose present line number is not an integer (FR175)", () => {
+    for (const bad of ['{"action":"read","path":"a","start_line":"5"}', '{"action":"read","path":"a","end_line":2.5}']) {
+      expect("error" in parseWorkerAction(bad)).toBe(true);
     }
   });
   it("accepts add_package with its four text fields (FR70); the content is checked by validatePackageRequest later", () => {
@@ -141,6 +151,34 @@ describe("read and search", () => {
     expect(r.text).toContain(`${MAX_READ_LINES}: l${MAX_READ_LINES - 1}`);
     expect(r.text).not.toContain(`${MAX_READ_LINES + 1}: `);
     expect(r.text).toContain("Stopped at");
+  });
+  it("a read with no line numbers returns a short file whole, numbered from 1 (FR175)", () => {
+    const action = parseWorkerAction('{"action":"read","path":"src/a.ts"}');
+    if (!("action" in action)) throw new Error(action.error);
+    const r = readRange(wt, action.action as Parameters<typeof readRange>[1]);
+    expect(r.ok).toBe(true);
+    expect(r.text).toContain("lines 1-5 of 5:\n1: one\n2: two\n3: three\n4: needle here\n5: ");
+  });
+  it("a read with no line numbers of a long file is capped at lines 1 to MAX_READ_LINES (FR175)", () => {
+    const action = parseWorkerAction('{"action":"read","path":"long.txt"}');
+    if (!("action" in action)) throw new Error(action.error);
+    const r = readRange(wt, action.action as Parameters<typeof readRange>[1]);
+    expect(r.ok).toBe(true);
+    expect(r.text).toContain(`lines 1-${MAX_READ_LINES} of 1000:\n1: l0`);
+    expect(r.text).toContain(`${MAX_READ_LINES}: l${MAX_READ_LINES - 1}`);
+    expect(r.text).not.toContain(`${MAX_READ_LINES + 1}: `);
+    expect(r.text).toContain(`\n(Stopped at line ${MAX_READ_LINES} of 1000; ask for the next range to read more.)`);
+  });
+  it("an explicit read that stops before the file end says where it stopped (FR175)", () => {
+    const r = readRange(wt, { action: "read", path: "long.txt", start_line: 1, end_line: 10 });
+    expect(r.ok).toBe(true);
+    expect(r.text).toContain("lines 1-10 of 1000:");
+    expect(r.text.endsWith("\n(Stopped at line 10 of 1000; ask for the next range to read more.)")).toBe(true);
+  });
+  it("a read that reaches the last line of the file has no stop note (FR175)", () => {
+    const r = readRange(wt, { action: "read", path: "src/a.ts", start_line: 1, end_line: 99 });
+    expect(r.ok).toBe(true);
+    expect(r.text).not.toContain("Stopped at");
   });
   it("searches, skipping node_modules, and says when nothing matches", () => {
     const r = searchFiles(wt, { action: "search", query: "needle" });

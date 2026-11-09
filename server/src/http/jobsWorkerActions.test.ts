@@ -165,7 +165,6 @@ describe("worker actions", () => {
   const rejected: Array<[string, string, string]> = [
     ["not JSON", "oops", "not JSON"],
     ["an unknown action", JSON.stringify({ action: "delete" }), "unknown action"],
-    ["a read without line numbers", JSON.stringify({ action: "read", path: "src/greet.ts" }), "missing a field"],
     ["a read of a missing file", read("src/nope.ts", 1, 3), "src/nope.ts"],
     ["a read of an absolute path", read("/etc/passwd", 1, 3), "relative"],
     ["a read outside the worktree", read("../../etc/passwd", 1, 3), "outside"],
@@ -185,6 +184,15 @@ describe("worker actions", () => {
       expect(Bun.spawnSync(["git", "status", "--porcelain"], { cwd: job.worktree.path }).stdout.toString()).toBe("");
     }, 240000);
   }
+
+  it("FR175: a read with only a path is not invalid, and the next call carries the file from line 1", async () => {
+    clockMs = 0;
+    const id = await approved([goodPlan, JSON.stringify({ action: "read", path: "src/greet.ts" }), fix, finish]);
+    const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
+    expect(callsOf(job)[0].outcome).not.toBe("invalid");
+    expect(lastUser(workerRequests()[1])).toContain("src/greet.ts lines 1-");
+    expect(lastUser(workerRequests()[1])).toContain("1: ");
+  }, 240000);
 
   it("M43-AC1: a check on a task with no scenarios rejects the scenarios check", async () => {
     clockMs = 0;

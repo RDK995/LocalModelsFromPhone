@@ -1,10 +1,24 @@
-Commit: 3c0079d66c895d037e205a1c710176bdafc049ec
+Commit: c9e7ad6c84f8f0c2774bbb1fdfd78b3d0c6876d7
 Command: cd server && bun test src/jobs/workerActions.test.ts src/http/jobsWorkerActions.test.ts && bun run typecheck
 bun test v1.4.0 (1381054db)
 
- 45 pass
+ 47 pass
  0 fail
- 198 expect() calls
-Ran 45 tests across 2 files. [58.99s]
+ 204 expect() calls
+Ran 47 tests across 2 files. [62.22s]
 $ tsc --noEmit
-EXIT STATUS: 0
+EXIT_STATUS=0
+--- git status (server/, excluding .harness) ---
+ M server/src/http/jobsWorkerActions.test.ts
+ M server/src/jobs/jobs.ts
+ M server/src/jobs/workerActions.test.ts
+ M server/src/jobs/workerActions.ts
+ M server/src/jobs/workerTurn.ts
+?? server/scripts/e2e-runner-package.test.ts
+?? server/src/http/jobsSplitFreshLadder.test.ts
+--- git diff --name-only c9e7ad6c -- server/ ---
+server/src/http/jobsWorkerActions.test.ts
+server/src/jobs/jobs.ts
+server/src/jobs/workerActions.test.ts
+server/src/jobs/workerActions.ts
+server/src/jobs/workerTurn.ts
