@@ -3460,7 +3460,7 @@ b457c1fb8bbc5562c5288b2f303865cc8a39cfbe on m63zzza-tsx-test-file-names
 
 ## M63zzzb — A check can open a plain web page and type, click and check it, an empty field and an element by selector can be checked, and a menu step under the wrong heading is moved, so a plain TypeScript page's behaviour can be checked
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3483,7 +3483,11 @@ C16
 
 ### Baseline
 
+a5b96b66a92521688b344fa7c9dd12d044ee3d29 on m63zzzb-plain-page-checks (tree had others' uncommitted .harness/evidence changes and untracked reports/, research_notes/, server/scripts/e2e-runner-package.test.ts; left uncommitted, not part of this milestone)
+
 ### Evidence
+
+- Handoff 2026-11-09 (turn budget). Tasks: T1 Mid attempt 3 FAIL (coverage only: verifier exit 0, 80/0, typecheck 0, but no test for the jobs.ts ~3950 saved-check move path or featurePlan moved_steps; code left uncommitted for attempt 4, Top, packet .harness/tasks/M63zzzb-T1.md with Previous Attempt block). T2 Mid attempt 3 PASS (verifier .harness/evidence/M63zzzb-T2-verifier.log: 22 pass 0 fail, 105 expect, 4 files, typecheck exit 0), committed. Remaining: T1 attempt 4, then T3 (FR172 (5) review set-aside in jobs.ts ~4148, new test server/src/http/scenarioReviewMenuInteraction.test.ts), then milestone validation record and REVIEW.
 
 ### Validation
 

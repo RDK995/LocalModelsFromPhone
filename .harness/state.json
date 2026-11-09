@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzy",
+  "current_milestone": "M63zzzb",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -55423,10 +55423,10 @@
         "FR172"
       ],
       "traces": "FR172, AC171, FR137, FR141, FR150, FR163, FR166",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "a5b96b66a92521688b344fa7c9dd12d044ee3d29 on m63zzzb-plain-page-checks",
       "as_built": null,
       "criteria": [
         {
@@ -55454,7 +55454,63 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "goal": "TYPESCRIPT_MENU gains \"I open the page {string}\" and \"the element {string} has the text {string}\"; new \"value\" blank for field-value step; checkMenuProposal moves misplaced menu steps with a moved report; jobs.ts records checks_menu_steps_moved event at both call sites; featurePlan stores moved_steps",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "proposal-validation change in checkMenu.ts plus event recording in two callers; clear test oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "FAIL",
+              "verifier": "FAIL (coverage only): command exit 0, 80 pass 0 fail (1738 expect, 8 files), typecheck exit 0, files within allowed list, tests weakened NO; but no test covers the jobs.ts ~3950 saved-feature-check move path (corrected check kept and saved, event) nor featurePlan moved_steps on checks_proposals",
+              "evidence": ".harness/evidence/M63zzzb-T1-verifier.log"
+            }
+          ],
+          "commit": null,
+          "note": "Attempt 3 code left uncommitted in the tree (checkMenu.ts, jobs.ts, featurePlan.ts, 3 new test files); next is attempt 4 (Top, opus, Escalated) to add the missing tests, per Previous Attempt block in .harness/tasks/M63zzzb-T1.md"
+        },
+        {
+          "id": "T2",
+          "goal": "ken-menu.steps.ts defines \"I open the page {string}\" (happy-dom, module scripts re-run per scenario) and \"the element {string} has the text {string}\"; usesInteractionSteps counts \"I open the page\"",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new simulated-page step definitions (module script loading in happy-dom) with a temp-project test oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS: 22 pass 0 fail (105 expect, 4 files) exit 0, typecheck exit 0, files within allowed list, tests weakened NO; note server tsconfig includes only src/** so typecheck does not cover check-menu/typescript/ken-menu.steps.ts (cucumber loads it at test time)",
+              "evidence": ".harness/evidence/M63zzzb-T2-verifier.log"
+            }
+          ],
+          "commit": "451aed31"
+        },
+        {
+          "id": "T3",
+          "goal": "job scenario review sets aside rule (7)/untestable fail reasons against a job's own menu-only interaction scenario (FR172 (5)), with one event",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "not yet dispatched"
+          },
+          "attempts": [],
+          "commit": null
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
