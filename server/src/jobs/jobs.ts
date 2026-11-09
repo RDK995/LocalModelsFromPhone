@@ -45,6 +45,7 @@ import {
   RED_GREEN_TEST_FILE_RULE, RED_GREEN_TEST_NOT_COUNTED_RULE, UNIT_TEST_FILE_RULE, validatePlan, type PlannedTask,
   gateSharedScenariosLate,
 } from "./taskPlan";
+import { addTsconfigForTsx, setPlaceholderTestFiles, testFileSetDetail, tsconfigAddedDetail } from "./taskPlanPlaceholder";
 import { failureOutputForModel } from "./trimOutput";
 import { WORKER_ACTION_SCHEMA, applyEdit, editFormNote, parseWorkerAction } from "./workerTurn";
 import { canonicalAction, detectLoop, type TurnRecord } from "./loopGuards";
@@ -66,6 +67,14 @@ const ordinal = (n: number): string => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "
 /** FR170: the plan_normalised event's detail, one clause per scenario moved to the later task. */
 const movedDetail = (moved: readonly { scenario: string; from: number; to: number }[]): string =>
   moved.map((m) => `Scenario "${m.scenario}" moved from task ${m.from} to task ${m.to}`).join("; ");
+/** FR173: the accepted tasks with the kit placeholder test file replaced and tsconfig.json added for .tsx; each change records one event. */
+function fixPlaceholderAndTsconfig(job: Job, tasks: PlannedTask[], worktree: string, at: string): PlannedTask[] {
+  const named = setPlaceholderTestFiles(tasks);
+  const withConfig = addTsconfigForTsx(named.tasks, worktree);
+  if (named.changed.length > 0) job.events.push({ at, kind: "plan_test_file_set", detail: testFileSetDetail(named.changed) });
+  if (withConfig.added.length > 0) job.events.push({ at, kind: "plan_tsconfig_added", detail: tsconfigAddedDetail(withConfig.added) });
+  return withConfig.tasks;
+}
 const sameJson = (text: string, value: unknown): boolean => {
   try {
     return JSON.stringify(JSON.parse(text)) === JSON.stringify(value);
@@ -2794,6 +2803,7 @@ export class JobService {
         job.plan = { at, tasks: gated.tasks };
         job.events.push({ at, kind: "plan_accepted", detail: `${accepted.tasks.length} task(s)` });
         if (gated.moved.length > 0) job.events.push({ at, kind: "plan_normalised", detail: movedDetail(gated.moved) });
+        job.plan.tasks = fixPlaceholderAndTsconfig(job, gated.tasks, worktree, at);
         this.save(job);
         return job.plan;
       }
@@ -3135,6 +3145,7 @@ export class JobService {
         const gated = gateSharedScenariosLate(into);
         into = gated.tasks;
         if (gated.moved.length > 0) job.events.push({ at: now(), kind: "plan_normalised", detail: movedDetail(gated.moved) });
+        into = fixPlaceholderAndTsconfig(job, into, worktree, now());
       }
       this.save(job);
       if (into) return into;
