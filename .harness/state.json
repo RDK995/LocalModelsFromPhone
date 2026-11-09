@@ -56827,6 +56827,28 @@
           ],
           "commit": "f9d1cffd",
           "packet": ".harness/tasks/M63zzzi-T2.md"
+        },
+        {
+          "id": "T3",
+          "goal": "plan replay planReplay.ts, replay test with score and no-worse gate, baseline accepted.json",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new pure module over an existing accept function; gate semantics stated; verified by test and score"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "bun test planReplay.test.ts planAccept.test.ts exit 0 13 pass 0 fail 26ms; typecheck exit 0; independent replay: accepted 38 of 51, 6 context incomplete; accepted.json 38 sorted ids equal to real replay; always-reject loses 38, accept-all loses 0; no tracked server file changed; tests weakened NO",
+              "evidence": ".harness/evidence/M63zzzi-T3-verifier.log"
+            }
+          ],
+          "commit": "PENDING",
+          "packet": ".harness/tasks/M63zzzi-T3.md"
         }
       ],
       "reviews": [],
@@ -56835,7 +56857,8 @@
       "follow_ups": [
         "Planned 2026-11-09 from the owner's requirements round after the fix loop paused (FR178 option A); agreement: Owner's answers 2026-11-09 in chat, word for word (recorded in requirements.md Decisions / Clarifications 2026-11-09 \"Replay set of saved plan replies with a no-worse gate\"): Q3 \"Change 3 keeps every plan the model ever really wrote and replays them through the server's checks in a few seconds, producing a score like '30 of 51 accepted'. Should that score be allowed to block a build?\" Answer: \"Block if it gets worse (Recommended)\". Confirmation of the summary (replay first; smaller form second; no backup plan; afterwards restart the loop on the trial model with 5 tries and report the score before and after): \"Yes\". 5 criteria; signals none; one outcome. Planned by hand.",
         "Context gaps found at planning: the 6 splits after an earlier task commit (w2iwb1 92eec110 x2, eejxrr 20ac251e x2, webw58 38c43666 x2) lack the tracked-file set and are context incomplete; tsconfig.json content is saved in no run (verdict-neutral). Not taken: guessing the tracked set from earlier tasks' planned files (FR179 (1) says report, not guess). To close the gap later, splitTask could save its trackedFiles in the model call record; not in this milestone's scope.",
-        "Approximation (recorded): the replay's \"files existed\" is the plan prompt's git ls-files listing; jobs.ts's plan path checks the disk (existsSync), which also sees untracked or ignored files (e.g. node_modules). No saved reply is known to depend on that difference."
+        "Approximation (recorded): the replay's \"files existed\" is the plan prompt's git ls-files listing; jobs.ts's plan path checks the disk (existsSync), which also sees untracked or ignored files (e.g. node_modules). No saved reply is known to depend on that difference.",
+        "T3 test: the 'dropped scenarios' broken-accept case only asserts the score-line format; the verifier's mutant run shows dropping scenarios loses 0 listed ids, so that half would not catch a scenario-dropping regression (the always-reject half does assert a loss). Not in AC scope."
       ]
     },
     "M63zzzj": {
