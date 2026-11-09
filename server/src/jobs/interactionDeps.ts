@@ -9,6 +9,7 @@ export const INTERACTION_PACKAGES = ["happy-dom", "@happy-dom/global-registrator
 const INTERACTION_STEP = [
   /^\s*(Given|When|Then|And|But)\s+I open the component in "/,
   /^\s*(Given|When|Then|And|But)\s+I open the component "[^"]*" in "/,
+  /^\s*(Given|When|Then|And|But)\s+I open the page "/,
   /^\s*(Given|When|Then|And|But)\s+I type "[^"]*" into "/,
   /^\s*(Given|When|Then|And|But)\s+I click "/,
   /^\s*(Given|When|Then|And|But)\s+I click the button with the text "/,

@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
-import { join } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { AfterAll, AfterStep, Before, Given, Then, When } from "@cucumber/cucumber";
 
@@ -18,8 +18,9 @@ type Manifest = { dependencies?: Record<string, string>; devDependencies?: Recor
 type Recorded<T> = { value: T } | { error: string };
 type CallRecord = { value: unknown } | { error: string } | { thrown: string };
 type ActFunction = (callback: () => unknown) => Promise<void>;
+type SimEventTarget = { dispatchEvent: (event: unknown) => boolean };
 type SimElement = { value?: string; click: () => void; dispatchEvent: (event: unknown) => boolean; textContent: string | null };
-type SimDocument = { body: { innerHTML: string; appendChild: (child: unknown) => unknown }; createElement: (tag: string) => unknown; querySelector: (selector: string) => SimElement | null; querySelectorAll: (selector: string) => ArrayLike<SimElement> };
+type SimDocument = { head: { innerHTML: string }; body: { innerHTML: string; appendChild: (child: unknown) => unknown }; createElement: (tag: string) => unknown; querySelector: (selector: string) => SimElement | null; querySelectorAll: (selector: string) => ArrayLike<SimElement> };
 type SimWindow = Record<string, new (type: string, init?: Record<string, unknown>) => unknown> & { document: SimDocument };
 /** The simulated browser page of one scenario: the registered globals, React's act, and the mounted root. */
 type SimulatedPage = { act: ActFunction; root: { render: (element: unknown) => void; unmount: () => void } | undefined; unregister: () => Promise<void> };
@@ -444,6 +445,23 @@ async function loadAsProjectFile(specifier: string): Promise<ModuleLike> {
   return (await import(specifier)) as ModuleLike;
 }
 
+/** Registers the project's happy-dom as the simulated page and records it in sim. Returns the page, or a plain error when happy-dom is missing or unusable. */
+async function registerSimulatedPage(stepText: string): Promise<Recorded<SimulatedPage>> {
+  let registered: { register: () => void; unregister: () => Promise<void> } | undefined;
+  try {
+    const registrator = await loadAsProjectFile("@happy-dom/global-registrator");
+    registered = (registrator.GlobalRegistrator ?? (registrator.default as ModuleLike | undefined)?.GlobalRegistrator) as typeof registered;
+  } catch (error) {
+    return { error: `${stepText}: happy-dom is not installed in the project folder (${messageOf(error)})` };
+  }
+  if (registered === undefined) return { error: `${stepText}: happy-dom is not usable in the project folder` };
+  const globalRegistrator = registered;
+  // the page must exist before react-dom loads: it looks for a browser when it starts
+  globalRegistrator.register();
+  sim = { act: async (callback) => callback() as unknown as void, root: undefined, unregister: () => globalRegistrator.unregister() };
+  return { value: sim };
+}
+
 /** Opens a component in a fresh simulated page with the project's own React; records the page markup or the error. */
 async function openComponent(stepText: string, path: string, exportName: string): Promise<void> {
   await closeSimulatedPage();
@@ -456,22 +474,11 @@ async function openComponent(stepText: string, path: string, exportName: string)
       page = { error: `${stepText}: "${path}" is a directory, not a file` };
       return;
     }
-    let registered: { register: () => void; unregister: () => Promise<void> } | undefined;
-    try {
-      const registrator = await loadAsProjectFile("@happy-dom/global-registrator");
-      registered = (registrator.GlobalRegistrator ?? (registrator.default as ModuleLike | undefined)?.GlobalRegistrator) as typeof registered;
-    } catch (error) {
-      page = { error: `${stepText}: happy-dom is not installed in the project folder (${messageOf(error)})` };
+    const registeredPage = await registerSimulatedPage(stepText);
+    if ("error" in registeredPage) {
+      page = { error: registeredPage.error };
       return;
     }
-    if (registered === undefined) {
-      page = { error: `${stepText}: happy-dom is not usable in the project folder` };
-      return;
-    }
-    const globalRegistrator = registered;
-    // the page must exist before react-dom loads: it looks for a browser when it starts
-    globalRegistrator.register();
-    sim = { act: async (callback) => callback() as unknown as void, root: undefined, unregister: () => globalRegistrator.unregister() };
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     let react: ModuleLike;
     let client: ModuleLike;
@@ -490,7 +497,7 @@ async function openComponent(stepText: string, path: string, exportName: string)
       page = { error: `${stepText}: react or react-dom is not usable in the project folder` };
       return;
     }
-    sim.act = act;
+    registeredPage.value.act = act;
     ignoreStyleImports();
     const loaded = (await import(pathToFileURL(here(path)).href)) as ModuleLike;
     const component = loaded[exportName];
@@ -501,9 +508,65 @@ async function openComponent(stepText: string, path: string, exportName: string)
     const container = windowNow().document.createElement("div");
     windowNow().document.body.appendChild(container);
     const root = createRoot(container);
-    sim.root = root;
+    registeredPage.value.root = root;
     await act(() => root.render(createElement(component)));
     page = { value: windowNow().document.body.innerHTML };
+  } catch (error) {
+    page = { error: nameOf(stepText, error) };
+  }
+}
+
+let pageRuns = 0;
+
+/** Opens a plain HTML file in a fresh simulated page: head and body go in without running scripts, then each module script runs in order. Records the page markup or the error. */
+async function openPage(stepText: string, path: string): Promise<void> {
+  await closeSimulatedPage();
+  try {
+    if (!existsSync(here(path))) {
+      page = { error: nameOf(stepText, new Error(`no such file "${path}" in the project folder`)) };
+      return;
+    }
+    if (!statSync(here(path)).isFile()) {
+      page = { error: `${stepText}: "${path}" is a directory, not a file` };
+      return;
+    }
+    const html = readFileSync(here(path), "utf8");
+    const registeredPage = await registerSimulatedPage(stepText);
+    if ("error" in registeredPage) {
+      page = { error: registeredPage.error };
+      return;
+    }
+    const modules: string[] = [];
+    const markup = html.replace(/<script\b((?:"[^"]*"|'[^']*'|[^>"'])*)>[\s\S]*?<\/script\s*>/gi, (_whole, attributes: string) => {
+      const found = attributesOf(attributes);
+      const src = found.get("src");
+      if (found.get("type")?.toLowerCase() === "module" && src !== undefined) modules.push(src);
+      return "";
+    });
+    const headMarkup = /<head\b[^>]*>([\s\S]*?)<\/head\s*>/i.exec(markup)?.[1] ?? "";
+    const bodyMarkup = /<body\b[^>]*>([\s\S]*?)(?:<\/body\s*>|$)/i.exec(markup)?.[1] ?? markup.replace(/<head\b[\s\S]*?<\/head\s*>/i, "").replace(/<\/?(?:html|body)\b[^>]*>|<!doctype[^>]*>/gi, "");
+    const document = windowNow().document;
+    document.head.innerHTML = headMarkup;
+    document.body.innerHTML = bodyMarkup;
+    ignoreStyleImports();
+    for (const src of modules) {
+      const resolved = src.startsWith("/") ? resolve(process.cwd(), `.${src.split(/[?#]/)[0]}`) : resolve(dirname(here(path)), src.split(/[?#]/)[0] ?? "");
+      const inside = relative(process.cwd(), resolved);
+      if (inside === "" || inside.startsWith("..") || isAbsolute(inside)) {
+        page = { error: `${stepText}: the script "${src}" is outside the project folder` };
+        return;
+      }
+      if (!existsSync(resolved) || !statSync(resolved).isFile()) {
+        page = { error: `${stepText}: the script "${src}" was not found (no such file in the project folder)` };
+        return;
+      }
+      pageRuns += 1;
+      await import(`${resolved}?ken-run=${pageRuns}`); // a fresh query string on the path runs the script again in every scenario (the runtime reuses a file: URL with a query)
+    }
+    const eventWindow = (globalThis as unknown as { window: SimEventTarget & Record<string, new (type: string) => unknown> }).window;
+    (document as unknown as SimEventTarget).dispatchEvent(new (eventWindow.Event as new (type: string) => unknown)("DOMContentLoaded"));
+    eventWindow.dispatchEvent(new (eventWindow.Event as new (type: string) => unknown)("load"));
+    page = { value: document.body.innerHTML };
   } catch (error) {
     page = { error: nameOf(stepText, error) };
   }
@@ -550,6 +613,10 @@ When("I open the component {string} in {string}", step, async (name: string, pat
   await openComponent(`I open the component "${name}" in "${path}"`, path, name);
 });
 
+When("I open the page {string}", step, async (path: string) => {
+  await openPage(`I open the page "${path}"`, path);
+});
+
 When("I type {string} into {string}", step, async (text: string, selector: string) => {
   await interact(`I type "${text}" into "${selector}"`, bySelector(selector), (element, window) => {
     const owner = window[element instanceof (window.HTMLTextAreaElement as unknown as new () => object) ? "HTMLTextAreaElement" : "HTMLInputElement"] as unknown as { prototype: object };
@@ -585,4 +652,19 @@ Then("the field {string} has the value {string}", step, (selector: string, text:
   }
   assert.ok(field !== null, `${stepText}: the page has no element matching "${selector}"`);
   assert.ok(field.value === text, `${stepText}: the field holds ${JSON.stringify(String(field.value).slice(0, 300))}`);
+});
+
+Then("the element {string} has the text {string}", step, (selector: string, text: string) => {
+  const stepText = `the element "${selector}" has the text "${text}"`;
+  assert.ok(sim !== undefined || (page !== undefined && "error" in page), `${stepText}: nothing was opened before this step`);
+  if (page !== undefined && "error" in page) assert.fail(`${stepText}: the page could not be opened or used (${page.error})`);
+  let element: SimElement | null;
+  try {
+    element = windowNow().document.querySelector(selector);
+  } catch (error) {
+    return assert.fail(`${stepText}: the selector cannot be used (${messageOf(error)})`);
+  }
+  assert.ok(element !== null, `${stepText}: the page has no element matching "${selector}"`);
+  const held = (element.textContent ?? "").replace(/\s+/g, " ").trim();
+  assert.ok(held.includes(text.replace(/\s+/g, " ").trim()), `${stepText}: the element holds ${JSON.stringify(held.slice(0, 300))}`);
 });
