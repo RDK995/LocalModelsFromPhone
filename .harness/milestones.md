@@ -3258,7 +3258,7 @@ Reviewer runs once, from server/, each group in the foreground, never background
 
 ## M63zzzh — A source task whose plan leaves out its test file, names a file that is not a test, or gives a test command that names no test file gets the test file and command filled in by the server, so the plan is accepted instead of being sent back
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3272,12 +3272,14 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzh.md` — RECORDED (1 claim mismatch: C4 test files changed in the diff, C4 not in the claimed components)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzh-AC1**: The pure fill helper on run eufiln's attempt-1 plan (task 1 package.json, src/App.tsx, test_file kit-placeholder.test.ts, command `bun test`; task 2 src/main.tsx, test_file "", command "") gives task 1 the command `bun test kit-placeholder.test.ts` with its test file unchanged and task 2 test_file src/main.test.tsx with command `bun test src/main.test.tsx`, and validatePlan with redGreen accepts the result; a not-a-test or outside-project test_file is replaced by the derived name with a command word naming the old file swapped; a Python task src/kit/farewell.py with no test_file gets tests/test_farewell.py; a runner-and-flags command gets the test file appended (AC177 (a), (b), FR178 (1), (2)).
-- [ ] **M63zzzh-AC2**: The fill helper leaves unchanged an already-valid task, a config-only task, a task whose command names a different test file, a task whose derived name is in its own files, and a task with only test files, and does not mutate its input (AC177 (c), FR178 (1), (2), (5)).
-- [ ] **M63zzzh-AC3**: Through the job API, a red/green job given eufiln's attempt-1 reply records plan_accepted on the first plan call (one plan call, outcome ok, no plan_rejected) with one plan_test_file_added event naming task 2 and src/main.test.tsx; the split re-plan path fills the same way; a job without the red/green rule is unchanged and records no such event (AC177 (d), FR178 (3), (4)).
-- [ ] **M63zzzh-AC4**: The owner-approved change (2026-11-09, answer "A"): server/src/http/jobsPlanRedGreen.test.ts 'a source task without test_file is re-planned with the reason' now checks that the plan with no test_file is accepted on the first plan call with test_file tests/test_farewell.py and command uv run pytest tests/test_farewell.py, and that one plan_test_file_added event names task 1 and tests/test_farewell.py; git diff of existing test files from Baseline shows no other changed or removed expect line, with any made-up model answer edits listed in Evidence; validatePlan and its direct tests unchanged; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC177 (e), (f), FR178 (5)).
+- [x] **M63zzzh-AC1**: The pure fill helper on run eufiln's attempt-1 plan (task 1 package.json, src/App.tsx, test_file kit-placeholder.test.ts, command `bun test`; task 2 src/main.tsx, test_file "", command "") gives task 1 the command `bun test kit-placeholder.test.ts` with its test file unchanged and task 2 test_file src/main.test.tsx with command `bun test src/main.test.tsx`, and validatePlan with redGreen accepts the result; a not-a-test or outside-project test_file is replaced by the derived name with a command word naming the old file swapped; a Python task src/kit/farewell.py with no test_file gets tests/test_farewell.py; a runner-and-flags command gets the test file appended (AC177 (a), (b), FR178 (1), (2)).
+- [x] **M63zzzh-AC2**: The fill helper leaves unchanged an already-valid task, a config-only task, a task whose command names a different test file, a task whose derived name is in its own files, and a task with only test files, and does not mutate its input (AC177 (c), FR178 (1), (2), (5)).
+- [x] **M63zzzh-AC3**: Through the job API, a red/green job given eufiln's attempt-1 reply records plan_accepted on the first plan call (one plan call, outcome ok, no plan_rejected) with one plan_test_file_added event naming task 2 and src/main.test.tsx; the split re-plan path fills the same way; a job without the red/green rule is unchanged and records no such event (AC177 (d), FR178 (3), (4)).
+- [x] **M63zzzh-AC4**: The owner-approved change (2026-11-09, answer "A"): server/src/http/jobsPlanRedGreen.test.ts 'a source task without test_file is re-planned with the reason' now checks that the plan with no test_file is accepted on the first plan call with test_file tests/test_farewell.py and command uv run pytest tests/test_farewell.py, and that one plan_test_file_added event names task 1 and tests/test_farewell.py; git diff of existing test files from Baseline shows no other changed or removed expect line, with any made-up model answer edits listed in Evidence; validatePlan and its direct tests unchanged; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC177 (e), (f), FR178 (5)).
 
 ### Baseline
 
@@ -3295,6 +3297,8 @@ ff379d83f1935cc4a167bc1de7660b77b2676b05 on m63zzzh-fill-test-file (tree had onl
 Reviewer runs once, from server/, each group in the foreground, never backgrounded, no full suite (owner 2026-10-18): group 1 `bun test src/jobs/taskPlanFillTestFile.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanPlaceholder.test.ts src/jobs/taskGuardsTestFileExt.test.ts src/jobs/taskChecksBlankUnit.test.ts`; group 2 `bun test src/http/jobsPlanFillTestFile.test.ts src/http/jobsPlanRedGreen.test.ts src/http/jobsPlanPlaceholderTsconfig.test.ts src/http/jobsPlanScenarioFiles.test.ts src/http/jobsRedGreenOldJob.test.ts`; group 3 `bun test src/http/jobsSplitReset.test.ts src/http/jobsSplitFreshLadder.test.ts src/http/jobsSplitNewTest.test.ts src/http/jobsRedGreen.test.ts src/http/jobsStages.test.ts`; then `bun run typecheck`. Diff: ff379d83..HEAD. Highest routed task tier: Mid.
 
 ### Review
+
+- Cycle 1 (whole milestone, diff ff379d83..HEAD): PASS, reviewer tier Mid (sonnet; highest routed task tier Mid). AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Groups 1/2/3: 102/18/29 pass, 0 fail; typecheck clean. Only existing-test change is the owner-approved jobsPlanRedGreen.test.ts rewrite.
 
 ### Review Cycles
 

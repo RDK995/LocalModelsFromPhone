@@ -56549,16 +56549,19 @@
         "FR178"
       ],
       "traces": "FR178, AC177, FR118, FR137, FR141, FR150, FR171, FR173, FR177",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "ff379d83f1935cc4a167bc1de7660b77b2676b05 on m63zzzh-fill-test-file",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzh.md",
+        "result": "RECORDED; 6 of 10 files attributed; components C16, C4 (test files only); 1 edge (test-only C4 tests to C16); claim mismatches 1 (C4 test files changed, C4 not claimed)"
+      },
       "criteria": [
         {
           "id": "M63zzzh-AC1",
           "text": "The pure fill helper on run eufiln's attempt-1 plan (task 1 package.json, src/App.tsx, test_file kit-placeholder.test.ts, command `bun test`; task 2 src/main.tsx, test_file \"\", command \"\") gives task 1 the command `bun test kit-placeholder.test.ts` with its test file unchanged and task 2 test_file src/main.test.tsx with command `bun test src/main.test.tsx`, and validatePlan with redGreen accepts the result; a not-a-test or outside-project test_file is replaced by the derived name with a command word naming the old file swapped; a Python task src/kit/farewell.py with no test_file gets tests/test_farewell.py; a runner-and-flags command gets the test file appended (AC177 (a), (b), FR178 (1), (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/jobs/taskPlanFillTestFile.test.ts M63zzzh-AC1 tests: eufiln attempt-1 fill + validatePlan redGreen ok; not-a-test and outside test_file replaced with old word swapped; Python tests/test_farewell.py; runner-and-flags append; empty Python command; detail strings; fillRedGreenReply (T1 verifier, .harness/evidence/M63zzzh-T1-verifier.log)"
           ]
@@ -56566,7 +56569,7 @@
         {
           "id": "M63zzzh-AC2",
           "text": "The fill helper leaves unchanged an already-valid task, a config-only task, a task whose command names a different test file, a task whose derived name is in its own files, and a task with only test files, and does not mutate its input (AC177 (c), FR178 (1), (2), (5)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/jobs/taskPlanFillTestFile.test.ts M63zzzh-AC2 tests: already-valid, config-only, different test file, derived name in files, only test files, malformed entry unchanged; structuredClone non-mutation (T1 verifier)"
           ]
@@ -56574,7 +56577,7 @@
         {
           "id": "M63zzzh-AC3",
           "text": "Through the job API, a red/green job given eufiln's attempt-1 reply records plan_accepted on the first plan call (one plan call, outcome ok, no plan_rejected) with one plan_test_file_added event naming task 2 and src/main.test.tsx; the split re-plan path fills the same way; a job without the red/green rule is unchanged and records no such event (AC177 (d), FR178 (3), (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsPlanFillTestFile.test.ts M63zzzh-AC3: eufiln plan accepted first call (one plan call ok, no plan_rejected, one plan_test_file_added naming task 2 and src/main.test.tsx); split path (real step split call, accepted first call, event naming src/main.test.tsx); non-red/green job records no event (T2 verifier, .harness/evidence/M63zzzh-T2-verifier.log)"
           ]
@@ -56582,7 +56585,7 @@
         {
           "id": "M63zzzh-AC4",
           "text": "The owner-approved change (2026-11-09, answer \"A\"): server/src/http/jobsPlanRedGreen.test.ts 'a source task without test_file is re-planned with the reason' now checks that the plan with no test_file is accepted on the first plan call with test_file tests/test_farewell.py and command uv run pytest tests/test_farewell.py, and that one plan_test_file_added event names task 1 and tests/test_farewell.py; git diff of existing test files from Baseline shows no other changed or removed expect line, with any made-up model answer edits listed in Evidence; validatePlan and its direct tests unchanged; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC177 (e), (f), FR178 (5)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsPlanRedGreen.test.ts:115-128 owner-approved rewrite ('a source task without test_file has it filled in and is accepted on the first plan call'): outcome ok, one plan request, no plan_rejected, test_file tests/test_farewell.py, command uv run pytest tests/test_farewell.py, one plan_test_file_added naming task 1 and tests/test_farewell.py; doc comment updated; removed expects only the old invalid/re-plan ones. git diff ff379d83 HEAD -- server: no other existing test file changed; no made-up model answer edits; taskPlan.ts and its tests untouched. Groups 1/2/3: 102/18/29 pass 0 fail; typecheck exit 0 (T1/T2 verifiers)"
           ]
@@ -56656,7 +56659,31 @@
           "packet": ".harness/tasks/M63zzzh-T2.md"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MILESTONE_REVIEW",
+          "tier_note": "highest task tier Mid (T2 sonnet; T0, T1 haiku)",
+          "diff_range": "ff379d83f1935cc4a167bc1de7660b77b2676b05..16da7189",
+          "artifact": null,
+          "validation_log": null,
+          "criteria": {
+            "M63zzzh-AC1": "PASS",
+            "M63zzzh-AC2": "PASS",
+            "M63zzzh-AC3": "PASS",
+            "M63zzzh-AC4": "PASS"
+          },
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Full-milestone scope. Reviewer re-ran group 1 102/0, group 2 18/0, group 3 29/0, typecheck clean; only existing-test change is the owner-approved rewrite in jobsPlanRedGreen.test.ts; taskPlan.ts/validatePlan untouched."
+        }
+      ],
       "findings": [],
       "validation": [
         {
