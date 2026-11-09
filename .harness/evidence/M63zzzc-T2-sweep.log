@@ -1,0 +1,5 @@
+M63zzzc T2 regression sweep, as reported by the T2 verifier (run by the verifier in the foreground at 027dae24 + T2 working-tree changes; transcribed by the orchestrator from the verifier's return, not re-run).
+Group 1: cd server && bun test src/http/jobsInteractionDeps.test.ts src/http/jobsRedGate.test.ts src/http/jobsSettledMissingFile.test.ts src/http/projectsCreateEmpty.test.ts src/jobs/checkMenuInteraction.test.ts src/jobs/checkMenuPage.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/codeMap.test.ts
+  exit status 0; 85 pass; 0 fail; Ran 85 tests across 8 files. [104.57s]
+Group 2: cd server && bun test src/jobs/interactionDeps.test.ts src/jobs/settledCommandScenarios.test.ts src/jobs/stepDefinitions.test.ts src/jobs/stepOutlines.test.ts src/jobs/taskGuardsTestFileExt.test.ts
+  exit status 0; 103 pass; 0 fail; Ran 103 tests across 5 files. [28.00ms]

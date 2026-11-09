@@ -3211,7 +3211,7 @@ At 6aecaff4 (.harness/evidence/M63zzzb-AC4-validation.log):
 
 ## M63zzzc — A task is never told to put its test in the starter kit's placeholder file, and a task that adds a .tsx file may change the TypeScript settings, so a React entry point can be built and tested
 
-Status: TODO
+Status: REVIEW
 
 ### Outcome
 
@@ -3234,9 +3234,21 @@ C16
 
 ### Baseline
 
+9ef0fe8ac5ef4f2e951bcd5b6950f27328722f0a on m63zzzc-placeholder-test-tsconfig
+
 ### Evidence
 
+- T1 (Cheap haiku, attempt 1, PASS; commit 027dae24): server/src/jobs/taskPlanPlaceholder.ts (new) exports KIT_PLACEHOLDER_TEST, setPlaceholderTestFiles, addTsconfigForTsx, testFileSetDetail, tsconfigAddedDetail; tests server/src/jobs/taskPlanPlaceholder.test.ts (new). Verifier .harness/evidence/M63zzzc-T1-verifier.log: 27 pass 0 fail (66 expect), typecheck exit 0, tests weakened NO.
+- T2 (Mid sonnet, attempt 3, PASS; routed Mid: ORDINARY_IMPLEMENTATION; commit 5e9b1876): server/src/jobs/jobs.ts private fixPlaceholderAndTsconfig called after gateSharedScenariosLate and its plan_normalised push in planTasks and splitTask, pushing plan_test_file_set / plan_tsconfig_added only when non-empty; job-API test server/src/http/jobsPlanPlaceholderTsconfig.test.ts (new). Verifier .harness/evidence/M63zzzc-T2-verifier.log: 100 pass 0 fail (313 expect, 8 files), typecheck exit 0, tests weakened NO.
+- M63zzzc-AC1: taskPlanPlaceholder.test.ts (index.html -> index.test.ts / bun test index.test.ts; src/main.tsx -> src/main.test.tsx; "./kit-placeholder.test.ts" same; config-only and other test file unchanged; input not mutated).
+- M63zzzc-AC2: taskPlanPlaceholder.test.ts (no jsx adds once; lib ["ES2022"] adds; already listed not doubled; no .tsx, missing, unparsable, jsx with DOM, jsx without lib add nothing).
+- M63zzzc-AC3: jobsPlanPlaceholderTsconfig.test.ts plan test and split test (stored test_file src/main.test.tsx, unit_test_command "bun test src/main.test.tsx", tsconfig.json in files; 1 plan_test_file_set, 1 plan_tsconfig_added, 0 plan_normalised; split test's first plan task already has its own test file and tsconfig.json so the events come from the split).
+- M63zzzc-AC4: git diff 9ef0fe8a 5e9b1876 -- server/ changes only jobs.ts (+11 lines) and adds three new files; no existing test file changed. Focused group and typecheck below; regression sweep of other tests naming .tsx or kit-placeholder 85/0 and 103/0.
+
 ### Validation
+
+- `cd server && bun test src/http/jobsPlanPlaceholderTsconfig.test.ts src/jobs/taskPlanPlaceholder.test.ts src/http/jobsPlanSharedScenario.test.ts src/http/jobsPlanRedGreen.test.ts src/http/jobsSplitNewTest.test.ts src/http/jobsReactTsconfig.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanSharedScenario.test.ts && bun run typecheck` -> 100 pass 0 fail (313 expect() calls, 8 files) exit 0; tsc --noEmit exit 0 (.harness/evidence/M63zzzc-T2-verifier.log).
+- Regression sweep (T2 verifier, foreground): `bun test src/http/jobsInteractionDeps.test.ts src/http/jobsRedGate.test.ts src/http/jobsSettledMissingFile.test.ts src/http/projectsCreateEmpty.test.ts src/jobs/checkMenuInteraction.test.ts src/jobs/checkMenuPage.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/codeMap.test.ts` -> 85 pass 0 fail exit 0; `bun test src/jobs/interactionDeps.test.ts src/jobs/settledCommandScenarios.test.ts src/jobs/stepDefinitions.test.ts src/jobs/stepOutlines.test.ts src/jobs/taskGuardsTestFileExt.test.ts` -> 103 pass 0 fail exit 0.
 
 ### Review
 
@@ -3249,6 +3261,7 @@ C16
 - Planned 2026-11-09 from fix loop round 2 (FR137 step 4, job-model trial), run 2026-11-09T01-27-32-233Z-1oypql, diagnosis fix_kind "code"; agreement FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
 - Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.
 - Not in this milestone: diagnosis fix 3 (a sub-task made by a split gets one ordinary retry before the owner question), marked optional by the diagnosis.
+- 2026-11-09 implementation phase: archived M63zzt, M63zzw, M63zzx, M63zzy, M63zzz, M63zzza detail to .harness/archive/ (milestones.md 3987 -> 3668 lines). The file stays over 400 lines because of about 264 settled-milestone stubs; trimming stubs is outside the archiving rule.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
