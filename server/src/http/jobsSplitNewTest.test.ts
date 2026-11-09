@@ -141,19 +141,17 @@ describe("the FR71 split counts a test file as existing only when tracked at the
     await createProject(configFile, { name: "demo", language: "typescript" });
   }, 240000);
 
-  it("M51zzn-AC1: a split that runs an uncommitted new test without giving it to the sub-task is refused with a fix-it reason, and the planner is asked again", async () => {
+  it("M51zzn-AC1: a split that runs an uncommitted new test without giving it to the sub-task is accepted with the command replaced and the replacement recorded", async () => {
     const api = serverWith("ac1");
-    const waiting = await jobUntilSplit(api, [codeOnlySplit, codeAndTestSplit]);
+    const waiting = await jobUntilSplit(api, [codeOnlySplit]);
     const splitCalls = waiting.model_calls.filter((c: any) => c.step === "split");
-    expect(splitCalls[0].outcome).toBe("invalid");
-    expect(splitCalls[0].detail).toContain(`runs the test file "${NEW_TEST}"`);
-    expect(splitCalls[0].detail).toContain(`Add "${NEW_TEST}" to task 1's files`);
+    expect(splitCalls[0].outcome).toBe("ok");
     const plans = planRequests();
-    expect(plans.length).toBe(3);
-    expect(firstUser(plans[1])).not.toContain("Your previous split was rejected");
-    expect(firstUser(plans[2])).toContain("Your previous split was rejected");
-    expect(firstUser(plans[2])).toContain(`Add "${NEW_TEST}" to task 1's files`);
-    expect(splitCalls[1].outcome).toBe("ok");
+    expect(plans.length).toBe(2);
+    expect(waiting.task_splits[0].into[0].unit_test_command).toBe("");
+    const added = waiting.events.filter((e: any) => e.kind === "plan_test_file_added");
+    expect(added.length).toBe(1);
+    expect(added[0].detail).toContain("task 1");
     expect(kinds(waiting)).toContain("task_split");
   }, 240000);
 

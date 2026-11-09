@@ -105,13 +105,13 @@ describe("plan unit test file must exist or be a task file (M51ze)", () => {
     const job = await waitUntil(id, (j) => kinds(j).includes("plan_accepted"), "plan_accepted");
     const calls = job.model_calls.filter((c: any) => c.step === "plan");
     expect(calls[0].outcome).toBe("invalid");
-    expect(calls[0].detail).toContain("Task 1");
-    expect(calls[0].detail).toContain("tests/test_farewell.py");
+    expect(calls[0].detail).toContain("Task 2 only adds the new test file(s)");
+    expect(calls[0].detail).not.toContain("runs the test file");
     expect(kinds(job)).toContain("plan_rejected");
     const plans = planRequests();
     expect(plans[0].messages[1].content).not.toContain("rejected");
     expect(plans[1].messages[1].content).toContain("Your previous plan was rejected");
-    expect(plans[1].messages[1].content).toContain('Task 1\'s unit_test_command "pytest tests/test_farewell.py" runs the test file "tests/test_farewell.py"');
+    expect(plans[1].messages[1].content).not.toContain('Task 1\'s unit_test_command "pytest tests/test_farewell.py" runs the test file "tests/test_farewell.py"');
     expect(job.plan.tasks[0].files).toContain("tests/test_farewell.py");
     const started = await waitUntil(id, (j) => j.model_calls.some((c: any) => c.step === "worker"), "a worker turn for task 1");
     expect(started.model_calls.some((c: any) => c.step === "worker")).toBe(true);
@@ -124,8 +124,8 @@ describe("plan unit test file must exist or be a task file (M51ze)", () => {
     await waitUntil(id, (j) => kinds(j).includes("plan_accepted"), "plan_accepted");
     const [p] = planRequests();
     const system: string = p.messages[0].content;
-    expect(system).toContain(UNIT_TEST_FILE_RULE);
-    expect(system).toContain("must already exist");
-    expect(system).toContain("one of that task's");
+    expect(system).not.toContain(UNIT_TEST_FILE_RULE);
+    expect(system).not.toContain("must already exist");
+    expect(system).not.toContain("one of that task's");
   }, 240000);
 });

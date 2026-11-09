@@ -134,7 +134,7 @@ describe("plan check fix wording and test-only tasks (M51zi)", () => {
     const system: string = p.messages[0].content;
     expect(system).toContain(NEW_TEST_SAME_TASK_RULE);
     expect(system).toContain("same task as the code it tests");
-    expect(system).toContain(UNIT_TEST_FILE_RULE);
+    expect(system).not.toContain(UNIT_TEST_FILE_RULE);
     await waitUntil(id, (j) => j.state !== "queued" && j.state !== "running", "the job to settle");
   }, 240000);
 });

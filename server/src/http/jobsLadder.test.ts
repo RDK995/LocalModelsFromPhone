@@ -267,24 +267,28 @@ describe("a failing task climbs the FR71 ladder (M45-AC1, M45-AC2)", () => {
     expectKept(job);
   }, 240000);
 
-  it("M51l-AC1: a split whose unit_test_command the allow-list refuses is rejected naming the command, and the retry carries the reason", async () => {
+  it("M51l-AC1: a split whose unit_test_command the allow-list refuses is accepted with the command replaced and the replacement recorded", async () => {
     const L = serverWith("splitallow", { taskTurnCap: 1, taskWallMs: 600_000 });
     const refused = (goal: string, scenarios?: string[]) => ({ ...task(goal, scenarios), unit_test_command: "npx jest src/greet.test.ts" });
     const badSplit = planOf(refused("make greet take a loud flag"), refused("tidy greet", []));
-    const id = await approved(L, [planOf(task("shout the greeting")), "{}", "{}", "{}", badSplit, "not json", "{}", "{}"]);
+    const id = await approved(L, [planOf(task("shout the greeting")), "{}", "{}", "{}", badSplit, "{}", "{}", "{}"]);
     const waiting = await waitingForQuestion(L, id);
     const plans = planRequests();
-    expect(plans.length).toBe(3);
-    // the planner is told which unit test commands are allowed, in both plan requests
-    expect(plans[0].messages[0].content).toContain("bun test");
-    expect(plans[1].messages[0].content).toContain("bun test");
+    expect(plans.length).toBe(2);
+    // the planner is no longer told which unit test commands are allowed: the server fills the command in
+    expect(plans[0].messages[0].content).not.toContain("bun test");
+    expect(plans[1].messages[0].content).not.toContain("bun test");
     expect(firstUser(plans[1])).not.toContain("rejected");
-    expect(firstUser(plans[2])).toContain("Your previous split was rejected");
-    expect(firstUser(plans[2])).toContain('unit_test_command "npx jest src/greet.test.ts" is not allowed');
     const splitCalls = waiting.model_calls.filter((c: any) => c.step === "split");
-    expect(splitCalls[0].outcome).toBe("invalid");
-    expect(splitCalls[0].detail).toContain('"npx jest src/greet.test.ts" is not allowed');
-    expect(waiting.task_splits ?? []).toEqual([]);
+    expect(splitCalls[0].outcome).toBe("ok");
+    expect(waiting.task_splits.length).toBe(1);
+    expect(waiting.task_splits[0].into[0].unit_test_command).toBe("");
+    expect(waiting.task_splits[0].into[1].unit_test_command).toBe("");
+    const added = waiting.events.filter((e: any) => e.kind === "plan_test_file_added");
+    expect(added.length).toBe(1);
+    expect(added[0].detail).toContain("task 1");
+    expect(added[0].detail).toContain("task 2");
+    expect(added[0].detail).toContain("command (the project's own unit tests)");
   }, 240000);
 
   it("the job time budget makes the job stuck; the earlier task's commit is kept", async () => {

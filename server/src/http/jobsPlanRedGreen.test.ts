@@ -96,15 +96,16 @@ describe("red/green planning (M63p T1)", () => {
     await createProject(configFile, { name: "pydemo", language: "python" });
   }, 240000);
 
-  it("the plan request carries test_file in its format and the new sentences; a plan with 2 files plus a test file is accepted without a re-plan", async () => {
+  it("the plan request carries no test_file in its format and none of the red/green sentences; a plan with 2 files plus a test file is accepted without a re-plan", async () => {
     const id = await approved([plan(good)]);
     const job = await waitUntil(id, (j) => kinds(j).includes("plan_accepted"), "plan_accepted");
     const [p] = planRequests();
-    expect(p.format.properties.tasks.items.properties.test_file).toEqual({ type: "string" });
-    expect(p.format.properties.tasks.items.required).toContain("test_file");
+    expect(p.format.properties.tasks.items.properties.test_file).toBeUndefined();
+    expect(p.format.properties.tasks.items.properties.unit_test_command).toBeUndefined();
+    expect(p.format.properties.tasks.items.required).toEqual(["goal", "files", "scenarios"]);
     expect(p.format.properties.tasks.items.properties.files.maxItems).toBe(2);
     const system: string = p.messages[0].content;
-    for (const rule of [RED_GREEN_TEST_FILE_RULE, RED_GREEN_TEST_COMMAND_RULE, RED_GREEN_TEST_NOT_COUNTED_RULE, RED_GREEN_CONFIG_ONLY_RULE]) expect(system).toContain(rule);
+    for (const rule of [RED_GREEN_TEST_FILE_RULE, RED_GREEN_TEST_COMMAND_RULE, RED_GREEN_TEST_NOT_COUNTED_RULE, RED_GREEN_CONFIG_ONLY_RULE]) expect(system).not.toContain(rule);
     expect(kinds(job)).not.toContain("plan_rejected");
     expect(job.task_rule).toBe("red_green");
     expect(job.plan.tasks[0].files).toEqual(good.files);

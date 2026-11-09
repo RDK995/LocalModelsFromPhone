@@ -211,6 +211,6 @@ describe("a job made before the red/green change keeps the old rule (M63p-AC4, F
     expect(unitRed.exit_status).not.toBe(0);
     expect(unitRed.task).toBe(0);
     const reqs = planRequests();
-    expect(JSON.stringify(reqs[reqs.length - 1].format)).toContain("test_file");
+    expect(JSON.stringify(reqs[reqs.length - 1].format)).not.toContain("test_file");
   }, 240000);
 });

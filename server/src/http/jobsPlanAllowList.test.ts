@@ -118,28 +118,27 @@ describe("plan unit_test_command against the allow-list (M51l)", () => {
     await createProject(configFile, { name: "pydemo", language: "python" });
   }, 240000);
 
-  it("M51l-AC1: a Python plan with 'python -m pytest' is rejected naming it, the retry carries the reason, and 'uv run pytest' is accepted", async () => {
+  it("M51l-AC1: a Python plan with 'python -m pytest' is accepted at once with the command replaced and the replacement recorded", async () => {
     const bad = pyTask("python -m pytest tests/test_greet.py -q");
-    const good = pyTask("uv run pytest tests/test_greet.py -q");
-    const id = await approved("pydemo", pyProposal, pySteps, [planOf(bad), planOf(good)]);
+    const id = await approved("pydemo", pyProposal, pySteps, [planOf(bad)]);
     const job = await waitUntil(id, (j) => kinds(j).includes("plan_accepted"), "plan_accepted");
     const calls = job.model_calls.filter((c: any) => c.step === "plan");
-    expect(calls[0].outcome).toBe("invalid");
-    expect(calls[0].detail).toContain('"python -m pytest tests/test_greet.py -q" is not allowed');
-    expect(kinds(job)).toContain("plan_rejected");
-    const plans = planRequests();
-    expect(plans[0].messages[1].content).not.toContain("rejected");
-    expect(plans[1].messages[1].content).toContain("Your previous plan was rejected");
-    expect(plans[1].messages[1].content).toContain('"python -m pytest tests/test_greet.py -q" is not allowed');
-    expect(job.plan.tasks[0].unit_test_command).toBe("uv run pytest tests/test_greet.py -q");
+    expect(calls[0].outcome).toBe("ok");
+    expect(planRequests().length).toBe(1);
+    expect(kinds(job)).not.toContain("plan_rejected");
+    expect(job.plan.tasks[0].unit_test_command).toBe("");
+    const added = job.events.filter((e: any) => e.kind === "plan_test_file_added");
+    expect(added.length).toBe(1);
+    expect(added[0].detail).toContain("task 1");
+    expect(added[0].detail).toContain("command (the project's own unit tests)");
   }, 240000);
 
   it("M51l-AC2: the plan request names the allowed unit test commands of a Python project", async () => {
     const id = await approved("pydemo", pyProposal, pySteps, [planOf(pyTask("uv run pytest"))]);
     await waitUntil(id, (j) => kinds(j).includes("plan_accepted"), "plan_accepted");
     const [p] = planRequests();
-    expect(p.messages[0].content).toContain("uv run pytest");
-    expect(p.messages[0].content).toContain("pytest");
+    expect(p.messages[0].content).not.toContain("uv run pytest");
+    expect(p.messages[0].content).not.toContain("pytest");
     expect(p.messages[0].content).not.toContain("bun test");
   }, 240000);
 
@@ -148,7 +147,7 @@ describe("plan unit_test_command against the allow-list (M51l)", () => {
     const id = await approved("demo", tsProposal, tsSteps, [planOf(task)]);
     await waitUntil(id, (j) => kinds(j).includes("plan_accepted"), "plan_accepted");
     const [p] = planRequests();
-    expect(p.messages[0].content).toContain("bun test");
+    expect(p.messages[0].content).not.toContain("bun test");
     expect(p.messages[0].content).not.toContain("uv run pytest");
   }, 240000);
 });
