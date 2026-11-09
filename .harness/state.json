@@ -57947,8 +57947,42 @@
           "packet": ".harness/tasks/M63zzzo-T2.md"
         }
       ],
-      "reviews": [],
-      "findings": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "edd161dba1ae45ffb11de6fc4eeb7bd462fc470e..144e1bc3",
+          "artifact": ".harness/reviews/M63zzzo-cycle1.md",
+          "validation_log": ".harness/evidence/M63zzzo-review.log",
+          "criteria": {
+            "M63zzzo-AC1": "PASS",
+            "M63zzzo-AC2": "FAIL",
+            "M63zzzo-AC3": "PASS",
+            "M63zzzo-AC4": "PASS"
+          },
+          "findings": {
+            "blocker": 0,
+            "important": 1,
+            "optional": 1
+          },
+          "pre_correction": "144e1bc321c9cd146a9c013292f0009aca735918"
+        }
+      ],
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "IMPORTANT",
+          "status": "OPEN",
+          "summary": "AC2/AC184 (b): no test shows checkRedStage carrying on with outOfTaskCheckerFault (taskRedGreen.ts:103-106) or JobService.checkRed recording out_of_task_checker_fault without telling the worker (jobs.ts:3932-3934)."
+        },
+        {
+          "id": "F2",
+          "severity": "OPTIONAL",
+          "status": "OPEN",
+          "summary": "Test labels point at the wrong criteria: jobsRedInstall.test.ts says M63zzzo-AC1 / AC184 (b) for AC3 / AC184 (c); redTestShape.test.ts describe 'outOfTaskDecision (FR185 (3), AC184 (c))' covers AC184 (b)."
+        }
+      ],
       "validation": [
         {
           "command": "cd server && bun test src/jobs/redTestShape.test.ts src/jobs/taskRedGreen.test.ts src/jobs/packageInstall.test.ts && bun test src/http/jobsRedInstall.test.ts src/http/jobsDomTestPreload.test.ts src/http/jobsPackages.test.ts src/http/jobsReactTsconfig.test.ts && bun test src/http/jobsRedTestShape.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedGate.test.ts src/http/jobsPlanRedGreen.test.ts && bun test src/http/jobsLockfileSync.test.ts src/http/jobsInteractionDeps.test.ts src/jobs/planReplay.test.ts && bun run typecheck",

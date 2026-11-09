@@ -3416,6 +3416,9 @@ edd161dba1ae45ffb11de6fc4eeb7bd462fc470e on m63zzzo-red-check-server-install-tit
 
 ### Review
 
+Cycle 1: CHANGES REQUIRED (SUBSTANTIVE) — .harness/reviews/M63zzzo-cycle1.md (Finding 1 IMPORTANT: AC2's checker-fault wiring, taskRedGreen.ts:103-106 and jobs.ts:3932-3934, has no test; Finding 2 OPTIONAL: test labels name the wrong criteria); AC1 PASS, AC2 FAIL, AC3 PASS, AC4 PASS; reviewer validation 131/0, 22/0, 43/0, 17/0, typecheck 0 — .harness/evidence/M63zzzo-review.log
+Pre-correction: 144e1bc321c9cd146a9c013292f0009aca735918 (taken before any correction was routed)
+
 ### Review Cycles
 
 0
