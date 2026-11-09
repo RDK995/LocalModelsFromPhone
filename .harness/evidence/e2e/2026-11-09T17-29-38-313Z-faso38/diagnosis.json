@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The front end screen run got stuck on its first small task and stopped when the worker asked a question that nobody answers during unattended runs. While writing the test first, the model gave up on a real page test and wrote a dummy test that always fails, and that test could never pass whatever page code was written. Our check that the test fails for the right reason let it through, and then locked the test so it could not be fixed. The likely fix is in our code: refuse test-first answers that never touch the page being built or that fail on purpose, and repair the broken test import automatically."
+}
