@@ -1,0 +1,12 @@
+Verifier log: M63zzzn-T1
+Commit: a172c24b4d06e099cc9a1bc31893e3e1006dcc63 branch m63zzzn-dom-test-preload
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/domTestPreload.test.ts src/jobs/reactTsconfig.test.ts src/jobs/interactionDeps.test.ts && bun run typecheck
+----- output -----
+bun test v1.4.0 (1381054db)
+
+ 52 pass
+ 0 fail
+ 109 expect() calls
+Ran 52 tests across 3 files. [363.00ms]
+$ tsc --noEmit
+----- exit status: 0 -----
