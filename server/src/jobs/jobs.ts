@@ -447,7 +447,7 @@ function featureWritesIn(parsed: unknown): string[] {
   return files.flatMap((f) => (f && typeof f === "object" && typeof (f as { path?: unknown }).path === "string" && (f as { path: string }).path.trim().endsWith(".feature") ? [(f as { path: string }).path] : []));
 }
 
-/** FR71: where a task is on the ladder. Subtasks of a split start with a copy of their parent's. */
+/** FR71: where a task is on the ladder. Only the first sub-task of a split starts with a copy of its parent's; the others start fresh. */
 interface Ladder {
   attempts: number;
   split: boolean;
@@ -2897,7 +2897,8 @@ export class JobService {
           const at = now();
           job.task_splits.push({ at, task: index, original: task, into });
           job.plan!.tasks.splice(index, 1, ...into);
-          for (const sub of into) ctx.ladders.set(sub, { ...ladder });
+          // FR175 (2): only the first sub-task inherits the parent's ladder; the others start fresh (split: true, so a sub-task is never split again)
+          into.forEach((sub, i) => ctx.ladders.set(sub, i === 0 ? { ...ladder } : { attempts: 0, split: true, asked: false, failure: null, checked: null, checkedAttempt: null, chosen: null }));
           ctx.ladders.delete(task);
           await resetJobWorktree(worktree); // FR162: the first sub-task starts from the last commit, not from files the failed attempt left behind
           // FR162: the reset deleted the failed task's uncommitted red test, so only protected tests still intact at the last commit stay protected

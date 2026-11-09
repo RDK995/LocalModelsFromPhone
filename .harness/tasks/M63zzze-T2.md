@@ -1,6 +1,6 @@
 TASK M63zzze-T2 — only the first sub-task of a split inherits the parent's ladder
 
-Tier: Mid (sonnet). Routing: reason_code ORDINARY_IMPLEMENTATION — one-line production change, but the job-API test needs a multi-turn fake-model scenario (fail red three times, split into three, commit sub-task 1, then fail sub-task 2 once) built on the existing ladder/split test harness.
+Tier: Mid (sonnet). Routing: tier mid, model sonnet, reason_code ORDINARY_IMPLEMENTATION — one-line production change, but the job-API test needs a multi-turn fake-model scenario (fail red three times, split into three, commit sub-task 1, then fail sub-task 2 once) built on the existing ladder/split test harness.
 
 Goal:
 In server/src/jobs/jobs.ts climbLadder's split branch (~line 2900, `for (const sub of into) ctx.ladders.set(sub, { ...ladder });`), only into[0] gets `{ ...ladder }`; into[1..] get a fresh ladder `{ attempts: 0, split: true, asked: false, failure: null, checked: null, checkedAttempt: null, chosen: null }` (split: true so a split sub-task is never split again). Update the `interface Ladder` comment (~line 451) / nearby comment to say only the first sub-task inherits the parent's ladder. The cap (MAX_TASK_ATTEMPTS = 5), job budget, same-scenario rule, FR162 worktree reset and protected-test filter are unchanged. Prompts unchanged.
