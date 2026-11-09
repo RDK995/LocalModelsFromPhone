@@ -363,3 +363,38 @@ describe("checkRedStage tests with no checks or that always throw (FR183)", () =
     expect(r.runs.length).toBe(1);
   }, 60000);
 });
+
+// FR184 (3): files the server set up itself do not count as the worker's other changes in the red stage.
+describe("checkRedStage serverFiles (FR184 (3))", () => {
+  const dirs: string[] = [];
+  afterAll(() => {
+    for (const d of dirs) rmSync(d, { recursive: true, force: true });
+  });
+  const git = (cwd: string, ...args: string[]) => {
+    const r = Bun.spawnSync(["git", ...args], { cwd });
+    if (r.exitCode !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr.toString()}`);
+  };
+  function repoWithServerFiles(): string {
+    const dir = mkdtempSync(join(tmpdir(), "red-server-files-"));
+    dirs.push(dir);
+    git(dir, "init", "-q");
+    git(dir, "config", "user.name", "t");
+    git(dir, "config", "user.email", "t@example.com");
+    writeFileSync(join(dir, "README.md"), "base\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-q", "-m", "base");
+    writeFileSync(join(dir, "a.test.ts"), 'import { test, expect } from "bun:test";\nimport { shout } from "./shout.ts";\ntest("y", () => {\n  expect(shout("a")).toBe("A");\n});\n');
+    writeFileSync(join(dir, "bunfig.toml"), '[test]\npreload = ["./test/happydom.ts"]\n');
+    return dir;
+  }
+  const stage = (worktree: string, serverFiles?: string[]) =>
+    checkRedStage({ worktree, testFile: "a.test.ts", unitTestCommand: "bun test a.test.ts", commands: TYPESCRIPT_COMMANDS, language: "typescript", lintFile: "", ...(serverFiles ? { serverFiles } : {}) });
+
+  it("turns down an extra changed file when no serverFiles are given, and accepts it when the server owns it", async () => {
+    const dir = repoWithServerFiles();
+    const without = await stage(dir);
+    expect(without.ok).toBe(false);
+    expect(without.reason).toContain("bunfig.toml also changed");
+    expect((await stage(repoWithServerFiles(), ["bunfig.toml"])).ok).toBe(true);
+  }, 60000);
+});

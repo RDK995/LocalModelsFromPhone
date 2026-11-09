@@ -59,12 +59,14 @@ export async function checkRedStage(input: {
    * reason when a red test reads files this task may not create.
    */
   fileOwners?: ReadonlyMap<string, number>;
+  /** FR184 (3): files the server itself set up for this task (bunfig.toml, the DOM preload file, manifests); they do not count as other changed files. */
+  serverFiles?: readonly string[];
 }): Promise<RedResult> {
   const { worktree, testFile } = input;
   const timeoutMs = input.timeoutMs ?? CHECK_TIMEOUT_MS;
   const runs: RedRun[] = [];
   const changed = await changedPaths(worktree);
-  const others = changed.filter((p) => p !== testFile);
+  const others = changed.filter((p) => p !== testFile && !(input.serverFiles ?? []).includes(p));
   if (others.length > 0) {
     return { ok: false, runs, reason: `Red stage: only the test file ${testFile} may change, but ${others.join(", ")} also changed. Those changes were undone. Write only the test in ${testFile}.` };
   }

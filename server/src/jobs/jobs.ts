@@ -17,6 +17,7 @@ import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
 import { DEFAULT_WORKTREES_DIR, JobStore, type FeatureJobRequestRecord, type Job, type JobAnswer, type JobProposal, type LibraryStepRequest, type MislabelSendBack, type MislabelSign, type PackageRequest, type TaskQuestion } from "./jobStore";
 import { setTsconfigForReact } from "./reactTsconfig";
 import { interactionDepsArgv, interactionDepsLabel, citesOnlyRuleSeven, isMenuInteractionScenario, listsInteractionDeps, usesInteractionSteps } from "./interactionDeps";
+import { DOM_TEST_PRELOAD_FILE, needsDomTestPreload, setDomTestPreload } from "./domTestPreload";
 import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, runInstall, validatePackageRequest, type InstallRunner, type PackageRequestInput } from "./packageInstall";
 import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
 import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS, TYPESCRIPT_FILE_COMMANDS, PYTHON_FILE_COMMANDS } from "./createProject";
@@ -3464,6 +3465,12 @@ export class JobService {
                   this.save(job);
                 }
               }
+              if (installed.ok && answered.registry === "npm" && /^@testing-library\/[^/]+$/.test(answered.package) && language === "typescript") {
+                // FR184 (4): a Testing Library package means tests that draw a screen, so the server sets the simulated page up for it.
+                const dom = await this.setUpDomTestPreload(job, index, worktree, `allowed npm ${answered.package}`);
+                manifestFiles.push(...dom.files);
+                if (dom.feedback) feedback += `\n${dom.feedback}`;
+              }
             } else {
               feedback = `The owner refused ${answered.registry} package ${spec}. Continue the task without it.`;
             }
@@ -3492,7 +3499,10 @@ export class JobService {
       job.updated_at = at;
       if (content) messages.push({ role: "assistant", content });
       if (finished && stage === "red") {
-        const red = await this.checkRed(job, index, worktree);
+        // FR184 (3): a test that draws a screen gets the simulated page before its red check; the server's files do not count as the worker's changes.
+        const redSetup = await this.domPreloadForTest(job, index, worktree, testFile);
+        manifestFiles.push(...redSetup.files);
+        const red = await this.checkRed(job, index, worktree, redSetup.files);
         if (!red.ok) {
           this.recordStage(job, index, ctx, "red", "failed", red.reason);
           lastCheck = red.output ? { check: "red", scenarios: [], output: red.output } : null;
@@ -3506,8 +3516,11 @@ export class JobService {
         stage = "green";
         this.recordStage(job, index, ctx, "red", "passed", `${testFile} fails as expected`);
         job.events.push({ at: now(), kind: "red_passed", detail: `task ${index + 1}: ${testFile} fails as expected` });
-        feedback = `The red stage passed: ${testFile} fails because the code is not written yet. It is now protected.\n${greenNote()}`;
+        feedback = `The red stage passed: ${testFile} fails because the code is not written yet. It is now protected.\n${greenNote()}${redSetup.feedback ? `\n${redSetup.feedback}` : ""}`;
       } else if (finished) {
+        // FR184 (3): the same set-up before the green checks (a reset or an earlier turn-down may have removed it).
+        const greenSetup = await this.domPreloadForTest(job, index, worktree, testFile);
+        manifestFiles.push(...greenSetup.files);
         const check = await this.checkTask(job, index);
         if (check.ok) {
           const guarded = await this.guardAndCommit(job, index, manifestFiles, redTest?.path);
@@ -3519,11 +3532,11 @@ export class JobService {
             return true;
           }
           if (redTest) this.recordStage(job, index, ctx, "green", "failed", guarded.output);
-          feedback = guarded.output;
+          feedback = guarded.output + (greenSetup.feedback ? `\n${greenSetup.feedback}` : "");
           lastCheck = { check: guarded.output.startsWith("Fail-first") ? "fail_first" : "guard", scenarios: [], output: guarded.output };
         } else {
           if (redTest) this.recordStage(job, index, ctx, "green", "failed", check.output);
-          feedback = check.output;
+          feedback = check.output + (greenSetup.feedback ? `\n${greenSetup.feedback}` : "");
           lastCheck = check.check ? { check: check.check, scenarios: check.failing_scenarios ?? [], output: check.output } : null;
         }
         isError = true;
@@ -3813,11 +3826,77 @@ export class JobService {
   }
 
   /**
+   * FR184 (3): when the task's test file imports react-dom or Testing Library, sets the simulated page up (TypeScript only).
+   * Returns nothing to do for any other test file.
+   */
+  private async domPreloadForTest(job: Job, index: number, worktree: string, testFile: string): Promise<{ files: string[]; feedback: string }> {
+    if (!testFile || this.resolveProject(job.project)?.language === "python") return { files: [], feedback: "" };
+    let source = "";
+    try {
+      source = readFileSync(join(worktree, testFile), "utf-8");
+    } catch {
+      return { files: [], feedback: "" };
+    }
+    if (!needsDomTestPreload(source)) return { files: [], feedback: "" };
+    return this.setUpDomTestPreload(job, index, worktree, `${testFile} imports a library that draws a screen`);
+  }
+
+  /**
+   * FR184 (3), (4), (5): installs happy-dom (pinned, through the install runner) when package.json does not list it, then
+   * sets the bun test preload. Never blocks the job: a failure is recorded as an event and the checks run as before.
+   * Returns the files the server changed or owns, so the task's commit and the red stage's file check accept them.
+   */
+  private async setUpDomTestPreload(job: Job, index: number, worktree: string, why: string): Promise<{ files: string[]; feedback: string }> {
+    if (this.resolveProject(job.project)?.language === "python") return { files: [], feedback: "" };
+    const n = index + 1;
+    let packageText = "";
+    try {
+      packageText = readFileSync(join(worktree, "package.json"), "utf-8");
+    } catch {}
+    const files: string[] = [];
+    const changed: string[] = [];
+    if (!listsInteractionDeps(packageText)) {
+      const argv = interactionDepsArgv();
+      let result: { exit_status: number; output: string; timed_out: boolean };
+      try {
+        result = await (this.limits.installRunner ?? runInstall)(worktree, argv, this.limits.installTimeoutMs ?? INSTALL_TIMEOUT_MS);
+      } catch (error) {
+        result = { exit_status: 1, output: `The install could not run: ${error instanceof Error ? error.message : String(error)}`, timed_out: false };
+      }
+      job.checks.push({ at: now(), task: index, check: "package_install", command: argv.join(" "), exit_status: result.exit_status, output: result.output });
+      if (result.exit_status !== 0 || result.timed_out) {
+        const first = result.output.split("\n").find((l) => l.trim()) ?? (result.timed_out ? "the install timed out" : `exit ${result.exit_status}`);
+        job.events.push({ at: now(), kind: "dom_test_preload_not_set", detail: `task ${n}: could not add ${interactionDepsLabel()}: ${first}` });
+        this.save(job);
+        return { files: [], feedback: "" };
+      }
+      files.push(...MANIFEST_FILES.npm);
+      changed.push(interactionDepsLabel());
+    }
+    const preload = setDomTestPreload(worktree);
+    if (preload.kind === "not_set") {
+      job.events.push({ at: now(), kind: "dom_test_preload_not_set", detail: `task ${n}: ${preload.reason}` });
+    } else {
+      files.push("bunfig.toml", DOM_TEST_PRELOAD_FILE);
+      if (preload.kind === "set") changed.push(...preload.set);
+    }
+    this.save(job);
+    if (changed.length === 0) return { files, feedback: "" };
+    job.events.push({ at: now(), kind: "dom_test_preload_set", detail: `task ${n}: ${why}; set ${changed.join(", ")}` });
+    this.save(job);
+    if (preload.kind === "not_set") return { files, feedback: "" };
+    return {
+      files,
+      feedback: `The server set up a simulated page for bun test (happy-dom, preloaded from ./${DOM_TEST_PRELOAD_FILE} in bunfig.toml), so tests that render can use document and window.`,
+    };
+  }
+
+  /**
    * FR118: the red stage's checks for a finished red attempt (see taskRedGreen.ts). Every run is recorded as a "red" check.
    * A rejection is recorded as a check_failed event and the worktree goes back to the last commit (nothing else is
    * uncommitted while red is worked), so the next attempt starts clean.
    */
-  private async checkRed(job: Job, taskIndex: number, worktree: string): Promise<RedResult> {
+  private async checkRed(job: Job, taskIndex: number, worktree: string, serverFiles?: readonly string[]): Promise<RedResult> {
     const task = job.plan!.tasks[taskIndex];
     const project = this.resolveProject(job.project);
     const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : project ? TYPESCRIPT_COMMANDS : null);
@@ -3844,6 +3923,7 @@ export class JobService {
           lintFile: project?.commands?.lint_file ?? defaults.lint_file,
           taskFiles: task.files,
           fileOwners,
+          ...(serverFiles && serverFiles.length > 0 ? { serverFiles } : {}),
         });
     for (const r of result.runs) job.checks.push({ at: now(), task: taskIndex, check: "red", ...r });
     if (result.importsAdded?.length) {

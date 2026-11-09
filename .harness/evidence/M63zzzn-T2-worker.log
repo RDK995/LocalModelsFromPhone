@@ -1,0 +1,22 @@
+bun test v1.4.0 (1381054db)
+
+ 15 pass
+ 0 fail
+ 106 expect() calls
+Ran 15 tests across 3 files. [56.08s]
+(eval):1: == not found
+bun test v1.4.0 (1381054db)
+
+ 25 pass
+ 0 fail
+ 181 expect() calls
+Ran 25 tests across 3 files. [112.25s]
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1's test_file "index.test.ts" is also listed in its files. Remove "index.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+ 31 pass
+ 0 fail
+ 237 expect() calls
+Ran 31 tests across 3 files. [95.74s]
+$ tsc --noEmit
