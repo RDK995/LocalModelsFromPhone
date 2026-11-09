@@ -1,6 +1,8 @@
 /**
  * FR180 (2)-(3): the server fills each plan task's test_file and unit_test_command, so the job model names only
  * the goal, files and scenarios (PLAN_FORM_SCHEMA). Pure helpers; nothing calls them yet. Never mutates its input.
+ * FR182 (3): a task's goal no longer names a file that belongs only to another task; the path is removed from the goal
+ * text and the change recorded. No file is ever moved between tasks.
  */
 
 import type { PlanFilesView } from "./planAccept";
@@ -21,6 +23,12 @@ export interface DerivePlanOptions {
 const stripDotSlash = (path: string): string => path.replace(/^(\.\/)+/, "");
 const isPlainObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isStringArray = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === "string");
+/** FR182 (3): a derived change: the FR178 fills plus a goal that no longer names other tasks' files. */
+export interface DerivedChange extends TestFileFill {
+  goal?: string;
+  goal_paths_removed?: string[];
+}
+
 const wordsOf = (command: string): string[] => command.trim().split(/\s+/).filter((w) => w !== "");
 
 /** The task has the fields that can be derived from: goal, files and scenarios, the same shape validatePlan checks. */
@@ -82,23 +90,68 @@ function deriveOther(task: Record<string, unknown>, opts: DerivePlanOptions): Re
   return next;
 }
 
+const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** FR182 (3): the goal's text tidied after paths were removed (empty brackets, stray commas and spaces). */
+function tidyGoal(goal: string): string {
+  let g = goal;
+  for (let prev = ""; prev !== g; ) {
+    prev = g;
+    g = g
+      .replace(/,\s*(?=\s*[,)\]])/g, "")
+      .replace(/([(\[])[\s,]+/g, "$1")
+      .replace(/\s*(\(\s*\)|\[\s*\])/g, "")
+      .replace(/ {2,}/g, " ")
+      .replace(/ +(?=[,.;:)])/g, "")
+      .replace(/^\s*,\s*|\s*,\s*$/g, "")
+      .trim();
+  }
+  return g;
+}
+
+/** FR182 (3): `goal` without whole-token occurrences of the paths of other tasks' files; the removed paths are in goal order. */
+function removeOtherTaskPaths(goal: string, others: readonly string[]): { goal: string; removed: string[] } {
+  const found: { path: string; at: number }[] = [];
+  let text = goal;
+  for (const p of new Set(others)) {
+    const re = new RegExp(`(?<![A-Za-z0-9_./-])(?:\\./)?${escapeRegExp(p)}(?![A-Za-z0-9_/-])(?!\\.[A-Za-z0-9])`, "g");
+    const first = re.exec(goal);
+    if (first === null) continue;
+    found.push({ path: p, at: first.index });
+    text = text.replace(re, "");
+  }
+  if (found.length === 0) return { goal, removed: [] };
+  return { goal: tidyGoal(text), removed: found.sort((x, y) => x.at - y.at).map((f) => f.path) };
+}
+
 /**
  * FR180 (2)-(3): derives test_file and unit_test_command for each plan task that has the fields it derives from.
  * Other tasks, and tasks needing no change, are returned as the same object. One change per task that changed.
  * Never mutates `tasks`.
  */
-export function derivePlanFields(tasks: readonly unknown[], opts: DerivePlanOptions): { tasks: unknown[]; changes: TestFileFill[] } {
-  const changes: TestFileFill[] = [];
+export function derivePlanFields(tasks: readonly unknown[], opts: DerivePlanOptions): { tasks: unknown[]; changes: DerivedChange[] } {
+  const changes: DerivedChange[] = [];
   const out = tasks.map((t, index) => {
     if (!isPlainObject(t) || !isDerivable(t)) return t;
     const next =
       opts.redGreen && !isConfigOnlyTask(t.files as string[]) ? deriveRedGreenSource(t, opts) : deriveOther(t, opts);
-    const change: TestFileFill = { index };
+    const change: DerivedChange = { index };
     if (next.test_file !== t.test_file) change.test_file = next.test_file as string;
     if (next.unit_test_command !== t.unit_test_command) change.unit_test_command = next.unit_test_command as string;
-    if (change.test_file === undefined && change.unit_test_command === undefined) return t;
+    const own = new Set((t.files as string[]).map(stripDotSlash));
+    const others = tasks.flatMap((o, j) =>
+      j !== index && isPlainObject(o) && isStringArray(o.files) ? o.files.map(stripDotSlash).filter((p) => !own.has(p)) : []
+    );
+    const stripped = removeOtherTaskPaths(t.goal as string, others);
+    let result = next;
+    if (stripped.removed.length > 0 && stripped.goal !== "") {
+      result = { ...next, goal: stripped.goal };
+      change.goal = stripped.goal;
+      change.goal_paths_removed = stripped.removed;
+    }
+    if (change.test_file === undefined && change.unit_test_command === undefined && change.goal === undefined) return t;
     changes.push(change);
-    return next;
+    return result;
   });
   return { tasks: out, changes };
 }
@@ -107,7 +160,7 @@ export function derivePlanFields(tasks: readonly unknown[], opts: DerivePlanOpti
  * FR180 (2): parses a plan reply and derives its tasks. A reply that is not JSON, or has no `tasks` array, is returned
  * as the original string with no changes, so validatePlan reports it as before.
  */
-export function derivePlanReply(reply: string, opts: DerivePlanOptions): { reply: unknown; changes: TestFileFill[] } {
+export function derivePlanReply(reply: string, opts: DerivePlanOptions): { reply: unknown; changes: DerivedChange[] } {
   let value: unknown;
   try {
     value = JSON.parse(reply);
@@ -120,13 +173,16 @@ export function derivePlanReply(reply: string, opts: DerivePlanOptions): { reply
 }
 
 /** FR180 (2): one clause per change, task numbers 1-based, the same format as testFileAddedDetail; an empty command is named as the project's own unit tests. */
-export function derivedFieldsDetail(changes: readonly TestFileFill[]): string {
+export function derivedFieldsDetail(changes: readonly DerivedChange[]): string {
   return changes
     .map((c) => {
       const parts: string[] = [];
       if (c.test_file !== undefined) parts.push(c.test_file === "" ? `test_file ""` : `test_file ${c.test_file}`);
       if (c.unit_test_command !== undefined) {
         parts.push(`command ${c.unit_test_command === "" ? "(the project's own unit tests)" : c.unit_test_command}`);
+      }
+      if (c.goal_paths_removed !== undefined && c.goal_paths_removed.length > 0) {
+        parts.push(`goal no longer names ${c.goal_paths_removed.join(", ")}`);
       }
       return `task ${c.index + 1}: ${parts.join(", ")}`;
     })

@@ -294,3 +294,88 @@ describe("derivedFieldsDetail (FR180 (2))", () => {
     ).toBe("task 1: command (the project's own unit tests); task 3: test_file tests/test_x.py, command uv run pytest tests/test_x.py");
   });
 });
+
+describe("derivePlanFields: another task's file path in a goal (FR182 (3), AC181 (d))", () => {
+  const task = (goal: string, files: string[]) => ({ goal, files, scenarios: ["s"], unit_test_command: "" });
+  const run = (tasks: unknown[]) => derivePlanFields(tasks, opts(worktree()));
+
+  it("M63zzzl-AC3: removes other tasks' files from a goal and records it (the tbjuyo plan)", () => {
+    const tasks = [
+      task("Add React dependencies to package.json and create the entry point files (index.html, vite.config.ts, src/main.tsx) to wire up the React app.", ["package.json", "index.html"]),
+      task("Configure vite.", ["vite.config.ts"]),
+      task("Mount the app.", ["src/main.tsx", "tsconfig.json"]),
+    ];
+    const before = JSON.parse(JSON.stringify(tasks));
+    const r = run(tasks);
+    expect(tasks).toEqual(before);
+    const t0 = r.tasks[0] as any;
+    expect(t0.goal).toBe("Add React dependencies to package.json and create the entry point files (index.html) to wire up the React app.");
+    expect(r.tasks.map((t: any) => t.files)).toEqual(before.map((t: any) => t.files));
+    expect(r.changes.find((c) => c.index === 0)).toMatchObject({
+      goal: t0.goal,
+      goal_paths_removed: ["vite.config.ts", "src/main.tsx"],
+    });
+  });
+
+  it("M63zzzl-AC3: a goal naming only its own files is unchanged and the same object", () => {
+    const only = [task("Edit a.ts.", ["a.ts"]), task("Other.", ["b.ts"])];
+    const r2 = run(only);
+    expect(r2.tasks[0]).toBe(only[0]);
+    expect(r2.changes.some((c) => c.index === 0)).toBe(false);
+  });
+
+  it("M63zzzl-AC3: a path that is both own and another's is kept", () => {
+    const tasks = [task("Edit a.ts and b.ts.", ["a.ts", "b.ts"]), task("Edit b.ts.", ["b.ts"])];
+    const r = run(tasks);
+    expect(r.tasks[0]).toBe(tasks[0]);
+  });
+
+  it("M63zzzl-AC3: removes a ./-prefixed path", () => {
+    const r = run([task("Set up ./vite.config.ts now", ["a.ts"]), task("x", ["vite.config.ts"])]);
+    expect((r.tasks[0] as any).goal).toBe("Set up now");
+  });
+
+  it("M63zzzl-AC3: does not remove a longer file name that starts with the path", () => {
+    const tasks = [task("Edit vite.config.tsx here", ["a.ts"]), task("x", ["vite.config.ts"])];
+    const r = run(tasks);
+    expect(r.tasks[0]).toBe(tasks[0]);
+  });
+
+  it("M63zzzl-AC3: removes a path at a sentence end", () => {
+    const r = run([task("Edit a.ts and vite.config.ts.", ["a.ts"]), task("x", ["vite.config.ts"])]);
+    expect((r.tasks[0] as any).goal).toBe("Edit a.ts and.");
+  });
+
+  it("M63zzzl-AC3: removes an empty bracket left behind", () => {
+    const r = run([task("Create files (vite.config.ts) for the app", ["a.ts"]), task("x", ["vite.config.ts"])]);
+    expect((r.tasks[0] as any).goal).toBe("Create files for the app");
+  });
+
+  it("M63zzzl-AC3: a goal that would become empty is left unchanged", () => {
+    const tasks = [task("vite.config.ts", ["a.ts"]), task("x", ["vite.config.ts"])];
+    const r = run(tasks);
+    expect(r.tasks[0]).toBe(tasks[0]);
+    expect(r.changes.some((c) => c.index === 0)).toBe(false);
+  });
+
+  it("M63zzzl-AC3: does not mutate the input and keeps every task's files", () => {
+    const tasks = [task("Do x.ts y.ts", ["a.ts"]), task("x", ["x.ts"])];
+    const before = JSON.stringify(tasks);
+    run(tasks);
+    expect(JSON.stringify(tasks)).toBe(before);
+  });
+});
+
+describe("derivedFieldsDetail: goal_paths_removed (FR182 (5), AC181 (e))", () => {
+  it("M63zzzl-AC4: names the removed paths alone", () => {
+    expect(derivedFieldsDetail([{ index: 0, goal: "g", goal_paths_removed: ["vite.config.ts", "src/main.tsx"] }])).toBe(
+      "task 1: goal no longer names vite.config.ts, src/main.tsx"
+    );
+  });
+
+  it("M63zzzl-AC4: follows the test_file clause when both are present", () => {
+    expect(derivedFieldsDetail([{ index: 1, test_file: "a.test.ts", goal: "g", goal_paths_removed: ["x.ts"] }])).toBe(
+      "task 2: test_file a.test.ts, goal no longer names x.ts"
+    );
+  });
+});
