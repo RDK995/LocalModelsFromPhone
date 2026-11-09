@@ -2943,6 +2943,44 @@ FR134–FR138.)
   (7) **Afterwards.** Once FR179 and FR180 are built and reviewed, the fix loop restarts on the same trial job model wrapper
   with round 0 (5 tries), and the owner is told the replay score before and after.
 
+- [FR181] **A red-stage test that never uses the task's code, or whose every check compares fixed values, is turned down before it is locked; bun:test names imported from the wrong package are moved to the bun:test import; and a red test that fails only because a bun:test name is broken counts as a crash, not as red** (added
+  2026-11-09, fix loop round 1 (FR137 steps 3 and 4) during the job-model trial: run 2026-11-09T17-29-38-313Z-faso38, diagnosis
+  `.harness/evidence/e2e/2026-11-09T17-29-38-313Z-faso38/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: in run 2026-11-09T17-29-38-313Z-faso38 of e2e-front-end-screen, job 3fd82fa7's task 1 (files `src/routes/+page.svelte`, test file
+  `src/routes/+page.test.ts`) passed the red stage on attempt 4 with a placeholder test that never touches the page:
+  `import { expect } from 'expect'` and `expect(false).toBe(true)`. `bun test` failed with `TypeError: expect is not a function`
+  and `checkRedStage` (server/src/jobs/taskRedGreen.ts) accepted that as red, so the test was locked. No page code could make it
+  pass; green failed three times on the same error, the loop guard fired, the model asked a `task_question` that the unattended
+  runner does not answer, and the run stopped.
+  (1) **Uses the task's code.** On the job path, `checkRedStage` is given the task's `files`. Before the lint and the unit run, the
+  test file must refer to at least one of those files other than itself: an import or `require` / dynamic `import()` specifier
+  that, resolved from the test file's folder (with or without its extension, `./` stripped), is that file, or a string literal
+  equal to its project path or to a path that resolves to it. Config-only files (as `isConfigOnlyTask` judges) do not count.
+  If none does, red is turned down with the reason `Red stage: <test file> does not use <files>, so it cannot fail because that
+  code is missing. Import the code under test in the test file.` When no files are passed (direct callers), this step is skipped.
+  (2) **Can pass at all.** On the same path, if the test file has at least one `expect(` call and every `expect(...)` argument is
+  a literal (`true`, `false`, `null`, `undefined`, a number or a quoted string), red is turned down with `Red stage: every check in
+  <test file> compares fixed values, so it can never pass. Check what the task's code does.`
+  (3) **Wrong-package imports moved.** `addMissingBunTestImports` (server/src/jobs/redCrash.ts) also handles, in a JS/TS test
+  file, a named import from `'expect'`, `'vitest'` or `'@jest/globals'` of names in `BUN_TEST_NAMES`: those names are removed from
+  that import (the whole import line is removed when nothing else is left) and added to the file's `bun:test` named import, or a
+  new `import { ... } from "bun:test";` line is put where the removed import was when the file has none. The names moved are
+  reported in `added` and so recorded by the existing `red_test_imports_added` event. A default or namespace import from those
+  packages, and every case handled today, are unchanged.
+  (4) **Broken test runner name is a crash.** `crashBeforeTests` stays as it is; a new pure check beside it returns the error
+  line when bun's output shows failures and every failing test's error is `TypeError: <name> is not a function` or
+  `ReferenceError: <name> is not defined` with `<name>` in `BUN_TEST_NAMES`; `checkRedStage` then turns red down with
+  `crashReason` as for a crash. A failure naming any other name (the missing code under test) is still a valid red.
+  (5) **Measured on the real reply.** The red test of run 2026-11-09T17-29-38-313Z-faso38 (attempt 4) is a fixture: with (3) its import is repaired and
+  with (2) it is still turned down, and the attempt-2/3 style real render test that imports `./+page.svelte` is not turned
+  down by (1) or (2).
+  (6) Unchanged: every prompt, the plan checks, the green stage, the loop guard and its `task_question`, the Python red path
+  (steps (1) and (2) apply to JS/TS test files only). Not taken: the diagnosis's fix 5 (sending a task back to red when the green
+  loop guard fires on an error inside the locked test), because it changes the loop guard's behaviour that existing tests check;
+  fixes (1)-(3) alone would have stopped this run's test before it was locked. Existing tests' assertions are unchanged; tests may
+  change only their made-up model answers with assertions unchanged (owner's standing class-level OK), each edit listed in
+  Evidence. Any other existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -4397,6 +4435,19 @@ All proven against the live Mac Studio and Ollama, not mocks.
     after `MAX_PLAN_ATTEMPTS` as today; (f) every changed existing test is listed in the milestone with old and new expect and
     checks fill-and-record, no other assertion changed; (g) the FR179 replay score is recorded before and after, no accepted
     reply lost; server typecheck and focused tests pass with counts recorded.
+
+180. **AC180** - A red test that does not use the task's code, or can never pass, is turned down; wrong-package bun:test imports are moved; a broken runner name is a crash (FR181):
+    tests show (a) `checkRedStage` given task files `src/routes/+page.svelte` turns down run faso38's attempt-4 test with the
+    "does not use" or "compares fixed values" reason and runs no unit command for it, and a test importing `./+page.svelte`
+    (or `../src/greet.ts` for `src/greet.ts`) passes that step; (b) a test whose only check is `expect(false).toBe(true)` or
+    `expect(1).toBe(2)` is turned down when files are given, and a test with `expect(greet("a")).toBe("A")` is not; (c)
+    `addMissingBunTestImports` moves `expect` from `'expect'`, and `describe`/`it` from `'vitest'` / `'@jest/globals'`, into the
+    `bun:test` import (adding one if missing), reports them in `added`, leaves other names in the old import, and leaves today's
+    cases byte-for-byte as before; (d) bun output whose only failures are `TypeError: expect is not a function` is a crash at red,
+    and `ReferenceError: shout is not defined` is still a valid red; (e) through the job API, a red/green job whose worker writes
+    the faso38-style placeholder records a `check_failed` with the new reason and the test is not locked, and a wrong-package
+    import is recorded by `red_test_imports_added`; (f) existing tests' assertions are unchanged (made-up answers only, listed);
+    server typecheck and the focused tests pass with counts recorded.
 
 ## Constraints
 
@@ -6085,6 +6136,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
   Made by Claude while writing (not shown to the owner): fixtures are committed under server/ with the context each reply needs, and a reply lacking context is counted "context incomplete"; the accepted list only grows; the driver appends new replies after each run; a supplied usable test file may be kept; the separate after-acceptance fix-ups are folded into one derivation step where they overlap.
 
 - **2026-11-09 - Owner's OK for the seven M63zzzj test changes outside the FR180 (5) group OK (prompt-text and schema-shape checks; one still-turned-down plan expecting only its remaining reason).** Question, word for word: "The replay test is being built now; that piece needed nothing from you. The second piece (the smaller plan form) has a snag. Your group OK covers tests that change from 'turned down' to 'filled in and recorded'. The planner found 4 of those, and they're fine. It found 7 more that your OK doesn't quite cover: • 6 tests check the wording of what we ask the model, for example that the request still mentions 'test file' or the test command. Removing those from the form is the whole point of the change, so these checks would be updated to match the shorter request. • 1 test sends a plan with two problems: one the server can now fix, and one it can't. The plan is still turned down, but for one reason instead of two, so the test would expect just the remaining reason. None of these lets a bad plan through; they follow from the change you already agreed to. Can the build update these 7 as well?" Answer, word for word: "Yes, update all 7 (Recommended)". FR180 (5) reads with this: those seven listed assertion changes (M63zzzj Needs owner OK (1)-(7)) are agreed.
+
+- **2026-11-09 - A red-stage test that never uses the task's code or can never pass is turned down before it is locked; wrong-package bun:test imports are moved; a broken runner name is a crash (FR181, AC180).** Fix loop
+  round 1 (FR137 steps 3 and 4), during the job-model trial: run 2026-11-09T17-29-38-313Z-faso38, diagnosis
+  `.harness/evidence/e2e/2026-11-09T17-29-38-313Z-faso38/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in writing (not shown to the owner): the
+  "uses the task's code" and "fixed values" steps run only when the caller passes the task's files (the job path), so direct
+  `checkRedStage` tests are unchanged, and only on JS/TS test files; "fixed values" needs every `expect(...)` argument to be a
+  literal, so one real check is enough; the crash rule is narrowed to bun:test names so a missing function under test stays a
+  valid red; the diagnosis's fix 5 (send back to red from the green loop guard) is not taken in this milestone, as it changes
+  loop-guard behaviour existing tests check. Planned as M63zzzk, before M64.
 
 ## Open Questions
 
