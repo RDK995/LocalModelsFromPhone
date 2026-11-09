@@ -57310,16 +57310,19 @@
         "FR182"
       ],
       "traces": "FR182, AC181, FR181, FR180, FR137, FR150, FR174, FR178",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "fca375f791339b06c55467f8ef42a4da681e7f29 on m63zzzl-red-test-out-of-task",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M63zzzl.md",
+        "result": "RECORDED — 9/15 files attributed; components C16, C4, C9; 1 edge; 2 claim mismatches: C4 test server/src/http/jobsRedTestShape.test.ts not claimed; uncommitted C9 test server/scripts/e2e-runner-package.test.ts (others' uncommitted work)"
+      },
       "criteria": [
         {
           "id": "M63zzzl-AC1",
           "text": "Pure helper: with task files [package.json, index.html] and nothing existing, run tbjuyo's package.test.ts gives [vite.config.ts, src/main.tsx]; the task's own files, an existing file, the test file itself, react, bun:test, node:fs and URLs are not flagged; an extensionless relative import is not flagged when its .ts or index file exists; inputs are not mutated (AC181 (a), FR182 (1), (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1 redTestShape.ts outOfTaskPaths/outOfTaskReason + redTestShape.test.ts (4198906f), verifier 42/0"
           ]
@@ -57327,7 +57330,7 @@
         {
           "id": "M63zzzl-AC2",
           "text": "checkRedStage given those task files turns the tbjuyo fixture down with the new reason naming vite.config.ts and src/main.tsx and runs no unit command for it, and accepts it (as a valid red) with those two checks removed; without taskFiles it behaves as today. Through the job API, a red/green job whose worker writes such a test records check_failed with the new reason naming the owning task(s) and the test is not locked (AC181 (b), (c), FR182 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T2 taskRedGreen.ts checkRedStage fileOwners + turn-down, jobs.ts checkRed owner map, taskRedGreen.test.ts (5 tests) + jobsRedTestShape.test.ts job-API test (11934550), verifier 96/0, 19/0"
           ]
@@ -57335,7 +57338,7 @@
         {
           "id": "M63zzzl-AC3",
           "text": "Plan derivation removes another task's file path from a task's goal and records the change, leaves a goal naming only its own files byte-for-byte as before, and moves no file between tasks (AC181 (d), FR182 (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T3 taskPlanDerive.ts goal strip + DerivedChange + derivedFieldsDetail clause, taskPlanDerive.test.ts 11 tests (0d6e587c), verifier 50/0 + 36/0 job-API"
           ]
@@ -57343,7 +57346,7 @@
         {
           "id": "M63zzzl-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the green stage and the loop guard unchanged; the plan replay keeps every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC181 (e), FR182 (5)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1/T2/T3 verifiers: 0 removed lines in every existing test file; no made-up answer edits; files touched only redTestShape.ts, taskPlanDerive.ts, taskRedGreen.ts, jobs.ts checkRed (no prompt, green stage or loop guard); planReplay in group 4 36/0; typecheck 0"
           ]
@@ -57439,7 +57442,29 @@
           "packet": ".harness/tasks/M63zzzl-T2.md"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "diff_range": "fca375f791339b06c55467f8ef42a4da681e7f29..c882c8d6",
+          "artifact": null,
+          "review_log": ".harness/evidence/M63zzzl-review.log",
+          "per_criterion": {
+            "M63zzzl-AC1": "PASS",
+            "M63zzzl-AC2": "PASS",
+            "M63zzzl-AC3": "PASS",
+            "M63zzzl-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 1
+          }
+        }
+      ],
       "findings": [],
       "validation": [
         {
@@ -57458,7 +57483,8 @@
         "jobsRedTestShape.test.ts new job-API test returns at the first check_failed while the job keeps running (later worker calls get {} replies); last test in the file and all groups pass, but the job is not stopped before afterAll.",
         "outOfTaskPaths treats a non-import literal with '/' but no known file extension (e.g. text/html, lodash/fp) as a bare package specifier and does not flag it; non-import candidates need one of a fixed list of project file extensions. Reason text lists task files as given (a ./ prefix is kept).",
         "goal strip tidies only commas and brackets (FR182 (3)); a removal like 'a.ts and b.ts.' leaves 'a.ts and.'.",
-        "Untracked server/fixtures/plan-replies/replies/2026-11-09T18-33-53-308Z-tbjuyo__ab1b6ec1__{plan-1,split-1,split-2}.json and server/scripts/e2e-runner-package.test.ts are in the tree, not from this milestone; left uncommitted."
+        "Untracked server/fixtures/plan-replies/replies/2026-11-09T18-33-53-308Z-tbjuyo__ab1b6ec1__{plan-1,split-1,split-2}.json and server/scripts/e2e-runner-package.test.ts are in the tree, not from this milestone; left uncommitted.",
+        "Review cycle 1 OPTIONAL: outOfTaskPaths also flags a path the red test itself writes (e.g. writeFileSync(\"tmp/out.json\")), so a red test creating its own temp file outside the task would be turned down; spec-conformant per FR182 (1); if seen live, skip write-target literals."
       ],
       "depends_on": [
         "M63zzzk"

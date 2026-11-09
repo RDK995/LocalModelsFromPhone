@@ -3330,7 +3330,7 @@ C16
 
 ## M63zzzl — A red-stage test that reads a file this task may not create, and that does not exist yet, is turned down before it is locked, and a planned task's goal no longer names files given to another task
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3344,12 +3344,14 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzl.md` — RECORDED — 9/15 files attributed; components C16, C4, C9; 1 edge; 2 claim mismatches: C4 test server/src/http/jobsRedTestShape.test.ts not claimed; uncommitted C9 test server/scripts/e2e-runner-package.test.ts (others' uncommitted work)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzl-AC1**: Pure helper: with task files [package.json, index.html] and nothing existing, run tbjuyo's package.test.ts gives [vite.config.ts, src/main.tsx]; the task's own files, an existing file, the test file itself, react, bun:test, node:fs and URLs are not flagged; an extensionless relative import is not flagged when its .ts or index file exists; inputs are not mutated (AC181 (a), FR182 (1), (4)).
-- [ ] **M63zzzl-AC2**: checkRedStage given those task files turns the tbjuyo fixture down with the new reason naming vite.config.ts and src/main.tsx and runs no unit command for it, and accepts it (as a valid red) with those two checks removed; without taskFiles it behaves as today. Through the job API, a red/green job whose worker writes such a test records check_failed with the new reason naming the owning task(s) and the test is not locked (AC181 (b), (c), FR182 (2)).
-- [ ] **M63zzzl-AC3**: Plan derivation removes another task's file path from a task's goal and records the change, leaves a goal naming only its own files byte-for-byte as before, and moves no file between tasks (AC181 (d), FR182 (3)).
-- [ ] **M63zzzl-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the green stage and the loop guard unchanged; the plan replay keeps every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC181 (e), FR182 (5)).
+- [x] **M63zzzl-AC1**: Pure helper: with task files [package.json, index.html] and nothing existing, run tbjuyo's package.test.ts gives [vite.config.ts, src/main.tsx]; the task's own files, an existing file, the test file itself, react, bun:test, node:fs and URLs are not flagged; an extensionless relative import is not flagged when its .ts or index file exists; inputs are not mutated (AC181 (a), FR182 (1), (4)).
+- [x] **M63zzzl-AC2**: checkRedStage given those task files turns the tbjuyo fixture down with the new reason naming vite.config.ts and src/main.tsx and runs no unit command for it, and accepts it (as a valid red) with those two checks removed; without taskFiles it behaves as today. Through the job API, a red/green job whose worker writes such a test records check_failed with the new reason naming the owning task(s) and the test is not locked (AC181 (b), (c), FR182 (2)).
+- [x] **M63zzzl-AC3**: Plan derivation removes another task's file path from a task's goal and records the change, leaves a goal naming only its own files byte-for-byte as before, and moves no file between tasks (AC181 (d), FR182 (3)).
+- [x] **M63zzzl-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the green stage and the loop guard unchanged; the plan replay keeps every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC181 (e), FR182 (5)).
 
 ### Baseline
 
@@ -3370,6 +3372,8 @@ fca375f791339b06c55467f8ef42a4da681e7f29 on m63zzzl-red-test-out-of-task
 
 ### Review
 
+Cycle 1: PASS (tier Mid, reviewer sonnet, reason ORDINARY_IMPLEMENTATION; diff fca375f7..c882c8d6; AC1-AC4 PASS; findings 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL; log `.harness/evidence/M63zzzl-review.log`).
+
 ### Review Cycles
 
 0
@@ -3385,6 +3389,7 @@ fca375f791339b06c55467f8ef42a4da681e7f29 on m63zzzl-red-test-out-of-task
 - outOfTaskPaths treats a non-import literal with '/' but no known file extension (e.g. text/html, lodash/fp) as a bare package specifier and does not flag it; non-import candidates need one of a fixed list of project file extensions. Reason text lists task files as given (a ./ prefix is kept).
 - goal strip tidies only commas and brackets (FR182 (3)); a removal like 'a.ts and b.ts.' leaves 'a.ts and.'.
 - Untracked server/fixtures/plan-replies/replies/2026-11-09T18-33-53-308Z-tbjuyo__ab1b6ec1__{plan-1,split-1,split-2}.json and server/scripts/e2e-runner-package.test.ts are in the tree, not from this milestone; left uncommitted.
+- Review cycle 1 OPTIONAL: outOfTaskPaths also flags a path the red test itself writes (e.g. writeFileSync("tmp/out.json")), so a red test creating its own temp file outside the task would be turned down; spec-conformant per FR182 (1); if seen live, skip write-target literals.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
