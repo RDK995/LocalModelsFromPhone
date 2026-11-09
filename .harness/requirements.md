@@ -3093,6 +3093,45 @@ FR134–FR138.)
   class-level OK), each edit listed in Evidence. Any other existing expect line changing is a stop for the owner. The
   diagnosis's optional red-gate guard (turn red down when its output says `document is not defined`) is not part of FR184; it
   stays open as its own plan.
+- [FR185] **The red stage's checks no longer turn down a good test because of the server's own package install or a test's title** (added
+  2026-11-09, fix loop round 5 (FR137 steps 3 and 4) during the job-model trial: run 2026-11-09T21-48-31-247Z-c0sinu, diagnosis
+  `.harness/evidence/e2e/2026-11-09T21-48-31-247Z-c0sinu/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: in run 2026-11-09T21-48-31-247Z-c0sinu of e2e-front-end-screen, job 93fdfa37's task 1 (create
+  `src/routes/+page.svelte`) wrote a good red test `src/routes/+page.test.ts` that imports `./+page.svelte` and renders it with
+  `@testing-library/svelte` (owner-allowed, installed by the server, exit 0). The server turned it down twice wrongly: (A) "only the
+  test file may change, but bun.lock, package.json also changed" - those were changed by the server's own allowed install, and the
+  reset that followed threw the install away; (B) "reads +page.svelte, which this task may not create. Test only this task's files:
+  src/routes/+page.svelte" - the test's title `describe('+page.svelte', ...)` was read as the project-root path `+page.svelte`. The
+  worker then broke its own test, the split replies were invalid and the job asked a `task_question` the unattended runner does not
+  answer.
+  (1) **The red check counts every file the server changed in this task as the server's.** In `server/src/jobs/jobs.ts`, the red
+  stage passes the task's whole `manifestFiles` list (deduplicated; it already holds `package.json` and `bun.lock` from an allowed
+  install, any FR162 `tsconfig.json`, and FR184's preload files) as `serverFiles` to `checkRed` / `checkRedStage`, not only the
+  latest preload set-up's files. So a red finish that changed only the test file plus files of an owner-allowed install passes the
+  "only the test file may change" check, and the worktree is not reset (the install stays). A file the worker changed that the
+  server did not is still turned down as today. Any green-stage file check that uses only the latest set-up's files is given the
+  same whole list.
+  (2) **A test's title and a bare file name of a task file are not file reads.** In `server/src/jobs/redTestShape.ts` (FR182 (1)
+  (B), `literalCandidate` used by `outOfTaskPaths`): (a) a string literal that is the first argument of `describe(`, `it(` or
+  `test(` (including `.each`/`.only`/`.skip` forms where simple) is never a candidate; (b) a literal with no `/` is not flagged
+  when its base name equals the base name of one of the task's files, or when resolving it next to the test file gives a task file
+  or an existing file. A real read of a missing, non-task path (for example `readFileSync("src/lib/other.ts")`, or a bare
+  `vite.config.ts` next to a root test when it is neither a task file nor present) is still flagged as today.
+  (3) **The rejection never forbids the task's own files.** `outOfTaskPaths` / the red gate drop any path that is one of the task's
+  files before the reason is built; when nothing is left, red is not turned down for out-of-task paths and an
+  `out_of_task_checker_fault` event records the dropped paths (not sent to the worker).
+  (4) **Measured on the real failure.** Unit: run c0sinu's test shape - `import Page from './+page.svelte'` and
+  `describe('+page.svelte', ...)` in `src/routes/+page.test.ts` with task file `src/routes/+page.svelte` - gives no out-of-task
+  paths, while a read of missing non-task `src/lib/other.ts` in the same file is still flagged. Job API: a red/green job whose task 1
+  makes an allowed npm install (fake install runner changing `package.json` and `bun.lock`) and then finishes red with only the test
+  file changed passes the changed-files check, and `package.json`/`bun.lock` are still changed in the worktree after red.
+  (5) Unchanged: every prompt, FR181's and FR183's checks, FR182's rule for import specifiers and for literals with a `/`, FR184's
+  set-up, the green stage's checks, the loop guard and the Python path. A worker's own `add_package` during red is not covered
+  (existing FR118 behaviour, its own plan). Existing tests' assertions are unchanged; tests may change only their made-up model
+  answers with assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line
+  changing is a stop for the owner. The diagnosis's later note (a Svelte loader in the `bun test` preload so a `.svelte` file can
+  be imported) is not part of FR185; it stays open as its own plan.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -4592,6 +4631,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
     commit includes `bunfig.toml` and the preload file, while a job whose test does not and a lone `react-dom` install leave
     `bunfig.toml` alone; (e) existing tests' assertions are unchanged (made-up answers only, listed); the plan replay keeps every
     accepted id; server typecheck and the focused tests pass with counts recorded.
+184. **AC184** - The red stage's checks no longer turn down a good test because of the server's own package install or a test's title (FR185):
+    tests show (a) a test title (`describe`/`it`/`test` first argument) naming a file and a bare file name equal to a task file's
+    name are not out-of-task paths, while a read of a missing non-task file (with or without a `/`) is still flagged; run c0sinu's
+    test shape gives none; inputs are not mutated; (b) a path that is a task file is never named in the rejection, and an all-task
+    list records `out_of_task_checker_fault` instead of turning red down; (c) through the job API, an allowed install in task 1
+    followed by a red finish changing only the test file passes the changed-files check and keeps the install, while a worker-changed
+    other file is still turned down; (d) existing tests' assertions are unchanged (made-up answers only, listed); the plan replay
+    keeps every accepted id; server typecheck and the focused tests pass with counts recorded.
 
 ## Constraints
 
@@ -6320,6 +6367,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   (that would change the committed-file list an existing FR162 test checks); it also runs before a finished task's checks, since a
   retry resets the worktree; a failed set-up records an event and the checks run as today rather than the job going stuck; the
   diagnosis's optional red-gate guard is not taken here (its own plan). Planned as M63zzzn, before M64.
+- **2026-11-09 - The red stage's checks no longer turn down a good test because of the server's own package install or a test's title (FR185, AC184).** Fix loop
+  round 5 (FR137 steps 3 and 4), during the job-model trial: run 2026-11-09T21-48-31-247Z-c0sinu, diagnosis
+  `.harness/evidence/e2e/2026-11-09T21-48-31-247Z-c0sinu/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). In plain words: the
+  first job's test was good, but the server's checker turned it down twice: once blaming the worker for the package the server had
+  just installed, and once mistaking the test's title for a file it may not read; now the checker counts every file the server
+  changed in the task as the server's, ignores test titles and bare names of the task's own files, and never forbids a task's own
+  file. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in writing (not shown to the
+  owner): an all-task-files rejection becomes a recorded checker fault rather than a turn-down; a worker's own add_package during red
+  and the diagnosis's later Svelte loader note are not taken here (their own plans). Planned as M63zzzo, before M64.
 
 ## Open Questions
 

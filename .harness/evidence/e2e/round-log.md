@@ -838,3 +838,28 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-09T21:06:06.917Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The second job wrote a working screen and a sensible test, but the test could not run because the test runner had no simulated web page to draw the screen on. The model saw this, asked for extra packages, and then stopped to ask a question that the unattended run cannot answer. The real cause is that the server sets up a simulated page only for its own checks, not for the job's tests. The fix is for the server to set that page up automatically whenever a job's tests draw a screen.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: When a job's test needs to draw a screen, the server will now set up a simulated web page for the test runner by itself, and save that set-up with the job's work. Until now it only did this for its own checks, so the job's screen test could never run, however good the code was. This should let the screen test finish its second job instead of stopping to ask a question. The same test runs again once this is built.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 37
+- Round: 4
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-09T21-48-31-247Z-c0sinu
+- Run folder: .harness/evidence/e2e/2026-11-09T21-48-31-247Z-c0sinu/
+- Code commit: 8b545e0c9b0151925ccbdbcc135a8274572c4d06
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature ce2326ac-872c-424d-a22b-507ab01387e9): job 93fdfa37-4a3e-4d21-a30a-49ba98cf9439 is waiting for task_question, which the runner does not answer
+- Diagnosis: .harness/evidence/e2e/2026-11-09T21-48-31-247Z-c0sinu/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzo
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The screen test stopped on its first job: the job wrote a good test, but our checker wrongly turned it down twice, once blaming the job for a package the server itself had just installed, and once mistaking the test's title for a file the job was not allowed to read. The job then broke its own test and got stuck. The fix makes the checker count everything the server changed as the server's, ignore test titles, and never forbid the job's own files. This is being built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-09T22:10:40.048Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The first job of the page feature stopped while writing its first test, after the builder gave up and asked how to go on. The test it wrote was good, but our server's checker wrongly turned it down twice: once because it blamed the builder for the package the server itself had just installed, and once because it mistook the test's title for a missing file. After that the builder broke its own test and got stuck. Both are checker bugs in our code and can be fixed in code.

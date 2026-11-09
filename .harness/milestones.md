@@ -3420,6 +3420,50 @@ Cycle 1: PASS (tier Mid, reviewer sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 2
 - Seen while building, not changed: a worker add_package during the red stage still makes red fail (package.json/tsconfig.json count as other changes), for any package (existing FR118 behaviour).
 - T1 attempt 1 failed on a packet error (AppPlain variant kept a test that sets input.value then expects ""); packet corrected, attempt 2 passed.
 
+## M63zzzo — The red stage's checks no longer turn down a good test because of the server's own package install or a test's title
+
+Status: TODO
+
+### Outcome
+
+FR185 (AC184). Fix loop round 5's fix (FR137 steps 3 and 4), during the job-model trial. Run 2026-11-09T21-48-31-247Z-c0sinu, diagnosis `.harness/evidence/e2e/2026-11-09T21-48-31-247Z-c0sinu/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. What failed: job 93fdfa37 task 1 (create src/routes/+page.svelte) wrote a good red test src/routes/+page.test.ts (imports ./+page.svelte, renders with owner-allowed @testing-library/svelte); red was turned down twice wrongly: (A) checkRedStage counted package.json and bun.lock from the server's own allowed install as the worker's changes, because jobs.ts (~line 3505) passes only redSetup.files as serverFiles, not manifestFiles, and the reset threw the install away; (B) redTestShape.ts literalCandidate read the title describe('+page.svelte', ...) as the root path +page.svelte and outOfTaskReason forbade it while naming src/routes/+page.svelte as the task's file; the worker then broke its test, the split replies were invalid and the job asked a task_question the unattended runner does not answer. Fix (FR185 (1)-(4)): (1) in jobs.ts the red stage passes the deduplicated whole manifestFiles list as serverFiles to checkRed (after manifestFiles.push(...redSetup.files)); any green-stage file check using only greenSetup.files gets the same list; a worker-changed non-server file is still turned down; (2) in literalCandidate, a literal that is the first argument of describe(/it(/test( is never a candidate, and a literal with no / is not flagged when its base name equals a task file's base name or resolving it next to the test file (resolveSpecifier(testFile, './' + literal)) gives a task file or an existing file; (3) paths that are task files are dropped before outOfTaskReason is built; an all-task list records out_of_task_checker_fault and does not turn red down; (4) unit test on run c0sinu's shape (no out-of-task paths; missing non-task src/lib/other.ts still flagged) and a job-API test (allowed install with a fake install runner, then a red finish changing only the test file passes and keeps package.json/bun.lock changed). Unchanged (FR185 (5)): prompts, FR181/FR183 checks, FR182's specifier and slash-literal rules, FR184's set-up, green checks, loop guard, Python path; existing tests' assertions unchanged.
+
+Owns: FR185. Traces to: FR185, AC184, FR184, FR182, FR118, FR137, FR150, FR70. Depends on: M63zzzn.
+
+### Architecture
+
+C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzo-AC1**: outOfTaskPaths: a string literal that is the first argument of describe/it/test naming a file, and a literal with no / whose base name equals a task file's base name or that resolves next to the test file to a task file or existing file, is not flagged; run c0sinu's shape (import Page from './+page.svelte' and describe('+page.svelte', ...) in src/routes/+page.test.ts, task file src/routes/+page.svelte) gives []; a read of missing non-task src/lib/other.ts in the same file, and a bare missing non-task vite.config.ts beside a root test, are still flagged; inputs are not mutated (AC184 (a), FR185 (2), (4)).
+- [ ] **M63zzzo-AC2**: A path that is one of the task's files is never named in the out-of-task rejection; when every flagged path is a task file, red is not turned down for out-of-task paths and an out_of_task_checker_fault event records the dropped paths, not sent to the worker (AC184 (b), FR185 (3)).
+- [ ] **M63zzzo-AC3**: Through the job API, a red/green job whose task 1 makes an owner-allowed npm install (fake install runner changing package.json and bun.lock) and then finishes red with only the test file changed passes the only-the-test-file check, and package.json/bun.lock are still changed in the worktree after red; a red finish where the worker changed another non-server file is still turned down and reset (AC184 (c), FR185 (1), (4)).
+- [ ] **M63zzzo-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, FR181/FR183 checks, FR182's specifier and slash-literal rules and FR184's set-up unchanged; the plan replay keeps every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC184 (d), FR185 (5)).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-09 from fix loop round 5 (FR137 steps 3 and 4, job-model trial), run 2026-11-09T21-48-31-247Z-c0sinu, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
+- Fix (3) chosen as: drop task-file paths before the reason; an all-task list is a recorded checker fault (out_of_task_checker_fault), not a turn-down (the diagnosis said log it, not send it to the worker).
+- Not taken: a worker's own add_package during red still counts as other changes (existing FR118 behaviour, noted in M63zzzn); its own plan.
+- Not taken: the diagnosis's later note - bun test cannot import a .svelte file without a Svelte compile plugin in the preload; FR184's set-up could add a Svelte loader when the test imports @testing-library/svelte or a .svelte file; its own plan. The same e2e test may stop on that once this lands.
+- Seen in the run, not the cause: after the wrong rejections the task-split replies were invalid and the job asked a task_question; left for its own plan.
+- Still open from M63zzzk: sending a task back to red when the green loop guard fires on an error inside the locked test (its own plan).
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED
