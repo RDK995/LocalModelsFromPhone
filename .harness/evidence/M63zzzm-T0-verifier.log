@@ -1,0 +1,50 @@
+Commit: 8ea69ef9 M63zzzm planned: a red-stage test with no checks at all, or whose test body always throws, is turned down before it is locked (FR183/AC182, fix loop round 3)
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2 && git diff --stat -- .harness/milestones.md && wc -l .harness/milestones.md .harness/archive/M63zzzk.md
+ .harness/milestones.md | 48 +-----------------------------------------------
+ 1 file changed, 1 insertion(+), 47 deletions(-)
+    3804 .harness/milestones.md
+      58 .harness/archive/M63zzzk.md
+    3862 total
+Exit Status: 0
+Independent check: git show HEAD:.harness/milestones.md | sed -n 3273,3330p | cmp - .harness/archive/M63zzzk.md
+cmp exit: 0
+Diff hunks (milestones.md vs HEAD):
+@@ -3283,47 +3283 @@ Owns: FR181. Traces to: FR181, AC180, FR118, FR137, FR150, FR174, FR178, FR180.
+Lines changed outside section: check via hunk above (single hunk 3283-3329 only)
+--- clean rerun of Tests command (exit status below)
+ .harness/milestones.md | 48 +-----------------------------------------------
+ 1 file changed, 1 insertion(+), 47 deletions(-)
+    3804 .harness/milestones.md
+      58 .harness/archive/M63zzzk.md
+    3862 total
+Exit Status: 0
+--- M63zzzj entry tail (shape reference)
+- server/src/http/jobsLadder.test.ts, 'M51l-AC1: a split whose unit_test_command the allow
+- server/src/http/jobsPlanTestFile.test.ts, 'M51ze-AC1: a plan whose task 1 runs task 2's 
+
+**Made-up model answers only** (standing class-level OK, assertions unchanged): none known
+
+Checked at planning and expected unchanged (the build confirms by running them): server/sr
+
+Owns: FR180. Traces to: FR180, AC179, FR118, FR137, FR150, FR169, FR170, FR173, FR176, FR1
+
+Detail: `.harness/archive/M63zzzj.md`
+
+--- M63zzzk entry (current)
+## M63zzzk — A red-stage test that never uses the task's code or can never pass is turne
+
+Status: DONE
+
+### Outcome
+
+FR181 (AC180). Fix loop round 1's fix (FR137 steps 3 and 4), during the job-model trial. R
+
+Owns: FR181. Traces to: FR181, AC180, FR118, FR137, FR150, FR174, FR178, FR180. Depends on
+
+Detail: `.harness/archive/M63zzzk.md`
+
+## M63zzzl — A red-stage test that reads a file this task may not create, and that does 
+--- archive head/tail
+## M63zzzk — A red-stage test that never uses the task's code or can never pass is turne
+
+
