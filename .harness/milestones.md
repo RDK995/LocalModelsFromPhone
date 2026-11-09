@@ -3258,7 +3258,7 @@ Reviewer runs once, from server/, each group in the foreground, never background
 
 ## M63zzzh — A source task whose plan leaves out its test file, names a file that is not a test, or gives a test command that names no test file gets the test file and command filled in by the server, so the plan is accepted instead of being sent back
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3285,7 +3285,14 @@ ff379d83f1935cc4a167bc1de7660b77b2676b05 on m63zzzh-fill-test-file (tree had onl
 
 ### Evidence
 
+- T0 — archive M63zzzf detail (milestones.md 3759 -> 3717; 44 = 55 archived - 11 kept): Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS. Verifier: check-state.py exit 0, archive byte-identical to HEAD section. Commit 2c957995. `.harness/evidence/M63zzzh-T0-verifier.log`
+- T1 — new pure server/src/jobs/taskPlanFillTestFile.ts (fillRedGreenTestFiles, fillRedGreenReply, testFileAddedDetail) + taskPlanFillTestFile.test.ts; testNameFor exported (one-word diff): Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS. Verifier: group 1 exit 0, 102 pass 0 fail (274 expect); typecheck exit 0; tests weakened NO. Commit 89d93d66. `.harness/evidence/M63zzzh-T1-verifier.log`
+- T2 — jobs.ts: unitCommandRules returns runner; red_green jobs fill the reply before validatePlan on the plan and split paths; one plan_test_file_added event after plan_accepted / first in the split accept block; new server/src/http/jobsPlanFillTestFile.test.ts; owner-approved rewrite of jobsPlanRedGreen.test.ts:115-128: Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS. Verifier: group 2 exit 0 18 pass 0 fail (99 expect); group 3 exit 0 29 pass 0 fail (148 expect); typecheck exit 0; no event-kind union exists. No clean Red capture (worker); verifier judged the asserted event and filled fields producible only by the new code. Commit 471f7a69. `.harness/evidence/M63zzzh-T2-verifier.log`
+- AC1/AC2: taskPlanFillTestFile.test.ts (M63zzzh-AC1 / M63zzzh-AC2 tests). AC3: jobsPlanFillTestFile.test.ts (plan path, split path with a real step "split" call, non-red/green job). AC4: jobsPlanRedGreen.test.ts:115-128 rewritten per the owner's answer "A"; `git diff ff379d83 HEAD -- server`: new taskPlanFillTestFile.ts/.test.ts, jobsPlanFillTestFile.test.ts; edits jobs.ts (+22), taskPlanPlaceholder.ts (export), jobsPlanRedGreen.test.ts (only the approved test and doc comment). No other expect line changed or removed; no made-up model answer edits; taskPlan.ts and its direct tests untouched.
+
 ### Validation
+
+Reviewer runs once, from server/, each group in the foreground, never backgrounded, no full suite (owner 2026-10-18): group 1 `bun test src/jobs/taskPlanFillTestFile.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanPlaceholder.test.ts src/jobs/taskGuardsTestFileExt.test.ts src/jobs/taskChecksBlankUnit.test.ts`; group 2 `bun test src/http/jobsPlanFillTestFile.test.ts src/http/jobsPlanRedGreen.test.ts src/http/jobsPlanPlaceholderTsconfig.test.ts src/http/jobsPlanScenarioFiles.test.ts src/http/jobsRedGreenOldJob.test.ts`; group 3 `bun test src/http/jobsSplitReset.test.ts src/http/jobsSplitFreshLadder.test.ts src/http/jobsSplitNewTest.test.ts src/http/jobsRedGreen.test.ts src/http/jobsStages.test.ts`; then `bun run typecheck`. Diff: ff379d83..HEAD. Highest routed task tier: Mid.
 
 ### Review
 
@@ -3298,6 +3305,7 @@ ff379d83f1935cc4a167bc1de7660b77b2676b05 on m63zzzh-fill-test-file (tree had onl
 - Planned 2026-11-09 from fix loop round 1 (FR137 steps 3 and 4, job-model trial), run 2026-11-09T11-43-15-317Z-eufiln, diagnosis fix_kind "code"; agreement: Owner's OK 2026-11-09, via the fix loop's question (Run 32), word for word (line breaks joined): "The loop stopped and is asking for your OK. The model keeps leaving one small task without a test file, so the plan gets turned down three times and the job stops. The proposed fix has the server fill in the missing test name itself and write down that it did. One existing test checks the old behaviour ("turn it down and ask again"), so that test would need updating to check the new behaviour instead. Changing what a test checks needs your OK. Your options: A. Yes, and then pause (my recommendation). The fix gets built. Then I stop the loop and plan points 1–3 before more hour-long runs. That's roughly a day of building, with no new runs during it. B. Yes, and keep the loop going. Same fix, and the runs carry on overnight finding one hole each, as now. C. Yes, and give a standing OK for this kind of test change from now on (point 4), so the loop stops less often. This can be combined with A or B. D. No. The loop stays stopped until a different fix is found." Owner's answer, word for word: "A". plus FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome. Planned by hand (the loop's plan-fix step had stopped on the test change, which the owner then approved).
 - Owner's answer A: after this milestone is DONE the fix loop pauses (no new run of e2e-front-end-screen), and the owner's points 1-3 are planned before more runs; not by this milestone.
 - Not in scope (left out as beyond the owner-approved scope): the diagnosis also suggested appending test_file to a command that names a different test file; such a task is left unchanged and rejected by validatePlan as today. A test_file also listed in the task's files is likewise not filled.
+- T2 worker captured no clean Red run (first run backgrounded by mistake while editing jobs.ts); verifier judged the new assertions producible only by the new code. Owner-approved existing-test change (FR150 record): server/src/http/jobsPlanRedGreen.test.ts:115-128, old expects calls[0].outcome 'invalid', detail contains 'Task 1'/'test_file', plans[1] 'Your previous plan was rejected'/'test_file' -> new expects outcome 'ok', one plan request, no plan_rejected, test_file tests/test_farewell.py, command uv run pytest tests/test_farewell.py, one plan_test_file_added naming task 1 and tests/test_farewell.py.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

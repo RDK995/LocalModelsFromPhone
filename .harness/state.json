@@ -56549,7 +56549,7 @@
         "FR178"
       ],
       "traces": "FR178, AC177, FR118, FR137, FR141, FR150, FR171, FR173, FR177",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "ff379d83f1935cc4a167bc1de7660b77b2676b05 on m63zzzh-fill-test-file",
@@ -56559,35 +56559,128 @@
           "id": "M63zzzh-AC1",
           "text": "The pure fill helper on run eufiln's attempt-1 plan (task 1 package.json, src/App.tsx, test_file kit-placeholder.test.ts, command `bun test`; task 2 src/main.tsx, test_file \"\", command \"\") gives task 1 the command `bun test kit-placeholder.test.ts` with its test file unchanged and task 2 test_file src/main.test.tsx with command `bun test src/main.test.tsx`, and validatePlan with redGreen accepts the result; a not-a-test or outside-project test_file is replaced by the derived name with a command word naming the old file swapped; a Python task src/kit/farewell.py with no test_file gets tests/test_farewell.py; a runner-and-flags command gets the test file appended (AC177 (a), (b), FR178 (1), (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/taskPlanFillTestFile.test.ts M63zzzh-AC1 tests: eufiln attempt-1 fill + validatePlan redGreen ok; not-a-test and outside test_file replaced with old word swapped; Python tests/test_farewell.py; runner-and-flags append; empty Python command; detail strings; fillRedGreenReply (T1 verifier, .harness/evidence/M63zzzh-T1-verifier.log)"
+          ]
         },
         {
           "id": "M63zzzh-AC2",
           "text": "The fill helper leaves unchanged an already-valid task, a config-only task, a task whose command names a different test file, a task whose derived name is in its own files, and a task with only test files, and does not mutate its input (AC177 (c), FR178 (1), (2), (5)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/taskPlanFillTestFile.test.ts M63zzzh-AC2 tests: already-valid, config-only, different test file, derived name in files, only test files, malformed entry unchanged; structuredClone non-mutation (T1 verifier)"
+          ]
         },
         {
           "id": "M63zzzh-AC3",
           "text": "Through the job API, a red/green job given eufiln's attempt-1 reply records plan_accepted on the first plan call (one plan call, outcome ok, no plan_rejected) with one plan_test_file_added event naming task 2 and src/main.test.tsx; the split re-plan path fills the same way; a job without the red/green rule is unchanged and records no such event (AC177 (d), FR178 (3), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsPlanFillTestFile.test.ts M63zzzh-AC3: eufiln plan accepted first call (one plan call ok, no plan_rejected, one plan_test_file_added naming task 2 and src/main.test.tsx); split path (real step split call, accepted first call, event naming src/main.test.tsx); non-red/green job records no event (T2 verifier, .harness/evidence/M63zzzh-T2-verifier.log)"
+          ]
         },
         {
           "id": "M63zzzh-AC4",
           "text": "The owner-approved change (2026-11-09, answer \"A\"): server/src/http/jobsPlanRedGreen.test.ts 'a source task without test_file is re-planned with the reason' now checks that the plan with no test_file is accepted on the first plan call with test_file tests/test_farewell.py and command uv run pytest tests/test_farewell.py, and that one plan_test_file_added event names task 1 and tests/test_farewell.py; git diff of existing test files from Baseline shows no other changed or removed expect line, with any made-up model answer edits listed in Evidence; validatePlan and its direct tests unchanged; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC177 (e), (f), FR178 (5)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsPlanRedGreen.test.ts:115-128 owner-approved rewrite ('a source task without test_file has it filled in and is accepted on the first plan call'): outcome ok, one plan request, no plan_rejected, test_file tests/test_farewell.py, command uv run pytest tests/test_farewell.py, one plan_test_file_added naming task 1 and tests/test_farewell.py; doc comment updated; removed expects only the old invalid/re-plan ones. git diff ff379d83 HEAD -- server: no other existing test file changed; no made-up model answer edits; taskPlan.ts and its tests untouched. Groups 1/2/3: 102/18/29 pass 0 fail; typecheck exit 0 (T1/T2 verifiers)"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "goal": "archive M63zzzf detail (milestones.md 3759 -> 3717)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of settled text"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "check-state.py exit 0; archive cmp identical to HEAD lines 3190-3244; diff only M63zzzf section + M63zzzh status/baseline",
+              "evidence": ".harness/evidence/M63zzzh-T0-verifier.log"
+            }
+          ],
+          "commit": "2c957995",
+          "packet": ".harness/tasks/M63zzzh-T0.md"
+        },
+        {
+          "id": "T1",
+          "goal": "new pure server/src/jobs/taskPlanFillTestFile.ts (fillRedGreenTestFiles, fillRedGreenReply, testFileAddedDetail) + taskPlanFillTestFile.test.ts; export testNameFor",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "small isolated pure function with stated input/output, unit-tested"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "group 1 exit 0 102 pass 0 fail 274 expect; typecheck exit 0; taskPlanPlaceholder.ts diff only adds export; tests weakened NO",
+              "evidence": ".harness/evidence/M63zzzh-T1-verifier.log"
+            }
+          ],
+          "commit": "89d93d66",
+          "packet": ".harness/tasks/M63zzzh-T1.md"
+        },
+        {
+          "id": "T2",
+          "goal": "fill wired into plan and split paths of jobs.ts for red_green jobs, plan_test_file_added event; new jobsPlanFillTestFile.test.ts; owner-approved rewrite in jobsPlanRedGreen.test.ts",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "wiring into two call sites in jobs.ts with scripted-model job-API tests and one owner-approved test rewrite"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "group 2 exit 0 18 pass 0 fail 99 expect; group 3 exit 0 29 pass 0 fail 148 expect; typecheck exit 0; only owner-approved expects changed; no made-up answer edits; no clean Red capture (verifier: asserted event/fields only producible by new code)",
+              "evidence": ".harness/evidence/M63zzzh-T2-verifier.log"
+            }
+          ],
+          "commit": "471f7a69",
+          "packet": ".harness/tasks/M63zzzh-T2.md"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/jobs/taskPlanFillTestFile.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanPlaceholder.test.ts src/jobs/taskGuardsTestFileExt.test.ts src/jobs/taskChecksBlankUnit.test.ts",
+          "owner": "reviewer"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsPlanFillTestFile.test.ts src/http/jobsPlanRedGreen.test.ts src/http/jobsPlanPlaceholderTsconfig.test.ts src/http/jobsPlanScenarioFiles.test.ts src/http/jobsRedGreenOldJob.test.ts",
+          "owner": "reviewer"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsSplitReset.test.ts src/http/jobsSplitFreshLadder.test.ts src/http/jobsSplitNewTest.test.ts src/http/jobsRedGreen.test.ts src/http/jobsStages.test.ts",
+          "owner": "reviewer"
+        },
+        {
+          "command": "cd server && bun run typecheck",
+          "owner": "reviewer"
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-09 from fix loop round 1 (FR137 steps 3 and 4, job-model trial), run 2026-11-09T11-43-15-317Z-eufiln, diagnosis fix_kind \"code\"; agreement: Owner's OK 2026-11-09, via the fix loop's question (Run 32), word for word (line breaks joined): \"The loop stopped and is asking for your OK. The model keeps leaving one small task without a test file, so the plan gets turned down three times and the job stops. The proposed fix has the server fill in the missing test name itself and write down that it did. One existing test checks the old behaviour (\"turn it down and ask again\"), so that test would need updating to check the new behaviour instead. Changing what a test checks needs your OK. Your options: A. Yes, and then pause (my recommendation). The fix gets built. Then I stop the loop and plan points 1–3 before more hour-long runs. That's roughly a day of building, with no new runs during it. B. Yes, and keep the loop going. Same fix, and the runs carry on overnight finding one hole each, as now. C. Yes, and give a standing OK for this kind of test change from now on (point 4), so the loop stops less often. This can be combined with A or B. D. No. The loop stays stopped until a different fix is found.\" Owner's answer, word for word: \"A\". plus FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome. Planned by hand (the loop's plan-fix step had stopped on the test change, which the owner then approved).",
         "Owner's answer A: after this milestone is DONE the fix loop pauses (no new run of e2e-front-end-screen), and the owner's points 1-3 are planned before more runs; not by this milestone.",
-        "Not in scope (left out as beyond the owner-approved scope): the diagnosis also suggested appending test_file to a command that names a different test file; such a task is left unchanged and rejected by validatePlan as today. A test_file also listed in the task's files is likewise not filled."
+        "Not in scope (left out as beyond the owner-approved scope): the diagnosis also suggested appending test_file to a command that names a different test file; such a task is left unchanged and rejected by validatePlan as today. A test_file also listed in the task's files is likewise not filled.",
+        "T2 worker captured no clean Red run (its first run was backgrounded by mistake while it edited jobs.ts); the verifier judged the new assertions producible only by the new code. Owner-approved existing-test change (FR150 record): server/src/http/jobsPlanRedGreen.test.ts:115-128, old expects calls[0].outcome 'invalid', detail contains 'Task 1'/'test_file', plans[1] 'Your previous plan was rejected'/'test_file' -> new expects outcome 'ok', one plan request, no plan_rejected, test_file tests/test_farewell.py, command uv run pytest tests/test_farewell.py, one plan_test_file_added naming task 1 and tests/test_farewell.py."
       ]
     },
     "M64": {
