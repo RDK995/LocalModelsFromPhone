@@ -2757,8 +2757,7 @@ FR134–FR138.)
   (1) **A read with missing line numbers is accepted.** In `parseWorkerAction` (`server/src/jobs/workerTurn.ts`, case `"read"`),
   a read with a string `path` and `start_line` and/or `end_line` absent (`undefined`) is accepted: a missing `start_line` is 1;
   a missing `end_line` is `start_line + MAX_READ_LINES - 1` (`MAX_READ_LINES = 400`, `server/src/jobs/workerActions.ts`). A
-  field that is present but not an integer (e.g. `"start_line":"1"`, `null`) is still rejected as before. `readRange` is
-  unchanged: it already clamps the range to the file and to `MAX_READ_LINES` and adds the "Stopped at 400 lines" note. The
+  field that is present but not an integer (e.g. `"start_line":"1"`, `null`) is still rejected as before. `readRange` (`server/src/jobs/workerActions.ts`) changes in one way only (owner OK 2026-11-09, after the M63zzze build blocked on the note clause, asked "The fix stopped over a mistake in its own write-up ... What should happen?" (option "Add the note to every read": show the note whenever a file goes past the lines shown, for every read; some existing checks may need updating), answer word for word "Add the note to every read"): whenever the shown range ends before the file does (`end < total`, after the existing clamp and 400-line cap), the reply ends with the note `(Stopped at line ${end} of ${total}; ask for the next range to read more.)`, for every read, explicit or defaulted; a read that reaches the last line has no note. The old capped-only note text is replaced by this one (it still contains "Stopped at"). The clamp and the 400-line cap are unchanged. An existing test assertion whose expected read reply differs only by this added note may be updated (same OK), each listed in Evidence. The
   400-line cap does not change, so the model cannot get more text in one read than it already can. The usage text (`USAGE`) and
   the action schema are unchanged.
   (2) **Only the first sub-task inherits the ladder.** In the split branch of `climbLadder` (`server/src/jobs/jobs.ts`,
@@ -2767,7 +2766,7 @@ FR134–FR138.)
   failure: null, checked: null, checkedAttempt: null, chosen: null }` (`split: true` so a sub-task is never split again). A
   later sub-task therefore starts with no "The previous attempt failed" note and climbs its own retry, fresh-retry and question
   rungs, under the same per-task attempt cap (`MAX_TASK_ATTEMPTS`), job time budget and same-scenario rule as any task.
-  (3) Unchanged: every prompt, the 400-line cap, `readRange`, the loop guards, the ladder's rungs and cap, the split itself, the
+  (3) Unchanged: every prompt, the 400-line cap, `readRange` apart from the note in (1), the loop guards, the ladder's rungs and cap, the split itself, the
   first sub-task's inherited ladder, the FR162 reset and protected-test filter after a split. Existing tests' assertions are
   unchanged except: (a) the owner-approved one: the `rejected` table entry "a read without line numbers" in
   `server/src/http/jobsWorkerActions.test.ts` (~line 168, expecting "missing a field") is removed and replaced by a test that a
@@ -4175,11 +4174,11 @@ All proven against the live Mac Studio and Ollama, not mocks.
     tests show (a) `parseWorkerAction` turns `{"action":"read","path":"a"}` into a read of lines 1-400, `{"action":"read","path":"a","start_line":5}`
     into lines 5-404, and `{"action":"read","path":"a","end_line":7}` into lines 1-7, and still rejects a read whose `start_line`
     or `end_line` is present but not an integer; `readRange` with the defaulted range returns a short file whole from `1: ` and a
-    file longer than 400 lines stopped at 400 with the note; (b) through the job API a worker read with only `path` is not
+    file longer than 400 lines stopped at line 400 with the note `(Stopped at line 400 of N; ...)`, an explicit read of lines 1-10 of a longer file ends with `(Stopped at line 10 of N; ...)`, and a read reaching the last line has no note; (b) through the job API a worker read with only `path` is not
     `invalid` and the next request carries the file's lines starting at line 1; (c) through the job API, after a task is split
     into three, sub-task 1's first request still carries the parent's last failure, sub-task 2's first request carries no
     "The previous attempt failed" note, and one failure of sub-task 2 is followed by a `task_retry` event for it, not a
-    `task_question`; (d) existing tests' assertions are unchanged apart from the two named in FR175 (3); server typecheck and the
+    `task_question`; (d) existing tests' assertions are unchanged apart from the two named in FR175 (3) and read-reply assertions differing only by the FR175 (1) note; server typecheck and the
     focused tests pass with counts recorded.
 
 ## Constraints
