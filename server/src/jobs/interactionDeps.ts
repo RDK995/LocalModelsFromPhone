@@ -38,3 +38,19 @@ export function interactionDepsArgv(): string[] {
 
 /** The two packages with the version, as named in events and the stuck reason. */
 export const interactionDepsLabel = (): string => INTERACTION_PACKAGES.map((p) => `${p}@${HAPPY_DOM_VERSION}`).join(" and ");
+
+/** FR172 (5): true when the reason text cites rule (7) and no other numbered rule ("(7)", "rule 7", "rule (7)"). */
+export function citesOnlyRuleSeven(reason: string): boolean {
+  const numbers = new Set<string>();
+  for (const m of reason.matchAll(/\((\d+)\)|\brules?\s+(\d+)\b/gi)) numbers.add((m[1] ?? m[2])!);
+  return numbers.size === 1 && numbers.has("7");
+}
+
+type PhraseStep = { phrase: string; args: string[] } | { new_step: string };
+
+/** FR172 (5): true when every step of the scenario is a menu step and at least one of them opens, types or clicks. */
+export function isMenuInteractionScenario(sc: { given: PhraseStep[]; when: PhraseStep[]; then: PhraseStep[] }, menuPhrases: ReadonlySet<string>): boolean {
+  const steps = [...sc.given, ...sc.when, ...sc.then];
+  if (!steps.every((st) => "phrase" in st && menuPhrases.has(st.phrase))) return false;
+  return steps.some((st) => "phrase" in st && usesInteractionSteps(`When ${st.phrase.replace(/\{string\}/g, '"x"')}`));
+}

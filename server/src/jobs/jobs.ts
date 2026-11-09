@@ -16,7 +16,7 @@ import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestio
 import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
 import { DEFAULT_WORKTREES_DIR, JobStore, type FeatureJobRequestRecord, type Job, type JobAnswer, type JobProposal, type LibraryStepRequest, type MislabelSendBack, type MislabelSign, type PackageRequest, type TaskQuestion } from "./jobStore";
 import { setTsconfigForReact } from "./reactTsconfig";
-import { interactionDepsArgv, interactionDepsLabel, listsInteractionDeps, usesInteractionSteps } from "./interactionDeps";
+import { interactionDepsArgv, interactionDepsLabel, citesOnlyRuleSeven, isMenuInteractionScenario, listsInteractionDeps, usesInteractionSteps } from "./interactionDeps";
 import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, runInstall, validatePackageRequest, type InstallRunner, type PackageRequestInput } from "./packageInstall";
 import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
 import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS, TYPESCRIPT_FILE_COMMANDS, PYTHON_FILE_COMMANDS } from "./createProject";
@@ -4157,6 +4157,24 @@ export class JobService {
             if (verdict === null) return;
             let failedReasons = verdict.passed ? [] : verdict.reasons;
             let failed = !verdict.passed;
+            if (failed && menu) {
+              // FR172 (5): a "needs a browser" objection (untestable, or rule (7) alone) to one of the job's own menu-only scenarios that opens, types or clicks is set aside.
+              const menuPhrases = new Set(menu.map((e) => e.phrase));
+              const asideNames = new Set(proposal.scenarios.filter((s) => !featureCheckNames.has(s.name) && isMenuInteractionScenario(s, menuPhrases)).map((s) => s.name));
+              const setAside = verdict.reasons.filter((r) => asideNames.has(r.scenario) && (r.untestable === true || citesOnlyRuleSeven(r.reason)));
+              if (setAside.length > 0) {
+                const fresh = this.store.load(id);
+                if (!fresh || fresh.state === "thrown_away") return;
+                Object.assign(job, fresh);
+                const asideAt = now();
+                job.events.push({ at: asideAt, kind: "scenario_review_browser_objection_set_aside", detail: `The reviewer's objection that a browser is needed was set aside, because the check only uses menu steps that open, type or click: ${setAside.map((r) => `"${r.scenario}": ${r.reason}`).join("; ")}` });
+                job.updated_at = asideAt;
+                this.save(job);
+                verdict.reasons = verdict.reasons.filter((r) => !setAside.includes(r));
+                failedReasons = verdict.reasons;
+                failed = failedReasons.length > 0;
+              }
+            }
             if (failed) {
               // FR139: a reason marked untestable that names one of the job's own scenarios (not a feature check put in by code) removes that scenario at once.
               const ownNames = new Set(proposal.scenarios.map((s) => s.name).filter((n) => !featureCheckNames.has(n)));

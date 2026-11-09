@@ -55514,10 +55514,20 @@
             "tier": "Mid",
             "model": "sonnet",
             "reason_code": "ORDINARY_IMPLEMENTATION",
-            "detail": "not yet dispatched"
+            "detail": "one filtering step in the job scenario review decision in jobs.ts, with a scripted-model http test oracle"
           },
-          "attempts": [],
-          "commit": null
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS: 49 pass 0 fail (411 expect, 7 files) exit 0, typecheck exit 0, files within allowed list, tests weakened NO; set-aside verified before FR139 removal and failed decision; test drives real routes. Notes: only the '(7)' spelling tested ('rule 7'/'rule (7)' implemented, packet named them as examples); red-first not observed (worker admits).",
+              "evidence": ".harness/evidence/M63zzzb-T3-verifier.log"
+            }
+          ],
+          "commit": null,
+          "packet": ".harness/tasks/M63zzzb-T3.md"
         }
       ],
       "reviews": [],
