@@ -2817,6 +2817,36 @@ FR134–FR138.)
   `bun.lock` with the manifest, so their recorded install lists stay the same); tests may change only their made-up model
   answers with assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect
   line changing is a stop for the owner.
+- [FR177] **A scenario placed on a task that cannot reach a file it names is moved to the later task that lists that file, or, when no task lists it, the file is added to the task, so no task is gated on a file it may not write** (added
+  2026-11-09, fix loop round 1 (FR137 steps 3 and 4) during the job-model trial: run 2026-11-09T10-53-16-590Z-el70k7, diagnosis
+  `.harness/evidence/e2e/2026-11-09T10-53-16-590Z-el70k7/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: in run 2026-11-09T10-53-16-590Z-el70k7 of e2e-front-end-screen, job 24ce62b3's accepted plan gave task 1
+  (`files: [index.html, src/main.tsx, tsconfig.json]`) the scenarios "App renders a page header with a title" and "Entry point and
+  App component files exist", both of which name `src/App.tsx`; only task 2 listed `src/App.tsx`. The worker's write of
+  `src/App.tsx` was refused by the file guard, the scenarios check failed three times ("found no such file"), both split attempts
+  were invalid, and the job stopped on a `task_question`. The plan checks after acceptance (`validatePlan`,
+  `gateSharedScenariosLate`, `fixPlaceholderAndTsconfig`) never compare a scenario's file paths with the files its task, or an
+  earlier one, may write.
+  (1) **File paths a scenario names.** A pure helper collects the quoted project file paths in *every* step of a scenario
+  (Given, When and Then), with the same detection as `givenFilePaths` (`server/src/jobs/settledCommandScenarios.ts`): a quoted
+  word with no spaces and no `://` holding a `/` or a file extension, and for a library-phrase step its arguments.
+  `givenFilePaths` itself is unchanged.
+  (2) **Reachable.** A path is reachable for task N when it is in task N's `files`, in the `files` of an earlier task, or already
+  exists in the job worktree (paths compared with a leading `./` stripped).
+  (3) **Moved to the later task.** When a scenario on task N names a path that is not reachable and a later task lists it, the
+  scenario is removed from task N and added to the last later task listing such a path (if not already there); one
+  `plan_normalised` event records the moves, one clause each, e.g. `Scenario "..." moved from task 1 to task 2 (it needs
+  src/App.tsx)`.
+  (4) **Added to the task.** When no task lists an unreachable path, the path is added to task N's `files` instead, and one
+  `plan_files_added` event records it (like `plan_tsconfig_added`).
+  (5) **Where it runs.** On both plan-accept paths of `server/src/jobs/jobs.ts` (the job plan and the split sub-tasks), after
+  `gateSharedScenariosLate` and before `fixPlaceholderAndTsconfig`, using the approved scenarios' steps
+  (`job.approved_scenarios.proposal.scenarios`, matched by name). A plan where every path is reachable is unchanged and records
+  no event.
+  (6) Unchanged: every prompt, `validatePlan`, `gateSharedScenariosLate`, the file guard, `givenFilePaths` and the scenarios
+  check. Existing tests' assertions are unchanged; tests may change only their made-up model answers with assertions unchanged
+  (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is a stop for the owner.
 
 ## Acceptance Criteria
 
@@ -4230,6 +4260,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
     `bun.lock` unchanged (e.g. through a non-task commit) and a failing frozen check ends `stuck` with that output, not
     `ready_for_sign_off`; (e) the Python path runs `uv lock --check` then `uv lock` and `uv sync` and commits `uv.lock`;
     (f) existing tests' assertions are unchanged; server typecheck and the focused tests pass with counts recorded.
+
+176. **AC176** - A scenario that names a file its task cannot reach moves to the later task that lists it, or the file is added (FR177):
+    tests show (a) the pure helper on run el70k7's plan (task 1 `index.html`, `src/main.tsx`, `tsconfig.json` with both
+    scenarios naming `src/App.tsx`; task 2 `src/App.tsx`, `tsconfig.json`, no scenarios) moves both scenarios to task 2 and
+    reports both moves; (b) a scenario naming a path no task lists and the worktree lacks gets the path added to its task's
+    `files`; (c) a scenario whose paths are all reachable (own task, earlier task, or already in the worktree) leaves the plan
+    unchanged with no moves or additions; (d) paths are found in Given, When and Then steps, including library-phrase arguments,
+    and words with spaces, `://` or no `/` or extension are not paths; (e) through the job API, an accepted plan like (a) records a
+    `plan_normalised` event naming the move and `src/App.tsx`, and task 1 no longer carries the scenarios; a plan like (b) records
+    `plan_files_added`; (f) existing tests' assertions are unchanged; server typecheck and the focused tests pass with counts recorded.
 
 ## Constraints
 
@@ -5891,6 +5931,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
   install (both write the lockfile) run nothing extra and existing tests keep their recorded install lists; the Python frozen
   check is `uv lock --check`, because `uv sync --frozen` uses the lockfile as it is without checking it against
   `pyproject.toml`. Planned as M63zzzf, before M64.
+
+- **2026-11-09 - A scenario that names a file its task cannot reach moves to the later task listing it, or the file is added to the task (FR177, AC176).** Fix loop
+  round 1 (FR137 steps 3 and 4), during the job-model trial: run 2026-11-09T10-53-16-590Z-el70k7, diagnosis
+  `.harness/evidence/e2e/2026-11-09T10-53-16-590Z-el70k7/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude while writing (not shown to the owner): the step runs after
+  `gateSharedScenariosLate` and before the placeholder/tsconfig fix, on both the plan and split accept paths; a path already in
+  the worktree counts as reachable so scenarios about files from earlier jobs stay put; `givenFilePaths` keeps its Given-only
+  scope (the settled-command rule depends on it) and a new all-steps helper sits beside it. Planned as M63zzzg, before M64.
 
 ## Open Questions
 

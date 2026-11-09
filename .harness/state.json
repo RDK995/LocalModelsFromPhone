@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzf",
+  "current_milestone": "M63zzzg",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -177,7 +177,8 @@
     "FR173": "M63zzzc",
     "FR174": "M63zzzd",
     "FR175": "M63zzze",
-    "FR176": "M63zzzf"
+    "FR176": "M63zzzf",
+    "FR177": "M63zzzg"
   },
   "milestones": {
     "M1": {
@@ -56365,6 +56366,56 @@
         "Python path in real jobs: T2's worker found that plain `uv run ...` task checks (the default Python commands, createProject.ts) re-lock uv.lock themselves, so the file guard rejects a task that hand-edits pyproject.toml before the FR176 step runs; test (d) sets pydemo's task commands to `uv run --frozen ...`. Not verified by the verifier; out of FR176 scope (task checks unchanged by FR176 (3)). Candidate for a later fix-loop round.",
         "The inline `optional-dependencies = ...` form inside [project] is handled by lockfileSync.ts but has no unit test (verifier T1).",
         ".harness/milestones.md is ~3800 lines, far past the ~400-line archiving threshold; archiving of settled milestones was not done in this phase (large mechanical move better done as its own step)."
+      ]
+    },
+    "M63zzzg": {
+      "id": "M63zzzg",
+      "title": "A scenario placed on a task that cannot reach a file it names is moved to the later task that lists that file, or the file is added to the task, so no task is gated on a file it may not write",
+      "outcome": "FR177 (AC176). Fix loop round 1's fix (FR137 steps 3 and 4), during the job-model trial. Run 2026-11-09T10-53-16-590Z-el70k7, diagnosis `.harness/evidence/e2e/2026-11-09T10-53-16-590Z-el70k7/diagnosis.md`, its proposed fix (fix_kind \"code\"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). Cause: job 24ce62b3 of e2e-front-end-screen had an accepted plan whose task 1 (files index.html, src/main.tsx, tsconfig.json) carried the scenarios \"App renders a page header with a title\" and \"Entry point and App component files exist\", both naming src/App.tsx, which only task 2 listed; the worker's src/App.tsx write was refused by the file guard (worker invalid), the scenarios check failed three times (\"found no such file in the project folder\"), both split attempts were invalid (task_split_skipped) and the job stopped on a task_question. The post-accept plan checks (validatePlan; gateSharedScenariosLate in server/src/jobs/taskPlan.ts ~line 239, which only moves a scenario named on two tasks; fixPlaceholderAndTsconfig in server/src/jobs/jobs.ts ~line 73) never compare a scenario's quoted file paths with the files its task or an earlier task may write. Fix (FR177 (1)-(6)): (1) a pure helper (e.g. scenarioFilePaths beside givenFilePaths in server/src/jobs/settledCommandScenarios.ts) collects quoted project file paths from every Given, When and Then step with givenFilePaths' detection (quoted word, no spaces, no ://, holding / or a file extension; library-phrase args count); givenFilePaths unchanged. (2)-(4) a pure plan helper (e.g. placeScenariosWhereTheirFilesAre(tasks, scenarios, worktree) in a new server/src/jobs/taskPlanScenarioFiles.ts, following taskPlanPlaceholder.ts) treats a path as reachable for task N when it is in task N's files, an earlier task's files, or exists in the worktree (leading ./ stripped); a scenario with an unreachable path that a later task lists moves to the last such later task (moves returned for one plan_normalised event, clause e.g. `Scenario \"...\" moved from task 1 to task 2 (it needs src/App.tsx)`); an unreachable path no task lists is added to task N's files (returned for one plan_files_added event, like plan_tsconfig_added); never mutates the input. (5) wired into both accept paths of server/src/jobs/jobs.ts (plan ~line 2836 and split ~line 3180) after gateSharedScenariosLate and before fixPlaceholderAndTsconfig, scenarios from job.approved_scenarios.proposal.scenarios matched by name; an all-reachable plan is unchanged with no event. (6) prompts, validatePlan, gateSharedScenariosLate, the file guard, givenFilePaths and the scenarios check unchanged; existing tests' assertions unchanged; made-up model answer edits only under the owner's standing class-level OK, each listed in Evidence. Any other existing expect line changing is a FR137 stop. Signals: none (2 production files plus one new helper: server/src/jobs/settledCommandScenarios.ts, server/src/jobs/jobs.ts, new server/src/jobs/taskPlanScenarioFiles.ts; about 2 worker tasks (pure path and placement helpers with unit tests; wiring into both accept paths with job-API tests); one outcome: no task is gated on a scenario needing a file it cannot write). New tests beside the existing ones (e.g. server/src/jobs/taskPlanScenarioFiles.test.ts; server/src/http/jobsPlanScenarioFiles.test.ts following jobsPlanSharedScenario.test.ts). Built red, green, refactor. Focused tests only (owner 2026-10-18), each group run in the foreground, never backgrounded: group 1 `bun test src/jobs/taskPlanScenarioFiles.test.ts src/jobs/settledCommandScenarios.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanSharedScenario.test.ts src/jobs/taskPlanPlaceholder.test.ts`; group 2 `bun test src/http/jobsPlanScenarioFiles.test.ts src/http/jobsPlanSharedScenario.test.ts src/http/jobsPlanPlaceholderTsconfig.test.ts src/http/jobsSplitReset.test.ts src/http/jobsSplitNewTest.test.ts`; group 3 `bun test src/http/jobsSplitFreshLadder.test.ts src/http/jobsSplitReplay04.test.ts src/http/jobsChangedFiles.test.ts src/http/jobsProgressFields.test.ts`; then `bun run typecheck`; no full suite. The owner's real server (127.0.0.1:7789) is not touched, and the fix-loop driver is not started. No live run in this milestone: the loop's next run of e2e-front-end-screen is the proof.",
+      "architecture": "C16",
+      "requirements": [
+        "FR177"
+      ],
+      "traces": "FR177, AC176, FR104, FR137, FR141, FR150, FR157, FR170, FR173",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzg-AC1",
+          "text": "The all-steps path helper returns the quoted project file paths from Given, When and Then steps (including library-phrase arguments) and skips words with spaces, `://`, or no `/` and no extension; givenFilePaths' existing results are unchanged (AC176 (d), FR177 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzg-AC2",
+          "text": "The pure placement helper on run el70k7's plan (task 1 index.html, src/main.tsx, tsconfig.json with both scenarios naming src/App.tsx; task 2 src/App.tsx, tsconfig.json, no scenarios) moves both scenarios to task 2 and reports both moves naming src/App.tsx; a path no task lists and the worktree lacks is added to its task's files and reported; a plan whose paths are all reachable (own task, earlier task, or in the worktree) comes back unchanged with nothing reported; the input is not mutated (AC176 (a)-(c), FR177 (2)-(4)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzg-AC3",
+          "text": "Through the job API, an accepted plan like el70k7's records a plan_normalised event naming the move and src/App.tsx with task 1 no longer carrying the scenarios, a plan with an unlisted path records plan_files_added with the path in the task's files, and an all-reachable plan records neither; the split accept path applies the same step (AC176 (e), FR177 (5)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzg-AC4",
+          "text": "git diff of existing test files from Baseline shows no changed or removed expect line, with any made-up model answer edits listed in Evidence; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC176 (f), FR177 (6)).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planned 2026-11-09 from fix loop round 1 (FR137 steps 3 and 4, job-model trial), run 2026-11-09T10-53-16-590Z-el70k7, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome.",
+        "Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.",
+        "Not in scope (diagnosis): the scenario reviewer objected four times to the file-existence scenario and the proposal was approved anyway; separate quality point, did not cause the stall."
       ]
     },
     "M64": {
