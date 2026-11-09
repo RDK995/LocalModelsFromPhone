@@ -171,7 +171,8 @@
     "FR167": "M63zzv",
     "FR168": "M63zzw",
     "FR169": "M63zzy",
-    "FR170": "M63zzz"
+    "FR170": "M63zzz",
+    "FR171": "M63zzza"
   },
   "milestones": {
     "M1": {
@@ -55307,6 +55308,49 @@
         "Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.",
         "gateSharedScenariosLate compares files after stripping a leading './' (existing stripDotSlash); no test covers that normalisation (verifier note, T1).",
         ".harness/milestones.md is ~3800 lines, past the ~400-line archiving threshold; archiving settled milestones was not done in this phase (not in this milestone's scope; untouched by prior phases too)."
+      ]
+    },
+    "M63zzza": {
+      "id": "M63zzza",
+      "title": "A test file named in the React component style (name.test.tsx, and the other JavaScript and TypeScript test names) is accepted as a test file, so a correct plan for a screen component is no longer refused",
+      "outcome": "FR171 (AC170). Fix loop round 4's fix (FR137 step 4), during the job-model trial. Run 2026-11-08T23-43-21-112Z-g6w57k, diagnosis `.harness/evidence/e2e/2026-11-08T23-43-21-112Z-g6w57k/diagnosis.md`, its proposed fix (fix_kind \"code\"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). Cause: job 224121eb (\"Create the TextInputForm React component\") planned task 1 with test_file src/components/TextInputForm.test.tsx and unit_test_command \"bun test src/components/TextInputForm.test.tsx\"; isTestFile (server/src/jobs/taskGuards.ts ~line 47-50) only accepts /\\.(test|spec)\\.ts$/, test_*.py and *_test.py, so validatePlan (server/src/jobs/taskPlan.ts ~line 180) refused the correct plan three times with \"is not a test file\", the job went stuck and the feature paused; SOURCE_EXT (taskPlan.ts ~line 102) already accepts ts|tsx|js|jsx|mjs|cjs, so the two rules disagree. Fix: isTestFile accepts name.test.<ext> and name.spec.<ext> for ts, tsx, js, jsx, mjs, cjs (Python patterns kept); the extension list is shared with SOURCE_EXT so they cannot drift; the rejection hint (taskPlan.ts ~line 181) also names \"name.test.tsx\" and still says \"not a test file\". Other isTestFile users (skipped-test guard taskGuards.ts ~line 103, taskFailFirst.ts ~line 22, test-only-task check taskPlan.ts ~line 204-210) get the wider rule with no change of their own. Unchanged: every prompt, SOURCE_EXT's members, the rest of validatePlan. Recon (planning): taskGuards.test.ts:112-113 (a.test.ts/a.spec.ts/test_a.py/a_test.py true, a.ts false) and taskPlan.test.ts:371 (src/greet.ts -> \"not a test file\") stay true; no existing test uses a .test.js/.tsx/.jsx/.mjs/.cjs name. No existing expect line may change; if building finds one, that is a FR137 stop. Signals: none (2 production files, taskGuards.ts and taskPlan.ts; 1 worker task; one outcome). New tests beside the existing ones (e.g. server/src/jobs/taskGuardsTestFileExt.test.ts). Built red, green, refactor. Focused tests (the new test plus src/jobs/taskGuards.test.ts, src/jobs/taskPlan.test.ts, src/jobs/taskFailFirst.test.ts, src/jobs/allowList.test.ts in one foreground group) and server typecheck only (owner 2026-10-18); no full suite. The owner's real server (127.0.0.1:7789) is not touched, and the fix-loop driver is not started. No live run in this milestone: the loop's next run of e2e-front-end-screen is the proof.",
+      "architecture": "C16",
+      "requirements": [
+        "FR171"
+      ],
+      "traces": "FR171, AC170, FR137, FR141, FR150",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzza-AC1",
+          "text": "isTestFile is true for src/components/X.test.tsx, a.spec.tsx, a.test.js, a.test.jsx, a.test.mjs, a.test.cjs and still for a.test.ts, a.spec.ts, test_a.py, a_test.py; false for src/components/X.tsx, a.ts, a.js; the JS/TS extension list is shared with SOURCE_EXT in taskPlan.ts (AC170 (a), FR171 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzza-AC2",
+          "text": "validatePlan with redGreen accepts a task with test_file src/components/X.test.tsx and unit_test_command \"bun test src/components/X.test.tsx\" (no \"not a test file\" reason); test_file src/components/X.tsx is still rejected with \"not a test file\" and a hint naming \".test.tsx\" (AC170 (b), FR171 (1), (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzza-AC3",
+          "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (the new test, src/jobs/taskGuards.test.ts, src/jobs/taskPlan.test.ts, src/jobs/taskFailFirst.test.ts, src/jobs/allowList.test.ts, in one foreground group) pass with counts recorded (AC170 (c), FR171 (3)).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planned 2026-11-09 from fix loop round 4 (FR137 step 4, job-model trial), run 2026-11-08T23-43-21-112Z-g6w57k, diagnosis fix_kind \"code\"; agreement FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 3 criteria; signals none; one outcome.",
+        "Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone."
       ]
     },
     "M64": {

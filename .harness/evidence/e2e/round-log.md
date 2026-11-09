@@ -502,3 +502,28 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-08T23:14:32.678Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The test build stopped on its second small step and asked for help, which the test runner cannot give. That step only had to make the web page's starting file, and it did, but it was also being marked against a check that needs files a later step is meant to create. The plan put the same check on two steps, and the app allowed it, so the earlier step could never pass. The fix is to only apply a shared check at the last step that lists it.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: When a job's plan gives the same check to two steps that work on different files, the app will now only run that check on the later step. That stops an earlier step, like the one that made the web page's starting file in this run, from being failed for files it is not allowed to make. The same test runs again once this change is built.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 23
+- Round: 3
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-08T23-43-21-112Z-g6w57k
+- Run folder: .harness/evidence/e2e/2026-11-08T23-43-21-112Z-g6w57k/
+- Code commit: 1bd5f1a20bb4587b31be51254a96194ee624d284
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature c6aae87f-d98a-4e6b-b239-063a70aea2d6): job 224121eb-ae68-415f-85c7-308bad891c0c became stuck: The plan was rejected 3 times: Task 1's test_file "src/components/TextInputForm.test.tsx" is not a test file. Name a test file, such as "name.test.ts" or "test_name.py".; the feature became paused: Job 1 (Create the TextInputForm React component) is stuck: The plan was rejected 3 times: Task 1's test_file "src/components/TextInputForm.test.tsx" is not a test file. Name a test file, such as "name.test.ts" or "test_name.py".
+- Diagnosis: .harness/evidence/e2e/2026-11-08T23-43-21-112Z-g6w57k/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzza
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The test build stopped at its very first job, a small form screen, because the app kept turning down a plan that was actually fine. The plan named its test file in the normal style for screen components, and the app only recognised the plain style. The fix teaches the app to recognise that style of test file too. This is being built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-09T00:02:16.376Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The test run stopped at the very first job, building a small form screen, because its plan was turned down three times in a row. The plan was actually fine: it named a test file in the normal style for screen components. Our server's rule for spotting test files only knows the plain style and not the screen-component style, so it kept refusing a good answer. The fix is a small code change so the server recognises that kind of test file too.

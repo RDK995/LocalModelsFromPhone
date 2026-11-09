@@ -2611,6 +2611,25 @@ FR134–FR138.)
   share a file keep a shared scenario on both (this narrows the diagnosis's "last task only": `scripts/m51-live-jobs.test.ts`
   ~line 233 has two tasks on `src/greet.ts` both naming "Shout at Ann" and depends on task 1 being gated by it).
   Existing tests' assertions are unchanged; any existing expect line changing is a stop for the owner.
+- [FR171] **A test file named name.test.<ext> or name.spec.<ext> for any JavaScript or TypeScript extension the server already treats as source (ts, tsx, js, jsx, mjs, cjs) counts as a test file** (added
+  2026-11-09, fix loop round 4 (FR137 step 4) during the job-model trial: run 2026-11-08T23-43-21-112Z-g6w57k, diagnosis
+  `.harness/evidence/e2e/2026-11-08T23-43-21-112Z-g6w57k/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: the first job ("Create the TextInputForm React component") never got past planning. Its plan named task 1's
+  test file `src/components/TextInputForm.test.tsx`, run by `bun test src/components/TextInputForm.test.tsx` - the normal name
+  for a React component's test, which bun runs. But the server's test-file rule only knew `.test.ts`/`.spec.ts` and the Python
+  names, so plan validation refused the correct plan three times, the job went stuck and the feature paused. From now on a
+  `.test.tsx` (and `.js`, `.jsx`, `.mjs`, `.cjs`, and the `.spec.` forms) test file is a test file.
+  (1) `isTestFile` in `server/src/jobs/taskGuards.ts` accepts a file name matching `\.(test|spec)\.(ts|tsx|js|jsx|mjs|cjs)$`, and
+  keeps `test_*.py` and `*_test.py`; a name without `.test.`/`.spec.` (e.g. `X.tsx`, `a.ts`) is still not a test file. The
+  JavaScript/TypeScript extension list is shared with `SOURCE_EXT` in `server/src/jobs/taskPlan.ts` (one exported list, or one
+  derived from the other) so the two rules cannot drift apart.
+  (2) The rejection text in `taskPlan.ts` (~line 181) names ".test.tsx" as an example as well, e.g. `Name a test file, such as
+  "name.test.ts", "name.test.tsx" or "test_name.py".`; it still contains "not a test file".
+  (3) Every other user of `isTestFile` (the skipped-test guard in `taskGuards.ts`, the fail-first check in `taskFailFirst.ts`,
+  the test-only-task check in `taskPlan.ts`) gets the wider rule with no change of its own. Unchanged: every prompt, `SOURCE_EXT`'s
+  members, and the rest of plan validation. Existing tests' assertions are unchanged (recon: `taskGuards.test.ts:112-113` and
+  `taskPlan.test.ts:371` stay true under the wider rule); any existing expect line changing is a stop for the owner.
 
 ## Acceptance Criteria
 
@@ -3966,6 +3985,12 @@ All proven against the live Mac Studio and Ollama, not mocks.
     back unchanged with nothing moved; (c) an accepted job plan and an accepted split plan with such a pair are saved/used with
     the scenario only on the later task and one `plan_normalised` event, and with no event when nothing moved; (d) existing
     tests' assertions are unchanged; server typecheck and the focused tests pass with counts recorded.
+170. **AC170** - JavaScript and TypeScript test file names are test files (FR171): tests show (a) `isTestFile` is true for
+    `src/components/X.test.tsx`, `a.spec.tsx`, `a.test.js`, `a.test.jsx`, `a.test.mjs`, `a.test.cjs`, and still for `a.test.ts`,
+    `test_a.py`, `a_test.py`, and false for `src/components/X.tsx`, `a.ts`, `a.js`; (b) `validatePlan` with redGreen accepts a
+    task with test_file `src/components/X.test.tsx` and unit_test_command `bun test src/components/X.test.tsx` (no "not a test
+    file" reason), and still rejects test_file `src/components/X.tsx` with "not a test file" and a hint naming ".test.tsx";
+    (c) existing tests' assertions are unchanged; server typecheck and the focused tests pass with counts recorded.
 
 ## Constraints
 
@@ -5576,6 +5601,12 @@ All proven against the live Mac Studio and Ollama, not mocks.
   plans two tasks on the same file naming the same scenario and its assertions rely on the first being gated by it; the fix
   loop may not change an existing test's assertions. Done after acceptance, not inside `validatePlan`, so its tests are
   untouched. Planned as M63zzz, before M64.
+- **2026-11-09 - A React component's test file (name.test.tsx and the other JavaScript/TypeScript test names) counts as a test file (FR171, AC170).** Fix loop
+  round 4 (FR137 step 4), during the job-model trial: run 2026-11-08T23-43-21-112Z-g6w57k, diagnosis
+  `.harness/evidence/e2e/2026-11-08T23-43-21-112Z-g6w57k/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude while writing (not shown to
+  the owner): the diagnosis's fix is taken as written (widen `isTestFile`, share the extension list with `SOURCE_EXT`, hint
+  names ".test.tsx", new tests); recon found no existing expect line that the wider rule changes. Planned as M63zzza, before M64.
 
 ## Open Questions
 
