@@ -788,3 +788,28 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-09T18:56:08.844Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The run stopped on the very first step of the screen feature, where it sets up the basic app files. The test written for that step also checked two files that a later step is meant to create, and this step was not allowed to touch them, so the test could never pass. The checker that should turn down impossible tests let it through, so the job got stuck and ended up asking for help nobody was there to give. The fix is to have that checker turn down any test that relies on files the step cannot create.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: The checker that looks at each step's test before it is locked will now send a test back if it relies on files that step is not allowed to make and that do not exist yet. The plan will also stop describing a step with files that belong to other steps, which is what led to the bad test. This should stop the first step of the screen test from getting stuck on a test it could never pass. The same test runs again once this is built.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 35
+- Round: 2
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-09T19-44-39-431Z-rbu9pd
+- Run folder: .harness/evidence/e2e/2026-11-09T19-44-39-431Z-rbu9pd/
+- Code commit: 58a0870e378596a91f74586dec7b1f586d01dbdb
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature 53b09008-9b2e-4a8c-bfb5-1deb8b245540): job 30a7f91b-f92d-4cd4-bfc0-c473957d5e48 is waiting for task_question, which the runner does not answer
+- Diagnosis: .harness/evidence/e2e/2026-11-09T19-44-39-431Z-rbu9pd/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzm
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The screen test stopped on its third step: the test written for that step checked nothing and always ended in an error, so it could never pass, and the checker let it through because it only looked at tests that make at least one check. The fix makes the checker send back a test that checks nothing or always ends in an error, before it is locked. This is being built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-09T20:00:11.564Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The first job of the front-end screen feature got stuck on its third step and stopped to ask a question the test runner cannot answer. The test written for that step could never pass: it always threw an error, even once the right file existed. The check that is meant to turn down tests like that only looks at tests that make at least one check, and this one made none, so it slipped through. The fix is to make that check also turn down tests with no checks, or with an error that always fires.

@@ -3015,6 +3015,41 @@ FR134–FR138.)
   (5) Unchanged: every prompt, the green stage, the loop guard, the Python red path. Existing tests' assertions are unchanged;
   tests may change only their made-up model answers with assertions unchanged (owner's standing class-level OK), each edit listed
   in Evidence. Any other existing expect line changing is a stop for the owner.
+- [FR183] **A red-stage test that has no checks at all, or whose test body always throws, is turned down before it is locked** (added
+  2026-11-09, fix loop round 3 (FR137 steps 3 and 4) during the job-model trial: run 2026-11-09T19-44-39-431Z-rbu9pd, diagnosis
+  `.harness/evidence/e2e/2026-11-09T19-44-39-431Z-rbu9pd/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: in run 2026-11-09T19-44-39-431Z-rbu9pd of e2e-front-end-screen, job 30a7f91b's task 3 (create `src/main.tsx`) wrote
+  a red test `src/main.test.tsx` whose only test body was `const mod = await import("./main");` followed by an unconditional
+  `throw new Error("src/main.tsx should not exist yet in the red stage");`, with no `expect(...)` anywhere. FR181's red gate let
+  it through: it imports `./main` (FR181 (1)), and `onlyFixedValueChecks` is true only when there is at least one `expect(` call,
+  so a file with none passed (FR181 (2)); FR182's check found nothing outside the task. The unit run failed with "Cannot find
+  module './main'", which counted as red, so the test was locked; every green attempt then hit the unconditional throw, the loop
+  guard fired, a fresh retry failed, and the job asked a `task_question` the unattended runner does not answer.
+  (1) **No checks at all.** A pure helper beside `onlyFixedValueChecks` in server/src/jobs/redTestShape.ts (e.g.
+  `hasNoChecks(source)`) is true when the source has no check anywhere: no `expect(` / `expect.` call (as `EXPECT_CALL` finds
+  them, not `obj.expect`), no `assert` call (`assert(`, `assert.<name>(`, `expectTypeOf(`), no matcher call (`.toBe`, `.toEqual`,
+  `.toThrow`, `.toContain`, `.rejects`, `.resolves`, or any `.to<Upper>` call), and no `throw` inside an `if` / `else` block or a
+  `catch` (a conditional throw is a hand-written check). Text inside comments and string literals does not count either way.
+  `onlyFixedValueChecks` is left as it is (its "false when there is no expect call" case stays true).
+  (2) **Always throws.** A pure helper (e.g. `alwaysThrowingTests(source)`) returns, in order, the names of `it(` / `test(`
+  (and `.only` variants) calls whose callback body has a `throw` statement at the callback's own top level: not inside a nested
+  block (`if`, `else`, loop, `try`/`catch`, `switch`), nor a nested function or arrow function. Comments and strings do not count.
+  (3) **Turned down before it is locked.** On the job path (when `checkRedStage` is given `taskFiles`, JS/TS test files only),
+  after FR181's (2) check and before FR182's check and the lint and unit run, (1) turns red down with
+  `Red stage: <test file> has no checks, so it can never pass. Check what the task's code does with expect(...).` and (2) with
+  `Red stage: <test file> always throws in "<test name>"[, "<name>"], so it can never pass. Check what the task's code does with expect(...).`
+  No unit command runs for it; the worker rewrites the test inside its attempt, as for FR181's turn-downs. Without `taskFiles`
+  nothing changes.
+  (4) **Measured on the real reply.** Run 2026-11-09T19-44-39-431Z-rbu9pd's `src/main.test.tsx` (copied verbatim from the run's job
+  record `jobs/30a7f91b-f92d-4cd4-bfc0-c473957d5e48.json`) is a fixture: with task file `src/main.tsx` it is turned down by (2) (and is also caught by (1)), and no unit command
+  runs; the same file with its body replaced by `expect(await import("./main")).toBeDefined();` passes the step as a valid red.
+  The FR179 plan replay keeps every accepted id.
+  (5) Unchanged: every prompt, the green stage, the loop guard, the Python red path, FR181's and FR182's checks. Existing tests'
+  assertions are unchanged; tests may change only their made-up model answers with assertions unchanged (owner's standing
+  class-level OK), each edit listed in Evidence. Any other existing expect line changing is a stop for the owner. The diagnosis's
+  optional second change (sending a job back to red when the green loop guard sees an always-throwing locked test) is not part
+  of FR183; it stays open as its own plan.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -4493,6 +4528,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
     another task's file path from a goal and records the change, leaves a goal naming only its own files byte-for-byte as before,
     and moves no file; (e) existing tests' assertions are unchanged (made-up answers only, listed); the plan replay keeps every
     accepted id; server typecheck and the focused tests pass with counts recorded.
+182. **AC182** - A red test with no checks, or whose test body always throws, is turned down before it is locked (FR183):
+    tests show (a) the no-checks helper is true for run rbu9pd's `src/main.test.tsx` and for a test with only comments or strings
+    mentioning expect, and false for a test with an `expect(` call, an `assert` call, a matcher call, or a throw inside an `if`;
+    (b) the always-throws helper names the rbu9pd test, and names nothing for a throw inside an `if`, a `catch`, a loop, or a nested
+    arrow function, nor for a throw only in a comment or string; inputs are not mutated; (c) `checkRedStage` given task file
+    `src/main.tsx` turns the rbu9pd fixture down with the new reason and runs no unit command for it, and accepts the
+    `expect(await import("./main")).toBeDefined()` version as a valid red; without `taskFiles` it behaves as today; (d) through the
+    job API, a red/green job whose worker writes such a test records `check_failed` with the new reason and the test is not
+    locked; (e) existing tests' assertions are unchanged (made-up answers only, listed); the plan replay keeps every accepted id;
+    server typecheck and the focused tests pass with counts recorded.
 
 ## Constraints
 
@@ -6201,6 +6246,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
   diagnosis's two options for the plan wording (move the file into the task, or strip it from the goal) only stripping is taken,
   so the 2-file cap is never broken; files that already exist in the worktree at red time count as allowed (they were committed
   by earlier tasks or the project); which task owns a path is named only when the caller can tell. Planned as M63zzzl, before M64.
+- **2026-11-09 - A red-stage test that has no checks at all, or whose test body always throws, is turned down before it is locked (FR183, AC182).** Fix loop
+  round 3 (FR137 steps 3 and 4), during the job-model trial: run 2026-11-09T19-44-39-431Z-rbu9pd, diagnosis
+  `.harness/evidence/e2e/2026-11-09T19-44-39-431Z-rbu9pd/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). In plain words: the third step's
+  test checked nothing and always ended in an error, so it could never pass, and the red gate let it through because it only
+  looked at tests with at least one check; now such a test is sent back to be rewritten before it is locked.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in writing (not shown to the owner): the
+  new checks are separate helpers and `onlyFixedValueChecks` is not changed, so its existing tests stay as they are; a `throw`
+  inside an `if`, `else` or `catch` counts as a hand-written check, so a test that checks by throwing on a wrong value is not
+  turned down; the diagnosis's optional loop-guard change is not taken here (still open from M63zzzk, its own plan). Planned as
+  M63zzzm, before M64.
 
 ## Open Questions
 
