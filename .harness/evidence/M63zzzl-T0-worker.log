@@ -1,0 +1,4 @@
+M63zzzl-T0 worker log (haiku, archive M63zzzj)
+wc -l milestones.md before 3835 after 3787; archive 83
+archive == HEAD milestones.md lines 3238-3320: IDENTICAL
+milestones.md lines 1-3269 unchanged, 3321-end unchanged (shifted by 48), removed 3270-3319 (50 lines), added Detail pointer + blank (2 lines)

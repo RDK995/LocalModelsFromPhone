@@ -1,0 +1,12 @@
+commit: fca375f791339b06c55467f8ef42a4da681e7f29
+command: cd /Users/ryankenny/Projects/CodingHarnessv2 && git diff --stat -- .harness/milestones.md && wc -l .harness/milestones.md .harness/archive/M63zzzj.md
+ .harness/milestones.md | 50 +-------------------------------------------------
+ 1 file changed, 1 insertion(+), 49 deletions(-)
+    3787 .harness/milestones.md
+      83 .harness/archive/M63zzzj.md
+    3870 total
+exit: 0
+--- cmp check
+cmp exit: 0
+--- removed lines equal archive lines
+SAME_CONTENT
