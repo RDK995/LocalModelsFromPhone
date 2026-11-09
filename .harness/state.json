@@ -55986,7 +55986,7 @@
       ],
       "traces": "FR175, AC174, FR68, FR71, FR137, FR141, FR150, FR162",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "3c0079d66c895d037e205a1c710176bdafc049ec on m63zzze-read-default-fresh-subtask-ladder",
       "as_built": null,
@@ -56070,10 +56070,71 @@
           "commit": "12d2c3bb",
           "packet": ".harness/tasks/M63zzze-T2.md",
           "note": "Worker returned FAIL only because the unchanged existing test jobsSplitReset 'a skipped split (no usable plan) records task_split_skipped' failed while T1's worker ran bun tests concurrently; its own AC3 work was reported done. The verifier ran the packet command twice with no other load: 17/0 both times, including that test. Accepted on the verifier's evidence; no ladder rung climbed. Reviewer: watch that test in group 2."
+        },
+        {
+          "id": "C1",
+          "goal": "Review cycle 1 Finding 1: make jobsSplitReset.test.ts pass again without changing expects (test isolation)",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "test-isolation regression; cause suspected not pinned; test-only fix with clear oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "jobsSplitReset 4/0, group 2 17/0 (153 expect), typecheck 0; only allowed file; tests weakened NO; .harness/evidence/M63zzze-C1-verifier.log"
+            }
+          ],
+          "commit": "a023e244"
         }
       ],
-      "reviews": [],
-      "findings": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MILESTONE_REVIEW",
+          "diff_range": "3c0079d66c895d037e205a1c710176bdafc049ec..1260e261",
+          "artifact": ".harness/reviews/M63zzze-cycle1.md",
+          "validation_log": ".harness/evidence/M63zzze-review.log",
+          "criteria": {
+            "M63zzze-AC1": "PASS",
+            "M63zzze-AC2": "PASS",
+            "M63zzze-AC3": "PASS",
+            "M63zzze-AC4": "FAIL"
+          },
+          "findings": {
+            "blocker": 1,
+            "important": 0,
+            "optional": 0
+          },
+          "pre_correction": "1260e26132a2314a189106a072fd59124e475fd3",
+          "correction_diff": "1260e26132a2314a189106a072fd59124e475fd3..HEAD",
+          "correction_files": [
+            "server/src/http/jobsSplitReset.test.ts"
+          ],
+          "files_outside_findings": "none; the only non-.harness file changed is server/src/http/jobsSplitReset.test.ts, which Finding 1 names",
+          "note": "F1 corrected by C1 (Mid sonnet, attempt 3, PASS, a023e244): test 2 stops its still-running job after its asserts; no expect changed.",
+          "resolved_findings": [
+            "F1"
+          ]
+        }
+      ],
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "BLOCKER",
+          "status": "FIXED",
+          "summary": "jobsSplitReset.test.ts last test (skipped split) failed on HEAD: test 2's job kept running (fresh-ladder sub-task 2) and consumed test 3's shared fake replies. Correction: test 2 stops its job after its asserts; no expect changed.",
+          "fixed_by": "C1"
+        }
+      ],
       "validation": [
         {
           "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/workerActions.test.ts src/http/jobsWorkerActions.test.ts ; bun test src/http/jobsSplitFreshLadder.test.ts src/http/jobsLadder.test.ts src/http/jobsSplitReset.test.ts src/http/jobsSplitNewTest.test.ts ; bun test src/http/jobsLockedCheckSendBack.test.ts src/http/jobsSplitReplay04.test.ts src/http/jobsLockedCheckReplay02.test.ts src/http/jobsLockedCheckReplay05.test.ts ; bun test src/http/jobsChangedFiles.test.ts src/http/jobsChangedFilesApproved.test.ts src/http/jobsCheckMenuGate.test.ts src/http/jobsPlanPlaceholderTsconfig.test.ts src/http/jobsProgressFields.test.ts ; bun run typecheck",

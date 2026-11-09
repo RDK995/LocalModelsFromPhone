@@ -3325,10 +3325,15 @@ Reviewer runs once, from server/, each group in the foreground, never background
 
 Cycle 1: CHANGES REQUIRED (SUBSTANTIVE), tier Mid (sonnet) — .harness/reviews/M63zzze-cycle1.md (Finding 1 BLOCKER: jobsSplitReset.test.ts last test "M63zzp-AC1: a skipped split ..." fails on HEAD, passes on Baseline); AC1 PASS, AC2 PASS, AC3 PASS, AC4 FAIL; reviewer validation group 2 16 pass/1 fail, groups 1/3/4 and typecheck clean — .harness/evidence/M63zzze-review.log
 Pre-correction: 1260e26132a2314a189106a072fd59124e475fd3 (taken before any correction was routed)
+Corrections (verifier-confirmed, committed):
+- M63zzze-C1 Finding 1: in server/src/http/jobsSplitReset.test.ts test 2 ("the first sub-task is committed ..."), after its last expect, `POST /v1/jobs/{id}/stop` and wait until the job is no longer "running" (4 added lines: 2 comment, stop, wait; no expect line added, changed or removed; no made-up model answer changed). Cause (consistent with the fix, not directly instrumented): test 2 returned at task 1's task_committed with its job still running; under FR175 (2) sub-task 2 starts fresh and keeps retrying against the file's shared fake-model `replies` queue, consuming test 3's replies. Stop route (jobRoutes.ts ~338-342 → jobs.ts ~1299-1320) sets state "stopped" synchronously; allowed only from "running". No production file changed. Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS — .harness/evidence/M63zzze-C1-worker.log, .harness/evidence/M63zzze-C1-verifier.log; a023e244
+Cycle-1 validation (verifier, foreground, one at a time): `cd server && bun test src/http/jobsSplitReset.test.ts` exit 0, 4 pass 0 fail (12 expect); group 2 `bun test src/http/jobsSplitFreshLadder.test.ts src/http/jobsLadder.test.ts src/http/jobsSplitReset.test.ts src/http/jobsSplitNewTest.test.ts` exit 0, 17 pass 0 fail (153 expect); `bun run typecheck` exit 0. Groups 1, 3, 4 not re-run (no file they cover changed); the reviewer re-runs.
+Correction diff: git diff 1260e26132a2314a189106a072fd59124e475fd3 HEAD
+Files changed by corrections: server/src/http/jobsSplitReset.test.ts (plus .harness/ records). No file outside the finding's scope: Finding 1 names jobsSplitReset.test.ts.
 
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 
