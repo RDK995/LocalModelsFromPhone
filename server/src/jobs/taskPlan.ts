@@ -5,7 +5,7 @@
 
 import { existsSync } from "fs";
 import { isAbsolute, resolve, sep } from "path";
-import { isTestFile } from "./taskGuards";
+import { isTestFile, JS_TS_EXTS } from "./taskGuards";
 
 export interface PlannedTask {
   goal: string;
@@ -99,7 +99,7 @@ export const RED_GREEN_TEST_COMMAND_RULE = "The task's unit test command must ru
 export const RED_GREEN_TEST_NOT_COUNTED_RULE = "The test file does not count toward the 2 files.";
 export const RED_GREEN_CONFIG_ONLY_RULE = 'A task that changes only config, settings, style or documentation files gives test_file as "".';
 
-const SOURCE_EXT = /\.(py|ts|tsx|js|jsx|mjs|cjs)$/;
+const SOURCE_EXT = new RegExp(`\\.(py|${JS_TS_EXTS.join("|")})$`);
 
 /** The test file paths a unit test command names: words ending in a source extension, cut at `::`, never a flag or the value after `-k`. */
 export function unitTestFilesInCommand(argv: string[]): string[] {
@@ -178,7 +178,7 @@ export function validatePlan(
       } else if (!pathInsideWorktree(tf, opts.worktreePath)) {
         reasons.push(`Task ${n}'s test_file "${tf}" is absolute, contains "..", or is outside the project. Use a path relative to the project folder, such as "tests/test_name.py", with no "..".`);
       } else if (!isTestFile(tf)) {
-        reasons.push(`Task ${n}'s test_file "${tf}" is not a test file. Name a test file, such as "name.test.ts" or "test_name.py".`);
+        reasons.push(`Task ${n}'s test_file "${tf}" is not a test file. Name a test file, such as "name.test.ts", "name.test.tsx" or "test_name.py".`);
       } else if (task.files.some((f) => stripDotSlash(f) === stripDotSlash(tf))) {
         reasons.push(`Task ${n}'s test_file "${tf}" is also listed in its files. Remove "${tf}" from task ${n}'s files; the test file goes only in test_file.`);
       } else if (!unitTestFilesInCommand(command).some((f) => stripDotSlash(f) === stripDotSlash(tf))) {

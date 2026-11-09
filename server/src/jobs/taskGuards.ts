@@ -44,9 +44,14 @@ export async function git(cwd: string, args: string[]): Promise<{ code: number; 
 
 export const sha256Of = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex");
 
+/** The JavaScript and TypeScript extensions the server treats as source (taskPlan.ts builds SOURCE_EXT from this list). */
+export const JS_TS_EXTS = ["ts", "tsx", "js", "jsx", "mjs", "cjs"] as const;
+
+const JS_TS_TEST_NAME = new RegExp(`\\.(test|spec)\\.(${JS_TS_EXTS.join("|")})$`);
+
 export const isTestFile = (path: string): boolean => {
   const name = path.split("/").pop() ?? path;
-  return /\.(test|spec)\.ts$/.test(name) || /^test_.*\.py$/.test(name) || /_test\.py$/.test(name);
+  return JS_TS_TEST_NAME.test(name) || /^test_.*\.py$/.test(name) || /_test\.py$/.test(name);
 };
 
 /** Added lines of `text` (a unified diff, -U0) that carry a skip marker. */
