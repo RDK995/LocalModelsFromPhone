@@ -2847,6 +2847,51 @@ FR134–FR138.)
   (6) Unchanged: every prompt, `validatePlan`, `gateSharedScenariosLate`, the file guard, `givenFilePaths` and the scenarios
   check. Existing tests' assertions are unchanged; tests may change only their made-up model answers with assertions unchanged
   (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is a stop for the owner.
+- [FR178] **A source task whose plan leaves out its test file, names a file that is not a test, or gives a test command that names no test file gets the test file and command filled in by the server, so the plan is accepted instead of being sent back** (added
+  2026-11-09, fix loop round 1 (FR137 steps 3 and 4) during the job-model trial: run 2026-11-09T11-43-15-317Z-eufiln, diagnosis
+  `.harness/evidence/e2e/2026-11-09T11-43-15-317Z-eufiln/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). The loop's plan-fix step stopped because the fix
+  changes what an existing test checks (server/src/http/jobsPlanRedGreen.test.ts, 'a source task without test_file is re-planned with the reason'). Owner's OK 2026-11-09, via the fix loop's question (Run 32), word for word (line breaks joined): "The loop stopped and is asking for your OK. The model keeps leaving one small task without a test file, so the plan gets turned down three times and the job stops. The proposed fix has the server fill in the missing test name itself and write down that it did. One existing test checks the old behaviour ("turn it down and ask again"), so that test would need updating to check the new behaviour instead. Changing what a test checks needs your OK. Your options: A. Yes, and then pause (my recommendation). The fix gets built. Then I stop the loop and plan points 1–3 before more hour-long runs. That's roughly a day of building, with no new runs during it. B. Yes, and keep the loop going. Same fix, and the runs carry on overnight finding one hole each, as now. C. Yes, and give a standing OK for this kind of test change from now on (point 4), so the loop stops less often. This can be combined with A or B. D. No. The loop stays stopped until a different fix is found." Owner's answer, word for word: "A".
+  Agreement: that OK plus FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Option A also means: once this milestone is built and reviewed, the fix loop pauses (no new run of the test feature), and the owner's points 1-3 are planned before any more runs; neither is done by this milestone.)
+  In plain words: in run 2026-11-09T11-43-15-317Z-eufiln of e2e-front-end-screen, job 8325a1f9 ("Set up React app entry point") never got past
+  planning. Its red/green plan was rejected three times (`plan_rejected` attempts 1-3) and the job went `stuck` ("The plan was
+  rejected 3 times: Task 2 has no test_file ..."): attempts 1 and 3 gave task 2 (`src/main.tsx`) `test_file: ""` and
+  `unit_test_command: ""`, and task 1 the bare command `bun test` naming no test file; attempt 2 gave the frozen check's step file
+  `features/steps/ken-menu.steps.ts` as `test_file`, which is not a test file. Every one of these is fully determined by the task's
+  files, but the server sends it back to the model instead of filling it in before `validatePlan` runs.
+  (1) **Test file filled in.** Only for a job with `task_rule: "red_green"`, on the parsed plan reply and before `validatePlan`
+  (`server/src/jobs/taskPlan.ts`), for each well-formed task that is not config-only (`isConfigOnlyTask`): when its `test_file`
+  is absent, empty, outside the project (`pathInsideWorktree` false) or not a test file (`isTestFile` false), it is replaced by a
+  test file named after the task's first non-test file: for a JavaScript/TypeScript file the same folder and base name with
+  `.test` before the extension (`src/main.tsx` -> `src/main.test.tsx`, the naming `setPlaceholderTestFiles` already uses in
+  `server/src/jobs/taskPlanPlaceholder.ts`); for a Python file `tests/test_<base>.py` (`src/kit/farewell.py` ->
+  `tests/test_farewell.py`). When the task has no non-test file, or the derived name is one of the task's own `files`, the task
+  is left unchanged.
+  (2) **Test command filled in.** Then, for each such task whose `unit_test_command` (split into words) does not run its
+  `test_file` (`unitTestFilesInCommand`): when (1) replaced the test file and the command names the old one, that word is swapped
+  for the new test file; when the command names no test file at all, the test file is appended (`bun test` ->
+  `bun test src/main.test.tsx`), and an empty command becomes the project's first allowed unit test command
+  (`allowedUnitTestCommands`, as `unitCommandRules` lists it) followed by the test file. A command that names a different test
+  file is left unchanged. The allow-list check (`checkUnitCommand`) still runs on the filled command inside `validatePlan`.
+  (3) **Recorded.** When the filled plan is accepted, one `plan_test_file_added` event records the changes, one clause per task,
+  e.g. `task 2: test_file src/main.test.tsx, command bun test src/main.test.tsx` (like `plan_files_added`). A plan needing no
+  change records no event; a reply that is not JSON, or a task that is not well formed, is left to `validatePlan` as today.
+  (4) **Where it runs.** On both plan-accept paths of `server/src/jobs/jobs.ts`: the job plan (`validatePlan` ~line 2819) and the
+  split re-plan (~line 3166), before `validatePlan`; the steps after acceptance (`gateSharedScenariosLate`,
+  `placeScenariosByFiles`, `fixPlaceholderAndTsconfig`) are unchanged and run on the filled plan. A job without
+  `task_rule: "red_green"` is unchanged.
+  (5) Unchanged: every prompt, `validatePlan` itself and its reasons (a plan the fill could not repair is rejected exactly as
+  today), the plan schema, the allow-list, `MAX_PLAN_ATTEMPTS`, config-only tasks, a task whose command names a different test
+  file, a `test_file` also listed in the task's files. Existing tests' assertions are unchanged except the owner-approved one:
+  in `server/src/http/jobsPlanRedGreen.test.ts`, the test 'a source task without test_file is re-planned with the reason' (~line 115), which today expects the first plan call to be `invalid` with "Task 1" and
+  "test_file" in its detail and a second plan request carrying "Your previous plan was rejected", is changed to check the new
+  behaviour: the same plan (a Python source task `src/kit/farewell.py` with no `test_file` and `uv run pytest
+  tests/test_farewell.py`) is accepted on the first plan call (outcome `ok`, one plan request, no `plan_rejected`), the accepted
+  task's `test_file` is `tests/test_farewell.py` and its command `uv run pytest tests/test_farewell.py`, and one
+  `plan_test_file_added` event names task 1 and `tests/test_farewell.py`; its name, its second scripted reply and the file's
+  doc comment are updated to match. The direct `validatePlan` tests (`server/src/jobs/taskPlan.test.ts`,
+  `server/src/jobs/taskGuardsTestFileExt.test.ts`) keep their assertions, since `validatePlan` does not change. Tests may also
+  change only their made-up model answers with assertions unchanged (owner's standing class-level OK), each edit listed in
+  Evidence. Any other existing expect line changing is a stop for the owner.
 
 ## Acceptance Criteria
 
@@ -4270,6 +4315,21 @@ All proven against the live Mac Studio and Ollama, not mocks.
     and words with spaces, `://` or no `/` or extension are not paths; (e) through the job API, an accepted plan like (a) records a
     `plan_normalised` event naming the move and `src/App.tsx`, and task 1 no longer carries the scenarios; a plan like (b) records
     `plan_files_added`; (f) existing tests' assertions are unchanged; server typecheck and the focused tests pass with counts recorded.
+177. **AC177** - A red/green source task's missing or invalid test file, and a test command naming no test file, are filled in by the server (FR178):
+    tests show (a) the pure fill helper on run eufiln's attempt-1 plan (task 1 `package.json`, `src/App.tsx`, `test_file`
+    `kit-placeholder.test.ts`, command `bun test`; task 2 `src/main.tsx`, `test_file` "", command "") gives task 1 the command
+    `bun test kit-placeholder.test.ts` with its test file unchanged and task 2 `test_file` `src/main.test.tsx` with command
+    `bun test src/main.test.tsx`, and `validatePlan` with `redGreen` accepts the result; (b) a `test_file` that is not a test file
+    (`features/steps/ken-menu.steps.ts`) or is outside the project is replaced by the derived name and a command naming the old file
+    has that word swapped; a Python task `src/kit/farewell.py` with no `test_file` gets `tests/test_farewell.py`; a command with only
+    a runner and flags gets the test file appended; (c) an already-valid task, a config-only task, a task whose command names a
+    different test file, a task whose derived name is in its own files, and a task with only test files are left unchanged, and
+    the input is not mutated; (d) through the job API, a red/green job given eufiln's attempt-1 reply records `plan_accepted` on the
+    first plan call with one `plan_test_file_added` event naming task 2 and `src/main.test.tsx`; the split re-plan path fills the
+    same way; a job without the red/green rule is unchanged; (e) the owner-approved change in `server/src/http/jobsPlanRedGreen.test.ts` ('a source task without test_file is re-planned with the reason') now checks that
+    the plan is accepted on the first try with `tests/test_farewell.py` filled in and the event recorded; (f) existing tests'
+    assertions are otherwise unchanged, `validatePlan` and its tests unchanged; server typecheck and the focused tests pass with
+    counts recorded.
 
 ## Constraints
 
@@ -5939,6 +5999,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
   `gateSharedScenariosLate` and before the placeholder/tsconfig fix, on both the plan and split accept paths; a path already in
   the worktree counts as reachable so scenarios about files from earlier jobs stay put; `givenFilePaths` keeps its Given-only
   scope (the settled-command rule depends on it) and a new all-steps helper sits beside it. Planned as M63zzzg, before M64.
+- **2026-11-09 - A red/green source task's missing or invalid test file and a test command naming no test file are filled in by the server before the plan check (FR178, AC177).** Fix loop
+  round 1 (FR137 steps 3 and 4), during the job-model trial: run 2026-11-09T11-43-15-317Z-eufiln, diagnosis
+  `.harness/evidence/e2e/2026-11-09T11-43-15-317Z-eufiln/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). The loop's plan-fix step stopped because the fix changes
+  the assertions of `server/src/http/jobsPlanRedGreen.test.ts` 'a source task without test_file is re-planned with the reason' (re-plan expected). Owner's OK 2026-11-09, via the fix loop's question (Run 32), word for word (line breaks joined): "The loop stopped and is asking for your OK. The model keeps leaving one small task without a test file, so the plan gets turned down three times and the job stops. The proposed fix has the server fill in the missing test name itself and write down that it did. One existing test checks the old behaviour ("turn it down and ask again"), so that test would need updating to check the new behaviour instead. Changing what a test checks needs your OK. Your options: A. Yes, and then pause (my recommendation). The fix gets built. Then I stop the loop and plan points 1–3 before more hour-long runs. That's roughly a day of building, with no new runs during it. B. Yes, and keep the loop going. Same fix, and the runs carry on overnight finding one hole each, as now. C. Yes, and give a standing OK for this kind of test change from now on (point 4), so the loop stops less often. This can be combined with A or B. D. No. The loop stays stopped until a different fix is found." Owner's answer, word for word: "A".
+  Agreement: that OK plus FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Option A also means: once this milestone is built and reviewed, the fix loop pauses (no new run of the test feature), and the owner's points 1-3 are planned before any more runs; neither is done by this milestone.
+  Made by Claude while writing (not shown to the owner): the fill is a separate step before `validatePlan`, so `validatePlan`
+  and its direct tests are unchanged; a command naming a different test file than `test_file`, and a `test_file` also listed in
+  the task's files, are not filled (the diagnosis suggested appending to the former; left out as outside the owner-approved scope,
+  so they are rejected as today); Python tests are named `tests/test_<base>.py`; the event is recorded only when the plan is
+  accepted. Planned as M63zzzh, before M64.
 
 ## Open Questions
 

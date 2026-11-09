@@ -1,0 +1,4 @@
+{
+  "milestone": "M63zzzh",
+  "phone_update": "The app will now fill in a missing test name and test command for a planned step itself, and note that it did, instead of sending the whole plan back. That should stop a job getting stuck when the model leaves one small step without a test, as happened here. One existing check is updated to match, with your OK. Once this is built the loop pauses, as you asked."
+}
