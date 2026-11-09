@@ -239,7 +239,7 @@ export interface LockedCheckSendBack {
 }
 
 /** A job check: one of the task checks, or an approved package install (FR70). */
-export type JobCheck = CheckRecord | (Omit<CheckRecord, "check"> & { check: "package_install" });
+export type JobCheck = CheckRecord | (Omit<CheckRecord, "check"> & { check: "package_install" | "lockfile_sync" });
 
 export interface Job {
   id: string;

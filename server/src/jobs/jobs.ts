@@ -2697,6 +2697,38 @@ export class JobService {
       stuck(final.output);
       return;
     }
+    // FR176 (2): a branch that changed the package list without its lockfile, and whose frozen check fails, is stuck, not ready.
+    try {
+      const language = project?.language === "python" ? "python" : "typescript";
+      const manifest = manifestFile(language);
+      const names = await git(worktree, ["diff", "--name-only", job.worktree.base_commit, "HEAD"]);
+      if (names.code !== 0) throw new Error(names.err.trim() || `git diff exited ${names.code}`);
+      const changedNames = names.out.split("\n").map((n) => n.trim()).filter(Boolean);
+      if (changedNames.includes(manifest) && !lockFiles(language).some((f) => changedNames.includes(f))) {
+        const showAt = async (ref: string) => {
+          const shown = await git(worktree, ["show", `${ref}:${manifest}`]);
+          return shown.code === 0 ? shown.out : null;
+        };
+        if (dependencySectionsChanged(language, await showAt(job.worktree.base_commit), await showAt("HEAD"))) {
+          const argv = frozenCheckArgv(language);
+          let result: { exit_status: number; output: string; timed_out: boolean };
+          try {
+            result = await (this.limits.installRunner ?? runInstall)(worktree, argv, this.limits.installTimeoutMs ?? INSTALL_TIMEOUT_MS);
+          } catch (error) {
+            result = { exit_status: 1, output: `The command could not run: ${error instanceof Error ? error.message : String(error)}`, timed_out: false };
+          }
+          job.checks.push({ at: now(), task: null, check: "lockfile_sync", command: argv.join(" "), exit_status: result.exit_status, output: result.output });
+          this.save(job);
+          if (result.exit_status !== 0 || result.timed_out) {
+            stuck(`The job's branch changed the package list (${manifest}) without its lockfile, and the frozen lockfile check failed.\n${argv.join(" ")}:\n${result.output}`);
+            return;
+          }
+        }
+      }
+    } catch (error) {
+      stuck(`Could not check the lockfile before sign-off: ${error instanceof Error ? error.message : String(error)}`);
+      return;
+    }
     try {
       job.sign_off = await captureSignOff(job.worktree);
     } catch (error) {
@@ -3903,7 +3935,7 @@ export class JobService {
         if (dependencySectionsChanged(language, headCopy.code === 0 ? headCopy.out : null, worktreeCopy)) {
           const failure = await this.syncLockfile(job, taskIndex, worktree, language);
           if (failure) {
-            job.events.push({ at: now(), kind: "check_failed", detail: `task ${taskIndex + 1}: ${failure.split("\n")[0]}` });
+            job.events.push({ at: now(), kind: "check_failed", detail: `task ${taskIndex + 1}: ${failure.split("\n")[0]} ${failure.split("\n")[1] ?? ""} ${(failure.split("\n").slice(2).find((l) => l.trim()) ?? "").trim().slice(0, 200)}`.trimEnd() });
             this.save(job);
             return { ok: false, output: failure };
           }
@@ -3942,7 +3974,7 @@ export class JobService {
       } catch (error) {
         result = { exit_status: 1, output: `The command could not run: ${error instanceof Error ? error.message : String(error)}`, timed_out: false };
       }
-      job.checks.push({ at: now(), task: taskIndex, check: "lockfile_sync" as CheckName, // jobStore.ts's JobCheck type does not list this name yet
+      job.checks.push({ at: now(), task: taskIndex, check: "lockfile_sync",
         command: argv.join(" "), exit_status: result.exit_status, output: result.output });
       this.save(job);
       return { ok: result.exit_status === 0 && !result.timed_out, output: result.output };

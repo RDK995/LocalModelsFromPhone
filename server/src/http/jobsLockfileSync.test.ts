@@ -235,6 +235,8 @@ describe("commit-time lockfile sync (FR176 (1), M63zzzf-AC2)", () => {
     const shown = workerRequests().map(lastUser).find((text) => text.includes("sync-broke"));
     expect(shown).toContain("The package list changed without its lockfile");
     expect(shown).toContain("bun install");
+    // the check_failed event carries the install output too
+    expect(failed.some((e: any) => e.detail.includes("sync-broke") && !e.detail.includes("\n"))).toBe(true);
   }, 240000);
 
   it("M63zzzf-AC2 (c) a scripts-only package.json change and an owner-allowed install run no lockfile command", async () => {
@@ -283,5 +285,52 @@ describe("commit-time lockfile sync (FR176 (1), M63zzzf-AC2)", () => {
     expect(JSON.stringify([job.state, job.events.slice(-3), job.checks.slice(-3)])).toContain("ready_for_sign_off");
     expect(lockfileCalls().map((i) => i.argv)).toEqual([["uv", "lock", "--check"], ["uv", "lock"], ["uv", "sync"]]);
     expect(taskCommitFiles(job.worktree.path)).toEqual(["pyproject.toml", "src/kit/greet.py", "uv.lock"]);
+  }, 240000);
+});
+
+describe("end-of-job lockfile backstop (FR176 (2), M63zzzf-AC3)", () => {
+  // The frozen check passes during the task (so package.json is committed without bun.lock), then the end-of-job run answers `atEnd`.
+  const staleBranch = async (atEnd: InstallResult) => {
+    installs.length = 0;
+    let wt = "";
+    let frozenCalls = 0;
+    onInstall = (_cwd, argv) => {
+      if (argv.join(" ") === FROZEN.join(" ")) return ++frozenCalls === 1 ? { exit_status: 0, output: "ok", timed_out: false } : atEnd;
+      return { exit_status: 0, output: "ok", timed_out: false };
+    };
+    const id = await approved("demo", shout, goodSteps, [tsPlan, fix, editWorktreeFile(() => wt, "package.json", addDependency), finish]);
+    wt = join(worktreesDir, id);
+    return endState(id);
+  };
+
+  it("M63zzzf-AC3 (1) a stale lockfile at the end makes the job stuck with the install output", async () => {
+    const job = await staleBranch({ exit_status: 1, output: "lockfile is frozen (end-broke)", timed_out: false });
+    expect(job.state).toBe("stuck");
+    expect(kinds(job)).not.toContain("ready_for_sign_off");
+    expect(JSON.stringify(job.events)).toContain("end-broke");
+    expect(JSON.stringify(job.events)).toContain("package.json");
+    const recorded = job.checks.filter((c: any) => c.check === "lockfile_sync");
+    expect(recorded.length).toBe(2);
+    expect(recorded[1].task).toBeNull();
+    expect(recorded[1].exit_status).toBe(1);
+    expect(recorded[1].output).toContain("end-broke");
+  }, 240000);
+
+  it("M63zzzf-AC3 (2) the end-of-job frozen check passing lets the job reach ready_for_sign_off", async () => {
+    const job = await staleBranch({ exit_status: 0, output: "ok", timed_out: false });
+    expect(job.state).toBe("ready_for_sign_off");
+    const recorded = job.checks.filter((c: any) => c.check === "lockfile_sync");
+    expect(recorded.map((c: any) => [c.task, c.exit_status])).toEqual([[0, 0], [null, 0]]);
+  }, 240000);
+
+  it("M63zzzf-AC3 (3) a scripts-only change runs no lockfile command at the end", async () => {
+    installs.length = 0;
+    let wt = "";
+    onInstall = () => ({ exit_status: 0, output: "ok", timed_out: false });
+    const id = await approved("demo", shout, goodSteps, [tsPlan, fix, editWorktreeFile(() => wt, "package.json", addScript), finish]);
+    wt = join(worktreesDir, id);
+    const job = await endState(id);
+    expect(job.state).toBe("ready_for_sign_off");
+    expect(lockfileCalls()).toEqual([]);
   }, 240000);
 });
