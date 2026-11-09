@@ -1647,6 +1647,12 @@ FR134–FR138.)
   overnight. The first driver gives 5 (rounds 1-5); if it ends on the round-limit stop, a watcher restarts the test
   server through the trial wrapper and the driver once more with the same arguments (`--round 1`), for 5 more. Any
   other stop is left as it is until the owner is back. FR150's code-first rule still applies to every fix.
+  Amended again 2026-11-09 (owner, after the round-limit stop at 10:50Z following Run 30 / Round 5, run
+  `2026-11-09T10-26-08-252Z-gyltly`, diagnosis in that folder (CSS import type declaration missing; split placed the
+  App.tsx scenario on the CSS-only sub-task), answered via question in chat: "5 more tries (Recommended)"): the driver is
+  restarted with `--round 0 --feature e2e-front-end-screen --test-server-cmd "bash
+  /Users/ryankenny/.phone-models-trial/test-server.sh"`, so it re-runs feature (a) on the M63zzzf code and may take up to
+  5 more fixes (round log labels restart at 1) before the round-limit stop. Trial model and FR150's code-first rule unchanged.
 - [FR138] **Test features and the end condition** (added 2026-11-06, owner chose "Two or three
   different features" and "Auto passes, then 1 phone run (Recommended)"). There are three test
   features, each with its language, fixed request and fixed answers written in one file the
