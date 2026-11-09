@@ -3320,7 +3320,7 @@ f752f37be92e1b0014a395dfc7188981e41c7ad8 on m63zzzj-plan-form-derive
 
 ## M63zzzk — A red-stage test that never uses the task's code or can never pass is turned down before it is locked, bun:test names imported from the wrong package are moved to the bun:test import, and a red test failing only on a broken bun:test name counts as a crash
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3334,12 +3334,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzk.md — RECORDED: 10/16 files attributed; C16, C9, C4 (context); 1 edge; 1 claim mismatch (uncommitted C9 test server/scripts/e2e-runner-package.test.ts, others' work)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzk-AC1**: Pure helpers: with task files [src/routes/+page.svelte], faso38's attempt-4 test (src/routes/+page.test.ts) is found not to use the task's code and to check only fixed values, a test importing ./+page.svelte (or ../src/greet.ts for src/greet.ts, with and without extension) uses it, a test whose only check is expect(1).toBe(2) or expect(false).toBe(true) is fixed-values-only and one with expect(greet("a")).toBe("A") is not; inputs are not mutated (AC180 (a), (b), FR181 (1), (2), (5)).
-- [ ] **M63zzzk-AC2**: addMissingBunTestImports moves expect from 'expect', and describe / it from 'vitest' and '@jest/globals', into the bun:test import (adding one when missing), reports them in added, keeps other names in the old import and removes an emptied one; today's cases give byte-for-byte the same result; bun output whose only failures are `TypeError: expect is not a function` is a broken-runner-name crash and `ReferenceError: shout is not defined` is not (AC180 (c), (d), FR181 (3), (4)).
-- [ ] **M63zzzk-AC3**: checkRedStage given taskFiles turns down the faso38-style test with the new reason and runs no unit command for it, turns down a broken-runner-name failure with crashReason, and accepts a real failing test of the task's code; without taskFiles it behaves as today. Through the job API, a red/green job whose worker writes the faso38-style placeholder records check_failed with the new reason and the test is not locked, and a wrong-package import is recorded by red_test_imports_added (AC180 (a), (e), FR181 (1)-(4)).
-- [ ] **M63zzzk-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, plan checks, the green stage and the loop guard unchanged; the plan replay keeps every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC180 (f), FR181 (6)).
+- [x] **M63zzzk-AC1**: Pure helpers: with task files [src/routes/+page.svelte], faso38's attempt-4 test (src/routes/+page.test.ts) is found not to use the task's code and to check only fixed values, a test importing ./+page.svelte (or ../src/greet.ts for src/greet.ts, with and without extension) uses it, a test whose only check is expect(1).toBe(2) or expect(false).toBe(true) is fixed-values-only and one with expect(greet("a")).toBe("A") is not; inputs are not mutated (AC180 (a), (b), FR181 (1), (2), (5)).
+- [x] **M63zzzk-AC2**: addMissingBunTestImports moves expect from 'expect', and describe / it from 'vitest' and '@jest/globals', into the bun:test import (adding one when missing), reports them in added, keeps other names in the old import and removes an emptied one; today's cases give byte-for-byte the same result; bun output whose only failures are `TypeError: expect is not a function` is a broken-runner-name crash and `ReferenceError: shout is not defined` is not (AC180 (c), (d), FR181 (3), (4)).
+- [x] **M63zzzk-AC3**: checkRedStage given taskFiles turns down the faso38-style test with the new reason and runs no unit command for it, turns down a broken-runner-name failure with crashReason, and accepts a real failing test of the task's code; without taskFiles it behaves as today. Through the job API, a red/green job whose worker writes the faso38-style placeholder records check_failed with the new reason and the test is not locked, and a wrong-package import is recorded by red_test_imports_added (AC180 (a), (e), FR181 (1)-(4)).
+- [x] **M63zzzk-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, plan checks, the green stage and the loop guard unchanged; the plan replay keeps every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC180 (f), FR181 (6)).
 
 ### Baseline
 
@@ -3358,6 +3360,8 @@ C16
 - `cd server && bun test src/jobs/redTestShape.test.ts src/jobs/redCrash.test.ts src/jobs/taskRedGreen.test.ts` 76/0; `bun test src/http/jobsRedTestShape.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedGreen.test.ts` 18/0; `bun test src/http/jobsRedGreenOldJob.test.ts src/http/jobsRedGate.test.ts` 26/0; `bun test src/http/jobsRedGateLabels.test.ts src/http/jobsRedGatePython.test.ts src/http/jobsPlanRedGreen.test.ts src/jobs/planReplay.test.ts` 36/0; `bun run typecheck` 0. Group 2 split in two to stay in the foreground. Artifact `.harness/evidence/M63zzzk-T2-verifier.log`. Reviewer reruns.
 
 ### Review
+
+- Cycle 1: PASS — reviewer tier Mid (sonnet), reason ORDINARY_IMPLEMENTATION, diff 7f662a46..b180b7e6, whole milestone. AC1-AC4 PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer reran groups 76/0, 18/0, 26/0, 36/0 and typecheck 0 (no review log saved).
 
 ### Review Cycles
 

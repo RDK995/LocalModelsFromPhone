@@ -57143,35 +57143,50 @@
         "FR181"
       ],
       "traces": "FR181, AC180, FR118, FR137, FR150, FR174, FR178, FR180",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "7f662a46028dcfd35cba7bd75c886fcc40f6442a on m63zzzk-red-test-shape",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M63zzzk.md",
+        "result": "RECORDED — 10/16 files attributed; components C16, C9, C4 (context); 1 edge; 1 claim mismatch: uncommitted C9 test server/scripts/e2e-runner-package.test.ts (others' uncommitted work, not this milestone's)"
+      },
       "criteria": [
         {
           "id": "M63zzzk-AC1",
           "text": "Pure helpers: with task files [src/routes/+page.svelte], faso38's attempt-4 test (src/routes/+page.test.ts) is found not to use the task's code and to check only fixed values, a test importing ./+page.svelte (or ../src/greet.ts for src/greet.ts, with and without extension) uses it, a test whose only check is expect(1).toBe(2) or expect(false).toBe(true) is fixed-values-only and one with expect(greet(\"a\")).toBe(\"A\") is not; inputs are not mutated (AC180 (a), (b), FR181 (1), (2), (5)).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "T1 redTestShape.ts + redTestShape.test.ts (b7450e05)",
+            "cycle-1 review PASS (sonnet), reviewer reran focused groups 76/0, 18/0, 26/0, 36/0 and typecheck 0"
+          ]
         },
         {
           "id": "M63zzzk-AC2",
           "text": "addMissingBunTestImports moves expect from 'expect', and describe / it from 'vitest' and '@jest/globals', into the bun:test import (adding one when missing), reports them in added, keeps other names in the old import and removes an emptied one; today's cases give byte-for-byte the same result; bun output whose only failures are `TypeError: expect is not a function` is a broken-runner-name crash and `ReferenceError: shout is not defined` is not (AC180 (c), (d), FR181 (3), (4)).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "T1 redCrash.ts moveWrongPackageBunNames + brokenRunnerNameOnly, redCrash.test.ts (b7450e05)",
+            "cycle-1 review PASS (sonnet), reviewer reran focused groups 76/0, 18/0, 26/0, 36/0 and typecheck 0"
+          ]
         },
         {
           "id": "M63zzzk-AC3",
           "text": "checkRedStage given taskFiles turns down the faso38-style test with the new reason and runs no unit command for it, turns down a broken-runner-name failure with crashReason, and accepts a real failing test of the task's code; without taskFiles it behaves as today. Through the job API, a red/green job whose worker writes the faso38-style placeholder records check_failed with the new reason and the test is not locked, and a wrong-package import is recorded by red_test_imports_added (AC180 (a), (e), FR181 (1)-(4)).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "T2 taskRedGreen.ts checkRedStage taskFiles, jobs.ts checkRed, taskRedGreen.test.ts + jobsRedTestShape.test.ts (edacca9c)",
+            "cycle-1 review PASS (sonnet), reviewer reran focused groups 76/0, 18/0, 26/0, 36/0 and typecheck 0"
+          ]
         },
         {
           "id": "M63zzzk-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, plan checks, the green stage and the loop guard unchanged; the plan replay keeps every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC180 (f), FR181 (6)).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "T2 verifier: no existing expect line changed; jobsRedGreen.test.ts:159 made-up answer edit listed; planReplay pass; typecheck 0 (edacca9c)",
+            "cycle-1 review PASS (sonnet), reviewer reran focused groups 76/0, 18/0, 26/0, 36/0 and typecheck 0"
+          ]
         }
       ],
       "tasks": [
@@ -57241,7 +57256,29 @@
           "packet": ".harness/tasks/M63zzzk-T2.md"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "diff_range": "7f662a46028dcfd35cba7bd75c886fcc40f6442a..b180b7e6",
+          "artifact": null,
+          "review_log": null,
+          "per_criterion": {
+            "M63zzzk-AC1": "PASS",
+            "M63zzzk-AC2": "PASS",
+            "M63zzzk-AC3": "PASS",
+            "M63zzzk-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          }
+        }
+      ],
       "findings": [],
       "validation": [
         {
