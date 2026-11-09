@@ -11,7 +11,7 @@ import type { AllowListLanguage } from "./allowList";
 import type { ProjectCommands } from "./projects";
 import { CHECK_TIMEOUT_MS, REFUSED_EXIT_STATUS, run, unitTestArgv, words } from "./taskChecks";
 import { addMissingBunTestImports, brokenRunnerNameOnly, crashBeforeTests, crashReason } from "./redCrash";
-import { fixedValuesReason, onlyFixedValueChecks, taskCodeFiles, testUsesTaskFiles, usesNoTaskFileReason } from "./redTestShape";
+import { fixedValuesReason, onlyFixedValueChecks, outOfTaskPaths, outOfTaskReason, taskCodeFiles, testUsesTaskFiles, usesNoTaskFileReason } from "./redTestShape";
 import { changedPaths } from "./taskGuards";
 import { isConfigOnlyTask, type PlannedTask } from "./taskPlan";
 import { failureOutputForModel } from "./trimOutput";
@@ -54,6 +54,11 @@ export async function checkRedStage(input: {
   timeoutMs?: number;
   /** The task's planned files. When given, a JS/TS red test that does not use them, or checks only fixed values, is turned down before lint and unit run (FR181 (1), (2)). */
   taskFiles?: readonly string[];
+  /**
+   * FR182 (2): path (without "./") -> 1-based number of the planned task that owns it. Used only to name the owning tasks in the
+   * reason when a red test reads files this task may not create.
+   */
+  fileOwners?: ReadonlyMap<string, number>;
 }): Promise<RedResult> {
   const { worktree, testFile } = input;
   const timeoutMs = input.timeoutMs ?? CHECK_TIMEOUT_MS;
@@ -85,6 +90,9 @@ export async function checkRedStage(input: {
       return { ok: false, runs, ...added, reason: usesNoTaskFileReason(testFile, taskCodeFiles(testFile, input.taskFiles)) };
     }
     if (onlyFixedValueChecks(source)) return { ok: false, runs, ...added, reason: fixedValuesReason(testFile) };
+    // FR182 (2): a test that reads project files this task may not create, and that do not exist, is turned down before lint and unit run.
+    const outside = outOfTaskPaths(testFile, source, input.taskFiles, (p) => existsSync(join(worktree, p)));
+    if (outside.length > 0) return { ok: false, runs, ...added, reason: outOfTaskReason(testFile, outside, input.taskFiles, input.fileOwners) };
   }
 
   const named = input.lintFile.includes("{file}");

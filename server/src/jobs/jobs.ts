@@ -3823,6 +3823,16 @@ export class JobService {
     const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : project ? TYPESCRIPT_COMMANDS : null);
     const language = project?.language === "python" ? "python" : "typescript";
     const defaults = language === "python" ? PYTHON_FILE_COMMANDS : TYPESCRIPT_FILE_COMMANDS;
+    // FR182 (2): which other planned task owns each file, so a turned-down red test can be told where the file belongs.
+    const own = new Set(task.files.map((f) => f.replace(/^(\.\/)+/, "")));
+    const fileOwners = new Map<string, number>();
+    job.plan!.tasks.forEach((other, j) => {
+      if (j === taskIndex) return;
+      for (const f of other.files) {
+        const path = f.replace(/^(\.\/)+/, "");
+        if (!own.has(path) && !fileOwners.has(path)) fileOwners.set(path, j + 1);
+      }
+    });
     const result: RedResult = !commands
       ? { ok: false, runs: [], reason: `Project "${job.project}" can no longer be found, so the red stage cannot be checked.` }
       : await checkRedStage({
@@ -3833,6 +3843,7 @@ export class JobService {
           language,
           lintFile: project?.commands?.lint_file ?? defaults.lint_file,
           taskFiles: task.files,
+          fileOwners,
         });
     for (const r of result.runs) job.checks.push({ at: now(), task: taskIndex, check: "red", ...r });
     if (result.importsAdded?.length) {

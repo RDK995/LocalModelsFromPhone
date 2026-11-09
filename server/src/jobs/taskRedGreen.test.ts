@@ -164,3 +164,125 @@ describe("checkRedStage test shape and broken runner name (FR181)", () => {
     expect(r.output).toBeTruthy();
   }, 60000);
 });
+
+// FR182 (2), (4), (5): a red test that reads project files its task may not create, and that do not exist, is turned down before lint and unit run.
+// Run 2026-11-09T18-33-53-308Z-tbjuyo's package.test.ts (job ab1b6ec1, task 1), copied verbatim.
+const TBJUYO_PACKAGE_TEST = String.raw`import { describe, it, expect } from "bun:test";
+import { readFileSync } from "fs";
+
+describe("React dependencies", () => {
+  it("should have react in devDependencies", () => {
+    const packageJson = JSON.parse(readFileSync("package.json", "utf-8"));
+    expect(packageJson.devDependencies).toHaveProperty("react");
+  });
+
+  it("should have @vitejs/plugin-react in devDependencies", () => {
+    const packageJson = JSON.parse(readFileSync("package.json", "utf-8"));
+    expect(packageJson.devDependencies).toHaveProperty("@vitejs/plugin-react");
+  });
+
+  it("should have react-dom in devDependencies", () => {
+    const packageJson = JSON.parse(readFileSync("package.json", "utf-8"));
+    expect(packageJson.devDependencies).toHaveProperty("react-dom");
+  });
+});
+
+describe("Entry point files", () => {
+  it("should have index.html", () => {
+    const html = readFileSync("index.html", "utf-8");
+    expect(html.length).toBeGreaterThan(0);
+    expect(html).toContain("<div id=\"root\"></div>");
+  });
+
+  it("should have vite.config.ts", () => {
+    const config = readFileSync("vite.config.ts", "utf-8");
+    expect(config.length).toBeGreaterThan(0);
+    expect(config).toContain("react()");
+  });
+
+  it("should have src/main.tsx", () => {
+    const main = readFileSync("src/main.tsx", "utf-8");
+    expect(main.length).toBeGreaterThan(0);
+    expect(main).toContain("ReactDOM.createRoot");
+  });
+});
+`;
+
+describe("checkRedStage reads of files the task may not create (FR182)", () => {
+  const dirs: string[] = [];
+  afterAll(() => {
+    for (const d of dirs) rmSync(d, { recursive: true, force: true });
+  });
+  const git = (cwd: string, ...args: string[]) => {
+    const r = Bun.spawnSync(["git", ...args], { cwd });
+    if (r.exitCode !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr.toString()}`);
+  };
+  /** A real git worktree with a baseline commit holding `baseline` files, then `file` written so it is the only changed path. */
+  function repoWith(file: string, source: string, baseline: Record<string, string> = {}): string {
+    const dir = mkdtempSync(join(tmpdir(), "red-outside-"));
+    dirs.push(dir);
+    git(dir, "init", "-q");
+    git(dir, "config", "user.name", "t");
+    git(dir, "config", "user.email", "t@example.com");
+    writeFileSync(join(dir, "README.md"), "base\n");
+    for (const [path, text] of Object.entries(baseline)) {
+      mkdirSync(dirname(join(dir, path)), { recursive: true });
+      writeFileSync(join(dir, path), text);
+    }
+    git(dir, "add", "-A");
+    git(dir, "commit", "-q", "-m", "base");
+    mkdirSync(dirname(join(dir, file)), { recursive: true });
+    writeFileSync(join(dir, file), source);
+    return dir;
+  }
+  const TEST = "package.test.ts";
+  const FILES = ["package.json", "index.html"];
+  // runs is empty exactly when no lint or unit command ran.
+  const stage = (worktree: string, taskFiles?: string[], fileOwners?: Map<string, number>) =>
+    checkRedStage({
+      worktree,
+      testFile: TEST,
+      unitTestCommand: `bun test ${TEST}`,
+      commands: TYPESCRIPT_COMMANDS,
+      language: "typescript",
+      lintFile: "",
+      ...(taskFiles ? { taskFiles } : {}),
+      ...(fileOwners ? { fileOwners } : {}),
+    });
+  const WITHOUT_OUTSIDE = TBJUYO_PACKAGE_TEST.replace(/  it\("should have vite\.config\.ts"[\s\S]*?\n  \}\);\n/, "").replace(/  it\("should have src\/main\.tsx"[\s\S]*?\n  \}\);\n/, "");
+  const BASE = { "package.json": '{"devDependencies":{}}\n', "index.html": "<html></html>\n" };
+
+  it("turns down the tbjuyo test, naming the two files and this task's files, without running anything", async () => {
+    const r = await stage(repoWith(TEST, TBJUYO_PACKAGE_TEST, BASE), FILES);
+    expect(r.ok).toBe(false);
+    expect(r.reason).toBe("Red stage: package.test.ts reads vite.config.ts, src/main.tsx, which this task may not create. Test only this task's files: package.json, index.html.");
+    expect(r.runs).toEqual([]);
+  }, 60000);
+
+  it("names the owning tasks when fileOwners is given", async () => {
+    const owners = new Map([["vite.config.ts", 2], ["src/main.tsx", 3]]);
+    const r = await stage(repoWith(TEST, TBJUYO_PACKAGE_TEST, BASE), FILES, owners);
+    expect(r.ok).toBe(false);
+    expect(r.reason).toContain(" (they belong to task 2, task 3)");
+    expect(r.runs).toEqual([]);
+  }, 60000);
+
+  it("accepts the tbjuyo test once the two out-of-task checks are removed, as a valid red", async () => {
+    const r = await stage(repoWith(TEST, WITHOUT_OUTSIDE, BASE), FILES);
+    expect(r.ok).toBe(true);
+    expect(r.runs.length).toBe(1);
+    expect(r.runs[0].exit_status).not.toBe(0);
+  }, 60000);
+
+  it("does not turn the tbjuyo test down for this reason when the two files exist in the worktree", async () => {
+    const r = await stage(repoWith(TEST, TBJUYO_PACKAGE_TEST, { ...BASE, "vite.config.ts": "export default {};\n", "src/main.tsx": "export {};\n" }), FILES);
+    expect(r.reason).not.toContain("which this task may not create");
+    expect(r.runs.length).toBe(1);
+  }, 60000);
+
+  it("without taskFiles behaves as today: the unit command runs", async () => {
+    const r = await stage(repoWith(TEST, TBJUYO_PACKAGE_TEST, BASE));
+    expect(r.reason).not.toContain("which this task may not create");
+    expect(r.runs.length).toBe(1);
+  }, 60000);
+});

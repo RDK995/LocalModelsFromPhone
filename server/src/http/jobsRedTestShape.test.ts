@@ -202,3 +202,64 @@ describe("red stage test shape (FR181)", () => {
     expect(worktreeFile(job, LOUD)).not.toContain('from "expect"');
   }, 240000);
 });
+
+// FR182 (5), AC181 (c): run tbjuyo's package.test.ts (task 1 of a three-task plan) reads files that tasks 2 and 3 own.
+const TBJUYO_PACKAGE_TEST = String.raw`import { describe, it, expect } from "bun:test";
+import { readFileSync } from "fs";
+
+describe("React dependencies", () => {
+  it("should have react in devDependencies", () => {
+    const packageJson = JSON.parse(readFileSync("package.json", "utf-8"));
+    expect(packageJson.devDependencies).toHaveProperty("react");
+  });
+
+  it("should have @vitejs/plugin-react in devDependencies", () => {
+    const packageJson = JSON.parse(readFileSync("package.json", "utf-8"));
+    expect(packageJson.devDependencies).toHaveProperty("@vitejs/plugin-react");
+  });
+
+  it("should have react-dom in devDependencies", () => {
+    const packageJson = JSON.parse(readFileSync("package.json", "utf-8"));
+    expect(packageJson.devDependencies).toHaveProperty("react-dom");
+  });
+});
+
+describe("Entry point files", () => {
+  it("should have index.html", () => {
+    const html = readFileSync("index.html", "utf-8");
+    expect(html.length).toBeGreaterThan(0);
+    expect(html).toContain("<div id=\"root\"></div>");
+  });
+
+  it("should have vite.config.ts", () => {
+    const config = readFileSync("vite.config.ts", "utf-8");
+    expect(config.length).toBeGreaterThan(0);
+    expect(config).toContain("react()");
+  });
+
+  it("should have src/main.tsx", () => {
+    const main = readFileSync("src/main.tsx", "utf-8");
+    expect(main.length).toBeGreaterThan(0);
+    expect(main).toContain("ReactDOM.createRoot");
+  });
+});
+`;
+
+describe("red stage reads of files the task may not create (FR182)", () => {
+  it("a red test reading another task's files is sent back naming the owning tasks and is never protected", async () => {
+    const plan = planOf(
+      { goal: "add the React dependencies and the entry page", files: ["package.json", "index.html"], test_file: "package.test.ts", unit_test_command: "bun test package.test.ts", scenarios: ["Shout at Ann"] },
+      { goal: "configure vite", files: ["vite.config.ts"], test_file: "", unit_test_command: "bun test", scenarios: [] },
+      { goal: "mount the app", files: ["src/main.tsx"], test_file: "src/main.test.tsx", unit_test_command: "bun test src/main.test.tsx", scenarios: [] },
+    );
+    const write = edit("package.test.ts", "", TBJUYO_PACKAGE_TEST);
+    const id = await approved([plan, write, finish, write, finish, write, finish]);
+    const job = await waitUntil(id, (j) => checkFailedEvents(j).some((d) => d.includes("which this task may not create")), "a check_failed event for the out-of-task reads");
+    const detail = checkFailedEvents(job).find((d) => d.includes("which this task may not create")) as string;
+    expect(detail).toContain("reads vite.config.ts, src/main.tsx, which this task may not create (they belong to task 2, task 3)");
+    // the rejected stage ran no lint or unit command, and the test was not locked
+    expect(reds(job)).toEqual([]);
+    expect(job.protected_tests.some((p: any) => p.sha256 === sha(TBJUYO_PACKAGE_TEST))).toBe(false);
+    expect(kinds(job)).not.toContain("red_passed");
+  }, 240000);
+});
