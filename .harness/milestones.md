@@ -3375,7 +3375,7 @@ Cycle 1: PASS (tier Mid, reviewer sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 2
 
 ## M63zzzo — The red stage's checks no longer turn down a good test because of the server's own package install or a test's title
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3402,7 +3402,17 @@ edd161dba1ae45ffb11de6fc4eeb7bd462fc470e on m63zzzo-red-check-server-install-tit
 
 ### Evidence
 
+- T0 — archive M63zzzm detail (milestones.md 3884 -> 3837; archive 59 lines): Cheap attempt 1, PASS — orchestrator cmp IDENTICAL (.harness/evidence/M63zzzo-T0-worker.log); commit 458b0e29
+- T1 — titles and bare names next to the test are not out-of-task paths (FR185 (2)): Cheap attempt 1, PASS — 114/0, planReplay 5/0, typecheck 0 (.harness/evidence/M63zzzo-T1-verifier.log); commit 85abdc63
+- T2 — red check gets the whole manifestFiles list; task files dropped before the out-of-task reason; checker fault event; jobsRedInstall.test.ts (FR185 (1), (3), (4)): Mid attempt 3 FAIL (no test of the all-task fault branch) -> Top attempt 4 PASS — 131/0, 22/0, 43/0, 17/0, typecheck 0; accepted over a strict verifier FAIL limited to two unreachable wiring lines (see Follow-ups) (.harness/evidence/M63zzzo-T2-verifier-a4.log); commit 1e7c152a
+- M63zzzo-AC1: server/src/jobs/redTestShape.test.ts describe 'outOfTaskPaths (FR185 (2), AC184(a))' (9 tests: titles incl. .only/.skip/.todo/.each, base-name rule, existing-file-next-to-test rule, c0sinu shape -> [], src/lib/other.ts and root vite.config.ts still flagged, frozen taskFiles, slash literal with task base name still flagged); T1 verifier 114/0 (.harness/evidence/M63zzzo-T1-verifier.log); group 1 131/0 (.harness/evidence/M63zzzo-T2-verifier-a4.log)
+- M63zzzo-AC2: server/src/jobs/redTestShape.ts outOfTaskDecision + splitOutOfTaskPaths used by checkRedStage (taskRedGreen.ts:103-106); redTestShape.test.ts 'outOfTaskDecision' (mixed list names only the non-task path, with/without './'; all-task -> reason null + dropped; empty; no mutation) and 'splitOutOfTaskPaths' tests; jobs.ts:3932-3934 pushes out_of_task_checker_fault (job.events only, not worker feedback; code read by verifier); branch unreachable from real inputs (verifier-confirmed) (.harness/evidence/M63zzzo-T2-verifier-a4.log)
+- M63zzzo-AC3: server/src/http/jobsRedInstall.test.ts: allowed npm install via fake installRunner then red finish with only the test file -> red passes, package.json/bun.lock still changed; after the install another changed non-server file src/side.ts -> 'only the test file' rejection and file reset; jobs.ts:3505 passes [...new Set(manifestFiles)]; taskRedGreen.test.ts FR185 (1); group 2 22/0 (.harness/evidence/M63zzzo-T2-verifier-a4.log)
+- M63zzzo-AC4: git diff edd161db 1e7c152a -U0 -- '*.test.ts' '*.test.tsx': the only removed line is the redTestShape.test.ts import line widened to add names; no expect line changed or removed; no made-up model answer edits; no hunk in prompts, FR181/FR183 checks, FR182 specifier/slash-literal rules, FR184 set-up (domTestPreload*), green checks; planReplay in group 4 17/0; typecheck 0 (.harness/evidence/M63zzzo-T2-verifier-a4.log)
+
 ### Validation
+
+- `cd server && bun test src/jobs/redTestShape.test.ts src/jobs/taskRedGreen.test.ts src/jobs/packageInstall.test.ts && bun test src/http/jobsRedInstall.test.ts src/http/jobsDomTestPreload.test.ts src/http/jobsPackages.test.ts src/http/jobsReactTsconfig.test.ts && bun test src/http/jobsRedTestShape.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedGate.test.ts src/http/jobsPlanRedGreen.test.ts && bun test src/http/jobsLockfileSync.test.ts src/http/jobsInteractionDeps.test.ts src/jobs/planReplay.test.ts && bun run typecheck` — PASS: 131/0; 22/0; 43/0; 17/0; typecheck 0 (verifier run on T2 attempt 4 tree, committed as 1e7c152a) (.harness/evidence/M63zzzo-T2-verifier-a4.log)
 
 ### Review
 
@@ -3418,6 +3428,9 @@ edd161dba1ae45ffb11de6fc4eeb7bd462fc470e on m63zzzo-red-check-server-install-tit
 - Not taken: the diagnosis's later note - bun test cannot import a .svelte file without a Svelte compile plugin in the preload; FR184's set-up could add a Svelte loader when the test imports @testing-library/svelte or a .svelte file; its own plan. The same e2e test may stop on that once this lands.
 - Seen in the run, not the cause: after the wrong rejections the task-split replies were invalid and the job asked a task_question; left for its own plan.
 - Still open from M63zzzk: sending a task back to red when the green loop guard fires on an error inside the locked test (its own plan).
+- T2 accepted over a strict verifier FAIL: taskRedGreen.ts:105 (setting outOfTaskCheckerFault) and jobs.ts:3932-3934 (the out_of_task_checker_fault event push) have no test, because outOfTaskPaths can never return a task file (verifier-confirmed) and a test-only hook was not wanted; the decision itself is the tested pure outOfTaskDecision.
+- outOfTaskDecision also reports dropped task-file paths when the list is mixed and red is turned down, so the out_of_task_checker_fault event is recorded in that case too (beyond AC2's all-task case); the worker is still not told.
+- jobsRedInstall.test.ts's 'other non-server file' case has the fake install runner write src/side.ts (the red worker cannot edit non-test files); the worktree diff the red check reads is the same.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
