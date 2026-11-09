@@ -2742,6 +2742,42 @@ FR134–FR138.)
   `jobsSplitReset.test.ts`, `jobsRedGreenOldJob.test.ts` imports every bun:test name it uses and fails on an assertion or on a
   missing module (`MISSING_IMPORT_TEST`, `./shout.ts`), which stays a valid red); any existing expect line changing is a stop
   for the owner.
+- [FR175] **A worker read that leaves out its line numbers reads the file from line 1 (still capped at 400 lines), and only the first sub-task of a split carries on the parent task's used-up retries, so every later sub-task starts with its own retries and no stale failure note** (added
+  2026-11-09, fix loop round 3 (FR137 step 4) during the job-model trial: run 2026-11-09T03-04-11-833Z-6elirq, diagnosis
+  `.harness/evidence/e2e/2026-11-09T03-04-11-833Z-6elirq/diagnosis.md`, its proposed fix parts 1 and 2 (fix_kind "code"; no
+  prompt change). The loop's plan-fix step stopped because part 1 changes an existing test assertion. Owner's OK 2026-11-09, via the fix loop's question (Run 28): "Given that the 400-line cap stays exactly as it is, so the model can't get more text than it already can, should the loop rewrite that one check and build both parts of the fix?" Owner's answer, word for word: "Yes, both parts (Recommended)".
+  Agreement: that OK plus FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: job ca89142f of e2e-front-end-screen ("add a plain CSS file and style the screen") stopped on a task question
+  the runner does not answer. Its only task failed three red attempts and was split into three sub-tasks. Sub-task 1 passed and
+  was committed. Sub-task 2 (no test file, single flow) opened with the parent's stale red-stage failure in its prompt, and the
+  model answered three times `{"action":"read","path":"src/App.test.tsx"}` with no line numbers; `parseWorkerAction` rejected
+  each as "missing a field", the `no_action` loop guard (`LOOP_NO_ACTION = 3`, `server/src/jobs/loopGuards.ts`) ended the
+  attempt, and because sub-task 2 had inherited the parent's ladder (`attempts: 3`, `split: true`) its first failure counted as
+  attempt 4 and went straight to the owner question.
+  (1) **A read with missing line numbers is accepted.** In `parseWorkerAction` (`server/src/jobs/workerTurn.ts`, case `"read"`),
+  a read with a string `path` and `start_line` and/or `end_line` absent (`undefined`) is accepted: a missing `start_line` is 1;
+  a missing `end_line` is `start_line + MAX_READ_LINES - 1` (`MAX_READ_LINES = 400`, `server/src/jobs/workerActions.ts`). A
+  field that is present but not an integer (e.g. `"start_line":"1"`, `null`) is still rejected as before. `readRange` is
+  unchanged: it already clamps the range to the file and to `MAX_READ_LINES` and adds the "Stopped at 400 lines" note. The
+  400-line cap does not change, so the model cannot get more text in one read than it already can. The usage text (`USAGE`) and
+  the action schema are unchanged.
+  (2) **Only the first sub-task inherits the ladder.** In the split branch of `climbLadder` (`server/src/jobs/jobs.ts`,
+  `for (const sub of into) ctx.ladders.set(sub, { ...ladder })`), `into[0]` gets the copy `{ ...ladder }` as now (its first run
+  is the parent's next attempt), and every later sub-task gets a fresh ladder `{ attempts: 0, split: true, asked: false,
+  failure: null, checked: null, checkedAttempt: null, chosen: null }` (`split: true` so a sub-task is never split again). A
+  later sub-task therefore starts with no "The previous attempt failed" note and climbs its own retry, fresh-retry and question
+  rungs, under the same per-task attempt cap (`MAX_TASK_ATTEMPTS`), job time budget and same-scenario rule as any task.
+  (3) Unchanged: every prompt, the 400-line cap, `readRange`, the loop guards, the ladder's rungs and cap, the split itself, the
+  first sub-task's inherited ladder, the FR162 reset and protected-test filter after a split. Existing tests' assertions are
+  unchanged except: (a) the owner-approved one: the `rejected` table entry "a read without line numbers" in
+  `server/src/http/jobsWorkerActions.test.ts` (~line 168, expecting "missing a field") is removed and replaced by a test that a
+  read with only `path` succeeds and returns the file's lines starting at line 1; (b) under the 2026-11-08 standing rule (a test
+  that checks exactly the old behaviour being replaced may be updated, recorded in follow_ups): the entry
+  `'{"action":"read","path":"a"}'` in the `bad` list of `server/src/jobs/workerActions.test.ts` (~line 30, "parseWorkerAction"
+  rejects) checks the same old behaviour and is moved out of that list (the wrong-type read
+  `'{"action":"read","path":"a","start_line":"1","end_line":2}'` stays in it). Tests may also change only their made-up model
+  answers with assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect
+  line changing is a stop for the owner.
 
 ## Acceptance Criteria
 
@@ -4135,6 +4171,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
     `check_failed` and no `protected_tests` entry, and a red attempt missing only the `describe` import gets one
     `red_test_imports_added` event and is accepted; (e) existing tests' assertions are unchanged; server typecheck and the focused
     tests pass with counts recorded.
+174. **AC174** - A read without line numbers reads from line 1, and only the first sub-task of a split inherits the ladder (FR175):
+    tests show (a) `parseWorkerAction` turns `{"action":"read","path":"a"}` into a read of lines 1-400, `{"action":"read","path":"a","start_line":5}`
+    into lines 5-404, and `{"action":"read","path":"a","end_line":7}` into lines 1-7, and still rejects a read whose `start_line`
+    or `end_line` is present but not an integer; `readRange` with the defaulted range returns a short file whole from `1: ` and a
+    file longer than 400 lines stopped at 400 with the note; (b) through the job API a worker read with only `path` is not
+    `invalid` and the next request carries the file's lines starting at line 1; (c) through the job API, after a task is split
+    into three, sub-task 1's first request still carries the parent's last failure, sub-task 2's first request carries no
+    "The previous attempt failed" note, and one failure of sub-task 2 is followed by a `task_retry` event for it, not a
+    `task_question`; (d) existing tests' assertions are unchanged apart from the two named in FR175 (3); server typecheck and the
+    focused tests pass with counts recorded.
 
 ## Constraints
 
@@ -5778,6 +5824,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
   SyntaxError other than export-not-found) and keeps those two as a valid red; a TypeError inside a test prints a `(fail)` line,
   not the between-tests block. The import fix runs inside `checkRedStage` before the lint so the lint and unit run see the fixed
   file. Planned as M63zzzd, before M64.
+- **2026-11-09 - A worker read without line numbers reads from line 1, and only the first sub-task of a split inherits the parent's ladder (FR175, AC174).** Fix loop
+  round 3 (FR137 step 4), during the job-model trial: run 2026-11-09T03-04-11-833Z-6elirq, diagnosis
+  `.harness/evidence/e2e/2026-11-09T03-04-11-833Z-6elirq/diagnosis.md`, its proposed fix parts 1 and 2 (fix_kind "code"; no
+  prompt change). The loop's plan-fix step stopped because part 1 changes the assertion of
+  `server/src/http/jobsWorkerActions.test.ts` ~line 168 ("a read without line numbers" rejected with "missing a field").
+  Owner's OK 2026-11-09, via the fix loop's question (Run 28): "Given that the 400-line cap stays exactly as it is, so the model can't get more text than it already can, should the loop rewrite that one check and build both parts of the fix?" Owner's answer, word for word: "Yes, both parts (Recommended)".
+  Made by Claude while writing (not shown to the owner): a field present with the wrong type is still rejected; when only
+  `end_line` is given, `start_line` is 1; the `bad`-list entry `'{"action":"read","path":"a"}'` in
+  `server/src/jobs/workerActions.test.ts` ~line 30 checks the same old behaviour and is moved under the 2026-11-08 standing rule
+  (recorded in follow_ups), since the owner's question named only the job-API check. Planned as M63zzze, before M64.
 
 ## Open Questions
 

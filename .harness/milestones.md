@@ -3263,6 +3263,47 @@ d59c69cd764758479d6ddc30c92b32612127926e on m63zzzd-red-crash-sent-back
 - addMissingBunTestImports counts bun:test names called inside comments or strings as calls (spec regex has no comment/string exclusion); harmless extra import at worst.
 - Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.
 
+## M63zzze — A worker read without line numbers reads the file from line 1 under the same 400-line cap, and only the first sub-task of a split inherits the parent's used-up retries, so a later sub-task's slip does not go straight to the owner
+
+Status: TODO
+
+### Outcome
+
+FR175 (AC174). Fix loop round 3's fix (FR137 step 4), during the job-model trial. Run 2026-11-09T03-04-11-833Z-6elirq, diagnosis `.harness/evidence/e2e/2026-11-09T03-04-11-833Z-6elirq/diagnosis.md`, its proposed fix parts 1 and 2 (fix_kind "code"; no prompt change). The loop's plan-fix step stopped because part 1 changes an existing test assertion. Owner's OK 2026-11-09, via the fix loop's question (Run 28): "Given that the 400-line cap stays exactly as it is, so the model can't get more text than it already can, should the loop rewrite that one check and build both parts of the fix?" Owner's answer, word for word: "Yes, both parts (Recommended)". Agreement: that OK plus FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Cause: job ca89142f of e2e-front-end-screen: the only task failed three red attempts and was split into three; sub-task 1 was committed (02d9211); sub-task 2 (test_file "", single flow) inherited the parent's ladder via `for (const sub of into) ctx.ladders.set(sub, { ...ladder })` in climbLadder's split branch (server/src/jobs/jobs.ts ~line 2900), so its first prompt carried the parent's stale red-stage failure (workTask's ladderNotes, ~line 3254) and its first failure counted as attempt 4; the model sent `{"action":"read","path":"src/App.test.tsx"}` three times, parseWorkerAction (server/src/jobs/workerTurn.ts case "read", ~line 73) rejected each as missing a field, the no_action loop guard (LOOP_NO_ACTION = 3) ended the attempt, and with split true and asked false the ladder went straight to a task_question the runner does not answer. Fix (FR175 (1)-(3)): (1) case "read" accepts a string path with start_line and/or end_line undefined: start_line defaults to 1, end_line to start_line + MAX_READ_LINES - 1 (MAX_READ_LINES = 400, imported from ./workerActions, which workerTurn.ts already imports from); a present non-integer field is still rejected; readRange, the 400-line cap, USAGE and WORKER_ACTION_SCHEMA unchanged. (2) in the split branch only into[0] gets `{ ...ladder }`; into[1..] get `{ attempts: 0, split: true, asked: false, failure: null, checked: null, checkedAttempt: null, chosen: null }`; the Ladder interface comment is updated to match; the cap (MAX_TASK_ATTEMPTS = 5), budget, same-scenario rule, FR162 reset and protected-test filter unchanged. (3) prompts unchanged. Test changes allowed: (a) owner-approved: remove the `rejected` entry "a read without line numbers" (server/src/http/jobsWorkerActions.test.ts ~line 168, "missing a field") and add a test that a read with only path is not invalid and the next request carries the file's lines from `1: `; (b) 2026-11-08 standing rule (checks exactly the replaced behaviour): move `'{"action":"read","path":"a"}'` out of the `bad` list in server/src/jobs/workerActions.test.ts ~line 30 (the wrong-type read entry stays), recorded in follow_ups; (c) owner's standing class-level OK: made-up model answers only, assertions unchanged, each listed in Evidence. Any other existing expect line changing is a FR137 stop. Signals: none (2 production files: server/src/jobs/workerTurn.ts, server/src/jobs/jobs.ts; about 2 worker tasks (read defaults with parse/readRange unit tests and the job-API read test; split fresh ladder with a job-API test); one outcome: a later sub-task's harmless slip is retried, not escalated). New tests beside the existing ones (new cases in server/src/jobs/workerActions.test.ts; the replacement in server/src/http/jobsWorkerActions.test.ts; e.g. server/src/http/jobsSplitFreshLadder.test.ts following jobsLadder.test.ts's fake-model pattern). Built red, green, refactor. Focused tests only (owner 2026-10-18), each group run in the foreground, never backgrounded: group 1 `bun test src/jobs/workerActions.test.ts src/http/jobsWorkerActions.test.ts`; group 2 `bun test src/http/jobsSplitFreshLadder.test.ts src/http/jobsLadder.test.ts src/http/jobsSplitReset.test.ts src/http/jobsSplitNewTest.test.ts`; group 3 `bun test src/http/jobsLockedCheckSendBack.test.ts src/http/jobsSplitReplay04.test.ts src/http/jobsLockedCheckReplay02.test.ts src/http/jobsLockedCheckReplay05.test.ts`; group 4 `bun test src/http/jobsChangedFiles.test.ts src/http/jobsChangedFilesApproved.test.ts src/http/jobsCheckMenuGate.test.ts src/http/jobsPlanPlaceholderTsconfig.test.ts src/http/jobsProgressFields.test.ts`; then `bun run typecheck`; no full suite. The owner's real server (127.0.0.1:7789) is not touched, and the fix-loop driver is not started. No live run in this milestone: the loop's next run of e2e-front-end-screen is the proof.
+
+Owns: FR175. Traces to: FR175, AC174, FR68, FR71, FR137, FR141, FR150, FR162.
+
+### Architecture
+
+C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzze-AC1**: parseWorkerAction turns {"action":"read","path":"a"} into a read of lines 1-400, one with only start_line 5 into lines 5-404, and one with only end_line 7 into lines 1-7, and still rejects a read whose start_line or end_line is present but not an integer; readRange with the defaulted range returns a short file whole from `1: ` and a file longer than 400 lines stopped at 400 lines with the Stopped at 400 lines note (AC174 (a), FR175 (1)).
+- [ ] **M63zzze-AC2**: Through the job API, a worker reply {"action":"read","path":"src/greet.ts"} is recorded with a non-invalid outcome and the next worker request carries the file's lines starting at `1: `; the old rejected-table entry "a read without line numbers" is gone from server/src/http/jobsWorkerActions.test.ts (the owner-approved change, 2026-11-09: "Yes, both parts (Recommended)") (AC174 (b), FR175 (1), (3)(a)).
+- [ ] **M63zzze-AC3**: Through the job API, after a task is split into three, sub-task 1's first worker request still carries the parent's last failure, sub-task 2's first worker request carries no "The previous attempt failed" note, and one failed attempt of sub-task 2 is followed by a task_retry event for it, not a task_question (AC174 (c), FR175 (2)).
+- [ ] **M63zzze-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line other than the two named in FR175 (3) (the jobsWorkerActions.test.ts rejected entry, owner-approved; the workerActions.test.ts bad-list read entry, 2026-11-08 standing rule, recorded in Follow-ups), with any made-up model answer edits listed in Evidence; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC174 (d), FR175).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-09 from fix loop round 3 (FR137 step 4, job-model trial), run 2026-11-09T03-04-11-833Z-6elirq, diagnosis fix_kind "code"; agreement: Owner's OK 2026-11-09, via the fix loop's question (Run 28): "Given that the 400-line cap stays exactly as it is, so the model can't get more text than it already can, should the loop rewrite that one check and build both parts of the fix?" Owner's answer, word for word: "Yes, both parts (Recommended)". plus FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
+- 2026-11-08 standing rule applied at planning: server/src/jobs/workerActions.test.ts ~line 30, `bad` list entry '{"action":"read","path":"a"}' (old: parseWorkerAction returns an error; new: it returns a read of lines 1-400) checks exactly the behaviour FR175 (1) replaces; the owner's question named only the job-API check, so the owner is told here.
+- Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED
