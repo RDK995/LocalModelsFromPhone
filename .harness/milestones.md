@@ -3528,6 +3528,47 @@ At 6aecaff4 (.harness/evidence/M63zzzb-AC4-validation.log):
 - .harness/milestones.md is ~3930 lines, past the ~400-line archiving threshold; archiving not done in this phase and remains due.
 
 
+## M63zzzc — A task is never told to put its test in the starter kit's placeholder file, and a task that adds a .tsx file may change the TypeScript settings, so a React entry point can be built and tested
+
+Status: TODO
+
+### Outcome
+
+FR173 (AC172). Fix loop round 2's fix (FR137 step 4), during the job-model trial. Run 2026-11-09T01-27-32-233Z-1oypql, diagnosis `.harness/evidence/e2e/2026-11-09T01-27-32-233Z-1oypql/diagnosis.md`, its proposed fixes 1 and 2 (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Cause: job 80e9e0f0 ("Add Vite entry point") of e2e-front-end-screen planned one task (index.html, src/main.tsx) with test_file kit-placeholder.test.ts; the green stage failed the typecheck with TS17004 (no --jsx) and TS2584 (no dom lib) because the kit tsconfig.json (kits/typescript/tsconfig.json: lib ["ES2022"], no jsx) was not one of the task's files, so package installs could not help and attempt 3 ran out of turns; the split kept test_file kit-placeholder.test.ts on both halves, resetJobWorktree emptied it, and the first sub-task's red stage wrote no test (it followed the placeholder's "not a test ... holds no tests" comment), so checkRedStage (server/src/jobs/taskRedGreen.ts:58-59) failed it and climbLadder (inherited attempts, split: true) asked a task question, which the runner does not answer. Fix (FR173 (1)-(3)), after acceptance beside gateSharedScenariosLate (server/src/jobs/jobs.ts ~line 2793 for the plan, ~line 3134 for the split), as pure helpers in server/src/jobs/taskPlan.ts (or a small file beside it): (1) a source task (not isConfigOnlyTask) whose test_file is kit-placeholder.test.ts (after stripping "./") gets a test file beside its first non-test file (.ts/.tsx/.js/.jsx/.mjs/.cjs: name.test.<ext>, e.g. src/main.tsx -> src/main.test.tsx; any other: name without extension + .test.ts, e.g. index.html -> index.test.ts) and unit_test_command "bun test <new file>"; one plan_test_file_set event names each changed task, old and new file. (2) when the worktree root tsconfig.json exists, parses as plain JSON and has no compilerOptions.jsx or has a compilerOptions.lib list without dom (any case), every accepted task with a .tsx file not already listing tsconfig.json gets tsconfig.json added to its files (config file, after the file limit was checked); one plan_tsconfig_added event; missing/unparsable/already-set adds nothing. (3) own event kinds, not plan_normalised; validatePlan, prompts, the file limit, kit files and the ladder unchanged (diagnosis fix 3, optional, not taken). Recon (planning): no existing test names kit-placeholder.test.ts as a test file (only src/http/projectsCreateEmpty.test.ts:62 lists it as a kit file); src/http/jobsPlanSharedScenario.test.ts:128,140,151 count plan_normalised events on a kit project with a src/main.tsx task and check only scenarios, so new event kinds keep them true; src/http/jobsPlanRedGreen.test.ts:110 is a Python plan. No existing expect line may change; if building finds one, that is a FR137 stop. Signals: none (1-2 production files, server/src/jobs/taskPlan.ts (or a helper beside it) and server/src/jobs/jobs.ts; about 2 worker tasks (pure helpers with unit tests; wiring in the plan and split paths with job API tests); one outcome: the React entry point job gets past its first task). New tests beside the existing ones (e.g. server/src/jobs/taskPlanPlaceholder.test.ts, server/src/http/jobsPlanPlaceholderTsconfig.test.ts). Built red, green, refactor. Focused tests (the new tests plus src/jobs/taskPlan.test.ts, src/jobs/taskPlanSharedScenario.test.ts, src/http/jobsPlanSharedScenario.test.ts, src/http/jobsPlanRedGreen.test.ts, src/http/jobsSplitNewTest.test.ts, src/http/jobsReactTsconfig.test.ts, in foreground groups of about 8 files) and server typecheck only (owner 2026-10-18); no full suite. The owner's real server (127.0.0.1:7789) is not touched, and the fix-loop driver is not started. No live run in this milestone: the loop's next run of e2e-front-end-screen is the proof.
+
+Owns: FR173. Traces to: FR173, AC172, FR137, FR141, FR150, FR162, FR170.
+
+### Architecture
+
+C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzc-AC1**: A pure helper turns a source task with test_file kit-placeholder.test.ts and files ["index.html"] into test_file index.test.ts with unit_test_command "bun test index.test.ts", and files ["src/main.tsx"] into src/main.test.tsx with "bun test src/main.test.tsx"; "./kit-placeholder.test.ts" is treated the same; a config-only task and a task with another test file are unchanged (AC172 (a), FR173 (1)).
+- [ ] **M63zzzc-AC2**: With a worktree tsconfig.json without jsx, or with lib ["ES2022"], a task with src/main.tsx gets tsconfig.json added to its files once; a task without a .tsx file, a missing or unparsable tsconfig.json, and one with jsx set and dom in lib add nothing (AC172 (b), FR173 (2)).
+- [ ] **M63zzzc-AC3**: Through the job API on a TypeScript kit project, an accepted job plan and an accepted split whose task names kit-placeholder.test.ts and src/main.tsx come out with test_file src/main.test.tsx, unit_test_command "bun test src/main.test.tsx" and tsconfig.json in files, with one plan_test_file_set and one plan_tsconfig_added event and no plan_normalised event from these changes (AC172 (c), FR173 (1)-(3)).
+- [ ] **M63zzzc-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (in foreground groups of about 8 files) pass with counts recorded (AC172 (d), FR173).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-09 from fix loop round 2 (FR137 step 4, job-model trial), run 2026-11-09T01-27-32-233Z-1oypql, diagnosis fix_kind "code"; agreement FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
+- Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.
+- Not in this milestone: diagnosis fix 3 (a sub-task made by a split gets one ordinary retry before the owner question), marked optional by the diagnosis.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED

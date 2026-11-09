@@ -2673,6 +2673,36 @@ FR134–FR138.)
   Given step, so moving would empty Given and it is still refused naming the step; `checkMenuPythonProposal.test.ts:69-73` puts a
   Then step as the only When step, still refused with "belongs in the Then group"; `checkMenuProposal.test.ts:131` still refuses
   blank `text`); any existing expect line changing is a stop for the owner.
+- [FR173] **A task is never told to put its test in the starter kit's placeholder file, and a task that adds a `.tsx` file while the project's TypeScript settings cannot compile one may change those settings** (added
+  2026-11-09, fix loop round 2 (FR137 step 4) during the job-model trial: run 2026-11-09T01-27-32-233Z-1oypql, diagnosis
+  `.harness/evidence/e2e/2026-11-09T01-27-32-233Z-1oypql/diagnosis.md`, its proposed fixes 1 and 2 (fix_kind "code"; no prompt
+  change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: job 1 ("Add Vite entry point") of e2e-front-end-screen stopped on an owner question the runner does not
+  answer. Its one task wrote `index.html` and `src/main.tsx`, but the TypeScript kit's `tsconfig.json` has no `jsx` setting and
+  no `DOM` lib, and the task could not change `tsconfig.json`, so the typecheck failed (TS17004, TS2584) whatever packages it
+  added. The task was split, and both halves were given the kit's `kit-placeholder.test.ts` as their test file; the reset after
+  the split emptied it again, the worker read its "not a test ... holds no tests" comment, wrote no test, and the red stage
+  failed, which (with the ladder's inherited attempts) brought the question. From now on an accepted plan or split never points
+  a task at the placeholder, and a task with a `.tsx` file may edit `tsconfig.json` when the settings cannot compile it.
+  (1) **Own test file instead of the placeholder.** After a job plan or a split is accepted (where `gateSharedScenariosLate` runs
+  today, `server/src/jobs/jobs.ts` ~line 2793 and ~line 3134), a source task whose `test_file` is `kit-placeholder.test.ts`
+  (after stripping "./"; root of the project) gets a new test file beside its first file that is not a test file: for a
+  `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs` or `.cjs` file, the same name with `.test.` before the extension (`src/main.tsx` ->
+  `src/main.test.tsx`); for any other file, the name without its extension plus `.test.ts` (`index.html` -> `index.test.ts`).
+  The task's `unit_test_command` becomes `bun test <new file>`. One event `plan_test_file_set` names each changed task, the old
+  and the new test file. A config-only task (`isConfigOnlyTask`) and a task with any other test file are unchanged.
+  (2) **Settings file for the first `.tsx`.** In the same place, when the worktree's root `tsconfig.json` exists, parses as plain
+  JSON and has no `compilerOptions.jsx`, or has a `compilerOptions.lib` list without "dom" (any case), every accepted task with a
+  `.tsx` file among its files that does not already list `tsconfig.json` gets `tsconfig.json` added to its files (a config file,
+  outside the file limit, which was already checked). One event `plan_tsconfig_added` names those tasks. A missing or
+  unparsable `tsconfig.json`, or one that already has `jsx` and a lib with dom (or no lib), adds nothing.
+  (3) Both are done after acceptance, not inside `validatePlan`, and use their own event kinds, not `plan_normalised`, so the
+  tests that count `plan_normalised` events (`src/http/jobsPlanSharedScenario.test.ts:128,140,151`, whose kit project and
+  `src/main.tsx` task would otherwise get a second event) are unchanged. Unchanged: every prompt, `validatePlan` and its rules,
+  the file limit, the kit files, the ladder (diagnosis fix 3, optional, is not taken). Existing tests' assertions are unchanged
+  (recon: no existing test names `kit-placeholder.test.ts` as a test file; `jobsPlanSharedScenario.test.ts` checks only
+  scenarios and `plan_normalised` counts; `jobsPlanRedGreen.test.ts:110` is a Python plan); any existing expect line changing
+  is a stop for the owner.
 
 ## Acceptance Criteria
 
@@ -4045,6 +4075,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
     move, and still refuses when a move would empty a group; (e) a job scenario review whose only fail reason cites rule (7)
     against a menu-only interaction scenario passes with one event, and a reason citing another rule still fails;
     (f) existing tests' assertions are unchanged; server typecheck and the focused tests pass with counts recorded.
+172. **AC172** - No task is pointed at the placeholder, and a `.tsx` task may change the settings (FR173): tests show (a) a
+    pure helper turns a source task with test_file `kit-placeholder.test.ts` and files `["index.html"]` into test_file
+    `index.test.ts` with unit_test_command `bun test index.test.ts`, and files `["src/main.tsx"]` into `src/main.test.tsx`,
+    leaving config-only tasks and other test files unchanged; (b) with a worktree `tsconfig.json` without `jsx` (or with a lib
+    without dom) a task with `src/main.tsx` gets `tsconfig.json` added to its files, and nothing is added when the file is
+    missing, unparsable or already set; (c) an accepted job plan and an accepted split through the job API come out with the
+    new test file, the matching command and `tsconfig.json`, with one `plan_test_file_set` and one `plan_tsconfig_added`
+    event, and no `plan_normalised` event from these changes; (d) existing tests' assertions are unchanged; server typecheck
+    and the focused tests pass with counts recorded.
 
 ## Constraints
 
@@ -5670,6 +5709,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   blank). Its fix 4 ("reject only when moving would leave a group empty") is read as: a group that had steps may not be emptied
   by moving, so `checkMenuProposal.test.ts:59-62` (a lone misplaced Given step) is still refused. Fix 5's "cites only that rule"
   is read as: marked untestable, or citing rule (7) and no other numbered rule. Planned as M63zzzb, before M64.
+- **2026-11-09 - A task is never told to put its test in the kit's placeholder file, and a `.tsx` task may change the TypeScript settings (FR173, AC172).** Fix loop
+  round 2 (FR137 step 4), during the job-model trial: run 2026-11-09T01-27-32-233Z-1oypql, diagnosis
+  `.harness/evidence/e2e/2026-11-09T01-27-32-233Z-1oypql/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude while writing (not shown to
+  the owner): fixes 1 and 2 are taken, after acceptance beside `gateSharedScenariosLate` rather than inside `validatePlan`, and
+  with their own event kinds rather than `plan_normalised`, because `jobsPlanSharedScenario.test.ts` counts `plan_normalised`
+  events on a kit project with a `src/main.tsx` task; of fix 2's two options the plan-level one is taken (the kit's own
+  `tsconfig.json` is left alone). Fix 3 (ladder retry after a split) is optional in the diagnosis and is not taken. Planned as
+  M63zzzc, before M64.
 
 ## Open Questions
 

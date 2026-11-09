@@ -552,3 +552,48 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-09T00:30:32.231Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The third job, which adds the code that reacts when the form is submitted, got stuck while writing its checks, so the feature paused. The app has no check that can open a plain web page and type and click in it; that only works for one kind of screen library, so the checks could only look for words in the code, and the reviewer rightly turned those down. Small gaps also wasted tries: a check for an empty box is refused, a pointer to the result paragraph by its name is refused, and steps under the wrong heading are rejected instead of being moved. The proposed fix is code only: add a plain-p...
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: Checks will be able to open a plain web page, type into it and press its buttons, not only screens made with one particular screen library. They will also be able to check that a box is empty and point at a part of the page by its name, and steps listed under the wrong heading will be moved to the right place instead of being refused. That should let the stuck job write real checks of what the form does, so the test build can get past its third job.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 25
+- Round: 5
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-09T01-05-07-306Z-nsusu1
+- Run folder: .harness/evidence/e2e/2026-11-09T01-05-07-306Z-nsusu1/
+- Code commit: 14ae637c2148131f748aa7886f0324440fa689f0
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature 6f775111-4ab7-4010-aa88-d32f40560601): job d2c33180-288d-4cb4-8267-01b1c72cfda4 became stuck: Could not create the job's worktree: bun install --frozen-lockfile failed (exit 1): error: lockfile had changes, but lockfile is frozen
+- Diagnosis: .harness/evidence/e2e/2026-11-09T01-05-07-306Z-nsusu1/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: -
+- Date: 2026-11-09T01:25:36.212Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The first job finished, but the second job could not start because the project's package list and its lock file no longer matched. The first job's model wrote new packages into the package list by hand, and nothing ever installed them, so every check passed on leftovers from an earlier try that had been thrown away. The likely fix is in code: check that the package list and lock file match before saving any task, and only let packages be added through the proper install route.
+- Loop ended (last entry only): round limit 5 reached, 2026-11-09T01:27:04.237Z
+
+## Run 26
+- Round: 1
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-09T01-27-32-233Z-1oypql
+- Run folder: .harness/evidence/e2e/2026-11-09T01-27-32-233Z-1oypql/
+- Code commit: 0edd4f8c529910fd8148d00857a5b14d2f536223
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature 4bd54300-c9f5-4099-81bf-30c467d9dd82): job 80e9e0f0-66ba-4cca-b9af-db0fd1b86bcf is waiting for task_question, which the runner does not answer
+- Diagnosis: .harness/evidence/e2e/2026-11-09T01-27-32-233Z-1oypql/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzc
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The first job, which builds the start of the React page, got stuck and ended on a question the test run cannot answer. The project settings it was given cannot compile React page code and it was not allowed to change them, and after its task was split it was told to put its test in an empty stand-in file that says it holds no tests, so it wrote none. The fix lets such a task change those settings and always gives each task its own new test file. This is being built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-09T01:48:40.553Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The first job got stuck building the React start page and ended up waiting on a question the test run can't answer. The project's starter settings don't allow React page code to compile, and the job wasn't allowed to change those settings, so it kept failing however many packages it added. After the task was split in two, the first half was told to put its test in the kit's empty placeholder file, which says it holds no tests, so it wrote nothing. The fix is to let such a task change those settings and to always give each task its own new test file.
