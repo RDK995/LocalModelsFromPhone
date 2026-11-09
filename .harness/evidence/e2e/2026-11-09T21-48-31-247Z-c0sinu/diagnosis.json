@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The first job of the page feature stopped while writing its first test, after the builder gave up and asked how to go on. The test it wrote was good, but our server's checker wrongly turned it down twice: once because it blamed the builder for the package the server itself had just installed, and once because it mistook the test's title for a missing file. After that the builder broke its own test and got stuck. Both are checker bugs in our code and can be fixed in code."
+}
