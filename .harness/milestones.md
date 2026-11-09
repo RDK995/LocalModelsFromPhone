@@ -3460,7 +3460,7 @@ b457c1fb8bbc5562c5288b2f303865cc8a39cfbe on m63zzza-tsx-test-file-names
 
 ## M63zzzb — A check can open a plain web page and type, click and check it, an empty field and an element by selector can be checked, and a menu step under the wrong heading is moved, so a plain TypeScript page's behaviour can be checked
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3474,12 +3474,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzb.md — RECORDED; 13 of 17 files attributed; components C16, C4 (test files only), NEW-check-menu-steps; 9 edges; 2 claim mismatches (ken-menu.steps.ts outside C16's location; C4 observed but not claimed, test files only).
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzb-AC1**: TYPESCRIPT_MENU has When "I open the page {string}" (path) and Then "the element {string} has the text {string}" (selector, text); "the field {string} has the value {string}" takes a blank kind that allows "" but not a line break or more than 200 characters; checkBlank("text", "  ") is still refused; usesInteractionSteps is true for a feature with When I open the page "src/index.html" (AC171 (a), (c), FR172 (1)-(3)).
-- [ ] **M63zzzb-AC2**: In a temporary project with happy-dom installed, a scenario that opens an HTML page whose TypeScript module script adds a submit handler, types into the field, clicks submit, then checks the element "#result" has the typed text and the field has the value "" passes; a missing page, a missing script and a step with nothing opened fail with plain reasons; the script runs again in a second scenario (AC171 (b), FR172 (1)-(3)).
-- [ ] **M63zzzb-AC3**: checkMenuProposal moves a When menu step listed under Given (Given still non-empty) to the end of When in order and reports the move, the job caller records one event; a move that would empty a group is still refused with today's reason; a scenario review whose only fail reason cites rule (7) (or is marked untestable) against a job's own menu-only interaction scenario passes with one event, and a reason citing another rule still fails (AC171 (d), (e), FR172 (4), (5)).
-- [ ] **M63zzzb-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (in foreground groups of about 8 files) pass with counts recorded (AC171 (f), FR172).
+- [x] **M63zzzb-AC1**: TYPESCRIPT_MENU has When "I open the page {string}" (path) and Then "the element {string} has the text {string}" (selector, text); "the field {string} has the value {string}" takes a blank kind that allows "" but not a line break or more than 200 characters; checkBlank("text", "  ") is still refused; usesInteractionSteps is true for a feature with When I open the page "src/index.html" (AC171 (a), (c), FR172 (1)-(3)).
+- [x] **M63zzzb-AC2**: In a temporary project with happy-dom installed, a scenario that opens an HTML page whose TypeScript module script adds a submit handler, types into the field, clicks submit, then checks the element "#result" has the typed text and the field has the value "" passes; a missing page, a missing script and a step with nothing opened fail with plain reasons; the script runs again in a second scenario (AC171 (b), FR172 (1)-(3)).
+- [x] **M63zzzb-AC3**: checkMenuProposal moves a When menu step listed under Given (Given still non-empty) to the end of When in order and reports the move, the job caller records one event; a move that would empty a group is still refused with today's reason; a scenario review whose only fail reason cites rule (7) (or is marked untestable) against a job's own menu-only interaction scenario passes with one event, and a reason citing another rule still fails (AC171 (d), (e), FR172 (4), (5)).
+- [x] **M63zzzb-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (in foreground groups of about 8 files) pass with counts recorded (AC171 (f), FR172).
 
 ### Baseline
 
@@ -3510,6 +3512,7 @@ At 6aecaff4 (.harness/evidence/M63zzzb-AC4-validation.log):
 - Pre-correction: 220096e0ec6137b21aebd7252dd427dc8448a23d (cycle 1 correction diff = `git diff 220096e0ec6137b21aebd7252dd427dc8448a23d HEAD`).
 - Findings: I1 IMPORTANT (no test for the AC3-named When-under-Given move) routed as correction C1; O1 OPTIONAL (moved opening step lands after interactions; needs FR172 (4) amendment) -> Follow-ups; O2 OPTIONAL (move event pushed before impossibleGiven can reject) -> Follow-ups.
 - Cycle 1 correction files (`git diff --name-only 220096e0ec6137b21aebd7252dd427dc8448a23d HEAD`, excluding .harness/): server/src/jobs/checkMenuMoveGroup.test.ts. No correction changed a file that no cycle-1 finding named (I1 names this file). No production file changed.
+- Cycle 2: tier Mid, model sonnet, reason_code CORRECTION_CHEAP_FLOOR (C1 was Cheap/haiku), diff 220096e0ec6137b21aebd7252dd427dc8448a23d..7740325c (correction diff; all four criteria re-graded). Verdict PASS; AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. No report (PASS). Reviewer re-ran focused groups 85/0, 33/0, 11/0 and typecheck exit 0 (.harness/evidence/M63zzzb-review-c2.log). I1 resolved; O1, O2 stay in Follow-ups.
 
 ### Review Cycles
 

@@ -55423,43 +55423,50 @@
         "FR172"
       ],
       "traces": "FR172, AC171, FR137, FR141, FR150, FR163, FR166",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 1,
       "review_override": null,
       "baseline": "a5b96b66a92521688b344fa7c9dd12d044ee3d29 on m63zzzb-plain-page-checks",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzb.md",
+        "result": "RECORDED; 13 of 17 files attributed; components C16, C4 (test files only), NEW-check-menu-steps; 9 edges (1 runtime, 8 test-only); 2 claim mismatches: ken-menu.steps.ts outside C16's location (NEW-check-menu-steps), C4 observed but not claimed (test files only)"
+      },
       "criteria": [
         {
           "id": "M63zzzb-AC1",
           "text": "TYPESCRIPT_MENU has When \"I open the page {string}\" (path) and Then \"the element {string} has the text {string}\" (selector, text); \"the field {string} has the value {string}\" takes a blank kind that allows \"\" but not a line break or more than 200 characters; checkBlank(\"text\", \"  \") is still refused; usesInteractionSteps is true for a feature with When I open the page \"src/index.html\" (AC171 (a), (c), FR172 (1)-(3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T1 5e6111fb: checkMenuPlainPageMenu.test.ts (entries, value blank, text blank still refuses, proposal accepts); T2 451aed31: interactionDepsPlainPage.test.ts (usesInteractionSteps); .harness/evidence/M63zzzb-T1-verifier-a4.log, .harness/evidence/M63zzzb-T2-verifier.log"
+            "T1 5e6111fb: checkMenuPlainPageMenu.test.ts (entries, value blank, text blank still refuses, proposal accepts); T2 451aed31: interactionDepsPlainPage.test.ts (usesInteractionSteps); .harness/evidence/M63zzzb-T1-verifier-a4.log, .harness/evidence/M63zzzb-T2-verifier.log",
+            ".harness/evidence/M63zzzb-review-c2.log: cycle 2 reviewer (sonnet) re-ran focused groups 85/0, 33/0, 11/0 and typecheck exit 0"
           ]
         },
         {
           "id": "M63zzzb-AC2",
           "text": "In a temporary project with happy-dom installed, a scenario that opens an HTML page whose TypeScript module script adds a submit handler, types into the field, clicks submit, then checks the element \"#result\" has the typed text and the field has the value \"\" passes; a missing page, a missing script and a step with nothing opened fail with plain reasons; the script runs again in a second scenario (AC171 (b), FR172 (1)-(3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T2 451aed31: checkMenuPlainPage.test.ts (temp project with happy-dom; submit handler, missing page/script, nothing opened, re-run in second scenario); .harness/evidence/M63zzzb-T2-verifier.log"
+            "T2 451aed31: checkMenuPlainPage.test.ts (temp project with happy-dom; submit handler, missing page/script, nothing opened, re-run in second scenario); .harness/evidence/M63zzzb-T2-verifier.log",
+            ".harness/evidence/M63zzzb-review-c2.log: cycle 2 reviewer (sonnet) re-ran focused groups 85/0, 33/0, 11/0 and typecheck exit 0"
           ]
         },
         {
           "id": "M63zzzb-AC3",
           "text": "checkMenuProposal moves a When menu step listed under Given (Given still non-empty) to the end of When in order and reports the move, the job caller records one event; a move that would empty a group is still refused with today's reason; a scenario review whose only fail reason cites rule (7) (or is marked untestable) against a job's own menu-only interaction scenario passes with one event, and a reason citing another rule still fails (AC171 (d), (e), FR172 (4), (5)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1 5e6111fb: checkMenuMoveGroup.test.ts, jobsMenuStepMoved.test.ts, jobsMenuStepMovedFeatureChecks.test.ts, featurePlanMovedSteps.test.ts; T3 6aecaff4: scenarioReviewMenuInteraction.test.ts; .harness/evidence/M63zzzb-T1-verifier-a4.log, .harness/evidence/M63zzzb-T3-verifier.log",
-            "Cycle 1 C1 (commit on m63zzzb-plain-page-checks): checkMenuMoveGroup.test.ts 'a When step under Given goes to the end of When' (from Given to When, Given keeps its step); .harness/evidence/M63zzzb-C1-verifier.log"
+            "Cycle 1 C1 (commit on m63zzzb-plain-page-checks): checkMenuMoveGroup.test.ts 'a When step under Given goes to the end of When' (from Given to When, Given keeps its step); .harness/evidence/M63zzzb-C1-verifier.log",
+            ".harness/evidence/M63zzzb-review-c2.log: cycle 2 reviewer (sonnet) re-ran focused groups 85/0, 33/0, 11/0 and typecheck exit 0"
           ]
         },
         {
           "id": "M63zzzb-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (in foreground groups of about 8 files) pass with counts recorded (AC171 (f), FR172).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "At 6aecaff4: git diff a5b96b66 HEAD --diff-filter=MD on *.test.ts empty, 0 removed lines; focused groups 84/0 (8 files), 33/0 (7 files), 11/0 (2 files), typecheck exit 0; .harness/evidence/M63zzzb-AC4-validation.log"
+            "At 6aecaff4: git diff a5b96b66 HEAD --diff-filter=MD on *.test.ts empty, 0 removed lines; focused groups 84/0 (8 files), 33/0 (7 files), 11/0 (2 files), typecheck exit 0; .harness/evidence/M63zzzb-AC4-validation.log",
+            ".harness/evidence/M63zzzb-review-c2.log: cycle 2 reviewer (sonnet) re-ran focused groups 85/0, 33/0, 11/0 and typecheck exit 0"
           ]
         }
       ],
@@ -55590,16 +55597,43 @@
             "server/src/jobs/checkMenuMoveGroup.test.ts"
           ],
           "files_outside_findings": "none; the only non-.harness file changed is server/src/jobs/checkMenuMoveGroup.test.ts, which finding I1 names",
-          "note": "I1 corrected by C1 (Cheap, attempt 1, PASS). O1, O2 OPTIONAL recorded as Follow-ups, not implemented."
+          "note": "I1 corrected by C1 (Cheap, attempt 1, PASS). O1, O2 OPTIONAL recorded as Follow-ups, not implemented.",
+          "resolved_findings": [
+            "I1"
+          ]
+        },
+        {
+          "cycle": 2,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "CORRECTION_CHEAP_FLOOR",
+          "tier_note": "correction C1 was Cheap (haiku); review floor sonnet",
+          "diff_range": "220096e0ec6137b21aebd7252dd427dc8448a23d..7740325c",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63zzzb-review-c2.log",
+          "criteria": {
+            "M63zzzb-AC1": "PASS",
+            "M63zzzb-AC2": "PASS",
+            "M63zzzb-AC3": "PASS",
+            "M63zzzb-AC4": "PASS"
+          },
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Correction-diff scope; all four criteria re-graded. I1 resolved; O1, O2 remain Follow-ups."
         }
       ],
       "findings": [
         {
           "id": "I1",
           "severity": "IMPORTANT",
-          "status": "FIXED",
+          "status": "RESOLVED",
           "summary": "AC3/AC171 (d) named case (a When menu step under a non-empty Given moved to the end of When, move reported) has no test; every move test moves a Then step. Correction: test in server/src/jobs/checkMenuMoveGroup.test.ts, no production change.",
-          "fixed_by": "C1"
+          "fixed_by": "C1",
+          "resolved_by": "cycle 2 review PASS (sonnet), .harness/evidence/M63zzzb-review-c2.log"
         },
         {
           "id": "O1",

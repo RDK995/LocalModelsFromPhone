@@ -1,0 +1,20 @@
+bun test v1.4.0 (1381054db)
+
+ 85 pass
+ 0 fail
+ 1758 expect() calls
+Ran 85 tests across 8 files. [9.75s]
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+ 33 pass
+ 0 fail
+ 159 expect() calls
+Ran 33 tests across 7 files. [10.48s]
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+ 11 pass
+ 0 fail
+ 76 expect() calls
+Ran 11 tests across 2 files. [2.15s]
+$ tsc --noEmit
+tc=0
