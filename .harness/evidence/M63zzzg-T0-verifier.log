@@ -1,0 +1,14 @@
+# M63zzzg-T0 verifier log
+commit: 201de8dd5f2dc187d0d481492fca07e3c2d98727
+date: 2026-11-09T11:27:07Z
+command: python3 /Users/ryankenny/Tools/AgenticCodingHarness/scripts/check-state.py .harness/state.json --milestones .harness/milestones.md --requirements .harness/requirements.md
+OK: 271 milestone(s), state schema v1
+exit status: 0
+--- line counts
+HEAD milestones.md lines:     3862
+working milestones.md lines:     3702
+archive lines (58+52+83):       58       52       83
+--- git diff hunks (milestones.md)
+@@ -3164,48 +3164 @@ Owns: FR173. Traces to: FR173, AC172, FR137, FR141, FR150, FR162, FR170.
+@@ -3223,42 +3176 @@ Owns: FR174. Traces to: FR174, AC173, FR118, FR137, FR141, FR150, FR173.
+@@ -3276,73 +3188 @@ Owns: FR175. Traces to: FR175, AC174, FR68, FR71, FR137, FR141, FR150, FR162.

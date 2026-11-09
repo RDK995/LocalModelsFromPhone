@@ -3161,54 +3161,7 @@ FR173 (AC172). Fix loop round 2's fix (FR137 step 4), during the job-model trial
 
 Owns: FR173. Traces to: FR173, AC172, FR137, FR141, FR150, FR162, FR170.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzzc.md — RECORDED; 5 of 11 files attributed; components C16 (context: C4); 1 edge; 1 claim mismatch: C9 observed in untracked server/scripts/e2e-runner-package.test.ts (not this milestone's work), not claimed.
-
-### Acceptance Criteria
-
-- [x] **M63zzzc-AC1**: A pure helper turns a source task with test_file kit-placeholder.test.ts and files ["index.html"] into test_file index.test.ts with unit_test_command "bun test index.test.ts", and files ["src/main.tsx"] into src/main.test.tsx with "bun test src/main.test.tsx"; "./kit-placeholder.test.ts" is treated the same; a config-only task and a task with another test file are unchanged (AC172 (a), FR173 (1)).
-- [x] **M63zzzc-AC2**: With a worktree tsconfig.json without jsx, or with lib ["ES2022"], a task with src/main.tsx gets tsconfig.json added to its files once; a task without a .tsx file, a missing or unparsable tsconfig.json, and one with jsx set and dom in lib add nothing (AC172 (b), FR173 (2)).
-- [x] **M63zzzc-AC3**: Through the job API on a TypeScript kit project, an accepted job plan and an accepted split whose task names kit-placeholder.test.ts and src/main.tsx come out with test_file src/main.test.tsx, unit_test_command "bun test src/main.test.tsx" and tsconfig.json in files, with one plan_test_file_set and one plan_tsconfig_added event and no plan_normalised event from these changes (AC172 (c), FR173 (1)-(3)).
-- [x] **M63zzzc-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (in foreground groups of about 8 files) pass with counts recorded (AC172 (d), FR173).
-
-### Baseline
-
-9ef0fe8ac5ef4f2e951bcd5b6950f27328722f0a on m63zzzc-placeholder-test-tsconfig
-
-### Evidence
-
-- T1 (Cheap haiku, attempt 1, PASS; commit 027dae24): server/src/jobs/taskPlanPlaceholder.ts (new) exports KIT_PLACEHOLDER_TEST, setPlaceholderTestFiles, addTsconfigForTsx, testFileSetDetail, tsconfigAddedDetail; tests server/src/jobs/taskPlanPlaceholder.test.ts (new). Verifier .harness/evidence/M63zzzc-T1-verifier.log: 27 pass 0 fail (66 expect), typecheck exit 0, tests weakened NO.
-- T2 (Mid sonnet, attempt 3, PASS; routed Mid: ORDINARY_IMPLEMENTATION; commit 5e9b1876): server/src/jobs/jobs.ts private fixPlaceholderAndTsconfig called after gateSharedScenariosLate and its plan_normalised push in planTasks and splitTask, pushing plan_test_file_set / plan_tsconfig_added only when non-empty; job-API test server/src/http/jobsPlanPlaceholderTsconfig.test.ts (new). Verifier .harness/evidence/M63zzzc-T2-verifier.log: 100 pass 0 fail (313 expect, 8 files), typecheck exit 0, tests weakened NO.
-- M63zzzc-AC1: taskPlanPlaceholder.test.ts (index.html -> index.test.ts / bun test index.test.ts; src/main.tsx -> src/main.test.tsx; "./kit-placeholder.test.ts" same; config-only and other test file unchanged; input not mutated).
-- M63zzzc-AC2: taskPlanPlaceholder.test.ts (no jsx adds once; lib ["ES2022"] adds; already listed not doubled; no .tsx, missing, unparsable, jsx with DOM, jsx without lib add nothing).
-- M63zzzc-AC3: jobsPlanPlaceholderTsconfig.test.ts plan test and split test (stored test_file src/main.test.tsx, unit_test_command "bun test src/main.test.tsx", tsconfig.json in files; 1 plan_test_file_set, 1 plan_tsconfig_added, 0 plan_normalised; split test's first plan task already has its own test file and tsconfig.json so the events come from the split).
-- M63zzzc-AC4: git diff 9ef0fe8a 5e9b1876 -- server/ changes only jobs.ts (+11 lines) and adds three new files; no existing test file changed. Focused group and typecheck below; regression sweep of other tests naming .tsx or kit-placeholder 85/0 and 103/0.
-
-### Validation
-
-- `cd server && bun test src/http/jobsPlanPlaceholderTsconfig.test.ts src/jobs/taskPlanPlaceholder.test.ts src/http/jobsPlanSharedScenario.test.ts src/http/jobsPlanRedGreen.test.ts src/http/jobsSplitNewTest.test.ts src/http/jobsReactTsconfig.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanSharedScenario.test.ts && bun run typecheck` -> 100 pass 0 fail (313 expect() calls, 8 files) exit 0; tsc --noEmit exit 0 (.harness/evidence/M63zzzc-T2-verifier.log).
-- Regression sweep (T2 verifier, foreground): `bun test src/http/jobsInteractionDeps.test.ts src/http/jobsRedGate.test.ts src/http/jobsSettledMissingFile.test.ts src/http/projectsCreateEmpty.test.ts src/jobs/checkMenuInteraction.test.ts src/jobs/checkMenuPage.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/codeMap.test.ts` -> 85 pass 0 fail exit 0; `bun test src/jobs/interactionDeps.test.ts src/jobs/settledCommandScenarios.test.ts src/jobs/stepDefinitions.test.ts src/jobs/stepOutlines.test.ts src/jobs/taskGuardsTestFileExt.test.ts` -> 103 pass 0 fail exit 0.
-
-### Review
-
-- Cycle 1: tier Mid, model sonnet, reason_code MILESTONE_REVIEW, diff 9ef0fe8ac5ef4f2e951bcd5b6950f27328722f0a..261c4905 (whole milestone). Verdict PASS; AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (O1 -> Follow-ups). Reviewer re-ran the focused group (100 pass 0 fail, 313 expect, 8 files) and typecheck (exit 0). No report file (PASS).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-09 from fix loop round 2 (FR137 step 4, job-model trial), run 2026-11-09T01-27-32-233Z-1oypql, diagnosis fix_kind "code"; agreement FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
-- Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.
-- Not in this milestone: diagnosis fix 3 (a sub-task made by a split gets one ordinary retry before the owner question), marked optional by the diagnosis.
-- 2026-11-09 implementation phase: archived M63zzt, M63zzw, M63zzx, M63zzy, M63zzz, M63zzza detail to .harness/archive/ (milestones.md 3987 -> 3668 lines). The file stays over 400 lines because of about 264 settled-milestone stubs; trimming stubs is outside the archiving rule.
-- Review cycle 1 OPTIONAL O1 (not implemented): the header comment in server/src/jobs/taskPlanPlaceholder.ts still says nothing calls the helpers yet; jobs.ts now calls them.
+Detail: `.harness/archive/M63zzzc.md`
 
 ## M63zzzd — A red-stage test file that crashes while loading is sent back instead of locked, and a TypeScript test missing a bun:test import gets it added, so a broken test cannot stall a job
 
@@ -3220,48 +3173,7 @@ FR174 (AC173). Fix loop round 3's fix (FR137 step 4), during the job-model trial
 
 Owns: FR174. Traces to: FR174, AC173, FR118, FR137, FR141, FR150, FR173.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzzd.md — RECORDED; 6 of 10 files attributed; components C16; 1 edge; claim mismatches NONE.
-
-### Acceptance Criteria
-
-- [x] **M63zzzd-AC1**: The pure crash helper flags the run's exact bun output (# Unhandled error between tests, ReferenceError: describe is not defined, 0 pass) and a pytest collection NameError, and does not flag bun Cannot find module, bun Export named '...' not found in module, an ordinary (fail) assertion, a TypeError inside a test, or pytest ModuleNotFoundError (AC173 (a), FR174 (1)).
-- [x] **M63zzzd-AC2**: checkRedStage on a worktree whose test file calls an undefined name at top level returns ok false with a reason naming the file and the error and the unit run recorded, while a test importing a missing module still returns ok true; the import helper adds describe to import { test, expect } from 'bun:test' when describe is called, leaves a file with nothing missing or without a named bun:test import unchanged, and checkRedStage rewrites such a file and reports the added names (AC173 (b)-(c), FR174 (1)-(2)).
-- [x] **M63zzzd-AC3**: Through the job API, a red attempt whose test crashes on load is rejected with check_failed and leaves no protected_tests entry for it, and a red attempt missing only the describe import gets one red_test_imports_added event and is accepted (AC173 (d), FR174 (1)-(3)).
-- [x] **M63zzzd-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; server typecheck (`cd server && bun run typecheck`) and the focused tests (in foreground groups of about 8 files) pass with counts recorded (AC173 (e), FR174).
-
-### Baseline
-
-d59c69cd764758479d6ddc30c92b32612127926e on m63zzzd-red-crash-sent-back
-
-### Evidence
-
-- T1 — redCrash.ts pure helpers: Cheap (haiku) attempt 1, PASS; verifier 26/0, typecheck 0; commit bdf9d35d; `.harness/evidence/M63zzzd-T1-verifier.log`.
-- T2 — wiring in checkRedStage/checkRed + tests: Mid (sonnet, ORDINARY_IMPLEMENTATION) attempt 3, PASS; verifier 48/0, 25/0, 3/0, typecheck 0; commit 88e30f29; `.harness/evidence/M63zzzd-T2-verifier.log`.
-- AC1: `server/src/jobs/redCrash.test.ts`. AC2: new block in `server/src/jobs/taskRedGreen.test.ts` + redCrash.test.ts import cases. AC3: `server/src/http/jobsRedCrash.test.ts`. AC4: `git diff d59c69cd HEAD -- server` removes no expect line (only the extended bun:test import line in taskRedGreen.test.ts); focused groups and typecheck pass.
-
-### Validation
-
-- `cd server && bun test src/jobs/redCrash.test.ts src/jobs/taskRedGreen.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedGreen.test.ts` (48/0), then `bun test src/http/jobsRefactor.test.ts src/http/jobsStages.test.ts src/http/jobsFailFirst.test.ts src/http/jobsSplitReset.test.ts` (25/0), then `bun test src/http/jobsRedGreenOldJob.test.ts` (3/0), then `bun run typecheck` (exit 0). Run each group in the foreground.
-
-### Review
-
-- Cycle 1: tier Mid, model sonnet, reason_code MILESTONE_REVIEW, diff d59c69cd764758479d6ddc30c92b32612127926e..3b100ec2 (whole milestone). Verdict PASS; AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran the focused groups (48/0, 25/0, 3/0) and typecheck (exit 0); log .harness/evidence/M63zzzd-review.log. No report file (PASS).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-09 from fix loop round 3 (FR137 step 4, job-model trial), run 2026-11-09T02-15-53-178Z-3xz2oe, diagnosis fix_kind "code"; agreement FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
-- addMissingBunTestImports counts bun:test names called inside comments or strings as calls (spec regex has no comment/string exclusion); harmless extra import at worst.
-- Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.
+Detail: `.harness/archive/M63zzzd.md`
 
 ## M63zzze — A worker read without line numbers reads the file from line 1 under the same 400-line cap, and only the first sub-task of a split inherits the parent's used-up retries, so a later sub-task's slip does not go straight to the owner
 
@@ -3273,79 +3185,7 @@ FR175 (AC174). Fix loop round 3's fix (FR137 step 4), during the job-model trial
 
 Owns: FR175. Traces to: FR175, AC174, FR68, FR71, FR137, FR141, FR150, FR162.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzze.md — RECORDED; 7 of 14 files attributed; components C16; 1 edge; claim mismatches NONE
-
-### Acceptance Criteria
-
-- [x] **M63zzze-AC1**: parseWorkerAction turns {"action":"read","path":"a"} into a read of lines 1-400, one with only start_line 5 into lines 5-404, and one with only end_line 7 into lines 1-7, and still rejects a read whose start_line or end_line is present but not an integer; readRange with the defaulted range returns a short file whole from `1: ` and a file longer than 400 lines stopped at line 400 ending with `(Stopped at line 400 of N; ask for the next range to read more.)`; an explicit read of lines 1-10 of a longer file ends with `(Stopped at line 10 of N; ...)`, and a read that reaches the file's last line has no note (AC174 (a), FR175 (1), owner 2026-11-09 "Add the note to every read").
-- [x] **M63zzze-AC2**: Through the job API, a worker reply {"action":"read","path":"src/greet.ts"} is recorded with a non-invalid outcome and the next worker request carries the file's lines starting at `1: `; the old rejected-table entry "a read without line numbers" is gone from server/src/http/jobsWorkerActions.test.ts (the owner-approved change, 2026-11-09: "Yes, both parts (Recommended)") (AC174 (b), FR175 (1), (3)(a)).
-- [x] **M63zzze-AC3**: Through the job API, after a task is split into three, sub-task 1's first worker request still carries the parent's last failure, sub-task 2's first worker request carries no "The previous attempt failed" note, and one failed attempt of sub-task 2 is followed by a task_retry event for it, not a task_question (AC174 (c), FR175 (2)).
-- [x] **M63zzze-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line other than the two named in FR175 (3) and read-reply assertions differing only by the FR175 (1) note (the jobsWorkerActions.test.ts rejected entry, owner-approved; the workerActions.test.ts bad-list read entry, 2026-11-08 standing rule, recorded in Follow-ups), with any made-up model answer edits listed in Evidence; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC174 (d), FR175).
-
-### Baseline
-
-3c0079d66c895d037e205a1c710176bdafc049ec on m63zzze-read-default-fresh-subtask-ladder
-
-### Evidence
-
-- T1 — read defaults (parseWorkerAction case "read") + unit/job-API tests: Cheap (haiku, BOUNDED_LOW_RISK) attempt 1, worker PASS, verifier FAIL on one AC1 clause; command exit 0, 45 pass 0 fail, typecheck exit 0; files within allowed list; only the two authorised test removals; `.harness/evidence/M63zzze-T1-verifier.log`. Not committed: left uncommitted in server/src/jobs/workerTurn.ts, server/src/jobs/workerActions.test.ts, server/src/http/jobsWorkerActions.test.ts pending the decision below. Ladder not climbed: the failure is a contradiction in the criterion, not a coding difficulty.
-- T1 attempt 2 (after the owner's decision) — Cheap (haiku, BOUNDED_LOW_RISK), PASS: kept attempt 1's work and added readRange's note `(Stopped at line ${end} of ${total}; ask for the next range to read more.)` for any read with end < total, replacing the capped-only note. Verifier: `cd server && bun test src/jobs/workerActions.test.ts src/http/jobsWorkerActions.test.ts && bun run typecheck` exit 0, 47 pass 0 fail (204 expect), typecheck 0; files within allowed list; tests weakened NO. AC1: tests `defaults a read with no line numbers to lines 1 to MAX_READ_LINES (FR175)`, `still rejects a read whose present line number is not an integer (FR175)`, `a read with no line numbers returns a short file whole, numbered from 1 (FR175)`, `a read with no line numbers of a long file is capped at lines 1 to MAX_READ_LINES (FR175)` (asserts `(Stopped at line 400 of 1000; ...)`), `an explicit read that stops before the file end says where it stopped (FR175)` (`(Stopped at line 10 of 1000; ...)`), `a read that reaches the last line of the file has no stop note (FR175)` in server/src/jobs/workerActions.test.ts. AC2: `FR175: a read with only a path is not invalid, and the next call carries the file from line 1` in server/src/http/jobsWorkerActions.test.ts; rejected entry removed. Commit 0868519b. `.harness/evidence/M63zzze-T1-verifier.log`.
-- T2 — split fresh ladder: Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3. Worker returned FAIL only because the unchanged existing test jobsSplitReset.test.ts "a skipped split (no usable plan) records task_split_skipped" failed while T1's worker was running bun tests at the same time; it reported its AC3 work done. Verifier, no other load, ran `cd server && bun test src/http/jobsSplitFreshLadder.test.ts src/http/jobsLadder.test.ts src/http/jobsSplitReset.test.ts src/http/jobsSplitNewTest.test.ts && bun run typecheck` twice: exit 0, 17 pass 0 fail (153 expect) both times, that test passing; typecheck 0; files within allowed list; no existing test file changed. Accepted on the verifier's evidence, no rung climbed. AC3: `M63zzze-AC3: sub-task 1 carries the parent's failure; sub-task 2 starts clean and one failed attempt is a retry, not a question` in server/src/http/jobsSplitFreshLadder.test.ts (sub1FirstRequestCarriesParentFailure true, sub2FirstRequestCarriesNote false, sub2Retried true, questionAsked false). Commit 12d2c3bb. `.harness/evidence/M63zzze-T2-verifier.log`.
-- AC4 (implementation-side): the only changed or removed existing test lines are the two FR175 (3)(a),(b) entries (verifier T1); no read-reply assertion needed the note change; no made-up model answer edits. Typecheck and the four focused groups are for the reviewer's single run (### Validation).
-
-History (the earlier block, kept as recorded):
-
-Problem:
-M63zzze-AC1 asks that a read with no line numbers of a file longer than 400 lines comes back "stopped at 400 lines with the Stopped at 400 lines note". FR175 (1) sets the default range to exactly lines 1-400 (end_line = start_line + MAX_READ_LINES - 1) and says readRange is unchanged. readRange (server/src/jobs/workerActions.ts lines 99-102) adds the note only when `end - start + 1 > MAX_READ_LINES`; for 1-400 that is 400 > 400, false, so no note. FR175's text ("readRange ... already ... adds the 'Stopped at 400 lines' note") assumed otherwise.
-
-Requirement/milestone affected:
-FR175 (1), AC174 (a), M63zzze-AC1 (note clause only). AC2 is met by T1; AC3 (T2) is independent and unstarted.
-
-Attempts made:
-1. T1 Cheap attempt 1: all T1 tests pass (45/0, typecheck 0); the new long-file test shows header `lines 1-400 of 1000:`, lines `1: l0` .. `400: l399`, no `401: `, and no note. Verifier confirmed readRange's condition verbatim and that no allowed file can produce the note without changing readRange or the default.
-2. Checked the repository for a resolution: readRange is the only producer of the note; the pre-existing test that asserts "Stopped at" uses an explicit end_line 1000 and is unchanged.
-
-Remaining issue:
-The note clause cannot be met without either rewording AC1 or changing readRange / the default, each of which FR175 rules out.
-
-Owner decision 2026-11-09 (word for word): "Add the note to every read" (option (b)); FR175 (1), AC174 (a), (d), M63zzze-AC1 and AC4 amended; status back to TODO; T1 (uncommitted in the worktree) to be extended for the readRange note.
-
-Recommended decision (as offered):
-(a) Drop the note clause from AC1 for the defaulted read: the reply header already says "lines 1-400 of N", so the model can see there is more. Other choices: (b) let readRange add the note whenever the file continues past the shown lines (also changes replies to existing explicit reads); (c) default to 401 lines asked so readRange clamps and adds the note (changes FR175 (1)'s "lines 1-400" parse result).
-
-### Validation
-
-Reviewer runs once, from server/, each group in the foreground, never backgrounded, no full suite (owner 2026-10-18): group 1 `bun test src/jobs/workerActions.test.ts src/http/jobsWorkerActions.test.ts`; group 2 `bun test src/http/jobsSplitFreshLadder.test.ts src/http/jobsLadder.test.ts src/http/jobsSplitReset.test.ts src/http/jobsSplitNewTest.test.ts`; group 3 `bun test src/http/jobsLockedCheckSendBack.test.ts src/http/jobsSplitReplay04.test.ts src/http/jobsLockedCheckReplay02.test.ts src/http/jobsLockedCheckReplay05.test.ts`; group 4 `bun test src/http/jobsChangedFiles.test.ts src/http/jobsChangedFilesApproved.test.ts src/http/jobsCheckMenuGate.test.ts src/http/jobsPlanPlaceholderTsconfig.test.ts src/http/jobsProgressFields.test.ts`; then `bun run typecheck`. Artifacts: `.harness/evidence/M63zzze-T1-verifier.log`, `.harness/evidence/M63zzze-T2-verifier.log`. Status: pending the reviewer's run.
-
-### Review
-
-Cycle 1: CHANGES REQUIRED (SUBSTANTIVE), tier Mid (sonnet) — .harness/reviews/M63zzze-cycle1.md (Finding 1 BLOCKER: jobsSplitReset.test.ts last test "M63zzp-AC1: a skipped split ..." fails on HEAD, passes on Baseline); AC1 PASS, AC2 PASS, AC3 PASS, AC4 FAIL; reviewer validation group 2 16 pass/1 fail, groups 1/3/4 and typecheck clean — .harness/evidence/M63zzze-review.log
-Pre-correction: 1260e26132a2314a189106a072fd59124e475fd3 (taken before any correction was routed)
-Corrections (verifier-confirmed, committed):
-- M63zzze-C1 Finding 1: in server/src/http/jobsSplitReset.test.ts test 2 ("the first sub-task is committed ..."), after its last expect, `POST /v1/jobs/{id}/stop` and wait until the job is no longer "running" (4 added lines: 2 comment, stop, wait; no expect line added, changed or removed; no made-up model answer changed). Cause (consistent with the fix, not directly instrumented): test 2 returned at task 1's task_committed with its job still running; under FR175 (2) sub-task 2 starts fresh and keeps retrying against the file's shared fake-model `replies` queue, consuming test 3's replies. Stop route (jobRoutes.ts ~338-342 → jobs.ts ~1299-1320) sets state "stopped" synchronously; allowed only from "running". No production file changed. Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS — .harness/evidence/M63zzze-C1-worker.log, .harness/evidence/M63zzze-C1-verifier.log; a023e244
-Cycle-1 validation (verifier, foreground, one at a time): `cd server && bun test src/http/jobsSplitReset.test.ts` exit 0, 4 pass 0 fail (12 expect); group 2 `bun test src/http/jobsSplitFreshLadder.test.ts src/http/jobsLadder.test.ts src/http/jobsSplitReset.test.ts src/http/jobsSplitNewTest.test.ts` exit 0, 17 pass 0 fail (153 expect); `bun run typecheck` exit 0. Groups 1, 3, 4 not re-run (no file they cover changed); the reviewer re-runs.
-Correction diff: git diff 1260e26132a2314a189106a072fd59124e475fd3 HEAD
-Files changed by corrections: server/src/http/jobsSplitReset.test.ts (plus .harness/ records). No file outside the finding's scope: Finding 1 names jobsSplitReset.test.ts.
-
-Cycle 2: PASS, tier Mid (sonnet), reason CORRECTION_REVIEW (correction diff contains only C1, Mid sonnet); scope correction diff 1260e26132a2314a189106a072fd59124e475fd3..12effa37, every criterion re-graded: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran group 1 47/0, group 2 17/0 (incl. the previously failing M63zzp-AC1 skipped-split test), group 3 22/0, group 4 23/0, typecheck exit 0 — .harness/evidence/M63zzze-review.log
-
-### Review Cycles
-
-1
-
-### Follow-ups
-
-- Planned 2026-11-09 from fix loop round 3 (FR137 step 4, job-model trial), run 2026-11-09T03-04-11-833Z-6elirq, diagnosis fix_kind "code"; agreement: Owner's OK 2026-11-09, via the fix loop's question (Run 28): "Given that the 400-line cap stays exactly as it is, so the model can't get more text than it already can, should the loop rewrite that one check and build both parts of the fix?" Owner's answer, word for word: "Yes, both parts (Recommended)". plus FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
-- 2026-11-08 standing rule applied at planning: server/src/jobs/workerActions.test.ts ~line 30, `bad` list entry '{"action":"read","path":"a"}' (old: parseWorkerAction returns an error; new: it returns a read of lines 1-400) checks exactly the behaviour FR175 (1) replaces; the owner's question named only the job-API check, so the owner is told here.
-- Next after DONE: the same test feature e2e-front-end-screen runs again under the job-model trial; not by this milestone.
-- 2026-11-09 implementation: no existing read-reply assertion needed changing for the FR175 (1) note (the existing long-read test asserts toContain("Stopped at"), still true, unchanged). The only changed existing test lines are the two named in FR175 (3)(a),(b). No made-up model answer edits.
-- .harness/milestones.md is ~3750 lines, far past the ~400-line archiving threshold; archiving settled milestones was not done in this unattended phase (large mechanical move, outside this milestone) and should be done in a dedicated housekeeping pass.
+Detail: `.harness/archive/M63zzze.md`
 
 ## M63zzzf — A task that changes the project's package list without its lockfile has the lockfile brought up to date and committed with it, and a job whose branch still has a stale lockfile goes stuck itself, so a hand-edited package list cannot stall the next job
 
