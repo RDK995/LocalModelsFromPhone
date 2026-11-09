@@ -10,7 +10,8 @@ import { join } from "path";
 import type { AllowListLanguage } from "./allowList";
 import type { ProjectCommands } from "./projects";
 import { CHECK_TIMEOUT_MS, REFUSED_EXIT_STATUS, run, unitTestArgv, words } from "./taskChecks";
-import { addMissingBunTestImports, crashBeforeTests, crashReason } from "./redCrash";
+import { addMissingBunTestImports, brokenRunnerNameOnly, crashBeforeTests, crashReason } from "./redCrash";
+import { fixedValuesReason, onlyFixedValueChecks, taskCodeFiles, testUsesTaskFiles, usesNoTaskFileReason } from "./redTestShape";
 import { changedPaths } from "./taskGuards";
 import { isConfigOnlyTask, type PlannedTask } from "./taskPlan";
 import { failureOutputForModel } from "./trimOutput";
@@ -51,6 +52,8 @@ export async function checkRedStage(input: {
   /** The project's one-file lint command; `{file}` is replaced by the test file. Without `{file}` the whole command runs and only lines naming the file count. */
   lintFile: string;
   timeoutMs?: number;
+  /** The task's planned files. When given, a JS/TS red test that does not use them, or checks only fixed values, is turned down before lint and unit run (FR181 (1), (2)). */
+  taskFiles?: readonly string[];
 }): Promise<RedResult> {
   const { worktree, testFile } = input;
   const timeoutMs = input.timeoutMs ?? CHECK_TIMEOUT_MS;
@@ -74,6 +77,15 @@ export async function checkRedStage(input: {
     }
   }
   const added = importsAdded.length > 0 ? { importsAdded } : {};
+
+  // FR181 (1), (2): the test must use the task's code and check something that can change; no lint or unit run otherwise.
+  if (input.taskFiles !== undefined && /\.(ts|tsx|js|jsx|mjs|cjs)$/.test(testFile) && existsSync(testPath)) {
+    const source = readFileSync(testPath, "utf8");
+    if (!testUsesTaskFiles(testFile, source, input.taskFiles)) {
+      return { ok: false, runs, ...added, reason: usesNoTaskFileReason(testFile, taskCodeFiles(testFile, input.taskFiles)) };
+    }
+    if (onlyFixedValueChecks(source)) return { ok: false, runs, ...added, reason: fixedValuesReason(testFile) };
+  }
 
   const named = input.lintFile.includes("{file}");
   const lintArgv = words(input.lintFile).map((w) => w.split("{file}").join(testFile));
@@ -114,5 +126,8 @@ export async function checkRedStage(input: {
   runs.push({ command, exit_status: r.code, output: shown });
   const crash = crashBeforeTests(r.output);
   if (crash !== null) return { ok: false, runs, output: shown, reason: crashReason(testFile, crash), ...added };
+  // FR181 (4): a run that fails only because a bun:test name is missing from the runner is a crash too.
+  const broken = brokenRunnerNameOnly(r.output);
+  if (broken !== null) return { ok: false, runs, output: shown, reason: crashReason(testFile, broken), ...added };
   return { ok: true, runs, reason: "", ...added };
 }

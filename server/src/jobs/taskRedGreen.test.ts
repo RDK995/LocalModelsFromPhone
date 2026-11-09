@@ -1,9 +1,10 @@
 import { describe, it, expect, afterAll } from "bun:test";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
-import { join } from "path";
+import { dirname, join } from "path";
 import { checkRedStage, usesRedGreen } from "./taskRedGreen";
 import { crashReason } from "./redCrash";
+import { fixedValuesReason, usesNoTaskFileReason } from "./redTestShape";
 import { TYPESCRIPT_COMMANDS } from "./createProject";
 import type { PlannedTask } from "./taskPlan";
 
@@ -82,5 +83,84 @@ describe("checkRedStage load crash and bun:test imports (FR174)", () => {
     const r = await stage(dir, "c.test.ts");
     expect(readFileSync(join(dir, "c.test.ts"), "utf8")).toBe(src);
     expect(r.importsAdded).toBeUndefined();
+  }, 60000);
+});
+
+// FR181 (1)-(4): a red test that does not use the task's code, or checks only fixed values, is turned down before lint and unit run;
+// a run whose only failures are a broken bun:test name is a crash.
+describe("checkRedStage test shape and broken runner name (FR181)", () => {
+  const dirs: string[] = [];
+  afterAll(() => {
+    for (const d of dirs) rmSync(d, { recursive: true, force: true });
+  });
+  const git = (cwd: string, ...args: string[]) => {
+    const r = Bun.spawnSync(["git", ...args], { cwd });
+    if (r.exitCode !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr.toString()}`);
+  };
+  /** A real git worktree with a baseline commit holding `baseline` files, then `file` written so it is the only changed path. */
+  function repoWith(file: string, source: string, baseline: Record<string, string> = {}): string {
+    const dir = mkdtempSync(join(tmpdir(), "red-shape-"));
+    dirs.push(dir);
+    git(dir, "init", "-q");
+    git(dir, "config", "user.name", "t");
+    git(dir, "config", "user.email", "t@example.com");
+    writeFileSync(join(dir, "README.md"), "base\n");
+    for (const [path, text] of Object.entries(baseline)) {
+      mkdirSync(dirname(join(dir, path)), { recursive: true });
+      writeFileSync(join(dir, path), text);
+    }
+    git(dir, "add", "-A");
+    git(dir, "commit", "-q", "-m", "base");
+    mkdirSync(dirname(join(dir, file)), { recursive: true });
+    writeFileSync(join(dir, file), source);
+    return dir;
+  }
+  const stage = (worktree: string, testFile: string, taskFiles?: string[]) =>
+    checkRedStage({ worktree, testFile, unitTestCommand: `bun test ${testFile}`, commands: TYPESCRIPT_COMMANDS, language: "typescript", lintFile: "", ...(taskFiles ? { taskFiles } : {}) });
+
+  const PAGE_TEST = "src/routes/+page.test.ts";
+  const PAGE = ["src/routes/+page.svelte"];
+  const PLACEHOLDER = "import { describe, it } from 'bun:test';\nimport { expect } from 'expect';\ndescribe('Welcome page', () => { it('displays a Welcome heading', () => { expect(false).toBe(true); }); });\n";
+
+  it("turns down the faso38 placeholder as not using the task's file, without running anything", async () => {
+    const r = await stage(repoWith(PAGE_TEST, PLACEHOLDER), PAGE_TEST, PAGE);
+    expect(r.ok).toBe(false);
+    expect(r.reason).toBe(usesNoTaskFileReason(PAGE_TEST, PAGE));
+    expect(r.reason).toContain("does not use");
+    expect(r.runs).toEqual([]);
+    expect(r.importsAdded).toEqual(["expect"]);
+  }, 60000);
+
+  it("turns down a test that imports the task's file but only compares fixed values", async () => {
+    const src = 'import { describe, it, expect } from "bun:test";\nimport Page from "./+page.svelte";\ndescribe("p", () => { it("x", () => { void Page; expect(false).toBe(true); }); });\n';
+    const r = await stage(repoWith(PAGE_TEST, src), PAGE_TEST, PAGE);
+    expect(r.ok).toBe(false);
+    expect(r.reason).toBe(fixedValuesReason(PAGE_TEST));
+    expect(r.runs).toEqual([]);
+  }, 60000);
+
+  it("accepts a test of src/greet.ts that imports ./greet and checks its result, though greet does not exist yet", async () => {
+    const src = 'import { test, expect } from "bun:test";\nimport { greet } from "./greet";\ntest("y", () => {\n  expect(greet("a")).toBe("A");\n});\n';
+    const r = await stage(repoWith("src/greet.test.ts", src), "src/greet.test.ts", ["src/greet.ts"]);
+    expect(r.ok).toBe(true);
+    expect(r.runs.length).toBe(1);
+  }, 60000);
+
+  it("without taskFiles the faso38 test behaves as before: the unit command runs and the failing test is accepted", async () => {
+    const dir = repoWith(PAGE_TEST, PLACEHOLDER);
+    const r = await stage(dir, PAGE_TEST);
+    expect(r.importsAdded).toEqual(["expect"]);
+    expect(readFileSync(join(dir, PAGE_TEST), "utf8")).toContain("bun:test");
+    expect(r.runs.length).toBe(1);
+    expect(r.ok).toBe(true);
+  }, 60000);
+
+  it("turns down a run whose only failure is a broken bun:test name, as a crash", async () => {
+    const src = 'import { describe, it } from "bun:test";\nimport { greet } from "./greet";\ndescribe("g", () => { it("x", () => { const { expect } = globalThis as any; expect(greet("a")).toBe("A"); }); });\n';
+    const r = await stage(repoWith("src/greet.test.ts", src, { "src/greet.ts": "export const greet = (n: string) => n;\n" }), "src/greet.test.ts", ["src/greet.ts"]);
+    expect(r.ok).toBe(false);
+    expect(r.reason).toContain("crashed before any test ran");
+    expect(r.reason).toContain("expect is not a function");
+    expect(r.output).toBeTruthy();
   }, 60000);
 });

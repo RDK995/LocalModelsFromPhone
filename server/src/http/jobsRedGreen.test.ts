@@ -156,7 +156,7 @@ const PASSING_TEST = testBody('greet("Ann")', "Hello, Ann!");
 const FAILING_TEST = testBody('(greet as (n: string, l?: boolean) => string)("Ann", true)', "HELLO, ANN!");
 const LINT_ERROR_TEST = `${FAILING_TEST}\ndebugger;\n`;
 // a typecheck error only: the module it imports is not written yet; at run time the import fails, so the test is red
-const MISSING_IMPORT_TEST = `import { expect, test } from "bun:test";\nimport { shout } from "./shout.ts";\n\ntest("loud", () => {\n  expect(shout("Ann")).toBe("HELLO, ANN!");\n});\n`;
+const MISSING_IMPORT_TEST = `import { expect, test } from "bun:test";\nimport { shout } from "./greet.ts";\n\ntest("loud", () => {\n  expect(shout("Ann")).toBe("HELLO, ANN!");\n});\n`;
 const sourceTask = { goal: "shout the greeting", files: ["src/greet.ts"], test_file: LOUD, unit_test_command: `bun test ${LOUD}`, scenarios: ["Shout at Ann"] };
 const planOf = (...tasks: object[]) => JSON.stringify({ tasks });
 const sourcePlan = planOf(sourceTask);

@@ -3832,6 +3832,7 @@ export class JobService {
           commands,
           language,
           lintFile: project?.commands?.lint_file ?? defaults.lint_file,
+          taskFiles: task.files,
         });
     for (const r of result.runs) job.checks.push({ at: now(), task: taskIndex, check: "red", ...r });
     if (result.importsAdded?.length) {
