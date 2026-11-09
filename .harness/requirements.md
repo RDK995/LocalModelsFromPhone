@@ -2703,6 +2703,45 @@ FR134–FR138.)
   (recon: no existing test names `kit-placeholder.test.ts` as a test file; `jobsPlanSharedScenario.test.ts` checks only
   scenarios and `plan_normalised` counts; `jobsPlanRedGreen.test.ts:110` is a Python plan); any existing expect line changing
   is a stop for the owner.
+- [FR174] **A red stage whose test file crashed while loading, before any test ran, is sent back instead of accepted and locked, and a TypeScript test that uses `describe`, `it` or another bun:test name without importing it gets the missing name added to its import** (added
+  2026-11-09, fix loop round 3 (FR137 step 4) during the job-model trial: run 2026-11-09T02-15-53-178Z-3xz2oe, diagnosis
+  `.harness/evidence/e2e/2026-11-09T02-15-53-178Z-3xz2oe/diagnosis.md`, its proposed fix parts 1 and 2 (fix_kind "code"; no
+  prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: job 4f8ed6f5 of e2e-front-end-screen (task 1: `index.html`, test file `index.test.ts`, rule `red_green`)
+  stopped on a task question the runner does not answer. In the red stage the worker wrote a test that imports only `test` and
+  `expect` from `bun:test` and then calls `describe`; `bun test index.test.ts` crashed while loading the file
+  (`# Unhandled error between tests` / `ReferenceError: describe is not defined` / `0 pass 1 fail 1 error`). `checkRedStage`
+  (`server/src/jobs/taskRedGreen.ts`) counts any non-zero unit exit as a good red, so it accepted the crash and the job locked the
+  test file (`job.protected_tests`, `server/src/jobs/jobs.ts` ~line 3480). No test could ever run, the green stage could not
+  pass, the worker could not fix the locked file, the split kept the same test, and the ladder asked the question. From now on a
+  test file that crashes on its own is sent back in the red stage (so it is not locked), and the common missing-import case is
+  fixed by the server without a model turn.
+  (1) **A crash on load is not a good red.** In `checkRedStage`, after the unit run exits non-zero and before `ok: true`, a pure
+  helper reads the output and rejects the red stage when the test file broke on its own. For bun: the output has a
+  `# Unhandled error between tests` block whose error line is a `ReferenceError`, `TypeError` or `SyntaxError`, and the summary
+  shows ` 0 pass`. For pytest: `ERROR collecting` (or `error during collection`) with a `NameError` or `SyntaxError` (or
+  `IndentationError`). Still a valid red (the code the task is meant to write does not exist yet): bun's
+  `Cannot find module ...` and `SyntaxError: Export named '...' not found in module ...`, and pytest's `ModuleNotFoundError`
+  and `ImportError`; a `TypeError` or `ReferenceError` raised inside a test (a `(fail)` line, not the between-tests block) is an
+  ordinary failing test and stays a valid red. On rejection the result is `ok: false` with the unit run recorded, `output` set to
+  the trimmed run output, and a plain reason naming the file and the error line, e.g. "Red stage: index.test.ts crashed before any
+  test ran (ReferenceError: describe is not defined). Fix the test file so its tests run and fail on the missing code."; the
+  existing rejection path then resets the worktree and records `check_failed`, so the file is not protected and the next attempt
+  may fix it.
+  (2) **The missing bun:test names are added.** In `checkRedStage`, after the changed-file checks and before the lint, when the
+  test file is TypeScript or JavaScript (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs`), has exactly one named import from
+  `"bun:test"` (single or double quotes), and calls any of `describe`, `it`, `test`, `expect`, `beforeEach`, `afterEach`,
+  `beforeAll`, `afterAll`, `mock`, `spyOn` (a call not preceded by `.` or a word character) that is neither in that import nor
+  imported or declared elsewhere in the file, a pure helper adds those names to that import and the file is rewritten before
+  the lint and the unit run. The result carries the added names, and `checkRed` in `jobs.ts` records one event
+  `red_test_imports_added` naming the task, the file and the names. A file without a named `bun:test` import, or with nothing
+  missing, is left byte-for-byte unchanged.
+  (3) Unchanged: every prompt, the green stage, the ladder, the split, the protection of a test file after a good red, and the
+  lint and typecheck rules. Existing tests' assertions are unchanged (recon 2026-11-09: every red/green test file fixture in
+  `src/http/jobsRedGreen.test.ts`, `jobsRefactor.test.ts`, `jobsStages.test.ts`, `jobsFailFirst.test.ts`,
+  `jobsSplitReset.test.ts`, `jobsRedGreenOldJob.test.ts` imports every bun:test name it uses and fails on an assertion or on a
+  missing module (`MISSING_IMPORT_TEST`, `./shout.ts`), which stays a valid red); any existing expect line changing is a stop
+  for the owner.
 
 ## Acceptance Criteria
 
@@ -4084,6 +4123,18 @@ All proven against the live Mac Studio and Ollama, not mocks.
     new test file, the matching command and `tsconfig.json`, with one `plan_test_file_set` and one `plan_tsconfig_added`
     event, and no `plan_normalised` event from these changes; (d) existing tests' assertions are unchanged; server typecheck
     and the focused tests pass with counts recorded.
+173. **AC173** - A test file that crashes on load is sent back, and missing bun:test names are added (FR174): tests show (a) the
+    pure crash helper flags the run's exact bun output (`# Unhandled error between tests`, `ReferenceError: describe is not
+    defined`, ` 0 pass`) and a pytest collection `NameError`, and does not flag bun's `Cannot find module`, bun's
+    `Export named '...' not found in module`, an ordinary `(fail)` assertion, a `TypeError` inside a test, or pytest's
+    `ModuleNotFoundError`; (b) `checkRedStage` on a worktree whose test file calls an undefined name at top level returns
+    `ok: false` with the plain reason naming the file and error, while a test importing a missing module still returns `ok: true`;
+    (c) the import helper turns `import { test, expect } from 'bun:test';` plus a `describe(` call into an import with `describe`
+    added, leaves a file with nothing missing or no named bun:test import unchanged, and `checkRedStage` on such a file rewrites
+    it and reports the added names; (d) through the job API a red attempt whose test crashes on load is rejected with
+    `check_failed` and no `protected_tests` entry, and a red attempt missing only the `describe` import gets one
+    `red_test_imports_added` event and is accepted; (e) existing tests' assertions are unchanged; server typecheck and the focused
+    tests pass with counts recorded.
 
 ## Constraints
 
@@ -5718,6 +5769,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   events on a kit project with a `src/main.tsx` task; of fix 2's two options the plan-level one is taken (the kit's own
   `tsconfig.json` is left alone). Fix 3 (ladder retry after a split) is optional in the diagnosis and is not taken. Planned as
   M63zzzc, before M64.
+- **2026-11-09 - A red-stage test file that crashes on load is sent back instead of locked, and missing bun:test names are added (FR174, AC173).** Fix loop
+  round 3 (FR137 step 4), during the job-model trial: run 2026-11-09T02-15-53-178Z-3xz2oe, diagnosis
+  `.harness/evidence/e2e/2026-11-09T02-15-53-178Z-3xz2oe/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude while writing (not shown to
+  the owner): both parts are taken. Checked with bun 1.4.0 while writing: a missing module and a missing export also print
+  `# Unhandled error between tests` with `0 pass`, so the crash rule keys on the error kind (ReferenceError, TypeError, or a
+  SyntaxError other than export-not-found) and keeps those two as a valid red; a TypeError inside a test prints a `(fail)` line,
+  not the between-tests block. The import fix runs inside `checkRedStage` before the lint so the lint and unit run see the fixed
+  file. Planned as M63zzzd, before M64.
 
 ## Open Questions
 
