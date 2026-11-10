@@ -58767,10 +58767,10 @@
         "FR189"
       ],
       "traces": "FR189, AC188, FR181, FR182, FR183, FR185, FR186, FR137, FR150, FR70",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "98c058daba49b0dc566175ae25d1bec7fb0a7daf on m63zzzs-red-climbing-paths",
       "as_built": null,
       "criteria": [
         {

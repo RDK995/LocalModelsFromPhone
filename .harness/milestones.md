@@ -3352,56 +3352,7 @@ FR187 (AC186). Fix loop round 2's fix (FR137 steps 3 and 4), during the job-mode
 
 Owns: FR187. Traces to: FR187, AC186, FR163, FR172, FR137, FR150, FR70. Depends on: M63zzzp.
 
-### Architecture
-
-C16
-
-### As-Built
-
-`.harness/as-built/M63zzzq.md` — RECORDED; 1 claim mismatch (C9, the e2e test runner in server/scripts/, observed but not claimed)
-
-### Acceptance Criteria
-
-- [x] **M63zzzq-AC1**: Through cucumber on the TypeScript check-menu step file, a page with <button disabled=""> passes the attribute step with "disabled" set to "true", to "disabled" and to "", and fails it set to "false"; a page whose button has no disabled attribute does the opposite; a non-boolean attribute (type set to "submit") still needs the exact value, and failure messages keep the tag, attribute, value and found values (AC186 (a), FR187 (1), (3)).
-- [x] **M63zzzq-AC2**: checkMenuProposal, for the attribute step with a boolean attribute, returns the proposal with "true", "" or the attribute's own name (any case) written as "true" and "false" kept; turns down any other value (for example "yes") with a reason naming the step and the two allowed values; leaves non-boolean attributes' values unchanged; run 82swzo's step comes back as "true"; the menu entry's meaning describes boolean attributes while its phrase and blanks are unchanged; the step file and checkMenu.ts use the same boolean list (shared, or pinned equal by a test) (AC186 (b), FR187 (2), (3)).
-- [x] **M63zzzq-AC3**: The e2e runner logs and reports a job question with its text field, falling back to its question field, shown by a runner test (AC186 (c), FR187 (4)).
-- [x] **M63zzzq-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, other menu entries, the Python menu and the red/green stages unchanged; the plan replay keeps every accepted id and the red replay its score; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC186 (d), FR187 (5)).
-
-### Baseline
-
-6f41a70680951cf9700f3d49bc8b9381640bced6 on m63zzzq-boolean-attribute-check
-
-### Evidence
-
-- T0 archive M63zzzo detail (Cheap, attempt 1, PASS) — commit 8bb413b7; .harness/archive/M63zzzo.md.
-- T1 boolean attribute rule in server/check-menu/typescript/ken-menu.steps.ts (Cheap, attempts 1-2, PASS; two Cheap worker logs, which attempt failed was not persisted) — commit b17aa51d; tests server/src/jobs/checkMenuBooleanAttr.test.ts; .harness/evidence/M63zzzq-T1-verifier.log. AC1.
-- T2 checkMenuProposal rewrite/refusal, meaning text, exported BOOLEAN_ATTRIBUTES pinned equal to the step file's list (Mid, attempt 3, PASS; routed Mid: ORDINARY_IMPLEMENTATION) — left uncommitted by the previous session, re-verified 2026-11-10: packet Tests exit 0, 76 pass/0 fail (6 files incl. planReplay) and 27 pass/0 fail (5 files), typecheck 0, Tests Weakened NO — commit 20ba5a47; tests server/src/jobs/checkMenuBooleanAttrProposal.test.ts; .harness/evidence/M63zzzq-T2-verifier.log. AC2.
-- T3 e2e runner logs q.text ?? q.question (Cheap, attempt 1, PASS) — commit 2b6f009c; test server/scripts/e2e-runner-job-question-text.test.ts; .harness/evidence/M63zzzq-T3-verifier.log. AC3.
-- AC4: verifier `git diff 6f41a706 -- 'server/**/*.test.ts'` shows only added lines (new files); no existing expect line changed or removed; no made-up model answer edited. planReplay in T2 run: accepted 40 of 75, 30 context incomplete. Milestone-level run is the reviewer's.
-- Task records reconciled into state.json 2026-11-10 (tasks[] was empty after the previous session stopped).
-
-### Validation
-
-Reviewer runs once, from server/, each in the foreground:
-1. `bun test src/jobs/checkMenu.test.ts src/jobs/checkMenuBlanks.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/checkMenuPage.test.ts src/jobs/checkMenuBooleanAttr.test.ts src/jobs/checkMenuBooleanAttrProposal.test.ts`
-2. `bun test src/jobs/checkMenuPlainPage.test.ts src/jobs/checkMenuInteraction.test.ts src/jobs/checkMenuSelectorBlank.test.ts src/jobs/checkMenuPlainPageMenu.test.ts`
-3. `bun test scripts/e2e-runner-job-questions.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-job-question-text.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
-4. `bun run typecheck`
-
-### Review
-
-- Cycle 1: PASS — harness:reviewer, tier Mid, model sonnet (ORDINARY_IMPLEMENTATION), range 6f41a706..a15d6b55, 2026-11-10. AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer validation: group 1 73/0, group 2 25/0, group 3 27/0 (planReplay, redReplay included), typecheck clean. Log `.harness/evidence/M63zzzq-review.log`.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-10 from fix loop round 2 (FR137 steps 3 and 4, job-model trial), run 2026-11-10T00-35-31-021Z-82swzo, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
-- Interpretation (recorded): "false" passes only when no element with the tag has the attribute (the diagnosis's wording); a raw hidden="false" on a plain page counts as present (HTML's rule).
-- Seen in the run, not the cause: the task-split replies were unusable after the loop guard and the job asked a task_question; left for its own plan.
-- Still open from M63zzzk: sending a task back to red when the green loop guard fires on an error inside the locked test (its own plan); here the error is in a frozen scenario, which a retry cannot change either.
+Detail: `.harness/archive/M63zzzq.md`
 
 ## M63zzzr — A TypeScript job whose unit test uses Testing Library's jest-dom checks passes the typecheck, because the server adds the missing type info for bun:test
 
@@ -3466,7 +3417,7 @@ Reviewer runs once, from server/, each in the foreground:
 
 ## M63zzzs — A red-stage test whose file path climbs above the project is corrected by the server, or turned down with a plain reason, before it is locked
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3488,6 +3439,8 @@ C16
 - [ ] **M63zzzs-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the other red gate checks and the Python path unchanged; the red replay keeps its score and the plan replay every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC188 (e), FR189 (6)).
 
 ### Baseline
+
+98c058daba49b0dc566175ae25d1bec7fb0a7daf on m63zzzs-red-climbing-paths
 
 ### Evidence
 
