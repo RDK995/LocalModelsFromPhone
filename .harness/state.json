@@ -60270,10 +60270,10 @@
         "FR198"
       ],
       "traces": "FR198, AC197, FR134, FR135, FR136, FR137, FR141, FR153, FR75, FR73, FR179, FR186, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "7c217519c3e4a331ab0f520310060c8c65541fdd on m63zzzz-resume-from-saved-run",
       "as_built": null,
       "criteria": [
         {
@@ -60313,7 +60313,32 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "goal": "archive M63zzzx detail to .harness/archive/M63zzzx.md",
+          "packet": ".harness/tasks/M63zzzz-T0.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of one milestone section, verified by byte-identity and line-count reconciliation"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzz-T0-verifier.log: archive cmp-identical to HEAD lines 3427-3485; milestones.md 4104 -> 4055, archive 59, stub 10 (59-10=49); prefix/suffix identical",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            ".harness/evidence/M63zzzz-T0-verifier.log"
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
