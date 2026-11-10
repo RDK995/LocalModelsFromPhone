@@ -3474,6 +3474,36 @@ FR134–FR138.)
   accepted id and the red replay its score. Existing tests' assertions are unchanged (new tests only); tests may change only their
   made-up model answers with assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other
   existing expect line changing is a stop for the owner.
+- [FR195] **A red-stage test that names one of its task's own files with a "./" path next to it (`"./App.css"` in `src/App.test.ts`) is not turned down as reading a file outside the task** (added
+  2026-11-10, fix loop round 5 (FR137 steps 3 and 4) during the job-model trial: run 2026-11-10T09-50-36-124Z-q4z53o, diagnosis
+  `.harness/evidence/e2e/2026-11-10T09-50-36-124Z-q4z53o/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: in run 2026-11-10T09-50-36-124Z-q4z53o of the test feature, job 0005d750 ("Build the form screen layout and styles")
+  stopped on its first task (files `src/App.css`, `src/App.tsx`; test file `src/App.test.ts`). The red stage turned the test down
+  twice with "src/App.test.ts reads App.css, which this task may not create. Test only this task's files: src/App.css, src/App.tsx."
+  The tests held `const cssPath = "./App.css";` and `vi.mock('./App.css', ...)`: string literals that are not import specifiers
+  (`SPECIFIER_PREFIX`), so `literalCandidate` (`server/src/jobs/redTestShape.ts`) read them from the project root
+  (`App.css`, not `src/App.css`); its next-to-the-test fallback (FR185 (2)) runs only for literals with no "/", and the FR185 (3)
+  safety net (`splitOutOfTaskPaths`) compares exactly, so the task's own file was named as outside the task. The third try, a fresh
+  conversation, dropped the task's code and was turned down for fixed values; the worker then asked a question nobody answers.
+  (1) **A "./" or "../" literal is read from the test file's folder.** In `literalCandidate`, a literal starting with `./` or `../`
+  is resolved with `resolveSpecifier(testFile, literal)`, as `importCandidate` does; it is not a candidate when that path is the
+  test file, a task file or an existing file, and also not when its root-relative reading is a task file or an existing file. When
+  flagged, the path named is the one resolved from the test file's folder (`./Other.css` in `src/App.test.ts` is named
+  `src/Other.css`). A literal without a leading `./` or `../` (for example `src/App.css`, `vite.config.ts`) is read as before.
+  (2) **Backstop.** `outOfTaskDecision` also drops (as a checker fault, recorded and never sent to the worker) a flagged path whose
+  reading next to the test file (`resolveSpecifier(testFile, "./" + path)`) is one of the task's files. `splitOutOfTaskPaths`'s
+  existing behaviour and signature are kept (a new optional argument or a separate step is allowed).
+  (3) **Tests.** New red/green unit cases with test file `src/App.test.ts` and task files `src/App.css`, `src/App.tsx`: each of
+  `const cssPath = "./App.css";`, `vi.mock('./App.css', () => ({}))` and `mock.module("./App.css", ...)` gives no out-of-task
+  paths; `"./Other.css"` (not a task file, not existing) is still flagged as `src/Other.css`; the backstop drops a flagged `App.css`
+  for that test file and task. Replaying this run's red tests
+  (`server/fixtures/red-tests/tests/2026-11-10T09-50-36-124Z-q4z53o__0005d750__t0-a{1,2}.json`) through the out-of-task check gives no out-of-task path.
+  (4) Unchanged: import-specifier handling (`importCandidate`), test-title skipping, bare-name handling (FR185 (2), FR191), every
+  prompt and schema, the other red-stage checks (including "compares fixed values"), the split, and the runner's handling of task
+  questions (side issues, not part of FR195). The red replay gets none wrong outside known-wrong.json and the plan replay keeps every
+  accepted id. Existing tests' assertions are unchanged (new tests only); tests may change only their made-up model answers with
+  assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is a
+  stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -5061,6 +5091,13 @@ All proven against the live Mac Studio and Ollama, not mocks.
     `test_file`, and are accepted where their test files exist; (c) plan derivation, prompts and schemas unchanged; existing tests'
     assertions unchanged (made-up answers only, listed); the plan replay keeps every accepted id and the red replay its score;
     server typecheck and the focused tests pass with counts recorded.
+194. **AC194** - A red-stage test naming its task's own file with a "./" path next to it is not turned down as outside the task (FR195):
+    tests show (a) with test file `src/App.test.ts` and task files `src/App.css`, `src/App.tsx`, `const cssPath = "./App.css";`,
+    `vi.mock('./App.css', () => ({}))` and `mock.module("./App.css", ...)` give no out-of-task paths, while `"./Other.css"` is still
+    flagged as `src/Other.css`; (b) the out-of-task decision drops a flagged `App.css` that is a task file next to the test, as a
+    checker fault; (c) run q4z53o's red tests t0-a1 and t0-a2 give no out-of-task path; (d) existing tests' assertions unchanged
+    (made-up answers only, listed); the red replay gets none wrong outside known-wrong.json and the plan replay keeps every accepted
+    id; server typecheck and the focused tests pass with counts recorded.
 
 ## Constraints
 
@@ -6883,6 +6920,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
   own files would change an existing test's expected "" (M63zzzj-AC179b) and the blank command already runs the project's unit
   command; option (2) (merging a test-only task into a source task) and rewording other test_file reasons are not taken. Planned as
   M63zzzx, before M64.
+- **2026-11-10 - A red-stage test naming its task's own file with a "./" path next to it is not turned down as outside the task (FR195, AC194).** Fix loop round 5 (FR137 steps 3 and 4),
+  during the job-model trial: run 2026-11-10T09-50-36-124Z-q4z53o, diagnosis `.harness/evidence/e2e/2026-11-10T09-50-36-124Z-q4z53o/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the second job's first step had a test that pointed at the step's own style file the usual way, "this folder, App.css";
+  the checker read that from the project's top folder instead of the test's folder, so it twice told the worker it was testing a
+  file outside its step, which left no way forward. Now such a path is read from the test's own folder, and a wrongly flagged own
+  file is dropped as a checker fault. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in writing (not shown to the owner): the
+  diagnosis's fixes (1) to (3) are all taken; the third rejection and the worker's question are follow-on effects, not separate
+  fixes. Planned as M63zzzy, before M64.
 
 ## Open Questions
 

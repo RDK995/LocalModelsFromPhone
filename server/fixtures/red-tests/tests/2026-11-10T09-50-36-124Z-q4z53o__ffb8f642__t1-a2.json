@@ -1,0 +1,41 @@
+{
+  "id": "2026-11-10T09-50-36-124Z-q4z53o__ffb8f642__t1-a2",
+  "run_id": "2026-11-10T09-50-36-124Z-q4z53o",
+  "job_id": "ffb8f642-a550-4402-9f0e-7a2a00a1f509",
+  "task": 1,
+  "attempt": 2,
+  "at": "2026-11-10T10:08:06.873Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/main.test.tsx",
+  "text": "import { describe, it, expect } from \"bun:test\";\n\n// This test verifies that src/main.tsx exists and can be imported.\n// It will fail with a module resolution error if main.tsx does not exist.\ndescribe(\"React mount file\", () => {\n  it(\"src/main.tsx should exist and import successfully\", async () => {\n    // Dynamic import will throw if the file doesn't exist\n    const mod = await import(\"./main.tsx\");\n    expect(mod).toBeDefined();\n  });\n});\n",
+  "task_files": [
+    "src/main.tsx",
+    "index.html",
+    "package.json",
+    "tsconfig.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-ffb8f642-a550-4402-9f0e-7a2a00a1f509.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "index.html",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": [
+    "files committed by earlier tasks"
+  ]
+}

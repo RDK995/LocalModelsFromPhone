@@ -1,0 +1,43 @@
+{
+  "id": "2026-11-10T09-50-36-124Z-q4z53o__0005d750__t0-a2",
+  "run_id": "2026-11-10T09-50-36-124Z-q4z53o",
+  "job_id": "0005d750-2400-4a31-a759-fa5a6caf7f0e",
+  "task": 0,
+  "attempt": 2,
+  "at": "2026-11-10T10:17:25.778Z",
+  "verdict": "turned down",
+  "reason": "Red stage: src/App.test.ts reads App.css, which this task may not create. Test only this task's files: src/App.css, src/App.tsx.",
+  "test_file": "src/App.test.ts",
+  "text": "import { describe, it, expect, vi } from 'bun:test';\nimport { render, screen } from '@testing-library/react';\n\n// Mock the CSS import to simulate styling without loading actual files\nvi.mock('./App.css', () => ({\n  default: {\n    container: 'app-container',\n    header: 'app-header',\n    inputGroup: 'input-group',\n    label: 'input-label',\n    input: 'input-field',\n    button: 'submit-button',\n  },\n}));\n\nimport App from './App';\n\ndescribe('App Component', () => {\n  it('renders the header text', () => {\n    render(<App />);\n    const headerElement = screen.getByRole('heading', { name: 'Input Screen' });\n    expect(headerElement).toBeInTheDocument();\n  });\n\n  it('renders a labelled input field', () => {\n    render(<App />);\n    const labelElement = screen.getByText('Labelled Input:');\n    expect(labelElement).toBeInTheDocument();\n    const inputElement = document.querySelector('input');\n    expect(inputElement).toBeInTheDocument();\n  });\n\n  it('renders a submit button', () => {\n    render(<App />);\n    const buttonElement = screen.getByRole('button', { name: 'Submit' });\n    expect(buttonElement).toBeInTheDocument();\n  });\n});\n",
+  "task_files": [
+    "src/App.css",
+    "src/App.tsx"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "src/main.tsx": 2
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-0005d750-2400-4a31-a759-fa5a6caf7f0e.feature",
+    "features/job-ffb8f642-a550-4402-9f0e-7a2a00a1f509.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "index.html",
+    "index.test.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/main.test.tsx",
+    "src/main.tsx",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

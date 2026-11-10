@@ -1,0 +1,182 @@
+{
+  "id": "2026-11-10T09-50-36-124Z-q4z53o__0005d750__split-1",
+  "run_id": "2026-11-10T09-50-36-124Z-q4z53o",
+  "job_id": "0005d750-2400-4a31-a759-fa5a6caf7f0e",
+  "step": "split",
+  "at": "2026-11-10T10:18:07.043Z",
+  "outcome": "invalid",
+  "detail": "Task 2 only adds the new test file(s) \"src/App.test.ts\" for code that task 1 changes; a test added after its code cannot fail first. Put a new test in the same task as the code it tests: list it in task 1's files, have task 1's unit_test_command run it, and move task 2's scenarios to task 1.",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Create the static layout components and initial styles for the input screen.\",\n      \"files\": [\n        \"src/App.css\",\n        \"src/App.tsx\"\n      ],\n      \"scenarios\": [\n        \"Screen shows header, labelled input, and Submit button\",\n        \"Styling file uses flexbox layout\"\n      ]\n    },\n    {\n      \"goal\": \"Verify the rendered structure of the App component matches the expected layout elements.\",\n      \"files\": [\n        \"src/App.test.ts\"\n      ],\n      \"scenarios\": [\n        \"App component renders expected elements\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "Screen shows header, labelled input, and Submit button",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I render the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page contains the text {string}",
+            "args": [
+              "Input Screen"
+            ]
+          },
+          {
+            "phrase": "the page contains the text {string}",
+            "args": [
+              "Message"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+            "args": [
+              "input",
+              "placeholder",
+              "Type your note here…"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string}",
+            "args": [
+              "button"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Styling file uses flexbox layout",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "src/App.css"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/App.css",
+              "display: flex"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "App component renders expected elements",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I render the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page contains the text {string}",
+            "args": [
+              "Input Screen"
+            ]
+          },
+          {
+            "phrase": "the page contains the text {string}",
+            "args": [
+              "Message"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+            "args": [
+              "input",
+              "placeholder",
+              "Type your note here…"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string}",
+            "args": [
+              "button"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "Screen shows header, labelled input, and Submit button",
+      "Styling file uses flexbox layout",
+      "App component renders expected elements"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "cucumber.json",
+      "features/job-0005d750-2400-4a31-a759-fa5a6caf7f0e.feature",
+      "features/job-ffb8f642-a550-4402-9f0e-7a2a00a1f509.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "index.html",
+      "index.test.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "src/main.test.tsx",
+      "src/main.tsx",
+      "tsconfig.json"
+    ],
+    "parent_task": {
+      "goal": "Create the layout and styles for the input screen.",
+      "files": [
+        "src/App.css",
+        "src/App.tsx"
+      ],
+      "scenarios": [
+        "Screen shows header, labelled input, and Submit button",
+        "Styling file uses flexbox layout",
+        "App component renders expected elements"
+      ],
+      "unit_test_command": "bun test src/App.test.ts",
+      "test_file": "src/App.test.ts"
+    }
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}

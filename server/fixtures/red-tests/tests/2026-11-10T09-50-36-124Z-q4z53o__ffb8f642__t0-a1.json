@@ -1,0 +1,39 @@
+{
+  "id": "2026-11-10T09-50-36-124Z-q4z53o__ffb8f642__t0-a1",
+  "run_id": "2026-11-10T09-50-36-124Z-q4z53o",
+  "job_id": "ffb8f642-a550-4402-9f0e-7a2a00a1f509",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-10T10:07:07.357Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "index.test.ts",
+  "text": "import { describe, it } from \"bun:test\";\nimport { readFileSync } from \"fs\";\nimport { join } from \"path\";\n\ndescribe(\"React dependencies and Vite entry point\", () => {\n  it(\"should have react declared in package.json\", () => {\n    const pkg = JSON.parse(readFileSync(join(import.meta.dir, \"package.json\"), \"utf-8\"));\n    // React dependencies should be present, initially missing so this fails\n    if (!pkg.dependencies || !pkg.dependencies[\"react\"]) {\n      throw new Error(\"react dependency is not declared in package.json\");\n    }\n  });\n\n  it(\"should have react-dom declared in package.json\", () => {\n    const pkg = JSON.parse(readFileSync(join(import.meta.dir, \"package.json\"), \"utf-8\"));\n    if (!pkg.dependencies || !pkg.dependencies[\"react-dom\"]) {\n      throw new Error(\"react-dom dependency is not declared in package.json\");\n    }\n  });\n\n  it(\"should have index.html file for Vite entry point\", () => {\n    try {\n      readFileSync(join(import.meta.dir, \"index.html\"), \"utf-8\");\n    } catch (e) {\n      throw new Error(\"index.html does not exist\");\n    }\n  });\n});\n",
+  "task_files": [
+    "index.html",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "src/main.tsx": 2,
+    "tsconfig.json": 2
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-ffb8f642-a550-4402-9f0e-7a2a00a1f509.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}
