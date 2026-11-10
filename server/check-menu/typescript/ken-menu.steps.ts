@@ -291,12 +291,27 @@ Then("the page has an element {string} with the text {string}", step, (tag: stri
   );
 });
 
+// FR187 (1): must stay identical to the list in server/src/jobs/checkMenu.ts (FR187).
+const BOOLEAN_ATTRIBUTES: readonly string[] = ["allowfullscreen", "async", "autofocus", "autoplay", "checked", "controls", "default", "defer", "disabled", "formnovalidate", "hidden", "inert", "ismap", "itemscope", "loop", "multiple", "muted", "nomodule", "novalidate", "open", "playsinline", "readonly", "required", "reversed", "selected"];
+
 Then("the page has an element {string} with the attribute {string} set to {string}", step, (tag: string, attribute: string, text: string) => {
   const stepText = `the page has an element "${tag}" with the attribute "${attribute}" set to "${text}"`;
   const html = pageNow(stepText);
   const elements = elementsOf(html, tag);
   assert.ok(elements.length > 0, `${stepText}: the page has no "${tag}" element`);
-  const values = elements.map((e) => attributesOf(e.attributes).get(attribute.toLowerCase()));
+  const name = attribute.toLowerCase();
+  const values = elements.map((e) => attributesOf(e.attributes).get(name));
+  if (BOOLEAN_ATTRIBUTES.includes(name)) {
+    const word = text.toLowerCase();
+    if (word === "false") {
+      assert.ok(values.every((v) => v === undefined), `${stepText}: a "${tag}" element has it (found: ${JSON.stringify(values)})`);
+      return;
+    }
+    if (word === "true" || word === "" || word === name) {
+      assert.ok(values.some((v) => v !== undefined), `${stepText}: no "${tag}" element has it (found: ${JSON.stringify(values)})`);
+      return;
+    }
+  }
   assert.ok(values.some((v) => v === text), `${stepText}: no "${tag}" element has it (found: ${JSON.stringify(values)})`);
 });
 

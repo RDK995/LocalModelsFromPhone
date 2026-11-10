@@ -1,0 +1,4 @@
+check-menu/typescript/ken-menu.steps.ts(13,64): error TS2307: Cannot find module '@cucumber/cucumber' or its corresponding type declarations.
+check-menu/typescript/ken-menu.steps.ts(448,20): error TS7031: Binding element 'pickle' implicitly has an 'any' type.
+check-menu/typescript/ken-menu.steps.ts(448,28): error TS7031: Binding element 'pickleStep' implicitly has an 'any' type.
+check-menu/typescript/ken-menu.steps.ts(448,40): error TS7031: Binding element 'result' implicitly has an 'any' type.
