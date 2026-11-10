@@ -417,7 +417,7 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
 
   /** FR161: answers a job's own questions once per waiting round, each with the option marked suggested (else the first), and says so in the log and report. */
   async function answerJobQuestions(id: string, job: any): Promise<void> {
-    const questions: Array<{ question: string; options: Array<{ label: string; suggested: boolean }> }> = job.questions ?? [];
+    const questions: Array<{ text?: string; question?: string; options: Array<{ label: string; suggested: boolean }> }> = job.questions ?? [];
     const key = `${id}:${questions.length}`;
     if (answeredJobQuestions.has(key)) return;
     answeredJobQuestions.add(key);
@@ -425,8 +425,9 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
       const found = (q.options ?? []).findIndex((o) => o.suggested === true);
       const option = found >= 0 ? found : 0;
       const label = q.options?.[option]?.label ?? "";
-      say(`job ${id} asked question ${n} "${q.question}"; the runner picked option ${option} "${label}"`);
-      jobQuestionLog.push(`- job ${id}, question ${n} "${q.question}": option ${option} "${label}"`);
+      const wording = q.text ?? q.question;
+      say(`job ${id} asked question ${n} "${wording}"; the runner picked option ${option} "${label}"`);
+      jobQuestionLog.push(`- job ${id}, question ${n} "${wording}": option ${option} "${label}"`);
       return { question: n, option };
     });
     await call("POST", `/v1/jobs/${id}/answers`, { answers });
