@@ -17,7 +17,7 @@ import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
 import { DEFAULT_WORKTREES_DIR, JobStore, type FeatureJobRequestRecord, type Job, type JobAnswer, type JobProposal, type LibraryStepRequest, type MislabelSendBack, type MislabelSign, type PackageRequest, type TaskQuestion } from "./jobStore";
 import { setTsconfigForReact } from "./reactTsconfig";
 import { interactionDepsArgv, interactionDepsLabel, citesOnlyRuleSeven, isMenuInteractionScenario, listsInteractionDeps, usesInteractionSteps } from "./interactionDeps";
-import { DOM_TEST_PRELOAD_FILE, needsDomTestPreload, setDomTestPreload } from "./domTestPreload";
+import { DOM_TEST_PRELOAD_FILE, JEST_DOM_TYPES_FILE, needsDomTestPreload, needsJestDomTypes, setDomTestPreload, setJestDomTypes } from "./domTestPreload";
 import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, runInstall, validatePackageRequest, type InstallRunner, type PackageRequestInput } from "./packageInstall";
 import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
 import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS, TYPESCRIPT_FILE_COMMANDS, PYTHON_FILE_COMMANDS } from "./createProject";
@@ -3837,8 +3837,29 @@ export class JobService {
     } catch {
       return { files: [], feedback: "" };
     }
-    if (!needsDomTestPreload(source)) return { files: [], feedback: "" };
-    return this.setUpDomTestPreload(job, index, worktree, `${testFile} imports a library that draws a screen`);
+    const wantsPage = needsDomTestPreload(source);
+    const wantsJestDom = needsJestDomTypes(source);
+    if (!wantsPage && !wantsJestDom) return { files: [], feedback: "" };
+    const page = wantsPage
+      ? await this.setUpDomTestPreload(job, index, worktree, `${testFile} imports a library that draws a screen`)
+      : { files: [] as string[], feedback: "" };
+    if (!wantsJestDom) return page;
+    // FR188 (3): the jest-dom matcher types for bun:test, so the typecheck accepts toBeInTheDocument() and the other checks.
+    const n = index + 1;
+    const types = setJestDomTypes(worktree);
+    const files = [...page.files];
+    if (types.kind === "not_set") {
+      job.events.push({ at: now(), kind: "dom_test_preload_not_set", detail: `task ${n}: jest-dom types: ${types.reason}` });
+      this.save(job);
+      return { files, feedback: page.feedback };
+    }
+    files.push(JEST_DOM_TYPES_FILE);
+    if (types.kind === "unchanged") return { files, feedback: page.feedback };
+    if (types.set.includes("tsconfig.json")) files.push("tsconfig.json");
+    job.events.push({ at: now(), kind: "dom_test_preload_set", detail: `task ${n}: ${testFile} imports @testing-library/jest-dom; set ${types.set.join(", ")}` });
+    this.save(job);
+    const note = `The server set up the jest-dom matcher types for bun:test (${JEST_DOM_TYPES_FILE}), so expect(...).toBeInTheDocument() and the other jest-dom checks typecheck.`;
+    return { files, feedback: page.feedback ? `${page.feedback}\n${note}` : note };
   }
 
   /**
