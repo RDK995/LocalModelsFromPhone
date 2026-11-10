@@ -59185,7 +59185,7 @@
         "FR191"
       ],
       "traces": "FR191, AC190, FR181, FR185, FR186, FR137, FR150, FR70",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "7491aaa4e8d2c91da4e974f8ae95907afd4fe1d8 on m63zzzu-bare-name-task-file",
@@ -59195,35 +59195,171 @@
           "id": "M63zzzu-AC1",
           "text": "testUsesTaskFiles for src/index.test.ts reading path.join(__dirname, 'index.html') or path.resolve(__dirname, \"index.html\") with task file src/index.html is true; a bare 'other.html' is false; a describe/it/test title 'index.html' alone does not count; the root-relative match still works; inputs are not mutated (AC190 (a), FR191 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 commit 0256eec4; server/src/jobs/redTestShapeBareName.test.ts (path.join/path.resolve(__dirname,'index.html') true for src/index.html; bare 'other.html' false; title alone false; root-relative kept; inputs not mutated); .harness/evidence/M63zzzu-T1-verifier.log; .harness/evidence/M63zzzu-T3-verifier.log group 1 158 pass"
+          ]
         },
         {
           "id": "M63zzzu-AC2",
           "text": "usesNoTaskFileReason for a candidate list made only of non-importable files (e.g. src/index.html) ends with \"Read src/index.html in the test file.\", while a list with any importable file (e.g. +page.svelte, x.ts) keeps today's text word for word (AC190 (c), FR191 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 commit 0256eec4; server/src/jobs/redTestShapeBareName.test.ts usesNoTaskFileReason tests ('Read src/index.html in the test file.'; +page.svelte/x.ts list keeps old text); redReplay output eejxrr t0-a1 now ends 'Read index.html in the test file.'; .harness/evidence/M63zzzu-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzzu-AC3",
           "text": "The red content check accepts run vzcoje's attempt-1 red test (text from the run's saved job 85a2fabe) for task file src/index.html with no \"does not use\" reason; through the job API a red/green job whose red test reads path.join(__dirname, 'index.html') gets past the red content check (AC190 (b), (d), FR191 (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 commit 48945b8a; server/src/jobs/redContentBareName.test.ts (vzcoje attempt-1 text embedded byte-equal to saved job 85a2fabe model_calls[4].reply.content, no 'does not use' reason); server/src/http/jobsRedBareName.test.ts (job API past red content check); .harness/evidence/M63zzzu-T2-verifier.log; .harness/evidence/M63zzzu-T3-verifier.log group 2 42 pass"
+          ]
         },
         {
           "id": "M63zzzu-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the other red-stage checks, literalCandidate, the split and the Python path unchanged; the red replay keeps its score and the plan replay every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC190 (e), FR191 (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T3 .harness/evidence/M63zzzu-T3-verifier.log: git diff 7491aaa4 HEAD shows only 3 added test files (no M/D test file), zero '-' expect lines; no made-up model answer edited; redContent.ts, split files, prompts, Python path untouched; redTestShape.ts hunks only testUsesTaskFiles, NON_IMPORTABLE_EXTENSIONS, usesNoTaskFileReason; red replay good 8->9 of 13 (no loss), fake 4/4, unlabelled 17/28 equal; plan replay 40 of 86 at both with identical rejections; group 1 158 pass, group 2 42 pass, group 3 16 pass, typecheck exit 0"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "goal": "archive M63zzzs detail to .harness/archive/M63zzzs.md",
+          "packet": ".harness/tasks/M63zzzu-T0.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of one settled milestone's text, checked by cmp and line counts"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzu-T0-verifier.log",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            "commit 38d893a6",
+            ".harness/archive/M63zzzs.md",
+            ".harness/evidence/M63zzzu-T0-verifier.log"
+          ]
+        },
+        {
+          "id": "T1",
+          "goal": "bare-name match in testUsesTaskFiles and 'Read <files>' turn-down text (FR191 (1), (2))",
+          "packet": ".harness/tasks/M63zzzu-T1.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "small isolated change to two pure functions in one file with stated inputs and outputs and new unit tests as oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzu-T1-verifier.log: group 1 (6 files) 156 pass/0 fail exit 0; planReplay+redReplay 16 pass exit 0; typecheck exit 0",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            "commit 0256eec4",
+            "server/src/jobs/redTestShapeBareName.test.ts",
+            ".harness/evidence/M63zzzu-T1-verifier.log",
+            ".harness/evidence/M63zzzu-T1-worker.log"
+          ]
+        },
+        {
+          "id": "T2",
+          "goal": "red content check with vzcoje's attempt-1 test, and job-API test (FR191 (3))",
+          "packet": ".harness/tasks/M63zzzu-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new tests only: extracting the real attempt-1 test from a saved job and writing a job-API red/green test with scripted model replies needs judgement about the existing http test harness"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzu-T2-verifier.log: 4 unit files 118 pass; 4 http files 42 pass; replays 16 pass; typecheck exit 0; embedded text byte-equal to saved job model_calls[4].reply.content (sha256 1362c22a...)",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            "commit 48945b8a",
+            "server/src/jobs/redContentBareName.test.ts",
+            "server/src/http/jobsRedBareName.test.ts",
+            ".harness/evidence/M63zzzu-T2-verifier.log",
+            ".harness/evidence/M63zzzu-T2-worker.log"
+          ]
+        },
+        {
+          "id": "T3",
+          "goal": "AC4 evidence: expect-line diff from Baseline, unchanged areas, replay Baseline vs HEAD, focused groups and typecheck at HEAD",
+          "packet": ".harness/tasks/M63zzzu-T3.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "evidence only, no code change; run by the verifier directly against 7491aaa4..HEAD"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS (orchestrator judgement over verifier FAIL on packet wording)",
+              "verifier": ".harness/evidence/M63zzzu-T3-verifier.log: all four commands exit 0; red replay good accepted 8 of 13 at Baseline -> 9 of 13 at HEAD (z3fndd__3b96e7b2__t0-a2 now accepted), fake 4 of 4 and unlabelled 17 of 28 equal; plan replay 40 of 86 both, identical rejections",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            ".harness/evidence/M63zzzu-T3-verifier.log"
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/jobs/redTestShapeBareName.test.ts src/jobs/redContentBareName.test.ts src/jobs/redTestShape.test.ts src/jobs/redContent.test.ts src/jobs/taskRedGreen.test.ts src/jobs/redClimbingPaths.test.ts src/jobs/redPathsDetail.test.ts",
+          "status": "PASS",
+          "result": "158 pass, 0 fail (.harness/evidence/M63zzzu-T3-verifier.log)"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsRedBareName.test.ts src/http/jobsRedTestShape.test.ts src/http/jobsRedGate.test.ts src/http/jobsRedGreen.test.ts",
+          "status": "PASS",
+          "result": "42 pass, 0 fail, ~173s (.harness/evidence/M63zzzu-T3-verifier.log)"
+        },
+        {
+          "command": "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
+          "status": "PASS",
+          "result": "16 pass, 0 fail; plan accepted 40 of 86; red good 9 of 13, fake 4 of 4, unlabelled 17 of 28 (.harness/evidence/M63zzzu-T3-verifier.log)"
+        },
+        {
+          "command": "cd server && bun run typecheck",
+          "status": "PASS",
+          "result": "exit 0, no errors (.harness/evidence/M63zzzu-T3-verifier.log)"
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-10 from fix loop round 1 (FR137 steps 3 and 4, job-model trial), run 2026-11-10T03-49-27-072Z-vzcoje, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome.",
         "Interpretation (recorded): the diagnosis's optional second step (turn-down wording) is taken only for candidate lists made wholly of non-importable files, so today's text is unchanged elsewhere; test titles are left out of the new bare-name match.",
-        "Seen in the run, not the cause: the split gave no valid plan in 2 tries and the job ended on a task_question the unattended runner does not answer; left for their own plans."
+        "Seen in the run, not the cause: the split gave no valid plan in 2 tries and the job ended on a task_question the unattended runner does not answer; left for their own plans.",
+        "Red replay 'keeps its score' read as no loss: T3 found good accepted 8 of 13 at Baseline and 9 of 13 at HEAD (labelled-good z3fndd__3b96e7b2__t0-a2, src/index.html.test.ts reading src/index.html, now accepted by the same bare-name fix); fake turned down 4 of 4 and unlabelled 17 of 28 unchanged. Plan replay output lists rejected ids only; count 40 of 86 and the five rejections are identical at both."
       ],
       "depends_on": [
         "M63zzzt"
