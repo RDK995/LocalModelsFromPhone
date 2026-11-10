@@ -58365,10 +58365,10 @@
         "FR187"
       ],
       "traces": "FR187, AC186, FR163, FR172, FR137, FR150, FR70",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "6f41a70680951cf9700f3d49bc8b9381640bced6 on m63zzzq-boolean-attribute-check",
       "as_built": null,
       "criteria": [
         {
