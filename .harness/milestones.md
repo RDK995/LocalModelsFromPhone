@@ -3536,7 +3536,7 @@ Milestone validation for the reviewer to run once, each group in the foreground 
 
 ## M63zzzzaa — Every task, plan, scenario and test file path goes through one path tidier, so "/src/main.tsx", "./src/main.tsx" and "src/main.tsx" are the same file everywhere (code, tests and replays)
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3556,13 +3556,15 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzaa.md — RECORDED; 1 claim mismatch (C9 observed via untracked server/scripts/e2e-runner-package.test.ts outside the commit range, not claimed)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzza-AC1**: projectPath's table-driven test passes for every spelling in FR196 (5): `/src/main.tsx`, `./src/main.tsx`, `src/main.tsx` give src/main.tsx; `./App.css` and bare `App.css` from base src give src/App.css; `../vite.config.ts` from the root is climbs_out; an absolute worktree path is under_root with projectRoot and absolute_outside without; `~/x`, `C:\\x` and `/etc/passwd` are absolute_outside; `src/lib/../a.ts` collapses; empty and `.` are empty; nothing that leaves the project is silently fixed (AC195 (a), FR196 (1), (5)).
-- [ ] **M63zzzza-AC2**: Every listed site uses projectPath (a grep of server/src non-test files finds no other leading-./ strip on task, plan, scenario or test paths, recorded in Evidence); a worker edit to `./src/a.ts` is allowed and written for a task listing `src/a.ts`, and the changed-files guard compares canonical; a server-added scenario path that is not ok is not added and is recorded as plan_path_refused (AC195 (b), FR196 (2)).
-- [ ] **M63zzzza-AC3**: acceptPlanReply stores task files and test_file canonical with one plan_paths_tidied event naming each change (or, without the owner's OK for the listed item, stores server-added paths canonical and compares canonical everywhere); a model-written absolute or ".." plan path is still turned down with today's reason (AC195 (c), FR196 (3)).
-- [ ] **M63zzzza-AC4**: Run 48's case is accepted: outOfTaskDecision for vite.config.test.ts with task file /src/main.tsx and flagged src/main.tsx gives reason null; the 9hursh plan-1 reply through acceptPlanReply stores src/main.tsx; the 9hursh red tests t1-a1..a3 through redContentCheck are not turned down for src/main.tsx; the 9hursh fixtures are committed (AC195 (d), FR196 (4)).
-- [ ] **M63zzzza-AC5**: The plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json, scores before and after in Evidence; git diff of existing test files from Baseline shows no changed or removed expect line except the Needs owner OK item when its OK is recorded; made-up model answer edits listed; prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC195 (e), FR196 (6), (7)).
+- [x] **M63zzzza-AC1**: projectPath's table-driven test passes for every spelling in FR196 (5): `/src/main.tsx`, `./src/main.tsx`, `src/main.tsx` give src/main.tsx; `./App.css` and bare `App.css` from base src give src/App.css; `../vite.config.ts` from the root is climbs_out; an absolute worktree path is under_root with projectRoot and absolute_outside without; `~/x`, `C:\\x` and `/etc/passwd` are absolute_outside; `src/lib/../a.ts` collapses; empty and `.` are empty; nothing that leaves the project is silently fixed (AC195 (a), FR196 (1), (5)).
+- [x] **M63zzzza-AC2**: Every listed site uses projectPath (a grep of server/src non-test files finds no other leading-./ strip on task, plan, scenario or test paths, recorded in Evidence); a worker edit to `./src/a.ts` is allowed and written for a task listing `src/a.ts`, and the changed-files guard compares canonical; a server-added scenario path that is not ok is not added and is recorded as plan_path_refused (AC195 (b), FR196 (2)).
+- [x] **M63zzzza-AC3**: acceptPlanReply stores task files and test_file canonical with one plan_paths_tidied event naming each change (or, without the owner's OK for the listed item, stores server-added paths canonical and compares canonical everywhere); a model-written absolute or ".." plan path is still turned down with today's reason (AC195 (c), FR196 (3)).
+- [x] **M63zzzza-AC4**: Run 48's case is accepted: outOfTaskDecision for vite.config.test.ts with task file /src/main.tsx and flagged src/main.tsx gives reason null; the 9hursh plan-1 reply through acceptPlanReply stores src/main.tsx; the 9hursh red tests t1-a1..a3 through redContentCheck are not turned down for src/main.tsx; the 9hursh fixtures are committed (AC195 (d), FR196 (4)).
+- [x] **M63zzzza-AC5**: The plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json, scores before and after in Evidence; git diff of existing test files from Baseline shows no changed or removed expect line except the Needs owner OK item when its OK is recorded; made-up model answer edits listed; prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC195 (e), FR196 (6), (7)).
 
 ### Baseline
 
@@ -3592,11 +3594,15 @@ Artifact: .harness/evidence/M63zzzzaa-milestone-validation.log
 
 ### Review
 
+Cycle 1 (2026-11-10): PASS — AC1-AC5 all PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Tier Mid, reviewer model sonnet (ORDINARY_IMPLEMENTATION; T1 haiku, T2/T3 sonnet). Scope whole milestone, diff 0916d38d..f86a54dd. Validation re-run by reviewer: .harness/evidence/M63zzzzaa-review.log (195/0, 45/0, 179/0, 11/0; typecheck exit 0; planReplay and redReplay included).
+
 ### Review Cycles
 
 0
 
 ### Follow-ups
+
+- Review cycle 1 (2026-11-10) notes, non-blocking: an empty untracked server/src/jobs/orkerTurn.ts sits in the working tree (not committed, not referenced; left alone, not this session's file, owner may delete it); known-wrong.json id z3fndd__3b96e7b2__t0-a2 removed by T3 had no labels.json entry, so gateWrong never counted it.
 
 - Planned 2026-11-10 from the owner's requirements round (FR196-FR198); agreement: owner's answer word for word in requirements.md Decisions 2026-11-10 plus FR137 standing OK. 6 criteria; signals IMPLEMENTATION_PLUS_LIVE_PROOF; one outcome.
 - Interpretation (recorded): the Run 48 diagnosis (a02cb854) is covered here, not planned on its own; model-written absolute plan paths keep today's turn-down, so the web-root reading of a leading "/" applies to server-added and stored paths and to test paths only; scoped package names are not told apart by projectPath (their existing callers keep that).

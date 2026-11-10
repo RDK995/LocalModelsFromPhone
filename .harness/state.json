@@ -60652,16 +60652,19 @@
     "FR196"
    ],
    "traces": "FR196, AC195, FR182, FR185, FR189, FR191, FR192, FR195, FR179, FR186, FR198, FR137, FR150, FR70",
-   "status": "REVIEW",
+   "status": "DONE",
    "review_cycles": 0,
    "review_override": null,
    "baseline": "0916d38df3ce4ebdb737a61a2692935e721af663 on m63zzzza-path-tidier",
-   "as_built": null,
+   "as_built": {
+    "path": ".harness/as-built/M63zzzzaa.md",
+    "result": "RECORDED; 1 claim mismatch (C9 observed via untracked server/scripts/e2e-runner-package.test.ts outside the commit range, not claimed)"
+   },
    "criteria": [
     {
      "id": "M63zzzza-AC1",
      "text": "projectPath's table-driven test passes for every spelling in FR196 (5): `/src/main.tsx`, `./src/main.tsx`, `src/main.tsx` give src/main.tsx; `./App.css` and bare `App.css` from base src give src/App.css; `../vite.config.ts` from the root is climbs_out; an absolute worktree path is under_root with projectRoot and absolute_outside without; `~/x`, `C:\\\\x` and `/etc/passwd` are absolute_outside; `src/lib/../a.ts` collapses; empty and `.` are empty; nothing that leaves the project is silently fixed (AC195 (a), FR196 (1), (5)).",
-     "status": "PENDING",
+     "status": "PASS",
      "evidence": [
       "T1 d2a1e696: server/src/jobs/projectPath.test.ts table rows :14-16 (/src/main.tsx, ./src/main.tsx, src/main.tsx), :19-20 (./App.css, App.css from base src), :30 (../vite.config.ts climbs_out), :35/:36 (worktree path under_root / absolute_outside), :39/:43/:45 (/etc/passwd, ~/x, C:\\x absolute_outside), :53 (src/lib/../a.ts collapses), :60/:61 (. and empty); group a 195/0 in .harness/evidence/M63zzzzaa-milestone-validation.log"
      ]
@@ -60669,7 +60672,7 @@
     {
      "id": "M63zzzza-AC2",
      "text": "Every listed site uses projectPath (a grep of server/src non-test files finds no other leading-./ strip on task, plan, scenario or test paths, recorded in Evidence); a worker edit to `./src/a.ts` is allowed and written for a task listing `src/a.ts`, and the changed-files guard compares canonical; a server-added scenario path that is not ok is not added and is recorded as plan_path_refused (AC195 (b), FR196 (2)).",
-     "status": "PENDING",
+     "status": "PASS",
      "evidence": [
       "T2 2bf36c18 + T3 caba3762: plan-side sites (planAccept, planReplay, taskPlan, taskPlanDerive, taskPlanFillTestFile, taskPlanPlaceholder, taskPlanScenarioFiles) and red/worker sites (redTestShape, redPaths, jobs.ts checkRed/manifestTextBefore, workerTurn applyEdit, taskGuards runGuard) use projectPath/pathKey/samePath",
       "re-grep (non-test server/src) output, only: server/src/jobs/taskPlanPlaceholder.ts:77 `files.includes(\"tsconfig.json\")` over files already mapped through pathKey at :76 (not a strip, canonical comparison)",
@@ -60679,7 +60682,7 @@
     {
      "id": "M63zzzza-AC3",
      "text": "acceptPlanReply stores task files and test_file canonical with one plan_paths_tidied event naming each change (or, without the owner's OK for the listed item, stores server-added paths canonical and compares canonical everywhere); a model-written absolute or \"..\" plan path is still turned down with today's reason (AC195 (c), FR196 (3)).",
-     "status": "PENDING",
+     "status": "PASS",
      "evidence": [
       "planAcceptPathTidy.test.ts:32 one plan_paths_tidied event (owner-OK'd canonical store, requirements.md Decisions 2026-11-10 Question 2); taskPlan.test.ts:40 'rejects absolute, .. and escaping paths' unchanged and passing (group a 195/0)"
      ]
@@ -60687,7 +60690,7 @@
     {
      "id": "M63zzzza-AC4",
      "text": "Run 48's case is accepted: outOfTaskDecision for vite.config.test.ts with task file /src/main.tsx and flagged src/main.tsx gives reason null; the 9hursh plan-1 reply through acceptPlanReply stores src/main.tsx; the 9hursh red tests t1-a1..a3 through redContentCheck are not turned down for src/main.tsx; the 9hursh fixtures are committed (AC195 (d), FR196 (4)).",
-     "status": "PENDING",
+     "status": "PASS",
      "evidence": [
       "redTestShapeRootSlash.test.ts:9 outOfTaskDecision reason null with /src/main.tsx; :23 9hursh t1-a1..a3 not turned down for src/main.tsx; planAcceptPathTidy.test.ts:74 9hursh plan-1 stores src/main.tsx; 9hursh fixtures committed in d2a1e696; red replay: 9hursh t1-a1..a3 moved from context incomplete to accepted (T3 verifier per-id diff)"
      ]
@@ -60695,7 +60698,7 @@
     {
      "id": "M63zzzza-AC5",
      "text": "The plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json, scores before and after in Evidence; git diff of existing test files from Baseline shows no changed or removed expect line except the Needs owner OK item when its OK is recorded; made-up model answer edits listed; prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC195 (e), FR196 (6), (7)).",
-     "status": "PENDING",
+     "status": "PASS",
      "evidence": [
       "replays before (.harness/evidence/M63zzzzaa-replays-before.log): plan accepted 40 of 103, 58 context incomplete; red good 13/17, fake 4/4, unlabelled 20/34, 5 context incomplete",
       "replays after (HEAD caba3762, .harness/evidence/M63zzzzaa-milestone-validation.log): plan accepted 40 of 103, 58 context incomplete; red good 13/17, fake 4/4, unlabelled 23/37, 2 context incomplete; wrong ids only the 4 in known-wrong.json; known-wrong.json lost one dead id (z3fndd__3b96e7b2__t0-a2, unlabelled so never counted, not wrong before or after); accepted.json unchanged",
@@ -60784,7 +60787,31 @@
      "commit": "caba3762"
     }
    ],
-   "reviews": [],
+   "reviews": [
+    {
+     "cycle": 1,
+     "verdict": "PASS",
+     "scope": "WHOLE_MILESTONE",
+     "diff_range": "0916d38df3ce4ebdb737a61a2692935e721af663..f86a54dd",
+     "artifact": null,
+     "validation_log": ".harness/evidence/M63zzzzaa-review.log",
+     "criteria": {
+      "M63zzzza-AC1": "PASS",
+      "M63zzzza-AC2": "PASS",
+      "M63zzzza-AC3": "PASS",
+      "M63zzzza-AC4": "PASS",
+      "M63zzzza-AC5": "PASS"
+     },
+     "findings": {
+      "blocker": 0,
+      "important": 0,
+      "optional": 0
+     },
+     "tier": "Mid",
+     "model": "sonnet",
+     "reason_code": "ORDINARY_IMPLEMENTATION"
+    }
+   ],
    "findings": [],
    "validation": [
     {
@@ -60819,7 +60846,8 @@
     "The 9hursh plan-reply (plan-1, split-1, split-2) and red-test (t1-a1..a3) fixtures were left untracked at planning (the plan commit holds only requirements.md, milestones.md and state.json); T1 commits them.",
     "Needs owner OK (not recorded at planning): (1) server/src/jobs/taskPlanCheckedFiles.test.ts:88 `expect(r.tasks[1].files).toEqual([\"tsconfig.json\", \"./package.json\"]);` ('adds nothing when the carrying task already lists the file') would become `[\"tsconfig.json\", \"package.json\"]` under FR196 (3)'s canonical store (the test's point, no plan_files_added event, is unchanged). Without the owner's OK the build does not change it: a model-written spelling is stored as written, server-added paths are stored canonical, and every comparison tidies both sides (Run 48 is still fixed); the build records which way it went. Any other existing expect line that the canonical store would change is listed and is a stop.",
     "Split at pickup 2026-11-10 into M63zzzzaa (M63zzzza-AC1..AC5) and M63zzzzab (M63zzzza-AC6); criteria wording and ids unchanged (6 before, 5 + 1 after).",
-    "Stray untracked 0-byte file server/src/jobs/orkerTurn.ts (created 2026-11-10 20:15, during the cut-off T3 attempt; referenced nowhere, outside every packet's allowed files) left in place and not committed; the owner may delete it."
+    "Stray untracked 0-byte file server/src/jobs/orkerTurn.ts (created 2026-11-10 20:15, during the cut-off T3 attempt; referenced nowhere, outside every packet's allowed files) left in place and not committed; the owner may delete it.",
+    "Review cycle 1 (2026-11-10) notes, non-blocking: an empty untracked server/src/jobs/orkerTurn.ts sits in the working tree (not committed, not referenced; left alone, not this session's file, owner may delete it); known-wrong.json id z3fndd__3b96e7b2__t0-a2 removed by T3 had no labels.json entry, so gateWrong never counted it."
    ],
    "depends_on": [
     "M63zzzz"
