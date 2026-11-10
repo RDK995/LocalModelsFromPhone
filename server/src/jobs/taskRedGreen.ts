@@ -45,6 +45,8 @@ export interface RedResult {
   outOfTaskCheckerFault?: string[];
   /** FR189 (3): climbing test paths the server rewrote to stay inside the project; absent when none. */
   pathsCorrected?: { before: string; after: string }[];
+  /** FR197 (2): out-of-task paths let through under outOfTask "certain_only"; recorded as an event, never sent to the worker. */
+  outOfTaskWarnings?: string[];
 }
 
 export async function checkRedStage(input: {
@@ -65,6 +67,10 @@ export async function checkRedStage(input: {
   fileOwners?: ReadonlyMap<string, number>;
   /** FR184 (3): files the server itself set up for this task (bunfig.toml, the DOM preload file, manifests); they do not count as other changed files. */
   serverFiles?: readonly string[];
+  /** FR197 (1): "certain_only" turns a test down for out-of-task reads only when that is certain; the rest become outOfTaskWarnings. */
+  outOfTask?: "certain_only";
+  /** FR197 (1): path -> 1-based number of a later job in the feature plan that owns it; used with "certain_only". */
+  laterJobFiles?: ReadonlyMap<string, number>;
 }): Promise<RedResult> {
   const { worktree, testFile } = input;
   const timeoutMs = input.timeoutMs ?? CHECK_TIMEOUT_MS;
@@ -79,16 +85,17 @@ export async function checkRedStage(input: {
   }
 
   const testPath = join(worktree, testFile);
-  let added: { importsAdded?: string[]; outOfTaskCheckerFault?: string[]; pathsCorrected?: { before: string; after: string }[] } = {};
+  let added: { importsAdded?: string[]; outOfTaskCheckerFault?: string[]; outOfTaskWarnings?: string[]; pathsCorrected?: { before: string; after: string }[] } = {};
   if (existsSync(testPath)) {
     // FR181 (1), (2): the test must use the task's code and check something that can change; no lint or unit run otherwise.
-    const content = redContentCheck({ testFile, source: readFileSync(testPath, "utf8"), taskFiles: input.taskFiles, fileOwners: input.fileOwners, exists: (p) => existsSync(join(worktree, p)) });
+    const content = redContentCheck({ testFile, source: readFileSync(testPath, "utf8"), taskFiles: input.taskFiles, fileOwners: input.fileOwners, outOfTask: input.outOfTask, laterJobFiles: input.laterJobFiles, exists: (p) => existsSync(join(worktree, p)) });
     if (content.importsAdded.length > 0 || content.pathsCorrected !== undefined) {
       writeFileSync(testPath, content.source);
       if (content.importsAdded.length > 0) added = { importsAdded: content.importsAdded };
       if (content.pathsCorrected !== undefined) added = { ...added, pathsCorrected: content.pathsCorrected };
     }
     if (content.outOfTaskCheckerFault !== undefined) added = { ...added, outOfTaskCheckerFault: content.outOfTaskCheckerFault };
+    if (content.outOfTaskWarnings !== undefined) added = { ...added, outOfTaskWarnings: content.outOfTaskWarnings };
     if (content.reason !== null) return { ok: false, runs, ...added, reason: content.reason };
   }
 

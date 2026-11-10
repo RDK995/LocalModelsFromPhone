@@ -162,3 +162,70 @@ describe("redContentCheck with outOfTask certain_only (FR197)", () => {
     expect(r.outOfTaskWarnings).toBeUndefined();
   });
 });
+
+// M63zzzzb T2 (FR197 (1), (2), (5)): later jobs' files, and the warnings carried by checkRedStage.
+import { laterJobFileOwners } from "./redTestShape";
+import { checkRedStage } from "./taskRedGreen";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "fs";
+import { tmpdir } from "os";
+import { join } from "path";
+
+describe("laterJobFileOwners (FR197 (5))", () => {
+  it("maps every whole path token of each later request to its job number, the first job winning", () => {
+    const m = laterJobFileOwners(
+      ["Add `server/index.ts`, then edit src/api/users.ts.", "Style App.css (and src/api/users.ts again)", "Use (\"src/b/c.tsx\")!"],
+      3,
+    );
+    expect(m.get("server/index.ts")).toBe(3);
+    expect(m.get("src/api/users.ts")).toBe(3);
+    expect(m.get("App.css")).toBe(4);
+    expect(m.get("src/b/c.tsx")).toBe(5);
+  });
+
+  it("ignores words that are not paths and gives an empty map for no requests", () => {
+    expect(laterJobFileOwners([], 2).size).toBe(0);
+    const m = laterJobFileOwners(["Make it work, e.g. for v1.2 and the 3.5 case. Fast!"], 2);
+    expect(m.size).toBe(0);
+  });
+
+  it("makes keys canonical", () => {
+    expect(laterJobFileOwners(["edit ./src/a.ts now"], 2).get("src/a.ts")).toBe(2);
+  });
+});
+
+describe("checkRedStage carries outOfTaskWarnings (FR197 (2))", () => {
+  const base = mkdtempSync(join(tmpdir(), "red-oot-warn-"));
+  const wt = join(base, "wt");
+  mkdirSync(join(wt, "src", "lib"), { recursive: true });
+  const git = (...a: string[]) => Bun.spawnSync(["git", ...a], { cwd: wt });
+  git("init", "-q");
+  git("config", "user.email", "t@t");
+  git("config", "user.name", "t");
+  writeFileSync(join(wt, "src/lib/x.ts"), "export const x = 1;\n");
+  git("add", "-A");
+  git("commit", "-q", "-m", "base");
+  writeFileSync(
+    join(wt, TEST),
+    `import { expect, test } from "bun:test";\nimport { readFileSync } from "fs";\nimport { x } from "./x.ts";\n\ntest("reads", () => {\n  expect(x + readFileSync("config/unowned.json", "utf-8").length).toBe(5);\n});\n`,
+  );
+  const input = { worktree: wt, testFile: TEST, unitTestCommand: `bun test ${TEST}`, commands: { unit_test: "bun test" } as never, language: "typescript" as const, lintFile: "", taskFiles: TASK };
+
+  it("lets the test through with the warning when certain_only is on", async () => {
+    const r = await checkRedStage({ ...input, outOfTask: "certain_only" });
+    expect(r.ok).toBe(true);
+    expect(r.outOfTaskWarnings).toEqual(["config/unowned.json"]);
+  }, 120000);
+
+  it("turns it down naming the later job, and carries the warnings of the rest", async () => {
+    const r = await checkRedStage({ ...input, outOfTask: "certain_only", laterJobFiles: new Map([["config/unowned.json", 4]]) });
+    expect(r.ok).toBe(false);
+    expect(r.reason).toContain(" (they belong to job 4)");
+  }, 120000);
+
+  it("without the new inputs behaves as before: turned down, no warnings", async () => {
+    const r = await checkRedStage(input);
+    expect(r.ok).toBe(false);
+    expect(r.outOfTaskWarnings).toBeUndefined();
+    rmSync(base, { recursive: true, force: true });
+  }, 120000);
+});

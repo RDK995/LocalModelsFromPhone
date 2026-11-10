@@ -103,6 +103,10 @@ export function buildJobRoutes(
     checkMenu: options.checkMenu,
     ollamaVersion: models.ollamaVersion,
     installedModels: models.installedModels,
+    laterJobRequests: (id, index) => {
+      const plan = featureStore.get(id)?.plan;
+      return plan && !plan.too_big ? plan.jobs.slice(index).map((j) => j.request) : [];
+    },
     config: configResult?.ok ? { model: configResult.model, numCtx: configResult.numCtx, reviewModel: configResult.reviewModel } : undefined,
     configRefusal: configResult && !configResult.ok ? configResult.reason : undefined,
   });

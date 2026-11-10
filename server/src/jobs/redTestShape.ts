@@ -281,6 +281,30 @@ export function outOfTaskVerdict(
   return { reason: reason.slice(0, at) + bracket + reason.slice(at), dropped, warned };
 }
 
+const PATH_LAST_SEGMENT = /^[^.\s]+(\.[A-Za-z0-9]+)+$/;
+
+/**
+ * FR197 (5): every whole path token in each later job's planned request, mapped to that job's number (`requests[i]` is
+ * job `firstJobNumber + i`; the first job to name a path wins). A token is a whitespace-separated word, stripped of
+ * surrounding quotes, backticks, brackets and trailing punctuation, whose last segment is a name with an extension
+ * that has a letter. Keys are canonical (pathKey).
+ */
+export function laterJobFileOwners(requests: readonly string[], firstJobNumber: number): Map<string, number> {
+  const owners = new Map<string, number>();
+  requests.forEach((request, i) => {
+    for (const word of request.split(/\s+/)) {
+      const token = word.replace(/^["'`([{<]+/, "").replace(/["'`)\]}>]+$/, "").replace(/[.,;:!?]+$/, "").replace(/["'`)\]}>]+$/, "");
+      const last = token.split("/").pop() ?? "";
+      if (!PATH_LAST_SEGMENT.test(last) || !/\.[A-Za-z0-9]*[A-Za-z][A-Za-z0-9]*$/.test(last)) continue;
+      // a one-letter extension on a bare word is an abbreviation ("e.g", "i.e"), not a file
+      if (!token.includes("/") && /\.[A-Za-z]$/.test(last)) continue;
+      const key = pathKey(token);
+      if (key !== "" && !owners.has(key)) owners.set(key, firstJobNumber + i);
+    }
+  });
+  return owners;
+}
+
 /** The text between an opening paren (at `open`) and its matching close paren, or null when unclosed. */
 function callArgument(source: string, open: number): string | null {
   let depth = 0;

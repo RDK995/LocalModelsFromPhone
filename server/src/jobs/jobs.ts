@@ -38,6 +38,7 @@ import { importsAddedDetail, pathsCorrectedDetail, pathsCorrectedFeedback } from
 import { checkRedStage, usesRedGreen, type RedResult } from "./taskRedGreen";
 import { discardTidyUp, refactorMessage } from "./taskRefactor";
 import { pathKey } from "./projectPath";
+import { laterJobFileOwners } from "./redTestShape";
 import { changedPaths, commitPaths, git, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
 import { dependencySectionsChanged, frozenCheckArgv, lockFiles, lockfileToCommit, manifestFile, syncArgvs } from "./lockfileSync";
 import { failingScenarios } from "./failingScenarios";
@@ -591,6 +592,11 @@ export interface JobModelOptions {
    * them. Absent: the review model is not checked for being installed (tests with fakes that list no models).
    */
   installedModels?: () => Promise<string[]>;
+  /**
+   * FR197 (5): the planned requests of a feature plan's jobs after job `index` (1-based; the next job's request first), so a red
+   * test is turned down for a file a later job owns. Absent: no later-job files are known.
+   */
+  laterJobRequests?: (featureId: string, index: number) => string[];
 }
 
 /** FR6: an owner action would start a job while a chat reply is being written, and it was not confirmed. */
@@ -3977,6 +3983,10 @@ export class JobService {
           lintFile: project?.commands?.lint_file ?? defaults.lint_file,
           taskFiles: task.files,
           fileOwners,
+          outOfTask: "certain_only",
+          ...(job.feature && this.models.laterJobRequests
+            ? { laterJobFiles: laterJobFileOwners(this.models.laterJobRequests(job.feature.id, job.feature.index), job.feature.index + 1) }
+            : {}),
           ...(serverFiles && serverFiles.length > 0 ? { serverFiles } : {}),
         });
     for (const r of result.runs) job.checks.push({ at: now(), task: taskIndex, check: "red", ...r });
@@ -3988,6 +3998,9 @@ export class JobService {
     }
     if (result.outOfTaskCheckerFault?.length) {
       job.events.push({ at: now(), kind: "out_of_task_checker_fault", detail: `task ${taskIndex + 1}: the out-of-task check flagged the task's own files ${result.outOfTaskCheckerFault.join(", ")}; dropped` });
+    }
+    if (result.outOfTaskWarnings?.length) {
+      job.events.push({ at: now(), kind: "red_out_of_task_warning", detail: `task ${taskIndex + 1}: ${task.test_file ?? ""} reads ${result.outOfTaskWarnings.join(", ")}, which no task owns; let through` });
     }
     if (!result.ok) {
       await resetJobWorktree(worktree);
