@@ -5,6 +5,7 @@
  */
 
 import { addMissingBunTestImports } from "./redCrash";
+import { correctFileEndings } from "./redEndings";
 import { correctClimbingPaths } from "./redPaths";
 import { alwaysThrowingTests, alwaysThrowsReason, fixedValuesReason, hasNoChecks, noChecksReason, onlyFixedValueChecks, outOfTaskDecision, outOfTaskPaths, outOfTaskVerdict, taskCodeFiles, testUsesTaskFiles, usesNoTaskFileReason } from "./redTestShape";
 
@@ -19,6 +20,8 @@ export interface RedContentResult {
   outOfTaskCheckerFault?: string[];
   /** FR189 (1): climbing path calls rewritten to stay inside the project; absent when none. */
   pathsCorrected?: { before: string; after: string }[];
+  /** FR200 (1): task-file paths with a wrong file ending rewritten to the task file; absent when none. */
+  endingsCorrected?: { before: string; after: string }[];
   /** FR197 (2): out-of-task paths that are only warnings under outOfTask "certain_only"; absent when none. */
   outOfTaskWarnings?: string[];
 }
@@ -41,11 +44,17 @@ export function redContentCheck(input: {
   const repaired = fixed.added.length > 0 ? fixed.source : input.source;
   // FR189 (1), (2): a path that climbs above the project root is corrected, or the test is turned down.
   const climbing = correctClimbingPaths({ testFile, source: repaired, taskFiles, exists: input.exists });
-  const source = climbing.source;
-  const result: RedContentResult = { reason: null, source, importsAdded: fixed.added };
+  const result: RedContentResult = { reason: null, source: climbing.source, importsAdded: fixed.added };
   if (climbing.corrections.length > 0) result.pathsCorrected = climbing.corrections;
   if (climbing.reason !== null) return { ...result, reason: climbing.reason };
   if (taskFiles === undefined || !/\.(ts|tsx|js|jsx|mjs|cjs)$/.test(testFile)) return result;
+
+  // FR200 (1): a path with the wrong JavaScript/TypeScript file ending is corrected to the task file, or the test is turned down.
+  const endings = correctFileEndings({ testFile, source: climbing.source, taskFiles, exists: input.exists });
+  const source = endings.source;
+  result.source = source;
+  if (endings.corrections.length > 0) result.endingsCorrected = endings.corrections;
+  if (endings.reason !== null) return { ...result, reason: endings.reason };
 
   if (!testUsesTaskFiles(testFile, source, taskFiles)) return { ...result, reason: usesNoTaskFileReason(testFile, taskCodeFiles(testFile, taskFiles)) };
   if (onlyFixedValueChecks(source)) return { ...result, reason: fixedValuesReason(testFile) };

@@ -34,6 +34,7 @@ import { checkFiles, formatFailures, frozenStepFileChanges, hashChecks, readStep
 import { readFeatureTexts, stepParameterProblems, stepParameterReason } from "./stepParameters";
 import { findStepTraps, stepTrapReason } from "./stepTraps";
 import { runFailFirst } from "./taskFailFirst";
+import { endingsCorrectedDetail, endingsCorrectedFeedback } from "./redEndings";
 import { importsAddedDetail, pathsCorrectedDetail, pathsCorrectedFeedback } from "./redCrash";
 import { checkRedStage, isKeepsWorkingOnlyTask, usesRedGreen, type RedResult } from "./taskRedGreen";
 import { discardTidyUp, refactorMessage } from "./taskRefactor";
@@ -3546,7 +3547,7 @@ export class JobService {
         stage = "green";
         this.recordStage(job, index, ctx, "red", "passed", `${testFile} fails as expected`);
         job.events.push({ at: now(), kind: "red_passed", detail: `task ${index + 1}: ${testFile} fails as expected` });
-        feedback = `The red stage passed: ${testFile} fails because the code is not written yet. It is now protected.\n${greenNote()}${redSetup.feedback ? `\n${redSetup.feedback}` : ""}${red.pathsCorrected?.length ? `\n${pathsCorrectedFeedback(testFile, red.pathsCorrected)}` : ""}`;
+        feedback = `The red stage passed: ${testFile} fails because the code is not written yet. It is now protected.\n${greenNote()}${redSetup.feedback ? `\n${redSetup.feedback}` : ""}${red.pathsCorrected?.length ? `\n${pathsCorrectedFeedback(testFile, red.pathsCorrected)}` : ""}${red.endingsCorrected?.length ? `\n${endingsCorrectedFeedback(testFile, red.endingsCorrected)}` : ""}`;
       } else if (finished) {
         // FR184 (3): the same set-up before the green checks (a reset or an earlier turn-down may have removed it).
         const greenSetup = await this.domPreloadForTest(job, index, worktree, testFile);
@@ -4007,6 +4008,9 @@ export class JobService {
     }
     if (result.pathsCorrected?.length) {
       job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: pathsCorrectedDetail(taskIndex + 1, task.test_file ?? "", result.pathsCorrected) });
+    }
+    if (result.endingsCorrected?.length) {
+      job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: endingsCorrectedDetail(taskIndex + 1, task.test_file ?? "", result.endingsCorrected) });
     }
     if (result.outOfTaskCheckerFault?.length) {
       job.events.push({ at: now(), kind: "out_of_task_checker_fault", detail: `task ${taskIndex + 1}: the out-of-task check flagged the task's own files ${result.outOfTaskCheckerFault.join(", ")}; dropped` });
