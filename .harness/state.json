@@ -60337,6 +60337,31 @@
           "evidence": [
             ".harness/evidence/M63zzzz-T0-verifier.log"
           ]
+        },
+        {
+          "id": "T1",
+          "goal": "moveAside runId writes run.json; resolveCheckpoint by run.json or exact feature id, never timestamps (FR198 (1))",
+          "packet": ".harness/tasks/M63zzzz-T1.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "small isolated functions with a stated interface, settled by new unit tests"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzz-T1-verifier.log: bun test test-server-run-id/move-aside/test-server 37 pass 0 fail exit 0; typecheck exit 0; no existing test or server/src diff",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            ".harness/evidence/M63zzzz-T1-worker.log",
+            ".harness/evidence/M63zzzz-T1-verifier.log"
+          ]
         }
       ],
       "reviews": [],

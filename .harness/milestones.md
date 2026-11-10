@@ -3533,6 +3533,7 @@ C16
 ### Evidence
 
 - T0 — archive M63zzzx detail: Cheap, attempt 1, PASS (.harness/evidence/M63zzzz-T0-verifier.log; byte-identical, 4104 -> 4055 lines)
+- T1 — run.json in moveAside + resolveCheckpoint (server/scripts/test-server.ts, new server/scripts/e2e-checkpoint.ts, new server/scripts/test-server-run-id.test.ts): Cheap, attempt 1, PASS (.harness/evidence/M63zzzz-T1-verifier.log; 37 pass 0 fail; typecheck exit 0)
 
 ### Validation
 

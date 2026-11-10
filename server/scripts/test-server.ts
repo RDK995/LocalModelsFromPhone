@@ -5,7 +5,7 @@
  *
  * Usage (from server/):
  *   bun run scripts/test-server.ts <start|stop|restart|status|move-aside> [--home <dir>] [--port <n>] [--real-home <dir>] [--ollama-url <url>]
- *   bun run scripts/test-server.ts move-aside --project <name> [--home <dir>] [--port <n>]
+ *   bun run scripts/test-server.ts move-aside --project <name> [--run-id <id>] [--home <dir>] [--port <n>]
  * Defaults: home ~/.phone-models-test (or PHONE_MODELS_TEST_HOME), port 7799, real home ~/.phone-models.
  * Exit: 0 on success, 1 when the command failed or stop refused.
  *
@@ -14,7 +14,8 @@
  * coding-models files and Ollama URL (read by the child, never written here). `stop` kills only the pid in
  * server.pid, and only after checking its command line is `bun src/index.ts` and that it listens on the test port.
  * `move-aside` (server stopped) moves one project's leftovers (projects.json entry, project folder, features, jobs,
- * their worktrees and its step library) into <home>/moved-aside/<stamp>-<project>/; nothing is deleted.
+ * their worktrees and its step library) into <home>/moved-aside/<stamp>-<project>/; nothing is deleted. With --run-id
+ * it also writes run.json into that folder (the run id and the moved feature and job ids).
  */
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -283,6 +284,8 @@ export type MoveAsideResult =
       folder: string;
       moved: { projectEntry: boolean; projectFolder: boolean; features: string[]; jobs: string[]; worktrees: string[]; stepLibrary: boolean };
       note?: string;
+      /** Absolute path of <folder>/run.json; present only when a run id was given. */
+      runJson?: string;
     }
   | { status: "nothing_to_move"; reason: string }
   | { status: "refused"; reason: string };
@@ -304,10 +307,14 @@ function filesOfProject(dir: string, project: string): string[] {
 }
 
 /** Moves one project's leftovers in the stopped test server's home into <home>/moved-aside/<stamp>-<project>/. Deletes nothing. */
-export function moveAside(opts: TestServerOptions & { project: string; now?: Date }): MoveAsideResult {
+export function moveAside(opts: TestServerOptions & { project: string; now?: Date; runId?: string }): MoveAsideResult {
   const project = opts.project;
   if (!project || project.includes("/") || project.includes("\\") || project.includes("..")) {
     return { status: "refused", reason: `bad project name ${JSON.stringify(project)}` };
+  }
+  const runId = opts.runId;
+  if (runId && (runId.includes("/") || runId.includes("\\") || runId.includes(".."))) {
+    return { status: "refused", reason: `bad run id ${JSON.stringify(runId)}` };
   }
   const paths = testServerPaths(opts.home ?? defaultTestHome());
   try {
@@ -341,7 +348,8 @@ export function moveAside(opts: TestServerOptions & { project: string; now?: Dat
     return { status: "nothing_to_move", reason: `no entry, folder, feature, job or step library for project ${project} in ${paths.home}` };
   }
 
-  const stamp = (opts.now ?? new Date()).toISOString().replace(/[:.]/g, "-");
+  const movedAt = opts.now ?? new Date();
+  const stamp = movedAt.toISOString().replace(/[:.]/g, "-");
   const dated = join(paths.home, "moved-aside", `${stamp}-${project}`);
   if (existsSync(dated)) return { status: "refused", reason: `${dated} already exists` };
 
@@ -378,11 +386,17 @@ export function moveAside(opts: TestServerOptions & { project: string; now?: Dat
     renameSync(wt, join(dated, "worktrees", id));
     worktrees.push(id);
   }
+  let runJson: string | undefined;
+  if (runId) {
+    runJson = join(dated, "run.json");
+    writeFileSync(runJson, JSON.stringify({ run_id: runId, feature_ids: features, job_ids: jobs, moved_at: movedAt.toISOString() }, null, 2) + "\n");
+  }
   return {
     status: "moved",
     folder: dated,
     moved: { projectEntry: entry !== undefined, projectFolder: hasFolder, features, jobs, worktrees, stepLibrary: hasStepLibrary },
     ...(note ? { note } : {}),
+    ...(runJson ? { runJson } : {}),
   };
 }
 
@@ -414,11 +428,12 @@ if (import.meta.main) {
       const s = status(opts);
       console.log(s.running ? `running: pid ${s.pid}, port ${s.port}, home ${s.home}` : `not running: port ${s.port}, home ${s.home}`);
     } else if (command === "move-aside") {
-      const r = moveAside({ ...opts, project: arg("--project") ?? "" });
+      const runId = arg("--run-id");
+      const r = moveAside({ ...opts, project: arg("--project") ?? "", runId });
       if (r.status === "moved") {
         const m = r.moved;
         console.log(
-          `moved: ${r.folder} (${m.projectEntry ? "entry" : "no entry"}, ${m.projectFolder ? "folder" : "no folder"}, ${m.features.length} features, ${m.jobs.length} jobs, ${m.worktrees.length} worktrees${m.stepLibrary ? ", step library" : ""})${r.note ? `; ${r.note}` : ""}`,
+          `moved: ${r.folder} (${m.projectEntry ? "entry" : "no entry"}, ${m.projectFolder ? "folder" : "no folder"}, ${m.features.length} features, ${m.jobs.length} jobs, ${m.worktrees.length} worktrees${m.stepLibrary ? ", step library" : ""})${r.note ? `; ${r.note}` : ""}${r.runJson ? `; run.json ${runId}` : ""}`,
         );
       } else if (r.status === "nothing_to_move") {
         console.log(`nothing to move: ${r.reason}`);
@@ -427,7 +442,7 @@ if (import.meta.main) {
         process.exit(1);
       }
     } else {
-      throw new Error("usage: test-server.ts <start|stop|restart|status|move-aside> [--home <dir>] [--port <n>] [--real-home <dir>] [--ollama-url <url>] [--project <name>]");
+      throw new Error("usage: test-server.ts <start|stop|restart|status|move-aside> [--home <dir>] [--port <n>] [--real-home <dir>] [--ollama-url <url>] [--project <name>] [--run-id <id>]");
     }
   } catch (error) {
     console.error(`Error: ${error instanceof Error ? error.message : String(error)}`);
