@@ -1,0 +1,12 @@
+# M63zzzy-T0 worker log (archive M63zzzw detail)
+commit: baef7139df5ec7c08c2f25f08888f8c79b4391d6
+--- test 1
+OK: 289 milestone(s), state schema v1
+exit 0
+--- test 2 (diff vs HEAD section)
+exit 0
+--- reconciliation
+HEAD section lines (n1=3417..n2-1=3490)
+archive wc -l:       74
+milestones.md before: 4006 after:     3942
+kept entry lines (heading..outcome para, blank, Detail, blank): 10
