@@ -108,7 +108,7 @@ describe("run table", () => {
     expect(rows[0].split(" | ").slice(1).every((c) => c.replace(/ \|$/, "") === "")).toBe(true);
     const header = out.split("\n").find((l) => l.startsWith("| Run id"))!;
     const width = cellsOf(header).length;
-    expect(width).toBe(12);
+    expect(width).toBe(13);
     for (const r of rows) expect(cellsOf(r).length).toBe(width);
     expect(cellsOf(rows[0]).slice(1).every((c) => c === "")).toBe(true);
     expect(rows[1]).toContain("line one \\| line two");
@@ -131,9 +131,9 @@ describe("run table", () => {
     expect(lines.some((l) => l.startsWith("end") || l.startsWith("and") || l.startsWith("more"))).toBe(false);
     expect(lines.filter((l) => l.startsWith("|")).length).toBe(3); // header, divider, one run
     const c = cellsOf(rows[0]);
-    expect(c.length).toBe(12);
+    expect(c.length).toBe(13);
     expect(c[1]).toBe("front end\\|screen");
-    expect(c[11]).toBe("code and\\|prompt more");
+    expect(c[12]).toBe("code and\\|prompt more");
     expect(rows[0]).not.toMatch(/[\r\n]/);
   });
 
@@ -214,5 +214,19 @@ describe("run table", () => {
     const row = text.split("\n").find((l) => l.includes(R1))!;
     expect(cellsOf(row)[7]).toBe("jobs");
     expect(text).toContain("- Most common stop stage: jobs (1)");
+  });
+
+  // FR198 (5): the "Resumed from" cell comes from the report's "- Resumed from:" line; empty for a fresh run.
+  test("M63zzzz-AC4: the Resumed from column shows the report's resume line, and is empty for a fresh run", () => {
+    const RESUMED = "2026-11-10T10-31-13-818Z-9hursh at job 1 task 2";
+    mk(R1, { "report.md": report("FAIL", "a".repeat(40), "boom", ["project"]).replace("- Result: FAIL\n", `- Result: FAIL\n- Resumed from: ${RESUMED}\n`) });
+    mk(R2, { "report.md": report("FAIL", "b".repeat(40), "boom", ["project"]) });
+    const out = buildRunTable(ev, join(root, "no-log.md"));
+    const header = cellsOf(out.split("\n").find((l) => l.startsWith("| Run id"))!);
+    expect(header[11]).toBe("Resumed from");
+    expect(header[12]).toBe("fix_kind");
+    const rowOf = (id: string) => cellsOf(out.split("\n").find((l) => l.includes(id))!);
+    expect(rowOf(R1)[11]).toBe(RESUMED);
+    expect(rowOf(R2)[11]).toBe("");
   });
 });

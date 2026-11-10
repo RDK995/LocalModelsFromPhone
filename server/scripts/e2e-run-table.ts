@@ -155,12 +155,13 @@ function buildRow(evidenceDir: string, runId: string, entries: LogEntry[]): Row 
     clip(reportField(report, "Where it stopped"), STOP_MAX),
     clip(reportField(report, "The server's reason"), REASON_MAX),
     tries,
+    reportField(report, "Resumed from"),
     str(diagnosis?.fix_kind),
   ].map(cell);
   return { runId, stage, pass: result === "PASS", fail: result === "FAIL", cells };
 }
 
-const HEADERS = ["Run id (start, UTC)", "Feature", "Round", "Code commit", "Fix tested", "Fix planned", "Result", "Stage reached", "Where it stopped", "Failure reason", "Job tries (sd/fc/mc/rg)", "fix_kind"];
+const HEADERS = ["Run id (start, UTC)", "Feature", "Round", "Code commit", "Fix tested", "Fix planned", "Result", "Stage reached", "Where it stopped", "Failure reason", "Job tries (sd/fc/mc/rg)", "Resumed from", "fix_kind"];
 
 /** Reads the evidence folder and the round log and returns the table text. Never throws for a missing or malformed file. */
 export function buildRunTable(evidenceDir: string, roundLogPath: string): string {
