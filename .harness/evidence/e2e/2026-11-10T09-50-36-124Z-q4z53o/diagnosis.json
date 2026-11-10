@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The second job, the one building the form screen, stopped on its first step. The worker then asked a question the test runner cannot answer. The test checker twice wrongly told the worker its test was reading a file outside the task, when it was the style file that the task itself creates. The checker reads paths like that from the project's top folder instead of the test's own folder. That bug is the likely cause, and a small change to the checker should fix it."
+}
