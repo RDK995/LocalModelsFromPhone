@@ -138,8 +138,8 @@ export const RESUME_JOB_FIELDS: ReadonlyArray<{ field: string; handling: ResumeF
   { field: "updated_at", handling: "set", note: "the rewind time" },
   { field: "stuck", handling: "set", note: "null" },
   { field: "events", handling: "appended", note: "one rewound_for_resume event; the task_committed events are read, never removed" },
-  { field: "worktree", handling: "kept", note: "path under this home's worktrees folder; base_commit is task 1's starting commit" },
-  { field: "frozen_checks", handling: "kept", note: "startJob treats a job without them as fresh, so they must stay" },
+  { field: "worktree", handling: "kept", note: "path under this home's worktrees folder; task 1 starts from frozen_checks.commit, or from base_commit when the job has none" },
+  { field: "frozen_checks", handling: "kept", note: "startJob treats a job without them as fresh, so they must stay; their commit is the 'checks frozen' commit task 1 starts from" },
   { field: "approved_scenarios", handling: "kept", note: "runJob returns at once without them" },
   { field: "plan", handling: "edited", note: "a split of the stuck task is undone; every other task kept" },
   { field: "task_splits", handling: "edited", note: "the stuck task's split entry removed once undone" },
@@ -260,8 +260,17 @@ export function planRewind(input: {
     if (!Number.isInteger(index) || index < 0 || !job.plan || !Array.isArray(job.plan.tasks) || !job.plan.tasks[index]) return no("the job's current task is not in its plan");
     task = index + 1;
     if (index === 0) {
-      startCommit = job.worktree.base_commit;
-      if (!FULL_SHA.test(startCommit)) return no("the job's worktree base commit is not a full commit id");
+      // FR198 (2)(d): the frozen checks were committed after the base commit, so task 1 starts from that commit, or from the base commit for a job without it
+      const frozen = job.frozen_checks?.commit;
+      if (typeof frozen === "string") {
+        if (!FULL_SHA.test(frozen)) return no("the job's frozen checks commit is not a full commit id");
+        const matches = input.resolveCommit(frozen);
+        if (matches.length !== 1) return no(`the frozen checks commit ${frozen} matches ${matches.length} commits on the job branch, not exactly one`);
+        startCommit = matches[0];
+      } else {
+        startCommit = job.worktree.base_commit;
+        if (!FULL_SHA.test(startCommit)) return no("the job's worktree base commit is not a full commit id");
+      }
     } else {
       const committed = (job.events ?? []).filter((e: any) => e?.kind === "task_committed" && typeof e.detail === "string" && e.detail.startsWith(`task ${index}: `));
       const last = committed[committed.length - 1];

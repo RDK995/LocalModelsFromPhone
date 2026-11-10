@@ -444,6 +444,41 @@ describe("planRewind", () => {
     expect(r1.ok && r1.point.task).toBe(1);
   });
 
+  test("task 1 starts from the frozen checks commit when the job has one", () => {
+    const job = baseJob();
+    job.current_task = 0;
+    job.frozen_checks = { files: [], commit: "d".repeat(40) };
+    const asked: string[] = [];
+    const r = plan(job, (short) => {
+      asked.push(short);
+      return ["d".repeat(40)];
+    });
+    expect(asked).toEqual(["d".repeat(40)]);
+    expect(r.ok && r.point.startCommit).toBe("d".repeat(40));
+    expect(r.ok && r.point.task).toBe(1);
+  });
+
+  test("task 1 with a frozen checks commit that resolves to no commit is not ok", () => {
+    const job = baseJob();
+    job.current_task = 0;
+    job.frozen_checks = { files: [], commit: "d".repeat(40) };
+    const r = plan(job, () => []);
+    expect(r.ok).toBe(false);
+  });
+
+  test("task 1 with frozen checks that have no commit, or no frozen checks, starts from the base commit", () => {
+    const none = baseJob();
+    none.current_task = 0;
+    none.frozen_checks = null;
+    const r = plan(none, () => ["d".repeat(40)]);
+    expect(r.ok && r.point.startCommit).toBe("b".repeat(40));
+    const noCommit = baseJob();
+    noCommit.current_task = 0;
+    noCommit.frozen_checks = { files: [] };
+    const r2 = plan(noCommit, () => ["d".repeat(40)]);
+    expect(r2.ok && r2.point.startCommit).toBe("b".repeat(40));
+  });
+
   test("every listed field is unique and the list names handling for each", () => {
     const names = RESUME_JOB_FIELDS.map((f) => f.field);
     expect(new Set(names).size).toBe(names.length);
