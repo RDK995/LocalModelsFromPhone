@@ -17,9 +17,19 @@ import { isConfigOnlyTask, type PlannedTask } from "./taskPlan";
 import { failureOutputForModel } from "./trimOutput";
 import { checkCommandInWorktree } from "./workerActions";
 
-/** True when the job runs the red/green rule and this task is a source task with a test file; config-only tasks keep today's single flow. */
-export function usesRedGreen(taskRule: string | undefined, task: PlannedTask): boolean {
-  return taskRule === "red_green" && typeof task.test_file === "string" && task.test_file !== "" && !isConfigOnlyTask(task.files);
+/** FR199 (2): true when the task names at least one scenario and every one it names is an approved keeps-working scenario. */
+export function isKeepsWorkingOnlyTask(task: PlannedTask, keepsWorkingNames?: ReadonlySet<string> | readonly string[]): boolean {
+  if (keepsWorkingNames === undefined || task.scenarios.length === 0) return false;
+  const names = keepsWorkingNames instanceof Set ? keepsWorkingNames : new Set(keepsWorkingNames);
+  return task.scenarios.every((s) => names.has(s));
+}
+
+/**
+ * True when the job runs the red/green rule and this task is a source task with a test file; config-only tasks keep today's single flow.
+ * FR199 (2): given the approved keeps-working names, a task whose scenarios are all keeps-working has nothing to build, so it is not red/green.
+ */
+export function usesRedGreen(taskRule: string | undefined, task: PlannedTask, keepsWorkingNames?: ReadonlySet<string> | readonly string[]): boolean {
+  return taskRule === "red_green" && typeof task.test_file === "string" && task.test_file !== "" && !isConfigOnlyTask(task.files) && !isKeepsWorkingOnlyTask(task, keepsWorkingNames);
 }
 
 export interface RedRun {

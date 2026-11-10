@@ -35,7 +35,7 @@ import { readFeatureTexts, stepParameterProblems, stepParameterReason } from "./
 import { findStepTraps, stepTrapReason } from "./stepTraps";
 import { runFailFirst } from "./taskFailFirst";
 import { importsAddedDetail, pathsCorrectedDetail, pathsCorrectedFeedback } from "./redCrash";
-import { checkRedStage, usesRedGreen, type RedResult } from "./taskRedGreen";
+import { checkRedStage, isKeepsWorkingOnlyTask, usesRedGreen, type RedResult } from "./taskRedGreen";
 import { discardTidyUp, refactorMessage } from "./taskRefactor";
 import { pathKey } from "./projectPath";
 import { laterJobFileOwners } from "./redTestShape";
@@ -232,6 +232,11 @@ function settledKeepsWorking(job: Job): Set<string> {
   return new Set(
     mislabelSendBacks(job).flatMap((n) => n.reasons.filter((r) => r.sign === "new_passed").map((r) => r.scenario))
   );
+}
+
+/** FR199 (2): the names of the job's approved keeps-working scenarios. */
+function keepsWorkingNames(job: Job): string[] {
+  return (job.approved_scenarios?.proposal.scenarios ?? []).filter((s) => s.label === "keeps_working").map((s) => s.name);
 }
 
 /** FR67 (amended 2026-10-22): why the server sets a settled scenario's label. */
@@ -2860,6 +2865,13 @@ export class JobService {
       const label = `Task ${index + 1} ("${task.goal}")`;
       const ladder = ctx.ladders.get(task) ?? { attempts: 0, split: false, asked: false, failure: null, checked: null, checkedAttempt: null, chosen: null };
       ctx.ladders.set(task, ladder);
+      // FR199 (2): a keeps-working-only task of a red/green job has nothing to build; its checks run once before any worker turn.
+      if (ladder.attempts === 0 && job.task_rule === "red_green" && isKeepsWorkingOnlyTask(task, keepsWorkingNames(job)) && (await this.checkOnlyTaskPasses(job, index))) {
+        job.events.push({ at: now(), kind: "task_check_only_passed", detail: `task ${index + 1}: its keeps-working scenarios pass already; nothing to build` });
+        job.updated_at = now();
+        this.save(job);
+        return true;
+      }
       ladder.attempts += 1;
       const n = ladder.attempts;
       const result = await this.workTask(job, index, worktree, ctx, { failure: ladder.failure, chosen: ladder.chosen });
@@ -3272,7 +3284,7 @@ export class JobService {
     const task = job.plan!.tasks[index];
     const label = `Task ${index + 1} ("${task.goal}")`;
     // FR118: a red/green task works in a red stage (only its test file, the test must fail), then a green stage; others keep the single flow.
-    const redGreen = usesRedGreen(job.task_rule, task);
+    const redGreen = usesRedGreen(job.task_rule, task, keepsWorkingNames(job));
     const testFile = task.test_file ?? "";
     let redTest = redGreen ? ctx.redTests.get(task) ?? null : null;
     if (redTest) {
@@ -4031,6 +4043,24 @@ export class JobService {
       }
     );
     return result.ok ? result : { ...message(result.output), check: result.check, failing_scenarios: result.failing_scenarios };
+  }
+
+  /**
+   * FR199 (2): the task's checks run once on the worktree as it is, for a keeps-working-only task before any worker turn.
+   * True when they all pass (nothing to build). A failure is not recorded as a failed check: the task then runs today's single flow.
+   */
+  private async checkOnlyTaskPasses(job: Job, taskIndex: number): Promise<boolean> {
+    const project = this.resolveProject(job.project);
+    const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : project ? TYPESCRIPT_COMMANDS : null);
+    if (!commands) return false;
+    const result = await runTaskChecks(
+      { worktree: job.worktree!.path, commands, language: project?.language === "python" ? "python" : "typescript", task: job.plan!.tasks[taskIndex], taskIndex },
+      (record) => {
+        job.checks.push(record);
+        this.save(job);
+      }
+    );
+    return result.ok;
   }
 
   /**
