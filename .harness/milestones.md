@@ -3485,7 +3485,7 @@ C16
 
 ## M63zzzy — A red-stage test that names its task's own file with a "./" path next to it is not turned down as reading a file outside the task
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3498,6 +3498,8 @@ Owns: FR195. Traces to: FR195, AC194, FR182, FR185, FR191, FR137, FR150, FR70. D
 C16
 
 ### As-Built
+
+.harness/as-built/M63zzzy.md — RECORDED; 1 claim mismatch (untracked server/scripts/e2e-runner-package.test.ts outside baseline..HEAD, header names M63zx)
 
 ### Acceptance Criteria
 
@@ -3528,6 +3530,8 @@ baef7139df5ec7c08c2f25f08888f8c79b4391d6 on m63zzzy-dot-slash-literal-test-folde
 - `cd server && bun run typecheck` — exit 0
 
 ### Review
+
+- Cycle 1: PASS (reviewer tier Mid, model sonnet, reason_code ORDINARY_IMPLEMENTATION: only code task T1, routed Mid; whole-milestone scope, diff range baef7139..d71e0394; every criterion graded: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; no report written; validation re-run by reviewer: dot-slash/shape/bare-name/content group 129/0, jobsOutOfTaskFault+jobsRedTestShape 8/0, redReplay+planReplay 16/0, typecheck clean; .harness/evidence/M63zzzy-review.log holds group 1 summary and the outOfTask grep only)
 
 ### Review Cycles
 
