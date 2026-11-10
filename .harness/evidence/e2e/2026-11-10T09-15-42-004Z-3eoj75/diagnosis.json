@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "why_not_code": "",
+  "phone_update": "The first job finished, but the second job got stuck while planning its work and the feature paused. The plan kept including a step that only updates existing tests, which you had asked for. The server insists every step have its own separate test, cannot work one out for a step that is already only tests, and asks the model to add something its answer form does not allow, so all three tries failed. The fix is in the code: accept a step that only edits existing tests, or fold it into the step it belongs to."
+}
