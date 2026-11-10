@@ -7135,6 +7135,7 @@ All proven against the live Mac Studio and Ollama, not mocks.
   timestamps; the restore copies (never moves) so a checkpoint can be reused; the rewind edits saved records with the server stopped
   and then uses the existing resume route, and anything it cannot set exactly means a fresh run; a pass from a checkpoint needs one
   fresh full run before it counts. Planned as M63zzzz (FR198), M63zzzza (FR196), M63zzzzb (FR197), in that order, before M64.
+- **2026-11-10 - Owner's OK for the two listed test changes (M63zzzz Needs owner OK (1), M63zzzza Needs owner OK (1)).** Question 1, word for word: "The plan is ready: resume from a saved run first, then the shared path tidier, then the softer file check. Two of the steps would mean changing one line in an existing test, and each has a workaround that changes no test. First one: the run table gets a new 'resumed from' column, and an existing test checks that the table is exactly 12 columns wide. May that test's number change from 12 to 13?" Answer: "Yes, 12 to 13 (Recommended)". Question 2, word for word: "Second one: the path tidier will store file paths the model writes in one tidy form, so './package.json' is saved as 'package.json'. One existing test expects the './' to be kept. May that test expect the tidy form instead?" Answer: "Yes, tidy form (Recommended)". Those two assertion changes are agreed exactly as listed in the milestones; any other existing assertion change is still a stop.
 ## Open Questions
 
 None
