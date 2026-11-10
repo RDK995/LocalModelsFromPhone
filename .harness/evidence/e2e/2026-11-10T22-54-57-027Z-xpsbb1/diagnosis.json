@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "task",
+  "phone_update": "The first job, which makes the web page, got stuck going back and forth and then stopped to ask a question nobody answers. The test the model wrote first wanted the page's script file named with a .js ending, while the approved checks and your request wanted a .ts ending, so no page could pass both. The app locked that wrong test in place and never noticed the two checks contradicted each other. The fix is to have the app correct a test's file name when it nearly matches a planned file, and to throw out a locked test that keeps clashing with the approved checks."
+}
