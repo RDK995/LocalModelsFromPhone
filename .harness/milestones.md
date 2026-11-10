@@ -3417,7 +3417,7 @@ Reviewer runs once, from server/, each in the foreground:
 
 ## M63zzzs — A red-stage test whose file path climbs above the project is corrected by the server, or turned down with a plain reason, before it is locked
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3444,7 +3444,19 @@ C16
 
 ### Evidence
 
+- M63zzzs-AC1: T1 commit c283d678; server/src/jobs/redClimbingPaths.test.ts (8 call forms corrected, exists-not-task-file, src/ unchanged, comment/string ignored, inputs not mutated); .harness/evidence/M63zzzs-T1-verifier.log
+- M63zzzs-AC2: T1 commit c283d678; server/src/jobs/redClimbingPaths.test.ts turn-down test (Red stage: reason names file, call as written, outside the project, suggested form); .harness/evidence/M63zzzs-T1-verifier.log
+- M63zzzs-AC3: T2 commit 7879af9c; server/src/jobs/taskRedGreenClimbing.test.ts (on-disk correction before run, outside-only ENOENT turned down, in-worktree ENOENT and mixed failure stay valid red); .harness/evidence/M63zzzs-T2-verifier.log
+- M63zzzs-AC3: T3 commit 7a0b6903; server/src/http/jobsRedClimbingPaths.test.ts (locked corrected test, red_test_paths_corrected event before/after, feedback sentence); .harness/evidence/M63zzzs-T3-verifier.log
+- M63zzzs-AC4: Verifiers T1-T3: git diff HEAD -- 'server/src/**/*.test.ts' empty at each task (no existing test file changed; no made-up model answer edits); planReplay+redReplay 16 pass at each task; typecheck exit 0; no prompt text changed (T3 feedback is a conditional suffix). Full milestone groups to be re-run by the reviewer.
+- Tasks: T0 archive M63zzzq (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 PASS, 44a1b6d8. T1 climbing-path correction/turn-down (Mid/sonnet, ORDINARY_IMPLEMENTATION), attempt 3 PASS, c283d678. T2 red-stage write-back + out-of-worktree ENOENT net (Mid/sonnet, ORDINARY_IMPLEMENTATION), attempt 3 PASS, 7879af9c. T3 event + feedback + job-API test (Mid/sonnet, ORDINARY_IMPLEMENTATION), attempt 3 PASS, 7a0b6903.
+
 ### Validation
+
+- `cd server && bun test src/jobs/redContent.test.ts src/jobs/redTestShape.test.ts src/jobs/redCrash.test.ts src/jobs/taskRedGreen.test.ts src/jobs/redClimbingPaths.test.ts src/jobs/taskRedGreenClimbing.test.ts src/jobs/redPathsDetail.test.ts` (reviewer runs once, each in the foreground)
+- `cd server && bun test src/http/jobsRedTestShape.test.ts src/http/jobsRedGate.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedClimbingPaths.test.ts` (reviewer runs once, each in the foreground)
+- `cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsPlanRedGreen.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts` (reviewer runs once, each in the foreground)
+- `cd server && bun run typecheck` (reviewer runs once, each in the foreground)
 
 ### Review
 
@@ -3457,6 +3469,9 @@ C16
 - Planned 2026-11-10 from fix loop round 4 (FR137 steps 3 and 4, job-model trial), run 2026-11-10T02-21-40-896Z-i35hy6, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
 - Interpretation (recorded): only calls whose first argument is the test's own folder and whose other arguments are all string literals are corrected; the left-over path must be a task file or exist; the safety net applies only when every failure is ENOENT outside the worktree.
 - Seen in the run, not the cause: the task split was unusable and the job asked a task_question the unattended runner does not answer; left for its own plan.
+- Process note: T3's worker wrote the implementation before its tests (red not observed); verifier reasoned from code that the event and feedback assertions depend only on the new jobs.ts lines.
+- T3 scope note: the feedback sentence reaches the model only when the red stage passes after a correction; when the corrected test fails red for another reason only the failure reason is sent (as with imports-added); the event is still recorded.
+- T2 note: the out-of-worktree ENOENT safety net recognises only bun's ENOENT message format; pytest output is unaffected (returns null).
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
