@@ -1,0 +1,15 @@
+# M63zzzv-T0 worker log (archive M63zzzt detail)
+commit: 62e3d530311ace3c0c66dd3208452af0b19e4db7
+RED: archive absent before edit (checked earlier in this run with test -e; log written after the edit): confirmed absent
+HEAD milestones lines:     3961
+--- cmp archive vs HEAD lines 3381-3442
+cmp exit 0
+archive lines:       62
+--- wc -l milestones before=3963 after=    3913
+--- git diff --stat
+ .harness/milestones.md | 56 ++++----------------------------------------------
+ 1 file changed, 4 insertions(+), 52 deletions(-)
+--- hunks
+@@ -3391,51 +3391 @@ Owns: FR190. Traces to: FR190, AC189, FR170, FR177, FR157, FR179, FR137, FR150,
+@@ -3507 +3457 @@ C16
+@@ -3529,0 +3480,2 @@ C16
