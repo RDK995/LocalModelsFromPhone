@@ -1,0 +1,132 @@
+{
+  "id": "2026-11-10T22-54-57-027Z-xpsbb1__920e21e8__split-1",
+  "run_id": "2026-11-10T22-54-57-027Z-xpsbb1",
+  "job_id": "920e21e8-ba21-4796-a46e-13108c2926a4",
+  "step": "split",
+  "at": "2026-11-10T23:06:36.355Z",
+  "outcome": "invalid",
+  "detail": "The split has 1 task; it needs 2 or more.\nTask 1's goal names the file \"src/styles.css\", which is not one of task 1's files.\nTask 1's goal names the file \"src/app.ts\", which is not one of task 1's files.",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Create the index.html file with correct links to src/styles.css and src/app.ts, ensuring the markup passes the content check for the script tag.\",\n      \"files\": [\n        \"index.html\"\n      ],\n      \"scenarios\": [\n        \"HTML page references the CSS and JS placeholder files\",\n        \"HTML page contains the header, text input, and submit button\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "HTML page contains the header, text input, and submit button",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I read the page {string}",
+            "args": [
+              "index.html"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page contains the text {string}",
+            "args": [
+              "Enter your text"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+            "args": [
+              "input",
+              "type",
+              "text"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string} with the text {string}",
+            "args": [
+              "button",
+              "Submit"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "HTML page references the CSS and JS placeholder files",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "index.html"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "index.html",
+              "src/styles.css"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "index.html",
+              "src/app.ts"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "HTML page contains the header, text input, and submit button",
+      "HTML page references the CSS and JS placeholder files"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "cucumber.json",
+      "features/job-920e21e8-ba21-4796-a46e-13108c2926a4.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "tsconfig.json"
+    ],
+    "parent_task": {
+      "goal": "Create the index.html file with the required structure, links to styles and scripts, header, input, and button.",
+      "files": [
+        "index.html",
+        "src/styles.css",
+        "src/app.ts"
+      ],
+      "scenarios": [
+        "HTML page contains the header, text input, and submit button",
+        "HTML page references the CSS and JS placeholder files"
+      ],
+      "unit_test_command": "bun test index.test.ts",
+      "test_file": "index.test.ts"
+    }
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}

@@ -1152,3 +1152,28 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-10T22:24:07.834Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The first job built the page fine, but the second job, styling the screen, got stuck on its second step. That step only had to confirm the page still had its header, box and button, which it already did, so there was nothing new to build. The rules demand a test that fails before the work is done, which is impossible when there is no work, so it gave up and asked for help. The fix is for the planner to stop making steps that only re-check things that already work.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: When the planner makes a step that only re-checks things that already work, that step will be folded into the step before it instead of standing on its own. If it is the only step, it will just be checked once and passed, with no test demanded that fails first. This should stop the styling job from getting stuck on a step that had nothing to build.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 50
+- Round: 1
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-10T22-54-57-027Z-xpsbb1
+- Run folder: .harness/evidence/e2e/2026-11-10T22-54-57-027Z-xpsbb1/
+- Code commit: a68857e92afabdefa4c06d2244abec8f8f95ff7c
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature ac4bd2aa-0e32-496c-b9ea-d2244e6bc929): job 920e21e8-ba21-4796-a46e-13108c2926a4 is waiting for task_question, which the runner does not answer
+- Diagnosis: .harness/evidence/e2e/2026-11-10T22-54-57-027Z-xpsbb1/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzd
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The job that makes the web page got stuck: the test written first asked for the script file with a different ending than the approved checks did, and once that test was locked no page could pass both. The fix makes the app quietly correct a file name in a test when it nearly matches a planned file, and send a locked test back to be rewritten when it keeps clashing with the approved checks. This is being built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-10T23:06:46.030Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The first job, which makes the web page, got stuck going back and forth and then stopped to ask a question nobody answers. The test the model wrote first wanted the page's script file named with a .js ending, while the approved checks and your request wanted a .ts ending, so no page could pass both. The app locked that wrong test in place and never noticed the two checks contradicted each other. The fix is to have the app correct a test's file name when it nearly matches a planned file, and to throw out a locked test that keeps clashing with the approved checks.

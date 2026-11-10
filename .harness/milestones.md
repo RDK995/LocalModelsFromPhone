@@ -3625,6 +3625,47 @@ Cycle 1 (2026-11-10): PASS — M63zzzzc-AC1..AC5 all PASS; 0 BLOCKER, 0 IMPORTAN
 - Build 2026-11-10: the check-only pre-check reuses runTaskChecks (lint, typecheck, unit, scenarios) on the unchanged tree, a superset of "scenarios and unit test command"; no check_failed is emitted for it. FR150 standing rule not used; no made-up model answer edited.
 - Noticed 2026-11-10: an empty untracked file server/src/jobs/orkerTurn.ts (0 bytes, 20:15) is in the tree; it is not in this milestone's diff or any task's changed files. Left in place for the owner to remove.
 
+## M63zzzzd — A red-stage test that names a task file with the wrong file ending is corrected to the task file, and a locked test that keeps clashing with the approved scenarios is sent back to red, so a task is never stuck between two checks that cannot both pass
+
+Status: TODO
+
+### Outcome
+
+FR200 (AC199). Fix loop round 2's fix (FR137 steps 3 and 4). Run 2026-11-10T22-54-57-027Z-xpsbb1, diagnosis `.harness/evidence/e2e/2026-11-10T22-54-57-027Z-xpsbb1/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change), parts (1) and (2). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. What failed: job 920e21e8 ("add index.html") had one task (files index.html, src/styles.css, src/app.ts; test file index.test.ts); the frozen scenario checks `the file "index.html" contains "src/app.ts"` while the red test (fixture server/fixtures/red-tests/tests/2026-11-10T22-54-57-027Z-xpsbb1__920e21e8__t0-a1.json) checked `expect(html).toContain('src="./src/app.js"')`; red passed and the test was protected (jobs.ts ~3541), so green swung between app.ts (unit fails, 23:05:33) and app.js (scenarios fail, 23:05:40/23:06:10/23:06:25); the split gave no usable split (task_split_skipped) and the job stopped on a task question the runner does not answer. Fix (FR200 (1)-(2)): (1) a new pure step in redContentCheck (server/src/jobs/redContent.ts), after correctClimbingPaths, e.g. in a new server/src/jobs/redEndings.ts: in the test's code (codeOnly, not comments) each string/template literal or path-like part of one (with or without "./", alone or inside an attribute like src="...") that is a project path (projectPath) which is not a task file and does not exist, and whose folder and base name match exactly one task file with a different ending, both in .ts .tsx .js .jsx .mjs .cjs, is rewritten to that task file keeping its own "./" and surrounding text; result field endingsCorrected ({ before, after }[], absent when none), pathsCorrected and the climbing texts (pathsCorrectedDetail/pathsCorrectedFeedback in redCrash.ts) unchanged; jobs.ts ~4009 records a red_test_paths_corrected event with its own detail (`task N: index.test.ts: ./src/app.js -> ./src/app.ts (the file ending did not match the task file src/app.ts)`) and a feedback line; two or more candidates -> turned down with a plain reason naming the path and candidates; (2) in the red/green green loop (jobs.ts ~3555-3580), with one protected red test in force (same path and sha256): a green check failing at unit after an earlier green check of this task passed unit and failed scenarios makes the server run the task's scenarios check once on the current tree (a check record); passing scenarios = clash; same in the other order (scenarios fail after unit passed, and an earlier unit failure had a server scenarios run that passed); on a clash, once per task: green stops, one red_test_scenarios_clash event (`task N: index.test.ts and the approved scenarios ask for different things; the test goes back to red`), the test leaves job.protected_tests and the worktree, and the task gets a fresh red stage whose feedback carries both failure outputs (first lines) and says the test must agree with the frozen scenarios; before any split or task question, no ladder attempt used; a second clash in the task takes today's path. Unchanged: every prompt and schema, correctClimbingPaths and its texts, the other red checks, the split, the ladder and its counts, the frozen scenarios, the final checks, the runner's handling of task questions. Needs owner OK: none expected; the build greps src/jobs/*.test.ts and src/http/*.test.ts for red tests naming a non-existing JS/TS sibling of a task file and for green sequences unit-fail/scenarios-fail under one protected test, and any existing expect line that changes is a stop for the owner. Made-up model answers may be edited with assertions unchanged (owner's standing class-level OK), each listed in Evidence. Planned tasks: T0 archive M63zzzzb detail to .harness/archive/ (Cheap); T1 the ending correction in redContent.ts (new redEndings.ts) with new tests e.g. src/jobs/redEndings.test.ts including the xpsbb1 t0-a1 fixture, plus the event/feedback in jobs.ts (Mid); T2 the clash backstop in jobs.ts with a job-API test with the fake model e.g. src/http/jobsRedScenariosClash.test.ts (Mid); T3 the AC4 checks (Cheap). Signals: none. Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run): group 1 `bun test src/jobs/redContent.test.ts src/jobs/redContentBareName.test.ts src/jobs/redClimbingPaths.test.ts src/jobs/redPathsDetail.test.ts src/jobs/redOutOfTaskCertain.test.ts src/jobs/redTestShapeRootSlash.test.ts src/jobs/taskRedGreenClimbing.test.ts` plus the new unit test files; group 2 `bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts src/jobs/planReplay.test.ts`; group 3 `bun test src/http/jobsRedGreen.test.ts src/http/jobsRedClimbingPaths.test.ts src/http/jobsCheckOnlyTask.test.ts` plus the new job-API test and the job-API tests of protected tests, splits and task questions found with `grep -l "protected_tests\|task_split\|task_question" src/http/*.test.ts` (at most 8 per run); then `bun run typecheck`; no full suite. The owner's real server (127.0.0.1:7789) is read-only as today and the fix-loop driver is not started. No live step; the fix loop runs the same test again once this is DONE.
+
+Owns: FR200. Traces to: FR200, AC199, FR118, FR189, FR196, FR71, FR67, FR137, FR150. Depends on: M63zzzzc.
+
+### Architecture
+
+C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzzd-AC1**: Run xpsbb1's red test for job 920e21e8 (server/fixtures/red-tests/tests/2026-11-10T22-54-57-027Z-xpsbb1__920e21e8__t0-a1.json) through redContentCheck with task files index.html, src/styles.css, src/app.ts gives reason null, a source containing src="./src/app.ts" and one endingsCorrected entry (before ./src/app.js, after ./src/app.ts); pathsCorrected is absent (AC199 (a), FR200 (1)).
+- [ ] **M63zzzzd-AC2**: An ending correction leaves alone a path that exists, a task file and a path in a comment, matches only JS/TS endings with the same folder and base name, and turns the test down with a plain reason naming the path and candidates when two task files could match (src/app.ts, src/app.tsx); the red stage records a red_test_paths_corrected event with the ending detail and a worker feedback line, and the climbing-path detail and feedback texts are unchanged (AC199 (a), (b), FR200 (1)).
+- [ ] **M63zzzzd-AC3**: Through the job API with the fake model, a red/green task whose protected red test fails the unit check while the scenarios pass, and passes the unit check while the scenarios fail, gives one red_test_scenarios_clash event, the test removed from protected_tests and a fresh red stage with both failure outputs in its feedback, before any split or task question and without using a ladder attempt; a second clash in the same task takes today's path (AC199 (c), FR200 (2)).
+- [ ] **M63zzzzd-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC199 (d), FR200 (3), (4)).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-10 from fix loop round 2 (FR137 steps 3 and 4), run 2026-11-10T22-54-57-027Z-xpsbb1, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
+- Interpretation (recorded): both diagnosis parts are taken; corrections go in a new endingsCorrected field, not pathsCorrected, because existing tests compare pathsCorrected entries (redClimbingPaths.test.ts:55) and the climbing texts exactly; only JS/TS endings are matched; the clash is confirmed by one extra server scenarios run on the unit-failing tree, because green checks stop at the first failure (taskChecks.ts planChecks order lint, typecheck, unit, scenarios) and "unit fixed, scenarios still failing" alone is ordinary progress, not a clash.
+- The xpsbb1 plan-reply fixtures (920e21e8 plan-1, split-1, split-2) and red-test fixture (920e21e8 t0-a1) are committed with this plan.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED

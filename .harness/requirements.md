@@ -3710,6 +3710,48 @@ FR134–FR138.)
   gets none wrong outside known-wrong.json. Existing tests' assertions are unchanged (new tests only); tests may change only their
   made-up model answers with assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing
   expect line changing is a stop for the owner.
+- [FR200] **A red-stage test naming a task file with the wrong file ending is corrected to the task file, and a locked test that keeps clashing with the approved scenarios is sent back for a rewrite** (added
+  2026-11-10, fix loop round 2 (FR137 steps 3 and 4): run 2026-11-10T22-54-57-027Z-xpsbb1, diagnosis
+  `.harness/evidence/e2e/2026-11-10T22-54-57-027Z-xpsbb1/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change), parts (1) and (2). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: in run 2026-11-10T22-54-57-027Z-xpsbb1 of the test feature, job 920e21e8 ("add index.html") had one task (files
+  `index.html`, `src/styles.css`, `src/app.ts`; test file `index.test.ts`). The approved scenario checks that `index.html` contains
+  `src/app.ts`, but the red-stage test checked `expect(html).toContain('src="./src/app.js"')`. Red passed and the test was protected
+  (`server/src/jobs/jobs.ts` ~3541), so the worker swung between `app.ts` (unit check fails) and `app.js` (scenarios fail); the split
+  gave no usable split and the job stopped on a task question nobody answers. No page can pass both.
+  (1) **Near-miss task-file paths are corrected at red.** A new pure step in `redContentCheck` (`server/src/jobs/redContent.ts`),
+  after `correctClimbingPaths` and before the other checks: in the test's code (not comments), each string or template literal, or a
+  path-like part of one (with or without a leading `./`, alone or inside an attribute such as `src="..."`), that is a project path
+  (through `projectPath`) which is not a task file and does not exist, and whose folder and base name match exactly one task file
+  whose file ending differs, both endings in the JavaScript/TypeScript family (`.ts .tsx .js .jsx .mjs .cjs`), is rewritten to that
+  task file's path, keeping its own `./` prefix and the text around it (`'src="./src/app.js"'` becomes `'src="./src/app.ts"'`). The
+  corrections come back in a new optional result field `endingsCorrected` (`{ before, after }[]`; absent when none), not in
+  `pathsCorrected`, so the climbing-path results and texts stay as they are. The red stage records them as one
+  `red_test_paths_corrected` event with its own detail (`task N: index.test.ts: ./src/app.js -> ./src/app.ts (the file ending did not
+  match the task file src/app.ts)`) and adds a worker feedback line saying the server changed the path to the task's file. When two
+  or more task files could match, nothing is rewritten and the test is turned down with a plain reason naming the path and the
+  candidates. A path that exists or is a task file is never touched.
+  (2) **A locked test that clashes with the scenarios goes back to red.** In a red/green task, while one protected red test (same
+  path and content) is in force: when a green check fails at the unit check and an earlier green check of this task passed the unit
+  check but failed the scenarios, the server runs the task's scenarios check once on the current tree (recorded as a check record);
+  when they pass, the test and the scenarios contradict each other. The same holds in the other order (a green check fails at the
+  scenarios after the unit check passed, and an earlier green check of this task failed at the unit check while the server's
+  scenarios run on that tree passed). On a clash, once per task: green stops, one `red_test_scenarios_clash` event is recorded
+  (`task N: index.test.ts and the approved scenarios ask for different things; the test goes back to red`), the test leaves
+  `job.protected_tests` and is removed from the worktree, and the task gets a fresh red stage whose feedback carries both failure
+  outputs (first lines) and says the test must agree with the frozen scenarios. This happens before any split or task question and
+  does not use up a ladder attempt. A second clash in the same task takes today's path (split, then task question).
+  (3) **Unchanged.** Every prompt and schema, `correctClimbingPaths` and its texts, the out-of-task, fixed-values, always-throws and
+  no-checks red checks, the split, the ladder and its counts, the frozen scenarios, the job's final checks, and the runner's handling
+  of task questions (a side issue).
+  (4) **Tests.** New tests only: this run's red test (`server/fixtures/red-tests/tests/2026-11-10T22-54-57-027Z-xpsbb1__920e21e8__t0-a1.json`,
+  committed with this plan) through `redContentCheck` with its task files gives reason null, `src="./src/app.ts"` in the source and one
+  `endingsCorrected` entry; an existing file and a task file are left alone; a path in a comment is left alone; two candidate task
+  files (`src/app.ts`, `src/app.tsx`) turn the test down; a job-API test with the fake model shows the clash (unit fails with
+  scenarios passing, unit passes with scenarios failing) leading to one `red_test_scenarios_clash` event, the test unprotected and a
+  fresh red stage before any split or task question. The plan replay keeps every accepted id and the red replay gets none wrong
+  outside known-wrong.json. Existing tests' assertions are unchanged; tests may change only their made-up model answers with
+  assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is
+  a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -5338,6 +5380,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
     and no worker turn when its checks pass, and runs the single flow when they fail; (e) existing tests' assertions unchanged
     (made-up answers only, listed); the plan replay keeps every accepted id and the red replay gets none wrong outside
     known-wrong.json; prompts and schemas unchanged; server typecheck and the focused tests pass with counts recorded.
+199. **AC199** - A wrong file ending in a red test is corrected, and a test that clashes with the scenarios goes back to red (FR200):
+    tests show (a) run xpsbb1's red test for job 920e21e8 through `redContentCheck` with task files `index.html`, `src/styles.css`,
+    `src/app.ts` gives reason null, a source containing `src="./src/app.ts"` and one `endingsCorrected` entry; an existing path, a task
+    file and a path in a comment are left alone; two candidate task files turn the test down with a plain reason; (b) the red stage
+    records a `red_test_paths_corrected` event and a feedback line for an ending correction, with the climbing-path texts unchanged;
+    (c) through the job API with the fake model, a protected red test whose unit check fails while the scenarios pass, and passes while
+    the scenarios fail, gives one `red_test_scenarios_clash` event, the test unprotected and a fresh red stage before any split or task
+    question, and a second clash takes today's path; (d) existing tests' assertions unchanged (made-up answers only, listed); the plan
+    replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; prompts and schemas unchanged; server
+    typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -7193,6 +7245,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
   (cover only new scenarios and change the planner text) is not, because it would change what existing tests check
   (jobsPlanReplay01.test.ts:95 and :107, jobsPlanThirdAttempt.test.ts:161); parts (1) and (3) fix this run without it. The fold is
   plan mode only so the split's "2 or more tasks" rule is untouched. Planned as M63zzzzc, before M64.
+- **2026-11-10 - A red-stage test naming a task file with the wrong file ending is corrected, and a locked test that clashes with the scenarios goes back to red (FR200, AC199).** Fix loop round 2 (FR137 steps 3 and 4):
+  run 2026-11-10T22-54-57-027Z-xpsbb1, diagnosis `.harness/evidence/e2e/2026-11-10T22-54-57-027Z-xpsbb1/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the first job's test asked for the page's script with a ".js" ending while the approved checks asked for ".ts"; the test was
+  locked, so no page could pass both and the job stopped. Now a near-miss file ending is corrected to the planned file, and a locked
+  test that keeps clashing with the approved checks is sent back to be rewritten. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in writing (not shown to the owner): both
+  parts of the diagnosis are taken; the corrections go in a new result field rather than `pathsCorrected`, because existing tests
+  compare `pathsCorrected` entries and the climbing-path event and feedback texts exactly; only JavaScript/TypeScript file endings are
+  matched, to keep the rewrite narrow; the clash is confirmed by one extra scenarios run on the tree where the unit check failed,
+  because the green checks stop at the first failure and an ordinary "unit fixed, scenarios still failing" step is not a clash. Planned
+  as M63zzzzd, before M64.
 ## Open Questions
 
 None
