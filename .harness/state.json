@@ -59399,7 +59399,7 @@
         "FR192"
       ],
       "traces": "FR192, AC191, FR170, FR177, FR190, FR137, FR150, FR70",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "62e3d530311ace3c0c66dd3208452af0b19e4db7 on m63zzzv-checked-file-carried",
@@ -59409,35 +59409,172 @@
           "id": "M63zzzv-AC1",
           "text": "The new checked-path helper returns package.json for each of the four package.json check-menu phrases and a bare file name in a menu phrase's text, never a scoped package argument; scenarioFilePaths and givenFilePaths return exactly what they did; inputs are not mutated (AC191 (a), FR192 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 commit c1632f1c; server/src/jobs/taskPlanCheckedFiles.test.ts (four package.json phrases -> package.json; pyproject phrase -> pyproject.toml; @vitejs/plugin-react arg excluded; scenarioFilePaths/givenFilePaths still [] for the four phrases; quoted paths kept; no mutation); .harness/evidence/M63zzzv-T1-verifier.log; T3 group 1 71 pass"
+          ]
         },
         {
           "id": "M63zzzv-AC2",
           "text": "In acceptPlanReply, a scenario gateSharedScenariosLate moved off a task listing a file the scenario checks gets that file added to its carrying task with a plan_files_added event (e.g. \"package.json added to task 2\"); nothing is added when the carrying task already lists it or the scenario was not moved (AC191 (b), FR192 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 commit c1632f1c: carryCheckedFilesWithMovedScenarios in server/src/jobs/planAccept.ts, after gateSharedScenariosLate and gateProjectCommandScenariosLast, before placement; taskPlanCheckedFiles.test.ts (j39xin-shaped plan: task 2 gets package.json, plan_files_added 'package.json added to task 2'; nothing when not moved); T2 planAcceptCheckedFilesReplay.test.ts (moved onto a task already listing package.json: added [], no duplicate); .harness/evidence/M63zzzv-T1-verifier.log, M63zzzv-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzzv-AC3",
           "text": "Replaying run j39xin's plan reply (server/fixtures/plan-replies/replies/2026-11-10T07-02-53-766Z-j39xin__e090e5e9__plan-1.json) with the run's approved scenarios through acceptPlanReply leaves \"Vite and React dependencies are declared with a dev script\" on a task whose files include package.json, with a plan_files_added event; through the job API the same plan reply gives the same (AC191 (c), FR192 (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 commit 3fc37810: server/src/jobs/planAcceptCheckedFilesReplay.test.ts (fixture 2026-11-10T07-02-53-766Z-j39xin__e090e5e9__plan-1.json with its approved scenarios, names cross-checked against the run's saved job: dev-script scenario on task 2 listing package.json, event 'package.json added to task 2'; inputs unmutated); server/src/http/jobsPlanCheckedFiles.test.ts (job API, same outcome; fails at Baseline with task files [tsconfig.json]); .harness/evidence/M63zzzv-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzzv-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, gateSharedScenariosLate's own result, placeScenariosWhereTheirFilesAre's moves, the whole-project step, the file guard, the split and the Python path unchanged; the plan replay keeps every accepted id and the red replay its score; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC191 (d), FR192 (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzv-T3-verifier.log: no existing test file or fixture in 62e3d530..HEAD; no removed expect line; taskPlan.ts, planProjectCommand.ts, taskPlanScenarioFiles.ts, file guard (workerTurn.ts, taskGuards.ts), prompts, Python path unchanged; planAccept.ts split block untouched; settledCommandScenarios.ts +18/-0; replay identical at Baseline and HEAD (plan accepted 40 of 89, 44 context incomplete, same 5 rejections; red good 9 of 13, fake 4 of 4, unlabelled 17 of 28); group 1 71/0, group 2 31/0, group 3 16/0, typecheck exit 0. No made-up model answers edited."
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "goal": "archive M63zzzt detail to .harness/archive/M63zzzt.md",
+          "packet": ".harness/tasks/M63zzzv-T0.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of one settled milestone's text, checked by cmp and line counts"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzv-T0-verifier.log: cmp exit 0 (62 lines), 3961-50 lines, only M63zzzt hunk plus orchestrator's M63zzzv hunk",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            "commit ecc27673",
+            ".harness/archive/M63zzzt.md",
+            ".harness/evidence/M63zzzv-T0-verifier.log"
+          ]
+        },
+        {
+          "id": "T1",
+          "goal": "checkedFilePaths helper and the moved-scenario file rule in acceptPlanReply, with unit tests (FR192 (1), (2))",
+          "packet": ".harness/tasks/M63zzzv-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "one new pure helper and one new step in the plan-accept pipeline, keeping every other accept step's result unchanged"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzv-T1-verifier.log: group 1 (7 files) 67 pass/0 fail; replays 16 pass; typecheck exit 0; verifier noted the already-listed case was only exercised unmoved (covered by T2)",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            "commit c1632f1c",
+            "server/src/jobs/taskPlanCheckedFiles.test.ts",
+            ".harness/evidence/M63zzzv-T1-verifier.log",
+            ".harness/evidence/M63zzzv-T1-worker.log"
+          ]
+        },
+        {
+          "id": "T2",
+          "goal": "j39xin plan-reply replay through acceptPlanReply and job-API test; moved-and-already-listed and non-mutation unit tests (FR192 (3))",
+          "packet": ".harness/tasks/M63zzzv-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new tests only: fixture replay and job-API plan test need judgement about the replay and http test harness"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzv-T2-verifier.log: 4 unit files 37 pass; 2 http files 4 pass; replays 16 pass; typecheck 0; at Baseline 62e3d530 the job-API test fails (task files [tsconfig.json]) and the replay file fails to load",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            "commit 3fc37810",
+            "server/src/jobs/planAcceptCheckedFilesReplay.test.ts",
+            "server/src/http/jobsPlanCheckedFiles.test.ts",
+            ".harness/evidence/M63zzzv-T2-verifier.log",
+            ".harness/evidence/M63zzzv-T2-worker.log"
+          ]
+        },
+        {
+          "id": "T3",
+          "goal": "AC4 evidence: expect-line diff from Baseline, unchanged areas, replay Baseline vs HEAD, focused groups and typecheck at HEAD",
+          "packet": ".harness/tasks/M63zzzv-T3.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "evidence only, no code change; run by the verifier directly against 62e3d530..HEAD"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzv-T3-verifier.log: all four commands exit 0; replay identical at Baseline and HEAD",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            ".harness/evidence/M63zzzv-T3-verifier.log"
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/jobs/taskPlanCheckedFiles.test.ts src/jobs/planAcceptCheckedFilesReplay.test.ts src/jobs/settledCommandScenarios.test.ts src/jobs/settledCommandScenariosPackages.test.ts src/jobs/taskPlanScenarioFiles.test.ts src/jobs/taskPlanSharedScenario.test.ts src/jobs/planAccept.test.ts src/jobs/planAcceptProjectCommand.test.ts",
+          "status": "PASS",
+          "result": "71 pass, 0 fail (.harness/evidence/M63zzzv-T3-verifier.log)"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsPlanCheckedFiles.test.ts src/http/jobsPlan.test.ts src/http/jobsPlanAllowList.test.ts src/http/jobsPlanDerive.test.ts src/http/jobsPlanFillTestFile.test.ts",
+          "status": "PASS",
+          "result": "31 pass, 0 fail, ~97s (.harness/evidence/M63zzzv-T3-verifier.log)"
+        },
+        {
+          "command": "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
+          "status": "PASS",
+          "result": "16 pass, 0 fail; plan accepted 40 of 89, 44 context incomplete; red good 9 of 13, fake 4 of 4, unlabelled 17 of 28; identical at Baseline (.harness/evidence/M63zzzv-T3-verifier.log)"
+        },
+        {
+          "command": "cd server && bun run typecheck",
+          "status": "PASS",
+          "result": "exit 0, no errors (.harness/evidence/M63zzzv-T3-verifier.log)"
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-10 from fix loop round 2 (FR137 steps 3 and 4, job-model trial), run 2026-11-10T07-02-53-766Z-j39xin, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome.",
         "Interpretation (recorded): the diagnosis's rule \"for each scenario\" is narrowed to scenarios gateSharedScenariosLate moved, taking the file from the task it was moved off, so today's placement is unchanged elsewhere; the diagnosis's optional hardening of gateSharedScenariosLate is not taken (adding the file covers it).",
-        "Seen in the run, not the cause: the split came back unusable twice and the job ended on a task_question the unattended runner does not answer; left for their own plans."
+        "Seen in the run, not the cause: the split came back unusable twice and the job ended on a task_question the unattended runner does not answer; left for their own plans.",
+        "Plan replay 'every accepted id' rests on planReplay.test.ts's gateLost check plus identical counts and rejection lines at Baseline and HEAD (output does not list accepted ids). The j39xin fixture is 'context incomplete' for contextFor (no project commands recorded), so the replay test builds the context by hand from the fixture's files and the TypeScript kit commands, as M63zzzt's nclx53 test does.",
+        ".harness/milestones.md is ~3900 lines, far past the 400-line archiving threshold; one settled milestone (M63zzzt) was archived in T0. A bulk archive of older settled milestones is left for its own mechanical task."
       ],
       "depends_on": [
         "M63zzzu"

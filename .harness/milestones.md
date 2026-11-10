@@ -3454,7 +3454,7 @@ C16
 
 ## M63zzzv — A scenario that checks a file is carried by a task that may edit that file: a check about package.json names package.json, and a scenario moved to a later task takes the file it checks with it
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3481,7 +3481,17 @@ C16
 
 ### Evidence
 
+- T0 (Cheap haiku, attempt 1, PASS): commit ecc27673, M63zzzt detail archived to .harness/archive/M63zzzt.md; .harness/evidence/M63zzzv-T0-verifier.log.
+- T1 (Mid sonnet, attempt 3, PASS; ORDINARY_IMPLEMENTATION): commit c1632f1c, checkedFilePaths in server/src/jobs/settledCommandScenarios.ts and carryCheckedFilesWithMovedScenarios in server/src/jobs/planAccept.ts; server/src/jobs/taskPlanCheckedFiles.test.ts; .harness/evidence/M63zzzv-T1-verifier.log (AC1, AC2).
+- T2 (Mid sonnet, attempt 3, PASS; ORDINARY_IMPLEMENTATION): commit 3fc37810, server/src/jobs/planAcceptCheckedFilesReplay.test.ts (j39xin fixture: dev-script scenario on task 2 listing package.json, "package.json added to task 2") and server/src/http/jobsPlanCheckedFiles.test.ts (job API; fails at Baseline); .harness/evidence/M63zzzv-T2-verifier.log (AC2, AC3).
+- T3 (Cheap haiku, attempt 1, PASS; evidence only): .harness/evidence/M63zzzv-T3-verifier.log - no existing test file or fixture in 62e3d530..HEAD, no removed expect line; taskPlan.ts, planProjectCommand.ts, taskPlanScenarioFiles.ts, file guard, prompts, Python path unchanged; split block untouched; settledCommandScenarios.ts +18/-0; replays identical at Baseline and HEAD. No made-up model answers edited (AC4).
+
 ### Validation
+
+- `cd server && bun test src/jobs/taskPlanCheckedFiles.test.ts src/jobs/planAcceptCheckedFilesReplay.test.ts src/jobs/settledCommandScenarios.test.ts src/jobs/settledCommandScenariosPackages.test.ts src/jobs/taskPlanScenarioFiles.test.ts src/jobs/taskPlanSharedScenario.test.ts src/jobs/planAccept.test.ts src/jobs/planAcceptProjectCommand.test.ts` - 71 pass, 0 fail.
+- `cd server && bun test src/http/jobsPlanCheckedFiles.test.ts src/http/jobsPlan.test.ts src/http/jobsPlanAllowList.test.ts src/http/jobsPlanDerive.test.ts src/http/jobsPlanFillTestFile.test.ts` - 31 pass, 0 fail (~97s).
+- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts` - 16 pass, 0 fail; plan accepted 40 of 89, 44 context incomplete; red good 9 of 13, fake 4 of 4, unlabelled 17 of 28; identical at Baseline.
+- `cd server && bun run typecheck` - exit 0.
 
 ### Review
 
@@ -3494,6 +3504,8 @@ C16
 - Planned 2026-11-10 from fix loop round 2 (FR137 steps 3 and 4, job-model trial), run 2026-11-10T07-02-53-766Z-j39xin, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
 - Interpretation (recorded): the diagnosis's rule "for each scenario" is narrowed to scenarios gateSharedScenariosLate moved, taking the file from the task it was moved off, so today's placement is unchanged elsewhere; the diagnosis's optional hardening of gateSharedScenariosLate is not taken (adding the file covers it).
 - Seen in the run, not the cause: the split came back unusable twice and the job ended on a task_question the unattended runner does not answer; left for their own plans.
+- Plan replay 'every accepted id' rests on planReplay.test.ts's gateLost check plus identical counts and rejection lines at Baseline and HEAD (output does not list accepted ids). The j39xin fixture is 'context incomplete' for contextFor (no project commands recorded), so the replay test builds the context by hand from the fixture's files and the TypeScript kit commands, as M63zzzt's nclx53 test does.
+- .harness/milestones.md is ~3900 lines, far past the 400-line archiving threshold; one settled milestone (M63zzzt) was archived in T0. A bulk archive of older settled milestones is left for its own mechanical task.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
