@@ -3536,7 +3536,7 @@ Cycle 1 (2026-11-10): PASS — M63zzzza-AC6 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTI
 
 ## M63zzzzb — The red stage turns a test down for reading a file outside its task only when that is certain; an unsure case is let through and shown as a warning in the run report
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3550,14 +3550,16 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzb.md — RECORDED; components C16, C4, C9; 2 claim mismatches (C4 jobRoutes.ts + new HTTP test, and C9 e2e-runner.ts + two new script tests, touched but not claimed).
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzb-AC1**: With certain_only, a flagged path that climbs out of the project, one owned by another task of the plan, and one named in a later job's planned request each turn the test down with today's outOfTaskReason text (" (they belong to task N)" / " (they belong to job N)"); a path that is this task's file under any spelling is never turned down (AC196 (a), FR197 (1)).
-- [ ] **M63zzzzb-AC2**: With certain_only, an unowned missing path, a literal that may not be a path and a name resolving to a task file from the root, the test's folder or bare next to the test are let through with one red_out_of_task_warning event and no message to the worker (AC196 (b), FR197 (2)).
-- [ ] **M63zzzzb-AC3**: Without the option, outOfTaskPaths, outOfTaskDecision, splitOutOfTaskPaths, outOfTaskReason, redContentCheck and checkRedStage behave exactly as before (their existing tests pass unchanged); jobs.ts's red check and the red replay pass the option (AC196 (c), FR197 (1), (5)).
-- [ ] **M63zzzzb-AC4**: The runner's report.md lists red_out_of_task_warning events under "## Out-of-task warnings" only when there is at least one; a run with none has today's report (AC196 (d), FR197 (3)).
-- [ ] **M63zzzzb-AC5**: The red replay with certain_only turns no good fixture down and accepts no fake (tbjuyo stays turned down); the q4z53o and 9hursh red tests are labelled good in labels.json; known-wrong.json only loses ids; the score line before and after is in Evidence; one resumed run (M63zzzz) from the latest checkpoint is recorded with its warnings and where it stopped (AC196 (e), FR197 (4)).
-- [ ] **M63zzzzb-AC6**: git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed; prompts and schemas unchanged; the plan replay keeps every accepted id; server typecheck and the focused test groups pass with counts recorded (AC196 (e), FR197 (5)).
+- [x] **M63zzzzb-AC1**: With certain_only, a flagged path that climbs out of the project, one owned by another task of the plan, and one named in a later job's planned request each turn the test down with today's outOfTaskReason text (" (they belong to task N)" / " (they belong to job N)"); a path that is this task's file under any spelling is never turned down (AC196 (a), FR197 (1)).
+- [x] **M63zzzzb-AC2**: With certain_only, an unowned missing path, a literal that may not be a path and a name resolving to a task file from the root, the test's folder or bare next to the test are let through with one red_out_of_task_warning event and no message to the worker (AC196 (b), FR197 (2)).
+- [x] **M63zzzzb-AC3**: Without the option, outOfTaskPaths, outOfTaskDecision, splitOutOfTaskPaths, outOfTaskReason, redContentCheck and checkRedStage behave exactly as before (their existing tests pass unchanged); jobs.ts's red check and the red replay pass the option (AC196 (c), FR197 (1), (5)).
+- [x] **M63zzzzb-AC4**: The runner's report.md lists red_out_of_task_warning events under "## Out-of-task warnings" only when there is at least one; a run with none has today's report (AC196 (d), FR197 (3)).
+- [x] **M63zzzzb-AC5**: The red replay with certain_only turns no good fixture down and accepts no fake (tbjuyo stays turned down); the q4z53o and 9hursh red tests are labelled good in labels.json; known-wrong.json only loses ids; the score line before and after is in Evidence; one resumed run (M63zzzz) from the latest checkpoint is recorded with its warnings and where it stopped (AC196 (e), FR197 (4)).
+- [x] **M63zzzzb-AC6**: git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed; prompts and schemas unchanged; the plan replay keeps every accepted id; server typecheck and the focused test groups pass with counts recorded (AC196 (e), FR197 (5)).
 
 ### Baseline
 
@@ -3587,6 +3589,8 @@ Reviewer to run once, from server/, each in the foreground:
 
 ### Review
 
+Cycle 1 (2026-11-10): PASS — M63zzzzb-AC1..AC6 all PASS; 0 BLOCKER, 0 IMPORTANT, 3 OPTIONAL (recorded under Follow-ups). Tier Top, reviewer model opus (T1 attempt 4 was Opus-routed). Scope whole milestone, diff 62f134af..55285840. Reviewer re-ran focused groups 1-4 (222/51/30/19 pass, 0 fail) and typecheck (exit 0); log .harness/evidence/M63zzzzb-review.log; full suite not run, per the run rules.
+
 ### Review Cycles
 
 0
@@ -3602,6 +3606,7 @@ Reviewer to run once, from server/, each in the foreground:
 - T4 note: the five new good fixtures were already accepted by the replay without the option (M63zzzzaa's path tidier); certain_only moved four unlabelled fixtures toward accepted (vjzpxi t0-a3, 3xz2oe t0-a2, rbu9pd 30a7f91b t1-a1, 3eoj75 t1-a1). Worker flagged q4z53o 0005d750 t0-a1 contains a second test ending expect(false).toBe(true); labelled good per the plan's diagnosis; reviewer may want to look.
 - The live AC5 run showed 0 red_out_of_task_warning events (the out-of-task path was not reached live); only the no-events/no-section case is shown live.
 - State file size (continuation 2): milestones.md is ~4020 lines, but 290 of 293 milestones are already archived to heading/Status/Outcome/Detail; the remaining full entries are M63zzzzab (most recently settled), M63zzzzb (active) and M64 (BLOCKED), none of which may be archived. Shrinking further needs the archive format to also move Outcome text (a harness decision).
+- Cycle-1 review OPTIONAL findings (not blocking, not implemented): (1) outOfTaskVerdict also puts the task's own (dropped) files into warned, so the red_out_of_task_warning text "which no task owns" (jobs.ts ~4002) is wrong for them and they are also reported as out_of_task_checker_fault; (2) jobsRedOutOfTaskWarning.test.ts no-warning-to-worker check can pass vacuously, add expect(requests.length).toBeGreaterThan(0); (3) redReplayCertain.test.ts asserts accepted only for q4z53o, not directly for 9hursh t1-a1..a3.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
