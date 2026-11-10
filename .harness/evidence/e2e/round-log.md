@@ -908,3 +908,29 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-10T00:58:43.535Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The run stopped on the second job, where the screen with the message box and button is built. The app was built correctly and the button really was greyed out, but the check that was locked in beforehand looked for the word true where a web page stores nothing at all for a greyed-out button. So every retry failed the same way until the job gave up and asked for help. The fix is to teach the checks how yes-or-no settings like greyed-out buttons work.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: The checks will now understand yes-or-no settings on a page, such as a greyed-out button: they will ask only whether the setting is on or off, instead of looking for the word true that a web page never stores there. The checker that approves each planned check will also write these settings in one standard way and turn down anything unclear. This should let the second job of the screen test pass once its button is correctly greyed out, instead of failing every retry and stopping to ask for help.
+- Step: build attempt 1: finished
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 40
+- Round: 2
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-10T01-21-09-928Z-6n0h3r
+- Run folder: .harness/evidence/e2e/2026-11-10T01-21-09-928Z-6n0h3r/
+- Code commit: f5771a7ad608cfc4e8f106583c7a4c11adfef3ef
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature a91ea446-6419-428e-a6d4-6ea021ee5d9e): job 920d06e4-fd57-4f02-ac30-4d128bfe3284 is waiting for task_question, which the runner does not answer
+- Diagnosis: .harness/evidence/e2e/2026-11-10T01-21-09-928Z-6n0h3r/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzr
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The test build stopped while making the first screen: its screen test passed, but the type checker kept rejecting a test helper that checks something is shown on the page, because that helper only describes itself for a different test tool, and the builder was not allowed to change the test. The fix is for the app to add that missing description itself whenever a test uses this helper. It is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-10T01:49:23.055Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The test build stopped partway through making the first screen, when the builder gave up and asked a question nobody was there to answer. Its screen test actually passed, but the type checker kept rejecting one test helper that checks something is shown on the page. That helper's type info is written for a different test tool than the one we use, and the builder was not allowed to touch the test to work around it. The likely fix is for the app to add that missing type info itself whenever a test uses this helper.

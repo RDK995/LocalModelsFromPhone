@@ -3209,6 +3209,47 @@ FR134–FR138.)
   stages, the loop guard. Existing tests' assertions are unchanged (new tests only); tests may change only their made-up model
   answers with assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect
   line changing is a stop for the owner.
+- [FR188] **A TypeScript job whose unit test uses Testing Library's jest-dom checks (such as `toBeInTheDocument`) passes the typecheck, because the server adds the missing type info for `bun:test`** (added
+  2026-11-10, fix loop round 3 (FR137 steps 3 and 4) during the job-model trial: run 2026-11-10T01-21-09-928Z-6n0h3r, diagnosis
+  `.harness/evidence/e2e/2026-11-10T01-21-09-928Z-6n0h3r/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: in run 2026-11-10T01-21-09-928Z-6n0h3r of e2e-front-end-screen, job 920d06e4's task 1 (build `src/App.tsx`) had a locked red test
+  `src/App.test.tsx` that does `import '@testing-library/jest-dom';` and calls `expect(...).toBeInTheDocument()`. In green the test
+  itself passed (2 pass, 0 fail) and lint passed, but `bun run typecheck` failed three times with
+  `TS2339: Property 'toBeInTheDocument' does not exist on type 'Matchers<HTMLElement>'`: jest-dom's shipped types extend Jest's and
+  Vitest's matcher types, not `bun:test`'s `Matchers<T>`. The worker could not change the locked test, no npm package adds the bun
+  types (it asked for `@types/jest-dom`, which does not exist, then reinstalled jest-dom), and the job asked a `task_question` the
+  unattended runner does not answer. FR184's DOM test set-up (`server/src/jobs/domTestPreload.ts`, jobs.ts `domPreloadForTest` /
+  `setUpDomTestPreload`) covers the run-time page only, not these types.
+  (1) **Type helper.** Beside `setDomTestPreload` in `server/src/jobs/domTestPreload.ts`, a helper (e.g. `setJestDomTypes(worktree)`)
+  writes, when missing, a declaration file inside a folder the project's tsconfig already includes (e.g. `src/jest-dom.d.ts`):
+  `import type { TestingLibraryMatchers } from "@testing-library/jest-dom/matchers";` and
+  `declare module "bun:test" { interface Matchers<T = unknown> extends TestingLibraryMatchers<unknown, T> {} }`. When the
+  tsconfig's `include` does not cover the file, the file's path is added to `include` (keeping every other setting), or the helper
+  reports not set with a plain reason when it cannot (e.g. tsconfig not plain JSON). It returns set (with the files it wrote) /
+  unchanged / not set with a reason, like `DomTestPreloadResult`. An existing file with the same content is unchanged; running it
+  twice changes nothing.
+  (2) **Which tests need it.** A pure helper (e.g. `needsJestDomTypes(source)`) is true when the test source imports
+  (`import ... from`, bare `import "..."`, `import(...)`, `require(...)`) `@testing-library/jest-dom` or
+  `@testing-library/jest-dom/<sub>`, using the same tokenizer as `needsDomTestPreload`. The same words in comments, or in strings
+  that are not import specifiers, do not count.
+  (3) **When the server sets it up.** In a TypeScript project, in jobs.ts, wherever FR184 (3) runs for a task's test file (before
+  `checkRed` / `checkRedStage` and before `checkTask`), when the test file meets (2) the server also runs (1) after the DOM
+  preload. The declaration file (and `tsconfig.json` when (1) changed it) is added to the task's committable files and to the red
+  stage's server files, so the guard lets the task commit them; the `dom_test_preload_set` event names it, and one plain sentence
+  is added to the worker's feedback saying the jest-dom matcher types for `bun:test` are set up. A not-set result records
+  `dom_test_preload_not_set` with the reason and the checks run as today (no stuck). With everything in place it changes nothing
+  and records no event.
+  (4) **Measured on the real failure.** A fixture Bun TypeScript project whose test imports `@testing-library/jest-dom` and calls
+  `toBeInTheDocument()` (as in run 6n0h3r's `src/App.test.tsx`): after (1), `tsc --noEmit` reports no TS2339 for the matcher (the
+  test may skip with a stated reason when jest-dom and TypeScript cannot be resolved offline from the server's own packages, and
+  then the content of the written file and the tsconfig coverage are checked instead). A second call leaves the file unchanged; a
+  test without the import gets no file. Through the job API, a red/green job whose red test imports `@testing-library/jest-dom`
+  gets the declaration file, records the event, and its task commit includes it.
+  (5) Unchanged: every prompt, the red gate's checks (FR181-FR183, FR185), FR184's preload file and `bunfig.toml` handling, the check
+  menu, the Python path, and a job whose test does not meet (2). The diagnosis's optional run-time registration of the matchers in
+  the preload file is not part of FR188 (the test's own import already registers them). Existing tests' assertions are unchanged
+  (new tests only); tests may change only their made-up model answers with assertions unchanged (owner's standing class-level OK),
+  each edit listed in Evidence. Any other existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -4736,6 +4777,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
     boolean attributes; (c) the e2e runner logs a job question's `text` (falling back to `question`); (d) existing tests'
     assertions are unchanged (made-up answers only, listed); the plan replay and red replay keep their scores; server typecheck and
     the focused tests pass with counts recorded.
+187. **AC187** - A TypeScript job whose unit test uses jest-dom checks passes the typecheck (FR188):
+    tests show (a) the type helper writes the declaration file into a folder the tsconfig includes, adds the path to `include`
+    when needed keeping other settings, changes nothing on a second run, and reports not set with a reason for a tsconfig it cannot
+    read; (b) the needs-types helper is true for `import "@testing-library/jest-dom"`, `import ... from "@testing-library/jest-dom/matchers"`,
+    dynamic import and require, and false for the same words in a comment or plain string, and for a test without them; (c) in a
+    fixture project whose test calls `toBeInTheDocument()`, after the helper `tsc --noEmit` has no TS2339 for it (or, offline, the
+    stated fallback check); (d) through the job API, a red/green job whose red test imports jest-dom records
+    `dom_test_preload_set` naming the file and its task commit includes it, while a job whose test does not gets no file; (e)
+    existing tests' assertions are unchanged (made-up answers only, listed); the plan replay and red replay keep their scores;
+    server typecheck and the focused tests pass with counts recorded.
 
 ## Constraints
 
@@ -6493,6 +6544,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
   no element with the tag has the attribute (the diagnosis's wording); the boolean list is the HTML boolean attributes listed in
   FR187 (1); a raw `hidden="false"` on a plain page now counts as present (HTML's own rule); the runner's question-log fix rides
   along. Planned as M63zzzq, before M64.
+- **2026-11-10 - A TypeScript job whose unit test uses jest-dom checks passes the typecheck (FR188, AC187).** Fix loop round 3 (FR137 steps 3 and 4),
+  during the job-model trial: run 2026-11-10T01-21-09-928Z-6n0h3r, diagnosis `.harness/evidence/e2e/2026-11-10T01-21-09-928Z-6n0h3r/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the first job's screen test passed, but the type checker did not know the test helper that checks something is shown on
+  the page, because that helper's type info is written for a different test tool; now the server adds the missing type info
+  whenever a job's test uses that helper. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in writing (not shown to the owner): the trigger is the
+  test's own import of jest-dom (not package.json alone, so tests that never use it get no file); the file goes under `src/`,
+  which the kit's tsconfig includes; the diagnosis's optional run-time registration in the preload file is not taken. Planned as
+  M63zzzr, before M64.
 
 ## Open Questions
 
