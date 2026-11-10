@@ -3327,6 +3327,8 @@ export class JobService {
     let pausedMs = 0;
     /** FR70: manifest files an allowed, successful install changed; the file guard accepts them for this task only. */
     const manifestFiles: string[] = [];
+    /** FR193 (1): the attempt's last failed edit-time lockfile sync; the commit-time sync reuses it for the same manifest text. */
+    let failedEditSync: { manifestText: string | null; failure: string } | null = null;
     const failedApplies = new Map<string, number>();
     const history: TurnRecord[] = [];
     const budgetMs = this.limits.jobBudgetMs ?? MAX_JOB_MS;
@@ -3386,11 +3388,20 @@ export class JobService {
             });
           }
         } else if (parsed.action.action === "edit") {
+          const manifestBefore = this.manifestTextBefore(job, worktree, parsed.action.path);
           const result = applyEdit(worktree, editable(), parsed.action, failedApplies);
           outcome = result.ok ? "ok" : "invalid";
           if (!result.ok) detail = result.text;
           feedback = result.text;
           if (result.ok) {
+            // FR193 (1): a dependency edit to the manifest re-installs at once, so node_modules and the lockfile follow it
+            const resync = manifestBefore ? await this.syncAfterManifestEdit(job, index, worktree, manifestBefore) : null;
+            if (resync) {
+              feedback += `\n${resync.text}`;
+              if (resync.ok) manifestFiles.push(...MANIFEST_FILES[resync.registry]);
+              else isError = true;
+              failedEditSync = resync.ok ? null : { manifestText: resync.manifestText, failure: resync.text };
+            }
             const project = this.resolveProject(job.project);
             if (project) {
               const defaults = project.language === "python" ? PYTHON_FILE_COMMANDS : TYPESCRIPT_FILE_COMMANDS;
@@ -3523,7 +3534,7 @@ export class JobService {
         manifestFiles.push(...greenSetup.files);
         const check = await this.checkTask(job, index);
         if (check.ok) {
-          const guarded = await this.guardAndCommit(job, index, manifestFiles, redTest?.path);
+          const guarded = await this.guardAndCommit(job, index, manifestFiles, redTest?.path, failedEditSync);
           if (guarded.ok) {
             if (redTest) this.recordStage(job, index, ctx, "green", "passed", guarded.sha.slice(0, 7));
             job.events.push({ at: now(), kind: "task_checked", detail: `task ${index + 1}` });
@@ -3642,10 +3653,14 @@ export class JobService {
             detail = parsed.error;
             feedback = parsed.error;
           } else if (parsed.action.action === "edit") {
+            const manifestBefore = this.manifestTextBefore(job, worktree, parsed.action.path);
             const result = applyEdit(worktree, task.files, parsed.action, failedApplies);
             outcomeOf = result.ok ? "ok" : "invalid";
             if (!result.ok) detail = result.text;
             feedback = result.text;
+            // FR193 (1): the refactor loop has no error-turn marker, so the sync's text is only appended to the feedback
+            const resync = result.ok && manifestBefore ? await this.syncAfterManifestEdit(job, index, worktree, manifestBefore) : null;
+            if (resync) feedback += `\n${resync.text}`;
             const project = this.resolveProject(job.project);
             if (result.ok && project) {
               const defaults = project.language === "python" ? PYTHON_FILE_COMMANDS : TYPESCRIPT_FILE_COMMANDS;
@@ -3993,8 +4008,16 @@ export class JobService {
    * a rejection commits nothing, is recorded, and restores what the worker may not touch.
    * `manifestFiles` (FR70) are the manifest files of an install the owner allowed in this task and that
    * succeeded: they count as the task's files for the guard, the restore after a rejection, and the commit.
+   * `failedEditSync` (FR193 (1)) is the attempt's last failed edit-time lockfile sync: when the manifest still has the
+   * text it failed on, the commit-time sync reports that failure instead of running the same commands again.
    */
-  private async guardAndCommit(job: Job, taskIndex: number, manifestFiles: string[] = [], redTestFile?: string): Promise<{ ok: true; sha: string } | { ok: false; output: string }> {
+  private async guardAndCommit(
+    job: Job,
+    taskIndex: number,
+    manifestFiles: string[] = [],
+    redTestFile?: string,
+    failedEditSync?: { manifestText: string | null; failure: string } | null
+  ): Promise<{ ok: true; sha: string } | { ok: false; output: string }> {
     const worktree = job.worktree!.path;
     const task = job.plan!.tasks[taskIndex];
     const input = {
@@ -4042,7 +4065,10 @@ export class JobService {
         const headCopy = await git(worktree, ["show", `HEAD:${manifest}`]);
         const worktreeCopy = existsSync(join(worktree, manifest)) ? readFileSync(join(worktree, manifest), "utf-8") : null;
         if (dependencySectionsChanged(language, headCopy.code === 0 ? headCopy.out : null, worktreeCopy)) {
-          const failure = await this.syncLockfile(job, taskIndex, worktree, language);
+          // FR193 (1): the same manifest already failed its sync at edit time in this attempt, so the failure is not run again
+          const failure = failedEditSync && failedEditSync.manifestText === worktreeCopy
+            ? failedEditSync.failure
+            : await this.syncLockfile(job, taskIndex, worktree, language);
           if (failure) {
             job.events.push({ at: now(), kind: "check_failed", detail: `task ${taskIndex + 1}: ${failure.split("\n")[0]} ${failure.split("\n")[1] ?? ""} ${(failure.split("\n").slice(2).find((l) => l.trim()) ?? "").trim().slice(0, 200)}`.trimEnd() });
             this.save(job);
@@ -4067,6 +4093,45 @@ export class JobService {
       this.save(job);
       return { ok: false, output };
     }
+  }
+
+  /**
+   * FR193 (1): when `editPath` is the project's manifest (package.json / pyproject.toml), its text in the worktree
+   * before the edit is applied (null when absent), wrapped with the language; otherwise null.
+   */
+  private manifestTextBefore(job: Job, worktree: string, editPath: string): { language: "typescript" | "python"; text: string | null } | null {
+    const project = this.resolveProject(job.project);
+    if (!project) return null;
+    const language = project.language === "python" ? "python" : "typescript";
+    const manifest = manifestFile(language);
+    if (editPath.trim().replace(/^(\.\/)+/, "") !== manifest) return null;
+    return { language, text: existsSync(join(worktree, manifest)) ? readFileSync(join(worktree, manifest), "utf-8") : null };
+  }
+
+  /**
+   * FR193 (1): after a successful manifest edit, runs the lockfile sync at once when the dependency sections changed.
+   * Returns null when nothing changed (nothing ran), otherwise whether it worked, the line or failure text for the worker,
+   * and the manifest text the sync ran against.
+   */
+  private async syncAfterManifestEdit(
+    job: Job,
+    taskIndex: number,
+    worktree: string,
+    before: { language: "typescript" | "python"; text: string | null }
+  ): Promise<{ ok: boolean; text: string; registry: "npm" | "pypi"; manifestText: string | null } | null> {
+    const manifest = manifestFile(before.language);
+    const after = existsSync(join(worktree, manifest)) ? readFileSync(join(worktree, manifest), "utf-8") : null;
+    if (!dependencySectionsChanged(before.language, before.text, after)) return null;
+    const registry = before.language === "python" ? "pypi" : "npm";
+    const checksBefore = job.checks.length;
+    const failure = await this.syncLockfile(job, taskIndex, worktree, before.language);
+    if (failure) return { ok: false, text: failure, registry, manifestText: after };
+    const lockfile = lockfileToCommit(before.language);
+    // only the frozen check ran: the lockfile already matched the edited package list
+    const text = job.checks.length - checksBefore <= 1
+      ? `The edited ${manifest} and ${lockfile} are already in step; no package install was needed.`
+      : `The server ran the package install so node_modules and ${lockfile} match the edited ${manifest}.`;
+    return { ok: true, text, registry, manifestText: after };
   }
 
   /**

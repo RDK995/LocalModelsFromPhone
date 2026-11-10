@@ -1,0 +1,20 @@
+commit 4e1a4af38e331626eeaf45a4e42d03cf3d830270 (uncommitted working-tree changes in jobs.ts + new test file)
+== bun test src/http/jobsDependencyEditSync.test.ts src/http/jobsLockfileSync.test.ts
+bun test v1.4.0 (1381054db)
+
+ 15 pass
+ 0 fail
+ 75 expect() calls
+Ran 15 tests across 2 files. [77.03s]
+exit 0
+== bun test src/http/jobsPackages.test.ts src/http/jobsReactTsconfig.test.ts
+bun test v1.4.0 (1381054db)
+
+ 12 pass
+ 0 fail
+ 95 expect() calls
+Ran 12 tests across 2 files. [46.73s]
+exit 0
+== bun run typecheck
+$ tsc --noEmit
+exit 0
