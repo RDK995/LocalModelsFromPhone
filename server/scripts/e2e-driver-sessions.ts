@@ -35,6 +35,9 @@
 import { homedir, userInfo } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
 
+/** The stages of a run a diagnosis may name as holding the fault (FR198 (5)). */
+export const FAULT_STAGES = ["questions", "scenarios", "feature_plan", "job_plan", "task", "final_checks", "other"] as const;
+
 export type SessionStep = "diagnose" | "plan-fix" | "build" | "review" | "check";
 
 export interface SessionContext {
@@ -171,6 +174,7 @@ function diagnosePrompt(ctx: SessionContext): string {
     "   Code first: prefer a deterministic code fix (generate, validate, auto-correct, or remove the failure class in code) over prompt or instruction wording. Propose a prompt-only fix only when no mechanical fix exists, and then say why under Proposed fix.",
     `2. ${rf}diagnosis.json containing {"fix_proposed": boolean, "real_server_busy": boolean, "phone_update": "<text>"}: phone_update is two to four plain sentences for the owner's phone on what went wrong and the likely cause, with no file names, identifiers, acronyms or questions (it asks nothing; no questions); fix_proposed is true only when diagnosis.md proposes a fix; real_server_busy is true when the report says the real server became busy and the failure is a stall in that run.`,
     `   diagnosis.json also holds "fix_kind" ("code" | "prompt" | "both" | "none"; "none" exactly when fix_proposed is false) and "why_not_code" (a non-empty string, required when fix_kind is "prompt": why no mechanical code fix exists).`,
+    `   diagnosis.json also holds "fault_stage": one of ${FAULT_STAGES.map((s) => `"${s}"`).join(", ")}: the stage of the run where the fault that stopped it lives.`,
     "",
     "Do not edit any code or any other file. You may commit those two files (and only them) on the current branch; nothing else is committed.",
   ].join("\n");
