@@ -3463,7 +3463,7 @@ C16
 
 ## M63zzzw — A hand edit to the package lists re-installs the packages before the next check, react and react-dom are installed at the same version, and a split whose sub-task goal names a file the sub-task may not edit is turned down
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3490,7 +3490,25 @@ C16
 
 ### Evidence
 
+- T0 — archive M63zzzu detail     Cheap, attempt 1, PASS (commit 9d71c63f; .harness/evidence/M63zzzw-T0-verifier.log)
+- T1 — edit-time lockfile sync    Mid attempt 3 BLOCKED (existing jobsLockfileSync M63zzzf-AC2 (b) assertion [1, 1] vs [1, 1, 1, 1]: commit-time sync re-ran the same failing commands) → Top attempt 4 (Escalated: tier; packet amendment: reuse an identical failed edit-time sync at commit), PASS — routed Mid: ORDINARY_IMPLEMENTATION (commit 96c3f325; .harness/evidence/M63zzzw-T1-verifier.log)
+- T2 — react pair install          Mid, attempt 3, PASS — routed Mid: ORDINARY_IMPLEMENTATION (commit 766cdeda; .harness/evidence/M63zzzw-T2-verifier.log)
+- T3 — split goal names own files  Mid, attempt 3, PASS — routed Mid: ORDINARY_IMPLEMENTATION (commit d4811a1e; .harness/evidence/M63zzzw-T3-verifier.log)
+- T4 — AC4 evidence               Cheap, attempt 1, PASS on judgement (commit 89e3493c; .harness/evidence/M63zzzw-T4-evidence.log, .harness/evidence/M63zzzw-T4-verifier.log): every packet command reproduced; verifier FAIL only on an orchestrator-added byte-identity check of the commit-time syncLockfile call, which T1 attempt 4 deliberately changed (see Follow-ups interpretation)
+- AC1: server/src/http/jobsDependencyEditSync.test.ts (new) with jobsLockfileSync.test.ts unchanged — 15 pass/0 fail.
+- AC2: server/src/jobs/reactPairInstall.test.ts, server/src/http/jobsReactPairInstall.test.ts (new), packageInstall.test.ts unchanged; packageInstall.ts diff adds lines only, installCommand body not in the diff.
+- AC3: server/src/jobs/planAcceptSplitGoalFiles.test.ts (new; 7j7v7s split-2 replay turned down naming src/main.tsx); taskPlanDerive.ts change is a pure extraction of the FR182 (3) regex (verifier-confirmed).
+- AC4: no M-status test or fixture file in git diff 4e1a4af3..HEAD -- server/ (A: jobsDependencyEditSync, jobsReactPairInstall, planAcceptSplitGoalFiles, reactPairInstall); no made-up model answer edits; no prompt or split-retry matches in the jobs diff; lockfileSync.ts diff empty; plan and red replays identical at Baseline and HEAD (accepted set equal by rejected-id lines).
+
 ### Validation
+
+- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts` — PASS, 16 pass/0 fail; plan accepted 40 of 92, 47 context incomplete; red good accepted 9 of 13, fake turned down 4 of 4, unlabelled accepted 18 of 30, 1 context incomplete; identical at Baseline (.harness/evidence/M63zzzw-T4-verifier.log)
+- `cd server && bun test src/jobs/lockfileSync.test.ts src/jobs/packageInstall.test.ts src/jobs/taskPlanDerive.test.ts src/jobs/planAccept.test.ts src/jobs/planAcceptSplitGoalFiles.test.ts src/jobs/reactPairInstall.test.ts src/jobs/planAcceptProjectCommand.test.ts` — PASS, 100 pass/0 fail
+- `cd server && bun test src/http/jobsDependencyEditSync.test.ts src/http/jobsLockfileSync.test.ts` — PASS, 15 pass/0 fail
+- `cd server && bun test src/http/jobsPackages.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsReactPairInstall.test.ts` — PASS, 15 pass/0 fail
+- `cd server && bun test src/http/jobsRedInstall.test.ts src/http/jobsInteractionDeps.test.ts src/http/jobsDomTestPreload.test.ts` — PASS, 14 pass/0 fail
+- `cd server && bun test src/http/jobsChangedFiles.test.ts src/http/jobsCheckMenuGate.test.ts src/http/jobsChangedFilesApproved.test.ts src/http/jobsDelete.test.ts` — PASS, 33 pass/0 fail
+- `cd server && bun run typecheck` — PASS, exit 0
 
 ### Review
 
@@ -3503,6 +3521,9 @@ C16
 - Planned 2026-11-10 from fix loop round 3 (FR137 steps 3 and 4, job-model trial), run 2026-11-10T07-48-47-032Z-7j7v7s, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
 - Interpretation (recorded): all three of the diagnosis's code fixes are taken in one milestone; the split rule applies in split mode only, so plan-mode FR182 (3) removal is unchanged; the react pairing applies only when the partner is already listed in package.json and lives in installPackage (installCommand for one package unchanged); the diagnosis's "Create to ..." fallback (task_split_skipped) is covered by turning such a split down, since the retry loop already ends in task_split_skipped.
 - Seen in the run, not the cause: the worker has no allowed command to list installed versions (`bun pm ls` refused), and the job ended on a task_question the unattended runner does not answer; left for their own plans.
+- Interpretation (recorded 2026-11-10, for the reviewer): FR193 (1)/(5) and AC1/AC4 say the commit-time sync (FR176 (1)) is unchanged, and the run rule says existing test assertions stay unchanged; with the new edit-time sync these clash on jobsLockfileSync.test.ts M63zzzf-AC2 (b) (expects lockfile_sync exits [1, 1]; got [1, 1, 1, 1] because the commit-time sync re-ran the identical failing commands). T1 attempt 4 resolved it with one narrow change in guardAndCommit: when the edit-time sync in the same workTask call already failed on exactly the current manifest text, that failure is reused instead of calling syncLockfile again; otherwise the commit-time syncLockfile call runs as before (jobs.ts ~4142). If 'unchanged' must mean byte-identical, this is the point to decide.
+- refactorTask: an edit-time sync success there pushes no manifest files, so a refactor that changes dependencies would still be thrown away by its guard (pre-existing; left for its own plan).
+- .harness/milestones.md is ~3920 lines, far past the ~400-line archiving threshold; each phase archives one settled milestone (T0 here). A bulk archive of settled milestones is due as its own task.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

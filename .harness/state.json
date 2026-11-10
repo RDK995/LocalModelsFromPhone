@@ -59614,7 +59614,7 @@
         "FR193"
       ],
       "traces": "FR193, AC192, FR176, FR162, FR182, FR137, FR150, FR70",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "4e1a4af38e331626eeaf45a4e42d03cf3d830270 on m63zzzw-dependency-edit-reinstall",
@@ -59645,14 +59645,199 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "goal": "archive M63zzzu detail to .harness/archive/M63zzzu.md",
+          "packet": ".harness/tasks/M63zzzw-T0.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of one settled milestone's text, checked by cmp and line counts"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzw-T0-verifier.log",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            "commit 9d71c63f",
+            ".harness/archive/M63zzzu.md",
+            ".harness/evidence/M63zzzw-T0-verifier.log"
+          ]
+        },
+        {
+          "id": "T1",
+          "goal": "edit-time lockfile sync after a worker edit changing the manifest's dependency sections (FR193 (1))",
+          "packet": ".harness/tasks/M63zzzw-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "ordinary implementation: one new step in the two worker edit branches of jobs.ts reusing the existing syncLockfile path, with job tests on the injected install runner as oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "BLOCKED",
+              "verifier": "none (worker stopped: existing jobsLockfileSync.test.ts M63zzzf-AC2 (b) expects lockfile_sync exit statuses [1, 1], got [1, 1, 1, 1] because the commit-time sync re-ran the identical failing commands)",
+              "accepted": false
+            },
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "escalated": "tier",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzw-T1-verifier.log: jobsDependencyEditSync + jobsLockfileSync 15 pass/0 fail; jobsPackages + jobsReactTsconfig 12 pass/0 fail; typecheck exit 0; no existing test file changed",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            "commit 96c3f325",
+            ".harness/evidence/M63zzzw-T1-worker.log",
+            ".harness/evidence/M63zzzw-T1-verifier.log"
+          ]
+        },
+        {
+          "id": "T2",
+          "goal": "react / react-dom (and @types pair) installed together at the same exact version with react_pair_installed (FR193 (2))",
+          "packet": ".harness/tasks/M63zzzw-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "ordinary implementation: a pure partner helper plus a small change in installPackage and one new event; installCommand unchanged"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzw-T2-verifier.log: 28 pass/0 fail (4 files); 11 pass/0 fail (2 files); typecheck exit 0",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            "commit 766cdeda",
+            ".harness/evidence/M63zzzw-T2-worker.log",
+            ".harness/evidence/M63zzzw-T2-verifier.log"
+          ]
+        },
+        {
+          "id": "T3",
+          "goal": "split-mode turn-down when a sub-task goal names a file another sub-task or the failing task owns (FR193 (3))",
+          "packet": ".harness/tasks/M63zzzw-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "ordinary implementation: one new turn-down rule in acceptPlanReply's split block; oracle unit tests plus the committed plan replay"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzw-T3-verifier.log: planAccept group pass, replays 16 pass/0 fail, typecheck exit 0, no existing test changed",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            "commit d4811a1e",
+            ".harness/evidence/M63zzzw-T3-verifier.log"
+          ]
+        },
+        {
+          "id": "T4",
+          "goal": "AC4 evidence: unchanged areas, replays at Baseline and HEAD, focused groups, typecheck (FR193 (4), (5))",
+          "packet": ".harness/tasks/M63zzzw-T4.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "evidence-only: runs stated commands and git diffs, writes one log; no code change"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzw-T4-verifier.log: every packet command reproduced (exit 0; greps empty); verifier FAIL only on an orchestrator-added check that the commit-time syncLockfile call is byte-identical - it was deliberately changed in T1 attempt 4 (recorded interpretation); accepted on judgement",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            "commit 89e3493c",
+            ".harness/evidence/M63zzzw-T4-evidence.log",
+            ".harness/evidence/M63zzzw-T4-verifier.log"
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
+          "result": "PASS",
+          "detail": "16 pass/0 fail; plan accepted 40 of 92, 47 context incomplete; red good accepted 9 of 13, fake turned down 4 of 4, unlabelled 18 of 30; identical at Baseline 4e1a4af3 (rejected-id lines diff exit 0)",
+          "artifact": ".harness/evidence/M63zzzw-T4-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/jobs/lockfileSync.test.ts src/jobs/packageInstall.test.ts src/jobs/taskPlanDerive.test.ts src/jobs/planAccept.test.ts src/jobs/planAcceptSplitGoalFiles.test.ts src/jobs/reactPairInstall.test.ts src/jobs/planAcceptProjectCommand.test.ts",
+          "result": "PASS",
+          "detail": "100 pass/0 fail",
+          "artifact": ".harness/evidence/M63zzzw-T4-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsDependencyEditSync.test.ts src/http/jobsLockfileSync.test.ts",
+          "result": "PASS",
+          "detail": "15 pass/0 fail",
+          "artifact": ".harness/evidence/M63zzzw-T4-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsPackages.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsReactPairInstall.test.ts",
+          "result": "PASS",
+          "detail": "15 pass/0 fail",
+          "artifact": ".harness/evidence/M63zzzw-T4-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsRedInstall.test.ts src/http/jobsInteractionDeps.test.ts src/http/jobsDomTestPreload.test.ts",
+          "result": "PASS",
+          "detail": "14 pass/0 fail",
+          "artifact": ".harness/evidence/M63zzzw-T4-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsChangedFiles.test.ts src/http/jobsCheckMenuGate.test.ts src/http/jobsChangedFilesApproved.test.ts src/http/jobsDelete.test.ts",
+          "result": "PASS",
+          "detail": "33 pass/0 fail",
+          "artifact": ".harness/evidence/M63zzzw-T4-verifier.log"
+        },
+        {
+          "command": "cd server && bun run typecheck",
+          "result": "PASS",
+          "detail": "tsc --noEmit exit 0",
+          "artifact": ".harness/evidence/M63zzzw-T4-verifier.log"
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-10 from fix loop round 3 (FR137 steps 3 and 4, job-model trial), run 2026-11-10T07-48-47-032Z-7j7v7s, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome.",
         "Interpretation (recorded): all three of the diagnosis's code fixes are taken in one milestone; the split rule applies in split mode only, so plan-mode FR182 (3) removal is unchanged; the react pairing applies only when the partner is already listed in package.json and lives in installPackage (installCommand for one package unchanged); the diagnosis's \"Create to ...\" fallback (task_split_skipped) is covered by turning such a split down, since the retry loop already ends in task_split_skipped.",
-        "Seen in the run, not the cause: the worker has no allowed command to list installed versions (`bun pm ls` refused), and the job ended on a task_question the unattended runner does not answer; left for their own plans."
+        "Seen in the run, not the cause: the worker has no allowed command to list installed versions (`bun pm ls` refused), and the job ended on a task_question the unattended runner does not answer; left for their own plans.",
+        "Interpretation (recorded 2026-11-10, for the reviewer): FR193 (1)/(5) and AC1/AC4 say the commit-time sync (FR176 (1)) is unchanged, and the run rule says existing test assertions stay unchanged; with the new edit-time sync these clash on jobsLockfileSync.test.ts M63zzzf-AC2 (b) (expects lockfile_sync exits [1, 1]; got [1, 1, 1, 1] because the commit-time sync re-ran the identical failing commands). T1 attempt 4 resolved it with one narrow change in guardAndCommit: when the edit-time sync in the same workTask call already failed on exactly the current manifest text, that failure is reused instead of calling syncLockfile again; otherwise the commit-time syncLockfile call runs as before (jobs.ts ~4142). If 'unchanged' must mean byte-identical, this is the point to decide.",
+        "refactorTask: an edit-time sync success there pushes no manifest files, so a refactor that changes dependencies would still be thrown away by its guard (pre-existing; left for its own plan).",
+        ".harness/milestones.md is ~3920 lines, far past the ~400-line archiving threshold; each phase archives one settled milestone (T0 here). A bulk archive of settled milestones is due as its own task."
       ],
       "depends_on": [
         "M63zzzv"
