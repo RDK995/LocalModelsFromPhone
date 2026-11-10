@@ -61096,6 +61096,53 @@
           "status": "ACCEPTED",
           "commit": "50333964",
           "evidence": ".harness/evidence/M63zzzzb-T3-verifier.log"
+        },
+        {
+          "id": "T4",
+          "title": "red replay passes outOfTask certain_only; labels.json five good ids; known-wrong.json unchanged; score before/after",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "one-line replay option plus label edits checked by the replay gate"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "85ab79af",
+          "evidence": ".harness/evidence/M63zzzzb/T4-replay.md; .harness/evidence/M63zzzzb-T4-verifier.log"
+        },
+        {
+          "id": "T5",
+          "title": "one resumed run from the latest resolvable checkpoint on the test server",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "live operation checkable from files; no code change"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "FAIL",
+              "detail": "trusted previewResume; --resume-from 62e7n2 fell back to a fresh run (no single checkpoint), killed at 600000 ms"
+            },
+            {
+              "n": 4,
+              "tier": "Top",
+              "result": "PASS",
+              "detail": "escalated; resolveCheckpoint picked 9hursh; resumed at job 1 task 2; exit 1 is the accepted job stop"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "ab0a3a24, 984ed4e3",
+          "evidence": ".harness/evidence/M63zzzzb/T5-resume.md; .harness/evidence/M63zzzzb-T5-verifier.log; run folder .harness/evidence/e2e/2026-11-10T21-30-44-813Z-yuiirl"
         }
       ],
       "reviews": [],
@@ -61105,7 +61152,12 @@
         "Planned 2026-11-10 from the owner's requirements round (FR196-FR198); agreement: owner's answer word for word in requirements.md Decisions 2026-11-10 plus FR137 standing OK. 6 criteria; signals IMPLEMENTATION_PLUS_LIVE_PROOF; one outcome.",
         "Interpretation (recorded): the certain-only rule is an explicit option so the existing pure-function and checkRedStage tests keep today's behaviour with no assertion change; \"owned by a later job\" means named word for word in a later job's planned request in the feature plan, since later jobs have no task files until they are planned.",
         "T2 note (verifier): the no-warning-text-in-worker-requests check in jobsRedOutOfTaskWarning.test.ts does not assert that at least one request was recorded, so it could pass vacuously; the 'belongs to job N' case is proved by a hand-built feature job calling JobService.checkRed, not through the job API. T2 and T3 workers did not show the tests failing first.",
-        "Remaining (handoff 2026-11-10): T4 red replay with certain_only, labels.json (q4z53o 0005d750 t0-a1/a2, 9hursh f88d18c6 t1-a1..a3 good), known-wrong.json only loses ids, score line before/after (Mid); T5 one resumed run from the latest checkpoint on the test server, record warnings and where it stopped (Mid); then the AC6 existing-test expect-line diff check and focused groups 1-4 + typecheck."
+        "Remaining (handoff 2026-11-10): T4 red replay with certain_only, labels.json (q4z53o 0005d750 t0-a1/a2, 9hursh f88d18c6 t1-a1..a3 good), known-wrong.json only loses ids, score line before/after (Mid); T5 one resumed run from the latest checkpoint on the test server, record warnings and where it stopped (Mid); then the AC6 existing-test expect-line diff check and focused groups 1-4 + typecheck.",
+        "Handoff 2026-11-10 continuation 1 (CONTINUE): T0-T5 accepted. Next: T6 AC6 checks (git diff of existing test files from Baseline for changed/removed expect lines; prompts and schemas unchanged; plan replay keeps every accepted id; focused groups 1-4 plus redReplayCertain/jobsRedOutOfTaskWarning/e2e-runner-warnings and typecheck with counts), then Validation and REVIEW.",
+        "For the fix loop: previewResume can say resumable when prepareResume will not find the checkpoint (prepareResume moves live state aside first, adding one run.json-less snapshot); attempt 3 of T5 fell back to a fresh run from 62e7n2 because of it. Chained runs 6dqbvh/62e7n2 still have no run.json (FR198 (4) chain gap).",
+        "For the fix loop: resumed run yuiirl stopped at job 2 40824ad5 stuck at the red gate, compile_error TS7016 (react/react-dom types missing in job 2's worktree although job 1 installed them).",
+        "T4 note: the five new good fixtures were already accepted by the replay without the option (M63zzzzaa's path tidier); certain_only moved four unlabelled fixtures toward accepted (vjzpxi t0-a3, 3xz2oe t0-a2, rbu9pd 30a7f91b t1-a1, 3eoj75 t1-a1). Worker flagged q4z53o 0005d750 t0-a1 contains a second test ending expect(false).toBe(true); labelled good per the plan's diagnosis; reviewer may want to look.",
+        "The live AC5 run showed 0 red_out_of_task_warning events (the out-of-task path was not reached live); only the no-events/no-section case is shown live."
       ],
       "depends_on": [
         "M63zzzzab"
