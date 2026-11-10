@@ -132,7 +132,7 @@ export function prepareTestHome(opts: TestServerOptions): string {
   return readFileSync(paths.token, "utf8").trim();
 }
 
-function readPid(paths: TestServerPaths): number | undefined {
+export function readPid(paths: TestServerPaths): number | undefined {
   if (!existsSync(paths.pid)) return undefined;
   const pid = Number(readFileSync(paths.pid, "utf8").trim());
   return Number.isInteger(pid) && pid > 0 ? pid : undefined;
@@ -148,7 +148,7 @@ function isAlive(pid: number): boolean {
 }
 
 /** Conservative liveness for move-aside: a pid we may not signal (EPERM, another user's process) counts as alive. */
-function mayBeAlive(pid: number): boolean {
+export function mayBeAlive(pid: number): boolean {
   try {
     process.kill(pid, 0);
     return true;

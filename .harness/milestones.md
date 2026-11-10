@@ -3534,6 +3534,7 @@ C16
 
 - T0 — archive M63zzzx detail: Cheap, attempt 1, PASS (.harness/evidence/M63zzzz-T0-verifier.log; byte-identical, 4104 -> 4055 lines)
 - T1 — run.json in moveAside + resolveCheckpoint (server/scripts/test-server.ts, new server/scripts/e2e-checkpoint.ts, new server/scripts/test-server-run-id.test.ts): Cheap, attempt 1, PASS (.harness/evidence/M63zzzz-T1-verifier.log; 37 pass 0 fail; typecheck exit 0)
+- T2 — liveRunId/prepareResume/planRewind in server/scripts/e2e-checkpoint.ts, new server/scripts/e2e-checkpoint.test.ts, readPid/mayBeAlive exported from test-server.ts: Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (.harness/evidence/M63zzzz-T2-verifier.log; 53 pass 0 fail; typecheck exit 0)
 
 ### Validation
 
@@ -3549,6 +3550,8 @@ C16
 - Interpretation (recorded): the rewind is a test-tool step on saved records with the server stopped, followed by the existing resume route, so no server job code changes; a task-question stop needs only the worktree reset because recover() already makes it interrupted; anything the rewind cannot set exactly means a fresh run.
 - Risk (recorded): the rewind is coupled to the job record's shape; a field the resume path reads that the rewind does not know (attempt or split budgets, clocks) could leak old state into the resumed task, so T2 lists every such field and the fallback is a fresh run. A pass from a checkpoint is a different model answer on the same task, not a repeat, hence the fresh-run confirmation.
 - Needs owner OK (not recorded at planning): (1) server/scripts/e2e-run-table.test.ts:111 `expect(width).toBe(12);` (M63zzg-AC1) would become 13 if "Resumed from" is a new table column (inserted before fix_kind, so cellsOf(...)[7] and .at(-1) at :87 are unaffected). Without the owner's OK the build does not change it: "Resumed from" is written instead as a second table, "## Resumed runs" (run id, resumed from, at job/task), under the main table, so no existing assertion changes.
+- T2 notes (verifier, not blocking): the two-commit short-sha fallback is asserted only at planRewind level; the live-pid fallback test cannot tell the module's guard from moveAside's own refusal; destination-exists test covers projects and a job file only; snapshot fingerprint reads files as utf8. Rewind records: event is {at, kind: "rewound_for_resume", detail} (JobEvent uses kind); saved task indexes are 0-based, ResumePoint.task is 1-based; a job 2+ stuck at tasks_checked/final_checks returns fresh (only planning/checking resume); RESUME_JOB_FIELDS lists the job fields read from jobs.ts recover/resume/startJob/runJob/climbLadder/workTask.
+- Handoff 2026-11-10 (orchestrator turn budget): T0-T2 accepted; remaining T3 runner --resume-from + report line + job-try window with fake-model test (Mid), T4 driver fault_stage/resume_ok, fresh confirmation, replay gate, run-table column width 13 per recorded owner OK (Mid), T5 real 9hursh resume through the test server and evidence (Mid). Packets T0-T2 at .harness/tasks/M63zzzz-T*.md; T3 must call prepareResume/liveRunId from server/scripts/e2e-checkpoint.ts as exported.
 
 ## M63zzzza — Every task, plan, scenario and test file path goes through one path tidier, so "/src/main.tsx", "./src/main.tsx" and "src/main.tsx" are the same file everywhere
 
