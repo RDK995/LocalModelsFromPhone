@@ -3369,6 +3369,40 @@ FR134–FR138.)
   The side issues (the split giving no valid plan; the runner not answering task questions) are not part of FR191. Existing tests'
   assertions are unchanged (new tests only); tests may change only their made-up model answers with assertions unchanged (owner's
   standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is a stop for the owner.
+- [FR192] **A scenario that checks a file is carried by a task that may edit that file: a check about package.json counts as naming package.json, and a scenario moved to a later task takes with it the file it checks** (added
+  2026-11-10, fix loop round 2 (FR137 steps 3 and 4) during the job-model trial: run 2026-11-10T07-02-53-766Z-j39xin, diagnosis
+  `.harness/evidence/e2e/2026-11-10T07-02-53-766Z-j39xin/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: in run 2026-11-10T07-02-53-766Z-j39xin of e2e-front-end-screen, job e090e5e9's plan listed the scenario "Vite and
+  React dependencies are declared with a dev script" on task 1 (files `package.json`) and task 2 (files `tsconfig.json`).
+  `gateSharedScenariosLate` (`server/src/jobs/taskPlan.ts`) moved it to task 2 because the two tasks share no file, without asking
+  whether task 2 may edit the file the scenario checks. `placeScenariosWhereTheirFilesAre` (`server/src/jobs/taskPlanScenarioFiles.ts`)
+  did not repair it: `scenarioFilePaths` (`server/src/jobs/settledCommandScenarios.ts`) sees only quoted file paths, so the check-menu
+  step `package.json has the script {string}` named no file, and an existing file counts as reachable anyway. Task 2's step
+  `package.json has the script "dev"` failed on every attempt; the worker's write to `package.json` was refused ("not one of this
+  task's files (tsconfig.json)"); retries, send-back and split could not change that, and the job ended on a task question the
+  unattended runner does not answer.
+  (1) **Checks about package.json name package.json.** A new sibling of `scenarioFilePaths` (for example `checkedFilePaths`) returns
+  everything `scenarioFilePaths` returns plus `package.json` for each check-menu step whose phrase is about package.json (`the project
+  folder has a package.json`, `I read the project's package.json`, `package.json lists the package {string}`, `package.json has the
+  script {string}`) and any other bare file name (a word with a file extension) in a menu phrase's own text. `scenarioFilePaths` and
+  `givenFilePaths` are unchanged; a package name argument is still never a file path (FR190 (2)).
+  (2) **A moved scenario keeps the file it checks.** In the plan-accept step (`acceptPlanReply`, `server/src/jobs/planAccept.ts`),
+  after `gateSharedScenariosLate` and the whole-project step: for each scenario `gateSharedScenariosLate` moved off a task, every path
+  from (1) that the task it was moved from lists and the task now carrying it does not list is added to the carrying task's files,
+  recorded as a `plan_files_added` event (`package.json added to task 2`). Scenarios the step did not move, and paths the earlier
+  task did not list, are left to today's rules. Inputs are not mutated.
+  (3) **Tests.** The new path helper returns `package.json` for each of the four package.json menu phrases and a bare file name in a
+  menu phrase, and still not a scoped package argument; the new rule adds `package.json` to the later task for a two-task plan
+  shaped like run j39xin's and adds nothing when the later task already lists it or the scenario was not moved; a replay of this
+  run's plan reply (`server/fixtures/plan-replies/replies/2026-11-10T07-02-53-766Z-j39xin__e090e5e9__plan-1.json`) and approved
+  scenarios through `acceptPlanReply` gives a task carrying "Vite and React dependencies are declared with a dev script" that lists
+  `package.json`, with a `plan_files_added` event; through the job API the same plan reply leaves that scenario on a task listing
+  `package.json`.
+  (4) Unchanged: every prompt, `gateSharedScenariosLate`'s own result, `placeScenariosWhereTheirFilesAre`'s moves, the whole-project
+  step, the file guard, the split and the Python path. The plan replay keeps every accepted id and the red replay its score. The
+  side issues (the split coming back unusable; the runner not answering task questions) are not part of FR192. Existing tests'
+  assertions are unchanged (new tests only); tests may change only their made-up model answers with assertions unchanged (owner's
+  standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -4932,6 +4966,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
     the job API such a red test gets past the red content check; (e) existing tests' assertions are unchanged (made-up answers only,
     listed); the red replay keeps its score and the plan replay every accepted id; server typecheck and the focused tests pass with
     counts recorded.
+191. **AC191** - A scenario that checks a file is carried by a task that may edit that file (FR192):
+    tests show (a) the new path helper returns `package.json` for the four package.json menu phrases and a bare file name in a menu
+    phrase, never a scoped package argument, and `scenarioFilePaths`/`givenFilePaths` are unchanged; (b) a scenario moved by
+    `gateSharedScenariosLate` off a task listing a file it checks gets that file added to its new task with a `plan_files_added`
+    event, and nothing is added when the new task already lists it or the scenario was not moved; (c) run j39xin's plan reply through
+    `acceptPlanReply` leaves "Vite and React dependencies are declared with a dev script" on a task listing `package.json`, and the
+    same through the job API; (d) existing tests' assertions are unchanged (made-up answers only, listed); the plan replay keeps every
+    accepted id and the red replay its score; server typecheck and the focused tests pass with counts recorded.
 
 ## Constraints
 
@@ -6724,6 +6766,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   second step (the advice wording) is taken, but only for candidate lists made wholly of non-importable files, so today's text is
   unchanged everywhere else; test titles are left out of the new match; the side issues (the split; the runner not answering task
   questions) are not taken. Planned as M63zzzu, before M64.
+- **2026-11-10 - A scenario that checks a file is carried by a task that may edit that file (FR192, AC191).** Fix loop round 2 (FR137 steps 3 and 4),
+  during the job-model trial: run 2026-11-10T07-02-53-766Z-j39xin, diagnosis `.harness/evidence/e2e/2026-11-10T07-02-53-766Z-j39xin/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the plan put the check for the app's start command on the step that installs the packages and also on a later settings
+  step; the app's tidy-up moved the check to the later step only, which is not allowed to change the file the command lives in, so
+  the check could never pass. Now a check about that file counts as naming it, and a check moved to a later step takes the file with
+  it. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in writing (not shown to the owner): the new rule covers only scenarios the
+  shared-scenario step moved, taking the file from the task it was moved off (the diagnosis's "for each scenario" wording narrowed
+  so today's placement is unchanged elsewhere); the diagnosis's optional hardening of the shared-scenario step is not taken (adding
+  the file covers it); the side issues (the split; the runner not answering task questions) are not taken. Planned as M63zzzv, before M64.
 
 ## Open Questions
 

@@ -3502,6 +3502,47 @@ C16
 - Seen in the run, not the cause: the split gave no valid plan in 2 tries and the job ended on a task_question the unattended runner does not answer; left for their own plans.
 - Red replay 'keeps its score' read as no loss: T3 found good accepted 8 of 13 at Baseline and 9 of 13 at HEAD (labelled-good z3fndd__3b96e7b2__t0-a2, src/index.html.test.ts reading src/index.html, now accepted by the same bare-name fix); fake turned down 4 of 4 and unlabelled 17 of 28 unchanged. Plan replay output lists rejected ids only; count 40 of 86 and the five rejections are identical at both.
 
+## M63zzzv — A scenario that checks a file is carried by a task that may edit that file: a check about package.json names package.json, and a scenario moved to a later task takes the file it checks with it
+
+Status: TODO
+
+### Outcome
+
+FR192 (AC191). Fix loop round 2's fix (FR137 steps 3 and 4), during the job-model trial. Run 2026-11-10T07-02-53-766Z-j39xin, diagnosis `.harness/evidence/e2e/2026-11-10T07-02-53-766Z-j39xin/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. What failed: job e090e5e9's plan listed the scenario "Vite and React dependencies are declared with a dev script" on task 1 (files package.json) and task 2 (files tsconfig.json); gateSharedScenariosLate (server/src/jobs/taskPlan.ts:265) moved it to task 2 because the tasks share no file (plan_normalised "moved from task 1 to task 2"); placeScenariosWhereTheirFilesAre (server/src/jobs/taskPlanScenarioFiles.ts) did not repair it because scenarioFilePaths (server/src/jobs/settledCommandScenarios.ts:57) sees only quoted paths, so the menu step `package.json has the script {string}` named no file (and an existing file counts as reachable). Task 2's `package.json has the script "dev"` failed every attempt; the worker's write to package.json was refused (not one of this task's files (tsconfig.json)); retries, send-back and split could not change that and the job ended on a task_question the unattended runner does not answer. Fix (FR192 (1)-(3)): (1) a new sibling of scenarioFilePaths (e.g. checkedFilePaths, in settledCommandScenarios.ts or a new small module) returns scenarioFilePaths plus package.json for each check-menu step whose phrase is about package.json (the project folder has a package.json; I read the project's package.json; package.json lists the package {string}; package.json has the script {string}) and any bare file name (word with a file extension) in a menu phrase's own text; scenarioFilePaths and givenFilePaths unchanged; a package argument is never a path (FR190 (2)); (2) in acceptPlanReply (server/src/jobs/planAccept.ts), after gateSharedScenariosLate and gateProjectCommandScenariosLast: for each scenario gateSharedScenariosLate moved, every path from (1) that the task it was moved from lists and its carrying task does not list is added to the carrying task's files, recorded as a plan_files_added event ("package.json added to task 2"); unmoved scenarios and paths the earlier task did not list are left to today's rules; inputs not mutated; (3) tests: the helper returns package.json for the four phrases and a bare file name in a menu phrase, not a scoped package argument; the rule adds package.json to the later task for a two-task plan shaped like j39xin's, nothing when the later task already lists it or the scenario was not moved; replaying server/fixtures/plan-replies/replies/2026-11-10T07-02-53-766Z-j39xin__e090e5e9__plan-1.json with the run's approved scenarios (from the run's saved job, .harness/evidence/e2e/2026-11-10T07-02-53-766Z-j39xin/jobs/) through acceptPlanReply gives a task carrying "Vite and React dependencies are declared with a dev script" that lists package.json, with a plan_files_added event; through the job API the same plan reply leaves that scenario on a task listing package.json. Unchanged (FR192 (4)): prompts, gateSharedScenariosLate's own result, placeScenariosWhereTheirFilesAre's moves, the whole-project step, the file guard, the split, the Python path; the plan replay keeps every accepted id and the red replay its score; the side issues (split unusable; runner not answering task questions) are not taken. Existing tests' assertions unchanged; made-up model answers may be edited with assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is a stop for the owner. Planned tasks: T0 archive M63zzzt detail to .harness/archive/ (Cheap); T1 the checked-path helper and the moved-scenario file rule, with unit tests (e.g. new src/jobs/taskPlanCheckedFiles.test.ts) (Mid); T2 the j39xin plan-reply replay through acceptPlanReply and a job-API test (e.g. new src/http/jobsPlanCheckedFiles.test.ts) (Mid). Signals: none (production files server/src/jobs/settledCommandScenarios.ts or a new helper module, server/src/jobs/planAccept.ts; one outcome: a scenario's carrying task may edit the file it checks). Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group run in the foreground, never backgrounded: group 1 `bun test src/jobs/settledCommandScenarios.test.ts src/jobs/settledCommandScenariosPackages.test.ts src/jobs/taskPlanScenarioFiles.test.ts src/jobs/taskPlanSharedScenario.test.ts src/jobs/planAccept.test.ts src/jobs/planAcceptProjectCommand.test.ts` plus the new unit test files; group 2 `bun test src/http/jobsPlan.test.ts src/http/jobsPlanAllowList.test.ts src/http/jobsPlanDerive.test.ts src/http/jobsPlanFillTestFile.test.ts` plus the new job-API test file; group 3 `bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`; then `bun run typecheck`; no full suite. The owner's real server (127.0.0.1:7789) is not touched, and the fix-loop driver is not started. No live run in this milestone; once DONE the same test feature runs again (fix loop).
+
+Owns: FR192. Traces to: FR192, AC191, FR170, FR177, FR190, FR137, FR150, FR70. Depends on: M63zzzu.
+
+### Architecture
+
+C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzv-AC1**: The new checked-path helper returns package.json for each of the four package.json check-menu phrases and a bare file name in a menu phrase's text, never a scoped package argument; scenarioFilePaths and givenFilePaths return exactly what they did; inputs are not mutated (AC191 (a), FR192 (1)).
+- [ ] **M63zzzv-AC2**: In acceptPlanReply, a scenario gateSharedScenariosLate moved off a task listing a file the scenario checks gets that file added to its carrying task with a plan_files_added event (e.g. "package.json added to task 2"); nothing is added when the carrying task already lists it or the scenario was not moved (AC191 (b), FR192 (2)).
+- [ ] **M63zzzv-AC3**: Replaying run j39xin's plan reply (server/fixtures/plan-replies/replies/2026-11-10T07-02-53-766Z-j39xin__e090e5e9__plan-1.json) with the run's approved scenarios through acceptPlanReply leaves "Vite and React dependencies are declared with a dev script" on a task whose files include package.json, with a plan_files_added event; through the job API the same plan reply gives the same (AC191 (c), FR192 (3)).
+- [ ] **M63zzzv-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, gateSharedScenariosLate's own result, placeScenariosWhereTheirFilesAre's moves, the whole-project step, the file guard, the split and the Python path unchanged; the plan replay keeps every accepted id and the red replay its score; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC191 (d), FR192 (4)).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-10 from fix loop round 2 (FR137 steps 3 and 4, job-model trial), run 2026-11-10T07-02-53-766Z-j39xin, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
+- Interpretation (recorded): the diagnosis's rule "for each scenario" is narrowed to scenarios gateSharedScenariosLate moved, taking the file from the task it was moved off, so today's placement is unchanged elsewhere; the diagnosis's optional hardening of gateSharedScenariosLate is not taken (adding the file covers it).
+- Seen in the run, not the cause: the split came back unusable twice and the job ended on a task_question the unattended runner does not answer; left for their own plans.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED
