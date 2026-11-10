@@ -3490,7 +3490,7 @@ C16
 
 ## M63zzzx — In a red/green job, a plan task that only edits test files is not turned down for having no separate test file
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3517,7 +3517,18 @@ C16
 
 ### Evidence
 
+- T1 — validatePlan red/green test_file check skipped for test-only tasks: Mid (sonnet), attempt 3, PASS — routed Mid: ORDINARY_IMPLEMENTATION. Commit a0724e68. Worker `.harness/evidence/M63zzzx-T1-worker.log`, verifier `.harness/evidence/M63zzzx-T1-verifier.log`. Red (6 of 9 new tests failing before the change) is the worker's claim, not re-run by the verifier.
+- M63zzzx-AC1: taskPlanTestOnlyRedGreen.test.ts (a)-(d) pass (verifier log); commit a0724e68
+- M63zzzx-AC2: taskPlanTestOnlyRedGreen.test.ts (e) loads the three 3eoj75 plan-{1,2,3} fixtures, each ok: true and no reason containing test_file (verifier log)
+- M63zzzx-AC3: git diff 955924b0 on taskPlanDerive.ts, taskPlanFillTestFile.ts, taskRedGreen.ts, schemas/prompts empty; taskPlanDerive/taskPlanFillTestFile/taskChecksBlankUnit tests pass unchanged (verifier log)
+- M63zzzx-AC4: no existing test file changed (server diff: taskPlan.ts + new test file only); no made-up model answer edits; planReplay + redReplay 16/0; typecheck exit 0; 7-file group 126/0 (verifier log)
+- Made-up model answer edits: none. Existing test files changed: none.
+
 ### Validation
+
+- `cd server && bun test src/jobs/taskPlanTestOnlyRedGreen.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanDerive.test.ts src/jobs/taskPlanFillTestFile.test.ts src/jobs/planAccept.test.ts src/jobs/planAcceptCheckedFilesReplay.test.ts src/jobs/taskChecksBlankUnit.test.ts` — 126 pass, 0 fail, exit 0
+- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts` — 16 pass, 0 fail, exit 0
+- `cd server && bun run typecheck` — exit 0
 
 ### Review
 
