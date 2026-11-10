@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The test-drive stopped on the first step of the new screen job: the helper wrote a test that looks for its files one folder too high, outside the project, so the test could never pass. The app accepted that test as a fair starting test and locked it, so every retry failed the same way until the job gave up and asked what to do. The fix is to have the app spot a test path that climbs out of the project and correct it, or send it back, before the test is locked."
+}
