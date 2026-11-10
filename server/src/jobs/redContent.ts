@@ -1,0 +1,48 @@
+/**
+ * The red stage's content checks (FR181 (1), (2); FR182 (2); FR183 (3); FR185 (3); FR186 (3)) as one pure function. It never
+ * touches the file system: the test file's source comes in as a string and the project's files are seen only through the
+ * injected `exists`. The red stage and the plan replay both call it, so they judge a test the same way.
+ */
+
+import { addMissingBunTestImports } from "./redCrash";
+import { alwaysThrowingTests, alwaysThrowsReason, fixedValuesReason, hasNoChecks, noChecksReason, onlyFixedValueChecks, outOfTaskDecision, outOfTaskPaths, taskCodeFiles, testUsesTaskFiles, usesNoTaskFileReason } from "./redTestShape";
+
+export interface RedContentResult {
+  /** The plain reason a test is turned down; null when the content checks all pass. */
+  reason: string | null;
+  /** The test source after the missing bun:test imports were added (the input source when none were). */
+  source: string;
+  /** The bun:test names added to the import; empty when nothing was added. */
+  importsAdded: string[];
+  /** FR185 (3): task files the out-of-task check flagged and dropped; absent when none. */
+  outOfTaskCheckerFault?: string[];
+}
+
+export function redContentCheck(input: {
+  testFile: string;
+  source: string;
+  /** The task's planned files. Without it only the import repair runs. */
+  taskFiles?: readonly string[];
+  fileOwners?: ReadonlyMap<string, number>;
+  /** True when the path (relative to the project root) exists. */
+  exists: (path: string) => boolean;
+}): RedContentResult {
+  const { testFile, taskFiles } = input;
+  const fixed = addMissingBunTestImports(testFile, input.source);
+  const source = fixed.added.length > 0 ? fixed.source : input.source;
+  const result: RedContentResult = { reason: null, source, importsAdded: fixed.added };
+  if (taskFiles === undefined || !/\.(ts|tsx|js|jsx|mjs|cjs)$/.test(testFile)) return result;
+
+  if (!testUsesTaskFiles(testFile, source, taskFiles)) return { ...result, reason: usesNoTaskFileReason(testFile, taskCodeFiles(testFile, taskFiles)) };
+  if (onlyFixedValueChecks(source)) return { ...result, reason: fixedValuesReason(testFile) };
+  // FR183 (3): a test that always throws, or has no checks at all, can never pass.
+  const throwing = alwaysThrowingTests(source);
+  if (throwing.length > 0) return { ...result, reason: alwaysThrowsReason(testFile, throwing) };
+  if (hasNoChecks(source)) return { ...result, reason: noChecksReason(testFile) };
+  // FR182 (2): a test that reads project files this task may not create, and that do not exist, is turned down.
+  const outside = outOfTaskPaths(testFile, source, taskFiles, input.exists);
+  // FR185 (3): a task file is never named as out of task; a list of only task files is a checker fault and red carries on.
+  const decision = outOfTaskDecision(testFile, outside, taskFiles, input.fileOwners);
+  if (decision.dropped.length > 0) result.outOfTaskCheckerFault = decision.dropped;
+  return { ...result, reason: decision.reason };
+}

@@ -10,8 +10,8 @@ import { join } from "path";
 import type { AllowListLanguage } from "./allowList";
 import type { ProjectCommands } from "./projects";
 import { CHECK_TIMEOUT_MS, REFUSED_EXIT_STATUS, run, unitTestArgv, words } from "./taskChecks";
-import { addMissingBunTestImports, brokenRunnerNameOnly, crashBeforeTests, crashReason } from "./redCrash";
-import { alwaysThrowingTests, alwaysThrowsReason, fixedValuesReason, hasNoChecks, noChecksReason, onlyFixedValueChecks, outOfTaskDecision, outOfTaskPaths, taskCodeFiles, testUsesTaskFiles, usesNoTaskFileReason } from "./redTestShape";
+import { brokenRunnerNameOnly, crashBeforeTests, crashReason } from "./redCrash";
+import { redContentCheck } from "./redContent";
 import { changedPaths } from "./taskGuards";
 import { isConfigOnlyTask, type PlannedTask } from "./taskPlan";
 import { failureOutputForModel } from "./trimOutput";
@@ -76,34 +76,17 @@ export async function checkRedStage(input: {
     return { ok: false, runs, reason: `Red stage: there was no test change; ${testFile} is the same as before. Write or extend the test in ${testFile} so it fails until the task's code exists.` };
   }
 
-  let importsAdded: string[] = [];
   const testPath = join(worktree, testFile);
+  let added: { importsAdded?: string[]; outOfTaskCheckerFault?: string[] } = {};
   if (existsSync(testPath)) {
-    const fixed = addMissingBunTestImports(testFile, readFileSync(testPath, "utf8"));
-    if (fixed.added.length > 0) {
-      writeFileSync(testPath, fixed.source);
-      importsAdded = fixed.added;
+    // FR181 (1), (2): the test must use the task's code and check something that can change; no lint or unit run otherwise.
+    const content = redContentCheck({ testFile, source: readFileSync(testPath, "utf8"), taskFiles: input.taskFiles, fileOwners: input.fileOwners, exists: (p) => existsSync(join(worktree, p)) });
+    if (content.importsAdded.length > 0) {
+      writeFileSync(testPath, content.source);
+      added = { importsAdded: content.importsAdded };
     }
-  }
-  let added: { importsAdded?: string[]; outOfTaskCheckerFault?: string[] } = importsAdded.length > 0 ? { importsAdded } : {};
-
-  // FR181 (1), (2): the test must use the task's code and check something that can change; no lint or unit run otherwise.
-  if (input.taskFiles !== undefined && /\.(ts|tsx|js|jsx|mjs|cjs)$/.test(testFile) && existsSync(testPath)) {
-    const source = readFileSync(testPath, "utf8");
-    if (!testUsesTaskFiles(testFile, source, input.taskFiles)) {
-      return { ok: false, runs, ...added, reason: usesNoTaskFileReason(testFile, taskCodeFiles(testFile, input.taskFiles)) };
-    }
-    if (onlyFixedValueChecks(source)) return { ok: false, runs, ...added, reason: fixedValuesReason(testFile) };
-    // FR183 (3): a test that always throws, or has no checks at all, can never pass; turned down before FR182's check, lint and unit run.
-    const throwing = alwaysThrowingTests(source);
-    if (throwing.length > 0) return { ok: false, runs, ...added, reason: alwaysThrowsReason(testFile, throwing) };
-    if (hasNoChecks(source)) return { ok: false, runs, ...added, reason: noChecksReason(testFile) };
-    // FR182 (2): a test that reads project files this task may not create, and that do not exist, is turned down before lint and unit run.
-    const outside = outOfTaskPaths(testFile, source, input.taskFiles, (p) => existsSync(join(worktree, p)));
-    // FR185 (3): a task file is never named as out of task; a list of only task files is a checker fault and red carries on.
-    const decision = outOfTaskDecision(testFile, outside, input.taskFiles, input.fileOwners);
-    if (decision.dropped.length > 0) added = { ...added, outOfTaskCheckerFault: decision.dropped };
-    if (decision.reason !== null) return { ok: false, runs, ...added, reason: decision.reason };
+    if (content.outOfTaskCheckerFault !== undefined) added = { ...added, outOfTaskCheckerFault: content.outOfTaskCheckerFault };
+    if (content.reason !== null) return { ok: false, runs, ...added, reason: content.reason };
   }
 
   const named = input.lintFile.includes("{file}");
