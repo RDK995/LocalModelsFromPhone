@@ -3490,7 +3490,7 @@ C16
 
 ## M63zzzx — In a red/green job, a plan task that only edits test files is not turned down for having no separate test file
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3504,12 +3504,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzx.md — RECORDED; 2 claim mismatches (14 untracked files outside the milestone's commits; C16 defined only in D-M36-1, absent from the Components section)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzx-AC1**: validatePlan with redGreen true accepts a task whose files are all existing test files and that has no test_file (after a source task); a source task with no test_file is still rejected; a new test-only task placed after its code is still rejected with "a test added after its code cannot fail first"; config-only tasks behave as before (AC193 (a), FR194 (1)).
-- [ ] **M63zzzx-AC2**: Replaying run 3eoj75's three plan replies (server/fixtures/plan-replies/replies/2026-11-10T09-15-42-004Z-3eoj75__253197be__plan-{1,2,3}.json) through derive + validate with redGreen true in a hand-built context gives no reason naming test_file, and each is accepted where its test files are in the fixture's files (AC193 (b), FR194 (3)).
-- [ ] **M63zzzx-AC3**: Plan derivation is unchanged: a test-only task gets no derived test_file and a missing command stays ""; prompts, PLAN_FORM_SCHEMA and RED_GREEN_PLAN_SCHEMA, the red stage and the plan retry count are unchanged (AC193 (c), FR194 (2), (4)).
-- [ ] **M63zzzx-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; the plan replay keeps every accepted id and the red replay its score; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC193 (c), FR194 (4)).
+- [x] **M63zzzx-AC1**: validatePlan with redGreen true accepts a task whose files are all existing test files and that has no test_file (after a source task); a source task with no test_file is still rejected; a new test-only task placed after its code is still rejected with "a test added after its code cannot fail first"; config-only tasks behave as before (AC193 (a), FR194 (1)).
+- [x] **M63zzzx-AC2**: Replaying run 3eoj75's three plan replies (server/fixtures/plan-replies/replies/2026-11-10T09-15-42-004Z-3eoj75__253197be__plan-{1,2,3}.json) through derive + validate with redGreen true in a hand-built context gives no reason naming test_file, and each is accepted where its test files are in the fixture's files (AC193 (b), FR194 (3)).
+- [x] **M63zzzx-AC3**: Plan derivation is unchanged: a test-only task gets no derived test_file and a missing command stays ""; prompts, PLAN_FORM_SCHEMA and RED_GREEN_PLAN_SCHEMA, the red stage and the plan retry count are unchanged (AC193 (c), FR194 (2), (4)).
+- [x] **M63zzzx-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; the plan replay keeps every accepted id and the red replay its score; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC193 (c), FR194 (4)).
 
 ### Baseline
 
@@ -3531,6 +3533,8 @@ C16
 - `cd server && bun run typecheck` — exit 0
 
 ### Review
+
+- Cycle 1: PASS (reviewer tier Mid, model sonnet, reason_code ORDINARY_IMPLEMENTATION: only task T1, routed Mid; whole-milestone scope, diff range 8f7aef6b..85f0c310; every criterion graded: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; no report written; validation re-run in .harness/evidence/M63zzzx-review.log: jobs unit group 122/0, planReplay+redReplay 16/0, jobsPlanRedGreen+jobsPlanTestOnlyTask+jobsRedGreen 19/0, typecheck no errors)
 
 ### Review Cycles
 
