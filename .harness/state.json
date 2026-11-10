@@ -59399,42 +59399,49 @@
         "FR192"
       ],
       "traces": "FR192, AC191, FR170, FR177, FR190, FR137, FR150, FR70",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "62e3d530311ace3c0c66dd3208452af0b19e4db7 on m63zzzv-checked-file-carried",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M63zzzv.md",
+        "result": "RECORDED; 1 claim mismatch: C16 defined only in decision D-M36-1, not under ## Components"
+      },
       "criteria": [
         {
           "id": "M63zzzv-AC1",
           "text": "The new checked-path helper returns package.json for each of the four package.json check-menu phrases and a bare file name in a menu phrase's text, never a scoped package argument; scenarioFilePaths and givenFilePaths return exactly what they did; inputs are not mutated (AC191 (a), FR192 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T1 commit c1632f1c; server/src/jobs/taskPlanCheckedFiles.test.ts (four package.json phrases -> package.json; pyproject phrase -> pyproject.toml; @vitejs/plugin-react arg excluded; scenarioFilePaths/givenFilePaths still [] for the four phrases; quoted paths kept; no mutation); .harness/evidence/M63zzzv-T1-verifier.log; T3 group 1 71 pass"
+            "T1 commit c1632f1c; server/src/jobs/taskPlanCheckedFiles.test.ts (four package.json phrases -> package.json; pyproject phrase -> pyproject.toml; @vitejs/plugin-react arg excluded; scenarioFilePaths/givenFilePaths still [] for the four phrases; quoted paths kept; no mutation); .harness/evidence/M63zzzv-T1-verifier.log; T3 group 1 71 pass",
+            "Cycle 1 review PASS (sonnet), .harness/evidence/M63zzzv-review.log"
           ]
         },
         {
           "id": "M63zzzv-AC2",
           "text": "In acceptPlanReply, a scenario gateSharedScenariosLate moved off a task listing a file the scenario checks gets that file added to its carrying task with a plan_files_added event (e.g. \"package.json added to task 2\"); nothing is added when the carrying task already lists it or the scenario was not moved (AC191 (b), FR192 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T1 commit c1632f1c: carryCheckedFilesWithMovedScenarios in server/src/jobs/planAccept.ts, after gateSharedScenariosLate and gateProjectCommandScenariosLast, before placement; taskPlanCheckedFiles.test.ts (j39xin-shaped plan: task 2 gets package.json, plan_files_added 'package.json added to task 2'; nothing when not moved); T2 planAcceptCheckedFilesReplay.test.ts (moved onto a task already listing package.json: added [], no duplicate); .harness/evidence/M63zzzv-T1-verifier.log, M63zzzv-T2-verifier.log"
+            "T1 commit c1632f1c: carryCheckedFilesWithMovedScenarios in server/src/jobs/planAccept.ts, after gateSharedScenariosLate and gateProjectCommandScenariosLast, before placement; taskPlanCheckedFiles.test.ts (j39xin-shaped plan: task 2 gets package.json, plan_files_added 'package.json added to task 2'; nothing when not moved); T2 planAcceptCheckedFilesReplay.test.ts (moved onto a task already listing package.json: added [], no duplicate); .harness/evidence/M63zzzv-T1-verifier.log, M63zzzv-T2-verifier.log",
+            "Cycle 1 review PASS (sonnet), .harness/evidence/M63zzzv-review.log"
           ]
         },
         {
           "id": "M63zzzv-AC3",
           "text": "Replaying run j39xin's plan reply (server/fixtures/plan-replies/replies/2026-11-10T07-02-53-766Z-j39xin__e090e5e9__plan-1.json) with the run's approved scenarios through acceptPlanReply leaves \"Vite and React dependencies are declared with a dev script\" on a task whose files include package.json, with a plan_files_added event; through the job API the same plan reply gives the same (AC191 (c), FR192 (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T2 commit 3fc37810: server/src/jobs/planAcceptCheckedFilesReplay.test.ts (fixture 2026-11-10T07-02-53-766Z-j39xin__e090e5e9__plan-1.json with its approved scenarios, names cross-checked against the run's saved job: dev-script scenario on task 2 listing package.json, event 'package.json added to task 2'; inputs unmutated); server/src/http/jobsPlanCheckedFiles.test.ts (job API, same outcome; fails at Baseline with task files [tsconfig.json]); .harness/evidence/M63zzzv-T2-verifier.log"
+            "T2 commit 3fc37810: server/src/jobs/planAcceptCheckedFilesReplay.test.ts (fixture 2026-11-10T07-02-53-766Z-j39xin__e090e5e9__plan-1.json with its approved scenarios, names cross-checked against the run's saved job: dev-script scenario on task 2 listing package.json, event 'package.json added to task 2'; inputs unmutated); server/src/http/jobsPlanCheckedFiles.test.ts (job API, same outcome; fails at Baseline with task files [tsconfig.json]); .harness/evidence/M63zzzv-T2-verifier.log",
+            "Cycle 1 review PASS (sonnet), .harness/evidence/M63zzzv-review.log"
           ]
         },
         {
           "id": "M63zzzv-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, gateSharedScenariosLate's own result, placeScenariosWhereTheirFilesAre's moves, the whole-project step, the file guard, the split and the Python path unchanged; the plan replay keeps every accepted id and the red replay its score; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC191 (d), FR192 (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            ".harness/evidence/M63zzzv-T3-verifier.log: no existing test file or fixture in 62e3d530..HEAD; no removed expect line; taskPlan.ts, planProjectCommand.ts, taskPlanScenarioFiles.ts, file guard (workerTurn.ts, taskGuards.ts), prompts, Python path unchanged; planAccept.ts split block untouched; settledCommandScenarios.ts +18/-0; replay identical at Baseline and HEAD (plan accepted 40 of 89, 44 context incomplete, same 5 rejections; red good 9 of 13, fake 4 of 4, unlabelled 17 of 28); group 1 71/0, group 2 31/0, group 3 16/0, typecheck exit 0. No made-up model answers edited."
+            ".harness/evidence/M63zzzv-T3-verifier.log: no existing test file or fixture in 62e3d530..HEAD; no removed expect line; taskPlan.ts, planProjectCommand.ts, taskPlanScenarioFiles.ts, file guard (workerTurn.ts, taskGuards.ts), prompts, Python path unchanged; planAccept.ts split block untouched; settledCommandScenarios.ts +18/-0; replay identical at Baseline and HEAD (plan accepted 40 of 89, 44 context incomplete, same 5 rejections; red good 9 of 13, fake 4 of 4, unlabelled 17 of 28); group 1 71/0, group 2 31/0, group 3 16/0, typecheck exit 0. No made-up model answers edited.",
+            "Cycle 1 review PASS (sonnet), .harness/evidence/M63zzzv-review.log"
           ]
         }
       ],
@@ -59545,7 +59552,24 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "diff_range": "62e3d530311ace3c0c66dd3208452af0b19e4db7..650b6bda",
+          "verdict": "PASS",
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "report": null,
+          "log": ".harness/evidence/M63zzzv-review.log",
+          "notes": "groups 1-3 71/0, 31/0, 16/0 (planReplay and redReplay in group 3; plan 40 of 89, red good 9/13 fake 4/4 unlabelled 17/28); typecheck exit 0; 2 production files changed, 3 new test files, no existing expect line changed"
+        }
+      ],
       "findings": [],
       "validation": [
         {

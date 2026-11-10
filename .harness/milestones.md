@@ -3454,7 +3454,7 @@ C16
 
 ## M63zzzv — A scenario that checks a file is carried by a task that may edit that file: a check about package.json names package.json, and a scenario moved to a later task takes the file it checks with it
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3468,12 +3468,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzv.md — RECORDED (C16 observed; mismatch: C16 defined only in decision D-M36-1, not under ## Components)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzv-AC1**: The new checked-path helper returns package.json for each of the four package.json check-menu phrases and a bare file name in a menu phrase's text, never a scoped package argument; scenarioFilePaths and givenFilePaths return exactly what they did; inputs are not mutated (AC191 (a), FR192 (1)).
-- [ ] **M63zzzv-AC2**: In acceptPlanReply, a scenario gateSharedScenariosLate moved off a task listing a file the scenario checks gets that file added to its carrying task with a plan_files_added event (e.g. "package.json added to task 2"); nothing is added when the carrying task already lists it or the scenario was not moved (AC191 (b), FR192 (2)).
-- [ ] **M63zzzv-AC3**: Replaying run j39xin's plan reply (server/fixtures/plan-replies/replies/2026-11-10T07-02-53-766Z-j39xin__e090e5e9__plan-1.json) with the run's approved scenarios through acceptPlanReply leaves "Vite and React dependencies are declared with a dev script" on a task whose files include package.json, with a plan_files_added event; through the job API the same plan reply gives the same (AC191 (c), FR192 (3)).
-- [ ] **M63zzzv-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, gateSharedScenariosLate's own result, placeScenariosWhereTheirFilesAre's moves, the whole-project step, the file guard, the split and the Python path unchanged; the plan replay keeps every accepted id and the red replay its score; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC191 (d), FR192 (4)).
+- [x] **M63zzzv-AC1**: The new checked-path helper returns package.json for each of the four package.json check-menu phrases and a bare file name in a menu phrase's text, never a scoped package argument; scenarioFilePaths and givenFilePaths return exactly what they did; inputs are not mutated (AC191 (a), FR192 (1)).
+- [x] **M63zzzv-AC2**: In acceptPlanReply, a scenario gateSharedScenariosLate moved off a task listing a file the scenario checks gets that file added to its carrying task with a plan_files_added event (e.g. "package.json added to task 2"); nothing is added when the carrying task already lists it or the scenario was not moved (AC191 (b), FR192 (2)).
+- [x] **M63zzzv-AC3**: Replaying run j39xin's plan reply (server/fixtures/plan-replies/replies/2026-11-10T07-02-53-766Z-j39xin__e090e5e9__plan-1.json) with the run's approved scenarios through acceptPlanReply leaves "Vite and React dependencies are declared with a dev script" on a task whose files include package.json, with a plan_files_added event; through the job API the same plan reply gives the same (AC191 (c), FR192 (3)).
+- [x] **M63zzzv-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, gateSharedScenariosLate's own result, placeScenariosWhereTheirFilesAre's moves, the whole-project step, the file guard, the split and the Python path unchanged; the plan replay keeps every accepted id and the red replay its score; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC191 (d), FR192 (4)).
 
 ### Baseline
 
@@ -3494,6 +3496,8 @@ C16
 - `cd server && bun run typecheck` - exit 0.
 
 ### Review
+
+- Cycle 1 (2026-11-10): PASS. tier Mid, model sonnet, reason_code ORDINARY_IMPLEMENTATION (highest routed task T1/T2 Mid), diff 62e3d530..650b6bda (whole milestone). AC1-AC4 PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Re-run: group 1 71 pass, group 2 31 pass, group 3 16 pass (plan 40 of 89, red good 9/13 fake 4/4 unlabelled 17/28), typecheck exit 0. Logs: .harness/evidence/M63zzzv-review.log, .harness/evidence/M63zzzv-review-g2.log.
 
 ### Review Cycles
 
