@@ -3613,7 +3613,7 @@ Cycle 1 (2026-11-10): PASS — AC1-AC5 all PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIO
 
 ## M63zzzzab — A resumed run from the latest saved checkpoint shows Run 48's task 2 is no longer turned down for src/main.tsx
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3627,9 +3627,11 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzab.md — NOTHING TO RECORD; 1 claim mismatch (C16 claimed, only .harness/ files changed; live-proof milestone, no code change planned).
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzza-AC6**: One resumed run (M63zzzz) from the latest checkpoint on this milestone's code is recorded in Evidence: its run folder, whether job f88d18c6 task 2 is still turned down for src/main.tsx, and where it stopped (AC195 (e), FR196 (6)).
+- [x] **M63zzzza-AC6**: One resumed run (M63zzzz) from the latest checkpoint on this milestone's code is recorded in Evidence: its run folder, whether job f88d18c6 task 2 is still turned down for src/main.tsx, and where it stopped (AC195 (e), FR196 (6)).
 
 ### Baseline
 
@@ -3646,9 +3648,11 @@ C16
 
 ### Validation
 
-- For the reviewer (read-only; do not re-run the live resume): `grep -n 'Resumed from\|Code commit\|reason' .harness/evidence/e2e/2026-11-10T20-36-09-686Z-62e7n2/report.md`; job f88d18c6 events after the newest rewound_for_resume (run folder jobs/ or ~/.phone-models-test/jobs/) grepped for main.tsx; `git diff --stat 6833d50d HEAD -- server/` (expect empty); `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`; `cd server && bun run typecheck`. Result: PENDING (reviewer).
+- For the reviewer (read-only; do not re-run the live resume): `grep -n 'Resumed from\|Code commit\|reason' .harness/evidence/e2e/2026-11-10T20-36-09-686Z-62e7n2/report.md`; job f88d18c6 events after the newest rewound_for_resume (run folder jobs/ or ~/.phone-models-test/jobs/) grepped for main.tsx; `git diff --stat 6833d50d HEAD -- server/` (expect empty); `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`; `cd server && bun run typecheck`. Result: PASS (reviewer cycle 1, 2026-11-10: report.md lines present, no main.tsx after the newest rewound_for_resume, server/ diff empty, planReplay+redReplay 16 pass 0 fail, typecheck exit 0).
 
 ### Review
+
+Cycle 1 (2026-11-10): PASS — M63zzzza-AC6 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Tier Mid, reviewer model sonnet (ORDINARY_IMPLEMENTATION; T1 sonnet). Scope whole milestone, diff 6833d50d..f862ad38. Reviewer ran focused tests only (planReplay, redReplay) and typecheck, per the run rules; full suite not run.
 
 ### Review Cycles
 
