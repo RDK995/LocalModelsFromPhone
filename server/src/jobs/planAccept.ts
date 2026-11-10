@@ -6,6 +6,7 @@
 
 import { existsSync, readFileSync } from "fs";
 import { join } from "path";
+import { foldKeepsWorkingOnlyTasks } from "./keepsWorkingFold";
 import { gateProjectCommandScenariosLast } from "./planProjectCommand";
 import { gateSharedScenariosLate, validatePlan, type PlannedTask } from "./taskPlan";
 import { derivePlanReply, derivedFieldsDetail, goalNamesPathAt } from "./taskPlanDerive";
@@ -145,7 +146,7 @@ export function acceptPlanReply(content: string, ctx: PlanAcceptContext): PlanAc
     ...(ctx.redGreen ? { redGreen: true } : {}),
   });
   if (!checked.ok) return { ok: false, reasons: checked.reasons };
-  const accepted = checked.plan.tasks;
+  let accepted = checked.plan.tasks;
   if (ctx.mode === "split") {
     const reasons: string[] = [];
     if (accepted.length < 2) reasons.push(`The split has ${accepted.length} task; it needs 2 or more.`);
@@ -176,6 +177,16 @@ export function acceptPlanReply(content: string, ctx: PlanAcceptContext): PlanAc
     });
     if (reasons.length > 0) return { ok: false, reasons };
   }
+  const acceptedCount = accepted.length;
+  // FR199 (1): plan mode only; a task that only re-checks keeps-working scenarios is folded into one that names a new scenario.
+  if (ctx.mode === "plan") {
+    const folded = foldKeepsWorkingOnlyTasks(accepted, ctx.approvedScenarios);
+    for (const d of folded.dropped) {
+      const names = d.scenarios.map((s) => `"${s}"`).join(", ");
+      events.push({ kind: "plan_normalised", detail: `Task ${d.from} only re-checks keeps-working scenarios (${names}); dropped, its scenarios moved to task ${d.to}` });
+    }
+    accepted = folded.tasks;
+  }
   const gated = gateSharedScenariosLate(accepted);
   if (gated.moved.length > 0) events.push({ kind: "plan_normalised", detail: movedDetail(gated.moved) });
   // FR190 (1): before the placement step, which only moves a scenario to a later task, so a whole-project scenario on the last task stays there.
@@ -200,5 +211,5 @@ export function acceptPlanReply(content: string, ctx: PlanAcceptContext): PlanAc
   // FR196 (3): the last step; every task's files and test_file are stored canonical.
   const tidied = tidyStoredPaths(withConfig.tasks);
   if (tidied.changes.length > 0) events.push({ kind: "plan_paths_tidied", detail: tidied.changes.join("; ") });
-  return { ok: true, tasks: tidied.tasks, acceptedCount: accepted.length, events };
+  return { ok: true, tasks: tidied.tasks, acceptedCount, events };
 }
