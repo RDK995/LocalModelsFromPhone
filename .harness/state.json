@@ -60964,10 +60964,10 @@
         "FR197"
       ],
       "traces": "FR197, AC196, FR182, FR185, FR186, FR195, FR196, FR198, FR137, FR150, FR70",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "62f134af5495188ec767d1ea3adf0a90621950b3 on m63zzzzb-certain-only-out-of-task",
       "as_built": null,
       "criteria": [
         {

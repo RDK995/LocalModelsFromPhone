@@ -3460,79 +3460,7 @@ FR198 (AC197). Owner's requirements round 2026-11-10; this is the owner's questi
 
 Owns: FR198. Traces to: FR198, AC197, FR134, FR135, FR136, FR137, FR141, FR153, FR75, FR73, FR179, FR186, FR150. Depends on: M63zzzy.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzzz.md — RECORDED; 2 claim mismatches (C16 claimed but all changes under server/scripts/, none under server/src/; C9 observed but not claimed)
-
-### Acceptance Criteria
-
-- [x] **M63zzzz-AC1**: moveAside with a run id writes run.json into the snapshot; resolveCheckpoint maps a run id to exactly one snapshot by run.json or by an exact feature-id match, and returns none for no match or two matches, never using timestamps; the live state is moved aside with run.json before a restore (AC197 (a), FR198 (1)).
-- [x] **M63zzzz-AC2**: In a temp test home with a real git repo and job worktree, restore + rewind leaves earlier tasks' commits intact, puts the worktree at the stuck task's starting commit with that task's stuck mark, pending question and stale protected tests cleared, undoes a split of that task, sets the job interrupted at that task and the feature running, records rewound_for_resume, and the checkpoint folder is unchanged (copied, not moved) (AC197 (b), FR198 (2)).
-- [x] **M63zzzz-AC3**: With the fake model, `e2e-runner --resume-from` starts the test server on the current code, resumes the job through POST /v1/jobs/{id}/resume, drives the rest as a fresh run does, writes `- Resumed from: <run id> at job N task M` and counts job tries after the rewind only; a run stuck before job 1's tasks, or an unsafe restore, prints one plain line and does a fresh run (AC197 (c), (d), FR198 (2)-(4)).
-- [x] **M63zzzz-AC4**: The driver records fault_stage and a mechanically derived resume_ok with its reason in fix-plan.json, resumes only when it is true, forces a fresh run for an earlier-stage fix, reports a resumed pass as "passed from checkpoint" and confirms it with one fresh full run before counting a pass, runs the plan and red replay tests first and stops with one plain message when either fails, and the run table shows "Resumed from" (AC197 (e), FR198 (5), (6)).
-- [x] **M63zzzz-AC5**: One real resume of run 2026-11-10T10-31-13-818Z-9hursh on this milestone's code restarts job f88d18c6 at task 2 from commit 32bdf6e through the test server only; its run folder, report line, where it stopped and the new snapshot's run.json are recorded in Evidence (AC197 (f), FR198 (8)).
-- [x] **M63zzzz-AC6**: git diff of existing test files from Baseline shows no changed or removed expect line except the Needs owner OK item when its OK is recorded; no server/src production file changed; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC197 (f), FR198 (9)).
-
-### Baseline
-
-7c217519c3e4a331ab0f520310060c8c65541fdd on m63zzzz-resume-from-saved-run (tree had others' untracked/modified files under .harness/evidence/** and 15 untracked entries elsewhere; not committed, left alone)
-
-### Evidence
-
-- T0 — archive M63zzzx detail: Cheap, attempt 1, PASS (.harness/evidence/M63zzzz-T0-verifier.log; byte-identical, 4104 -> 4055 lines)
-- T1 — run.json in moveAside + resolveCheckpoint (server/scripts/test-server.ts, new server/scripts/e2e-checkpoint.ts, new server/scripts/test-server-run-id.test.ts): Cheap, attempt 1, PASS (.harness/evidence/M63zzzz-T1-verifier.log; 37 pass 0 fail; typecheck exit 0)
-- T2 — liveRunId/prepareResume/planRewind in server/scripts/e2e-checkpoint.ts, new server/scripts/e2e-checkpoint.test.ts, readPid/mayBeAlive exported from test-server.ts: Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (.harness/evidence/M63zzzz-T2-verifier.log; 53 pass 0 fail; typecheck exit 0)
-- T3 — e2e-runner --resume-from / resumeRun / RunnerOptions.resume, Resumed from report line, run-table jobTries after the last rewound_for_resume (server/scripts/e2e-runner.ts, server/scripts/e2e-run-table.ts, new server/scripts/e2e-runner-resume.test.ts): Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (.harness/evidence/M63zzzz-T3-verifier.log; 7 files 52 pass 0 fail; typecheck exit 0; commit 927fdf75)
-- T3b — task-1 rewind starts from frozen_checks.commit (server/scripts/e2e-checkpoint.ts, added tests in server/scripts/e2e-checkpoint.test.ts): Cheap (BOUNDED_LOW_RISK), attempt 1, PASS (.harness/evidence/M63zzzz-T3b-verifier.log; 24 pass 0 fail; typecheck exit 0; commit fd36b60a)
-- T4a — fault_stage diagnose line + FAULT_STAGES (server/scripts/e2e-driver-sessions.ts), new server/scripts/e2e-driver-resume.ts (decideResume, parseFaultStage, EARLIER_STAGE_FILES, PLAN_FILES) and new server/scripts/e2e-driver-resume.test.ts: Mid (ORDINARY_IMPLEMENTATION), attempt 3 FAIL (worker stopped: run-table column breaks e2e-run-table.test.ts:134, not owner-OK'd) -> scope reduced to parts (i),(ii), same-tier continuation PASS (.harness/evidence/M63zzzz-T4a-verifier.log; 5 files 234 pass 0 fail; planReplay+redReplay 16 pass; typecheck exit 0). Run-table column deferred (see Follow-ups, Handoff 3).
-- T4b — driver wiring: previewResume (read-only) in server/scripts/e2e-checkpoint.ts; milestoneBaseline + decision helpers in server/scripts/e2e-driver-resume.ts; optional decideResume/replayGate DriverSteps, fix-plan.json merge of resume_ok/resume_reason/fault_stage, replay gate with new StopKind `replay-failed`, run with --resume-from, resumed pass recorded in the round log as 'passed from checkpoint' (not counted; next run restart+move-aside --run-id then fresh), move-aside --run-id (server/scripts/e2e-driver-core.ts, server/scripts/e2e-driver.ts); new server/scripts/e2e-driver-resume-loop.test.ts, added tests in server/scripts/e2e-checkpoint.test.ts: Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (.harness/evidence/M63zzzz-T4b-verifier.log; 7 files 273 pass 0 fail, 1203 expect; planReplay+redReplay 16 pass 0 fail; typecheck exit 0; no existing expect line changed; server/src and e2e-run-table.ts untouched; commit ae2e43fa)
-- T5 — real resume (AC5): `cd server && bun scripts/e2e-runner.ts --resume-from 2026-11-10T10-31-13-818Z-9hursh --features <repo>/.harness/e2e/test-features.json --name e2e-front-end-screen` (--features/--name required by e2e-runner.ts:626 usage check), test home ~/.phone-models-test, port 7799 only, 7789 never contacted; exit 1 = the expected stop, 137 s. Run folder .harness/evidence/e2e/2026-11-10T16-56-56-580Z-6dqbvh; report.md `- Resumed from: 2026-11-10T10-31-13-818Z-9hursh at job 1 task 2`; no `fresh run` fallback; job f88d18c6 events rewound_for_resume 16:54:39.492Z 'run 2026-11-10T10-31-13-818Z-9hursh: task 2 restarts from commit 32bdf6e772c970fa57329593b0bf90cb6b405673' then resumed 16:54:41.261Z; stopped waiting_for_you / task_question at current_task 1 (task 2), stage working, worktree HEAD 32bdf6e (no new commit), same stop as Run 48. Snapshot ~/.phone-models-test/moved-aside/2026-11-10T16-54-39-492Z-e2e-front-end-screen/run.json {run_id 2026-11-10T10-31-13-818Z-9hursh, feature_ids [58f011b2-9463-4589-886e-2f095dce6a3e], job_ids [f88d18c6-0c28-44e5-afc5-f54f56f00ab9], moved_at 2026-11-10T16:54:39.492Z}. Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (.harness/evidence/M63zzzz/T5-resume.md, .harness/evidence/M63zzzz-T5-verifier.log; commit ec0b6fff). Verifier note: report.md '## Job questions' lists none although the job record holds the task question (runner report property, not this milestone's scope).
-- T4c — run table 'Resumed from' column before fix_kind (server/scripts/e2e-run-table.ts); server/scripts/e2e-run-table.test.ts :111 and :134 12->13, :136 c[11]->c[12] (owner OK 2026-11-10, both recorded below), plus one appended test 'M63zzzz-AC4: the Resumed from column ...' (resumed run shows '<run id> at job 1 task 2', fresh run empty): Cheap (BOUNDED_LOW_RISK), attempt 1, PASS (red .harness/evidence/M63zzzz-T4c-red-worker.log; .harness/evidence/M63zzzz-T4c-verifier.log: e2e-run-table/e2e-driver/e2e-driver-core 129 pass 0 fail; planReplay+redReplay 16 pass 0 fail; typecheck exit 0; test diff removes only the three agreed lines; commit 53b95e01)
-
-### Validation
-
-Milestone validation for the reviewer to run once, each group in the foreground (never backgrounded), from server/:
-- group 1 `cd server && bun test scripts/test-server-move-aside.test.ts scripts/test-server.test.ts scripts/test-server-run-id.test.ts scripts/e2e-checkpoint.test.ts` — task-level PASS (T1/T2/T4b verifier logs)
-- group 2 `cd server && bun test scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts scripts/e2e-runner-leftover.test.ts scripts/e2e-runner-job-questions.test.ts scripts/e2e-runner-resume.test.ts` — task-level PASS (.harness/evidence/M63zzzz-T3-verifier.log)
-- group 3 `cd server && bun test scripts/e2e-driver.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-driver-leftover.test.ts scripts/e2e-run-table.test.ts scripts/e2e-driver-resume.test.ts scripts/e2e-driver-resume-loop.test.ts` — task-level PASS (T4b, T4c verifier logs)
-- group 4 `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts` — 16 pass, 0 fail, exit 0 (.harness/evidence/M63zzzz-T4c-verifier.log)
-- `cd server && bun run typecheck` — exit 0 (.harness/evidence/M63zzzz-T4c-verifier.log)
-- AC6 check: `git diff 7c217519 HEAD -- 'server/**/*.test.ts'` removes only e2e-run-table.test.ts :111, :134, :136 (owner OK); `git diff --name-only 7c217519 HEAD -- server/src` is empty.
-
-### Review
-
-- Cycle 1: PASS (reviewer tier Mid, model sonnet, reason_code ORDINARY_IMPLEMENTATION: highest routed tasks Mid (T2, T3, T4a, T4b, T5); whole-milestone scope, diff range 7c217519..7f409032; every criterion graded: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS, AC5 PASS, AC6 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; no report written; validation re-run in .harness/evidence/M63zzzz-review.log: group 1 61/0, group 2 25/0, group 3 261/0, planReplay+redReplay 16/0, typecheck exit 0; test diff only the owner-agreed e2e-run-table.test.ts :111/:134/:136; server/src unchanged)
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-10 from the owner's requirements round (FR196-FR198); agreement: owner's answer word for word in requirements.md Decisions 2026-11-10, build order "Let's do the resume from saved run approach", plus FR137 standing OK. 6 criteria; signals IMPLEMENTATION_PLUS_LIVE_PROOF; one outcome.
-- Interpretation (recorded): the rewind is a test-tool step on saved records with the server stopped, followed by the existing resume route, so no server job code changes; a task-question stop needs only the worktree reset because recover() already makes it interrupted; anything the rewind cannot set exactly means a fresh run.
-- Risk (recorded): the rewind is coupled to the job record's shape; a field the resume path reads that the rewind does not know (attempt or split budgets, clocks) could leak old state into the resumed task, so T2 lists every such field and the fallback is a fresh run. A pass from a checkpoint is a different model answer on the same task, not a repeat, hence the fresh-run confirmation.
-- Needs owner OK (not recorded at planning): (1) server/scripts/e2e-run-table.test.ts:111 `expect(width).toBe(12);` (M63zzg-AC1) would become 13 if "Resumed from" is a new table column (inserted before fix_kind, so cellsOf(...)[7] and .at(-1) at :87 are unaffected). Without the owner's OK the build does not change it: "Resumed from" is written instead as a second table, "## Resumed runs" (run id, resumed from, at job/task), under the main table, so no existing assertion changes.
-- T2 notes (verifier, not blocking): the two-commit short-sha fallback is asserted only at planRewind level; the live-pid fallback test cannot tell the module's guard from moveAside's own refusal; destination-exists test covers projects and a job file only; snapshot fingerprint reads files as utf8. Rewind records: event is {at, kind: "rewound_for_resume", detail} (JobEvent uses kind); saved task indexes are 0-based, ResumePoint.task is 1-based; a job 2+ stuck at tasks_checked/final_checks returns fresh (only planning/checking resume); RESUME_JOB_FIELDS lists the job fields read from jobs.ts recover/resume/startJob/runJob/climbLadder/workTask.
-- Handoff 2026-11-10 (orchestrator turn budget): T0-T2 accepted; remaining T3 runner --resume-from + report line + job-try window with fake-model test (Mid), T4 driver fault_stage/resume_ok, fresh confirmation, replay gate, run-table column width 13 per recorded owner OK (Mid), T5 real 9hursh resume through the test server and evidence (Mid). Packets T0-T2 at .harness/tasks/M63zzzz-T*.md; T3 must call prepareResume/liveRunId from server/scripts/e2e-checkpoint.ts as exported.
-- Interpretation (recorded 2026-11-10, T3b): FR198 (2)(d) says task 1 starts from worktree.base_commit and also that frozen checks are kept; the server commits 'ken-code: checks frozen' (jobs.ts ~2265/~2441, job.frozen_checks.commit) after base_commit and before task 1, so a reset to base_commit drops the frozen check files (found by the T3 worker, confirmed by the T3 verifier by code reading). planRewind now starts task 1 from frozen_checks.commit when present (exactly one match, else fresh run), base_commit otherwise. Not material (no boundary/technology/ownership change); verifier found no other commit between frozen checks and task 1.
-- Handoff 2 2026-11-10 (orchestrator turn budget): T0-T3b accepted (HEAD fd36b60a). Remaining: T4 split in two packets, both Mid ORDINARY_IMPLEMENTATION. T4a (pure parts): (i) server/scripts/e2e-driver-sessions.ts one new line after line 173 asking diagnosis.json for "fault_stage" (questions|scenarios|feature_plan|job_plan|task|final_checks|other), existing lines unchanged; (ii) new server/scripts/e2e-driver-resume.ts with the fixed EARLIER_STAGE_FILES list (featureQuestions.ts, featurePlan.ts, featureChecks*.ts, featureJobChecks.ts, checkMenu.ts, scenarios.ts, settledCommandScenarios.ts) and PLAN_FILES (planAccept.ts, taskPlan*.ts, only when the stuck job is past planning), and a pure decideResume({faultStage, checkpointFound, resumable+reason, stuckStage, changedFiles}) -> {resume_ok, reason}; (iii) e2e-run-table.ts 'Resumed from' column inserted before fix_kind, value from report.md '- Resumed from:' line, and e2e-run-table.test.ts:111 12->13 (the only owner-OK'd assertion change); tests in new scripts/e2e-driver-resume.test.ts. T4b (wiring): a read-only previewResume in e2e-checkpoint.ts (resolve live/snapshot + planRewind without copying, moving or git reset); diagnose step reads fault_stage (missing -> resume_ok false, never invalid); after buildAndReview the driver computes the decision (fix milestone baseline from .harness/state.json, git diff --name-only baseline..HEAD) and merge-writes resume_ok + resume_reason into the run's fix-plan.json; when true: replay gate `bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts` (fail -> new FR137 StopKind with one plain alert), then the run step passes --resume-from <runId> to the runner instead of restart+fresh; a resumed pass is 'passed from checkpoint', does not count toward the streak, and the next run is a fresh full run (restart with move-aside); optional new DriverSteps methods so existing core tests stay unchanged; driver move-aside passes --run-id. Then T5 (real --resume-from 2026-11-10T10-31-13-818Z-9hursh on 7799 only, evidence). T3 notes: runner --resume-from also accepts --home/--port/--evidence-root/--real-home/--ollama-url; on fresh fallback prints 'fresh run: <line>'.
-- Handoff 3 2026-11-10 (orchestrator turn budget): T4a accepted for parts (i) fault_stage prompt line + FAULT_STAGES and (ii) server/scripts/e2e-driver-resume.ts decideResume/parseFaultStage/EARLIER_STAGE_FILES/PLAN_FILES/PLANNING_STAGE='planning'. Part (iii), the run-table 'Resumed from' column, is DEFERRED: inserting it before fix_kind also breaks e2e-run-table.test.ts:134 `expect(c.length).toBe(12);` and by position :136 `expect(c[11]).toBe("code and\\|prompt more");`, which the owner's OK (line :111 only; 'any other assertion change is still a stop') does not cover. Owner decision needed (to ask after T4b and T5, as one question): (a) extend the OK to :134 (12->13) and :136 (c[11]->c[12]), same kind of change; or (b) the stated fallback, a separate '## Resumed runs' table under the main table, which changes no assertion (and line :111 stays 12). Nothing is built for (iii) until then; the milestone goes BLOCKED on that single question once T4b and T5 are accepted. Remaining: T4b (wiring, Mid ORDINARY_IMPLEMENTATION, packet not yet written; plan as in Handoff 2 above, using decideResume from e2e-driver-resume.ts; it must not touch the run table), T5 (real --resume-from 2026-11-10T10-31-13-818Z-9hursh on 7799 only, Mid), then (iii) per the owner's answer. T4b packet written: .harness/tasks/M63zzzz-T4b.md (not yet dispatched).
-- BLOCKED 2026-11-10 (continuation 3, after T4b and T5 accepted), one owner question (Human Escalation Contract):
-  Problem: the run-table "Resumed from" column (FR198 (5), part of M63zzzz-AC4) cannot be built without changing two existing assertions the owner's OK does not cover. Inserting the column before fix_kind changes server/scripts/e2e-run-table.test.ts:134 `expect(c.length).toBe(12);` (would be 13) and, by position, :136 `expect(c[11]).toBe("code and\\|prompt more");` (would be c[12]). The recorded OK covers only :111 (12 -> 13) and says any other assertion change is a stop.
-  Requirement/milestone affected: FR198 (5) "the run table shows Resumed from"; M63zzzz-AC4 (last clause) and AC6 (no changed expect line except the owner-OK'd item). Everything else in AC1-AC6 is built and verified (T0-T5).
-  Attempts made: 1. T4a attempt 3 (Mid): the worker stopped on finding :134/:136 break; part (iii) was removed from scope and nothing for the column was built. 2. T4b wired the driver without touching e2e-run-table.ts (verified: file identical to HEAD). 3. Checked the alternatives: appending the column after fix_kind still changes :134 (length) and moves .at(-1) at :87; only the stated fallback (a separate "## Resumed runs" table) changes no assertion.
-  Remaining issue, in plain words for the owner: "The 'pick up a test run where it got stuck' tool is built and worked for real today: it restarted the stuck run at the exact step it stopped on, and got back to that point in about 2 minutes instead of a fresh 12-28 minute run. One small piece is left: showing 'resumed from' in the big summary table of all runs. You already said yes to one existing check changing its column count from 12 to 13 for this. But adding the column also moves two other checks in the same test file: one counts the columns in a row (12 would become 13), and one reads the last column by its position (the 12th would become the 13th). It is the same kind of change you already agreed to, but you agreed to one line only, so I stopped. Which do you want?
-    (a) Change those two checks the same way (Recommended). About 15 minutes of building. The summary table gets the new column. The checks still test the same things; they just count one more column.
-    (b) No test changes. 'Resumed from' goes into a small separate table under the main one. About 15 minutes of building. Nothing in the existing tests changes (the earlier 12-to-13 change is not used), but you look in two places to see which runs were resumed."
-  Recommended decision: (a). Record the answer word for word under this milestone, then a fresh implementation phase builds part (iii) as T4c (e2e-run-table.ts column before fix_kind; :111, :134, :136 changed only as agreed for (a); or the "## Resumed runs" table and no assertion change for (b)), and the milestone goes to REVIEW.
-
-- Unblocked 2026-11-10: owner chose (a). Question, word for word: "Good news first: resume-from-saved-run works. The build picked up Run 48 at its stuck step on the new code, and it got there in about 2 minutes instead of 12 to 28. It stopped at the same spot, as expected. The build then paused on one small point. You OK'd changing the run table test from 12 columns to 13 for the new 'resumed from' column. The same test file has two more checks that count the columns or read the last one by its position, so they'd need the same 12-to-13 update. Your OK covered only the first line, so it stopped to ask. May it update those two the same way?" Answer, word for word: "Yes, update both (Recommended)". Build part (iii) as T4c: "Resumed from" column before fix_kind in server/scripts/e2e-run-table.ts; server/scripts/e2e-run-table.test.ts :111 12->13, :134 12->13, :136 c[11]->c[12] only; any other assertion change is still a stop. Owner also said 2026-11-10: "Fix and then do 10 runs of the loop" (after M63zzzz, M63zzzza, M63zzzzb DONE, 10 fix-loop runs).
-- 2026-11-10 implementation continuation 4: T4c accepted (commit 53b95e01). All tasks (T0-T5, T3b, T4a-T4c) accepted; status REVIEW. Archiving still due: milestones.md is ~4100 lines (>400); archive older settled milestones in a separate bounded step (not done here).
+Detail: `.harness/archive/M63zzzz.md`
 
 ## M63zzzzaa — Every task, plan, scenario and test file path goes through one path tidier, so "/src/main.tsx", "./src/main.tsx" and "src/main.tsx" are the same file everywhere (code, tests and replays)
 
@@ -3550,66 +3478,7 @@ Split from M63zzzza at pickup (2026-11-10, 6 criteria, within size) because of o
 
 Owns: FR196. Traces to: FR196, AC195, FR182, FR185, FR189, FR191, FR192, FR195, FR179, FR186, FR198, FR137, FR150, FR70. Depends on: M63zzzz.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzzzaa.md — RECORDED; 1 claim mismatch (C9 observed via untracked server/scripts/e2e-runner-package.test.ts outside the commit range, not claimed)
-
-### Acceptance Criteria
-
-- [x] **M63zzzza-AC1**: projectPath's table-driven test passes for every spelling in FR196 (5): `/src/main.tsx`, `./src/main.tsx`, `src/main.tsx` give src/main.tsx; `./App.css` and bare `App.css` from base src give src/App.css; `../vite.config.ts` from the root is climbs_out; an absolute worktree path is under_root with projectRoot and absolute_outside without; `~/x`, `C:\\x` and `/etc/passwd` are absolute_outside; `src/lib/../a.ts` collapses; empty and `.` are empty; nothing that leaves the project is silently fixed (AC195 (a), FR196 (1), (5)).
-- [x] **M63zzzza-AC2**: Every listed site uses projectPath (a grep of server/src non-test files finds no other leading-./ strip on task, plan, scenario or test paths, recorded in Evidence); a worker edit to `./src/a.ts` is allowed and written for a task listing `src/a.ts`, and the changed-files guard compares canonical; a server-added scenario path that is not ok is not added and is recorded as plan_path_refused (AC195 (b), FR196 (2)).
-- [x] **M63zzzza-AC3**: acceptPlanReply stores task files and test_file canonical with one plan_paths_tidied event naming each change (or, without the owner's OK for the listed item, stores server-added paths canonical and compares canonical everywhere); a model-written absolute or ".." plan path is still turned down with today's reason (AC195 (c), FR196 (3)).
-- [x] **M63zzzza-AC4**: Run 48's case is accepted: outOfTaskDecision for vite.config.test.ts with task file /src/main.tsx and flagged src/main.tsx gives reason null; the 9hursh plan-1 reply through acceptPlanReply stores src/main.tsx; the 9hursh red tests t1-a1..a3 through redContentCheck are not turned down for src/main.tsx; the 9hursh fixtures are committed (AC195 (d), FR196 (4)).
-- [x] **M63zzzza-AC5**: The plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json, scores before and after in Evidence; git diff of existing test files from Baseline shows no changed or removed expect line except the Needs owner OK item when its OK is recorded; made-up model answer edits listed; prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC195 (e), FR196 (6), (7)).
-
-### Baseline
-
-0916d38df3ce4ebdb737a61a2692935e721af663 on m63zzzza-path-tidier (the branch was opened at the split; the tree outside .harness/ held only others' untracked/modified files, left alone; the 9hursh fixtures are committed by T1)
-
-### Evidence
-
-Tasks (reconstructed 2026-11-10 from commits, packets and logs after a cut-off orchestrator left them unrecorded):
-- T1 — projectPath.ts + table test, commit 9hursh fixtures   Cheap, attempt 1, PASS (d2a1e696; .harness/evidence/M63zzzzaa-T1-verifier.log)
-- T2 — plan-side sites, canonical store, plan_path_refused    Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (2bf36c18; .harness/evidence/M63zzzzaa-T2-verifier.log); taskPlanCheckedFiles.test.ts:88 changed to the tidy form under the owner OK recorded in requirements.md Decisions 2026-11-10 Question 2 ("Yes, tidy form (Recommended)")
-- T3 — red-stage and worker sites                             Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (caba3762; fresh verifier, .harness/evidence/M63zzzzaa-T3-verifier.log). Verifier's FAIL basis was only the stray untracked empty server/src/jobs/orkerTurn.ts (unreferenced, not committed); judged not an attempt failure.
-
-- M63zzzza-AC1: projectPath.test.ts rows :14-16, :19-20, :30, :35/:36 (under_root / absolute_outside), :39/:43/:45, :53, :60/:61; group a 195/0.
-- M63zzzza-AC2: re-grep of non-test server/src (`replace(/^(\.\/)+/|replace(/^\.\//|withoutDotSlash|stripDotSlash|files.includes(`) leaves only `server/src/jobs/taskPlanPlaceholder.ts:77 files.includes("tsconfig.json")`, over files already mapped through pathKey at :76. workerTurnPathTidy.test.ts:29/:34/:37 (applyEdit), :47 (runGuard); planAcceptPathTidy.test.ts:134 (plan_path_refused).
-- M63zzzza-AC3: planAcceptPathTidy.test.ts:32 (one plan_paths_tidied event; owner OK taken, so the canonical store applies); taskPlan.test.ts:40 "rejects absolute, .. and escaping paths" unchanged and passing.
-- M63zzzza-AC4: redTestShapeRootSlash.test.ts:9 (reason null), :23 (9hursh t1-a1..a3 not turned down for src/main.tsx); planAcceptPathTidy.test.ts:74 (plan-1 stores src/main.tsx); fixtures committed in d2a1e696; red replay moves 9hursh t1-a1..a3 from context incomplete to accepted.
-- M63zzzza-AC5: before (.harness/evidence/M63zzzzaa-replays-before.log) plan `accepted 40 of 103, 58 context incomplete`, red `good accepted 13 of 17, fake turned down 4 of 4, unlabelled accepted 20 of 34, 5 context incomplete`; after (HEAD caba3762) plan `accepted 40 of 103, 58 context incomplete`, red `good accepted 13 of 17, fake turned down 4 of 4, unlabelled accepted 23 of 37, 2 context incomplete`; wrong ids only the four in known-wrong.json. known-wrong.json lost one id, z3fndd__3b96e7b2__t0-a2: it is unlabelled in labels.json (gateWrong never counts unlabelled ids) and was absent from the wrong list before T1 and after T3, so the entry was dead and removing it hides nothing. accepted.json unchanged. Existing test files changed since Baseline: only taskPlanCheckedFiles.test.ts:88 (owner-OK'd). Made-up model answer edits: none. Prompt/schema files changed: none. Groups a 195/0, b 45/0, c 179/0, settledCommandScenarios 11/0; typecheck exit 0 (.harness/evidence/M63zzzzaa-milestone-validation.log).
-
-### Validation
-
-For the reviewer (each in the foreground, from server/):
-- `bun test src/jobs/projectPath.test.ts src/jobs/planAcceptPathTidy.test.ts src/jobs/planAccept.test.ts src/jobs/taskPlanCheckedFiles.test.ts src/jobs/taskPlanScenarioFiles.test.ts src/jobs/taskPlanDerive.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanPlaceholder.test.ts` (195/0)
-- `bun test src/jobs/taskPlanFillTestFile.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/planAcceptCheckedFilesReplay.test.ts src/jobs/planAcceptSplitGoalFiles.test.ts src/jobs/redPathsDetail.test.ts src/jobs/redContentBareName.test.ts` (45/0)
-- `bun test src/jobs/redTestShapeRootSlash.test.ts src/jobs/workerTurnPathTidy.test.ts src/jobs/redTestShape.test.ts src/jobs/redTestShapeDotSlash.test.ts src/jobs/redTestShapeBareName.test.ts src/jobs/redContent.test.ts src/jobs/taskGuards.test.ts src/jobs/workerActions.test.ts` (179/0)
-- `bun test src/jobs/settledCommandScenarios.test.ts` (11/0); `bun run typecheck` (exit 0)
-Artifact: .harness/evidence/M63zzzzaa-milestone-validation.log
-
-### Review
-
-Cycle 1 (2026-11-10): PASS — AC1-AC5 all PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Tier Mid, reviewer model sonnet (ORDINARY_IMPLEMENTATION; T1 haiku, T2/T3 sonnet). Scope whole milestone, diff 0916d38d..f86a54dd. Validation re-run by reviewer: .harness/evidence/M63zzzzaa-review.log (195/0, 45/0, 179/0, 11/0; typecheck exit 0; planReplay and redReplay included).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Review cycle 1 (2026-11-10) notes, non-blocking: an empty untracked server/src/jobs/orkerTurn.ts sits in the working tree (not committed, not referenced; left alone, not this session's file, owner may delete it); known-wrong.json id z3fndd__3b96e7b2__t0-a2 removed by T3 had no labels.json entry, so gateWrong never counted it.
-
-- Planned 2026-11-10 from the owner's requirements round (FR196-FR198); agreement: owner's answer word for word in requirements.md Decisions 2026-11-10 plus FR137 standing OK. 6 criteria; signals IMPLEMENTATION_PLUS_LIVE_PROOF; one outcome.
-- Interpretation (recorded): the Run 48 diagnosis (a02cb854) is covered here, not planned on its own; model-written absolute plan paths keep today's turn-down, so the web-root reading of a leading "/" applies to server-added and stored paths and to test paths only; scoped package names are not told apart by projectPath (their existing callers keep that).
-- The 9hursh plan-reply (plan-1, split-1, split-2) and red-test (t1-a1..a3) fixtures were left untracked at planning (the plan commit holds only requirements.md, milestones.md and state.json); T1 commits them.
-- Needs owner OK (not recorded at planning): (1) server/src/jobs/taskPlanCheckedFiles.test.ts:88 `expect(r.tasks[1].files).toEqual(["tsconfig.json", "./package.json"]);` ('adds nothing when the carrying task already lists the file') would become `["tsconfig.json", "package.json"]` under FR196 (3)'s canonical store (the test's point, no plan_files_added event, is unchanged). Without the owner's OK the build does not change it: a model-written spelling is stored as written, server-added paths are stored canonical, and every comparison tidies both sides (Run 48 is still fixed); the build records which way it went. Any other existing expect line that the canonical store would change is listed and is a stop.
-- Split at pickup 2026-11-10 into M63zzzzaa (M63zzzza-AC1..AC5) and M63zzzzab (M63zzzza-AC6); criteria wording and ids unchanged (6 before, 5 + 1 after).
-- Stray untracked 0-byte file server/src/jobs/orkerTurn.ts (created 2026-11-10 20:15 during the cut-off T3 attempt; referenced nowhere, outside every packet's allowed files) left in place, not committed; the owner may delete it.
+Detail: `.harness/archive/M63zzzzaa.md`
 
 ## M63zzzzab — A resumed run from the latest saved checkpoint shows Run 48's task 2 is no longer turned down for src/main.tsx
 
@@ -3667,7 +3536,7 @@ Cycle 1 (2026-11-10): PASS — M63zzzza-AC6 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTI
 
 ## M63zzzzb — The red stage turns a test down for reading a file outside its task only when that is certain; an unsure case is let through and shown as a warning in the run report
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3691,6 +3560,8 @@ C16
 - [ ] **M63zzzzb-AC6**: git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed; prompts and schemas unchanged; the plan replay keeps every accepted id; server typecheck and the focused test groups pass with counts recorded (AC196 (e), FR197 (5)).
 
 ### Baseline
+
+62f134af5495188ec767d1ea3adf0a90621950b3 on m63zzzzb-certain-only-out-of-task (tree had others' modified/untracked files under .harness/evidence/**, reports/, research_notes/, server/scripts/e2e-runner-package.test.ts, server/src/jobs/orkerTurn.ts; not committed, left alone)
 
 ### Evidence
 
