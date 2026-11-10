@@ -3568,7 +3568,7 @@ Cycle 1 (2026-11-10): PASS — M63zzzzb-AC1..AC6 all PASS; 0 BLOCKER, 0 IMPORTAN
 
 ## M63zzzzc — A plan task that only re-checks "keeps working" scenarios is folded into the task before it, and a lone one is run as a check only, so the red stage is never asked for a test that cannot fail
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3581,6 +3581,8 @@ Owns: FR199. Traces to: FR199, AC198, FR118, FR170, FR179, FR180, FR190, FR137, 
 C16
 
 ### As-Built
+
+.harness/as-built/M63zzzzc.md — RECORDED; component C16; 1 claim mismatch (C16 has no row in architecture.md ## Components, defined in D-M36-1)
 
 ### Acceptance Criteria
 
@@ -3606,6 +3608,8 @@ dc79b7aa5868e057d64f8766adfcd31a00e8b5c3 on m63zzzzc-keeps-working-check-only
 From server/: G1 `bun test src/jobs/planAccept.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanScenarioFiles.test.ts src/jobs/taskPlanCheckedFiles.test.ts src/jobs/taskRedGreen.test.ts src/jobs/planAcceptKeepsWorkingOnly.test.ts src/jobs/taskRedGreenKeepsWorking.test.ts` 112 pass; G2 `bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/planAcceptCheckedFilesReplay.test.ts` 20 pass; G3 `bun test src/http/jobsRedGreen.test.ts src/http/jobsScenarioLabels.test.ts src/http/jobsPlanReplay01.test.ts src/http/jobsPlanThirdAttempt.test.ts src/http/jobsCheckOnlyTask.test.ts` 26 pass; wider keeps-working groups G4 48, G5 21, G6 123 pass (T3 log); `bun run typecheck` exit 0.
 
 ### Review
+
+Cycle 1 (2026-11-10): PASS — M63zzzzc-AC1..AC5 all PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Tier Mid, reviewer model sonnet (T1, T2 Mid-routed; no Opus task). Scope whole milestone, diff dc79b7aa..6e801c55. Reviewer re-ran G1 112, G2 20, G3 26 pass (0 fail) and typecheck (exit 0); log .harness/evidence/M63zzzzc-review.log; full suite not run, per the run rules. Reviewer note (not a finding): when the check-only pre-check fails, its check records stay in job.checks (no check_failed event) before the single flow runs.
 
 ### Review Cycles
 
