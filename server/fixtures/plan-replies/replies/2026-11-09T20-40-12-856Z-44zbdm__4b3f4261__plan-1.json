@@ -1,0 +1,111 @@
+{
+  "id": "2026-11-09T20-40-12-856Z-44zbdm__4b3f4261__plan-1",
+  "run_id": "2026-11-09T20-40-12-856Z-44zbdm",
+  "job_id": "4b3f4261-dfd3-4ce3-9582-4b463fbd0a71",
+  "step": "plan",
+  "at": "2026-11-09T20:53:02.126Z",
+  "outcome": "ok",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Create index.html, vite.config.ts, and src/main.tsx to scaffold the Vite + React entry point.\",\n      \"files\": [\n        \"index.html\",\n        \"vite.config.ts\"\n      ],\n      \"scenarios\": [\n        \"Vite and React scaffold files are present\"\n      ]\n    },\n    {\n      \"goal\": \"Create src/main.tsx with React root mounting logic.\",\n      \"files\": [\n        \"src/main.tsx\"\n      ],\n      \"scenarios\": [\n        \"React and React-DOM are listed as dependencies\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "Vite and React scaffold files are present",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "index.html"
+            ]
+          },
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "vite.config.ts"
+            ]
+          },
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "src/main.tsx"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "React and React-DOM are listed as dependencies",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I read the project's package.json",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "react"
+            ]
+          },
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "react-dom"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/main.tsx",
+              "createRoot"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "Vite and React scaffold files are present",
+      "React and React-DOM are listed as dependencies"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "cucumber.json",
+      "features/job-4b3f4261-dfd3-4ce3-9582-4b463fbd0a71.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "tsconfig.json"
+    ]
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}

@@ -863,3 +863,48 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-09T22:10:40.048Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The first job of the page feature stopped while writing its first test, after the builder gave up and asked how to go on. The test it wrote was good, but our server's checker wrongly turned it down twice: once because it blamed the builder for the package the server itself had just installed, and once because it mistook the test's title for a missing file. After that the builder broke its own test and got stuck. Both are checker bugs in our code and can be fixed in code.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: The checker that looks at each step's first test will stop blaming the job for packages the server itself installed, and will no longer mistake a test's title for a file the job may not read. It will also never tell a job that its own file is off limits. This should let the page job's good first test through instead of pushing the job into breaking it.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 38
+- Round: 5
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-09T23-20-02-277Z-9nwcru
+- Run folder: .harness/evidence/e2e/2026-11-09T23-20-02-277Z-9nwcru/
+- Code commit: 7965c0c007a6a02ffbf9eb760acfcf4690a4baf8
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature a6ca9e71-bf86-41d5-bee7-a4ff18ba1a83): job 6ad305b1-a897-45bc-b3de-e26b35a19850 is waiting for task_question, which the runner does not answer
+- Diagnosis: .harness/evidence/e2e/2026-11-09T23-20-02-277Z-9nwcru/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: -
+- Date: 2026-11-09T23:39:01.673Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The second job got stuck building the message box and asked a question the test run can't answer. One locked check wanted the new form exported one way, and the locked test written for it wanted it exported a different way, so whatever the worker did, one of them failed. The server never compared the two before locking them in. The fix is for the server to spot this clash automatically and correct the test's import line before locking it.
+- Loop ended (last entry only): round limit 5 reached, 2026-11-09T23:40:56.160Z
+
+## Run 39
+- Round: 1
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-10T00-35-31-021Z-82swzo
+- Run folder: .harness/evidence/e2e/2026-11-10T00-35-31-021Z-82swzo/
+- Code commit: 36d05143f253e2f68a6adb4f02486dde5d76b470
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature 4760ef59-611e-4434-9d55-4dc6ea70930a): job b554f8ee-9c19-4311-9c15-716fc588fdec is waiting for task_question, which the runner does not answer
+- Diagnosis: .harness/evidence/e2e/2026-11-10T00-35-31-021Z-82swzo/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzq
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The screen test stopped on its second job. The app was right and its button really was greyed out, but the check locked in beforehand wanted the word true, while a web page stores nothing at all for a greyed-out button, so the check could never pass and every retry failed the same way. The fix teaches the checks that yes-or-no settings are simply on or off, and makes the scenario checker store them in one standard way. This is being built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-10T00:58:43.535Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The run stopped on the second job, where the screen with the message box and button is built. The app was built correctly and the button really was greyed out, but the check that was locked in beforehand looked for the word true where a web page stores nothing at all for a greyed-out button. So every retry failed the same way until the job gave up and asked for help. The fix is to teach the checks how yes-or-no settings like greyed-out buttons work.

@@ -3175,6 +3175,40 @@ FR134–FR138.)
   assertions are unchanged (new tests only); tests may change only their made-up model answers with assertions unchanged
   (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is a stop for the
   owner.
+- [FR187] **A check that a yes-or-no page setting (such as a greyed-out button) is on or off means what it says, so a frozen check can pass when the page is right** (added
+  2026-11-10, fix loop round 2 (FR137 steps 3 and 4) during the job-model trial: run 2026-11-10T00-35-31-021Z-82swzo, diagnosis
+  `.harness/evidence/e2e/2026-11-10T00-35-31-021Z-82swzo/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: in run 2026-11-10T00-35-31-021Z-82swzo of e2e-front-end-screen, job b554f8ee (create `src/App.tsx` and `src/main.tsx`)
+  had a correct app: its button really was disabled. But its frozen scenario "Submit button is disabled while input is empty" held
+  the step `the page has an element "button" with the attribute "disabled" set to "true"`, and the check menu's step compares the
+  value exactly. React renders `disabled={true}` as `disabled=""`, so the check found `[""]` and could never pass; the worker
+  could not write `disabled="true"` under the strict typecheck. After three identical failures the loop guard fired, the split was
+  unusable and the job asked a `task_question` the unattended runner does not answer.
+  (1) **The attribute step understands boolean attributes.** In the TypeScript check-menu step file
+  (`server/check-menu/typescript/ken-menu.steps.ts`, the step `the page has an element {string} with the attribute {string} set to
+  {string}`), for a fixed list of HTML boolean attributes (at least allowfullscreen, async, autofocus, autoplay, checked, controls,
+  default, defer, disabled, formnovalidate, hidden, inert, ismap, itemscope, loop, multiple, muted, nomodule, novalidate, open,
+  playsinline, readonly, required, reversed, selected; matched case-insensitively): the value "true", "" or the attribute's own name
+  (case-insensitive) passes when some element with the tag has the attribute at all (any value); "false" passes when no element
+  with the tag has the attribute. Each failure message keeps the current form (tag, attribute, value and the found values). Every
+  other attribute keeps the exact match as today.
+  (2) **The scenario check writes a boolean attribute's value in one standard form.** In `server/src/jobs/checkMenu.ts`'s
+  `checkMenuProposal`, for that step, when the attribute blank is one of the same boolean attributes (one shared list, also used
+  by (1) or kept identical to it and tested so), the value "true", "" or the attribute's own name is rewritten to "true" and
+  "false" stays "false" (case-insensitive) in the returned proposal, so the frozen check is stored in that form; any other value
+  is turned down with a reason naming the step and saying that a yes-or-no attribute takes "true" (it is there) or "false" (it is
+  not). The menu entry's "meaning" text says the same in the same edit. The phrase and its blanks are unchanged (the menu stays
+  append-only; a check frozen earlier keeps its phrase, and a value of "", "true" or the attribute's name still means "present").
+  (3) **Measured on the real failure.** Tests: a page with `<button disabled="">` passes "disabled" set to "true" (and set to
+  "disabled" and to "") and fails "disabled" set to "false"; a page whose button has no disabled attribute does the opposite;
+  `type` set to "submit" still matches exactly; checkMenuProposal turns run 82swzo's step into "true", rewrites "disabled" and ""
+  to "true", keeps "false", and turns down "yes" with the reason.
+  (4) **Side fix to the runner's log.** `server/scripts/e2e-runner.ts` (~line 428) logs a job question's wording from `q.text`,
+  falling back to `q.question`, so the run log and report show the real question instead of "undefined".
+  (5) Unchanged: every prompt, the menu's phrases and other entries, the Python check menu, the scenario review, the red and green
+  stages, the loop guard. Existing tests' assertions are unchanged (new tests only); tests may change only their made-up model
+  answers with assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect
+  line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -4694,6 +4728,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
     adds a run's new red tests, unlabelled, beside the plan replies (idempotent; a failure is one log line), and the session
     prompts name the folder and the red replay test; (f) existing tests' assertions are unchanged (made-up answers only, listed);
     the plan replay keeps every accepted id; server typecheck and the focused tests pass with counts recorded.
+186. **AC186** - A yes-or-no page setting check means what it says (FR187):
+    tests show (a) through the TypeScript check-menu step file, `<button disabled="">` passes "disabled" set to "true", "disabled"
+    and "" and fails "false", a button without the attribute does the opposite, and a non-boolean attribute (`type`) still needs
+    the exact value; (b) checkMenuProposal rewrites a boolean attribute's "true", "" or own-name value to "true", keeps "false",
+    turns down any other value with a plain reason, leaves other attributes' values alone, and the menu entry's meaning describes
+    boolean attributes; (c) the e2e runner logs a job question's `text` (falling back to `question`); (d) existing tests'
+    assertions are unchanged (made-up answers only, listed); the plan replay and red replay keep their scores; server typecheck and
+    the focused tests pass with counts recorded.
 
 ## Constraints
 
@@ -6443,6 +6485,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
   "context incomplete" only when its verdict would depend on a file-exists answer its saved run cannot give; wrong verdicts at
   baseline go on a known-wrong list that only shrinks; the driver adds new red tests unlabelled. "Add 5 more loops after it" is
   the fix loop's next round (5 tries) once this is built, not part of this requirement. Planned as M63zzzp, before M64.
+- **2026-11-10 - A yes-or-no page setting check means what it says (FR187, AC186).** Fix loop round 2 (FR137 steps 3 and 4),
+  during the job-model trial: run 2026-11-10T00-35-31-021Z-82swzo, diagnosis `.harness/evidence/e2e/2026-11-10T00-35-31-021Z-82swzo/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the app's button really was greyed out, but the frozen check looked for the word "true" where a web page stores nothing
+  for a greyed-out button, so it could never pass; now the check treats yes-or-no settings as on or off, and the scenario check
+  stores them in one standard form. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in writing (not shown to the owner): "false" passes only when
+  no element with the tag has the attribute (the diagnosis's wording); the boolean list is the HTML boolean attributes listed in
+  FR187 (1); a raw `hidden="false"` on a plain page now counts as present (HTML's own rule); the runner's question-log fix rides
+  along. Planned as M63zzzq, before M64.
 
 ## Open Questions
 

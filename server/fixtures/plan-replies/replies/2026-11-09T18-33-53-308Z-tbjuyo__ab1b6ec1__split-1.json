@@ -1,0 +1,118 @@
+{
+  "id": "2026-11-09T18-33-53-308Z-tbjuyo__ab1b6ec1__split-1",
+  "run_id": "2026-11-09T18-33-53-308Z-tbjuyo",
+  "job_id": "ab1b6ec1-d426-4ead-bf23-99d39c690902",
+  "step": "split",
+  "at": "2026-11-09T18:56:00.760Z",
+  "outcome": "invalid",
+  "detail": "Task 2 names the file \"vite.config.ts\", which is not one of the failing task's files.\nTask 3 names the file \"src/main.tsx\", which is not one of the failing task's files.",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Add React dependencies (react, react-dom, and their types) to package.json.\",\n      \"files\": [\n        \"package.json\"\n      ],\n      \"scenarios\": [\n        \"React is a project dependency\"\n      ]\n    },\n    {\n      \"goal\": \"Create index.html, vite.config.ts, and src/main.tsx to wire up the React app.\",\n      \"files\": [\n        \"index.html\",\n        \"vite.config.ts\"\n      ],\n      \"scenarios\": []\n    },\n    {\n      \"goal\": \"Write src/main.tsx that renders a simple placeholder element into the root div.\",\n      \"files\": [\n        \"src/main.tsx\"\n      ],\n      \"scenarios\": []\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "App shell files are in place",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "index.html"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "index.html",
+              "id=\"root\""
+            ]
+          },
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "src/main.tsx"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/main.tsx",
+              "createRoot"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "React is a project dependency",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I read the project's package.json",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "react"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "React is a project dependency"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "cucumber.json",
+      "features/job-ab1b6ec1-d426-4ead-bf23-99d39c690902.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "tsconfig.json"
+    ],
+    "parent_task": {
+      "goal": "Add React dependencies to package.json and create the entry point files (index.html, vite.config.ts, src/main.tsx) to wire up the React app.",
+      "files": [
+        "package.json",
+        "index.html"
+      ],
+      "scenarios": [
+        "React is a project dependency"
+      ],
+      "unit_test_command": "bun test package.test.ts",
+      "test_file": "package.test.ts"
+    }
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "id": "2026-11-09T23-20-02-277Z-9nwcru__6ad305b1__split-2",
+  "run_id": "2026-11-09T23-20-02-277Z-9nwcru",
+  "job_id": "6ad305b1-a897-45bc-b3de-e26b35a19850",
+  "step": "split",
+  "at": "2026-11-09T23:38:07.678Z",
+  "outcome": "ok",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Create the MessageForm component containing a text input and a Submit button.\",\n      \"files\": [\n        \"src/components/MessageForm.tsx\"\n      ],\n      \"scenarios\": [\n        \"MessageForm renders a text input and a Submit button\"\n      ]\n    },\n    {\n      \"goal\": \"Wire the MessageForm component into App.tsx below the existing header.\",\n      \"files\": [\n        \"src/App.tsx\"\n      ],\n      \"scenarios\": [\n        \"App page shows header above the form\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "MessageForm renders a text input and a Submit button",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I render the component {string} in {string}",
+            "args": [
+              "MessageForm",
+              "src/components/MessageForm.tsx"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string}",
+            "args": [
+              "input"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string}",
+            "args": [
+              "button"
+            ]
+          },
+          {
+            "phrase": "the page contains the text {string}",
+            "args": [
+              "Submit"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "App page shows header above the form",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I render the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string}",
+            "args": [
+              "header"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string}",
+            "args": [
+              "input"
+            ]
+          },
+          {
+            "phrase": "the page contains the text {string}",
+            "args": [
+              "Submit"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "MessageForm renders a text input and a Submit button",
+      "App page shows header above the form"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "bunfig.toml",
+      "cucumber.json",
+      "features/job-6ad305b1-a897-45bc-b3de-e26b35a19850.feature",
+      "features/job-89cb680a-4321-4016-9a1d-474e75ff194b.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "src/App.test.tsx",
+      "src/App.tsx",
+      "src/main.tsx",
+      "test/happydom.ts",
+      "tsconfig.json"
+    ],
+    "parent_task": {
+      "goal": "Create the MessageForm component with a text input and a Submit button, and wire it into App.tsx below the header.",
+      "files": [
+        "src/components/MessageForm.tsx",
+        "src/App.tsx"
+      ],
+      "scenarios": [
+        "MessageForm renders a text input and a Submit button",
+        "App page shows header above the form"
+      ],
+      "unit_test_command": "bun test src/components/MessageForm.test.tsx",
+      "test_file": "src/components/MessageForm.test.tsx"
+    }
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}
