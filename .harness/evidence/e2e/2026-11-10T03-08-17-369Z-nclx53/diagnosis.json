@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The test job setting up the new screen project got stuck on its second step and gave up asking what to do. That step had to prove the whole project builds, but the page file the build needs was only planned for a later step, and the worker was not allowed to create it early. The planner also mistook a package name for a file, which made the plan harder to repair. This is a fault in how the plan hands out checks, not a mistake by the model."
+}
