@@ -61007,13 +61007,105 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "title": "archive M63zzzz/M63zzzzaa detail; record Baseline",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "move text unchanged"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "5c89c907",
+          "evidence": ".harness/evidence/M63zzzzb-T0-verifier.log"
+        },
+        {
+          "id": "T1",
+          "title": "outOfTaskVerdict + redContentCheck certain_only option",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new pure decision rule, clear oracle"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "FAIL",
+              "detail": "verifier: missing climbing-path redContentCheck test; task-resolving names not in warned (packet ambiguity, clarified)"
+            },
+            {
+              "n": 4,
+              "tier": "Top",
+              "result": "PASS",
+              "detail": "216 pass, typecheck 0"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "cb367ad1",
+          "evidence": ".harness/evidence/M63zzzzb-T1-verifier.log"
+        },
+        {
+          "id": "T2",
+          "title": "wire certain_only through checkRedStage/JobService; laterJobFileOwners; red_out_of_task_warning event",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "wiring across several files, clear oracle"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "detail": "http group 51 pass/0 fail, unit group 150/0, typecheck 0"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "9c131428",
+          "evidence": ".harness/evidence/M63zzzzb-T2-verifier.log"
+        },
+        {
+          "id": "T3",
+          "title": "e2e-runner report Out-of-task warnings section",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one conditional report section"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "detail": "worker said BLOCKED only on typecheck while T2 was mid-edit; verifier re-ran: 19 pass, typecheck 0"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "50333964",
+          "evidence": ".harness/evidence/M63zzzzb-T3-verifier.log"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
       "follow_ups": [
         "Planned 2026-11-10 from the owner's requirements round (FR196-FR198); agreement: owner's answer word for word in requirements.md Decisions 2026-11-10 plus FR137 standing OK. 6 criteria; signals IMPLEMENTATION_PLUS_LIVE_PROOF; one outcome.",
-        "Interpretation (recorded): the certain-only rule is an explicit option so the existing pure-function and checkRedStage tests keep today's behaviour with no assertion change; \"owned by a later job\" means named word for word in a later job's planned request in the feature plan, since later jobs have no task files until they are planned."
+        "Interpretation (recorded): the certain-only rule is an explicit option so the existing pure-function and checkRedStage tests keep today's behaviour with no assertion change; \"owned by a later job\" means named word for word in a later job's planned request in the feature plan, since later jobs have no task files until they are planned.",
+        "T2 note (verifier): the no-warning-text-in-worker-requests check in jobsRedOutOfTaskWarning.test.ts does not assert that at least one request was recorded, so it could pass vacuously; the 'belongs to job N' case is proved by a hand-built feature job calling JobService.checkRed, not through the job API. T2 and T3 workers did not show the tests failing first.",
+        "Remaining (handoff 2026-11-10): T4 red replay with certain_only, labels.json (q4z53o 0005d750 t0-a1/a2, 9hursh f88d18c6 t1-a1..a3 good), known-wrong.json only loses ids, score line before/after (Mid); T5 one resumed run from the latest checkpoint on the test server, record warnings and where it stopped (Mid); then the AC6 existing-test expect-line diff check and focused groups 1-4 + typecheck."
       ],
       "depends_on": [
         "M63zzzzab"

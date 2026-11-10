@@ -3565,6 +3565,12 @@ C16
 
 ### Evidence
 
+- T0 Cheap, attempt 1, PASS — archive M63zzzz/M63zzzzaa detail, Baseline recorded; commit 5c89c907; .harness/evidence/M63zzzzb-T0-verifier.log (check-state OK).
+- T1 Mid attempt 3 FAIL (verifier: no climbing-path redContentCheck test; task-resolving names returned in dropped with warned empty — packet ambiguity, clarified) → Top attempt 4, PASS — outOfTaskVerdict + redContentCheck outOfTask "certain_only"/laterJobFiles/outOfTaskWarnings, new src/jobs/redOutOfTaskCertain.test.ts; group-1 files 216 pass / 0 fail, typecheck exit 0; commit cb367ad1; .harness/evidence/M63zzzzb-T1-verifier.log. (AC1, AC2 pure level, AC3 pure level)
+- T2 Mid attempt 3, PASS — checkRedStage outOfTask/laterJobFiles/outOfTaskWarnings; laterJobFileOwners; JobModelOptions.laterJobRequests wired from the FeatureStore in jobRoutes.ts; checkRed always passes "certain_only"; red_out_of_task_warning event; new src/http/jobsRedOutOfTaskWarning.test.ts; verifier: http group (jobsRedOutOfTaskWarning, jobsRedTestShape, jobsOutOfTaskFault, jobsRedGreen, jobsRedGate, jobsRedCrash) 51 pass / 0 fail, unit group 150 pass / 0 fail, typecheck exit 0; no existing test file changed (redOutOfTaskCertain.test.ts append-only); commit 9c131428; .harness/evidence/M63zzzzb-T2-verifier.log. (AC1, AC2 job path, AC3 jobs.ts passes the option)
+- T3 Cheap attempt 1, PASS (worker reported BLOCKED only because typecheck ran while T2 was mid-edit; verifier re-ran clean) — report.md "## Out-of-task warnings" before "## Jobs" only when events exist; new scripts/e2e-runner-warnings.test.ts; e2e-runner-warnings + e2e-runner + e2e-runner-failures 19 pass / 0 fail, typecheck exit 0; e2e-runner.ts 6 insertions, 0 deletions; commit 50333964; .harness/evidence/M63zzzzb-T3-verifier.log. (AC4)
+- Remaining: T4 red replay (AC3 replay passes the option, AC5 replay/labels/known-wrong/score), T5 resumed run (AC5 live), AC6 expect-line diff check and focused groups.
+
 ### Validation
 
 ### Review
@@ -3577,6 +3583,8 @@ C16
 
 - Planned 2026-11-10 from the owner's requirements round (FR196-FR198); agreement: owner's answer word for word in requirements.md Decisions 2026-11-10 plus FR137 standing OK. 6 criteria; signals IMPLEMENTATION_PLUS_LIVE_PROOF; one outcome.
 - Interpretation (recorded): the certain-only rule is an explicit option so the existing pure-function and checkRedStage tests keep today's behaviour with no assertion change; "owned by a later job" means named word for word in a later job's planned request in the feature plan, since later jobs have no task files until they are planned.
+- T2 note (verifier): the no-warning-text-in-worker-requests check in jobsRedOutOfTaskWarning.test.ts does not assert that at least one request was recorded, so it could pass vacuously; the 'belongs to job N' case is proved by a hand-built feature job calling JobService.checkRed, not through the job API. T2 and T3 workers did not show the tests failing first.
+- Handoff 2026-11-10 (CONTINUE): T0-T3 accepted. Next: T4 red replay with certain_only + labels/known-wrong + score before/after (Mid); T5 one resumed run from the latest checkpoint on the test server (Mid); then AC6 checks.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
