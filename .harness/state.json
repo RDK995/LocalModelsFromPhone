@@ -60866,25 +60866,62 @@
    "architecture": "C16",
    "requirements": [],
    "traces": "FR196, AC195, FR198, FR137, FR150",
-   "status": "TODO",
+   "status": "REVIEW",
    "review_cycles": 0,
    "review_override": null,
-   "baseline": null,
+   "baseline": "6833d50d2134ce1b73a9fa7da1cb0c92d0cf1851 on m63zzzzab-resumed-run",
    "as_built": null,
    "criteria": [
     {
      "id": "M63zzzza-AC6",
      "text": "One resumed run (M63zzzz) from the latest checkpoint on this milestone's code is recorded in Evidence: its run folder, whether job f88d18c6 task 2 is still turned down for src/main.tsx, and where it stopped (AC195 (e), FR196 (6)).",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "Resumed run on M63zzzzaa's code (code commit 6833d50d): `cd server && bun scripts/e2e-runner.ts --resume-from 2026-11-10T10-31-13-818Z-9hursh --features <repo>/.harness/e2e/test-features.json --name e2e-front-end-screen`, test server 127.0.0.1:7799 and ~/.phone-models-test only, 7789 never contacted; exit 1 (the job stop), 165.7 s. Run folder .harness/evidence/e2e/2026-11-10T20-36-09-686Z-62e7n2; report.md `- Resumed from: 2026-11-10T10-31-13-818Z-9hursh at job 1 task 2`, `- Code commit: 6833d50d2134ce1b73a9fa7da1cb0c92d0cf1851`; no `fresh run:` line. Checkpoint choice: the newest chained run 2026-11-10T16-56-56-580Z-6dqbvh had no saved checkpoint (previewResume: no checkpoint; liveRunId: 2 evidence runs name the live feature), so the latest resolvable checkpoint, Run 48 9hursh (snapshot moved-aside/2026-11-10T16-54-39-492Z-e2e-front-end-screen, run.json run_id 9hursh), was used, as the criterion allows. src/main.tsx: NO - job f88d18c6 task 2 is no longer turned down for src/main.tsx: of the 21 events after rewound_for_resume (2026-11-10T20:33:22.312Z) none mentions main.tsx or the out-of-task reason; the one red event is red_passed 'task 2: vite.config.test.ts fails as expected'. Where it stopped: job f88d18c6 waiting_for_you / task_question at current_task 1 (task 2), stage working, after a repeated typecheck failure (loop_guard same_error); worktree still at task 1's commit 32bdf6e (no task-2 commit); a later stop, for the fix loop. Artifacts: .harness/evidence/M63zzzzab/T1-resume.md, .harness/evidence/M63zzzzab-T1-verifier.log."
+     ]
     }
    ],
-   "tasks": [],
+   "tasks": [
+    {
+     "id": "T1",
+     "title": "one resumed run from the latest checkpoint on M63zzzzaa's code and its evidence",
+     "packet": ".harness/tasks/M63zzzzab-T1.md",
+     "routing": {
+      "tier": "Mid",
+      "model": "sonnet",
+      "reason_code": "ORDINARY_IMPLEMENTATION",
+      "detail": "live test-server operation checked from files; no code change"
+     },
+     "attempts": [
+      {
+       "attempt": 3,
+       "tier": "Mid",
+       "model": "sonnet",
+       "result": "PASS",
+       "note": "worker PASS; verifier confirmed every packet criterion on disk and reported FAIL only for the runner's non-zero exit, which is the job stop the packet and criterion accept (judged accepted)"
+      }
+     ],
+     "status": "ACCEPTED",
+     "evidence": [
+      ".harness/evidence/M63zzzzab/T1-resume.md",
+      ".harness/evidence/M63zzzzab-T1-verifier.log"
+     ]
+    }
+   ],
    "reviews": [],
    "findings": [],
-   "validation": [],
+   "validation": [
+    {
+     "command": "Reviewer (read-only, no re-run of the live resume): grep -n 'Resumed from\\|Code commit\\|Where it stopped\\|reason' .harness/evidence/e2e/2026-11-10T20-36-09-686Z-62e7n2/report.md; check job record events after the newest rewound_for_resume in .harness/evidence/e2e/2026-11-10T20-36-09-686Z-62e7n2/jobs/f88d18c6-0c28-44e5-afc5-f54f56f00ab9.json (if present) or ~/.phone-models-test/jobs/ for main.tsx; git diff --stat 6833d50d HEAD -- server/ (expect empty); cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts; cd server && bun run typecheck",
+     "result": "PENDING",
+     "artifact": ".harness/evidence/M63zzzzab/T1-resume.md"
+    }
+   ],
    "follow_ups": [
-    "Split from M63zzzza at pickup 2026-11-10; holds M63zzzza-AC6 only, wording and id unchanged."
+    "Split from M63zzzza at pickup 2026-11-10; holds M63zzzza-AC6 only, wording and id unchanged.",
+    "Chain gap (FR198 (4)), for the fix loop: the resumed run 6dqbvh did not become a usable checkpoint - liveRunId found 2 evidence runs for the live feature (9hursh and 6dqbvh share feature 58f011b2), so previewResume('6dqbvh') found no checkpoint, and this run's move-aside of 6dqbvh's live state (moved-aside/2026-11-10T20-33-22-312Z-e2e-front-end-screen) wrote no run.json. This milestone resumed from 9hursh instead, as its criterion allows.",
+    "Later stop, for the fix loop: after the resume job f88d18c6 task 2 passed its red test, then hit a repeated typecheck failure (loop_guard same_error) and asked a task question ('What should be the first step to resolve the repeated failure?'), which the runner does not answer.",
+    "State file size: .harness/milestones.md is ~4100 lines, far past the ~400-line archiving threshold; not archived this phase (no settled-milestone move done here, to keep this live-proof phase to its one task). A Cheap archive task should be planned."
    ],
    "depends_on": [
     "M63zzzzaa"
