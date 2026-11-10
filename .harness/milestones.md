@@ -3364,56 +3364,7 @@ FR188 (AC187). Fix loop round 3's fix (FR137 steps 3 and 4), during the job-mode
 
 Owns: FR188. Traces to: FR188, AC187, FR184, FR185, FR162, FR137, FR150, FR70. Depends on: M63zzzq.
 
-### Architecture
-
-C16
-
-### As-Built
-
-`.harness/as-built/M63zzzr.md` — RECORDED; 2 claim mismatches: C9 observed but not claimed (uncommitted server/scripts/e2e-runner-package.test.ts, not this milestone's); C16 has no entry under ## Components (only deviation D-M36-1).
-
-### Acceptance Criteria
-
-- [x] **M63zzzr-AC1**: The jest-dom type helper writes the bun:test matcher declaration file into a folder the project's tsconfig includes (adding the path to include when needed, keeping other settings), changes nothing on a second run, reports not set with a plain reason for a tsconfig it cannot read; the needs-types helper is true for bare import, import-from (including @testing-library/jest-dom/matchers), dynamic import and require of jest-dom, false for the same words in a comment or plain string, and inputs are not mutated (AC187 (a), (b), FR188 (1), (2)).
-- [x] **M63zzzr-AC2**: In a fixture Bun TypeScript project whose test imports @testing-library/jest-dom and calls toBeInTheDocument() (as run 6n0h3r's src/App.test.tsx), after the helper `tsc --noEmit` reports no TS2339 for the matcher (or, when the packages cannot be resolved offline, the stated fallback checks the file content and tsconfig coverage with the skip reason recorded); a test without the import gets no file (AC187 (c), FR188 (4)).
-- [x] **M63zzzr-AC3**: Through the job API, a red/green job whose red test imports @testing-library/jest-dom gets the declaration file, records dom_test_preload_set naming it, the worker feedback says the types are set up, and its task commit includes the file; a job whose test does not import jest-dom gets no file; a not-set result records dom_test_preload_not_set and the checks still run (AC187 (d), FR188 (3)).
-- [x] **M63zzzr-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the red gate checks, FR184's preload handling and the Python path unchanged; the plan replay keeps every accepted id and the red replay its score; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC187 (e), FR188 (5)).
-
-### Baseline
-
-aa65a91314187824f561678b51795e06739a6e4a on m63zzzr-jest-dom-types
-
-### Evidence
-
-- T0 archive M63zzzp detail (Cheap, attempt 1, PASS) — commit 8d475a86; .harness/archive/M63zzzp.md.
-- T1 needsJestDomTypes and setJestDomTypes in server/src/jobs/domTestPreload.ts, plus @testing-library/jest-dom dev dependency for the tsc fixture (Cheap, attempt 1, PASS) — commit a5237ee0; tests server/src/jobs/jestDomTypes.test.ts; .harness/evidence/M63zzzr-T1-verifier.log (exit 0, 79 pass/0 fail across 4 files, typecheck 0). AC1, AC2.
-- T2 jobs.ts domPreloadForTest wiring (Mid, attempt 3, PASS; routed Mid: ORDINARY_IMPLEMENTATION) — left uncommitted by the previous session, re-verified 2026-11-10 by a fresh verifier: packet Tests in 4 foreground groups all exit 0, 16+8+25+26 = 75 pass/0 fail (10 files incl. planReplay), typecheck 0, files within allowed list, Tests Weakened NO; returned files reach checkRed serverFiles (jobs.ts:3503-3505) and guardAndCommit (jobs.ts:3522-3526, 3999), guard allow-list unchanged — commit 5351263c; tests server/src/http/jobsJestDomTypes.test.ts:174-207 (cases a, b, c); .harness/evidence/M63zzzr-T2-verifier.log. AC3.
-- AC4: verifier `git diff aa65a913 -- 'server/**/*.test.ts'` shows only new files (src/jobs/jestDomTypes.test.ts, src/http/jobsJestDomTypes.test.ts); no existing expect line changed or removed; no made-up model answer edited. Milestone-level run is the reviewer's.
-- Task records reconciled into state.json 2026-11-10 (tasks[] was empty after the previous session stopped).
-
-### Validation
-
-Reviewer runs once, from server/, each in the foreground:
-1. `bun test src/jobs/domTestPreload.test.ts src/jobs/reactTsconfig.test.ts src/jobs/interactionDeps.test.ts src/jobs/taskRedGreen.test.ts src/jobs/jestDomTypes.test.ts`
-2. `bun test src/http/jobsDomTestPreload.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsInteractionDeps.test.ts src/http/jobsJestDomTypes.test.ts`
-3. `bun test src/http/jobsPackages.test.ts src/http/jobsRedTestShape.test.ts src/http/jobsRedGreen.test.ts`
-4. `bun test src/http/jobsRedGate.test.ts src/http/jobsPlanRedGreen.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
-5. `bun run typecheck`
-
-### Review
-
-- Cycle 1: PASS — harness:reviewer, tier Mid, model sonnet (ORDINARY_IMPLEMENTATION), range aa65a913..772a9abb, 2026-11-10. AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer validation: group 1 102/0, group 2 19/0, group 3 25/0, group 4 42/0 (planReplay, redReplay included), typecheck clean. Log `.harness/evidence/M63zzzr-review.log`.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-10 from fix loop round 3 (FR137 steps 3 and 4, job-model trial), run 2026-11-10T01-21-09-928Z-6n0h3r, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
-- Interpretation (recorded): the trigger is the test's own import of jest-dom, not package.json listing it alone; the declaration file goes under src/, which the kit tsconfig includes; the diagnosis's optional run-time matcher registration in the preload file is not taken.
-- Seen in the run, not the cause: the worker asked for a package name that does not exist (@types/jest-dom) and the owner's registry allowed it (404); the task split was skipped and the job asked a task_question; left for their own plans.
-- T2 design note: domPreloadForTest now also runs setJestDomTypes for a test that imports jest-dom without a page library (no DOM preload then); a test without a jest-dom import is unchanged.
+Detail: `.harness/archive/M63zzzr.md`
 
 ## M63zzzs — A red-stage test whose file path climbs above the project is corrected by the server, or turned down with a plain reason, before it is locked
 
@@ -3479,7 +3430,7 @@ C16
 
 ## M63zzzt — A scenario that runs a whole-project command is checked on the plan's last task, and a scoped package name is never taken for a file path
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3501,6 +3452,8 @@ C16
 - [ ] **M63zzzt-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the check menu, the red gate and the Python path unchanged apart from the phrase match; the plan replay keeps every accepted id and the red replay its score; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC189 (e), FR190 (4)).
 
 ### Baseline
+
+85d23b68733db3c98887344d77ce7da9ff4cafea on m63zzzt-whole-project-last-task
 
 ### Evidence
 

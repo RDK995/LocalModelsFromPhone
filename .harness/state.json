@@ -58969,10 +58969,10 @@
         "FR190"
       ],
       "traces": "FR190, AC189, FR170, FR177, FR157, FR179, FR137, FR150, FR70",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "85d23b68733db3c98887344d77ce7da9ff4cafea on m63zzzt-whole-project-last-task",
       "as_built": null,
       "criteria": [
         {
