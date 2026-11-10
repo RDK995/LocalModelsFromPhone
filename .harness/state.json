@@ -61455,10 +61455,10 @@
         "FR200"
       ],
       "traces": "FR200, AC199, FR118, FR189, FR196, FR71, FR67, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "86bb6eb6c98806922da826f38efc89270f85c97e on m63zzzzd-red-ending-and-clash",
       "as_built": null,
       "criteria": [
         {
