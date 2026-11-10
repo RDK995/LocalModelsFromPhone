@@ -3430,7 +3430,7 @@ C16
 
 ## M63zzzt — A scenario that runs a whole-project command is checked on the plan's last task, and a scoped package name is never taken for a file path
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3457,7 +3457,21 @@ C16
 
 ### Evidence
 
+- T0 — archive M63zzzr        Cheap, attempt 1, PASS (commit 5b0733c9)
+- T1 — whole-project rule      Mid, attempt 3, PASS — routed Mid: ORDINARY_IMPLEMENTATION (commit f00560c5)
+- T2 — package names skipped   Cheap, attempt 1, PASS (commit bf9d3a3d)
+- T3 — job-API test            Mid, attempt 3, PASS — routed Mid: ORDINARY_IMPLEMENTATION (commit 4589dcf3)
+- M63zzzt-AC1: T1 commit f00560c5; server/src/jobs/planAcceptProjectCommand.test.ts (nclx53 fixture through acceptPlanReply: build scenario on task 3 only, exact plan_normalised text; deps scenario not moved; already-last and one-task unchanged; Python phrase recognised, new_step free text not; input not mutated); .harness/evidence/M63zzzt-T1-verifier.log
+- M63zzzt-AC2: T1 commit f00560c5; server/src/jobs/planAcceptProjectCommand.test.ts split-mode tests (moved to split's task 3 with event; out-of-parent file still rejected with the same text); planAccept.ts lines 84-92 unchanged; .harness/evidence/M63zzzt-T1-verifier.log
+- M63zzzt-AC3: T2 commit bf9d3a3d; server/src/jobs/settledCommandScenariosPackages.test.ts (scenarioFilePaths/givenFilePaths skip @vitejs/plugin-react and quoted scoped names, keep src/main.tsx, package.json, ./index.html, @scope/file.ts; placeScenariosWhereTheirFilesAre adds no package); .harness/evidence/M63zzzt-T2-verifier.log | T3 commit 4589dcf3; server/src/http/jobsPlanProjectCommand.test.ts (job API: move recorded, no plan_files_added for the package, no task files with it); .harness/evidence/M63zzzt-T3-verifier.log
+- M63zzzt-AC4: No existing test file changed in T1-T3 (verifier logs T1, T2, T3); no made-up model answer edited; prompts, checkMenu.ts, red gate and Python path unchanged (planProjectCommand.ts reads phrases from TYPESCRIPT_MENU/PYTHON_MENU); planReplay gateLost [] and redReplay pass in T1/T2 runs (accepted 40 of 83, 38 context incomplete); typecheck exit 0 in every task; full focused groups to be run once by the reviewer
+
 ### Validation
+
+- `cd server && bun test src/jobs/taskPlanSharedScenario.test.ts src/jobs/taskPlanScenarioFiles.test.ts src/jobs/settledCommandScenarios.test.ts src/jobs/checkMenu.test.ts src/jobs/planAcceptProjectCommand.test.ts src/jobs/settledCommandScenariosPackages.test.ts` — PENDING, to be run once by the reviewer
+- `cd server && bun test src/http/jobsSettledByCommand.test.ts src/http/jobsPlanRedGreen.test.ts src/http/jobsPlanProjectCommand.test.ts` — PENDING, to be run once by the reviewer
+- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts` — PENDING, to be run once by the reviewer
+- `cd server && bun run typecheck` — PENDING, to be run once by the reviewer
 
 ### Review
 
@@ -3470,6 +3484,7 @@ C16
 - Planned 2026-11-10 from fix loop round 5 (FR137 steps 3 and 4, job-model trial), run 2026-11-10T03-08-17-369Z-nclx53, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
 - Interpretation (recorded): a scenario is whole-project when one of its steps uses the project-command phrase (not free text); in split mode it goes to the split's last task (the diagnosis's "deferred to the original plan's last task" option is not taken); scoped names are skipped only without a file extension.
 - Seen in the run, not the cause: the model asked for packages repeatedly at different versions and once tried a missing src/App.tsx; the job ended on a task_question the unattended runner does not answer; left for their own plans.
+- T3's job-API package assertions (no plan_files_added for @vitejs/plugin-react) were not shown red at baseline through the API; the package rule's red is shown at unit level by T2 (worker's red run, 5 of 7 failing).
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
