@@ -3392,7 +3392,7 @@ Cycle 2: PASS (tier Mid, reviewer sonnet, reason MID_ROUTED_TASK_IN_DIFF — cor
 
 ## M63zzzp — Every red-stage test the job model has really written is kept as a replay set, and a seconds-long test replays each one through the red stage's content checks, prints a good / fake score and fails when a good test is turned down or a fake one accepted
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3406,13 +3406,15 @@ C16, C9
 
 ### As-Built
 
+`.harness/as-built/M63zzzp.md` — RECORDED; 3 claim mismatches (C9 claimed but not observed; C16 observed but defined only in decision D-M36-1; NEW-e2e-harness observed but not claimed)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzp-AC1**: The collector, on a fake run folder and on the saved run folders, writes one fixture per red-stage finish (about 49 at planning, count recorded; green finishes not included), each with run id, job id, task, attempt, saved verdict and reason, the test text at the finish, task files, test_file, task rule, language and runner, file owners, and the files that existed or the named missing part ("files committed by earlier tasks" after an earlier commit); labels.json names the faso38, tbjuyo, rbu9pd and c0sinu fake tests and the c0sinu good test, each with its diagnosis (AC185 (a), FR186 (1), (2)).
-- [ ] **M63zzzp-AC2**: checkRedStage and the replay call the one shared content check (bun:test import repair, uses-the-task's-code, fixed values, always throws, no checks, out-of-task reads with the checker-fault rule) with an injected exists view; its unit tests cover the faso38, rbu9pd and c0sinu shapes on disk and on a listed view; the existing red-stage tests (groups 2 and 3) pass with assertions unchanged and the same reasons and events (AC185 (b), FR186 (3)).
-- [ ] **M63zzzp-AC3**: The replay test runs with no model, network, real worktree or run of the replayed test in seconds, prints "red tests: good accepted G of Gt, fake turned down F of Ft, unlabelled accepted U of Ut, K context incomplete", the first reason per wrong verdict and the out-of-scope checks; it fails when a good test outside known-wrong.json is turned down or such a fake test accepted (test-only accept-all and reject-all checks), not on an unlabelled change; the baseline score and known-wrong.json are recorded in Evidence (AC185 (c), (d), FR186 (3), (4)).
-- [ ] **M63zzzp-AC4**: The driver adds a run's new red tests, unlabelled, beside the plan replies after each run (tested with a fake run folder; idempotent; never added to labels.json or known-wrong.json; a failure is one log line), the plan-fix commit step names server/fixtures/red-tests/, and the build / review session prompt's Tests line names the red replay test with the plan replay test (AC185 (e), FR186 (5)).
-- [ ] **M63zzzp-AC5**: Existing tests' assertions unchanged (git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits listed in Evidence); the plan replay keeps every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC185 (f), FR186 (6)).
+- [x] **M63zzzp-AC1**: The collector, on a fake run folder and on the saved run folders, writes one fixture per red-stage finish (about 49 at planning, count recorded; green finishes not included), each with run id, job id, task, attempt, saved verdict and reason, the test text at the finish, task files, test_file, task rule, language and runner, file owners, and the files that existed or the named missing part ("files committed by earlier tasks" after an earlier commit); labels.json names the faso38, tbjuyo, rbu9pd and c0sinu fake tests and the c0sinu good test, each with its diagnosis (AC185 (a), FR186 (1), (2)).
+- [x] **M63zzzp-AC2**: checkRedStage and the replay call the one shared content check (bun:test import repair, uses-the-task's-code, fixed values, always throws, no checks, out-of-task reads with the checker-fault rule) with an injected exists view; its unit tests cover the faso38, rbu9pd and c0sinu shapes on disk and on a listed view; the existing red-stage tests (groups 2 and 3) pass with assertions unchanged and the same reasons and events (AC185 (b), FR186 (3)).
+- [x] **M63zzzp-AC3**: The replay test runs with no model, network, real worktree or run of the replayed test in seconds, prints "red tests: good accepted G of Gt, fake turned down F of Ft, unlabelled accepted U of Ut, K context incomplete", the first reason per wrong verdict and the out-of-scope checks; it fails when a good test outside known-wrong.json is turned down or such a fake test accepted (test-only accept-all and reject-all checks), not on an unlabelled change; the baseline score and known-wrong.json are recorded in Evidence (AC185 (c), (d), FR186 (3), (4)).
+- [x] **M63zzzp-AC4**: The driver adds a run's new red tests, unlabelled, beside the plan replies after each run (tested with a fake run folder; idempotent; never added to labels.json or known-wrong.json; a failure is one log line), the plan-fix commit step names server/fixtures/red-tests/, and the build / review session prompt's Tests line names the red replay test with the plan replay test (AC185 (e), FR186 (5)).
+- [x] **M63zzzp-AC5**: Existing tests' assertions unchanged (git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits listed in Evidence); the plan replay keeps every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC185 (f), FR186 (6)).
 
 ### Baseline
 
@@ -3434,9 +3436,11 @@ C16, C9
 
 ### Validation
 
-- For the reviewer, from server/, each group in the foreground: group 1 `bun test src/jobs/redContent.test.ts src/jobs/redReplay.test.ts src/jobs/redTestShape.test.ts src/jobs/redCrash.test.ts src/jobs/taskRedGreen.test.ts src/jobs/planReplay.test.ts`; group 2 `bun test src/http/jobsRedTestShape.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsRedGate.test.ts src/http/jobsRedGateLabels.test.ts src/http/jobsRedGatePython.test.ts src/http/jobsOutOfTaskFault.test.ts`; group 3 `bun test src/http/jobsRedInstall.test.ts src/http/jobsDomTestPreload.test.ts src/http/jobsPlanRedGreen.test.ts`; group 4 `bun test scripts/red-test-collect.test.ts scripts/plan-replay-collect.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-driver-core.test.ts`; then `bun run typecheck`. Not yet run as a whole; task-level verifier runs above.
+- For the reviewer, from server/, each group in the foreground: group 1 `bun test src/jobs/redContent.test.ts src/jobs/redReplay.test.ts src/jobs/redTestShape.test.ts src/jobs/redCrash.test.ts src/jobs/taskRedGreen.test.ts src/jobs/planReplay.test.ts`; group 2 `bun test src/http/jobsRedTestShape.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsRedGate.test.ts src/http/jobsRedGateLabels.test.ts src/http/jobsRedGatePython.test.ts src/http/jobsOutOfTaskFault.test.ts`; group 3 `bun test src/http/jobsRedInstall.test.ts src/http/jobsDomTestPreload.test.ts src/http/jobsPlanRedGreen.test.ts`; group 4 `bun test scripts/red-test-collect.test.ts scripts/plan-replay-collect.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-driver-core.test.ts`; then `bun run typecheck`. Run as a whole by the reviewer 2026-11-10 (see Review).
 
 ### Review
+
+- Cycle 1: PASS — harness:reviewer, tier Mid, model sonnet (ORDINARY_IMPLEMENTATION), range 681f7127..1649e19a, 2026-11-10. AC1-AC5 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer validation: group 1 180/0, group 2 77/0, group 3 13/0, group 4 228/1 then e2e-driver.test.ts re-run 74/0 (timing flake: 300 ms session-limit test, sleep-pids ENOENT; file has insertions only), typecheck clean. Log `.harness/evidence/M63zzzp-review.log`.
 
 ### Review Cycles
 
