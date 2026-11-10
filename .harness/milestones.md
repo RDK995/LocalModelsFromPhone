@@ -3442,7 +3442,7 @@ C16
 
 ## M63zzzu — A red-stage test that names a task file by its bare file name next to the test counts as using that file, and the turn-down for a page or style file says to read it
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3456,12 +3456,14 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzu.md` — RECORDED; 2 claim mismatches: uncommitted C9 test file not claimed (not this milestone's); six untracked report/research-note files outside .harness/ unmapped.
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzu-AC1**: testUsesTaskFiles for src/index.test.ts reading path.join(__dirname, 'index.html') or path.resolve(__dirname, "index.html") with task file src/index.html is true; a bare 'other.html' is false; a describe/it/test title 'index.html' alone does not count; the root-relative match still works; inputs are not mutated (AC190 (a), FR191 (1)).
-- [ ] **M63zzzu-AC2**: usesNoTaskFileReason for a candidate list made only of non-importable files (e.g. src/index.html) ends with "Read src/index.html in the test file.", while a list with any importable file (e.g. +page.svelte, x.ts) keeps today's text word for word (AC190 (c), FR191 (2)).
-- [ ] **M63zzzu-AC3**: The red content check accepts run vzcoje's attempt-1 red test (text from the run's saved job 85a2fabe) for task file src/index.html with no "does not use" reason; through the job API a red/green job whose red test reads path.join(__dirname, 'index.html') gets past the red content check (AC190 (b), (d), FR191 (3)).
-- [ ] **M63zzzu-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the other red-stage checks, literalCandidate, the split and the Python path unchanged; the red replay keeps its score and the plan replay every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC190 (e), FR191 (4)).
+- [x] **M63zzzu-AC1**: testUsesTaskFiles for src/index.test.ts reading path.join(__dirname, 'index.html') or path.resolve(__dirname, "index.html") with task file src/index.html is true; a bare 'other.html' is false; a describe/it/test title 'index.html' alone does not count; the root-relative match still works; inputs are not mutated (AC190 (a), FR191 (1)).
+- [x] **M63zzzu-AC2**: usesNoTaskFileReason for a candidate list made only of non-importable files (e.g. src/index.html) ends with "Read src/index.html in the test file.", while a list with any importable file (e.g. +page.svelte, x.ts) keeps today's text word for word (AC190 (c), FR191 (2)).
+- [x] **M63zzzu-AC3**: The red content check accepts run vzcoje's attempt-1 red test (text from the run's saved job 85a2fabe) for task file src/index.html with no "does not use" reason; through the job API a red/green job whose red test reads path.join(__dirname, 'index.html') gets past the red content check (AC190 (b), (d), FR191 (3)).
+- [x] **M63zzzu-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the other red-stage checks, literalCandidate, the split and the Python path unchanged; the red replay keeps its score and the plan replay every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC190 (e), FR191 (4)).
 
 ### Baseline
 
@@ -3486,6 +3488,8 @@ C16
 - `cd server && bun run typecheck` — PASS, exit 0, no errors (.harness/evidence/M63zzzu-T3-verifier.log)
 
 ### Review
+
+- Cycle 1: PASS — harness:reviewer, tier Mid, model sonnet (ORDINARY_IMPLEMENTATION), range 7491aaa4..1a10f695, 2026-11-10. AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer validation: group 1 158/0, group 2 42/0, group 3 16/0 (planReplay, redReplay included), typecheck clean; 1 production file changed, 3 new test files, no existing expect line changed. Reviewer read red replay 'keeps its score' as no loss (8 -> 9 of 13 good accepted); plan replay 40 of 86 not re-counted independently (test lists rejections only).
 
 ### Review Cycles
 
