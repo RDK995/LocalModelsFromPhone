@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzs",
+  "current_milestone": "M63zzzt",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -190,7 +190,8 @@
     "FR186": "M63zzzp",
     "FR187": "M63zzzq",
     "FR188": "M63zzzr",
-    "FR189": "M63zzzs"
+    "FR189": "M63zzzs",
+    "FR190": "M63zzzt"
   },
   "milestones": {
     "M1": {
@@ -58957,6 +58958,59 @@
       ],
       "depends_on": [
         "M63zzzr"
+      ]
+    },
+    "M63zzzt": {
+      "id": "M63zzzt",
+      "title": "A scenario that runs a whole-project command is checked on the plan's last task, and a scoped package name is never taken for a file path",
+      "outcome": "FR190 (AC189). Fix loop round 5's fix (FR137 steps 3 and 4), during the job-model trial. Run 2026-11-10T03-08-17-369Z-nclx53, diagnosis `.harness/evidence/e2e/2026-11-10T03-08-17-369Z-nclx53/diagnosis.md`, its proposed fix (fix_kind \"code\"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). FR150's standing rule applies. What failed: job 11d616ef (empty project to Vite + React) task 2 (vite config, index.html, main.tsx) had files only vite.config.ts and @vitejs/plugin-react (a package name) but carried the scenario \"Entry point files exist and the project builds successfully\" (`I run the project command \"bun run build\"`); index.html and src/main.tsx are made only in tasks 3 and 4, so every scenario run failed with `Could not resolve entry module \"index.html\"`, the worker's write to index.html was rejected as not a task file, and after the retry and split the job asked a task_question the unattended runner does not answer. The build scenario names no file, so placeScenariosWhereTheirFilesAre (server/src/jobs/taskPlanScenarioFiles.ts) and gateSharedScenariosLate (server/src/jobs/taskPlan.ts) left it early; collectFilePaths (server/src/jobs/settledCommandScenarios.ts) read @vitejs/plugin-react as a path (plan_files_added, a plan_normalised move) and that pinned the split. Fix (FR190 (1)-(3)): (1) a pure rule in or beside acceptPlanReply (server/src/jobs/planAccept.ts), run next to gateSharedScenariosLate, moves each approved scenario with a step using the project-command phrase (checkMenu.ts TypeScript `I run the project command {string}` and Python `I run the project command \"{command}\"`, matched on the step phrase) from every earlier task to the plan's last task, kept once, recording plan_normalised `Scenario \"<name>\" moved from task N to task M (it runs a whole-project command)`; no change when already last or one task; input not mutated; split mode uses the split's last task; (2) collectFilePaths skips the argument of `package.json lists the package {string}` and any scoped npm package name (`^@[a-z0-9-~][a-z0-9-._~]*/[a-z0-9-~][a-z0-9-._~]*$`) without a file extension, so scenarioFilePaths/givenFilePaths never return it and placeScenariosWhereTheirFilesAre never adds or moves for it; real paths unchanged; (3) tests: nclx53's plan reply (server/fixtures/plan-replies/replies/2026-11-10T03-08-17-369Z-nclx53__11d616ef__plan-1.json) ends with the build scenario on the last task and the event; a scenario without a project command is not moved; split mode lands on the split's last task; scenarioFilePaths of a scenario listing @vitejs/plugin-react returns no path while src/main.tsx is returned; placeScenariosWhereTheirFilesAre adds no package name; through the job API, nclx53's plan records the move and no plan_files_added for the package. Unchanged (FR190 (4)): prompts, gateSharedScenariosLate's own rule, the check menu, the Python path apart from the phrase, the red gate, the split's own-files rule, scenarios without a project command; the plan replay keeps every accepted id and the red replay its score; the side issue (runner not answering task questions) is not taken. Existing tests' assertions unchanged; made-up model answers may be edited with assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is a stop for the owner. Planned tasks: T0 archive M63zzzr detail to .harness/archive/ (Cheap); T1 whole-project scenario rule in the plan accept step, plan and split modes, with unit tests (e.g. new src/jobs/planAcceptProjectCommand.test.ts) (Mid); T2 package names skipped in collectFilePaths with unit tests (e.g. new src/jobs/settledCommandScenariosPackages.test.ts) (Cheap); T3 job-API test with nclx53's plan reply (e.g. new src/http/jobsPlanProjectCommand.test.ts) (Mid). Signals: none (production files server/src/jobs/planAccept.ts or taskPlan.ts, settledCommandScenarios.ts; one outcome: a task is never handed a check it cannot pass with its own files). Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group run in the foreground, never backgrounded: group 1 `bun test src/jobs/taskPlanSharedScenario.test.ts src/jobs/taskPlanScenarioFiles.test.ts src/jobs/settledCommandScenarios.test.ts src/jobs/checkMenu.test.ts` plus the new unit test files; group 2 `bun test src/http/jobsSettledByCommand.test.ts src/http/jobsPlanRedGreen.test.ts` plus the new job-API test file; group 3 `bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`; then `bun run typecheck`; no full suite. The owner's real server (127.0.0.1:7789) is not touched, and the fix-loop driver is not started. No live run in this milestone; once DONE the same test feature runs again (fix loop).",
+      "architecture": "C16",
+      "requirements": [
+        "FR190"
+      ],
+      "traces": "FR190, AC189, FR170, FR177, FR157, FR179, FR137, FR150, FR70",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzt-AC1",
+          "text": "The plan accept step, for a plan whose task 1 carries a scenario with a project-command step (`bun run build`) while index.html sits in a later task, returns the scenario on the last task only and records plan_normalised `... moved from task 1 to task N (it runs a whole-project command)`; a scenario without a project-command step is not moved by the rule; a scenario already on the last task and a one-task plan are unchanged; the input is not mutated (AC189 (a), FR190 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzt-AC2",
+          "text": "In split mode the same rule puts a project-command scenario on the split's last task, and the split's own-files rule is unchanged (AC189 (b), FR190 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzt-AC3",
+          "text": "scenarioFilePaths and givenFilePaths of a scenario using `package.json lists the package {string}` with `@vitejs/plugin-react`, or naming a scoped package in quotes, return no path for it while `src/main.tsx`, `package.json` and `./index.html` are still returned; placeScenariosWhereTheirFilesAre adds no package name to a task's files and moves no scenario for it; through the job API run nclx53's plan reply records the whole-project move and no plan_files_added for the package (AC189 (c), (d), FR190 (2), (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzt-AC4",
+          "text": "git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the check menu, the red gate and the Python path unchanged apart from the phrase match; the plan replay keeps every accepted id and the red replay its score; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC189 (e), FR190 (4)).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planned 2026-11-10 from fix loop round 5 (FR137 steps 3 and 4, job-model trial), run 2026-11-10T03-08-17-369Z-nclx53, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome.",
+        "Interpretation (recorded): a scenario is whole-project when one of its steps uses the project-command phrase (not free text); in split mode it goes to the split's last task (the diagnosis's \"deferred to the original plan's last task\" option is not taken); scoped names are skipped only without a file extension.",
+        "Seen in the run, not the cause: the model asked for packages repeatedly at different versions and once tried a missing src/App.tsx; the job ended on a task_question the unattended runner does not answer; left for their own plans."
+      ],
+      "depends_on": [
+        "M63zzzs"
       ]
     },
     "M64": {

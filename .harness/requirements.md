@@ -3291,6 +3291,46 @@ FR134–FR138.)
   of FR189. Existing tests' assertions are unchanged (new tests only); tests may change only their made-up model answers with
   assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is
   a stop for the owner.
+- [FR190] **A scenario that runs a whole-project command (for example `bun run build`) is checked on the last task of the plan, and a scoped package name such as `@vitejs/plugin-react` is never taken for a file path** (added
+  2026-11-10, fix loop round 5 (FR137 steps 3 and 4) during the job-model trial: run 2026-11-10T03-08-17-369Z-nclx53, diagnosis
+  `.harness/evidence/e2e/2026-11-10T03-08-17-369Z-nclx53/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: in run 2026-11-10T03-08-17-369Z-nclx53, job 11d616ef (set up an empty project as a Vite + React app) finished
+  task 1 and stuck on task 2 ("Create the Vite configuration, index.html, and main.tsx entry point files"), whose files were only
+  `vite.config.ts` and `@vitejs/plugin-react` (a package name, not a file). Task 2 carried the scenario "Entry point files exist and
+  the project builds successfully", whose check is `I run the project command "bun run build"`; the build needs `index.html` and
+  `src/main.tsx`, which the plan creates only in tasks 3 and 4. Every scenario run failed with `Could not resolve entry module
+  "index.html"`, the worker's write to `index.html` was rejected as not one of the task's files, and after the retry and the split
+  the job asked a `task_question` the unattended runner does not answer. Two planning faults made the task impossible: the build
+  scenario names no file, so `placeScenariosWhereTheirFilesAre` (`server/src/jobs/taskPlanScenarioFiles.ts`) and
+  `gateSharedScenariosLate` (`server/src/jobs/taskPlan.ts`) left it on the early task; and `collectFilePaths`
+  (`server/src/jobs/settledCommandScenarios.ts`) counted `@vitejs/plugin-react` (the argument of `package.json lists the package
+  {string}`) as a path, so it was added to the task's files (`plan_files_added`), moved a scenario (`plan_normalised`), and pinned
+  the split (split tasks may use only the failing task's files).
+  (1) **Whole-project scenarios go to the last task.** In `acceptPlanReply` (`server/src/jobs/planAccept.ts`), next to
+  `gateSharedScenariosLate`, a pure rule finds each approved scenario any of whose steps runs a project command (the check menu's
+  `I run the project command {string}` and the Python menu's `I run the project command "{command}"`, matched on the step's phrase,
+  not on free text) and moves it from every earlier task to the plan's last task (kept once). One `plan_normalised` event is
+  recorded per move: `Scenario "<name>" moved from task N to task M (it runs a whole-project command)`. A scenario already on the
+  last task, and a plan of one task, are unchanged. The input is not mutated. In split mode the same rule moves it to the last task
+  of the split.
+  (2) **Package names are not file paths.** `collectFilePaths` skips the argument of the step `package.json lists the package
+  {string}`, and skips any word that is a scoped npm package name (`^@[a-z0-9-~][a-z0-9-._~]*/[a-z0-9-~][a-z0-9-._~]*$`) with no
+  file extension, so `scenarioFilePaths` and `givenFilePaths` never return it and `placeScenariosWhereTheirFilesAre` never adds it
+  to a task's files nor moves a scenario because of it. Real paths (`src/main.tsx`, `package.json`, `./index.html`) are found as
+  today.
+  (3) **Tests.** A plan whose task 1 carries a `bun run build` scenario while `index.html` sits in a later task ends with the
+  scenario on the last task and the event recorded (run nclx53's plan reply,
+  `server/fixtures/plan-replies/replies/2026-11-10T03-08-17-369Z-nclx53__11d616ef__plan-1.json`, as the fixture); a scenario
+  without a project command is not moved by the rule; split mode puts it on the split's last task; `scenarioFilePaths` of a
+  scenario listing `@vitejs/plugin-react` returns no path while `src/main.tsx` is still returned; `placeScenariosWhereTheirFilesAre`
+  adds no package name to a task's files; through the job API, accepting nclx53's plan records the move and no `plan_files_added`
+  for the package name.
+  (4) Unchanged: every prompt, `gateSharedScenariosLate`'s own rule, the check menu, the Python path apart from (1)'s phrase, the
+  red gate, the split's own-files rule, and scenarios without a project command. The plan replay keeps every accepted id and the red
+  replay its score. The diagnosis's side issue (the runner not answering task questions) and the model's repeated package requests
+  are not part of FR190. Existing tests' assertions are unchanged (new tests only); tests may change only their made-up model
+  answers with assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line
+  changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -4837,6 +4877,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
     climbs gets the corrected test written and locked, and records `red_test_paths_corrected`; (e) existing tests' assertions are
     unchanged (made-up answers only, listed); the red replay and plan replay keep their scores; server typecheck and the focused
     tests pass with counts recorded.
+189. **AC189** - A whole-project command scenario is checked on the plan's last task and a scoped package name is not a file path (FR190):
+    tests show (a) a plan whose task 1 carries a `bun run build` scenario while `index.html` sits in a later task comes back from the
+    accept step with the scenario on the last task only and a `plan_normalised` event "(it runs a whole-project command)", while a
+    scenario without a project command is not moved by the rule and the input is not mutated; (b) in split mode the scenario lands
+    on the split's last task; (c) `scenarioFilePaths` of a scenario listing `@vitejs/plugin-react` returns no path while real paths are
+    still returned, and `placeScenariosWhereTheirFilesAre` adds no package name to a task's files; (d) through the job API, run
+    nclx53's plan reply records the move and no `plan_files_added` for the package; (e) existing tests' assertions are unchanged
+    (made-up answers only, listed); the plan replay keeps every accepted id and the red replay its score; server typecheck and the
+    focused tests pass with counts recorded.
 
 ## Constraints
 
@@ -6611,6 +6660,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   whose first argument is the test's own folder and whose other arguments are all plain strings are corrected; the left-over path
   must be a task file or an existing file; the safety net applies only when every failure is a missing file outside the worktree;
   the side issue of the job ending on a task question is not taken. Planned as M63zzzs, before M64.
+- **2026-11-10 - A whole-project command scenario is checked on the plan's last task, and a scoped package name is not a file path (FR190, AC189).** Fix loop round 5 (FR137 steps 3 and 4),
+  during the job-model trial: run 2026-11-10T03-08-17-369Z-nclx53, diagnosis `.harness/evidence/e2e/2026-11-10T03-08-17-369Z-nclx53/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). In plain
+  words: an early step of the plan had to prove the whole project builds, but the page file the build needs was only made in a
+  later step and the early step was not allowed to make it, so it could never pass; and the planner took a package name for a file,
+  which made the plan harder to repair. Now a check that runs a whole-project command waits for the plan's last step, and package
+  names are never read as files. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in writing (not shown to the owner): a scenario counts
+  as whole-project when one of its steps uses the project-command phrase (not free text); in split mode it goes to the split's last
+  task (the diagnosis's "deferred to the original plan's last task" option is not taken); the side issue of the runner not answering
+  task questions is not taken. Planned as M63zzzt, before M64.
 
 ## Open Questions
 
