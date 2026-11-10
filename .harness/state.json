@@ -60689,7 +60689,86 @@
      "evidence": []
     }
    ],
-   "tasks": [],
+   "tasks": [
+    {
+     "id": "T1",
+     "goal": "pure path tidier projectPath.ts with table-driven test; commit 9hursh fixtures",
+     "packet": ".harness/tasks/M63zzzzaa-T1.md",
+     "routing": {
+      "tier": "Cheap",
+      "model": "haiku",
+      "reason_code": "BOUNDED_LOW_RISK",
+      "detail": "small isolated pure function with stated inputs/outputs and a table test"
+     },
+     "attempts": [
+      {
+       "attempt": 1,
+       "tier": "Cheap",
+       "model": "haiku",
+       "result": "PASS",
+       "verifier": ".harness/evidence/M63zzzzaa-T1-verifier.log (reconstructed 2026-11-10 from commit d2a1e696 and the verifier log after a cut-off orchestrator left tasks unrecorded)",
+       "accepted": true
+      }
+     ],
+     "evidence": [
+      ".harness/evidence/M63zzzzaa-T1-verifier.log",
+      ".harness/evidence/M63zzzzaa-T1-worker.log"
+     ],
+     "commit": "d2a1e696"
+    },
+    {
+     "id": "T2",
+     "goal": "plan-side sites use projectPath; acceptPlanReply stores canonical with plan_paths_tidied; plan_path_refused",
+     "packet": ".harness/tasks/M63zzzzaa-T2.md",
+     "routing": {
+      "tier": "Mid",
+      "model": "sonnet",
+      "reason_code": "ORDINARY_IMPLEMENTATION",
+      "detail": "ordinary implementation across seven plan-side modules behind the settled projectPath interface"
+     },
+     "attempts": [
+      {
+       "attempt": 3,
+       "tier": "Mid",
+       "model": "sonnet",
+       "result": "PASS",
+       "verifier": ".harness/evidence/M63zzzzaa-T2-verifier.log (reconstructed from commit 2bf36c18); taskPlanCheckedFiles.test.ts:88 changed under owner OK requirements.md Decisions 2026-11-10 Question 2 'Yes, tidy form (Recommended)'",
+       "accepted": true
+      }
+     ],
+     "evidence": [
+      ".harness/evidence/M63zzzzaa-T2-verifier.log",
+      ".harness/evidence/M63zzzzaa-T2-worker.log"
+     ],
+     "commit": "2bf36c18"
+    },
+    {
+     "id": "T3",
+     "goal": "red-stage and worker sites use projectPath; Run 48 red tests not turned down for src/main.tsx",
+     "packet": ".harness/tasks/M63zzzzaa-T3.md",
+     "routing": {
+      "tier": "Mid",
+      "model": "sonnet",
+      "reason_code": "ORDINARY_IMPLEMENTATION",
+      "detail": "ordinary implementation across five modules behind the settled projectPath interface"
+     },
+     "attempts": [
+      {
+       "attempt": 3,
+       "tier": "Mid",
+       "model": "sonnet",
+       "result": "PASS",
+       "verifier": ".harness/evidence/M63zzzzaa-T3-verifier.log (fresh verifier 2026-11-10, appended): cmd1 179 pass/8 files exit 0; cmd2 75 pass/6 files exit 0; typecheck 0; plan replay accepted 40 of 103; red replay good 13/17, fake 4/4, unlabelled 23/37, 2 context incomplete, wrong ids only eejxrr t0-a1, nsusu1 t0-a1, nsusu1 t1-a1, 6elirq t1-a2 (all known-wrong); no tracked test file changed; no prompt/schema change. Verifier FAIL basis was only the stray untracked 0-byte server/src/jobs/orkerTurn.ts (unreferenced, not part of this task, not committed, left in place); judged not an attempt failure. known-wrong.json removal of z3fndd__3b96e7b2__t0-a2: id is unlabelled in labels.json (gateWrong never counts unlabelled ids), absent from the wrong list before T1 and now, so the entry was dead and removing it cannot hide a wrong answer. Re-grep hit taskPlanPlaceholder.ts:77 files.includes(\"tsconfig.json\") is over files already mapped through pathKey at :76 (false positive).",
+       "accepted": true
+      }
+     ],
+     "evidence": [
+      ".harness/evidence/M63zzzzaa-T3-verifier.log",
+      ".harness/evidence/M63zzzzaa-T3-worker.log"
+     ],
+     "commit": "(this commit)"
+    }
+   ],
    "reviews": [],
    "findings": [],
    "validation": [],

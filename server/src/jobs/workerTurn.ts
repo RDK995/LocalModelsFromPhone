@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import { dirname } from "path";
 import { applySearchReplace } from "../edits/forgivingApplier";
 import { SHORT_FILE_LINES } from "./jobModel";
+import { pathKey, samePath } from "./projectPath";
 import { MAX_READ_LINES, resolveInside } from "./workerActions";
 
 export const CHECK_NAMES = ["lint", "typecheck", "unit", "scenarios"] as const;
@@ -129,12 +130,13 @@ export function applyEdit(
 ): { ok: boolean; text: string } {
   const resolved = resolveInside(worktree, edit.path);
   if ("error" in resolved) return { ok: false, text: resolved.error };
-  if (!taskFiles.includes(edit.path)) {
+  if (!taskFiles.some((f) => samePath(f, edit.path))) {
     return { ok: false, text: `Rejected: "${edit.path}" is not one of this task's files (${taskFiles.join(", ")}).` };
   }
   const full = resolved.full;
-  const failed = failedApplies.get(edit.path) ?? 0;
-  const whole = isWholeFileMode(worktree, edit.path, failed);
+  const key = pathKey(edit.path);
+  const failed = failedApplies.get(key) ?? 0;
+  const whole = isWholeFileMode(worktree, key, failed);
   let next: string;
   let how = "";
   if ("content" in edit) {
@@ -154,7 +156,7 @@ export function applyEdit(
     const applied = applySearchReplace(current, edit.search, edit.replace);
     if (!applied.ok) {
       const count = failed + 1;
-      failedApplies.set(edit.path, count);
+      failedApplies.set(key, count);
       const shown = current.length > MAX_REJECTION_CONTENT_CHARS ? `${current.slice(0, MAX_REJECTION_CONTENT_CHARS)}\n(truncated)` : current;
       const rewrite =
         count >= FAILED_APPLIES_BEFORE_REWRITE

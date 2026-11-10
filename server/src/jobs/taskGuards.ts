@@ -9,6 +9,7 @@
 import { createHash } from "crypto";
 import { existsSync, readFileSync, rmSync } from "fs";
 import { join } from "path";
+import { pathKey } from "./projectPath";
 
 export interface HashedFile {
   path: string;
@@ -92,8 +93,9 @@ export async function runGuard(input: {
   const { worktree, taskFiles } = input;
   const changed = await changedPaths(worktree);
   const violations: string[] = [];
+  const taskKeys = new Set(taskFiles.map((f) => pathKey(f)));
   for (const p of changed) {
-    if (!taskFiles.includes(p)) violations.push(`${p} was changed but is not one of this task's files (${taskFiles.join(", ")}); the change was undone.`);
+    if (!taskKeys.has(pathKey(p))) violations.push(`${p} was changed but is not one of this task's files (${taskFiles.join(", ")}); the change was undone.`);
   }
   const check = (list: HashedFile[], what: string) => {
     for (const f of list) {
@@ -136,7 +138,7 @@ export async function restoreAfterRejection(input: {
 }): Promise<void> {
   const { worktree } = input;
   const guarded = new Set([...input.frozen, ...input.protectedTests].map((f) => f.path));
-  const targets = new Set(input.changed.filter((p) => !input.taskFiles.includes(p)));
+  const targets = new Set(input.changed.filter((p) => !input.taskFiles.some((f) => pathKey(f) === pathKey(p))));
   for (const p of guarded) targets.add(p);
   for (const p of targets) {
     if (await isTracked(worktree, p)) {

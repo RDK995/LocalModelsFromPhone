@@ -37,6 +37,7 @@ import { runFailFirst } from "./taskFailFirst";
 import { importsAddedDetail, pathsCorrectedDetail, pathsCorrectedFeedback } from "./redCrash";
 import { checkRedStage, usesRedGreen, type RedResult } from "./taskRedGreen";
 import { discardTidyUp, refactorMessage } from "./taskRefactor";
+import { pathKey } from "./projectPath";
 import { changedPaths, commitPaths, git, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
 import { dependencySectionsChanged, frozenCheckArgv, lockFiles, lockfileToCommit, manifestFile, syncArgvs } from "./lockfileSync";
 import { failingScenarios } from "./failingScenarios";
@@ -3956,12 +3957,12 @@ export class JobService {
     const language = project?.language === "python" ? "python" : "typescript";
     const defaults = language === "python" ? PYTHON_FILE_COMMANDS : TYPESCRIPT_FILE_COMMANDS;
     // FR182 (2): which other planned task owns each file, so a turned-down red test can be told where the file belongs.
-    const own = new Set(task.files.map((f) => f.replace(/^(\.\/)+/, "")));
+    const own = new Set(task.files.map((f) => pathKey(f)));
     const fileOwners = new Map<string, number>();
     job.plan!.tasks.forEach((other, j) => {
       if (j === taskIndex) return;
       for (const f of other.files) {
-        const path = f.replace(/^(\.\/)+/, "");
+        const path = pathKey(f);
         if (!own.has(path) && !fileOwners.has(path)) fileOwners.set(path, j + 1);
       }
     });
@@ -4122,7 +4123,7 @@ export class JobService {
     if (!project) return null;
     const language = project.language === "python" ? "python" : "typescript";
     const manifest = manifestFile(language);
-    if (editPath.trim().replace(/^(\.\/)+/, "") !== manifest) return null;
+    if (pathKey(editPath.trim()) !== manifest) return null;
     return { language, text: existsSync(join(worktree, manifest)) ? readFileSync(join(worktree, manifest), "utf-8") : null };
   }
 

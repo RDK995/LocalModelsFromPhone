@@ -5,6 +5,7 @@
  */
 
 import { posix } from "path";
+import { pathKey, projectPath } from "./projectPath";
 import { codeOnly } from "./redTestShape";
 
 const PATH_CALL = /(?<![\w$.])((?:path\.posix\.|posix\.|path\.)?(?:resolve|join))\s*\(/g;
@@ -102,12 +103,13 @@ export function correctClimbingPaths(input: {
     if (literals.length !== args.length - 1) continue;
 
     const target = posix.normalize(posix.join(dir, ...literals.map((l) => l.value)));
-    if (target !== ".." && !target.startsWith("../")) continue;
+    const tidy = projectPath(target);
+    if (tidy.ok || tidy.kind !== "climbs_out") continue;
     const leftOver = target.split("/").filter((p) => p !== ".." && p !== "").join("/");
     const callStart = match.index;
     const callText = source.slice(callStart, close + 1);
 
-    if (leftOver !== "" && ((input.taskFiles?.includes(leftOver) ?? false) || input.exists(leftOver))) {
+    if (leftOver !== "" && ((input.taskFiles?.some((f) => pathKey(f) === pathKey(leftOver)) ?? false) || input.exists(leftOver))) {
       // Drop exactly the surplus '..' segments: those that pop past the project root.
       const stack = [...dirParts];
       const local: Edit[] = [];

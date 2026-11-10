@@ -7,6 +7,7 @@
  */
 
 import { posix } from "path";
+import { projectPath, pathKey } from "./projectPath";
 import { isTestFile } from "./taskGuards";
 import { isConfigOnlyTask } from "./taskPlan";
 
@@ -27,24 +28,23 @@ const FILE_EXTENSIONS = [
 // Extensions tried for an extensionless relative import specifier (FR182 (1)(A)).
 const IMPORT_EXTENSIONS = [".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"];
 
-const withoutDotSlash = (path: string): string => path.replace(/^(\.\/)+/, "");
 
 /** The task's own code files: `files` minus the test file, config-only files and test files. Input order is kept. */
 export function taskCodeFiles(testFile: string, files: readonly string[]): string[] {
-  const test = withoutDotSlash(testFile);
+  const test = pathKey(testFile);
   return files.filter((f) => {
-    const path = withoutDotSlash(f);
+    const path = pathKey(f);
     return path !== test && !isConfigOnlyTask([f]) && !isTestFile(path);
   });
 }
 
-/** A specifier as a path from the repo root. Relative specifiers resolve against the test file's folder. */
-function resolveSpecifier(testFile: string, specifier: string): string {
-  const joined =
-    specifier.startsWith("./") || specifier.startsWith("../")
-      ? posix.join(posix.dirname(testFile), specifier)
-      : specifier;
-  return withoutDotSlash(posix.normalize(joined));
+/**
+ * A specifier as a path from the repo root, or null when it is not a path inside the project (it climbs out, is empty or
+ * is a machine path). Relative specifiers resolve against the test file's folder (FR196 (4)).
+ */
+function resolveSpecifier(testFile: string, specifier: string): string | null {
+  const result = projectPath(specifier, { base: posix.dirname(pathKey(testFile)), fromBase: "dotted" });
+  return result.ok ? result.path : null;
 }
 
 /** Equal to the candidate path, or to it with its extension removed (`./+page` for `+page.svelte`). */
@@ -94,30 +94,25 @@ function stringLiterals(source: string): { literal: string; isSpecifier: boolean
  * string literal that resolves to a candidate counts.
  */
 export function testUsesTaskFiles(testFile: string, source: string, files: readonly string[]): boolean {
-  const candidates = taskCodeFiles(testFile, files).map(withoutDotSlash);
+  const candidates = taskCodeFiles(testFile, files).map((f) => pathKey(f));
   if (candidates.length === 0) return true;
 
   return stringLiterals(source).some(({ literal, isTitle }) => {
     const resolved = resolveSpecifier(testFile, literal);
-    if (candidates.some((candidate) => matchesCandidate(resolved, candidate))) return true;
+    if (resolved !== null && candidates.some((candidate) => matchesCandidate(resolved, candidate))) return true;
     // FR191 (1): a bare name that is not a test title also names a file next to the test file.
     if (isTitle || literal.includes("/")) return false;
     const near = resolveSpecifier(testFile, `./${literal}`);
-    return candidates.some((candidate) => matchesCandidate(near, candidate));
+    return near !== null && candidates.some((candidate) => matchesCandidate(near, candidate));
   });
-}
-
-/** A resolved path that stays inside the project and is not the project root. */
-function isInProject(path: string): boolean {
-  return path !== "." && path !== "" && !path.startsWith("../");
 }
 
 /** FR182 (1)(A): the file a relative import specifier names, or null when it is not a candidate. */
 function importCandidate(testFile: string, specifier: string, tasks: readonly string[], exists: (path: string) => boolean): string | null {
   if (!specifier.startsWith("./") && !specifier.startsWith("../")) return null;
   const path = resolveSpecifier(testFile, specifier);
-  if (!isInProject(path)) return null;
-  if (path === withoutDotSlash(testFile) || tasks.some((task) => matchesCandidate(path, task)) || exists(path)) {
+  if (path === null) return null;
+  if (path === pathKey(testFile) || tasks.some((task) => matchesCandidate(path, task)) || exists(path)) {
     return null;
   }
   if (posix.extname(specifier) === "" && IMPORT_EXTENSIONS.some((e) => exists(path + e) || exists(`${path}/index${e}`))) {
@@ -135,18 +130,19 @@ function literalCandidate(testFile: string, literal: string, tasks: readonly str
   if (/\s/.test(literal) || !PLAIN_PATH.test(literal) || literal.startsWith("/")) return null;
   const last = literal.slice(literal.lastIndexOf("/") + 1);
   if (!FILE_EXTENSIONS.some((e) => last.endsWith(e))) return null;
-  const rootRelative = withoutDotSlash(posix.normalize(literal));
+  const rootRelativeResult = projectPath(literal);
+  const rootRelative = rootRelativeResult.ok ? rootRelativeResult.path : null;
   // FR195 (1): a "./" or "../" literal is read from the test file's folder; the root-relative reading is only a second chance.
   const dotRelative = literal.startsWith("./") || literal.startsWith("../");
   const path = dotRelative ? resolveSpecifier(testFile, literal) : rootRelative;
-  if (!isInProject(path)) return null;
-  if (path === withoutDotSlash(testFile) || tasks.includes(path) || exists(path)) return null;
-  if (dotRelative && (tasks.includes(rootRelative) || exists(rootRelative))) return null;
+  if (path === null) return null;
+  if (path === pathKey(testFile) || tasks.includes(path) || exists(path)) return null;
+  if (dotRelative && rootRelative !== null && (tasks.includes(rootRelative) || exists(rootRelative))) return null;
   if (!literal.includes("/")) {
     // FR185 (2): a bare name with a task file's base name, or one that resolves next to the test file to a task file or an existing file.
     if (tasks.some((task) => posix.basename(task) === literal)) return null;
     const near = resolveSpecifier(testFile, `./${literal}`);
-    if (tasks.includes(near) || exists(near)) return null;
+    if (near !== null && (tasks.includes(near) || exists(near))) return null;
   }
   return path;
 }
@@ -163,7 +159,7 @@ export function outOfTaskPaths(
   taskFiles: readonly string[],
   exists: (path: string) => boolean,
 ): string[] {
-  const tasks = taskFiles.map(withoutDotSlash);
+  const tasks = taskFiles.map((f) => pathKey(f));
   const found: string[] = [];
   for (const { literal, isSpecifier, isTitle } of stringLiterals(source)) {
     if (isTitle) continue;
@@ -180,10 +176,10 @@ export function outOfTaskPaths(
  * (`dropped`, compared without a leading "./"). A task file is never out of task. Never mutates its inputs.
  */
 export function splitOutOfTaskPaths(paths: readonly string[], taskFiles: readonly string[]): { kept: string[]; dropped: string[] } {
-  const tasks = new Set(taskFiles.map(withoutDotSlash));
+  const tasks = new Set(taskFiles.map((f) => pathKey(f)));
   const kept: string[] = [];
   const dropped: string[] = [];
-  for (const p of paths) (tasks.has(withoutDotSlash(p)) ? dropped : kept).push(p);
+  for (const p of paths) (tasks.has(pathKey(p)) ? dropped : kept).push(p);
   return { kept, dropped };
 }
 
@@ -197,9 +193,9 @@ export function outOfTaskReason(
   taskFiles: readonly string[],
   owners?: ReadonlyMap<string, number>,
 ): string {
-  const test = withoutDotSlash(testFile);
-  const files = taskFiles.filter((f) => withoutDotSlash(f) !== test);
-  const nums = [...new Set(paths.map((p) => owners?.get(p)).filter((n): n is number => n !== undefined))];
+  const test = pathKey(testFile);
+  const files = taskFiles.filter((f) => pathKey(f) !== test);
+  const nums = [...new Set(paths.map((p) => owners?.get(p) ?? owners?.get(pathKey(p))).filter((n): n is number => n !== undefined))];
   const owned = nums.length === 0 ? "" : ` (they belong to task ${nums.join(", task ")})`;
   return `Red stage: ${testFile} reads ${paths.join(", ")}, which this task may not create${owned}. Test only this task's files: ${files.join(", ")}.`;
 }
@@ -216,11 +212,14 @@ export function outOfTaskDecision(
   owners?: ReadonlyMap<string, number>,
 ): { reason: string | null; dropped: string[] } {
   const split = splitOutOfTaskPaths(flagged, taskFiles);
-  const tasks = new Set(taskFiles.map(withoutDotSlash));
+  const tasks = new Set(taskFiles.map((f) => pathKey(f)));
   const kept: string[] = [];
   const dropped = [...split.dropped];
   // FR195 (2): a flagged path that, read from the test file's folder, is a task file is also a checker fault.
-  for (const p of split.kept) (tasks.has(resolveSpecifier(testFile, `./${withoutDotSlash(p)}`)) ? dropped : kept).push(p);
+  for (const p of split.kept) {
+    const fromTestFolder = resolveSpecifier(testFile, `./${pathKey(p)}`);
+    (fromTestFolder !== null && tasks.has(fromTestFolder) ? dropped : kept).push(p);
+  }
   return { reason: kept.length > 0 ? outOfTaskReason(testFile, kept, taskFiles, owners) : null, dropped };
 }
 
