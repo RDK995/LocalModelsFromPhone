@@ -1,0 +1,39 @@
+{
+  "id": "2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1",
+  "run_id": "2026-11-09T01-05-07-306Z-nsusu1",
+  "job_id": "815d6033-8123-4f7a-a0a1-a8ba40bc467a",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-09T01:20:55.491Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "kit-placeholder.test.ts",
+  "text": "// Kit placeholder, not a test: it only gives `bun test` and `tsc` an input on an empty project.\n// It holds no tests. Real tests go beside the code they test.\nexport {};\n\nimport { test, expect } from 'bun:test';\nimport { readFileSync } from 'fs';\nimport { join } from 'path';\n\ntest('index.html references Vite entry script (src/main.tsx)', () => {\n  const htmlPath = join(process.cwd(), 'index.html');\n  expect(() => readFileSync(htmlPath, 'utf-8')).not.toThrow();\n\n  const content = readFileSync(htmlPath, 'utf-8');\n  // The script tag should load src/main.tsx as a module\n  expect(content).toContain('<script type=\"module\"');\n  expect(content).toContain('src/main.tsx');\n});\n",
+  "task_files": [
+    "index.html"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "src/main.tsx": 2,
+    "vite.config.ts": 3,
+    "package.json": 3
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-815d6033-8123-4f7a-a0a1-a8ba40bc467a.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

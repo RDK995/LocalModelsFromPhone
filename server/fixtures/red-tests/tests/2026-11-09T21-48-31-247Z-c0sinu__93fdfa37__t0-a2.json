@@ -1,0 +1,37 @@
+{
+  "id": "2026-11-09T21-48-31-247Z-c0sinu__93fdfa37__t0-a2",
+  "run_id": "2026-11-09T21-48-31-247Z-c0sinu",
+  "job_id": "93fdfa37-4a3e-4d21-a30a-49ba98cf9439",
+  "task": 0,
+  "attempt": 2,
+  "at": "2026-11-09T22:10:07.800Z",
+  "verdict": "turned down",
+  "reason": "Red stage: src/routes/+page.test.ts reads +page.svelte, which this task may not create. Test only this task's files: src/routes/+page.svelte.",
+  "test_file": "src/routes/+page.test.ts",
+  "text": "import { describe, it, expect } from 'bun:test';\nimport { render, screen, fireEvent } from '@testing-library/svelte';\nimport Page from './+page.svelte';\n\ndescribe('+page.svelte', () => {\n\tit('shows confirmation message after submission', async () => {\n\t\trender(Page);\n\n\t\t// Initially no confirmation message\n\t\texpect(screen.queryByText(/Submitted:/)).toBeNull();\n\n\t\t// Type into the input\n\t\tconst input = screen.getByRole('textbox');\n\t\tawait fireEvent.input(input, { target: { value: 'Hello Svelte' } });\n\n\t\t// Click submit\n\t\tconst button = screen.getByRole('button', { name: /Submit/i });\n\t\tawait fireEvent.click(button);\n\n\t\t// Check confirmation message appears\n\t\texpect(screen.getByText(/Submitted:/)).toBeTruthy();\n\t});\n\n\tit('has an input field and a submit button', () => {\n\t\trender(Page);\n\n\t\texpect(screen.getByRole('textbox')).toBeDefined();\n\t\texpect(screen.getByRole('button', { name: /Submit/i })).toBeDefined();\n\t});\n});\n",
+  "task_files": [
+    "src/routes/+page.svelte"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-93fdfa37-4a3e-4d21-a30a-49ba98cf9439.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "test/happydom.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

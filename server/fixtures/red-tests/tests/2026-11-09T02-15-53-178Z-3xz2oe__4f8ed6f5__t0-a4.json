@@ -1,0 +1,35 @@
+{
+  "id": "2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__t0-a4",
+  "run_id": "2026-11-09T02-15-53-178Z-3xz2oe",
+  "job_id": "4f8ed6f5-03a8-43c2-a815-13c7f957f46a",
+  "task": 0,
+  "attempt": 4,
+  "at": "2026-11-09T02:32:56.532Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "index.test.ts",
+  "text": "import { test, expect } from 'bun:test';\nimport { readFileSync } from 'fs';\n\ndescribe('index.html', () => {\n  test('should exist and have correct structure', () => {\n    const html = readFileSync('index.html', 'utf-8');\n\n    // Check for DOCTYPE\n    expect(html.toLowerCase()).toContain('<!doctype html>');\n\n    // Check for <html>\n    expect(html).toMatch(/<html/i);\n\n    // Check for <head>\n    expect(html).toMatch(/<head>/i);\n\n    // Check for <body>\n    expect(html).toMatch(/<body>/i);\n\n    // Check for <link> to CSS\n    const linkTag = html.match(/<link[^>]*rel=[\"']stylesheet[\"'][^>]*>/);\n    expect(linkTag).not.toBeNull();\n\n    // Check for <script>\n    expect(html).toMatch(/<script/i);\n\n    // Check for <header>\n    expect(html).toMatch(/<header/i);\n\n    // Check for <form>\n    expect(html).toMatch(/<form/i);\n  });\n});\n",
+  "task_files": [
+    "index.html"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-4f8ed6f5-03a8-43c2-a815-13c7f957f46a.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

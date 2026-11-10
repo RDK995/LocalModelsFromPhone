@@ -1,0 +1,35 @@
+{
+  "id": "2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__t0-a3",
+  "run_id": "2026-11-09T02-15-53-178Z-3xz2oe",
+  "job_id": "4f8ed6f5-03a8-43c2-a815-13c7f957f46a",
+  "task": 0,
+  "attempt": 3,
+  "at": "2026-11-09T02:31:54.313Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "index.test.ts",
+  "text": "import { test, expect } from 'bun:test';\nimport { readFileSync } from 'fs';\n\ndescribe('index.html', () => {\n  let html: string;\n\n  beforeAll(() => {\n    html = readFileSync(new URL('./index.html', import.meta.url), 'utf-8');\n  });\n\n  test('index.html exists and has correct structure', () => {\n    expect(html).toBeDefined();\n    expect(html).toContain('<!DOCTYPE html>');\n    expect(html).toContain('<html');\n    expect(html).toContain('<head>');\n    expect(html).toContain('<body>');\n  });\n\n  test('index.html has a header', () => {\n    const h1Match = html.match(/<h1[^>]*>(.*?)<\\/h1>/s);\n    expect(h1Match).not.toBeNull();\n    const h1 = h1Match![1];\n    expect(typeof h1 === 'string' && h1.length > 0).toBe(true);\n  });\n\n  test('index.html has a text input', () => {\n    const inputRegex = /<input[^>]*type=[\"']text[\"'][^>]*>/i;\n    expect(inputRegex.test(html)).toBe(true);\n  });\n\n  test('index.html has a submit button', () => {\n    const buttonRegex = /<button[^>]*type=[\"']submit[\"'][^>]*>[^<]*<\\/button>/i;\n    expect(buttonRegex.test(html)).toBe(true);\n  });\n\n  test('index.html links the stylesheet', () => {\n    const linkRegex = /<link[^>]+href=[\"'].*\\.css[\"'][^>]*><\\/link>/i;\n    expect(linkRegex.test(html)).toBe(true);\n  });\n\n  test('index.html links the module script', () => {\n    const scriptRegex = /<script[^>]+type=[\"']module[\"'][^>]+src=[\"'].*\\.m?js[\"'][^>]*><\\/script>/i;\n    expect(scriptRegex.test(html)).toBe(true);\n  });\n});\n",
+  "task_files": [
+    "index.html"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-4f8ed6f5-03a8-43c2-a815-13c7f957f46a.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

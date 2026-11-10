@@ -1,0 +1,43 @@
+{
+  "id": "2026-11-08T08-00-05-876Z-w2iwb1__92eec110__t1-a1",
+  "run_id": "2026-11-08T08-00-05-876Z-w2iwb1",
+  "job_id": "92eec110-c461-4a5b-af63-af93530def6e",
+  "task": 1,
+  "attempt": 1,
+  "at": "2026-11-08T08:18:34.954Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "kit-placeholder.test.ts",
+  "text": "import { describe, it, expect } from \"bun:test\";\n\n// This test verifies that the required source files exist and have specific content.\n// Since src/main.tsx and src/App.tsx do not yet exist, these tests will fail.\ndescribe(\"kit-placeholder scenarios\", () => {\n  it(\"Entry point mounts component to root; Component source contains Welcome heading\", async () => {\n    // Check if src/main.tsx exists\n    const fs = await import(\"fs\");\n    const path = await import(\"path\");\n    \n    const mainPath = path.default.resolve(__dirname, \"src/main.tsx\");\n    if (!fs.default.existsSync(mainPath)) {\n      throw new Error(\"src/main.tsx does not exist yet\");\n    }\n\n    const mainContent = fs.default.readFileSync(mainPath, \"utf-8\");\n    expect(mainContent).toContain(\"createRoot\");\n  });\n\n  it(\"Component source contains Welcome heading\", async () => {\n    // Check if src/App.tsx exists\n    const fs = await import(\"fs\");\n    const path = await import(\"path\");\n    \n    const appPath = path.default.resolve(__dirname, \"src/App.tsx\");\n    if (!fs.default.existsSync(appPath)) {\n      throw new Error(\"src/App.tsx does not exist yet\");\n    }\n\n    const appContent = fs.default.readFileSync(appPath, \"utf-8\");\n    expect(appContent).toContain(\"h1\");\n  });\n});\n",
+  "task_files": [
+    "src/App.tsx",
+    "src/main.tsx"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "package.json": 1,
+    "tsconfig.json": 1
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-92eec110-c461-4a5b-af63-af93530def6e.feature",
+    "features/steps/.gitkeep",
+    "features/steps/read_source.ts",
+    "features/steps/run_build.ts",
+    "features/steps/setup_source.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": [
+    "files committed by earlier tasks"
+  ]
+}

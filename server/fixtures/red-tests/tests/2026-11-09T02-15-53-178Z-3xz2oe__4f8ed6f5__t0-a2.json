@@ -1,0 +1,36 @@
+{
+  "id": "2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__t0-a2",
+  "run_id": "2026-11-09T02-15-53-178Z-3xz2oe",
+  "job_id": "4f8ed6f5-03a8-43c2-a815-13c7f957f46a",
+  "task": 0,
+  "attempt": 2,
+  "at": "2026-11-09T02:31:36.434Z",
+  "verdict": "turned down",
+  "reason": "Red stage: the lint of index.test.ts failed (bunx biome lint index.test.ts, exit 1). Fix the lint errors in the test file.",
+  "test_file": "index.test.ts",
+  "text": "import { test } from \"bun:test\";\nimport { readFileSync } from \"node:fs\";\n\n// Helper to load index.html\n\n\nfunction parseSimpleHTML(html: string): DOMElement {\n  const root: DOMElement = { tagName: \"ROOT\", attributes: {}, children: [], text: undefined };\n  const stack: DOMElement[] = [root];\n  let currentText = \"\";\n\n  function flushText(): void {\n    if (currentText.trim()) {\n      void getCurrent();\n      // Add as text node? Or ignore for this test?\n      currentText = \"\";\n    }\n  }\n\n  function getCurrent(): DOMElement | undefined {\n    return stack[stack.length - 1];\n  }\n\n\n  // We'll use a simpler approach: split by tags\n  const parts = html.split(/(<[^>]+>)/);\n\n  for (const part of parts) {\n    if (!part.startsWith(\"<\")) {\n      currentText += part;\n      continue;\n    }\n    \n    // Check if closing tag\n    const closeMatch = part.match(/^<(\\/([a-zA-Z][a-zA-Z0-9]*))\\s*\\/?>$/);\n    if (closeMatch) {\n      flushText();\n      const tagName = closeMatch[2];\n\n      // Find the tag in stack to pop\n      while (stack.length > 1) {\n        const top = stack.pop();\n        if (!top) break;\n        if (top.tagName === tagName || isVoidElement(top.tagName)) {\n          break;\n        }\n      }\n      continue;\n    }\n\n    // Opening tag\n    const openMatch = part.match(/^<([a-zA-Z][a-zA-Z0-9]*)\\s*([^>]*)>$/);\n    if (openMatch) {\n      flushText();\n      const tagName = openMatch[1];\n      const attrStr = openMatch[2];\n      const attributes: Record<string, string | null> = {};\n      \n      // Parse attributes\n      const attrRegex = /(\\w+)=(?:\"([^\"]*)\"|'([^']*)')/g;\n      let attrMatch: RegExpExecArray | null;\n      while ((attrMatch = attrRegex.exec(attrStr)) !== null) {\n        const name = attrMatch[1];\n        const value = attrMatch[2] || attrMatch[3];\n        attributes[name] = value ?? null;\n      }\n\n      const newElem: DOMElement = {\n        tagName,\n        attributes,\n        children: [],\n        text: undefined,\n      };\n\n      getCurrent().children.push(newElem);\n      if (!isVoidElement(tagName)) {\n        stack.push(newElem);\n      }\n    }\n  }\n\n  return root;\n}\n\nfunction isVoidElement(tag: string): boolean {\n  const voidElements = new Set([\n    \"area\", \"base\", \"br\", \"col\", \"embed\", \"hr\", \"img\", \"input\",\n    \"link\", \"meta\", \"param\", \"source\", \"track\", \"wbr\"\n  ]);\n  return voidElements.has(tag.toLowerCase());\n}\n\nfunction getTag(root: DOMElement, tag: string): DOMElement | null {\n  for (const child of root.children) {\n    if (child.tagName === tag) {\n      return child;\n    }\n    const found = getTag(child, tag);\n    if (found) return found;\n  }\n  return null;\n}\n\n\n\nfunction getAttribute(elem: DOMElement, attr: string): string | null {\n  return elem.attributes[attr] ?? null;\n}\n\ntest(\"index.html exists and is valid HTML\", () => {\n  const html = readFileSync(\"index.html\", \"utf-8\");\n  if (!html) {\n    throw new Error(\"index.html does not exist or is empty\");\n  }\n  expect(html.includes(\"<!DOCTYPE html>\")).toBe(true);\n});\n\ntest(\"index.html has a header (h1) with text content\", () => {\n  const html = readFileSync(\"index.html\", \"utf-8\");\n  if (!html) throw new Error(\"index.html does not exist or is empty\");\n  \n  const root = parseSimpleHTML(html);\n  const h1 = getTag(root, \"h1\");\n\n  expect(h1).not.toBeNull();\n  // Check that h1 has some text content (children with text)\n  const hasText = h1!.children.some(child => child.text && child.text.trim());\n  expect(hasText).toBe(true);\n});\n\ntest(\"index.html has a text input\", () => {\n  const html = readFileSync(\"index.html\", \"utf-8\");\n  if (!html) throw new Error(\"index.html does not exist or is empty\");\n\n  const root = parseSimpleHTML(html);\n  const inputs = findTags(root, \"input\");\n  expect(inputs.length).toBeGreaterThan(0);\n\n  const textInput = inputs.find(input => getAttribute(input, \"type\") === \"text\" || !getAttribute(input, \"type\"));\n  expect(textInput).not.toBeNull();\n});\n\ntest(\"index.html has a submit button\", () => {\n  const html = readFileSync(\"index.html\", \"utf-8\");\n  if (!html) throw new Error(\"index.html does not exist or is empty\");\n\n  const root = parseSimpleHTML(html);\n  const inputs = findTags(root, \"input\");\n  const submitInput = inputs.find(input => getAttribute(input, \"type\") === \"submit\");\n\n  // Also check for button element\n  const buttons = findTags(root, \"button\");\n  const hasSubmitButton = submitInput !== undefined || buttons.some(btn => getAttribute(btn, \"type\") === \"submit\" || btn.text?.includes(\"Submit\") || btn.text?.includes(\"submit\"));\n\n  expect(hasSubmitButton).toBe(true);\n});\n\nfunction findTags(root: DOMElement, tag: string): DOMElement[] {\n  const results: DOMElement[] = [];\n  function search(elem: DOMElement) {\n    if (elem.tagName === tag) {\n      results.push(elem);\n    }\n    for (const child of elem.children) {\n      search(child);\n    }\n  }\n  search(root);\n  return results;\n}\n\ntest(\"index.html links a stylesheet\", () => {\n  const html = readFileSync(\"index.html\", \"utf-8\");\n  if (!html) throw new Error(\"index.html does not exist or is empty\");\n\n  const root = parseSimpleHTML(html);\n  const links = findTags(root, \"link\");\n  \n  const stylesheetLink = links.find(link => getAttribute(link, \"rel\") === \"stylesheet\" || getAttribute(link, \"type\") === \"text/css\");\n  expect(stylesheetLink).not.toBeNull();\n});\n\ntest(\"index.html links a module script\", () => {\n  const html = readFileSync(\"index.html\", \"utf-8\");\n  if (!html) throw new Error(\"index.html does not exist or is empty\");\n\n  const root = parseSimpleHTML(html);\n  const scripts = findTags(root, \"script\");\n  \n  const moduleScript = scripts.find(script => getAttribute(script, \"type\") === \"module\" || getAttribute(script, \"src\")?.endsWith(\".js\"));\n  expect(moduleScript).not.toBeNull();\n});\n",
+  "task_files": [
+    "index.html"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-4f8ed6f5-03a8-43c2-a815-13c7f957f46a.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "index.test.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

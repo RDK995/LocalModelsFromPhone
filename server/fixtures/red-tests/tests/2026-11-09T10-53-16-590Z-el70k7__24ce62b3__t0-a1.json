@@ -1,0 +1,39 @@
+{
+  "id": "2026-11-09T10-53-16-590Z-el70k7__24ce62b3__t0-a1",
+  "run_id": "2026-11-09T10-53-16-590Z-el70k7",
+  "job_id": "24ce62b3-7549-42a8-9cc8-16d5620c0eeb",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-09T11:15:34.595Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "index.test.ts",
+  "text": "import { describe, it } from \"bun:test\";\nimport { expect } from \"bun:test\";\n\n// Scenario: Entry point and App component files exist\nit(\"src/main.tsx should exist\", () => {\n  const fs = require(\"fs\");\n  try {\n    fs.readFileSync(\"src/main.tsx\", \"utf8\");\n  } catch (e: any) {\n    throw new Error(\"src/main.tsx does not exist or cannot be read: \" + e.message);\n  }\n});\n\nit(\"index.html should exist\", () => {\n  const fs = require(\"fs\");\n  try {\n    fs.readFileSync(\"index.html\", \"utf8\");\n  } catch (e: any) {\n    throw new Error(\"index.html does not exist or cannot be read: \" + e.message);\n  }\n});\n\n// Scenario: App renders a page header with a title\nit(\"should render a page header with a title\", async () => {\n  const fs = require(\"fs\");\n  const content = fs.readFileSync(\"src/main.tsx\", \"utf8\");\n  expect(content).toContain(\"React\");\n  expect(content).toContain(\"App\");\n});\n",
+  "task_files": [
+    "index.html",
+    "src/main.tsx",
+    "tsconfig.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "src/App.tsx": 2
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-24ce62b3-7549-42a8-9cc8-16d5620c0eeb.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

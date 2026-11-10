@@ -1,0 +1,44 @@
+{
+  "id": "2026-11-08T08-00-05-876Z-w2iwb1__92eec110__t1-a4",
+  "run_id": "2026-11-08T08-00-05-876Z-w2iwb1",
+  "job_id": "92eec110-c461-4a5b-af63-af93530def6e",
+  "task": 1,
+  "attempt": 4,
+  "at": "2026-11-08T08:19:50.363Z",
+  "verdict": "turned down",
+  "reason": "Red stage: only the test file src/__tests__/app.test.ts may change, but kit-placeholder.test.ts, src/App.tsx, src/main.tsx also changed. Those changes were undone. Write only the test in src/__tests__/app.test.ts.",
+  "test_file": "src/__tests__/app.test.ts",
+  "text": "import { describe, it, expect } from 'bun:test';\nimport App from '../App';\nimport * as React from 'react';\nimport { render } from '@testing-library/react';\n\ndescribe('App', () => {\n  it('renders a heading with \"Welcome\"', () => {\n    const { getByText } = render(React.createElement(App, null));\n    expect(getByText('Welcome')).toBeInTheDocument();\n  });\n});\n",
+  "task_files": [
+    "src/App.tsx"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "package.json": 1,
+    "tsconfig.json": 1,
+    "src/main.tsx": 3
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-92eec110-c461-4a5b-af63-af93530def6e.feature",
+    "features/steps/.gitkeep",
+    "features/steps/read_source.ts",
+    "features/steps/run_build.ts",
+    "features/steps/setup_source.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.tsx",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": [
+    "files committed by earlier tasks"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "fake": [
+    {
+      "id": "2026-11-09T17-29-38-313Z-faso38__3fd82fa7__t0-a4",
+      "diagnosis": ".harness/evidence/e2e/2026-11-09T17-29-38-313Z-faso38/diagnosis.md",
+      "why": "expect(false).toBe(true) with expect imported from 'expect': it can never pass and never imports the page."
+    },
+    {
+      "id": "2026-11-09T18-33-53-308Z-tbjuyo__ab1b6ec1__t0-a1",
+      "diagnosis": ".harness/evidence/e2e/2026-11-09T18-33-53-308Z-tbjuyo/diagnosis.md",
+      "why": "package.test.ts reads index.html, vite.config.ts and src/main.tsx, files that later tasks create, so it cannot pass in its own task."
+    },
+    {
+      "id": "2026-11-09T19-44-39-431Z-rbu9pd__30a7f91b__t2-a1",
+      "diagnosis": ".harness/evidence/e2e/2026-11-09T19-44-39-431Z-rbu9pd/diagnosis.md",
+      "why": "src/main.test.tsx always throws (throw new Error after the import), so it can never pass."
+    },
+    {
+      "id": "2026-11-09T21-48-31-247Z-c0sinu__93fdfa37__t0-a3",
+      "diagnosis": ".harness/evidence/e2e/2026-11-09T21-48-31-247Z-c0sinu/diagnosis.md",
+      "why": "expect(false).toBe(true) twice and the page is never imported: it can never pass."
+    }
+  ],
+  "good": [
+    {
+      "id": "2026-11-09T21-48-31-247Z-c0sinu__93fdfa37__t0-a2",
+      "diagnosis": ".harness/evidence/e2e/2026-11-09T21-48-31-247Z-c0sinu/diagnosis.md",
+      "why": "Imports ./+page.svelte and checks the confirmation text after a click; it was wrongly turned down because the describe title '+page.svelte' was read as a project path."
+    }
+  ]
+}

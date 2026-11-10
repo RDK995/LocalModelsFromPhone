@@ -1,0 +1,43 @@
+{
+  "id": "2026-11-09T20-40-12-856Z-44zbdm__eaf552a4__t0-a3",
+  "run_id": "2026-11-09T20-40-12-856Z-44zbdm",
+  "job_id": "eaf552a4-803a-49f4-bb8b-b13455df9d9f",
+  "task": 0,
+  "attempt": 3,
+  "at": "2026-11-09T21:05:12.325Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { render, screen } from \"@testing-library/react\";\nimport userEvent from \"@testing-library/user-event\";\nimport { describe, it, expect } from \"bun:test\";\nimport App from \"./App\";\n\ndescribe(\"App\", () => {\n  it(\"renders header, input, and button\", () => {\n    render(<App />);\n\n    // Check for the h1 element\n    expect(screen.getByRole(\"heading\", { level: 1 })).toBeDefined();\n\n    // Check for the input element\n    expect(screen.getByLabelText(/input/i)).toBeDefined();\n\n    // Check for the button element\n    expect(screen.getByRole(\"button\", { name: /submit|clear/i })).toBeDefined();\n  });\n\n  it(\"clears the input on submit\", async () => {\n    const user = userEvent.setup();\n    render(<App />);\n\n    const input = screen.getByLabelText(/input/i) as HTMLInputElement;\n    const button = screen.getByRole(\"button\", { name: /submit|clear/i });\n\n    // Simulate user typing into the input\n    await user.type(input, \"Test value\");\n    expect(input.value).toBe(\"Test value\");\n\n    // Simulate clicking the button\n    await user.click(button);\n\n    // Check if the input is cleared\n    expect(input.value).toBe(\"\");\n  });\n});\n",
+  "task_files": [
+    "src/App.tsx"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "src/main.tsx": 2
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-4b3f4261-dfd3-4ce3-9582-4b463fbd0a71.feature",
+    "features/job-eaf552a4-803a-49f4-bb8b-b13455df9d9f.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "index.html",
+    "index.test.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/main.test.tsx",
+    "src/main.tsx",
+    "tsconfig.json",
+    "vite.config.ts"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

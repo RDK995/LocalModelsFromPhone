@@ -1,0 +1,46 @@
+{
+  "id": "2026-11-09T19-44-39-431Z-rbu9pd__30a7f91b__t1-a1",
+  "run_id": "2026-11-09T19-44-39-431Z-rbu9pd",
+  "job_id": "30a7f91b-f92d-4cd4-bfc0-c473957d5e48",
+  "task": 1,
+  "attempt": 1,
+  "at": "2026-11-09T19:56:28.671Z",
+  "verdict": "turned down",
+  "reason": "Red stage: vite.config.test.ts reads index.tsx, index.css, which this task may not create. Test only this task's files: vite.config.ts, index.html.",
+  "test_file": "vite.config.test.ts",
+  "text": "import { describe, it, expect } from \"bun:test\";\nimport { existsSync } from \"node:fs\";\nimport { resolve } from \"node:path\";\n\ndescribe(\"Project structure\", () => {\n  const root = import.meta.dir;\n\n  it(\"should have vite.config.ts\", () => {\n    expect(existsSync(resolve(root, \"vite.config.ts\"))).toBe(true);\n  });\n\n  it(\"should have index.html\", () => {\n    expect(existsSync(resolve(root, \"index.html\"))).toBe(true);\n  });\n\n  it(\"should have src/index.tsx\", () => {\n    expect(existsSync(resolve(root, \"src\", \"index.tsx\"))).toBe(true);\n  });\n\n  it(\"should have src/index.css\", () => {\n    expect(existsSync(resolve(root, \"src\", \"index.css\"))).toBe(true);\n  });\n});\n",
+  "task_files": [
+    "vite.config.ts",
+    "index.html"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "package.json": 1,
+    "@types/react": 1,
+    "@types/react-dom": 1,
+    "src/main.tsx": 3,
+    "src/styles.css": 3,
+    "/src/main.tsx": 3,
+    "tsconfig.json": 3
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-30a7f91b-f92d-4cd4-bfc0-c473957d5e48.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": [
+    "files committed by earlier tasks"
+  ]
+}

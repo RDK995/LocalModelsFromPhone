@@ -1,0 +1,35 @@
+{
+  "id": "2026-11-07T21-17-04-272Z-vjzpxi__72660f04__t0-a3",
+  "run_id": "2026-11-07T21-17-04-272Z-vjzpxi",
+  "job_id": "72660f04-11f4-4d66-a093-1d3392b6c526",
+  "task": 0,
+  "attempt": 3,
+  "at": "2026-11-07T21:36:15.973Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "kit-placeholder.test.ts",
+  "text": "import { test, expect } from 'bun:test';\nimport { readFileSync } from 'fs';\nimport { join } from 'path';\n\nconst projectRoot = process.cwd();\nconst indexPath = join(projectRoot, 'index.html');\n\ntest('index.html exists and contains required semantic structure', () => {\n  // Read the index.html file\n  const content = readFileSync(indexPath, 'utf-8');\n  \n  // Check for basic HTML5 doctype\n  expect(content).toContain('<!DOCTYPE html>');\n  \n  // Check for semantic structure\n  expect(content).toContain('<html');\n  expect(content).toContain('<head>');\n  expect(content).toContain('<body>');\n  \n  // Check for form elements (at least one form tag)\n  expect(content).toContain('<form');\n  \n  // Check for stylesheet link\n  expect(content).toContain('<link');\n  expect(content).toContain('rel=\"stylesheet\"');\n  expect(content).toContain('.css');\n  \n  // Check for script tag pointing to src/app.ts\n  expect(content).toContain('<script');\n  expect(content).toContain('src=\"src/app.ts\"');\n  \n  // Verify it's usable without JavaScript (basic structure present)\n  expect(content).toContain('<!DOCTYPE html>');\n  expect(content).toContain('<html');\n  expect(content).toContain('<body>');\n});\n",
+  "task_files": [
+    "index.html"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-72660f04-11f4-4d66-a093-1d3392b6c526.feature",
+    "features/steps/.gitkeep",
+    "features/steps/job-72660f04-11f4-4d66-a093-1d3392b6c526.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

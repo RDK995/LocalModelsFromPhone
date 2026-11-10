@@ -1,0 +1,42 @@
+{
+  "id": "2026-11-08T22-53-22-143Z-webw58__38c43666__t1-a2",
+  "run_id": "2026-11-08T22-53-22-143Z-webw58",
+  "job_id": "38c43666-3a84-4aa9-981f-c321a2322bfb",
+  "task": 1,
+  "attempt": 2,
+  "at": "2026-11-08T23:13:26.137Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "kit-placeholder.test.ts",
+  "text": "// Kit placeholder for Vite entry HTML file\nimport { describe, it } from \"bun:test\";\nimport { readFileSync } from \"fs\";\nimport { resolve } from \"path\";\n\ndescribe(\"Vite Entry HTML\", () => {\n  it(\"should create index.html in the project root\", () => {\n    const indexPath = resolve(import.meta.dir, \"index.html\");\n    // This will fail with ENOENT if index.html does not exist yet\n    const content = readFileSync(indexPath, \"utf-8\");\n    // Basic check that it's a valid HTML document structure\n    if (!content.includes(\"<!DOCTYPE html>\")) {\n      throw new Error(\"index.html missing DOCTYPE\");\n    }\n  });\n\n  it(\"should load the React entry point script\", () => {\n    const indexPath = resolve(import.meta.dir, \"index.html\");\n    const content = readFileSync(indexPath, \"utf-8\");\n    // Should contain a script tag pointing to src/main.tsx or similar entry\n    if (!content.includes(\"type=\\\"module\\\"\") && !content.includes('type=\"module\"')) {\n      throw new Error(\"index.html missing module script tag for React entry\");\n    }\n    if (\n      !content.includes(\"src=\\\"./src/main.tsx\\\"\") &&\n      !content.includes('src=\"./src/main.tsx\"')\n    ) {\n      throw new Error(\"index.html missing src attribute pointing to ./src/main.tsx\");\n    }\n  });\n});\n",
+  "task_files": [
+    "index.html"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "vite.config.ts": 1,
+    "package.json": 1,
+    "src/main.tsx": 3,
+    "src/App.tsx": 3
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-38c43666-3a84-4aa9-981f-c321a2322bfb.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": [
+    "files committed by earlier tasks"
+  ]
+}

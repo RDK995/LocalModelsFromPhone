@@ -1,0 +1,43 @@
+{
+  "id": "2026-11-09T23-20-02-277Z-9nwcru__6ad305b1__t0-a4",
+  "run_id": "2026-11-09T23-20-02-277Z-9nwcru",
+  "job_id": "6ad305b1-a897-45bc-b3de-e26b35a19850",
+  "task": 0,
+  "attempt": 4,
+  "at": "2026-11-09T23:38:20.178Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/components/MessageForm.test.tsx",
+  "text": "import { describe, it, expect } from \"bun:test\";\nimport { render, screen } from \"@testing-library/react\";\nimport MessageForm from \"./MessageForm\";\n\ndescribe(\"MessageForm\", () => {\n  it(\"renders a text input and a Submit button\", () => {\n    render(<MessageForm />);\n    expect(screen.getByRole(\"textbox\")).toBeDefined();\n    expect(screen.getByRole(\"button\", { name: /submit/i })).toBeDefined();\n  });\n});\n",
+  "task_files": [
+    "src/components/MessageForm.tsx"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "src/App.tsx": 2
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-6ad305b1-a897-45bc-b3de-e26b35a19850.feature",
+    "features/job-89cb680a-4321-4016-9a1d-474e75ff194b.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/main.tsx",
+    "test/happydom.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}
