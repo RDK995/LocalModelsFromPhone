@@ -58116,10 +58116,10 @@
         "FR186"
       ],
       "traces": "FR186, AC185, FR179, FR181, FR182, FR183, FR185, FR118, FR137, FR141, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "681f712704889d602842cf4228e3d7ae08cf1673 on m63zzzp-red-test-replay",
       "as_built": null,
       "criteria": [
         {
@@ -58153,7 +58153,50 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "goal": "archive M63zzzn detail (milestones.md 3909 -> 3854; archive 67 lines)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of settled milestone text, verified by line reconciliation"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "orchestrator cmp of HEAD lines 3309-3375 vs archive IDENTICAL; one hunk inside the section",
+              "evidence": ".harness/evidence/M63zzzp-T0-worker.log"
+            }
+          ],
+          "packet": ".harness/tasks/M63zzzp-T0.md"
+        },
+        {
+          "id": "T1",
+          "goal": "shared pure red content check redContentCheck in server/src/jobs/redContent.ts; checkRedStage calls it with exists = existsSync under the worktree (FR186 (3))",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "extract-function refactor of checkRedStage's content checks; many job-API tests depend on identical reasons and events"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS: 169/0 (redContent, redTestShape, redCrash, taskRedGreen, planReplay), 77/0 (group 2 incl. jobsOutOfTaskFault), 13/0 (group 3), typecheck 0; only allowed files; no tracked test file changed",
+              "evidence": ".harness/evidence/M63zzzp-T1-verifier.log"
+            }
+          ],
+          "packet": ".harness/tasks/M63zzzp-T1.md"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
@@ -58166,7 +58209,8 @@
       ],
       "depends_on": [
         "M63zzzo"
-      ]
+      ],
+      "complexity_signals": []
     },
     "M64": {
       "id": "M64",
