@@ -162,7 +162,7 @@ export const TYPESCRIPT_MENU: readonly MenuEntry[] = [
   {
     keyword: "Then",
     phrase: "the page has an element {string} with the attribute {string} set to {string}",
-    meaning: "Some element with this tag has the attribute set to exactly this value.",
+    meaning: 'Some element with this tag has the attribute set to exactly this value. For a yes-or-no (boolean) attribute such as "disabled" or "checked", use "true" to mean some element with this tag has it and "false" to mean none has it.',
     example: 'the page has an element "input" with the attribute "type" set to "text"',
     blanks: ["tag", "attribute", "text"],
   },
@@ -662,6 +662,10 @@ const fillBlanks = (phrase: string, args: string[]): string => {
   return phrase.replace(/\{string\}/g, () => `"${args[i++] ?? ""}"`);
 };
 
+/** HTML yes-or-no attributes (FR187). Must stay identical to the BOOLEAN_ATTRIBUTES list in server/check-menu/typescript/ken-menu.steps.ts. */
+export const BOOLEAN_ATTRIBUTES: readonly string[] = ["allowfullscreen", "async", "autofocus", "autoplay", "checked", "controls", "default", "defer", "disabled", "formnovalidate", "hidden", "inert", "ismap", "itemscope", "loop", "multiple", "muted", "nomodule", "novalidate", "open", "playsinline", "readonly", "required", "reversed", "selected"];
+const BOOLEAN_ATTR_PHRASE = "the page has an element {string} with the attribute {string} set to {string}";
+
 /** The typed menu proposal and its not_checked list, or the first reason it breaks the menu rules (scenario, step, blank and rule). Never throws. */
 export function checkMenuProposal(
   value: unknown,
@@ -740,6 +744,28 @@ export function checkMenuProposal(
       }),
     };
     if (refusal !== undefined) return fail(refusal);
+    // FR187: a yes-or-no attribute's value is written as "true" or "false"; this runs before the blank rules (which reject an empty text).
+    let boolRefusal: string | undefined;
+    proposal = {
+      ...proposal,
+      scenarios: proposal.scenarios.map((sc) => {
+        const out = { ...sc } as Record<string, unknown>;
+        for (const [group, kw] of GROUPS) {
+          out[group] = (sc[group] as Step[]).map((st) => {
+            if (!("phrase" in st) || st.phrase !== BOOLEAN_ATTR_PHRASE || !offered.menu.includes(st.phrase) || st.args.length !== 3) return st;
+            const attr = st.args[1]!.toLowerCase();
+            if (!BOOLEAN_ATTRIBUTES.includes(attr)) return st;
+            const v = st.args[2]!.toLowerCase();
+            if (v === "true" || v === "" || v === attr) return { ...st, args: [st.args[0]!, st.args[1]!, "true"] };
+            if (v === "false") return { ...st, args: [st.args[0]!, st.args[1]!, "false"] };
+            boolRefusal ??= `Scenario "${sc.name}", step "${kw} ${st.phrase}": "${st.args[2]}" is not allowed because "${st.args[1]}" is a yes-or-no attribute; set it to "true" (it is there) or "false" (it is not).`;
+            return st;
+          });
+        }
+        return out as unknown as typeof sc;
+      }),
+    };
+    if (boolRefusal !== undefined) return fail(boolRefusal);
     for (const sc of proposal.scenarios) {
       const at = `Scenario "${sc.name}"`;
       for (const [group, kw] of GROUPS) {
