@@ -109,12 +109,21 @@ function tidyGoal(goal: string): string {
   return g;
 }
 
+/** FR182 (3): the whole-token pattern for `path` in a goal (not part of a longer path or file name). */
+const wholeTokenPattern = (path: string): RegExp =>
+  new RegExp(`(?<![A-Za-z0-9_./-])(?:\\./)?${escapeRegExp(path)}(?![A-Za-z0-9_/-])(?!\\.[A-Za-z0-9])`, "g");
+
+/** FR193 (3): where `path` first appears in `goal` as a whole token (the FR182 (3) rule), or -1. */
+export function goalNamesPathAt(goal: string, path: string): number {
+  return wholeTokenPattern(stripDotSlash(path)).exec(goal)?.index ?? -1;
+}
+
 /** FR182 (3): `goal` without whole-token occurrences of the paths of other tasks' files; the removed paths are in goal order. */
 function removeOtherTaskPaths(goal: string, others: readonly string[]): { goal: string; removed: string[] } {
   const found: { path: string; at: number }[] = [];
   let text = goal;
   for (const p of new Set(others)) {
-    const re = new RegExp(`(?<![A-Za-z0-9_./-])(?:\\./)?${escapeRegExp(p)}(?![A-Za-z0-9_/-])(?!\\.[A-Za-z0-9])`, "g");
+    const re = wholeTokenPattern(p);
     const first = re.exec(goal);
     if (first === null) continue;
     found.push({ path: p, at: first.index });

@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from "fs";
 import { join } from "path";
 import { gateProjectCommandScenariosLast } from "./planProjectCommand";
 import { gateSharedScenariosLate, validatePlan, type PlannedTask } from "./taskPlan";
-import { derivePlanReply, derivedFieldsDetail } from "./taskPlanDerive";
+import { derivePlanReply, derivedFieldsDetail, goalNamesPathAt } from "./taskPlanDerive";
 import { filesAddedDetail, placeScenariosWhereTheirFilesAre, scenarioMovedDetail, type FileAdded } from "./taskPlanScenarioFiles";
 import { checkedFilePaths } from "./settledCommandScenarios";
 import { addTsconfigForTsx, setPlaceholderTestFiles, testFileSetDetail, tsconfigAddedDetail } from "./taskPlanPlaceholder";
@@ -123,6 +123,27 @@ export function acceptPlanReply(content: string, ctx: PlanAcceptContext): PlanAc
     const parent = ctx.parentTaskFiles ?? [];
     accepted.forEach((t, i) => {
       for (const f of t.files) if (!parent.includes(f)) reasons.push(`Task ${i + 1} names the file "${f}", which is not one of the failing task's files.`);
+    });
+    // FR193 (3): judged on the goal as the model wrote it, since the derive step has already cut other tasks' paths out of `reply`
+    let written: unknown;
+    try {
+      written = (JSON.parse(content) as { tasks?: unknown } | null)?.tasks;
+    } catch {
+      written = undefined;
+    }
+    const goals = accepted.map((t, i) => {
+      const w = Array.isArray(written) && written.length === accepted.length ? (written[i] as { goal?: unknown } | null)?.goal : undefined;
+      return typeof w === "string" ? w : t.goal;
+    });
+    accepted.forEach((t, i) => {
+      const own = new Set(t.files.map(stripDotSlash));
+      const elsewhere = new Set([...parent, ...accepted.flatMap((o, j) => (j === i ? [] : o.files))].map(stripDotSlash));
+      const named = [...elsewhere]
+        .filter((f) => !own.has(f))
+        .map((f) => ({ f, at: goalNamesPathAt(goals[i], f) }))
+        .filter((n) => n.at >= 0)
+        .sort((a, b) => a.at - b.at);
+      for (const { f } of named) reasons.push(`Task ${i + 1}'s goal names the file "${f}", which is not one of task ${i + 1}'s files.`);
     });
     if (reasons.length > 0) return { ok: false, reasons };
   }
