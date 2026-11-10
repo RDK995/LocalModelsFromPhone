@@ -58574,42 +58574,49 @@
         "FR188"
       ],
       "traces": "FR188, AC187, FR184, FR185, FR162, FR137, FR150, FR70",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "aa65a91314187824f561678b51795e06739a6e4a on m63zzzr-jest-dom-types",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzr.md",
+        "result": "RECORDED; 2 claim mismatches: C9 observed but not claimed (uncommitted server/scripts/e2e-runner-package.test.ts, not this milestone's); C16 has no entry under ## Components (only deviation D-M36-1)"
+      },
       "criteria": [
         {
           "id": "M63zzzr-AC1",
           "text": "The jest-dom type helper writes the bun:test matcher declaration file into a folder the project's tsconfig includes (adding the path to include when needed, keeping other settings), changes nothing on a second run, reports not set with a plain reason for a tsconfig it cannot read; the needs-types helper is true for bare import, import-from (including @testing-library/jest-dom/matchers), dynamic import and require of jest-dom, false for the same words in a comment or plain string, and inputs are not mutated (AC187 (a), (b), FR188 (1), (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T1 commit a5237ee0; server/src/jobs/jestDomTypes.test.ts; .harness/evidence/M63zzzr-T1-verifier.log"
+            "T1 commit a5237ee0; server/src/jobs/jestDomTypes.test.ts; .harness/evidence/M63zzzr-T1-verifier.log",
+            "reviewer cycle 1 PASS, .harness/evidence/M63zzzr-review.log"
           ]
         },
         {
           "id": "M63zzzr-AC2",
           "text": "In a fixture Bun TypeScript project whose test imports @testing-library/jest-dom and calls toBeInTheDocument() (as run 6n0h3r's src/App.test.tsx), after the helper `tsc --noEmit` reports no TS2339 for the matcher (or, when the packages cannot be resolved offline, the stated fallback checks the file content and tsconfig coverage with the skip reason recorded); a test without the import gets no file (AC187 (c), FR188 (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T1 commit a5237ee0; tsc fixture in server/src/jobs/jestDomTypes.test.ts; .harness/evidence/M63zzzr-T1-verifier.log"
+            "T1 commit a5237ee0; tsc fixture in server/src/jobs/jestDomTypes.test.ts; .harness/evidence/M63zzzr-T1-verifier.log",
+            "reviewer cycle 1 PASS, .harness/evidence/M63zzzr-review.log"
           ]
         },
         {
           "id": "M63zzzr-AC3",
           "text": "Through the job API, a red/green job whose red test imports @testing-library/jest-dom gets the declaration file, records dom_test_preload_set naming it, the worker feedback says the types are set up, and its task commit includes the file; a job whose test does not import jest-dom gets no file; a not-set result records dom_test_preload_not_set and the checks still run (AC187 (d), FR188 (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T2 commit 5351263c; server/src/http/jobsJestDomTypes.test.ts:174-207; .harness/evidence/M63zzzr-T2-verifier.log"
+            "T2 commit 5351263c; server/src/http/jobsJestDomTypes.test.ts:174-207; .harness/evidence/M63zzzr-T2-verifier.log",
+            "reviewer cycle 1 PASS, .harness/evidence/M63zzzr-review.log"
           ]
         },
         {
           "id": "M63zzzr-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the red gate checks, FR184's preload handling and the Python path unchanged; the plan replay keeps every accepted id and the red replay its score; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC187 (e), FR188 (5)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T2 verifier: git diff aa65a913 -- 'server/**/*.test.ts' shows only new files; no existing expect line changed or removed; no made-up model answer edited; milestone-level run is the reviewer's"
+            "T2 verifier: git diff aa65a913 -- 'server/**/*.test.ts' shows only new files; no existing expect line changed or removed; no made-up model answer edited; milestone-level run is the reviewer's",
+            "reviewer cycle 1 PASS, .harness/evidence/M63zzzr-review.log"
           ]
         }
       ],
@@ -58694,33 +58701,50 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "diff_range": "aa65a91314187824f561678b51795e06739a6e4a..772a9abb",
+          "verdict": "PASS",
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "report": null,
+          "log": ".harness/evidence/M63zzzr-review.log",
+          "notes": "groups 1-4 102/0, 19/0, 25/0, 42/0 (planReplay and redReplay in group 4); typecheck clean; only new test files, no existing expect line changed"
+        }
+      ],
       "findings": [],
       "validation": [
         {
           "command": "cd server && bun test src/jobs/domTestPreload.test.ts src/jobs/reactTsconfig.test.ts src/jobs/interactionDeps.test.ts src/jobs/taskRedGreen.test.ts src/jobs/jestDomTypes.test.ts",
-          "status": "PENDING",
-          "result": "reviewer runs once, in the foreground"
+          "status": "PASS",
+          "result": "102 pass, 0 fail (reviewer re-run, .harness/evidence/M63zzzr-review.log)"
         },
         {
           "command": "cd server && bun test src/http/jobsDomTestPreload.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsInteractionDeps.test.ts src/http/jobsJestDomTypes.test.ts",
-          "status": "PENDING",
-          "result": "reviewer runs once, in the foreground"
+          "status": "PASS",
+          "result": "19 pass, 0 fail (reviewer re-run, .harness/evidence/M63zzzr-review.log)"
         },
         {
           "command": "cd server && bun test src/http/jobsPackages.test.ts src/http/jobsRedTestShape.test.ts src/http/jobsRedGreen.test.ts",
-          "status": "PENDING",
-          "result": "reviewer runs once, in the foreground"
+          "status": "PASS",
+          "result": "25 pass, 0 fail (reviewer re-run, .harness/evidence/M63zzzr-review.log)"
         },
         {
           "command": "cd server && bun test src/http/jobsRedGate.test.ts src/http/jobsPlanRedGreen.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
-          "status": "PENDING",
-          "result": "reviewer runs once, in the foreground"
+          "status": "PASS",
+          "result": "42 pass, 0 fail (reviewer re-run, .harness/evidence/M63zzzr-review.log)"
         },
         {
           "command": "cd server && bun run typecheck",
-          "status": "PENDING",
-          "result": "reviewer runs once, in the foreground"
+          "status": "PASS",
+          "result": "exit 0 (reviewer re-run, .harness/evidence/M63zzzr-review.log)"
         }
       ],
       "follow_ups": [

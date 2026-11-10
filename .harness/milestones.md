@@ -3405,7 +3405,7 @@ Reviewer runs once, from server/, each in the foreground:
 
 ## M63zzzr — A TypeScript job whose unit test uses Testing Library's jest-dom checks passes the typecheck, because the server adds the missing type info for bun:test
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3419,12 +3419,14 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzr.md` — RECORDED; 2 claim mismatches: C9 observed but not claimed (uncommitted server/scripts/e2e-runner-package.test.ts, not this milestone's); C16 has no entry under ## Components (only deviation D-M36-1).
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzr-AC1**: The jest-dom type helper writes the bun:test matcher declaration file into a folder the project's tsconfig includes (adding the path to include when needed, keeping other settings), changes nothing on a second run, reports not set with a plain reason for a tsconfig it cannot read; the needs-types helper is true for bare import, import-from (including @testing-library/jest-dom/matchers), dynamic import and require of jest-dom, false for the same words in a comment or plain string, and inputs are not mutated (AC187 (a), (b), FR188 (1), (2)).
-- [ ] **M63zzzr-AC2**: In a fixture Bun TypeScript project whose test imports @testing-library/jest-dom and calls toBeInTheDocument() (as run 6n0h3r's src/App.test.tsx), after the helper `tsc --noEmit` reports no TS2339 for the matcher (or, when the packages cannot be resolved offline, the stated fallback checks the file content and tsconfig coverage with the skip reason recorded); a test without the import gets no file (AC187 (c), FR188 (4)).
-- [ ] **M63zzzr-AC3**: Through the job API, a red/green job whose red test imports @testing-library/jest-dom gets the declaration file, records dom_test_preload_set naming it, the worker feedback says the types are set up, and its task commit includes the file; a job whose test does not import jest-dom gets no file; a not-set result records dom_test_preload_not_set and the checks still run (AC187 (d), FR188 (3)).
-- [ ] **M63zzzr-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the red gate checks, FR184's preload handling and the Python path unchanged; the plan replay keeps every accepted id and the red replay its score; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC187 (e), FR188 (5)).
+- [x] **M63zzzr-AC1**: The jest-dom type helper writes the bun:test matcher declaration file into a folder the project's tsconfig includes (adding the path to include when needed, keeping other settings), changes nothing on a second run, reports not set with a plain reason for a tsconfig it cannot read; the needs-types helper is true for bare import, import-from (including @testing-library/jest-dom/matchers), dynamic import and require of jest-dom, false for the same words in a comment or plain string, and inputs are not mutated (AC187 (a), (b), FR188 (1), (2)).
+- [x] **M63zzzr-AC2**: In a fixture Bun TypeScript project whose test imports @testing-library/jest-dom and calls toBeInTheDocument() (as run 6n0h3r's src/App.test.tsx), after the helper `tsc --noEmit` reports no TS2339 for the matcher (or, when the packages cannot be resolved offline, the stated fallback checks the file content and tsconfig coverage with the skip reason recorded); a test without the import gets no file (AC187 (c), FR188 (4)).
+- [x] **M63zzzr-AC3**: Through the job API, a red/green job whose red test imports @testing-library/jest-dom gets the declaration file, records dom_test_preload_set naming it, the worker feedback says the types are set up, and its task commit includes the file; a job whose test does not import jest-dom gets no file; a not-set result records dom_test_preload_not_set and the checks still run (AC187 (d), FR188 (3)).
+- [x] **M63zzzr-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the red gate checks, FR184's preload handling and the Python path unchanged; the plan replay keeps every accepted id and the red replay its score; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC187 (e), FR188 (5)).
 
 ### Baseline
 
@@ -3448,6 +3450,8 @@ Reviewer runs once, from server/, each in the foreground:
 5. `bun run typecheck`
 
 ### Review
+
+- Cycle 1: PASS — harness:reviewer, tier Mid, model sonnet (ORDINARY_IMPLEMENTATION), range aa65a913..772a9abb, 2026-11-10. AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer validation: group 1 102/0, group 2 19/0, group 3 25/0, group 4 42/0 (planReplay, redReplay included), typecheck clean. Log `.harness/evidence/M63zzzr-review.log`.
 
 ### Review Cycles
 
