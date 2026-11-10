@@ -59615,7 +59615,7 @@
       ],
       "traces": "FR193, AC192, FR176, FR162, FR182, FR137, FR150, FR70",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "4e1a4af38e331626eeaf45a4e42d03cf3d830270 on m63zzzw-dependency-edit-reinstall",
       "as_built": null,
@@ -59783,10 +59783,90 @@
             ".harness/evidence/M63zzzw-T4-evidence.log",
             ".harness/evidence/M63zzzw-T4-verifier.log"
           ]
+        },
+        {
+          "id": "C1",
+          "goal": "review cycle 1 corrections: failed edit-time sync reused by the commit-time sync at most once; tests (b), (d) assert the unit check exists (F1, F2)",
+          "packet": ".harness/tasks/M63zzzw-C1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "small change at workTask's finish call site plus a multi-turn job test on the injected install runner; OPTIONAL F2 folded in (same new test file)"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzw-C1-verifier.log: jobsDependencyEditSync+jobsLockfileSync 16/0; jobsPackages+jobsReactTsconfig+jobsReactPairInstall+jobsRedInstall 18/0; planReplay+redReplay 16/0; typecheck exit 0; jobs.ts hunks confined to call site and two doc comments; jobsLockfileSync.test.ts unchanged from Baseline",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            "commit 9daf150a",
+            ".harness/evidence/M63zzzw-C1-worker.log",
+            ".harness/evidence/M63zzzw-C1-verifier.log"
+          ]
         }
       ],
-      "reviews": [],
-      "findings": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "4e1a4af38e331626eeaf45a4e42d03cf3d830270..df567383",
+          "artifact": ".harness/reviews/M63zzzw-cycle1.md",
+          "validation_log": ".harness/evidence/M63zzzw-review.log",
+          "criteria": {
+            "M63zzzw-AC1": "FAIL",
+            "M63zzzw-AC2": "PASS",
+            "M63zzzw-AC3": "PASS",
+            "M63zzzw-AC4": "FAIL"
+          },
+          "findings": {
+            "blocker": 0,
+            "important": 1,
+            "optional": 1
+          },
+          "pre_correction": "df567383e373037b41ea58780edf1008370a3a75",
+          "correction_diff": "df567383e373037b41ea58780edf1008370a3a75..HEAD",
+          "correction_files": [
+            "server/src/http/jobsDependencyEditSync.test.ts",
+            "server/src/jobs/jobs.ts"
+          ],
+          "files_outside_findings": "none; F1 names server/src/jobs/jobs.ts and jobsDependencyEditSync.test.ts, F2 names jobsDependencyEditSync.test.ts; other changes are .harness/ records only",
+          "note": "F1 and F2 corrected together by C1 (Mid sonnet, attempt 3, PASS, 9daf150a). F2 partly: the (b) error-marking assertion was not added because the turn's isError is not on the job record (verifier-confirmed).",
+          "resolved_findings": [
+            "F1",
+            "F2"
+          ],
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "TOP_ROUTED_TASK_IN_DIFF",
+          "tier_note": "derived by the skill's review-tier rule: the cycle-1 diff holds T1 accepted at Top (opus) attempt 4; the report itself does not state the tier"
+        }
+      ],
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "IMPORTANT",
+          "status": "FIXED_PENDING_REVIEW",
+          "summary": "guardAndCommit reused a failed edit-time sync for every later finish in the same workTask attempt (failedEditSync never cleared), so syncLockfile never re-ran; FR193 (1)/(5), AC1, AC4 say the commit-time sync is unchanged.",
+          "fixed_by": "C1",
+          "commit": "9daf150a"
+        },
+        {
+          "id": "F2",
+          "severity": "OPTIONAL",
+          "status": "FIXED_PENDING_REVIEW",
+          "summary": "jobsDependencyEditSync.test.ts (b) never checks the error flag; (b) and (d) unit-ordering checks were conditional.",
+          "fixed_by": "C1",
+          "commit": "9daf150a",
+          "note": "ordering checks made unconditional; error flag not observable on the job record, no assertion added"
+        }
+      ],
       "validation": [
         {
           "command": "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
@@ -59829,6 +59909,12 @@
           "result": "PASS",
           "detail": "tsc --noEmit exit 0",
           "artifact": ".harness/evidence/M63zzzw-T4-verifier.log"
+        },
+        {
+          "cycle": 1,
+          "command": "cd server && bun test src/http/jobsDependencyEditSync.test.ts src/http/jobsLockfileSync.test.ts; bun test src/http/jobsPackages.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsReactPairInstall.test.ts src/http/jobsRedInstall.test.ts; bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts; bun run typecheck",
+          "result": "PASS: 16/0, 18/0, 16/0, typecheck exit 0",
+          "artifact": ".harness/evidence/M63zzzw-C1-verifier.log"
         }
       ],
       "follow_ups": [

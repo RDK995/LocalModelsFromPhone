@@ -3498,6 +3498,8 @@ C16
 - AC1: server/src/http/jobsDependencyEditSync.test.ts (new) with jobsLockfileSync.test.ts unchanged — 15 pass/0 fail.
 - AC2: server/src/jobs/reactPairInstall.test.ts, server/src/http/jobsReactPairInstall.test.ts (new), packageInstall.test.ts unchanged; packageInstall.ts diff adds lines only, installCommand body not in the diff.
 - AC3: server/src/jobs/planAcceptSplitGoalFiles.test.ts (new; 7j7v7s split-2 replay turned down naming src/main.tsx); taskPlanDerive.ts change is a pure extraction of the FR182 (3) regex (verifier-confirmed).
+- C1 — review cycle 1 corrections (Finding 1 IMPORTANT, Finding 2 OPTIONAL)  Mid, attempt 3, PASS — routed Mid: ORDINARY_IMPLEMENTATION (commit 9daf150a; .harness/tasks/M63zzzw-C1.md; .harness/evidence/M63zzzw-C1-worker.log, .harness/evidence/M63zzzw-C1-verifier.log): workTask hands failedEditSync to guardAndCommit once and clears it, so a later finish runs syncLockfile again; new test (g) two finishes -> lockfile_sync runs frozen, install, frozen, install; (b) and (d) now assert expect(unit).toBeGreaterThan(-1) unconditionally; guardAndCommit body, syncLockfile and lockfileSync.ts untouched; jobsLockfileSync.test.ts unchanged from Baseline. Not done: (b) has no assertion of the error marking — the turn's isError lives only in workTask's in-memory history (TurnRecord.error), not on the job record, checks, model_calls or events (verifier-confirmed); no production code added for it.
+- Reading of "the commit-time sync is unchanged" (FR193 (1)/(5), AC1, AC4), as built after cycle 1: the commit-time syncLockfile call runs exactly as at Baseline except that the first finish straight after a failed edit-time sync, with the manifest text still identical, reports that failure once instead of re-running the same commands (keeps jobsLockfileSync M63zzzf-AC2 (b) at [1, 1]); every later finish runs syncLockfile as before.
 - AC4: no M-status test or fixture file in git diff 4e1a4af3..HEAD -- server/ (A: jobsDependencyEditSync, jobsReactPairInstall, planAcceptSplitGoalFiles, reactPairInstall); no made-up model answer edits; no prompt or split-retry matches in the jobs diff; lockfileSync.ts diff empty; plan and red replays identical at Baseline and HEAD (accepted set equal by rejected-id lines).
 
 ### Validation
@@ -3513,10 +3515,12 @@ C16
 ### Review
 
 - Cycle 1: report .harness/reviews/M63zzzw-cycle1.md (CHANGES REQUIRED, SUBSTANTIVE; AC1 FAIL, AC2 PASS, AC3 PASS, AC4 FAIL; 1 IMPORTANT, 1 OPTIONAL). Pre-correction: df567383e373037b41ea58780edf1008370a3a75
+- Cycle 1 corrections: C1 (commit 9daf150a). Files changed (git diff --name-only df567383 HEAD at the correction commit): server/src/jobs/jobs.ts, server/src/http/jobsDependencyEditSync.test.ts, plus .harness/ records (tasks/M63zzzw-C1.md, evidence/M63zzzw-C1-worker.log, evidence/M63zzzw-C1-verifier.log, milestones.md, state.json). No correction touched a file no finding named (Finding 1 names jobs.ts and jobsDependencyEditSync.test.ts; Finding 2 names jobsDependencyEditSync.test.ts).
+- Cycle 1 validation (verifier re-run, each in the foreground from server/): `bun test src/http/jobsDependencyEditSync.test.ts src/http/jobsLockfileSync.test.ts` 16 pass/0 fail; `bun test src/http/jobsPackages.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsReactPairInstall.test.ts src/http/jobsRedInstall.test.ts` 18 pass/0 fail; `bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts` 16 pass/0 fail; `bun run typecheck` exit 0.
 
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 
