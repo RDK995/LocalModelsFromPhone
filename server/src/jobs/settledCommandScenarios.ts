@@ -62,13 +62,21 @@ export function scenarioFilePaths(scenario: Pick<ProposedScenario, "given" | "wh
   return out;
 }
 
+/** M63zzzt-T2 (FR190 (2)): the check-menu step whose argument is an npm package name, not a file path. */
+const PACKAGE_LISTED_PHRASE = "package.json lists the package {string}";
+/** M63zzzt-T2 (FR190 (2)): a scoped npm package name, for example @vitejs/plugin-react. */
+const SCOPED_PACKAGE_NAME = /^@[a-z0-9-~][a-z0-9-._~]*\/[a-z0-9-~][a-z0-9-._~]*$/;
+const FILE_EXTENSION = /\.[A-Za-z][A-Za-z0-9]*$/;
+
 /** The file-path detection shared by givenFilePaths and scenarioFilePaths: appends each new path found in `steps` to `out`. */
 function collectFilePaths(steps: readonly Step[], out: string[]): void {
   const consider = (word: string) => {
     if (/\s/.test(word) || word === "" || word.includes("://")) return;
-    if (word.includes("/") || /\.[A-Za-z][A-Za-z0-9]*$/.test(word)) if (!out.includes(word)) out.push(word);
+    if (SCOPED_PACKAGE_NAME.test(word) && !FILE_EXTENSION.test(word)) return;
+    if (word.includes("/") || FILE_EXTENSION.test(word)) if (!out.includes(word)) out.push(word);
   };
   for (const step of steps) {
+    if (!("new_step" in step) && step.phrase === PACKAGE_LISTED_PHRASE) continue;
     for (const m of stepText(step).matchAll(/"([^"]*)"|'([^']*)'|“([^”]*)”/g)) consider(m[1] ?? m[2] ?? m[3] ?? "");
     if (!("new_step" in step)) for (const arg of step.args) consider(String(arg));
   }
