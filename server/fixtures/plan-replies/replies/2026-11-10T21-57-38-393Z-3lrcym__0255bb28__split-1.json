@@ -1,0 +1,157 @@
+{
+  "id": "2026-11-10T21-57-38-393Z-3lrcym__0255bb28__split-1",
+  "run_id": "2026-11-10T21-57-38-393Z-3lrcym",
+  "job_id": "0255bb28-8780-4083-b206-9633046b6c34",
+  "step": "split",
+  "at": "2026-11-10T22:24:00.152Z",
+  "outcome": "invalid",
+  "detail": "Task 2 names the scenario \"style_centering: Page is centered\", which is not one of the approved scenarios. Use the exact name of an approved scenario, or remove \"style_centering: Page is centered\" from task 2.\nTask 2 names the scenario \"style_header: Header is big and bold\", which is not one of the approved scenarios. Use the exact name of an approved scenario, or remove \"style_header: Header is big and bold\" from task 2.\nTask 2 names the scenario \"style_input: Input has width and padding\", which is not one of the approved scenarios. Use the exact name of an approved scenario, or remove \"style_input: Input has width and padding\" from task 2.\nTask 2 names the scenario \"style_button: Button has background color and hover state\", which is not one of the approved scenarios. Use the exact name of an approved scenario, or remove \"style_button: Button has background color and hover state\" from task 2.\nTask 2 names the scenario \"style_spacing: Elements have proper spacing\", which is not one of the approved scenarios. Use the exact name of an approved scenario, or remove \"style_spacing: Elements have proper spacing\" from task 2.",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Verify that the HTML structure in index.html contains the necessary elements (h1, input, button) to ensure the 'keeps_working' scenario for HTML structure remains valid.\",\n      \"files\": [\n        \"index.html\"\n      ],\n      \"scenarios\": [\n        \"keeps_working: HTML structure exists\"\n      ]\n    },\n    {\n      \"goal\": \"Update src/styles.css to center the content, style the header, input, button, and add spacing, ensuring all scenarios pass.\",\n      \"files\": [\n        \"src/styles.css\"\n      ],\n      \"scenarios\": [\n        \"keeps_working: HTML structure exists\",\n        \"style_centering: Page is centered\",\n        \"style_header: Header is big and bold\",\n        \"style_input: Input has width and padding\",\n        \"style_button: Button has background color and hover state\",\n        \"style_spacing: Elements have proper spacing\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": null,
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "Stylesheet file exists with header and button styling",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "src/styles.css"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/styles.css",
+              "header"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/styles.css",
+              "button"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Stylesheet includes a hover state and input padding",
+        "label": "keeps_working",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/styles.css",
+              "hover"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/styles.css",
+              "padding"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "keeps_working: HTML structure exists",
+        "label": "keeps_working",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          },
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "index.html"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "index.html",
+              "h1"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "index.html",
+              "input"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "index.html",
+              "button"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "keeps_working: HTML structure exists"
+    ],
+    "files": null,
+    "parent_task": {
+      "goal": "Verify that the HTML structure in index.html contains the necessary elements (h1, input, button) to ensure the 'keeps_working' scenario for HTML structure remains valid.",
+      "files": [
+        "index.html"
+      ],
+      "scenarios": [
+        "keeps_working: HTML structure exists"
+      ],
+      "unit_test_command": "bun test index.test.ts",
+      "test_file": "index.test.ts"
+    }
+  },
+  "missing": [
+    "project commands",
+    "language",
+    "files committed by earlier tasks",
+    "tsconfig.json content"
+  ]
+}

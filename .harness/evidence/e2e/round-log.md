@@ -1108,3 +1108,47 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-10T10:18:16.174Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The second job, the one building the form screen, stopped on its first step. The worker then asked a question the test runner cannot answer. The test checker twice wrongly told the worker its test was reading a file outside the task, when it was the style file that the task itself creates. The checker reads paths like that from the project's top folder instead of the test's own folder. That bug is the likely cause, and a small change to the checker should fix it.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: The checker that looks over each new test will find a file the test names as sitting in the same folder by looking in that folder, not in the project's top folder. If it still wrongly reports one of the step's own files as off-limits, it will drop that report instead of sending it to the builder. This should stop the form screen step from being turned down for testing its own style file, so the builder can carry on instead of getting stuck.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 48
+- Round: 5
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-10T10-31-13-818Z-9hursh
+- Run folder: .harness/evidence/e2e/2026-11-10T10-31-13-818Z-9hursh/
+- Code commit: b5c344e408d138913df4367b3e200c4c70432320
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature 58f011b2-9463-4589-886e-2f095dce6a3e): job f88d18c6-0c28-44e5-afc5-f54f56f00ab9 is waiting for task_question, which the runner does not answer
+- Diagnosis: .harness/evidence/e2e/2026-11-10T10-31-13-818Z-9hursh/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: -
+- Date: 2026-11-10T10:42:54.755Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The first job of the front end screen got stuck while setting up the page settings and the start page. The plan said the job could make a file written with a slash in front, but the test check looked for the same file without the slash, decided they were different files, and rejected the test three times. The job then stopped to ask a question that the test runner does not answer. The fix is to make the server treat both spellings as the same file.
+- Loop ended (last entry only): round limit 5 reached, 2026-11-10T10:44:17.869Z
+
+## Run 49
+- Round: 0
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-10T21-57-38-393Z-3lrcym
+- Run folder: .harness/evidence/e2e/2026-11-10T21-57-38-393Z-3lrcym/
+- Code commit: e17777a949af533ab54dc515ce989b1b1c5a0c61
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature 5be448b6-4ebe-4381-993a-d39d4a3ab7b0): job 0255bb28-8780-4083-b206-9633046b6c34 is waiting for task_question, which the runner does not answer
+- Diagnosis: .harness/evidence/e2e/2026-11-10T21-57-38-393Z-3lrcym/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzc
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The second job got stuck on a step that only had to re-check that the page still had its header, box and button. There was nothing new to build, so the rule that a test must fail before the work is done could never be met. The fix folds a re-check-only step into the step before it, and if it is the only step it is simply checked and passed. This is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-10T22:24:07.834Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The first job built the page fine, but the second job, styling the screen, got stuck on its second step. That step only had to confirm the page still had its header, box and button, which it already did, so there was nothing new to build. The rules demand a test that fails before the work is done, which is impossible when there is no work, so it gave up and asked for help. The fix is for the planner to stop making steps that only re-check things that already work.

@@ -3670,6 +3670,46 @@ FR134–FR138.)
   the existing route), every prompt, the runner's answers and its never-retry rule, the owner's real server. Existing tests'
   assertions unchanged (new tests only), except as listed under "Needs owner OK" in the milestone. Any other existing expect line
   changing is a stop for the owner.
+- [FR199] **A plan task whose scenarios are all "keeps working" is not run as a red/green task: in a plan it is folded into the task before it, and a lone one is run as a check only** (added
+  2026-11-10, fix loop round 1 (FR137 steps 3 and 4): run 2026-11-10T21-57-38-393Z-3lrcym, diagnosis
+  `.harness/evidence/e2e/2026-11-10T21-57-38-393Z-3lrcym/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change), parts (1) and (3); part (2) is not taken. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: in run 2026-11-10T21-57-38-393Z-3lrcym of the test feature, job 0255bb28 ("Style the screen") was planned as two
+  tasks: task 1 `src/styles.css`, and task 2 "Verify that the HTML structure in index.html contains the necessary elements" (files
+  `index.html`, test file `index.test.ts`, only scenario "keeps_working: HTML structure exists", labelled keeps working). Task 2 had
+  nothing to build, so no test could fail before its code was written; the red stage turned all three tries down ("no test change",
+  "the new test passed before any code was written") and the worker asked a question nobody answers. The plan was legal under
+  today's coverage rule (`validatePlan`, `server/src/jobs/taskPlan.ts` ~253: every approved scenario, keeps-working included, is named
+  by a task), and `usesRedGreen` (`server/src/jobs/taskRedGreen.ts:21`) put it under the red/green rule anyway.
+  (1) **Fold at plan acceptance.** In `acceptPlanReply` (`server/src/jobs/planAccept.ts`), plan mode only (never split mode, whose
+  "2 or more tasks" check stays as it is), after `validatePlan` and before `gateSharedScenariosLate`: a task with at least one
+  scenario, every one of them labelled `keeps_working` in the approved scenarios, is dropped when the plan has another task that
+  names at least one `new` scenario; its scenarios are appended (no duplicates, order kept) to the nearest earlier task that names a
+  `new` scenario, or the first later one when none is earlier. Its files are not carried by this step (the existing placement steps
+  add a file a moved scenario checks, as today). One `plan_normalised` event per drop, detail
+  `Task N only re-checks keeps-working scenarios ("a", "b"); dropped, its scenarios moved to task M`. A task that is not dropped
+  (no task with a `new` scenario exists) is left in the plan as it is. `acceptedCount` stays the count `validatePlan` accepted.
+  (2) **Check-only task.** `usesRedGreen` gains an optional argument, the names of the job's approved keeps-working scenarios; when
+  given and every scenario the task names is one of them (and it names at least one), it returns false. jobs.ts passes it. Such a
+  task in a red/green job runs as a check-only task: before any worker turn, the task's scenarios and unit test command are run once
+  on the task's starting commit; if all pass, the task is done with no change and no commit, recorded as one
+  `task_check_only_passed` event (`task N: its keeps-working scenarios pass already; nothing to build`); if any fail, the task runs
+  today's single flow (no red stage). A task outside a red/green job is unchanged.
+  (3) **Unchanged.** The coverage rule in `validatePlan` and its reason text, the planner prompt in `planTasks` (`jobs.ts` ~2764,
+  "the keeps working scenarios included, must be listed under at least one task"), every prompt and schema, the split, the red
+  checks, the job's final checks, and the runner's handling of task questions (a side issue). Part (2) of the diagnosis (coverage
+  for `new` scenarios only, with the planner text changed to match) is not taken, because existing tests assert both the coverage
+  turn-down for an uncovered keeps-working scenario (`server/src/http/jobsPlanReplay01.test.ts:95`) and the planner text (`:107`,
+  `server/src/http/jobsPlanThirdAttempt.test.ts:161`).
+  (4) **Tests.** New tests only: this run's plan reply (`server/fixtures/plan-replies/replies/2026-11-10T21-57-38-393Z-3lrcym__0255bb28__plan-1.json`,
+  which replays as "context incomplete" because its project commands were not recorded, so through `acceptPlanReply` with a
+  hand-built TypeScript red/green context from the fixture's scenarios and files) is accepted as one task carrying all three
+  scenarios with one `plan_normalised` drop event; a lone keeps-working-only task is kept; split mode never drops; `usesRedGreen`
+  returns false for a keeps-working-only task when the names are given and today's value without them; a job-API test with the fake
+  model shows a lone keeps-working-only task in a red/green job finishing with `task_check_only_passed`, no red stage and no worker
+  turn when its checks pass, and running the single flow when they fail. The plan replay keeps every accepted id and the red replay
+  gets none wrong outside known-wrong.json. Existing tests' assertions are unchanged (new tests only); tests may change only their
+  made-up model answers with assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing
+  expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -5290,6 +5330,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
     with a fresh run, runs the two replay tests first and stops when either fails; the run table shows "Resumed from"; (f) one real
     resume of run 9hursh restarts job f88d18c6 at task 2 and its outcome is recorded; existing tests' assertions unchanged except the
     listed owner-OK item; typecheck and focused tests pass with counts recorded.
+198. **AC198** - A keeps-working-only plan task is folded into a building task, or run as a check only (FR199):
+    tests show (a) run 3lrcym's plan-1 reply for job 0255bb28 is accepted as one task carrying all three scenarios, with one
+    `plan_normalised` drop event; (b) a plan with no task naming a `new` scenario keeps its keeps-working-only task, and split mode
+    never drops a task; (c) `usesRedGreen` is false for a keeps-working-only task when the keeps-working names are given, and
+    unchanged without them; (d) a lone keeps-working-only task in a red/green job finishes with `task_check_only_passed`, no red stage
+    and no worker turn when its checks pass, and runs the single flow when they fail; (e) existing tests' assertions unchanged
+    (made-up answers only, listed); the plan replay keeps every accepted id and the red replay gets none wrong outside
+    known-wrong.json; prompts and schemas unchanged; server typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -7137,6 +7185,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
   fresh full run before it counts. Planned as M63zzzz (FR198), M63zzzza (FR196), M63zzzzb (FR197), in that order, before M64.
 - **2026-11-10 - Owner's OK for the two listed test changes (M63zzzz Needs owner OK (1), M63zzzza Needs owner OK (1)).** Question 1, word for word: "The plan is ready: resume from a saved run first, then the shared path tidier, then the softer file check. Two of the steps would mean changing one line in an existing test, and each has a workaround that changes no test. First one: the run table gets a new 'resumed from' column, and an existing test checks that the table is exactly 12 columns wide. May that test's number change from 12 to 13?" Answer: "Yes, 12 to 13 (Recommended)". Question 2, word for word: "Second one: the path tidier will store file paths the model writes in one tidy form, so './package.json' is saved as 'package.json'. One existing test expects the './' to be kept. May that test expect the tidy form instead?" Answer: "Yes, tidy form (Recommended)". Those two assertion changes are agreed exactly as listed in the milestones; any other existing assertion change is still a stop.
 - **2026-11-10 - Owner's OK extended to e2e-run-table.test.ts :134 and :136 (M63zzzz BLOCKED question).** Question, word for word: "Good news first: resume-from-saved-run works. The build picked up Run 48 at its stuck step on the new code, and it got there in about 2 minutes instead of 12 to 28. It stopped at the same spot, as expected. The build then paused on one small point. You OK'd changing the run table test from 12 columns to 13 for the new 'resumed from' column. The same test file has two more checks that count the columns or read the last one by its position, so they'd need the same 12-to-13 update. Your OK covered only the first line, so it stopped to ask. May it update those two the same way?" Answer, word for word: "Yes, update both (Recommended)". Then, word for word: "Fix and then do 10 runs of the loop": after M63zzzz, M63zzzza and M63zzzzb are DONE the fix loop (FR137) runs up to 10 runs (two rounds of 5).
+- **2026-11-10 - A plan task whose scenarios are all "keeps working" is folded into a building task, or run as a check only (FR199, AC198).** Fix loop round 1 (FR137 steps 3 and 4):
+  run 2026-11-10T21-57-38-393Z-3lrcym, diagnosis `.harness/evidence/e2e/2026-11-10T21-57-38-393Z-3lrcym/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the second job's planner made a step that only re-checked that the page still had its header, box and button; there was
+  nothing to build, so the rule that a test must fail before the work is done could never be met, and the job stopped. Now such a
+  step is folded into the step before it, and if it is the only step it is just checked and passed. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in writing (not shown to the owner): the diagnosis's parts (1) and (3) are taken; part (2)
+  (cover only new scenarios and change the planner text) is not, because it would change what existing tests check
+  (jobsPlanReplay01.test.ts:95 and :107, jobsPlanThirdAttempt.test.ts:161); parts (1) and (3) fix this run without it. The fold is
+  plan mode only so the split's "2 or more tasks" rule is untouched. Planned as M63zzzzc, before M64.
 ## Open Questions
 
 None
