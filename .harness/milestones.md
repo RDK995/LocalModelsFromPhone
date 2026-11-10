@@ -3536,7 +3536,7 @@ Milestone validation for the reviewer to run once, each group in the foreground 
 
 ## M63zzzzaa — Every task, plan, scenario and test file path goes through one path tidier, so "/src/main.tsx", "./src/main.tsx" and "src/main.tsx" are the same file everywhere (code, tests and replays)
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3570,7 +3570,25 @@ C16
 
 ### Evidence
 
+Tasks (reconstructed 2026-11-10 from commits, packets and logs after a cut-off orchestrator left them unrecorded):
+- T1 — projectPath.ts + table test, commit 9hursh fixtures   Cheap, attempt 1, PASS (d2a1e696; .harness/evidence/M63zzzzaa-T1-verifier.log)
+- T2 — plan-side sites, canonical store, plan_path_refused    Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (2bf36c18; .harness/evidence/M63zzzzaa-T2-verifier.log); taskPlanCheckedFiles.test.ts:88 changed to the tidy form under the owner OK recorded in requirements.md Decisions 2026-11-10 Question 2 ("Yes, tidy form (Recommended)")
+- T3 — red-stage and worker sites                             Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (caba3762; fresh verifier, .harness/evidence/M63zzzzaa-T3-verifier.log). Verifier's FAIL basis was only the stray untracked empty server/src/jobs/orkerTurn.ts (unreferenced, not committed); judged not an attempt failure.
+
+- M63zzzza-AC1: projectPath.test.ts rows :14-16, :19-20, :30, :35/:36 (under_root / absolute_outside), :39/:43/:45, :53, :60/:61; group a 195/0.
+- M63zzzza-AC2: re-grep of non-test server/src (`replace(/^(\.\/)+/|replace(/^\.\//|withoutDotSlash|stripDotSlash|files.includes(`) leaves only `server/src/jobs/taskPlanPlaceholder.ts:77 files.includes("tsconfig.json")`, over files already mapped through pathKey at :76. workerTurnPathTidy.test.ts:29/:34/:37 (applyEdit), :47 (runGuard); planAcceptPathTidy.test.ts:134 (plan_path_refused).
+- M63zzzza-AC3: planAcceptPathTidy.test.ts:32 (one plan_paths_tidied event; owner OK taken, so the canonical store applies); taskPlan.test.ts:40 "rejects absolute, .. and escaping paths" unchanged and passing.
+- M63zzzza-AC4: redTestShapeRootSlash.test.ts:9 (reason null), :23 (9hursh t1-a1..a3 not turned down for src/main.tsx); planAcceptPathTidy.test.ts:74 (plan-1 stores src/main.tsx); fixtures committed in d2a1e696; red replay moves 9hursh t1-a1..a3 from context incomplete to accepted.
+- M63zzzza-AC5: before (.harness/evidence/M63zzzzaa-replays-before.log) plan `accepted 40 of 103, 58 context incomplete`, red `good accepted 13 of 17, fake turned down 4 of 4, unlabelled accepted 20 of 34, 5 context incomplete`; after (HEAD caba3762) plan `accepted 40 of 103, 58 context incomplete`, red `good accepted 13 of 17, fake turned down 4 of 4, unlabelled accepted 23 of 37, 2 context incomplete`; wrong ids only the four in known-wrong.json. known-wrong.json lost one id, z3fndd__3b96e7b2__t0-a2: it is unlabelled in labels.json (gateWrong never counts unlabelled ids) and was absent from the wrong list before T1 and after T3, so the entry was dead and removing it hides nothing. accepted.json unchanged. Existing test files changed since Baseline: only taskPlanCheckedFiles.test.ts:88 (owner-OK'd). Made-up model answer edits: none. Prompt/schema files changed: none. Groups a 195/0, b 45/0, c 179/0, settledCommandScenarios 11/0; typecheck exit 0 (.harness/evidence/M63zzzzaa-milestone-validation.log).
+
 ### Validation
+
+For the reviewer (each in the foreground, from server/):
+- `bun test src/jobs/projectPath.test.ts src/jobs/planAcceptPathTidy.test.ts src/jobs/planAccept.test.ts src/jobs/taskPlanCheckedFiles.test.ts src/jobs/taskPlanScenarioFiles.test.ts src/jobs/taskPlanDerive.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanPlaceholder.test.ts` (195/0)
+- `bun test src/jobs/taskPlanFillTestFile.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/planAcceptCheckedFilesReplay.test.ts src/jobs/planAcceptSplitGoalFiles.test.ts src/jobs/redPathsDetail.test.ts src/jobs/redContentBareName.test.ts` (45/0)
+- `bun test src/jobs/redTestShapeRootSlash.test.ts src/jobs/workerTurnPathTidy.test.ts src/jobs/redTestShape.test.ts src/jobs/redTestShapeDotSlash.test.ts src/jobs/redTestShapeBareName.test.ts src/jobs/redContent.test.ts src/jobs/taskGuards.test.ts src/jobs/workerActions.test.ts` (179/0)
+- `bun test src/jobs/settledCommandScenarios.test.ts` (11/0); `bun run typecheck` (exit 0)
+Artifact: .harness/evidence/M63zzzzaa-milestone-validation.log
 
 ### Review
 
@@ -3585,6 +3603,7 @@ C16
 - The 9hursh plan-reply (plan-1, split-1, split-2) and red-test (t1-a1..a3) fixtures were left untracked at planning (the plan commit holds only requirements.md, milestones.md and state.json); T1 commits them.
 - Needs owner OK (not recorded at planning): (1) server/src/jobs/taskPlanCheckedFiles.test.ts:88 `expect(r.tasks[1].files).toEqual(["tsconfig.json", "./package.json"]);` ('adds nothing when the carrying task already lists the file') would become `["tsconfig.json", "package.json"]` under FR196 (3)'s canonical store (the test's point, no plan_files_added event, is unchanged). Without the owner's OK the build does not change it: a model-written spelling is stored as written, server-added paths are stored canonical, and every comparison tidies both sides (Run 48 is still fixed); the build records which way it went. Any other existing expect line that the canonical store would change is listed and is a stop.
 - Split at pickup 2026-11-10 into M63zzzzaa (M63zzzza-AC1..AC5) and M63zzzzab (M63zzzza-AC6); criteria wording and ids unchanged (6 before, 5 + 1 after).
+- Stray untracked 0-byte file server/src/jobs/orkerTurn.ts (created 2026-11-10 20:15 during the cut-off T3 attempt; referenced nowhere, outside every packet's allowed files) left in place, not committed; the owner may delete it.
 
 ## M63zzzzab — A resumed run from the latest saved checkpoint shows Run 48's task 2 is no longer turned down for src/main.tsx
 

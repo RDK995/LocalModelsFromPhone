@@ -60652,7 +60652,7 @@
     "FR196"
    ],
    "traces": "FR196, AC195, FR182, FR185, FR189, FR191, FR192, FR195, FR179, FR186, FR198, FR137, FR150, FR70",
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "review_cycles": 0,
    "review_override": null,
    "baseline": "0916d38df3ce4ebdb737a61a2692935e721af663 on m63zzzza-path-tidier",
@@ -60662,31 +60662,46 @@
      "id": "M63zzzza-AC1",
      "text": "projectPath's table-driven test passes for every spelling in FR196 (5): `/src/main.tsx`, `./src/main.tsx`, `src/main.tsx` give src/main.tsx; `./App.css` and bare `App.css` from base src give src/App.css; `../vite.config.ts` from the root is climbs_out; an absolute worktree path is under_root with projectRoot and absolute_outside without; `~/x`, `C:\\\\x` and `/etc/passwd` are absolute_outside; `src/lib/../a.ts` collapses; empty and `.` are empty; nothing that leaves the project is silently fixed (AC195 (a), FR196 (1), (5)).",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "T1 d2a1e696: server/src/jobs/projectPath.test.ts table rows :14-16 (/src/main.tsx, ./src/main.tsx, src/main.tsx), :19-20 (./App.css, App.css from base src), :30 (../vite.config.ts climbs_out), :35/:36 (worktree path under_root / absolute_outside), :39/:43/:45 (/etc/passwd, ~/x, C:\\x absolute_outside), :53 (src/lib/../a.ts collapses), :60/:61 (. and empty); group a 195/0 in .harness/evidence/M63zzzzaa-milestone-validation.log"
+     ]
     },
     {
      "id": "M63zzzza-AC2",
      "text": "Every listed site uses projectPath (a grep of server/src non-test files finds no other leading-./ strip on task, plan, scenario or test paths, recorded in Evidence); a worker edit to `./src/a.ts` is allowed and written for a task listing `src/a.ts`, and the changed-files guard compares canonical; a server-added scenario path that is not ok is not added and is recorded as plan_path_refused (AC195 (b), FR196 (2)).",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "T2 2bf36c18 + T3 caba3762: plan-side sites (planAccept, planReplay, taskPlan, taskPlanDerive, taskPlanFillTestFile, taskPlanPlaceholder, taskPlanScenarioFiles) and red/worker sites (redTestShape, redPaths, jobs.ts checkRed/manifestTextBefore, workerTurn applyEdit, taskGuards runGuard) use projectPath/pathKey/samePath",
+      "re-grep (non-test server/src) output, only: server/src/jobs/taskPlanPlaceholder.ts:77 `files.includes(\"tsconfig.json\")` over files already mapped through pathKey at :76 (not a strip, canonical comparison)",
+      "workerTurnPathTidy.test.ts:29/:34/:37 applyEdit ./src/a.ts allowed for src/a.ts and written, /src/a.ts old spelling allowed, src/b.ts rejected with today's text; :47 runGuard canonical compare; planAcceptPathTidy.test.ts:134 plan_path_refused for ../outside.txt; group a 195/0, c 179/0 in .harness/evidence/M63zzzzaa-milestone-validation.log"
+     ]
     },
     {
      "id": "M63zzzza-AC3",
      "text": "acceptPlanReply stores task files and test_file canonical with one plan_paths_tidied event naming each change (or, without the owner's OK for the listed item, stores server-added paths canonical and compares canonical everywhere); a model-written absolute or \"..\" plan path is still turned down with today's reason (AC195 (c), FR196 (3)).",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "planAcceptPathTidy.test.ts:32 one plan_paths_tidied event (owner-OK'd canonical store, requirements.md Decisions 2026-11-10 Question 2); taskPlan.test.ts:40 'rejects absolute, .. and escaping paths' unchanged and passing (group a 195/0)"
+     ]
     },
     {
      "id": "M63zzzza-AC4",
      "text": "Run 48's case is accepted: outOfTaskDecision for vite.config.test.ts with task file /src/main.tsx and flagged src/main.tsx gives reason null; the 9hursh plan-1 reply through acceptPlanReply stores src/main.tsx; the 9hursh red tests t1-a1..a3 through redContentCheck are not turned down for src/main.tsx; the 9hursh fixtures are committed (AC195 (d), FR196 (4)).",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "redTestShapeRootSlash.test.ts:9 outOfTaskDecision reason null with /src/main.tsx; :23 9hursh t1-a1..a3 not turned down for src/main.tsx; planAcceptPathTidy.test.ts:74 9hursh plan-1 stores src/main.tsx; 9hursh fixtures committed in d2a1e696; red replay: 9hursh t1-a1..a3 moved from context incomplete to accepted (T3 verifier per-id diff)"
+     ]
     },
     {
      "id": "M63zzzza-AC5",
      "text": "The plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json, scores before and after in Evidence; git diff of existing test files from Baseline shows no changed or removed expect line except the Needs owner OK item when its OK is recorded; made-up model answer edits listed; prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC195 (e), FR196 (6), (7)).",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "replays before (.harness/evidence/M63zzzzaa-replays-before.log): plan accepted 40 of 103, 58 context incomplete; red good 13/17, fake 4/4, unlabelled 20/34, 5 context incomplete",
+      "replays after (HEAD caba3762, .harness/evidence/M63zzzzaa-milestone-validation.log): plan accepted 40 of 103, 58 context incomplete; red good 13/17, fake 4/4, unlabelled 23/37, 2 context incomplete; wrong ids only the 4 in known-wrong.json; known-wrong.json lost one dead id (z3fndd__3b96e7b2__t0-a2, unlabelled so never counted, not wrong before or after); accepted.json unchanged",
+      "git diff 0916d38d HEAD of existing test files: only taskPlanCheckedFiles.test.ts:88 ./package.json -> package.json (owner OK 2026-11-10 Question 2 'Yes, tidy form (Recommended)'); made-up model answer edits: none; prompt/schema files changed: none",
+      "focused groups: a 195/0 (8 files), b 45/0 (7 files incl. planReplay, redReplay), c 179/0 (8 files), settledCommandScenarios 11/0; bun run typecheck exit 0"
+     ]
     }
    ],
    "tasks": [
@@ -60766,18 +60781,45 @@
       ".harness/evidence/M63zzzzaa-T3-verifier.log",
       ".harness/evidence/M63zzzzaa-T3-worker.log"
      ],
-     "commit": "(this commit)"
+     "commit": "caba3762"
     }
    ],
    "reviews": [],
    "findings": [],
-   "validation": [],
+   "validation": [
+    {
+     "command": "cd server && bun test src/jobs/projectPath.test.ts src/jobs/planAcceptPathTidy.test.ts src/jobs/planAccept.test.ts src/jobs/taskPlanCheckedFiles.test.ts src/jobs/taskPlanScenarioFiles.test.ts src/jobs/taskPlanDerive.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanPlaceholder.test.ts",
+     "result": "195 pass 0 fail (orchestrator evidence run); to be re-run by the reviewer",
+     "artifact": ".harness/evidence/M63zzzzaa-milestone-validation.log"
+    },
+    {
+     "command": "cd server && bun test src/jobs/taskPlanFillTestFile.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/planAcceptCheckedFilesReplay.test.ts src/jobs/planAcceptSplitGoalFiles.test.ts src/jobs/redPathsDetail.test.ts src/jobs/redContentBareName.test.ts",
+     "result": "45 pass 0 fail; plan accepted 40 of 103; red good 13/17 fake 4/4; to be re-run by the reviewer",
+     "artifact": ".harness/evidence/M63zzzzaa-milestone-validation.log"
+    },
+    {
+     "command": "cd server && bun test src/jobs/redTestShapeRootSlash.test.ts src/jobs/workerTurnPathTidy.test.ts src/jobs/redTestShape.test.ts src/jobs/redTestShapeDotSlash.test.ts src/jobs/redTestShapeBareName.test.ts src/jobs/redContent.test.ts src/jobs/taskGuards.test.ts src/jobs/workerActions.test.ts",
+     "result": "179 pass 0 fail; to be re-run by the reviewer",
+     "artifact": ".harness/evidence/M63zzzzaa-milestone-validation.log"
+    },
+    {
+     "command": "cd server && bun test src/jobs/settledCommandScenarios.test.ts",
+     "result": "11 pass 0 fail",
+     "artifact": ".harness/evidence/M63zzzzaa-milestone-validation.log"
+    },
+    {
+     "command": "cd server && bun run typecheck",
+     "result": "exit 0",
+     "artifact": ".harness/evidence/M63zzzzaa-milestone-validation.log"
+    }
+   ],
    "follow_ups": [
     "Planned 2026-11-10 from the owner's requirements round (FR196-FR198); agreement: owner's answer word for word in requirements.md Decisions 2026-11-10 plus FR137 standing OK. 6 criteria; signals IMPLEMENTATION_PLUS_LIVE_PROOF; one outcome.",
     "Interpretation (recorded): the Run 48 diagnosis (a02cb854) is covered here, not planned on its own; model-written absolute plan paths keep today's turn-down, so the web-root reading of a leading \"/\" applies to server-added and stored paths and to test paths only; scoped package names are not told apart by projectPath (their existing callers keep that).",
     "The 9hursh plan-reply (plan-1, split-1, split-2) and red-test (t1-a1..a3) fixtures were left untracked at planning (the plan commit holds only requirements.md, milestones.md and state.json); T1 commits them.",
     "Needs owner OK (not recorded at planning): (1) server/src/jobs/taskPlanCheckedFiles.test.ts:88 `expect(r.tasks[1].files).toEqual([\"tsconfig.json\", \"./package.json\"]);` ('adds nothing when the carrying task already lists the file') would become `[\"tsconfig.json\", \"package.json\"]` under FR196 (3)'s canonical store (the test's point, no plan_files_added event, is unchanged). Without the owner's OK the build does not change it: a model-written spelling is stored as written, server-added paths are stored canonical, and every comparison tidies both sides (Run 48 is still fixed); the build records which way it went. Any other existing expect line that the canonical store would change is listed and is a stop.",
-    "Split at pickup 2026-11-10 into M63zzzzaa (M63zzzza-AC1..AC5) and M63zzzzab (M63zzzza-AC6); criteria wording and ids unchanged (6 before, 5 + 1 after)."
+    "Split at pickup 2026-11-10 into M63zzzzaa (M63zzzza-AC1..AC5) and M63zzzzab (M63zzzza-AC6); criteria wording and ids unchanged (6 before, 5 + 1 after).",
+    "Stray untracked 0-byte file server/src/jobs/orkerTurn.ts (created 2026-11-10 20:15, during the cut-off T3 attempt; referenced nowhere, outside every packet's allowed files) left in place and not committed; the owner may delete it."
    ],
    "depends_on": [
     "M63zzzz"
