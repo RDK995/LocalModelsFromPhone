@@ -68,3 +68,14 @@ Return:
 - Tests run
 - Test result
 - Unresolved issues
+
+Packet clarification (orchestrator, before attempt 4; supersedes the "warned" wording above where they differ):
+- `warned` = EVERY flagged path that is not certain, INCLUDING the ones also listed in `dropped` (they are all let through). `dropped` stays exactly outOfTaskDecision's dropped and still drives the unchanged out_of_task_checker_fault event; a path may therefore be in both `dropped` and `warned`. So names resolving to one of this task's files from the root, from the test's folder, or bare next to the test (including a bare base-name match of a task file in another folder) are never turned down and DO appear in `warned` / `outOfTaskWarnings`. Update the existing assertions in redOutOfTaskCertain.test.ts (a new, uncommitted file of this task, so it may be changed) accordingly.
+- Add a redContentCheck test with outOfTask "certain_only" for a path climbing out of the project: the test is turned down (note correctClimbingPaths runs first in redContentCheck and may correct or turn down a climbing path before the verdict; assert what really happens and say which in a comment; at minimum one climbing case must end with a non-null reason through redContentCheck).
+- Add a test for the bare base-name case: test file src/__tests__/App.test.tsx, task file src/App.css, flagged/read "App.css" -> not turned down, in warned.
+- Write the new/changed tests first and see them fail before changing the implementation.
+
+Previous Attempt(s):
+- Attempt 3 (Mid, sonnet): implemented outOfTaskVerdict + redContentCheck option + new test file; 211 pass, typecheck 0. Verifier FAIL on coverage: (1) no redContentCheck test for a climbing path; (2) task-resolving names (x.ts in test folder, lib/x.ts from root, ../lib/x.ts) came back in `dropped` with `warned: []`, and the tests asserted warned == [], contrary to the criterion (the packet's wording was ambiguous; resolved above). Also the red step was skipped (implementation written before tests). The attempt's code is still in the working tree (uncommitted); start from it.
+
+Escalated: tier (Top, opus; attempt 4 — the last rung for this task)

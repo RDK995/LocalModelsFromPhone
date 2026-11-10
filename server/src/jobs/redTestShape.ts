@@ -223,6 +223,64 @@ export function outOfTaskDecision(
   return { reason: kept.length > 0 ? outOfTaskReason(testFile, kept, taskFiles, owners) : null, dropped };
 }
 
+/**
+ * FR197 (1), (2), (5): the certain-only out-of-task verdict. `dropped` is what outOfTaskDecision drops (the task's own
+ * files; the checker-fault list). A flagged path is certain (turns the test down) only when it climbs out of the project,
+ * is owned by another task (`owners`) or belongs to a later job (`laterJobFiles`). A path in `dropped`, or one that
+ * resolves to one of this task's files from the root, from the test file's folder or as a bare name next to the test
+ * file, is never certain. Every path that is not certain, `dropped` ones included, is in `warned` (input order, no
+ * repeats). Never mutates its inputs.
+ */
+export function outOfTaskVerdict(
+  testFile: string,
+  flagged: readonly string[],
+  taskFiles: readonly string[],
+  owners?: ReadonlyMap<string, number>,
+  laterJobFiles?: ReadonlyMap<string, number>,
+): { reason: string | null; dropped: string[]; warned: string[] } {
+  const { dropped } = outOfTaskDecision(testFile, flagged, taskFiles, owners);
+  const tasks = new Set(taskFiles.map((f) => pathKey(f)));
+  const taskBaseNames = new Set([...tasks].map((t) => posix.basename(t)));
+  const base = posix.dirname(pathKey(testFile));
+  const climbsOut = (r: ReturnType<typeof projectPath>): boolean => !r.ok && (r.kind === "climbs_out" || r.kind === "absolute_outside");
+  const isTaskFile = (p: string): boolean => {
+    const fromRoot = projectPath(p);
+    if (fromRoot.ok && tasks.has(fromRoot.path)) return true;
+    const fromFolder = projectPath(p, { base, fromBase: "dotted_or_bare" });
+    if (fromFolder.ok && tasks.has(fromFolder.path)) return true;
+    return !p.includes("/") && taskBaseNames.has(p);
+  };
+  const lookup = (map: ReadonlyMap<string, number> | undefined, p: string): number | undefined => map?.get(p) ?? map?.get(pathKey(p));
+  const certain: string[] = [];
+  const warned: string[] = [];
+  const jobs: number[] = [];
+  for (const p of flagged) {
+    if (certain.includes(p) || warned.includes(p)) continue;
+    // A task file (dropped, or resolving to one) is never certain; like every other path that is not certain, it is a warning.
+    if (dropped.includes(p) || isTaskFile(p)) {
+      warned.push(p);
+      continue;
+    }
+    const job = lookup(laterJobFiles, p);
+    const isCertain =
+      climbsOut(projectPath(p)) || climbsOut(projectPath(p, { base, fromBase: "dotted" })) ||
+      lookup(owners, p) !== undefined || job !== undefined;
+    if (!isCertain) {
+      warned.push(p);
+      continue;
+    }
+    certain.push(p);
+    if (job !== undefined && !jobs.includes(job)) jobs.push(job);
+  }
+  if (certain.length === 0) return { reason: null, dropped, warned };
+  const reason = outOfTaskReason(testFile, certain, taskFiles, owners);
+  if (jobs.length === 0) return { reason, dropped, warned };
+  const tail = ". Test only this task's files: ";
+  const at = reason.lastIndexOf(tail);
+  const bracket = ` (they belong to job ${jobs.join(", job ")})`;
+  return { reason: reason.slice(0, at) + bracket + reason.slice(at), dropped, warned };
+}
+
 /** The text between an opening paren (at `open`) and its matching close paren, or null when unclosed. */
 function callArgument(source: string, open: number): string | null {
   let depth = 0;

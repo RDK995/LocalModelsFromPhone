@@ -6,7 +6,7 @@
 
 import { addMissingBunTestImports } from "./redCrash";
 import { correctClimbingPaths } from "./redPaths";
-import { alwaysThrowingTests, alwaysThrowsReason, fixedValuesReason, hasNoChecks, noChecksReason, onlyFixedValueChecks, outOfTaskDecision, outOfTaskPaths, taskCodeFiles, testUsesTaskFiles, usesNoTaskFileReason } from "./redTestShape";
+import { alwaysThrowingTests, alwaysThrowsReason, fixedValuesReason, hasNoChecks, noChecksReason, onlyFixedValueChecks, outOfTaskDecision, outOfTaskPaths, outOfTaskVerdict, taskCodeFiles, testUsesTaskFiles, usesNoTaskFileReason } from "./redTestShape";
 
 export interface RedContentResult {
   /** The plain reason a test is turned down; null when the content checks all pass. */
@@ -19,6 +19,8 @@ export interface RedContentResult {
   outOfTaskCheckerFault?: string[];
   /** FR189 (1): climbing path calls rewritten to stay inside the project; absent when none. */
   pathsCorrected?: { before: string; after: string }[];
+  /** FR197 (2): out-of-task paths that are only warnings under outOfTask "certain_only"; absent when none. */
+  outOfTaskWarnings?: string[];
 }
 
 export function redContentCheck(input: {
@@ -29,6 +31,10 @@ export function redContentCheck(input: {
   fileOwners?: ReadonlyMap<string, number>;
   /** True when the path (relative to the project root) exists. */
   exists: (path: string) => boolean;
+  /** FR197 (1): "certain_only" turns a test down for out-of-task reads only when that is certain; the rest are warnings. */
+  outOfTask?: "certain_only";
+  /** FR197 (1): path -> 1-based number of a later job in the feature plan that owns it; used with "certain_only". */
+  laterJobFiles?: ReadonlyMap<string, number>;
 }): RedContentResult {
   const { testFile, taskFiles } = input;
   const fixed = addMissingBunTestImports(testFile, input.source);
@@ -50,6 +56,12 @@ export function redContentCheck(input: {
   // FR182 (2): a test that reads project files this task may not create, and that do not exist, is turned down.
   const outside = outOfTaskPaths(testFile, source, taskFiles, input.exists);
   // FR185 (3): a task file is never named as out of task; a list of only task files is a checker fault and red carries on.
+  if (input.outOfTask === "certain_only") {
+    const verdict = outOfTaskVerdict(testFile, outside, taskFiles, input.fileOwners, input.laterJobFiles);
+    if (verdict.dropped.length > 0) result.outOfTaskCheckerFault = verdict.dropped;
+    if (verdict.warned.length > 0) result.outOfTaskWarnings = verdict.warned;
+    return { ...result, reason: verdict.reason };
+  }
   const decision = outOfTaskDecision(testFile, outside, taskFiles, input.fileOwners);
   if (decision.dropped.length > 0) result.outOfTaskCheckerFault = decision.dropped;
   return { ...result, reason: decision.reason };
