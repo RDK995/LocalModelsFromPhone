@@ -176,11 +176,12 @@ export async function run(argv: string[], cwd: string, timeoutMs: number): Promi
 
 /** Runs the checks in order; every check that ran is passed to `record`; stops at the first failure. */
 export async function runTaskChecks(
-  input: { worktree: string; commands: ProjectCommands; language: AllowListLanguage; task: PlannedTask; taskIndex: number; timeoutMs?: number },
+  input: { worktree: string; commands: ProjectCommands; language: AllowListLanguage; task: PlannedTask; taskIndex: number; timeoutMs?: number; only?: CheckName },
   record: (r: CheckRecord) => void
 ): Promise<{ ok: true } | { ok: false; output: string; check: CheckName; failing_scenarios: string[] }> {
   const timeoutMs = input.timeoutMs ?? CHECK_TIMEOUT_MS;
   for (const { check, argv } of planChecks(input.commands, input.task)) {
+    if (input.only && check !== input.only) continue;
     const at = new Date().toISOString();
     const command = argv.join(" ");
     const allowed = check === "unit" && argv.length > 0 ? checkCommandInWorktree(input.worktree, argv, input.commands, input.language) : ({ ok: true } as const);

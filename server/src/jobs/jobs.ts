@@ -467,6 +467,10 @@ interface RunContext {
   steps: string[];
   /** FR118: the test file of a red/green task once its red stage passed, as written (restored after a reset; protected for the rest of the job). */
   redTests: Map<PlannedTask, { path: string; content: Buffer }>;
+  /** FR200 (2): what the green checks showed about the protected red test in force and the frozen scenarios (reset when the test changes). */
+  clashMemory: Map<PlannedTask, { sha256: string; scenariosRun: boolean; unitPassScenariosFail?: string; unitFailScenariosPass?: string }>;
+  /** FR200 (2): the tasks whose red test was already sent back to red once for a clash with the scenarios. */
+  scenarioClashes: Set<PlannedTask>;
 }
 const MAX_FILE_CHARS = 8000;
 
@@ -2653,7 +2657,7 @@ export class JobService {
     };
     // FR71: the job time budget runs from here (planning included), owner-wait time excluded.
     // FR67 (amended 2026-10-23): a start-over after a locked-check send-back carries the budget's start and paused time.
-    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map() };
+    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), clashMemory: new Map(), scenarioClashes: new Set() };
     const plan = from !== undefined && job.plan ? job.plan : await this.planTasks(job, worktree, stuck);
     if (!plan) return;
     // A split (FR71) replaces a task in plan.tasks in place, so the length is read on every pass.
@@ -3571,6 +3575,19 @@ export class JobService {
           if (redTest) this.recordStage(job, index, ctx, "green", "failed", check.output);
           feedback = check.output + (greenSetup.feedback ? `\n${greenSetup.feedback}` : "");
           lastCheck = check.check ? { check: check.check, scenarios: check.failing_scenarios ?? [], output: check.output } : null;
+          // FR200 (2): a protected test and the frozen scenarios that cannot both pass send the test back to red, inside this attempt
+          const clash = redTest ? await this.scenariosClash(job, index, ctx, redTest.path, check) : null;
+          if (clash) {
+            job.events.push({ at: now(), kind: "red_test_scenarios_clash", detail: `task ${index + 1}: ${testFile} and the approved scenarios ask for different things; the test goes back to red` });
+            job.protected_tests = (job.protected_tests ?? []).filter((t) => t.path !== testFile);
+            await resetJobWorktree(worktree); // red wants only the test file changed: the green edits and the removed test go back to the last commit
+            rmSync(join(worktree, testFile), { force: true });
+            ctx.redTests.delete(task);
+            ctx.clashMemory.delete(task);
+            redTest = null;
+            stage = "red";
+            feedback = `${testFile} and the approved scenarios ask for different things, so ${testFile} was removed and this is the red stage again.\nThe unit check: ${clash.unit}\nThe scenarios check: ${clash.scenarios}\nThe test must agree with the frozen scenarios: the approved scenarios are fixed and cannot change. Write a new failing test in ${testFile} that agrees with them. When your test fails because the code is missing, send finish.\nEdit form: ${editFormNote(worktree, testFile, 0)}`;
+          }
         }
         isError = true;
         // FR118: a rejected green attempt keeps the protected test file exactly as written in red
@@ -3590,6 +3607,48 @@ export class JobService {
       messages.push({ role: "user", content: feedback });
     }
     return failed(`${label} did not pass its checks within ${turnCap} turns.`);
+  }
+
+  /**
+   * FR200 (2): after a failed green check, remembers what it showed about the protected red test and the frozen scenarios.
+   * The scenarios are run once on the current tree (not a failed check, no event) when a unit failure could complete a clash.
+   * Returns the two failure lines the first time both halves of a clash are known for this task, otherwise null.
+   */
+  private async scenariosClash(
+    job: Job,
+    index: number,
+    ctx: RunContext,
+    testPath: string,
+    check: { ok: false; output: string; check?: CheckName }
+  ): Promise<{ unit: string; scenarios: string } | null> {
+    const task = job.plan!.tasks[index];
+    const locked = (job.protected_tests ?? []).find((t) => t.path === testPath);
+    if (!locked || ctx.scenarioClashes.has(task)) return null;
+    const known = ctx.clashMemory.get(task);
+    const memory = known && known.sha256 === locked.sha256 ? known : { sha256: locked.sha256, scenariosRun: false };
+    ctx.clashMemory.set(task, memory);
+    const firstLine = (text: string) => text.split("\n")[0];
+    if (check.check === "scenarios") {
+      memory.scenariosRun = true;
+      memory.unitPassScenariosFail = firstLine(check.output);
+    } else if (check.check === "unit" && task.scenarios.length > 0 && (memory.unitPassScenariosFail !== undefined || !memory.scenariosRun)) {
+      const project = this.resolveProject(job.project);
+      const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : project ? TYPESCRIPT_COMMANDS : null);
+      if (commands) {
+        const result = await runTaskChecks(
+          { worktree: job.worktree!.path, commands, language: project?.language === "python" ? "python" : "typescript", task, taskIndex: index, only: "scenarios" },
+          (record) => {
+            job.checks.push(record);
+            this.save(job);
+          }
+        );
+        memory.scenariosRun = true;
+        if (result.ok) memory.unitFailScenariosPass = firstLine(check.output);
+      }
+    }
+    if (memory.unitPassScenariosFail === undefined || memory.unitFailScenariosPass === undefined) return null;
+    ctx.scenarioClashes.add(task);
+    return { unit: memory.unitFailScenariosPass, scenarios: memory.unitPassScenariosFail };
   }
 
   /** FR118: one line in the job record for a stage's result; `detail` is cut to its first line. */
