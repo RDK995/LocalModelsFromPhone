@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzaa",
+  "current_milestone": "M63zzzzb",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -60964,7 +60964,7 @@
         "FR197"
       ],
       "traces": "FR197, AC196, FR182, FR185, FR186, FR195, FR196, FR198, FR137, FR150, FR70",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "62f134af5495188ec767d1ea3adf0a90621950b3 on m63zzzzb-certain-only-out-of-task",
@@ -61143,21 +61143,67 @@
           "status": "ACCEPTED",
           "commit": "ab0a3a24, 984ed4e3",
           "evidence": ".harness/evidence/M63zzzzb/T5-resume.md; .harness/evidence/M63zzzzb-T5-verifier.log; run folder .harness/evidence/e2e/2026-11-10T21-30-44-813Z-yuiirl"
+        },
+        {
+          "id": "T6",
+          "title": "AC6 checks: existing-test expect-line diff, made-up answer edits, prompts/schemas unchanged, plan replay, focused groups and typecheck with counts",
+          "packet": ".harness/tasks/M63zzzzb-T6.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "read-only evidence collection with stated commands"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "detail": "verifier reproduced every check; group 4 expect() total 1815 vs worker 1883 (pass/fail/exit match; total varies between runs), both recorded"
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": ".harness/evidence/M63zzzzb/T6-checks.md, .harness/evidence/M63zzzzb-T6-verifier.log"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/jobs/redTestShape.test.ts src/jobs/redTestShapeDotSlash.test.ts src/jobs/redTestShapeBareName.test.ts src/jobs/redContent.test.ts src/jobs/taskRedGreen.test.ts src/jobs/projectPath.test.ts src/jobs/redOutOfTaskCertain.test.ts",
+          "result": "T6 verifier: 222 pass / 0 fail, exit 0"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsRedTestShape.test.ts src/http/jobsOutOfTaskFault.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedGate.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedOutOfTaskWarning.test.ts",
+          "result": "T6 verifier: 51 pass / 0 fail, exit 0"
+        },
+        {
+          "command": "cd server && bun test src/jobs/redReplay.test.ts src/jobs/planReplay.test.ts scripts/red-test-collect.test.ts src/jobs/redReplayCertain.test.ts",
+          "result": "T6 verifier: 30 pass / 0 fail, exit 0; plan replay `accepted 40 of 103, 58 context incomplete` (same as before the milestone)"
+        },
+        {
+          "command": "cd server && bun test scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts scripts/e2e-runner-warnings.test.ts",
+          "result": "T6 verifier: 19 pass / 0 fail, exit 0"
+        },
+        {
+          "command": "cd server && bun run typecheck",
+          "result": "exit 0"
+        },
+        {
+          "command": "git diff 62f134af HEAD -- server | grep -E '^-.*expect\\('",
+          "result": "empty; every *.test.ts in the diff is new (status A)"
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-10 from the owner's requirements round (FR196-FR198); agreement: owner's answer word for word in requirements.md Decisions 2026-11-10 plus FR137 standing OK. 6 criteria; signals IMPLEMENTATION_PLUS_LIVE_PROOF; one outcome.",
         "Interpretation (recorded): the certain-only rule is an explicit option so the existing pure-function and checkRedStage tests keep today's behaviour with no assertion change; \"owned by a later job\" means named word for word in a later job's planned request in the feature plan, since later jobs have no task files until they are planned.",
         "T2 note (verifier): the no-warning-text-in-worker-requests check in jobsRedOutOfTaskWarning.test.ts does not assert that at least one request was recorded, so it could pass vacuously; the 'belongs to job N' case is proved by a hand-built feature job calling JobService.checkRed, not through the job API. T2 and T3 workers did not show the tests failing first.",
-        "Remaining (handoff 2026-11-10): T4 red replay with certain_only, labels.json (q4z53o 0005d750 t0-a1/a2, 9hursh f88d18c6 t1-a1..a3 good), known-wrong.json only loses ids, score line before/after (Mid); T5 one resumed run from the latest checkpoint on the test server, record warnings and where it stopped (Mid); then the AC6 existing-test expect-line diff check and focused groups 1-4 + typecheck.",
         "Handoff 2026-11-10 continuation 1 (CONTINUE): T0-T5 accepted. Next: T6 AC6 checks (git diff of existing test files from Baseline for changed/removed expect lines; prompts and schemas unchanged; plan replay keeps every accepted id; focused groups 1-4 plus redReplayCertain/jobsRedOutOfTaskWarning/e2e-runner-warnings and typecheck with counts), then Validation and REVIEW.",
         "For the fix loop: previewResume can say resumable when prepareResume will not find the checkpoint (prepareResume moves live state aside first, adding one run.json-less snapshot); attempt 3 of T5 fell back to a fresh run from 62e7n2 because of it. Chained runs 6dqbvh/62e7n2 still have no run.json (FR198 (4) chain gap).",
         "For the fix loop: resumed run yuiirl stopped at job 2 40824ad5 stuck at the red gate, compile_error TS7016 (react/react-dom types missing in job 2's worktree although job 1 installed them).",
         "T4 note: the five new good fixtures were already accepted by the replay without the option (M63zzzzaa's path tidier); certain_only moved four unlabelled fixtures toward accepted (vjzpxi t0-a3, 3xz2oe t0-a2, rbu9pd 30a7f91b t1-a1, 3eoj75 t1-a1). Worker flagged q4z53o 0005d750 t0-a1 contains a second test ending expect(false).toBe(true); labelled good per the plan's diagnosis; reviewer may want to look.",
-        "The live AC5 run showed 0 red_out_of_task_warning events (the out-of-task path was not reached live); only the no-events/no-section case is shown live."
+        "The live AC5 run showed 0 red_out_of_task_warning events (the out-of-task path was not reached live); only the no-events/no-section case is shown live.",
+        "State file size (continuation 2): milestones.md is ~4020 lines, but 290 of 293 milestones are already archived to heading/Status/Outcome/Detail; the remaining full entries are M63zzzzab (most recently settled), M63zzzzb (active) and M64 (BLOCKED), none of which may be archived. Shrinking further needs the archive format to also move Outcome text (a harness decision)."
       ],
       "depends_on": [
         "M63zzzzab"

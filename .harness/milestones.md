@@ -3536,7 +3536,7 @@ Cycle 1 (2026-11-10): PASS — M63zzzza-AC6 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTI
 
 ## M63zzzzb — The red stage turns a test down for reading a file outside its task only when that is certain; an unsure case is let through and shown as a warning in the run report
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3571,9 +3571,19 @@ C16
 - T3 Cheap attempt 1, PASS (worker reported BLOCKED only because typecheck ran while T2 was mid-edit; verifier re-ran clean) — report.md "## Out-of-task warnings" before "## Jobs" only when events exist; new scripts/e2e-runner-warnings.test.ts; e2e-runner-warnings + e2e-runner + e2e-runner-failures 19 pass / 0 fail, typecheck exit 0; e2e-runner.ts 6 insertions, 0 deletions; commit 50333964; .harness/evidence/M63zzzzb-T3-verifier.log. (AC4)
 - T4 Mid attempt 3, PASS — redReplay.ts runCheck passes outOfTask "certain_only" (+1 line); labels.json gains good q4z53o 0005d750 t0-a1/t0-a2 and 9hursh f88d18c6 t1-a1..a3 (append only); known-wrong.json unchanged (all four ids still good-turned-down, none became right); new src/jobs/redReplayCertain.test.ts (test-first, failed 2 of 4 before the change). Score before: `red tests: good accepted 13 of 17, fake turned down 4 of 4, unlabelled accepted 23 of 37, 2 context incomplete`; after: `red tests: good accepted 18 of 22, fake turned down 4 of 4, unlabelled accepted 22 of 34, 0 context incomplete`. tbjuyo ab1b6ec1 t0-a1 stays turned down ("... (they belong to task 2, task 3) ..."); verifier: no fixture went accepted to turned down; four unlabelled moved toward accepted. Verifier ran redReplayCertain+redReplay+planReplay+red-test-collect 30 pass / 0 fail, typecheck exit 0; commit 85ab79af; .harness/evidence/M63zzzzb/T4-replay.md, .harness/evidence/M63zzzzb-T4-verifier.log. (AC3 replay passes the option, AC5 replay part)
 - T5 Mid attempt 3 FAIL (trusted previewResume; `--resume-from 2026-11-10T20-36-09-686Z-62e7n2` printed `fresh run: No saved checkpoint ... (2 snapshots without run.json hold feature 58f011b2-...)` and was killed at 600000 ms; moved 62e7n2's live state to moved-aside/2026-11-10T21-15-31-180Z-e2e-front-end-screen) → Top attempt 4, PASS — resolveCheckpoint resolved only 9hursh; `cd server && bun scripts/e2e-runner.ts --resume-from 2026-11-10T10-31-13-818Z-9hursh --features <repo>/.harness/e2e/test-features.json --name e2e-front-end-screen` on 85ab79af, test server 7799 only, exit 1 (the job stop), 193 s, no fresh-run line. Run folder .harness/evidence/e2e/2026-11-10T21-30-44-813Z-yuiirl; report.md `- Resumed from: 2026-11-10T10-31-13-818Z-9hursh at job 1 task 2`. red_out_of_task_warning events: 0 (grep -c over run-folder and test-home job records); report.md has no "## Out-of-task warnings" section (matches). Where it stopped: job 1 f88d18c6 passed red and reached ready_for_sign_off (approved in the test home); job 2 40824ad5 stuck at the red gate, `compile_error: The typecheck failed (exit 2)` (TS7016 react/react-dom types). No server/ change. Commits ab0a3a24, 984ed4e3; .harness/evidence/M63zzzzb/T5-resume.md, .harness/evidence/M63zzzzb-T5-verifier.log. (AC5 live part)
-- Remaining: T6 AC6 checks (expect-line diff of existing test files from Baseline, made-up answer edits, prompts/schemas unchanged, plan replay accepted ids, focused groups and typecheck with counts), then Validation and REVIEW.
+- T6 Cheap, attempt 1, PASS — AC6 checks, read-only; .harness/evidence/M63zzzzb/T6-checks.md, .harness/evidence/M63zzzzb-T6-verifier.log. (1) every *.test.ts in `git diff --name-status 62f134af HEAD -- server` is new (A): redOutOfTaskCertain, redReplayCertain, jobsRedOutOfTaskWarning, e2e-runner-warnings; `git diff 62f134af HEAD -- server | grep -E '^-.*expect\('` empty — no changed or removed expect line in an existing test file. (2) made-up model answer edits: none edited; only fixture change is server/fixtures/red-tests/labels.json, 25 insertions / 0 deletions (5 good labels added). (3) prompts and schemas unchanged: `git diff --stat 62f134af HEAD` over the 29 prompt/schema-bearing server files is empty; none of the 7 changed source files' hunks touch prompt text or a schema. (4) plan replay: planReplay.test.ts 5 pass / 0 fail, `accepted 40 of 103, 58 context incomplete` (same line as recorded before this milestone); planReplay.ts and plan fixtures not in the diff. (5) verifier re-runs: group 1 (7 files) 222 pass / 0 fail; group 2 (6 files) 51 pass / 0 fail; group 3 (4 files) 30 pass / 0 fail; group 4 (3 files) 19 pass / 0 fail (expect() total 1815 in the verifier run, 1883 in the worker run; pass/fail/exit match); typecheck exit 0. (AC6)
 
 ### Validation
+
+Reviewer to run once, from server/, each in the foreground:
+
+- `bun test src/jobs/redTestShape.test.ts src/jobs/redTestShapeDotSlash.test.ts src/jobs/redTestShapeBareName.test.ts src/jobs/redContent.test.ts src/jobs/taskRedGreen.test.ts src/jobs/projectPath.test.ts src/jobs/redOutOfTaskCertain.test.ts` — T6 verifier 222 pass / 0 fail
+- `bun test src/http/jobsRedTestShape.test.ts src/http/jobsOutOfTaskFault.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedGate.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedOutOfTaskWarning.test.ts` — 51 pass / 0 fail (~200 s)
+- `bun test src/jobs/redReplay.test.ts src/jobs/planReplay.test.ts scripts/red-test-collect.test.ts src/jobs/redReplayCertain.test.ts` — 30 pass / 0 fail
+- `bun test scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts scripts/e2e-runner-warnings.test.ts` — 19 pass / 0 fail
+- `bun run typecheck` — exit 0
+- `git diff 62f134af HEAD -- server | grep -E '^-.*expect\('` — empty
+- Live part (AC5) is not re-run: read .harness/evidence/M63zzzzb/T5-resume.md and .harness/evidence/e2e/2026-11-10T21-30-44-813Z-yuiirl/report.md
 
 ### Review
 
@@ -3591,6 +3601,7 @@ C16
 - For the fix loop: resumed run yuiirl stopped at job 2 40824ad5 stuck at the red gate, compile_error TS7016 (react/react-dom types missing in job 2's worktree although job 1 installed them).
 - T4 note: the five new good fixtures were already accepted by the replay without the option (M63zzzzaa's path tidier); certain_only moved four unlabelled fixtures toward accepted (vjzpxi t0-a3, 3xz2oe t0-a2, rbu9pd 30a7f91b t1-a1, 3eoj75 t1-a1). Worker flagged q4z53o 0005d750 t0-a1 contains a second test ending expect(false).toBe(true); labelled good per the plan's diagnosis; reviewer may want to look.
 - The live AC5 run showed 0 red_out_of_task_warning events (the out-of-task path was not reached live); only the no-events/no-section case is shown live.
+- State file size (continuation 2): milestones.md is ~4020 lines, but 290 of 293 milestones are already archived to heading/Status/Outcome/Detail; the remaining full entries are M63zzzzab (most recently settled), M63zzzzb (active) and M64 (BLOCKED), none of which may be archived. Shrinking further needs the archive format to also move Outcome text (a harness decision).
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
