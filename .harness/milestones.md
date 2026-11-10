@@ -3490,6 +3490,47 @@ C16
 - Seen in the run, not the cause: the model asked for packages repeatedly at different versions and once tried a missing src/App.tsx; the job ended on a task_question the unattended runner does not answer; left for their own plans.
 - T3's job-API package assertions (no plan_files_added for @vitejs/plugin-react) were not shown red at baseline through the API; the package rule's red is shown at unit level by T2 (worker's red run, 5 of 7 failing).
 
+## M63zzzu — A red-stage test that names a task file by its bare file name next to the test counts as using that file, and the turn-down for a page or style file says to read it
+
+Status: TODO
+
+### Outcome
+
+FR191 (AC190). Fix loop round 1's fix (FR137 steps 3 and 4), during the job-model trial. Run 2026-11-10T03-49-27-072Z-vzcoje, diagnosis `.harness/evidence/e2e/2026-11-10T03-49-27-072Z-vzcoje/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. What failed: job 85a2fabe (create src/index.html), one task with files src/index.html and test file src/index.test.ts; the worker's red test (three attempts) read the page with path.join(__dirname, 'index.html') / path.resolve(__dirname, "index.html") and failed for the right reason (ENOENT src/index.html), but each time redContentCheck (server/src/jobs/redContent.ts:44) turned it down with "does not use src/index.html ... Import the code under test in the test file."; after the retries the split gave no valid plan and the job asked a task_question the unattended runner does not answer. testUsesTaskFiles (server/src/jobs/redTestShape.ts) resolves a literal without ./ or ../ from the project root, so 'index.html' never matched src/index.html, while its sibling literalCandidate (FR185 (2)) already reads a bare name next to the test file. Fix (FR191 (1)-(3)): (1) in testUsesTaskFiles, a string literal with no '/' is also resolved next to the test file (resolveSpecifier(testFile, './' + literal)) and counts when it matchesCandidate a candidate; the root-relative match is kept; describe/it/test titles are left out of the new match (as outOfTaskPaths does); inputs not mutated; (2) usesNoTaskFileReason ends with "Read <files> in the test file." when every candidate is non-importable (.html, .htm, .css, .scss, .sass, .less, .json, .md, .txt, .svg), any other list keeps today's text word for word; (3) tests: testUsesTaskFiles true for src/index.test.ts with path.join(__dirname, 'index.html') and path.resolve(__dirname, "index.html") and task file src/index.html, false for bare 'other.html', a title alone does not count; redContentCheck accepts run vzcoje's attempt-1 test (text from .harness/evidence/e2e/2026-11-10T03-49-27-072Z-vzcoje/jobs/85a2fabe-8324-4009-bc12-ce8f227cd54e.json); the turn-down text for only src/index.html uses "Read ..." while a .svelte/.ts list keeps the old one; through the job API a red/green job whose red test reads path.join(__dirname, 'index.html') gets past the red content check. Unchanged (FR191 (4)): prompts, the other red-stage checks (fixed values, no checks, always throws, out-of-task paths, climbing paths), literalCandidate, the split, the Python path; the red replay keeps its score and the plan replay every accepted id; the side issues (split gave no valid plan; runner not answering task questions) are not taken. Existing tests' assertions unchanged; made-up model answers may be edited with assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is a stop for the owner. Planned tasks: T0 archive M63zzzs detail to .harness/archive/ (Cheap); T1 bare-name match in testUsesTaskFiles and the read-it turn-down text, with unit tests (e.g. new src/jobs/redTestShapeBareName.test.ts) (Cheap); T2 red content check with vzcoje's test and job-API test (e.g. new src/http/jobsRedBareName.test.ts) (Mid). Signals: none (production file server/src/jobs/redTestShape.ts; one outcome: a sound red test that reads a task file next to it is not turned down). Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group run in the foreground, never backgrounded: group 1 `bun test src/jobs/redTestShape.test.ts src/jobs/redContent.test.ts src/jobs/taskRedGreen.test.ts src/jobs/redClimbingPaths.test.ts src/jobs/redPathsDetail.test.ts` plus the new unit test files; group 2 `bun test src/http/jobsRedTestShape.test.ts src/http/jobsRedGate.test.ts src/http/jobsRedGreen.test.ts` plus the new job-API test file; group 3 `bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`; then `bun run typecheck`; no full suite. The owner's real server (127.0.0.1:7789) is not touched, and the fix-loop driver is not started. No live run in this milestone; once DONE the same test feature runs again (fix loop).
+
+Owns: FR191. Traces to: FR191, AC190, FR181, FR185, FR186, FR137, FR150, FR70. Depends on: M63zzzt.
+
+### Architecture
+
+C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzu-AC1**: testUsesTaskFiles for src/index.test.ts reading path.join(__dirname, 'index.html') or path.resolve(__dirname, "index.html") with task file src/index.html is true; a bare 'other.html' is false; a describe/it/test title 'index.html' alone does not count; the root-relative match still works; inputs are not mutated (AC190 (a), FR191 (1)).
+- [ ] **M63zzzu-AC2**: usesNoTaskFileReason for a candidate list made only of non-importable files (e.g. src/index.html) ends with "Read src/index.html in the test file.", while a list with any importable file (e.g. +page.svelte, x.ts) keeps today's text word for word (AC190 (c), FR191 (2)).
+- [ ] **M63zzzu-AC3**: The red content check accepts run vzcoje's attempt-1 red test (text from the run's saved job 85a2fabe) for task file src/index.html with no "does not use" reason; through the job API a red/green job whose red test reads path.join(__dirname, 'index.html') gets past the red content check (AC190 (b), (d), FR191 (3)).
+- [ ] **M63zzzu-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the other red-stage checks, literalCandidate, the split and the Python path unchanged; the red replay keeps its score and the plan replay every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC190 (e), FR191 (4)).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-10 from fix loop round 1 (FR137 steps 3 and 4, job-model trial), run 2026-11-10T03-49-27-072Z-vzcoje, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
+- Interpretation (recorded): the diagnosis's optional second step (turn-down wording) is taken only for candidate lists made wholly of non-importable files, so today's text is unchanged elsewhere; test titles are left out of the new bare-name match.
+- Seen in the run, not the cause: the split gave no valid plan in 2 tries and the job ended on a task_question the unattended runner does not answer; left for their own plans.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED

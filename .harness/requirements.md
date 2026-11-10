@@ -3337,6 +3337,38 @@ FR134–FR138.)
   are not part of FR190. Existing tests' assertions are unchanged (new tests only); tests may change only their made-up model
   answers with assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line
   changing is a stop for the owner.
+- [FR191] **A red-stage test that names a task file by its bare file name, as a test sitting next to it does (`path.join(__dirname, 'index.html')` in `src/index.test.ts`), counts as using that task file** (added
+  2026-11-10, fix loop round 1 (FR137 steps 3 and 4) during the job-model trial: run 2026-11-10T03-49-27-072Z-vzcoje, diagnosis
+  `.harness/evidence/e2e/2026-11-10T03-49-27-072Z-vzcoje/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: in run 2026-11-10T03-49-27-072Z-vzcoje of e2e-front-end-screen, job 85a2fabe (create `src/index.html`) had one task, files
+  `src/index.html`, test file `src/index.test.ts`. The worker wrote a sound red test three times; each read the page with
+  `path.join(__dirname, 'index.html')` or `path.resolve(__dirname, "index.html")` and failed for the right reason (`ENOENT ...
+  src/index.html`). Each time the red content check turned it down with "Red stage: src/index.test.ts does not use src/index.html,
+  so it cannot fail because that code is missing. Import the code under test in the test file." After the retries the split gave
+  no valid plan and the job asked a `task_question` the unattended runner does not answer. The fault is in `testUsesTaskFiles`
+  (`server/src/jobs/redTestShape.ts`, called from `server/src/jobs/redContent.ts:44`): a literal without `./` or `../` is resolved
+  from the project root, so `'index.html'` became `index.html`, not `src/index.html`; its sibling `literalCandidate` (FR185 (2))
+  already reads a bare name as sitting next to the test file. An HTML page cannot be imported, so the advice gave the worker nothing
+  it could do.
+  (1) **Bare names resolve next to the test file too.** In `testUsesTaskFiles`, a string literal with no `/` is also resolved
+  next to the test file (`resolveSpecifier(testFile, "./" + literal)`) and counts as using a task file when that matches a
+  candidate (`matchesCandidate`); the existing root-relative match is kept. describe, it and test titles are left out for this new
+  match, as `outOfTaskPaths` does (FR185 (2)). Inputs are not mutated.
+  (2) **Advice the worker can follow.** When every candidate in the turn-down is a file that cannot be imported (`.html`, `.htm`,
+  `.css`, `.scss`, `.sass`, `.less`, `.json`, `.md`, `.txt`, `.svg`), `usesNoTaskFileReason` ends with "Read <files> in the test
+  file." instead of "Import the code under test in the test file."; any other candidate list keeps today's text word for word.
+  (3) **Tests.** `testUsesTaskFiles("src/index.test.ts", <source with path.join(__dirname, 'index.html')>, ["src/index.html"])` is
+  true, and the same for `path.resolve(__dirname, "index.html")`; a bare `'other.html'` with task file `src/index.html` is still
+  false; a describe/it/test title `'index.html'` alone does not count; the red content check accepts run vzcoje's attempt-1 test
+  (text from the run's saved job, `.harness/evidence/e2e/2026-11-10T03-49-27-072Z-vzcoje/jobs/85a2fabe-8324-4009-bc12-ce8f227cd54e.json`)
+  for task file `src/index.html`; the turn-down for only `src/index.html` uses the "Read ..." text while a `.svelte`/`.ts` list keeps
+  the old one; through the job API a red/green job whose red test reads `path.join(__dirname, 'index.html')` gets past the red
+  content check (no "does not use" reason).
+  (4) Unchanged: every prompt, the other red-stage checks (fixed values, no checks, always throws, out-of-task paths, climbing
+  paths), `literalCandidate`, the split, and the Python path. The red replay keeps its score and the plan replay every accepted id.
+  The side issues (the split giving no valid plan; the runner not answering task questions) are not part of FR191. Existing tests'
+  assertions are unchanged (new tests only); tests may change only their made-up model answers with assertions unchanged (owner's
+  standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -4892,6 +4924,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
     nclx53's plan reply records the move and no `plan_files_added` for the package; (e) existing tests' assertions are unchanged
     (made-up answers only, listed); the plan replay keeps every accepted id and the red replay its score; server typecheck and the
     focused tests pass with counts recorded.
+190. **AC190** - A red-stage test naming a task file by its bare name next to the test counts as using it (FR191):
+    tests show (a) `testUsesTaskFiles` is true for `src/index.test.ts` reading `path.join(__dirname, 'index.html')` or
+    `path.resolve(__dirname, "index.html")` with task file `src/index.html`, false for a bare `'other.html'`, a test title alone does
+    not count, and inputs are not mutated; (b) the red content check accepts run vzcoje's attempt-1 test for `src/index.html`; (c) the
+    turn-down for only non-importable files says "Read <files> in the test file." while other lists keep today's text; (d) through
+    the job API such a red test gets past the red content check; (e) existing tests' assertions are unchanged (made-up answers only,
+    listed); the red replay keeps its score and the plan replay every accepted id; server typecheck and the focused tests pass with
+    counts recorded.
 
 ## Constraints
 
@@ -6675,6 +6715,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   as whole-project when one of its steps uses the project-command phrase (not free text); in split mode it goes to the split's last
   task (the diagnosis's "deferred to the original plan's last task" option is not taken); the side issue of the runner not answering
   task questions is not taken. Planned as M63zzzt, before M64.
+- **2026-11-10 - A red-stage test that names a task file by its short name next to the test counts as using it (FR191, AC190).** Fix loop round 1 (FR137 steps 3 and 4),
+  during the job-model trial: run 2026-11-10T03-49-27-072Z-vzcoje, diagnosis `.harness/evidence/e2e/2026-11-10T03-49-27-072Z-vzcoje/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the helper wrote a good starting test for a new page three times, reading the page by its short name the normal way for a
+  test kept next to it, but the checker only understood the page's full location, so it kept saying the test never looked at the
+  page and told the helper to import a page that cannot be imported. Now the short name next to the test counts, as a sister check
+  already does, and the advice for a page or style file says to read it. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in writing (not shown to the owner): the diagnosis's optional
+  second step (the advice wording) is taken, but only for candidate lists made wholly of non-importable files, so today's text is
+  unchanged everywhere else; test titles are left out of the new match; the side issues (the split; the runner not answering task
+  questions) are not taken. Planned as M63zzzu, before M64.
 
 ## Open Questions
 
