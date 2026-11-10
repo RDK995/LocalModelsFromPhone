@@ -491,6 +491,11 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
     if (stageName !== "jobs" && !stages.some((s) => s.name === stageName)) stages.push({ name: stageName, ms: Date.now() - stageStart });
     const commit = gitOutput(["-C", REPO_ROOT, "rev-parse", "HEAD"]);
     const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+    /** FR197 (3): each red_out_of_task_warning event of the run's jobs, in job order then event order; a record with no events array has none. */
+    const warnings = [...jobRecords].flatMap(([id, record]) => {
+      const events: unknown = (record as any)?.events;
+      return Array.isArray(events) ? events.filter((e) => e?.kind === "red_out_of_task_warning").map((e) => `- ${id}: ${e.detail}`) : [];
+    });
     const report = [
       `# End-to-end run: ${name}`,
       "",
@@ -516,6 +521,7 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
       "",
       ...(jobQuestionLog.length > 0 ? jobQuestionLog : ["- none"]),
       "",
+      ...(warnings.length > 0 ? ["## Out-of-task warnings", "", ...warnings, ""] : []),
       "## Jobs",
       "",
       ...(jobRecords.size > 0 ? [...jobRecords.keys()].map((id) => `- ${id}`) : ["- none"]),

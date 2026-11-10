@@ -1,0 +1,10 @@
+Commit: cb367ad1947ec3ec84a3b8a46530c03fc0980c02
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-runner-warnings.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 19 pass
+ 0 fail
+ 2052 expect() calls
+Ran 19 tests across 3 files. [14.25s]
+$ tsc --noEmit
+EXIT_STATUS=0
