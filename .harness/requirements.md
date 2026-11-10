@@ -3403,6 +3403,45 @@ FR134–FR138.)
   side issues (the split coming back unusable; the runner not answering task questions) are not part of FR192. Existing tests'
   assertions are unchanged (new tests only); tests may change only their made-up model answers with assertions unchanged (owner's
   standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is a stop for the owner.
+- [FR193] **A hand edit to the package lists re-installs the packages before the next check, react and react-dom are installed at the same version, and a split whose sub-task goal names a file the sub-task may not edit is turned down** (added
+  2026-11-10, fix loop round 3 (FR137 steps 3 and 4) during the job-model trial: run 2026-11-10T07-48-47-032Z-7j7v7s, diagnosis
+  `.harness/evidence/e2e/2026-11-10T07-48-47-032Z-7j7v7s/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: in run 2026-11-10T07-48-47-032Z-7j7v7s of the test feature, job 346442f3's first task ("Initialize the Vite React
+  project ... main entry point", files package.json, src/main.tsx, tsconfig.json) hand-wrote version ranges into package.json, then
+  an allowed install of `react@19.0.0` (`bun add --exact`) also resolved the hand-written `react-dom` range to 19.3.1. Every
+  `bun test package.test.ts` after that died in react-dom's own version check. The worker's later edits setting matching versions in
+  package.json never took effect, because the server brings node_modules and the lockfile in line with package.json only at commit
+  time (`syncLockfile`, `server/src/jobs/jobs.ts`), and a commit needs the checks to pass first. The split then came back with
+  sub-task goals naming files the sub-tasks did not own (FR182 (3) cut `src/main.tsx` out of sub-task 1's goal, leaving "Create to
+  mount a React app into the DOM."), and the job ended on a task question the unattended runner does not answer.
+  (1) **Re-install after a dependency edit.** In the worker turn loops (`server/src/jobs/jobs.ts`), after an applied `edit` of the
+  manifest (`package.json`, or `pyproject.toml` for Python), the manifest before the edit is compared with the one after using the
+  existing `dependencySectionsChanged` (`server/src/jobs/lockfileSync.ts`); when the dependency sections changed, the existing
+  `syncLockfile` path runs at once (frozen check, then `bun install`, or `uv lock` + `uv sync`), each run recorded as a
+  `lockfile_sync` check as today. A failure is given to the worker as that turn's result (marked an error); success is reported in
+  the turn result and lets the task commit its lock file with it, as after an allowed install. Edits that do not change dependency
+  sections, and edits to other files, run nothing new. The commit-time sync (FR176 (1)) is unchanged.
+  (2) **react and react-dom stay at the same version.** When an allowed npm install names `react` or `react-dom` (likewise
+  `@types/react` / `@types/react-dom`) and the partner package is already listed in package.json, the same install command also
+  installs the partner at the same exact version (`bun add --exact react@X react-dom@X`), recorded as a `react_pair_installed`
+  event (`task 1: react-dom@19.0.0 installed with react@19.0.0`), the way `tsconfig_set_for_react` is recorded. `installCommand`'s
+  own result for a single package is unchanged; installs of any other package are unchanged.
+  (3) **A split goal must name only files its sub-task may edit.** In split mode only, the plan-accept step turns a split down,
+  with a reason naming the sub-task and the file, when a sub-task's goal names a file that is not in that sub-task's files but is in
+  another sub-task's files or the failing task's files, so the existing split retry asks again. The FR182 (3) goal-path removal is
+  unchanged for plans (non-split mode).
+  (4) **Tests.** (1) with the injected install runner: a worker edit changing package.json's dependencies runs the sync before the
+  next unit check (the `lockfile_sync` check is recorded before that unit check), a failing sync reaches the worker as its turn
+  result, and an edit changing only `scripts` runs no sync; (2) an allowed `react@19.0.0` with `react-dom` listed gives the command
+  `bun add --exact react@19.0.0 react-dom@19.0.0` and the event, and nothing extra when the partner is not listed; (3) replaying this
+  run's second split reply (`server/fixtures/plan-replies/replies/2026-11-10T07-48-47-032Z-7j7v7s__346442f3__split-2.json`) through
+  `acceptPlanReply` in split mode with the failing task's files is turned down with a reason naming `src/main.tsx`, and a split whose
+  goals name only their own files is still accepted.
+  (5) Unchanged: every prompt, the commit-time lockfile sync, `installCommand` for one package, the file guard, the FR182 (3)
+  removal for plans, the split prompt and retry count, the Python path apart from (1). The plan replay keeps every accepted id and
+  the red replay its score. The side issue (the runner not answering task questions) is not part of FR193. Existing tests'
+  assertions are unchanged (new tests only); tests may change only their made-up model answers with assertions unchanged (owner's
+  standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -4974,6 +5013,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
     `acceptPlanReply` leaves "Vite and React dependencies are declared with a dev script" on a task listing `package.json`, and the
     same through the job API; (d) existing tests' assertions are unchanged (made-up answers only, listed); the plan replay keeps every
     accepted id and the red replay its score; server typecheck and the focused tests pass with counts recorded.
+192. **AC192** - A hand edit to the package lists re-installs before the next check, react pairs install together, and a split goal names only its own files (FR193):
+    tests show (a) with the injected install runner, a worker edit changing package.json's dependency sections records a
+    `lockfile_sync` check before the next unit check, a failing sync is the worker's turn result, and a scripts-only edit runs no sync;
+    (b) an allowed `react@19.0.0` with `react-dom` listed in package.json installs with `bun add --exact react@19.0.0 react-dom@19.0.0`
+    and a `react_pair_installed` event, nothing extra when the partner is not listed, and `installCommand` for one package unchanged;
+    (c) run 7j7v7s's split-2 reply through `acceptPlanReply` in split mode is turned down with a reason naming `src/main.tsx`, a split
+    whose goals name only their own files is accepted, and plan-mode FR182 (3) removal is unchanged; (d) existing tests' assertions
+    are unchanged (made-up answers only, listed); the plan replay keeps every accepted id and the red replay its score; server
+    typecheck and the focused tests pass with counts recorded.
 
 ## Constraints
 
@@ -6775,6 +6823,17 @@ All proven against the live Mac Studio and Ollama, not mocks.
   shared-scenario step moved, taking the file from the task it was moved off (the diagnosis's "for each scenario" wording narrowed
   so today's placement is unchanged elsewhere); the diagnosis's optional hardening of the shared-scenario step is not taken (adding
   the file covers it); the side issues (the split; the runner not answering task questions) are not taken. Planned as M63zzzv, before M64.
+
+- **2026-11-10 - A hand edit to the package lists re-installs before the next check, react pairs install together, and a split goal names only its own files (FR193, AC192).** Fix loop round 3 (FR137 steps 3 and 4),
+  during the job-model trial: run 2026-11-10T07-48-47-032Z-7j7v7s, diagnosis `.harness/evidence/e2e/2026-11-10T07-48-47-032Z-7j7v7s/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the builder ended up with two React parts at versions that refuse to work together; when it corrected the numbers in the
+  package list, nothing re-installed them until the step was finished, which it never could be, so the same error came back every
+  time; the step was then split into pieces whose descriptions named files they were not allowed to touch. Now a change to the
+  package list re-installs at once, the two React parts are always installed at the same version, and such a split is sent back.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in writing (not shown to the owner): all three of the diagnosis's
+  code fixes are taken in one milestone; the split rule applies in split mode only, so plan-mode goal-path removal (FR182 (3)) is
+  unchanged; the react pairing applies only when the partner is already listed in package.json; the side issue (the runner not
+  answering task questions) is not taken. Planned as M63zzzw, before M64.
 
 ## Open Questions
 
