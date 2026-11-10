@@ -1,0 +1,23 @@
+A exit 0
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+ 35 pass
+ 0 fail
+ 257 expect() calls
+Ran 35 tests across 5 files. [123.22s]
+B exit 0
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+
+ 15 pass
+ 0 fail
+ 110 expect() calls
+Ran 15 tests across 2 files. [69.92s]
+C exit 0
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [44.00ms]
+typecheck exit 0
+$ tsc --noEmit

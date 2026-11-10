@@ -288,3 +288,13 @@ function addCalledBunTestNames(source: string): { source: string; added: string[
 export function importsAddedDetail(taskNumber: number, testFile: string, names: string[]): string {
   return `task ${taskNumber}: ${testFile}: added ${names.join(", ")} to its bun:test import`;
 }
+
+/** Event detail for red_test_paths_corrected (FR189 (3)). taskNumber is 1-based. */
+export function pathsCorrectedDetail(taskNumber: number, testFile: string, corrections: readonly { before: string; after: string }[]): string {
+  return `task ${taskNumber}: ${testFile}: ${corrections.map((c) => `${c.before} -> ${c.after}`).join("; ")} (the path climbed above the project)`;
+}
+
+/** The plain sentence the model is told when the server changed its test's paths (FR189 (3)). */
+export function pathsCorrectedFeedback(testFile: string, corrections: readonly { before: string; after: string }[]): string {
+  return `The server changed ${testFile}: ${corrections.map((c) => `${c.before} now reads ${c.after}`).join("; ")}, because '..' pointed outside the project.`;
+}
