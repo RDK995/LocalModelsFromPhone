@@ -6,6 +6,7 @@
 
 import { existsSync, readFileSync } from "fs";
 import { join } from "path";
+import { gateProjectCommandScenariosLast } from "./planProjectCommand";
 import { gateSharedScenariosLate, validatePlan, type PlannedTask } from "./taskPlan";
 import { derivePlanReply, derivedFieldsDetail } from "./taskPlanDerive";
 import { filesAddedDetail, placeScenariosWhereTheirFilesAre, scenarioMovedDetail } from "./taskPlanScenarioFiles";
@@ -92,7 +93,13 @@ export function acceptPlanReply(content: string, ctx: PlanAcceptContext): PlanAc
   }
   const gated = gateSharedScenariosLate(accepted);
   if (gated.moved.length > 0) events.push({ kind: "plan_normalised", detail: movedDetail(gated.moved) });
-  const placed = placeScenariosWhereTheirFilesAre(gated.tasks, ctx.approvedScenarios, ctx.files.root, ctx.files.exists);
+  // FR190 (1): before the placement step, which only moves a scenario to a later task, so a whole-project scenario on the last task stays there.
+  const last = gateProjectCommandScenariosLast(gated.tasks, ctx.approvedScenarios);
+  if (last.moved.length > 0) {
+    const detail = last.moved.map((m) => `Scenario "${m.scenario}" moved from task ${m.from} to task ${m.to} (it runs a whole-project command)`).join("; ");
+    events.push({ kind: "plan_normalised", detail });
+  }
+  const placed = placeScenariosWhereTheirFilesAre(last.tasks, ctx.approvedScenarios, ctx.files.root, ctx.files.exists);
   if (placed.moved.length > 0) events.push({ kind: "plan_normalised", detail: scenarioMovedDetail(placed.moved) });
   if (placed.added.length > 0) events.push({ kind: "plan_files_added", detail: filesAddedDetail(placed.added) });
   const named = setPlaceholderTestFiles(placed.tasks);
