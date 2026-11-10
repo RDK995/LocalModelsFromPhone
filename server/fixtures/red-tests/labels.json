@@ -26,6 +26,31 @@
       "id": "2026-11-09T21-48-31-247Z-c0sinu__93fdfa37__t0-a2",
       "diagnosis": ".harness/evidence/e2e/2026-11-09T21-48-31-247Z-c0sinu/diagnosis.md",
       "why": "Imports ./+page.svelte and checks the confirmation text after a click; it was wrongly turned down because the describe title '+page.svelte' was read as a project path."
+    },
+    {
+      "id": "2026-11-10T09-50-36-124Z-q4z53o__0005d750__t0-a1",
+      "diagnosis": ".harness/evidence/e2e/2026-11-10T09-50-36-124Z-q4z53o/diagnosis.md",
+      "why": "src/App.test.ts tests this task's own files src/App.tsx and src/App.css (its ./App.css reference is the task's own src/App.css), and was wrongly turned down as out of task."
+    },
+    {
+      "id": "2026-11-10T09-50-36-124Z-q4z53o__0005d750__t0-a2",
+      "diagnosis": ".harness/evidence/e2e/2026-11-10T09-50-36-124Z-q4z53o/diagnosis.md",
+      "why": "src/App.test.ts mocks ./App.css, which is this task's own src/App.css, and imports ./App; it was wrongly turned down as out of task."
+    },
+    {
+      "id": "2026-11-10T10-31-13-818Z-9hursh__f88d18c6__t1-a1",
+      "diagnosis": ".harness/evidence/e2e/2026-11-10T10-31-13-818Z-9hursh/diagnosis.md",
+      "why": "vite.config.test.ts reads src/main.tsx, this task's own file listed as /src/main.tsx, so it was wrongly turned down as out of task."
+    },
+    {
+      "id": "2026-11-10T10-31-13-818Z-9hursh__f88d18c6__t1-a2",
+      "diagnosis": ".harness/evidence/e2e/2026-11-10T10-31-13-818Z-9hursh/diagnosis.md",
+      "why": "vite.config.test.ts only checks vite.config.ts and that index.html mentions src/main.tsx (this task's own /src/main.tsx), and was wrongly turned down."
+    },
+    {
+      "id": "2026-11-10T10-31-13-818Z-9hursh__f88d18c6__t1-a3",
+      "diagnosis": ".harness/evidence/e2e/2026-11-10T10-31-13-818Z-9hursh/diagnosis.md",
+      "why": "vite.config.test.ts reads ./src/main.tsx, this task's own file listed as /src/main.tsx, wrongly turned down as out of task."
     }
   ]
 }

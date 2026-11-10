@@ -54,6 +54,7 @@ function runCheck(fixture: RedTestFixture, text: string, unlisted: boolean, chec
     source: text,
     taskFiles: fixture.task_files,
     fileOwners: new Map(Object.entries(fixture.file_owners ?? {})),
+    outOfTask: "certain_only",
     exists: (p) => known.has(p) || (!complete && unlisted),
   }).reason;
 }
