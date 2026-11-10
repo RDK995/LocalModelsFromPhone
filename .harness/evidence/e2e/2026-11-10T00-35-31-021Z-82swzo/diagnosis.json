@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The run stopped on the second job, where the screen with the message box and button is built. The app was built correctly and the button really was greyed out, but the check that was locked in beforehand looked for the word true where a web page stores nothing at all for a greyed-out button. So every retry failed the same way until the job gave up and asked for help. The fix is to teach the checks how yes-or-no settings like greyed-out buttons work."
+}
