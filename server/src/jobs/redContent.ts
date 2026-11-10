@@ -5,6 +5,7 @@
  */
 
 import { addMissingBunTestImports } from "./redCrash";
+import { correctClimbingPaths } from "./redPaths";
 import { alwaysThrowingTests, alwaysThrowsReason, fixedValuesReason, hasNoChecks, noChecksReason, onlyFixedValueChecks, outOfTaskDecision, outOfTaskPaths, taskCodeFiles, testUsesTaskFiles, usesNoTaskFileReason } from "./redTestShape";
 
 export interface RedContentResult {
@@ -16,6 +17,8 @@ export interface RedContentResult {
   importsAdded: string[];
   /** FR185 (3): task files the out-of-task check flagged and dropped; absent when none. */
   outOfTaskCheckerFault?: string[];
+  /** FR189 (1): climbing path calls rewritten to stay inside the project; absent when none. */
+  pathsCorrected?: { before: string; after: string }[];
 }
 
 export function redContentCheck(input: {
@@ -29,8 +32,13 @@ export function redContentCheck(input: {
 }): RedContentResult {
   const { testFile, taskFiles } = input;
   const fixed = addMissingBunTestImports(testFile, input.source);
-  const source = fixed.added.length > 0 ? fixed.source : input.source;
+  const repaired = fixed.added.length > 0 ? fixed.source : input.source;
+  // FR189 (1), (2): a path that climbs above the project root is corrected, or the test is turned down.
+  const climbing = correctClimbingPaths({ testFile, source: repaired, taskFiles, exists: input.exists });
+  const source = climbing.source;
   const result: RedContentResult = { reason: null, source, importsAdded: fixed.added };
+  if (climbing.corrections.length > 0) result.pathsCorrected = climbing.corrections;
+  if (climbing.reason !== null) return { ...result, reason: climbing.reason };
   if (taskFiles === undefined || !/\.(ts|tsx|js|jsx|mjs|cjs)$/.test(testFile)) return result;
 
   if (!testUsesTaskFiles(testFile, source, taskFiles)) return { ...result, reason: usesNoTaskFileReason(testFile, taskCodeFiles(testFile, taskFiles)) };

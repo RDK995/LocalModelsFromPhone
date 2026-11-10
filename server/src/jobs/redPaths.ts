@@ -1,0 +1,139 @@
+/**
+ * FR189 (1), (2): a red-stage test that builds a path from its own folder (`resolve(import.meta.dir, '..', 'x')`) and climbs
+ * above the project's root folder can never pass. This finds such calls and either rewrites them to drop the surplus climb
+ * (when the file they name is a task file or exists) or reports a plain reason. Pure: it never touches the file system.
+ */
+
+import { posix } from "path";
+import { codeOnly } from "./redTestShape";
+
+const PATH_CALL = /(?<![\w$.])((?:path\.posix\.|posix\.|path\.)?(?:resolve|join))\s*\(/g;
+const DIR_ARGUMENT = new Set(["import.meta.dir", "import.meta.dirname", "__dirname"]);
+const LITERAL_ARGUMENT = /^(["'`])([^"'`\\$\n]*)\1$/;
+
+export interface PathCorrection {
+  before: string;
+  after: string;
+}
+
+export interface ClimbingPathsResult {
+  source: string;
+  corrections: PathCorrection[];
+  reason: string | null;
+}
+
+interface Arg {
+  start: number;
+  end: number;
+}
+
+interface Edit {
+  start: number;
+  end: number;
+  text: string;
+}
+
+/** The top-level arguments (trimmed ranges) of the call whose `(` is at `open`, plus the index of its `)`; null when unbalanced. */
+function callArguments(code: string, source: string, open: number): { args: Arg[]; close: number } | null {
+  const args: Arg[] = [];
+  let depth = 0;
+  let from = open + 1;
+  const push = (to: number): void => {
+    let start = from;
+    let end = to;
+    while (start < end && /\s/.test(source[start])) start++;
+    while (end > start && /\s/.test(source[end - 1])) end--;
+    if (end > start) args.push({ start, end });
+  };
+  for (let i = open + 1; i < code.length; i++) {
+    const c = code[i];
+    if (c === "(" || c === "[" || c === "{") depth++;
+    else if (c === ")" || c === "]" || c === "}") {
+      if (depth === 0) {
+        if (c !== ")") return null;
+        push(i);
+        return { args, close: i };
+      }
+      depth--;
+    } else if (c === "," && depth === 0) {
+      push(i);
+      from = i + 1;
+    }
+  }
+  return null;
+}
+
+function applyEdits(text: string, edits: readonly Edit[], offset: number): string {
+  let out = text;
+  for (const e of [...edits].sort((x, y) => y.start - x.start)) {
+    out = out.slice(0, e.start - offset) + e.text + out.slice(e.end - offset);
+  }
+  return out;
+}
+
+export function correctClimbingPaths(input: {
+  testFile: string;
+  source: string;
+  taskFiles?: readonly string[];
+  exists: (path: string) => boolean;
+}): ClimbingPathsResult {
+  const { testFile, source } = input;
+  const code = codeOnly(source);
+  const dir = posix.dirname(testFile);
+  const dirParts = dir === "." ? [] : dir.split("/").filter((p) => p !== "" && p !== ".");
+  const edits: Edit[] = [];
+  const corrections: PathCorrection[] = [];
+  let reason: string | null = null;
+
+  PATH_CALL.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  for (match = PATH_CALL.exec(code); match !== null; match = PATH_CALL.exec(code)) {
+    const open = match.index + match[0].length - 1;
+    const parsed = callArguments(code, source, open);
+    if (parsed === null || parsed.args.length < 2) continue;
+    const { args, close } = parsed;
+    if (!DIR_ARGUMENT.has(source.slice(args[0].start, args[0].end))) continue;
+    const literals: { quote: string; value: string }[] = [];
+    for (const a of args.slice(1)) {
+      const m = LITERAL_ARGUMENT.exec(source.slice(a.start, a.end));
+      if (m === null || m[2].startsWith("/")) break;
+      literals.push({ quote: m[1], value: m[2] });
+    }
+    if (literals.length !== args.length - 1) continue;
+
+    const target = posix.normalize(posix.join(dir, ...literals.map((l) => l.value)));
+    if (target !== ".." && !target.startsWith("../")) continue;
+    const leftOver = target.split("/").filter((p) => p !== ".." && p !== "").join("/");
+    const callStart = match.index;
+    const callText = source.slice(callStart, close + 1);
+
+    if (leftOver !== "" && ((input.taskFiles?.includes(leftOver) ?? false) || input.exists(leftOver))) {
+      // Drop exactly the surplus '..' segments: those that pop past the project root.
+      const stack = [...dirParts];
+      const local: Edit[] = [];
+      args.slice(1).forEach((a, i) => {
+        const kept: string[] = [];
+        for (const seg of literals[i].value.split("/")) {
+          if (seg === "" || seg === ".") continue;
+          if (seg === "..") {
+            if (stack.length === 0) continue;
+            stack.pop();
+          } else stack.push(seg);
+          kept.push(seg);
+        }
+        if (kept.join("/") === literals[i].value) return;
+        if (kept.length === 0) local.push({ start: args[i].end, end: a.end, text: "" });
+        else local.push({ start: a.start, end: a.end, text: `${literals[i].quote}${kept.join("/")}${literals[i].quote}` });
+      });
+      const after = applyEdits(callText, local, callStart);
+      edits.push({ start: callStart, end: close + 1, text: after });
+      corrections.push({ before: callText, after });
+    } else if (reason === null) {
+      const name = leftOver === "" ? "." : posix.relative(dir, leftOver);
+      const form = `${match[1]}(${source.slice(args[0].start, args[0].end)}, '${name}')`;
+      reason = `Red stage: ${testFile} builds the path ${callText}, which points outside the project (above the project's root folder), so it can never be found. Use ${form} instead, and name only files that are in the project.`;
+    }
+  }
+
+  return { source: applyEdits(source, edits, 0), corrections, reason };
+}

@@ -278,7 +278,7 @@ const CALLBACK_HEAD = /^\s*(?:async\s+)?(?:function\s*\*?\s*[\w$]*\s*\([^)]*\)|\
  * comments and of string literals (including template literals) are replaced by spaces. Scans of the
  * result therefore see code only.
  */
-function codeOnly(source: string): string {
+export function codeOnly(source: string): string {
   const out = source.split("");
   const blank = (from: number, to: number): void => {
     for (let k = from; k < to; k++) if (out[k] !== "\n") out[k] = " ";
