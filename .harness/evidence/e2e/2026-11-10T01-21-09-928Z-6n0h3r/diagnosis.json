@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The test build stopped partway through making the first screen, when the builder gave up and asked a question nobody was there to answer. Its screen test actually passed, but the type checker kept rejecting one test helper that checks something is shown on the page. That helper's type info is written for a different test tool than the one we use, and the builder was not allowed to touch the test to work around it. The likely fix is for the app to add that missing type info itself whenever a test uses this helper."
+}
