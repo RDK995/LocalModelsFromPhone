@@ -56,6 +56,7 @@ import { appendRun, appendStepNote, appendUpdateNote, createRoundLog, endRoundLo
 import { writeRunTable } from "./e2e-run-table";
 import { newRunId } from "./e2e-runner";
 import { addRunReplies } from "./plan-replay-collect";
+import { addRedTests } from "./red-test-collect";
 import { defaultTestHome, testServerPaths } from "./test-server";
 
 const SERVER_DIR = resolve(import.meta.dir, "..");
@@ -92,6 +93,8 @@ export interface StepsConfig {
   log?: (line: string) => void;
   /** Where each run's new plan / split replies are added (FR179 (4)); absent: none are added. */
   planRepliesDir?: string;
+  /** Where each run's new red tests are added (FR186 (5)); absent: none are added. */
+  redTestsDir?: string;
 }
 
 interface ChildResult {
@@ -328,6 +331,17 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
     }
   }
 
+  /** Adds the run's new red tests to the red-test fixtures (FR186 (5)); a failure is one log line and never changes the step result. */
+  function addRedTestsOf(runId: string): void {
+    if (!cfg.redTestsDir) return;
+    try {
+      addRedTests(cfg.evidenceDir, cfg.redTestsDir, { runIds: [runId] });
+    } catch (e) {
+      const msg = (e instanceof Error ? e.message : String(e)).replace(/\s*\n\s*/g, " ");
+      (cfg.log ?? ((l) => console.log(`${iso()} ${l}`)))(`red tests not added: ${msg}`);
+    }
+  }
+
   /** True when the test home's projects.json lists a project named `feature`; a missing, unreadable or invalid file is "not listed". */
   function leftoverListed(feature: string): boolean {
     if (!cfg.testProjectsFile) return false;
@@ -467,7 +481,10 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
       result = await runOnly(feature);
       return result;
     } finally {
-      if (result?.runId) addPlanReplies(result.runId);
+      if (result?.runId) {
+        addPlanReplies(result.runId);
+        addRedTestsOf(result.runId);
+      }
       refreshRunTable();
     }
   };
@@ -562,7 +579,7 @@ export async function signInCheck(opts: { claudeBin?: string; pluginDir?: string
 
 const VALUE_OPTIONS = [
   "--state-dir", "--round-log", "--features", "--evidence-dir", "--claude-bin", "--runner-cmd", "--test-server-cmd", "--alert-to-file",
-  "--round", "--start-at", "--milestone", "--feature", "--real-url", "--plugin-dir", "--repo-root", "--runner-limit-ms", "--session-limit-ms", "--stop-wait-ms", "--test-projects-file",
+  "--round", "--start-at", "--milestone", "--feature", "--real-url", "--plugin-dir", "--repo-root", "--runner-limit-ms", "--session-limit-ms", "--stop-wait-ms", "--test-projects-file", "--red-tests-dir",
 ];
 
 export function parseArgs(argv: string[]): { values: Map<string, string>; noRealUrl: boolean } {
@@ -613,6 +630,7 @@ export function paths(argv: string[]) {
     sessionLimitMs: num("--session-limit-ms"),
     testProjectsFile: values.has("--test-projects-file") ? resolve(values.get("--test-projects-file")!) : testServerPaths(defaultTestHome()).projectsFile,
     planRepliesDir: at("--plan-replies-dir", "server/fixtures/plan-replies"),
+    redTestsDir: at("--red-tests-dir", "server/fixtures/red-tests"),
   };
   return {
     values,

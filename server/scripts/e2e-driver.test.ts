@@ -974,3 +974,106 @@ exit 0`,
     expect(paths([]).cfg.planRepliesDir).toEndWith("server/fixtures/plan-replies");
   });
 });
+
+describe("M63zzzp-T4: red tests added after each run (FR186 (5), AC185 (e))", () => {
+  const JOB_ID = "abcdef12-0000-4000-8000-000000000000";
+  const RED_PROMPT = [
+    "This is the red stage. Goal: Task 1 goal.",
+    "Unit tests: bun test src/a.test.ts",
+    "Scenarios: s1",
+    "Write or extend only the task's test file src/a.test.ts. You may not change any other file in this stage. The test must fail.",
+    'Edit form: src/a.test.ts: send the whole file as {"action":"edit","path","content"}',
+    "",
+    "The test file:",
+    "--- src/a.test.ts",
+    "(new file, does not exist yet)",
+    "",
+    "The task's files (read-only now, you change them in the green stage):",
+    "--- src/a.ts",
+    "(new file, does not exist yet)",
+  ].join("\n");
+  const job = {
+    id: JOB_ID,
+    task_rule: "red_green",
+    plan: {
+      at: "2026-01-01T00:00:00.000Z",
+      tasks: [{ goal: "Task 1 goal.", files: ["src/a.ts"], scenarios: ["s1"], unit_test_command: "bun test src/a.test.ts", test_file: "src/a.test.ts" }],
+    },
+    earlier_plans: [],
+    task_splits: [],
+    task_stages: [{ at: "2026-01-01T00:00:02.000Z", task: 0, attempt: 1, stage: "red", result: "passed", detail: "ok" }],
+    events: [{ at: "2026-01-01T00:00:03.000Z", kind: "red_passed", detail: "task 1: src/a.test.ts fails as expected" }],
+    model_calls: [
+      {
+        at: "2026-01-01T00:00:02.000Z",
+        step: "worker",
+        outcome: "ok",
+        reply: JSON.stringify({ action: "finish", summary: "done" }),
+        request: { messages: [{ role: "system", content: "You change code in a project, one action per turn." }, { role: "user", content: RED_PROMPT }] },
+      },
+    ],
+  };
+
+  /** Fake runner that also leaves a run folder with one job file holding one red finish; `extra` is shell run after that. */
+  function fakeRunnerWithRedJob(extra = ""): string {
+    writeFileSync(join(T, "red-job.json"), JSON.stringify(job));
+    return exe(
+      "runner-red",
+      `echo "$@" >> ${T}/runner-args
+prev=""
+out=""
+for a in "$@"; do
+  if [ "$prev" = "--out-dir" ]; then out="$a"; fi
+  prev="$a"
+done
+mkdir -p "$out/jobs"
+cp ${T}/red-job.json "$out/jobs/${JOB_ID}.json"
+${extra}
+echo "PASS f: all good"
+exit 0`,
+    );
+  }
+
+  it("M63zzzp-T4: a run writes its red test to <redTestsDir>/tests/<id>.json and never writes labels.json or known-wrong.json", async () => {
+    const { steps } = createSteps(config({ runnerCmd: [fakeRunnerWithRedJob()], redTestsDir: join(T, "red") }));
+    const r = await steps.run("f1");
+    expect(r.finished).toBe(true);
+    expect(readdirSync(join(T, "red", "tests"))).toEqual([`${r.runId}__abcdef12__t0-a1.json`]);
+    expect(existsSync(join(T, "red", "labels.json"))).toBe(false);
+    expect(existsSync(join(T, "red", "known-wrong.json"))).toBe(false);
+  });
+
+  it("M63zzzp-T4: an existing red test file is left untouched (idempotent by id)", async () => {
+    const keep = `mkdir -p ${T}/red/tests; echo KEEP > ${T}/red/tests/$(basename "$out")__abcdef12__t0-a1.json`;
+    const { steps } = createSteps(config({ runnerCmd: [fakeRunnerWithRedJob(keep)], redTestsDir: join(T, "red") }));
+    const r = await steps.run("f1");
+    expect(r.finished).toBe(true);
+    expect(readdirSync(join(T, "red", "tests"))).toEqual([`${r.runId}__abcdef12__t0-a1.json`]);
+    expect(readFileSync(join(T, "red", "tests", `${r.runId}__abcdef12__t0-a1.json`), "utf8")).toBe("KEEP\n");
+  });
+
+  it("M63zzzp-T4: a failing add gives one red-tests log line and the same step result", async () => {
+    writeFileSync(join(T, "blocker"), "a file, not a folder");
+    const lines: string[] = [];
+    const plain = await createSteps(config({ runnerCmd: [fakeRunnerWithRedJob()] })).steps.run("f1");
+    const { steps } = createSteps(config({ runnerCmd: [fakeRunnerWithRedJob()], redTestsDir: join(T, "blocker", "red"), log: (l) => lines.push(l) }));
+    const r = await steps.run("f1");
+    expect(r.finished).toBe(plain.finished);
+    expect(r.result).toBe(plain.result);
+    expect(typeof r.runId).toBe("string");
+    expect(lines.filter((l) => l.startsWith("red tests not added: "))).toHaveLength(1);
+    expect(lines).toHaveLength(1);
+  });
+
+  it("M63zzzp-T4: with no redTestsDir nothing is written", async () => {
+    const r = await createSteps(config({ runnerCmd: [fakeRunnerWithRedJob()] })).steps.run("f1");
+    expect(r.finished).toBe(true);
+    expect(existsSync(join(repo, ".harness", "evidence", "e2e", String(r.runId), "jobs"))).toBe(true);
+    expect(readdirSync(T, { recursive: true }).some((n) => /(^|\/)(tests|labels\.json|known-wrong\.json)$/.test(String(n)))).toBe(false);
+  });
+
+  it("M63zzzp-T4: paths() defaults the red tests folder to server/fixtures/red-tests and reads --red-tests-dir", () => {
+    expect(paths([]).cfg.redTestsDir).toEndWith("server/fixtures/red-tests");
+    expect(paths(["--red-tests-dir", "/tmp/rt"]).cfg.redTestsDir).toBe("/tmp/rt");
+  });
+});

@@ -515,3 +515,16 @@ describe("M63zzzi-T4: plan replay in the session prompts (FR179 (3), (4))", () =
     expect(sessionPrompt(step, CTX[step])).toContain("bun test src/jobs/planReplay.test.ts");
   });
 });
+
+/** M63zzzp-T4 / FR186 (5), AC185 (e): the plan-fix commit step names the red tests folder; build and review name the red replay test. */
+describe("M63zzzp-T4: red replay in the session prompts (FR186 (5), AC185 (e))", () => {
+  it("M63zzzp-T4: the plan-fix commit step names server/fixtures/red-tests/", () => {
+    expect(sessionPrompt("plan-fix", CTX["plan-fix"])).toContain("server/fixtures/red-tests/");
+  });
+  it.each(["build", "review"] as const)("M63zzzp-T4: the %s prompt names the red replay test as a focused test", (step) => {
+    expect(sessionPrompt(step, CTX[step])).toContain("cd server && bun test src/jobs/redReplay.test.ts");
+  });
+  it.each(["build", "review"] as const)("M63zzzp-T4: the %s prompt still names the plan replay test", (step) => {
+    expect(sessionPrompt(step, CTX[step])).toContain("cd server && bun test src/jobs/planReplay.test.ts");
+  });
+});
