@@ -3327,7 +3327,7 @@ export class JobService {
     let pausedMs = 0;
     /** FR70: manifest files an allowed, successful install changed; the file guard accepts them for this task only. */
     const manifestFiles: string[] = [];
-    /** FR193 (1): the attempt's last failed edit-time lockfile sync; the commit-time sync reuses it for the same manifest text. */
+    /** FR193 (1): the attempt's last failed edit-time lockfile sync; the commit-time sync reuses it at most once, for the same manifest text. */
     let failedEditSync: { manifestText: string | null; failure: string } | null = null;
     const failedApplies = new Map<string, number>();
     const history: TurnRecord[] = [];
@@ -3534,7 +3534,9 @@ export class JobService {
         manifestFiles.push(...greenSetup.files);
         const check = await this.checkTask(job, index);
         if (check.ok) {
-          const guarded = await this.guardAndCommit(job, index, manifestFiles, redTest?.path, failedEditSync);
+          const handedEditSync = failedEditSync;
+          failedEditSync = null; // single use: a later finish runs the sync again
+          const guarded = await this.guardAndCommit(job, index, manifestFiles, redTest?.path, handedEditSync);
           if (guarded.ok) {
             if (redTest) this.recordStage(job, index, ctx, "green", "passed", guarded.sha.slice(0, 7));
             job.events.push({ at: now(), kind: "task_checked", detail: `task ${index + 1}` });
@@ -4024,7 +4026,8 @@ export class JobService {
    * `manifestFiles` (FR70) are the manifest files of an install the owner allowed in this task and that
    * succeeded: they count as the task's files for the guard, the restore after a rejection, and the commit.
    * `failedEditSync` (FR193 (1)) is the attempt's last failed edit-time lockfile sync: when the manifest still has the
-   * text it failed on, the commit-time sync reports that failure instead of running the same commands again.
+   * text it failed on, the commit-time sync reports that failure instead of running the same commands again (at most once:
+   * the caller clears it after handing it over).
    */
   private async guardAndCommit(
     job: Job,

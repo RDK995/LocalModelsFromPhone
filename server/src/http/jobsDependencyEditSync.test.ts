@@ -236,7 +236,8 @@ describe("re-install right after a dependency edit (FR193 (1), M63zzzw-T1)", () 
     expect(shown).toContain("The package list changed without its lockfile");
     expect(shown).toContain("bun install");
     const unit = unitPos(job);
-    if (unit >= 0) expect(syncPositions(job)[0]).toBeLessThan(unit);
+    expect(unit).toBeGreaterThan(-1);
+    expect(syncPositions(job)[0]).toBeLessThan(unit);
     const edits = job.model_calls.filter((m: any) => m.step === "worker");
     expect(edits.length).toBeGreaterThan(2);
   }, 240000);
@@ -274,6 +275,23 @@ describe("re-install right after a dependency edit (FR193 (1), M63zzzw-T1)", () 
     expect(failed.some((e: any) => e.detail.includes("The package list changed without its lockfile"))).toBe(true);
   }, 240000);
 
+  it("(g) the failed edit-time sync is reused by one finish only: a later finish runs the sync again", async () => {
+    installs.length = 0;
+    let wt = "";
+    onInstall = (_cwd, argv) => {
+      if (argv.join(" ") === FROZEN.join(" ")) return { exit_status: 1, output: "lockfile is frozen", timed_out: false };
+      if (argv.join(" ") === "bun install") return { exit_status: 1, output: "error: registry unreachable (reuse-once)", timed_out: false };
+      return { exit_status: 0, output: "ok", timed_out: false };
+    };
+    const id = await approved("demo", shout, goodSteps, [tsPlan, fix, editWorktreeFile(() => wt, "package.json", bumpDependency), finish, fix, finish]);
+    wt = join(worktreesDir, id);
+    const job = await endState(id);
+    const recorded = job.checks.filter((c: any) => c.check === "lockfile_sync" && c.task === 0);
+    // edit-time sync (2 commands); first finish reuses it (nothing new); second finish runs the sync again (2 more)
+    expect(recorded.map((c: any) => c.command)).toEqual([FROZEN.join(" "), "bun install", FROZEN.join(" "), "bun install"]);
+    expect(lockfileCalls().map((i) => i.argv)).toEqual([FROZEN, ["bun", "install"], FROZEN, ["bun", "install"]]);
+  }, 240000);
+
   it("(f) a dependency edit whose lockfile is already in step says so instead of saying it re-installed", async () => {
     installs.length = 0;
     let wt = "";
@@ -306,6 +324,7 @@ describe("re-install right after a dependency edit (FR193 (1), M63zzzw-T1)", () 
     const syncs = job.checks.filter((c: any) => c.check === "lockfile_sync").map((c: any) => c.command);
     expect(syncs.slice(0, 3)).toEqual(["uv lock --check", "uv lock", "uv sync"]);
     const unit = unitPos(job);
-    if (unit >= 0) expect(syncPositions(job)[2]).toBeLessThan(unit);
+    expect(unit).toBeGreaterThan(-1);
+    expect(syncPositions(job)[2]).toBeLessThan(unit);
   }, 240000);
 });
