@@ -61260,10 +61260,10 @@
         "FR199"
       ],
       "traces": "FR199, AC198, FR118, FR170, FR179, FR180, FR190, FR137, FR150, FR70",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "dc79b7aa5868e057d64f8766adfcd31a00e8b5c3 on m63zzzzc-keeps-working-check-only",
       "as_built": null,
       "criteria": [
         {
