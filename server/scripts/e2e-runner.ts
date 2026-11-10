@@ -17,11 +17,17 @@
  * The feature file: {"name": "...", "language": "typescript", "request": "...", "answer": "optional short answer"}.
  * Or the owner's test features file (FR138, .harness/e2e/test-features.json): {"features": [<feature>, ...]}; --features <file> --name <name>
  * runs the feature of that name from it. Exactly one of --feature and --features is required.
+ * --resume-from <run id> (FR198) instead resumes a saved run of the test server: it stops the test server, restores the run's checkpoint
+ * and rewinds the stuck job (e2e-checkpoint.ts), starts the server on the current code and drives the rest of the run; --base-url and
+ * --token are then not needed (the port is --port, default 7799, never 7789, and the token is the test home's own). When the checkpoint
+ * cannot be resumed it prints one "fresh run: ..." line and does an ordinary fresh run.
  * Prints one result line; exit 0 on pass, 1 on fail. --request-log writes every request made (method, path, status) as JSON.
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { liveRunId, prepareResume, type ResumePoint } from "./e2e-checkpoint";
+import { DEFAULT_TEST_PORT, defaultTestHome, moveAside, REAL_SERVER_PORT, start, stop, testServerPaths } from "./test-server";
 
 export interface FeatureDefinition {
   /** Used as the new project's name (letters, digits and dashes). */
@@ -61,6 +67,8 @@ export interface RunnerOptions {
   realServer?: { baseUrl: string; token: string };
   /** Milliseconds between looks at the real server, while waiting and during the run; default 30000. */
   realPollMs?: number;
+  /** FR198: resume a restored run instead of starting a new one: no project, feature, questions or plan approval; the rewound job is resumed and the rest driven as usual. */
+  resume?: { runId: string; featureId: string; point: ResumePoint; kept?: string[] };
 }
 
 export interface RunResult {
@@ -301,13 +309,27 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
 
   async function run(): Promise<RunResult> {
     if (opts.realServer) await waitForRealServer();
-    const made = await call("POST", "/v1/projects", { name: opts.feature.name, language: opts.feature.language });
-    const project: string = made.project.name;
-    projectFolder = made.project.folder;
-    enter("questions");
-    const created = await call("POST", "/v1/features", { project, description: opts.feature.request });
-    featureId = created.id as string;
-    const fid = featureId;
+    let fid: string;
+    const resume = opts.resume;
+    if (resume) {
+      featureId = resume.featureId;
+      fid = featureId;
+      const restored = await call("GET", `/v1/features/${fid}`);
+      const listed = await call("GET", "/v1/projects");
+      projectFolder = ((listed?.projects ?? []) as Array<{ name: string; folder?: string }>).find((p) => p.name === restored?.project)?.folder;
+      enter("jobs");
+      if (resume.kept) say(`kept: ${resume.kept.join("; ")}`);
+      say(`resumed from run ${resume.runId} at job ${resume.point.jobIndex} task ${resume.point.task}`);
+      await call("POST", `/v1/jobs/${resume.point.jobId}/resume`, {});
+    } else {
+      const made = await call("POST", "/v1/projects", { name: opts.feature.name, language: opts.feature.language });
+      const project: string = made.project.name;
+      projectFolder = made.project.folder;
+      enter("questions");
+      const created = await call("POST", "/v1/features", { project, description: opts.feature.request });
+      featureId = created.id as string;
+      fid = featureId;
+    }
     lastChangeAt = Date.now();
 
     for (;;) {
@@ -474,6 +496,7 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
       "",
       `- Feature: ${name}${outcome.featureId ? ` (feature ${outcome.featureId})` : ""}`,
       `- Code commit: ${commit.trim()}`,
+      ...(opts.resume ? [`- Resumed from: ${opts.resume.runId} at job ${opts.resume.point.jobIndex} task ${opts.resume.point.task}`] : []),
       `- Result: ${outcome.pass ? "PASS" : "FAIL"}`,
       `- Where it stopped: ${outcome.pass ? "it did not stop early; the feature reached done" : `${stageName === "jobs" ? "while the jobs were running" : `in the ${stageName} stage`}${failedJob ? `, at job ${failedJob}` : ""}, with the feature in state "${lastState}"`}`,
       `- The server's reason: ${outcome.pass ? "done" : outcome.reason}`,
@@ -508,6 +531,68 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
   }
 }
 
+/** The id of the feature (in the home's saved features) whose jobs include `jobId`; undefined when none does. */
+function featureIdOfJob(home: string, jobId: string): string | undefined {
+  const dir = testServerPaths(home).features;
+  if (!existsSync(dir)) return undefined;
+  for (const file of readdirSync(dir).filter((f) => f.endsWith(".json")).sort()) {
+    try {
+      const record = JSON.parse(readFileSync(join(dir, file), "utf8"));
+      if (typeof record?.id === "string" && Array.isArray(record.jobs) && record.jobs.some((j: any) => j?.id === jobId)) return record.id;
+    } catch {
+      // unreadable: not this one
+    }
+  }
+  return undefined;
+}
+
+/**
+ * FR198: resumes a saved run. Stops the test server (never overriding a refusal), restores and rewinds the checkpoint with
+ * prepareResume, starts the server on the current code and drives the rest of the run. When the checkpoint cannot be resumed it
+ * prints prepareResume's one plain line (prefixed "fresh run: ") and does an ordinary fresh run instead.
+ */
+export async function resumeRun(opts: {
+  runId: string;
+  home: string;
+  port: number;
+  evidenceRoot: string;
+  realHome?: string;
+  ollamaUrl?: string;
+  runner: Omit<RunnerOptions, "resume" | "baseUrl" | "token">;
+}): Promise<RunResult & { resumed: boolean; freshLine?: string }> {
+  if (opts.port === REAL_SERVER_PORT) throw new Error(`refusing: port ${REAL_SERVER_PORT} is the real server's port`);
+  const server = { home: opts.home, port: opts.port, realHome: opts.realHome, ollamaUrl: opts.ollamaUrl };
+  const stopped = await stop(server);
+  if (stopped.status === "refused") throw new Error(`the test server could not be stopped, so nothing was changed: ${stopped.reason}`);
+  const prepared = prepareResume({ runId: opts.runId, home: opts.home, evidenceRoot: opts.evidenceRoot, project: opts.runner.feature.name, realHome: opts.realHome });
+  const baseUrl = `http://127.0.0.1:${opts.port}`;
+  const tokenOf = () => readFileSync(testServerPaths(opts.home).token, "utf8").trim();
+  if (prepared.status === "ready") {
+    await start(server);
+    const featureId = featureIdOfJob(opts.home, prepared.point.jobId);
+    if (!featureId) throw new Error(`the restored records hold no feature with job ${prepared.point.jobId}`);
+    const result = await runFeature({ ...opts.runner, baseUrl, token: tokenOf(), resume: { runId: opts.runId, featureId, point: prepared.point, kept: prepared.kept } });
+    return { ...result, resumed: true };
+  }
+  console.log(`fresh run: ${prepared.line}`);
+  // A project still listed would make the fresh run's project creation fail; put it aside, under its own run id when that is known.
+  const name = opts.runner.feature.name;
+  const paths = testServerPaths(opts.home);
+  let listed = false;
+  try {
+    listed = (JSON.parse(readFileSync(paths.projectsFile, "utf8"))?.projects ?? []).some((p: any) => p?.name === name);
+  } catch {
+    listed = false;
+  }
+  if (listed) {
+    const live = liveRunId({ home: opts.home, evidenceRoot: opts.evidenceRoot, project: name });
+    moveAside({ home: opts.home, realHome: opts.realHome, project: name, ...(live.status === "found" ? { runId: live.runId } : {}) });
+  }
+  await start(server);
+  const result = await runFeature({ ...opts.runner, baseUrl, token: tokenOf() });
+  return { ...result, resumed: false, freshLine: prepared.line };
+}
+
 /** A duration in plain words: whole minutes when it is, else seconds. */
 function describeDuration(ms: number): string {
   return ms % 60000 === 0 ? `${ms / 60000} minutes` : `${ms / 1000} seconds`;
@@ -528,16 +613,17 @@ function arg(name: string): string | undefined {
 }
 
 if (import.meta.main) {
-  const usage = "usage: e2e-runner.ts --base-url <url> (--token <t> | --token-file <path>) (--feature <feature.json> | --features <file> --name <name>) [--poll-ms <n>] [--max-ms <n>] [--stall-ms <n>] [--request-log <path>] [--out-dir <folder>] [--real-url <url> --real-token-file <path> [--real-poll-ms <n>]]";
+  const usage = "usage: e2e-runner.ts --base-url <url> (--token <t> | --token-file <path>) (--feature <feature.json> | --features <file> --name <name>) [--poll-ms <n>] [--max-ms <n>] [--stall-ms <n>] [--request-log <path>] [--out-dir <folder>] [--real-url <url> --real-token-file <path> [--real-poll-ms <n>]]\n   or: e2e-runner.ts --resume-from <run id> [--home <dir>] [--port <n>] [--evidence-root <dir>] [--real-home <dir>] [--ollama-url <url>] (--feature <feature.json> | --features <file> --name <name>) [same options]";
   let name = "?";
   try {
-    const baseUrl = arg("--base-url");
+    const resumeFrom = arg("--resume-from");
     const featureFile = arg("--feature");
     const featuresFile = arg("--features");
     const featureName = arg("--name");
     const tokenFile = arg("--token-file");
-    const token = arg("--token") ?? (tokenFile ? readFileSync(tokenFile, "utf8").trim() : undefined);
-    if (!baseUrl || !token || (featureFile ? featuresFile !== undefined || featureName !== undefined : !featuresFile || !featureName)) throw new Error(usage);
+    const baseUrl = resumeFrom ? undefined : arg("--base-url");
+    const token = resumeFrom ? undefined : arg("--token") ?? (tokenFile ? readFileSync(tokenFile, "utf8").trim() : undefined);
+    if ((!resumeFrom && (!baseUrl || !token)) || (featureFile ? featuresFile !== undefined || featureName !== undefined : !featuresFile || !featureName)) throw new Error(usage);
     const realUrl = arg("--real-url");
     const realTokenFile = arg("--real-token-file");
     if (realUrl && !realTokenFile) throw new Error(usage);
@@ -545,9 +631,7 @@ if (import.meta.main) {
     if (featureName) name = featureName;
     const feature = featureFile ? (JSON.parse(readFileSync(featureFile, "utf8")) as FeatureDefinition) : featureFromFile(featuresFile!, featureName!);
     name = feature.name;
-    const result = await runFeature({
-      baseUrl,
-      token,
+    const shared = {
       feature,
       pollMs: arg("--poll-ms") ? Number(arg("--poll-ms")) : undefined,
       maxMs: arg("--max-ms") ? Number(arg("--max-ms")) : undefined,
@@ -555,7 +639,23 @@ if (import.meta.main) {
       outDir: arg("--out-dir"),
       realServer,
       realPollMs: arg("--real-poll-ms") ? Number(arg("--real-poll-ms")) : undefined,
-    });
+    };
+    let result: RunResult;
+    if (resumeFrom) {
+      const port = arg("--port") ? Number(arg("--port")) : DEFAULT_TEST_PORT;
+      if (!Number.isInteger(port) || port <= 0 || port === REAL_SERVER_PORT) throw new Error(`--port must be a free test port, never ${REAL_SERVER_PORT}`);
+      result = await resumeRun({
+        runId: resumeFrom,
+        home: arg("--home") ?? defaultTestHome(),
+        port,
+        evidenceRoot: resolve(arg("--evidence-root") ?? join(REPO_ROOT, ".harness", "evidence", "e2e")),
+        realHome: arg("--real-home"),
+        ollamaUrl: arg("--ollama-url"),
+        runner: shared,
+      });
+    } else {
+      result = await runFeature({ baseUrl: baseUrl!, token: token!, ...shared });
+    }
     const log = arg("--request-log");
     if (log) writeFileSync(log, JSON.stringify(result.requests, null, 2) + "\n");
     console.log(`${result.pass ? "PASS" : "FAIL"} ${name}${result.featureId ? ` (feature ${result.featureId})` : ""}: ${result.reason}`);

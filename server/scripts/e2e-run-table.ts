@@ -96,8 +96,16 @@ const cell = (text: string) => text.replace(/\r?\n|\r/g, " ").replace(/\|/g, "\\
 function jobTries(name: string, path: string): string {
   const job = readJson(path);
   if (!job) return "";
-  const calls = Array.isArray(job.model_calls) ? job.model_calls : [];
-  const events = Array.isArray(job.events) ? job.events : [];
+  let calls = Array.isArray(job.model_calls) ? job.model_calls : [];
+  let events = Array.isArray(job.events) ? job.events : [];
+  // FR198: a resumed job counts only what happened after its last rewind.
+  const isRewind = (e: unknown) => !!e && typeof e === "object" && (e as { kind?: unknown }).kind === "rewound_for_resume";
+  const rewindAt = events.map(isRewind).lastIndexOf(true);
+  if (rewindAt >= 0) {
+    const since = str((events[rewindAt] as { at?: unknown }).at);
+    events = events.slice(rewindAt + 1);
+    calls = calls.filter((c) => c && typeof c === "object" && str((c as { at?: unknown }).at) >= since && since !== "");
+  }
   const sd = calls.filter((c) => c && typeof c === "object" && (c as { step?: unknown }).step === "step_definitions").length;
   const count = (kind: string) => events.filter((e) => e && typeof e === "object" && (e as { kind?: unknown }).kind === kind).length;
   return `${name.replace(/\.json$/, "").slice(0, 8)} sd${sd} fc${count("step_file_checks")} mc${count("step_match_check")} rg${count("red_gate")}`;
