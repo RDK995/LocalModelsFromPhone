@@ -3504,6 +3504,172 @@ FR134–FR138.)
   accepted id. Existing tests' assertions are unchanged (new tests only); tests may change only their made-up model answers with
   assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is a
   stop for the owner.
+- [FR196] **Every task, plan, scenario and test file path the server compares, stores or matches goes through one path tidier, so `/src/main.tsx`, `./src/main.tsx` and `src/main.tsx` are one file everywhere** (added
+  2026-11-10, owner's requirements round in chat. Agreement: owner's answer 2026-11-10 in chat, word for word, recorded in Decisions / Clarifications 2026-11-10 "Path tidier, certain-only out-of-task check and resume from a saved run" (answer "Yes plan these fixes, is there a way where we can run each increment on a saved run and then update the saved run with this run to allow us to very quickly iterate through the issues rather than rerunning from scratch each time"; build order "Let's do the resume from saved run approach"), plus FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Built after FR198 (owner: "Let's do the resume from saved run approach").)
+  In plain words: of the last 13 fix-loop fixes, 7 patched the red-stage "test reads a file outside its task" check
+  (`server/src/jobs/redTestShape.ts`: `outOfTaskPaths`, `literalCandidate`, `outOfTaskDecision`, `splitOutOfTaskPaths`;
+  M63zzzk, l, m, o, s, u, y) and 3 patched which task owns which file or scenario (M63zzzt, v, w). Most were one more spelling of the
+  same path. Run 48 (2026-11-10T10-31-13-818Z-9hursh, diagnosis `.harness/evidence/e2e/2026-11-10T10-31-13-818Z-9hursh/diagnosis.md`, its
+  fix diagnosed in commit a02cb854 and not built separately: this requirement covers it) added `/src/main.tsx` (a web-root URL inside
+  index.html, found by `scenarioFilePaths`) to task 2's files as written; every tidy on the route strips only "./", so the task's own
+  `src/main.tsx` was named outside the task three times and the job stopped.
+  Ad-hoc path tidies found in `server/src` at planning (2026-11-10, `grep` over non-test files; the build re-greps and records any
+  difference): `stripDotSlash` (`/^(\.\/)+/`) in `taskPlanScenarioFiles.ts:15`, `planAccept.ts:65`, `taskPlanDerive.ts:23`,
+  `taskPlan.ts:141`, `taskPlanPlaceholder.ts:16`, `taskPlanFillTestFile.ts:20`; the inline copy in `taskPlan.ts:100`
+  (`isConfigOnlyTask`); `withoutDotSlash` and `resolveSpecifier` (`posix.normalize` after a join from the test's folder) in
+  `redTestShape.ts:30, 42`, used by `taskCodeFiles`, `testUsesTaskFiles`, `importCandidate`, `literalCandidate`, `outOfTaskPaths`,
+  `splitOutOfTaskPaths`, `outOfTaskReason`, `outOfTaskDecision`; `posix.normalize` / `posix.relative` climb-out handling in
+  `redPaths.ts:99-132` (FR189); the inline `replace(/^(\.\/)+/, "")` in `jobs.ts:3959, 3964` (the red stage's file-owner map) and
+  `jobs.ts:4125` (the manifest-edit check); the single `replace(/^\.\//, "")` in `planReplay.ts:48-49`; `scenarioFilePaths`,
+  `givenFilePaths` and the checked-files helper in `settledCommandScenarios.ts:57-96` (paths kept as written); exact
+  `taskFiles.includes(...)` comparisons in `workerTurn.ts:132` (the worker edit allow-list) and `taskGuards.ts:96` (the changed-files
+  guard); `pathInsideWorktree` in `taskPlan.ts:110`. Not path tidies of task/plan paths and left alone: `allowList.ts:84` (`leaves`, a
+  command argument test), `checkMenu.ts:496, 542` (menu step values), `stepDefinitions.ts:81`, `stepReview.ts`, `workerActions.ts`
+  (`resolveInside`, the filesystem safety check, which stays the last word on reads and writes).
+  (1) **One pure function.** A new `server/src/jobs/projectPath.ts` exports `projectPath(raw, opts?)` (no file system, no
+  mutation) with `opts` `{ base?: string (a project-relative folder, e.g. the test file's folder), fromBase?: "dotted" | "dotted_or_bare",
+  projectRoot?: string (the absolute worktree path) }`. It returns `{ ok: true, path, tidied }` (`path` canonical: project-relative,
+  posix separators, no leading "./" or "/", no "." or ".." segments, no trailing "/"; `tidied` lists what changed: `dot_slash`,
+  `root_slash`, `collapsed`, `from_base`, `under_root`) or `{ ok: false, kind, raw }` with `kind` one of `climbs_out` (it leaves the
+  project after collapsing), `absolute_outside` (an absolute path not under `projectRoot`, a `~` path, a drive letter, or a leading
+  "/" whose first segment is a system top folder: Users, home, tmp, var, etc, usr, private, opt, System, Volumes, Library, Applications,
+  bin, sbin, dev, proc, root, mnt), `empty` (blank or the project root itself) or `not_a_path` (contains a backslash, a NUL or a
+  newline). Rules in order: trim; reject blanks; an absolute path under `projectRoot` loses that prefix (`under_root`); any other
+  leading "/" is read web-root style as project-relative (`root_slash`, so `/src/main.tsx` is `src/main.tsx`) unless its first
+  segment is a system top folder; with `base` and `fromBase: "dotted"` a `./x` or `../x` is joined to `base` (`from_base`), with
+  `"dotted_or_bare"` a bare `x` (no "/") is too; then collapse (`a/../b` is `b`, `./` dropped). It never silently "fixes" a path that
+  leaves the project: that is reported. Helpers in the same module: `samePath(a, b, opts?)` (both tidy and are equal),
+  `canonicalFiles(list)` (tidied, order kept, repeats dropped, the not-ok entries returned separately).
+  (2) **Every place that compares, stores or matches task/plan/scenario/test paths uses it**, replacing each copy listed above:
+  plan acceptance and derivation (`planAccept.ts`, `taskPlanDerive.ts`, `taskPlan.ts` comparisons and `isConfigOnlyTask`,
+  `taskPlanPlaceholder.ts`, `taskPlanFillTestFile.ts`), scenario-file placement (`placeScenariosWhereTheirFilesAre`,
+  `carryCheckedFilesWithMovedScenarios`, which add a path in its canonical form, and do not add one that is not ok, recording a
+  `plan_path_refused` event naming it and its kind), the split checks (`acceptPlanReply` split mode), the worker edit allow-list
+  (`applyEdit`: an edit to `./src/a.ts` is allowed when the task lists `src/a.ts`, and is written to the canonical path) and the
+  changed-files guard (`runGuard`, compared canonical), the red-stage out-of-task checks (`redTestShape.ts`, `redPaths.ts`: the
+  climb-out case is `projectPath`'s `climbs_out`), the file-owner map and manifest check in `jobs.ts`, `planReplay.ts`, and the
+  helpers in `settledCommandScenarios.ts` (their outputs stay as written; their callers compare canonical).
+  (3) **Stored canonical.** From plan acceptance on, a task's `files` and `test_file` are stored canonical: the last step of the
+  shared accept step (`acceptPlanReply`, plan and split mode) rewrites them and records one `plan_paths_tidied` event (one clause per
+  change, e.g. `task 2: /src/main.tsx -> src/main.tsx`; none when nothing changed). A job stored before this change still works,
+  because every comparison tidies both sides. Model-written plan files keep today's validatePlan check: a model-written absolute
+  path or one with ".." is still turned down with today's reason (`taskPlan.ts:110`, `pathInsideWorktree`, unchanged), so the web-root
+  reading applies to server-added paths, stored lists and test paths only.
+  (4) **Run 48's case is accepted.** With task files `vite.config.ts, index.html, /src/main.tsx, tsconfig.json` and test file
+  `vite.config.test.ts`, a test reading `./src/main.tsx` or the text `src/main.tsx` gives no out-of-task path and no turn-down; run
+  9hursh's plan reply (`server/fixtures/plan-replies/replies/2026-11-10T10-31-13-818Z-9hursh__f88d18c6__plan-1.json`) through
+  `acceptPlanReply` stores `src/main.tsx`; its red tests (`server/fixtures/red-tests/tests/2026-11-10T10-31-13-818Z-9hursh__f88d18c6__t1-a{1,2,3}.json`)
+  are not turned down for reading `src/main.tsx`. These fixtures (untracked at planning) are committed by the build.
+  (5) **Table-driven unit test** of `projectPath` covering every spelling seen in the 48 runs' diagnoses: `./App.css` from
+  `src/App.test.ts` (q4z53o), bare `App.css` / `index.html` next to the test (vzcoje), `../vite.config.ts` from a root-level test
+  (i35hy6, climbs out), the absolute worktree path `/Users/ryankenny/.phone-models-test/worktrees/<id>/vite.config.ts` (i35hy6: under
+  root with `projectRoot`, absolute outside without it), `/src/main.tsx`, `./src/main.tsx` and `src/main.tsx` (9hursh), `./+page.svelte`
+  and `+page.svelte` (c0sinu), `./main` (rbu9pd, extension resolution stays with the caller), `././src/a.ts`, `src/lib/../a.ts`,
+  `src/`, `.`, `""`, `~/x`, `C:\x`, `/etc/passwd`, and `@vitejs/plugin-react` (nclx53; a scoped package name is returned as a path and
+  telling it apart stays with its existing callers).
+  (6) **Proof before running.** The plan replay (FR179) keeps every accepted id (newly accepted ids are added to `accepted.json`)
+  and the red replay (FR186) gets none wrong outside `known-wrong.json` (ids may only be removed); both scores are printed before and
+  after in Evidence. The milestone's last validation step is one resumed run (FR198) from the latest checkpoint (Run 48 if no
+  later run exists): it records whether job f88d18c6's task 2 still gets turned down for `src/main.tsx` (expected: it does not)
+  and where the resumed run stopped; a later stop is recorded and goes to the fix loop, it is not a failure of this requirement.
+  (7) Unchanged: every prompt and schema, `resolveInside` (the file-system safety check), the red stage's other checks, the
+  certain-only rule (FR197, its own milestone), the split prompt and retry count. Existing tests' assertions are unchanged (new tests
+  only), except as listed under "Needs owner OK" in the milestone; made-up model answers may be edited with assertions unchanged
+  (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is a stop for the owner.
+- [FR197] **The red stage turns a test down for reading a file outside its task only when that is certain; an unsure case is let through and shown as a warning in the run report** (added
+  2026-11-10, owner's requirements round in chat. Agreement: owner's answer 2026-11-10 in chat, word for word, recorded in Decisions / Clarifications 2026-11-10 "Path tidier, certain-only out-of-task check and resume from a saved run" (answer "Yes plan these fixes, is there a way where we can run each increment on a saved run and then update the saved run with this run to allow us to very quickly iterate through the issues rather than rerunning from scratch each time"; build order "Let's do the resume from saved run approach"), plus FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Built after FR196.)
+  In plain words: today the red stage's out-of-task check (`outOfTaskPaths` + `outOfTaskDecision`, called from `redContentCheck`)
+  turns a test down whenever a string in it might name a missing file the task does not list. A wrong turn-down cannot be fixed by
+  the worker and ends the job, costing a whole run; a wrongly allowed read is caught later anyway (green, the guard, the checks).
+  (1) **Only clear cases turn a test down.** With the new option `outOfTask: "certain_only"` (passed by `jobs.ts`'s red check and by
+  the red replay; callers that do not pass it keep today's behaviour, so the existing pure-function tests stand), a flagged path,
+  after the FR196 tidier, turns the test down only when (a) it climbs out of the project (`projectPath` kind `climbs_out` or
+  `absolute_outside`), or (b) it is a file owned by another task of the same plan (the existing `fileOwners` map, compared canonical)
+  and is not this task's file, or (c) it is named word for word, as a whole path token, in a later job's planned request in the
+  feature's plan (`feature.plan.jobs[k].request` for k after the current job; `jobs.ts` passes these as `laterJobFiles`, path to job
+  number) and is not this task's file. The reason is today's `outOfTaskReason` text, with " (they belong to task N)" as today and
+  " (they belong to job N)" for (c).
+  (2) **Every other flagged path is allowed and recorded**: a literal that may not be a path, a name that resolves to one of the
+  task's own files from any reasonable base (the root, the test's folder, bare next to the test), a file that already exists, or a
+  missing file nobody owns. Each allowed one is a `red_out_of_task_warning` event (`task N: <test file> reads <paths>, which no task
+  owns; let through`), never sent to the worker and never a turn-down; the FR185 checker-fault event is unchanged.
+  (3) **Shown in the run report.** The e2e runner's report.md gains a "## Out-of-task warnings" section listing each such event by
+  job, only when there is at least one (a run with none has today's report).
+  (4) **Proof.** The FR186 red replay with `certain_only`: no good test newly turned down, no fake newly accepted (the tbjuyo fake,
+  which reads files later tasks own, stays turned down); the q4z53o (0005d750 t0-a1, t0-a2) and 9hursh (f88d18c6 t1-a1..a3) red tests
+  are added to `labels.json` as good, with their diagnoses; the before/after score line is printed in Evidence; ids that become
+  right are removed from `known-wrong.json`. The milestone's last validation step is one resumed run (FR198) from the latest
+  checkpoint, recording any `red_out_of_task_warning` events and where it stopped (a later stop goes to the fix loop).
+  (5) Unchanged: `outOfTaskPaths`, `outOfTaskReason`, `splitOutOfTaskPaths` and `outOfTaskDecision` without the option; every
+  other red check; prompts and schemas. Existing tests' assertions unchanged (new tests only); made-up model answers may be edited with
+  assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is a
+  stop for the owner.
+- [FR198] **A test run can start again from a saved run's stuck task on the current code, and each resumed run is saved as the next starting point** (added
+  2026-11-10, owner's requirements round in chat; this is the owner's question. Agreement: owner's answer 2026-11-10 in chat, word for word, recorded in Decisions / Clarifications 2026-11-10 "Path tidier, certain-only out-of-task check and resume from a saved run" (answer "Yes plan these fixes, is there a way where we can run each increment on a saved run and then update the saved run with this run to allow us to very quickly iterate through the issues rather than rerunning from scratch each time"; build order "Let's do the resume from saved run approach"), plus FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Built first (owner: "Let's do the resume from saved run approach").)
+  In plain words: a fresh run spends about 9-14 of its 12-28 minutes on the feature's questions before any job starts, and every fix
+  so far was in a job. Starting again from the saved state just before the stuck task, on the new code, tests a fix in a few minutes;
+  the resumed run is saved too, so the next fix starts from there.
+  (1) **Checkpoint.** A checkpoint is a saved run's test-server state plus its evidence folder. The state is the moved-aside
+  snapshot (`~/.phone-models-test/moved-aside/<stamp>-<project>/`: projects.json-entry.json, projects/, features/, jobs/, worktrees/,
+  step-library/; `server/scripts/test-server.ts` `moveAside`) or, for the latest run, the live test home. Note the offset: the
+  snapshot stamped just before run R's id holds the previous run's state. The mapping run id -> snapshot is made explicit, never by
+  timestamps: `moveAside` takes an optional `runId` (CLI `--run-id`, passed by the driver and by `--resume-from`: the run whose state
+  is being moved) and writes `run.json` { run_id, feature_ids, job_ids, moved_at } into the snapshot; a snapshot without `run.json`
+  matches a run only when exactly one snapshot holds `features/<id>.json` with the id in that run's evidence `feature.json` (an exact
+  id match). No match, or more than one, is "no checkpoint".
+  (2) **`e2e-runner --resume-from <run id>`** (a new module, e.g. `server/scripts/e2e-checkpoint.ts`, with the runner and driver
+  calling it): (a) stops the test server; (b) moves the live state aside (an ordinary move-aside with `run.json`), so the latest run
+  becomes a snapshot like the others; (c) copies (APFS clone where available, never moves, so the checkpoint stays reusable) that
+  run's projects.json entry, project folder, features, jobs, worktrees and step library back into the test home at their original
+  paths (git worktree links are absolute, so a different home is refused); refused when anything is already there; (d) rewinds the
+  stuck job to the start of the task that got stuck: worktree `git reset --hard` to that task's starting commit (the commit of the
+  previous task's `task_committed` event, resolved to exactly one commit of the job branch, or `worktree.base_commit` for task 1) and
+  `git clean -fd` (not ignored files, so node_modules stays); a split of that task undone (the plan's sub-tasks replaced by the
+  `task_splits` entry's `original`); that task's attempts, ladder, red/green state and stuck mark cleared (`stuck` null, a pending
+  `task_question` / package / library-step request marked unanswered as the server's own restart does, `protected_tests` kept only
+  where the file at the starting commit has that hash); job state `interrupted`, `waiting_for` null, `stage` `working`, `current_task`
+  that task, and one `rewound_for_resume` event naming the run, task and commit; the feature back to `running` with its pause
+  fields cleared when it was paused on that job; earlier finished jobs, committed tasks, feature questions and answers, approved
+  scenarios, frozen checks and the plan kept; (e) starts the test server on the current code; (f) `POST /v1/jobs/{id}/resume` (the
+  existing FR75 route: it accepts an interrupted job, resets to the last commit, and `runJob` restarts at `current_task` with a fresh
+  ladder); (g) drives the rest of the run exactly as a fresh run does (the same answers, approvals, sign-offs and stops), skipping
+  only project and feature creation, questions and plan approval. The rewind edits saved records only while the server is stopped.
+  (3) **Never guesses.** If the stuck point is before any job started (feature questions, scenario or plan approval, or job 1
+  before its tasks began, i.e. job 1 not in stage `working`), or the restore or rewind cannot be done safely (no checkpoint; a
+  starting commit that does not resolve to one commit; a split that cannot be undone exactly; the feature not running or paused on
+  that job; a job field the resume path reads that the rewind does not know how to set), it says so in one plain line and does a
+  fresh run instead. A later job stuck in planning or checking (job 2 or after) is resumed at that stage (the job is set
+  `interrupted` with its stage kept; FR75 restarts the stage).
+  (4) **The chain.** The resumed run writes its own evidence folder; report.md says `- Resumed from: <run id> at job N task M`
+  (absent on a fresh run) and its job-try counts cover events after the rewind only; its state becomes a snapshot with `run.json`
+  at the next move-aside, so it is the next checkpoint.
+  (5) **Driver.** After a fix is built and reviewed, the next run resumes from the last run's checkpoint instead of starting
+  fresh when the fault is at or after the resume point: the diagnose session also writes `fault_stage` in diagnosis.json (one of
+  `questions`, `scenarios`, `feature_plan`, `job_plan`, `task`, `final_checks`, `other`), and the driver derives `resume_ok`
+  mechanically and writes it with its reason to the run's fix-plan.json: true only when a checkpoint resolves, the stuck point is
+  resumable under (3), `fault_stage` is `task` or `final_checks` (or `job_plan` with the stuck job still in its planning stage, so
+  the resume re-plans it on the new code), and the fix milestone's diff (baseline..HEAD) touches no earlier-stage file. The
+  earlier-stage list is fixed in the driver: the feature questions, feature plan, feature checks, scenario and check-menu modules
+  (e.g. `featureQuestions.ts`, `featurePlan.ts`, `featureChecks*.ts`, `featureJobChecks.ts`, `checkMenu.ts`, `scenarios.ts`,
+  `settledCommandScenarios.ts`), and, when the stuck job is past planning, the plan-making modules (`planAccept.ts`, `taskPlan*.ts`),
+  because the kept plan was made by the old code; otherwise a fresh run. `--resume-from` given by hand is always allowed and prints
+  what was kept (a milestone's own validation resume uses it). A resumed pass is reported as "passed from checkpoint" and is confirmed by one fresh full run before the loop counts a
+  pass. The run table gains a "Resumed from" value per run.
+  (6) **Replay first.** Before each resumed live run the driver runs `cd server && bun test src/jobs/planReplay.test.ts
+  src/jobs/redReplay.test.ts` (seconds) and stops with one plain message (an FR137 stop) when either fails.
+  (7) **Tests**, with a temp test home and the fake model (`server/scripts/fake-ollama.ts` / `e2e-stub-model.ts` patterns): restore +
+  rewind leaves earlier tasks' commits intact and the stuck task fresh (no attempts, no stuck mark, worktree at the starting commit);
+  a split of the stuck task is undone; the resumed job runs on the current code; a run stuck before job 1's tasks falls back to a
+  fresh run; a snapshot carries its run id and the mapping refuses ambiguity; the driver picks resume vs fresh from `fault_stage`,
+  the checkpoint and the changed files; the replay gate stops the driver.
+  (8) **Real proof.** One real resume of Run 48 (2026-11-10T10-31-13-818Z-9hursh, live in `~/.phone-models-test` at planning) on
+  this milestone's code, through the test server only (the owner's real server is read-only as today): job f88d18c6 restarts at
+  task 2 from task 1's commit. It is expected to stop the same way (the leading-"/" fix is FR196); that proves restore, rewind and
+  resume end to end and creates the first chained checkpoint.
+  (9) Unchanged: the server's job and feature code and routes (the rewind is a test-tool step on saved records, and resume uses
+  the existing route), every prompt, the runner's answers and its never-retry rule, the owner's real server. Existing tests'
+  assertions unchanged (new tests only), except as listed under "Needs owner OK" in the milestone. Any other existing expect line
+  changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -5099,6 +5265,31 @@ All proven against the live Mac Studio and Ollama, not mocks.
     (made-up answers only, listed); the red replay gets none wrong outside known-wrong.json and the plan replay keeps every accepted
     id; server typecheck and the focused tests pass with counts recorded.
 
+195. **AC195** - One path tidier is used for every task, plan, scenario and test path (FR196):
+    tests show (a) the table-driven `projectPath` test passes for every listed spelling, with not-ok kinds reported, never fixed;
+    (b) each listed site uses it (a grep of `server/src` non-test files finds no other `^(\.\/)` strip on task/plan paths) and an edit
+    to `./src/a.ts` is allowed for a task listing `src/a.ts`; (c) accepted plans store canonical files with a `plan_paths_tidied`
+    event, model-written absolute paths are still turned down as today; (d) run 9hursh's case is accepted (decision, plan reply and
+    its three red tests); (e) the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json,
+    scores before/after recorded; existing tests' assertions unchanged except the listed owner-OK item; server typecheck and the
+    focused tests pass with counts recorded; one resumed run from the latest checkpoint is recorded.
+196. **AC196** - The out-of-task check turns a test down only when certain (FR197):
+    tests show (a) with `certain_only`, a climbing-out path and a path owned by another task or named in a later job's request turn
+    the test down with today's reason text (plus the job bracket); (b) an unowned missing path, a possible non-path literal and a
+    task-own name from any base are let through with a `red_out_of_task_warning` event and no worker message; (c) without the option
+    every existing behaviour is unchanged; (d) the report lists warnings only when there are any; (e) the red replay with
+    `certain_only` turns no good test down and accepts no fake, the q4z53o and 9hursh tests are labelled good, scores before/after
+    recorded; existing tests' assertions unchanged; typecheck and focused tests pass; one resumed run from the latest checkpoint is
+    recorded.
+197. **AC197** - A run can resume from a saved run's stuck task and becomes the next checkpoint (FR198):
+    tests show (a) move-aside writes `run.json` and a run id resolves to exactly one snapshot (or none, never by time); (b) restore +
+    rewind in a temp home leaves earlier commits intact, the stuck task fresh at its starting commit, a split undone, the feature
+    running; (c) the resumed job runs on the current code through the existing resume route and the runner drives the rest as a fresh
+    run, writing "Resumed from" in report.md; (d) a stuck point before job 1's tasks, or an unsafe restore, gives a plain line and a
+    fresh run; (e) the driver chooses resume vs fresh from `fault_stage`, the checkpoint and the changed files, confirms a resumed pass
+    with a fresh run, runs the two replay tests first and stops when either fails; the run table shows "Resumed from"; (f) one real
+    resume of run 9hursh restarts job f88d18c6 at task 2 and its outcome is recorded; existing tests' assertions unchanged except the
+    listed owner-OK item; typecheck and focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -6929,6 +7120,21 @@ All proven against the live Mac Studio and Ollama, not mocks.
   diagnosis's fixes (1) to (3) are all taken; the third rejection and the worker's question are follow-on effects, not separate
   fixes. Planned as M63zzzy, before M64.
 
+- **2026-11-10 - Path tidier, certain-only out-of-task check and resume from a saved run (FR196, FR197, FR198; AC195-AC197).** Owner's requirements round in chat.
+  Question, word for word: "Do you want me to plan those two fixes and test them on saved runs first (my recommendation, roughly half a day before the next loop)? Or should I just build the Run 48 fix and start another 5 runs now, which is quicker but will probably hit the next path-spelling variant?" The two fixes, word for word: "1. One path tidier for the whole server. Every file path goes through the same function, whether it's written ./x, /x, x, or relative to the test's folder. This would also cover the unbuilt Run 48 fix. 2. Stop the file check from blocking a test when it can't be sure. Today it rejects the test outright, and a wrong rejection kills the job. Instead it would only flag clear cases, like a path climbing out of the project. A wrongly blocked test costs a whole run; a wrongly allowed one gets caught later anyway. 3. Replay before running. Feed both changes the saved tests from past runs before the next loop, so we know they help before spending another 5 hours."
+  Answer, word for word: "Yes plan these fixes, is there a way where we can run each increment on a saved run and then update the saved run with this run to allow us to very quickly iterate through the issues rather than rerunning from scratch each time"
+  Build order, owner's words 2026-11-10, word for word: "Let's do the resume from saved run approach" (relayed by the coordinator: build the resume milestone first, then the path tidier,
+  then the out-of-task check, so each of those two can be tried by resuming Run 48 at its stuck task instead of a fresh run).
+  Plus FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). In plain words: one function decides what a file path means everywhere; the test-file check only blocks a test
+  when it is sure; and a test run can start again from just before the step that got stuck, on the new code, with each resumed run
+  saved as the next starting point. Made by Claude while writing (not shown to the owner): the Run 48 fix (commit a02cb854's diagnosis)
+  is part of FR196, not a separate milestone; model-written absolute plan paths keep today's turn-down (the web-root reading applies
+  to server-added and stored paths and to test paths); the certain-only rule is an explicit option the job's red check and the red
+  replay pass, so callers without it keep today's behaviour and its existing tests; "owned by a later job" means named word for word
+  in a later job's planned request; a run id is tied to its snapshot by a written run.json or an exact feature-id match, never by
+  timestamps; the restore copies (never moves) so a checkpoint can be reused; the rewind edits saved records with the server stopped
+  and then uses the existing resume route, and anything it cannot set exactly means a fresh run; a pass from a checkpoint needs one
+  fresh full run before it counts. Planned as M63zzzz (FR198), M63zzzza (FR196), M63zzzzb (FR197), in that order, before M64.
 ## Open Questions
 
 None
