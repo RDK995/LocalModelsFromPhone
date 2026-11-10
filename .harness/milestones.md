@@ -3399,7 +3399,7 @@ C16, C9
 
 ## M63zzzq — A check that a yes-or-no page setting such as a greyed-out button is on or off means what it says, so a frozen check can pass when the page is right
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3413,12 +3413,14 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzq.md` — RECORDED; 1 claim mismatch (C9, the e2e test runner in server/scripts/, observed but not claimed)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzq-AC1**: Through cucumber on the TypeScript check-menu step file, a page with <button disabled=""> passes the attribute step with "disabled" set to "true", to "disabled" and to "", and fails it set to "false"; a page whose button has no disabled attribute does the opposite; a non-boolean attribute (type set to "submit") still needs the exact value, and failure messages keep the tag, attribute, value and found values (AC186 (a), FR187 (1), (3)).
-- [ ] **M63zzzq-AC2**: checkMenuProposal, for the attribute step with a boolean attribute, returns the proposal with "true", "" or the attribute's own name (any case) written as "true" and "false" kept; turns down any other value (for example "yes") with a reason naming the step and the two allowed values; leaves non-boolean attributes' values unchanged; run 82swzo's step comes back as "true"; the menu entry's meaning describes boolean attributes while its phrase and blanks are unchanged; the step file and checkMenu.ts use the same boolean list (shared, or pinned equal by a test) (AC186 (b), FR187 (2), (3)).
-- [ ] **M63zzzq-AC3**: The e2e runner logs and reports a job question with its text field, falling back to its question field, shown by a runner test (AC186 (c), FR187 (4)).
-- [ ] **M63zzzq-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, other menu entries, the Python menu and the red/green stages unchanged; the plan replay keeps every accepted id and the red replay its score; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC186 (d), FR187 (5)).
+- [x] **M63zzzq-AC1**: Through cucumber on the TypeScript check-menu step file, a page with <button disabled=""> passes the attribute step with "disabled" set to "true", to "disabled" and to "", and fails it set to "false"; a page whose button has no disabled attribute does the opposite; a non-boolean attribute (type set to "submit") still needs the exact value, and failure messages keep the tag, attribute, value and found values (AC186 (a), FR187 (1), (3)).
+- [x] **M63zzzq-AC2**: checkMenuProposal, for the attribute step with a boolean attribute, returns the proposal with "true", "" or the attribute's own name (any case) written as "true" and "false" kept; turns down any other value (for example "yes") with a reason naming the step and the two allowed values; leaves non-boolean attributes' values unchanged; run 82swzo's step comes back as "true"; the menu entry's meaning describes boolean attributes while its phrase and blanks are unchanged; the step file and checkMenu.ts use the same boolean list (shared, or pinned equal by a test) (AC186 (b), FR187 (2), (3)).
+- [x] **M63zzzq-AC3**: The e2e runner logs and reports a job question with its text field, falling back to its question field, shown by a runner test (AC186 (c), FR187 (4)).
+- [x] **M63zzzq-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, other menu entries, the Python menu and the red/green stages unchanged; the plan replay keeps every accepted id and the red replay its score; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC186 (d), FR187 (5)).
 
 ### Baseline
 
@@ -3442,6 +3444,8 @@ Reviewer runs once, from server/, each in the foreground:
 4. `bun run typecheck`
 
 ### Review
+
+- Cycle 1: PASS — harness:reviewer, tier Mid, model sonnet (ORDINARY_IMPLEMENTATION), range 6f41a706..a15d6b55, 2026-11-10. AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer validation: group 1 73/0, group 2 25/0, group 3 27/0 (planReplay, redReplay included), typecheck clean. Log `.harness/evidence/M63zzzq-review.log`.
 
 ### Review Cycles
 
