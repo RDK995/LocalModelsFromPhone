@@ -3392,7 +3392,7 @@ Cycle 2: PASS (tier Mid, reviewer sonnet, reason MID_ROUTED_TASK_IN_DIFF — cor
 
 ## M63zzzp — Every red-stage test the job model has really written is kept as a replay set, and a seconds-long test replays each one through the red stage's content checks, prints a good / fake score and fails when a good test is turned down or a fake one accepted
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3420,7 +3420,21 @@ C16, C9
 
 ### Evidence
 
+- T0 archive M63zzzn: Cheap, attempt 1, PASS (cmp IDENTICAL; milestones.md 3909 -> 3854) — 8e89fad5
+- T1 shared content check redContent.ts: Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (verifier 169/0, 77/0, 13/0, typecheck 0; `.harness/evidence/M63zzzp-T1-verifier.log`) — 65332c67
+- T2 collector, 46 fixtures, labels.json: Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (verifier 21/0; fresh CLI diff -r empty; `.harness/evidence/M63zzzp-T2-verifier.log`) — 1ee1fb3b
+- T5 collector type annotations: Cheap, attempt 1, PASS (21/0, typecheck 0; `.harness/evidence/M63zzzp-T5-verifier.log`) — d5d0415b
+- T3 replay test and known-wrong.json: Mid (ORDINARY_IMPLEMENTATION), attempt 3, worker FAIL only on T2's typecheck errors; accepted after T5 (verifier 23/0, typecheck 0; `.harness/evidence/M63zzzp-T3-verifier.log`) — 3c6f1334
+- T4 driver hook and prompt lines: Cheap, attempt 1, worker FAIL only on T2's typecheck errors; accepted after T5 (verifier 234/0, typecheck 0; `.harness/evidence/M63zzzp-T4-verifier.log`) — 20ff9eea
+- Collector counts: 38 run folders, 45 jobs, 46 red finishes (27 accepted, 19 turned down; planning estimated ~49 / 30 / 19), 12 auto good, 46 recoverable, 12 missing "files committed by earlier tasks".
+- Labels (0-based task ids): fake faso38 `__3fd82fa7__t0-a4`, tbjuyo `__ab1b6ec1__t0-a1`, rbu9pd `__30a7f91b__t2-a1`, c0sinu `__93fdfa37__t0-a3`; good c0sinu `__93fdfa37__t0-a2` (a1 is a different test, turned down by the changed-files check; not labelled).
+- Baseline score: `red tests: good accepted 8 of 13, fake turned down 4 of 4, unlabelled accepted 17 of 28, 1 context incomplete`
+- known-wrong.json (5, all auto-good turned down today): `2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1` (does not use index.html), `2026-11-09T00-10-08-343Z-z3fndd__3b96e7b2__t0-a2` (does not use src/index.html), `2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1` (reads src/main.tsx, task 2's), `2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1` (does not use src/main.tsx), `2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2` (has no checks). Verifier confirmed each fixture's text equals the job record's edits.
+- Made-up model answer edits: none. Existing test files: additions only (T4 verifier).
+
 ### Validation
+
+- For the reviewer, from server/, each group in the foreground: group 1 `bun test src/jobs/redContent.test.ts src/jobs/redReplay.test.ts src/jobs/redTestShape.test.ts src/jobs/redCrash.test.ts src/jobs/taskRedGreen.test.ts src/jobs/planReplay.test.ts`; group 2 `bun test src/http/jobsRedTestShape.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsRedGate.test.ts src/http/jobsRedGateLabels.test.ts src/http/jobsRedGatePython.test.ts src/http/jobsOutOfTaskFault.test.ts`; group 3 `bun test src/http/jobsRedInstall.test.ts src/http/jobsDomTestPreload.test.ts src/http/jobsPlanRedGreen.test.ts`; group 4 `bun test scripts/red-test-collect.test.ts scripts/plan-replay-collect.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-driver-core.test.ts`; then `bun run typecheck`. Not yet run as a whole; task-level verifier runs above.
 
 ### Review
 
@@ -3435,6 +3449,9 @@ C16, C9
 - Context gap: files committed by earlier tasks are named by no event (as in M63zzzi); a fixture after an earlier commit is context incomplete only when its verdict depends on an exists() answer for an unlisted path. To close the gap later, the red check could save its file view in the job record; not in this milestone's scope.
 - Out of scope by FR186 (3): lint, unit exit code, timeout, crash before tests, broken runner name, and the changed-files checks (only the test file, no test change, server-installed files); replaying them needs a real run or git.
 - Not by this milestone: the fix loop's next round (owner: "add 5 more loops after it") restarts once this is DONE, from the driver, with 5 tries.
+- Baseline known-wrong (5 auto-good tests later committed that today's checks turn down): eejxrr t0-a1 and z3fndd t0-a2 and nsusu1 t1-a1 ('does not use <file>': the test reads the file through a template literal / path.join / join(process.cwd(), ...), which FR181's literal rule cannot see), nsusu1 t0-a1 ('reads src/main.tsx': the path is only a toContain argument), 6elirq t1-a2 ('has no checks': only await import('./App')). Candidates for their own code-fix milestones; the list only shrinks.
+- Seen by T4: --plan-replies-dir is not in e2e-driver.ts VALUE_OPTIONS, so that flag is silently ignored (pre-existing, not changed).
+- redReplay.ts imports server/scripts/red-test-collect.ts (fixture type), which brings the collector into the src typecheck; T5 added two annotations for it.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
