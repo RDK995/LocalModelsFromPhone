@@ -59614,35 +59614,46 @@
         "FR193"
       ],
       "traces": "FR193, AC192, FR176, FR162, FR182, FR137, FR150, FR70",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 1,
       "review_override": null,
       "baseline": "4e1a4af38e331626eeaf45a4e42d03cf3d830270 on m63zzzw-dependency-edit-reinstall",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzw.md",
+        "result": "RECORDED; 2 claim mismatches (C9 observed via uncommitted e2e test file, NEW-package-install observed; neither claimed)"
+      },
       "criteria": [
         {
           "id": "M63zzzw-AC1",
           "text": "After an applied worker edit that changes package.json's (or pyproject.toml's) dependency sections, the existing syncLockfile path runs before the next check, recorded as lockfile_sync checks ahead of the next unit check; a failing sync is the worker's turn result; an edit changing only scripts or another file runs no sync; the commit-time sync is unchanged (AC192 (a), FR193 (1)).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "cycle-2 review PASS (sonnet), .harness/evidence/M63zzzw-review.log"
+          ]
         },
         {
           "id": "M63zzzw-AC2",
           "text": "An allowed npm install of react (or react-dom, @types/react, @types/react-dom) with its partner already listed in package.json runs `bun add --exact react@X react-dom@X` and records a react_pair_installed event; nothing extra when the partner is not listed; installCommand's result for one package is unchanged (AC192 (b), FR193 (2)).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "cycle-2 review PASS (sonnet), .harness/evidence/M63zzzw-review.log"
+          ]
         },
         {
           "id": "M63zzzw-AC3",
           "text": "In split mode, acceptPlanReply turns down a split whose sub-task goal names a file outside that sub-task's files but in another sub-task's or the failing task's files, with a reason naming the file; replaying run 7j7v7s's split reply (server/fixtures/plan-replies/replies/2026-11-10T07-48-47-032Z-7j7v7s__346442f3__split-2.json) with the run's failing task is turned down naming src/main.tsx; a split whose goals name only their own files is accepted; plan-mode FR182 (3) goal-path removal is unchanged (AC192 (c), FR193 (3)).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "cycle-2 review PASS (sonnet), .harness/evidence/M63zzzw-review.log"
+          ]
         },
         {
           "id": "M63zzzw-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the commit-time lockfile sync, installCommand for one package, the file guard, plan-mode FR182 (3), the split prompt and retry count unchanged; the plan replay keeps every accepted id and the red replay its score; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC192 (d), FR193 (4), (5)).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "cycle-2 review PASS (sonnet), .harness/evidence/M63zzzw-review.log"
+          ]
         }
       ],
       "tasks": [
@@ -59846,25 +59857,49 @@
           "model": "opus",
           "reason_code": "TOP_ROUTED_TASK_IN_DIFF",
           "tier_note": "derived by the skill's review-tier rule: the cycle-1 diff holds T1 accepted at Top (opus) attempt 4; the report itself does not state the tier"
+        },
+        {
+          "cycle": 2,
+          "verdict": "PASS",
+          "scope": "CORRECTION_DIFF",
+          "diff_range": "df567383e373037b41ea58780edf1008370a3a75..ce44c7dd",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63zzzw-review.log",
+          "criteria": {
+            "M63zzzw-AC1": "PASS",
+            "M63zzzw-AC2": "PASS",
+            "M63zzzw-AC3": "PASS",
+            "M63zzzw-AC4": "PASS"
+          },
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION"
         }
       ],
       "findings": [
         {
           "id": "F1",
           "severity": "IMPORTANT",
-          "status": "FIXED_PENDING_REVIEW",
+          "status": "RESOLVED",
           "summary": "guardAndCommit reused a failed edit-time sync for every later finish in the same workTask attempt (failedEditSync never cleared), so syncLockfile never re-ran; FR193 (1)/(5), AC1, AC4 say the commit-time sync is unchanged.",
           "fixed_by": "C1",
-          "commit": "9daf150a"
+          "commit": "9daf150a",
+          "resolved_by": "cycle-2 review PASS"
         },
         {
           "id": "F2",
           "severity": "OPTIONAL",
-          "status": "FIXED_PENDING_REVIEW",
+          "status": "RESOLVED",
           "summary": "jobsDependencyEditSync.test.ts (b) never checks the error flag; (b) and (d) unit-ordering checks were conditional.",
           "fixed_by": "C1",
           "commit": "9daf150a",
-          "note": "ordering checks made unconditional; error flag not observable on the job record, no assertion added"
+          "note": "ordering checks made unconditional; error flag not observable on the job record, no assertion added",
+          "resolved_by": "cycle-2 review PASS"
         }
       ],
       "validation": [

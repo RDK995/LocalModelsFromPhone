@@ -3463,7 +3463,7 @@ C16
 
 ## M63zzzw — A hand edit to the package lists re-installs the packages before the next check, react and react-dom are installed at the same version, and a split whose sub-task goal names a file the sub-task may not edit is turned down
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3477,12 +3477,14 @@ C16
 
 ### As-Built
 
+- .harness/as-built/M63zzzw.md — RECORDED (components C16, C9, NEW-package-install; 2 claim mismatches: C9 observed via uncommitted e2e test file and not claimed, NEW-package-install observed and not claimed)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzw-AC1**: After an applied worker edit that changes package.json's (or pyproject.toml's) dependency sections, the existing syncLockfile path runs before the next check, recorded as lockfile_sync checks ahead of the next unit check; a failing sync is the worker's turn result; an edit changing only scripts or another file runs no sync; the commit-time sync is unchanged (AC192 (a), FR193 (1)).
-- [ ] **M63zzzw-AC2**: An allowed npm install of react (or react-dom, @types/react, @types/react-dom) with its partner already listed in package.json runs `bun add --exact react@X react-dom@X` and records a react_pair_installed event; nothing extra when the partner is not listed; installCommand's result for one package is unchanged (AC192 (b), FR193 (2)).
-- [ ] **M63zzzw-AC3**: In split mode, acceptPlanReply turns down a split whose sub-task goal names a file outside that sub-task's files but in another sub-task's or the failing task's files, with a reason naming the file; replaying run 7j7v7s's split reply (server/fixtures/plan-replies/replies/2026-11-10T07-48-47-032Z-7j7v7s__346442f3__split-2.json) with the run's failing task is turned down naming src/main.tsx; a split whose goals name only their own files is accepted; plan-mode FR182 (3) goal-path removal is unchanged (AC192 (c), FR193 (3)).
-- [ ] **M63zzzw-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the commit-time lockfile sync, installCommand for one package, the file guard, plan-mode FR182 (3), the split prompt and retry count unchanged; the plan replay keeps every accepted id and the red replay its score; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC192 (d), FR193 (4), (5)).
+- [x] **M63zzzw-AC1**: After an applied worker edit that changes package.json's (or pyproject.toml's) dependency sections, the existing syncLockfile path runs before the next check, recorded as lockfile_sync checks ahead of the next unit check; a failing sync is the worker's turn result; an edit changing only scripts or another file runs no sync; the commit-time sync is unchanged (AC192 (a), FR193 (1)).
+- [x] **M63zzzw-AC2**: An allowed npm install of react (or react-dom, @types/react, @types/react-dom) with its partner already listed in package.json runs `bun add --exact react@X react-dom@X` and records a react_pair_installed event; nothing extra when the partner is not listed; installCommand's result for one package is unchanged (AC192 (b), FR193 (2)).
+- [x] **M63zzzw-AC3**: In split mode, acceptPlanReply turns down a split whose sub-task goal names a file outside that sub-task's files but in another sub-task's or the failing task's files, with a reason naming the file; replaying run 7j7v7s's split reply (server/fixtures/plan-replies/replies/2026-11-10T07-48-47-032Z-7j7v7s__346442f3__split-2.json) with the run's failing task is turned down naming src/main.tsx; a split whose goals name only their own files is accepted; plan-mode FR182 (3) goal-path removal is unchanged (AC192 (c), FR193 (3)).
+- [x] **M63zzzw-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the commit-time lockfile sync, installCommand for one package, the file guard, plan-mode FR182 (3), the split prompt and retry count unchanged; the plan replay keeps every accepted id and the red replay its score; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC192 (d), FR193 (4), (5)).
 
 ### Baseline
 
@@ -3517,6 +3519,8 @@ C16
 - Cycle 1: report .harness/reviews/M63zzzw-cycle1.md (CHANGES REQUIRED, SUBSTANTIVE; AC1 FAIL, AC2 PASS, AC3 PASS, AC4 FAIL; 1 IMPORTANT, 1 OPTIONAL). Pre-correction: df567383e373037b41ea58780edf1008370a3a75
 - Cycle 1 corrections: C1 (commit 9daf150a). Files changed (git diff --name-only df567383 HEAD at the correction commit): server/src/jobs/jobs.ts, server/src/http/jobsDependencyEditSync.test.ts, plus .harness/ records (tasks/M63zzzw-C1.md, evidence/M63zzzw-C1-worker.log, evidence/M63zzzw-C1-verifier.log, milestones.md, state.json). No correction touched a file no finding named (Finding 1 names jobs.ts and jobsDependencyEditSync.test.ts; Finding 2 names jobsDependencyEditSync.test.ts).
 - Cycle 1 validation (verifier re-run, each in the foreground from server/): `bun test src/http/jobsDependencyEditSync.test.ts src/http/jobsLockfileSync.test.ts` 16 pass/0 fail; `bun test src/http/jobsPackages.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsReactPairInstall.test.ts src/http/jobsRedInstall.test.ts` 18 pass/0 fail; `bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts` 16 pass/0 fail; `bun run typecheck` exit 0.
+
+- Cycle 2: PASS (reviewer tier Mid, model sonnet, reason_code ORDINARY_IMPLEMENTATION: correction diff holds only C1, routed Mid; diff range df567383..ce44c7dd, scoped to server/src/jobs/jobs.ts and server/src/http/jobsDependencyEditSync.test.ts; every criterion graded: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; F1 and F2 resolved; no report written; validation re-run appended to .harness/evidence/M63zzzw-review.log: typecheck exit 0, replays 16/0, jobsDependencyEditSync+jobsLockfileSync 16/0, jobs unit group 89/0, jobsPackages+jobsReactPairInstall+jobsReactTsconfig 15/0)
 
 ### Review Cycles
 
