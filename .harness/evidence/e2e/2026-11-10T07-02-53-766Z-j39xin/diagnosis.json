@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The test build stopped partway through, on the step that should add the command for starting the app. Our plan tidy-up step moved the check for that command to a step that is only allowed to change a settings file, not the file where the command lives. The builder tried to make the change several times and was turned away each time, then gave up and asked for help. The fix is in our planning code: a step must be allowed to edit every file its check looks at."
+}
