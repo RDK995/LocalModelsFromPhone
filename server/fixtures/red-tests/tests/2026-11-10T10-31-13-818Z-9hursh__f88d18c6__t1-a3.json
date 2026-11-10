@@ -1,0 +1,42 @@
+{
+  "id": "2026-11-10T10-31-13-818Z-9hursh__f88d18c6__t1-a3",
+  "run_id": "2026-11-10T10-31-13-818Z-9hursh",
+  "job_id": "f88d18c6-0c28-44e5-afc5-f54f56f00ab9",
+  "task": 1,
+  "attempt": 3,
+  "at": "2026-11-10T10:42:41.650Z",
+  "verdict": "turned down",
+  "reason": "Red stage: vite.config.test.ts reads src/main.tsx, which this task may not create. Test only this task's files: vite.config.ts, index.html, /src/main.tsx, tsconfig.json.",
+  "test_file": "vite.config.test.ts",
+  "text": "import { describe, it } from \"bun:test\";\nimport { expect } from \"expect\";\nimport { readFileSync } from \"fs\";\n\nfunction loadJson<T>(filePath: string): T {\n\tconst content = readFileSync(filePath, \"utf-8\");\n\treturn JSON.parse(content);\n}\n\nfunction loadTs(filePath: string): string {\n\treturn readFileSync(filePath, \"utf-8\");\n}\n\nfunction loadHtml(filePath: string): string {\n\treturn readFileSync(filePath, \"utf-8\");\n}\n\ndescribe(\"Vite config and entry HTML for React\", () => {\n\tit(\"vite.config.ts exists and exports a vite plugin compatible config with React\", () => {\n\t\tconst content = loadTs(\"./vite.config.ts\");\n\t\texpect(content).toContain(\"react\");\n\t\texpect(content).toContain(\"defineConfig\");\n\t});\n\n\tit(\"index.html exists and contains the correct HTML boilerplate with a root div\", () => {\n\t\tconst content = loadHtml(\"./index.html\");\n\t\texpect(content).toContain(\"<!DOCTYPE html>\");\n\t\texpect(content).toContain(\"<html\");\n\t\texpect(content).toContain(\"<body\");\n\t\texpect(content).toContain('id=\"root\"');\n\t});\n\n\tit(\"src/main.tsx exists and imports React/ReactDOM\", () => {\n\t\tconst content = loadTs(\"./src/main.tsx\");\n\t\texpect(content).toContain(\"react\");\n\t\texpect(content).toContain(\"React\");\n\t});\n});\n",
+  "task_files": [
+    "vite.config.ts",
+    "index.html",
+    "/src/main.tsx",
+    "tsconfig.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "package.json": 1
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-f88d18c6-0c28-44e5-afc5-f54f56f00ab9.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": [
+    "files committed by earlier tasks"
+  ]
+}

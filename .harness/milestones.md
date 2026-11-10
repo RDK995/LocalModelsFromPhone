@@ -3536,7 +3536,7 @@ Milestone validation for the reviewer to run once, each group in the foreground 
 
 ## M63zzzzaa — Every task, plan, scenario and test file path goes through one path tidier, so "/src/main.tsx", "./src/main.tsx" and "src/main.tsx" are the same file everywhere (code, tests and replays)
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3565,6 +3565,8 @@ C16
 - [ ] **M63zzzza-AC5**: The plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json, scores before and after in Evidence; git diff of existing test files from Baseline shows no changed or removed expect line except the Needs owner OK item when its OK is recorded; made-up model answer edits listed; prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC195 (e), FR196 (6), (7)).
 
 ### Baseline
+
+0916d38df3ce4ebdb737a61a2692935e721af663 on m63zzzza-path-tidier (the branch was opened at the split; the tree outside .harness/ held only others' untracked/modified files, left alone; the 9hursh fixtures are committed by T1)
 
 ### Evidence
 

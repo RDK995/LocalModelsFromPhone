@@ -1,0 +1,19 @@
+commit: 0916d38df3ce4ebdb737a61a2692935e721af663
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/projectPath.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 45 pass
+ 0 fail
+ 46 expect() calls
+Ran 45 tests across 1 file. [12.00ms]
+$ tsc --noEmit
+EXIT_STATUS=0
+
+--- verifier supplementary checks (run after the packet Tests command) ---
+git status --porcelain (outside .harness): only server/src/jobs/projectPath.ts and server/src/jobs/projectPath.test.ts are this task's;
+  six server/fixtures/** 9hursh files untracked (packet-allowed, committed by orchestrator); other untracked entries
+  (reports/**, research_notes/**, server/scripts/e2e-runner-package.test.ts) are not this task's.
+git diff --name-only HEAD -- . ':!.harness': no tracked file changed.
+Fixture JSON parse (python3 -I json.load): all 6 files "valid JSON".
+server/tsconfig.json include: ["src/**/*"] (new files covered by typecheck).
+skip/only/todo markers in projectPath.test.ts: none.
