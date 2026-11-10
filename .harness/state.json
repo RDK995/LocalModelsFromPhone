@@ -61260,7 +61260,7 @@
         "FR199"
       ],
       "traces": "FR199, AC198, FR118, FR170, FR179, FR180, FR190, FR137, FR150, FR70",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "dc79b7aa5868e057d64f8766adfcd31a00e8b5c3 on m63zzzzc-keeps-working-check-only",
@@ -61270,42 +61270,149 @@
           "id": "M63zzzzc-AC1",
           "text": "Run 3lrcym's plan-1 reply for job 0255bb28 (server/fixtures/plan-replies/replies/2026-11-10T21-57-38-393Z-3lrcym__0255bb28__plan-1.json) through acceptPlanReply with a TypeScript red/green context built from the fixture is accepted as one task (files include src/styles.css) carrying all three approved scenarios, with one plan_normalised event naming task 2 as dropped and its scenarios moved to task 1 (AC198 (a), FR199 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/planAcceptKeepsWorkingOnly.test.ts 'AC1: run 3lrcym's plan reply' (3lrcym 0255bb28 plan-1 -> one task incl. src/styles.css, all 3 scenarios, one plan_normalised 'Task 2 only re-checks keeps-working scenarios (\"keeps_working: HTML structure exists\"); dropped, its scenarios moved to task 1', acceptedCount 2) - .harness/evidence/M63zzzzc-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzc-AC2",
           "text": "In plan mode, a keeps-working-only task is dropped only when another task names a new scenario, its scenarios going to the nearest earlier such task (else the first later one) with no duplicates; a plan with no task naming a new scenario is unchanged; split mode never drops a task; acceptedCount is unchanged (AC198 (b), FR199 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/planAcceptKeepsWorkingOnly.test.ts: earlier target preferred, first later target, no duplicates/no files carried, no-new-scenario plan unchanged, split mode keeps the task (split accepted, 2 tasks, no drop), acceptedCount unchanged; fold in server/src/jobs/keepsWorkingFold.ts called from acceptPlanReply plan mode only - .harness/evidence/M63zzzzc-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzc-AC3",
           "text": "usesRedGreen returns false for a red/green task whose scenarios are all among the given keeps-working names, and returns today's value when the names are not given or the task names a new scenario or no scenario; jobs.ts passes the job's approved keeps-working names (AC198 (c), FR199 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/taskRedGreenKeepsWorking.test.ts (false when all scenarios keeps-working; today's value without names / with a new scenario / with no scenario); jobs.ts workTask passes keepsWorkingNames(job) at the only usesRedGreen call site - .harness/evidence/M63zzzzc-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzc-AC4",
           "text": "Through the job API with the fake model, a lone keeps-working-only task in a red/green job whose scenarios and unit test command pass finishes with one task_check_only_passed event, no red check record, no worker turn and no new commit; when one fails it runs today's single flow with no red stage (AC198 (d), FR199 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsCheckOnlyTask.test.ts (lone keeps-working-only task reached via a split): passing case one task_check_only_passed with exact detail, no red record, 7 worker requests (none for the task), one commit beyond frozen; failing case single flow, worker turn, no red record, no check-only event - .harness/evidence/M63zzzzc-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzc-AC5",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; validatePlan, planTasks text, prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC198 (e), FR199 (3), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Only added test files (3 A, 0 M) since dc79b7aa; no made-up model answers edited; taskPlan.ts diff empty, no prompt/schema/planTasks text change; plan replay accepted 40 of 107 (gateLost empty), red replay gateWrong empty; G1 112, G2 20, G3 26, G4 48, G5 21, G6 123 pass; typecheck 0 - .harness/evidence/M63zzzzc-T3-ac5.log, .harness/evidence/M63zzzzc-T3-verifier.log"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "title": "archive M63zzzzab detail",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of settled milestone text"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "result": "PASS"
+            }
+          ],
+          "commit": "e9cfdcc0",
+          "evidence": ".harness/evidence/M63zzzzc-T0-verifier.log"
+        },
+        {
+          "id": "T1",
+          "title": "fold keeps-working-only plan task (planAccept.ts)",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new plan-normalisation step with fixture test"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS"
+            }
+          ],
+          "commit": "3d0e9919",
+          "evidence": ".harness/evidence/M63zzzzc-T1-verifier.log"
+        },
+        {
+          "id": "T2",
+          "title": "usesRedGreen keepsWorkingNames and check-only task flow (jobs.ts)",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "optional argument plus check-only branch, job-API test"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS"
+            }
+          ],
+          "commit": "d58db7be",
+          "evidence": ".harness/evidence/M63zzzzc-T2-verifier.log"
+        },
+        {
+          "id": "T3",
+          "title": "AC5 checks",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run named commands, record results"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "result": "PASS"
+            }
+          ],
+          "commit": "phase-complete commit",
+          "evidence": ".harness/evidence/M63zzzzc-T3-ac5.log"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/jobs/planAccept.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanScenarioFiles.test.ts src/jobs/taskPlanCheckedFiles.test.ts src/jobs/taskRedGreen.test.ts src/jobs/planAcceptKeepsWorkingOnly.test.ts src/jobs/taskRedGreenKeepsWorking.test.ts",
+          "result": "112 pass 0 fail"
+        },
+        {
+          "command": "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/planAcceptCheckedFilesReplay.test.ts",
+          "result": "20 pass 0 fail"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsScenarioLabels.test.ts src/http/jobsPlanReplay01.test.ts src/http/jobsPlanThirdAttempt.test.ts src/http/jobsCheckOnlyTask.test.ts",
+          "result": "26 pass 0 fail"
+        },
+        {
+          "command": "cd server && bun run typecheck",
+          "result": "exit 0"
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-10 from fix loop round 1 (FR137 steps 3 and 4), run 2026-11-10T21-57-38-393Z-3lrcym, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 5 criteria; signals none; one outcome.",
         "Interpretation (recorded): diagnosis parts (1) (fold at plan acceptance) and (3) (check-only task) are taken; part (2) is not, because it would change what jobsPlanReplay01.test.ts:95/:107 and jobsPlanThirdAttempt.test.ts:161 check; the fold is plan mode only so the split's 2-or-more rule is untouched; the fold carries no files itself (the placement steps already add a file a moved scenario checks). The worker's task question and the runner not answering it are side issues.",
         "Noticed while planning: the fixture labels \"Stylesheet includes a hover state and input padding\" keeps_working although it is new work (a labelling slip, not part of this fix); task 1 still names a new scenario, so it is kept.",
-        "The 3lrcym plan-reply fixtures (0255bb28 plan-1, split-1, split-2; f128be5b plan-1) and red-test fixtures (0255bb28 t1-a1..a3; f128be5b t0-a1) are committed with this plan."
+        "The 3lrcym plan-reply fixtures (0255bb28 plan-1, split-1, split-2; f128be5b plan-1) and red-test fixtures (0255bb28 t1-a1..a3; f128be5b t0-a1) are committed with this plan.",
+        "Build 2026-11-10: T2's job-API test reaches a lone keeps-working-only task through a split (plan mode folds it away when a new-scenario task exists, and a proposal always has a new scenario); it would need a new setup if split mode ever folds.",
+        "Build 2026-11-10: the check-only pre-check reuses runTaskChecks (lint, typecheck, unit, scenarios) on the unchanged tree, a superset of 'scenarios and unit test command'; no check_failed is emitted for it. FR150 standing rule not used; no made-up model answer edited.",
+        "Noticed 2026-11-10: an empty untracked file server/src/jobs/orkerTurn.ts (0 bytes, 20:15) is in the tree; it is not in this milestone's diff or any task's changed files. Left in place for the owner to remove."
       ],
       "depends_on": [
         "M63zzzzb"
