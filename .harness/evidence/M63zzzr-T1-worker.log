@@ -1,0 +1,14 @@
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 78, 33 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1's test_file "index.test.ts" is also listed in its files. Remove "index.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+ 79 pass
+ 0 fail
+ 158 expect() calls
+Ran 79 tests across 4 files. [1.53s]

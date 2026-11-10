@@ -5,6 +5,8 @@
  * file is missing. Nothing else changes and no package is installed. A bunfig.toml whose [test] section has a shape
  * this code does not handle is left as it was and reported as not set. needsDomTestPreload tells whether a test
  * source imports one of the screen libraries; comments and plain strings do not count.
+ * FR188 (1), (2), (4): setJestDomTypes puts jest-dom matcher types where the type checker sees them (src/jest-dom.d.ts,
+ * plus a tsconfig.json include entry when needed); needsJestDomTypes tells whether a test source imports jest-dom.
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -96,6 +98,62 @@ export function setDomTestPreload(worktree: string): DomTestPreloadResult {
   return set.length === 0 ? { kind: "unchanged" } : { kind: "set", set };
 }
 
+export const JEST_DOM_TYPES_FILE = "src/jest-dom.d.ts";
+export const JEST_DOM_TYPES_SOURCE = [
+  'import type { TestingLibraryMatchers } from "@testing-library/jest-dom/matchers";',
+  "",
+  'declare module "bun:test" {',
+  "  interface Matchers<T = unknown> extends TestingLibraryMatchers<unknown, T> {}",
+  "}",
+  "",
+].join("\n");
+/** tsconfig include entries that already cover JEST_DOM_TYPES_FILE. `exclude` and `files` are not read (ignored). */
+const COVERING_INCLUDES = new Set(["src", "src/", "./src", "src/**/*", "./src/**/*", "src/**/*.ts", "src/**/*.d.ts", "**/*", "**/*.ts", "src/*", "src/*.ts", "src/jest-dom.d.ts", "./src/jest-dom.d.ts"]);
+
+const isJsonObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const isStringArray = (v: unknown): v is string[] => Array.isArray(v) && v.every((entry) => typeof entry === "string");
+
+/**
+ * Puts jest-dom matcher types where the type checker sees them (FR188 (2)). Writes JEST_DOM_TYPES_FILE when it is
+ * missing, and appends it to tsconfig.json's include when no entry covers it. An existing file with other content is
+ * never overwritten. When the tsconfig is not_set nothing is written at all.
+ */
+export function setJestDomTypes(worktree: string): DomTestPreloadResult {
+  const tsconfigPath = join(worktree, "tsconfig.json");
+  if (!existsSync(tsconfigPath)) return { kind: "not_set", reason: "tsconfig.json is missing" };
+  let text: string;
+  try {
+    text = readFileSync(tsconfigPath, "utf-8");
+  } catch {
+    return { kind: "not_set", reason: "tsconfig.json cannot be read" };
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return { kind: "not_set", reason: "tsconfig.json does not parse as plain JSON" };
+  }
+  if (!isJsonObject(parsed)) return { kind: "not_set", reason: "tsconfig.json is not a JSON object" };
+  const include: unknown = parsed.include;
+  if (include !== undefined && !isStringArray(include)) return { kind: "not_set", reason: "include in tsconfig.json is not a list of strings" };
+  const covered = include === undefined || (isStringArray(include) && include.some((entry) => COVERING_INCLUDES.has(entry)));
+  const typesPath = join(worktree, JEST_DOM_TYPES_FILE);
+  const writeTypes = !existsSync(typesPath);
+  if (!writeTypes && covered) return { kind: "unchanged" };
+  const set: string[] = [];
+  if (writeTypes) {
+    mkdirSync(dirname(typesPath), { recursive: true });
+    writeFileSync(typesPath, JEST_DOM_TYPES_SOURCE);
+    set.push(JEST_DOM_TYPES_FILE);
+  }
+  if (!covered) {
+    parsed.include = [...(isStringArray(include) ? include : []), JEST_DOM_TYPES_FILE];
+    writeFileSync(tsconfigPath, JSON.stringify(parsed, null, 2) + "\n");
+    set.push("tsconfig.json");
+  }
+  return set.length === 0 ? { kind: "unchanged" } : { kind: "set", set };
+}
+
 type Token = { kind: "word"; value: string } | { kind: "string"; value: string; interpolated: boolean } | { kind: "punct"; value: string };
 
 /**
@@ -148,10 +206,25 @@ function isScreenSpecifier(value: string): boolean {
   return value === "react-dom" || value.startsWith("react-dom/") || /^@testing-library\/[^/]+(\/.*)?$/.test(value);
 }
 
+/** jest-dom itself or any of its subpaths (FR188 (3)). */
+function isJestDomSpecifier(value: string): boolean {
+  return value === "@testing-library/jest-dom" || value.startsWith("@testing-library/jest-dom/");
+}
+
 /** True when the source imports react-dom or a Testing Library package (FR184 (1)). Pure: the input is not changed. */
 export function needsDomTestPreload(source: string): boolean {
+  return importsSpecifier(source, isScreenSpecifier);
+}
+
+/** True when the source imports @testing-library/jest-dom (FR188 (3)). Pure: the input is not changed. */
+export function needsJestDomTypes(source: string): boolean {
+  return importsSpecifier(source, isJestDomSpecifier);
+}
+
+/** Shared import matcher: true when an import, require, dynamic import, import-from or export-from names a matching specifier. */
+function importsSpecifier(source: string, isWanted: (value: string) => boolean): boolean {
   const tokens = tokenize(source);
-  const matches = (token: Token | undefined): boolean => token?.kind === "string" && !token.interpolated && isScreenSpecifier(token.value);
+  const matches = (token: Token | undefined): boolean => token?.kind === "string" && !token.interpolated && isWanted(token.value);
   const isPunct = (token: Token | undefined, value: string): boolean => token?.kind === "punct" && token.value === value;
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i];
