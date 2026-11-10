@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The test job to add a simple React page with a header got stuck on its first step and stopped to ask a question nobody answers. The builder installed two React parts at different versions that refuse to work together, and when it corrected the version numbers the app never re-installed them, so the same error came back every time. The job then split the step into smaller pieces that did not fit together, and those failed too. The fix is to re-install packages straight after the package list changes, keep the two React parts on the same version automatically, and refuse splits that hand a piece the wrong files."
+}
