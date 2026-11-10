@@ -18,7 +18,7 @@ import { DEFAULT_WORKTREES_DIR, JobStore, type FeatureJobRequestRecord, type Job
 import { setTsconfigForReact } from "./reactTsconfig";
 import { interactionDepsArgv, interactionDepsLabel, citesOnlyRuleSeven, isMenuInteractionScenario, listsInteractionDeps, usesInteractionSteps } from "./interactionDeps";
 import { DOM_TEST_PRELOAD_FILE, JEST_DOM_TYPES_FILE, needsDomTestPreload, needsJestDomTypes, setDomTestPreload, setJestDomTypes } from "./domTestPreload";
-import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, runInstall, validatePackageRequest, type InstallRunner, type PackageRequestInput } from "./packageInstall";
+import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, reactPairPartner, runInstall, validatePackageRequest, type InstallRunner, type PackageRequestInput } from "./packageInstall";
 import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
 import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS, TYPESCRIPT_FILE_COMMANDS, PYTHON_FILE_COMMANDS } from "./createProject";
 import type { ProjectCommands } from "./projects";
@@ -3822,6 +3822,15 @@ export class JobService {
    */
   private async installPackage(job: Job, task: number, worktree: string, entry: PackageRequest): Promise<{ ok: boolean; text: string }> {
     const argv = installCommand(worktree, entry);
+    let partner: string | null = null;
+    if (entry.registry === "npm") {
+      let manifest: string | null = null;
+      try {
+        manifest = readFileSync(join(worktree, "package.json"), "utf-8");
+      } catch {}
+      partner = reactPairPartner(entry.package, manifest);
+      if (partner) argv.push(`${partner}@${entry.version}`);
+    }
     const command = argv.join(" ");
     const timeoutMs = this.limits.installTimeoutMs ?? INSTALL_TIMEOUT_MS;
     let result: { exit_status: number; output: string; timed_out: boolean };
@@ -3837,7 +3846,13 @@ export class JobService {
     if (result.timed_out) {
       return { ok: false, text: `The owner allowed ${spec}, but the install did not finish within ${Math.round(timeoutMs / 1000)} seconds and was stopped (exit ${result.exit_status}):\n${result.output}` };
     }
-    return { ok: result.exit_status === 0, text: `The owner allowed ${spec}; install exit ${result.exit_status}:\n${result.output}` };
+    let pairNote = "";
+    if (partner && result.exit_status === 0) {
+      job.events.push({ at: now(), kind: "react_pair_installed", detail: `task ${task + 1}: ${partner}@${entry.version} installed with ${spec}` });
+      this.save(job);
+      pairNote = `\nThe server also installed ${partner}@${entry.version}, the same version, so the pair matches.`;
+    }
+    return { ok: result.exit_status === 0, text: `The owner allowed ${spec}; install exit ${result.exit_status}:${pairNote}\n${result.output}` };
   }
 
   /**

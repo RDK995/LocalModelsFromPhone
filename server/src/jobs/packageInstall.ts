@@ -80,6 +80,34 @@ export function installCommand(worktree: string, request: PackageRequestInput): 
   return ["bun", "add", "--exact", spec];
 }
 
+const REACT_PAIRS: Record<string, string> = {
+  react: "react-dom",
+  "react-dom": "react",
+  "@types/react": "@types/react-dom",
+  "@types/react-dom": "@types/react"
+};
+
+/**
+ * FR193 (2): the partner a react-family install must move with (react <-> react-dom, @types/react <->
+ * @types/react-dom), when package.json lists it in any dependency section; otherwise null.
+ */
+export function reactPairPartner(packageName: string, packageJsonText: string | null): string | null {
+  const partner = REACT_PAIRS[packageName];
+  if (!partner || packageJsonText === null) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(packageJsonText);
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return null;
+  for (const section of ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"]) {
+    const listed = (parsed as Record<string, unknown>)[section];
+    if (typeof listed === "object" && listed !== null && !Array.isArray(listed) && Object.prototype.hasOwnProperty.call(listed, partner)) return partner;
+  }
+  return null;
+}
+
 export type InstallRunner = (
   worktree: string,
   argv: string[],

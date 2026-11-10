@@ -1,0 +1,23 @@
+VERIFIER LOG M63zzzw-T2 (run 2026-11-10T08:38:20Z)
+commit: 96c3f325ef78fdd631cb8a28f83672302bf9a4fb
+command: cd server && bun test src/jobs/reactPairInstall.test.ts src/jobs/packageInstall.test.ts src/http/jobsReactPairInstall.test.ts src/http/jobsReactTsconfig.test.ts
+bun test v1.4.0 (1381054db)
+
+ 28 pass
+ 0 fail
+ 111 expect() calls
+Ran 28 tests across 4 files. [28.41s]
+exit status: 0
+
+command: cd server && bun test src/http/jobsPackages.test.ts src/http/jobsRedInstall.test.ts
+bun test v1.4.0 (1381054db)
+
+ 11 pass
+ 0 fail
+ 89 expect() calls
+Ran 11 tests across 2 files. [37.97s]
+exit status: 0
+
+command: cd server && bun run typecheck
+$ tsc --noEmit
+exit status: 0
