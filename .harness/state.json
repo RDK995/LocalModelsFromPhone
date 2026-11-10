@@ -59185,10 +59185,10 @@
         "FR191"
       ],
       "traces": "FR191, AC190, FR181, FR185, FR186, FR137, FR150, FR70",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "7491aaa4e8d2c91da4e974f8ae95907afd4fe1d8 on m63zzzu-bare-name-task-file",
       "as_built": null,
       "criteria": [
         {

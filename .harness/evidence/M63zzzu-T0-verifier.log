@@ -1,0 +1,65 @@
+== VERIFIER M63zzzu-T0 run 2026-11-10T06:39:22Z
+commit: 7491aaa4e8d2c91da4e974f8ae95907afd4fe1d8
+cmd: cmp /tmp/m63zzzu-t0-verify/head-section.md .harness/archive/M63zzzs.md (head-section = git show HEAD:.harness/milestones.md | sed -n 3369,3430p)
+cmp exit=0
+-- line 3431 of HEAD: ## M63zzzt — A scenario that runs a whole-project command 
+-- wc -l HEAD milestones:     3949
+-- wc -l working milestones:     3901
+-- wc -l archive M63zzzs:       62
+-- wc -l HEAD section 3369-3430:       62
+-- wc -l working M63zzzs section:       12
+-- git diff --stat HEAD milestones:
+ .harness/milestones.md | 56 ++++----------------------------------------------
+ 1 file changed, 4 insertions(+), 52 deletions(-)
+-- diff hunks (-U0):
+@@ -3379,51 +3379 @@ Owns: FR189. Traces to: FR189, AC188, FR181, FR182, FR183, FR185, FR186, FR137,
+@@ -3495 +3445 @@ C16
+@@ -3517,0 +3468,2 @@ C16
+-- shape M63zzzr (working):
+     1	## M63zzzr —
+     2	
+     3	Status: DONE
+     4	
+     5	### Outcome
+     6	
+     7	FR188 (AC187).
+     8	
+     9	Owns: FR188. T
+    10	
+    11	Detail: `.harn
+    12	
+-- shape M63zzzs (working):
+     1	## M63zzzs —
+     2	
+     3	Status: DONE
+     4	
+     5	### Outcome
+     6	
+     7	FR189 (AC188).
+     8	
+     9	Owns: FR189. T
+    10	
+    11	Detail: `.harn
+    12	
+-- shape diff (expect only text differences in the first 14 chars of Outcome/Owns/Status, none structural):
+7c7
+< 7: FR188 (AC187). Fix loop round 3's fix
+---
+> 7: FR189 (AC188). Fix loop round 4's fix
+diff exit=1
+-- archive M63zzzr exists: yes (      61 lines)
+-- git status (non-.harness/evidence/e2e, outside .harness/):
+ M server/src/jobs/redTestShape.ts
+?? "reports/M51 series audit.md"
+?? "reports/Model roles and upgrade options.md"
+?? "research_notes/Model roles and upgrade options/"
+?? server/scripts/e2e-runner-package.test.ts
+?? server/src/jobs/redTestShapeBareName.test.ts
+-- git status .harness (task-relevant):
+ M .harness/milestones.md
+ M .harness/state.json
+?? .harness/archive/M63zzzs.md
+-- test files touched in working tree:
+?? server/scripts/e2e-runner-package.test.ts
+?? server/src/jobs/redTestShapeBareName.test.ts
+(end)

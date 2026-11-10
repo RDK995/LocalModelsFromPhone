@@ -3376,57 +3376,7 @@ FR189 (AC188). Fix loop round 4's fix (FR137 steps 3 and 4), during the job-mode
 
 Owns: FR189. Traces to: FR189, AC188, FR181, FR182, FR183, FR185, FR186, FR137, FR150, FR70. Depends on: M63zzzr.
 
-### Architecture
-
-C16
-
-### As-Built
-
-`.harness/as-built/M63zzzs.md` — RECORDED; 2 claim mismatches: NEW-e2e-runner-tests observed but not claimed (uncommitted server/scripts/e2e-runner-package.test.ts, not this milestone's); C16 has no entry under ## Components (only deviation D-M36-1).
-
-### Acceptance Criteria
-
-- [x] **M63zzzs-AC1**: The red content check, for a test file at the project root using `resolve(import.meta.dir, '..', 'vite.config.ts')` (and join/path.resolve/path.join, import.meta.dirname, __dirname forms) with that file as a task file or existing, returns the source with the extra '..' removed and lists each correction; the same test in src/ is unchanged; the same words in a comment or plain string are ignored; inputs are not mutated (AC188 (a), FR189 (1)).
-- [x] **M63zzzs-AC2**: A climbing path whose left-over path is neither a task file nor an existing file is turned down with a plain reason naming the test file, the path as written, that it is outside the project, and the form to use (AC188 (b), FR189 (2)).
-- [x] **M63zzzs-AC3**: The red stage writes the corrected test back before lint and the unit run, and a red run whose only failures are ENOENT on absolute paths outside the worktree is not accepted as red and comes back with a plain reason, while a run with an in-worktree ENOENT or other failures is still a valid red; through the job API a red/green job whose red test climbs records red_test_paths_corrected with the before/after paths, the worker feedback says so, and the locked test has the corrected path (AC188 (c), (d), FR189 (3), (4), (5)).
-- [x] **M63zzzs-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the other red gate checks and the Python path unchanged; the red replay keeps its score and the plan replay every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC188 (e), FR189 (6)).
-
-### Baseline
-
-98c058daba49b0dc566175ae25d1bec7fb0a7daf on m63zzzs-red-climbing-paths
-
-### Evidence
-
-- M63zzzs-AC1: T1 commit c283d678; server/src/jobs/redClimbingPaths.test.ts (8 call forms corrected, exists-not-task-file, src/ unchanged, comment/string ignored, inputs not mutated); .harness/evidence/M63zzzs-T1-verifier.log
-- M63zzzs-AC2: T1 commit c283d678; server/src/jobs/redClimbingPaths.test.ts turn-down test (Red stage: reason names file, call as written, outside the project, suggested form); .harness/evidence/M63zzzs-T1-verifier.log
-- M63zzzs-AC3: T2 commit 7879af9c; server/src/jobs/taskRedGreenClimbing.test.ts (on-disk correction before run, outside-only ENOENT turned down, in-worktree ENOENT and mixed failure stay valid red); .harness/evidence/M63zzzs-T2-verifier.log
-- M63zzzs-AC3: T3 commit 7a0b6903; server/src/http/jobsRedClimbingPaths.test.ts (locked corrected test, red_test_paths_corrected event before/after, feedback sentence); .harness/evidence/M63zzzs-T3-verifier.log
-- M63zzzs-AC4: Verifiers T1-T3: git diff HEAD -- 'server/src/**/*.test.ts' empty at each task (no existing test file changed; no made-up model answer edits); planReplay+redReplay 16 pass at each task; typecheck exit 0; no prompt text changed (T3 feedback is a conditional suffix). Full milestone groups to be re-run by the reviewer.
-- Tasks: T0 archive M63zzzq (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 PASS, 44a1b6d8. T1 climbing-path correction/turn-down (Mid/sonnet, ORDINARY_IMPLEMENTATION), attempt 3 PASS, c283d678. T2 red-stage write-back + out-of-worktree ENOENT net (Mid/sonnet, ORDINARY_IMPLEMENTATION), attempt 3 PASS, 7879af9c. T3 event + feedback + job-API test (Mid/sonnet, ORDINARY_IMPLEMENTATION), attempt 3 PASS, 7a0b6903.
-
-### Validation
-
-- `cd server && bun test src/jobs/redContent.test.ts src/jobs/redTestShape.test.ts src/jobs/redCrash.test.ts src/jobs/taskRedGreen.test.ts src/jobs/redClimbingPaths.test.ts src/jobs/taskRedGreenClimbing.test.ts src/jobs/redPathsDetail.test.ts` (reviewer runs once, each in the foreground)
-- `cd server && bun test src/http/jobsRedTestShape.test.ts src/http/jobsRedGate.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedClimbingPaths.test.ts` (reviewer runs once, each in the foreground)
-- `cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsPlanRedGreen.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts` (reviewer runs once, each in the foreground)
-- `cd server && bun run typecheck` (reviewer runs once, each in the foreground)
-
-### Review
-
-- Cycle 1: PASS — harness:reviewer, tier Mid, model sonnet (ORDINARY_IMPLEMENTATION), range 98c058da..40e1d7e9, 2026-11-10. AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer validation: group 1 190/0, group 2 33/0, group 3 31/0 (planReplay, redReplay included), typecheck clean; test-file diff from baseline additions only (4 new files, 443 insertions). Log `.harness/evidence/M63zzzs-review.log`.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-10 from fix loop round 4 (FR137 steps 3 and 4, job-model trial), run 2026-11-10T02-21-40-896Z-i35hy6, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
-- Interpretation (recorded): only calls whose first argument is the test's own folder and whose other arguments are all string literals are corrected; the left-over path must be a task file or exist; the safety net applies only when every failure is ENOENT outside the worktree.
-- Seen in the run, not the cause: the task split was unusable and the job asked a task_question the unattended runner does not answer; left for its own plan.
-- Process note: T3's worker wrote the implementation before its tests (red not observed); verifier reasoned from code that the event and feedback assertions depend only on the new jobs.ts lines.
-- T3 scope note: the feedback sentence reaches the model only when the red stage passes after a correction; when the corrected test fails red for another reason only the failure reason is sent (as with imports-added); the event is still recorded.
-- T2 note: the out-of-worktree ENOENT safety net recognises only bun's ENOENT message format; pytest output is unaffected (returns null).
+Detail: `.harness/archive/M63zzzs.md`
 
 ## M63zzzt — A scenario that runs a whole-project command is checked on the plan's last task, and a scoped package name is never taken for a file path
 
@@ -3492,7 +3442,7 @@ C16
 
 ## M63zzzu — A red-stage test that names a task file by its bare file name next to the test counts as using that file, and the turn-down for a page or style file says to read it
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3514,6 +3464,8 @@ C16
 - [ ] **M63zzzu-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the other red-stage checks, literalCandidate, the split and the Python path unchanged; the red replay keeps its score and the plan replay every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC190 (e), FR191 (4)).
 
 ### Baseline
+
+7491aaa4e8d2c91da4e974f8ae95907afd4fe1d8 on m63zzzu-bare-name-task-file
 
 ### Evidence
 
