@@ -1,0 +1,42 @@
+{
+  "id": "2026-11-10T09-15-42-004Z-3eoj75__a8596e68__t1-a1",
+  "run_id": "2026-11-10T09-15-42-004Z-3eoj75",
+  "job_id": "a8596e68-3251-429f-9d78-95a039e21d36",
+  "task": 1,
+  "attempt": 1,
+  "at": "2026-11-10T09:33:33.483Z",
+  "verdict": "turned down",
+  "reason": "Red stage: index.test.ts reads main.ts, which this task may not create. Test only this task's files: index.html.",
+  "test_file": "index.test.ts",
+  "text": "import { describe, it, expect } from 'bun:test';\nimport { readFileSync } from 'fs';\nimport { join } from 'path';\n\ndescribe('Application Entry Point', () => {\n  it('should have an index.html file', () => {\n    const htmlPath = join(__dirname, 'index.html');\n    expect(() => readFileSync(htmlPath, 'utf-8')).not.toThrow();\n  });\n\n  it('should contain the script tag for main.ts', () => {\n    const htmlPath = join(__dirname, 'index.html');\n    const content = readFileSync(htmlPath, 'utf-8');\n    expect(content).toContain('<script src=\"main.ts\" type=\"module\"></script>');\n  });\n\n  it('should include the main.ts file', () => {\n    const tsPath = join(__dirname, 'main.ts');\n    expect(() => readFileSync(tsPath, 'utf-8')).not.toThrow();\n  });\n});\n",
+  "task_files": [
+    "index.html"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "src/main.tsx": 1,
+    "tsconfig.json": 1,
+    "package.json": 3,
+    "src/App.css": 3
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-a8596e68-3251-429f-9d78-95a039e21d36.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": [
+    "files committed by earlier tasks"
+  ]
+}

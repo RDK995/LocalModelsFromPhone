@@ -3442,6 +3442,38 @@ FR134–FR138.)
   the red replay its score. The side issue (the runner not answering task questions) is not part of FR193. Existing tests'
   assertions are unchanged (new tests only); tests may change only their made-up model answers with assertions unchanged (owner's
   standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is a stop for the owner.
+- [FR194] **In a red/green job, a plan task that only edits test files is not turned down for having no separate test file** (added
+  2026-11-10, fix loop round 4 (FR137 steps 3 and 4) during the job-model trial: run 2026-11-10T09-15-42-004Z-3eoj75, diagnosis
+  `.harness/evidence/e2e/2026-11-10T09-15-42-004Z-3eoj75/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: in run 2026-11-10T09-15-42-004Z-3eoj75 of the test feature, job 253197be ("Add text input, submit button, and
+  basic stylesheet") was turned down three times at planning and became stuck, pausing the feature. Every plan had a task that only
+  edits existing test files (`src/main.test.tsx`, `index.test.ts`), as the owner's request asked ("update the existing test
+  assertions"). The model answers in the small plan form (`PLAN_FORM_SCHEMA`, `server/src/jobs/taskPlan.ts`), which has no
+  `test_file`; the server derives it (`derivePlanFields` / `fillRedGreenTestFiles`, `server/src/jobs/taskPlanDerive.ts`,
+  `server/src/jobs/taskPlanFillTestFile.ts`) from the task's first non-test file, so a task whose files are all test files gets none;
+  then `validatePlan`'s red/green rule rejected it ("Task N has no test_file. Give task N a test_file ..."), a field the model cannot
+  send. No answer could pass.
+  (1) **The red/green test_file rule skips a task whose files are all test files.** In `validatePlan`, the red/green test_file check
+  applies to a task that is neither config-only nor made only of test files (`task.files.every(isTestFile)`); such a test-only task
+  needs no separate `test_file` (its own files are its tests). A test-only task that does carry a `test_file` is not newly checked
+  for it either. Every other plan check is unchanged and still applies to test-only tasks, including the existing "a new test added
+  after its code cannot fail first" rule (so red/green is not weakened for new test files), the unit-command checks and the "test
+  file must exist or be one of the task's files" check.
+  (2) **Derivation is unchanged.** A test-only task still gets no derived `test_file`, and a missing or refused command still
+  becomes "" (M63zzzj-AC179b), which at check time runs the project's own unit command (M63zzy), covering the task's test files.
+  Such a task has no `test_file`, so it does not take the red stage (`taskRedGreen.ts`), as for a config-only task.
+  (3) **Tests.** validatePlan with `redGreen: true` accepts a test-only task on existing test files with no `test_file` (after a
+  source task), still rejects a source task with no `test_file`, and still rejects a new test-only task placed after its code
+  ("cannot fail first"); replaying this run's three plan replies
+  (`server/fixtures/plan-replies/replies/2026-11-10T09-15-42-004Z-3eoj75__253197be__plan-{1,2,3}.json`) through derive + validate in a
+  red/green context built by hand from the fixture (its context is "context incomplete" for project commands, so the TypeScript
+  kit commands are used, as for the j39xin and nclx53 replays) gives no reason naming `test_file` and, where the test files exist in
+  the fixture's files, accepts the plan.
+  (4) Unchanged: every prompt and schema, plan derivation, the merge of a test-only task into a source task (diagnosis option 2, not
+  taken), rewording of other test_file reasons (not taken), the red stage, the plan retry count. The plan replay keeps every
+  accepted id and the red replay its score. Existing tests' assertions are unchanged (new tests only); tests may change only their
+  made-up model answers with assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other
+  existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -5022,6 +5054,13 @@ All proven against the live Mac Studio and Ollama, not mocks.
     whose goals name only their own files is accepted, and plan-mode FR182 (3) removal is unchanged; (d) existing tests' assertions
     are unchanged (made-up answers only, listed); the plan replay keeps every accepted id and the red replay its score; server
     typecheck and the focused tests pass with counts recorded.
+193. **AC193** - A red/green plan task that only edits test files is not turned down for having no separate test file (FR194):
+    tests show (a) validatePlan with `redGreen: true` accepts a test-only task on existing test files with no `test_file`, still
+    rejects a source task with no `test_file`, and still rejects a new test-only task after its code ("cannot fail first");
+    (b) run 3eoj75's three plan replies through derive + validate in a hand-built red/green context give no reason naming
+    `test_file`, and are accepted where their test files exist; (c) plan derivation, prompts and schemas unchanged; existing tests'
+    assertions unchanged (made-up answers only, listed); the plan replay keeps every accepted id and the red replay its score;
+    server typecheck and the focused tests pass with counts recorded.
 
 ## Constraints
 
@@ -6834,6 +6873,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
   code fixes are taken in one milestone; the split rule applies in split mode only, so plan-mode goal-path removal (FR182 (3)) is
   unchanged; the react pairing applies only when the partner is already listed in package.json; the side issue (the runner not
   answering task questions) is not taken. Planned as M63zzzw, before M64.
+- **2026-11-10 - In a red/green job, a plan task that only edits test files is not turned down for having no separate test file (FR194, AC193).** Fix loop round 4 (FR137 steps 3 and 4),
+  during the job-model trial: run 2026-11-10T09-15-42-004Z-3eoj75, diagnosis `.harness/evidence/e2e/2026-11-10T09-15-42-004Z-3eoj75/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the second job's plan kept including a step that only updates existing tests, which the owner had asked for; the server
+  insisted every step have its own separate test, could not work one out for a step that is already only tests, and asked the model
+  for something its answer form cannot carry, so all three tries failed. Now a step made only of test files needs no separate test.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in writing (not shown to the owner): only the diagnosis's
+  fix (1) (the check skips test-only tasks) is taken; the derivation is left as it is, because deriving a command from the task's
+  own files would change an existing test's expected "" (M63zzzj-AC179b) and the blank command already runs the project's unit
+  command; option (2) (merging a test-only task into a source task) and rewording other test_file reasons are not taken. Planned as
+  M63zzzx, before M64.
 
 ## Open Questions
 
