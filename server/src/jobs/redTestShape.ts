@@ -97,9 +97,13 @@ export function testUsesTaskFiles(testFile: string, source: string, files: reado
   const candidates = taskCodeFiles(testFile, files).map(withoutDotSlash);
   if (candidates.length === 0) return true;
 
-  return stringLiterals(source).some(({ literal }) => {
+  return stringLiterals(source).some(({ literal, isTitle }) => {
     const resolved = resolveSpecifier(testFile, literal);
-    return candidates.some((candidate) => matchesCandidate(resolved, candidate));
+    if (candidates.some((candidate) => matchesCandidate(resolved, candidate))) return true;
+    // FR191 (1): a bare name that is not a test title also names a file next to the test file.
+    if (isTitle || literal.includes("/")) return false;
+    const near = resolveSpecifier(testFile, `./${literal}`);
+    return candidates.some((candidate) => matchesCandidate(near, candidate));
   });
 }
 
@@ -251,9 +255,17 @@ export function onlyFixedValueChecks(source: string): boolean {
   return args.length > 0 && args.every(isFixedLiteral);
 }
 
+// FR191 (2): extensions of files a test reads rather than imports.
+const NON_IMPORTABLE_EXTENSIONS = [".html", ".htm", ".css", ".scss", ".sass", ".less", ".json", ".md", ".txt", ".svg"];
+
 /** FR181 (1): the red-stage rejection when the test does not use the task's code. `files` are the candidates. */
 export function usesNoTaskFileReason(testFile: string, files: readonly string[]): string {
-  return `Red stage: ${testFile} does not use ${files.join(", ")}, so it cannot fail because that code is missing. Import the code under test in the test file.`;
+  const onlyNonImportable =
+    files.length > 0 && files.every((f) => NON_IMPORTABLE_EXTENSIONS.includes(posix.extname(f).toLowerCase()));
+  const instruction = onlyNonImportable
+    ? `Read ${files.join(", ")} in the test file.`
+    : "Import the code under test in the test file.";
+  return `Red stage: ${testFile} does not use ${files.join(", ")}, so it cannot fail because that code is missing. ${instruction}`;
 }
 
 /** FR181 (2): the red-stage rejection when every check compares fixed values. */
