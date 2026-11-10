@@ -3250,6 +3250,47 @@ FR134–FR138.)
   the preload file is not part of FR188 (the test's own import already registers them). Existing tests' assertions are unchanged
   (new tests only); tests may change only their made-up model answers with assertions unchanged (owner's standing class-level OK),
   each edit listed in Evidence. Any other existing expect line changing is a stop for the owner.
+- [FR189] **A red-stage test whose file path climbs above the project (for example `resolve(import.meta.dir, '..', 'vite.config.ts')` in a test at the project root) is corrected by the server, or turned down with a plain reason, before it is locked; a red run that fails only because files outside the worktree are missing is not a valid red** (added
+  2026-11-10, fix loop round 4 (FR137 steps 3 and 4) during the job-model trial: run 2026-11-10T02-21-40-896Z-i35hy6, diagnosis
+  `.harness/evidence/e2e/2026-11-10T02-21-40-896Z-i35hy6/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: in run 2026-11-10T02-21-40-896Z-i35hy6, job 16812996's task 1 (add `vite.config.ts` and `index.html`) had a red
+  test `vite.config.test.ts` at the project root that read `resolve(import.meta.dir, '..', 'vite.config.ts')` and
+  `resolve(import.meta.dir, '..', 'index.html')`. `'..'` points one folder above the project, so every run failed with
+  `ENOENT ... /Users/ryankenny/.phone-models-test/worktrees/vite.config.ts` (the worktrees folder, not the job's worktree). The red
+  content checks (`redContentCheck` in `server/src/jobs/redContent.ts`, helpers in `redTestShape.ts`) saw the task file names as
+  plain literals and passed the test; `checkRedStage` (`server/src/jobs/taskRedGreen.ts`) took the failure as a valid red and the
+  test was locked. It could never pass: about 15 green runs failed the same way, the split was unusable and the job asked a
+  `task_question` the unattended runner does not answer.
+  (1) **Correct a climbing path.** In `redContentCheck` (shared by the red stage and the red replay), a pure helper finds path-building
+  calls `resolve(...)`, `join(...)`, `path.resolve(...)`, `path.join(...)` (and `posix.` forms) whose first argument is
+  `import.meta.dir`, `import.meta.dirname` or `__dirname` and whose other arguments are all string literals (the same tokenizer as
+  the other red checks; the same words in comments or plain strings do not count). It works out the target relative to the project
+  root from the test file's own folder (`posix.dirname(testFile)`). When the leading `'..'` segments climb above the project root
+  and the path left after dropping the extra `'..'` (for example `vite.config.ts`) is a task file or exists (`exists`), the extra
+  `'..'` arguments are removed so the path resolves inside the project; the rewritten source comes back in `result.source` like
+  the missing-import repair, and the result lists each correction (before and after). A path that stays inside the project (e.g.
+  the same test in `src/` with one `'..'`) is left unchanged.
+  (2) **Turn down otherwise.** A climbing path that matches no task file and no existing file is turned down with a plain reason
+  naming the test file, the path as written, that it is outside the project, and the form to use (e.g. "`vite.config.test.ts`
+  looks for `../vite.config.ts`, which is outside the project; the test file is at the project root, so use
+  `resolve(import.meta.dir, 'vite.config.ts')`"), so the worker rewrites the test before it is locked.
+  (3) **The red stage uses it.** `checkRedStage` writes the corrected source back to the test file when (1) changed it (as it does
+  for added imports), and jobs.ts records an event `red_test_paths_corrected` with the task number, the test file and each
+  before/after path; the worker's feedback gets one plain sentence saying the paths were corrected.
+  (4) **Safety net on the red run.** In `checkRedStage`, when the failing unit-test output's only failures are `ENOENT` (no such file)
+  on absolute paths outside the worktree, the run is not a valid red: it is sent back with a plain reason like (2) naming the
+  missing path. A failure that also has other causes, or an `ENOENT` inside the worktree, is a valid red as today.
+  (5) **Tests.** A root-level test with `resolve(import.meta.dir, '..', 'vite.config.ts')` and `vite.config.ts` as a task file is
+  corrected to `resolve(import.meta.dir, 'vite.config.ts')` (run i35hy6's test as the fixture); the same test in `src/` is left
+  unchanged; a climbing path to an unknown file is turned down with the plain reason; a red run whose only failures are
+  out-of-worktree `ENOENT` is not accepted as red, while one with an in-worktree `ENOENT` still is; through the job API a red/green
+  job whose red test climbs is corrected, records the event, and its locked test has the corrected path.
+  (6) Unchanged: every prompt, the other red gate checks (FR181-FR183, FR185), FR184 and FR188's set-up, the check menu, the Python
+  path, and tests whose paths stay inside the project. The red replay keeps its score (no good test turned down, no fake one
+  newly accepted) and the plan replay every accepted id. The diagnosis's side issue (the job ending on a task question) is not part
+  of FR189. Existing tests' assertions are unchanged (new tests only); tests may change only their made-up model answers with
+  assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is
+  a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -4787,6 +4828,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
     `dom_test_preload_set` naming the file and its task commit includes it, while a job whose test does not gets no file; (e)
     existing tests' assertions are unchanged (made-up answers only, listed); the plan replay and red replay keep their scores;
     server typecheck and the focused tests pass with counts recorded.
+188. **AC188** - A red-stage test whose file path climbs above the project is corrected or turned down before it is locked (FR189):
+    tests show (a) a root-level test with `resolve(import.meta.dir, '..', 'vite.config.ts')` and that file as a task file comes back
+    from the red content check as `resolve(import.meta.dir, 'vite.config.ts')` with the correction listed, while the same test in
+    `src/` is unchanged and the same words in a comment or plain string are ignored; (b) a climbing path to a file that is neither a
+    task file nor existing is turned down with the plain reason; (c) a red run whose only failures are `ENOENT` outside the
+    worktree is not accepted as red, while an in-worktree `ENOENT` still is; (d) through the job API a red/green job whose red test
+    climbs gets the corrected test written and locked, and records `red_test_paths_corrected`; (e) existing tests' assertions are
+    unchanged (made-up answers only, listed); the red replay and plan replay keep their scores; server typecheck and the focused
+    tests pass with counts recorded.
 
 ## Constraints
 
@@ -6552,6 +6602,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   test's own import of jest-dom (not package.json alone, so tests that never use it get no file); the file goes under `src/`,
   which the kit's tsconfig includes; the diagnosis's optional run-time registration in the preload file is not taken. Planned as
   M63zzzr, before M64.
+- **2026-11-10 - A red-stage test whose file path climbs above the project is corrected or turned down before it is locked (FR189, AC188).** Fix loop round 4 (FR137 steps 3 and 4),
+  during the job-model trial: run 2026-11-10T02-21-40-896Z-i35hy6, diagnosis `.harness/evidence/e2e/2026-11-10T02-21-40-896Z-i35hy6/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the helper wrote a starting test that looked for its files one folder too high, outside the project, so it could never
+  pass, yet the app accepted and locked it; now the app corrects such a path when it can tell which project file was meant, turns
+  the test down with a plain reason when it cannot, and does not count "file missing outside the project" as a fair failing start.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in writing (not shown to the owner): only calls
+  whose first argument is the test's own folder and whose other arguments are all plain strings are corrected; the left-over path
+  must be a task file or an existing file; the safety net applies only when every failure is a missing file outside the worktree;
+  the side issue of the job ending on a task question is not taken. Planned as M63zzzs, before M64.
 
 ## Open Questions
 

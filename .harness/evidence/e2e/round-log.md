@@ -934,3 +934,29 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-10T01:49:23.055Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The test build stopped partway through making the first screen, when the builder gave up and asked a question nobody was there to answer. Its screen test actually passed, but the type checker kept rejecting one test helper that checks something is shown on the page. That helper's type info is written for a different test tool than the one we use, and the builder was not allowed to touch the test to work around it. The likely fix is for the app to add that missing type info itself whenever a test uses this helper.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: When a job's test uses the helper that checks something is shown on the page, the app will now add that helper's missing type info by itself. The type checker will then recognise the helper instead of rejecting it. This should let the first screen of the test build pass its checks, instead of failing the same way every retry and stopping to ask for help.
+- Step: build attempt 1: finished
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 41
+- Round: 3
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-10T02-21-40-896Z-i35hy6
+- Run folder: .harness/evidence/e2e/2026-11-10T02-21-40-896Z-i35hy6/
+- Code commit: 53c38600a5e698e6ab591b3c0265c14308708303
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature efc6b8c4-2d33-4059-aaa8-f1326052a946): job 16812996-bcf3-4a0f-b250-8ed64cc9c6ea is waiting for task_question, which the runner does not answer
+- Diagnosis: .harness/evidence/e2e/2026-11-10T02-21-40-896Z-i35hy6/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzs
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The test build stopped because the helper wrote a starting test that looked for its files one folder too high, outside the project, and the app locked that test even though it could never pass. The fix makes the app spot a test path that climbs out of the project and either correct it or send it back before the test is locked, and stop counting a file missing outside the project as a fair failing start. This is being built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-10T02:38:30.412Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The test-drive stopped on the first step of the new screen job: the helper wrote a test that looks for its files one folder too high, outside the project, so the test could never pass. The app accepted that test as a fair starting test and locked it, so every retry failed the same way until the job gave up and asked what to do. The fix is to have the app spot a test path that climbs out of the project and correct it, or send it back, before the test is locked.
