@@ -3430,7 +3430,7 @@ C16
 
 ## M63zzzt — A scenario that runs a whole-project command is checked on the plan's last task, and a scoped package name is never taken for a file path
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3444,12 +3444,14 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzt.md` — RECORDED; 1 claim mismatch: C9 observed but not claimed (uncommitted server/scripts/e2e-runner-package.test.ts, not this milestone's).
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzt-AC1**: The plan accept step, for a plan whose task 1 carries a scenario with a project-command step (`bun run build`) while index.html sits in a later task, returns the scenario on the last task only and records plan_normalised `... moved from task 1 to task N (it runs a whole-project command)`; a scenario without a project-command step is not moved by the rule; a scenario already on the last task and a one-task plan are unchanged; the input is not mutated (AC189 (a), FR190 (1)).
-- [ ] **M63zzzt-AC2**: In split mode the same rule puts a project-command scenario on the split's last task, and the split's own-files rule is unchanged (AC189 (b), FR190 (1)).
-- [ ] **M63zzzt-AC3**: scenarioFilePaths and givenFilePaths of a scenario using `package.json lists the package {string}` with `@vitejs/plugin-react`, or naming a scoped package in quotes, return no path for it while `src/main.tsx`, `package.json` and `./index.html` are still returned; placeScenariosWhereTheirFilesAre adds no package name to a task's files and moves no scenario for it; through the job API run nclx53's plan reply records the whole-project move and no plan_files_added for the package (AC189 (c), (d), FR190 (2), (3)).
-- [ ] **M63zzzt-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the check menu, the red gate and the Python path unchanged apart from the phrase match; the plan replay keeps every accepted id and the red replay its score; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC189 (e), FR190 (4)).
+- [x] **M63zzzt-AC1**: The plan accept step, for a plan whose task 1 carries a scenario with a project-command step (`bun run build`) while index.html sits in a later task, returns the scenario on the last task only and records plan_normalised `... moved from task 1 to task N (it runs a whole-project command)`; a scenario without a project-command step is not moved by the rule; a scenario already on the last task and a one-task plan are unchanged; the input is not mutated (AC189 (a), FR190 (1)).
+- [x] **M63zzzt-AC2**: In split mode the same rule puts a project-command scenario on the split's last task, and the split's own-files rule is unchanged (AC189 (b), FR190 (1)).
+- [x] **M63zzzt-AC3**: scenarioFilePaths and givenFilePaths of a scenario using `package.json lists the package {string}` with `@vitejs/plugin-react`, or naming a scoped package in quotes, return no path for it while `src/main.tsx`, `package.json` and `./index.html` are still returned; placeScenariosWhereTheirFilesAre adds no package name to a task's files and moves no scenario for it; through the job API run nclx53's plan reply records the whole-project move and no plan_files_added for the package (AC189 (c), (d), FR190 (2), (3)).
+- [x] **M63zzzt-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the check menu, the red gate and the Python path unchanged apart from the phrase match; the plan replay keeps every accepted id and the red replay its score; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC189 (e), FR190 (4)).
 
 ### Baseline
 
@@ -3468,12 +3470,14 @@ C16
 
 ### Validation
 
-- `cd server && bun test src/jobs/taskPlanSharedScenario.test.ts src/jobs/taskPlanScenarioFiles.test.ts src/jobs/settledCommandScenarios.test.ts src/jobs/checkMenu.test.ts src/jobs/planAcceptProjectCommand.test.ts src/jobs/settledCommandScenariosPackages.test.ts` — PENDING, to be run once by the reviewer
-- `cd server && bun test src/http/jobsSettledByCommand.test.ts src/http/jobsPlanRedGreen.test.ts src/http/jobsPlanProjectCommand.test.ts` — PENDING, to be run once by the reviewer
-- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts` — PENDING, to be run once by the reviewer
-- `cd server && bun run typecheck` — PENDING, to be run once by the reviewer
+- `cd server && bun test src/jobs/taskPlanSharedScenario.test.ts src/jobs/taskPlanScenarioFiles.test.ts src/jobs/settledCommandScenarios.test.ts src/jobs/checkMenu.test.ts src/jobs/planAcceptProjectCommand.test.ts src/jobs/settledCommandScenariosPackages.test.ts` — PASS, 57 pass, 0 fail (reviewer re-run, `.harness/evidence/M63zzzt-review.log`)
+- `cd server && bun test src/http/jobsSettledByCommand.test.ts src/http/jobsPlanRedGreen.test.ts src/http/jobsPlanProjectCommand.test.ts` — PASS, 11 pass, 0 fail (reviewer re-run, `.harness/evidence/M63zzzt-review.log`)
+- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts` — PASS, 16 pass, 0 fail (planReplay, redReplay) (reviewer re-run, `.harness/evidence/M63zzzt-review.log`)
+- `cd server && bun run typecheck` — PASS, exit 0, no errors (reviewer re-run, `.harness/evidence/M63zzzt-review.log`)
 
 ### Review
+
+- Cycle 1: PASS — harness:reviewer, tier Mid, model sonnet (ORDINARY_IMPLEMENTATION), range 85d23b68..8ff69868, 2026-11-10. AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer validation: group 1 57/0, group 2 11/0, group 3 16/0 (planReplay, redReplay included), typecheck clean; 3 production files changed, 3 new test files, no existing expect line changed. Log `.harness/evidence/M63zzzt-review.log`.
 
 ### Review Cycles
 
