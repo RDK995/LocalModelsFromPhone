@@ -60270,47 +60270,62 @@
     "FR198"
    ],
    "traces": "FR198, AC197, FR134, FR135, FR136, FR137, FR141, FR153, FR75, FR73, FR179, FR186, FR150",
-   "status": "REVIEW",
+   "status": "DONE",
    "review_cycles": 0,
    "review_override": null,
    "baseline": "7c217519c3e4a331ab0f520310060c8c65541fdd on m63zzzz-resume-from-saved-run",
-   "as_built": null,
+   "as_built": {
+    "path": ".harness/as-built/M63zzzz.md",
+    "result": "RECORDED; 2 claim mismatches (C16 claimed but all changes under server/scripts/, none under server/src/; C9 observed but not claimed)"
+   },
    "criteria": [
     {
      "id": "M63zzzz-AC1",
      "text": "moveAside with a run id writes run.json into the snapshot; resolveCheckpoint maps a run id to exactly one snapshot by run.json or by an exact feature-id match, and returns none for no match or two matches, never using timestamps; the live state is moved aside with run.json before a restore (AC197 (a), FR198 (1)).",
-     "status": "PENDING",
-     "evidence": []
+     "status": "PASS",
+     "evidence": [
+      "cycle-1 review PASS: test-server-run-id.test.ts + e2e-checkpoint.test.ts (group 1 61/0, .harness/evidence/M63zzzz-review.log)"
+     ]
     },
     {
      "id": "M63zzzz-AC2",
      "text": "In a temp test home with a real git repo and job worktree, restore + rewind leaves earlier tasks' commits intact, puts the worktree at the stuck task's starting commit with that task's stuck mark, pending question and stale protected tests cleared, undoes a split of that task, sets the job interrupted at that task and the feature running, records rewound_for_resume, and the checkpoint folder is unchanged (copied, not moved) (AC197 (b), FR198 (2)).",
-     "status": "PENDING",
-     "evidence": []
+     "status": "PASS",
+     "evidence": [
+      "cycle-1 review PASS: e2e-checkpoint.test.ts temp-home rewind tests (group 1 61/0)"
+     ]
     },
     {
      "id": "M63zzzz-AC3",
      "text": "With the fake model, `e2e-runner --resume-from` starts the test server on the current code, resumes the job through POST /v1/jobs/{id}/resume, drives the rest as a fresh run does, writes `- Resumed from: <run id> at job N task M` and counts job tries after the rewind only; a run stuck before job 1's tasks, or an unsafe restore, prints one plain line and does a fresh run (AC197 (c), (d), FR198 (2)-(4)).",
-     "status": "PENDING",
-     "evidence": []
+     "status": "PASS",
+     "evidence": [
+      "cycle-1 review PASS: e2e-runner-resume.test.ts fake-model resume + fresh fallbacks (group 2 25/0)"
+     ]
     },
     {
      "id": "M63zzzz-AC4",
      "text": "The driver records fault_stage and a mechanically derived resume_ok with its reason in fix-plan.json, resumes only when it is true, forces a fresh run for an earlier-stage fix, reports a resumed pass as \"passed from checkpoint\" and confirms it with one fresh full run before counting a pass, runs the plan and red replay tests first and stops with one plain message when either fails, and the run table shows \"Resumed from\" (AC197 (e), FR198 (5), (6)).",
-     "status": "PENDING",
-     "evidence": []
+     "status": "PASS",
+     "evidence": [
+      "cycle-1 review PASS: e2e-driver-resume(.test|-loop.test).ts, e2e-run-table.test.ts (group 3 261/0; replay 16/0)"
+     ]
     },
     {
      "id": "M63zzzz-AC5",
      "text": "One real resume of run 2026-11-10T10-31-13-818Z-9hursh on this milestone's code restarts job f88d18c6 at task 2 from commit 32bdf6e through the test server only; its run folder, report line, where it stopped and the new snapshot's run.json are recorded in Evidence (AC197 (f), FR198 (8)).",
-     "status": "PENDING",
-     "evidence": []
+     "status": "PASS",
+     "evidence": [
+      "cycle-1 review PASS: .harness/evidence/M63zzzz/T5-resume.md, run folder .harness/evidence/e2e/2026-11-10T16-56-56-580Z-6dqbvh"
+     ]
     },
     {
      "id": "M63zzzz-AC6",
      "text": "git diff of existing test files from Baseline shows no changed or removed expect line except the Needs owner OK item when its OK is recorded; no server/src production file changed; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC197 (f), FR198 (9)).",
-     "status": "PENDING",
-     "evidence": []
+     "status": "PASS",
+     "evidence": [
+      "cycle-1 review PASS: test diff only e2e-run-table.test.ts :111/:134/:136 (owner OK); server/src unchanged; typecheck exit 0"
+     ]
     }
    ],
    "tasks": [
@@ -60555,7 +60570,32 @@
      ]
     }
    ],
-   "reviews": [],
+   "reviews": [
+    {
+     "cycle": 1,
+     "verdict": "PASS",
+     "scope": "WHOLE_MILESTONE",
+     "diff_range": "7c217519c3e4a331ab0f520310060c8c65541fdd..7f409032",
+     "artifact": null,
+     "validation_log": ".harness/evidence/M63zzzz-review.log",
+     "criteria": {
+      "M63zzzz-AC1": "PASS",
+      "M63zzzz-AC2": "PASS",
+      "M63zzzz-AC3": "PASS",
+      "M63zzzz-AC4": "PASS",
+      "M63zzzz-AC5": "PASS",
+      "M63zzzz-AC6": "PASS"
+     },
+     "findings": {
+      "blocker": 0,
+      "important": 0,
+      "optional": 0
+     },
+     "tier": "Mid",
+     "model": "sonnet",
+     "reason_code": "ORDINARY_IMPLEMENTATION"
+    }
+   ],
    "findings": [],
    "validation": [
     {

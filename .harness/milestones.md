@@ -3497,7 +3497,7 @@ baef7139df5ec7c08c2f25f08888f8c79b4391d6 on m63zzzy-dot-slash-literal-test-folde
 
 ## M63zzzz — A test run can start again from a saved run's stuck task on the current code, and each resumed run is saved as the next starting point
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3517,14 +3517,16 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzz.md — RECORDED; 2 claim mismatches (C16 claimed but all changes under server/scripts/, none under server/src/; C9 observed but not claimed)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzz-AC1**: moveAside with a run id writes run.json into the snapshot; resolveCheckpoint maps a run id to exactly one snapshot by run.json or by an exact feature-id match, and returns none for no match or two matches, never using timestamps; the live state is moved aside with run.json before a restore (AC197 (a), FR198 (1)).
-- [ ] **M63zzzz-AC2**: In a temp test home with a real git repo and job worktree, restore + rewind leaves earlier tasks' commits intact, puts the worktree at the stuck task's starting commit with that task's stuck mark, pending question and stale protected tests cleared, undoes a split of that task, sets the job interrupted at that task and the feature running, records rewound_for_resume, and the checkpoint folder is unchanged (copied, not moved) (AC197 (b), FR198 (2)).
-- [ ] **M63zzzz-AC3**: With the fake model, `e2e-runner --resume-from` starts the test server on the current code, resumes the job through POST /v1/jobs/{id}/resume, drives the rest as a fresh run does, writes `- Resumed from: <run id> at job N task M` and counts job tries after the rewind only; a run stuck before job 1's tasks, or an unsafe restore, prints one plain line and does a fresh run (AC197 (c), (d), FR198 (2)-(4)).
-- [ ] **M63zzzz-AC4**: The driver records fault_stage and a mechanically derived resume_ok with its reason in fix-plan.json, resumes only when it is true, forces a fresh run for an earlier-stage fix, reports a resumed pass as "passed from checkpoint" and confirms it with one fresh full run before counting a pass, runs the plan and red replay tests first and stops with one plain message when either fails, and the run table shows "Resumed from" (AC197 (e), FR198 (5), (6)).
-- [ ] **M63zzzz-AC5**: One real resume of run 2026-11-10T10-31-13-818Z-9hursh on this milestone's code restarts job f88d18c6 at task 2 from commit 32bdf6e through the test server only; its run folder, report line, where it stopped and the new snapshot's run.json are recorded in Evidence (AC197 (f), FR198 (8)).
-- [ ] **M63zzzz-AC6**: git diff of existing test files from Baseline shows no changed or removed expect line except the Needs owner OK item when its OK is recorded; no server/src production file changed; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC197 (f), FR198 (9)).
+- [x] **M63zzzz-AC1**: moveAside with a run id writes run.json into the snapshot; resolveCheckpoint maps a run id to exactly one snapshot by run.json or by an exact feature-id match, and returns none for no match or two matches, never using timestamps; the live state is moved aside with run.json before a restore (AC197 (a), FR198 (1)).
+- [x] **M63zzzz-AC2**: In a temp test home with a real git repo and job worktree, restore + rewind leaves earlier tasks' commits intact, puts the worktree at the stuck task's starting commit with that task's stuck mark, pending question and stale protected tests cleared, undoes a split of that task, sets the job interrupted at that task and the feature running, records rewound_for_resume, and the checkpoint folder is unchanged (copied, not moved) (AC197 (b), FR198 (2)).
+- [x] **M63zzzz-AC3**: With the fake model, `e2e-runner --resume-from` starts the test server on the current code, resumes the job through POST /v1/jobs/{id}/resume, drives the rest as a fresh run does, writes `- Resumed from: <run id> at job N task M` and counts job tries after the rewind only; a run stuck before job 1's tasks, or an unsafe restore, prints one plain line and does a fresh run (AC197 (c), (d), FR198 (2)-(4)).
+- [x] **M63zzzz-AC4**: The driver records fault_stage and a mechanically derived resume_ok with its reason in fix-plan.json, resumes only when it is true, forces a fresh run for an earlier-stage fix, reports a resumed pass as "passed from checkpoint" and confirms it with one fresh full run before counting a pass, runs the plan and red replay tests first and stops with one plain message when either fails, and the run table shows "Resumed from" (AC197 (e), FR198 (5), (6)).
+- [x] **M63zzzz-AC5**: One real resume of run 2026-11-10T10-31-13-818Z-9hursh on this milestone's code restarts job f88d18c6 at task 2 from commit 32bdf6e through the test server only; its run folder, report line, where it stopped and the new snapshot's run.json are recorded in Evidence (AC197 (f), FR198 (8)).
+- [x] **M63zzzz-AC6**: git diff of existing test files from Baseline shows no changed or removed expect line except the Needs owner OK item when its OK is recorded; no server/src production file changed; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC197 (f), FR198 (9)).
 
 ### Baseline
 
@@ -3553,6 +3555,8 @@ Milestone validation for the reviewer to run once, each group in the foreground 
 - AC6 check: `git diff 7c217519 HEAD -- 'server/**/*.test.ts'` removes only e2e-run-table.test.ts :111, :134, :136 (owner OK); `git diff --name-only 7c217519 HEAD -- server/src` is empty.
 
 ### Review
+
+- Cycle 1: PASS (reviewer tier Mid, model sonnet, reason_code ORDINARY_IMPLEMENTATION: highest routed tasks Mid (T2, T3, T4a, T4b, T5); whole-milestone scope, diff range 7c217519..7f409032; every criterion graded: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS, AC5 PASS, AC6 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; no report written; validation re-run in .harness/evidence/M63zzzz-review.log: group 1 61/0, group 2 25/0, group 3 261/0, planReplay+redReplay 16/0, typecheck exit 0; test diff only the owner-agreed e2e-run-table.test.ts :111/:134/:136; server/src unchanged)
 
 ### Review Cycles
 
