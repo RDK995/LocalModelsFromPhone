@@ -1,0 +1,30 @@
+NOTE: .harness/evidence/M63zzzr-T0-verifier.log already existed before this run
+=== VERIFIER M63zzzr-T0 ===
+date: 2026-11-10T01:56:42Z
+commit: aa65a91314187824f561678b51795e06739a6e4a
+cwd: /Users/ryankenny/Projects/CodingHarnessv2
+command: S=3333 E=3399 (from HEAD: '## M63zzzp' line to line before '## M63zzzq'); sed -n "$S,$E p" <(git show HEAD:.harness/milestones.md) > /tmp/verifier-M63zzzr-T0/extracted-M63zzzp.md; cmp extracted .harness/archive/M63zzzp.md; wc -l .harness/milestones.md; git diff --stat -- .harness/milestones.md
+resolved section: 3333-3399
+cmp exit status: 0
+extracted lines:       67
+archive lines:       67
+milestones.md HEAD lines:     3917
+milestones.md working lines:     3862
+retained M63zzzp section lines in working file: 12
+git diff --stat:
+ .harness/milestones.md | 57 +-------------------------------------------------
+ 1 file changed, 1 insertion(+), 56 deletions(-)
+git diff hunk headers:
+@@ -3340,62 +3340,7 @@ FR186 (AC185). Owner's answer 2026-11-09 ~22:20Z in chat. Agreement: owner's ans
+changed (+/-) lines outside M63zzzp section in HEAD: 14 total changed lines (1 insertion = Detail line, 56 deletions)
+git status porcelain (non-.harness):
+ M server/bun.lock
+ M server/package.json
+ M server/src/jobs/domTestPreload.ts
+?? "reports/M51 series audit.md"
+?? "reports/Model roles and upgrade options.md"
+?? "research_notes/Model roles and upgrade options/"
+?? server/scripts/e2e-runner-package.test.ts
+?? server/src/jobs/jestDomTypes.test.ts
+overall: CMP_OK
+CORRECTION (same run): the line "changed (+/-) lines outside M63zzzp section ... 14 total" above is invalid. Its grep pattern skipped bare "-" lines, so it miscounted. The diff has one hunk (@@ -3340,62 +3340,7 @@), inside the M63zzzp section, with 1 insertion and 56 deletions per git diff --stat. Reconciliation: 67 archived lines - 12 retained lines = 55 = 3917 - 3862.

@@ -3340,62 +3340,7 @@ FR186 (AC185). Owner's answer 2026-11-09 ~22:20Z in chat. Agreement: owner's ans
 
 Owns: FR186. Traces to: FR186, AC185, FR179, FR181, FR182, FR183, FR185, FR118, FR137, FR141, FR150. Depends on: M63zzzo.
 
-### Architecture
-
-C16, C9
-
-### As-Built
-
-`.harness/as-built/M63zzzp.md` — RECORDED; 3 claim mismatches (C9 claimed but not observed; C16 observed but defined only in decision D-M36-1; NEW-e2e-harness observed but not claimed)
-
-### Acceptance Criteria
-
-- [x] **M63zzzp-AC1**: The collector, on a fake run folder and on the saved run folders, writes one fixture per red-stage finish (about 49 at planning, count recorded; green finishes not included), each with run id, job id, task, attempt, saved verdict and reason, the test text at the finish, task files, test_file, task rule, language and runner, file owners, and the files that existed or the named missing part ("files committed by earlier tasks" after an earlier commit); labels.json names the faso38, tbjuyo, rbu9pd and c0sinu fake tests and the c0sinu good test, each with its diagnosis (AC185 (a), FR186 (1), (2)).
-- [x] **M63zzzp-AC2**: checkRedStage and the replay call the one shared content check (bun:test import repair, uses-the-task's-code, fixed values, always throws, no checks, out-of-task reads with the checker-fault rule) with an injected exists view; its unit tests cover the faso38, rbu9pd and c0sinu shapes on disk and on a listed view; the existing red-stage tests (groups 2 and 3) pass with assertions unchanged and the same reasons and events (AC185 (b), FR186 (3)).
-- [x] **M63zzzp-AC3**: The replay test runs with no model, network, real worktree or run of the replayed test in seconds, prints "red tests: good accepted G of Gt, fake turned down F of Ft, unlabelled accepted U of Ut, K context incomplete", the first reason per wrong verdict and the out-of-scope checks; it fails when a good test outside known-wrong.json is turned down or such a fake test accepted (test-only accept-all and reject-all checks), not on an unlabelled change; the baseline score and known-wrong.json are recorded in Evidence (AC185 (c), (d), FR186 (3), (4)).
-- [x] **M63zzzp-AC4**: The driver adds a run's new red tests, unlabelled, beside the plan replies after each run (tested with a fake run folder; idempotent; never added to labels.json or known-wrong.json; a failure is one log line), the plan-fix commit step names server/fixtures/red-tests/, and the build / review session prompt's Tests line names the red replay test with the plan replay test (AC185 (e), FR186 (5)).
-- [x] **M63zzzp-AC5**: Existing tests' assertions unchanged (git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits listed in Evidence); the plan replay keeps every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC185 (f), FR186 (6)).
-
-### Baseline
-
-681f712704889d602842cf4228e3d7ae08cf1673 on m63zzzp-red-test-replay (tree had others' uncommitted .harness/evidence/ changes at branch time; not ours, left uncommitted)
-
-### Evidence
-
-- T0 archive M63zzzn: Cheap, attempt 1, PASS (cmp IDENTICAL; milestones.md 3909 -> 3854) — 8e89fad5
-- T1 shared content check redContent.ts: Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (verifier 169/0, 77/0, 13/0, typecheck 0; `.harness/evidence/M63zzzp-T1-verifier.log`) — 65332c67
-- T2 collector, 46 fixtures, labels.json: Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (verifier 21/0; fresh CLI diff -r empty; `.harness/evidence/M63zzzp-T2-verifier.log`) — 1ee1fb3b
-- T5 collector type annotations: Cheap, attempt 1, PASS (21/0, typecheck 0; `.harness/evidence/M63zzzp-T5-verifier.log`) — d5d0415b
-- T3 replay test and known-wrong.json: Mid (ORDINARY_IMPLEMENTATION), attempt 3, worker FAIL only on T2's typecheck errors; accepted after T5 (verifier 23/0, typecheck 0; `.harness/evidence/M63zzzp-T3-verifier.log`) — 3c6f1334
-- T4 driver hook and prompt lines: Cheap, attempt 1, worker FAIL only on T2's typecheck errors; accepted after T5 (verifier 234/0, typecheck 0; `.harness/evidence/M63zzzp-T4-verifier.log`) — 20ff9eea
-- Collector counts: 38 run folders, 45 jobs, 46 red finishes (27 accepted, 19 turned down; planning estimated ~49 / 30 / 19), 12 auto good, 46 recoverable, 12 missing "files committed by earlier tasks".
-- Labels (0-based task ids): fake faso38 `__3fd82fa7__t0-a4`, tbjuyo `__ab1b6ec1__t0-a1`, rbu9pd `__30a7f91b__t2-a1`, c0sinu `__93fdfa37__t0-a3`; good c0sinu `__93fdfa37__t0-a2` (a1 is a different test, turned down by the changed-files check; not labelled).
-- Baseline score: `red tests: good accepted 8 of 13, fake turned down 4 of 4, unlabelled accepted 17 of 28, 1 context incomplete`
-- known-wrong.json (5, all auto-good turned down today): `2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1` (does not use index.html), `2026-11-09T00-10-08-343Z-z3fndd__3b96e7b2__t0-a2` (does not use src/index.html), `2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1` (reads src/main.tsx, task 2's), `2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1` (does not use src/main.tsx), `2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2` (has no checks). Verifier confirmed each fixture's text equals the job record's edits.
-- Made-up model answer edits: none. Existing test files: additions only (T4 verifier).
-
-### Validation
-
-- For the reviewer, from server/, each group in the foreground: group 1 `bun test src/jobs/redContent.test.ts src/jobs/redReplay.test.ts src/jobs/redTestShape.test.ts src/jobs/redCrash.test.ts src/jobs/taskRedGreen.test.ts src/jobs/planReplay.test.ts`; group 2 `bun test src/http/jobsRedTestShape.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsRedGate.test.ts src/http/jobsRedGateLabels.test.ts src/http/jobsRedGatePython.test.ts src/http/jobsOutOfTaskFault.test.ts`; group 3 `bun test src/http/jobsRedInstall.test.ts src/http/jobsDomTestPreload.test.ts src/http/jobsPlanRedGreen.test.ts`; group 4 `bun test scripts/red-test-collect.test.ts scripts/plan-replay-collect.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-driver-core.test.ts`; then `bun run typecheck`. Run as a whole by the reviewer 2026-11-10 (see Review).
-
-### Review
-
-- Cycle 1: PASS — harness:reviewer, tier Mid, model sonnet (ORDINARY_IMPLEMENTATION), range 681f7127..1649e19a, 2026-11-10. AC1-AC5 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer validation: group 1 180/0, group 2 77/0, group 3 13/0, group 4 228/1 then e2e-driver.test.ts re-run 74/0 (timing flake: 300 ms session-limit test, sleep-pids ENOENT; file has insertions only), typecheck clean. Log `.harness/evidence/M63zzzp-review.log`.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-09 from the owner's answer in chat ~22:20Z (FR186); agreement: owner's answer, word for word: "Yes plan so we can build then add 5 more loops after it I'm going to bed now", to the question "Do you want me to plan that now, so it's built after Run 38, the last try? Or wait and see how Run 38 goes first?"; plus FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 5 criteria; signals none; one outcome. Planned by hand while the owner was asleep; no question asked.
-- Interpretation (recorded): "fake" read from the five diagnoses as a test that could never pass; 44zbdm gives no fake (its diagnosis calls the test fine). Counts at planning come from a throwaway survey; the collector's exact counts are what the build records.
-- Context gap: files committed by earlier tasks are named by no event (as in M63zzzi); a fixture after an earlier commit is context incomplete only when its verdict depends on an exists() answer for an unlisted path. To close the gap later, the red check could save its file view in the job record; not in this milestone's scope.
-- Out of scope by FR186 (3): lint, unit exit code, timeout, crash before tests, broken runner name, and the changed-files checks (only the test file, no test change, server-installed files); replaying them needs a real run or git.
-- Not by this milestone: the fix loop's next round (owner: "add 5 more loops after it") restarts once this is DONE, from the driver, with 5 tries.
-- Baseline known-wrong (5 auto-good tests later committed that today's checks turn down): eejxrr t0-a1 and z3fndd t0-a2 and nsusu1 t1-a1 ('does not use <file>': the test reads the file through a template literal / path.join / join(process.cwd(), ...), which FR181's literal rule cannot see), nsusu1 t0-a1 ('reads src/main.tsx': the path is only a toContain argument), 6elirq t1-a2 ('has no checks': only await import('./App')). Candidates for their own code-fix milestones; the list only shrinks.
-- Seen by T4: --plan-replies-dir is not in e2e-driver.ts VALUE_OPTIONS, so that flag is silently ignored (pre-existing, not changed).
-- redReplay.ts imports server/scripts/red-test-collect.ts (fixture type), which brings the collector into the src typecheck; T5 added two annotations for it.
+Detail: `.harness/archive/M63zzzp.md`
 
 ## M63zzzq — A check that a yes-or-no page setting such as a greyed-out button is on or off means what it says, so a frozen check can pass when the page is right
 
