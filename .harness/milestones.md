@@ -3497,7 +3497,7 @@ baef7139df5ec7c08c2f25f08888f8c79b4391d6 on m63zzzy-dot-slash-literal-test-folde
 
 ## M63zzzz — A test run can start again from a saved run's stuck task on the current code, and each resumed run is saved as the next starting point
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3568,6 +3568,8 @@ C16
     (a) Change those two checks the same way (Recommended). About 15 minutes of building. The summary table gets the new column. The checks still test the same things; they just count one more column.
     (b) No test changes. 'Resumed from' goes into a small separate table under the main one. About 15 minutes of building. Nothing in the existing tests changes (the earlier 12-to-13 change is not used), but you look in two places to see which runs were resumed."
   Recommended decision: (a). Record the answer word for word under this milestone, then a fresh implementation phase builds part (iii) as T4c (e2e-run-table.ts column before fix_kind; :111, :134, :136 changed only as agreed for (a); or the "## Resumed runs" table and no assertion change for (b)), and the milestone goes to REVIEW.
+
+- Unblocked 2026-11-10: owner chose (a). Question, word for word: "Good news first: resume-from-saved-run works. The build picked up Run 48 at its stuck step on the new code, and it got there in about 2 minutes instead of 12 to 28. It stopped at the same spot, as expected. The build then paused on one small point. You OK'd changing the run table test from 12 columns to 13 for the new 'resumed from' column. The same test file has two more checks that count the columns or read the last one by its position, so they'd need the same 12-to-13 update. Your OK covered only the first line, so it stopped to ask. May it update those two the same way?" Answer, word for word: "Yes, update both (Recommended)". Build part (iii) as T4c: "Resumed from" column before fix_kind in server/scripts/e2e-run-table.ts; server/scripts/e2e-run-table.test.ts :111 12->13, :134 12->13, :136 c[11]->c[12] only; any other assertion change is still a stop. Owner also said 2026-11-10: "Fix and then do 10 runs of the loop" (after M63zzzz, M63zzzza, M63zzzzb DONE, 10 fix-loop runs).
 
 ## M63zzzza — Every task, plan, scenario and test file path goes through one path tidier, so "/src/main.tsx", "./src/main.tsx" and "src/main.tsx" are the same file everywhere
 
