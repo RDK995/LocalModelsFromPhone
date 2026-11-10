@@ -3412,54 +3412,7 @@ FR192 (AC191). Fix loop round 2's fix (FR137 steps 3 and 4), during the job-mode
 
 Owns: FR192. Traces to: FR192, AC191, FR170, FR177, FR190, FR137, FR150, FR70. Depends on: M63zzzu.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzzv.md — RECORDED (C16 observed; mismatch: C16 defined only in decision D-M36-1, not under ## Components)
-
-### Acceptance Criteria
-
-- [x] **M63zzzv-AC1**: The new checked-path helper returns package.json for each of the four package.json check-menu phrases and a bare file name in a menu phrase's text, never a scoped package argument; scenarioFilePaths and givenFilePaths return exactly what they did; inputs are not mutated (AC191 (a), FR192 (1)).
-- [x] **M63zzzv-AC2**: In acceptPlanReply, a scenario gateSharedScenariosLate moved off a task listing a file the scenario checks gets that file added to its carrying task with a plan_files_added event (e.g. "package.json added to task 2"); nothing is added when the carrying task already lists it or the scenario was not moved (AC191 (b), FR192 (2)).
-- [x] **M63zzzv-AC3**: Replaying run j39xin's plan reply (server/fixtures/plan-replies/replies/2026-11-10T07-02-53-766Z-j39xin__e090e5e9__plan-1.json) with the run's approved scenarios through acceptPlanReply leaves "Vite and React dependencies are declared with a dev script" on a task whose files include package.json, with a plan_files_added event; through the job API the same plan reply gives the same (AC191 (c), FR192 (3)).
-- [x] **M63zzzv-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, gateSharedScenariosLate's own result, placeScenariosWhereTheirFilesAre's moves, the whole-project step, the file guard, the split and the Python path unchanged; the plan replay keeps every accepted id and the red replay its score; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC191 (d), FR192 (4)).
-
-### Baseline
-
-62e3d530311ace3c0c66dd3208452af0b19e4db7 on m63zzzv-checked-file-carried
-
-### Evidence
-
-- T0 (Cheap haiku, attempt 1, PASS): commit ecc27673, M63zzzt detail archived to .harness/archive/M63zzzt.md; .harness/evidence/M63zzzv-T0-verifier.log.
-- T1 (Mid sonnet, attempt 3, PASS; ORDINARY_IMPLEMENTATION): commit c1632f1c, checkedFilePaths in server/src/jobs/settledCommandScenarios.ts and carryCheckedFilesWithMovedScenarios in server/src/jobs/planAccept.ts; server/src/jobs/taskPlanCheckedFiles.test.ts; .harness/evidence/M63zzzv-T1-verifier.log (AC1, AC2).
-- T2 (Mid sonnet, attempt 3, PASS; ORDINARY_IMPLEMENTATION): commit 3fc37810, server/src/jobs/planAcceptCheckedFilesReplay.test.ts (j39xin fixture: dev-script scenario on task 2 listing package.json, "package.json added to task 2") and server/src/http/jobsPlanCheckedFiles.test.ts (job API; fails at Baseline); .harness/evidence/M63zzzv-T2-verifier.log (AC2, AC3).
-- T3 (Cheap haiku, attempt 1, PASS; evidence only): .harness/evidence/M63zzzv-T3-verifier.log - no existing test file or fixture in 62e3d530..HEAD, no removed expect line; taskPlan.ts, planProjectCommand.ts, taskPlanScenarioFiles.ts, file guard, prompts, Python path unchanged; split block untouched; settledCommandScenarios.ts +18/-0; replays identical at Baseline and HEAD. No made-up model answers edited (AC4).
-
-### Validation
-
-- `cd server && bun test src/jobs/taskPlanCheckedFiles.test.ts src/jobs/planAcceptCheckedFilesReplay.test.ts src/jobs/settledCommandScenarios.test.ts src/jobs/settledCommandScenariosPackages.test.ts src/jobs/taskPlanScenarioFiles.test.ts src/jobs/taskPlanSharedScenario.test.ts src/jobs/planAccept.test.ts src/jobs/planAcceptProjectCommand.test.ts` - 71 pass, 0 fail.
-- `cd server && bun test src/http/jobsPlanCheckedFiles.test.ts src/http/jobsPlan.test.ts src/http/jobsPlanAllowList.test.ts src/http/jobsPlanDerive.test.ts src/http/jobsPlanFillTestFile.test.ts` - 31 pass, 0 fail (~97s).
-- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts` - 16 pass, 0 fail; plan accepted 40 of 89, 44 context incomplete; red good 9 of 13, fake 4 of 4, unlabelled 17 of 28; identical at Baseline.
-- `cd server && bun run typecheck` - exit 0.
-
-### Review
-
-- Cycle 1 (2026-11-10): PASS. tier Mid, model sonnet, reason_code ORDINARY_IMPLEMENTATION (highest routed task T1/T2 Mid), diff 62e3d530..650b6bda (whole milestone). AC1-AC4 PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Re-run: group 1 71 pass, group 2 31 pass, group 3 16 pass (plan 40 of 89, red good 9/13 fake 4/4 unlabelled 17/28), typecheck exit 0. Logs: .harness/evidence/M63zzzv-review.log, .harness/evidence/M63zzzv-review-g2.log.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-10 from fix loop round 2 (FR137 steps 3 and 4, job-model trial), run 2026-11-10T07-02-53-766Z-j39xin, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
-- Interpretation (recorded): the diagnosis's rule "for each scenario" is narrowed to scenarios gateSharedScenariosLate moved, taking the file from the task it was moved off, so today's placement is unchanged elsewhere; the diagnosis's optional hardening of gateSharedScenariosLate is not taken (adding the file covers it).
-- Seen in the run, not the cause: the split came back unusable twice and the job ended on a task_question the unattended runner does not answer; left for their own plans.
-- Plan replay 'every accepted id' rests on planReplay.test.ts's gateLost check plus identical counts and rejection lines at Baseline and HEAD (output does not list accepted ids). The j39xin fixture is 'context incomplete' for contextFor (no project commands recorded), so the replay test builds the context by hand from the fixture's files and the TypeScript kit commands, as M63zzzt's nclx53 test does.
-- .harness/milestones.md is ~3900 lines, far past the 400-line archiving threshold; one settled milestone (M63zzzt) was archived in T0. A bulk archive of older settled milestones is left for its own mechanical task.
+Detail: `.harness/archive/M63zzzv.md`
 
 ## M63zzzw — A hand edit to the package lists re-installs the packages before the next check, react and react-dom are installed at the same version, and a split whose sub-task goal names a file the sub-task may not edit is turned down
 
@@ -3537,7 +3490,7 @@ C16
 
 ## M63zzzx — In a red/green job, a plan task that only edits test files is not turned down for having no separate test file
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3560,6 +3513,8 @@ C16
 
 ### Baseline
 
+8f7aef6bde0a2d0d302d6780dab2ae958aea3efe on m63zzzx-test-only-task-test-file
+
 ### Evidence
 
 ### Validation
@@ -3575,6 +3530,7 @@ C16
 - Planned 2026-11-10 from fix loop round 4 (FR137 steps 3 and 4, job-model trial), run 2026-11-10T09-15-42-004Z-3eoj75, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
 - Interpretation (recorded): only the diagnosis's fix (1) is taken; deriving a test-only task's command from its own files is not taken because it would change an existing expected "" (taskPlanDerive.test.ts, M63zzzj-AC179b, missing command becomes ""), and the blank command already runs the project's unit command (M63zzy); option (2) (merging a test-only task into its source task) and rewording other validatePlan reasons that name test_file are left for their own plans.
 - The three 3eoj75 plan-reply fixtures and the job a8596e68 plan-1 / red-test fixtures are committed with this plan; they replay as "context incomplete" (no project commands recorded).
+- Archived M63zzzv detail to .harness/archive/M63zzzv.md at the open of this phase (milestones.md 3994 -> 3947 lines; 59-line block replaced by a 12-line stub; archive 58 lines, trailing blank dropped). File stays above 400 lines: it is made of ~300 archive stubs plus M63zzzw (most recently settled), M63zzzx (active) and M64 (BLOCKED), none archivable.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

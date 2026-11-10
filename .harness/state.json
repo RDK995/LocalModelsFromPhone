@@ -59974,10 +59974,10 @@
         "FR194"
       ],
       "traces": "FR194, AC193, FR118, FR178, FR179, FR180, FR137, FR150, FR70",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "8f7aef6bde0a2d0d302d6780dab2ae958aea3efe on m63zzzx-test-only-task-test-file",
       "as_built": null,
       "criteria": [
         {
@@ -60012,7 +60012,8 @@
       "follow_ups": [
         "Planned 2026-11-10 from fix loop round 4 (FR137 steps 3 and 4, job-model trial), run 2026-11-10T09-15-42-004Z-3eoj75, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome.",
         "Interpretation (recorded): only the diagnosis's fix (1) is taken; deriving a test-only task's command from its own files is not taken because it would change an existing expected \"\" (taskPlanDerive.test.ts, M63zzzj-AC179b, missing command becomes \"\"), and the blank command already runs the project's unit command (M63zzy); option (2) (merging a test-only task into its source task) and rewording other validatePlan reasons that name test_file are left for their own plans.",
-        "The three 3eoj75 plan-reply fixtures and the job a8596e68 plan-1 / red-test fixtures are committed with this plan; they replay as \"context incomplete\" (no project commands recorded)."
+        "The three 3eoj75 plan-reply fixtures and the job a8596e68 plan-1 / red-test fixtures are committed with this plan; they replay as \"context incomplete\" (no project commands recorded).",
+        "Archived M63zzzv detail to .harness/archive/M63zzzv.md at the open of this phase (milestones.md 3994 -> 3947 lines; 59-line block replaced by a 12-line stub; archive 58 lines, trailing blank dropped). File stays above 400 lines: it is made of ~300 archive stubs plus M63zzzw (most recently settled), M63zzzx (active) and M64 (BLOCKED), none archivable."
       ],
       "depends_on": [
         "M63zzzw"
