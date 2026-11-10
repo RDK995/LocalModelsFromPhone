@@ -135,9 +135,13 @@ function literalCandidate(testFile: string, literal: string, tasks: readonly str
   if (/\s/.test(literal) || !PLAIN_PATH.test(literal) || literal.startsWith("/")) return null;
   const last = literal.slice(literal.lastIndexOf("/") + 1);
   if (!FILE_EXTENSIONS.some((e) => last.endsWith(e))) return null;
-  const path = withoutDotSlash(posix.normalize(literal));
+  const rootRelative = withoutDotSlash(posix.normalize(literal));
+  // FR195 (1): a "./" or "../" literal is read from the test file's folder; the root-relative reading is only a second chance.
+  const dotRelative = literal.startsWith("./") || literal.startsWith("../");
+  const path = dotRelative ? resolveSpecifier(testFile, literal) : rootRelative;
   if (!isInProject(path)) return null;
   if (path === withoutDotSlash(testFile) || tasks.includes(path) || exists(path)) return null;
+  if (dotRelative && (tasks.includes(rootRelative) || exists(rootRelative))) return null;
   if (!literal.includes("/")) {
     // FR185 (2): a bare name with a task file's base name, or one that resolves next to the test file to a task file or an existing file.
     if (tasks.some((task) => posix.basename(task) === literal)) return null;
@@ -211,7 +215,12 @@ export function outOfTaskDecision(
   taskFiles: readonly string[],
   owners?: ReadonlyMap<string, number>,
 ): { reason: string | null; dropped: string[] } {
-  const { kept, dropped } = splitOutOfTaskPaths(flagged, taskFiles);
+  const split = splitOutOfTaskPaths(flagged, taskFiles);
+  const tasks = new Set(taskFiles.map(withoutDotSlash));
+  const kept: string[] = [];
+  const dropped = [...split.dropped];
+  // FR195 (2): a flagged path that, read from the test file's folder, is a task file is also a checker fault.
+  for (const p of split.kept) (tasks.has(resolveSpecifier(testFile, `./${withoutDotSlash(p)}`)) ? dropped : kept).push(p);
   return { reason: kept.length > 0 ? outOfTaskReason(testFile, kept, taskFiles, owners) : null, dropped };
 }
 
