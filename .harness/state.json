@@ -58767,43 +58767,50 @@
         "FR189"
       ],
       "traces": "FR189, AC188, FR181, FR182, FR183, FR185, FR186, FR137, FR150, FR70",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "98c058daba49b0dc566175ae25d1bec7fb0a7daf on m63zzzs-red-climbing-paths",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzs.md",
+        "result": "RECORDED; 2 claim mismatches: NEW-e2e-runner-tests observed but not claimed (uncommitted server/scripts/e2e-runner-package.test.ts, not this milestone's); C16 has no entry under ## Components (only deviation D-M36-1)"
+      },
       "criteria": [
         {
           "id": "M63zzzs-AC1",
           "text": "The red content check, for a test file at the project root using `resolve(import.meta.dir, '..', 'vite.config.ts')` (and join/path.resolve/path.join, import.meta.dirname, __dirname forms) with that file as a task file or existing, returns the source with the extra '..' removed and lists each correction; the same test in src/ is unchanged; the same words in a comment or plain string are ignored; inputs are not mutated (AC188 (a), FR189 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T1 commit c283d678; server/src/jobs/redClimbingPaths.test.ts (8 call forms corrected, exists-not-task-file, src/ unchanged, comment/string ignored, inputs not mutated); .harness/evidence/M63zzzs-T1-verifier.log"
+            "T1 commit c283d678; server/src/jobs/redClimbingPaths.test.ts (8 call forms corrected, exists-not-task-file, src/ unchanged, comment/string ignored, inputs not mutated); .harness/evidence/M63zzzs-T1-verifier.log",
+            "reviewer cycle 1 PASS, .harness/evidence/M63zzzs-review.log"
           ]
         },
         {
           "id": "M63zzzs-AC2",
           "text": "A climbing path whose left-over path is neither a task file nor an existing file is turned down with a plain reason naming the test file, the path as written, that it is outside the project, and the form to use (AC188 (b), FR189 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T1 commit c283d678; server/src/jobs/redClimbingPaths.test.ts turn-down test (Red stage: reason names file, call as written, outside the project, suggested form); .harness/evidence/M63zzzs-T1-verifier.log"
+            "T1 commit c283d678; server/src/jobs/redClimbingPaths.test.ts turn-down test (Red stage: reason names file, call as written, outside the project, suggested form); .harness/evidence/M63zzzs-T1-verifier.log",
+            "reviewer cycle 1 PASS, .harness/evidence/M63zzzs-review.log"
           ]
         },
         {
           "id": "M63zzzs-AC3",
           "text": "The red stage writes the corrected test back before lint and the unit run, and a red run whose only failures are ENOENT on absolute paths outside the worktree is not accepted as red and comes back with a plain reason, while a run with an in-worktree ENOENT or other failures is still a valid red; through the job API a red/green job whose red test climbs records red_test_paths_corrected with the before/after paths, the worker feedback says so, and the locked test has the corrected path (AC188 (c), (d), FR189 (3), (4), (5)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T2 commit 7879af9c; server/src/jobs/taskRedGreenClimbing.test.ts (on-disk correction before run, outside-only ENOENT turned down, in-worktree ENOENT and mixed failure stay valid red); .harness/evidence/M63zzzs-T2-verifier.log",
-            "T3 commit 7a0b6903; server/src/http/jobsRedClimbingPaths.test.ts (locked corrected test, red_test_paths_corrected event before/after, feedback sentence); .harness/evidence/M63zzzs-T3-verifier.log"
+            "T3 commit 7a0b6903; server/src/http/jobsRedClimbingPaths.test.ts (locked corrected test, red_test_paths_corrected event before/after, feedback sentence); .harness/evidence/M63zzzs-T3-verifier.log",
+            "reviewer cycle 1 PASS, .harness/evidence/M63zzzs-review.log"
           ]
         },
         {
           "id": "M63zzzs-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the other red gate checks and the Python path unchanged; the red replay keeps its score and the plan replay every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC188 (e), FR189 (6)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "Verifiers T1-T3: git diff HEAD -- 'server/src/**/*.test.ts' empty at each task (no existing test file changed; no made-up model answer edits); planReplay+redReplay 16 pass at each task; typecheck exit 0; no prompt text changed (T3 feedback is a conditional suffix). Full milestone groups to be re-run by the reviewer."
+            "Verifiers T1-T3: git diff HEAD -- 'server/src/**/*.test.ts' empty at each task (no existing test file changed; no made-up model answer edits); planReplay+redReplay 16 pass at each task; typecheck exit 0; no prompt text changed (T3 feedback is a conditional suffix). Full milestone groups to be re-run by the reviewer.",
+            "reviewer cycle 1 PASS, .harness/evidence/M63zzzs-review.log"
           ]
         }
       ],

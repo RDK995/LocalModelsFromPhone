@@ -3417,7 +3417,7 @@ Reviewer runs once, from server/, each in the foreground:
 
 ## M63zzzs — A red-stage test whose file path climbs above the project is corrected by the server, or turned down with a plain reason, before it is locked
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3431,12 +3431,14 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzs.md` — RECORDED; 2 claim mismatches: NEW-e2e-runner-tests observed but not claimed (uncommitted server/scripts/e2e-runner-package.test.ts, not this milestone's); C16 has no entry under ## Components (only deviation D-M36-1).
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzs-AC1**: The red content check, for a test file at the project root using `resolve(import.meta.dir, '..', 'vite.config.ts')` (and join/path.resolve/path.join, import.meta.dirname, __dirname forms) with that file as a task file or existing, returns the source with the extra '..' removed and lists each correction; the same test in src/ is unchanged; the same words in a comment or plain string are ignored; inputs are not mutated (AC188 (a), FR189 (1)).
-- [ ] **M63zzzs-AC2**: A climbing path whose left-over path is neither a task file nor an existing file is turned down with a plain reason naming the test file, the path as written, that it is outside the project, and the form to use (AC188 (b), FR189 (2)).
-- [ ] **M63zzzs-AC3**: The red stage writes the corrected test back before lint and the unit run, and a red run whose only failures are ENOENT on absolute paths outside the worktree is not accepted as red and comes back with a plain reason, while a run with an in-worktree ENOENT or other failures is still a valid red; through the job API a red/green job whose red test climbs records red_test_paths_corrected with the before/after paths, the worker feedback says so, and the locked test has the corrected path (AC188 (c), (d), FR189 (3), (4), (5)).
-- [ ] **M63zzzs-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the other red gate checks and the Python path unchanged; the red replay keeps its score and the plan replay every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC188 (e), FR189 (6)).
+- [x] **M63zzzs-AC1**: The red content check, for a test file at the project root using `resolve(import.meta.dir, '..', 'vite.config.ts')` (and join/path.resolve/path.join, import.meta.dirname, __dirname forms) with that file as a task file or existing, returns the source with the extra '..' removed and lists each correction; the same test in src/ is unchanged; the same words in a comment or plain string are ignored; inputs are not mutated (AC188 (a), FR189 (1)).
+- [x] **M63zzzs-AC2**: A climbing path whose left-over path is neither a task file nor an existing file is turned down with a plain reason naming the test file, the path as written, that it is outside the project, and the form to use (AC188 (b), FR189 (2)).
+- [x] **M63zzzs-AC3**: The red stage writes the corrected test back before lint and the unit run, and a red run whose only failures are ENOENT on absolute paths outside the worktree is not accepted as red and comes back with a plain reason, while a run with an in-worktree ENOENT or other failures is still a valid red; through the job API a red/green job whose red test climbs records red_test_paths_corrected with the before/after paths, the worker feedback says so, and the locked test has the corrected path (AC188 (c), (d), FR189 (3), (4), (5)).
+- [x] **M63zzzs-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the other red gate checks and the Python path unchanged; the red replay keeps its score and the plan replay every accepted id; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC188 (e), FR189 (6)).
 
 ### Baseline
 
@@ -3459,6 +3461,8 @@ C16
 - `cd server && bun run typecheck` (reviewer runs once, each in the foreground)
 
 ### Review
+
+- Cycle 1: PASS — harness:reviewer, tier Mid, model sonnet (ORDINARY_IMPLEMENTATION), range 98c058da..40e1d7e9, 2026-11-10. AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer validation: group 1 190/0, group 2 33/0, group 3 31/0 (planReplay, redReplay included), typecheck clean; test-file diff from baseline additions only (4 new files, 443 insertions). Log `.harness/evidence/M63zzzs-review.log`.
 
 ### Review Cycles
 
