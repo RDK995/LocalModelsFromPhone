@@ -5,12 +5,12 @@
  * because the code the test imports is not written yet. Each run is returned as a record for `job.checks` (check "red").
  */
 
-import { existsSync, readFileSync, writeFileSync } from "fs";
+import { existsSync, readFileSync, realpathSync, writeFileSync } from "fs";
 import { join } from "path";
 import type { AllowListLanguage } from "./allowList";
 import type { ProjectCommands } from "./projects";
 import { CHECK_TIMEOUT_MS, REFUSED_EXIT_STATUS, run, unitTestArgv, words } from "./taskChecks";
-import { brokenRunnerNameOnly, crashBeforeTests, crashReason } from "./redCrash";
+import { brokenRunnerNameOnly, crashBeforeTests, crashReason, outsideEnoentOnly, outsideEnoentReason } from "./redCrash";
 import { redContentCheck } from "./redContent";
 import { changedPaths } from "./taskGuards";
 import { isConfigOnlyTask, type PlannedTask } from "./taskPlan";
@@ -43,6 +43,8 @@ export interface RedResult {
   importsAdded?: string[];
   /** FR185 (3): task files the out-of-task check flagged and the server dropped; recorded as an event, never sent to the worker. */
   outOfTaskCheckerFault?: string[];
+  /** FR189 (3): climbing test paths the server rewrote to stay inside the project; absent when none. */
+  pathsCorrected?: { before: string; after: string }[];
 }
 
 export async function checkRedStage(input: {
@@ -77,13 +79,14 @@ export async function checkRedStage(input: {
   }
 
   const testPath = join(worktree, testFile);
-  let added: { importsAdded?: string[]; outOfTaskCheckerFault?: string[] } = {};
+  let added: { importsAdded?: string[]; outOfTaskCheckerFault?: string[]; pathsCorrected?: { before: string; after: string }[] } = {};
   if (existsSync(testPath)) {
     // FR181 (1), (2): the test must use the task's code and check something that can change; no lint or unit run otherwise.
     const content = redContentCheck({ testFile, source: readFileSync(testPath, "utf8"), taskFiles: input.taskFiles, fileOwners: input.fileOwners, exists: (p) => existsSync(join(worktree, p)) });
-    if (content.importsAdded.length > 0) {
+    if (content.importsAdded.length > 0 || content.pathsCorrected !== undefined) {
       writeFileSync(testPath, content.source);
-      added = { importsAdded: content.importsAdded };
+      if (content.importsAdded.length > 0) added = { importsAdded: content.importsAdded };
+      if (content.pathsCorrected !== undefined) added = { ...added, pathsCorrected: content.pathsCorrected };
     }
     if (content.outOfTaskCheckerFault !== undefined) added = { ...added, outOfTaskCheckerFault: content.outOfTaskCheckerFault };
     if (content.reason !== null) return { ok: false, runs, ...added, reason: content.reason };
@@ -131,5 +134,14 @@ export async function checkRedStage(input: {
   // FR181 (4): a run that fails only because a bun:test name is missing from the runner is a crash too.
   const broken = brokenRunnerNameOnly(r.output);
   if (broken !== null) return { ok: false, runs, output: shown, reason: crashReason(testFile, broken), ...added };
+  // FR189 (4): a run whose only failures are reads of files outside the project can never pass, so it is not a valid red.
+  const roots = [worktree];
+  try {
+    roots.push(realpathSync(worktree));
+  } catch {
+    // the raw path alone is used
+  }
+  const missing = outsideEnoentOnly(r.output, roots);
+  if (missing !== null) return { ok: false, runs, output: shown, reason: outsideEnoentReason(testFile, missing), ...added };
   return { ok: true, runs, reason: "", ...added };
 }

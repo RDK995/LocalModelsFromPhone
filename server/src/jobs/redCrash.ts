@@ -132,6 +132,40 @@ export function brokenRunnerNameOnly(output: string): string | null {
   return onlyBrokenNames ? errorLines[0] : null;
 }
 
+// FR189 (4): a bun error line, with or without the leading "error: ", that is an ENOENT on a path. Group 1 is the path.
+const ENOENT_LINE = /^(?:error:\s*)?ENOENT: no such file or directory, \w+ '([^']*)'/;
+const ANY_ERROR_LINE = /^(?:error:|[A-Z][A-Za-z]*Error(?::|$)|ENOENT:)/;
+
+/**
+ * FR189 (4): the missing paths when the run has a failure and EVERY error line is an ENOENT on an absolute path outside
+ * all of `roots` (the worktree, as given and as its real path); otherwise null. A relative path, a path inside a root,
+ * or any other kind of error line gives null, so that run stays a valid red.
+ */
+export function outsideEnoentOnly(output: string, roots: readonly string[]): string[] | null {
+  const lines = output.split("\n").map((line) => line.trim());
+  if (!lines.some((line) => BUN_FAIL_LINE.test(line))) return null;
+  const errorLines = lines.filter((line) => ANY_ERROR_LINE.test(line));
+  if (errorLines.length === 0) return null;
+  const missing: string[] = [];
+  for (const line of errorLines) {
+    const path = ENOENT_LINE.exec(line)?.[1];
+    if (path === undefined || !path.startsWith("/")) return null;
+    const normalized = path.replace(/\/+$/, "");
+    const inside = roots.some((root) => {
+      const r = root.replace(/\/+$/, "");
+      return normalized === r || normalized.startsWith(`${r}/`);
+    });
+    if (inside) return null;
+    if (!missing.includes(path)) missing.push(path);
+  }
+  return missing;
+}
+
+/** FR189 (4): the plain rejection reason for a red test whose only failures are reads of files outside the project. */
+export function outsideEnoentReason(testFile: string, missing: readonly string[]): string {
+  return `Red stage: every failure in ${testFile} is a read of a file outside the job's project folder (${missing.join(", ")}), so the test can never pass. Read files from the test's own folder inside the project instead.`;
+}
+
 // FR181 (3): a named import from a runner package that is not bun:test. Group 1 is the braces contents;
 // group 2 is the quote; group 3 is the package. A trailing newline is part of the match so a removed import leaves no blank line.
 const WRONG_PACKAGE_NAMED_IMPORT = /\bimport\s*\{([^}]*)\}\s*from\s*(["'])(expect|vitest|@jest\/globals)\2;?(\r?\n)?/g;
