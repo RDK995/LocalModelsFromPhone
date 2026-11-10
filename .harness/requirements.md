@@ -1653,6 +1653,12 @@ FR134–FR138.)
   restarted with `--round 0 --feature e2e-front-end-screen --test-server-cmd "bash
   /Users/ryankenny/.phone-models-trial/test-server.sh"`, so it re-runs feature (a) on the M63zzzf code and may take up to
   5 more fixes (round log labels restart at 1) before the round-limit stop. Trial model and FR150's code-first rule unchanged.
+  Amended again 2026-11-10 (owner, after the round-limit stop at 04:05Z following Run 43 / Round 5, run
+  `2026-11-10T03-49-27-072Z-vzcoje`, diagnosis in that folder (red-stage 'uses task file' check misses bare file names
+  next to the test; no fix built), in chat: "Let's do another 5 loop"): the driver is restarted with `--round 0 --feature
+  e2e-front-end-screen --test-server-cmd "bash /Users/ryankenny/.phone-models-trial/test-server.sh"`, so it re-runs
+  feature (a) on the M63zzzt code and may take up to 5 more fixes (round log labels restart at 1) before the round-limit
+  stop. Trial model and FR150's code-first rule unchanged.
 - [FR138] **Test features and the end condition** (added 2026-11-06, owner chose "Two or three
   different features" and "Auto passes, then 1 phone run (Recommended)"). There are three test
   features, each with its language, fixed request and fixed answers written in one file the
