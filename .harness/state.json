@@ -60106,45 +60106,127 @@
         "FR195"
       ],
       "traces": "FR195, AC194, FR182, FR185, FR191, FR137, FR150, FR70",
-      "status": "TODO",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "baef7139df5ec7c08c2f25f08888f8c79b4391d6 on m63zzzy-dot-slash-literal-test-folder",
       "as_built": null,
       "criteria": [
         {
           "id": "M63zzzy-AC1",
           "text": "With test file src/App.test.ts and task files src/App.css, src/App.tsx, outOfTaskPaths gives no paths for `const cssPath = \"./App.css\";`, `vi.mock('./App.css', () => ({}))` and `mock.module(\"./App.css\", ...)`; \"./Other.css\" (not a task file, not existing) is still flagged as src/Other.css; literals without a leading ./ or ../ are read as before (AC194 (a), FR195 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "redTestShapeDotSlash.test.ts (a)-(d): ./App.css as const, vi.mock and mock.module give []; ./Other.css gives [src/Other.css]; ../App.css from src/components gives []; src/Other.css, src/App.css, bare Other.css read as before; pass (verifier log); commit 9424e916"
+          ]
         },
         {
           "id": "M63zzzy-AC2",
           "text": "outOfTaskDecision drops a flagged path whose reading next to the test file is a task file (App.css for src/App.test.ts and task file src/App.css) into dropped, with reason null when nothing else is left; splitOutOfTaskPaths keeps its existing behaviour (AC194 (b), FR195 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "redTestShapeDotSlash.test.ts (e)-(f): outOfTaskDecision(src/App.test.ts, [App.css], [src/App.css, src/App.tsx]) gives {reason: null, dropped: [App.css]}; with src/Other.css kept the reason names src/Other.css only; splitOutOfTaskPaths([App.css],[src/App.css]) still {kept:[App.css], dropped:[]}; pass (verifier log)"
+          ]
         },
         {
           "id": "M63zzzy-AC3",
           "text": "Replaying run q4z53o's red tests (server/fixtures/red-tests/tests/2026-11-10T09-50-36-124Z-q4z53o__0005d750__t0-a{1,2}.json) through outOfTaskPaths with the fixture's test file and task files gives no out-of-task path (AC194 (c), FR195 (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "redTestShapeDotSlash.test.ts (g) reads the q4z53o 0005d750 t0-a1 and t0-a2 fixtures (test_file, text, task_files, files) and outOfTaskPaths gives [] for both; pass (verifier log)"
+          ]
         },
         {
           "id": "M63zzzy-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; the red replay gets none wrong outside known-wrong.json and the plan replay keeps every accepted id; prompts and schemas unchanged; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC194 (d), FR195 (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "git diff baef7139 -- server/src/**/*.test.ts empty (no existing test changed); made-up model answer edits: none; server diff only redTestShape.ts + new test file (no prompt or schema touched); redReplay + planReplay 16/0; typecheck exit 0; group 1 129/0, route group 8/0 (verifier log)"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "goal": "archive M63zzzw detail to .harness/archive/M63zzzw.md",
+          "packet": ".harness/tasks/M63zzzy-T0.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of one milestone section, verified by line-count reconciliation and check-state.py"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzy-T0-verifier.log: check-state.py exit 0 (289 milestones); diff of HEAD section vs archive empty; milestones.md 4006 -> 3942 lines, archive 74 lines, kept entry 10 lines (74-10=64); one hunk, M63zzzw only",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            "commit 4b0d0d88",
+            ".harness/evidence/M63zzzy-T0-worker.log",
+            ".harness/evidence/M63zzzy-T0-verifier.log"
+          ]
+        },
+        {
+          "id": "T1",
+          "goal": "literalCandidate reads a ./ or ../ literal from the test's folder; outOfTaskDecision backstop; unit tests and q4z53o red-test replay (FR195 (1)-(3))",
+          "packet": ".harness/tasks/M63zzzy-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "ordinary implementation: one function's resolution rule plus a backstop in one production file; oracle is new unit tests and two committed fixtures"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzy-T1-verifier.log: group 1 (4 files) 129 pass/0 fail exit 0; route group (jobsOutOfTaskFault, jobsRedTestShape) 8 pass/0 fail exit 0; redReplay + planReplay 16 pass/0 fail exit 0; typecheck exit 0; server diff only redTestShape.ts (literalCandidate, outOfTaskDecision; 11+/2-) + new redTestShapeDotSlash.test.ts (13 tests); no existing test file changed; Red (8 of 13 failing before the change) is the worker's claim, not re-run by the verifier",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            "commit 9424e916",
+            ".harness/evidence/M63zzzy-T1-verifier.log"
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/jobs/redTestShapeDotSlash.test.ts src/jobs/redTestShape.test.ts src/jobs/redTestShapeBareName.test.ts src/jobs/redContent.test.ts",
+          "result": "129 pass, 0 fail, exit 0",
+          "artifact": ".harness/evidence/M63zzzy-T1-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsOutOfTaskFault.test.ts src/http/jobsRedTestShape.test.ts",
+          "result": "8 pass, 0 fail, exit 0",
+          "artifact": ".harness/evidence/M63zzzy-T1-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/jobs/redReplay.test.ts src/jobs/planReplay.test.ts",
+          "result": "16 pass, 0 fail, exit 0",
+          "artifact": ".harness/evidence/M63zzzy-T1-verifier.log"
+        },
+        {
+          "command": "cd server && bun run typecheck",
+          "result": "exit 0",
+          "artifact": ".harness/evidence/M63zzzy-T1-verifier.log"
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-10 from fix loop round 5 (FR137 steps 3 and 4, job-model trial), run 2026-11-10T09-50-36-124Z-q4z53o, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome.",
         "Interpretation (recorded): the diagnosis's fixes (1)-(3) are all taken; the third rejection (\"compares fixed values\") and the worker's task question follow from the two false rejections and are not separate fixes; the runner not answering task questions is a side issue left for its own plan.",
-        "The q4z53o plan-reply fixtures (0005d750 plan-1, split-1, split-2; ffb8f642 plan-1) and red-test fixtures (0005d750 t0-a1..a3; ffb8f642 t0-a1, t1-a1, t1-a2) are committed with this plan."
+        "The q4z53o plan-reply fixtures (0005d750 plan-1, split-1, split-2; ffb8f642 plan-1) and red-test fixtures (0005d750 t0-a1..a3; ffb8f642 t0-a1, t1-a1, t1-a2) are committed with this plan.",
+        "Implementation 2026-11-10: planned T2 (q4z53o replay) was folded into T1 (test (g) in redTestShapeDotSlash.test.ts) and planned T3 (AC4 evidence) was recorded by the orchestrator from the T1 verifier log rather than a separate worker task."
       ],
       "depends_on": [
         "M63zzzx"

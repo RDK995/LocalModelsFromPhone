@@ -3485,7 +3485,7 @@ C16
 
 ## M63zzzy — A red-stage test that names its task's own file with a "./" path next to it is not turned down as reading a file outside the task
 
-Status: TODO
+Status: REVIEW
 
 ### Outcome
 
@@ -3501,16 +3501,31 @@ C16
 
 ### Acceptance Criteria
 
-- [ ] **M63zzzy-AC1**: With test file src/App.test.ts and task files src/App.css, src/App.tsx, outOfTaskPaths gives no paths for `const cssPath = "./App.css";`, `vi.mock('./App.css', () => ({}))` and `mock.module("./App.css", ...)`; "./Other.css" (not a task file, not existing) is still flagged as src/Other.css; literals without a leading ./ or ../ are read as before (AC194 (a), FR195 (1)).
-- [ ] **M63zzzy-AC2**: outOfTaskDecision drops a flagged path whose reading next to the test file is a task file (App.css for src/App.test.ts and task file src/App.css) into dropped, with reason null when nothing else is left; splitOutOfTaskPaths keeps its existing behaviour (AC194 (b), FR195 (2)).
-- [ ] **M63zzzy-AC3**: Replaying run q4z53o's red tests (server/fixtures/red-tests/tests/2026-11-10T09-50-36-124Z-q4z53o__0005d750__t0-a{1,2}.json) through outOfTaskPaths with the fixture's test file and task files gives no out-of-task path (AC194 (c), FR195 (3)).
-- [ ] **M63zzzy-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; the red replay gets none wrong outside known-wrong.json and the plan replay keeps every accepted id; prompts and schemas unchanged; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC194 (d), FR195 (4)).
+- [x] **M63zzzy-AC1**: With test file src/App.test.ts and task files src/App.css, src/App.tsx, outOfTaskPaths gives no paths for `const cssPath = "./App.css";`, `vi.mock('./App.css', () => ({}))` and `mock.module("./App.css", ...)`; "./Other.css" (not a task file, not existing) is still flagged as src/Other.css; literals without a leading ./ or ../ are read as before (AC194 (a), FR195 (1)).
+- [x] **M63zzzy-AC2**: outOfTaskDecision drops a flagged path whose reading next to the test file is a task file (App.css for src/App.test.ts and task file src/App.css) into dropped, with reason null when nothing else is left; splitOutOfTaskPaths keeps its existing behaviour (AC194 (b), FR195 (2)).
+- [x] **M63zzzy-AC3**: Replaying run q4z53o's red tests (server/fixtures/red-tests/tests/2026-11-10T09-50-36-124Z-q4z53o__0005d750__t0-a{1,2}.json) through outOfTaskPaths with the fixture's test file and task files gives no out-of-task path (AC194 (c), FR195 (3)).
+- [x] **M63zzzy-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; the red replay gets none wrong outside known-wrong.json and the plan replay keeps every accepted id; prompts and schemas unchanged; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC194 (d), FR195 (4)).
 
 ### Baseline
 
+baef7139df5ec7c08c2f25f08888f8c79b4391d6 on m63zzzy-dot-slash-literal-test-folder
+
 ### Evidence
 
+- T0 — archive M63zzzw detail: Cheap (haiku), attempt 1, PASS. Commit 4b0d0d88. Worker `.harness/evidence/M63zzzy-T0-worker.log`, verifier `.harness/evidence/M63zzzy-T0-verifier.log` (check-state OK; archive byte-identical; 4006 -> 3942 lines).
+- T1 — literalCandidate ./ and ../ literals from the test folder, outOfTaskDecision backstop, unit tests and q4z53o replay: Mid (sonnet), attempt 3, PASS — routed Mid: ORDINARY_IMPLEMENTATION. Commit 9424e916. Verifier `.harness/evidence/M63zzzy-T1-verifier.log`. Red (8 of 13 new tests failing before the change) is the worker's claim, not re-run by the verifier.
+- M63zzzy-AC1: redTestShapeDotSlash.test.ts (a)-(d): ./App.css as const, vi.mock and mock.module give []; ./Other.css gives [src/Other.css]; ../App.css from src/components gives []; src/Other.css, src/App.css, bare Other.css read as before; pass (verifier log); commit 9424e916
+- M63zzzy-AC2: redTestShapeDotSlash.test.ts (e)-(f): outOfTaskDecision(src/App.test.ts, [App.css], [src/App.css, src/App.tsx]) gives {reason: null, dropped: [App.css]}; with src/Other.css kept the reason names src/Other.css only; splitOutOfTaskPaths([App.css],[src/App.css]) still {kept:[App.css], dropped:[]}; pass (verifier log)
+- M63zzzy-AC3: redTestShapeDotSlash.test.ts (g) reads the q4z53o 0005d750 t0-a1 and t0-a2 fixtures (test_file, text, task_files, files) and outOfTaskPaths gives [] for both; pass (verifier log)
+- M63zzzy-AC4: git diff baef7139 -- server/src/**/*.test.ts empty (no existing test changed); made-up model answer edits: none; server diff only redTestShape.ts + new test file (no prompt or schema touched); redReplay + planReplay 16/0; typecheck exit 0; group 1 129/0, route group 8/0 (verifier log)
+- Made-up model answer edits: none. Existing test files changed: none.
+
 ### Validation
+
+- `cd server && bun test src/jobs/redTestShapeDotSlash.test.ts src/jobs/redTestShape.test.ts src/jobs/redTestShapeBareName.test.ts src/jobs/redContent.test.ts` — 129 pass, 0 fail, exit 0
+- `cd server && bun test src/http/jobsOutOfTaskFault.test.ts src/http/jobsRedTestShape.test.ts` — 8 pass, 0 fail, exit 0
+- `cd server && bun test src/jobs/redReplay.test.ts src/jobs/planReplay.test.ts` — 16 pass, 0 fail, exit 0
+- `cd server && bun run typecheck` — exit 0
 
 ### Review
 
@@ -3523,6 +3538,7 @@ C16
 - Planned 2026-11-10 from fix loop round 5 (FR137 steps 3 and 4, job-model trial), run 2026-11-10T09-50-36-124Z-q4z53o, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
 - Interpretation (recorded): the diagnosis's fixes (1)-(3) are all taken; the third rejection ("compares fixed values") and the worker's task question follow from the two false rejections and are not separate fixes; the runner not answering task questions is a side issue left for its own plan.
 - The q4z53o plan-reply fixtures (0005d750 plan-1, split-1, split-2; ffb8f642 plan-1) and red-test fixtures (0005d750 t0-a1..a3; ffb8f642 t0-a1, t1-a1, t1-a2) are committed with this plan.
+- Implementation 2026-11-10: planned T2 (q4z53o replay) was folded into T1 (test (g) in redTestShapeDotSlash.test.ts) and planned T3 (AC4 evidence) was recorded by the orchestrator from the T1 verifier log rather than a separate worker task.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
