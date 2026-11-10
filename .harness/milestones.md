@@ -3405,7 +3405,7 @@ Reviewer runs once, from server/, each in the foreground:
 
 ## M63zzzr — A TypeScript job whose unit test uses Testing Library's jest-dom checks passes the typecheck, because the server adds the missing type info for bun:test
 
-Status: TODO
+Status: REVIEW
 
 ### Outcome
 
@@ -3428,9 +3428,24 @@ C16
 
 ### Baseline
 
+aa65a91314187824f561678b51795e06739a6e4a on m63zzzr-jest-dom-types
+
 ### Evidence
 
+- T0 archive M63zzzp detail (Cheap, attempt 1, PASS) — commit 8d475a86; .harness/archive/M63zzzp.md.
+- T1 needsJestDomTypes and setJestDomTypes in server/src/jobs/domTestPreload.ts, plus @testing-library/jest-dom dev dependency for the tsc fixture (Cheap, attempt 1, PASS) — commit a5237ee0; tests server/src/jobs/jestDomTypes.test.ts; .harness/evidence/M63zzzr-T1-verifier.log (exit 0, 79 pass/0 fail across 4 files, typecheck 0). AC1, AC2.
+- T2 jobs.ts domPreloadForTest wiring (Mid, attempt 3, PASS; routed Mid: ORDINARY_IMPLEMENTATION) — left uncommitted by the previous session, re-verified 2026-11-10 by a fresh verifier: packet Tests in 4 foreground groups all exit 0, 16+8+25+26 = 75 pass/0 fail (10 files incl. planReplay), typecheck 0, files within allowed list, Tests Weakened NO; returned files reach checkRed serverFiles (jobs.ts:3503-3505) and guardAndCommit (jobs.ts:3522-3526, 3999), guard allow-list unchanged — commit 5351263c; tests server/src/http/jobsJestDomTypes.test.ts:174-207 (cases a, b, c); .harness/evidence/M63zzzr-T2-verifier.log. AC3.
+- AC4: verifier `git diff aa65a913 -- 'server/**/*.test.ts'` shows only new files (src/jobs/jestDomTypes.test.ts, src/http/jobsJestDomTypes.test.ts); no existing expect line changed or removed; no made-up model answer edited. Milestone-level run is the reviewer's.
+- Task records reconciled into state.json 2026-11-10 (tasks[] was empty after the previous session stopped).
+
 ### Validation
+
+Reviewer runs once, from server/, each in the foreground:
+1. `bun test src/jobs/domTestPreload.test.ts src/jobs/reactTsconfig.test.ts src/jobs/interactionDeps.test.ts src/jobs/taskRedGreen.test.ts src/jobs/jestDomTypes.test.ts`
+2. `bun test src/http/jobsDomTestPreload.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsInteractionDeps.test.ts src/http/jobsJestDomTypes.test.ts`
+3. `bun test src/http/jobsPackages.test.ts src/http/jobsRedTestShape.test.ts src/http/jobsRedGreen.test.ts`
+4. `bun test src/http/jobsRedGate.test.ts src/http/jobsPlanRedGreen.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
+5. `bun run typecheck`
 
 ### Review
 
@@ -3443,6 +3458,7 @@ C16
 - Planned 2026-11-10 from fix loop round 3 (FR137 steps 3 and 4, job-model trial), run 2026-11-10T01-21-09-928Z-6n0h3r, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
 - Interpretation (recorded): the trigger is the test's own import of jest-dom, not package.json listing it alone; the declaration file goes under src/, which the kit tsconfig includes; the diagnosis's optional run-time matcher registration in the preload file is not taken.
 - Seen in the run, not the cause: the worker asked for a package name that does not exist (@types/jest-dom) and the owner's registry allowed it (404); the task split was skipped and the job asked a task_question; left for their own plans.
+- T2 design note: domPreloadForTest now also runs setJestDomTypes for a test that imports jest-dom without a page library (no DOM preload then); a test without a jest-dom import is unchanged.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

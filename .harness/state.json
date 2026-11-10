@@ -58574,45 +58574,160 @@
         "FR188"
       ],
       "traces": "FR188, AC187, FR184, FR185, FR162, FR137, FR150, FR70",
-      "status": "TODO",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "aa65a91314187824f561678b51795e06739a6e4a on m63zzzr-jest-dom-types",
       "as_built": null,
       "criteria": [
         {
           "id": "M63zzzr-AC1",
           "text": "The jest-dom type helper writes the bun:test matcher declaration file into a folder the project's tsconfig includes (adding the path to include when needed, keeping other settings), changes nothing on a second run, reports not set with a plain reason for a tsconfig it cannot read; the needs-types helper is true for bare import, import-from (including @testing-library/jest-dom/matchers), dynamic import and require of jest-dom, false for the same words in a comment or plain string, and inputs are not mutated (AC187 (a), (b), FR188 (1), (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 commit a5237ee0; server/src/jobs/jestDomTypes.test.ts; .harness/evidence/M63zzzr-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzzr-AC2",
           "text": "In a fixture Bun TypeScript project whose test imports @testing-library/jest-dom and calls toBeInTheDocument() (as run 6n0h3r's src/App.test.tsx), after the helper `tsc --noEmit` reports no TS2339 for the matcher (or, when the packages cannot be resolved offline, the stated fallback checks the file content and tsconfig coverage with the skip reason recorded); a test without the import gets no file (AC187 (c), FR188 (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 commit a5237ee0; tsc fixture in server/src/jobs/jestDomTypes.test.ts; .harness/evidence/M63zzzr-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzzr-AC3",
           "text": "Through the job API, a red/green job whose red test imports @testing-library/jest-dom gets the declaration file, records dom_test_preload_set naming it, the worker feedback says the types are set up, and its task commit includes the file; a job whose test does not import jest-dom gets no file; a not-set result records dom_test_preload_not_set and the checks still run (AC187 (d), FR188 (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 commit 5351263c; server/src/http/jobsJestDomTypes.test.ts:174-207; .harness/evidence/M63zzzr-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzzr-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; any made-up model answer edits are listed in Evidence; prompts, the red gate checks, FR184's preload handling and the Python path unchanged; the plan replay keeps every accepted id and the red replay its score; server typecheck (`cd server && bun run typecheck`) and the focused test groups (each in the foreground) pass with counts recorded (AC187 (e), FR188 (5)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 verifier: git diff aa65a913 -- 'server/**/*.test.ts' shows only new files; no existing expect line changed or removed; no made-up model answer edited; milestone-level run is the reviewer's"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "goal": "archive M63zzzp detail to .harness/archive/M63zzzp.md",
+          "packet": ".harness/tasks/M63zzzr-T0.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of one settled milestone's text, checked by cmp and line counts"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "committed 8d475a86 by the previous session; per-attempt record not persisted in state (reconciled 2026-11-10 from the commit)",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            "commit 8d475a86",
+            "archive .harness/archive/M63zzzp.md"
+          ]
+        },
+        {
+          "id": "T1",
+          "goal": "needsJestDomTypes and setJestDomTypes in server/src/jobs/domTestPreload.ts with unit tests incl. tsc fixture (FR188 (1), (2), (4))",
+          "packet": ".harness/tasks/M63zzzr-T1.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "two small isolated functions with stated inputs/outputs beside an existing model (setDomTestPreload, needsDomTestPreload), checked by a new unit test file"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzr-T1-verifier.log: packet Tests exit 0, 79 pass/0 fail (4 files incl. planReplay), typecheck exit 0; committed a5237ee0 by the previous session (reconciled 2026-11-10 from commit and logs)",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            "commit a5237ee0",
+            "server/src/jobs/jestDomTypes.test.ts",
+            "server/src/jobs/domTestPreload.ts setJestDomTypes/needsJestDomTypes",
+            "server/package.json + bun.lock (@testing-library/jest-dom dev dep for the tsc fixture)",
+            ".harness/evidence/M63zzzr-T1-verifier.log"
+          ]
+        },
+        {
+          "id": "T2",
+          "goal": "jobs.ts domPreloadForTest runs setJestDomTypes for a test importing jest-dom; files join manifest/red server files/commit; event + feedback; job-API tests (FR188 (3), (4))",
+          "packet": ".harness/tasks/M63zzzr-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "wiring in the 5200-line jobs.ts task loop beside setUpDomTestPreload, with a job-API test driving a red/green job through fake model replies"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "previous session's worker left the change uncommitted when it stopped; fresh verifier 2026-11-10 re-ran the packet Tests in 4 foreground groups + typecheck: all exit 0, 16+8+25+26 = 75 pass/0 fail (10 files incl. planReplay), typecheck 0; files within allowed list; Tests Weakened NO; cases (a)(b)(c) asserted at jobsJestDomTypes.test.ts:174-207 (.harness/evidence/M63zzzr-T2-verifier.log)",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            "commit 5351263c",
+            "server/src/http/jobsJestDomTypes.test.ts",
+            ".harness/evidence/M63zzzr-T2-verifier.log"
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/jobs/domTestPreload.test.ts src/jobs/reactTsconfig.test.ts src/jobs/interactionDeps.test.ts src/jobs/taskRedGreen.test.ts src/jobs/jestDomTypes.test.ts",
+          "status": "PENDING",
+          "result": "reviewer runs once, in the foreground"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsDomTestPreload.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsInteractionDeps.test.ts src/http/jobsJestDomTypes.test.ts",
+          "status": "PENDING",
+          "result": "reviewer runs once, in the foreground"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsPackages.test.ts src/http/jobsRedTestShape.test.ts src/http/jobsRedGreen.test.ts",
+          "status": "PENDING",
+          "result": "reviewer runs once, in the foreground"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsRedGate.test.ts src/http/jobsPlanRedGreen.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
+          "status": "PENDING",
+          "result": "reviewer runs once, in the foreground"
+        },
+        {
+          "command": "cd server && bun run typecheck",
+          "status": "PENDING",
+          "result": "reviewer runs once, in the foreground"
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-10 from fix loop round 3 (FR137 steps 3 and 4, job-model trial), run 2026-11-10T01-21-09-928Z-6n0h3r, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome.",
         "Interpretation (recorded): the trigger is the test's own import of jest-dom, not package.json listing it alone; the declaration file goes under src/, which the kit tsconfig includes; the diagnosis's optional run-time matcher registration in the preload file is not taken.",
-        "Seen in the run, not the cause: the worker asked for a package name that does not exist (@types/jest-dom) and the owner's registry allowed it (404); the task split was skipped and the job asked a task_question; left for their own plans."
+        "Seen in the run, not the cause: the worker asked for a package name that does not exist (@types/jest-dom) and the owner's registry allowed it (404); the task split was skipped and the job asked a task_question; left for their own plans.",
+        "T2 design note: domPreloadForTest now also runs setJestDomTypes for a test that imports jest-dom without a page library (no DOM preload then); a test without a jest-dom import is unchanged."
       ],
       "depends_on": [
         "M63zzzq"
