@@ -35,7 +35,7 @@
  * the core then ends with "fix-needs-test-change". An unexpected error in the driver itself ends in outcome.json
  * {"kind": "driver-error"}, after one plain-words alert and an attempt to end the round log.
  */
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, join, relative, resolve } from "node:path";
@@ -52,6 +52,8 @@ import {
   type SessionContext,
   type SessionStep,
 } from "./e2e-driver-sessions";
+import { previewResume } from "./e2e-checkpoint";
+import { decideAndRecordResume, parseFaultStage } from "./e2e-driver-resume";
 import { appendRun, appendStepNote, appendUpdateNote, createRoundLog, endRoundLog, setLaterFields } from "./e2e-round-log";
 import { writeRunTable } from "./e2e-run-table";
 import { newRunId } from "./e2e-runner";
@@ -95,6 +97,10 @@ export interface StepsConfig {
   planRepliesDir?: string;
   /** Where each run's new red tests are added (FR186 (5)); absent: none are added. */
   redTestsDir?: string;
+  /** The test server's home, for the resume preview (FR198 (5)); absent: the default test home. */
+  testHome?: string;
+  /** The replay gate command, run from serverDir; absent: bun test of the plan and red-test replay tests (FR198 (5)). */
+  replayCmd?: string[];
 }
 
 interface ChildResult {
@@ -158,7 +164,7 @@ export function makeRoundLogSink(
           runFolder: runFolder(entry.runId!),
           codeCommit: entry.codeCommit ?? "-",
           result: entry.result!,
-          reason: entry.runnerReason ?? "-",
+          reason: entry.fromCheckpoint ? `passed from checkpoint: ${entry.runnerReason ?? "-"}` : (entry.runnerReason ?? "-"),
           date: iso(),
         }),
       );
@@ -354,14 +360,14 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
   }
 
   /** Stop the test server, optionally move the feature's project aside, start it again; each stage is checked. */
-  async function restartServer(feature: string, moveAside: boolean): Promise<{ finished: false; reason: string; movedLine?: string } | { finished: true; movedLine?: string }> {
+  async function restartServer(feature: string, moveAside: boolean, moveAsideRunId?: string): Promise<{ finished: false; reason: string; movedLine?: string } | { finished: true; movedLine?: string }> {
     const stopped = await testServer(["stop"]);
     if (stopped.code !== 0) return { finished: false, reason: `test server stop ${exitText(stopped)}` };
     const gone = await testServer(["status"]);
     if (gone.code !== 0 || !/^not running/.test(gone.output.trim())) return { finished: false, reason: "the test server is still running after stop" };
     let movedLine: string | undefined;
     if (moveAside) {
-      const m = await testServer(["move-aside", "--project", feature]);
+      const m = await testServer(["move-aside", "--project", feature, ...(moveAsideRunId ? ["--run-id", moveAsideRunId] : [])]);
       if (m.code !== 0) return { finished: false, reason: `move-aside ${exitText(m)}` };
       movedLine = m.output.split("\n").find((l) => l.startsWith("moved: ") || l.startsWith("nothing to move: "))?.trim();
     }
@@ -373,11 +379,14 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
   }
 
   const steps: DriverSteps = {
-    async run(feature) {
-      beginStep("run", { feature });
+    async run(feature, opts) {
+      const resumeFrom = opts?.resumeFrom;
+      beginStep("run", resumeFrom ? { feature, resumeFrom } : { feature });
       const head = await git(["rev-parse", "HEAD"]);
       const codeCommit = head.code === 0 ? head.output.trim() : undefined;
-      if (leftoverListed(feature)) {
+      if (resumeFrom) {
+        // the runner stops the test server, restores the checkpoint and starts the server itself
+      } else if (leftoverListed(feature)) {
         const again = await restartServer(feature, true);
         if (!again.finished) return { finished: false, reason: again.reason, codeCommit };
       } else {
@@ -391,13 +400,22 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
       mkdirSync(cfg.evidenceDir, { recursive: true });
       const before = new Set(readdirSync(cfg.evidenceDir));
       const id = newRunId();
-      const args = [
-        "--base-url", TEST_URL,
-        "--token-file", join(homedir(), ".phone-models-test", "token"),
-        "--features", cfg.featuresPath,
-        "--name", feature,
-        "--out-dir", join(cfg.evidenceDir, id),
-      ];
+      const args = resumeFrom
+        ? [
+            "--resume-from", resumeFrom,
+            "--evidence-root", cfg.evidenceDir,
+            ...(cfg.testHome ? ["--home", cfg.testHome] : []),
+            "--features", cfg.featuresPath,
+            "--name", feature,
+            "--out-dir", join(cfg.evidenceDir, id),
+          ]
+        : [
+            "--base-url", TEST_URL,
+            "--token-file", join(homedir(), ".phone-models-test", "token"),
+            "--features", cfg.featuresPath,
+            "--name", feature,
+            "--out-dir", join(cfg.evidenceDir, id),
+          ];
       if (cfg.realUrl) args.push("--real-url", cfg.realUrl, "--real-token-file", join(homedir(), ".phone-models", "token"));
       const r = await plain("run", cfg.runnerCmd, args, cfg.runnerLimitMs ?? RUNNER_LIMIT_MS);
       if (r.timedOut) return { finished: false, reason: "the runner passed its time limit and was killed", codeCommit };
@@ -419,6 +437,7 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
         runnerReason: line?.trim() ?? `runner exit ${r.code}`,
         codeCommit,
         realServerBusy: /real server:\s*became busy/i.test(report),
+        ...(resumeFrom ? { resumed: !/^fresh run:/m.test(r.output) } : {}),
       };
     },
 
@@ -442,6 +461,7 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
         fixProposed: j.fix_proposed,
         realServerBusy: j.real_server_busy === true,
         diagnosisPath: `${runFolder.replace(/\/$/, "")}/diagnosis.md`,
+        faultStage: parseFaultStage(j.fault_stage),
       };
     },
 
@@ -461,9 +481,32 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
     build: (milestone) => implementStep("build", milestone),
     review: (milestone) => implementStep("review", milestone),
 
-    async restart(feature, moveAside) {
+    async restart(feature, moveAside, runId) {
       beginStep("restart", { feature, moveAside });
-      return restartServer(feature, moveAside);
+      return restartServer(feature, moveAside, runId);
+    },
+
+    async decideResume({ runId, milestone, feature, faultStage }) {
+      beginStep("decide-resume", { runId });
+      return decideAndRecordResume({
+        runId,
+        milestone,
+        faultStage: parseFaultStage(faultStage),
+        fixPlanPath: join(cfg.repoRoot, runFolderOf(runId), "fix-plan.json"),
+        statePath: join(cfg.repoRoot, ".harness", "state.json"),
+        changedFiles: (baseline) => {
+          const r = spawnSync("git", ["-C", cfg.repoRoot, "diff", "--name-only", `${baseline}..HEAD`], { encoding: "utf8" });
+          return r.status === 0 ? r.stdout.split("\n").map((l) => l.trim()).filter(Boolean) : undefined;
+        },
+        preview: () => previewResume({ runId, home: cfg.testHome ?? defaultTestHome(), evidenceRoot: cfg.evidenceDir, project: feature }),
+      });
+    },
+
+    async replayGate() {
+      beginStep("replay-gate");
+      const cmd = cfg.replayCmd ?? ["bun", "test", "src/jobs/planReplay.test.ts", "src/jobs/redReplay.test.ts"];
+      const r = await plain("replay-gate", cmd, [], 10 * 60 * 1000);
+      return r.code === 0 && !r.error && !r.timedOut ? { ok: true } : { ok: false, reason: `the replay tests ${r.timedOut ? "timed out" : exitText(r)}` };
     },
 
     async branchCheck() {
@@ -475,10 +518,10 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
 
   const runOnly = steps.run;
   const diagnoseOnly = steps.diagnose;
-  steps.run = async (feature) => {
+  steps.run = async (feature, opts) => {
     let result: Awaited<ReturnType<typeof runOnly>> | undefined;
     try {
-      result = await runOnly(feature);
+      result = await runOnly(feature, opts);
       return result;
     } finally {
       if (result?.runId) {

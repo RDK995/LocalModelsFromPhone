@@ -2,6 +2,7 @@
  * The driver's resume decision (FR198 (5)): pure, no file or clock access. A resume restarts the stuck job from its saved
  * checkpoint, so it is only safe when the fix lives at or after the resume point and touches no earlier-stage file.
  */
+import { readFileSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
 import { FAULT_STAGES } from "./e2e-driver-sessions";
 
@@ -67,4 +68,70 @@ export function decideResume(input: ResumeInput): { resume_ok: boolean; reason: 
     }
   }
   return { resume_ok: true, reason: `fault in ${f}; fix touches no earlier-stage file` };
+}
+
+/** The first token of the milestone's `baseline` field in .harness/state.json ("<sha> on <branch>"); undefined when there is none. */
+export function milestoneBaseline(statePath: string, milestone: string): string | undefined {
+  try {
+    const state = JSON.parse(readFileSync(statePath, "utf8"));
+    const ms = state?.milestones as unknown;
+    const entry = Array.isArray(ms)
+      ? (ms as Array<{ id?: string; baseline?: unknown }>).find((m) => m.id === milestone)
+      : (ms as Record<string, { baseline?: unknown }> | undefined)?.[milestone];
+    const first = typeof entry?.baseline === "string" ? entry.baseline.trim().split(/\s+/)[0] : "";
+    return first || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Adds resume_ok, resume_reason and fault_stage to the run's fix-plan.json, keeping every other field. Returns false when the file is not a JSON object. */
+export function mergeResumeIntoFixPlan(path: string, fields: { resume_ok: boolean; resume_reason: string; fault_stage: FaultStage | null }): boolean {
+  let plan: unknown;
+  try {
+    plan = JSON.parse(readFileSync(path, "utf8"));
+  } catch {
+    return false;
+  }
+  if (!plan || typeof plan !== "object" || Array.isArray(plan)) return false;
+  writeFileSync(path, JSON.stringify({ ...(plan as Record<string, unknown>), ...fields }, null, 2) + "\n");
+  return true;
+}
+
+export interface ResumeDecisionDeps {
+  runId: string;
+  milestone: string;
+  faultStage: FaultStage | null;
+  /** The failed run's fix-plan.json. */
+  fixPlanPath: string;
+  statePath: string;
+  /** Lines of `git diff --name-only <baseline>..HEAD`, or undefined when git could not say. */
+  changedFiles(baseline: string): string[] | undefined;
+  preview(): { checkpointFound: boolean; resumable: boolean; reason: string; stuckStage: string | null };
+}
+
+/** FR198 (5): decides whether the run just fixed can be resumed and records the answer in its fix-plan.json. Never throws. */
+export function decideAndRecordResume(d: ResumeDecisionDeps): { resume_ok: boolean; reason: string } {
+  let decision: { resume_ok: boolean; reason: string };
+  try {
+    const baseline = milestoneBaseline(d.statePath, d.milestone);
+    const files = baseline ? d.changedFiles(baseline) : undefined;
+    if (!files) {
+      decision = { resume_ok: false, reason: "could not tell which files the fix changed" };
+    } else {
+      const p = d.preview();
+      decision = decideResume({
+        faultStage: d.faultStage,
+        checkpointFound: p.checkpointFound,
+        resumable: p.resumable,
+        resumableReason: p.reason,
+        stuckStage: p.stuckStage,
+        changedFiles: files,
+      });
+    }
+  } catch (e) {
+    decision = { resume_ok: false, reason: `the resume check failed: ${e instanceof Error ? e.message : String(e)}` };
+  }
+  mergeResumeIntoFixPlan(d.fixPlanPath, { resume_ok: decision.resume_ok, resume_reason: decision.reason, fault_stage: d.faultStage });
+  return decision;
 }

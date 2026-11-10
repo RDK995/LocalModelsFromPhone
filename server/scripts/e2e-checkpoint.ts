@@ -484,3 +484,90 @@ export function prepareResume(opts: { runId: string; home: string; evidenceRoot:
   ];
   return { status: "ready", point: planned.point, restoredFrom: snap, ...(movedAside ? { movedAside } : {}), kept };
 }
+
+export type PreviewResult = {
+  checkpointFound: boolean;
+  resumable: boolean;
+  reason: string;
+  /** The stuck job's saved stage (e.g. "planning", "working"); null when no stuck job could be read. */
+  stuckStage: string | null;
+  point?: ResumePoint;
+};
+
+/**
+ * FR198 (5): a read-only look at whether `runId` could be resumed. The run's state is either live in the test home (when the
+ * live run is this run) or a moved-aside snapshot (resolveCheckpoint). It runs planRewind on the saved records and reads
+ * the project repository with git rev-list / rev-parse / show only: nothing is copied, moved, reset or cleaned.
+ */
+export function previewResume(opts: { runId: string; home: string; evidenceRoot: string; project: string }): PreviewResult {
+  const { runId, evidenceRoot, project } = opts;
+  const paths = testServerPaths(opts.home);
+  const none = (reason: string): PreviewResult => ({ checkpointFound: false, resumable: false, reason, stuckStage: null });
+  let featuresDir: string;
+  let jobsDir: string;
+  let projectSrc: string;
+  const live = liveRunId({ home: paths.home, evidenceRoot, project });
+  if (live.status === "found" && live.runId === runId) {
+    featuresDir = paths.features;
+    jobsDir = paths.jobs;
+    projectSrc = join(paths.projectsRoot, project);
+  } else {
+    const checkpoint = resolveCheckpoint({ runId, home: paths.home, evidenceRoot });
+    if (checkpoint.status === "none") return none(`no saved checkpoint for run ${runId} (${checkpoint.reason})`);
+    featuresDir = join(checkpoint.folder, "features");
+    jobsDir = join(checkpoint.folder, "jobs");
+    projectSrc = join(checkpoint.folder, "projects", project);
+  }
+  const found = (resumable: boolean, reason: string, stuckStage: string | null, point?: ResumePoint): PreviewResult => ({
+    checkpointFound: true, resumable, reason, stuckStage, ...(point ? { point } : {}),
+  });
+  const no = (why: string, stuckStage: string | null = null) => found(false, `run ${runId} cannot be resumed (${why})`, stuckStage);
+
+  const featureFiles = existsSync(featuresDir) ? readdirSync(featuresDir).filter((f) => f.endsWith(".json")).sort() : [];
+  const jobFiles = existsSync(jobsDir) ? readdirSync(jobsDir).filter((f) => f.endsWith(".json")).sort() : [];
+  if (featureFiles.length !== 1) return no(`the saved state holds ${featureFiles.length} features, not one`);
+  const feature = readJson(join(featuresDir, featureFiles[0]));
+  if (!feature || typeof feature.id !== "string") return no("the feature record is not readable");
+  const jobs = new Map<string, any>();
+  for (const file of jobFiles) {
+    const record = readJson(join(jobsDir, file));
+    if (!record || typeof record.id !== "string" || `${record.id}.json` !== file) return no(`job record ${file} is not readable`);
+    jobs.set(record.id, record);
+  }
+  const latest = new Map<number, any>();
+  (feature.jobs ?? []).forEach((entry: any, position: number) => latest.set(entry.index ?? position + 1, entry));
+  let stuckEntry: { index: number; id: string } | undefined;
+  for (const [index, entry] of [...latest.entries()].sort((a, b) => a[0] - b[0])) {
+    const record = jobs.get(entry.id);
+    if (!record) return no(`job ${entry.id} has no saved record`);
+    if (entry.outcome === "approved" || record.state === "approved") continue;
+    stuckEntry = { index, id: entry.id };
+    break;
+  }
+  if (!stuckEntry) return no("every job of the feature is finished");
+  const stuckJob = jobs.get(stuckEntry.id)!;
+  const stuckStage: string | null = typeof stuckJob.stage === "string" ? stuckJob.stage : null;
+  const branch: string = stuckJob.worktree?.branch ?? "";
+  const planned = planRewind({
+    job: stuckJob,
+    jobIndex: stuckEntry.index,
+    feature,
+    runId,
+    resolveCommit: (short) => {
+      if (!branch) return [];
+      if (short === "HEAD") {
+        const tip = gitOut(projectSrc, ["rev-parse", "--verify", `refs/heads/${branch}`]);
+        return tip.status === 0 ? [tip.stdout.trim()] : [];
+      }
+      const list = gitOut(projectSrc, ["rev-list", `refs/heads/${branch}`]);
+      return list.status === 0 ? list.stdout.split("\n").map((l) => l.trim()).filter((l) => l.startsWith(short)) : [];
+    },
+    protectedHashAt: (path, commit) => {
+      const shown = spawnSync("git", ["-C", projectSrc, "show", `${commit}:${path}`], { encoding: "buffer" });
+      return shown.status === 0 ? createHash("sha256").update(shown.stdout).digest("hex") : undefined;
+    },
+    now: new Date(),
+  });
+  if (!planned.ok) return no(planned.reason, stuckStage);
+  return found(true, `run ${runId} can be resumed at ${planned.point.stage}`, planned.point.stage, planned.point);
+}

@@ -14,6 +14,8 @@ export interface StepResult {
   hardStop?: { kind: "signed-out" | "out-of-usage" | "harness-missing"; resetAt?: string };
 }
 export interface RunResult extends StepResult {
+  /** True when the run was a resume from a saved checkpoint (FR198) and not a fresh run. */
+  resumed?: boolean;
   result?: "pass" | "fail";
   runId?: string;
   runnerReason?: string;
@@ -26,6 +28,8 @@ export interface DiagnoseResult extends StepResult {
   fixProposed?: boolean;
   realServerBusy?: boolean;
   diagnosisPath?: string;
+  /** The stage of the run where the fault lives, from diagnosis.json; null when missing or invalid (FR198 (5)). */
+  faultStage?: string | null;
   /** Plain sentences for the owner's phone: what went wrong and the likely cause (FR142). */
   update?: string;
 }
@@ -43,12 +47,18 @@ export interface RestartResult extends StepResult {
   movedLine?: string;
 }
 export interface DriverSteps {
-  run(feature: string): Promise<RunResult>;
+  /** `opts.resumeFrom` (a run id) asks the step to resume that run from its checkpoint instead of a fresh run. */
+  run(feature: string, opts?: { resumeFrom: string }): Promise<RunResult>;
   diagnose(runId: string): Promise<DiagnoseResult>;
   planFix(runId: string, round: number): Promise<PlanFixResult>;
   build(milestone: string): Promise<MilestoneResult>;
   review(milestone: string): Promise<MilestoneResult>;
-  restart(feature: string, moveAside: boolean): Promise<RestartResult>;
+  /** `runId` (when given) is the run whose state is being moved aside (FR198 (1)). */
+  restart(feature: string, moveAside: boolean, runId?: string): Promise<RestartResult>;
+  /** Optional (FR198 (5)): decides whether the run just fixed can resume, and records it in that run's fix-plan.json. Absent: never resume. */
+  decideResume?(input: { runId: string; milestone: string; feature: string; faultStage: string | null }): Promise<{ resume_ok: boolean; reason: string }>;
+  /** Optional (FR198 (6)): the replay tests; ok false stops the loop before a resumed run. Absent: the gate passes. */
+  replayGate?(): Promise<{ ok: boolean; reason?: string }>;
   branchCheck(): Promise<{ ok: boolean; reason?: string }>;
 }
 export type UpdateKind = "problem" | "fix";
@@ -60,6 +70,8 @@ export interface RoundLogSink {
     codeCommit?: string;
     result?: "pass" | "fail";
     runnerReason?: string;
+    /** A pass that came from a resumed run: recorded as "passed from checkpoint" (FR198 (6)). */
+    fromCheckpoint?: boolean;
   }): Promise<void>;
   set(runId: string, fields: { diagnosis?: string; milestone?: string }): Promise<void>;
   /** Notes one information-only phone update and whether it was sent (FR142). */
@@ -80,7 +92,8 @@ export type StopKind =
   | "fix-needs-test-change"
   | "signed-out"
   | "out-of-usage"
-  | "harness-missing";
+  | "harness-missing"
+  | "replay-failed";
 export type DriverStart = { at: "run"; feature?: string } | { at: "build"; milestone: string; feature: string };
 export interface DriverDeps {
   steps: DriverSteps;
@@ -162,6 +175,8 @@ export function alertText(kind: StopKind, detail: AlertDetail): string {
       return `The fix would need an existing test's checks changed, so I stopped.${why} Should I be allowed to change what that test checks?`;
     case "signed-out":
       return `The loop stopped because Claude on the Mac is not signed in.${why} Please sign in to Claude again, then tell the driver to start again.`;
+    case "replay-failed":
+      return "Stopped: the saved plan or red-test replays fail on the new code, so the resumed run would not be trusted.";
     case "harness-missing":
       return "The test loop stopped because Claude could not find the harness it needs to build and review. Nothing was built. Can you check the harness folder and start the loop again?";
     case "out-of-usage":
@@ -186,6 +201,10 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
   let lastPassCommit: string | undefined;
   let currentFeature = "";
   let currentRunId: string | null = null;
+  /** The failed run to resume from after its fix is built (FR198 (5)); undefined: the next run is fresh. */
+  let resumeFrom: string | undefined;
+  /** After a resumed pass the next run must be a fresh full run on a clean test server (FR198 (6)). */
+  let forceFresh: { runId: string } | undefined;
 
   /** One step with the checks before every attempt and one retry of an unfinished attempt. */
   async function attempt<T extends StepResult>(name: StepName, fn: () => Promise<T>): Promise<T> {
@@ -265,8 +284,15 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
       const feature = features[idx];
       currentFeature = feature;
       currentRunId = null;
+      if (forceFresh) {
+        const moved = forceFresh.runId;
+        forceFresh = undefined;
+        await attempt("restart", () => steps.restart(feature, true, moved || undefined));
+      }
+      const resumeId = resumeFrom;
+      resumeFrom = undefined;
       const run = await attempt("run", async () => {
-        const r = await steps.run(feature);
+        const r = resumeId ? await steps.run(feature, { resumeFrom: resumeId }) : await steps.run(feature);
         // finished without a result counts as not finished
         return r.finished && !r.result ? { ...r, finished: false, reason: r.reason ?? "no result" } : r;
       });
@@ -278,7 +304,14 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
         codeCommit: run.codeCommit,
         result: run.result,
         runnerReason: run.runnerReason,
+        ...(run.result === "pass" && run.resumed ? { fromCheckpoint: true } : {}),
       });
+      if (run.result === "pass" && run.resumed) {
+        // passed from checkpoint: it does not count toward the streak, and the next run is a fresh full run of the same feature
+        deps.log(`run ${run.runId ?? "?"} passed from checkpoint; it does not count toward the streak, the next run is fresh`);
+        forceFresh = { runId: run.runId ?? "" };
+        continue;
+      }
       if (run.result === "pass") {
         // FR138: the passes in a row must all be on the same code commit
         streak = streak > 0 && run.codeCommit !== lastPassCommit ? 1 : streak + 1;
@@ -321,7 +354,16 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
       );
       await buildAndReview(milestone);
       round += 1;
-      await attempt("restart", () => steps.restart(feature, true));
+      const decision = steps.decideResume
+        ? await steps.decideResume({ runId, milestone, feature, faultStage: diag.faultStage ?? null })
+        : { resume_ok: false, reason: "no resume check" };
+      if (decision.resume_ok) {
+        const gate = steps.replayGate ? await steps.replayGate() : { ok: true };
+        if (!gate.ok) throw new StopSignal("replay-failed", gate.reason ?? "the replay tests failed", { feature, round, reason: gate.reason });
+        resumeFrom = runId;
+      } else {
+        await attempt("restart", () => steps.restart(feature, true, runId || undefined));
+      }
     }
   }
 

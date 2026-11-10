@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { liveRunId, planRewind, prepareResume, RESUME_JOB_FIELDS } from "./e2e-checkpoint";
+import { liveRunId, planRewind, prepareResume, previewResume, RESUME_JOB_FIELDS } from "./e2e-checkpoint";
 import { moveAside } from "./test-server";
 
 const dirs: string[] = [];
@@ -484,5 +484,56 @@ describe("planRewind", () => {
     expect(new Set(names).size).toBe(names.length);
     expect(names).toContain("frozen_checks");
     expect(names).toContain("protected_tests");
+  });
+});
+
+describe("previewResume", () => {
+  const preview = (b: Built, over: Partial<Parameters<typeof previewResume>[0]> = {}) =>
+    previewResume({ runId: RUN, home: b.home, evidenceRoot: b.evidence, project: PROJECT, ...over });
+
+  test("a snapshot: reports the resume point and leaves every file and the worktree HEAD unchanged", () => {
+    const b = build();
+    addLiveState(b);
+    const root = join(b.home, "..");
+    const snapWorktree = join(b.home, "moved-aside", readdirSync(join(b.home, "moved-aside"))[0], "projects", PROJECT);
+    const headBefore = git(snapWorktree, "rev-parse", "HEAD");
+    const before = fingerprint(root);
+    const r = preview(b);
+    expect(r).toMatchObject({ checkpointFound: true, resumable: true, stuckStage: "working" });
+    expect(r.point).toMatchObject({ jobId: JOB, jobIndex: 1, task: 2, startCommit: b.task1Sha });
+    expect(fingerprint(root)).toEqual(before);
+    expect(git(snapWorktree, "rev-parse", "HEAD")).toBe(headBefore);
+  });
+
+  test("the live state of the run: reports the resume point and changes nothing", () => {
+    const b = build({ keepLive: true });
+    const root = join(b.home, "..");
+    const headBefore = git(b.worktree, "rev-parse", "HEAD");
+    const before = fingerprint(root);
+    const r = preview(b);
+    expect(r).toMatchObject({ checkpointFound: true, resumable: true, stuckStage: "working" });
+    expect(fingerprint(root)).toEqual(before);
+    expect(git(b.worktree, "rev-parse", "HEAD")).toBe(headBefore);
+    expect(git(b.worktree, "status", "--porcelain")).toContain("junk.txt");
+  });
+
+  test("a planning job reports its stage", () => {
+    const b = build({ job2Planning: true, mutateJob: (j) => { j.stage = "planning"; } });
+    expect(preview(b)).toMatchObject({ checkpointFound: true, resumable: true, stuckStage: "planning" });
+  });
+
+  test("no checkpoint for the run id: not found", () => {
+    const b = build();
+    const r = preview(b, { runId: "2026-11-10T09-00-00-000Z-nosuch" });
+    expect(r.checkpointFound).toBe(false);
+    expect(r.resumable).toBe(false);
+    expect(r.stuckStage).toBeNull();
+  });
+
+  test("a job the rewind cannot undo: found but not resumable, with the reason", () => {
+    const b = build({ mutateJob: (j) => { j.locked_check_send_backs = [{}]; } });
+    const r = preview(b);
+    expect(r).toMatchObject({ checkpointFound: true, resumable: false, stuckStage: "working" });
+    expect(r.reason).toContain("cannot be resumed");
   });
 });
