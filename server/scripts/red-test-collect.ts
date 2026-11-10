@@ -121,7 +121,7 @@ function textAt(calls: SavedCall[], first: number, last: number, prompt: RedProm
     if (action.action !== "edit" || typeof action.path !== "string" || norm(action.path) !== prompt.testFile) continue;
     if (typeof action.content === "string") text = action.content;
     else if (typeof action.search === "string" && typeof action.replace === "string") {
-      const at = text === null ? -1 : text.indexOf(action.search);
+      const at: number = text === null ? -1 : text.indexOf(action.search);
       text = at < 0 || text === null ? null : text.slice(0, at) + action.replace + text.slice(at + action.search.length);
     } else text = null;
   }
@@ -131,7 +131,7 @@ function textAt(calls: SavedCall[], first: number, last: number, prompt: RedProm
 /** The plan in effect at `time`: the current plan walked back through the job's saved splits. */
 function planAt(job: any, time: number): PlanTask[] {
   let tasks: PlanTask[] = Array.isArray(job?.plan?.tasks) ? job.plan.tasks : [];
-  const splits: any[] = (Array.isArray(job?.task_splits) ? job.task_splits : []).filter((s) => s?.at && s.original && Array.isArray(s.into));
+  const splits: any[] = (Array.isArray(job?.task_splits) ? job.task_splits : []).filter((s: any) => s?.at && s.original && Array.isArray(s.into));
   splits.sort((a, b) => ms(a.at) - ms(b.at));
   for (const s of [...splits].reverse()) {
     if (ms(s.at) <= time) break;
