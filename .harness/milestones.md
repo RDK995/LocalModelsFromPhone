@@ -3399,7 +3399,7 @@ C16, C9
 
 ## M63zzzq — A check that a yes-or-no page setting such as a greyed-out button is on or off means what it says, so a frozen check can pass when the page is right
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3426,7 +3426,20 @@ C16
 
 ### Evidence
 
+- T0 archive M63zzzo detail (Cheap, attempt 1, PASS) — commit 8bb413b7; .harness/archive/M63zzzo.md.
+- T1 boolean attribute rule in server/check-menu/typescript/ken-menu.steps.ts (Cheap, attempts 1-2, PASS; two Cheap worker logs, which attempt failed was not persisted) — commit b17aa51d; tests server/src/jobs/checkMenuBooleanAttr.test.ts; .harness/evidence/M63zzzq-T1-verifier.log. AC1.
+- T2 checkMenuProposal rewrite/refusal, meaning text, exported BOOLEAN_ATTRIBUTES pinned equal to the step file's list (Mid, attempt 3, PASS; routed Mid: ORDINARY_IMPLEMENTATION) — left uncommitted by the previous session, re-verified 2026-11-10: packet Tests exit 0, 76 pass/0 fail (6 files incl. planReplay) and 27 pass/0 fail (5 files), typecheck 0, Tests Weakened NO — commit 20ba5a47; tests server/src/jobs/checkMenuBooleanAttrProposal.test.ts; .harness/evidence/M63zzzq-T2-verifier.log. AC2.
+- T3 e2e runner logs q.text ?? q.question (Cheap, attempt 1, PASS) — commit 2b6f009c; test server/scripts/e2e-runner-job-question-text.test.ts; .harness/evidence/M63zzzq-T3-verifier.log. AC3.
+- AC4: verifier `git diff 6f41a706 -- 'server/**/*.test.ts'` shows only added lines (new files); no existing expect line changed or removed; no made-up model answer edited. planReplay in T2 run: accepted 40 of 75, 30 context incomplete. Milestone-level run is the reviewer's.
+- Task records reconciled into state.json 2026-11-10 (tasks[] was empty after the previous session stopped).
+
 ### Validation
+
+Reviewer runs once, from server/, each in the foreground:
+1. `bun test src/jobs/checkMenu.test.ts src/jobs/checkMenuBlanks.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/checkMenuPage.test.ts src/jobs/checkMenuBooleanAttr.test.ts src/jobs/checkMenuBooleanAttrProposal.test.ts`
+2. `bun test src/jobs/checkMenuPlainPage.test.ts src/jobs/checkMenuInteraction.test.ts src/jobs/checkMenuSelectorBlank.test.ts src/jobs/checkMenuPlainPageMenu.test.ts`
+3. `bun test scripts/e2e-runner-job-questions.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-job-question-text.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
+4. `bun run typecheck`
 
 ### Review
 

@@ -58365,7 +58365,7 @@
         "FR187"
       ],
       "traces": "FR187, AC186, FR163, FR172, FR137, FR150, FR70",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "6f41a70680951cf9700f3d49bc8b9381640bced6 on m63zzzq-boolean-attribute-check",
@@ -58396,10 +58396,132 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "goal": "archive M63zzzo detail to .harness/archive/M63zzzo.md; record baseline",
+          "packet": ".harness/tasks/M63zzzq-T0.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of one settled milestone's text, checked by cmp and line counts"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "committed 8bb413b7 by the previous session; per-attempt record not persisted in state (reconciled 2026-11-10 from the commit)",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            "commit 8bb413b7",
+            "archive .harness/archive/M63zzzo.md (72 lines)"
+          ]
+        },
+        {
+          "id": "T1",
+          "goal": "boolean attribute rule in server/check-menu/typescript/ken-menu.steps.ts with cucumber tests (FR187 (1))",
+          "packet": ".harness/tasks/M63zzzq-T1.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one step body in one file with a stated input/output rule; settled by new cucumber tests"
+          },
+          "attempts": [
+            {
+              "attempt": "1-2",
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "two Cheap worker logs exist (.harness/evidence/M63zzzq-T1-worker.log 16 pass/67 expects; -worker-a2.log 16 pass/77 expects, typecheck 0); verifier log .harness/evidence/M63zzzq-T1-verifier.log; committed b17aa51d by the previous session; which attempt failed, if any, was not persisted (reconciled 2026-11-10 from commit and logs)",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            "commit b17aa51d",
+            "server/src/jobs/checkMenuBooleanAttr.test.ts",
+            "server/check-menu/typescript/ken-menu.steps.ts BOOLEAN_ATTRIBUTES",
+            ".harness/evidence/M63zzzq-T1-verifier.log"
+          ]
+        },
+        {
+          "id": "T2",
+          "goal": "checkMenuProposal rewrites a boolean attribute's value to true/false, refuses others; meaning text; shared list pinned by test (FR187 (2))",
+          "packet": ".harness/tasks/M63zzzq-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "rewrite inside the long pure menu-proposal validator, which must return rewritten args without mutating its input and before the text-blank rule rejects an empty value"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "previous session's worker left the change uncommitted when it stopped; fresh verifier 2026-11-10 re-ran the packet Tests: exit 0, 76 pass/0 fail (6 files) and 27 pass/0 fail (5 files), typecheck 0; files within allowed list; Tests Weakened NO; pin test equals step-file list (.harness/evidence/M63zzzq-T2-verifier.log)",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            "commit 20ba5a47",
+            "server/src/jobs/checkMenuBooleanAttrProposal.test.ts",
+            ".harness/evidence/M63zzzq-T2-verifier.log"
+          ]
+        },
+        {
+          "id": "T3",
+          "goal": "e2e-runner.ts logs q.text ?? q.question for a job question, with a runner test (FR187 (4))",
+          "packet": ".harness/tasks/M63zzzq-T3.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "two-line fallback in one function plus one new test"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzq-T3-verifier.log; committed 2b6f009c by the previous session (reconciled 2026-11-10)",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            "commit 2b6f009c",
+            "server/scripts/e2e-runner-job-question-text.test.ts",
+            ".harness/evidence/M63zzzq-T3-verifier.log"
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/jobs/checkMenu.test.ts src/jobs/checkMenuBlanks.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/checkMenuPage.test.ts src/jobs/checkMenuBooleanAttr.test.ts src/jobs/checkMenuBooleanAttrProposal.test.ts",
+          "status": "PENDING_REVIEW_RUN"
+        },
+        {
+          "command": "cd server && bun test src/jobs/checkMenuPlainPage.test.ts src/jobs/checkMenuInteraction.test.ts src/jobs/checkMenuSelectorBlank.test.ts src/jobs/checkMenuPlainPageMenu.test.ts",
+          "status": "PENDING_REVIEW_RUN"
+        },
+        {
+          "command": "cd server && bun test scripts/e2e-runner-job-questions.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-job-question-text.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
+          "status": "PENDING_REVIEW_RUN"
+        },
+        {
+          "command": "cd server && bun run typecheck",
+          "status": "PENDING_REVIEW_RUN"
+        }
+      ],
       "follow_ups": [
         "Planned 2026-11-10 from fix loop round 2 (FR137 steps 3 and 4, job-model trial), run 2026-11-10T00-35-31-021Z-82swzo, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome.",
         "Interpretation (recorded): \"false\" passes only when no element with the tag has the attribute (the diagnosis's wording); a raw hidden=\"false\" on a plain page counts as present (HTML's rule).",
