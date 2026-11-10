@@ -7,6 +7,7 @@
 
 import type { PlanFilesView } from "./planAccept";
 import { isTestFile } from "./taskGuards";
+import { pathKey } from "./projectPath";
 import { isConfigOnlyTask, pathInsideWorktree, unitTestFilesInCommand } from "./taskPlan";
 import { fillRedGreenTestFiles, type TestFileFill } from "./taskPlanFillTestFile";
 
@@ -20,7 +21,6 @@ export interface DerivePlanOptions {
   trackedFiles?: ReadonlySet<string>;
 }
 
-const stripDotSlash = (path: string): string => path.replace(/^(\.\/)+/, "");
 const isPlainObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isStringArray = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === "string");
 /** FR182 (3): a derived change: the FR178 fills plus a goal that no longer names other tasks' files. */
@@ -39,7 +39,7 @@ const isDerivable = (t: Record<string, unknown>): boolean =>
 function existsInProject(path: string, opts: DerivePlanOptions): boolean {
   return (
     pathInsideWorktree(path, opts.files.root) &&
-    (opts.trackedFiles ? opts.trackedFiles.has(stripDotSlash(path)) : opts.files.exists(path))
+    (opts.trackedFiles ? opts.trackedFiles.has(pathKey(path)) : opts.files.exists(path))
   );
 }
 
@@ -53,11 +53,11 @@ function commandUsable(command: string, files: string[], testFile: string, opts:
   if (argv.length === 0) return !mustRunTestFile;
   if (!opts.checkUnitCommand(argv).ok) return false;
   const named = unitTestFilesInCommand(argv);
-  if (mustRunTestFile && !named.some((f) => stripDotSlash(f) === testFile)) return false;
+  if (mustRunTestFile && !named.some((f) => pathKey(f) === testFile)) return false;
   return named.every(
     (f) =>
-      files.some((g) => stripDotSlash(g) === stripDotSlash(f)) ||
-      (testFile !== "" && stripDotSlash(f) === testFile) ||
+      files.some((g) => pathKey(g) === pathKey(f)) ||
+      (testFile !== "" && pathKey(f) === testFile) ||
       existsInProject(f, opts)
   );
 }
@@ -73,7 +73,7 @@ function deriveRedGreenSource(task: Record<string, unknown>, opts: DerivePlanOpt
   }
   const files = filled.files as string[];
   const command = filled.unit_test_command as string;
-  const usable = commandUsable(command, files, stripDotSlash(testFile), opts, true);
+  const usable = commandUsable(command, files, pathKey(testFile), opts, true);
   return { ...filled, unit_test_command: usable ? command : `${opts.runner} ${testFile}` };
 }
 
@@ -85,7 +85,7 @@ function deriveOther(task: Record<string, unknown>, opts: DerivePlanOptions): Re
   const next: Record<string, unknown> = { ...task };
   if (opts.redGreen && task.test_file !== undefined && task.test_file !== "") next.test_file = "";
   const command = typeof task.unit_test_command === "string" ? task.unit_test_command : "";
-  const testFile = typeof next.test_file === "string" ? stripDotSlash(next.test_file) : "";
+  const testFile = typeof next.test_file === "string" ? pathKey(next.test_file) : "";
   next.unit_test_command = commandUsable(command, task.files as string[], testFile, opts, false) ? command : "";
   return next;
 }
@@ -115,7 +115,7 @@ const wholeTokenPattern = (path: string): RegExp =>
 
 /** FR193 (3): where `path` first appears in `goal` as a whole token (the FR182 (3) rule), or -1. */
 export function goalNamesPathAt(goal: string, path: string): number {
-  return wholeTokenPattern(stripDotSlash(path)).exec(goal)?.index ?? -1;
+  return wholeTokenPattern(pathKey(path)).exec(goal)?.index ?? -1;
 }
 
 /** FR182 (3): `goal` without whole-token occurrences of the paths of other tasks' files; the removed paths are in goal order. */
@@ -147,9 +147,9 @@ export function derivePlanFields(tasks: readonly unknown[], opts: DerivePlanOpti
     const change: DerivedChange = { index };
     if (next.test_file !== t.test_file) change.test_file = next.test_file as string;
     if (next.unit_test_command !== t.unit_test_command) change.unit_test_command = next.unit_test_command as string;
-    const own = new Set((t.files as string[]).map(stripDotSlash));
+    const own = new Set((t.files as string[]).map((p) => pathKey(p)));
     const others = tasks.flatMap((o, j) =>
-      j !== index && isPlainObject(o) && isStringArray(o.files) ? o.files.map(stripDotSlash).filter((p) => !own.has(p)) : []
+      j !== index && isPlainObject(o) && isStringArray(o.files) ? o.files.map((p) => pathKey(p)).filter((p) => !own.has(p)) : []
     );
     const stripped = removeOtherTaskPaths(t.goal as string, others);
     let result = next;

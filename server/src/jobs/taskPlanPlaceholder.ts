@@ -9,11 +9,11 @@ import { join } from "path";
 import type { PlannedTask } from "./taskPlan";
 import { isConfigOnlyTask } from "./taskPlan";
 import { isTestFile, JS_TS_EXTS } from "./taskGuards";
+import { pathKey } from "./projectPath";
 
 export const KIT_PLACEHOLDER_TEST = "kit-placeholder.test.ts";
 
 const SOURCE_EXT = new RegExp(`\\.(${JS_TS_EXTS.join("|")})$`);
-const stripDotSlash = (path: string): string => path.replace(/^(\.\/)+/, "");
 const isPlainObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** The test file name for a source file: `.test` before a JS/TS extension, else the last extension dropped and `.test.ts` added. */
@@ -33,8 +33,8 @@ export function setPlaceholderTestFiles(tasks: PlannedTask[]): {
 } {
   const changed: { index: number; from: string; to: string }[] = [];
   const out = tasks.map((task, index) => {
-    if (stripDotSlash(task.test_file ?? "") !== KIT_PLACEHOLDER_TEST || isConfigOnlyTask(task.files)) return task;
-    const first = task.files.map(stripDotSlash).find((f) => !isTestFile(f));
+    if (pathKey(task.test_file ?? "") !== KIT_PLACEHOLDER_TEST || isConfigOnlyTask(task.files)) return task;
+    const first = task.files.map((p) => pathKey(p)).find((f) => !isTestFile(f));
     if (first === undefined) return task;
     const to = testNameFor(first);
     changed.push({ index, from: task.test_file ?? "", to });
@@ -73,7 +73,7 @@ export function addTsconfigForTsx(
 
   const added: number[] = [];
   const out = tasks.map((task, index) => {
-    const files = task.files.map(stripDotSlash);
+    const files = task.files.map((p) => pathKey(p));
     if (!files.some((f) => f.endsWith(".tsx")) || files.includes("tsconfig.json")) return task;
     added.push(index);
     return { ...task, files: [...task.files, "tsconfig.json"] };

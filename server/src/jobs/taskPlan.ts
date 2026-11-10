@@ -6,6 +6,7 @@
 import { existsSync } from "fs";
 import { isAbsolute, resolve, sep } from "path";
 import { isTestFile, JS_TS_EXTS } from "./taskGuards";
+import { pathKey } from "./projectPath";
 
 export interface PlannedTask {
   goal: string;
@@ -97,7 +98,7 @@ const CONFIG_NAME = /^(\.env.*|\.eslintrc.*|\.prettierrc.*|\.npmrc|\.nvmrc|\.edi
 export function isConfigOnlyTask(files: string[]): boolean {
   if (files.length === 0) return false;
   return files.every((f) => {
-    const path = f.replace(/^(\.\/)+/, "");
+    const path = pathKey(f);
     const name = path.split("/").pop() ?? path;
     return path.startsWith("docs/") || CONFIG_NAME.test(name) || CONFIG_EXT.test(name) || STYLE_EXT.test(name) || DOC_EXT.test(name);
   });
@@ -138,7 +139,6 @@ export function unitTestFilesInCommand(argv: string[]): string[] {
   return files;
 }
 
-const stripDotSlash = (p: string): string => p.replace(/^(\.\/)+/, "");
 
 /** Never throws. `plan` may be the parsed reply or the raw reply text. */
 export function validatePlan(
@@ -205,9 +205,9 @@ export function validatePlan(
         reasons.push(`Task ${n}'s test_file "${tf}" is absolute, contains "..", or is outside the project. Use a path relative to the project folder, such as "tests/test_name.py", with no "..".`);
       } else if (!isTestFile(tf)) {
         reasons.push(`Task ${n}'s test_file "${tf}" is not a test file. Name a test file, such as "name.test.ts", "name.test.tsx" or "test_name.py".`);
-      } else if (task.files.some((f) => stripDotSlash(f) === stripDotSlash(tf))) {
+      } else if (task.files.some((f) => pathKey(f) === pathKey(tf))) {
         reasons.push(`Task ${n}'s test_file "${tf}" is also listed in its files. Remove "${tf}" from task ${n}'s files; the test file goes only in test_file.`);
-      } else if (!unitTestFilesInCommand(command).some((f) => stripDotSlash(f) === stripDotSlash(tf))) {
+      } else if (!unitTestFilesInCommand(command).some((f) => pathKey(f) === pathKey(tf))) {
         reasons.push(`Task ${n}'s unit_test_command "${command.join(" ")}" does not run the test_file "${tf}". Make task ${n}'s unit_test_command run "${tf}".`);
       }
     }
@@ -218,9 +218,9 @@ export function validatePlan(
     }
     const exists = (f: string): boolean =>
       pathInsideWorktree(f, opts.worktreePath) &&
-      (opts.trackedFiles ? opts.trackedFiles.has(stripDotSlash(f)) : existsSync(resolve(opts.worktreePath, f)));
+      (opts.trackedFiles ? opts.trackedFiles.has(pathKey(f)) : existsSync(resolve(opts.worktreePath, f)));
     for (const file of unitTestFilesInCommand(argv)) {
-      const own = task.files.some((f) => stripDotSlash(f) === stripDotSlash(file)) || (rgTestFile !== null && stripDotSlash(rgTestFile) === stripDotSlash(file));
+      const own = task.files.some((f) => pathKey(f) === pathKey(file)) || (rgTestFile !== null && pathKey(rgTestFile) === pathKey(file));
       if (own) continue;
       if (exists(file)) continue;
       reasons.push(
@@ -229,8 +229,8 @@ export function validatePlan(
     }
     if (task.files.length > 0 && task.files.every((f) => isTestFile(f))) {
       const earlier = wellFormed.slice(0, i);
-      const listed = new Set(earlier.flatMap((e) => (e ? e.files.map(stripDotSlash) : [])));
-      const allNew = task.files.every((f) => !listed.has(stripDotSlash(f)) && !exists(f));
+      const listed = new Set(earlier.flatMap((e) => (e ? e.files.map((p) => pathKey(p)) : [])));
+      const allNew = task.files.every((f) => !listed.has(pathKey(f)) && !exists(f));
       let j = -1;
       for (let x = i - 1; x >= 0; x--) {
         if (wellFormed[x]?.files.some((f) => !isTestFile(f))) {
@@ -271,7 +271,7 @@ export function gateSharedScenariosLate(tasks: PlannedTask[]): {
     const scenarios = t.scenarios.filter((s) => {
       const later = tasks.map((_, j) => j).filter((j) => j > i && tasks[j].scenarios.includes(s));
       if (later.length === 0) return true;
-      const sharesNoFile = later.some((j) => !tasks[j].files.some((f) => t.files.some((g) => stripDotSlash(g) === stripDotSlash(f))));
+      const sharesNoFile = later.some((j) => !tasks[j].files.some((f) => t.files.some((g) => pathKey(g) === pathKey(f))));
       if (!sharesNoFile) return true;
       moved.push({ scenario: s, from: i + 1, to: later[later.length - 1] + 1 });
       return false;

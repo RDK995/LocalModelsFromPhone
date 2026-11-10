@@ -85,7 +85,7 @@ describe("FR192 (2): carry the checked file with a moved scenario", () => {
     const r = acceptPlanReply(reply([{ files: ["package.json"], scenarios: [NAME] }, { files: ["tsconfig.json", "./package.json"], scenarios: [NAME] }]), mkCtx([devScenario]));
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.tasks[1].files).toEqual(["tsconfig.json", "./package.json"]);
+    expect(r.tasks[1].files).toEqual(["tsconfig.json", "package.json"]);
     expect(r.events.some((e) => e.kind === "plan_files_added")).toBe(false);
   });
   it("adds nothing when the scenario is on one task only", () => {

@@ -145,3 +145,9 @@ export function canonicalFiles(
   }
   return { files, refused };
 }
+
+/** The canonical path when `raw` is ok, else `raw` as written; for comparing paths where one side may be refused. */
+export function pathKey(raw: string, opts?: ProjectPathOptions): string {
+  const result = projectPath(raw, opts);
+  return result.ok ? result.path : raw;
+}

@@ -5,6 +5,7 @@
  */
 
 import { isTestFile } from "./taskGuards";
+import { pathKey } from "./projectPath";
 import { isConfigOnlyTask, pathInsideWorktree, unitTestFilesInCommand } from "./taskPlan";
 import { testNameFor } from "./taskPlanPlaceholder";
 
@@ -17,7 +18,6 @@ export interface TestFileFill {
   unit_test_command?: string;
 }
 
-const stripDotSlash = (path: string): string => path.replace(/^(\.\/)+/, "");
 const isPlainObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isStringArray = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === "string");
 
@@ -49,10 +49,10 @@ function fillTask(task: Record<string, unknown>, index: number, opts: { worktree
     pathInsideWorktree(current, opts.worktreePath) &&
     isTestFile(current);
   if (!valid) {
-    const first = files.map(stripDotSlash).find((f) => !isTestFile(f));
+    const first = files.map((p) => pathKey(p)).find((f) => !isTestFile(f));
     if (first === undefined) return unchanged;
     const derived = derivedTestName(first);
-    if (files.some((f) => stripDotSlash(f) === stripDotSlash(derived))) return unchanged;
+    if (files.some((f) => pathKey(f) === pathKey(derived))) return unchanged;
     if (typeof current === "string" && current !== "") replacedFrom = current;
     testFile = derived;
   }
@@ -63,9 +63,9 @@ function fillTask(task: Record<string, unknown>, index: number, opts: { worktree
   const words = original.trim().split(/\s+/).filter((w) => w !== "");
   const named = unitTestFilesInCommand(words);
   let newWords = words;
-  if (!named.some((f) => stripDotSlash(f) === stripDotSlash(testFile))) {
-    if (replacedFrom !== undefined && words.some((w) => stripDotSlash(w) === stripDotSlash(replacedFrom!))) {
-      newWords = words.map((w) => (stripDotSlash(w) === stripDotSlash(replacedFrom!) ? testFile : w));
+  if (!named.some((f) => pathKey(f) === pathKey(testFile))) {
+    if (replacedFrom !== undefined && words.some((w) => pathKey(w) === pathKey(replacedFrom!))) {
+      newWords = words.map((w) => (pathKey(w) === pathKey(replacedFrom!) ? testFile : w));
     } else if (words.length === 0) {
       newWords = [`${opts.runner} ${testFile}`];
     } else if (named.length === 0) {

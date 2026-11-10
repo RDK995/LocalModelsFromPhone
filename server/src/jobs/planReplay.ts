@@ -9,6 +9,7 @@ import type { PlanReplyFixture } from "../../scripts/plan-replay-collect";
 import { allowedUnitTestCommands, checkCommand } from "./allowList";
 import { PYTHON_COMMANDS, TYPESCRIPT_COMMANDS } from "./createProject";
 import { acceptPlanReply, type PlanAcceptContext, type PlanAcceptResult } from "./planAccept";
+import { pathKey } from "./projectPath";
 
 export type { PlanReplyFixture };
 
@@ -45,8 +46,8 @@ export function contextFor(fixture: PlanReplyFixture): { incomplete: string[] } 
   const allowed = allowedUnitTestCommands(commands, language);
   if (allowed.join("\n") !== fixture.context.allowed_unit_commands.join("\n")) incomplete.push("project commands");
   if (incomplete.length > 0 || files === null) return { incomplete };
-  const set = new Set(files.map((p) => p.replace(/^\.\//, "")));
-  const has = (p: string): boolean => set.has(p.replace(/^\.\//, ""));
+  const set = new Set(files.map((p) => pathKey(p)));
+  const has = (p: string): boolean => set.has(pathKey(p));
   const parent = fixture.context.parent_task as { files?: string[] } | undefined;
   return {
     mode: fixture.step,
