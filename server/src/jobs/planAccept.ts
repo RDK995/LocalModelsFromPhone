@@ -9,7 +9,8 @@ import { join } from "path";
 import { gateProjectCommandScenariosLast } from "./planProjectCommand";
 import { gateSharedScenariosLate, validatePlan, type PlannedTask } from "./taskPlan";
 import { derivePlanReply, derivedFieldsDetail } from "./taskPlanDerive";
-import { filesAddedDetail, placeScenariosWhereTheirFilesAre, scenarioMovedDetail } from "./taskPlanScenarioFiles";
+import { filesAddedDetail, placeScenariosWhereTheirFilesAre, scenarioMovedDetail, type FileAdded } from "./taskPlanScenarioFiles";
+import { checkedFilePaths } from "./settledCommandScenarios";
 import { addTsconfigForTsx, setPlaceholderTestFiles, testFileSetDetail, tsconfigAddedDetail } from "./taskPlanPlaceholder";
 import type { ProposedScenario } from "./scenarios";
 
@@ -61,6 +62,40 @@ export type PlanAcceptResult =
 const movedDetail = (moved: readonly { scenario: string; from: number; to: number }[]): string =>
   moved.map((m) => `Scenario "${m.scenario}" moved from task ${m.from} to task ${m.to}`).join("; ");
 
+const stripDotSlash = (path: string): string => path.replace(/^(\.\/)+/, "");
+
+/**
+ * FR192 (2): a scenario gateSharedScenariosLate moved off a task that lists a file the scenario checks takes that file along: the
+ * file is added (as the from-task spelled it) to the task now carrying the scenario (the last task naming it). Never mutates its inputs.
+ */
+export function carryCheckedFilesWithMovedScenarios(
+  tasksBeforeGate: readonly PlannedTask[],
+  tasksNow: readonly PlannedTask[],
+  moved: readonly { scenario: string; from: number; to: number }[],
+  scenarios: readonly ProposedScenario[],
+): { tasks: PlannedTask[]; added: FileAdded[] } {
+  const files = tasksNow.map((t) => [...t.files]);
+  const added: FileAdded[] = [];
+  for (const m of moved) {
+    const scenario = scenarios.find((s) => s.name === m.scenario);
+    const fromTask = tasksBeforeGate[m.from - 1];
+    if (scenario === undefined || fromTask === undefined) continue;
+    let carrier = -1;
+    tasksNow.forEach((t, i) => {
+      if (t.scenarios.includes(m.scenario)) carrier = i;
+    });
+    if (carrier < 0) continue;
+    for (const path of checkedFilePaths(scenario)) {
+      const spelled = fromTask.files.find((f) => stripDotSlash(f) === stripDotSlash(path));
+      if (spelled === undefined || files[carrier].some((f) => stripDotSlash(f) === stripDotSlash(path))) continue;
+      files[carrier].push(spelled);
+      added.push({ task: carrier + 1, path: spelled });
+    }
+  }
+  const tasks = tasksNow.map((t, i) => (files[i].length === t.files.length ? { ...t } : { ...t, files: files[i] }));
+  return { tasks, added };
+}
+
 /** FR179 (2): one model reply through the whole accept step; the events are in the order the job records them (plan_accepted is the caller's). */
 export function acceptPlanReply(content: string, ctx: PlanAcceptContext): PlanAcceptResult {
   const events: PlanAcceptEvent[] = [];
@@ -99,7 +134,9 @@ export function acceptPlanReply(content: string, ctx: PlanAcceptContext): PlanAc
     const detail = last.moved.map((m) => `Scenario "${m.scenario}" moved from task ${m.from} to task ${m.to} (it runs a whole-project command)`).join("; ");
     events.push({ kind: "plan_normalised", detail });
   }
-  const placed = placeScenariosWhereTheirFilesAre(last.tasks, ctx.approvedScenarios, ctx.files.root, ctx.files.exists);
+  const carried = carryCheckedFilesWithMovedScenarios(accepted, last.tasks, gated.moved, ctx.approvedScenarios);
+  if (carried.added.length > 0) events.push({ kind: "plan_files_added", detail: filesAddedDetail(carried.added) });
+  const placed = placeScenariosWhereTheirFilesAre(carried.tasks, ctx.approvedScenarios, ctx.files.root, ctx.files.exists);
   if (placed.moved.length > 0) events.push({ kind: "plan_normalised", detail: scenarioMovedDetail(placed.moved) });
   if (placed.added.length > 0) events.push({ kind: "plan_files_added", detail: filesAddedDetail(placed.added) });
   const named = setPlaceholderTestFiles(placed.tasks);

@@ -81,3 +81,21 @@ function collectFilePaths(steps: readonly Step[], out: string[]): void {
     if (!("new_step" in step)) for (const arg of step.args) consider(String(arg));
   }
 }
+
+/**
+ * M63zzzv (FR192 (1)): the files a scenario checks. Everything scenarioFilePaths returns, plus every bare file name written in the
+ * text of a library phrase itself (its placeholders and quoted parts removed), for example package.json in
+ * "package.json has the script {string}". A step's arguments are not newly considered, so a scoped package name is never a path.
+ */
+export function checkedFilePaths(scenario: Pick<ProposedScenario, "given" | "when" | "then">): string[] {
+  const out = scenarioFilePaths(scenario);
+  for (const step of [...scenario.given, ...scenario.when, ...scenario.then]) {
+    if ("new_step" in step) continue;
+    const text = step.phrase.replace(/"[^"]*"|'[^']*'|“[^”]*”/g, " ").replace(/\{[^}]*\}/g, " ");
+    for (const raw of text.split(/\s+/)) {
+      const word = raw.replace(/^[^A-Za-z0-9_.]+|[^A-Za-z0-9_]+$/g, "");
+      if (word !== "" && !word.startsWith(".") && FILE_EXTENSION.test(word) && !out.includes(word)) out.push(word);
+    }
+  }
+  return out;
+}
