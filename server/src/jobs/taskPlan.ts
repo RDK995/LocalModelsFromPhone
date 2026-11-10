@@ -196,7 +196,7 @@ export function validatePlan(
         reasons.push(`Task ${n} names the file "${f}", which is absolute, contains "..", or is outside the project. Use a path relative to the project folder, such as "src/name.ts", with no "..".`);
       }
     }
-    if (opts.redGreen && !isConfigOnlyTask(task.files)) {
+    if (opts.redGreen && !isConfigOnlyTask(task.files) && !(task.files.length > 0 && task.files.every((f) => isTestFile(f)))) {
       const tf = task.test_file;
       const command = task.unit_test_command.trim().split(/\s+/).filter((w) => w !== "");
       if (typeof tf !== "string" || tf.trim() === "") {
