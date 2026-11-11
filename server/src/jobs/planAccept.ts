@@ -96,6 +96,35 @@ export function carryCheckedFilesWithMovedScenarios(
   return { tasks, added };
 }
 
+/**
+ * FR204 (2): a scenario labelled "new" has every file it checks listed on the last task carrying it, even when the file exists or
+ * an earlier task lists it. A refused path adds nothing; keeps_working scenarios add nothing. Never mutates its inputs.
+ */
+export function giveNewScenariosTheirCheckedFiles(
+  tasks: readonly PlannedTask[],
+  scenarios: readonly ProposedScenario[],
+): { tasks: PlannedTask[]; added: FileAdded[] } {
+  const files = tasks.map((t) => [...t.files]);
+  const added: FileAdded[] = [];
+  for (const scenario of scenarios) {
+    if (scenario.label !== "new") continue;
+    let carrier = -1;
+    tasks.forEach((t, i) => {
+      if (t.scenarios.includes(scenario.name)) carrier = i;
+    });
+    if (carrier < 0) continue;
+    for (const path of checkedFilePaths(scenario)) {
+      const p = projectPath(path);
+      if (!p.ok) continue;
+      const key = pathKey(p.path);
+      if (files[carrier].some((f) => pathKey(f) === key)) continue;
+      files[carrier].push(p.path);
+      added.push({ task: carrier + 1, path: p.path });
+    }
+  }
+  return { tasks: tasks.map((t, i) => (files[i].length === t.files.length ? { ...t } : { ...t, files: files[i] })), added };
+}
+
 /** FR196 (3): files and test_file through the path tidier; a refused entry is kept as written, in place. One clause per change. */
 function tidyStoredPaths(tasks: readonly PlannedTask[]): { tasks: PlannedTask[]; changes: string[] } {
   const changes: string[] = [];
@@ -204,7 +233,9 @@ export function acceptPlanReply(content: string, ctx: PlanAcceptContext): PlanAc
     const taskOf = (scenario: string): number => placed.tasks.reduce((n, t, i) => (t.scenarios.includes(scenario) ? i + 1 : n), 0);
     events.push({ kind: "plan_path_refused", detail: pathsRefusedDetail(placed.refused, taskOf) });
   }
-  const named = setPlaceholderTestFiles(placed.tasks);
+  const given = giveNewScenariosTheirCheckedFiles(placed.tasks, ctx.approvedScenarios);
+  if (given.added.length > 0) events.push({ kind: "plan_files_added", detail: filesAddedDetail(given.added) });
+  const named = setPlaceholderTestFiles(given.tasks);
   const withConfig = addTsconfigForTsx(named.tasks, ctx.files.root, ctx.files);
   if (named.changed.length > 0) events.push({ kind: "plan_test_file_set", detail: testFileSetDetail(named.changed) });
   if (withConfig.added.length > 0) events.push({ kind: "plan_tsconfig_added", detail: tsconfigAddedDetail(withConfig.added) });
