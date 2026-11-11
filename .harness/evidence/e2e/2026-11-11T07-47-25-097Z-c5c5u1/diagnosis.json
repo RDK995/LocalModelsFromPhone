@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "task",
+  "phone_update": "The test run stopped while building the first screen of the feature. The helper got the header and message text wrong at first, then wrote the correct fix on its very last allowed turn, but the system ran out of turns before checking it and gave up. A setup file the system adds for screen tests also crashed with the testing library version chosen, which wasted an earlier attempt. Both are code problems: always check the final edit before giving up, and make that setup file work with older library versions."
+}
