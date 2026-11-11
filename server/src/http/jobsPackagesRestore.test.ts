@@ -190,6 +190,8 @@ describe("allowed packages come back after a reset (FR206 (2))", () => {
     const id = await start(api, planOf(task("shout the greeting", NEW_TEST)), [
       finish,
       finish,
+      finish,
+      finish,
       addPackage("left-pad", "1.3.0"),
       edit(NEW_TEST, failingTest),
       finish,
@@ -219,6 +221,8 @@ describe("allowed packages come back after a reset (FR206 (2))", () => {
       addPackage("left-pad", "1.3.0"),
       finish,
       finish,
+      finish,
+      finish,
       marking(api, edit(NEW_TEST, failingTest)),
     ]);
     await answer(api, id, "allow");
@@ -237,6 +241,8 @@ describe("allowed packages come back after a reset (FR206 (2))", () => {
     let afterRepeat: any = null;
     const id = await start(api, planOf(task("shout the greeting", NEW_TEST)), [
       addPackage("left-pad", "1.3.0"),
+      finish,
+      finish,
       finish,
       finish,
       marking(api, addPackage("left-pad", "1.3.0")),
@@ -265,6 +271,8 @@ describe("allowed packages come back after a reset (FR206 (2))", () => {
     const api = serverWith("refused", 4);
     const id = await start(api, planOf(task("shout the greeting", NEW_TEST)), [
       addPackage("left-pad", "1.3.0"),
+      finish,
+      finish,
       finish,
       finish,
       marking(api, edit(NEW_TEST, failingTest)),

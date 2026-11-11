@@ -236,6 +236,8 @@ describe("the test set-up is back at the start of an attempt after a reset (FR20
     const id = await start(api, planOf(task("shout the greeting", OTHER_TEST)), [
       finish,
       finish,
+      finish,
+      finish,
       edit(OTHER_TEST, plainTest),
       finish,
       edit("src/greet.ts", GREET_LOUD),
