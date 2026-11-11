@@ -62639,10 +62639,10 @@
         "FR207"
       ],
       "traces": "FR207, AC206, FR118, FR188, FR202, FR206, FR162, FR71, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "ce196aff376028b1da2731b0af46d7c31a2ceed4 on m63zzzzk-root-render-act-test-setup",
       "as_built": null,
       "criteria": [
         {
@@ -62670,7 +62670,38 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "title": "archive M63zzzzi detail to .harness/archive/M63zzzzi.md",
+          "result": "PASS",
+          "rungs": [
+            "Cheap haiku attempt 1 PASS (worker reported BLOCKED on check-state: orchestrator's own state/markdown status mismatch, fixed; verifier archive byte-exact, check-state exit 0)"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of one settled milestone's text, verified by line counts"
+          },
+          "evidence": ".harness/evidence/M63zzzzk-T0-verifier.log"
+        },
+        {
+          "id": "T1",
+          "title": "attempt-start test set-up after a reset in workTask (FR207 (1)) with job-API test jobsFreshRetryTestSetup.test.ts",
+          "result": "PASS",
+          "rungs": [
+            "Mid sonnet attempt 3 PASS (verifier red-first at ce196aff in a /tmp worktree: (a),(b) fail, (c) passes; group A 38/0, group B 37/0, typecheck 0)"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "one call of the existing domPreloadForTest at workTask's attempt start after a reset, proven by a new job-API test"
+          },
+          "evidence": ".harness/evidence/M63zzzzk-T1-verifier.log"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
@@ -62683,7 +62714,8 @@
       "follow_ups": [
         "Planned 2026-11-11 from fix loop round 1 (FR137 steps 3 and 4), run 2026-11-11T12-22-07-557Z-r61via, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome.",
         "Interpretation (recorded): diagnosis part 1's extra call before every worker unit check is not taken (the attempt-start call covers the reset and keeps today's check path); part 2 takes the auto-correct form (wrap in act, as paths and file endings are corrected), with a turn-down only when the rewrite is not certain.",
-        "The r61via plan-reply fixtures (1c44f603 plan-1, split-1..split-3) and red-test fixtures (1c44f603 t0-a1, t0-a1-2, t0-a2, t0-a2-2, t0-a3, t0-a4) are committed with this plan."
+        "The r61via plan-reply fixtures (1c44f603 plan-1, split-1..split-3) and red-test fixtures (1c44f603 t0-a1, t0-a1-2, t0-a2, t0-a2-2, t0-a3, t0-a4) are committed with this plan.",
+        "T1 verifier observation (not a failure): jobsFreshRetryTestSetup.test.ts reads the set-up files inside the fake model's handler for the reset attempt's request; that it is the attempt's first request rests on the scripted reply order, not on an explicit assertion (Mark.workerRequests recorded but unchecked); line ~175 has a no-op conditional."
       ],
       "depends_on": [
         "M63zzzzj"

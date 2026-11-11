@@ -3590,60 +3590,7 @@ FR205 (AC204). Fix loop round 4's fix (FR137 steps 3 and 4). Run 2026-11-11T08-4
 
 Owns: FR205. Traces to: FR205, AC204, FR118, FR199, FR201, FR181, FR137, FR150. Depends on: M63zzzzh.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzzzi.md — RECORDED; components C16, NEW-e2e-harness (C4 context); 12 of 31 files attributed, 1 edge; claim mismatches 1 (untracked server/scripts/e2e-runner-package.test.ts, not this milestone's work)
-
-### Acceptance Criteria
-
-- [x] **M63zzzzi-AC1**: A two-task red/green job whose task 1 commit already passes task 2's lint, typecheck, unit and scenario checks, and whose task 2 red test passes at once, records one task_already_done event for task 2, commits only task 2's test file, runs no green worker turn and asks no task question; the same job with a task 2 scenario that still fails gets today's "passed before any code was written" turn-down; a single-task job is unchanged (AC204 (a), FR205 (1)).
-- [x] **M63zzzzi-AC2**: A JS/TS red test that reads .props from an unrendered imported capitalised component (inline JSX, a bound name, React.createElement/createElement) is turned down with the FR205 (2) plain reason; a rendered component, lower-case elements and a reassigned name are left alone; run zuagv3's red fixture server/fixtures/red-tests/tests/2026-11-11T08-48-27-072Z-zuagv3__49a94db8__t1-a2.json is turned down with that reason and ...__t1-a1.json keeps its verdict (AC204 (b), FR205 (2)).
-- [x] **M63zzzzi-AC3**: A red/green job whose red test is accepted after a "passed before any code was written" turn-down, and whose green cannot pass that protected test, goes back to red once (one red_test_send_back event) at the point the ladder would split or ask, and not a second time; other green ladders keep today's steps (AC204 (c), FR205 (3)).
-- [x] **M63zzzzi-AC4**: The red/green, send-back, check-only and red gate job-API tests (src/http/jobsRedGreen.test.ts, jobsRedSendBack.test.ts, jobsCheckOnlyTask.test.ts, jobsRedGate.test.ts) pass with their assertions unchanged (AC204 (d), FR205 (4)).
-- [x] **M63zzzzi-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC204 (d), FR205 (4), (5)).
-
-### Baseline
-
-014c233981ac53c1ef43d1323dd0947ac458a0ff on m63zzzzi-already-done-unrendered-props
-
-### Evidence
-
-- M63zzzzi-AC1: src/http/jobsRedAlreadyDone.test.ts (new, T2 0cc9725e); verifier red-first at 02acd2c2 3 pass/1 fail (test (a) fails), at 0cc9725e 25 pass/0 fail - .harness/evidence/M63zzzzi-T2-verifier.log; group 3 45 pass/0 fail at e68d10fb - .harness/evidence/M63zzzzi-T4-checks.log.
-- M63zzzzi-AC2: src/jobs/redUnrenderedProps.test.ts, redUnrenderedPropsReplay.test.ts (new, T1 94386800; zuagv3 t1-a2 turned down, t1-a1 kept); group 1 140 pass/0 fail - .harness/evidence/M63zzzzi-T1-verifier.log, .harness/evidence/M63zzzzi-T4-verifier.log.
-- M63zzzzi-AC3: src/http/jobsRedForcedSendBack.test.ts (new, T3 e68d10fb), src/jobs/unitFailingFiles.test.ts 3 pass; verifier red-first at 0cc9725e 1 pass/3 fail ((a) fails; (b)/(c) only via shared queue), at e68d10fb 26 pass/0 fail - .harness/evidence/M63zzzzi-T3-verifier.log.
-- M63zzzzi-AC4: at e68d10fb jobsRedGreen+jobsRedSendBack 26/0 (T3 verifier cmd 1), jobsCheckOnlyTask+jobsRedGate+jobsRedIsolationClash+jobsRedScenariosClash 35/0 (T3 verifier cmd 2); group 2 26/0 (T4 worker log); no existing test file modified.
-- M63zzzzi-AC5: git diff 014c2339..e68d10fb -- server: test files added only, no removed/changed expect line, no prompt/schema path; made-up model answer edits: none; plan replay "accepted 40 of 125, 80 context incomplete"; red replay "good accepted 24 of 28, fake turned down 4 of 4, unlabelled accepted 36 of 51, 1 context incomplete" (pass, none wrong outside known-wrong.json); group 1 140/0, unitFailingFiles 3/0, group 2 26/0, group 3 45/0, typecheck exit 0 - .harness/evidence/M63zzzzi-T4-checks.log, .harness/evidence/M63zzzzi-T4-verifier.log (verifier re-ran items 1, 2, 5).
-- Tasks: T0 archive M63zzzzg (Cheap/haiku, BOUNDED_LOW_RISK) attempt 1 PASS, 02acd2c2. T1 unrendered-props check (Cheap/haiku, BOUNDED_LOW_RISK) attempt 1 PASS, 94386800. T2 already-done step (Mid/sonnet, ORDINARY_IMPLEMENTATION) attempt 3 PASS, 0cc9725e. T3 forced red go-back (Mid/sonnet, ORDINARY_IMPLEMENTATION) attempt 3 PASS, e68d10fb. T4 AC5 checks (Cheap/haiku, BOUNDED_LOW_RISK) attempt 1 PASS, no code change.
-
-### Validation
-
-- `cd server && bun test src/jobs/redContent.test.ts src/jobs/redContentBareName.test.ts src/jobs/redTestShape.test.ts src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts src/jobs/taskRedGreenKeepsWorking.test.ts src/jobs/redUnrenderedProps.test.ts src/jobs/redUnrenderedPropsReplay.test.ts`
-- `cd server && bun test src/jobs/unitFailingFiles.test.ts`
-- `cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsRedSendBack.test.ts src/http/jobsCheckOnlyTask.test.ts src/http/jobsRedTestShape.test.ts`
-- `cd server && bun test src/http/jobsRedScenariosClash.test.ts src/http/jobsRedIsolationClash.test.ts src/http/jobsRedGate.test.ts src/jobs/planReplay.test.ts src/http/jobsRedAlreadyDone.test.ts src/http/jobsRedForcedSendBack.test.ts`
-- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
-- `cd server && bun run typecheck`
-
-### Review
-
-PASS (cycle 1, whole milestone, diff 014c2339..f158312c; reviewer tier Mid/sonnet, MID_ROUTED_TASK_IN_DIFF). AC1-AC5 PASS; findings 0 blocker, 0 important, 1 optional (recorded in Follow-ups). Validation log .harness/evidence/M63zzzzi-review.log.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-11 from fix loop round 4 (FR137 steps 3 and 4), run 2026-11-11T08-48-27-072Z-zuagv3, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 5 criteria; signals none; one outcome.
-- Interpretation (recorded): diagnosis part 1 runs after red's unit run passes (its second option), only for a task after the first whose files an earlier task lists, so other jobs keep today's flow and check order; the new test is committed alone as the task's proof; part 3 is narrowed to a red test accepted after a "passed before any code" turn-down, at the point the ladder would split or ask, sharing FR201's one go-back per task.
-- The zuagv3 plan-reply fixtures (49a94db8 plan-1, split-1) and red-test fixtures (49a94db8 t1-a1, t1-a2) are committed with this plan.
-- T4 verifier re-ran AC5 items 1, 2 and 5 itself; groups 2 and 3 counts come from the T4 worker log, with the AC4 files independently re-run by the T3 verifier at the same commit e68d10fb (jobsRedTestShape.test.ts only in the worker's group 2 run). The reviewer's run settles them.
-- milestones.md is ~4100 lines, far past the ~400-line archiving threshold; one settled milestone is archived per phase (T0). A bulk archive of older settled milestones is due.
-- Review OPTIONAL (cycle 1): unrenderedPropsComponent also turns down a test that binds an element, renders it, then reads .props off it (e.g. `const app = <App a={1} />; render(app); expect(app.props.a)`); possible fix: skip the bound-name branch when the name is passed to render(...). Not implemented.
+Detail: `.harness/archive/M63zzzzi.md`
 
 ## M63zzzzj — A green unit check that passes on the last allowed turn is checked and saved as a finish, and packages the owner already allowed come back after a fresh retry or a split, so a working task is not thrown away for running out of turns
 
@@ -3711,7 +3658,7 @@ C16
 
 ## M63zzzzk — A React test that reads the page straight after a root render is wrapped in act at red, and the test set-up (screen preload, jest-dom matchers and types) comes back at the start of every attempt after a reset, so a task is not lost to a test no code can pass or to matchers dropped by a fresh retry
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3733,6 +3680,8 @@ C16
 - [ ] **M63zzzzk-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; schemas and prompts unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC206 (c), FR207 (3), (4)).
 
 ### Baseline
+
+ce196aff376028b1da2731b0af46d7c31a2ceed4 on m63zzzzk-root-render-act-test-setup
 
 ### Evidence
 

@@ -1,0 +1,19 @@
+Commit: ce196aff376028b1da2731b0af46d7c31a2ceed4
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2 && python3 /Users/ryankenny/Tools/AgenticCodingHarness/scripts/check-state.py .harness/state.json --milestones .harness/milestones.md --requirements .harness/requirements.md
+--- output ---
+OK: 302 milestone(s), state schema v1
+--- exit status: 0 ---
+
+=== VERIFIER REPORT (M63zzzzk-T0) ===
+Archive equals HEAD section bytes: True (12664 bytes; HEAD lines 3583-3647, 1-based, each newline-terminated; read-only python byte comparison).
+Stub equals expected stub derived from HEAD section: True (12 lines: heading, blank, Status: DONE, blank, ### Outcome, blank, 3 outcome lines incl. the Owns line, blank, Detail, blank).
+Reconstruction HEAD with section->stub == working file, except orchestrator M63zzzzk edits: working file differs only at line 3661 (Status: TODO -> Status: IN_PROGRESS) and adds 2 lines at 3683-3684 (blank + "ce196aff... on m63zzzzk-root-render-act-test-setup"). M63zzzzj and M64 unchanged.
+Line counts: HEAD 4174, working 4123, archive 65, stub 12. Archive move alone: 65-12 = 53. Net HEAD-working = 51 = 53 - 0 (status replace) + ... i.e. 53 - 2 (orchestrator adds 2 lines).
+Correction to the line above: HEAD minus working = 4174 - 4123 = 51 = 53 (archive move: 65 - 12) minus 2 (orchestrator's M63zzzzk Baseline lines, added). The Status replacement is 0 net.
+Worker's "4174-4121=53": 4121 does not match the working file (4123); the 53 holds for the archive move alone.
+
+Command: python3 /Users/ryankenny/Tools/AgenticCodingHarness/scripts/check-state.py .harness/state.json --milestones .harness/milestones.md --requirements .harness/requirements.md
+Exit Status: 0
+Output: OK: 302 milestone(s), state schema v1
+Files changed for this task: .harness/milestones.md (allowed), .harness/archive/M63zzzzi.md (allowed, new).
+Result: PASS (with discrepancy: worker's 4121 count is stale; orchestrator M63zzzzk edits excluded per instructions).
