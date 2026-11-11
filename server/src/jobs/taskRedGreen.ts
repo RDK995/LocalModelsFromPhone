@@ -59,6 +59,8 @@ export interface RedResult {
   endingsCorrected?: { before: string; after: string }[];
   /** FR197 (2): out-of-task paths let through under outOfTask "certain_only"; recorded as an event, never sent to the worker. */
   outOfTaskWarnings?: string[];
+  /** FR205 (1): set only on the "passed before any code was written" turn-down, so the runner need not match the reason text. */
+  passedAtOnce?: true;
 }
 
 export async function checkRedStage(input: {
@@ -145,7 +147,7 @@ export async function checkRedStage(input: {
   }
   if (r.code === 0) {
     runs.push({ command, exit_status: 0, output: "" });
-    return { ok: false, runs, ...added, reason: "Red stage: the new test passed before any code was written, so it does not test the change. Write a test that fails until the task's code exists." };
+    return { ok: false, runs, ...added, passedAtOnce: true, reason: "Red stage: the new test passed before any code was written, so it does not test the change. Write a test that fails until the task's code exists." };
   }
   const shown = failureOutputForModel(r.output, [testFile]);
   runs.push({ command, exit_status: r.code, output: shown });

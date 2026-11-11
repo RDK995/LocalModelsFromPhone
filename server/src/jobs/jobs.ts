@@ -478,6 +478,8 @@ interface RunContext {
   isolationMemory: Map<PlannedTask, Set<string>>;
   /** FR201 (2): the tasks whose red test already went back to red once for leaking state (shared with the send-back backstop). */
   redGoBacks: Set<PlannedTask>;
+  /** FR205 (1): the tasks whose red attempt was turned down because the new test passed at once (used by a later step; no behaviour yet). */
+  passedAtOnceTurnDowns: Set<PlannedTask>;
 }
 const MAX_FILE_CHARS = 8000;
 
@@ -2664,7 +2666,7 @@ export class JobService {
     };
     // FR71: the job time budget runs from here (planning included), owner-wait time excluded.
     // FR67 (amended 2026-10-23): a start-over after a locked-check send-back carries the budget's start and paused time.
-    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), clashMemory: new Map(), scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set() };
+    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), clashMemory: new Map(), scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set() };
     const plan = from !== undefined && job.plan ? job.plan : await this.planTasks(job, worktree, stuck);
     if (!plan) return;
     // A split (FR71) replaces a task in plan.tasks in place, so the length is read on every pass.
@@ -3573,7 +3575,11 @@ export class JobService {
         // FR184 (3): a test that draws a screen gets the simulated page before its red check; the server's files do not count as the worker's changes.
         const redSetup = await this.domPreloadForTest(job, index, worktree, testFile);
         manifestFiles.push(...redSetup.files);
-        const red = await this.checkRed(job, index, worktree, [...new Set(manifestFiles)]);
+        const red = await this.checkRed(job, index, worktree, ctx, [...new Set(manifestFiles)]);
+        if (red.alreadyDone) {
+          this.recordStage(job, index, ctx, "red", "passed", `${testFile} passes already; nothing to build`);
+          return true;
+        }
         if (!red.ok) {
           this.recordStage(job, index, ctx, "red", "failed", red.reason);
           lastCheck = red.output ? { check: "red", scenarios: [], output: red.output } : null;
@@ -4185,7 +4191,7 @@ export class JobService {
    * A rejection is recorded as a check_failed event and the worktree goes back to the last commit (nothing else is
    * uncommitted while red is worked), so the next attempt starts clean.
    */
-  private async checkRed(job: Job, taskIndex: number, worktree: string, serverFiles?: readonly string[]): Promise<RedResult> {
+  private async checkRed(job: Job, taskIndex: number, worktree: string, ctx: RunContext, serverFiles?: readonly string[]): Promise<RedResult & { alreadyDone?: true }> {
     const task = job.plan!.tasks[taskIndex];
     const project = this.resolveProject(job.project);
     const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : project ? TYPESCRIPT_COMMANDS : null);
@@ -4233,6 +4239,21 @@ export class JobService {
     }
     if (result.outOfTaskWarnings?.length) {
       job.events.push({ at: now(), kind: "red_out_of_task_warning", detail: `task ${taskIndex + 1}: ${task.test_file ?? ""} reads ${result.outOfTaskWarnings.join(", ")}, which no task owns; let through` });
+    }
+    if (!result.ok && result.passedAtOnce) {
+      ctx.passedAtOnceTurnDowns.add(task);
+      // FR205 (1): the test passes at once and an earlier task of this job already lists one of this task's files: if the task's
+      // checks pass too, there is nothing to build. This runs before the reset, with the new test file in place.
+      const earlier = taskIndex > 0 && job.plan!.tasks.slice(0, taskIndex).some((t) => t.files.some((f) => own.has(pathKey(f))));
+      const testFile = task.test_file ?? "";
+      if (earlier && testFile !== "" && (await this.checkOnlyTaskPasses(job, taskIndex))) {
+        const guarded = await this.guardAndCommit(job, taskIndex, [], testFile);
+        if (guarded.ok) {
+          job.events.push({ at: now(), kind: "task_already_done", detail: `task ${taskIndex + 1}: its checks already pass after an earlier task's commit; nothing to build; the new test is kept` });
+          this.save(job);
+          return { ...result, alreadyDone: true };
+        }
+      }
     }
     if (!result.ok) {
       await resetJobWorktree(worktree);
