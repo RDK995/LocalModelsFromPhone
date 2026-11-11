@@ -62126,10 +62126,10 @@
         "FR204"
       ],
       "traces": "FR204, AC203, FR189, FR192, FR191, FR196, FR118, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "8c46cc8837dfc9bc542b22ed85cb23d02961918c on m63zzzzh-climbing-alias-new-scenario-files",
       "as_built": null,
       "criteria": [
         {

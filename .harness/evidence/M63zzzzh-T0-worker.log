@@ -1,0 +1,10 @@
+M63zzzzh-T0 worker log
+HEAD: 8c46cc8837dfc9bc542b22ed85cb23d02961918c
+archive script: /tmp/m63zzzzf-archive/archive.py
+before lines: 4126 after: 4081 diff: 45
+archive lines: 57 stub lines: 12 (57-12=45)
+cmp archive vs original section lines 3541-3597: identical
+diff changed region: lines 3550-3596 of pre-change file only (inside M63zzzzf section)
+--- check-state:
+OK: 299 milestone(s), state schema v1
+exit 0

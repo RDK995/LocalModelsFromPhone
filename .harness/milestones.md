@@ -3548,52 +3548,7 @@ FR202 (AC201). Owner's answer 2026-11-11 in chat; built first, before M63zzzzg a
 
 Owns: FR202. Traces to: FR202, AC201, FR198, AC197, FR137, FR150. Depends on: M63zzzze.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzzzf.md — RECORDED; components NEW-e2e-checkpoint; 2 of 15 files attributed, 1 edge; claim mismatches 2 (C16 claimed but no server/src/jobs/ file changed; NEW-e2e-checkpoint observed but not claimed).
-
-### Acceptance Criteria
-
-- [x] **M63zzzzf-AC1**: With the run live in a temp test home that also holds another project's stopped feature and job (the shape of ~/.phone-models-test on 2026-11-11), previewResume says the run is resumable at its stuck task, and the reason no longer says the saved state holds 2 features (AC201 (a), FR202 (1)).
-- [x] **M63zzzzf-AC2**: prepareResume on that home restores and rewinds the run (status ready), and the other project's feature, job, worktree and projects.json records are byte-identical before and after; the same run resumes from a moved-aside snapshot as well (AC201 (b), (c), FR202 (1), (2)).
-- [x] **M63zzzzf-AC3**: Two features of the run's own project that the run's feature id cannot tell apart (no evidence feature id, no run.json) still give fresh, with one plain line naming the project; every other fresh-run reason and its text is unchanged (AC201 (d), FR202 (1), (3)).
-- [x] **M63zzzzf-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; the focused group (scripts/e2e-checkpoint, e2e-runner-resume, e2e-driver-resume, e2e-driver-resume-loop, test-server-move-aside, test-server-run-id and the new test file) and server typecheck pass with counts recorded (AC201 (e), FR202 (4)).
-
-### Baseline
-
-3418ab13a2929136ec601436e0c126b56c725b04 on m63zzzzf-resume-own-feature
-
-### Evidence
-
-- Baseline 3418ab13 on m63zzzzf-resume-own-feature (tree had only others' .harness/evidence/e2e changes and pre-existing untracked files; nothing committed for them).
-- T0 (Cheap haiku attempt 1, BOUNDED_LOW_RISK) PASS, 19e39049: M63zzzzd archived to .harness/archive/M63zzzzd.md (59 lines, stub 12, byte-identical); .harness/evidence/M63zzzzf-T0-verifier.log.
-- T1 (Mid sonnet attempt 3, ORDINARY_IMPLEMENTATION) PASS, 0c447523: server/scripts/e2e-checkpoint.ts pickRunRecords (ignores only records parsed with another string project, or features with another id when the target id is known; unreadable files kept, so existing reasons unchanged) and targetFeatureIdOf (evidence feature.json id, else run.json feature_ids when exactly one); previewResume (live and snapshot) and prepareResume use them; count lines now `holds N features of project <project>, not one`; prepareResume copies and writes only the picked feature file and kept jobs. New server/scripts/e2e-checkpoint-other-project.test.ts tests a-d; red on 3418ab13 (a, d fail; b, c pass), green 88/0 over the 7-file group; .harness/evidence/M63zzzzf-T1-verifier.log. AC1 (test a), AC2 (tests b, c), AC3 (test d; other fresh-run texts compared unchanged).
-- T2 (Cheap haiku attempt 1, BOUNDED_LOW_RISK) PASS: .harness/evidence/M63zzzzf-T2-ac4.log, .harness/evidence/M63zzzzf-T2-verifier.log: no existing *.test.ts modified/deleted since 3418ab13, 0 removed expect lines; focused group 88 pass 0 fail 417 expect exit 0; typecheck exit 0; planReplay 5/0; redReplay 11/0. AC4.
-
-### Validation
-
-From server/, each in the foreground:
-- `bun test scripts/e2e-checkpoint-other-project.test.ts scripts/e2e-checkpoint.test.ts scripts/e2e-runner-resume.test.ts scripts/e2e-driver-resume.test.ts scripts/e2e-driver-resume-loop.test.ts scripts/test-server-move-aside.test.ts scripts/test-server-run-id.test.ts`
-- `bun test src/jobs/planReplay.test.ts && bun test src/jobs/redReplay.test.ts`
-- `bun run typecheck`
-
-### Review
-
-Cycle 1 (2026-11-11): PASS — M63zzzzf-AC1..AC4 all PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Tier Mid, reviewer model sonnet (T1 Mid-routed; no Opus task in diff). Scope whole milestone, diff 3418ab13..0b8c69cc. Reviewer re-ran focused 7-file group 88/0, planReplay 5/0, redReplay 11/0, typecheck 0; full suite not run, per the run rules. Log .harness/evidence/M63zzzzf-review.log.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-11 from the owner's answer in chat (Q2, answer "Fix it first (Recommended)"), after the fix loop batch stopped at round 3 plan-fix (run 2026-11-11T03-20-52-773Z-66jqk4, kind fix-needs-test-change); plus FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome. Built before M63zzzzg.
-- Interpretation (recorded): the run's feature is picked by its evidence feature.json id first, then run.json feature_ids, then the project name; other projects' job records are ignored as well as their features; the stale 740a3785 feature in ~/.phone-models-test is left where it is (the owner's real data rules: nothing deleted).
-- Review note (T1 verifier): tests b and c pass on the baseline code too, because moveAside already writes only the project's records into the snapshot; tests a and d are the ones that fail on the old code. Test d checks the reason with toContain, not that it is exactly one line (the reason is built from a single-line template).
+Detail: `.harness/archive/M63zzzzf.md`
 
 ## M63zzzzg — A red test that uses jest-dom matchers gets them registered when it runs, and "jest" is a bun:test name the red step adds to the import, so a test written with jest.spyOn and toBeInTheDocument() can pass
 
@@ -3667,7 +3622,7 @@ Cycle 1 (2026-11-11): PASS — M63zzzzg-AC1..AC5 all PASS; 0 BLOCKER, 0 IMPORTAN
 
 ## M63zzzzh — A red test that keeps its own folder in a variable and climbs above the project is still caught, and a task carrying a "new" scenario may edit every file that scenario checks, so a task is never stuck on a test looking outside the project or a file it cannot change
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3689,6 +3644,8 @@ C16
 - [ ] **M63zzzzh-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC203 (d), FR204 (3), (4)).
 
 ### Baseline
+
+8c46cc8837dfc9bc542b22ed85cb23d02961918c on m63zzzzh-climbing-alias-new-scenario-files
 
 ### Evidence
 
