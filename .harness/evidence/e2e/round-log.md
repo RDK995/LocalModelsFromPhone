@@ -1360,3 +1360,27 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-11T17:12:45.315Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The first job stopped while it was building the page and ended up waiting on a question that nobody answers. After the work was split into smaller pieces, the model said it had written the test but had not written anything, and the server treated that one slip as a whole failed try. That was the last try before asking the owner, so the job stopped. The fix is to have the server tell the model right away that the test is still missing and let it carry on, without using up a try.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: When the model says it has written its test but has not, the server will now tell it straight away that the test is still missing and let it carry on, instead of counting the whole try as failed. Only a second slip in the same try will count as a failure. This should stop a job from ending on one untrue answer, which is what stopped the first job this time.
+- Step: build attempt 1: finished
+- Loop ended (last entry only): milestone M63zzzzl is blocked, 2026-11-11T17:59:34.455Z
+
+## Run 59
+- Round: 2
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-11T19-07-04-960Z-rr9vcm
+- Run folder: .harness/evidence/e2e/2026-11-11T19-07-04-960Z-rr9vcm/
+- Code commit: e16970f5dffc86d426df9c950a56bbd122449879
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature 8b08c006-a2c9-4f1d-bb54-1527f601ee5e): job 1db307f8-0287-452b-983b-0d22762be565 is waiting for task_question, which the runner does not answer
+- Diagnosis: .harness/evidence/e2e/2026-11-11T19-07-04-960Z-rr9vcm/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzm
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The first three jobs were approved, but the last job, which adds a browser test, kept failing its normal quick tests because that quick test run also tried to run the browser test, which it cannot do. The fix makes the server notice a browser test file and tell the quick test run to skip it. This is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-11T20:43:58.470Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The first three jobs were approved, but the last job, which adds a browser test, got stuck and the run stopped. The browser test file was also being picked up by the project's normal quick test runner, which cannot run it, so the normal tests failed every time however the code was changed. The planned checks also required that exact file to stay, so the model's only way out was to ask what to do, and nobody answers those questions during a test run. The likely fix is for the server to keep browser test files out of the normal quick test run automatically.

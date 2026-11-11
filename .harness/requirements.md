@@ -4051,6 +4051,40 @@ FR134–FR138.)
   red replay gets none wrong outside known-wrong.json. Existing tests that spend an attempt with one bare `finish` get one more made-up
   `finish` per such attempt (owner's standing class-level OK: made-up model answers only, assertions unchanged), each edit listed in
   Evidence. Any existing expect line changing is a stop for the owner.
+- [FR209] **A Playwright test file in a TypeScript job is kept out of `bun test` by the server, so the project's unit check (and `bun run test`) no longer runs a browser test it cannot run** (added
+  2026-11-11, fix loop round 3 (FR137 steps 3 and 4): run 2026-11-11T19-07-04-960Z-rr9vcm, diagnosis
+  `.harness/evidence/e2e/2026-11-11T19-07-04-960Z-rr9vcm/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR184's test set-up.)
+  In plain words: in run 2026-11-11T19-07-04-960Z-rr9vcm of the test feature, jobs 1 to 3 were approved and job 4 ("Add E2E test", 1db307f8) stopped on a task
+  question nobody answers. Its frozen scenarios require `tests/e2e.spec.ts` to exist; task 2 wrote it with
+  `import { test } from "@playwright/test"` (the allowed package `@playwright/test@1.51.0` was installed). `bun test` collects every
+  `*.spec.*` file as well as `*.test.*`, so it ran the Playwright spec under bun's own runner, where Playwright's `test.describe` throws
+  ("Playwright Test did not expect test.describe() to be called here"). Every unit check failed the same way through a retry, a fresh
+  retry and a split, whatever the code; renaming or deleting the file would break the frozen scenario. The fault is the server's set-up,
+  not the model's code.
+  (1) **Find Playwright specs.** Before each unit check of a TypeScript job's task (and after an allowed package install, where the
+  happy-dom set-up already runs), the server lists the worktree's test files (`*.test.*` and `*.spec.*` with a `.ts`, `.tsx`, `.js`,
+  `.jsx`, `.mts`, `.cts`, `.mjs` or `.cjs` ending, outside `node_modules` and `.git`) and picks those whose source really imports
+  `@playwright/test` (or a sub-path of it), using the same import matcher as `needsDomTestPreload`, so comments and strings do not count.
+  (2) **Keep them out of `bun test`.** When any is found, the server adds each such path (worktree-relative, forward slashes) to
+  `pathIgnorePatterns` in bunfig.toml's `[test]` table (bun's test path ignore setting; checked by hand on bun 1.4.0: both `bun test`
+  and a `bun run test` script of `bun test` skip the listed file). Existing `[test]` entries (`preload` and any existing
+  `pathIgnorePatterns` entries) are kept, and a path already listed is not added again. bunfig.toml is listed among the task's files as
+  the happy-dom set-up does. A change records one `playwright_specs_ignored` event (`task <n>: kept <paths> out of bun test; set bunfig.toml`)
+  and adds one fixed line to the worker's feedback: `The server kept <paths> out of bun test (pathIgnorePatterns in bunfig.toml), because it
+  imports @playwright/test and only runs under Playwright's own runner.` A bunfig.toml shape the code does not handle (dotted `test.` keys,
+  more than one `[test]` table, a `pathIgnorePatterns` that is not a plain one-line list) records `playwright_specs_not_ignored` with the
+  reason, writes nothing and never blocks the job, as with the existing preloads. No Playwright spec means nothing is written and no event.
+  (3) **Unchanged.** Every prompt (the feedback line is a server reply, like the existing set-up lines), every schema, the happy-dom and
+  jest-dom set-up and their events and texts, the unit check command, the frozen scenarios, the ladder, the split and the runner's
+  handling of task questions.
+  (4) **Tests.** New tests: (a) a worktree with `tests/e2e.spec.ts` importing `@playwright/test` (stubbed so it throws when run under
+  bun) plus one ordinary `src/*.test.tsx`: after set-up, `bun test` in that worktree runs only the ordinary file and exits 0, and bunfig.toml
+  keeps its existing preload entries; (b) a spec that names `@playwright/test` only in a comment or string is not ignored; (c) a second
+  set-up is unchanged and records no event; (d) an unhandled bunfig.toml shape is reported as not ignored and writes nothing; (e) a job-API
+  test where a task's unit check would fail on the Playwright spec passes once the server has ignored it, with the event and the
+  feedback line. Run 2026-11-11T19-07-04-960Z-rr9vcm's plan-reply and red-test fixtures are committed with this plan. The plan replay keeps every accepted id and
+  the red replay gets none wrong outside known-wrong.json. Existing tests' assertions are unchanged; any existing expect line changing
+  is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -5751,6 +5785,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
     `finish` in one attempt ends the attempt as today; (c) a missing test file gets the same send-back; (d) existing tests' assertions
     unchanged (made-up answers only, listed); the plan replay keeps every accepted id and the red replay gets none wrong outside
     known-wrong.json; prompts and schemas unchanged; server typecheck and the focused tests pass with counts recorded.
+208. **AC208** - A Playwright test file is kept out of `bun test` (FR209):
+    tests show (a) a worktree with a Playwright spec importing `@playwright/test` and an ordinary unit test: after the server's set-up
+    `bun test` runs only the ordinary file and exits 0, bunfig.toml keeps existing preload entries, and one `playwright_specs_ignored`
+    event and the fixed feedback line are recorded; (b) a mention only in a comment or string is not ignored; (c) a repeat set-up writes
+    nothing and records no event; (d) an unhandled bunfig.toml shape writes nothing and records `playwright_specs_not_ignored`; (e) a
+    job-API task whose unit check would fail on the Playwright spec passes; (f) existing tests' assertions unchanged; the plan replay
+    keeps every accepted id and the red replay gets none wrong outside known-wrong.json; prompts and schemas unchanged; server typecheck
+    and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -7687,6 +7729,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   leaving it to the loop guard); one is taken, which covers the run and keeps the extra made-up answers in existing tests to one per
   attempt; the bounce records only an event (no red check or stage entry), so existing check counts stay as they are; the side note
   about the split dropping the passed red test is not taken. Planned as M63zzzzl, before M64.
+- **2026-11-11 - A browser test file is kept out of the quick unit test run, so the unit check no longer fails on a test it cannot run (FR209, AC208).** Fix loop round 3 (FR137 steps 3 and 4):
+  run 2026-11-11T19-07-04-960Z-rr9vcm, diagnosis `.harness/evidence/e2e/2026-11-11T19-07-04-960Z-rr9vcm/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the last job added a browser test file, and the project's quick unit test run picked it up too and failed on it every time,
+  whatever the code; the planned checks needed that exact file, so the model could only ask, and nobody answers during a test run. Now
+  the server notices a browser test file and tells the quick unit test run to skip it. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in writing (not
+  shown to the owner): diagnosis parts 1 and 2 are taken; part 2's fallback (an explicit file list for the unit check) is left out,
+  because bun 1.4.0's `pathIgnorePatterns` was checked by hand and works for both `bun test` and `bun run test`; part 3 (treating a task
+  question whose every option removes a required file as a failed attempt) is not taken, because telling that from the options' free
+  wording is a guess, not a certain check (FR150), and with parts 1 and 2 this run's question no longer arises. Planned as M63zzzzm, before M64.
 ## Open Questions
 
 None
