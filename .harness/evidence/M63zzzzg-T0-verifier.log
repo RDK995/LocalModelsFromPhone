@@ -1,0 +1,5 @@
+Verifier log: M63zzzzg-T0
+Commit: 32b532665e4383eaa1b1a4f3259bf91e14a6bb3b
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2 && python3 /Users/ryankenny/Tools/AgenticCodingHarness/scripts/check-state.py .harness/state.json --milestones .harness/milestones.md --requirements .harness/requirements.md
+OK: 298 milestone(s), state schema v1
+Exit status: 0

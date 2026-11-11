@@ -3536,65 +3536,7 @@ FR201 (AC200). Fix loop round 3's fix (FR137 steps 3 and 4). Run 2026-11-11T00-2
 
 Owns: FR201. Traces to: FR201, AC200, FR200, FR118, FR189, FR71, FR67, FR137, FR150. Depends on: M63zzzzd.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzzze.md — RECORDED; components C16 (C4 context); 7 of 16 files attributed, 1 edge; claim mismatches none
-
-### Acceptance Criteria
-
-- [x] **M63zzzze-AC1**: A pure failing-name parser reads bun test output's (fail) <describe> > <name> lines (one failure, several, none, nested describes) and the isolation runner, on a temp project holding run ipthuz's locked test for job 962ab0f9 (server/fixtures/red-tests/tests/2026-11-11T00-26-16-109Z-ipthuz__962ab0f9__t1-a2.json) and the call-70 src/App.tsx fixture, finds "POSTs message to /api/message on submit" fails in the full file and passes alone (AC200 (a), (b), FR201 (1)).
-- [x] **M63zzzze-AC2**: Through the job API with the fake model, a red/green task whose protected red test has a test that passes alone but fails in the full file gives one red_test_isolation_clash event naming the test, the test removed from protected_tests and the worktree, and a fresh red stage whose feedback names the test and says to reset shared mocks and recorded calls in beforeEach, before any split or task question and without using a ladder attempt; isolation runs are at most 3 per check, once per protected-file hash, and none for a Python project; a second one in the same task takes today's path (AC200 (c), FR201 (1), (2)).
-- [x] **M63zzzze-AC3**: Through the job API with the fake model, refused worker edits to the protected test file followed by the loop guard (and, separately, by a failed fresh retry at green) give one red_test_send_back event and a fresh red stage with the last unit failure and the earlier-assertion line in its feedback, before any split or task question; without a refused edit to the protected test the loop guard path is unchanged; at most one of red_test_isolation_clash and red_test_send_back per task, and none after an FR200 (2) clash in that task (AC200 (d), FR201 (3)).
-- [x] **M63zzzze-AC4**: The FR200 (2) red_test_scenarios_clash path and its texts are unchanged: src/http/jobsRedScenariosClash.test.ts passes unmodified (FR201 (4)).
-- [x] **M63zzzze-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC200 (e), FR201 (4), (5)).
-
-### Baseline
-
-2c55d813b01f30f54bd888ec3b399e6a41be5467 on m63zzzze-red-isolation-send-back
-
-### Evidence
-
-- Baseline 2c55d813 on m63zzzze-red-isolation-send-back (tree had only others' .harness/evidence/e2e changes and pre-existing untracked files; nothing committed for them).
-- T0 (Cheap haiku attempt 1, BOUNDED_LOW_RISK) PASS, 0b6593cc: M63zzzzc archived to .harness/archive/M63zzzzc.md (59 lines, stub 12); .harness/evidence/M63zzzze-T0-verifier.log.
-- T1 (Mid sonnet attempt 3, ORDINARY_IMPLEMENTATION) PASS, 258304c0: new server/src/jobs/redIsolation.ts (failingTestNames, isolationFilter `^A B x$` - bun -t matches describe+name joined by spaces, isBunTestRunner, runIsolated, isolationCheckRecord, MAX_ISOLATION_NAMES 3); fixture server/fixtures/red-tests/sources/2026-11-11T00-26-16-109Z-ipthuz__962ab0f9__call70__src-App.json (model_calls[70], 0-based, whole-file edit, byte-identical); tests redIsolation.test.ts, redIsolationFixture.test.ts (full file fails incl. "App > POSTs message to /api/message on submit", alone ok). Verifier .harness/evidence/M63zzzze-T1-verifier.log: exit 0, 41 pass / 5 files, 16 pass / 2 files, typecheck 0. AC1.
-- T2 (Mid sonnet attempt 3 FAIL: isolation run of a lone test added a check record, breaking jobsRedScenariosClash.test.ts:219,246 → Top opus attempt 4 PASS, Escalated: tier) 598d2706: isolationClash in jobs.ts after the unchanged FR200 (2) call, RunContext isolationMemory + redGoBacks, red_test_isolation_clash go-back inline; leakCandidates gate in redIsolation.ts; new server/src/http/jobsRedIsolationClash.test.ts (5 tests). Verifier .harness/evidence/M63zzzze-T2-verifier.log: exit 0, 40 pass / 8 http files, 49 pass / 5 jobs files, typecheck 0, `env -u CLAUDECODE` 9 pass / 2 files; jobsRedScenariosClash.test.ts byte-identical to HEAD. AC2.
-- T3 (Mid sonnet attempt 3, ORDINARY_IMPLEMENTATION) PASS, bc80b0b0: FR201 (3) backstop - workTask sets a per-attempt refusedTestEdit flag (green-stage applyEdit rejection of the protected test file, or a guard violation naming it); failed() marks the AttemptFailure sendBack when green + protected test + refused edit + task not in ctx.redGoBacks/ctx.scenarioClashes + (loop guard exit or ladder attempt 3); climbLadder, before the FR71 locked-check rung and the split, emits red_test_send_back, adds redGoBacks, unprotects, resetJobWorktree, removes the test file, clears redTests/clashMemory, restores the attempt count and restarts red with the last failure's first 20 lines and the earlier-assertion line. New server/src/http/jobsRedSendBack.test.ts (a) 146-174, (b) 176-199, (c) 201-208, (d) 210-218, (e) 220-228. Verifier .harness/evidence/M63zzzze-T3-verifier.log: exit 0, 44 pass / 8 files, 22 pass / 2 files, 48 pass / 4 files, typecheck 0; no existing test file changed. AC3.
-- T4 (Cheap haiku attempt 1, BOUNDED_LOW_RISK) AC5/AC4 checks, .harness/evidence/M63zzzze-T4-ac5.log: no test file modified or deleted from Baseline and no removed expect line; jobsRedScenariosClash.test.ts unmodified (AC4); fixtures: one added (server/fixtures/red-tests/sources/2026-11-11T00-26-16-109Z-ipthuz__962ab0f9__call70__src-App.json), none modified - no made-up model answer edits; no prompt or schema path changed; planReplay 5/0, redReplay+redReplayCertain 15/0 (no lost accepted id, nothing wrong outside known-wrong.json); group 1 50/0; red/green job-API group 32/0; the 48 remaining grep-list job-API files in 6 groups of 8: 51/1, 46/0, 53/0, 47/0, 26/0, 42/0; typecheck 0. The one failure: featurePauseWayOn.test.ts M63o-AC2 60 s timeout (reproduced once by the verifier, .harness/evidence/M63zzzze-T4-verifier.log, which also confirmed checks 1-3 and the replays).
-- T5 (Cheap haiku attempt 1, BOUNDED_LOW_RISK) PASS, .harness/evidence/M63zzzze-T5-baseline-compare.log: that 8-file group at baseline 2c55d813 (throwaway worktree, removed) 52/0, at HEAD 52/0, featurePauseWayOn.test.ts alone 9/0 - intermittent; see Follow-ups. AC5.
-
-### Validation
-
-From server/, each in the foreground:
-- `bun test src/jobs/redContent.test.ts src/jobs/redEndings.test.ts src/jobs/taskRedGreenClimbing.test.ts src/jobs/redIsolation.test.ts src/jobs/redIsolationFixture.test.ts`
-- `bun test src/jobs/planReplay.test.ts && bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts`
-- `bun test src/http/jobsRedGreen.test.ts src/http/jobsRedScenariosClash.test.ts src/http/jobsRedEndings.test.ts src/http/jobsCheckOnlyTask.test.ts src/http/jobsRedIsolationClash.test.ts src/http/jobsRedSendBack.test.ts`
-- `bun test src/http/jobsLoopGuards.test.ts src/http/jobsLadder.test.ts src/http/jobsRedCrash.test.ts src/http/jobsWorkerActions.test.ts src/http/jobsPackages.test.ts`
-- `bun run typecheck`
-
-### Review
-
-Cycle 1 (2026-11-11): PASS — M63zzzze-AC1..AC5 all PASS; 0 BLOCKER, 0 IMPORTANT, 3 OPTIONAL. Tier Top, reviewer model opus (T2 Opus-routed). Scope whole milestone, diff 2c55d813..9586ed0c. Reviewer re-ran unit group 50/0, planReplay 5/0, redReplay+redReplayCertain 15/0, red/green job-API group 32/0, new job-API tests with CLAUDECODE/AGENT unset 16/0, loop-guard/ladder group 36/0, typecheck 0; full suite not run, per the run rules. Log .harness/evidence/M63zzzze-review.log.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-11 from fix loop round 3 (FR137 steps 3 and 4), run 2026-11-11T00-26-16-109Z-ipthuz, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 5 criteria; signals none; one outcome.
-- Interpretation (recorded): diagnosis parts (1) to (3) are taken; part (4) (plan_files_added adding the web address api/message as a task file) is left out: it did no harm in this run and is a separate plan change; isolation runs are for bun test projects only, at most 3 names, once per protected-file hash; (2) and (3) share one go-back per task so a task cannot cycle between red and green.
-- The ipthuz plan-reply fixtures (962ab0f9 plan-1, split-1, split-2; 9cac240a plan-1) and red-test fixtures (962ab0f9 t0-a2, t0-a3, t0-a4, t1-a1, t1-a2; 9cac240a t0-a1) are committed with this plan.
-- Interpretation (T2, recorded): isolation runs only for failing tests with another test result printed before them in the full-file output (leakCandidates), since a test that ran first cannot be harmed by the others; this keeps jobsRedScenariosClash.test.ts (one test) unchanged. When bun hides its (pass) lines (agent env such as CLAUDECODE set) and its N pass summary exceeds the printed pass lines, every failing name is a candidate: at most one extra run, never a false clash.
-- Not in scope (T2 worker finding): bun hides (pass) lines when the server's check runner inherits an agent environment (CLAUDECODE/AGENT); taskChecks.ts could strip those variables from child processes so test runs under Claude Code look like the owner's launchd server.
-- Continuation 1 handed off at the turn budget after T2 (2026-11-11); T3 and T4 remain.
-- Intermittent (not in scope): server/src/http/featurePauseWayOn.test.ts M63o-AC2 timed out at 60 s ("The feature model's question did not fit the expected form 3 times ... wanted waiting_for_plan_approval") in 2 of 3 runs of its 8-file group at HEAD and 0 of 1 at baseline; passes alone (9/0 twice). The failing wait is in the feature-question path before any job runs; this milestone's jobs.ts changes are gated on the red/green path. Too few runs to call it pre-existing; worth a look if it recurs.
-- Reviewer attention (T3 verifier notes): the taskGuards.ts guard-violation trigger of refusedTestEdit (jobs.ts ~3608) has no test; jobsRedSendBack (d)/(e) do not assert that the refused edit happened; a send-back at ladder attempt 1 brings ladder.attempts back to 0, so the FR199 (2) keeps-working-only check-only probe (jobs.ts ~2881) could run again for such a task (untested edge); the send-back's "last unit failure" is AttemptFailure.output (the last check's output), which is the guard output when the guard check was last.
-- Continuation 2 (2026-11-11) finalised and ran T3, ran T4 (AC5 checks) and T5 (baseline comparison); set REVIEW. milestones.md is ~4060 lines, far past the 400-line archiving threshold; only M63zzzzc was archived this milestone (T0) - earlier settled milestones still need archiving in a later phase.
-- Review cycle 1 OPTIONAL findings (not done): (1) the guard-violation trigger of refusedTestEdit has no test; (2) 'no isolation runs for a Python project' is proven only by a unit test of the bun-test check, not through the job API; (3) the one isolation check per protected-file hash per task is spent on the first failing unit check, so a leak that shows only later is not checked (matches FR201's 'once per hash' wording).
+Detail: `.harness/archive/M63zzzze.md`
 
 ## M63zzzzf — Resuming a saved run reads only that run's own feature and jobs, so another project's leftover records in the test home no longer make every run start from scratch
 
@@ -3655,7 +3597,7 @@ Cycle 1 (2026-11-11): PASS — M63zzzzf-AC1..AC4 all PASS; 0 BLOCKER, 0 IMPORTAN
 
 ## M63zzzzg — A red test that uses jest-dom matchers gets them registered when it runs, and "jest" is a bun:test name the red step adds to the import, so a test written with jest.spyOn and toBeInTheDocument() can pass
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3685,7 +3627,11 @@ C16
 
 ### Baseline
 
+3aa5ec2bfb3223b19127c694ffed1966af068986 on m63zzzzg-jest-dom-matchers
+
 ### Evidence
+
+- Baseline 3aa5ec2b on m63zzzzg-jest-dom-matchers (tree had only others' .harness/evidence/e2e changes and pre-existing untracked files outside the milestone; nothing committed for them; the 66jqk4 fixtures are committed by T1).
 
 ### Validation
 
