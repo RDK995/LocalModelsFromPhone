@@ -3422,6 +3422,16 @@ export class JobService {
     let lastFinish: string | undefined;
     /** FR201 (3): a worker edit to the protected test file was refused during this attempt. */
     let refusedTestEdit = false;
+    /** FR206 (1): the worker's last action in this attempt was a passing named `unit` check. */
+    let lastActionPassedUnit = false;
+    /** The success ending shared by a finish and a cap finish: record green, mark the task checked, refactor. */
+    const completeTask = async (guarded: { sha: string }): Promise<true> => {
+      if (redTest) this.recordStage(job, index, ctx, "green", "passed", guarded.sha.slice(0, 7));
+      job.events.push({ at: now(), kind: "task_checked", detail: `task ${index + 1}` });
+      this.save(job);
+      if (redTest && this.limits.refactor) await this.refactorTask(job, index, worktree, ctx);
+      return true;
+    };
     const failed = (reason: string, loopGuard = false): AttemptFailure => ({
       ...(redTest !== null && stage === "green" && refusedTestEdit && !ctx.redGoBacks.has(task) && !ctx.scenarioClashes.has(task) && (loopGuard || (ctx.ladders.get(task)?.attempts ?? 0) === 3)
         ? { sendBack: true as const }
@@ -3453,6 +3463,7 @@ export class JobService {
       let isError = false;
       /** M63zza / FR147: a unit check that fails in the red stage is the wanted outcome, not an error turn. */
       let redUnitFailure = false;
+      lastActionPassedUnit = false;
       let callMs: number | undefined;
       let cutOff = false;
       const sink: ReplySink = { content: "", thinkingChars: 0 };
@@ -3520,6 +3531,7 @@ export class JobService {
           if (!result.ok) detail = result.text;
           feedback = result.text;
           if (result.failed) isError = true;
+          if (stage === "green" && "check" in parsed.action && parsed.action.check === "unit" && result.ok && !result.failed) lastActionPassedUnit = true;
           if (stage === "red" && result.failed) {
             // M63zza / FR147: tell the worker a failing test is what red wants, and do not count the turn as an error
             const unit = task.unit_test_command.trim().split(/\s+/).join(" ");
@@ -3632,13 +3644,7 @@ export class JobService {
           const handedEditSync = failedEditSync;
           failedEditSync = null; // single use: a later finish runs the sync again
           const guarded = await this.guardAndCommit(job, index, manifestFiles, redTest?.path, handedEditSync);
-          if (guarded.ok) {
-            if (redTest) this.recordStage(job, index, ctx, "green", "passed", guarded.sha.slice(0, 7));
-            job.events.push({ at: now(), kind: "task_checked", detail: `task ${index + 1}` });
-            this.save(job);
-            if (redTest && this.limits.refactor) await this.refactorTask(job, index, worktree, ctx);
-            return true;
-          }
+          if (guarded.ok) return completeTask(guarded);
           if (redTest) this.recordStage(job, index, ctx, "green", "failed", guarded.output);
           if (redTest && guarded.output.includes(`${testFile} was changed but is not one of this task's files`)) refusedTestEdit = true;
           feedback = guarded.output + (greenSetup.feedback ? `\n${greenSetup.feedback}` : "");
@@ -3692,6 +3698,25 @@ export class JobService {
       }
       this.save(job);
       messages.push({ role: "user", content: feedback });
+    }
+    if (stage === "green" && redTest !== null && lastActionPassedUnit) {
+      // FR206 (1): the last allowed turn's unit check passed, so the task's checks run once as a finish
+      job.events.push({ at: now(), kind: "turn_cap_finish", detail: `task ${index + 1}: the last turn's unit check passed; running the task's checks as a finish` });
+      this.save(job);
+      const capSetup = await this.domPreloadForTest(job, index, worktree, testFile);
+      manifestFiles.push(...capSetup.files);
+      const check = await this.checkTask(job, index);
+      if (check.ok) {
+        const handedEditSync = failedEditSync;
+        failedEditSync = null;
+        const guarded = await this.guardAndCommit(job, index, manifestFiles, redTest.path, handedEditSync);
+        if (guarded.ok) return completeTask(guarded);
+        this.recordStage(job, index, ctx, "green", "failed", guarded.output);
+        lastCheck = { check: guarded.output.startsWith("Fail-first") ? "fail_first" : "guard", scenarios: [], output: guarded.output };
+      } else {
+        this.recordStage(job, index, ctx, "green", "failed", check.output);
+        lastCheck = check.check ? { check: check.check, scenarios: check.failing_scenarios ?? [], output: check.output } : null;
+      }
     }
     return failed(`${label} did not pass its checks within ${turnCap} turns.`);
   }
