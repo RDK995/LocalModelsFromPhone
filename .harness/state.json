@@ -61802,7 +61802,7 @@
         "FR202"
       ],
       "traces": "FR202, AC201, FR198, AC197, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "3418ab13a2929136ec601436e0c126b56c725b04 on m63zzzzf-resume-own-feature",
@@ -61812,34 +61812,95 @@
           "id": "M63zzzzf-AC1",
           "text": "With the run live in a temp test home that also holds another project's stopped feature and job (the shape of ~/.phone-models-test on 2026-11-11), previewResume says the run is resumable at its stuck task, and the reason no longer says the saved state holds 2 features (AC201 (a), FR202 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/scripts/e2e-checkpoint-other-project.test.ts test a (live run + another project's stopped feature and job: previewResume resumable true, stuckStage working, jobIndex 1, task 2; reason lacks 'holds 2 features'); red on 3418ab13, green at 0c447523 - .harness/evidence/M63zzzzf-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzf-AC2",
           "text": "prepareResume on that home restores and rewinds the run (status ready), and the other project's feature, job, worktree and projects.json records are byte-identical before and after; the same run resumes from a moved-aside snapshot as well (AC201 (b), (c), FR202 (1), (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "e2e-checkpoint-other-project.test.ts test b (prepareResume on the live home: status ready; other project's feature, job, worktree and project folder sha256 fingerprints and projects.json entry identical before/after) and test c (same from a moved-aside snapshot) - .harness/evidence/M63zzzzf-T1-verifier.log. Note: b and c also pass on the baseline code (moveAside already filters by project); they guard the byte-identity and copies-only-picked rules."
+          ]
         },
         {
           "id": "M63zzzzf-AC3",
           "text": "Two features of the run's own project that the run's feature id cannot tell apart (no evidence feature id, no run.json) still give fresh, with one plain line naming the project; every other fresh-run reason and its text is unchanged (AC201 (d), FR202 (1), (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "e2e-checkpoint-other-project.test.ts test d (two features of the run's own project, no evidence feature id, run.json feature_ids []: reason contains 'holds 2 features of project proj, not one'); verifier compared every other fresh-run reason text against 3418ab13: unchanged - .harness/evidence/M63zzzzf-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzf-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; the focused group (scripts/e2e-checkpoint, e2e-runner-resume, e2e-driver-resume, e2e-driver-resume-loop, test-server-move-aside, test-server-run-id and the new test file) and server typecheck pass with counts recorded (AC201 (e), FR202 (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzf-T2-ac4.log and .harness/evidence/M63zzzzf-T2-verifier.log: no existing *.test.ts modified/deleted since 3418ab13, 0 removed expect lines; focused group 7 files 88 pass 0 fail 417 expect exit 0; bun run typecheck exit 0; planReplay 5/0 exit 0; redReplay 11/0 exit 0"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "title": "archive M63zzzzd detail",
+          "result": "PASS",
+          "evidence": ".harness/evidence/M63zzzzf-T0-verifier.log",
+          "commit": "19e39049",
+          "rungs": [
+            "Cheap haiku attempt 1 PASS"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of one settled milestone's text, verified by line counts"
+          }
+        },
+        {
+          "id": "T1",
+          "title": "shared run-records pick in e2e-checkpoint.ts used by previewResume and prepareResume, plus e2e-checkpoint-other-project.test.ts",
+          "result": "PASS",
+          "evidence": ".harness/evidence/M63zzzzf-T1-verifier.log",
+          "commit": "0c447523",
+          "rungs": [
+            "Mid sonnet attempt 3 PASS"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "one shared helper plus a new temp-home test file; clear test oracle"
+          }
+        },
+        {
+          "id": "T2",
+          "title": "AC4 checks",
+          "result": "PASS",
+          "evidence": ".harness/evidence/M63zzzzf-T2-ac4.log",
+          "rungs": [
+            "Cheap haiku attempt 1 PASS"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run fixed commands and record their output; no code change"
+          }
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        "cd server && bun test scripts/e2e-checkpoint-other-project.test.ts scripts/e2e-checkpoint.test.ts scripts/e2e-runner-resume.test.ts scripts/e2e-driver-resume.test.ts scripts/e2e-driver-resume-loop.test.ts scripts/test-server-move-aside.test.ts scripts/test-server-run-id.test.ts",
+        "cd server && bun test src/jobs/planReplay.test.ts && bun test src/jobs/redReplay.test.ts",
+        "cd server && bun run typecheck"
+      ],
       "follow_ups": [
         "Planned 2026-11-11 from the owner's answer in chat (Q2, answer \"Fix it first (Recommended)\"), after the fix loop batch stopped at round 3 plan-fix (run 2026-11-11T03-20-52-773Z-66jqk4, kind fix-needs-test-change); plus FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome. Built before M63zzzzg.",
-        "Interpretation (recorded): the run's feature is picked by its evidence feature.json id first, then run.json feature_ids, then the project name; other projects' job records are ignored as well as their features; the stale 740a3785 feature in ~/.phone-models-test is left where it is (the owner's real data rules: nothing deleted)."
+        "Interpretation (recorded): the run's feature is picked by its evidence feature.json id first, then run.json feature_ids, then the project name; other projects' job records are ignored as well as their features; the stale 740a3785 feature in ~/.phone-models-test is left where it is (the owner's real data rules: nothing deleted).",
+        "Review note (T1 verifier): tests b and c pass on the baseline code too, because moveAside already writes only the project's records into the snapshot; tests a and d are the ones that fail on the old code. Test d checks the reason with toContain, not that it is exactly one line (the reason is built from a single-line template)."
       ],
       "depends_on": [
         "M63zzzze"

@@ -3598,7 +3598,7 @@ Cycle 1 (2026-11-11): PASS — M63zzzze-AC1..AC5 all PASS; 0 BLOCKER, 0 IMPORTAN
 
 ## M63zzzzf — Resuming a saved run reads only that run's own feature and jobs, so another project's leftover records in the test home no longer make every run start from scratch
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3625,7 +3625,17 @@ C16
 
 ### Evidence
 
+- Baseline 3418ab13 on m63zzzzf-resume-own-feature (tree had only others' .harness/evidence/e2e changes and pre-existing untracked files; nothing committed for them).
+- T0 (Cheap haiku attempt 1, BOUNDED_LOW_RISK) PASS, 19e39049: M63zzzzd archived to .harness/archive/M63zzzzd.md (59 lines, stub 12, byte-identical); .harness/evidence/M63zzzzf-T0-verifier.log.
+- T1 (Mid sonnet attempt 3, ORDINARY_IMPLEMENTATION) PASS, 0c447523: server/scripts/e2e-checkpoint.ts pickRunRecords (ignores only records parsed with another string project, or features with another id when the target id is known; unreadable files kept, so existing reasons unchanged) and targetFeatureIdOf (evidence feature.json id, else run.json feature_ids when exactly one); previewResume (live and snapshot) and prepareResume use them; count lines now `holds N features of project <project>, not one`; prepareResume copies and writes only the picked feature file and kept jobs. New server/scripts/e2e-checkpoint-other-project.test.ts tests a-d; red on 3418ab13 (a, d fail; b, c pass), green 88/0 over the 7-file group; .harness/evidence/M63zzzzf-T1-verifier.log. AC1 (test a), AC2 (tests b, c), AC3 (test d; other fresh-run texts compared unchanged).
+- T2 (Cheap haiku attempt 1, BOUNDED_LOW_RISK) PASS: .harness/evidence/M63zzzzf-T2-ac4.log, .harness/evidence/M63zzzzf-T2-verifier.log: no existing *.test.ts modified/deleted since 3418ab13, 0 removed expect lines; focused group 88 pass 0 fail 417 expect exit 0; typecheck exit 0; planReplay 5/0; redReplay 11/0. AC4.
+
 ### Validation
+
+From server/, each in the foreground:
+- `bun test scripts/e2e-checkpoint-other-project.test.ts scripts/e2e-checkpoint.test.ts scripts/e2e-runner-resume.test.ts scripts/e2e-driver-resume.test.ts scripts/e2e-driver-resume-loop.test.ts scripts/test-server-move-aside.test.ts scripts/test-server-run-id.test.ts`
+- `bun test src/jobs/planReplay.test.ts && bun test src/jobs/redReplay.test.ts`
+- `bun run typecheck`
 
 ### Review
 
@@ -3637,6 +3647,7 @@ C16
 
 - Planned 2026-11-11 from the owner's answer in chat (Q2, answer "Fix it first (Recommended)"), after the fix loop batch stopped at round 3 plan-fix (run 2026-11-11T03-20-52-773Z-66jqk4, kind fix-needs-test-change); plus FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome. Built before M63zzzzg.
 - Interpretation (recorded): the run's feature is picked by its evidence feature.json id first, then run.json feature_ids, then the project name; other projects' job records are ignored as well as their features; the stale 740a3785 feature in ~/.phone-models-test is left where it is (the owner's real data rules: nothing deleted).
+- Review note (T1 verifier): tests b and c pass on the baseline code too, because moveAside already writes only the project's records into the snapshot; tests a and d are the ones that fail on the old code. Test d checks the reason with toContain, not that it is exactly one line (the reason is built from a single-line template).
 
 ## M63zzzzg — A red test that uses jest-dom matchers gets them registered when it runs, and "jest" is a bun:test name the red step adds to the import, so a test written with jest.spyOn and toBeInTheDocument() can pass
 
