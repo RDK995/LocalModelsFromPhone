@@ -3672,7 +3672,7 @@ ce196aff376028b1da2731b0af46d7c31a2ceed4 on m63zzzzk-root-render-act-test-setup
 
 ## M63zzzzl — A red-stage finish that leaves the test file unchanged is sent back to the worker once inside the same attempt, with no ladder attempt used, so one untrue "I wrote the test" turn does not end a task
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3686,12 +3686,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzl.md — RECORDED; components C16, C9; 11 of 30 files attributed, 3 edges; 1 claim mismatch (C9 via uncommitted server/scripts/e2e-runner-package.test.ts, not this milestone)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzl-AC1**: A red-stage finish with no test edit, followed by an edit of the test file and finish, passes red in the same attempt: ladder attempts unchanged, no task_retry, one red_no_test_change event, the worker's next request carries today's reason and the fixed "has not been written yet" line, and no red check or stage entry is recorded for the bounce (AC207 (a), FR208 (1), (2)).
-- [ ] **M63zzzzl-AC2**: A second no-test-change finish in the same attempt ends that attempt exactly as today (same reason, red check, stage entry and ladder step); a test file that does not exist yet gets the same single send-back; other red turn-downs (other files changed, passes at once, content check) keep today's handling (AC207 (b), (c), FR208 (2)).
-- [ ] **M63zzzzl-AC3**: The red/green, ladder, split and red send-back job-API tests (src/http/jobsRedGreen.test.ts, jobsLadder.test.ts, jobsSplitReset.test.ts, jobsSplitFreshLadder.test.ts, jobsCheckOnlyTask.test.ts, jobsRedSendBack.test.ts, jobsRedForcedSendBack.test.ts) and every other existing test that spends an attempt with a bare finish pass with their assertions unchanged; made-up answer edits (one extra finish per such attempt) listed in Evidence (AC207 (d), FR208 (4)).
-- [ ] **M63zzzzl-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; run 88akbb fixtures committed; server typecheck and the focused test groups pass with counts recorded (AC207 (d), FR208 (3), (4)).
+- [x] **M63zzzzl-AC1**: A red-stage finish with no test edit, followed by an edit of the test file and finish, passes red in the same attempt: ladder attempts unchanged, no task_retry, one red_no_test_change event, the worker's next request carries today's reason and the fixed "has not been written yet" line, and no red check or stage entry is recorded for the bounce (AC207 (a), FR208 (1), (2)).
+- [x] **M63zzzzl-AC2**: A second no-test-change finish in the same attempt ends that attempt exactly as today (same reason, red check, stage entry and ladder step); a test file that does not exist yet gets the same single send-back; other red turn-downs (other files changed, passes at once, content check) keep today's handling (AC207 (b), (c), FR208 (2)).
+- [x] **M63zzzzl-AC3**: The red/green, ladder, split and red send-back job-API tests (src/http/jobsRedGreen.test.ts, jobsLadder.test.ts, jobsSplitReset.test.ts, jobsSplitFreshLadder.test.ts, jobsCheckOnlyTask.test.ts, jobsRedSendBack.test.ts, jobsRedForcedSendBack.test.ts) and every other existing test that spends an attempt with a bare finish pass with their assertions unchanged; made-up answer edits (one extra finish per such attempt) listed in Evidence (AC207 (d), FR208 (4)).
+- [x] **M63zzzzl-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; run 88akbb fixtures committed; server typecheck and the focused test groups pass with counts recorded (AC207 (d), FR208 (3), (4)).
 
 ### Baseline
 
@@ -3719,6 +3721,8 @@ e093d48c83632fddb4bf3f60e41a8657ae68a69c on m63zzzzl-red-no-test-change-sendback
 
 ### Review
 
+Cycle 1 (2026-11-11): PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF, whole milestone, diff e093d48c..0a554554; AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (AC207 (c) test does not prove recovery without a ladder step; recorded in Follow-ups); validation log .harness/evidence/M63zzzzl-review.log
+
 ### Review Cycles
 
 0
@@ -3739,6 +3743,7 @@ e093d48c83632fddb4bf3f60e41a8657ae68a69c on m63zzzzl-red-no-test-change-sendback
   Remaining issue: only the three changed count expects in jobsCheckOnlyTask.test.ts. All code, the other test edits, replays and typecheck are done and verified.
   Recommended decision: accept the three changed counts in that one test (the test still checks the same thing; only the number of worker turns before the split moved from 3 to 6). Alternative: revert T4 and redesign the fix so the old counts hold (for example, the send-back not counting as a worker turn), which means a new plan and new work. Resume after an OK: record the owner's answer verbatim here, set Status back to REVIEW, and run the milestone review (AC4's wording is then read with the owner's exception recorded). Plain question for the owner: "The fix for the 'said it wrote the test but did not' problem is built and checked. It gives the worker one second chance, which adds one extra turn. One older test counts turns, so three numbers in it had to go up (7 to 10, 9 to 12, and one position 7 to 10). The rules for this automatic run say no existing test check may be changed without your OK. Do you want to keep those three new numbers, so the work can go to its final review now? Or undo that one change and have the fix redesigned so the old numbers still hold, which means more build time and a new plan?"
 - Owner decision 2026-11-11 (asked in the top session, answer word for word: "Keep them (Recommended)"): keep the three changed expect lines in server/src/http/jobsCheckOnlyTask.test.ts (147: 7->10, 165: 9->12, 166: [7]->[10]) as committed in 483bbd4a. Status set back to REVIEW; M63zzzzl-AC3/AC4 are read with this owner exception for those three lines only. One-off OK, not a standing rule for the driver.
+- Review cycle 1 OPTIONAL (not implemented): the AC207 (c) test in server/src/http/jobsRedNoTestChange.test.ts scripts a second bare finish in the same attempt, so it does not prove the missing-file case recovers without a ladder step.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
