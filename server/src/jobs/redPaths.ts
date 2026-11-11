@@ -11,6 +11,8 @@ import { codeOnly } from "./redTestShape";
 const PATH_CALL = /(?<![\w$.])((?:path\.posix\.|posix\.|path\.)?(?:resolve|join))\s*\(/g;
 const DIR_ARGUMENT = new Set(["import.meta.dir", "import.meta.dirname", "__dirname"]);
 const LITERAL_ARGUMENT = /^(["'`])([^"'`\\$\n]*)\1$/;
+const FOLDER_VALUE = /^(?:import\.meta\.dir(?:name)?|__dirname|(?:path\.)?dirname\(\s*fileURLToPath\(\s*import\.meta\.url\s*\)\s*\))$/;
+const TOP_LEVEL_DECLARATION = /(?<![\w$.])(?:const|let|var)[ \t]+([A-Za-z_$][\w$]*)[ \t]*=[ \t]*([^;\n]*?)[ \t]*;?[ \t]*$/gm;
 
 export interface PathCorrection {
   before: string;
@@ -72,6 +74,32 @@ function applyEdits(text: string, edits: readonly Edit[], offset: number): strin
   return out;
 }
 
+/**
+ * FR204 (1), (2): names bound at the top level of the test (brace depth 0) to the test's own folder, such as
+ * `const root = import.meta.dir;`, and never assigned again anywhere in the file. `code` is the comment/string-stripped source.
+ */
+function folderAliases(code: string): Set<string> {
+  const depthBefore: number[] = [];
+  let depth = 0;
+  for (let i = 0; i < code.length; i++) {
+    depthBefore.push(depth);
+    if (code[i] === "{") depth++;
+    else if (code[i] === "}") depth--;
+  }
+  const aliases = new Set<string>();
+  for (const m of code.matchAll(TOP_LEVEL_DECLARATION)) {
+    const [, name, value] = m;
+    if (depthBefore[m.index ?? -1] !== 0 || !FOLDER_VALUE.test(value)) continue;
+    const escaped = name.replace(/\$/g, "\\$");
+    const assigned = new RegExp(
+      `(?<![\\w$.])${escaped}[ \\t]*(?:(?:\\*\\*|&&|\\|\\||\\?\\?|[-+*/%&|^]|<<|>>>?)?=(?![=>])|\\+\\+|--)|(?:\\+\\+|--)[ \\t]*${escaped}(?![\\w$])`,
+      "g",
+    );
+    if ([...code.matchAll(assigned)].length === 1) aliases.add(name);
+  }
+  return aliases;
+}
+
 export function correctClimbingPaths(input: {
   testFile: string;
   source: string;
@@ -80,6 +108,7 @@ export function correctClimbingPaths(input: {
 }): ClimbingPathsResult {
   const { testFile, source } = input;
   const code = codeOnly(source);
+  const aliases = folderAliases(code);
   const dir = posix.dirname(testFile);
   const dirParts = dir === "." ? [] : dir.split("/").filter((p) => p !== "" && p !== ".");
   const edits: Edit[] = [];
@@ -93,7 +122,8 @@ export function correctClimbingPaths(input: {
     const parsed = callArguments(code, source, open);
     if (parsed === null || parsed.args.length < 2) continue;
     const { args, close } = parsed;
-    if (!DIR_ARGUMENT.has(source.slice(args[0].start, args[0].end))) continue;
+    const first = source.slice(args[0].start, args[0].end);
+    if (!DIR_ARGUMENT.has(first) && !aliases.has(first)) continue;
     const literals: { quote: string; value: string }[] = [];
     for (const a of args.slice(1)) {
       const m = LITERAL_ARGUMENT.exec(source.slice(a.start, a.end));
