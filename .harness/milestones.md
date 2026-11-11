@@ -3756,7 +3756,7 @@ Cycle 1 (2026-11-11): PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN
 
 ## M63zzzzn — A plan's file entry that is several file names run together is cut apart or sent back, files the job's request names are added to the plan, and the TypeScript kit's lint accepts Tailwind directives, so a task is not blocked from files its own request asks for
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3784,12 +3784,25 @@ C16
 
 ### Evidence
 
+- T1 — requestFilePaths (requestPaths.ts) + PlanAcceptContext.request + plan-mode request-named files step with plan_files_added in planAccept.ts; new requestPaths.test.ts, planAcceptRequestFiles.test.ts: Mid (ORDINARY_IMPLEMENTATION); Mid sonnet attempt 3 PASS (verifier: packet group 42 pass/0 fail, replays 16 pass/0 fail, typecheck 0; files in allowed list; tests weakened NO; no red log captured); commit 4a8493a6; .harness/evidence/M63zzzzn-T1-verifier.log
+- T2 — run-together check (runTogetherPaths.ts) before derive/validate in acceptPlanReply, plan and split mode; new runTogetherPaths.test.ts, planAcceptRunTogether.test.ts: Mid (ORDINARY_IMPLEMENTATION); Mid sonnet attempt 3 PASS (verifier: packet group 48 pass/0 fail, replays incl. redReplayCertain 20 pass/0 fail, accepted 40 of 143, typecheck 0; tests weakened NO; no red log captured); commit 8d255095; .harness/evidence/M63zzzzn-T2-verifier.log
+- T3 — jobs.ts plan-path acceptPlanReply passes request: job.request (split path unchanged); new src/http/jobsPlanRequestFiles.test.ts: Mid (ORDINARY_IMPLEMENTATION); Mid sonnet attempt 3 PASS (verifier: http group 21 pass/0 fail, 13 existing replay job tests whose requests name dotted files 39 pass/0 fail, replays 16 pass, typecheck 0; red log .harness/evidence/M63zzzzn-T3-red.log); commit f77f49a7; .harness/evidence/M63zzzzn-T3-verifier.log
+- T4 — kits/typescript/biome.json: css.parser.tailwindDirectives true + linter.rules.suspicious.noUnknownAtRules ignore [tailwind]; scratch-copy lint before/after: Cheap (BOUNDED_LOW_RISK); Cheap haiku attempt 1 BLOCKED (parser option alone accepted by Biome 2.5.15 but lint still exit 1 with 3 noUnknownAtRules tailwind; packet forbade touching the linter block); Cheap haiku attempt 2 (packet T4b, constraint lifted) PASS (verifier own scratch copy: HEAD biome.json exit 1, changed exit 0, @foo bar; still exit 1; replays 16 pass); commit 48fcbe07; .harness/evidence/M63zzzzn-T4-verifier.log
+- T5 — planAcceptRunTogether.test.ts: verbatim run request; split-mode cut test: Cheap (BOUNDED_LOW_RISK); Cheap haiku attempt 1 PASS (verifier: 13 pass/0 fail, replays 16 pass; REQUEST byte-identical to the run's request; no expect line removed); commit b7e42722; .harness/evidence/M63zzzzn-T5-verifier.log
+- M63zzzzn-AC1: src/jobs/planAcceptRunTogether.test.ts "is sent back with the exact reason" (committed ac098s plan-1 fixture reply, run's verbatim request, exact reason string) (T2 8d255095, T5 b7e42722); runTogetherPaths.test.ts "cuts a covered entry apart in place with one clause" (task 2: "vite.config.ts.src/app.htmlsrc/app.css" -> vite.config.ts, src/app.html, src/app.css); planAcceptRunTogether.test.ts plan-mode one plan_paths_split event first; "split mode applies the same check" (send-back) and "split mode cuts a covered entry apart" (task 3: "a.tsb.ts" -> a.ts, b.ts) - .harness/evidence/M63zzzzn-T2-verifier.log, .harness/evidence/M63zzzzn-T5-verifier.log
+- M63zzzzn-AC2: planAcceptRunTogether.test.ts "domain.ts beside main.ts, src/index.ts beside index.ts, foo.test.ts" (ok, no plan_paths_split) and runTogetherPaths.test.ts "one known name inside is not run-together"; planReplay.test.ts "replays every committed reply and loses none from the accepted list" pass (accepted 40 of 143) (T2) - .harness/evidence/M63zzzzn-T2-verifier.log
+- M63zzzzn-AC3: src/jobs/planAcceptRequestFiles.test.ts: one-task ac098s request adds vite.config.ts, src/app.html, src/routes/+layout.svelte, one plan_files_added "(named in the job's request)", .gitkeep/src//@tailwind not added; two-task placement + "not placed (no task's goal names it)"; split mode and no/empty request add nothing; requestPaths.test.ts non-paths and URLs (T1 4a8493a6) - .harness/evidence/M63zzzzn-T1-verifier.log; job API: src/http/jobsPlanRequestFiles.test.ts (request names src/extra.ts, plan leaves it out; stored task files [src/main.ts, src/extra.ts], one plan_files_added) (T3 f77f49a7) - .harness/evidence/M63zzzzn-T3-verifier.log
+- M63zzzzn-AC4: Scratch copy of kits/typescript (Biome 2.5.15) with src/app.css three @tailwind lines: HEAD biome.json bun run lint exit 1 (3 x noUnknownAtRules tailwind); changed biome.json exit 0; @foo bar; still exit 1 (T4 48fcbe07) - .harness/evidence/M63zzzzn-T4-lint.log, .harness/evidence/M63zzzzn-T4-verifier.log
+- M63zzzzn-AC5: git diff 093c49d6 HEAD -- server kits: modified only jobs.ts (+1 line, plan path), planAccept.ts, kits/typescript/biome.json; 6 new files (requestPaths.ts, runTogetherPaths.ts, 4 new tests); no existing test file changed (verifiers T1-T5 Tests Weakened NO); no prompt or schema file changed; ac098s plan-reply fixtures committed in 093c49d6; replays planReplay+redReplay+redReplayCertain 20 pass/0 fail; typecheck exit 0; http group 21 pass/0 fail - .harness/evidence/M63zzzzn-T2-verifier.log, .harness/evidence/M63zzzzn-T3-verifier.log (reviewer reruns)
+
 ### Validation
 
-- `cd server && bun test src/jobs/planAccept.test.ts src/jobs/planAcceptPathTidy.test.ts src/jobs/planAcceptSplitGoalFiles.test.ts src/jobs/planAcceptNewScenarioFiles.test.ts src/jobs/planAcceptCheckedFilesReplay.test.ts src/jobs/projectPath.test.ts`
+- `cd server && bun test src/jobs/runTogetherPaths.test.ts src/jobs/planAcceptRunTogether.test.ts src/jobs/requestPaths.test.ts src/jobs/planAcceptRequestFiles.test.ts src/jobs/planAccept.test.ts src/jobs/planAcceptPathTidy.test.ts src/jobs/planAcceptSplitGoalFiles.test.ts src/jobs/planAcceptNewScenarioFiles.test.ts`
+- `cd server && bun test src/jobs/planAcceptCheckedFilesReplay.test.ts src/jobs/projectPath.test.ts src/http/jobsPlanRequestFiles.test.ts`
 - `cd server && bun test src/http/jobsPlanScenarioFiles.test.ts src/http/jobsPlanCheckedFiles.test.ts src/http/jobsPlanProjectCommand.test.ts src/http/jobsPlanRedGreen.test.ts src/http/jobsSplitNewTest.test.ts src/http/jobsSplitReplay04.test.ts`
 - `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts`
 - `cd server && bun run typecheck`
+- Kit lint: scratch copy of kits/typescript (bun install), src/app.css with @tailwind base/components/utilities; bun run lint exit 0 (HEAD~ biome.json at 093c49d6 exit 1)
 
 ### Review
 
@@ -3803,6 +3816,11 @@ C16
 - Interpretation (recorded): all three diagnosis parts taken; part 3 by the kit's biome.json setting (not by adding biome.json to task files); a request path that no task's goal names is left unplaced rather than guessed (FR150). New tests go in new files (e.g. src/jobs/planAcceptRunTogether.test.ts, src/jobs/planAcceptRequestFiles.test.ts, src/http/jobsPlanRequestFiles.test.ts).
 - No existing test is expected to need an assertion change: existing job-API test requests name no file paths, and the run-together check needs two known names inside one entry. If any existing expect line has to change, that is a stop for the owner (the e2e driver's session rule).
 - The 2026-11-11T21-18-17-225Z-ac098s plan-reply fixtures (27d00832 plan-1, split-1, split-2) are committed with this plan; the run has no red-test fixtures.
+- Interpretation (recorded, T4): FR210 (3)'s css.parser.tailwindDirectives true alone does not make bun run lint pass in Biome 2.5.15 (noUnknownAtRules still reports tailwind); the kit's biome.json also sets linter.rules.suspicious.noUnknownAtRules options.ignore ["tailwind"] so the stated outcome (`@tailwind base;` passes the kit's lint) holds; an unknown at-rule (@foo) still fails. FR210 (3)'s text names only the parser option; owner may want the requirement text updated.
+- Interpretation (recorded, T2): rule (a) read as two or more known-name occurrences inside the entry with at least one starting neither at 0 nor after "/". Known names taken from other plan entries are limited to entries with a listed ending (so folder-like entries such as "src" do not match inside paths); a plan listing an extensionless file (e.g. README) beside a joined "READMEpackage.json" is therefore not cut.
+- Rule (b) applied literally: a folder segment such as ".svelte-kit" or "config.yaml.d" containing a listed ending followed by more text is sent back as run-together. Possible false positive; candidate refinement if a run shows it.
+- T1 and T2 workers wrote tests and code together (no red log); T3 has a red log. Tests pass against the fixed failure cases.
+- Archiving due: milestones.md about 4250 lines (> 400); not archived this phase (turn budget); next phase should archive older settled milestones.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
