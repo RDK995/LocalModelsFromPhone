@@ -1,0 +1,27 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsPlanRequestFiles.test.ts:
+130 |     replies.push(stepsOf(specs), planOf(task("add the script", ["src/main.ts"], [A])));
+131 |     expect((await api.post(`/v1/jobs/${job0.id}/approve`)).status).toBe(200);
+132 |     const job = await waitUntil(api, job0.id, (j) => j.plan !== null || j.state === "stuck", "a saved plan");
+133 |     await end(api, job0.id);
+134 |     expect(job.plan.tasks.length).toBe(1);
+135 |     expect(job.plan.tasks[0].files).toEqual(["src/main.ts", "src/extra.ts"]);
+                                          ^
+error: expect(received).toEqual(expected)
+
+@@ -2,3 +2,2 @@
+    "src/main.ts",
+-   "src/extra.ts",
+  ]
+
+- Expected  - 1
++ Received  + 0
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsPlanRequestFiles.test.ts:135:37)
+(fail) a file the job's request names is added to the plan (M63zzzzn) > M63zzzzn-AC3: a plan that leaves out src/extra.ts, named in the request, ends with it in the only task's files and records plan_files_added [3462.94ms]
+
+ 1 pass
+ 1 fail
+ 3 expect() calls
+Ran 2 tests across 1 file. [4.38s]

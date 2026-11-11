@@ -2835,6 +2835,7 @@ export class JobService {
           approvedScenarios: job.approved_scenarios?.proposal.scenarios ?? [],
           checkUnitCommand: unitRules.check,
           files: diskFilesView(worktree),
+          request: job.request,
         });
         if (checked.ok) {
           accepted = { tasks: checked.tasks, count: checked.acceptedCount, events: checked.events };
