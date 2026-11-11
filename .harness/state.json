@@ -62639,16 +62639,19 @@
         "FR207"
       ],
       "traces": "FR207, AC206, FR118, FR188, FR202, FR206, FR162, FR71, FR137, FR150",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "ce196aff376028b1da2731b0af46d7c31a2ceed4 on m63zzzzk-root-render-act-test-setup",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzk.md",
+        "result": "RECORDED; components C16; 6 of 6 committed code files attributed, 1 edge (test-only, C16 test to C4 createServer); claim mismatches none"
+      },
       "criteria": [
         {
           "id": "M63zzzzk-AC1",
           "text": "A fresh retry (and a split) of a green-stage red/green task whose protected test uses a jest-dom matcher has test/jest-dom.ts, the bunfig.toml matcher preload and the screen preload in place before the first worker turn, and the worker's unit check does not fail with \"toHaveTextContent is not a function\"; an attempt with no reset records no extra set-up events (AC206 (a), FR207 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "src/http/jobsFreshRetryTestSetup.test.ts (new, T1 3f650ba7): (a) after task_retry_fresh of a green-stage task whose protected test uses toHaveTextContent, test/jest-dom.ts and bunfig.toml ./test/jest-dom.ts + ./test/happydom.ts preloads are present at the reset attempt's worker request and the unit check does not report 'toHaveTextContent is not a function'; (b) the same after task_split; (c) no reset -> set-up events exactly [dom_test_preload_set, jest_dom_matchers_set] as today; verifier red-first at ce196aff (/tmp worktree) 2 pass/2 fail ((a),(b) fail), group A 38/0 exit 0 - .harness/evidence/M63zzzzk-T1-verifier.log; note: 'first request' rests on scripted reply order (see Follow-ups)"
           ]
@@ -62656,7 +62659,7 @@
         {
           "id": "M63zzzzk-AC2",
           "text": "A red test with a bare `createRoot(...)` then `root.render(...)` (assigned or chained) is rewritten to `act(() => { ... })` with `act` imported from react once and the correction recorded with one event and the fixed feedback line; one already inside `act(`, one with no createRoot and an existing act import are left alone; an uncertain match is turned down with the fixed reason; run r61via's createRoot red test is wrapped (AC206 (b), FR207 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "src/jobs/redRootRender.test.ts (new, T2 a017c29f) via redContentCheck: assigned and chained createRoot renders wrapped in act(() => { ... }), act imported once (two renders -> one import); inside act( unchanged; no createRoot unchanged; existing act import not duplicated; non-JS/TS unchanged; uncertain (const x = root.render(...), unbalanced) turned down with the fixed reason; rootRendersWrapped recorded, one red_test_paths_corrected event per red check (jobs.ts), fixed feedback line exact; r61via fixture 1c44f603 t0-a2-2 createRoot render wrapped, Testing Library render untouched; group 1 188/0, replay group 20/0, http group 27/0, typecheck 0 - .harness/evidence/M63zzzzk-T2-verifier.log"
           ]
@@ -62664,7 +62667,7 @@
         {
           "id": "M63zzzzk-AC3",
           "text": "The jest-dom/DOM preload, package-restore, fresh-retry/split and ladder job-API tests (src/http/jobsJestDomMatchers.test.ts, jobsDomTestPreload.test.ts, jobsJestDomTypes.test.ts, jobsPackagesRestore.test.ts, jobsSplitReset.test.ts, jobsSplitFreshLadder.test.ts, jobsLadder.test.ts) and the red content tests (src/jobs/redContent.test.ts, redContentBareName.test.ts, redEndings.test.ts) pass with their assertions unchanged (AC206 (c), FR207 (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "At a017c29f: jobsJestDomMatchers, jobsDomTestPreload, jobsJestDomTypes, jobsPackagesRestore, jobsSplitReset, jobsSplitFreshLadder, jobsLadder + jobsFreshRetryTestSetup 38/0 exit 0; redContent, redContentBareName, redEndings, domTestPreload, redPathsDetail, redRootRender 70/0 exit 0 - .harness/evidence/M63zzzzk-T3-checks.log; the same red content files 188/0 (group with taskRedGreen, redTestShape) - .harness/evidence/M63zzzzk-T2-verifier.log; no existing test file modified (git diff --name-status ce196aff..a017c29f -- server: A jobsFreshRetryTestSetup.test.ts, A redRootRender.test.ts, A redRootRender.ts, M jobs.ts, M redContent.ts, M taskRedGreen.ts)"
           ]
@@ -62672,7 +62675,7 @@
         {
           "id": "M63zzzzk-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; schemas and prompts unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC206 (c), FR207 (3), (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "git diff ce196aff..a017c29f -- server: existing test files modified none, removed/changed expect lines none; made-up model answer edits: none; schema/prompt grep hits only inside the new test file; the only new server reply text is the red-pass feedback line appended like the correction lines; plan replay 'accepted 40 of 131, 86 context incomplete' (gateLost pass); red replay 'red tests: good accepted 24 of 28, fake turned down 4 of 4, unlabelled accepted 39 of 61, 1 context incomplete' (gateWrong pass); groups 38/0, 70/0, 37/0, 20/0, typecheck exit 0 - .harness/evidence/M63zzzzk-T3-checks.log, .harness/evidence/M63zzzzk-T3-verifier.log"
           ]
@@ -62743,7 +62746,31 @@
           }
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "WHOLE_MILESTONE",
+          "diff_range": "ce196aff376028b1da2731b0af46d7c31a2ceed4..8375d26e",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63zzzzk-review.log",
+          "criteria": {
+            "M63zzzzk-AC1": "PASS",
+            "M63zzzzk-AC2": "PASS",
+            "M63zzzzk-AC3": "PASS",
+            "M63zzzzk-AC4": "PASS"
+          },
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "note": "reviewer groups 38/0, 70/0, 37/0, 20/0, typecheck clean; replay accept counts not separately re-compared by the reviewer"
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/http/jobsJestDomMatchers.test.ts src/http/jobsDomTestPreload.test.ts src/http/jobsJestDomTypes.test.ts src/http/jobsPackagesRestore.test.ts src/http/jobsSplitReset.test.ts src/http/jobsSplitFreshLadder.test.ts src/http/jobsLadder.test.ts src/http/jobsFreshRetryTestSetup.test.ts",

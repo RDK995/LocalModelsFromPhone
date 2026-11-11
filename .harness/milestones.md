@@ -3658,7 +3658,7 @@ C16
 
 ## M63zzzzk — A React test that reads the page straight after a root render is wrapped in act at red, and the test set-up (screen preload, jest-dom matchers and types) comes back at the start of every attempt after a reset, so a task is not lost to a test no code can pass or to matchers dropped by a fresh retry
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3672,12 +3672,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzk.md — RECORDED; components C16; 6 of 6 committed code files attributed, 1 edge (test-only, C16 test to C4 createServer); claim mismatches none
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzk-AC1**: A fresh retry (and a split) of a green-stage red/green task whose protected test uses a jest-dom matcher has test/jest-dom.ts, the bunfig.toml matcher preload and the screen preload in place before the first worker turn, and the worker's unit check does not fail with "toHaveTextContent is not a function"; an attempt with no reset records no extra set-up events (AC206 (a), FR207 (1)).
-- [ ] **M63zzzzk-AC2**: A red test with a bare `createRoot(...)` then `root.render(...)` (assigned or chained) is rewritten to `act(() => { ... })` with `act` imported from react once and the correction recorded with one event and the fixed feedback line; one already inside `act(`, one with no createRoot and an existing act import are left alone; an uncertain match is turned down with the fixed reason; run r61via's createRoot red test is wrapped (AC206 (b), FR207 (2)).
-- [ ] **M63zzzzk-AC3**: The jest-dom/DOM preload, package-restore, fresh-retry/split and ladder job-API tests (src/http/jobsJestDomMatchers.test.ts, jobsDomTestPreload.test.ts, jobsJestDomTypes.test.ts, jobsPackagesRestore.test.ts, jobsSplitReset.test.ts, jobsSplitFreshLadder.test.ts, jobsLadder.test.ts) and the red content tests (src/jobs/redContent.test.ts, redContentBareName.test.ts, redEndings.test.ts) pass with their assertions unchanged (AC206 (c), FR207 (4)).
-- [ ] **M63zzzzk-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; schemas and prompts unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC206 (c), FR207 (3), (4)).
+- [x] **M63zzzzk-AC1**: A fresh retry (and a split) of a green-stage red/green task whose protected test uses a jest-dom matcher has test/jest-dom.ts, the bunfig.toml matcher preload and the screen preload in place before the first worker turn, and the worker's unit check does not fail with "toHaveTextContent is not a function"; an attempt with no reset records no extra set-up events (AC206 (a), FR207 (1)).
+- [x] **M63zzzzk-AC2**: A red test with a bare `createRoot(...)` then `root.render(...)` (assigned or chained) is rewritten to `act(() => { ... })` with `act` imported from react once and the correction recorded with one event and the fixed feedback line; one already inside `act(`, one with no createRoot and an existing act import are left alone; an uncertain match is turned down with the fixed reason; run r61via's createRoot red test is wrapped (AC206 (b), FR207 (2)).
+- [x] **M63zzzzk-AC3**: The jest-dom/DOM preload, package-restore, fresh-retry/split and ladder job-API tests (src/http/jobsJestDomMatchers.test.ts, jobsDomTestPreload.test.ts, jobsJestDomTypes.test.ts, jobsPackagesRestore.test.ts, jobsSplitReset.test.ts, jobsSplitFreshLadder.test.ts, jobsLadder.test.ts) and the red content tests (src/jobs/redContent.test.ts, redContentBareName.test.ts, redEndings.test.ts) pass with their assertions unchanged (AC206 (c), FR207 (4)).
+- [x] **M63zzzzk-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; schemas and prompts unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC206 (c), FR207 (3), (4)).
 
 ### Baseline
 
@@ -3701,6 +3703,8 @@ ce196aff376028b1da2731b0af46d7c31a2ceed4 on m63zzzzk-root-render-act-test-setup
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1: PASS (whole milestone, diff ce196aff..8375d26e). Reviewer tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF. Per-criterion: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS. Findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Validation log .harness/evidence/M63zzzzk-review.log (groups 38/0, 70/0, 37/0, 20/0; typecheck clean).
 
 ### Review Cycles
 
