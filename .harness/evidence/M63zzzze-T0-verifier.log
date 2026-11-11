@@ -1,0 +1,21 @@
+Commit: 2c55d813b01f30f54bd888ec3b399e6a41be5467
+Date: 2026-11-11T01:14:55Z
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2 && python3 /Users/ryankenny/Tools/AgenticCodingHarness/scripts/check-state.py .harness/state.json --milestones .harness/milestones.md --requirements .harness/requirements.md
+OK: 296 milestone(s), state schema v1
+EXIT STATUS: 0
+ARCHIVE byte-identical to HEAD lines 3505-3563: True
+PREFIX (lines 1-3504) identical to HEAD: True
+TAIL after stub identical to HEAD after section, except orchestrator edits:
+    @@ -62 +62 @@
+    -Status: TODO
+    +Status: IN_PROGRESS
+    @@ -84,0 +85,2 @@
+    +
+    +2c55d813b01f30f54bd888ec3b399e6a41be5467 on m63zzzze-red-isolation-send-back
+STUB line count: 12 | HEAD section line count: 59 | archive line count: 59
+Stub heading == HEAD heading: True
+Stub Status == HEAD Status: True 'Status: DONE'
+Stub '### Outcome' at line 5: True | outcome paragraphs identical: True | trimmed blank before next heading in HEAD: True
+Stub Detail line: True 'Detail: `.harness/archive/M63zzzzc.md`' | blank after: True
+RECONCILE raw newline counts: HEAD 4080 working 4035 diff 45
+RECONCILE excluding orchestrator's 2-line Baseline insert: before-after = 47 = archive 59 - stub 12 = 47

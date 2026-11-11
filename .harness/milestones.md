@@ -3512,54 +3512,7 @@ FR199 (AC198). Fix loop round 1's fix (FR137 steps 3 and 4). Run 2026-11-10T21-5
 
 Owns: FR199. Traces to: FR199, AC198, FR118, FR170, FR179, FR180, FR190, FR137, FR150, FR70. Depends on: M63zzzzb.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzzzc.md — RECORDED; component C16; 1 claim mismatch (C16 has no row in architecture.md ## Components, defined in D-M36-1)
-
-### Acceptance Criteria
-
-- [x] **M63zzzzc-AC1**: Run 3lrcym's plan-1 reply for job 0255bb28 (server/fixtures/plan-replies/replies/2026-11-10T21-57-38-393Z-3lrcym__0255bb28__plan-1.json) through acceptPlanReply with a TypeScript red/green context built from the fixture is accepted as one task (files include src/styles.css) carrying all three approved scenarios, with one plan_normalised event naming task 2 as dropped and its scenarios moved to task 1 (AC198 (a), FR199 (1)).
-- [x] **M63zzzzc-AC2**: In plan mode, a keeps-working-only task is dropped only when another task names a new scenario, its scenarios going to the nearest earlier such task (else the first later one) with no duplicates; a plan with no task naming a new scenario is unchanged; split mode never drops a task; acceptedCount is unchanged (AC198 (b), FR199 (1)).
-- [x] **M63zzzzc-AC3**: usesRedGreen returns false for a red/green task whose scenarios are all among the given keeps-working names, and returns today's value when the names are not given or the task names a new scenario or no scenario; jobs.ts passes the job's approved keeps-working names (AC198 (c), FR199 (2)).
-- [x] **M63zzzzc-AC4**: Through the job API with the fake model, a lone keeps-working-only task in a red/green job whose scenarios and unit test command pass finishes with one task_check_only_passed event, no red check record, no worker turn and no new commit; when one fails it runs today's single flow with no red stage (AC198 (d), FR199 (2)).
-- [x] **M63zzzzc-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; validatePlan, planTasks text, prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC198 (e), FR199 (3), (4)).
-
-### Baseline
-
-dc79b7aa5868e057d64f8766adfcd31a00e8b5c3 on m63zzzzc-keeps-working-check-only
-
-### Evidence
-
-- T0 archive M63zzzzab: Cheap, attempt 1, PASS (e9cfdcc0) - .harness/evidence/M63zzzzc-T0-verifier.log
-- T1 fold in planAccept.ts / keepsWorkingFold.ts: Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (3d0e9919) - .harness/evidence/M63zzzzc-T1-verifier.log. AC1, AC2: src/jobs/planAcceptKeepsWorkingOnly.test.ts (3lrcym plan-1 -> one task with src/styles.css and all 3 scenarios, one drop event naming task 2 -> task 1; earlier/later target, no duplicates, no-new plan unchanged, split keeps the task, acceptedCount 2).
-- T2 usesRedGreen keepsWorkingNames + check-only flow in jobs.ts: Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (d58db7be) - .harness/evidence/M63zzzzc-T2-verifier.log. AC3: src/jobs/taskRedGreenKeepsWorking.test.ts; only usesRedGreen call site (workTask) passes keepsWorkingNames(job). AC4: src/http/jobsCheckOnlyTask.test.ts (pass: one task_check_only_passed, no red record, no worker turn for the task, no commit for it; fail: single flow, no red stage).
-- T3 AC5 checks: Cheap, attempt 1, PASS - .harness/evidence/M63zzzzc-T3-ac5.log, .harness/evidence/M63zzzzc-T3-verifier.log. Test files since Baseline: 3 added, 0 modified (no expect line changed; no made-up model answer edited). taskPlan.ts unchanged; no prompt/schema/planTasks text change. Plan replay accepted 40 of 107 (every accepted id kept); red replay none wrong outside known-wrong.json.
-
-### Validation
-
-From server/: G1 `bun test src/jobs/planAccept.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanScenarioFiles.test.ts src/jobs/taskPlanCheckedFiles.test.ts src/jobs/taskRedGreen.test.ts src/jobs/planAcceptKeepsWorkingOnly.test.ts src/jobs/taskRedGreenKeepsWorking.test.ts` 112 pass; G2 `bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/planAcceptCheckedFilesReplay.test.ts` 20 pass; G3 `bun test src/http/jobsRedGreen.test.ts src/http/jobsScenarioLabels.test.ts src/http/jobsPlanReplay01.test.ts src/http/jobsPlanThirdAttempt.test.ts src/http/jobsCheckOnlyTask.test.ts` 26 pass; wider keeps-working groups G4 48, G5 21, G6 123 pass (T3 log); `bun run typecheck` exit 0.
-
-### Review
-
-Cycle 1 (2026-11-10): PASS — M63zzzzc-AC1..AC5 all PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Tier Mid, reviewer model sonnet (T1, T2 Mid-routed; no Opus task). Scope whole milestone, diff dc79b7aa..6e801c55. Reviewer re-ran G1 112, G2 20, G3 26 pass (0 fail) and typecheck (exit 0); log .harness/evidence/M63zzzzc-review.log; full suite not run, per the run rules. Reviewer note (not a finding): when the check-only pre-check fails, its check records stay in job.checks (no check_failed event) before the single flow runs.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-10 from fix loop round 1 (FR137 steps 3 and 4), run 2026-11-10T21-57-38-393Z-3lrcym, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 5 criteria; signals none; one outcome.
-- Interpretation (recorded): diagnosis parts (1) (fold at plan acceptance) and (3) (check-only task) are taken; part (2) is not, because it would change what jobsPlanReplay01.test.ts:95/:107 and jobsPlanThirdAttempt.test.ts:161 check; the fold is plan mode only so the split's 2-or-more rule is untouched; the fold carries no files itself (the placement steps already add a file a moved scenario checks). The worker's task question and the runner not answering it are side issues.
-- Noticed while planning: the fixture labels "Stylesheet includes a hover state and input padding" keeps_working although it is new work (a labelling slip, not part of this fix); task 1 still names a new scenario, so it is kept.
-- The 3lrcym plan-reply fixtures (0255bb28 plan-1, split-1, split-2; f128be5b plan-1) and red-test fixtures (0255bb28 t1-a1..a3; f128be5b t0-a1) are committed with this plan.
-- Build 2026-11-10: T2's job-API test reaches a lone keeps-working-only task through a split (plan mode folds it away when a new-scenario task exists, and a proposal always has a new scenario); it would need a new setup if split mode ever folds.
-- Build 2026-11-10: the check-only pre-check reuses runTaskChecks (lint, typecheck, unit, scenarios) on the unchanged tree, a superset of "scenarios and unit test command"; no check_failed is emitted for it. FR150 standing rule not used; no made-up model answer edited.
-- Noticed 2026-11-10: an empty untracked file server/src/jobs/orkerTurn.ts (0 bytes, 20:15) is in the tree; it is not in this milestone's diff or any task's changed files. Left in place for the owner to remove.
+Detail: `.harness/archive/M63zzzzc.md`
 
 ## M63zzzzd — A red-stage test that names a task file with the wrong file ending is corrected to the task file, and a locked test that keeps clashing with the approved scenarios is sent back to red, so a task is never stuck between two checks that cannot both pass
 
@@ -3622,7 +3575,7 @@ Cycle 1 (2026-11-11): PASS — M63zzzzd-AC1..AC4 all PASS; 0 BLOCKER, 0 IMPORTAN
 
 ## M63zzzze — A locked red test that passes alone but fails alongside the other tests in its file, or that the worker keeps trying to change while green cannot pass it, is sent back to red once, so a task is never stuck on a test that contradicts itself
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3645,6 +3598,8 @@ C16
 - [ ] **M63zzzze-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC200 (e), FR201 (4), (5)).
 
 ### Baseline
+
+2c55d813b01f30f54bd888ec3b399e6a41be5467 on m63zzzze-red-isolation-send-back
 
 ### Evidence
 

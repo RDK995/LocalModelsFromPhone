@@ -61599,10 +61599,10 @@
         "FR201"
       ],
       "traces": "FR201, AC200, FR200, FR118, FR189, FR71, FR67, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "2c55d813b01f30f54bd888ec3b399e6a41be5467 on m63zzzze-red-isolation-send-back",
       "as_built": null,
       "criteria": [
         {
@@ -61636,7 +61636,38 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "title": "archive M63zzzzc detail",
+          "result": "PASS",
+          "evidence": ".harness/evidence/M63zzzze-T0-verifier.log",
+          "rungs": [
+            "Cheap haiku attempt 1 PASS"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of one settled milestone's text"
+          }
+        },
+        {
+          "id": "T1",
+          "title": "failing-name parser and isolation runner (redIsolation.ts) + call-70 fixture",
+          "result": "PASS",
+          "evidence": ".harness/evidence/M63zzzze-T1-verifier.log",
+          "rungs": [
+            "Mid sonnet attempt 3 PASS"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new parser and bun-test isolation runner on a real fixture"
+          }
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
