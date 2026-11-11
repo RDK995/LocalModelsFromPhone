@@ -1,0 +1,39 @@
+{
+  "id": "2026-11-11T03-20-52-773Z-66jqk4__f85b01c3__t0-a4",
+  "run_id": "2026-11-11T03-20-52-773Z-66jqk4",
+  "job_id": "f85b01c3-71fd-48cc-873d-64d24a85639e",
+  "task": 0,
+  "attempt": 4,
+  "at": "2026-11-11T03:37:32.683Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { render, screen, fireEvent } from '@testing-library/react';\nimport App from './App';\n\ndescribe('App', () => {\n  it('renders a Welcome header', () => {\n    render(<App />);\n    expect(screen.getByRole('heading', { name: /Welcome/i })).toBeInTheDocument();\n  });\n\n  it('renders a text input', () => {\n    render(<App />);\n    const input = screen.getByRole('textbox');\n    expect(input).toBeInTheDocument();\n  });\n\n  it('renders a submit button', () => {\n    render(<App />);\n    const button = screen.getByRole('button', { name: /submit/i });\n    expect(button).toBeInTheDocument();\n  });\n\n  it('initial render shows input with empty value', () => {\n    render(<App />);\n    const input = screen.getByRole('textbox');\n    expect(input).toHaveValue('');\n  });\n});\n",
+  "task_files": [
+    "src/App.tsx"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "console.log": 2
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-f85b01c3-71fd-48cc-873d-64d24a85639e.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "test/happydom.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

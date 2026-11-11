@@ -35,6 +35,7 @@ export const BUN_TEST_NAMES: readonly string[] = [
   "afterAll",
   "mock",
   "spyOn",
+  "jest",
 ];
 
 function indexOfDashesLine(lines: string[], from: number): number {

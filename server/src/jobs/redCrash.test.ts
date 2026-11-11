@@ -189,6 +189,7 @@ describe("BUN_TEST_NAMES (FR174 (2))", () => {
       "afterAll",
       "mock",
       "spyOn",
+      "jest",
     ]);
   });
 });
