@@ -3752,6 +3752,50 @@ FR134–FR138.)
   outside known-wrong.json. Existing tests' assertions are unchanged; tests may change only their made-up model answers with
   assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is
   a stop for the owner.
+- [FR201] **A locked red test that passes alone but fails alongside the other tests in its file, or that the worker keeps trying to change while green cannot pass it, is sent back to red once instead of ending in a task question** (added
+  2026-11-11, fix loop round 3 (FR137 steps 3 and 4): run 2026-11-11T00-26-16-109Z-ipthuz, diagnosis
+  `.harness/evidence/e2e/2026-11-11T00-26-16-109Z-ipthuz/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change), parts (1) to (3). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.)
+  In plain words: in run 2026-11-11T00-26-16-109Z-ipthuz of the test feature, job 962ab0f9 ("send the input to /api/message, clear the field once the reply
+  is OK") stopped in task 2's green stage. The red test `src/App.test.tsx` (fixture
+  `server/fixtures/red-tests/tests/2026-11-11T00-26-16-109Z-ipthuz__962ab0f9__t1-a2.json`) records fetch calls in one array set once in `beforeAll` and never
+  cleared, and test 3 asserts `calls.length` is exactly 1 after test 2's click has already added one; test 2, kept from task 1, says
+  the field is empty straight after the click, which this task overturns. The test was protected, so every `src/App.tsx` failed the
+  unit check (`Expected 1 Received 2`); the worker's three tries to fix the test were refused ("src/App.test.tsx is not one of this
+  task's files"), the loop guard fired (`same_error`), the fresh retry failed and the job stopped on a task question nobody answers.
+  The FR200 (2) way back to red only covers a clash with the frozen scenarios, not a clash inside the test file.
+  (1) **Isolation check.** In a red/green task's green loop, while one protected red test (same path and sha256) is in force and the
+  project's unit runner is `bun test`: when a green check fails at the unit check, the server takes the failing test names from the
+  output (the `(fail) <describe> > <name>` lines), and runs each one alone in the same tree (the unit command on the test file with a
+  name filter that selects exactly that test; at most 3 names, each run recorded as a check record, not a failed check and no
+  check_failed event). This is done at most once per protected-file hash per task, remembered next to `clashMemory`. When any test
+  passes alone but failed in the full file, the test file leaks state between tests.
+  (2) **Back to red on a leak.** Once per task, the same way as the FR200 (2) clash: green stops, one `red_test_isolation_clash` event
+  is recorded (`task N: <test file>: "<test name>" passes alone but fails after the other tests; the test goes back to red`), the test
+  leaves `job.protected_tests`, the worktree is reset to the last commit and the test file removed, and the task gets a fresh red stage
+  whose feedback names the tests, carries the unit failure (first lines) and says in plain words that the tests share state (for
+  example a list of calls that is never cleared) and that shared mocks and recorded calls must be reset in `beforeEach`. This happens
+  before any split or task question and does not use up a ladder attempt.
+  (3) **Backstop when the worker keeps trying to change the locked test.** When the green loop of a red/green task would end with the
+  loop guard, or the fresh retry of that task fails at green, and during that attempt at least one of the worker's edits to the
+  protected test file was refused as "not one of this task's files", the task goes back to red once per task instead (one
+  `red_test_send_back` event: `task N: <test file> could not be passed and the worker asked to change it; the test goes back to
+  red`), the same way as (2), with the last unit failure in the feedback and a line saying red may change an earlier task's assertion
+  when this task's goal overturns it, while the frozen scenarios stay as they are. At most one of (2) and (3) per task; a second one,
+  or one after an FR200 (2) clash in the same task, takes today's path (split, then task question).
+  (4) **Unchanged.** Every prompt and schema, the FR200 (2) clash path and its texts, the red checks, the split, the ladder and its
+  counts, the loop guard's own rules, the frozen scenarios, the job's final checks, Python projects (no isolation runs), the plan's
+  file list (the diagnosis's side note about a web address added as a task file, its part (4), is not taken here), and the runner's
+  handling of task questions.
+  (5) **Tests.** New tests only: a pure test of the failing-name parser on bun output (describe and name, several failures, no
+  failures); a test that runs this run's locked test file (the fixture above) with the green `src/App.tsx` of model call 70 in job
+  962ab0f9's record (`.harness/evidence/e2e/2026-11-11T00-26-16-109Z-ipthuz/jobs/962ab0f9-056b-4737-898e-eaf0430a7320.json`, committed as a fixture by the
+  build) in a temp project and finds test 3 passes alone and fails in the full file; a job-API test with the fake model showing a
+  leaking protected test leading to one `red_test_isolation_clash` event, the test unprotected and a fresh red stage before any split
+  or task question, and a second one taking today's path; a job-API test showing refused edits to the protected test followed by the
+  loop guard leading to one `red_test_send_back` event and a fresh red stage. The plan replay keeps every accepted id and the red
+  replay gets none wrong outside known-wrong.json. Existing tests' assertions are unchanged; tests may change only their made-up
+  model answers with assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect
+  line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -5390,6 +5434,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
     question, and a second clash takes today's path; (d) existing tests' assertions unchanged (made-up answers only, listed); the plan
     replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; prompts and schemas unchanged; server
     typecheck and the focused tests pass with counts recorded.
+200. **AC200** - A locked red test that leaks state between its tests, or that green cannot pass while the worker asks to change it, goes back to red once (FR201):
+    tests show (a) the failing-name parser reads bun's `(fail)` lines; (b) run ipthuz's locked test for job 962ab0f9 with the call-70
+    `src/App.tsx` is found to have a test that passes alone and fails in the full file; (c) through the job API with the fake model, a
+    leaking protected test gives one `red_test_isolation_clash` event, the test unprotected and a fresh red stage before any split or
+    task question, without using a ladder attempt, and a second one takes today's path; (d) refused edits to the protected test
+    followed by the loop guard give one `red_test_send_back` event and a fresh red stage; (e) existing tests' assertions unchanged
+    (made-up answers only, listed); the plan replay keeps every accepted id and the red replay gets none wrong outside
+    known-wrong.json; prompts and schemas unchanged; server typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -7255,6 +7307,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   matched, to keep the rewrite narrow; the clash is confirmed by one extra scenarios run on the tree where the unit check failed,
   because the green checks stop at the first failure and an ordinary "unit fixed, scenarios still failing" step is not a clash. Planned
   as M63zzzzd, before M64.
+- **2026-11-11 - A locked red test that passes alone but fails alongside the other tests, or that the worker keeps trying to change, goes back to red once (FR201, AC200).** Fix loop round 3 (FR137 steps 3 and 4):
+  run 2026-11-11T00-26-16-109Z-ipthuz, diagnosis `.harness/evidence/e2e/2026-11-11T00-26-16-109Z-ipthuz/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the second job's locked test contradicted itself (one test counted requests in a list an earlier test had already added to,
+  and an older test said the box clears at once while this step said only after the reply), so no app code could pass it and the job
+  stopped. Now the app re-runs a failing test on its own; if it passes alone, or if the worker keeps asking to change the locked test,
+  the test is sent back once to be rewritten. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in writing (not shown to the owner): parts (1) to (3)
+  of the diagnosis are taken; part (4) (a web address added to the plan's file list) is left out because it did no harm in this run and
+  is a separate plan change; isolation runs are for `bun test` projects only and at most 3 names, to keep the extra runs small; (2) and
+  (3) share one go-back per task so a task cannot cycle. Planned as M63zzzze, before M64.
 ## Open Questions
 
 None
