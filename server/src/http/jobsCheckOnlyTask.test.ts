@@ -115,7 +115,7 @@ const buildTask = { goal: "shout the greeting", files: ["src/greet.ts"], test_fi
 const keepsTask = { goal: "check the polite greeting", files: ["src/greet.ts"], test_file: "src/greet.test.ts", unit_test_command: "bun test src/greet.test.ts", scenarios: ["Greet Ann politely"] };
 const planOf = (...tasks: object[]) => JSON.stringify({ tasks });
 /** The replies that take the one task to its split: three red attempts that leave the test file unchanged, then the split. */
-const toSplit = (...tasks: object[]) => [planOf(bothTask), finish, finish, finish, planOf(...tasks)];
+const toSplit = (...tasks: object[]) => [planOf(bothTask), finish, finish, finish, finish, finish, finish, planOf(...tasks)];
 const workerRequests = () => requests.filter((r) => r.format?.properties?.action);
 const reds = (job: any) => job.checks.filter((c: any) => c.check === "red");
 const gitCount = (cwd: string, rev = "HEAD") => Number(Bun.spawnSync(["git", "rev-list", "--count", rev], { cwd }).stdout.toString().trim());
@@ -139,12 +139,12 @@ describe("a keeps-working-only task in a red/green job runs as a check-only task
   }, 240000);
 
   it("M63zzzzc-AC3: its checks pass already, so it is done with no worker turn, no red stage and no commit", async () => {
-    // 3 turns before the split, then 4 for the build task (red, then green); the keeps-working-only task gets none
+    // 6 turns before the split (two no-test-change finishes per red attempt, FR208), then 4 for the build task (red, then green); the keeps-working-only task gets none
     const id = await approved([...toSplit(buildTask, keepsTask), edit(LOUD, FAILING_TEST), finish, edit("src/greet.ts", GREET_LOUD), finish]);
     const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off" || j.state === "stuck", "ready_for_sign_off");
     expect(job.state).toBe("ready_for_sign_off");
     expect(only(job, "task_check_only_passed").map((e: any) => e.detail)).toEqual(["task 2: its keeps-working scenarios pass already; nothing to build"]);
-    expect(workerRequests().length).toBe(7);
+    expect(workerRequests().length).toBe(10);
     expect(only(job, "task_split").length).toBe(1);
     expect(reds(job).every((c: any) => c.task === 0)).toBe(true);
     expect(job.events.filter((e: any) => e.kind === "task_committed").map((e: any) => e.detail)).toEqual([expect.stringMatching(/^task 1: /)]);
@@ -162,8 +162,8 @@ describe("a keeps-working-only task in a red/green job runs as a check-only task
     const job = await waitUntil(id, (j) => j.state === "stuck" || j.state === "ready_for_sign_off", "ready_for_sign_off");
     expect(job.state).toBe("ready_for_sign_off");
     expect(only(job, "task_check_only_passed")).toEqual([]);
-    expect(workerRequests().length).toBe(9);
-    const turn = workerRequests()[7];
+    expect(workerRequests().length).toBe(12);
+    const turn = workerRequests()[10];
     expect(turn.messages.at(-1).content).toContain("src/greet.ts");
     expect(turn.messages.at(-1).content.toLowerCase()).not.toContain("red stage");
     expect(reds(job).every((c: any) => c.task === 0)).toBe(true);
