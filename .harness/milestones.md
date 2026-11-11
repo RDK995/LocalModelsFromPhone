@@ -3639,7 +3639,7 @@ PASS (cycle 1, whole milestone, diff 8c46cc88..76f47c57; reviewer tier Mid/sonne
 
 ## M63zzzzi — A step whose work an earlier step already did is counted done, a red test reading an unrendered component's props is turned down, and a forced red test green cannot pass goes back to red once, so a split task is never stuck on a test that can never pass
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3667,7 +3667,21 @@ C16
 
 ### Evidence
 
+- M63zzzzi-AC1: src/http/jobsRedAlreadyDone.test.ts (new, T2 0cc9725e); verifier red-first at 02acd2c2 3 pass/1 fail (test (a) fails), at 0cc9725e 25 pass/0 fail - .harness/evidence/M63zzzzi-T2-verifier.log; group 3 45 pass/0 fail at e68d10fb - .harness/evidence/M63zzzzi-T4-checks.log.
+- M63zzzzi-AC2: src/jobs/redUnrenderedProps.test.ts, redUnrenderedPropsReplay.test.ts (new, T1 94386800; zuagv3 t1-a2 turned down, t1-a1 kept); group 1 140 pass/0 fail - .harness/evidence/M63zzzzi-T1-verifier.log, .harness/evidence/M63zzzzi-T4-verifier.log.
+- M63zzzzi-AC3: src/http/jobsRedForcedSendBack.test.ts (new, T3 e68d10fb), src/jobs/unitFailingFiles.test.ts 3 pass; verifier red-first at 0cc9725e 1 pass/3 fail ((a) fails; (b)/(c) only via shared queue), at e68d10fb 26 pass/0 fail - .harness/evidence/M63zzzzi-T3-verifier.log.
+- M63zzzzi-AC4: at e68d10fb jobsRedGreen+jobsRedSendBack 26/0 (T3 verifier cmd 1), jobsCheckOnlyTask+jobsRedGate+jobsRedIsolationClash+jobsRedScenariosClash 35/0 (T3 verifier cmd 2); group 2 26/0 (T4 worker log); no existing test file modified.
+- M63zzzzi-AC5: git diff 014c2339..e68d10fb -- server: test files added only, no removed/changed expect line, no prompt/schema path; made-up model answer edits: none; plan replay "accepted 40 of 125, 80 context incomplete"; red replay "good accepted 24 of 28, fake turned down 4 of 4, unlabelled accepted 36 of 51, 1 context incomplete" (pass, none wrong outside known-wrong.json); group 1 140/0, unitFailingFiles 3/0, group 2 26/0, group 3 45/0, typecheck exit 0 - .harness/evidence/M63zzzzi-T4-checks.log, .harness/evidence/M63zzzzi-T4-verifier.log (verifier re-ran items 1, 2, 5).
+- Tasks: T0 archive M63zzzzg (Cheap/haiku, BOUNDED_LOW_RISK) attempt 1 PASS, 02acd2c2. T1 unrendered-props check (Cheap/haiku, BOUNDED_LOW_RISK) attempt 1 PASS, 94386800. T2 already-done step (Mid/sonnet, ORDINARY_IMPLEMENTATION) attempt 3 PASS, 0cc9725e. T3 forced red go-back (Mid/sonnet, ORDINARY_IMPLEMENTATION) attempt 3 PASS, e68d10fb. T4 AC5 checks (Cheap/haiku, BOUNDED_LOW_RISK) attempt 1 PASS, no code change.
+
 ### Validation
+
+- `cd server && bun test src/jobs/redContent.test.ts src/jobs/redContentBareName.test.ts src/jobs/redTestShape.test.ts src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts src/jobs/taskRedGreenKeepsWorking.test.ts src/jobs/redUnrenderedProps.test.ts src/jobs/redUnrenderedPropsReplay.test.ts`
+- `cd server && bun test src/jobs/unitFailingFiles.test.ts`
+- `cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsRedSendBack.test.ts src/http/jobsCheckOnlyTask.test.ts src/http/jobsRedTestShape.test.ts`
+- `cd server && bun test src/http/jobsRedScenariosClash.test.ts src/http/jobsRedIsolationClash.test.ts src/http/jobsRedGate.test.ts src/jobs/planReplay.test.ts src/http/jobsRedAlreadyDone.test.ts src/http/jobsRedForcedSendBack.test.ts`
+- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
+- `cd server && bun run typecheck`
 
 ### Review
 
@@ -3680,6 +3694,8 @@ C16
 - Planned 2026-11-11 from fix loop round 4 (FR137 steps 3 and 4), run 2026-11-11T08-48-27-072Z-zuagv3, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 5 criteria; signals none; one outcome.
 - Interpretation (recorded): diagnosis part 1 runs after red's unit run passes (its second option), only for a task after the first whose files an earlier task lists, so other jobs keep today's flow and check order; the new test is committed alone as the task's proof; part 3 is narrowed to a red test accepted after a "passed before any code" turn-down, at the point the ladder would split or ask, sharing FR201's one go-back per task.
 - The zuagv3 plan-reply fixtures (49a94db8 plan-1, split-1) and red-test fixtures (49a94db8 t1-a1, t1-a2) are committed with this plan.
+- T4 verifier re-ran AC5 items 1, 2 and 5 itself; groups 2 and 3 counts come from the T4 worker log, with the AC4 files independently re-run by the T3 verifier at the same commit e68d10fb (jobsRedTestShape.test.ts only in the worker's group 2 run). The reviewer's run settles them.
+- milestones.md is ~4100 lines, far past the ~400-line archiving threshold; one settled milestone is archived per phase (T0). A bulk archive of older settled milestones is due.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
