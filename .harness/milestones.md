@@ -3647,7 +3647,7 @@ PASS (cycle 1, whole milestone, diff 014c2339..f158312c; reviewer tier Mid/sonne
 
 ## M63zzzzj — A green unit check that passes on the last allowed turn is checked and saved as a finish, and packages the owner already allowed come back after a fresh retry or a split, so a working task is not thrown away for running out of turns
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3674,7 +3674,21 @@ C16
 
 ### Evidence
 
+- M63zzzzj-AC1: src/http/jobsTurnCapFinish.test.ts (new, T1 1fdb79ac): (a) last-turn passing green unit check -> ready_for_sign_off, one turn_cap_finish, commit, no cap text; (b) failing scenario -> "did not pass its checks within 5 turns" after one turn_cap_finish; (c) red-stage last turn and earlier passing unit check keep the cap failure, no turn_cap_finish; verifier red-first at 1c29d14e 3 pass/2 fail ((a),(b) fail), at T1 40 pass/0 fail - .harness/evidence/M63zzzzj-T1-verifier.log; group 1 40/0 exit 0 at 070de287 - .harness/evidence/M63zzzzj-T3-verifier.log
+- M63zzzzj-AC2: src/http/jobsPackagesRestore.test.ts (new, T2 070de287): (a) after a split and (b) after a fresh retry the allowed left-pad@1.3.0 is in package.json and installed before the first worker request, one packages_restored event, the "Already installed for this job" line; (c) repeat add_package answered "left-pad@1.3.0 is already installed", no new request, 5 worker requests with cap 4; (d) refused not restored; (e) no reset no event; verifier red-first at 1fdb79ac 3 pass/3 fail ((a),(b),(c) fail), group 2a 39 pass/0 fail - .harness/evidence/M63zzzzj-T2-verifier.log
+- M63zzzzj-AC3: At 070de287: jobsWorkerActions+jobsRedGreen+jobsRedSendBack+jobsCheckOnlyTask+jobsTurnCapFinish 40 pass/0 fail exit 0 (.harness/evidence/M63zzzzj-T3-verifier.log); jobsPackages+jobsSplitReset+6 package/DOM job-API tests 39 pass/0 fail exit 0 (.harness/evidence/M63zzzzj-T2-verifier.log, same code); no existing test file modified (git diff --name-status 1c29d14e..070de287 -- server: A jobsPackagesRestore.test.ts, A jobsTurnCapFinish.test.ts, M jobs.ts)
+- M63zzzzj-AC4: git diff 1c29d14e..070de287 -- server: existing test files modified none, removed/changed expect lines none; made-up model answer edits: none; schemas unchanged; the only prompt change is jobs.ts "Already installed for this job: <specs>. Do not ask for them again." (verifier read the full jobs.ts diff); plan replay 'accepted 40 of 127, 82 context incomplete' (pass); red replay 'red tests: good accepted 24 of 28, fake turned down 4 of 4, unlabelled accepted 37 of 55, 1 context incomplete' (pass, wrong lines exactly known-wrong.json); group 1 40/0, 2a 39/0, 2b 51/0, 2c 18/0, group 3 20/0, typecheck exit 0 - .harness/evidence/M63zzzzj-T3-checks.log, .harness/evidence/M63zzzzj-T3-verifier.log
+- Tasks: T0 archive M63zzzzh (Cheap/haiku, BOUNDED_LOW_RISK) attempt 1 PASS, 7ec28f23. T1 finish at the turn cap (Mid/sonnet, ORDINARY_IMPLEMENTATION) attempt 3 PASS, 1fdb79ac. T2 package restore after a reset (Mid/sonnet, ORDINARY_IMPLEMENTATION) attempt 3 PASS, 070de287. T3 AC3/AC4 checks (Cheap/haiku, BOUNDED_LOW_RISK) attempt 1 PASS, no code change.
+- Made-up model answer edits in existing tests: none (no existing test file changed).
+
 ### Validation
+
+- `cd server && bun test src/http/jobsWorkerActions.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedSendBack.test.ts src/http/jobsCheckOnlyTask.test.ts src/http/jobsTurnCapFinish.test.ts`
+- `cd server && bun test src/http/jobsPackages.test.ts src/http/jobsSplitReset.test.ts src/http/jobsPackagesRestore.test.ts src/http/jobsReactPairInstall.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsRedInstall.test.ts src/http/jobsDomTestPreload.test.ts src/http/jobsJestDomTypes.test.ts`
+- `cd server && bun test src/http/jobsJestDomMatchers.test.ts src/http/jobsLockfileSync.test.ts src/http/jobsDependencyEditSync.test.ts src/http/jobsChangedFiles.test.ts src/http/jobsChangedFilesApproved.test.ts src/http/jobsCoderModel.test.ts src/http/jobsJobModel.test.ts src/http/jobsProgressFields.test.ts`
+- `cd server && bun test src/http/jobsDelete.test.ts src/http/featureSlotAnswers.test.ts`
+- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts`
+- `cd server && bun run typecheck`
 
 ### Review
 
@@ -3687,6 +3701,9 @@ C16
 - Planned 2026-11-11 from fix loop round 5 (FR137 steps 3 and 4), run 2026-11-11T10-38-00-935Z-t3w504, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
 - Interpretation (recorded): diagnosis part 1 takes the at-the-cap form only (not the run-checks-on-every-passing-unit-check form), so today's check order is kept; part 2 restores only allowed, installed packages missing from the manifest at the reset commit, so committed and refused packages are untouched.
 - The t3w504 plan-reply fixtures (1c44f603 plan-1, split-1) and red-test fixtures (1c44f603 t0-a1..t0-a4) are committed with this plan.
+- T2/T3 verifiers did not re-run groups 2b (51/0) and 2c (18/0); those counts come from the T2 and T3 worker runs (two independent runs at the same code). The reviewer's run settles them.
+- T2 implementation notes: the repeat add_package answer applies to any allowed, exit-0, in-manifest package of the job (not only restored ones), as FR206 (2) words it; if every restore install fails no packages_restored event is recorded (the failures show as package_install checks); "latest request per registry+package" takes the latest entry overall, so a package allowed then later refused is not restored; the pypi manifest check (packageInManifest) has no test.
+- milestones.md is ~4100 lines, past the ~400-line threshold; one settled milestone (M63zzzzh) archived this phase (T0); M63zzzzi is the most recently settled and M64 is BLOCKED, so nothing else is archivable now.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
