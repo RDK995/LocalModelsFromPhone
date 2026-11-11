@@ -3863,6 +3863,41 @@ FR134–FR138.)
   expect line changing is a stop for the owner; made-up model answers may be edited with assertions unchanged (owner's standing
   class-level OK), each listed in Evidence. The plan replay keeps every accepted id and the red replay gets none wrong outside
   known-wrong.json.
+- [FR204] **A red test that keeps its own folder in a variable and climbs above the project is still caught, and a task carrying a "new" scenario may edit every file that scenario checks** (added
+  2026-11-11, fix loop round 3 (FR137 steps 3 and 4): run 2026-11-11T08-06-04-160Z-dv17lz, diagnosis
+  `.harness/evidence/e2e/2026-11-11T08-06-04-160Z-dv17lz/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change), parts 1 and 2. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR189 (1) and FR192 (2).)
+  In plain words: in run 2026-11-11T08-06-04-160Z-dv17lz of the test feature, job 7b19b353 (set up React, Vite and Tailwind) stopped on task 3 ("Create
+  the HTML entry point, main TypeScript bootstrap file, and base CSS file", test file `index.test.ts`) with a task question nobody
+  answers. Two code gaps let the model's mistakes through. First, the red test wrote `const root = import.meta.dir;` and then
+  `join(root, "../index.html")` (fixture `server/fixtures/red-tests/tests/2026-11-11T08-06-04-160Z-dv17lz__7b19b353__t2-a1.json`); the test sits at the project
+  root, so every path pointed outside the project and no green edit could pass it; the FR189 climbing-path check
+  (`server/src/jobs/redPaths.ts`, `DIR_ARGUMENT`) only knows the folder when it is written in the call itself, so it missed the
+  variable. Second, the scenario "Project has a dev script and core entry files" (label "new") was on task 3, whose files were
+  `index.html` and `src/main.tsx`, but it also checks `package.json has the script "dev"`; the worker's two `"dev": "vite"` edits were
+  refused because `package.json` was not a task 3 file. The placement step counts a file as reachable when it exists or an earlier
+  task lists it, which is the wrong test for a "new" scenario that must go from failing to passing inside its own task.
+  (1) **Folder aliases.** Before scanning, the climbing-path check collects the names bound at the top level of the test by
+  `const|let|var NAME = import.meta.dir | import.meta.dirname | __dirname` (and `dirname(fileURLToPath(import.meta.url))`, when that
+  is a simple match) and treats a call whose first argument is one of those names the same way as one written with the folder
+  itself: the surplus climb is dropped when the named file is a task file or exists, otherwise today's plain reason is returned. A
+  name that is assigned again anywhere in the file is not an alias. The correction text and events are today's.
+  (2) **Files of a "new" scenario.** In `acceptPlanReply` (`server/src/jobs/planAccept.ts`), after the placement step and before the
+  placeholder test file step, for each approved scenario labelled "new" every path from `checkedFilePaths(scenario)`, made canonical
+  with `projectPath` (a refused path skipped), is added to the files of the last task carrying that scenario when that task does not
+  list it already, even when the file exists or an earlier task lists it. One `plan_files_added` event lists what was added, in the
+  existing `filesAddedDetail` wording. "keeps_working" scenarios are unchanged.
+  (3) **Unchanged.** Every prompt and schema, the other red checks, the FR192 (2) carry step and the FR191 placement step as they are,
+  validatePlan, the split, the ladder, the frozen scenarios and the runner's handling of task questions.
+  (4) **Tests.** New tests only: the alias forms (`const`, `let`, `var`, `import.meta.dirname`, `__dirname`, a reassigned name left
+  alone, an alias that does not climb left alone); a red replay of this run's first task 3 red test (fixture above, test file
+  `index.test.ts`, task files `index.html`, `src/main.tsx`, `index.css`, `tsconfig.json`) coming back with all six paths corrected and
+  no `..` left; this run's plan reply (`server/fixtures/plan-replies/replies/2026-11-11T08-06-04-160Z-dv17lz__7b19b353__plan-1.json`) with its approved
+  scenarios through `acceptPlanReply` giving task 3 a files list with `package.json` and a `plan_files_added` event; a "new" scenario
+  whose checked file an earlier task lists still gets the file; a "keeps_working" one does not. The plan replay keeps every accepted id
+  and the red replay gets none wrong outside known-wrong.json. Existing tests' assertions are unchanged (a prototype of (2) at
+  planning passed the 72 existing plan-accept and plan-replay tests unchanged); tests may change only their made-up model answers with
+  assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is a
+  stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -5524,6 +5559,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
     (f) the only existing assertion changed is redCrash.test.ts:181 (BUN_TEST_NAMES, 10 names to 11 with "jest", owner's OK recorded);
     prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside
     known-wrong.json; server typecheck and the focused tests pass with counts recorded.
+203. **AC203** - A climbing test path through a folder variable is caught, and a "new" scenario's task may edit every file it checks (FR204):
+    tests show (a) a test path built from a top-level `const`/`let`/`var` alias of `import.meta.dir`, `import.meta.dirname` or
+    `__dirname` that climbs above the root is corrected when the file is a task file or exists, and gets today's plain reason
+    otherwise; a reassigned name is not an alias; (b) run dv17lz's first task 3 red test comes back with all six paths corrected and no
+    `..` left; (c) run dv17lz's plan reply through acceptPlanReply gives task 3 `package.json` with one plan_files_added event, and a
+    "keeps_working" scenario adds nothing; (d) existing tests' assertions unchanged (made-up answers only, listed); the plan replay keeps
+    every accepted id and the red replay gets none wrong outside known-wrong.json; prompts and schemas unchanged; server typecheck and
+    the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -7414,6 +7457,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
   tests are unchanged; the run-time registration is a second preload file with its own event kind, so the existing dom_test_preload_set
   events and texts are unchanged; diagnosis item 3 (a red-step load check) and the side note (`console.log` taken as a task file) are not
   taken. Planned as M63zzzzf (FR202, built first) and M63zzzzg (FR203, fix loop round 4), before M64.
+- **2026-11-11 - A climbing test path through a folder variable is caught, and a "new" scenario's task may edit every file it checks (FR204, AC203).** Fix loop round 3 (FR137 steps 3 and 4):
+  run 2026-11-11T08-06-04-160Z-dv17lz, diagnosis `.harness/evidence/e2e/2026-11-11T08-06-04-160Z-dv17lz/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the first job's step test looked for its files one folder too high because it kept the folder in a variable first, which the
+  guard missed; and the step had to add the start command to the project settings file but was not allowed to edit it. Now the guard
+  follows the variable, and a step carrying a new check may edit every file that check reads. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in
+  writing (not shown to the owner): diagnosis parts 1 and 2 are taken; the fallback in part 1 (rejecting a red failure whose only
+  errors are missing files outside the worktree) is left out, to keep the change to the source-based check; a reassigned name is not
+  treated as an alias, to stay certain. Planned as M63zzzzh, before M64.
 ## Open Questions
 
 None

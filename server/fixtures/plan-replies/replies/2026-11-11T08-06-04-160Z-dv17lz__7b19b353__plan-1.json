@@ -1,0 +1,155 @@
+{
+  "id": "2026-11-11T08-06-04-160Z-dv17lz__7b19b353__plan-1",
+  "run_id": "2026-11-11T08-06-04-160Z-dv17lz",
+  "job_id": "7b19b353-f33b-4413-985c-dd331e6da994",
+  "step": "plan",
+  "at": "2026-11-11T08:21:21.258Z",
+  "outcome": "ok",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Install React, ReactDOM, Vite React plugin, and Tailwind CSS dependencies.\",\n      \"files\": [\n        \"package.json\"\n      ],\n      \"scenarios\": [\n        \"React, Vite, and Tailwind dependencies are declared\"\n      ]\n    },\n    {\n      \"goal\": \"Create the Vite configuration file with the React plugin.\",\n      \"files\": [\n        \"vite.config.ts\"\n      ],\n      \"scenarios\": [\n        \"Vite config uses React plugin\"\n      ]\n    },\n    {\n      \"goal\": \"Create the HTML entry point and the main TypeScript bootstrap file.\",\n      \"files\": [\n        \"index.html\",\n        \"src/main.tsx\"\n      ],\n      \"scenarios\": [\n        \"Project has a dev script and core entry files\"\n      ]\n    },\n    {\n      \"goal\": \"Create the base CSS file with Tailwind directives for Vite to process.\",\n      \"files\": [\n        \"src/index.css\"\n      ],\n      \"scenarios\": []\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "React, Vite, and Tailwind dependencies are declared",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I read the project's package.json",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "react"
+            ]
+          },
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "react-dom"
+            ]
+          },
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "@vitejs/plugin-react"
+            ]
+          },
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "tailwindcss"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Project has a dev script and core entry files",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "package.json has the script {string}",
+            "args": [
+              "dev"
+            ]
+          },
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "index.html"
+            ]
+          },
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "src/main.tsx"
+            ]
+          },
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "vite.config.ts"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Vite config uses React plugin",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "vite.config.ts",
+              "@vitejs/plugin-react"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/main.tsx",
+              "import './index.css'"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "React, Vite, and Tailwind dependencies are declared",
+      "Project has a dev script and core entry files",
+      "Vite config uses React plugin"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "cucumber.json",
+      "features/job-7b19b353-f33b-4413-985c-dd331e6da994.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "tsconfig.json"
+    ]
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}

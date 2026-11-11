@@ -1,0 +1,159 @@
+{
+  "id": "2026-11-11T08-06-04-160Z-dv17lz__7b19b353__split-1",
+  "run_id": "2026-11-11T08-06-04-160Z-dv17lz",
+  "job_id": "7b19b353-f33b-4413-985c-dd331e6da994",
+  "step": "split",
+  "at": "2026-11-11T08:23:53.356Z",
+  "outcome": "invalid",
+  "detail": "Task 2 names the file \"vite.config.ts\", which is not one of the failing task's files.",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Create the HTML entry point and base CSS with Tailwind directives.\",\n      \"files\": [\n        \"index.html\",\n        \"index.css\"\n      ],\n      \"scenarios\": [\n        \"Project has a dev script and core entry files\"\n      ]\n    },\n    {\n      \"goal\": \"Create the main TypeScript bootstrap file and Vite config.\",\n      \"files\": [\n        \"src/main.tsx\",\n        \"vite.config.ts\"\n      ],\n      \"scenarios\": [\n        \"Vite config uses React plugin\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": null,
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "React, Vite, and Tailwind dependencies are declared",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I read the project's package.json",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "react"
+            ]
+          },
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "react-dom"
+            ]
+          },
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "@vitejs/plugin-react"
+            ]
+          },
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "tailwindcss"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Project has a dev script and core entry files",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "package.json has the script {string}",
+            "args": [
+              "dev"
+            ]
+          },
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "index.html"
+            ]
+          },
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "src/main.tsx"
+            ]
+          },
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "vite.config.ts"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Vite config uses React plugin",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "vite.config.ts",
+              "@vitejs/plugin-react"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/main.tsx",
+              "import './index.css'"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "Project has a dev script and core entry files",
+      "Vite config uses React plugin"
+    ],
+    "files": null,
+    "parent_task": {
+      "goal": "Create the HTML entry point and the main TypeScript bootstrap file.",
+      "files": [
+        "index.html",
+        "src/main.tsx",
+        "index.css",
+        "tsconfig.json"
+      ],
+      "scenarios": [
+        "Project has a dev script and core entry files",
+        "Vite config uses React plugin"
+      ],
+      "unit_test_command": "bun test index.test.ts",
+      "test_file": "index.test.ts"
+    }
+  },
+  "missing": [
+    "project commands",
+    "language",
+    "files committed by earlier tasks",
+    "tsconfig.json content"
+  ]
+}
