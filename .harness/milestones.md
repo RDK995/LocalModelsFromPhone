@@ -3563,7 +3563,7 @@ Cycle 1 (2026-11-10): PASS — M63zzzzc-AC1..AC5 all PASS; 0 BLOCKER, 0 IMPORTAN
 
 ## M63zzzzd — A red-stage test that names a task file with the wrong file ending is corrected to the task file, and a locked test that keeps clashing with the approved scenarios is sent back to red, so a task is never stuck between two checks that cannot both pass
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3577,12 +3577,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzd.md — RECORDED; component C16; 8 of 17 files attributed, 1 edge; claim mismatches none
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzd-AC1**: Run xpsbb1's red test for job 920e21e8 (server/fixtures/red-tests/tests/2026-11-10T22-54-57-027Z-xpsbb1__920e21e8__t0-a1.json) through redContentCheck with task files index.html, src/styles.css, src/app.ts gives reason null, a source containing src="./src/app.ts" and one endingsCorrected entry (before ./src/app.js, after ./src/app.ts); pathsCorrected is absent (AC199 (a), FR200 (1)).
-- [ ] **M63zzzzd-AC2**: An ending correction leaves alone a path that exists, a task file and a path in a comment, matches only JS/TS endings with the same folder and base name, and turns the test down with a plain reason naming the path and candidates when two task files could match (src/app.ts, src/app.tsx); the red stage records a red_test_paths_corrected event with the ending detail and a worker feedback line, and the climbing-path detail and feedback texts are unchanged (AC199 (a), (b), FR200 (1)).
-- [ ] **M63zzzzd-AC3**: Through the job API with the fake model, a red/green task whose protected red test fails the unit check while the scenarios pass, and passes the unit check while the scenarios fail, gives one red_test_scenarios_clash event, the test removed from protected_tests and a fresh red stage with both failure outputs in its feedback, before any split or task question and without using a ladder attempt; a second clash in the same task takes today's path (AC199 (c), FR200 (2)).
-- [ ] **M63zzzzd-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC199 (d), FR200 (3), (4)).
+- [x] **M63zzzzd-AC1**: Run xpsbb1's red test for job 920e21e8 (server/fixtures/red-tests/tests/2026-11-10T22-54-57-027Z-xpsbb1__920e21e8__t0-a1.json) through redContentCheck with task files index.html, src/styles.css, src/app.ts gives reason null, a source containing src="./src/app.ts" and one endingsCorrected entry (before ./src/app.js, after ./src/app.ts); pathsCorrected is absent (AC199 (a), FR200 (1)).
+- [x] **M63zzzzd-AC2**: An ending correction leaves alone a path that exists, a task file and a path in a comment, matches only JS/TS endings with the same folder and base name, and turns the test down with a plain reason naming the path and candidates when two task files could match (src/app.ts, src/app.tsx); the red stage records a red_test_paths_corrected event with the ending detail and a worker feedback line, and the climbing-path detail and feedback texts are unchanged (AC199 (a), (b), FR200 (1)).
+- [x] **M63zzzzd-AC3**: Through the job API with the fake model, a red/green task whose protected red test fails the unit check while the scenarios pass, and passes the unit check while the scenarios fail, gives one red_test_scenarios_clash event, the test removed from protected_tests and a fresh red stage with both failure outputs in its feedback, before any split or task question and without using a ladder attempt; a second clash in the same task takes today's path (AC199 (c), FR200 (2)).
+- [x] **M63zzzzd-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC199 (d), FR200 (3), (4)).
 
 ### Baseline
 
@@ -3604,6 +3606,8 @@ C16
 - `cd server && bun run typecheck`
 
 ### Review
+
+Cycle 1 (2026-11-11): PASS — M63zzzzd-AC1..AC4 all PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Tier Mid, reviewer model sonnet (T1, T2 Mid-routed; no Opus task). Scope whole milestone, diff 86bb6eb6..7882639f. Reviewer re-ran replays 20 pass / 3 files, unit group 74 pass / 8 files, job-API group 29 pass / 7 files (0 fail) and typecheck (clean); full suite not run, per the run rules.
 
 ### Review Cycles
 
