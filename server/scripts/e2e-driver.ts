@@ -22,6 +22,8 @@
  *   --evidence-dir (.harness/evidence/e2e)  --claude-bin (~/.local/bin/claude)  --runner-cmd ("bun run scripts/e2e-runner.ts")
  *   --test-server-cmd ("bun run scripts/test-server.ts")  --alert-to-file <path> (append alerts to a file instead of the phone)
  *   --round <n>  --start-at build --milestone <id> --feature <name>  (or --feature <name> alone: start the runs at that feature)
+ *   --resume-run <run id> (only with --start-at build: the failed run the milestone fixes; after the build the loop makes its usual
+ *   resume decision from that run's diagnosis.json fault_stage instead of always starting fresh)
  *   --max-rounds <n> (the round limit: the loop stops after the run of round n fails; default 5; a whole number of at least 1)
  *   --real-url (http://127.0.0.1:7789; given to the runner for its read-only busy check)  --no-real-url (leave it out entirely)
  *   --practice-fail-updates (practice/test only: problem and fix updates fail to send; stop alerts are unaffected)
@@ -623,8 +625,17 @@ export async function signInCheck(opts: { claudeBin?: string; pluginDir?: string
 
 const VALUE_OPTIONS = [
   "--state-dir", "--round-log", "--features", "--evidence-dir", "--claude-bin", "--runner-cmd", "--test-server-cmd", "--alert-to-file",
-  "--round", "--max-rounds", "--start-at", "--milestone", "--feature", "--real-url", "--plugin-dir", "--repo-root", "--runner-limit-ms", "--session-limit-ms", "--stop-wait-ms", "--test-projects-file", "--red-tests-dir",
+  "--round", "--max-rounds", "--resume-run", "--start-at", "--milestone", "--feature", "--real-url", "--plugin-dir", "--repo-root", "--runner-limit-ms", "--session-limit-ms", "--stop-wait-ms", "--test-projects-file", "--red-tests-dir",
 ];
+
+/** The --resume-run start: the run folder must hold a diagnosis.json; its fault_stage feeds the resume decision (null when unknown). */
+export function resumeRunFor(cfg: Pick<StepsConfig, "repoRoot" | "evidenceDir">, runId: string): { runId: string; faultStage: string | null } {
+  const folder = runFolderFor(cfg, runId);
+  const file = join(isAbsolute(folder) ? folder : join(cfg.repoRoot, folder), "diagnosis.json");
+  if (!existsSync(file)) throw new Error(`--resume-run ${runId}: no diagnosis.json at ${file}`);
+  const j = JSON.parse(readFileSync(file, "utf8")) as { fault_stage?: unknown };
+  return { runId, faultStage: parseFaultStage(j.fault_stage) };
+}
 
 export function parseArgs(argv: string[]): { values: Map<string, string>; noRealUrl: boolean } {
   const values = new Map<string, string>();
@@ -772,7 +783,10 @@ async function run(argv: string[]): Promise<number> {
     if (values.get("--start-at") === "build") {
       const milestone = values.get("--milestone");
       if (!milestone || !feature) throw new Error("--start-at build needs --milestone and --feature");
-      start = { at: "build", milestone, feature };
+      const resumeRunId = values.get("--resume-run");
+      start = { at: "build", milestone, feature, ...(resumeRunId ? { resumeRun: resumeRunFor(cfg, resumeRunId) } : {}) };
+    } else if (values.has("--resume-run")) {
+      throw new Error("--resume-run needs --start-at build");
     } else if (feature) {
       start = { at: "run", feature };
     }

@@ -94,7 +94,11 @@ export type StopKind =
   | "out-of-usage"
   | "harness-missing"
   | "replay-failed";
-export type DriverStart = { at: "run"; feature?: string } | { at: "build"; milestone: string; feature: string };
+/** A build start may name the failed run its milestone fixes (`resumeRun`, with that run's diagnosed fault stage): after the build the
+ * loop makes the same resume decision as after a fix it planned itself (FR198 (5)); without it the first run is fresh. */
+export type DriverStart =
+  | { at: "run"; feature?: string }
+  | { at: "build"; milestone: string; feature: string; resumeRun?: { runId: string; faultStage: string | null } };
 export interface DriverDeps {
   steps: DriverSteps;
   roundLog: RoundLogSink;
@@ -268,6 +272,18 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
     }
   }
 
+  /** After a fix is built: resume the failed run from its checkpoint when the decision allows it (FR198 (5)), else restart fresh. */
+  async function resumeOrRestart(runId: string, milestone: string, feature: string, faultStage: string | null): Promise<void> {
+    const decision = steps.decideResume ? await steps.decideResume({ runId, milestone, feature, faultStage }) : { resume_ok: false, reason: "no resume check" };
+    if (decision.resume_ok) {
+      const gate = steps.replayGate ? await steps.replayGate() : { ok: true };
+      if (!gate.ok) throw new StopSignal("replay-failed", gate.reason ?? "the replay tests failed", { feature, round, reason: gate.reason });
+      resumeFrom = runId;
+    } else {
+      await attempt("restart", () => steps.restart(feature, true, runId || undefined));
+    }
+  }
+
   async function body(): Promise<DriverOutcome> {
     const start = deps.start;
     let idx = 0;
@@ -277,7 +293,8 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
       currentFeature = start.feature;
       await buildAndReview(start.milestone);
       round += 1;
-      await attempt("restart", () => steps.restart(start.feature, true));
+      if (start.resumeRun) await resumeOrRestart(start.resumeRun.runId, start.milestone, start.feature, start.resumeRun.faultStage);
+      else await attempt("restart", () => steps.restart(start.feature, true));
     }
 
     for (;;) {
@@ -354,16 +371,7 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
       );
       await buildAndReview(milestone);
       round += 1;
-      const decision = steps.decideResume
-        ? await steps.decideResume({ runId, milestone, feature, faultStage: diag.faultStage ?? null })
-        : { resume_ok: false, reason: "no resume check" };
-      if (decision.resume_ok) {
-        const gate = steps.replayGate ? await steps.replayGate() : { ok: true };
-        if (!gate.ok) throw new StopSignal("replay-failed", gate.reason ?? "the replay tests failed", { feature, round, reason: gate.reason });
-        resumeFrom = runId;
-      } else {
-        await attempt("restart", () => steps.restart(feature, true, runId || undefined));
-      }
+      await resumeOrRestart(runId, milestone, feature, diag.faultStage ?? null);
     }
   }
 
