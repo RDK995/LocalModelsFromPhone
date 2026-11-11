@@ -3622,7 +3622,7 @@ Cycle 1 (2026-11-11): PASS — M63zzzzg-AC1..AC5 all PASS; 0 BLOCKER, 0 IMPORTAN
 
 ## M63zzzzh — A red test that keeps its own folder in a variable and climbs above the project is still caught, and a task carrying a "new" scenario may edit every file that scenario checks, so a task is never stuck on a test looking outside the project or a file it cannot change
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3649,7 +3649,27 @@ C16
 
 ### Evidence
 
+Tasks (diff `git diff 8c46cc88 HEAD`; server files changed: redPaths.ts, planAccept.ts, plus 3 new test files):
+- T0 archive M63zzzzf detail — Cheap haiku attempt 1 PASS — 27a0ec62 — .harness/evidence/M63zzzzh-T0-verifier.log
+- T1 folder aliases in redPaths.ts (folderAliases: top-level const/let/var of import.meta.dir, import.meta.dirname, __dirname, dirname(fileURLToPath(import.meta.url)); reassigned or redeclared names excluded) — Cheap haiku attempt 1 PASS — ecfcf7c2 — .harness/evidence/M63zzzzh-T1-verifier.log
+- T2 giveNewScenariosTheirCheckedFiles in planAccept.ts, after placement and before setPlaceholderTestFiles — Mid sonnet attempt 3 PASS (routed Mid: ORDINARY_IMPLEMENTATION) — ff5a8b17 — .harness/evidence/M63zzzzh-T2-verifier.log
+- T3 AC4 checks — Cheap haiku attempt 1 PASS — .harness/evidence/M63zzzzh-T3-ac4.log, .harness/evidence/M63zzzzh-T3-verifier.log
+
+Per criterion:
+- AC1: src/jobs/redClimbingAlias.test.ts (15 tests: const, let, var, import.meta.dirname, __dirname, exists-only, plain reason, reassigned, non-climbing, function-body alias) pass; existing climbing-path tests unchanged and pass (group 49 pass).
+- AC2: src/jobs/redClimbingAliasReplay.test.ts: dv17lz t2-a1 through the red content step, reason null, 6 paths corrected, no "../" left.
+- AC3: src/jobs/planAcceptNewScenarioFiles.test.ts (5 tests): dv17lz plan-1 gives task 3 package.json with exactly one plan_files_added event naming it (the same event also adds vite.config.ts, which the "new" scenario checks via `the file {string} exists`; a separate existing FR191 event adds index.css); earlier-task file still added; keeps_working adds nothing.
+- AC4: only 3 test files added, none modified or removed (0 removed expect lines); made-up model answer edits: none; server/fixtures, prompts and schemas unchanged; planReplay 5 pass (accepted 40 of 122, 77 context incomplete), red replays 15 pass (gateWrong empty), plan group 66 pass, new tests 5 pass, http group 20 pass, typecheck exit 0.
+
 ### Validation
+
+From server/, each in the foreground:
+- `bun test src/jobs/redClimbingPaths.test.ts src/jobs/redPathsDetail.test.ts src/jobs/taskRedGreenClimbing.test.ts src/jobs/redContent.test.ts src/jobs/redClimbingAlias.test.ts src/jobs/redClimbingAliasReplay.test.ts` — 49 pass
+- `bun test src/jobs/planAccept.test.ts src/jobs/planAcceptCheckedFilesReplay.test.ts src/jobs/planAcceptKeepsWorkingOnly.test.ts src/jobs/planAcceptPathTidy.test.ts src/jobs/planAcceptProjectCommand.test.ts src/jobs/planAcceptSplitGoalFiles.test.ts src/jobs/taskPlanCheckedFiles.test.ts src/jobs/taskPlanScenarioFiles.test.ts` — 66 pass
+- `bun test src/jobs/planAcceptNewScenarioFiles.test.ts` — 5 pass
+- `bun test src/jobs/planReplay.test.ts` — 5 pass; `bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts` — 15 pass
+- `bun test src/http/jobsPlanScenarioFiles.test.ts src/http/jobsPlanRedGreen.test.ts src/http/jobsRedGreen.test.ts` — 20 pass
+- `bun run typecheck` — exit 0
 
 ### Review
 
@@ -3662,6 +3682,8 @@ C16
 - Planned 2026-11-11 from fix loop round 3 (FR137 steps 3 and 4), run 2026-11-11T08-06-04-160Z-dv17lz, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
 - Interpretation (recorded): diagnosis parts 1 and 2 are taken; part 1's output-based fallback (reject a red failure whose only errors are ENOENT outside the worktree) is left out to keep the change to the source-based check; a reassigned name is not an alias, to stay certain.
 - The dv17lz plan-reply fixtures (7b19b353 plan-1, split-1, split-2) and red-test fixtures (7b19b353 t2-a1, t2-a4) are committed with this plan.
+- T1 note: an alias name shadowed by a function parameter of the same name (e.g. `function f(root)`) is still treated as the alias; only reassignment and redeclaration are excluded. Not covered by FR204; candidate follow-up.
+- T1 note: the replay test was not run red on its own before the change (the 9 failing new unit tests showed the same mechanism red).
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
