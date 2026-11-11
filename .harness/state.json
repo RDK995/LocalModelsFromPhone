@@ -62971,16 +62971,19 @@
         "FR209"
       ],
       "traces": "FR209, AC208, FR184, FR137, FR150",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "9a9294372baf7fcad3272c4dfe002d7f3df7ea9c on m63zzzzm-playwright-spec-ignore",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzm.md",
+        "result": "RECORDED; components C16; 4 of 24 files attributed, 1 edge; claim mismatches NONE"
+      },
       "criteria": [
         {
           "id": "M63zzzzm-AC1",
           "text": "A worktree with tests/e2e.spec.ts importing @playwright/test (throwing when run under bun) and one ordinary src/*.test.tsx: after the server's set-up, bun test in that worktree runs only the ordinary file and exits 0; bunfig.toml has the spec in [test] pathIgnorePatterns and keeps existing preload entries; one playwright_specs_ignored event and the fixed feedback line are recorded (AC208 (a), FR209 (1), (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "src/jobs/playwrightSpecs.test.ts \"(a) bun test fails before, passes after, naming only the ordinary test\" (real bun test in a temp worktree with a throwing @playwright/test stub; preload kept; spec in pathIgnorePatterns) (T1 7cb1804b) - .harness/evidence/M63zzzzm-T1-verifier.log; event + fixed feedback line: src/http/jobsPlaywrightSpecs.test.ts (exactly one playwright_specs_ignored, detail \"task 1: kept tests/e2e.spec.ts out of bun test; set bunfig.toml\", feedback in a worker request) (T2 7ef434c7) - .harness/evidence/M63zzzzm-T2-verifier-2.log"
           ]
@@ -62988,7 +62991,7 @@
         {
           "id": "M63zzzzm-AC2",
           "text": "A spec naming @playwright/test only in a comment or string is not ignored; a repeat set-up writes nothing and records no event; an unhandled bunfig.toml shape (dotted test. keys, two [test] tables, a pathIgnorePatterns that is not a plain one-line list) writes nothing and records playwright_specs_not_ignored with the reason; a worktree with no Playwright spec gets no write and no event (AC208 (b), (c), (d), FR209 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "src/jobs/playwrightSpecs.test.ts \"(b)\" comment/string/node_modules/.git not found, @playwright/test/reporter found, no-spec none with no bunfig created; \"(c)\" repeat unchanged byte-identical; \"(d)\" dotted test.preload, two [test] tables, multi-line pathIgnorePatterns not_set with reason and byte-identical; existing-entries/\"./\" case; unreadable bunfig not_set (T1) - .harness/evidence/M63zzzzm-T1-verifier.log; job level: not_set event pushed with dedupe, and no-spec job test records no playwright event and creates no bunfig.toml (jobsPlaywrightSpecs.test.ts, T2) - .harness/evidence/M63zzzzm-T2-verifier-2.log"
           ]
@@ -62996,7 +62999,7 @@
         {
           "id": "M63zzzzm-AC3",
           "text": "A job-API test where a TypeScript task's unit check would fail on a Playwright spec passes once the server has ignored it, with the event and the feedback line in the worker's next request; the DOM preload and jest-dom job-API tests (src/http/jobsDomTestPreload.test.ts, jobsJestDomMatchers.test.ts, jobsJestDomTypes.test.ts, jobsFreshRetryTestSetup.test.ts, jobsPackagesRestore.test.ts) and src/jobs/domTestPreload.test.ts pass with their assertions unchanged (AC208 (e), (f), FR209 (3), (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "src/http/jobsPlaywrightSpecs.test.ts: TypeScript task with tests/e2e.spec.ts + throwing stub reaches ready_for_sign_off, bunfig.toml committed with the spec, event and feedback line in the worker's request (T2); jobsDomTestPreload, jobsJestDomMatchers, jobsJestDomTypes 19 pass/0 fail (with the new test); jobsFreshRetryTestSetup, jobsPackagesRestore, domTestPreload, playwrightSpecs 53 pass/0 fail; no existing test file in the diff - .harness/evidence/M63zzzzm-T2-verifier-2.log"
           ]
@@ -63004,7 +63007,7 @@
         {
           "id": "M63zzzzm-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; run rr9vcm fixtures committed; server typecheck and the focused test groups pass with counts recorded (AC208 (f), FR209 (3), (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "git diff 9a929437 HEAD -- server: only domTestPreload.ts, jobs.ts modified + two new test files; 0 removed/changed expect lines in existing test files; no prompt or schema file changed; rr9vcm fixtures (7 plan-replies, 4 red-tests) tracked, added in 9a929437; validation group 2 (jobsFreshRetryTestSetup, jobsPackagesRestore, jobsRedGreen, jobsLadder) 28 pass/0 fail exit 0; replays (planReplay, redReplay, redReplayCertain) 20 pass/0 fail exit 0; typecheck exit 0 (navigator run on 7ef434c7, 2026-11-11)"
           ]
@@ -63060,7 +63063,31 @@
           "commit": "7ef434c7"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "WHOLE_MILESTONE",
+          "diff_range": "9a9294372baf7fcad3272c4dfe002d7f3df7ea9c..d0fbdbcd",
+          "artifact": null,
+          "validation_log": null,
+          "criteria": {
+            "M63zzzzm-AC1": "PASS",
+            "M63zzzzm-AC2": "PASS",
+            "M63zzzzm-AC3": "PASS",
+            "M63zzzzm-AC4": "PASS"
+          },
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "note": "reviewer re-ran groups: DOM preload + Playwright 62 pass/0 fail (6 files); fresh-retry/packages-restore/red-green/ladder 28/0; replays 20/0; typecheck clean. No job-level before-fix failing case (recorded caveat), not blocking."
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/jobs/domTestPreload.test.ts src/http/jobsDomTestPreload.test.ts src/http/jobsJestDomMatchers.test.ts src/http/jobsJestDomTypes.test.ts",

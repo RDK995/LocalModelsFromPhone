@@ -3693,7 +3693,7 @@ Cycle 1 (2026-11-11): PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN
 
 ## M63zzzzm — A Playwright test file in a TypeScript job is kept out of bun test by the server (pathIgnorePatterns in bunfig.toml), so a task whose frozen scenario needs a Playwright spec is not stuck on a unit check that can never pass
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3707,12 +3707,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzm.md — RECORDED; components C16; 4 of 24 files attributed, 1 edge; claim mismatches NONE
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzm-AC1**: A worktree with tests/e2e.spec.ts importing @playwright/test (throwing when run under bun) and one ordinary src/*.test.tsx: after the server's set-up, bun test in that worktree runs only the ordinary file and exits 0; bunfig.toml has the spec in [test] pathIgnorePatterns and keeps existing preload entries; one playwright_specs_ignored event and the fixed feedback line are recorded (AC208 (a), FR209 (1), (2)).
-- [ ] **M63zzzzm-AC2**: A spec naming @playwright/test only in a comment or string is not ignored; a repeat set-up writes nothing and records no event; an unhandled bunfig.toml shape (dotted test. keys, two [test] tables, a pathIgnorePatterns that is not a plain one-line list) writes nothing and records playwright_specs_not_ignored with the reason; a worktree with no Playwright spec gets no write and no event (AC208 (b), (c), (d), FR209 (2)).
-- [ ] **M63zzzzm-AC3**: A job-API test where a TypeScript task's unit check would fail on a Playwright spec passes once the server has ignored it, with the event and the feedback line in the worker's next request; the DOM preload and jest-dom job-API tests (src/http/jobsDomTestPreload.test.ts, jobsJestDomMatchers.test.ts, jobsJestDomTypes.test.ts, jobsFreshRetryTestSetup.test.ts, jobsPackagesRestore.test.ts) and src/jobs/domTestPreload.test.ts pass with their assertions unchanged (AC208 (e), (f), FR209 (3), (4)).
-- [ ] **M63zzzzm-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; run rr9vcm fixtures committed; server typecheck and the focused test groups pass with counts recorded (AC208 (f), FR209 (3), (4)).
+- [x] **M63zzzzm-AC1**: A worktree with tests/e2e.spec.ts importing @playwright/test (throwing when run under bun) and one ordinary src/*.test.tsx: after the server's set-up, bun test in that worktree runs only the ordinary file and exits 0; bunfig.toml has the spec in [test] pathIgnorePatterns and keeps existing preload entries; one playwright_specs_ignored event and the fixed feedback line are recorded (AC208 (a), FR209 (1), (2)).
+- [x] **M63zzzzm-AC2**: A spec naming @playwright/test only in a comment or string is not ignored; a repeat set-up writes nothing and records no event; an unhandled bunfig.toml shape (dotted test. keys, two [test] tables, a pathIgnorePatterns that is not a plain one-line list) writes nothing and records playwright_specs_not_ignored with the reason; a worktree with no Playwright spec gets no write and no event (AC208 (b), (c), (d), FR209 (2)).
+- [x] **M63zzzzm-AC3**: A job-API test where a TypeScript task's unit check would fail on a Playwright spec passes once the server has ignored it, with the event and the feedback line in the worker's next request; the DOM preload and jest-dom job-API tests (src/http/jobsDomTestPreload.test.ts, jobsJestDomMatchers.test.ts, jobsJestDomTypes.test.ts, jobsFreshRetryTestSetup.test.ts, jobsPackagesRestore.test.ts) and src/jobs/domTestPreload.test.ts pass with their assertions unchanged (AC208 (e), (f), FR209 (3), (4)).
+- [x] **M63zzzzm-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; run rr9vcm fixtures committed; server typecheck and the focused test groups pass with counts recorded (AC208 (f), FR209 (3), (4)).
 
 ### Baseline
 
@@ -3736,6 +3738,8 @@ C16
 - `cd server && bun run typecheck`
 
 ### Review
+
+Cycle 1 (2026-11-11): PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF, whole milestone, diff 9a929437..d0fbdbcd; AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran DOM preload + Playwright group 62 pass/0 fail, fresh-retry/packages-restore/red-green/ladder 28/0, replays 20/0, typecheck clean (no review log written)
 
 ### Review Cycles
 
