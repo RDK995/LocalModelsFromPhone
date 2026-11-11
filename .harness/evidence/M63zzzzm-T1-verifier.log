@@ -1,0 +1,11 @@
+commit: 67affbb780cf28861444f5495d326349b46d7c94
+command: cd server && bun test src/jobs/playwrightSpecs.test.ts src/jobs/domTestPreload.test.ts && bun run typecheck
+---
+bun test v1.4.0 (1381054db)
+
+ 43 pass
+ 0 fail
+ 94 expect() calls
+Ran 43 tests across 2 files. [409.00ms]
+$ tsc --noEmit
+exit status: 0

@@ -7,10 +7,11 @@
  * source imports one of the screen libraries; comments and plain strings do not count.
  * FR188 (1), (2), (4): setJestDomTypes puts jest-dom matcher types where the type checker sees them (src/jest-dom.d.ts,
  * plus a tsconfig.json include entry when needed); needsJestDomTypes tells whether a test source imports jest-dom.
+ * FR209 (1), (2): findPlaywrightSpecs finds the Playwright spec files; setPlaywrightSpecsIgnored lists them in bunfig.toml's [test] pathIgnorePatterns so bun test leaves them to Playwright.
  * FR203 (1): usesJestDomMatchers also sees jest-dom matcher calls without an import; setJestDomPreload registers the matchers at run time under bun test (test/jest-dom.ts, listed in the [test] preload).
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 export const DOM_TEST_PRELOAD_FILE = "test/happydom.ts";
@@ -313,4 +314,118 @@ export function listsJestDom(packageJsonText: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** @playwright/test itself or any of its subpaths (FR209 (1)). */
+function isPlaywrightSpecifier(value: string): boolean {
+  return value === "@playwright/test" || value.startsWith("@playwright/test/");
+}
+
+const SPEC_FILE_NAME = /\.(?:test|spec)\.(?:ts|tsx|js|jsx|mts|cts|mjs|cjs)$/;
+
+/**
+ * Finds the Playwright spec files in a worktree (FR209 (1)): `*.test.<ext>` / `*.spec.<ext>` files whose source imports
+ * @playwright/test (or a subpath). node_modules and .git are skipped at any depth; mentions in comments or strings do
+ * not count; unreadable files are skipped. Returns worktree-relative, forward-slash paths, sorted. Reads only.
+ */
+export function findPlaywrightSpecs(worktree: string): string[] {
+  const found: string[] = [];
+  const walk = (relDir: string): void => {
+    let entries;
+    try {
+      entries = readdirSync(join(worktree, relDir), { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const rel = relDir === "" ? entry.name : `${relDir}/${entry.name}`;
+      if (entry.isDirectory()) {
+        if (entry.name !== "node_modules" && entry.name !== ".git") walk(rel);
+      } else if (entry.isFile() && SPEC_FILE_NAME.test(entry.name)) {
+        try {
+          if (importsSpecifier(readFileSync(join(worktree, rel), "utf-8"), isPlaywrightSpecifier)) found.push(rel);
+        } catch {
+          // unreadable file: skipped
+        }
+      }
+    }
+  };
+  walk("");
+  return found.sort();
+}
+
+export type PlaywrightIgnoreResult =
+  | { kind: "none" }
+  | { kind: "set"; paths: string[] }
+  | { kind: "unchanged" }
+  | { kind: "not_set"; reason: string };
+
+type IgnorePlan = { kind: "write"; content: string; added: string[] } | { kind: "unchanged" } | { kind: "not_set"; reason: string };
+
+/** A `pathIgnorePatterns = [ ... ]` line on one line: quoted entries, optional trailing comma, optional trailing comment. */
+const IGNORE_LIST = /^(\s*pathIgnorePatterns\s*=\s*)\[(\s*(?:(?:"[^"]*"|'[^']*')(?:\s*,\s*(?:"[^"]*"|'[^']*'))*)?\s*,?\s*)\](\s*(?:#.*)?)$/;
+
+const samePath = (a: string, b: string): boolean => a.replace(/^\.\//, "") === b.replace(/^\.\//, "");
+
+/** Decides the bunfig.toml change that lists the spec paths in [test] pathIgnorePatterns (null text: file missing). Writes nothing. */
+function planPathIgnore(text: string | null, paths: string[]): IgnorePlan {
+  const quote = (list: string[]): string => list.map((p) => `"${p}"`).join(", ");
+  if (text === null) return { kind: "write", content: `${TEST_TABLE}\npathIgnorePatterns = [${quote(paths)}]\n`, added: paths };
+  const lines = text.split("\n");
+  const firstHeader = lines.findIndex((line) => line.trimStart().startsWith("["));
+  const topLevel = firstHeader === -1 ? lines : lines.slice(0, firstHeader);
+  if (topLevel.some((line) => /^\s*test(\.|\s*=)/.test(line))) {
+    return { kind: "not_set", reason: "bunfig.toml sets test options with dotted keys (test.preload ...)" };
+  }
+  const testHeaders = lines.flatMap((line, index) => (line.trim() === TEST_TABLE ? [index] : []));
+  if (testHeaders.length > 1) return { kind: "not_set", reason: "bunfig.toml has more than one [test] table" };
+  const newLine = `pathIgnorePatterns = [${quote(paths)}]`;
+  if (testHeaders.length === 0) {
+    const ensured = text === "" || text.endsWith("\n") ? text : `${text}\n`;
+    const blankLine = text === "" ? "" : "\n";
+    return { kind: "write", content: `${ensured}${blankLine}${TEST_TABLE}\n${newLine}\n`, added: paths };
+  }
+  const header = testHeaders[0];
+  let end = lines.length;
+  for (let i = header + 1; i < lines.length; i++) {
+    if (lines[i].trimStart().startsWith("[")) {
+      end = i;
+      break;
+    }
+  }
+  const ignoreIndex = lines.findIndex((line, i) => i > header && i < end && /^\s*pathIgnorePatterns\s*=/.test(line));
+  const updated = [...lines];
+  if (ignoreIndex === -1) {
+    updated.splice(header + 1, 0, newLine);
+    return { kind: "write", content: updated.join("\n"), added: paths };
+  }
+  const match = IGNORE_LIST.exec(lines[ignoreIndex]);
+  if (!match) return { kind: "not_set", reason: "bunfig.toml's [test] pathIgnorePatterns is not a plain one-line list" };
+  const entries = [...match[2].matchAll(/"([^"]*)"|'([^']*)'/g)].map((m) => m[1] ?? m[2]);
+  const added = paths.filter((p) => !entries.some((entry) => samePath(entry, p)));
+  if (added.length === 0) return { kind: "unchanged" };
+  const existing = match[2].trim().replace(/,$/, "").trim();
+  const inner = existing === "" ? quote(added) : `${existing}, ${quote(added)}`;
+  updated[ignoreIndex] = `${match[1]}[${inner}]${match[3]}`;
+  return { kind: "write", content: updated.join("\n"), added };
+}
+
+/**
+ * Keeps the worktree's Playwright specs out of bun test (FR209 (2)): lists them in bunfig.toml's [test]
+ * pathIgnorePatterns. Nothing is written when there is no spec, when all are already listed, or when the bunfig.toml
+ * has a shape this code does not handle (not_set).
+ */
+export function setPlaywrightSpecsIgnored(worktree: string): PlaywrightIgnoreResult {
+  const specs = findPlaywrightSpecs(worktree);
+  if (specs.length === 0) return { kind: "none" };
+  const bunfigPath = join(worktree, "bunfig.toml");
+  let plan: IgnorePlan;
+  try {
+    plan = planPathIgnore(existsSync(bunfigPath) ? readFileSync(bunfigPath, "utf-8") : null, specs);
+  } catch {
+    return { kind: "not_set", reason: "bunfig.toml cannot be read" };
+  }
+  if (plan.kind === "not_set" || plan.kind === "unchanged") return plan;
+  writeFileSync(bunfigPath, plan.content);
+  return { kind: "set", paths: plan.added };
 }
