@@ -7,6 +7,7 @@
  * source imports one of the screen libraries; comments and plain strings do not count.
  * FR188 (1), (2), (4): setJestDomTypes puts jest-dom matcher types where the type checker sees them (src/jest-dom.d.ts,
  * plus a tsconfig.json include entry when needed); needsJestDomTypes tells whether a test source imports jest-dom.
+ * FR203 (1): usesJestDomMatchers also sees jest-dom matcher calls without an import; setJestDomPreload registers the matchers at run time under bun test (test/jest-dom.ts, listed in the [test] preload).
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -21,8 +22,6 @@ export type DomTestPreloadResult =
   | { kind: "not_set"; reason: string };
 
 const PRELOAD_ENTRY = "./test/happydom.ts";
-const PRELOAD_ENTRY_TEXT = `"${PRELOAD_ENTRY}"`;
-const PRELOAD_LINE = `preload = [${PRELOAD_ENTRY_TEXT}]`;
 const TEST_TABLE = "[test]";
 const ACCEPTED_ENTRIES = [PRELOAD_ENTRY, "test/happydom.ts"];
 /** A `preload = [ ... ]` line on one line: quoted entries, optional trailing comma, optional trailing comment. */
@@ -30,9 +29,15 @@ const PRELOAD_LIST = /^(\s*preload\s*=\s*)\[(\s*(?:(?:"[^"]*"|'[^']*')(?:\s*,\s*
 
 type BunfigPlan = { kind: "write"; content: string } | { kind: "unchanged" } | { kind: "not_set"; reason: string };
 
+/** The preload entry a plan adds, the spellings that count as already present, and an entry it is inserted right after. */
+type PreloadSpec = { entry: string; accepted: string[]; after?: string[] };
+const DOM_SPEC: PreloadSpec = { entry: PRELOAD_ENTRY, accepted: ACCEPTED_ENTRIES };
+
 /** Decides the bunfig.toml change from its current text (null when the file is missing). Writes nothing. */
-function planBunfig(text: string | null): BunfigPlan {
-  if (text === null) return { kind: "write", content: `${TEST_TABLE}\n${PRELOAD_LINE}\n` };
+function planBunfig(text: string | null, spec: PreloadSpec = DOM_SPEC): BunfigPlan {
+  const entryText = `"${spec.entry}"`;
+  const preloadLine = `preload = [${entryText}]`;
+  if (text === null) return { kind: "write", content: `${TEST_TABLE}\n${preloadLine}\n` };
   const lines = text.split("\n");
   const firstHeader = lines.findIndex((line) => line.trimStart().startsWith("["));
   const topLevel = firstHeader === -1 ? lines : lines.slice(0, firstHeader);
@@ -44,7 +49,7 @@ function planBunfig(text: string | null): BunfigPlan {
   if (testHeaders.length === 0) {
     const ensured = text === "" || text.endsWith("\n") ? text : `${text}\n`;
     const blankLine = text === "" ? "" : "\n";
-    return { kind: "write", content: `${ensured}${blankLine}${TEST_TABLE}\n${PRELOAD_LINE}\n` };
+    return { kind: "write", content: `${ensured}${blankLine}${TEST_TABLE}\n${preloadLine}\n` };
   }
   const header = testHeaders[0];
   let end = lines.length;
@@ -57,15 +62,23 @@ function planBunfig(text: string | null): BunfigPlan {
   const preloadIndex = lines.findIndex((line, i) => i > header && i < end && /^\s*preload\s*=/.test(line));
   const updated = [...lines];
   if (preloadIndex === -1) {
-    updated.splice(header + 1, 0, PRELOAD_LINE);
+    updated.splice(header + 1, 0, preloadLine);
     return { kind: "write", content: updated.join("\n") };
   }
   const match = PRELOAD_LIST.exec(lines[preloadIndex]);
   if (!match) return { kind: "not_set", reason: "bunfig.toml's [test] preload is not a plain one-line list" };
-  const entries = [...match[2].matchAll(/"([^"]*)"|'([^']*)'/g)].map((m) => m[1] ?? m[2]);
-  if (entries.some((entry) => ACCEPTED_ENTRIES.includes(entry))) return { kind: "unchanged" };
+  const raw = [...match[2].matchAll(/"([^"]*)"|'([^']*)'/g)];
+  const entries = raw.map((m) => m[1] ?? m[2]);
+  if (entries.some((entry) => spec.accepted.includes(entry))) return { kind: "unchanged" };
+  const afterIndex = spec.after ? entries.findIndex((entry) => spec.after!.includes(entry)) : -1;
+  if (afterIndex !== -1) {
+    const items = raw.map((m) => m[0]);
+    items.splice(afterIndex + 1, 0, entryText);
+    updated[preloadIndex] = `${match[1]}[${items.join(", ")}]${match[3]}`;
+    return { kind: "write", content: updated.join("\n") };
+  }
   const existing = match[2].trim().replace(/,$/, "").trim();
-  const inner = existing === "" ? PRELOAD_ENTRY_TEXT : `${existing}, ${PRELOAD_ENTRY_TEXT}`;
+  const inner = existing === "" ? entryText : `${existing}, ${entryText}`;
   updated[preloadIndex] = `${match[1]}[${inner}]${match[3]}`;
   return { kind: "write", content: updated.join("\n") };
 }
@@ -75,15 +88,19 @@ function planBunfig(text: string | null): BunfigPlan {
  * first; when it is not_set nothing is written at all.
  */
 export function setDomTestPreload(worktree: string): DomTestPreloadResult {
+  return applyPreload(worktree, DOM_SPEC, DOM_TEST_PRELOAD_FILE, DOM_TEST_PRELOAD_SOURCE);
+}
+
+function applyPreload(worktree: string, spec: PreloadSpec, file: string, source: string): DomTestPreloadResult {
   const bunfigPath = join(worktree, "bunfig.toml");
   let plan: BunfigPlan;
   try {
-    plan = planBunfig(existsSync(bunfigPath) ? readFileSync(bunfigPath, "utf-8") : null);
+    plan = planBunfig(existsSync(bunfigPath) ? readFileSync(bunfigPath, "utf-8") : null, spec);
   } catch {
     return { kind: "not_set", reason: "bunfig.toml cannot be read" };
   }
   if (plan.kind === "not_set") return plan;
-  const preloadPath = join(worktree, DOM_TEST_PRELOAD_FILE);
+  const preloadPath = join(worktree, file);
   const writePreload = !existsSync(preloadPath);
   const set: string[] = [];
   if (plan.kind === "write") {
@@ -92,10 +109,23 @@ export function setDomTestPreload(worktree: string): DomTestPreloadResult {
   }
   if (writePreload) {
     mkdirSync(dirname(preloadPath), { recursive: true });
-    writeFileSync(preloadPath, DOM_TEST_PRELOAD_SOURCE);
-    set.push(DOM_TEST_PRELOAD_FILE);
+    writeFileSync(preloadPath, source);
+    set.push(file);
   }
   return set.length === 0 ? { kind: "unchanged" } : { kind: "set", set };
+}
+
+export const JEST_DOM_PRELOAD_FILE = "test/jest-dom.ts";
+export const JEST_DOM_PRELOAD_SOURCE = 'import { expect } from "bun:test";\nimport * as matchers from "@testing-library/jest-dom/matchers";\nexpect.extend(matchers);\n';
+const JEST_DOM_SPEC: PreloadSpec = { entry: "./test/jest-dom.ts", accepted: ["./test/jest-dom.ts", "test/jest-dom.ts"], after: ACCEPTED_ENTRIES };
+
+/**
+ * Registers jest-dom's matchers at run time under bun test (FR203 (1)): lists "./test/jest-dom.ts" in the [test]
+ * preload (right after the happydom entry when there is one, else at the end) and writes test/jest-dom.ts when it is
+ * missing. Refuses the same bunfig.toml shapes setDomTestPreload refuses, writing nothing.
+ */
+export function setJestDomPreload(worktree: string): DomTestPreloadResult {
+  return applyPreload(worktree, JEST_DOM_SPEC, JEST_DOM_PRELOAD_FILE, JEST_DOM_PRELOAD_SOURCE);
 }
 
 export const JEST_DOM_TYPES_FILE = "src/jest-dom.d.ts";
@@ -241,6 +271,30 @@ function importsSpecifier(source: string, isWanted: (value: string) => boolean):
         }
       }
     }
+  }
+  return false;
+}
+
+export const JEST_DOM_MATCHERS = [
+  "toBeInTheDocument", "toHaveValue", "toHaveTextContent", "toBeVisible", "toBeDisabled", "toBeEnabled", "toHaveAttribute", "toHaveClass",
+  "toBeChecked", "toHaveFocus", "toBeEmptyDOMElement", "toContainElement", "toHaveStyle", "toHaveDisplayValue", "toBeRequired", "toBeInvalid",
+  "toBeValid", "toHaveFormValues", "toContainHTML", "toHaveAccessibleName", "toHaveAccessibleDescription", "toBePartiallyChecked",
+  "toHaveErrorMessage", "toHaveRole", "toHaveSelection",
+];
+
+/**
+ * True when the source imports jest-dom or calls one of its matchers as `.matcher(` (FR203 (1)). Comments and strings
+ * never count. Pure: the input is not changed.
+ */
+export function usesJestDomMatchers(source: string): boolean {
+  if (needsJestDomTypes(source)) return true;
+  const tokens = tokenize(source);
+  for (let i = 1; i + 1 < tokens.length; i++) {
+    const token = tokens[i];
+    if (token.kind !== "word" || !JEST_DOM_MATCHERS.includes(token.value)) continue;
+    const before = tokens[i - 1];
+    const after = tokens[i + 1];
+    if (before.kind === "punct" && before.value === "." && after.kind === "punct" && after.value === "(") return true;
   }
   return false;
 }
