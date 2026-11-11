@@ -62287,10 +62287,10 @@
         "FR205"
       ],
       "traces": "FR205, AC204, FR118, FR199, FR201, FR181, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "014c233981ac53c1ef43d1323dd0947ac458a0ff on m63zzzzi-already-done-unrendered-props",
       "as_built": null,
       "criteria": [
         {
@@ -62324,7 +62324,24 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "title": "archive M63zzzzg detail",
+          "result": "PASS",
+          "evidence": ".harness/evidence/M63zzzzi-T0-verifier.log",
+          "commit": null,
+          "rungs": [
+            "Cheap haiku attempt 1 PASS"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of one settled milestone's text, verified by line counts"
+          }
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

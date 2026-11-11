@@ -3566,59 +3566,7 @@ FR203 (AC202). Fix loop round 4's fix (FR137 steps 3 and 4). Run 2026-11-11T03-2
 
 Owns: FR203. Traces to: FR203, AC202, FR184, FR188, FR174, FR181, FR118, FR137, FR150. Depends on: M63zzzzf.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzzzg.md — RECORDED; components C16; 12 of 21 files attributed, 4 edges; claim mismatches NONE.
-
-### Acceptance Criteria
-
-- [x] **M63zzzzg-AC1**: "jest" is in BUN_TEST_NAMES: a red test calling jest.spyOn(console, "log") without an import comes out with jest added to its bun:test import, jest imported from @jest/globals is moved into the bun:test import, and `ReferenceError: jest is not defined` is a broken-runner-name line; the one existing assertion changed is server/src/jobs/redCrash.test.ts:181 (the BUN_TEST_NAMES list, 10 names to 11 with "jest" appended), under the owner's recorded OK (AC202 (d), (f), FR203 (2)).
-- [x] **M63zzzzg-AC2**: The matcher detector is true for a jest-dom import and for a member call of a jest-dom matcher with no import (the 66jqk4 t0-a4 test), false when matcher names appear only in comments or strings or not at all; needsJestDomTypes is unchanged and its tests pass unmodified (AC202 (a), FR203 (1)).
-- [x] **M63zzzzg-AC3**: On a temp worktree the set-up writes test/jest-dom.ts, lists "./test/jest-dom.ts" in bunfig.toml's [test] preload after "./test/happydom.ts", writes the jest-dom types, leaves an already-set worktree unchanged and refuses the bunfig shapes planBunfig refuses; setDomTestPreload's results are unchanged; and a red test using toBeInTheDocument() with no jest-dom import passes real bun test against a minimal App after the set-up (AC202 (b), (c), FR203 (1)).
-- [x] **M63zzzzg-AC4**: Through the job API with the fake model, a red test using jest-dom matchers without importing jest-dom gets the set-up before red: the jest-dom install through the install runner when package.json does not list it, one jest_dom_matchers_set event, and bunfig.toml, test/jest-dom.ts and src/jest-dom.d.ts in the task commit; a failed install gives jest_dom_matchers_not_set and the job carries on; the existing dom_test_preload_set events and texts are unchanged (AC202 (e), FR203 (1)).
-- [x] **M63zzzzg-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line except redCrash.test.ts:181-192 (the owner-OK'd list); made-up model answer edits listed in Evidence; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC202 (f), FR203 (4), (5)).
-
-### Baseline
-
-3aa5ec2bfb3223b19127c694ffed1966af068986 on m63zzzzg-jest-dom-matchers
-
-### Evidence
-
-- Baseline 3aa5ec2b on m63zzzzg-jest-dom-matchers (tree had only others' .harness/evidence/e2e changes and pre-existing untracked files outside the milestone; nothing committed for them; the 66jqk4 fixtures are committed by T1).
-- T0 (Cheap haiku attempt 1, BOUNDED_LOW_RISK) PASS, 8ade1b61: M63zzzze archived to .harness/archive/M63zzzze.md (70 lines, stub 12, byte-identical; 4124-4066 = 58 = 70-12); .harness/evidence/M63zzzzg-T0-verifier.log.
-- T1 (Cheap haiku attempt 1, BOUNDED_LOW_RISK) PASS, 32b53266: "jest" appended to BUN_TEST_NAMES (server/src/jobs/redCrash.ts); the one owner-OK'd assertion change, server/src/jobs/redCrash.test.ts list at 181-192 gets `"jest",` (one added line, no removed line); new server/src/jobs/redCrashJest.test.ts (jest.spyOn without import gets jest added, @jest/globals jest moved, no-bun-import case, already-imported unchanged, `ReferenceError: jest is not defined` from brokenRunnerNameOnly; red 1 pass 4 fail before the change); 66jqk4 plan-reply (plan-1, split-1) and red-test (t0-a1, t0-a4) fixtures committed unmodified. Verifier: group 51/0, planReplay 5/0, redReplay+Certain 15/0, typecheck 0; .harness/evidence/M63zzzzg-T1-verifier.log. AC1.
-- T2 (Mid sonnet attempt 3, ORDINARY_IMPLEMENTATION) PASS, 5ad471eb: server/src/jobs/domTestPreload.ts usesJestDomMatchers + JEST_DOM_MATCHERS (25 names; tokenizer member-call `.name(`, comments/strings ignored; needsJestDomTypes/needsDomTestPreload not in any hunk) and setJestDomPreload + JEST_DOM_PRELOAD_FILE/SOURCE (planBunfig generalised by an entry spec, shared applyPreload; setDomTestPreload reasons/results unchanged, domTestPreload.test.ts unmodified passes). New server/src/jobs/jestDomMatchers.test.ts: detector cases incl. the 66jqk4 t0-a4 test; setter cases (i)-(vi) incl. after-happydom order, already-set unchanged, refused shapes write nothing; real `bun test src/App.test.tsx` of the unmodified t0-a4 test source (no jest-dom import) against a minimal App in a temp dir with server node_modules symlinked: exit 0, 4 pass. Verifier: group 126/0, planReplay 5/0, redReplay+Certain 15/0, typecheck 0; .harness/evidence/M63zzzzg-T2-verifier.log. AC2, AC3.
-- T3 (Mid sonnet attempt 3, ORDINARY_IMPLEMENTATION) PASS, feafb534: server/src/jobs/jobs.ts domPreloadForTest computes usesJestDomMatchers; existing FR188 import branch moved verbatim into setUpJestDomTypesForImport (same events/texts/feedback); new setUpJestDomMatchers: pinned install `bun add --dev --exact @testing-library/jest-dom@7.0.1` through installRunner when package.json does not list it (package_install check), failure -> one jest_dom_matchers_not_set (first output line), nothing written, job carries on (repeat not_set at green deduplicated); setJestDomPreload; setJestDomTypes when the test has no jest-dom import; one jest_dom_matchers_set `task N: <test> uses jest-dom matchers; set ...`; files deduplicated into the task commit. domTestPreload.ts adds JEST_DOM_VERSION/jestDomLabel/jestDomInstallArgv/listsJestDom. New server/src/http/jobsJestDomMatchers.test.ts (i install+setup before red_passed, exact argv, one set event, task commit holds bunfig.toml, test/jest-dom.ts, src/jest-dom.d.ts; ii failed install; iii react-only nothing; iv import+matchers keeps one types event) and server/src/jobs/jestDomVersion.test.ts (pin equals server/package.json). Verifier: http group 31/0, jobs group 132/0, planReplay 5/0, redReplay+Certain 15/0, typecheck 0; .harness/evidence/M63zzzzg-T3-verifier.log. AC4.
-- T4 (Cheap haiku attempt 1, BOUNDED_LOW_RISK) PASS: .harness/evidence/M63zzzzg-T4-ac5.log: test files changed since 3aa5ec2b: only redCrash.test.ts modified (one added `"jest",` line at 192, 0 removed expect lines), 4 new test files; no existing made-up model answer edited; milestone diff touches no prompt or schema (server files changed: domTestPreload.ts, jobs.ts, redCrash.ts, fixtures and tests only); jobs group 132 pass 0 fail 257 expect; planReplay 5/0; redReplay+Certain 15/0; http group 31 pass 0 fail 206 expect; typecheck exit 0. Counts independently matched by the T3 verifier on the same tree. AC5.
-
-### Validation
-
-From server/, each in the foreground:
-- `bun test src/jobs/redCrash.test.ts src/jobs/redContent.test.ts src/jobs/domTestPreload.test.ts src/jobs/jestDomTypes.test.ts src/jobs/redCrashJest.test.ts src/jobs/jestDomMatchers.test.ts src/jobs/jestDomVersion.test.ts`
-- `bun test src/jobs/planReplay.test.ts && bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts`
-- `bun test src/http/jobsJestDomTypes.test.ts src/http/jobsDomTestPreload.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedCrash.test.ts src/http/jobsJestDomMatchers.test.ts` (~150 s)
-- `bun run typecheck`
-
-### Review
-
-Cycle 1 (2026-11-11): PASS — M63zzzzg-AC1..AC5 all PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Tier Mid, reviewer model sonnet (T2, T3 Mid-routed; no Opus task in diff). Scope whole milestone, diff 3aa5ec2b..690e4e03. Reviewer re-ran jobs group 132/0, planReplay 5/0, redReplay+Certain 15/0, http group 31/0, typecheck 0; full suite not run, per the run rules. Logs .harness/evidence/M63zzzzg-review.log, .harness/evidence/M63zzzzg-review-g3.log.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-11 from fix loop round 4 (FR137 steps 3 and 4), run 2026-11-11T03-20-52-773Z-66jqk4, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"), and the owner's OK (Q1, answer "Yes, 10 to 11 (Recommended)") for redCrash.test.ts:181. 5 criteria; signals none; one outcome. Built after M63zzzzf.
-- Interpretation (recorded): diagnosis items 1 and 2 are taken; item 3 (red-step load check with stubbed app imports) is not small and is left out; the side note (console.log taken as a task file by plan_files_added) is a separate plan-file change and is left out; the run-time registration is a second preload with its own event kind so the FR184/FR188 events, texts and setDomTestPreload results stay as they are; the matcher detector is new so needsJestDomTypes and its tests stay as they are.
-- Owner's OK recorded 2026-11-11 (Needs owner OK (1)): server/src/jobs/redCrash.test.ts:181 `expect(BUN_TEST_NAMES).toEqual([...])` (lines 181-192, 10 names) becomes the same list with "jest" appended (11 names). Any other existing assertion change is still a stop.
-- The 66jqk4 plan-reply fixtures (f85b01c3 plan-1, split-1) and red-test fixtures (f85b01c3 t0-a1, t0-a4) are untracked at planning and committed by T1.
-- Review note (T3 verifier): jobsJestDomMatchers.test.ts case ii (failed install) accepts end state `ready_for_sign_off` or `stuck`; a probe showed the job reaches `stuck` (red passed, then typecheck exit 2 because no matcher types were written, then loop_guard) — the job carries on past the install failure (red check asserted after the not_set event), but the end-state assertion is looser than the packet asked.
-- Review note (T3 verifier): server/scripts/red-test-collect.ts:177 reads dom_test_preload_set events and does not know the new jest_dom_matchers_set / jest_dom_matchers_not_set kinds; nothing in FR203 requires it; left for a later change if the collector should report them.
+Detail: `.harness/archive/M63zzzzg.md`
 
 ## M63zzzzh — A red test that keeps its own folder in a variable and climbs above the project is still caught, and a task carrying a "new" scenario may edit every file that scenario checks, so a task is never stuck on a test looking outside the project or a file it cannot change
 
@@ -3691,7 +3639,7 @@ PASS (cycle 1, whole milestone, diff 8c46cc88..76f47c57; reviewer tier Mid/sonne
 
 ## M63zzzzi — A step whose work an earlier step already did is counted done, a red test reading an unrendered component's props is turned down, and a forced red test green cannot pass goes back to red once, so a split task is never stuck on a test that can never pass
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3714,6 +3662,8 @@ C16
 - [ ] **M63zzzzi-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC204 (d), FR205 (4), (5)).
 
 ### Baseline
+
+014c233981ac53c1ef43d1323dd0947ac458a0ff on m63zzzzi-already-done-unrendered-props
 
 ### Evidence
 
