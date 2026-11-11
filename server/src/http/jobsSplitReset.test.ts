@@ -140,6 +140,8 @@ async function run(api: Api, split: string, atSubTask: () => void, more: Reply[]
     planOf(task("shout the greeting", NEW_TEST)),
     finish,
     finish,
+    finish,
+    finish,
     edit(NEW_TEST, failingTest),
     finish,
     edit("src/greet.ts", GREET_LOUD),

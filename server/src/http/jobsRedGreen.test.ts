@@ -217,7 +217,7 @@ describe("red and green in the task loop (FR118)", () => {
   }, 240000);
 
   it("M63p-AC2: a red stage that leaves the test file unchanged fails the attempt as no test change", async () => {
-    const id = await approved([sourcePlan, finish, edit(LOUD, "", FAILING_TEST), finish, fix, finish]);
+    const id = await approved([sourcePlan, finish, finish, edit(LOUD, "", FAILING_TEST), finish, fix, finish]);
     const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
     expect(checkFailedEvents(job).some((d) => d.includes("no test change"))).toBe(true);
     expect(lastUser(workerRequests()[1])).toContain("no test change");

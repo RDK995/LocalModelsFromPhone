@@ -120,8 +120,10 @@ describe("only the first sub-task of a split inherits the parent's ladder (M63zz
     replies.push(
       goodSteps,
       planOf(task("shout the greeting", NEW_TEST)),
-      finish, // attempt 1: no test change
-      finish, // attempt 2: no test change
+      finish, // attempt 1: no test change, sent back inside the attempt (FR208 (2))
+      finish, // attempt 1: second no test change, so the attempt ends
+      finish, // attempt 2: no test change, sent back inside the attempt
+      finish, // attempt 2: second no test change, so the attempt ends
       edit(NEW_TEST, failingTest), // attempt 3: red passes
       finish,
       edit("src/greet.ts", GREET_LOUD), // green runs out of turns
