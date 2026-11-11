@@ -1,0 +1,28 @@
+=== BASELINE 2c55d813 group (cwd /tmp/m63zzzze-base/server) ===
+2c55d813b01f30f54bd888ec3b399e6a41be5467
+bun test v1.4.0 (1381054db)
+
+ 52 pass
+ 0 fail
+ 512 expect() calls
+Ran 52 tests across 8 files. [202.41s]
+exit=0
+
+=== HEAD group (cwd /Users/ryankenny/Projects/CodingHarnessv2/server) ===
+bc80b0b0d4512463767287b7953d5e3a6f30fe2a
+bun test v1.4.0 (1381054db)
+
+ 52 pass
+ 0 fail
+ 512 expect() calls
+Ran 52 tests across 8 files. [202.61s]
+exit=0
+
+=== HEAD alone: bun test src/http/featurePauseWayOn.test.ts ===
+bun test v1.4.0 (1381054db)
+
+ 9 pass
+ 0 fail
+ 78 expect() calls
+Ran 9 tests across 1 file. [32.68s]
+exit=0

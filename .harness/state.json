@@ -61599,7 +61599,7 @@
         "FR201"
       ],
       "traces": "FR201, AC200, FR200, FR118, FR189, FR71, FR67, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "2c55d813b01f30f54bd888ec3b399e6a41be5467 on m63zzzze-red-isolation-send-back",
@@ -61609,31 +61609,41 @@
           "id": "M63zzzze-AC1",
           "text": "A pure failing-name parser reads bun test output's (fail) <describe> > <name> lines (one failure, several, none, nested describes) and the isolation runner, on a temp project holding run ipthuz's locked test for job 962ab0f9 (server/fixtures/red-tests/tests/2026-11-11T00-26-16-109Z-ipthuz__962ab0f9__t1-a2.json) and the call-70 src/App.tsx fixture, finds \"POSTs message to /api/message on submit\" fails in the full file and passes alone (AC200 (a), (b), FR201 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 258304c0: redIsolation.ts failingTestNames/runIsolated; redIsolation.test.ts, redIsolationFixture.test.ts; .harness/evidence/M63zzzze-T1-verifier.log; T4 group 1 50 pass 0 fail (.harness/evidence/M63zzzze-T4-ac5.log)"
+          ]
         },
         {
           "id": "M63zzzze-AC2",
           "text": "Through the job API with the fake model, a red/green task whose protected red test has a test that passes alone but fails in the full file gives one red_test_isolation_clash event naming the test, the test removed from protected_tests and the worktree, and a fresh red stage whose feedback names the test and says to reset shared mocks and recorded calls in beforeEach, before any split or task question and without using a ladder attempt; isolation runs are at most 3 per check, once per protected-file hash, and none for a Python project; a second one in the same task takes today's path (AC200 (c), FR201 (1), (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 598d2706: server/src/http/jobsRedIsolationClash.test.ts (5 tests); .harness/evidence/M63zzzze-T2-verifier.log; T4 step-6 group 32 pass 0 fail"
+          ]
         },
         {
           "id": "M63zzzze-AC3",
           "text": "Through the job API with the fake model, refused worker edits to the protected test file followed by the loop guard (and, separately, by a failed fresh retry at green) give one red_test_send_back event and a fresh red stage with the last unit failure and the earlier-assertion line in its feedback, before any split or task question; without a refused edit to the protected test the loop guard path is unchanged; at most one of red_test_isolation_clash and red_test_send_back per task, and none after an FR200 (2) clash in that task (AC200 (d), FR201 (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T3 bc80b0b0: server/src/http/jobsRedSendBack.test.ts (a) 146-174, (b) 176-199, (c) 201-208, (d) 210-218, (e) 220-228; .harness/evidence/M63zzzze-T3-verifier.log (44+22+48 pass, typecheck 0)"
+          ]
         },
         {
           "id": "M63zzzze-AC4",
           "text": "The FR200 (2) red_test_scenarios_clash path and its texts are unchanged: src/http/jobsRedScenariosClash.test.ts passes unmodified (FR201 (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "git diff 2c55d813 HEAD -- server/src/http/jobsRedScenariosClash.test.ts empty (T4 check 1c, verifier re-run); passes in T3 verifier run 1 and T4 step-6 group"
+          ]
         },
         {
           "id": "M63zzzze-AC5",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC200 (e), FR201 (4), (5)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T4 .harness/evidence/M63zzzze-T4-ac5.log: no test file modified/deleted, no removed expect line; fixtures: one added (sources/...ipthuz__962ab0f9__call70__src-App.json), none modified (no made-up model answer edits); no prompt/schema path changed; planReplay 5/0, redReplay+redReplayCertain 15/0; group 1 50/0; step-6 group 32/0; check-7 groups 2-6 46/53/47/26/42 pass 0 fail; check-7 group 1 51/1 (featurePauseWayOn M63o-AC2 60 s timeout, intermittent: T5 .harness/evidence/M63zzzze-T5-baseline-compare.log HEAD group 52/0, baseline 52/0, alone 9/0); typecheck 0"
+          ]
         }
       ],
       "tasks": [
@@ -61682,18 +61692,72 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "bounded green-loop change modelled on the FR200 (2) clash path"
           }
+        },
+        {
+          "id": "T3",
+          "title": "refused-edit send-back backstop (red_test_send_back)",
+          "result": "PASS",
+          "evidence": ".harness/evidence/M63zzzze-T3-verifier.log",
+          "rungs": [
+            "Mid sonnet attempt 3 PASS"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "refused-edit backstop in workTask/climbLadder sharing redGoBacks, with a job-API test"
+          }
+        },
+        {
+          "id": "T4",
+          "title": "AC5/AC4 checks (diff greps, replays, focused groups, typecheck)",
+          "result": "PASS",
+          "evidence": ".harness/evidence/M63zzzze-T4-ac5.log",
+          "rungs": [
+            "Cheap haiku attempt 1 FAIL (one intermittent 60 s timeout in featurePauseWayOn.test.ts M63o-AC2 in check-7 group 1; reproduced once by the verifier; all other checks clean) - judged by the orchestrator as an evidence question, not a task defect; resolved by T5"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run fixed check commands and record counts"
+          }
+        },
+        {
+          "id": "T5",
+          "title": "baseline comparison of the featurePauseWayOn group",
+          "result": "PASS",
+          "evidence": ".harness/evidence/M63zzzze-T5-baseline-compare.log",
+          "rungs": [
+            "Cheap haiku attempt 1 PASS (baseline group 52/0, HEAD group 52/0, file alone 9/0: intermittent, not reproducible)"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one fixed test group at baseline in a throwaway worktree and at HEAD"
+          }
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        "cd server && bun test src/jobs/redContent.test.ts src/jobs/redEndings.test.ts src/jobs/taskRedGreenClimbing.test.ts src/jobs/redIsolation.test.ts src/jobs/redIsolationFixture.test.ts",
+        "cd server && bun test src/jobs/planReplay.test.ts && bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts",
+        "cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsRedScenariosClash.test.ts src/http/jobsRedEndings.test.ts src/http/jobsCheckOnlyTask.test.ts src/http/jobsRedIsolationClash.test.ts src/http/jobsRedSendBack.test.ts",
+        "cd server && bun test src/http/jobsLoopGuards.test.ts src/http/jobsLadder.test.ts src/http/jobsRedCrash.test.ts src/http/jobsWorkerActions.test.ts src/http/jobsPackages.test.ts",
+        "cd server && bun run typecheck"
+      ],
       "follow_ups": [
         "Planned 2026-11-11 from fix loop round 3 (FR137 steps 3 and 4), run 2026-11-11T00-26-16-109Z-ipthuz, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 5 criteria; signals none; one outcome.",
         "Interpretation (recorded): diagnosis parts (1) to (3) are taken; part (4) (plan_files_added adding the web address api/message as a task file) is left out: it did no harm in this run and is a separate plan change; isolation runs are for bun test projects only, at most 3 names, once per protected-file hash; (2) and (3) share one go-back per task so a task cannot cycle between red and green.",
         "The ipthuz plan-reply fixtures (962ab0f9 plan-1, split-1, split-2; 9cac240a plan-1) and red-test fixtures (962ab0f9 t0-a2, t0-a3, t0-a4, t1-a1, t1-a2; 9cac240a t0-a1) are committed with this plan.",
         "Interpretation (T2, recorded): isolation runs only for failing tests with another test result printed before them in the full-file output (leakCandidates), since a test that ran first cannot be harmed by the others; this keeps jobsRedScenariosClash.test.ts (one test) unchanged. When bun hides its (pass) lines (agent env such as CLAUDECODE set) and its N pass summary exceeds the printed pass lines, every failing name is a candidate: at most one extra run, never a false clash.",
         "Not in scope (T2 worker finding): bun hides (pass) lines when the server's check runner inherits an agent environment (CLAUDECODE/AGENT); taskChecks.ts could strip those variables from child processes so test runs under Claude Code look like the owner's launchd server.",
-        "Continuation 1 handed off at the turn budget after T2 (2026-11-11); T3 (draft packet .harness/tasks/M63zzzze-T3.md) and T4 (AC5 checks) remain."
+        "Continuation 1 handed off at the turn budget after T2 (2026-11-11); T3 (draft packet .harness/tasks/M63zzzze-T3.md) and T4 (AC5 checks) remain.",
+        "Intermittent (not in scope): server/src/http/featurePauseWayOn.test.ts M63o-AC2 timed out at 60 s ('The feature model's question did not fit the expected form 3 times ... wanted waiting_for_plan_approval') in 2 of 3 runs of its 8-file group at HEAD and 0 of 1 at baseline 2c55d813; passes alone (9/0 twice). The failing wait is in the feature-question path before any job runs; this milestone's jobs.ts changes are gated on the red/green path. Sample too small to call pre-existing; worth a look if it recurs.",
+        "Reviewer attention (T3 verifier notes): the taskGuards.ts guard-violation trigger of refusedTestEdit (jobs.ts ~3608) has no test; jobsRedSendBack (d)/(e) do not assert the refused edit happened; a send-back at ladder attempt 1 resets ladder.attempts to 0, so the FR199 (2) keeps-working-only check-only probe (jobs.ts ~2881) could run again for such a task (untested edge); the send-back's 'last unit failure' is AttemptFailure.output (the last check's output), which is the guard output if the guard check was last.",
+        "Continuation 2 (2026-11-11) finalised and ran T3, ran T4 (AC5 checks) and T5 (baseline comparison); set REVIEW."
       ],
       "depends_on": [
         "M63zzzzd"

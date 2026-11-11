@@ -3575,7 +3575,7 @@ Cycle 1 (2026-11-11): PASS — M63zzzzd-AC1..AC4 all PASS; 0 BLOCKER, 0 IMPORTAN
 
 ## M63zzzze — A locked red test that passes alone but fails alongside the other tests in its file, or that the worker keeps trying to change while green cannot pass it, is sent back to red once, so a task is never stuck on a test that contradicts itself
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3607,9 +3607,18 @@ C16
 - T0 (Cheap haiku attempt 1, BOUNDED_LOW_RISK) PASS, 0b6593cc: M63zzzzc archived to .harness/archive/M63zzzzc.md (59 lines, stub 12); .harness/evidence/M63zzzze-T0-verifier.log.
 - T1 (Mid sonnet attempt 3, ORDINARY_IMPLEMENTATION) PASS, 258304c0: new server/src/jobs/redIsolation.ts (failingTestNames, isolationFilter `^A B x$` - bun -t matches describe+name joined by spaces, isBunTestRunner, runIsolated, isolationCheckRecord, MAX_ISOLATION_NAMES 3); fixture server/fixtures/red-tests/sources/2026-11-11T00-26-16-109Z-ipthuz__962ab0f9__call70__src-App.json (model_calls[70], 0-based, whole-file edit, byte-identical); tests redIsolation.test.ts, redIsolationFixture.test.ts (full file fails incl. "App > POSTs message to /api/message on submit", alone ok). Verifier .harness/evidence/M63zzzze-T1-verifier.log: exit 0, 41 pass / 5 files, 16 pass / 2 files, typecheck 0. AC1.
 - T2 (Mid sonnet attempt 3 FAIL: isolation run of a lone test added a check record, breaking jobsRedScenariosClash.test.ts:219,246 → Top opus attempt 4 PASS, Escalated: tier) 598d2706: isolationClash in jobs.ts after the unchanged FR200 (2) call, RunContext isolationMemory + redGoBacks, red_test_isolation_clash go-back inline; leakCandidates gate in redIsolation.ts; new server/src/http/jobsRedIsolationClash.test.ts (5 tests). Verifier .harness/evidence/M63zzzze-T2-verifier.log: exit 0, 40 pass / 8 http files, 49 pass / 5 jobs files, typecheck 0, `env -u CLAUDECODE` 9 pass / 2 files; jobsRedScenariosClash.test.ts byte-identical to HEAD. AC2.
-- Remaining: T3 refused-edit backstop red_test_send_back (draft packet .harness/tasks/M63zzzze-T3.md, AC3); T4 AC5 checks (Cheap; incl. AC4 jobsRedScenariosClash.test.ts unmodified, replays, focused groups from the grep list in groups of <=8, typecheck).
+- T3 (Mid sonnet attempt 3, ORDINARY_IMPLEMENTATION) PASS, bc80b0b0: FR201 (3) backstop - workTask sets a per-attempt refusedTestEdit flag (green-stage applyEdit rejection of the protected test file, or a guard violation naming it); failed() marks the AttemptFailure sendBack when green + protected test + refused edit + task not in ctx.redGoBacks/ctx.scenarioClashes + (loop guard exit or ladder attempt 3); climbLadder, before the FR71 locked-check rung and the split, emits red_test_send_back, adds redGoBacks, unprotects, resetJobWorktree, removes the test file, clears redTests/clashMemory, restores the attempt count and restarts red with the last failure's first 20 lines and the earlier-assertion line. New server/src/http/jobsRedSendBack.test.ts (a) 146-174, (b) 176-199, (c) 201-208, (d) 210-218, (e) 220-228. Verifier .harness/evidence/M63zzzze-T3-verifier.log: exit 0, 44 pass / 8 files, 22 pass / 2 files, 48 pass / 4 files, typecheck 0; no existing test file changed. AC3.
+- T4 (Cheap haiku attempt 1, BOUNDED_LOW_RISK) AC5/AC4 checks, .harness/evidence/M63zzzze-T4-ac5.log: no test file modified or deleted from Baseline and no removed expect line; jobsRedScenariosClash.test.ts unmodified (AC4); fixtures: one added (server/fixtures/red-tests/sources/2026-11-11T00-26-16-109Z-ipthuz__962ab0f9__call70__src-App.json), none modified - no made-up model answer edits; no prompt or schema path changed; planReplay 5/0, redReplay+redReplayCertain 15/0 (no lost accepted id, nothing wrong outside known-wrong.json); group 1 50/0; red/green job-API group 32/0; the 48 remaining grep-list job-API files in 6 groups of 8: 51/1, 46/0, 53/0, 47/0, 26/0, 42/0; typecheck 0. The one failure: featurePauseWayOn.test.ts M63o-AC2 60 s timeout (reproduced once by the verifier, .harness/evidence/M63zzzze-T4-verifier.log, which also confirmed checks 1-3 and the replays).
+- T5 (Cheap haiku attempt 1, BOUNDED_LOW_RISK) PASS, .harness/evidence/M63zzzze-T5-baseline-compare.log: that 8-file group at baseline 2c55d813 (throwaway worktree, removed) 52/0, at HEAD 52/0, featurePauseWayOn.test.ts alone 9/0 - intermittent; see Follow-ups. AC5.
 
 ### Validation
+
+From server/, each in the foreground:
+- `bun test src/jobs/redContent.test.ts src/jobs/redEndings.test.ts src/jobs/taskRedGreenClimbing.test.ts src/jobs/redIsolation.test.ts src/jobs/redIsolationFixture.test.ts`
+- `bun test src/jobs/planReplay.test.ts && bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts`
+- `bun test src/http/jobsRedGreen.test.ts src/http/jobsRedScenariosClash.test.ts src/http/jobsRedEndings.test.ts src/http/jobsCheckOnlyTask.test.ts src/http/jobsRedIsolationClash.test.ts src/http/jobsRedSendBack.test.ts`
+- `bun test src/http/jobsLoopGuards.test.ts src/http/jobsLadder.test.ts src/http/jobsRedCrash.test.ts src/http/jobsWorkerActions.test.ts src/http/jobsPackages.test.ts`
+- `bun run typecheck`
 
 ### Review
 
@@ -3625,6 +3634,9 @@ C16
 - Interpretation (T2, recorded): isolation runs only for failing tests with another test result printed before them in the full-file output (leakCandidates), since a test that ran first cannot be harmed by the others; this keeps jobsRedScenariosClash.test.ts (one test) unchanged. When bun hides its (pass) lines (agent env such as CLAUDECODE set) and its N pass summary exceeds the printed pass lines, every failing name is a candidate: at most one extra run, never a false clash.
 - Not in scope (T2 worker finding): bun hides (pass) lines when the server's check runner inherits an agent environment (CLAUDECODE/AGENT); taskChecks.ts could strip those variables from child processes so test runs under Claude Code look like the owner's launchd server.
 - Continuation 1 handed off at the turn budget after T2 (2026-11-11); T3 and T4 remain.
+- Intermittent (not in scope): server/src/http/featurePauseWayOn.test.ts M63o-AC2 timed out at 60 s ("The feature model's question did not fit the expected form 3 times ... wanted waiting_for_plan_approval") in 2 of 3 runs of its 8-file group at HEAD and 0 of 1 at baseline; passes alone (9/0 twice). The failing wait is in the feature-question path before any job runs; this milestone's jobs.ts changes are gated on the red/green path. Too few runs to call it pre-existing; worth a look if it recurs.
+- Reviewer attention (T3 verifier notes): the taskGuards.ts guard-violation trigger of refusedTestEdit (jobs.ts ~3608) has no test; jobsRedSendBack (d)/(e) do not assert that the refused edit happened; a send-back at ladder attempt 1 brings ladder.attempts back to 0, so the FR199 (2) keeps-working-only check-only probe (jobs.ts ~2881) could run again for such a task (untested edge); the send-back's "last unit failure" is AttemptFailure.output (the last check's output), which is the guard output when the guard check was last.
+- Continuation 2 (2026-11-11) finalised and ran T3, ran T4 (AC5 checks) and T5 (baseline comparison); set REVIEW. milestones.md is ~4060 lines, far past the 400-line archiving threshold; only M63zzzzc was archived this milestone (T0) - earlier settled milestones still need archiving in a later phase.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
