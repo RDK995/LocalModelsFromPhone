@@ -4085,6 +4085,56 @@ FR134–FR138.)
   feedback line. Run 2026-11-11T19-07-04-960Z-rr9vcm's plan-reply and red-test fixtures are committed with this plan. The plan replay keeps every accepted id and
   the red replay gets none wrong outside known-wrong.json. Existing tests' assertions are unchanged; any existing expect line changing
   is a stop for the owner.
+- [FR210] **A plan's file entry that is several file names run together is cut apart or sent back, files the job's request names are added to the plan, and the TypeScript starter kit's lint accepts Tailwind directives, so a task is not blocked from files its own request asks for** (added
+  2026-11-11, fix loop round 4 (FR137 steps 3 and 4): run 2026-11-11T21-18-17-225Z-ac098s, diagnosis
+  `.harness/evidence/e2e/2026-11-11T21-18-17-225Z-ac098s/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR196's plan-accept step (FR179 (2)).)
+  In plain words: in run 2026-11-11T21-18-17-225Z-ac098s of the test feature, the first job (27d00832, "set up Tailwind in the SvelteKit project") stopped on a
+  task question nobody answers. The cause was its plan: the planner's one task listed `svelte.config.js` and one entry
+  `vite.config.ts.src/app.htmlsrc/routes/+layout.svltesrc/app.csstailwind.config.jspostcss.config.jspackage.json` (seven names run
+  together, one misspelt). That entry looks like a legal relative path, so the plan was accepted and stored as written, and
+  `vite.config.ts`, `src/app.html` and `src/routes/+layout.svelte`, all named in the job's request, were in no task's files. Every
+  write to them was refused ("is not one of this task's files") through a retry, a fresh retry and a split (whose second try copied the
+  same entry), and the worker asked a question. Separately, `bun run lint` (Biome, from the TypeScript starter kit) failed on
+  `src/app.css` with "unknown at-rule: tailwind", while the approved check needs `@tailwind base` in that file and `biome.json` was in
+  no task's files. Both faults are in the server's code and the kit, not only the model's answer.
+  (1) **Run-together entries.** In acceptPlanReply (plan and split mode, before validation stores anything), a task's file entry is
+  run-together when (a) it contains two or more *known names* (the other files listed in the plan, before the fill steps add theirs,
+  plus the paths named in the job's request, item (2)) at positions that do not start at a folder boundary or the start of the entry, or
+  (b) a folder segment (any segment but the last) ends in a code or config file ending (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs`,
+  `.json`, `.html`, `.css`, `.svelte`, `.vue`, `.md`, `.toml`, `.yaml`, `.yml`, `.py`) followed by more text (`vite.config.ts.src`).
+  An entry with one known name inside it (`domain.ts` holding `main.ts`) is not run-together. When the whole entry is covered, end to end,
+  by known names (with at most one `.` or `/` between neighbours), it is replaced in place by those names, deduplicated through
+  projectPath, and one `plan_paths_split` event is recorded (`task <n>: "<entry>" -> <name>, <name>, ...`). Otherwise the reply is sent
+  back with the reason `Task <n> lists "<entry>", which looks like several file names joined together; list each file separately.` (the
+  plan's normal invalid-reply path, which counts one plan try as today). In this run the entry holds the misspelt `+layout.svlte`, so it is
+  sent back.
+  (2) **Files the request names.** In plan mode only, the job's request text is scanned for explicit file paths: whole tokens (the FR182 (3)
+  whole-token rule) of the form `name.ending` or `folder/.../name.ending` with an ending from item (1)'s list, put through projectPath
+  (a refused one is dropped); folders (`src/`), dotfiles without an ending (`.gitkeep`), package names (`@scope/name`) and URLs are not
+  paths. After the accept step's other fills and before the last tidy, each such path that no task lists is added to: the only task when
+  there is one; else the first task whose goal names it (goalNamesPathAt); else it is not added. Added paths are recorded in one
+  `plan_files_added` event (`<path> added to task <n> (named in the job's request)`), unplaced ones in that event's detail as
+  `<path> not placed (no task's goal names it)`. Split mode is unchanged (a split's files stay within the failing task's files). The
+  request reaches acceptPlanReply as a new optional context field; with no request (older plan-reply fixtures, the replay) the step does
+  nothing. In this run that adds `vite.config.ts`, `src/app.html` and `src/routes/+layout.svelte` to task 1.
+  (3) **Tailwind and the kit's lint.** The TypeScript starter kit's `kits/typescript/biome.json` turns on Biome's CSS parser option for
+  Tailwind directives (`css.parser.tailwindDirectives: true`, Biome 2.5.15 as pinned by the kit), so `@tailwind base;` in a CSS file
+  under `src` passes `bun run lint`. Checked by running the kit's lint on a scratch copy holding `src/app.css` with the three
+  `@tailwind` lines: it fails before the change and passes after. No lint config file is added to task files.
+  (4) **Unchanged.** Every prompt and schema; validatePlan's existing turn-downs; the derive, gate, placement and fill steps and their
+  events; the split's checks (FR193); projectPath; the worker's file guard; the ladder and the split's retry count; the runner's handling
+  of task questions.
+  (5) **Tests.** New tests: (a) run 2026-11-11T21-18-17-225Z-ac098s's plan-1 reply through acceptPlanReply with this run's request is sent back with the
+  run-together reason; (b) a reply whose entry is exactly known names joined (`vite.config.ts.src/app.htmlsrc/app.css`, with those
+  names known) is stored as the separate names with one `plan_paths_split` event; (c) `domain.ts` beside `main.ts`,
+  `src/index.ts` beside `index.ts`, and a file `foo.test.ts` are not run-together; (d) with this run's request and a corrected one-task
+  reply listing `svelte.config.js`, the task's files include `vite.config.ts`, `src/app.html` and `src/routes/+layout.svelte`, with
+  one `plan_files_added` event naming the request, and `.gitkeep`, `src/` and `@tailwind` are not added; a two-task plan places a
+  request path on the task whose goal names it and leaves an unnamed one unplaced; split mode adds nothing; (e) a job-API test where a
+  job's request names a file the plan leaves out ends with that file in the task's files; (f) the kit's lint passes on a CSS file with
+  `@tailwind` directives. Run 2026-11-11T21-18-17-225Z-ac098s's plan-reply fixtures (27d00832 plan-1, split-1, split-2) are committed with this plan. The plan
+  replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json. Existing tests' assertions are unchanged;
+  any existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -5793,6 +5843,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
     job-API task whose unit check would fail on the Playwright spec passes; (f) existing tests' assertions unchanged; the plan replay
     keeps every accepted id and the red replay gets none wrong outside known-wrong.json; prompts and schemas unchanged; server typecheck
     and the focused tests pass with counts recorded.
+209. **AC209** - Run-together plan file entries, request-named files and Tailwind lint (FR210):
+    tests show (a) run 2026-11-11T21-18-17-225Z-ac098s's plan-1 reply is sent back with the run-together reason; (b) an entry made only of known names
+    joined is stored as those names with one `plan_paths_split` event; (c) one known name inside a longer name, a file under a folder of
+    the same name, and a dotted test file name are not run-together; (d) files named in the job's request that no task lists are added
+    to the only task (or the task whose goal names them) with one `plan_files_added` event, folders, dotfiles and package names are not
+    added, and split mode adds nothing; (e) a job-API job whose request names a file the plan leaves out ends with that file in the
+    task's files; (f) the TypeScript kit's lint passes on `@tailwind` directives; (g) existing tests' assertions unchanged; the plan
+    replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; prompts and schemas unchanged; server
+    typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -7738,6 +7797,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   because bun 1.4.0's `pathIgnorePatterns` was checked by hand and works for both `bun test` and `bun run test`; part 3 (treating a task
   question whose every option removes a required file as a failed attempt) is not taken, because telling that from the options' free
   wording is a guess, not a certain check (FR150), and with parts 1 and 2 this run's question no longer arises. Planned as M63zzzzm, before M64.
+- **2026-11-11 - A garbled file list in a plan is caught, and the files a job's request names are always allowed, so a task is not blocked from files it was asked to make (FR210, AC209).** Fix loop round 4 (FR137 steps 3 and 4):
+  run 2026-11-11T21-18-17-225Z-ac098s, diagnosis `.harness/evidence/e2e/2026-11-11T21-18-17-225Z-ac098s/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the first job's plan glued several file names into one long garbled name, so the job was not allowed to create three files its
+  own request asked for, and the starter kit's style checker also rejected the styling lines the job had to write. Now the server cuts
+  apart or sends back a glued file name, adds the files the request names to the plan, and the starter kit's style checker accepts the
+  styling lines. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in writing (not shown to the owner): all three diagnosis
+  parts are taken; for part 3 the kit's lint setting is changed rather than adding the lint config to a task's files, since it is one
+  fixed setting and keeps task file lists as the plan wrote them; a request path that fits no task by its goal is left unplaced rather
+  than guessed (FR150). Planned as M63zzzzn, before M64.
 ## Open Questions
 
 None

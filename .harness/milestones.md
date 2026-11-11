@@ -3754,6 +3754,54 @@ Cycle 1 (2026-11-11): PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN
 - 2026-11-11 coordinator hand-off: the first orchestrator was cut off after committing T0-T2 without recording them; T1 and T2 re-verified independently on 7ef434c7 (verifier logs above). T2 verifier caveats: jobsPlaywrightSpecs.test.ts does not itself run the check without the fix (the failure under bun is shown by playwrightSpecs.test.ts (a), same stub shape); its bunfig.toml assertion is substring-only and its feedback check spans all worker requests (the line only exists after set-up). Not blocking; reviewer may judge.
 - milestones.md is 4156 lines (over the ~400 archive line); T0 archived M63zzzzk this phase; further archiving left to later phases.
 
+## M63zzzzn — A plan's file entry that is several file names run together is cut apart or sent back, files the job's request names are added to the plan, and the TypeScript kit's lint accepts Tailwind directives, so a task is not blocked from files its own request asks for
+
+Status: TODO
+
+### Outcome
+
+FR210 (AC209). Fix loop round 4's fix (FR137 steps 3 and 4). Run 2026-11-11T21-18-17-225Z-ac098s, diagnosis `.harness/evidence/e2e/2026-11-11T21-18-17-225Z-ac098s/diagnosis.md` (commit 34a5602d), its proposed fix (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. What failed: job 27d00832 ("set up Tailwind in the SvelteKit project") plan listed svelte.config.js and one entry "vite.config.ts.src/app.htmlsrc/routes/+layout.svltesrc/app.csstailwind.config.jspostcss.config.jspackage.json"; tidyStoredPaths/projectPath accept it as a legal relative path, so vite.config.ts, src/app.html and src/routes/+layout.svelte (named in the job's request) were in no task's files; every write to them was refused through a retry, a fresh retry and a split (split-2 copied the entry) and the job ended on a task question; bun run lint (kit Biome) also failed on src/app.css ("unknown at-rule: tailwind") with biome.json in no task's files. Fix (FR210 (1)-(3)): (1) in server/src/jobs/planAccept.ts (plan and split mode), a run-together file entry check (two or more known names - other plan files and request paths - inside it at non-folder-boundary positions, or a folder segment ending in a code/config file ending followed by more text): an entry covered end to end by known names is replaced by those names with one plan_paths_split event, otherwise the reply is sent back with the fixed reason; (2) plan mode only, explicit file paths in the job's request (whole tokens with a listed ending, through projectPath) that no task lists are added to the only task, or the first task whose goal names them, with one plan_files_added event (unplaced ones named in its detail); the request reaches acceptPlanReply as a new optional context field passed by jobs.ts's plan path; (3) kits/typescript/biome.json sets css.parser.tailwindDirectives true (Biome 2.5.15). Prompts, schemas, validatePlan's turn-downs, the fill steps, the split checks, projectPath, the worker file guard, the ladder and the split are unchanged.
+
+Owns: FR210. Traces to: FR210, AC209, FR196, FR179, FR182, FR137, FR150. Depends on: M63zzzzm.
+
+### Architecture
+
+C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzzn-AC1**: Run 2026-11-11T21-18-17-225Z-ac098s's plan-1 reply through acceptPlanReply with the run's request is sent back with the reason 'Task 1 lists "vite.config.ts.src/app.html...", which looks like several file names joined together; list each file separately.'; an entry made only of known names joined (vite.config.ts.src/app.htmlsrc/app.css with those names known) is stored as the separate names with one plan_paths_split event; split mode applies the same check (AC209 (a), (b), FR210 (1)).
+- [ ] **M63zzzzn-AC2**: Not run-together: domain.ts beside main.ts, src/index.ts beside index.ts, a file foo.test.ts, and every entry in the committed plan-reply fixtures that the plan replay accepts (AC209 (c), (g), FR210 (1)).
+- [ ] **M63zzzzn-AC3**: With run 2026-11-11T21-18-17-225Z-ac098s's request and a one-task reply listing svelte.config.js, the stored task's files include vite.config.ts, src/app.html and src/routes/+layout.svelte with one plan_files_added event naming the request; .gitkeep, src/ and @tailwind are not added; a two-task plan places a request path on the task whose goal names it and leaves an unnamed one unplaced (named in the event); split mode and a context with no request add nothing; a job-API test whose request names a file the plan leaves out ends with that file in the task's files (AC209 (d), (e), FR210 (2)).
+- [ ] **M63zzzzn-AC4**: The TypeScript kit's lint (biome lint as in kits/typescript/package.json, Biome 2.5.15) on a scratch copy of the kit with src/app.css holding the three @tailwind lines fails before the biome.json change and passes after, output recorded (AC209 (f), FR210 (3)).
+- [ ] **M63zzzzn-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; run 2026-11-11T21-18-17-225Z-ac098s plan-reply fixtures committed; server typecheck and the focused test groups pass with counts recorded (AC209 (g), FR210 (4), (5)).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+- `cd server && bun test src/jobs/planAccept.test.ts src/jobs/planAcceptPathTidy.test.ts src/jobs/planAcceptSplitGoalFiles.test.ts src/jobs/planAcceptNewScenarioFiles.test.ts src/jobs/planAcceptCheckedFilesReplay.test.ts src/jobs/projectPath.test.ts`
+- `cd server && bun test src/http/jobsPlanScenarioFiles.test.ts src/http/jobsPlanCheckedFiles.test.ts src/http/jobsPlanProjectCommand.test.ts src/http/jobsPlanRedGreen.test.ts src/http/jobsSplitNewTest.test.ts src/http/jobsSplitReplay04.test.ts`
+- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts`
+- `cd server && bun run typecheck`
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-11 from fix loop round 4 (FR137 steps 3 and 4), run 2026-11-11T21-18-17-225Z-ac098s, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 5 criteria; signals none; one outcome.
+- Interpretation (recorded): all three diagnosis parts taken; part 3 by the kit's biome.json setting (not by adding biome.json to task files); a request path that no task's goal names is left unplaced rather than guessed (FR150). New tests go in new files (e.g. src/jobs/planAcceptRunTogether.test.ts, src/jobs/planAcceptRequestFiles.test.ts, src/http/jobsPlanRequestFiles.test.ts).
+- No existing test is expected to need an assertion change: existing job-API test requests name no file paths, and the run-together check needs two known names inside one entry. If any existing expect line has to change, that is a stop for the owner (the e2e driver's session rule).
+- The 2026-11-11T21-18-17-225Z-ac098s plan-reply fixtures (27d00832 plan-1, split-1, split-2) are committed with this plan; the run has no red-test fixtures.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED
