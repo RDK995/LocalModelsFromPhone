@@ -3796,6 +3796,73 @@ FR134–FR138.)
   replay gets none wrong outside known-wrong.json. Existing tests' assertions are unchanged; tests may change only their made-up
   model answers with assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect
   line changing is a stop for the owner.
+- [FR202] **Resuming a saved run reads only that run's own feature and jobs, so another project's leftover records in the test home no longer turn every resume into a fresh run** (added
+  2026-11-11, owner's answer in chat after the fix loop stopped at round 3 plan-fix (run 2026-11-11T03-20-52-773Z-66jqk4). Agreement: owner's answer 2026-11-11, word for word, recorded in Decisions / Clarifications 2026-11-11 "Resume reads only the run's own feature; jest added to the bun:test names" (Q2 "I also found why none of the 4 runs picked up from a saved run: every one started from scratch. There's an old leftover from a test on 6 November in the test server's folder. The resume step counts it as a second feature and gives up to be safe. Fix: make the resume step only look at this test's own feature. Should I fix it before the loop carries on?", answer "Fix it first (Recommended)"), plus FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR198 (2), (3), (5). Built before FR203.)
+  In plain words: none of the fix loop's 4 runs of 2026-11-10/11 (3lrcym, xpsbb1, ipthuz, 66jqk4) resumed from a saved run; each run's
+  fix-plan.json says `resume_ok` false, `run ... cannot be resumed (the saved state holds 2 features, not one)`. The run being resumed
+  was still live in the test home, so previewResume (`server/scripts/e2e-checkpoint.ts` ~502-528) counted every `*.json` in
+  `~/.phone-models-test/features`, and that folder also holds a stopped feature of another project
+  (`740a3785-06a1-47d4-bb3f-3a164b876848.json`, project `m63zi-check-1793958789595`, created 2026-11-06). prepareResume
+  (~382-384, "the checkpoint holds N features, not one") counts the same way in the snapshot folder. Snapshots written by
+  moveAside (`server/scripts/test-server.ts` ~310, filesOfProject) already hold only the project's own records.
+  (1) **The run's own feature.** previewResume and prepareResume pick the run's feature by, in order: the run's evidence feature.json
+  id; else the checkpoint's run.json `feature_ids` when it names exactly one; else the feature records whose `project` is the run's
+  project. Feature and job records whose `project` is another project (or whose id is not the run's feature, when the id is known) are
+  ignored: not counted, not read as the stuck job, not copied. The result is "fresh" (one plain line, as today) only when the run's
+  feature is missing, or when there are two or more features of this project and none can be told apart by the run's feature id; the
+  line names the project (e.g. `the saved state holds 2 features of project e2e-front-end-screen, not one`).
+  (2) **Other projects untouched.** prepareResume's move-aside of the live state and its restore leave every other project's feature,
+  job, worktree, step-library and projects.json records byte for byte as they were; only the run's project is moved and restored.
+  (3) **Unchanged.** resolveCheckpoint and liveRunId, run.json, the rewind (planRewind and RESUME_JOB_FIELDS), the driver's resume_ok
+  rules (FR198 (5)) and replay gate, the runner's `--resume-from`, and every other fresh-run reason and its text.
+  (4) **Tests.** New tests only: a temp test home with the run live plus a stopped feature (and a job) of another project, where
+  previewResume says resumable at the stuck task and prepareResume restores and rewinds the run while the other project's records stay
+  byte-identical; the same with the run in a moved-aside snapshot; two features of the run's own project with no evidence feature id
+  still give "fresh". Existing tests' assertions are unchanged; any existing expect line changing is a stop for the owner.
+- [FR203] **A red test that uses jest-dom matchers gets them registered when it runs, and `jest` is a bun:test name the red step adds to the import** (added
+  2026-11-11, fix loop round 4 (FR137 steps 3 and 4): run 2026-11-11T03-20-52-773Z-66jqk4, diagnosis
+  `.harness/evidence/e2e/2026-11-11T03-20-52-773Z-66jqk4/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change), items 1 and 2. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"), and the owner's OK for the one existing assertion it changes, recorded in Decisions / Clarifications 2026-11-11 "Resume reads only the run's own feature; jest added to the bun:test names" (Q1 "The loop stopped after 4 of its 10 runs. Its next fix would teach the server one more word that tests commonly use ('jest', as in jest.spyOn). An existing test checks that the server knows exactly 10 such words, so adding an 11th means that check would say 11. It's the same kind of change as the 12-to-13 table column. May the loop update that check and carry on?", answer "Yes, 10 to 11 (Recommended)"). FR150's standing rule applies. Built after FR202.)
+  In plain words: in run 2026-11-11T03-20-52-773Z-66jqk4 of the test feature, job f85b01c3 ("Create the App component") stopped in task
+  1's green stage. The protected red test `src/App.test.tsx` (fixtures
+  `server/fixtures/red-tests/tests/2026-11-11T03-20-52-773Z-66jqk4__f85b01c3__t0-a1.json` and `__t0-a4.json`) calls jest-dom matchers
+  (`toBeInTheDocument()`, `toHaveValue()`), and its first version also `jest.spyOn(...)`. Every green run failed with
+  `TypeError: expect(...).toBeInTheDocument is not a function` (and `ReferenceError: jest is not defined`). The server's preload
+  (`test/happydom.ts`, `server/src/jobs/domTestPreload.ts`) only registers happy-dom; FR188 adds only jest-dom's types, and only when
+  the test imports jest-dom (attempt 4 does not); nothing calls `expect.extend` with jest-dom's matchers, so they never exist under
+  `bun test` whatever is installed. `BUN_TEST_NAMES` (`server/src/jobs/redCrash.ts:27`) lacks `jest`, so the red step's import
+  fixer never added it. The worker asked for package after package, the task was split, the loop guard fired and the job stopped on
+  a task question the runner does not answer.
+  (1) **jest-dom matchers at run time.** A TypeScript test file uses jest-dom when it imports it (needsJestDomTypes, unchanged) or
+  calls a jest-dom matcher by name as a member call (`.toBeInTheDocument(`, `.toHaveValue(`, `.toHaveTextContent(`, `.toBeVisible(`,
+  `.toBeDisabled(`, `.toHaveAttribute(` and the rest of jest-dom's matcher list), ignoring comments and strings with the existing
+  tokenizer (a new detector; needsJestDomTypes itself is unchanged). When it does, domPreloadForTest (`server/src/jobs/jobs.ts`
+  ~4031), at red and at green as today: (a) installs `@testing-library/jest-dom` pinned to the version the server itself uses
+  (server/package.json) through the same install runner as happy-dom, when the project's package.json does not list it; a failed
+  install is recorded as an event and never blocks the job; (b) writes a second preload `test/jest-dom.ts`
+  (`import { expect } from "bun:test"; import * as matchers from "@testing-library/jest-dom/matchers"; expect.extend(matchers);`)
+  when missing, and lists `"./test/jest-dom.ts"` in bunfig.toml's `[test] preload` after `"./test/happydom.ts"` when that is there,
+  with the same bunfig shapes handled and refused as FR184; (c) writes the types (setJestDomTypes) in this case too, not only when the
+  import is there. The set-up files join the task's server-owned files (commit and red file check), and one new
+  `jest_dom_matchers_set` event (or `jest_dom_matchers_not_set` with the reason) is recorded; the existing `dom_test_preload_set`
+  events, their texts and the existing feedback lines are unchanged.
+  (2) **`jest` is a bun:test name.** `"jest"` is appended to BUN_TEST_NAMES, so a red test calling `jest.spyOn(...)` / `jest.fn(...)`
+  without importing it gets `jest` added to its bun:test import (red_test_imports_added), a `jest` imported from `@jest/globals` is
+  moved into the bun:test import, and `ReferenceError: jest is not defined` is a broken-runner-name line as for the other names.
+  (3) **Not taken.** Diagnosis item 3 (a red-step load of the test with the app's imports stubbed) is not small and is left out. The
+  side note (`console.log` added to task 2's files by plan_files_added) is a separate plan-file change and is left out.
+  (4) **Unchanged.** Every prompt and schema, setDomTestPreload and its results, needsDomTestPreload and needsJestDomTypes, the red
+  checks, the split, the ladder, the loop guard, the frozen scenarios, the final checks, Python projects (no jest-dom set-up), and the
+  runner's handling of task questions.
+  (5) **Tests.** New tests: the matcher detector (matcher call with and without a jest-dom import, matcher names inside comments and
+  strings, none); the set-up on a temp worktree (preload file, bunfig entry after happydom, types file, already-set unchanged, refused
+  bunfig shape); a red test that uses `toBeInTheDocument()` with no jest-dom import, set up and run with real `bun test` against a
+  minimal App, passes; a red test calling `jest.spyOn(console, "log")` without an import comes out with `jest` in its bun:test import;
+  a job-API test with the fake model that the set-up happens before red with the event and files in the task commit. Owner's OK
+  (Q1 above) covers exactly one existing assertion: `server/src/jobs/redCrash.test.ts:181` `expect(BUN_TEST_NAMES).toEqual([...])`
+  (lines 181-192, the 10 names "describe" ... "spyOn") becomes the same list with `"jest"` appended (11 names). Any other existing
+  expect line changing is a stop for the owner; made-up model answers may be edited with assertions unchanged (owner's standing
+  class-level OK), each listed in Evidence. The plan replay keeps every accepted id and the red replay gets none wrong outside
+  known-wrong.json.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -5442,6 +5509,21 @@ All proven against the live Mac Studio and Ollama, not mocks.
     followed by the loop guard give one `red_test_send_back` event and a fresh red stage; (e) existing tests' assertions unchanged
     (made-up answers only, listed); the plan replay keeps every accepted id and the red replay gets none wrong outside
     known-wrong.json; prompts and schemas unchanged; server typecheck and the focused tests pass with counts recorded.
+201. **AC201** - Resuming a saved run reads only that run's own feature and jobs (FR202):
+    tests show (a) with the run live in a temp test home that also holds another project's stopped feature and job, previewResume says
+    the run is resumable at its stuck task; (b) prepareResume then restores and rewinds the run, and the other project's records are
+    byte-identical before and after; (c) the same holds with the run in a moved-aside snapshot; (d) two features of the run's own
+    project that the run's feature id cannot tell apart still give "fresh" with a line naming the project; (e) existing tests'
+    assertions unchanged; server typecheck and the focused tests pass with counts recorded.
+202. **AC202** - A red test that uses jest-dom matchers gets them at run time, and `jest` is a bun:test name (FR203):
+    tests show (a) the matcher detector finds a matcher call with or without a jest-dom import and ignores comments and strings; (b) the
+    set-up writes test/jest-dom.ts, lists it in bunfig.toml after ./test/happydom.ts and writes the types, and leaves an already-set
+    worktree unchanged; (c) a red test using `toBeInTheDocument()` with no jest-dom import passes real `bun test` against a minimal App
+    after the set-up; (d) a red test calling `jest.spyOn` without an import gets `jest` added to its bun:test import; (e) through the job
+    API with the fake model the set-up happens before red, with one jest_dom_matchers_set event and the files in the task commit;
+    (f) the only existing assertion changed is redCrash.test.ts:181 (BUN_TEST_NAMES, 10 names to 11 with "jest", owner's OK recorded);
+    prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside
+    known-wrong.json; server typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -7316,6 +7398,22 @@ All proven against the live Mac Studio and Ollama, not mocks.
   of the diagnosis are taken; part (4) (a web address added to the plan's file list) is left out because it did no harm in this run and
   is a separate plan change; isolation runs are for `bun test` projects only and at most 3 names, to keep the extra runs small; (2) and
   (3) share one go-back per task so a task cannot cycle. Planned as M63zzzze, before M64.
+- **2026-11-11 - Resume reads only the run's own feature; jest added to the bun:test names (FR202, FR203; AC201, AC202).** Owner's answers in chat
+  2026-11-10/11, after the fix loop batch started 2026-11-10 21:57Z (owner: "Fix and then do 10 runs of the loop") stopped after 4 runs at
+  round 3 plan-fix with kind fix-needs-test-change (run 2026-11-11T03-20-52-773Z-66jqk4, `.harness/evidence/e2e/driver/outcome.json`).
+  Q1, word for word: "The loop stopped after 4 of its 10 runs. Its next fix would teach the server one more word that tests commonly use ('jest', as in jest.spyOn). An existing test checks that the server knows exactly 10 such words, so adding an 11th means that check would say 11. It's the same kind of change as the 12-to-13 table column. May the loop update that check and carry on?"
+  Answer, word for word: "Yes, 10 to 11 (Recommended)"
+  Q2, word for word: "I also found why none of the 4 runs picked up from a saved run: every one started from scratch. There's an old leftover from a test on 6 November in the test server's folder. The resume step counts it as a second feature and gives up to be safe. Fix: make the resume step only look at this test's own feature. Should I fix it before the loop carries on?"
+  Answer, word for word: "Fix it first (Recommended)"
+  Plus FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)") and FR150 (code fixes first). In plain words: the resume
+  step now looks only at the run's own feature, so a leftover from another test no longer makes every run start from scratch; and the
+  server registers jest-dom's matchers when a test uses them and knows `jest` as a bun:test word. The Q1 OK covers exactly one existing
+  assertion, server/src/jobs/redCrash.test.ts:181 (`expect(BUN_TEST_NAMES).toEqual([...])`, 10 names to 11 with "jest"); any other
+  existing assertion change is still a stop. Made by Claude in writing (not shown to the owner): the run's feature is picked by its
+  evidence feature id first, then run.json, then the project name; the jest-dom matcher detector is new, so needsJestDomTypes and its
+  tests are unchanged; the run-time registration is a second preload file with its own event kind, so the existing dom_test_preload_set
+  events and texts are unchanged; diagnosis item 3 (a red-step load check) and the side note (`console.log` taken as a task file) are not
+  taken. Planned as M63zzzzf (FR202, built first) and M63zzzzg (FR203, fix loop round 4), before M64.
 ## Open Questions
 
 None
