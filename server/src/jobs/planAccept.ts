@@ -13,6 +13,7 @@ import { derivePlanReply, derivedFieldsDetail, goalNamesPathAt } from "./taskPla
 import { pathKey, projectPath } from "./projectPath";
 import { filesAddedDetail, pathsRefusedDetail, placeScenariosWhereTheirFilesAre, scenarioMovedDetail, type FileAdded } from "./taskPlanScenarioFiles";
 import { requestFilePaths } from "./requestPaths";
+import { cutRunTogetherPaths } from "./runTogetherPaths";
 import { checkedFilePaths } from "./settledCommandScenarios";
 import { addTsconfigForTsx, setPlaceholderTestFiles, testFileSetDetail, tsconfigAddedDetail } from "./taskPlanPlaceholder";
 import type { ProposedScenario } from "./scenarios";
@@ -184,8 +185,13 @@ export function addRequestNamedFiles(
 }
 
 /** FR179 (2): one model reply through the whole accept step; the events are in the order the job records them (plan_accepted is the caller's). */
-export function acceptPlanReply(content: string, ctx: PlanAcceptContext): PlanAcceptResult {
+export function acceptPlanReply(modelContent: string, ctx: PlanAcceptContext): PlanAcceptResult {
   const events: PlanAcceptEvent[] = [];
+  // FR210 (1): on the reply as the model wrote it, before derive and validate; a run-together file entry is cut apart or sent back.
+  const together = cutRunTogetherPaths(modelContent, ctx.request);
+  if (together.reasons.length > 0) return { ok: false, reasons: together.reasons };
+  const content = together.content;
+  if (together.split.length > 0) events.push({ kind: "plan_paths_split", detail: together.split.join("; ") });
   const derived = derivePlanReply(content, {
     redGreen: ctx.redGreen,
     runner: ctx.runner,
