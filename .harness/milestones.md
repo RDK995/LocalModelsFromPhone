@@ -3693,7 +3693,7 @@ Cycle 1 (2026-11-11): PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN
 
 ## M63zzzzm — A Playwright test file in a TypeScript job is kept out of bun test by the server (pathIgnorePatterns in bunfig.toml), so a task whose frozen scenario needs a Playwright spec is not stuck on a unit check that can never pass
 
-Status: TODO
+Status: REVIEW
 
 ### Outcome
 
@@ -3716,7 +3716,17 @@ C16
 
 ### Baseline
 
+9a9294372baf7fcad3272c4dfe002d7f3df7ea9c on m63zzzzm-playwright-spec-ignore
+
 ### Evidence
+
+- T0 — archive M63zzzzk detail (milestones.md 4210 -> 4156 lines): Cheap (BOUNDED_LOW_RISK); Cheap haiku attempt 1 PASS (worker validation exit 0; archive 65 lines; Detail pointer at 3617); commit 67affbb7; .harness/evidence/M63zzzzm-T0-worker.log
+- T1 — findPlaywrightSpecs + setPlaywrightSpecsIgnored (bunfig.toml [test] pathIgnorePatterns planner) in domTestPreload.ts; new src/jobs/playwrightSpecs.test.ts: Mid (ORDINARY_IMPLEMENTATION); Mid sonnet attempt 3 PASS (re-verified on 7ef434c7 after coordinator hand-off: playwrightSpecs + domTestPreload 43 pass/0 fail, typecheck 0; files in allowed list; tests weakened NO); commit 7cb1804b; .harness/evidence/M63zzzzm-T1-verifier.log
+- T2 — ignorePlaywrightSpecs wired into domPreloadForTest, in-turn check action and setUpAfterInstall in jobs.ts; new src/http/jobsPlaywrightSpecs.test.ts: Mid (ORDINARY_IMPLEMENTATION); Mid sonnet attempt 3 PASS (re-verified on 7ef434c7: packet group 1 19 pass/0 fail, group 2 53 pass/0 fail, typecheck 0; files in allowed list; tests weakened NO; design conformance checked); commit 7ef434c7; .harness/evidence/M63zzzzm-T2-verifier-2.log
+- M63zzzzm-AC1: src/jobs/playwrightSpecs.test.ts "(a) bun test fails before, passes after, naming only the ordinary test" (real bun test in a temp worktree with a throwing @playwright/test stub; preload kept; spec in pathIgnorePatterns) (T1 7cb1804b) - .harness/evidence/M63zzzzm-T1-verifier.log; event + fixed feedback line: src/http/jobsPlaywrightSpecs.test.ts (exactly one playwright_specs_ignored, detail "task 1: kept tests/e2e.spec.ts out of bun test; set bunfig.toml", feedback in a worker request) (T2 7ef434c7) - .harness/evidence/M63zzzzm-T2-verifier-2.log
+- M63zzzzm-AC2: src/jobs/playwrightSpecs.test.ts "(b)" comment/string/node_modules/.git not found, @playwright/test/reporter found, no-spec none with no bunfig created; "(c)" repeat unchanged byte-identical; "(d)" dotted test.preload, two [test] tables, multi-line pathIgnorePatterns not_set with reason and byte-identical; existing-entries/"./" case; unreadable bunfig not_set (T1) - .harness/evidence/M63zzzzm-T1-verifier.log; job level: not_set event pushed with dedupe, and no-spec job test records no playwright event and creates no bunfig.toml (jobsPlaywrightSpecs.test.ts, T2) - .harness/evidence/M63zzzzm-T2-verifier-2.log
+- M63zzzzm-AC3: src/http/jobsPlaywrightSpecs.test.ts: TypeScript task with tests/e2e.spec.ts + throwing stub reaches ready_for_sign_off, bunfig.toml committed with the spec, event and feedback line in the worker's request (T2); jobsDomTestPreload, jobsJestDomMatchers, jobsJestDomTypes 19 pass/0 fail (with the new test); jobsFreshRetryTestSetup, jobsPackagesRestore, domTestPreload, playwrightSpecs 53 pass/0 fail; no existing test file in the diff - .harness/evidence/M63zzzzm-T2-verifier-2.log
+- M63zzzzm-AC4: git diff 9a929437 HEAD -- server: only domTestPreload.ts, jobs.ts modified + two new test files; 0 removed/changed expect lines in existing test files; no prompt or schema file changed; rr9vcm fixtures (7 plan-replies, 4 red-tests) tracked, added in 9a929437; validation group 2 (jobsFreshRetryTestSetup, jobsPackagesRestore, jobsRedGreen, jobsLadder) 28 pass/0 fail exit 0; replays (planReplay, redReplay, redReplayCertain) 20 pass/0 fail exit 0; typecheck exit 0 (navigator run on 7ef434c7, 2026-11-11)
 
 ### Validation
 
@@ -3737,6 +3747,8 @@ C16
 - Interpretation (recorded): diagnosis parts 1 and 2 taken; part 2's fallback (unit check with an explicit file list) left out because bun 1.4.0 honours [test] pathIgnorePatterns for bun test and a bun run test script (checked by hand in a scratch folder on 2026-11-11); part 3 (a task question whose every option removes a frozen-scenario file treated as a failed attempt) not taken: telling that from free-text options is not certain (FR150), and with parts 1-2 this run's question no longer arises.
 - No existing test is expected to need an assertion change: nothing is written when no Playwright spec exists. If any existing expect line has to change, that is a stop for the owner (the e2e driver's session rule).
 - The 2026-11-11T19-07-04-960Z-rr9vcm plan-reply fixtures (1db307f8 plan-1, split-1; 7963075c plan-1, plan-2; 8a7fb6a9 plan-1, plan-2; db6d1baf plan-1) and red-test fixtures (1db307f8, 7963075c, 8a7fb6a9, db6d1baf t0-a1) are committed with this plan.
+- 2026-11-11 coordinator hand-off: the first orchestrator was cut off after committing T0-T2 without recording them; T1 and T2 re-verified independently on 7ef434c7 (verifier logs above). T2 verifier caveats: jobsPlaywrightSpecs.test.ts does not itself run the check without the fix (the failure under bun is shown by playwrightSpecs.test.ts (a), same stub shape); its bunfig.toml assertion is substring-only and its feedback check spans all worker requests (the line only exists after set-up). Not blocking; reviewer may judge.
+- milestones.md is 4156 lines (over the ~400 archive line); T0 archived M63zzzzk this phase; further archiving left to later phases.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

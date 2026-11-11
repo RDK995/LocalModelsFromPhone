@@ -1,0 +1,17 @@
+commit: 7ef434c767526222782d45536cc74c8675fd2d27
+date: 2026-11-11T21:07:37Z
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsPlaywrightSpecs.test.ts src/http/jobsDomTestPreload.test.ts src/http/jobsJestDomMatchers.test.ts src/http/jobsJestDomTypes.test.ts && bun test src/http/jobsFreshRetryTestSetup.test.ts src/http/jobsPackagesRestore.test.ts src/jobs/domTestPreload.test.ts src/jobs/playwrightSpecs.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 19 pass
+ 0 fail
+ 121 expect() calls
+Ran 19 tests across 4 files. [89.60s]
+bun test v1.4.0 (1381054db)
+
+ 53 pass
+ 0 fail
+ 155 expect() calls
+Ran 53 tests across 4 files. [44.76s]
+$ tsc --noEmit
+exit=0
