@@ -61802,10 +61802,10 @@
         "FR202"
       ],
       "traces": "FR202, AC201, FR198, AC197, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "3418ab13a2929136ec601436e0c126b56c725b04 on m63zzzzf-resume-own-feature",
       "as_built": null,
       "criteria": [
         {

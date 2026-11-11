@@ -3524,54 +3524,7 @@ FR200 (AC199). Fix loop round 2's fix (FR137 steps 3 and 4). Run 2026-11-10T22-5
 
 Owns: FR200. Traces to: FR200, AC199, FR118, FR189, FR196, FR71, FR67, FR137, FR150. Depends on: M63zzzzc.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzzzd.md — RECORDED; component C16; 8 of 17 files attributed, 1 edge; claim mismatches none
-
-### Acceptance Criteria
-
-- [x] **M63zzzzd-AC1**: Run xpsbb1's red test for job 920e21e8 (server/fixtures/red-tests/tests/2026-11-10T22-54-57-027Z-xpsbb1__920e21e8__t0-a1.json) through redContentCheck with task files index.html, src/styles.css, src/app.ts gives reason null, a source containing src="./src/app.ts" and one endingsCorrected entry (before ./src/app.js, after ./src/app.ts); pathsCorrected is absent (AC199 (a), FR200 (1)).
-- [x] **M63zzzzd-AC2**: An ending correction leaves alone a path that exists, a task file and a path in a comment, matches only JS/TS endings with the same folder and base name, and turns the test down with a plain reason naming the path and candidates when two task files could match (src/app.ts, src/app.tsx); the red stage records a red_test_paths_corrected event with the ending detail and a worker feedback line, and the climbing-path detail and feedback texts are unchanged (AC199 (a), (b), FR200 (1)).
-- [x] **M63zzzzd-AC3**: Through the job API with the fake model, a red/green task whose protected red test fails the unit check while the scenarios pass, and passes the unit check while the scenarios fail, gives one red_test_scenarios_clash event, the test removed from protected_tests and a fresh red stage with both failure outputs in its feedback, before any split or task question and without using a ladder attempt; a second clash in the same task takes today's path (AC199 (c), FR200 (2)).
-- [x] **M63zzzzd-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC199 (d), FR200 (3), (4)).
-
-### Baseline
-
-86bb6eb6c98806922da826f38efc89270f85c97e on m63zzzzd-red-ending-and-clash
-
-### Evidence
-
-- T0 (Cheap haiku, BOUNDED_LOW_RISK) PASS, 1c3d9ad9: M63zzzzb archived; .harness/evidence/M63zzzzd-T0-verifier.log.
-- T1 (Mid sonnet, ORDINARY_IMPLEMENTATION) PASS, a4e86fc6: new server/src/jobs/redEndings.ts, wired in redContent.ts, taskRedGreen.ts, jobs.ts (red_test_paths_corrected ending detail + feedback); tests server/src/jobs/redEndings.test.ts (xpsbb1 920e21e8 t0-a1 fixture; exists/task file/comment/non-JS-TS/two-candidate cases) and server/src/http/jobsRedEndings.test.ts. Verifier .harness/evidence/M63zzzzd-T1-verifier.log: exit 0, 67 pass / 8 files, 43 pass / 6 files, typecheck 0. AC1, AC2.
-- T2 (Mid sonnet, ORDINARY_IMPLEMENTATION) PASS, f65fb7d2: clash backstop in jobs.ts (+ taskChecks.ts, taskRedGreen.ts), red_test_scenarios_clash once per task; job-API test server/src/http/jobsRedScenariosClash.test.ts. Verifier .harness/evidence/M63zzzzd-T2-verifier.log: exit 0, 29 pass / 7 files, 25 pass / 3 files, typecheck 0. AC3.
-- T3 (Cheap haiku, BOUNDED_LOW_RISK) PASS, run only: .harness/evidence/M63zzzzd-T3-ac4.log; verifier .harness/evidence/M63zzzzd-T3-verifier.log exit 0 (planReplay+redReplay+redReplayCertain 20 pass; plan replay accepted 40 of 110; red replay good accepted 19 of 23, fake turned down 4 of 4; typecheck 0). Orchestrator re-checked from git: `git diff 86bb6eb6 HEAD --diff-filter=MD --name-only -- '*.test.ts'` empty; 0 removed expect lines; 3 test files added; redCrash.ts and redPaths.ts unchanged; no prompt/schema line in non-test server/src diff. Made-up model answer edits: none. Worker-run job-API groups (G3 + J1-J6, 53 files): 288 pass, 0 fail; unit group 74 pass / 8 files. AC4.
-- T1/T2 rung history before acceptance was not persisted by the cut-off orchestrator; their accepted commits and verifier logs are the record.
-
-### Validation
-
-- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts`
-- `cd server && bun test src/jobs/redContent.test.ts src/jobs/redContentBareName.test.ts src/jobs/redClimbingPaths.test.ts src/jobs/redPathsDetail.test.ts src/jobs/redOutOfTaskCertain.test.ts src/jobs/redTestShapeRootSlash.test.ts src/jobs/taskRedGreenClimbing.test.ts src/jobs/redEndings.test.ts`
-- `cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsRedClimbingPaths.test.ts src/http/jobsCheckOnlyTask.test.ts src/http/jobsRedScenariosClash.test.ts src/http/jobsRedEndings.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsPlanRedGreen.test.ts`
-- `cd server && bun run typecheck`
-
-### Review
-
-Cycle 1 (2026-11-11): PASS — M63zzzzd-AC1..AC4 all PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Tier Mid, reviewer model sonnet (T1, T2 Mid-routed; no Opus task). Scope whole milestone, diff 86bb6eb6..7882639f. Reviewer re-ran replays 20 pass / 3 files, unit group 74 pass / 8 files, job-API group 29 pass / 7 files (0 fail) and typecheck (clean); full suite not run, per the run rules.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-10 from fix loop round 2 (FR137 steps 3 and 4), run 2026-11-10T22-54-57-027Z-xpsbb1, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
-- Interpretation (recorded): both diagnosis parts are taken; corrections go in a new endingsCorrected field, not pathsCorrected, because existing tests compare pathsCorrected entries (redClimbingPaths.test.ts:55) and the climbing texts exactly; only JS/TS endings are matched; the clash is confirmed by one extra server scenarios run on the unit-failing tree, because green checks stop at the first failure (taskChecks.ts planChecks order lint, typecheck, unit, scenarios) and "unit fixed, scenarios still failing" alone is ordinary progress, not a clash.
-- The xpsbb1 plan-reply fixtures (920e21e8 plan-1, split-1, split-2) and red-test fixture (920e21e8 t0-a1) are committed with this plan.
-- Continuation 1 (2026-11-11) re-entered after a turn-cap cut-off; T1/T2 retry-rung history was not persisted. .harness/milestones.md is ~4000 lines (archiving due beyond the one milestone T0 archived).
+Detail: `.harness/archive/M63zzzzd.md`
 
 ## M63zzzze — A locked red test that passes alone but fails alongside the other tests in its file, or that the worker keeps trying to change while green cannot pass it, is sent back to red once, so a task is never stuck on a test that contradicts itself
 
@@ -3645,7 +3598,7 @@ Cycle 1 (2026-11-11): PASS — M63zzzze-AC1..AC5 all PASS; 0 BLOCKER, 0 IMPORTAN
 
 ## M63zzzzf — Resuming a saved run reads only that run's own feature and jobs, so another project's leftover records in the test home no longer make every run start from scratch
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3667,6 +3620,8 @@ C16
 - [ ] **M63zzzzf-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; the focused group (scripts/e2e-checkpoint, e2e-runner-resume, e2e-driver-resume, e2e-driver-resume-loop, test-server-move-aside, test-server-run-id and the new test file) and server typecheck pass with counts recorded (AC201 (e), FR202 (4)).
 
 ### Baseline
+
+3418ab13a2929136ec601436e0c126b56c725b04 on m63zzzzf-resume-own-feature
 
 ### Evidence
 

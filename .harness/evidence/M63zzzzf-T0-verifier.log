@@ -1,0 +1,12 @@
+# M63zzzzf-T0 verifier log
+commit: 3418ab13a2929136ec601436e0c126b56c725b04
+command: cd /Users/ryankenny/Projects/CodingHarnessv2 && python3 /Users/ryankenny/Tools/AgenticCodingHarness/scripts/check-state.py .harness/state.json --milestones .harness/milestones.md --requirements .harness/requirements.md
+---- output ----
+OK: 298 milestone(s), state schema v1
+---- exit status: 0 ----
+
+---- verifier report (M63zzzzf-T0) ----
+Byte identity: cmp of .harness/archive/M63zzzzd.md against HEAD:.harness/milestones.md lines 3517-3575 -> identical (59 lines).
+Stub: working tree lines 3517-3528 (12 lines) match heading, blank, Status: DONE, blank, ### Outcome, blank, outcome text, blank, Owns line, blank, Detail: `.harness/archive/M63zzzzd.md`, blank. Same shape as the M63zzzzc stub.
+Line reconciliation: HEAD 4150 lines; orchestrator M63zzzzf edit +2 (Baseline line and blank) -> 4152; working tree 4105; worker change 4152-4105 = 47; archive 59 - stub 12 = 47.
+Other sections: git diff HEAD -- .harness/milestones.md has 3 hunks: M63zzzzd region (worker), M63zzzzf Status TODO->IN_PROGRESS and Baseline line (orchestrator). M63zzzze and M63zzzzg onward byte-identical to HEAD.
