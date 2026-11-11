@@ -4022,6 +4022,35 @@ FR134–FR138.)
   the red replay gets none wrong outside known-wrong.json. Existing tests' assertions are unchanged; tests may change only their made-up
   model answers with assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect
   line changing is a stop for the owner.
+- [FR208] **A red-stage `finish` that leaves the test file unchanged (or still missing) is sent back to the worker once inside the same attempt, with no ladder attempt used, so one untrue "I wrote the test" turn does not end a task** (added
+  2026-11-11, fix loop round 2 (FR137 steps 3 and 4): run 2026-11-11T16-45-52-018Z-88akbb, diagnosis
+  `.harness/evidence/e2e/2026-11-11T16-45-52-018Z-88akbb/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR118's red stage.)
+  In plain words: in run 2026-11-11T16-45-52-018Z-88akbb of the test feature, the first job (2c0c29e2, "Create a basic React page component that renders a
+  header") stopped on a task question nobody answers. After the split, sub-task 1 (attempt 4, the ladder's last rung before the
+  question) read a few files in 5 of its 12 turns and then sent `finish` with a summary saying it had written `src/App.test.tsx`; it had
+  sent no edit. `checkRedStage` (`server/src/jobs/taskRedGreen.ts`) turned it down ("there was no test change; src/App.test.tsx is the
+  same as before"), and the `finished && stage === "red"` branch in `server/src/jobs/jobs.ts` ended the attempt at once
+  (`return failed(red.reason)`), which went to `askTaskQuestion`. Nothing had been checked yet, and the worker had turns left.
+  (1) **A flag for the case.** `RedResult` gets a `noTestChange: true` flag (like `passedAtOnce`), set only on the "no test change"
+  turn-down; the reason text is unchanged. The caller tells the case apart by the flag, never by the reason text.
+  (2) **Sent back inside the attempt, once.** In the red `finish` branch, when the red result has `noTestChange` and this attempt has
+  not yet been sent back this way, the attempt goes on: no `failed(...)`, no ladder attempt used, no red check or stage entry recorded
+  for the bounce; one `red_no_test_change` event is recorded (`task <n>: <testFile> was not written; the worker was told and goes on`);
+  the reply to the worker is an error turn whose text is today's reason followed by a fixed line naming the edit form
+  (`<testFile> has not been written yet. Send an edit action for <testFile> with a failing test, then send finish.` plus
+  `editFormNote`). The conversation then goes on within the normal turn cap and loop guard. A second no-test-change `finish` in the same
+  attempt fails the attempt exactly as today (same reason, check, stage entry and ladder step). Every other red turn-down (other files
+  changed, lint, the test passes at once, the content check) keeps today's handling.
+  (3) **Unchanged.** Every prompt (the line in (2) is a server reply, like the existing correction lines), every schema, the reason
+  texts, `MAX_TASK_TURNS`, `detectLoop`, the split, the ladder and the runner's handling of task questions. The diagnosis's side note
+  (the split throws away the red test that had already passed) is not taken.
+  (4) **Tests.** New tests: (a) a red-stage `finish` with no test edit, then a real edit and `finish`, passes red in the same attempt,
+  the ladder's attempts do not go up, one `red_no_test_change` event is recorded and the worker's next request carries the fixed line;
+  (b) two no-test-change `finish`es in one attempt end that attempt as today; (c) a test file that does not exist yet gets the same
+  send-back. Run 2026-11-11T16-45-52-018Z-88akbb's plan-reply and red-test fixtures are committed with this plan. The plan replay keeps every accepted id and the
+  red replay gets none wrong outside known-wrong.json. Existing tests that spend an attempt with one bare `finish` get one more made-up
+  `finish` per such attempt (owner's standing class-level OK: made-up model answers only, assertions unchanged), each edit listed in
+  Evidence. Any existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -5716,6 +5745,12 @@ All proven against the live Mac Studio and Ollama, not mocks.
     createRoot red test is wrapped; (c) existing tests' assertions unchanged (made-up answers only, listed); the plan replay keeps every
     accepted id and the red replay gets none wrong outside known-wrong.json; prompts and schemas unchanged; server typecheck and the
     focused tests pass with counts recorded.
+207. **AC207** - A red-stage finish with no test change is sent back once inside the attempt (FR208):
+    tests show (a) a red-stage `finish` with no test edit, followed by an edit and `finish`, passes red in the same attempt with the
+    ladder's attempts unchanged, one `red_no_test_change` event and the fixed line in the worker's next request; (b) a second such
+    `finish` in one attempt ends the attempt as today; (c) a missing test file gets the same send-back; (d) existing tests' assertions
+    unchanged (made-up answers only, listed); the plan replay keeps every accepted id and the red replay gets none wrong outside
+    known-wrong.json; prompts and schemas unchanged; server typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -7643,6 +7678,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   shown to the owner): diagnosis parts 1 and 2 are taken; part 1's "also before every worker unit check" is left out, since the
   attempt-start call covers the reset and keeps today's check path; part 2 takes the auto-correct form (wrap in `act`, as paths and
   file endings are corrected today), with a turn-down only when the rewrite is not certain. Planned as M63zzzzk, before M64.
+- **2026-11-11 - A step that says it wrote its test but did not is told so and carries on, instead of losing a whole try (FR208, AC207).** Fix loop round 2 (FR137 steps 3 and 4):
+  run 2026-11-11T16-45-52-018Z-88akbb, diagnosis `.harness/evidence/e2e/2026-11-11T16-45-52-018Z-88akbb/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). In plain
+  words: after the first job's step was split, the model said it had written the test but had written nothing; the server counted
+  that as a whole failed try, and it was the last try before asking the owner, so the job stopped. Now the server tells the model at
+  once that the test is still missing and lets it carry on in the same try; a second such slip in the same try fails it as today.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in writing (not shown to the owner): the diagnosis allows at most two send-backs per attempt (or
+  leaving it to the loop guard); one is taken, which covers the run and keeps the extra made-up answers in existing tests to one per
+  attempt; the bounce records only an event (no red check or stage entry), so existing check counts stay as they are; the side note
+  about the split dropping the passed red test is not taken. Planned as M63zzzzl, before M64.
 ## Open Questions
 
 None

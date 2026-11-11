@@ -1,0 +1,39 @@
+{
+  "id": "2026-11-11T16-45-52-018Z-88akbb__2c0c29e2__t0-a4",
+  "run_id": "2026-11-11T16-45-52-018Z-88akbb",
+  "job_id": "2c0c29e2-088e-4754-b8af-09f3ac7cd2da",
+  "task": 0,
+  "attempt": 4,
+  "at": "2026-11-11T17:12:32.033Z",
+  "verdict": "turned down",
+  "reason": "Red stage: there was no test change; src/App.test.tsx is the same as before. Write or extend the test in src/App.test.tsx so it fails until the task's code exists.",
+  "test_file": "src/App.test.tsx",
+  "text": "",
+  "task_files": [
+    "src/App.tsx",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "features/steps/header.steps.ts": 2,
+    "tsconfig.json": 2
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-2c0c29e2-088e-4754-b8af-09f3ac7cd2da.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

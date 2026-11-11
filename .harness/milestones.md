@@ -3722,6 +3722,53 @@ ce196aff376028b1da2731b0af46d7c31a2ceed4 on m63zzzzk-root-render-act-test-setup
 - Untracked server/src/jobs/orkerTurn.ts and server/scripts/e2e-runner-package.test.ts (and server/fixtures/** untracked replies/tests) pre-date this milestone's baseline and are not its work; left uncommitted.
 - milestones.md is ~4120 lines, past the ~400-line threshold; one settled milestone (M63zzzzi) archived this phase (T0); M63zzzzj is the most recently settled and M64 is BLOCKED, so nothing else is archivable now.
 
+## M63zzzzl — A red-stage finish that leaves the test file unchanged is sent back to the worker once inside the same attempt, with no ladder attempt used, so one untrue "I wrote the test" turn does not end a task
+
+Status: TODO
+
+### Outcome
+
+FR208 (AC207). Fix loop round 2's fix (FR137 steps 3 and 4). Run 2026-11-11T16-45-52-018Z-88akbb, diagnosis `.harness/evidence/e2e/2026-11-11T16-45-52-018Z-88akbb/diagnosis.md` (commit 530cda03), its proposed fix (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. What failed: job 2c0c29e2 task 1 ("Create a basic React page component that renders a header") was split after three attempts; sub-task 1, attempt 4 (the last ladder rung before the task question), read files in 5 of 12 turns and sent finish claiming it had written src/App.test.tsx without any edit; checkRedStage (server/src/jobs/taskRedGreen.ts) turned it down as "no test change" and the red finish branch in server/src/jobs/jobs.ts ended the attempt (return failed(red.reason)), so askTaskQuestion stopped the job. Fix: RedResult gets a noTestChange flag set only on that turn-down; in the red finish branch, the first no-test-change finish of an attempt is sent back as an error turn (today's reason plus the fixed line "<testFile> has not been written yet. Send an edit action for <testFile> with a failing test, then send finish." and editFormNote) with one red_no_test_change event, no red check or stage entry and no ladder attempt; a second one in the same attempt fails it as today. Every other red turn-down, prompts, schemas, reason texts, MAX_TASK_TURNS, detectLoop, the split and the ladder are unchanged.
+
+Owns: FR208. Traces to: FR208, AC207, FR118, FR137, FR150. Depends on: M63zzzzk.
+
+### Architecture
+
+C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzzl-AC1**: A red-stage finish with no test edit, followed by an edit of the test file and finish, passes red in the same attempt: ladder attempts unchanged, no task_retry, one red_no_test_change event, the worker's next request carries today's reason and the fixed "has not been written yet" line, and no red check or stage entry is recorded for the bounce (AC207 (a), FR208 (1), (2)).
+- [ ] **M63zzzzl-AC2**: A second no-test-change finish in the same attempt ends that attempt exactly as today (same reason, red check, stage entry and ladder step); a test file that does not exist yet gets the same single send-back; other red turn-downs (other files changed, passes at once, content check) keep today's handling (AC207 (b), (c), FR208 (2)).
+- [ ] **M63zzzzl-AC3**: The red/green, ladder, split and red send-back job-API tests (src/http/jobsRedGreen.test.ts, jobsLadder.test.ts, jobsSplitReset.test.ts, jobsSplitFreshLadder.test.ts, jobsCheckOnlyTask.test.ts, jobsRedSendBack.test.ts, jobsRedForcedSendBack.test.ts) and every other existing test that spends an attempt with a bare finish pass with their assertions unchanged; made-up answer edits (one extra finish per such attempt) listed in Evidence (AC207 (d), FR208 (4)).
+- [ ] **M63zzzzl-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; run 88akbb fixtures committed; server typecheck and the focused test groups pass with counts recorded (AC207 (d), FR208 (3), (4)).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+- `cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsLadder.test.ts src/http/jobsSplitReset.test.ts src/http/jobsSplitFreshLadder.test.ts src/http/jobsCheckOnlyTask.test.ts src/http/jobsRedSendBack.test.ts src/http/jobsRedForcedSendBack.test.ts`
+- `cd server && bun test src/jobs/taskRedGreen.test.ts src/jobs/redContent.test.ts src/jobs/loopGuards.test.ts`
+- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts`
+- `cd server && bun run typecheck`
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-11 from fix loop round 2 (FR137 steps 3 and 4), run 2026-11-11T16-45-52-018Z-88akbb, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
+- Interpretation (recorded): the diagnosis allows at most two in-attempt send-backs (or leaving it to detectLoop); one is taken, which covers the run and keeps made-up answer edits in existing tests to one extra finish per attempt; the bounce records only an event, so existing red check counts stay unchanged; the side note (the split drops the passed red test) is not taken.
+- About 26 existing job-API test files script a bare finish to spend a red attempt (grep "no test change", "finish, finish"); each such attempt needs one more made-up finish. If any of them needs an expect line changed, that is a stop for the owner.
+- The 2026-11-11T16-45-52-018Z-88akbb plan-reply fixtures (2c0c29e2 plan-1, split-1) and red-test fixtures (2c0c29e2 t0-a1, t0-a4) are committed with this plan.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED
