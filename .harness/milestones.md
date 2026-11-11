@@ -3598,7 +3598,7 @@ Cycle 1 (2026-11-11): PASS — M63zzzze-AC1..AC5 all PASS; 0 BLOCKER, 0 IMPORTAN
 
 ## M63zzzzf — Resuming a saved run reads only that run's own feature and jobs, so another project's leftover records in the test home no longer make every run start from scratch
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3612,12 +3612,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzf.md — RECORDED; components NEW-e2e-checkpoint; 2 of 15 files attributed, 1 edge; claim mismatches 2 (C16 claimed but no server/src/jobs/ file changed; NEW-e2e-checkpoint observed but not claimed).
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzf-AC1**: With the run live in a temp test home that also holds another project's stopped feature and job (the shape of ~/.phone-models-test on 2026-11-11), previewResume says the run is resumable at its stuck task, and the reason no longer says the saved state holds 2 features (AC201 (a), FR202 (1)).
-- [ ] **M63zzzzf-AC2**: prepareResume on that home restores and rewinds the run (status ready), and the other project's feature, job, worktree and projects.json records are byte-identical before and after; the same run resumes from a moved-aside snapshot as well (AC201 (b), (c), FR202 (1), (2)).
-- [ ] **M63zzzzf-AC3**: Two features of the run's own project that the run's feature id cannot tell apart (no evidence feature id, no run.json) still give fresh, with one plain line naming the project; every other fresh-run reason and its text is unchanged (AC201 (d), FR202 (1), (3)).
-- [ ] **M63zzzzf-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; the focused group (scripts/e2e-checkpoint, e2e-runner-resume, e2e-driver-resume, e2e-driver-resume-loop, test-server-move-aside, test-server-run-id and the new test file) and server typecheck pass with counts recorded (AC201 (e), FR202 (4)).
+- [x] **M63zzzzf-AC1**: With the run live in a temp test home that also holds another project's stopped feature and job (the shape of ~/.phone-models-test on 2026-11-11), previewResume says the run is resumable at its stuck task, and the reason no longer says the saved state holds 2 features (AC201 (a), FR202 (1)).
+- [x] **M63zzzzf-AC2**: prepareResume on that home restores and rewinds the run (status ready), and the other project's feature, job, worktree and projects.json records are byte-identical before and after; the same run resumes from a moved-aside snapshot as well (AC201 (b), (c), FR202 (1), (2)).
+- [x] **M63zzzzf-AC3**: Two features of the run's own project that the run's feature id cannot tell apart (no evidence feature id, no run.json) still give fresh, with one plain line naming the project; every other fresh-run reason and its text is unchanged (AC201 (d), FR202 (1), (3)).
+- [x] **M63zzzzf-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; the focused group (scripts/e2e-checkpoint, e2e-runner-resume, e2e-driver-resume, e2e-driver-resume-loop, test-server-move-aside, test-server-run-id and the new test file) and server typecheck pass with counts recorded (AC201 (e), FR202 (4)).
 
 ### Baseline
 
@@ -3638,6 +3640,8 @@ From server/, each in the foreground:
 - `bun run typecheck`
 
 ### Review
+
+Cycle 1 (2026-11-11): PASS — M63zzzzf-AC1..AC4 all PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Tier Mid, reviewer model sonnet (T1 Mid-routed; no Opus task in diff). Scope whole milestone, diff 3418ab13..0b8c69cc. Reviewer re-ran focused 7-file group 88/0, planReplay 5/0, redReplay 11/0, typecheck 0; full suite not run, per the run rules. Log .harness/evidence/M63zzzzf-review.log.
 
 ### Review Cycles
 

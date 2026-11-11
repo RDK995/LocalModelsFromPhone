@@ -61802,16 +61802,19 @@
         "FR202"
       ],
       "traces": "FR202, AC201, FR198, AC197, FR137, FR150",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "3418ab13a2929136ec601436e0c126b56c725b04 on m63zzzzf-resume-own-feature",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzf.md",
+        "result": "RECORDED; components NEW-e2e-checkpoint; 2 of 15 files attributed, 1 edge; claim mismatches 2 (C16 claimed but no server/src/jobs/ file changed; NEW-e2e-checkpoint observed but not claimed)"
+      },
       "criteria": [
         {
           "id": "M63zzzzf-AC1",
           "text": "With the run live in a temp test home that also holds another project's stopped feature and job (the shape of ~/.phone-models-test on 2026-11-11), previewResume says the run is resumable at its stuck task, and the reason no longer says the saved state holds 2 features (AC201 (a), FR202 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/scripts/e2e-checkpoint-other-project.test.ts test a (live run + another project's stopped feature and job: previewResume resumable true, stuckStage working, jobIndex 1, task 2; reason lacks 'holds 2 features'); red on 3418ab13, green at 0c447523 - .harness/evidence/M63zzzzf-T1-verifier.log"
           ]
@@ -61819,7 +61822,7 @@
         {
           "id": "M63zzzzf-AC2",
           "text": "prepareResume on that home restores and rewinds the run (status ready), and the other project's feature, job, worktree and projects.json records are byte-identical before and after; the same run resumes from a moved-aside snapshot as well (AC201 (b), (c), FR202 (1), (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "e2e-checkpoint-other-project.test.ts test b (prepareResume on the live home: status ready; other project's feature, job, worktree and project folder sha256 fingerprints and projects.json entry identical before/after) and test c (same from a moved-aside snapshot) - .harness/evidence/M63zzzzf-T1-verifier.log. Note: b and c also pass on the baseline code (moveAside already filters by project); they guard the byte-identity and copies-only-picked rules."
           ]
@@ -61827,7 +61830,7 @@
         {
           "id": "M63zzzzf-AC3",
           "text": "Two features of the run's own project that the run's feature id cannot tell apart (no evidence feature id, no run.json) still give fresh, with one plain line naming the project; every other fresh-run reason and its text is unchanged (AC201 (d), FR202 (1), (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "e2e-checkpoint-other-project.test.ts test d (two features of the run's own project, no evidence feature id, run.json feature_ids []: reason contains 'holds 2 features of project proj, not one'); verifier compared every other fresh-run reason text against 3418ab13: unchanged - .harness/evidence/M63zzzzf-T1-verifier.log"
           ]
@@ -61835,7 +61838,7 @@
         {
           "id": "M63zzzzf-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; the focused group (scripts/e2e-checkpoint, e2e-runner-resume, e2e-driver-resume, e2e-driver-resume-loop, test-server-move-aside, test-server-run-id and the new test file) and server typecheck pass with counts recorded (AC201 (e), FR202 (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zzzzf-T2-ac4.log and .harness/evidence/M63zzzzf-T2-verifier.log: no existing *.test.ts modified/deleted since 3418ab13, 0 removed expect lines; focused group 7 files 88 pass 0 fail 417 expect exit 0; bun run typecheck exit 0; planReplay 5/0 exit 0; redReplay 11/0 exit 0"
           ]
@@ -61890,7 +61893,30 @@
           }
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "WHOLE_MILESTONE",
+          "diff_range": "3418ab13a2929136ec601436e0c126b56c725b04..0b8c69cc",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63zzzzf-review.log",
+          "criteria": {
+            "M63zzzzf-AC1": "PASS",
+            "M63zzzzf-AC2": "PASS",
+            "M63zzzzf-AC3": "PASS",
+            "M63zzzzf-AC4": "PASS"
+          },
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF"
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test scripts/e2e-checkpoint-other-project.test.ts scripts/e2e-checkpoint.test.ts scripts/e2e-runner-resume.test.ts scripts/e2e-driver-resume.test.ts scripts/e2e-driver-resume-loop.test.ts scripts/test-server-move-aside.test.ts scripts/test-server-run-id.test.ts",
