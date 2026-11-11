@@ -63117,16 +63117,19 @@
         "FR210"
       ],
       "traces": "FR210, AC209, FR196, FR179, FR182, FR137, FR150",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "093c49d690fa263024ea99aa57c5c7c5d88a2f26 on m63zzzzn-run-together-plan-paths",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzn.md",
+        "result": "RECORDED; components C16 (C9 observed only via an untracked file not in this milestone's diff); 11 of 30 files attributed, 1 edge; claim mismatches 1 (that untracked C9 file)"
+      },
       "criteria": [
         {
           "id": "M63zzzzn-AC1",
           "text": "Run 2026-11-11T21-18-17-225Z-ac098s's plan-1 reply through acceptPlanReply with the run's request is sent back with the reason 'Task 1 lists \"vite.config.ts.src/app.html...\", which looks like several file names joined together; list each file separately.'; an entry made only of known names joined (vite.config.ts.src/app.htmlsrc/app.css with those names known) is stored as the separate names with one plan_paths_split event; split mode applies the same check (AC209 (a), (b), FR210 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "src/jobs/planAcceptRunTogether.test.ts \"is sent back with the exact reason\" (committed ac098s plan-1 fixture reply, run's verbatim request, exact reason string) (T2 8d255095, T5 b7e42722); runTogetherPaths.test.ts \"cuts a covered entry apart in place with one clause\" (task 2: \"vite.config.ts.src/app.htmlsrc/app.css\" -> vite.config.ts, src/app.html, src/app.css); planAcceptRunTogether.test.ts plan-mode one plan_paths_split event first; \"split mode applies the same check\" (send-back) and \"split mode cuts a covered entry apart\" (task 3: \"a.tsb.ts\" -> a.ts, b.ts) - .harness/evidence/M63zzzzn-T2-verifier.log, .harness/evidence/M63zzzzn-T5-verifier.log"
           ]
@@ -63134,7 +63137,7 @@
         {
           "id": "M63zzzzn-AC2",
           "text": "Not run-together: domain.ts beside main.ts, src/index.ts beside index.ts, a file foo.test.ts, and every entry in the committed plan-reply fixtures that the plan replay accepts (AC209 (c), (g), FR210 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "planAcceptRunTogether.test.ts \"domain.ts beside main.ts, src/index.ts beside index.ts, foo.test.ts\" (ok, no plan_paths_split) and runTogetherPaths.test.ts \"one known name inside is not run-together\"; planReplay.test.ts \"replays every committed reply and loses none from the accepted list\" pass (accepted 40 of 143) (T2) - .harness/evidence/M63zzzzn-T2-verifier.log"
           ]
@@ -63142,7 +63145,7 @@
         {
           "id": "M63zzzzn-AC3",
           "text": "With run 2026-11-11T21-18-17-225Z-ac098s's request and a one-task reply listing svelte.config.js, the stored task's files include vite.config.ts, src/app.html and src/routes/+layout.svelte with one plan_files_added event naming the request; .gitkeep, src/ and @tailwind are not added; a two-task plan places a request path on the task whose goal names it and leaves an unnamed one unplaced (named in the event); split mode and a context with no request add nothing; a job-API test whose request names a file the plan leaves out ends with that file in the task's files (AC209 (d), (e), FR210 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "src/jobs/planAcceptRequestFiles.test.ts: one-task ac098s request adds vite.config.ts, src/app.html, src/routes/+layout.svelte, one plan_files_added \"(named in the job's request)\", .gitkeep/src//@tailwind not added; two-task placement + \"not placed (no task's goal names it)\"; split mode and no/empty request add nothing; requestPaths.test.ts non-paths and URLs (T1 4a8493a6) - .harness/evidence/M63zzzzn-T1-verifier.log; job API: src/http/jobsPlanRequestFiles.test.ts (request names src/extra.ts, plan leaves it out; stored task files [src/main.ts, src/extra.ts], one plan_files_added) (T3 f77f49a7) - .harness/evidence/M63zzzzn-T3-verifier.log"
           ]
@@ -63150,7 +63153,7 @@
         {
           "id": "M63zzzzn-AC4",
           "text": "The TypeScript kit's lint (biome lint as in kits/typescript/package.json, Biome 2.5.15) on a scratch copy of the kit with src/app.css holding the three @tailwind lines fails before the biome.json change and passes after, output recorded (AC209 (f), FR210 (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "Scratch copy of kits/typescript (Biome 2.5.15) with src/app.css three @tailwind lines: HEAD biome.json bun run lint exit 1 (3 x noUnknownAtRules tailwind); changed biome.json exit 0; @foo bar; still exit 1 (T4 48fcbe07) - .harness/evidence/M63zzzzn-T4-lint.log, .harness/evidence/M63zzzzn-T4-verifier.log"
           ]
@@ -63158,7 +63161,7 @@
         {
           "id": "M63zzzzn-AC5",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; run 2026-11-11T21-18-17-225Z-ac098s plan-reply fixtures committed; server typecheck and the focused test groups pass with counts recorded (AC209 (g), FR210 (4), (5)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "git diff 093c49d6 HEAD -- server kits: modified only jobs.ts (+1 line, plan path), planAccept.ts, kits/typescript/biome.json; 6 new files (requestPaths.ts, runTogetherPaths.ts, 4 new tests); no existing test file changed (verifiers T1-T5 Tests Weakened NO); no prompt or schema file changed; ac098s plan-reply fixtures committed in 093c49d6; replays planReplay+redReplay+redReplayCertain 20 pass/0 fail; typecheck exit 0; http group 21 pass/0 fail - .harness/evidence/M63zzzzn-T2-verifier.log, .harness/evidence/M63zzzzn-T3-verifier.log (reviewer reruns)"
           ]
@@ -63247,7 +63250,32 @@
           "commit": "b7e42722"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "WHOLE_MILESTONE",
+          "diff_range": "093c49d690fa263024ea99aa57c5c7c5d88a2f26..46d9c341",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63zzzzn-review.log",
+          "criteria": {
+            "M63zzzzn-AC1": "PASS",
+            "M63zzzzn-AC2": "PASS",
+            "M63zzzzn-AC3": "PASS",
+            "M63zzzzn-AC4": "PASS",
+            "M63zzzzn-AC5": "PASS"
+          },
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "note": "reviewer re-ran focused groups 51/51, 51/51, 19/19; planReplay 5/5, redReplay 11/11, redReplayCertain 4/4; typecheck clean; AC4 from recorded T4 lint log (kit lint not re-run); no existing test file changed. Noted (not a finding): biome.json also sets noUnknownAtRules ignore tailwind beyond FR210 (3)'s text; owner may want the requirement text updated."
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/jobs/runTogetherPaths.test.ts src/jobs/planAcceptRunTogether.test.ts src/jobs/requestPaths.test.ts src/jobs/planAcceptRequestFiles.test.ts src/jobs/planAccept.test.ts src/jobs/planAcceptPathTidy.test.ts src/jobs/planAcceptSplitGoalFiles.test.ts src/jobs/planAcceptNewScenarioFiles.test.ts",

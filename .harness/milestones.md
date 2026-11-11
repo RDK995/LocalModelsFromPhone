@@ -3756,7 +3756,7 @@ Cycle 1 (2026-11-11): PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN
 
 ## M63zzzzn — A plan's file entry that is several file names run together is cut apart or sent back, files the job's request names are added to the plan, and the TypeScript kit's lint accepts Tailwind directives, so a task is not blocked from files its own request asks for
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3770,13 +3770,15 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzn.md — RECORDED; components C16 (C9 observed only via an untracked file not in this milestone's diff); 11 of 30 files attributed, 1 edge; claim mismatches 1 (that untracked C9 file)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzn-AC1**: Run 2026-11-11T21-18-17-225Z-ac098s's plan-1 reply through acceptPlanReply with the run's request is sent back with the reason 'Task 1 lists "vite.config.ts.src/app.html...", which looks like several file names joined together; list each file separately.'; an entry made only of known names joined (vite.config.ts.src/app.htmlsrc/app.css with those names known) is stored as the separate names with one plan_paths_split event; split mode applies the same check (AC209 (a), (b), FR210 (1)).
-- [ ] **M63zzzzn-AC2**: Not run-together: domain.ts beside main.ts, src/index.ts beside index.ts, a file foo.test.ts, and every entry in the committed plan-reply fixtures that the plan replay accepts (AC209 (c), (g), FR210 (1)).
-- [ ] **M63zzzzn-AC3**: With run 2026-11-11T21-18-17-225Z-ac098s's request and a one-task reply listing svelte.config.js, the stored task's files include vite.config.ts, src/app.html and src/routes/+layout.svelte with one plan_files_added event naming the request; .gitkeep, src/ and @tailwind are not added; a two-task plan places a request path on the task whose goal names it and leaves an unnamed one unplaced (named in the event); split mode and a context with no request add nothing; a job-API test whose request names a file the plan leaves out ends with that file in the task's files (AC209 (d), (e), FR210 (2)).
-- [ ] **M63zzzzn-AC4**: The TypeScript kit's lint (biome lint as in kits/typescript/package.json, Biome 2.5.15) on a scratch copy of the kit with src/app.css holding the three @tailwind lines fails before the biome.json change and passes after, output recorded (AC209 (f), FR210 (3)).
-- [ ] **M63zzzzn-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; run 2026-11-11T21-18-17-225Z-ac098s plan-reply fixtures committed; server typecheck and the focused test groups pass with counts recorded (AC209 (g), FR210 (4), (5)).
+- [x] **M63zzzzn-AC1**: Run 2026-11-11T21-18-17-225Z-ac098s's plan-1 reply through acceptPlanReply with the run's request is sent back with the reason 'Task 1 lists "vite.config.ts.src/app.html...", which looks like several file names joined together; list each file separately.'; an entry made only of known names joined (vite.config.ts.src/app.htmlsrc/app.css with those names known) is stored as the separate names with one plan_paths_split event; split mode applies the same check (AC209 (a), (b), FR210 (1)).
+- [x] **M63zzzzn-AC2**: Not run-together: domain.ts beside main.ts, src/index.ts beside index.ts, a file foo.test.ts, and every entry in the committed plan-reply fixtures that the plan replay accepts (AC209 (c), (g), FR210 (1)).
+- [x] **M63zzzzn-AC3**: With run 2026-11-11T21-18-17-225Z-ac098s's request and a one-task reply listing svelte.config.js, the stored task's files include vite.config.ts, src/app.html and src/routes/+layout.svelte with one plan_files_added event naming the request; .gitkeep, src/ and @tailwind are not added; a two-task plan places a request path on the task whose goal names it and leaves an unnamed one unplaced (named in the event); split mode and a context with no request add nothing; a job-API test whose request names a file the plan leaves out ends with that file in the task's files (AC209 (d), (e), FR210 (2)).
+- [x] **M63zzzzn-AC4**: The TypeScript kit's lint (biome lint as in kits/typescript/package.json, Biome 2.5.15) on a scratch copy of the kit with src/app.css holding the three @tailwind lines fails before the biome.json change and passes after, output recorded (AC209 (f), FR210 (3)).
+- [x] **M63zzzzn-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; run 2026-11-11T21-18-17-225Z-ac098s plan-reply fixtures committed; server typecheck and the focused test groups pass with counts recorded (AC209 (g), FR210 (4), (5)).
 
 ### Baseline
 
@@ -3805,6 +3807,8 @@ C16
 - Kit lint: scratch copy of kits/typescript (bun install), src/app.css with @tailwind base/components/utilities; bun run lint exit 0 (HEAD~ biome.json at 093c49d6 exit 1)
 
 ### Review
+
+Cycle 1 (2026-11-11): PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF, whole milestone, diff 093c49d6..46d9c341; AC1-AC5 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran focused groups 51/51, 51/51, 19/19, planReplay 5/5, redReplay 11/11, redReplayCertain 4/4, typecheck clean (.harness/evidence/M63zzzzn-review.log); AC4 graded from the recorded T4 lint log. Reviewer note (not a finding): kit biome.json also ignores noUnknownAtRules for tailwind, beyond FR210 (3)'s text; owner may want the requirement text updated.
 
 ### Review Cycles
 
