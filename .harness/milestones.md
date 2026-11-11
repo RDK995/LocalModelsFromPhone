@@ -3672,7 +3672,7 @@ ce196aff376028b1da2731b0af46d7c31a2ceed4 on m63zzzzk-root-render-act-test-setup
 
 ## M63zzzzl — A red-stage finish that leaves the test file unchanged is sent back to the worker once inside the same attempt, with no ladder attempt used, so one untrue "I wrote the test" turn does not end a task
 
-Status: BLOCKED
+Status: REVIEW
 
 ### Outcome
 
@@ -3738,6 +3738,7 @@ e093d48c83632fddb4bf3f60e41a8657ae68a69c on m63zzzzl-red-no-test-change-sendback
   Attempts made: 1. T1 dde28b9e: the send-back itself (RedResult.noTestChange, red_no_test_change event, fixed line) plus jobsRedNoTestChange.test.ts and taskRedGreen.test.ts cases; verifier 29 pass/0 fail, typecheck 0 (.harness/evidence/M63zzzzl-T1-verifier.log). 2. T2 d3513689 and T3 3e408e4b: one more made-up finish per bare-finish red attempt in jobsRedGreen, jobsSplitReset, jobsSplitFreshLadder, jobsFreshRetryTestSetup, jobsPackagesRestore, assertions unchanged (expect-lines-changed 0); jobsCheckOnlyTask still failed 2 tests on its worker-turn counts, which reply edits cannot reach (.harness/evidence/M63zzzzl-T2T3-verifier.log). 3. T4 483bbd4a: the three count expects in jobsCheckOnlyTask changed under the standing rule; verifier 3 pass/0 fail, only those three lines changed (.harness/evidence/M63zzzzl-T4-verifier.log). Implementation phase closed at 927eff7f with Status REVIEW; no review has run (Review Cycles 0). Nothing reverted.
   Remaining issue: only the three changed count expects in jobsCheckOnlyTask.test.ts. All code, the other test edits, replays and typecheck are done and verified.
   Recommended decision: accept the three changed counts in that one test (the test still checks the same thing; only the number of worker turns before the split moved from 3 to 6). Alternative: revert T4 and redesign the fix so the old counts hold (for example, the send-back not counting as a worker turn), which means a new plan and new work. Resume after an OK: record the owner's answer verbatim here, set Status back to REVIEW, and run the milestone review (AC4's wording is then read with the owner's exception recorded). Plain question for the owner: "The fix for the 'said it wrote the test but did not' problem is built and checked. It gives the worker one second chance, which adds one extra turn. One older test counts turns, so three numbers in it had to go up (7 to 10, 9 to 12, and one position 7 to 10). The rules for this automatic run say no existing test check may be changed without your OK. Do you want to keep those three new numbers, so the work can go to its final review now? Or undo that one change and have the fix redesigned so the old numbers still hold, which means more build time and a new plan?"
+- Owner decision 2026-11-11 (asked in the top session, answer word for word: "Keep them (Recommended)"): keep the three changed expect lines in server/src/http/jobsCheckOnlyTask.test.ts (147: 7->10, 165: 9->12, 166: [7]->[10]) as committed in 483bbd4a. Status set back to REVIEW; M63zzzzl-AC3/AC4 are read with this owner exception for those three lines only. One-off OK, not a standing rule for the driver.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
