@@ -62475,16 +62475,19 @@
         "FR206"
       ],
       "traces": "FR206, AC205, FR67, FR70, FR71, FR162, FR118, FR137, FR150",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "1c29d14eee2bee35d5d1a26258764ad37ac646ff on m63zzzzj-turn-cap-finish-packages-restore",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzj.md",
+        "result": "RECORDED; components C16, NEW-e2e-loop-runner-tests; 4 of 30 files attributed, 5 edges; claim mismatches 1 (uncommitted server/scripts/e2e-runner-package.test.ts, not this milestone's work)"
+      },
       "criteria": [
         {
           "id": "M63zzzzj-AC1",
           "text": "A red/green job whose last allowed turn is a green `check` `unit` that exits 0 ends with the task's checks run and the task committed, with one turn_cap_finish event and no turn-cap failure; the same job with a scenario that fails ends with today's \"did not pass its checks within N turns\" failure; a passing unit check before the last turn and a red-stage last turn keep today's flow (AC205 (a), FR206 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "src/http/jobsTurnCapFinish.test.ts (new, T1 1fdb79ac): (a) last-turn passing green unit check -> ready_for_sign_off, one turn_cap_finish, commit, no cap text; (b) failing scenario -> \"did not pass its checks within 5 turns\" after one turn_cap_finish; (c) red-stage last turn and earlier passing unit check keep the cap failure, no turn_cap_finish; verifier red-first at 1c29d14e 3 pass/2 fail ((a),(b) fail), at T1 40 pass/0 fail - .harness/evidence/M63zzzzj-T1-verifier.log; group 1 40/0 exit 0 at 070de287 - .harness/evidence/M63zzzzj-T3-verifier.log"
           ]
@@ -62492,7 +62495,7 @@
         {
           "id": "M63zzzzj-AC2",
           "text": "After a split and after a fresh-conversation retry, every package allowed and installed (exit 0) earlier in the job and missing from the manifest at the reset commit is in package.json and installed before the worker's first turn, with one packages_restored event and the \"Already installed for this job\" prompt line; a repeat add_package for one of them is answered at once and uses no turn; a refused package is not restored (AC205 (b), FR206 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "src/http/jobsPackagesRestore.test.ts (new, T2 070de287): (a) after a split and (b) after a fresh retry the allowed left-pad@1.3.0 is in package.json and installed before the first worker request, one packages_restored event, the \"Already installed for this job\" line; (c) repeat add_package answered \"left-pad@1.3.0 is already installed\", no new request, 5 worker requests with cap 4; (d) refused not restored; (e) no reset no event; verifier red-first at 1fdb79ac 3 pass/3 fail ((a),(b),(c) fail), group 2a 39 pass/0 fail - .harness/evidence/M63zzzzj-T2-verifier.log"
           ]
@@ -62500,7 +62503,7 @@
         {
           "id": "M63zzzzj-AC3",
           "text": "The turn-cap, package and split-reset job-API tests (src/http/jobsWorkerActions.test.ts, jobsPackages.test.ts, jobsSplitReset.test.ts) and the red/green job-API tests (jobsRedGreen.test.ts, jobsRedSendBack.test.ts, jobsCheckOnlyTask.test.ts) pass with their assertions unchanged (AC205 (c), FR206 (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "At 070de287: jobsWorkerActions+jobsRedGreen+jobsRedSendBack+jobsCheckOnlyTask+jobsTurnCapFinish 40 pass/0 fail exit 0 (.harness/evidence/M63zzzzj-T3-verifier.log); jobsPackages+jobsSplitReset+6 package/DOM job-API tests 39 pass/0 fail exit 0 (.harness/evidence/M63zzzzj-T2-verifier.log, same code); no existing test file modified (git diff --name-status 1c29d14e..070de287 -- server: A jobsPackagesRestore.test.ts, A jobsTurnCapFinish.test.ts, M jobs.ts)"
           ]
@@ -62508,7 +62511,7 @@
         {
           "id": "M63zzzzj-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; schemas unchanged and prompts unchanged except the one FR206 (2) line; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC205 (c), FR206 (3), (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "git diff 1c29d14e..070de287 -- server: existing test files modified none, removed/changed expect lines none; made-up model answer edits: none; schemas unchanged; the only prompt change is jobs.ts \"Already installed for this job: <specs>. Do not ask for them again.\" (verifier read the full jobs.ts diff); plan replay 'accepted 40 of 127, 82 context incomplete' (pass); red replay 'red tests: good accepted 24 of 28, fake turned down 4 of 4, unlabelled accepted 37 of 55, 1 context incomplete' (pass, wrong lines exactly known-wrong.json); group 1 40/0, 2a 39/0, 2b 51/0, 2c 18/0, group 3 20/0, typecheck exit 0 - .harness/evidence/M63zzzzj-T3-checks.log, .harness/evidence/M63zzzzj-T3-verifier.log"
           ]
@@ -62580,7 +62583,31 @@
           }
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "WHOLE_MILESTONE",
+          "diff_range": "1c29d14eee2bee35d5d1a26258764ad37ac646ff..b4adba07",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63zzzzj-review.log",
+          "criteria": {
+            "M63zzzzj-AC1": "PASS",
+            "M63zzzzj-AC2": "PASS",
+            "M63zzzzj-AC3": "PASS",
+            "M63zzzzj-AC4": "PASS"
+          },
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "note": "first reviewer reply lacked the terminal Result: field and was treated as interrupted (not consumed); fresh retry 1 of 2 returned the complete envelope"
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/http/jobsWorkerActions.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedSendBack.test.ts src/http/jobsCheckOnlyTask.test.ts src/http/jobsTurnCapFinish.test.ts",

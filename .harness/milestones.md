@@ -3647,7 +3647,7 @@ PASS (cycle 1, whole milestone, diff 014c2339..f158312c; reviewer tier Mid/sonne
 
 ## M63zzzzj — A green unit check that passes on the last allowed turn is checked and saved as a finish, and packages the owner already allowed come back after a fresh retry or a split, so a working task is not thrown away for running out of turns
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3661,12 +3661,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzj.md — RECORDED; components C16, NEW-e2e-loop-runner-tests; 4 of 30 files attributed, 5 edges; claim mismatches 1 (uncommitted server/scripts/e2e-runner-package.test.ts, not this milestone's work)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzj-AC1**: A red/green job whose last allowed turn is a green `check` `unit` that exits 0 ends with the task's checks run and the task committed, with one turn_cap_finish event and no turn-cap failure; the same job with a scenario that fails ends with today's "did not pass its checks within N turns" failure; a passing unit check before the last turn and a red-stage last turn keep today's flow (AC205 (a), FR206 (1)).
-- [ ] **M63zzzzj-AC2**: After a split and after a fresh-conversation retry, every package allowed and installed (exit 0) earlier in the job and missing from the manifest at the reset commit is in package.json and installed before the worker's first turn, with one packages_restored event and the "Already installed for this job" prompt line; a repeat add_package for one of them is answered at once and uses no turn; a refused package is not restored (AC205 (b), FR206 (2)).
-- [ ] **M63zzzzj-AC3**: The turn-cap, package and split-reset job-API tests (src/http/jobsWorkerActions.test.ts, jobsPackages.test.ts, jobsSplitReset.test.ts) and the red/green job-API tests (jobsRedGreen.test.ts, jobsRedSendBack.test.ts, jobsCheckOnlyTask.test.ts) pass with their assertions unchanged (AC205 (c), FR206 (4)).
-- [ ] **M63zzzzj-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; schemas unchanged and prompts unchanged except the one FR206 (2) line; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC205 (c), FR206 (3), (4)).
+- [x] **M63zzzzj-AC1**: A red/green job whose last allowed turn is a green `check` `unit` that exits 0 ends with the task's checks run and the task committed, with one turn_cap_finish event and no turn-cap failure; the same job with a scenario that fails ends with today's "did not pass its checks within N turns" failure; a passing unit check before the last turn and a red-stage last turn keep today's flow (AC205 (a), FR206 (1)).
+- [x] **M63zzzzj-AC2**: After a split and after a fresh-conversation retry, every package allowed and installed (exit 0) earlier in the job and missing from the manifest at the reset commit is in package.json and installed before the worker's first turn, with one packages_restored event and the "Already installed for this job" prompt line; a repeat add_package for one of them is answered at once and uses no turn; a refused package is not restored (AC205 (b), FR206 (2)).
+- [x] **M63zzzzj-AC3**: The turn-cap, package and split-reset job-API tests (src/http/jobsWorkerActions.test.ts, jobsPackages.test.ts, jobsSplitReset.test.ts) and the red/green job-API tests (jobsRedGreen.test.ts, jobsRedSendBack.test.ts, jobsCheckOnlyTask.test.ts) pass with their assertions unchanged (AC205 (c), FR206 (4)).
+- [x] **M63zzzzj-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; schemas unchanged and prompts unchanged except the one FR206 (2) line; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC205 (c), FR206 (3), (4)).
 
 ### Baseline
 
@@ -3691,6 +3693,8 @@ C16
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1: PASS (whole milestone, diff 1c29d14e..b4adba07). Reviewer tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF. Per-criterion: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS. Findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Validation log .harness/evidence/M63zzzzj-review.log. The first reviewer reply lacked the terminal Result: field and was treated as interrupted (not consumed); fresh retry 1 of 2 returned the complete envelope.
 
 ### Review Cycles
 
