@@ -22,6 +22,30 @@ export function failingTestNames(output: string): string[] {
 }
 
 /**
+ * The failing tests that could have been harmed by an earlier test in the same file: walks bun's `(pass)` / `(fail)`
+ * lines in order and keeps the failing names that are not the first test result printed, in first-seen order,
+ * without repeats. A test that ran first cannot have been broken by state another test left behind.
+ * bun hides its `(pass)` lines in an AI-agent environment (e.g. CLAUDECODE set) but still prints ` N pass`; when it
+ * counts more passes than it printed, the order is unknown and every failing name is a candidate.
+ */
+export function leakCandidates(output: string): string[] {
+  const text = output.replace(ANSI, "");
+  const names: string[] = [];
+  let seenResult = false;
+  let passLines = 0;
+  for (const raw of text.split(/\r?\n/)) {
+    const m = /^\((pass|fail)\) (.+?)(?: \[[0-9.]+m?s\])?\s*$/.exec(raw);
+    if (!m) continue;
+    if (m[1] === "pass") passLines += 1;
+    if (m[1] === "fail" && seenResult && !names.includes(m[2]!)) names.push(m[2]!);
+    seenResult = true;
+  }
+  const counted = /^\s*([0-9]+) pass\s*$/m.exec(text);
+  if (counted && Number(counted[1]) > passLines) return failingTestNames(output);
+  return names;
+}
+
+/**
  * The `-t` value selecting exactly one test. bun matches the pattern as a regex against the describe names and the
  * test name joined by single spaces, so " > " becomes " ", metacharacters are escaped, and both ends are anchored.
  */
@@ -44,7 +68,10 @@ export interface IsolatedResult {
 
 /** Runs the unit command on one test file with the name filter, in `worktree`, without a shell. */
 export async function runIsolated(input: { worktree: string; testFile: string; name: string; unitCommand: string; timeoutMs?: number }): Promise<IsolatedResult> {
-  const argv = [...words(input.unitCommand), input.testFile, "-t", isolationFilter(input.name)];
+  const base = words(input.unitCommand);
+  const bare = (p: string) => p.replace(/^\.\//, "");
+  const named = base.some((w) => bare(w) === bare(input.testFile));
+  const argv = [...base, ...(named ? [] : [input.testFile]), "-t", isolationFilter(input.name)];
   const started = Date.now();
   const r = await run(argv, input.worktree, input.timeoutMs ?? 120_000);
   // bun exits non-zero when the filter matches nothing, but do not rely on it: a pass needs at least one passing test.

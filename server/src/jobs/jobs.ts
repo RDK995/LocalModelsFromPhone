@@ -43,6 +43,7 @@ import { laterJobFileOwners } from "./redTestShape";
 import { changedPaths, commitPaths, git, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
 import { dependencySectionsChanged, frozenCheckArgv, lockFiles, lockfileToCommit, manifestFile, syncArgvs } from "./lockfileSync";
 import { failingScenarios } from "./failingScenarios";
+import { isBunTestRunner, isolationCheckRecord, leakCandidates, MAX_ISOLATION_NAMES, runIsolated } from "./redIsolation";
 import { CHECK_TIMEOUT_MS, run as runCommandOnce, runFinalChecks, runTaskChecks, type CheckName } from "./taskChecks";
 import { commandSettledCandidates, givenFilePaths, type SettledCommandName } from "./settledCommandScenarios";
 import { allowedUnitTestCommands } from "./allowList";
@@ -471,6 +472,10 @@ interface RunContext {
   clashMemory: Map<PlannedTask, { sha256: string; scenariosRun: boolean; unitPassScenariosFail?: string; unitFailScenariosPass?: string }>;
   /** FR200 (2): the tasks whose red test was already sent back to red once for a clash with the scenarios. */
   scenarioClashes: Set<PlannedTask>;
+  /** FR201 (1): the protected-file hashes already isolation-checked in this task (once per hash). */
+  isolationMemory: Map<PlannedTask, Set<string>>;
+  /** FR201 (2): the tasks whose red test already went back to red once for leaking state (shared with the send-back backstop). */
+  redGoBacks: Set<PlannedTask>;
 }
 const MAX_FILE_CHARS = 8000;
 
@@ -2657,7 +2662,7 @@ export class JobService {
     };
     // FR71: the job time budget runs from here (planning included), owner-wait time excluded.
     // FR67 (amended 2026-10-23): a start-over after a locked-check send-back carries the budget's start and paused time.
-    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), clashMemory: new Map(), scenarioClashes: new Set() };
+    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), clashMemory: new Map(), scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set() };
     const plan = from !== undefined && job.plan ? job.plan : await this.planTasks(job, worktree, stuck);
     if (!plan) return;
     // A split (FR71) replaces a task in plan.tasks in place, so the length is read on every pass.
@@ -3587,6 +3592,21 @@ export class JobService {
             redTest = null;
             stage = "red";
             feedback = `${testFile} and the approved scenarios ask for different things, so ${testFile} was removed and this is the red stage again.\nThe unit check: ${clash.unit}\nThe scenarios check: ${clash.scenarios}\nThe test must agree with the frozen scenarios: the approved scenarios are fixed and cannot change. Write a new failing test in ${testFile} that agrees with them. When your test fails because the code is missing, send finish.\nEdit form: ${editFormNote(worktree, testFile, 0)}`;
+          } else {
+            // FR201 (1), (2): a test that passes alone but fails after the others leaks state; it goes back to red once
+            const leak = redTest ? await this.isolationClash(job, index, ctx, redTest.path, check) : null;
+            if (leak) {
+              const quoted = leak.names.map((n) => `"${n}"`).join(", ");
+              job.events.push({ at: now(), kind: "red_test_isolation_clash", detail: `task ${index + 1}: ${testFile}: ${quoted} passes alone but fails after the other tests; the test goes back to red` });
+              job.protected_tests = (job.protected_tests ?? []).filter((t) => t.path !== testFile);
+              await resetJobWorktree(worktree);
+              rmSync(join(worktree, testFile), { force: true });
+              ctx.redTests.delete(task);
+              ctx.clashMemory.delete(task);
+              redTest = null;
+              stage = "red";
+              feedback = `${testFile} has tests that share state, so ${testFile} was removed and this is the red stage again.\n${quoted} passes alone but fails after the other tests in the file.\nThe unit check:\n${leak.unit}\nThe tests share state (for example a list of calls that is never cleared). Reset shared mocks and recorded calls in beforeEach so every test starts clean. Write a new failing test in ${testFile}. When your test fails because the code is missing, send finish.\nEdit form: ${editFormNote(worktree, testFile, 0)}`;
+            }
           }
         }
         isError = true;
@@ -3649,6 +3669,42 @@ export class JobService {
     if (memory.unitPassScenariosFail === undefined || memory.unitFailScenariosPass === undefined) return null;
     ctx.scenarioClashes.add(task);
     return { unit: memory.unitFailScenariosPass, scenarios: memory.unitPassScenariosFail };
+  }
+
+  /**
+   * FR201 (1): after a failed green unit check under a protected `bun test` red test, runs each failing test alone (at most
+   * MAX_ISOLATION_NAMES, once per protected-file hash per task). Returns the tests that pass alone (the file leaks state)
+   * with the unit failure lines, once per task; otherwise null.
+   */
+  private async isolationClash(
+    job: Job,
+    index: number,
+    ctx: RunContext,
+    testPath: string,
+    check: { ok: false; output: string; check?: CheckName }
+  ): Promise<{ names: string[]; unit: string } | null> {
+    const task = job.plan!.tasks[index];
+    const locked = (job.protected_tests ?? []).find((t) => t.path === testPath);
+    if (check.check !== "unit" || !locked || ctx.redGoBacks.has(task) || ctx.scenarioClashes.has(task)) return null;
+    const project = this.resolveProject(job.project);
+    const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : TYPESCRIPT_COMMANDS);
+    const unitCommand = task.unit_test_command.trim() === "" ? commands.unit : task.unit_test_command;
+    if (!isBunTestRunner(unitCommand)) return null;
+    const done = ctx.isolationMemory.get(task) ?? new Set<string>();
+    if (done.has(locked.sha256)) return null;
+    done.add(locked.sha256);
+    ctx.isolationMemory.set(task, done);
+    const leaking: string[] = [];
+    // FR201 (1): only a failing test with another test result before it can have been harmed by shared state
+    for (const name of leakCandidates(check.output).slice(0, MAX_ISOLATION_NAMES)) {
+      const result = await runIsolated({ worktree: job.worktree!.path, testFile: testPath, name, unitCommand, timeoutMs: CHECK_TIMEOUT_MS });
+      job.checks.push(isolationCheckRecord({ task: index, result }));
+      this.save(job);
+      if (result.ok) leaking.push(name);
+    }
+    if (leaking.length === 0) return null;
+    ctx.redGoBacks.add(task);
+    return { names: leaking, unit: check.output.split("\n").slice(0, 20).join("\n") };
   }
 
   /** FR118: one line in the job record for a stage's result; `detail` is cut to its first line. */

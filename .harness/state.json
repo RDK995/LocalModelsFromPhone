@@ -61666,6 +61666,22 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "new parser and bun-test isolation runner on a real fixture"
           }
+        },
+        {
+          "id": "T2",
+          "title": "isolation clash (red_test_isolation_clash) in the green loop",
+          "result": "PASS",
+          "evidence": ".harness/evidence/M63zzzze-T2-verifier.log",
+          "rungs": [
+            "Mid sonnet attempt 3 FAIL (isolation run of a lone test added a check record, breaking jobsRedScenariosClash.test.ts:219,246 which must stay unmodified)",
+            "Top opus attempt 4 PASS (Escalated: tier; leakCandidates gate)"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "bounded green-loop change modelled on the FR200 (2) clash path"
+          }
         }
       ],
       "reviews": [],
@@ -61674,7 +61690,9 @@
       "follow_ups": [
         "Planned 2026-11-11 from fix loop round 3 (FR137 steps 3 and 4), run 2026-11-11T00-26-16-109Z-ipthuz, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 5 criteria; signals none; one outcome.",
         "Interpretation (recorded): diagnosis parts (1) to (3) are taken; part (4) (plan_files_added adding the web address api/message as a task file) is left out: it did no harm in this run and is a separate plan change; isolation runs are for bun test projects only, at most 3 names, once per protected-file hash; (2) and (3) share one go-back per task so a task cannot cycle between red and green.",
-        "The ipthuz plan-reply fixtures (962ab0f9 plan-1, split-1, split-2; 9cac240a plan-1) and red-test fixtures (962ab0f9 t0-a2, t0-a3, t0-a4, t1-a1, t1-a2; 9cac240a t0-a1) are committed with this plan."
+        "The ipthuz plan-reply fixtures (962ab0f9 plan-1, split-1, split-2; 9cac240a plan-1) and red-test fixtures (962ab0f9 t0-a2, t0-a3, t0-a4, t1-a1, t1-a2; 9cac240a t0-a1) are committed with this plan.",
+        "Interpretation (T2, recorded): isolation runs only for failing tests with another test result printed before them in the full-file output (leakCandidates), since a test that ran first cannot be harmed by the others; this keeps jobsRedScenariosClash.test.ts (one test) unchanged. When bun hides its (pass) lines (agent env such as CLAUDECODE set) and its N pass summary exceeds the printed pass lines, every failing name is a candidate: at most one extra run, never a false clash.",
+        "Not in scope (T2 worker finding): bun hides (pass) lines when the server's check runner inherits an agent environment (CLAUDECODE/AGENT); taskChecks.ts could strip those variables from child processes so test runs under Claude Code look like the owner's launchd server."
       ],
       "depends_on": [
         "M63zzzzd"

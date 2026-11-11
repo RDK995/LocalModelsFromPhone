@@ -1,0 +1,52 @@
+commit: 258304c0ffa231b9ef41abb9cdbbc9fa4c1e8c21 (uncommitted working-tree changes in jobs.ts, redIsolation.ts, redIsolation.test.ts, jobsRedIsolationClash.test.ts)
+bun test v1.4.0 (1381054db)
+
+ 40 pass
+ 0 fail
+ 364 expect() calls
+Ran 40 tests across 8 files. [173.17s]
+EXIT1=0
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 114, 69 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 21 of 25, fake turned down 4 of 4, unlabelled accepted 30 of 42, 0 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 49 pass
+ 0 fail
+ 104 expect() calls
+Ran 49 tests across 5 files. [2.10s]
+EXIT2=0
+$ tsc --noEmit
+EXIT3=0
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedScenariosClash.test.ts:
+(pass) a red test and the frozen scenarios that clash (FR200 (2)) > setup: a ready TypeScript project [118.06ms]
+(pass) a red test and the frozen scenarios that clash (FR200 (2)) > AC199 (c): unit fails with the scenarios passing, then unit passes with the scenarios failing: one clash, the test goes back to red [7665.84ms]
+(pass) a red test and the frozen scenarios that clash (FR200 (2)) > AC199 (c): scenarios fail with the unit passing, then unit fails with the scenarios passing: one clash [7594.81ms]
+(pass) a red test and the frozen scenarios that clash (FR200 (2)) > a second clash in the same task takes today's path: no second clash event [8142.36ms]
+
+src/http/jobsRedIsolationClash.test.ts:
+(pass) a protected red test that leaks state between its tests (FR201) > setup: a ready TypeScript project [111.35ms]
+(pass) a protected red test that leaks state between its tests (FR201) > AC2: a test that passes alone but fails in the full file: one clash event, the test removed, a fresh red stage in the same attempt [6634.66ms]
+(pass) a protected red test that leaks state between its tests (FR201) > AC2: four failing tests that fail alone too: at most 3 isolation runs, no clash, none more for the same file hash [4787.88ms]
+(pass) a protected red test that leaks state between its tests (FR201) > AC2: a unit command that is not bun test never runs isolation (gate, unit level: a Python job-API test is impractical) [0.17ms]
+(pass) a protected red test that leaks state between its tests (FR201) > AC2: a second leak in the same task: no second clash event, today's path follows [6274.49ms]
+
+ 9 pass
+ 0 fail
+ 90 expect() calls
+Ran 9 tests across 2 files. [42.34s]

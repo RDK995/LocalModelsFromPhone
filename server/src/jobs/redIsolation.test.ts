@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { failingTestNames, isolationFilter, isBunTestRunner, MAX_ISOLATION_NAMES, isolationCheckRecord, runIsolated } from "./redIsolation";
+import { failingTestNames, leakCandidates, isolationFilter, isBunTestRunner, MAX_ISOLATION_NAMES, isolationCheckRecord, runIsolated } from "./redIsolation";
 import { mkdtempSync, writeFileSync, rmSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
@@ -26,6 +26,34 @@ describe("failingTestNames (FR201 (1))", () => {
   });
   it("keeps a name without timing", () => {
     expect(failingTestNames("(fail) A > no timing")).toEqual(["A > no timing"]);
+  });
+});
+
+describe("leakCandidates (FR201 (1)): failing tests with another test result before them", () => {
+  it("a single failing test alone has no candidate", () => {
+    expect(leakCandidates("(fail) loud [1.00ms]\n\n 0 pass\n 1 fail\n")).toEqual([]);
+  });
+  it("a failing first test followed by others is not a candidate", () => {
+    expect(leakCandidates("(fail) A > first [1.00ms]\n(pass) A > second [1.00ms]\n(pass) A > third [1.00ms]\n")).toEqual([]);
+  });
+  it("a fail after a pass is a candidate", () => {
+    expect(leakCandidates("(pass) A > one [1.00ms]\n(fail) A > two [2.00ms]\n")).toEqual(["A > two"]);
+  });
+  it("the ipthuz shape: two passes then one fail gives the third name", () => {
+    const out = "\u001b[32m(pass)\u001b[0m App > renders [3.00ms]\r\n(pass) App > types [2.00ms]\nerror: expected 1 call\n(fail) App > POSTs message to /api/message on submit [12.34ms]\n\n 2 pass\n 1 fail\n";
+    expect(leakCandidates(out)).toEqual(["App > POSTs message to /api/message on submit"]);
+  });
+  it("keeps later failures after a first failure, de-duplicated in first-seen order", () => {
+    const out = "(fail) f1 [1ms]\n(fail) f2 [1ms]\n(fail) f3 [1ms]\n(fail) f2 [1ms]\n(fail) f4\n";
+    expect(leakCandidates(out)).toEqual(["f2", "f3", "f4"]);
+  });
+  it("returns nothing for empty output", () => expect(leakCandidates("")).toEqual([]));
+  it("when bun hides its pass lines (agent mode) but counts passes, the order is unknown, so every failing name is a candidate", () => {
+    const out = "error: expected 1\n(fail) counts calls [0.12ms]\n(fail) other [0.10ms]\n\n 1 pass\n 2 fail\n 3 expect() calls\n";
+    expect(leakCandidates(out)).toEqual(["counts calls", "other"]);
+  });
+  it("hidden-order fallback does not apply when no test passed", () => {
+    expect(leakCandidates("(fail) only [0.1ms]\n\n 0 pass\n 1 fail\n")).toEqual([]);
   });
 });
 
@@ -88,6 +116,14 @@ describe("runIsolated on a small temp project", () => {
     withProject(async (dir) => {
       const r = await runIsolated({ worktree: dir, testFile: "a.test.ts", name: "A > nope", unitCommand: "bun test" });
       expect(r.ok).toBe(false);
+    }));
+  it("does not repeat the test file when the unit command already names it", () =>
+    withProject(async (dir) => {
+      const r = await runIsolated({ worktree: dir, testFile: "a.test.ts", name: "A > x", unitCommand: "bun test ./a.test.ts" });
+      expect(r.ok).toBe(true);
+      expect(r.argv).toEqual(["bun", "test", "./a.test.ts", "-t", "^A x$"]);
+      const r2 = await runIsolated({ worktree: dir, testFile: "./a.test.ts", name: "A > x", unitCommand: "bun test a.test.ts" });
+      expect(r2.argv).toEqual(["bun", "test", "a.test.ts", "-t", "^A x$"]);
     }));
   it("builds a check record", () => {
     const rec = isolationCheckRecord({ task: 1, result: { argv: ["bun", "test"], ok: false, exit_code: 1, output: "x", duration_ms: 3 } });
