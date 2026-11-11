@@ -39,6 +39,7 @@ import { importsAddedDetail, pathsCorrectedDetail, pathsCorrectedFeedback } from
 import { checkRedStage, isKeepsWorkingOnlyTask, usesRedGreen, type RedResult } from "./taskRedGreen";
 import { discardTidyUp, refactorMessage } from "./taskRefactor";
 import { pathKey } from "./projectPath";
+import { unitFailingFiles } from "./unitFailingFiles";
 import { laterJobFileOwners } from "./redTestShape";
 import { changedPaths, commitPaths, git, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
 import { dependencySectionsChanged, frozenCheckArgv, lockFiles, lockfileToCommit, manifestFile, syncArgvs } from "./lockfileSync";
@@ -480,8 +481,16 @@ interface RunContext {
   redGoBacks: Set<PlannedTask>;
   /** FR205 (1): the tasks whose red attempt was turned down because the new test passed at once (used by a later step; no behaviour yet). */
   passedAtOnceTurnDowns: Set<PlannedTask>;
+  /** FR205 (3): the tasks whose accepted red test followed a passed-at-once turn-down (the test was forced; it may go back to red once if it alone keeps failing). */
+  forcedRedTests: Set<PlannedTask>;
 }
 const MAX_FILE_CHARS = 8000;
+
+/** FR205 (3): true when the unit output names exactly one failing file and it is `testFile`; false for other files or output that cannot be read. */
+function onlyFailingFile(output: string, testFile: string): boolean {
+  const files = unitFailingFiles(output);
+  return files.length > 0 && files.every((f) => pathKey(f) === pathKey(testFile));
+}
 
 /** Per-task limits (FR62(c)); the defaults are the Decisions values, tests may shrink them or supply a clock (ms). */
 export interface TaskLimits {
@@ -2666,7 +2675,7 @@ export class JobService {
     };
     // FR71: the job time budget runs from here (planning included), owner-wait time excluded.
     // FR67 (amended 2026-10-23): a start-over after a locked-check send-back carries the budget's start and paused time.
-    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), clashMemory: new Map(), scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set() };
+    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), clashMemory: new Map(), scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set(), forcedRedTests: new Set() };
     const plan = from !== undefined && job.plan ? job.plan : await this.planTasks(job, worktree, stuck);
     if (!plan) return;
     // A split (FR71) replaces a task in plan.tasks in place, so the length is read on every pass.
@@ -2896,26 +2905,7 @@ export class JobService {
         return false;
       }
       if (result.sendBack && task.test_file) {
-        // FR201 (3): a protected test the worker could not pass and kept asking to change goes back to red once; no ladder attempt is used
-        const testFile = task.test_file;
-        const unit = result.output.split("\n").slice(0, 20).join("\n");
-        job.events.push({ at: now(), kind: "red_test_send_back", detail: `task ${index + 1}: ${testFile} could not be passed and the worker asked to change it; the test goes back to red` });
-        ctx.redGoBacks.add(task);
-        job.protected_tests = (job.protected_tests ?? []).filter((t) => t.path !== testFile);
-        await resetJobWorktree(worktree);
-        rmSync(join(worktree, testFile), { force: true });
-        ctx.redTests.delete(task);
-        ctx.clashMemory.delete(task);
-        ladder.attempts -= 1;
-        ladder.failure = {
-          reason: `${testFile} could not be passed and the worker asked to change it, so ${testFile} was removed and this is the red stage again.\nThe last unit failure:\n${unit}\nIf this task's goal overturns an assertion of an earlier task, the new test may change that earlier assertion; the frozen scenarios stay as they are. Write a new failing test in ${testFile}.`,
-          check: null,
-          scenarios: [],
-          output: unit,
-        };
-        ladder.chosen = null;
-        job.updated_at = now();
-        this.save(job);
+        await this.sendRedTestBack(job, index, worktree, ctx, ladder, task.test_file, result.output);
         continue;
       }
       // The latest earlier failure that reached a check, kept for FR67's locked-check comparison.
@@ -2966,6 +2956,18 @@ export class JobService {
         const pausedMs = await this.sendBackLockedChecks(job, index, worktree, ctx, locked, result, priorAttempt, label, stuck);
         return pausedMs === null ? false : { restartPausedMs: pausedMs };
       }
+      // FR205 (3): a red test that was forced (the first red attempt passed at once) and is the only failing file goes back to red once before the split or the question.
+      if (
+        (!ladder.split || !ladder.asked) &&
+        task.test_file &&
+        ctx.forcedRedTests.has(task) &&
+        !ctx.redGoBacks.has(task) &&
+        result.check === "unit" &&
+        onlyFailingFile(result.output, task.test_file)
+      ) {
+        await this.sendRedTestBack(job, index, worktree, ctx, ladder, task.test_file, result.output);
+        continue;
+      }
       if (!ladder.split) {
         ladder.split = true;
         const into = await this.splitTask(job, index, worktree, result);
@@ -2997,6 +2999,32 @@ export class JobService {
       }
       step("task_retry", "retried with the failure output");
     }
+  }
+
+  /**
+   * FR201 (3) / FR205 (3): the protected test goes back to red once; no ladder attempt is used. The test file is removed, the worktree
+   * returns to the last commit and the next run is the red stage again, with the last unit failure as feedback.
+   */
+  private async sendRedTestBack(job: Job, index: number, worktree: string, ctx: RunContext, ladder: Ladder, testFile: string, output: string): Promise<void> {
+    const task = job.plan!.tasks[index];
+    const unit = output.split("\n").slice(0, 20).join("\n");
+    job.events.push({ at: now(), kind: "red_test_send_back", detail: `task ${index + 1}: ${testFile} could not be passed and the worker asked to change it; the test goes back to red` });
+    ctx.redGoBacks.add(task);
+    job.protected_tests = (job.protected_tests ?? []).filter((t) => t.path !== testFile);
+    await resetJobWorktree(worktree);
+    rmSync(join(worktree, testFile), { force: true });
+    ctx.redTests.delete(task);
+    ctx.clashMemory.delete(task);
+    ladder.attempts -= 1;
+    ladder.failure = {
+      reason: `${testFile} could not be passed and the worker asked to change it, so ${testFile} was removed and this is the red stage again.\nThe last unit failure:\n${unit}\nIf this task's goal overturns an assertion of an earlier task, the new test may change that earlier assertion; the frozen scenarios stay as they are. Write a new failing test in ${testFile}.`,
+      check: null,
+      scenarios: [],
+      output: unit,
+    };
+    ladder.chosen = null;
+    job.updated_at = now();
+    this.save(job);
   }
 
   /** FR71: the job becomes stuck with a stuck view: the failing check, its trimmed output, the steps tried. */
@@ -3590,6 +3618,7 @@ export class JobService {
         redTest = { path: testFile, content: readFileSync(full) };
         ctx.redTests.set(task, redTest);
         job.protected_tests = [...(job.protected_tests ?? []).filter((t) => t.path !== testFile), { path: testFile, sha256: sha256Of(full) }];
+        if (ctx.passedAtOnceTurnDowns.has(task)) ctx.forcedRedTests.add(task);
         stage = "green";
         this.recordStage(job, index, ctx, "red", "passed", `${testFile} fails as expected`);
         job.events.push({ at: now(), kind: "red_passed", detail: `task ${index + 1}: ${testFile} fails as expected` });
