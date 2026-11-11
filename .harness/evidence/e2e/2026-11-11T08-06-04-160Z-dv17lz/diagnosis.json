@@ -1,0 +1,8 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fault_stage": "task",
+  "fix_kind": "code",
+  "why_not_code": "",
+  "phone_update": "The first job of the front end screen feature got stuck on the step that creates the web page's starting files. Its own test looked for those files one folder too high, outside the project, so it could never pass, and the existing guard against that mistake missed it because the folder was stored in a variable first. The same step also had to add the start command to the project settings file but was not allowed to edit that file. Both gaps can be fixed in code: catch the misplaced folder through the variable, and let a step edit every file its checks need."
+}
