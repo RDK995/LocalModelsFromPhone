@@ -3639,7 +3639,7 @@ PASS (cycle 1, whole milestone, diff 8c46cc88..76f47c57; reviewer tier Mid/sonne
 
 ## M63zzzzi — A step whose work an earlier step already did is counted done, a red test reading an unrendered component's props is turned down, and a forced red test green cannot pass goes back to red once, so a split task is never stuck on a test that can never pass
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3653,13 +3653,15 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzi.md — RECORDED; components C16, NEW-e2e-harness (C4 context); 12 of 31 files attributed, 1 edge; claim mismatches 1 (untracked server/scripts/e2e-runner-package.test.ts, not this milestone's work)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzi-AC1**: A two-task red/green job whose task 1 commit already passes task 2's lint, typecheck, unit and scenario checks, and whose task 2 red test passes at once, records one task_already_done event for task 2, commits only task 2's test file, runs no green worker turn and asks no task question; the same job with a task 2 scenario that still fails gets today's "passed before any code was written" turn-down; a single-task job is unchanged (AC204 (a), FR205 (1)).
-- [ ] **M63zzzzi-AC2**: A JS/TS red test that reads .props from an unrendered imported capitalised component (inline JSX, a bound name, React.createElement/createElement) is turned down with the FR205 (2) plain reason; a rendered component, lower-case elements and a reassigned name are left alone; run zuagv3's red fixture server/fixtures/red-tests/tests/2026-11-11T08-48-27-072Z-zuagv3__49a94db8__t1-a2.json is turned down with that reason and ...__t1-a1.json keeps its verdict (AC204 (b), FR205 (2)).
-- [ ] **M63zzzzi-AC3**: A red/green job whose red test is accepted after a "passed before any code was written" turn-down, and whose green cannot pass that protected test, goes back to red once (one red_test_send_back event) at the point the ladder would split or ask, and not a second time; other green ladders keep today's steps (AC204 (c), FR205 (3)).
-- [ ] **M63zzzzi-AC4**: The red/green, send-back, check-only and red gate job-API tests (src/http/jobsRedGreen.test.ts, jobsRedSendBack.test.ts, jobsCheckOnlyTask.test.ts, jobsRedGate.test.ts) pass with their assertions unchanged (AC204 (d), FR205 (4)).
-- [ ] **M63zzzzi-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC204 (d), FR205 (4), (5)).
+- [x] **M63zzzzi-AC1**: A two-task red/green job whose task 1 commit already passes task 2's lint, typecheck, unit and scenario checks, and whose task 2 red test passes at once, records one task_already_done event for task 2, commits only task 2's test file, runs no green worker turn and asks no task question; the same job with a task 2 scenario that still fails gets today's "passed before any code was written" turn-down; a single-task job is unchanged (AC204 (a), FR205 (1)).
+- [x] **M63zzzzi-AC2**: A JS/TS red test that reads .props from an unrendered imported capitalised component (inline JSX, a bound name, React.createElement/createElement) is turned down with the FR205 (2) plain reason; a rendered component, lower-case elements and a reassigned name are left alone; run zuagv3's red fixture server/fixtures/red-tests/tests/2026-11-11T08-48-27-072Z-zuagv3__49a94db8__t1-a2.json is turned down with that reason and ...__t1-a1.json keeps its verdict (AC204 (b), FR205 (2)).
+- [x] **M63zzzzi-AC3**: A red/green job whose red test is accepted after a "passed before any code was written" turn-down, and whose green cannot pass that protected test, goes back to red once (one red_test_send_back event) at the point the ladder would split or ask, and not a second time; other green ladders keep today's steps (AC204 (c), FR205 (3)).
+- [x] **M63zzzzi-AC4**: The red/green, send-back, check-only and red gate job-API tests (src/http/jobsRedGreen.test.ts, jobsRedSendBack.test.ts, jobsCheckOnlyTask.test.ts, jobsRedGate.test.ts) pass with their assertions unchanged (AC204 (d), FR205 (4)).
+- [x] **M63zzzzi-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC204 (d), FR205 (4), (5)).
 
 ### Baseline
 
@@ -3685,6 +3687,8 @@ C16
 
 ### Review
 
+PASS (cycle 1, whole milestone, diff 014c2339..f158312c; reviewer tier Mid/sonnet, MID_ROUTED_TASK_IN_DIFF). AC1-AC5 PASS; findings 0 blocker, 0 important, 1 optional (recorded in Follow-ups). Validation log .harness/evidence/M63zzzzi-review.log.
+
 ### Review Cycles
 
 0
@@ -3696,6 +3700,7 @@ C16
 - The zuagv3 plan-reply fixtures (49a94db8 plan-1, split-1) and red-test fixtures (49a94db8 t1-a1, t1-a2) are committed with this plan.
 - T4 verifier re-ran AC5 items 1, 2 and 5 itself; groups 2 and 3 counts come from the T4 worker log, with the AC4 files independently re-run by the T3 verifier at the same commit e68d10fb (jobsRedTestShape.test.ts only in the worker's group 2 run). The reviewer's run settles them.
 - milestones.md is ~4100 lines, far past the ~400-line archiving threshold; one settled milestone is archived per phase (T0). A bulk archive of older settled milestones is due.
+- Review OPTIONAL (cycle 1): unrenderedPropsComponent also turns down a test that binds an element, renders it, then reads .props off it (e.g. `const app = <App a={1} />; render(app); expect(app.props.a)`); possible fix: skip the bound-name branch when the name is passed to render(...). Not implemented.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
