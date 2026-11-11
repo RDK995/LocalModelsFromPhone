@@ -1,0 +1,107 @@
+# M63zzzzg-AC5 evidence log (task M63zzzzg-T4)
+Date: 2026-11-11T07:37:52Z
+Commit at start: feafb534fc468b6aaf2a7696cb04dadd3b315ca1
+
+## Step 1: git diff --name-status 3aa5ec2b HEAD -- server test files
+$ git diff --name-status 3aa5ec2b HEAD -- 'server/**/*.test.ts' 'server/**/*.test.tsx'
+A	server/src/http/jobsJestDomMatchers.test.ts
+A	server/src/jobs/jestDomMatchers.test.ts
+A	server/src/jobs/jestDomVersion.test.ts
+M	server/src/jobs/redCrash.test.ts
+A	server/src/jobs/redCrashJest.test.ts
+exit=0
+
+## Step 2: git diff -U0 3aa5ec2b HEAD -- server/src/jobs/redCrash.test.ts
+$ git diff -U0 3aa5ec2b HEAD -- server/src/jobs/redCrash.test.ts
+diff --git a/server/src/jobs/redCrash.test.ts b/server/src/jobs/redCrash.test.ts
+index 64880bda..4a954d1e 100644
+--- a/server/src/jobs/redCrash.test.ts
++++ b/server/src/jobs/redCrash.test.ts
+@@ -191,0 +192 @@ describe("BUN_TEST_NAMES (FR174 (2))", () => {
++      "jest",
+exit=0
+
+## Step 3: removed lines containing expect in existing (M/D) test files
+$ git diff -U0 3aa5ec2b HEAD -- <M/D test files> | grep -E "^-" | grep -v "^---" | grep -c expect
+Step 3 result: removed lines containing 'expect' in redCrash.test.ts (only M file) = 0
+
+## Step 4: prompt and schema files unchanged
+$ git ls-files server | grep -i -E "prompt|schema"
+server/src/http/featureJobHandoffPrompts.test.ts
+exit=0
+$ git diff --stat 3aa5ec2b HEAD -- server/src/http/featureJobHandoffPrompts.test.ts
+exit=0 (stat output empty = unchanged)
+Paths checked: server/src/http/featureJobHandoffPrompts.test.ts (only git-tracked server path matching prompt|schema)
+
+## Step 5: made-up model answers
+Step 1 shows the only existing (M/D) test file is server/src/jobs/redCrash.test.ts; its diff adds one line ("jest",) with zero removed lines. No existing made-up model answer was edited (removed expect-lines = 0).
+
+
+## Step 6a
+$ (cd server && bun test src/jobs/redCrash.test.ts src/jobs/redContent.test.ts src/jobs/domTestPreload.test.ts src/jobs/jestDomTypes.test.ts src/jobs/redCrashJest.test.ts src/jobs/jestDomMatchers.test.ts src/jobs/jestDomVersion.test.ts)
+bun test v1.4.0 (1381054db)
+
+ 132 pass
+ 0 fail
+ 257 expect() calls
+Ran 132 tests across 7 files. [1178.00ms]
+exit=0
+
+## Step 6b
+$ bun test src/jobs/planReplay.test.ts && bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 116, 71 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+ 5 pass
+ 0 fail
+ 12 expect() calls
+Ran 5 tests across 1 file. [124.00ms]
+exit=0
+bun test v1.4.0 (1381054db)
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 21 of 25, fake turned down 4 of 4, unlabelled accepted 32 of 44, 0 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 15 pass
+ 0 fail
+ 46 expect() calls
+Ran 15 tests across 2 files. [81.00ms]
+exit=0
+
+## Step 6c
+$ bun test src/http/jobsJestDomTypes.test.ts src/http/jobsDomTestPreload.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedCrash.test.ts src/http/jobsJestDomMatchers.test.ts
+bun test v1.4.0 (1381054db)
+
+ 31 pass
+ 0 fail
+ 206 expect() calls
+Ran 31 tests across 5 files. [141.65s]
+exit=0
+
+## Step 6d
+$ bun run typecheck (from server/)
+$ tsc --noEmit
+exit=0
+
+## Step 7: summary
+Step 1 (changed test files; only redCrash.test.ts is M/D): PASS
+Step 2 (redCrash.test.ts: one added line '"jest",' at line 192, inside 181-193; no removed lines): PASS
+Step 3 (removed 'expect' lines in existing M/D test files): PASS (count = 0)
+Step 4 (prompt/schema paths unchanged; checked server/src/http/featureJobHandoffPrompts.test.ts, diff stat empty): PASS
+Step 5 (no existing made-up model answer edited): PASS
+Step 6a (7 job test files: 132 pass, 0 fail, 257 expect, exit 0): PASS
+Step 6b (planReplay: 5 pass; redReplay + redReplayCertain: 15 pass; exit 0): PASS
+Step 6c (5 http test files: 31 pass, 0 fail, 206 expect, exit 0): PASS
+Step 6d (bun run typecheck: tsc --noEmit, exit 0): PASS

@@ -61941,7 +61941,7 @@
         "FR203"
       ],
       "traces": "FR203, AC202, FR184, FR188, FR174, FR181, FR118, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "3aa5ec2bfb3223b19127c694ffed1966af068986 on m63zzzzg-jest-dom-matchers",
@@ -61951,42 +61951,139 @@
           "id": "M63zzzzg-AC1",
           "text": "\"jest\" is in BUN_TEST_NAMES: a red test calling jest.spyOn(console, \"log\") without an import comes out with jest added to its bun:test import, jest imported from @jest/globals is moved into the bun:test import, and `ReferenceError: jest is not defined` is a broken-runner-name line; the one existing assertion changed is server/src/jobs/redCrash.test.ts:181 (the BUN_TEST_NAMES list, 10 names to 11 with \"jest\" appended), under the owner's recorded OK (AC202 (d), (f), FR203 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzg-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzg-AC2",
           "text": "The matcher detector is true for a jest-dom import and for a member call of a jest-dom matcher with no import (the 66jqk4 t0-a4 test), false when matcher names appear only in comments or strings or not at all; needsJestDomTypes is unchanged and its tests pass unmodified (AC202 (a), FR203 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzg-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzg-AC3",
           "text": "On a temp worktree the set-up writes test/jest-dom.ts, lists \"./test/jest-dom.ts\" in bunfig.toml's [test] preload after \"./test/happydom.ts\", writes the jest-dom types, leaves an already-set worktree unchanged and refuses the bunfig shapes planBunfig refuses; setDomTestPreload's results are unchanged; and a red test using toBeInTheDocument() with no jest-dom import passes real bun test against a minimal App after the set-up (AC202 (b), (c), FR203 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzg-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzg-AC4",
           "text": "Through the job API with the fake model, a red test using jest-dom matchers without importing jest-dom gets the set-up before red: the jest-dom install through the install runner when package.json does not list it, one jest_dom_matchers_set event, and bunfig.toml, test/jest-dom.ts and src/jest-dom.d.ts in the task commit; a failed install gives jest_dom_matchers_not_set and the job carries on; the existing dom_test_preload_set events and texts are unchanged (AC202 (e), FR203 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzg-T3-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzg-AC5",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line except redCrash.test.ts:181-192 (the owner-OK'd list); made-up model answer edits listed in Evidence; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC202 (f), FR203 (4), (5)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzg-T4-ac5.log"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "title": "archive M63zzzze detail",
+          "result": "PASS",
+          "evidence": ".harness/evidence/M63zzzzg-T0-verifier.log",
+          "commit": "8ade1b61",
+          "rungs": [
+            "Cheap haiku attempt 1 PASS"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of one settled milestone's text, verified by line counts"
+          }
+        },
+        {
+          "id": "T1",
+          "title": "jest in BUN_TEST_NAMES, owner-OK'd list assertion, redCrashJest.test.ts, 66jqk4 fixtures",
+          "result": "PASS",
+          "evidence": ".harness/evidence/M63zzzzg-T1-verifier.log",
+          "commit": "32b53266",
+          "rungs": [
+            "Cheap haiku attempt 1 PASS"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "append one name to a constant, the one owner-OK'd list assertion, new tests whose assertions the packet states"
+          }
+        },
+        {
+          "id": "T2",
+          "title": "usesJestDomMatchers and setJestDomPreload with unit tests and a real bun test run",
+          "result": "PASS",
+          "evidence": ".harness/evidence/M63zzzzg-T2-verifier.log",
+          "commit": "5ad471eb",
+          "rungs": [
+            "Mid sonnet attempt 3 PASS"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new tokenizer-based detector and second bunfig preload setter reusing planBunfig's shapes; clear test oracle"
+          }
+        },
+        {
+          "id": "T3",
+          "title": "domPreloadForTest wiring with job-API test",
+          "result": "PASS",
+          "evidence": ".harness/evidence/M63zzzzg-T3-verifier.log",
+          "commit": "feafb534",
+          "rungs": [
+            "Mid sonnet attempt 3 PASS"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "wire detector and setter into domPreloadForTest following setUpDomTestPreload's pattern, plus a fake-model job-API test"
+          }
+        },
+        {
+          "id": "T4",
+          "title": "AC5 checks",
+          "result": "PASS",
+          "evidence": ".harness/evidence/M63zzzzg-T4-ac5.log",
+          "rungs": [
+            "Cheap haiku attempt 1 PASS"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run fixed commands and record their output; no code change"
+          }
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        "cd server && bun test src/jobs/redCrash.test.ts src/jobs/redContent.test.ts src/jobs/domTestPreload.test.ts src/jobs/jestDomTypes.test.ts src/jobs/redCrashJest.test.ts src/jobs/jestDomMatchers.test.ts src/jobs/jestDomVersion.test.ts",
+        "cd server && bun test src/jobs/planReplay.test.ts && bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts",
+        "cd server && bun test src/http/jobsJestDomTypes.test.ts src/http/jobsDomTestPreload.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedCrash.test.ts src/http/jobsJestDomMatchers.test.ts",
+        "cd server && bun run typecheck"
+      ],
       "follow_ups": [
         "Planned 2026-11-11 from fix loop round 4 (FR137 steps 3 and 4), run 2026-11-11T03-20-52-773Z-66jqk4, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"), and the owner's OK (Q1, answer \"Yes, 10 to 11 (Recommended)\") for redCrash.test.ts:181. 5 criteria; signals none; one outcome. Built after M63zzzzf.",
         "Interpretation (recorded): diagnosis items 1 and 2 are taken; item 3 (red-step load check with stubbed app imports) is not small and is left out; the side note (console.log taken as a task file by plan_files_added) is a separate plan-file change and is left out; the run-time registration is a second preload with its own event kind so the FR184/FR188 events, texts and setDomTestPreload results stay as they are; the matcher detector is new so needsJestDomTypes and its tests stay as they are.",
         "Owner's OK recorded 2026-11-11 (Needs owner OK (1)): server/src/jobs/redCrash.test.ts:181 `expect(BUN_TEST_NAMES).toEqual([...])` (lines 181-192, 10 names) becomes the same list with \"jest\" appended (11 names). Any other existing assertion change is still a stop.",
-        "The 66jqk4 plan-reply fixtures (f85b01c3 plan-1, split-1) and red-test fixtures (f85b01c3 t0-a1, t0-a4) are untracked at planning and committed by T1."
+        "The 66jqk4 plan-reply fixtures (f85b01c3 plan-1, split-1) and red-test fixtures (f85b01c3 t0-a1, t0-a4) are untracked at planning and committed by T1.",
+        "Review note (T3 verifier): jobsJestDomMatchers.test.ts case ii (failed install) accepts end state `ready_for_sign_off` or `stuck`; a probe showed the job reaches `stuck` (red passed, then typecheck exit 2 because no matcher types were written, then loop_guard) \u2014 the job carries on past the install failure (red check asserted after the not_set event), but the end-state assertion is looser than the packet asked.",
+        "Review note (T3 verifier): server/scripts/red-test-collect.ts:177 reads dom_test_preload_set events and does not know the new jest_dom_matchers_set / jest_dom_matchers_not_set kinds; nothing in FR203 requires it; left for a later change if the collector should report them."
       ],
       "depends_on": [
         "M63zzzzf"
