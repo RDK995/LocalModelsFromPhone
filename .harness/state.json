@@ -62126,16 +62126,19 @@
         "FR204"
       ],
       "traces": "FR204, AC203, FR189, FR192, FR191, FR196, FR118, FR137, FR150",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "8c46cc8837dfc9bc542b22ed85cb23d02961918c on m63zzzzh-climbing-alias-new-scenario-files",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzh.md",
+        "result": "RECORDED; components C16; 5 of 20 files attributed, 0 edges; claim mismatches NONE"
+      },
       "criteria": [
         {
           "id": "M63zzzzh-AC1",
           "text": "A test path built from a top-level const/let/var alias of import.meta.dir, import.meta.dirname or __dirname that climbs above the project root is corrected when the named file is a task file or exists and gets today's plain reason otherwise; a reassigned name and an alias that does not climb are left alone; the existing climbing-path tests pass unmodified (AC203 (a), FR204 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "src/jobs/redClimbingAlias.test.ts 15 tests (const/let/var, dirname, __dirname, exists, plain reason, reassigned, non-climbing, function-body) pass; existing redClimbingPaths/redPathsDetail/taskRedGreenClimbing/redContent unchanged and pass (49 pass) - .harness/evidence/M63zzzzh-T1-verifier.log"
           ]
@@ -62143,7 +62146,7 @@
         {
           "id": "M63zzzzh-AC2",
           "text": "Run dv17lz's first task 3 red test (server/fixtures/red-tests/tests/2026-11-11T08-06-04-160Z-dv17lz__7b19b353__t2-a1.json, test file index.test.ts, task files index.html, src/main.tsx, index.css, tsconfig.json) comes back from the red content step with all six paths corrected and no \"..\" left (AC203 (b), FR204 (1), (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "src/jobs/redClimbingAliasReplay.test.ts: dv17lz t2-a1 fixture through the red content step, reason null, 6 paths corrected, no '../' left - .harness/evidence/M63zzzzh-T1-verifier.log"
           ]
@@ -62151,7 +62154,7 @@
         {
           "id": "M63zzzzh-AC3",
           "text": "Run dv17lz's plan reply (server/fixtures/plan-replies/replies/2026-11-11T08-06-04-160Z-dv17lz__7b19b353__plan-1.json) with its approved scenarios through acceptPlanReply gives task 3 a files list containing package.json and one plan_files_added event naming it; a \"new\" scenario whose checked file an earlier task lists still gets it on its carrying task; a keeps_working scenario adds nothing (AC203 (c), FR204 (2), (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "src/jobs/planAcceptNewScenarioFiles.test.ts 5 tests: dv17lz plan-1 replay gives task 3 package.json with one plan_files_added event naming it; earlier-task file still added; keeps_working adds nothing - .harness/evidence/M63zzzzh-T2-verifier.log"
           ]
@@ -62159,7 +62162,7 @@
         {
           "id": "M63zzzzh-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC203 (d), FR204 (3), (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "no existing test file changed (3 added only), 0 removed expect lines, made-up model answer edits none, fixtures/prompts/schemas unchanged (only 5 server files changed from baseline); planReplay 5 pass (accepted 40 of 122), red replays 15 pass (gateWrong empty), plan group 66 pass, new 5 pass, red group 49 pass, http group 20 pass, typecheck exit 0 - .harness/evidence/M63zzzzh-T3-ac4.log"
           ]
@@ -62231,7 +62234,30 @@
           }
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "WHOLE_MILESTONE",
+          "diff_range": "8c46cc8837dfc9bc542b22ed85cb23d02961918c..76f47c57",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63zzzzh-review.log",
+          "criteria": {
+            "M63zzzzh-AC1": "PASS",
+            "M63zzzzh-AC2": "PASS",
+            "M63zzzzh-AC3": "PASS",
+            "M63zzzzh-AC4": "PASS"
+          },
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF"
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/jobs/redClimbingPaths.test.ts src/jobs/redPathsDetail.test.ts src/jobs/taskRedGreenClimbing.test.ts src/jobs/redContent.test.ts src/jobs/redClimbingAlias.test.ts src/jobs/redClimbingAliasReplay.test.ts",

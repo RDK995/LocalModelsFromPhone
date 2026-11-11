@@ -3622,7 +3622,7 @@ Cycle 1 (2026-11-11): PASS — M63zzzzg-AC1..AC5 all PASS; 0 BLOCKER, 0 IMPORTAN
 
 ## M63zzzzh — A red test that keeps its own folder in a variable and climbs above the project is still caught, and a task carrying a "new" scenario may edit every file that scenario checks, so a task is never stuck on a test looking outside the project or a file it cannot change
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3636,12 +3636,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzh.md — RECORDED; components C16; 5 of 20 files attributed, 0 edges; claim mismatches NONE
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzh-AC1**: A test path built from a top-level const/let/var alias of import.meta.dir, import.meta.dirname or __dirname that climbs above the project root is corrected when the named file is a task file or exists and gets today's plain reason otherwise; a reassigned name and an alias that does not climb are left alone; the existing climbing-path tests pass unmodified (AC203 (a), FR204 (1)).
-- [ ] **M63zzzzh-AC2**: Run dv17lz's first task 3 red test (server/fixtures/red-tests/tests/2026-11-11T08-06-04-160Z-dv17lz__7b19b353__t2-a1.json, test file index.test.ts, task files index.html, src/main.tsx, index.css, tsconfig.json) comes back from the red content step with all six paths corrected and no ".." left (AC203 (b), FR204 (1), (4)).
-- [ ] **M63zzzzh-AC3**: Run dv17lz's plan reply (server/fixtures/plan-replies/replies/2026-11-11T08-06-04-160Z-dv17lz__7b19b353__plan-1.json) with its approved scenarios through acceptPlanReply gives task 3 a files list containing package.json and one plan_files_added event naming it; a "new" scenario whose checked file an earlier task lists still gets it on its carrying task; a keeps_working scenario adds nothing (AC203 (c), FR204 (2), (4)).
-- [ ] **M63zzzzh-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC203 (d), FR204 (3), (4)).
+- [x] **M63zzzzh-AC1**: A test path built from a top-level const/let/var alias of import.meta.dir, import.meta.dirname or __dirname that climbs above the project root is corrected when the named file is a task file or exists and gets today's plain reason otherwise; a reassigned name and an alias that does not climb are left alone; the existing climbing-path tests pass unmodified (AC203 (a), FR204 (1)).
+- [x] **M63zzzzh-AC2**: Run dv17lz's first task 3 red test (server/fixtures/red-tests/tests/2026-11-11T08-06-04-160Z-dv17lz__7b19b353__t2-a1.json, test file index.test.ts, task files index.html, src/main.tsx, index.css, tsconfig.json) comes back from the red content step with all six paths corrected and no ".." left (AC203 (b), FR204 (1), (4)).
+- [x] **M63zzzzh-AC3**: Run dv17lz's plan reply (server/fixtures/plan-replies/replies/2026-11-11T08-06-04-160Z-dv17lz__7b19b353__plan-1.json) with its approved scenarios through acceptPlanReply gives task 3 a files list containing package.json and one plan_files_added event naming it; a "new" scenario whose checked file an earlier task lists still gets it on its carrying task; a keeps_working scenario adds nothing (AC203 (c), FR204 (2), (4)).
+- [x] **M63zzzzh-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC203 (d), FR204 (3), (4)).
 
 ### Baseline
 
@@ -3672,6 +3674,8 @@ From server/, each in the foreground:
 - `bun run typecheck` — exit 0
 
 ### Review
+
+PASS (cycle 1, whole milestone, diff 8c46cc88..76f47c57; reviewer tier Mid/sonnet, MID_ROUTED_TASK_IN_DIFF). AC1-AC4 PASS; findings 0 blocker, 0 important, 0 optional. Validation log .harness/evidence/M63zzzzh-review.log.
 
 ### Review Cycles
 
