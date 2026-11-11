@@ -3898,6 +3898,49 @@ FR134–FR138.)
   planning passed the 72 existing plan-accept and plan-replay tests unchanged); tests may change only their made-up model answers with
   assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is a
   stop for the owner.
+- [FR205] **A step whose work an earlier step already did is counted done instead of being told its honest test is useless, a red test that reads an unrendered component's props is turned down, and a locked test that green can never pass after that kind of push goes back to red once** (added
+  2026-11-11, fix loop round 4 (FR137 steps 3 and 4): run 2026-11-11T08-48-27-072Z-zuagv3, diagnosis
+  `.harness/evidence/e2e/2026-11-11T08-48-27-072Z-zuagv3/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change), parts 1, 2 and 3. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR118's red gate and FR201 (3).)
+  In plain words: in run 2026-11-11T08-48-27-072Z-zuagv3 of the test feature, job 49a94db8 ("add an input and a Submit button below the
+  header, plus a stylesheet") stopped on its second task with a task question nobody answers. The first task was split in two; before
+  the split the worker had already put the input and the button into `src/App.tsx`, a file of split task 1, so that work went into
+  task 1's commit `d4184d6`. Split task 2 ("update src/App.tsx to import the stylesheet and add the input and Submit button", test file
+  `src/App.test.tsx`, files `src/App.tsx`, `package.json`) then wrote an honest test (fixture
+  `server/fixtures/red-tests/tests/2026-11-11T08-48-27-072Z-zuagv3__49a94db8__t1-a1.json`) that passed at once, and the red gate
+  (`checkRedStage`, `server/src/jobs/taskRedGreen.ts`, the `r.code === 0` branch) turned it down as "passed before any code was written".
+  The second red reply (fixture `...__t1-a2.json`) read `app.props?.children?.[0]...` off `const app = <App />`, an element never rendered,
+  so it can never pass; the gate accepted it and locked it; every green try failed and the ladder asked the owner.
+  (1) **Already done.** In `server/src/jobs/jobs.ts`, when a red attempt of a red/green task comes back with the "passed before any code
+  was written" outcome, the task is not the job's first task (index > 0), and an earlier task of the same job lists at least one of
+  this task's files, the task's checks run once on the worktree as it is (with the new test file in place), through the same
+  `checkOnlyTaskPasses` step FR199 (2) uses: lint, typecheck, the task's unit command and the task's scenarios. When they all pass, a
+  `task_already_done` event is recorded ("task N: its checks already pass after an earlier task's commit; nothing to build; the new
+  test is kept"), the new test file is committed alone through the existing guard and commit (`guardAndCommit` with the red test
+  file, so fail-first is not repeated), no green stage runs and the task counts as passed. When any check fails, the red attempt is
+  turned down exactly as today (same reason text). Single-task jobs and the first task of a job are unchanged.
+  (2) **Unrendered props.** In `redContentCheck` (`server/src/jobs/redContent.ts`), a JavaScript/TypeScript red test is turned down when
+  it reads `.props` from a JSX element of a capitalised component name the test imports, built inline (`(<App />).props`) or bound to
+  a name (`const app = <App />` then `app.props`), or from `React.createElement(App)` / `createElement(App)`, when that name is never
+  assigned again. Reason, in plain words: "the test reads .props from <App />, which is never rendered: an element only holds the props
+  you passed it, so this check can never pass. Render it (for example with @testing-library/react's render) and look for what is on
+  the page." Lower-case (HTML) elements and props reads on anything else are left alone.
+  (3) **Back to red after a forced test.** When a red/green task's red stage was accepted after an earlier red attempt of the same task
+  was turned down with the "passed before any code was written" outcome, and green then fails at the point the ladder would next
+  split the task or ask the owner, with the protected red test file the only failing file in the unit run, the task goes back to red
+  once through the FR201 (3) send-back path (its event, test-file removal and failure text with the last unit failure), sharing
+  FR201's one go-back per task (`ctx.redGoBacks`), so it cannot loop. Every other ladder step is unchanged.
+  (4) **Unchanged.** Every prompt and schema, the red gate's reason texts, FR199 (2)'s keeps-working-only step, the other red content
+  checks, validatePlan, the split, the frozen scenarios and the runner's handling of task questions.
+  (5) **Tests.** New tests only: a split job whose first part's commit already satisfies the second part's scenarios has the second part
+  counted done with one `task_already_done` event, a commit holding only its test file, no green worker turn and no task question; the
+  same job whose scenario still fails gets today's "passed before any code was written" turn-down; the unrendered-props forms
+  (inline, bound name, createElement, a reassigned name left alone, a rendered component and lower-case elements left alone); a red
+  replay of this run's `t1-a2` fixture coming back turned down with the unrendered-props reason and of `t1-a1` unchanged; a job whose
+  forced red test green cannot pass goes back to red once and not twice. The plan replay keeps every accepted id and the red replay
+  gets none wrong outside known-wrong.json. Existing tests' assertions are unchanged (the "red test that passes is rejected" job test in
+  `server/src/http/jobsRedGreen.test.ts` is a single-task job, which (1) leaves alone); tests may change only their made-up model answers
+  with assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line changing
+  is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -5567,6 +5610,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
     "keeps_working" scenario adds nothing; (d) existing tests' assertions unchanged (made-up answers only, listed); the plan replay keeps
     every accepted id and the red replay gets none wrong outside known-wrong.json; prompts and schemas unchanged; server typecheck and
     the focused tests pass with counts recorded.
+204. **AC204** - A step whose work is already done is counted done, an unrendered component's props are turned down, and a forced test goes back to red once (FR205):
+    tests show (a) a split job whose first part's commit already passes the second part's checks counts the second part done with one
+    task_already_done event, a commit of only its test file, no green worker turn and no task question, and the same job with a failing
+    scenario gets today's turn-down; (b) red tests reading .props from an unrendered imported component (inline, bound, createElement)
+    are turned down with the plain reason, and rendered components, lower-case elements and reassigned names are left alone; run
+    zuagv3's t1-a2 red test is turned down and t1-a1 is unchanged; (c) a forced red test green cannot pass goes back to red once, not
+    twice; (d) existing tests' assertions unchanged (made-up answers only, listed); the plan replay keeps every accepted id and the red
+    replay gets none wrong outside known-wrong.json; prompts and schemas unchanged; server typecheck and the focused tests pass with
+    counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -7465,6 +7517,17 @@ All proven against the live Mac Studio and Ollama, not mocks.
   writing (not shown to the owner): diagnosis parts 1 and 2 are taken; the fallback in part 1 (rejecting a red failure whose only
   errors are missing files outside the worktree) is left out, to keep the change to the source-based check; a reassigned name is not
   treated as an alias, to stay certain. Planned as M63zzzzh, before M64.
+- **2026-11-11 - A step whose work is already done is counted done, an unrendered component's props are turned down, and a forced test goes back to red once (FR205, AC204).** Fix loop round 4 (FR137 steps 3 and 4):
+  run 2026-11-11T08-48-27-072Z-zuagv3, diagnosis `.harness/evidence/e2e/2026-11-11T08-48-27-072Z-zuagv3/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the second job's first step was split in two, and the first half had already added the input box and the button, so the
+  second half's honest test passed at once and was wrongly called useless; the model then wrote a test that can never pass, which was
+  locked in. Now a step whose checks already pass after an earlier step is counted done, a test reading an unrendered component's
+  props is turned down, and a locked test pushed that way goes back to red once. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in
+  writing (not shown to the owner): part 1 runs after red's unit run passes (the diagnosis's second option), not before every red
+  stage, and only for a task after the first whose files an earlier task lists, so jobs where no earlier task touched the files keep
+  today's flow and order of checks; the new test is committed alone as the task's proof; part 3 is narrowed to a red test accepted
+  after a "passed before any code" turn-down, at the point the ladder would split or ask, so the other green ladders keep today's
+  steps. Planned as M63zzzzi, before M64.
 ## Open Questions
 
 None
