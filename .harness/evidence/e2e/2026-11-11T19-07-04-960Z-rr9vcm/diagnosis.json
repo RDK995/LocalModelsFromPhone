@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "task",
+  "phone_update": "The first three jobs were approved, but the last job, which adds a browser test, got stuck and the run stopped. The browser test file was also being picked up by the project's normal quick test runner, which cannot run it, so the normal tests failed every time however the code was changed. The planned checks also required that exact file to stay, so the model's only way out was to ask what to do, and nobody answers those questions during a test run. The likely fix is for the server to keep browser test files out of the normal quick test run automatically."
+}
