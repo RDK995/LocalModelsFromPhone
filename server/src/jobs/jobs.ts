@@ -3365,8 +3365,11 @@ export class JobService {
     // FR71: a retry starts a fresh conversation that carries the previous failure and the owner's choice.
     const previous = attempt.failure;
     // FR206 (2): after a reset for a fresh retry or a split, the packages the owner allowed come back before the first prompt is built.
-    const restored = ctx.restorePackages ? await this.restoreAllowedPackages(job, index, worktree) : { specs: [], files: [] };
+    const afterReset = ctx.restorePackages;
+    const restored = afterReset ? await this.restoreAllowedPackages(job, index, worktree) : { specs: [], files: [] };
     ctx.restorePackages = false;
+    // FR207 (1): the reset also removed the test set-up the server made for the red test (screen preload, jest-dom matchers and types); it comes back before the first prompt.
+    const testSetup = redTest !== null || afterReset ? await this.domPreloadForTest(job, index, worktree, testFile) : { files: [], feedback: "" };
     const ladderNotes =
       (previous
         ? `\n\nThe previous attempt failed: ${previous.reason}${previous.check ? `\n${failureOutputForModel(previous.output, task.files)}` : ""}`
@@ -3419,7 +3422,7 @@ export class JobService {
     /** FR70: time spent waiting for the owner's package answer does not count against the wall-clock limit. */
     let pausedMs = 0;
     /** FR70: manifest files an allowed, successful install changed; the file guard accepts them for this task only. */
-    const manifestFiles: string[] = [...restored.files];
+    const manifestFiles: string[] = [...new Set([...restored.files, ...testSetup.files])];
     /** FR193 (1): the attempt's last failed edit-time lockfile sync; the commit-time sync reuses it at most once, for the same manifest text. */
     let failedEditSync: { manifestText: string | null; failure: string } | null = null;
     const failedApplies = new Map<string, number>();
