@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "job_plan",
+  "phone_update": "The first job, setting up the page styling, got stuck and ended by asking a question that nobody was there to answer. The real cause was earlier: the plan glued several file names into one long garbled name, so the job was blocked from creating three files it needed to build the page skeleton. The style checker also rejected the styling lines the job was required to write. Both can be caught and fixed automatically when the plan is accepted."
+}
