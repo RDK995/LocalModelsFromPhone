@@ -3941,6 +3941,46 @@ FR134–FR138.)
   `server/src/http/jobsRedGreen.test.ts` is a single-task job, which (1) leaves alone); tests may change only their made-up model answers
   with assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line changing
   is a stop for the owner.
+- [FR206] **A green unit check that passes on the attempt's last allowed turn is checked and saved as a finish, and packages the owner already allowed in a job come back after a fresh retry or a split, so a working task is not thrown away for running out of turns** (added
+  2026-11-11, fix loop round 5 (FR137 steps 3 and 4): run 2026-11-11T10-38-00-935Z-t3w504, diagnosis
+  `.harness/evidence/e2e/2026-11-11T10-38-00-935Z-t3w504/diagnosis.md`, its proposed fix (fix_kind "code"; any wording is only the one prompt line in (2), alongside the code), parts 1 and 2. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR67's turn cap, FR70's package requests and FR162's reset.)
+  In plain words: in run 2026-11-11T10-38-00-935Z-t3w504 of the test feature, the first job (1c44f603) stopped on task 1 ("Create React
+  entry point and App component…") with a task question nobody answers. After three red failures the task was split; the new task 1's
+  fresh attempt had 12 turns (`MAX_TASK_TURNS`, `server/src/jobs/jobModel.ts`). It spent six of them asking again for the six packages
+  (@testing-library/react, @types/bun, react, react-dom, @types/react, @types/react-dom) the owner had already allowed earlier in the
+  job, because the split's reset to the last commit (FR162, `resetJobWorktree`) dropped their install and manifest change. On turn 12,
+  in green, `bun test src/main.test.tsx` passed ("1 pass 0 fail"), but the loop (`server/src/jobs/jobs.ts`, the attempt loop ending in
+  `did not pass its checks within N turns`) ended without running the task's checks, so working code was counted as a failure.
+  (1) **Finish at the cap.** In the task attempt loop in `server/src/jobs/jobs.ts`, when the loop is about to return the turn-cap
+  failure, and the stage is green (a red/green task with its red test accepted) and the worker's last action was a `check` of `unit`
+  that exited 0, the server runs once the same path a `finish` action would run (DOM preload, `checkTask`, `guardAndCommit`, the green
+  stage record and the refactor stage), recording one `turn_cap_finish` event ("task N: the last turn's unit check passed; running the
+  task's checks as a finish"). When they pass, the task is done exactly as after a `finish`. When any fails, the turn-cap failure is
+  returned as today (same reason text), with that check's output as `lastCheck`. It runs only at the cap and only once per attempt; a
+  passing unit check before the last turn, a non-red/green task, the red stage, a last action other than a passing unit check, and the
+  wall-clock and loop-guard endings are unchanged (the diagnosis's simpler form, a full check on every passing green unit check, is not
+  taken, so today's check order is kept).
+  (2) **Allowed packages come back after a reset.** When the worktree is reset for a fresh-conversation retry or for a split (FR162),
+  the server re-installs, before the worker's first turn, each package of the same job whose request the owner allowed (or that was
+  allowed on its own) and whose install exited 0 (`job.package_requests`), when the package is not in the project manifest at the
+  reset commit; through the existing `installPackage` path, with the same set-up the first install triggered (pair partners, DOM
+  preload, jest-dom types, tsconfig), recorded with one `packages_restored` event naming them. The first worker prompt of that attempt
+  gains one line: "Already installed for this job: <name@version, ...>. Do not ask for them again." An `add_package` for a package
+  already installed at the same version is answered at once ("<name>@<version> is already installed") and does not use a turn from the
+  attempt's turn cap. A refused or failed request is never re-installed; a job with no reset, or whose allowed packages are already in
+  the manifest at the reset commit, is unchanged.
+  (3) **Unchanged.** Every prompt other than the one line in (2), every schema, `MAX_TASK_TURNS`, the turn-cap and wall-clock reason
+  texts, the owner's package questions, the split, the ladder and the runner's handling of task questions.
+  (4) **Tests.** New tests only: a scripted red/green worker whose last allowed turn is a green `check: unit` that passes ends with the
+  task checked and committed (one `turn_cap_finish` event), not the turn-cap failure; the same with a scenario that fails ends with
+  today's turn-cap failure; after a split (and after a fresh retry) the packages allowed and installed in the earlier attempt are in
+  package.json and installed before turn 1, with one `packages_restored` event and the prompt line, and a repeat `add_package` for one
+  of them does not use up a turn; a refused package is not restored. The plan replay keeps every accepted id and the red replay gets
+  none wrong outside known-wrong.json. Existing tests' assertions are unchanged (the turn-cap tests in
+  `server/src/http/jobsWorkerActions.test.ts`, `jobsPackages.test.ts` and `jobsSplitReset.test.ts` end on reads, refusals or edits,
+  not on a passing green unit check, and none restores an allowed package); tests may change only their made-up model answers with
+  assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is a
+  stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -5619,6 +5659,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
     twice; (d) existing tests' assertions unchanged (made-up answers only, listed); the plan replay keeps every accepted id and the red
     replay gets none wrong outside known-wrong.json; prompts and schemas unchanged; server typecheck and the focused tests pass with
     counts recorded.
+205. **AC205** - A unit check that passes on the last allowed turn is saved as a finish, and allowed packages come back after a reset (FR206):
+    tests show (a) a red/green job whose last allowed turn is a passing green unit check ends with the task checked and committed and
+    one turn_cap_finish event, and the same job with a failing scenario ends with today's turn-cap failure; (b) after a split and after
+    a fresh retry, packages allowed and installed earlier in the job are in the manifest and installed before turn 1, with one
+    packages_restored event and the prompt line; a repeat add_package for one of them uses no turn; a refused package is not restored;
+    (c) existing tests' assertions unchanged (made-up answers only, listed); the plan replay keeps every accepted id and the red replay
+    gets none wrong outside known-wrong.json; schemas unchanged and prompts unchanged except the one line; server typecheck and the
+    focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -7528,6 +7576,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   today's flow and order of checks; the new test is committed alone as the task's proof; part 3 is narrowed to a red test accepted
   after a "passed before any code" turn-down, at the point the ladder would split or ask, so the other green ladders keep today's
   steps. Planned as M63zzzzi, before M64.
+- **2026-11-11 - A unit check that passes on the last allowed turn is saved as a finish, and allowed packages come back after a reset (FR206, AC205).** Fix loop round 5 (FR137 steps 3 and 4):
+  run 2026-11-11T10-38-00-935Z-t3w504, diagnosis `.harness/evidence/e2e/2026-11-11T10-38-00-935Z-t3w504/diagnosis.md`, its proposed fix (fix_kind "code"). In plain
+  words: the first job's first step wrote working code and its test passed on the very last allowed turn, but the server stopped
+  before checking and saving it, and half the turns went on asking again for packages the owner had already allowed, because the
+  split started over without them. Now a passing test on the last turn is checked and saved like a finish, and allowed packages come
+  back after a reset. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in writing
+  (not shown to the owner): part 1 takes the at-the-cap form only (not the simpler run-checks-on-every-passing-check form), so
+  today's check order is kept; part 2 restores only allowed, installed packages missing from the manifest at the reset commit, so
+  committed packages and refused ones are untouched. Planned as M63zzzzj, before M64.
 ## Open Questions
 
 None

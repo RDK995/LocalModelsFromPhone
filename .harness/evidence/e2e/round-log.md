@@ -1291,3 +1291,27 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-11T09:11:59.422Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The second job stopped partway through and waited for an answer the test never gives. An earlier step had already added the input box and button, so when the next step wrote an honest test it passed at once, and the app wrongly said that meant the test was useless. The model then wrote a test that can never pass, and the app locked it in, so every later try failed. The fix is for the app to notice when a step's work is already done and move on, and to reject tests that can never pass.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: When a step finds that an earlier step already did its work, the app will check that everything passes and count it as done, instead of calling the step's honest test useless. The app will also turn down a test that looks at a screen part that was never drawn, because that kind of test can never pass. If a test like that still gets locked in, the step gets one more chance to rewrite it. Together these should let the second job finish adding the input box and the Submit button.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+
+## Run 56
+- Round: 4
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-11T10-38-00-935Z-t3w504
+- Run folder: .harness/evidence/e2e/2026-11-11T10-38-00-935Z-t3w504/
+- Code commit: 1162d1156db247f87ce1741c74cfea15aaa73039
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature 2c376449-ccae-425a-9694-c5a055f009db): job 1c44f603-4042-4df9-8df7-ed1a8fa4c0df is waiting for task_question, which the runner does not answer
+- Diagnosis: .harness/evidence/e2e/2026-11-11T10-38-00-935Z-t3w504/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzj
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The first building step wrote working code and its test passed on the very last allowed step, but the server stopped before checking and saving it, so the step was counted as failed. Half of those steps went on asking again for packages you had already allowed, because the retry started over without them. The fix accepts a passing test on the last step as finished and puts the allowed packages back after a retry. It is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-11T11:06:28.867Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The front end screen run stopped during the first building task, even though the code the model wrote passed its test on the very last allowed step. The server ran out of steps just before checking and saving that working code, so it counted the task as failed and asked a question nobody answers. Half of those steps went on asking again for packages the owner had already allowed, because each retry starts over without them. The fix is to accept a passing test on the last step and to keep allowed packages between retries.

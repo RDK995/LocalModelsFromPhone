@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzi",
+  "current_milestone": "M63zzzzj",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -206,7 +206,8 @@
     "FR202": "M63zzzzf",
     "FR203": "M63zzzzg",
     "FR204": "M63zzzzh",
-    "FR205": "M63zzzzi"
+    "FR205": "M63zzzzi",
+    "FR206": "M63zzzzj"
   },
   "milestones": {
     "M1": {
@@ -62463,6 +62464,59 @@
       ],
       "depends_on": [
         "M63zzzzh"
+      ]
+    },
+    "M63zzzzj": {
+      "id": "M63zzzzj",
+      "title": "A green unit check that passes on the last allowed turn is checked and saved as a finish, and packages the owner already allowed come back after a fresh retry or a split, so a working task is not thrown away for running out of turns",
+      "outcome": "FR206 (AC205). Fix loop round 5's fix (FR137 steps 3 and 4). Run 2026-11-11T10-38-00-935Z-t3w504, diagnosis `.harness/evidence/e2e/2026-11-11T10-38-00-935Z-t3w504/diagnosis.md` (commit 4b136e28), its proposed fix (fix_kind \"code\"; the only wording is one prompt line alongside the code in (2)), parts 1 and 2. Agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). FR150's standing rule applies. What failed: job 1c44f603 task 1 (\"Create React entry point and App component...\") failed red three times and was split (11:05:51Z); the new task 1's fresh attempt (MAX_TASK_TURNS = 12, server/src/jobs/jobModel.ts) spent turns 2-7 on add_package for @testing-library/react, @types/bun, react, react-dom, @types/react, @types/react-dom, all allowed earlier in the job but dropped by the FR162 resetJobWorktree; red passed on turn 9 (11:06:15Z); turns 10-11 wrote src/App.tsx and src/main.tsx; turn 12's green `check: unit` (`bun test src/main.test.tsx`) exited 0, 1 pass 0 fail (11:06:24Z); the attempt loop (server/src/jobs/jobs.ts, `for (let turn = 1; turn <= turnCap; turn++)`) ended and returned `did not pass its checks within 12 turns` without running checkTask, and the ladder asked a task_question the runner does not answer. Fix (FR206 (1)-(2)): (1) jobs.ts attempt loop: at the turn-cap return, when stage is green (redTest accepted) and the last action was `check` `unit` with exit 0, run once the finish path (domPreloadForTest, checkTask, guardAndCommit, green stage record, refactor) with one turn_cap_finish event (\"task N: the last turn's unit check passed; running the task's checks as a finish\"); pass -> task done as after finish; fail -> today's turn-cap failure text with that check as lastCheck; only at the cap, once per attempt; the diagnosis's simpler form (full checks on every passing green unit check) is not taken, so today's check order is kept. (2) after resetJobWorktree for a fresh-conversation retry or a split, re-install through installPackage (with its pair partners, DOM preload, jest-dom types, tsconfig set-up) every job.package_requests entry allowed (by the owner or on its own) whose install exited 0 and whose package is not in the manifest at the reset commit, before the worker's first turn, with one packages_restored event; the attempt's first worker prompt gains one line \"Already installed for this job: <name@version, ...>. Do not ask for them again.\"; an add_package for a package already installed at the same version is answered at once (\"<name>@<version> is already installed\") and uses no turn from turnCap; refused or failed requests are never re-installed. Unchanged: every other prompt, every schema, MAX_TASK_TURNS, the turn-cap and wall-clock reason texts, the owner's package questions, the split, the ladder, the runner's handling of task questions. Needs owner OK: none expected; the existing turn-cap tests (src/http/jobsWorkerActions.test.ts:207 \"the turn cap ends the attempt\", src/http/jobsPackages.test.ts:279 refusal then cap, src/http/jobsSplitReset.test.ts) end on reads, refusals or edits, not on a passing green unit check, and none restores an allowed package; the build runs them, and any existing expect line that changes is a stop for the owner. Made-up model answers may be edited with assertions unchanged (owner's standing class-level OK), each listed in Evidence. Planned tasks: T0 archive M63zzzzh detail to .harness/archive/ (Cheap); T1 the finish at the cap in jobs.ts with a new job-API test (e.g. src/http/jobsTurnCapFinish.test.ts: last allowed turn a passing green unit check -> committed, one turn_cap_finish; same with a failing scenario -> today's turn-cap failure) (Mid); T2 the package restore after a reset with the prompt line and the free repeat add_package, new job-API test (e.g. src/http/jobsPackagesRestore.test.ts: after a split and after a fresh retry, allowed packages in package.json and installed before turn 1, one packages_restored event, a repeat add_package uses no turn, a refused package not restored) (Mid); T3 the AC4 checks (Cheap). Signals: none. Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run): group 1 `bun test src/http/jobsWorkerActions.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedSendBack.test.ts src/http/jobsCheckOnlyTask.test.ts` plus the new turn-cap test; group 2 `bun test src/http/jobsPackages.test.ts src/http/jobsSplitReset.test.ts` plus the new package-restore test and any other job-API test found with `grep -l \"add_package\\|package_requests\" src/http/*.test.ts` (at most 8 files per run); group 3 `bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts`; then `bun run typecheck`; no full suite. The owner's real server (127.0.0.1:7789) is read-only as today and the fix-loop driver is not started. No live step; the fix loop runs the same test again once this is DONE.",
+      "architecture": "C16",
+      "requirements": [
+        "FR206"
+      ],
+      "traces": "FR206, AC205, FR67, FR70, FR71, FR162, FR118, FR137, FR150",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzj-AC1",
+          "text": "A red/green job whose last allowed turn is a green `check` `unit` that exits 0 ends with the task's checks run and the task committed, with one turn_cap_finish event and no turn-cap failure; the same job with a scenario that fails ends with today's \"did not pass its checks within N turns\" failure; a passing unit check before the last turn and a red-stage last turn keep today's flow (AC205 (a), FR206 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzj-AC2",
+          "text": "After a split and after a fresh-conversation retry, every package allowed and installed (exit 0) earlier in the job and missing from the manifest at the reset commit is in package.json and installed before the worker's first turn, with one packages_restored event and the \"Already installed for this job\" prompt line; a repeat add_package for one of them is answered at once and uses no turn; a refused package is not restored (AC205 (b), FR206 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzj-AC3",
+          "text": "The turn-cap, package and split-reset job-API tests (src/http/jobsWorkerActions.test.ts, jobsPackages.test.ts, jobsSplitReset.test.ts) and the red/green job-API tests (jobsRedGreen.test.ts, jobsRedSendBack.test.ts, jobsCheckOnlyTask.test.ts) pass with their assertions unchanged (AC205 (c), FR206 (4)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzj-AC4",
+          "text": "git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; schemas unchanged and prompts unchanged except the one FR206 (2) line; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC205 (c), FR206 (3), (4)).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planned 2026-11-11 from fix loop round 5 (FR137 steps 3 and 4), run 2026-11-11T10-38-00-935Z-t3w504, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome.",
+        "Interpretation (recorded): diagnosis part 1 takes the at-the-cap form only (not the run-checks-on-every-passing-unit-check form), so today's check order is kept; part 2 restores only allowed, installed packages missing from the manifest at the reset commit, so committed and refused packages are untouched.",
+        "The t3w504 plan-reply fixtures (1c44f603 plan-1, split-1) and red-test fixtures (1c44f603 t0-a1..t0-a4) are committed with this plan."
+      ],
+      "depends_on": [
+        "M63zzzzi"
       ]
     },
     "M64": {
