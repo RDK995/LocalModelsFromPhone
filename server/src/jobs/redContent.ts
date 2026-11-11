@@ -7,6 +7,7 @@
 import { addMissingBunTestImports } from "./redCrash";
 import { correctFileEndings } from "./redEndings";
 import { correctClimbingPaths } from "./redPaths";
+import { unrenderedPropsComponent, unrenderedPropsReason } from "./redUnrenderedProps";
 import { alwaysThrowingTests, alwaysThrowsReason, fixedValuesReason, hasNoChecks, noChecksReason, onlyFixedValueChecks, outOfTaskDecision, outOfTaskPaths, outOfTaskVerdict, taskCodeFiles, testUsesTaskFiles, usesNoTaskFileReason } from "./redTestShape";
 
 export interface RedContentResult {
@@ -62,6 +63,9 @@ export function redContentCheck(input: {
   const throwing = alwaysThrowingTests(source);
   if (throwing.length > 0) return { ...result, reason: alwaysThrowsReason(testFile, throwing) };
   if (hasNoChecks(source)) return { ...result, reason: noChecksReason(testFile) };
+  // FR205 (2): a test that reads .props from a component it imports but never renders can never pass.
+  const unrendered = unrenderedPropsComponent(source);
+  if (unrendered !== null) return { ...result, reason: unrenderedPropsReason(testFile, unrendered) };
   // FR182 (2): a test that reads project files this task may not create, and that do not exist, is turned down.
   const outside = outOfTaskPaths(testFile, source, taskFiles, input.exists);
   // FR185 (3): a task file is never named as out of task; a list of only task files is a checker fault and red carries on.

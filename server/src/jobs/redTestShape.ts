@@ -444,7 +444,7 @@ function matchingOpen(code: string, close: number): number {
 }
 
 /** The index of the bracket that closes the one at `open`, or -1. */
-function matchingClose(code: string, open: number): number {
+export function matchingClose(code: string, open: number): number {
   let depth = 0;
   for (let k = open; k < code.length; k++) {
     const c = code[k];
