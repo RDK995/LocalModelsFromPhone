@@ -3563,7 +3563,7 @@ Cycle 1 (2026-11-10): PASS — M63zzzzc-AC1..AC5 all PASS; 0 BLOCKER, 0 IMPORTAN
 
 ## M63zzzzd — A red-stage test that names a task file with the wrong file ending is corrected to the task file, and a locked test that keeps clashing with the approved scenarios is sent back to red, so a task is never stuck between two checks that cannot both pass
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3590,7 +3590,18 @@ C16
 
 ### Evidence
 
+- T0 (Cheap haiku, BOUNDED_LOW_RISK) PASS, 1c3d9ad9: M63zzzzb archived; .harness/evidence/M63zzzzd-T0-verifier.log.
+- T1 (Mid sonnet, ORDINARY_IMPLEMENTATION) PASS, a4e86fc6: new server/src/jobs/redEndings.ts, wired in redContent.ts, taskRedGreen.ts, jobs.ts (red_test_paths_corrected ending detail + feedback); tests server/src/jobs/redEndings.test.ts (xpsbb1 920e21e8 t0-a1 fixture; exists/task file/comment/non-JS-TS/two-candidate cases) and server/src/http/jobsRedEndings.test.ts. Verifier .harness/evidence/M63zzzzd-T1-verifier.log: exit 0, 67 pass / 8 files, 43 pass / 6 files, typecheck 0. AC1, AC2.
+- T2 (Mid sonnet, ORDINARY_IMPLEMENTATION) PASS, f65fb7d2: clash backstop in jobs.ts (+ taskChecks.ts, taskRedGreen.ts), red_test_scenarios_clash once per task; job-API test server/src/http/jobsRedScenariosClash.test.ts. Verifier .harness/evidence/M63zzzzd-T2-verifier.log: exit 0, 29 pass / 7 files, 25 pass / 3 files, typecheck 0. AC3.
+- T3 (Cheap haiku, BOUNDED_LOW_RISK) PASS, run only: .harness/evidence/M63zzzzd-T3-ac4.log; verifier .harness/evidence/M63zzzzd-T3-verifier.log exit 0 (planReplay+redReplay+redReplayCertain 20 pass; plan replay accepted 40 of 110; red replay good accepted 19 of 23, fake turned down 4 of 4; typecheck 0). Orchestrator re-checked from git: `git diff 86bb6eb6 HEAD --diff-filter=MD --name-only -- '*.test.ts'` empty; 0 removed expect lines; 3 test files added; redCrash.ts and redPaths.ts unchanged; no prompt/schema line in non-test server/src diff. Made-up model answer edits: none. Worker-run job-API groups (G3 + J1-J6, 53 files): 288 pass, 0 fail; unit group 74 pass / 8 files. AC4.
+- T1/T2 rung history before acceptance was not persisted by the cut-off orchestrator; their accepted commits and verifier logs are the record.
+
 ### Validation
+
+- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts`
+- `cd server && bun test src/jobs/redContent.test.ts src/jobs/redContentBareName.test.ts src/jobs/redClimbingPaths.test.ts src/jobs/redPathsDetail.test.ts src/jobs/redOutOfTaskCertain.test.ts src/jobs/redTestShapeRootSlash.test.ts src/jobs/taskRedGreenClimbing.test.ts src/jobs/redEndings.test.ts`
+- `cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsRedClimbingPaths.test.ts src/http/jobsCheckOnlyTask.test.ts src/http/jobsRedScenariosClash.test.ts src/http/jobsRedEndings.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsPlanRedGreen.test.ts`
+- `cd server && bun run typecheck`
 
 ### Review
 
@@ -3603,6 +3614,7 @@ C16
 - Planned 2026-11-10 from fix loop round 2 (FR137 steps 3 and 4), run 2026-11-10T22-54-57-027Z-xpsbb1, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
 - Interpretation (recorded): both diagnosis parts are taken; corrections go in a new endingsCorrected field, not pathsCorrected, because existing tests compare pathsCorrected entries (redClimbingPaths.test.ts:55) and the climbing texts exactly; only JS/TS endings are matched; the clash is confirmed by one extra server scenarios run on the unit-failing tree, because green checks stop at the first failure (taskChecks.ts planChecks order lint, typecheck, unit, scenarios) and "unit fixed, scenarios still failing" alone is ordinary progress, not a clash.
 - The xpsbb1 plan-reply fixtures (920e21e8 plan-1, split-1, split-2) and red-test fixture (920e21e8 t0-a1) are committed with this plan.
+- Continuation 1 (2026-11-11) re-entered after a turn-cap cut-off; T1/T2 retry-rung history was not persisted. .harness/milestones.md is ~4000 lines (archiving due beyond the one milestone T0 archived).
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

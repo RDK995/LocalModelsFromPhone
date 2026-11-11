@@ -61455,7 +61455,7 @@
         "FR200"
       ],
       "traces": "FR200, AC199, FR118, FR189, FR196, FR71, FR67, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "86bb6eb6c98806922da826f38efc89270f85c97e on m63zzzzd-red-ending-and-clash",
@@ -61465,35 +61465,99 @@
           "id": "M63zzzzd-AC1",
           "text": "Run xpsbb1's red test for job 920e21e8 (server/fixtures/red-tests/tests/2026-11-10T22-54-57-027Z-xpsbb1__920e21e8__t0-a1.json) through redContentCheck with task files index.html, src/styles.css, src/app.ts gives reason null, a source containing src=\"./src/app.ts\" and one endingsCorrected entry (before ./src/app.js, after ./src/app.ts); pathsCorrected is absent (AC199 (a), FR200 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 a4e86fc6: server/src/jobs/redEndings.ts + redContent.ts; test server/src/jobs/redEndings.test.ts (xpsbb1 920e21e8 t0-a1 fixture); verifier .harness/evidence/M63zzzzd-T1-verifier.log exit 0 (67 pass + 43 pass, typecheck 0)"
+          ]
         },
         {
           "id": "M63zzzzd-AC2",
           "text": "An ending correction leaves alone a path that exists, a task file and a path in a comment, matches only JS/TS endings with the same folder and base name, and turns the test down with a plain reason naming the path and candidates when two task files could match (src/app.ts, src/app.tsx); the red stage records a red_test_paths_corrected event with the ending detail and a worker feedback line, and the climbing-path detail and feedback texts are unchanged (AC199 (a), (b), FR200 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 a4e86fc6: redEndings.test.ts (exists/task file/comment/non-JS-TS/two candidates) and server/src/http/jobsRedEndings.test.ts (red_test_paths_corrected ending detail + feedback); redCrash.ts/redPaths.ts unchanged from Baseline (git diff --quiet exit 0); verifier .harness/evidence/M63zzzzd-T1-verifier.log exit 0"
+          ]
         },
         {
           "id": "M63zzzzd-AC3",
           "text": "Through the job API with the fake model, a red/green task whose protected red test fails the unit check while the scenarios pass, and passes the unit check while the scenarios fail, gives one red_test_scenarios_clash event, the test removed from protected_tests and a fresh red stage with both failure outputs in its feedback, before any split or task question and without using a ladder attempt; a second clash in the same task takes today's path (AC199 (c), FR200 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 f65fb7d2: server/src/jobs/jobs.ts, taskChecks.ts, taskRedGreen.ts; job-API test server/src/http/jobsRedScenariosClash.test.ts; verifier .harness/evidence/M63zzzzd-T2-verifier.log exit 0 (29 pass / 7 files, 25 pass / 3 files, typecheck 0)"
+          ]
         },
         {
           "id": "M63zzzzd-AC4",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC199 (d), FR200 (3), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T3: .harness/evidence/M63zzzzd-T3-ac4.log; verifier .harness/evidence/M63zzzzd-T3-verifier.log exit 0 (replays 20 pass; plan replay accepted 40 of 110; red replay good accepted 19 of 23, fake turned down 4 of 4; typecheck 0). Orchestrator re-checked git facts: --diff-filter=MD on *.test.ts empty, 0 removed expect lines, 3 test files added, redCrash.ts/redPaths.ts unchanged, no prompt/schema line in non-test server/src diff. Made-up model answer edits: none. Worker-run job-API groups G3+J1-J6: 53 files, 288 pass, 0 fail; unit group 74 pass."
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "title": "archive M63zzzzb detail",
+          "result": "PASS",
+          "commit": "1c3d9ad9",
+          "evidence": ".harness/evidence/M63zzzzd-T0-verifier.log",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK"
+          }
+        },
+        {
+          "id": "T1",
+          "title": "ending correction (redEndings.ts) + event/feedback",
+          "result": "PASS",
+          "commit": "a4e86fc6",
+          "evidence": ".harness/evidence/M63zzzzd-T1-verifier.log",
+          "note": "rung history before acceptance not persisted by the cut-off orchestrator",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION"
+          }
+        },
+        {
+          "id": "T2",
+          "title": "red test / scenarios clash backstop",
+          "result": "PASS",
+          "commit": "f65fb7d2",
+          "evidence": ".harness/evidence/M63zzzzd-T2-verifier.log",
+          "note": "rung history before acceptance not persisted by the cut-off orchestrator",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION"
+          }
+        },
+        {
+          "id": "T3",
+          "title": "AC4 checks (run only)",
+          "result": "PASS",
+          "evidence": ".harness/evidence/M63zzzzd-T3-ac4.log, .harness/evidence/M63zzzzd-T3-verifier.log",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK"
+          }
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts",
+        "cd server && bun test src/jobs/redContent.test.ts src/jobs/redContentBareName.test.ts src/jobs/redClimbingPaths.test.ts src/jobs/redPathsDetail.test.ts src/jobs/redOutOfTaskCertain.test.ts src/jobs/redTestShapeRootSlash.test.ts src/jobs/taskRedGreenClimbing.test.ts src/jobs/redEndings.test.ts",
+        "cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsRedClimbingPaths.test.ts src/http/jobsCheckOnlyTask.test.ts src/http/jobsRedScenariosClash.test.ts src/http/jobsRedEndings.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsPlanRedGreen.test.ts",
+        "cd server && bun run typecheck"
+      ],
       "follow_ups": [
         "Planned 2026-11-10 from fix loop round 2 (FR137 steps 3 and 4), run 2026-11-10T22-54-57-027Z-xpsbb1, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome.",
         "Interpretation (recorded): both diagnosis parts are taken; corrections go in a new endingsCorrected field, not pathsCorrected, because existing tests compare pathsCorrected entries (redClimbingPaths.test.ts:55) and the climbing texts exactly; only JS/TS endings are matched; the clash is confirmed by one extra server scenarios run on the unit-failing tree, because green checks stop at the first failure (taskChecks.ts planChecks order lint, typecheck, unit, scenarios) and \"unit fixed, scenarios still failing\" alone is ordinary progress, not a clash.",
-        "The xpsbb1 plan-reply fixtures (920e21e8 plan-1, split-1, split-2) and red-test fixture (920e21e8 t0-a1) are committed with this plan."
+        "The xpsbb1 plan-reply fixtures (920e21e8 plan-1, split-1, split-2) and red-test fixture (920e21e8 t0-a1) are committed with this plan.",
+        "Continuation 1 (2026-11-11) re-entered after a turn-cap cut-off; T1/T2 retry-rung history was not persisted, only their accepted commits and verifier logs. .harness/milestones.md is ~4000 lines (archiving due beyond the one milestone T0 archived)."
       ],
       "depends_on": [
         "M63zzzzc"
