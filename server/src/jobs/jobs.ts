@@ -17,7 +17,7 @@ import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
 import { DEFAULT_WORKTREES_DIR, JobStore, type FeatureJobRequestRecord, type Job, type JobAnswer, type JobProposal, type LibraryStepRequest, type MislabelSendBack, type MislabelSign, type PackageRequest, type TaskQuestion } from "./jobStore";
 import { setTsconfigForReact } from "./reactTsconfig";
 import { interactionDepsArgv, interactionDepsLabel, citesOnlyRuleSeven, isMenuInteractionScenario, listsInteractionDeps, usesInteractionSteps } from "./interactionDeps";
-import { DOM_TEST_PRELOAD_FILE, JEST_DOM_PRELOAD_FILE, JEST_DOM_TYPES_FILE, jestDomInstallArgv, jestDomLabel, listsJestDom, needsDomTestPreload, needsJestDomTypes, setDomTestPreload, setJestDomPreload, setJestDomTypes, usesJestDomMatchers } from "./domTestPreload";
+import { DOM_TEST_PRELOAD_FILE, JEST_DOM_PRELOAD_FILE, JEST_DOM_TYPES_FILE, jestDomInstallArgv, jestDomLabel, listsJestDom, needsDomTestPreload, needsJestDomTypes, setDomTestPreload, setJestDomPreload, setJestDomTypes, setPlaywrightSpecsIgnored, usesJestDomMatchers } from "./domTestPreload";
 import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, reactPairPartner, runInstall, validatePackageRequest, type InstallRunner, type PackageRequestInput } from "./packageInstall";
 import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
 import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS, TYPESCRIPT_FILE_COMMANDS, PYTHON_FILE_COMMANDS } from "./createProject";
@@ -3539,6 +3539,9 @@ export class JobService {
           const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : project ? TYPESCRIPT_COMMANDS : null);
           const language = project?.language === "python" ? "python" : "typescript";
           const timeoutMs = this.limits.workerCommandTimeoutMs ?? CHECK_TIMEOUT_MS;
+          // FR209 (3): a Playwright spec is kept out of bun test before the worker's own check too.
+          const playwright = language === "typescript" ? this.ignorePlaywrightSpecs(job, index, worktree) : { files: [] as string[], feedback: "" };
+          manifestFiles.push(...playwright.files);
           const result = !commands
             ? { ok: false, failed: false, text: `Project "${job.project}" can no longer be found, so the check cannot run.` }
             : "command" in parsed.action
@@ -3546,7 +3549,7 @@ export class JobService {
               : await runCheckAction(worktree, commands, language, task, parsed.action.check, timeoutMs);
           outcome = result.ok ? "ok" : "invalid";
           if (!result.ok) detail = result.text;
-          feedback = result.text;
+          feedback = playwright.feedback ? `${result.text}\n${playwright.feedback}` : result.text;
           if (result.failed) isError = true;
           if (stage === "green" && "check" in parsed.action && parsed.action.check === "unit" && result.ok && !result.failed) lastActionPassedUnit = true;
           if (stage === "red" && result.failed) {
@@ -4090,6 +4093,12 @@ export class JobService {
       files.push(...dom.files);
       if (dom.feedback) feedback += `\n${dom.feedback}`;
     }
+    if (language === "typescript") {
+      // FR209 (3): after an install, a Playwright spec is kept out of bun test too.
+      const playwright = this.ignorePlaywrightSpecs(job, index, worktree);
+      files.push(...playwright.files);
+      if (playwright.feedback) feedback += `\n${playwright.feedback}`;
+    }
     return { files, feedback };
   }
 
@@ -4203,26 +4212,61 @@ export class JobService {
    * Returns nothing to do for any other test file.
    */
   private async domPreloadForTest(job: Job, index: number, worktree: string, testFile: string): Promise<{ files: string[]; feedback: string }> {
-    if (!testFile || this.resolveProject(job.project)?.language === "python") return { files: [], feedback: "" };
+    if (this.resolveProject(job.project)?.language === "python") return { files: [], feedback: "" };
+    // FR209 (1)-(3): a Playwright spec stays out of bun test, whether or not the task has a test file that draws a screen.
+    const playwright = this.ignorePlaywrightSpecs(job, index, worktree);
+    const withPlaywright = (r: { files: string[]; feedback: string }): { files: string[]; feedback: string } => ({
+      files: [...new Set([...r.files, ...playwright.files])],
+      feedback: [r.feedback, playwright.feedback].filter(Boolean).join("\n"),
+    });
+    if (!testFile) return withPlaywright({ files: [], feedback: "" });
     let source = "";
     try {
       source = readFileSync(join(worktree, testFile), "utf-8");
     } catch {
-      return { files: [], feedback: "" };
+      return withPlaywright({ files: [], feedback: "" });
     }
     const wantsPage = needsDomTestPreload(source);
     const wantsJestDom = needsJestDomTypes(source);
     const wantsMatchers = usesJestDomMatchers(source);
-    if (!wantsPage && !wantsJestDom && !wantsMatchers) return { files: [], feedback: "" };
+    if (!wantsPage && !wantsJestDom && !wantsMatchers) return withPlaywright({ files: [], feedback: "" });
     const page = wantsPage
       ? await this.setUpDomTestPreload(job, index, worktree, `${testFile} imports a library that draws a screen`)
       : { files: [] as string[], feedback: "" };
     const first = wantsJestDom ? await this.setUpJestDomTypesForImport(job, index, worktree, testFile, page) : page;
-    if (!wantsMatchers) return first;
+    if (!wantsMatchers) return withPlaywright(first);
     const matchers = await this.setUpJestDomMatchers(job, index, worktree, testFile, !wantsJestDom);
-    return {
+    return withPlaywright({
       files: [...new Set([...first.files, ...matchers.files])],
       feedback: [first.feedback, matchers.feedback].filter(Boolean).join("\n"),
+    });
+  }
+
+  /**
+   * FR209 (1)-(3): lists the worktree's Playwright specs in bunfig.toml's [test] pathIgnorePatterns so bun test leaves them to Playwright
+   * (TypeScript only). Returns the files the task commit may take and the text for the worker's feedback. Never blocks the job.
+   */
+  private ignorePlaywrightSpecs(job: Job, index: number, worktree: string): { files: string[]; feedback: string } {
+    if (this.resolveProject(job.project)?.language === "python") return { files: [], feedback: "" };
+    const n = index + 1;
+    const result = setPlaywrightSpecsIgnored(worktree);
+    if (result.kind === "none") return { files: [], feedback: "" };
+    if (result.kind === "unchanged") return { files: ["bunfig.toml"], feedback: "" };
+    if (result.kind === "not_set") {
+      const detail = `task ${n}: ${result.reason}`;
+      // the checks run again and again; the same reason is recorded once
+      if (!job.events.some((e) => e.kind === "playwright_specs_not_ignored" && e.detail === detail)) {
+        job.events.push({ at: now(), kind: "playwright_specs_not_ignored", detail });
+        this.save(job);
+      }
+      return { files: [], feedback: "" };
+    }
+    const paths = result.paths.join(", ");
+    job.events.push({ at: now(), kind: "playwright_specs_ignored", detail: `task ${n}: kept ${paths} out of bun test; set bunfig.toml` });
+    this.save(job);
+    return {
+      files: ["bunfig.toml"],
+      feedback: `The server kept ${paths} out of bun test (pathIgnorePatterns in bunfig.toml), because it imports @playwright/test and only runs under Playwright's own runner.`,
     };
   }
 

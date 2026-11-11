@@ -1,0 +1,26 @@
+commit: 7cb1804b1a38d125857414354ffd88f2e28f7cca
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsPlaywrightSpecs.test.ts src/http/jobsDomTestPreload.test.ts src/http/jobsJestDomMatchers.test.ts src/http/jobsJestDomTypes.test.ts && bun test src/http/jobsFreshRetryTestSetup.test.ts src/http/jobsPackagesRestore.test.ts src/jobs/domTestPreload.test.ts src/jobs/playwrightSpecs.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 19 pass
+ 0 fail
+ 121 expect() calls
+Ran 19 tests across 4 files. [82.71s]
+bun test v1.4.0 (1381054db)
+
+ 53 pass
+ 0 fail
+ 155 expect() calls
+Ran 53 tests across 4 files. [40.03s]
+$ tsc --noEmit
+exit status: 0
+
+=== addendum: per-file run of the new test (same commit 7cb1804b, working tree) ===
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsPlaywrightSpecs.test.ts
+bun test v1.4.0 (1381054db)
+
+ 3 pass
+ 0 fail
+ 17 expect() calls
+Ran 3 tests across 1 file. [11.28s]
+exit status: 0
