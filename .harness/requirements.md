@@ -3981,6 +3981,47 @@ FR134–FR138.)
   not on a passing green unit check, and none restores an allowed package); tests may change only their made-up model answers with
   assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is a
   stop for the owner.
+- [FR207] **A React test that reads the page straight after `createRoot(...).render(...)` is wrapped in `act(...)` at red, and the test set-up (screen preload, jest-dom matchers and types) comes back at the start of every attempt whose protected test was put back after a reset, so a task is not lost to a test no code can pass or to matchers dropped by a fresh retry** (added
+  2026-11-11, fix loop round 1 (FR137 steps 3 and 4): run 2026-11-11T12-22-07-557Z-r61via, diagnosis
+  `.harness/evidence/e2e/2026-11-11T12-22-07-557Z-r61via/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change), parts 1 and 2. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR118's red stage, FR188/FR202's jest-dom set-up and FR206 (2)'s restore.)
+  In plain words: in run 2026-11-11T12-22-07-557Z-r61via of the test feature, the resumed first job (1c44f603) stopped on task 1
+  ("Render header and text input") with a task question nobody answers. Its protected red test `src/main.test.tsx` had two tests:
+  one used Testing Library's `render` and jest-dom's `toHaveTextContent`; the other called `createRoot(div)` then `root.render(<App />)`
+  and read `div.innerHTML` at once, with no `act(...)`. React 18's root render is asynchronous, so the container is still empty and no
+  code in the task's files can pass it (`Received: ""`). After green attempt 2 the server started a fresh retry from the last commit
+  (`task_retry_fresh`); `restoreAllowedPackages` (FR206 (2)) re-installed the packages and the happy-dom preload but not the jest-dom
+  matcher preload (`bunfig.toml` entry plus `test/jest-dom.ts`), which `domPreloadForTest` sets only on a `finish` and on the turn-cap
+  finish (`server/src/jobs/jobs.ts`). From then on the first test failed too (`toHaveTextContent is not a function`), the worker ran
+  out of turns, the split planner's answers were refused and the ladder asked a task question.
+  (1) **Test set-up back at the start of an attempt.** In `workTask` (`server/src/jobs/jobs.ts`), when the attempt puts the protected
+  red test back after a reset (the `redTest` restore at the attempt's start) or `ctx.restorePackages` is true, the server calls
+  `domPreloadForTest` for the task's test file right after `restoreAllowedPackages` and before the first worker prompt, and adds its
+  files to the attempt's manifest files, so the happy-dom preload, the jest-dom matcher preload and the jest-dom types are in place for
+  the worker's first `check`. It records events exactly as `domPreloadForTest` does today (nothing when everything is already set). The
+  diagnosis's extra "also before every worker unit check" is not taken: the attempt-start call covers the reset, and today's check
+  path is kept.
+  (2) **A synchronous React root read is wrapped in `act` at red.** A new pure detector beside `needsDomTestPreload` in
+  `server/src/jobs/domTestPreload.ts` (or its own small module called from `redContentCheck` in `server/src/jobs/redContent.ts`) finds,
+  in a JavaScript/TypeScript test file, a statement `<name>.render(<expr>);` where `<name>` was assigned from `createRoot(...)` (or a
+  direct `createRoot(...).render(<expr>);`) and the statement is not already inside an `act(` call. The red content check rewrites each
+  such statement to `act(() => { <statement> });` and, when `act` is not already imported, adds `import { act } from "react";`; the
+  rewrite is recorded as a `rootRendersWrapped` (or similarly named) list on the red result with one `red_test_paths_corrected`-style
+  event and a fixed feedback line ("`root.render` in React 18 is asynchronous; it was wrapped in `act(() => ...)` imported from
+  `react`"), the same way `pathsCorrected` / `endingsCorrected` are recorded. A file whose `createRoot` renders are all inside `act(`,
+  a file with no `createRoot`, and a non-JavaScript/TypeScript test are left alone. When a match cannot be rewritten with certainty
+  (for example the render spans a form the detector does not parse), the test is turned down at red with the same fixed reason instead.
+  (3) **Unchanged.** Every prompt (the feedback line in (2) is a server reply, like the existing correction lines), every schema, the
+  happy-dom/jest-dom files and their texts, FR206's restore and prompt line, `MAX_TASK_TURNS`, the split, the ladder and the runner's
+  handling of task questions.
+  (4) **Tests.** New tests only: a job-API test where a fresh retry of a green-stage task whose protected test uses `toHaveTextContent`
+  gets `test/jest-dom.ts` and the `bunfig.toml` preload back before the first worker turn, and the worker's unit check does not report
+  "toHaveTextContent is not a function"; unit tests of the detector and rewrite (a bare `const root = createRoot(div); root.render(<App />);`
+  followed by an `innerHTML` read is wrapped and `act` imported once; one already inside `act(` is unchanged; a file with no
+  `createRoot` is unchanged; an existing `import { act } from "react"` is not duplicated); the run r61via red test (fixture
+  `2026-11-11T12-22-07-557Z-r61via__1c44f603__t0-a*` with the createRoot test) gets wrapped. The plan replay keeps every accepted id and
+  the red replay gets none wrong outside known-wrong.json. Existing tests' assertions are unchanged; tests may change only their made-up
+  model answers with assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect
+  line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -5666,6 +5707,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
     packages_restored event and the prompt line; a repeat add_package for one of them uses no turn; a refused package is not restored;
     (c) existing tests' assertions unchanged (made-up answers only, listed); the plan replay keeps every accepted id and the red replay
     gets none wrong outside known-wrong.json; schemas unchanged and prompts unchanged except the one line; server typecheck and the
+    focused tests pass with counts recorded.
+206. **AC206** - A React root render read straight away is wrapped in act at red, and the test set-up comes back after a reset (FR207):
+    tests show (a) a fresh retry of a green-stage task whose protected test uses a jest-dom matcher has the jest-dom matcher preload
+    and the screen preload in place before the first worker turn, and the worker's unit check does not fail with "is not a function";
+    (b) a red test with a bare `createRoot(...)` then `root.render(...)` is rewritten to `act(() => { ... })` with `act` imported from
+    react once and the correction recorded, one already inside `act(` and one with no `createRoot` are unchanged; run r61via's
+    createRoot red test is wrapped; (c) existing tests' assertions unchanged (made-up answers only, listed); the plan replay keeps every
+    accepted id and the red replay gets none wrong outside known-wrong.json; prompts and schemas unchanged; server typecheck and the
     focused tests pass with counts recorded.
 ## Constraints
 
@@ -7585,6 +7634,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   (not shown to the owner): part 1 takes the at-the-cap form only (not the simpler run-checks-on-every-passing-check form), so
   today's check order is kept; part 2 restores only allowed, installed packages missing from the manifest at the reset commit, so
   committed packages and refused ones are untouched. Planned as M63zzzzj, before M64.
+- **2026-11-11 - A React test that reads the page before React has drawn it is fixed at red, and the test helpers come back after a reset (FR207, AC206).** Fix loop round 1 (FR137 steps 3 and 4):
+  run 2026-11-11T12-22-07-557Z-r61via, diagnosis `.harness/evidence/e2e/2026-11-11T12-22-07-557Z-r61via/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the first job's locked test checked the page before React had drawn it, so no code could ever pass it; and after a fresh
+  retry the server put the packages back but not the extra test checks, so a test that had been passing started failing too. Now the
+  server wraps that kind of test so React finishes drawing first (or turns it down when it cannot be sure), and sets the test helpers
+  up again at the start of every attempt after a reset. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in writing (not
+  shown to the owner): diagnosis parts 1 and 2 are taken; part 1's "also before every worker unit check" is left out, since the
+  attempt-start call covers the reset and keeps today's check path; part 2 takes the auto-correct form (wrap in `act`, as paths and
+  file endings are corrected today), with a turn-down only when the rewrite is not certain. Planned as M63zzzzk, before M64.
 ## Open Questions
 
 None

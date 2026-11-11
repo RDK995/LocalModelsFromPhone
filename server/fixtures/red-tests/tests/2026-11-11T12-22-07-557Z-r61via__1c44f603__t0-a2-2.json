@@ -1,0 +1,40 @@
+{
+  "id": "2026-11-11T12-22-07-557Z-r61via__1c44f603__t0-a2-2",
+  "run_id": "2026-11-11T12-22-07-557Z-r61via",
+  "job_id": "1c44f603-4042-4df9-8df7-ed1a8fa4c0df",
+  "task": 0,
+  "attempt": 2,
+  "at": "2026-11-11T12:23:28.905Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/main.test.tsx",
+  "text": "import { render, screen } from '@testing-library/react';\nimport { App } from './App';\nimport { createRoot } from 'react-dom/client';\n\n// @ts-expect-error - these are provided by Bun test environment\n// Bun test provides describe, it, expect globally\n\ndescribe('App', () => {\n  it('renders Welcome header and text input', () => {\n    render(<App />);\n    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Welcome');\n    expect(screen.getByRole('textbox')).toBeInTheDocument();\n  });\n});\n\ndescribe('entry point', () => {\n  it('renders App component via entry point', () => {\n    const div = document.createElement('div');\n    const root = createRoot(div);\n    root.render(<App />);\n    expect(div.innerHTML).toContain('Welcome');\n    expect(div.innerHTML).toContain('<input');\n  });\n});\n",
+  "task_files": [
+    "src/main.tsx",
+    "src/App.tsx",
+    "package.json",
+    "tsconfig.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-1c44f603-4042-4df9-8df7-ed1a8fa4c0df.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "test/happydom.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

@@ -3709,6 +3709,53 @@ C16
 - T2 implementation notes: the repeat add_package answer applies to any allowed, exit-0, in-manifest package of the job (not only restored ones), as FR206 (2) words it; if every restore install fails no packages_restored event is recorded (the failures show as package_install checks); "latest request per registry+package" takes the latest entry overall, so a package allowed then later refused is not restored; the pypi manifest check (packageInManifest) has no test.
 - milestones.md is ~4100 lines, past the ~400-line threshold; one settled milestone (M63zzzzh) archived this phase (T0); M63zzzzi is the most recently settled and M64 is BLOCKED, so nothing else is archivable now.
 
+## M63zzzzk — A React test that reads the page straight after a root render is wrapped in act at red, and the test set-up (screen preload, jest-dom matchers and types) comes back at the start of every attempt after a reset, so a task is not lost to a test no code can pass or to matchers dropped by a fresh retry
+
+Status: TODO
+
+### Outcome
+
+FR207 (AC206). Fix loop round 1's fix (FR137 steps 3 and 4). Run 2026-11-11T12-22-07-557Z-r61via, diagnosis `.harness/evidence/e2e/2026-11-11T12-22-07-557Z-r61via/diagnosis.md` (commit b994ae90), its proposed fix (fix_kind "code"; no prompt change), parts 1 and 2. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. What failed: the resumed job 1c44f603 task 1 ("Render header and text input") had a protected red test src/main.test.tsx with two tests: (1) Testing Library `render(<App />)` with jest-dom `toHaveTextContent('Welcome')`; (2) `const root = createRoot(div); root.render(<App />); expect(div.innerHTML).toContain('Welcome')` with no `act(...)`, which React 18 renders asynchronously, so `Received: ""` whatever the code. Green attempt 2's unit check passed (1) and failed (2); the fresh retry (task_retry_fresh 12:23:49Z) reset the worktree; restoreAllowedPackages -> setUpAfterInstall (server/src/jobs/jobs.ts) put back the packages and the happy-dom preload but not the jest-dom matcher preload (bunfig.toml entry, test/jest-dom.ts), which domPreloadForTest sets only at red/green finish and at the turn-cap finish; every later unit check failed both tests (`toHaveTextContent is not a function`); the worker hit the turn cap without a passing unit check, the split planner's two answers were skipped, and the ladder asked a task_question the runner does not answer. Fix (FR207 (1)-(2)): (1) workTask (jobs.ts): when the attempt puts the protected red test back (the redTest restore at the attempt start) or ctx.restorePackages is true, call domPreloadForTest(job, index, worktree, testFile) right after restoreAllowedPackages and before the first worker prompt, and add its files to the attempt's manifest files; events as domPreloadForTest records today (none when already set); the diagnosis's extra call before every worker unit check is not taken. (2) a new pure detector/rewrite (beside needsDomTestPreload in server/src/jobs/domTestPreload.ts, or its own module, called from redContentCheck in server/src/jobs/redContent.ts so the red stage and the red replay judge alike): in a JS/TS test, each `<name>.render(<expr>);` whose `<name>` was assigned from `createRoot(...)`, or a direct `createRoot(...).render(<expr>);`, not already inside `act(`, is rewritten to `act(() => { <statement> });`, with `import { act } from "react";` added when act is not imported; the corrections are recorded on the red result like pathsCorrected/endingsCorrected, with one correction event and a fixed feedback line ("`root.render` in React 18 is asynchronous; it was wrapped in `act(() => ...)` imported from `react`"); a match that cannot be rewritten with certainty is turned down at red with the same fixed reason; files with every createRoot render inside act(, with no createRoot, or not JS/TS are unchanged. Unchanged: every prompt, every schema, the happy-dom/jest-dom files and texts, FR206's restore and prompt line, MAX_TASK_TURNS, the split, the ladder, the runner's handling of task questions. Needs owner OK: none expected; the existing jest-dom/DOM preload, package-restore and fresh-retry job-API tests (src/http/jobsJestDomMatchers.test.ts, jobsDomTestPreload.test.ts, jobsJestDomTypes.test.ts, jobsPackagesRestore.test.ts, jobsSplitReset.test.ts, jobsSplitFreshLadder.test.ts, jobsLadder.test.ts) and the red content tests (src/jobs/redContent.test.ts, redContentBareName.test.ts, redEndings.test.ts) are run by the build, and any existing expect line that changes is a stop for the owner. Made-up model answers may be edited with assertions unchanged (owner's standing class-level OK), each listed in Evidence. Planned tasks: T0 archive M63zzzzi detail to .harness/archive/ (Cheap); T1 the attempt-start test set-up in workTask with a new job-API test (e.g. src/http/jobsFreshRetryTestSetup.test.ts: fresh retry of a green-stage task whose protected test uses toHaveTextContent -> test/jest-dom.ts and the bunfig.toml preload present before the first worker request; no reset -> no extra events) (Mid); T2 the createRoot act rewrite in the red content check with unit tests (e.g. src/jobs/redRootRender.test.ts: bare root render wrapped and act imported once; inside act( unchanged; no createRoot unchanged; existing act import not duplicated; run r61via's createRoot red test wrapped) (Mid); T3 the AC4 checks (Cheap). Signals: none. Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run): group 1 `bun test src/http/jobsJestDomMatchers.test.ts src/http/jobsDomTestPreload.test.ts src/http/jobsJestDomTypes.test.ts src/http/jobsPackagesRestore.test.ts src/http/jobsSplitReset.test.ts src/http/jobsSplitFreshLadder.test.ts src/http/jobsLadder.test.ts` plus the new job-API test; group 2 `bun test src/jobs/redContent.test.ts src/jobs/redContentBareName.test.ts src/jobs/redEndings.test.ts src/jobs/domTestPreload.test.ts src/jobs/redPathsDetail.test.ts` plus the new rewrite test; group 3 `bun test src/http/jobsRedGreen.test.ts src/http/jobsRedSendBack.test.ts src/http/jobsTurnCapFinish.test.ts src/http/jobsWorkerActions.test.ts`; group 4 `bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts`; then `bun run typecheck`; no full suite. The owner's real server (127.0.0.1:7789) is read-only as today and the fix-loop driver is not started. No live step; the fix loop runs the same test again once this is DONE.
+
+Owns: FR207. Traces to: FR207, AC206, FR118, FR188, FR202, FR206, FR162, FR71, FR137, FR150. Depends on: M63zzzzj.
+
+### Architecture
+
+C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzzk-AC1**: A fresh retry (and a split) of a green-stage red/green task whose protected test uses a jest-dom matcher has test/jest-dom.ts, the bunfig.toml matcher preload and the screen preload in place before the first worker turn, and the worker's unit check does not fail with "toHaveTextContent is not a function"; an attempt with no reset records no extra set-up events (AC206 (a), FR207 (1)).
+- [ ] **M63zzzzk-AC2**: A red test with a bare `createRoot(...)` then `root.render(...)` (assigned or chained) is rewritten to `act(() => { ... })` with `act` imported from react once and the correction recorded with one event and the fixed feedback line; one already inside `act(`, one with no createRoot and an existing act import are left alone; an uncertain match is turned down with the fixed reason; run r61via's createRoot red test is wrapped (AC206 (b), FR207 (2)).
+- [ ] **M63zzzzk-AC3**: The jest-dom/DOM preload, package-restore, fresh-retry/split and ladder job-API tests (src/http/jobsJestDomMatchers.test.ts, jobsDomTestPreload.test.ts, jobsJestDomTypes.test.ts, jobsPackagesRestore.test.ts, jobsSplitReset.test.ts, jobsSplitFreshLadder.test.ts, jobsLadder.test.ts) and the red content tests (src/jobs/redContent.test.ts, redContentBareName.test.ts, redEndings.test.ts) pass with their assertions unchanged (AC206 (c), FR207 (4)).
+- [ ] **M63zzzzk-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; schemas and prompts unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC206 (c), FR207 (3), (4)).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+- `cd server && bun test src/http/jobsJestDomMatchers.test.ts src/http/jobsDomTestPreload.test.ts src/http/jobsJestDomTypes.test.ts src/http/jobsPackagesRestore.test.ts src/http/jobsSplitReset.test.ts src/http/jobsSplitFreshLadder.test.ts src/http/jobsLadder.test.ts`
+- `cd server && bun test src/jobs/redContent.test.ts src/jobs/redContentBareName.test.ts src/jobs/redEndings.test.ts src/jobs/domTestPreload.test.ts src/jobs/redPathsDetail.test.ts`
+- `cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsRedSendBack.test.ts src/http/jobsTurnCapFinish.test.ts src/http/jobsWorkerActions.test.ts`
+- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts`
+- `cd server && bun run typecheck`
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-11 from fix loop round 1 (FR137 steps 3 and 4), run 2026-11-11T12-22-07-557Z-r61via, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
+- Interpretation (recorded): diagnosis part 1's extra call before every worker unit check is not taken (the attempt-start call covers the reset and keeps today's check path); part 2 takes the auto-correct form (wrap in act, as paths and file endings are corrected), with a turn-down only when the rewrite is not certain.
+- The r61via plan-reply fixtures (1c44f603 plan-1, split-1..split-3) and red-test fixtures (1c44f603 t0-a1, t0-a1-2, t0-a2, t0-a2-2, t0-a3, t0-a4) are committed with this plan.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED
