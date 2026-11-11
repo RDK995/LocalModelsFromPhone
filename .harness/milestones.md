@@ -3575,7 +3575,7 @@ Cycle 1 (2026-11-11): PASS — M63zzzzd-AC1..AC4 all PASS; 0 BLOCKER, 0 IMPORTAN
 
 ## M63zzzze — A locked red test that passes alone but fails alongside the other tests in its file, or that the worker keeps trying to change while green cannot pass it, is sent back to red once, so a task is never stuck on a test that contradicts itself
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3589,13 +3589,15 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzze.md — RECORDED; components C16 (C4 context); 7 of 16 files attributed, 1 edge; claim mismatches none
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzze-AC1**: A pure failing-name parser reads bun test output's (fail) <describe> > <name> lines (one failure, several, none, nested describes) and the isolation runner, on a temp project holding run ipthuz's locked test for job 962ab0f9 (server/fixtures/red-tests/tests/2026-11-11T00-26-16-109Z-ipthuz__962ab0f9__t1-a2.json) and the call-70 src/App.tsx fixture, finds "POSTs message to /api/message on submit" fails in the full file and passes alone (AC200 (a), (b), FR201 (1)).
-- [ ] **M63zzzze-AC2**: Through the job API with the fake model, a red/green task whose protected red test has a test that passes alone but fails in the full file gives one red_test_isolation_clash event naming the test, the test removed from protected_tests and the worktree, and a fresh red stage whose feedback names the test and says to reset shared mocks and recorded calls in beforeEach, before any split or task question and without using a ladder attempt; isolation runs are at most 3 per check, once per protected-file hash, and none for a Python project; a second one in the same task takes today's path (AC200 (c), FR201 (1), (2)).
-- [ ] **M63zzzze-AC3**: Through the job API with the fake model, refused worker edits to the protected test file followed by the loop guard (and, separately, by a failed fresh retry at green) give one red_test_send_back event and a fresh red stage with the last unit failure and the earlier-assertion line in its feedback, before any split or task question; without a refused edit to the protected test the loop guard path is unchanged; at most one of red_test_isolation_clash and red_test_send_back per task, and none after an FR200 (2) clash in that task (AC200 (d), FR201 (3)).
-- [ ] **M63zzzze-AC4**: The FR200 (2) red_test_scenarios_clash path and its texts are unchanged: src/http/jobsRedScenariosClash.test.ts passes unmodified (FR201 (4)).
-- [ ] **M63zzzze-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC200 (e), FR201 (4), (5)).
+- [x] **M63zzzze-AC1**: A pure failing-name parser reads bun test output's (fail) <describe> > <name> lines (one failure, several, none, nested describes) and the isolation runner, on a temp project holding run ipthuz's locked test for job 962ab0f9 (server/fixtures/red-tests/tests/2026-11-11T00-26-16-109Z-ipthuz__962ab0f9__t1-a2.json) and the call-70 src/App.tsx fixture, finds "POSTs message to /api/message on submit" fails in the full file and passes alone (AC200 (a), (b), FR201 (1)).
+- [x] **M63zzzze-AC2**: Through the job API with the fake model, a red/green task whose protected red test has a test that passes alone but fails in the full file gives one red_test_isolation_clash event naming the test, the test removed from protected_tests and the worktree, and a fresh red stage whose feedback names the test and says to reset shared mocks and recorded calls in beforeEach, before any split or task question and without using a ladder attempt; isolation runs are at most 3 per check, once per protected-file hash, and none for a Python project; a second one in the same task takes today's path (AC200 (c), FR201 (1), (2)).
+- [x] **M63zzzze-AC3**: Through the job API with the fake model, refused worker edits to the protected test file followed by the loop guard (and, separately, by a failed fresh retry at green) give one red_test_send_back event and a fresh red stage with the last unit failure and the earlier-assertion line in its feedback, before any split or task question; without a refused edit to the protected test the loop guard path is unchanged; at most one of red_test_isolation_clash and red_test_send_back per task, and none after an FR200 (2) clash in that task (AC200 (d), FR201 (3)).
+- [x] **M63zzzze-AC4**: The FR200 (2) red_test_scenarios_clash path and its texts are unchanged: src/http/jobsRedScenariosClash.test.ts passes unmodified (FR201 (4)).
+- [x] **M63zzzze-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC200 (e), FR201 (4), (5)).
 
 ### Baseline
 
@@ -3622,6 +3624,8 @@ From server/, each in the foreground:
 
 ### Review
 
+Cycle 1 (2026-11-11): PASS — M63zzzze-AC1..AC5 all PASS; 0 BLOCKER, 0 IMPORTANT, 3 OPTIONAL. Tier Top, reviewer model opus (T2 Opus-routed). Scope whole milestone, diff 2c55d813..9586ed0c. Reviewer re-ran unit group 50/0, planReplay 5/0, redReplay+redReplayCertain 15/0, red/green job-API group 32/0, new job-API tests with CLAUDECODE/AGENT unset 16/0, loop-guard/ladder group 36/0, typecheck 0; full suite not run, per the run rules. Log .harness/evidence/M63zzzze-review.log.
+
 ### Review Cycles
 
 0
@@ -3637,6 +3641,7 @@ From server/, each in the foreground:
 - Intermittent (not in scope): server/src/http/featurePauseWayOn.test.ts M63o-AC2 timed out at 60 s ("The feature model's question did not fit the expected form 3 times ... wanted waiting_for_plan_approval") in 2 of 3 runs of its 8-file group at HEAD and 0 of 1 at baseline; passes alone (9/0 twice). The failing wait is in the feature-question path before any job runs; this milestone's jobs.ts changes are gated on the red/green path. Too few runs to call it pre-existing; worth a look if it recurs.
 - Reviewer attention (T3 verifier notes): the taskGuards.ts guard-violation trigger of refusedTestEdit (jobs.ts ~3608) has no test; jobsRedSendBack (d)/(e) do not assert that the refused edit happened; a send-back at ladder attempt 1 brings ladder.attempts back to 0, so the FR199 (2) keeps-working-only check-only probe (jobs.ts ~2881) could run again for such a task (untested edge); the send-back's "last unit failure" is AttemptFailure.output (the last check's output), which is the guard output when the guard check was last.
 - Continuation 2 (2026-11-11) finalised and ran T3, ran T4 (AC5 checks) and T5 (baseline comparison); set REVIEW. milestones.md is ~4060 lines, far past the 400-line archiving threshold; only M63zzzzc was archived this milestone (T0) - earlier settled milestones still need archiving in a later phase.
+- Review cycle 1 OPTIONAL findings (not done): (1) the guard-violation trigger of refusedTestEdit has no test; (2) 'no isolation runs for a Python project' is proven only by a unit test of the bun-test check, not through the job API; (3) the one isolation check per protected-file hash per task is spent on the first failing unit check, so a leak that shows only later is not checked (matches FR201's 'once per hash' wording).
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
