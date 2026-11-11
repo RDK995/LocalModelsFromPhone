@@ -63,6 +63,8 @@ export interface RedResult {
   outOfTaskWarnings?: string[];
   /** FR205 (1): set only on the "passed before any code was written" turn-down, so the runner need not match the reason text. */
   passedAtOnce?: true;
+  /** FR208 (1): set only on the "there was no test change" turn-down (test file unchanged or missing), so the runner need not match the reason text. */
+  noTestChange?: true;
 }
 
 export async function checkRedStage(input: {
@@ -97,7 +99,7 @@ export async function checkRedStage(input: {
     return { ok: false, runs, reason: `Red stage: only the test file ${testFile} may change, but ${others.join(", ")} also changed. Those changes were undone. Write only the test in ${testFile}.` };
   }
   if (!changed.includes(testFile)) {
-    return { ok: false, runs, reason: `Red stage: there was no test change; ${testFile} is the same as before. Write or extend the test in ${testFile} so it fails until the task's code exists.` };
+    return { ok: false, runs, noTestChange: true, reason: `Red stage: there was no test change; ${testFile} is the same as before. Write or extend the test in ${testFile} so it fails until the task's code exists.` };
   }
 
   const testPath = join(worktree, testFile);

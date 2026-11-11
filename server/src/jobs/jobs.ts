@@ -3363,6 +3363,8 @@ export class JobService {
       writeFileSync(join(worktree, redTest.path), redTest.content);
     }
     let stage: "single" | "red" | "green" = !redGreen ? "single" : redTest ? "green" : "red";
+    /** FR208 (2): set once this attempt has sent a red-stage finish with no test change back to the worker; a second one fails the attempt. */
+    let noTestChangeBounced = false;
     // FR71: a retry starts a fresh conversation that carries the previous failure and the owner's choice.
     const previous = attempt.failure;
     // FR206 (2): after a reset for a fresh retry or a split, the packages the owner allowed come back before the first prompt is built.
@@ -3625,26 +3627,33 @@ export class JobService {
         // FR184 (3): a test that draws a screen gets the simulated page before its red check; the server's files do not count as the worker's changes.
         const redSetup = await this.domPreloadForTest(job, index, worktree, testFile);
         manifestFiles.push(...redSetup.files);
-        const red = await this.checkRed(job, index, worktree, ctx, [...new Set(manifestFiles)]);
+        const red = await this.checkRed(job, index, worktree, ctx, [...new Set(manifestFiles)], !noTestChangeBounced);
         if (red.alreadyDone) {
           this.recordStage(job, index, ctx, "red", "passed", `${testFile} passes already; nothing to build`);
           return true;
         }
-        if (!red.ok) {
+        if (!red.ok && red.noTestChange && !noTestChangeBounced) {
+          // FR208 (2): the first no-test-change finish of an attempt is sent back inside the attempt; no ladder step, no stage or check entry
+          noTestChangeBounced = true;
+          job.events.push({ at: now(), kind: "red_no_test_change", detail: `task ${index + 1}: ${testFile} was not written; the worker was told and goes on` });
+          feedback = `${red.reason}\n${testFile} has not been written yet. Send an edit action for ${testFile} with a failing test, then send finish.\nEdit form: ${editFormNote(worktree, testFile, 0)}`;
+          isError = true;
+        } else if (!red.ok) {
           this.recordStage(job, index, ctx, "red", "failed", red.reason);
           lastCheck = red.output ? { check: "red", scenarios: [], output: red.output } : null;
           return failed(red.reason);
+        } else {
+          // red held: the test file is protected from now on, and the worker goes on to green
+          const full = join(worktree, testFile);
+          redTest = { path: testFile, content: readFileSync(full) };
+          ctx.redTests.set(task, redTest);
+          job.protected_tests = [...(job.protected_tests ?? []).filter((t) => t.path !== testFile), { path: testFile, sha256: sha256Of(full) }];
+          if (ctx.passedAtOnceTurnDowns.has(task)) ctx.forcedRedTests.add(task);
+          stage = "green";
+          this.recordStage(job, index, ctx, "red", "passed", `${testFile} fails as expected`);
+          job.events.push({ at: now(), kind: "red_passed", detail: `task ${index + 1}: ${testFile} fails as expected` });
+          feedback = `The red stage passed: ${testFile} fails because the code is not written yet. It is now protected.\n${greenNote()}${redSetup.feedback ? `\n${redSetup.feedback}` : ""}${red.pathsCorrected?.length ? `\n${pathsCorrectedFeedback(testFile, red.pathsCorrected)}` : ""}${red.endingsCorrected?.length ? `\n${endingsCorrectedFeedback(testFile, red.endingsCorrected)}` : ""}${red.rootRendersWrapped?.length ? `\n${rootRendersWrappedFeedback()}` : ""}`;
         }
-        // red held: the test file is protected from now on, and the worker goes on to green
-        const full = join(worktree, testFile);
-        redTest = { path: testFile, content: readFileSync(full) };
-        ctx.redTests.set(task, redTest);
-        job.protected_tests = [...(job.protected_tests ?? []).filter((t) => t.path !== testFile), { path: testFile, sha256: sha256Of(full) }];
-        if (ctx.passedAtOnceTurnDowns.has(task)) ctx.forcedRedTests.add(task);
-        stage = "green";
-        this.recordStage(job, index, ctx, "red", "passed", `${testFile} fails as expected`);
-        job.events.push({ at: now(), kind: "red_passed", detail: `task ${index + 1}: ${testFile} fails as expected` });
-        feedback = `The red stage passed: ${testFile} fails because the code is not written yet. It is now protected.\n${greenNote()}${redSetup.feedback ? `\n${redSetup.feedback}` : ""}${red.pathsCorrected?.length ? `\n${pathsCorrectedFeedback(testFile, red.pathsCorrected)}` : ""}${red.endingsCorrected?.length ? `\n${endingsCorrectedFeedback(testFile, red.endingsCorrected)}` : ""}${red.rootRendersWrapped?.length ? `\n${rootRendersWrappedFeedback()}` : ""}`;
       } else if (finished) {
         // FR184 (3): the same set-up before the green checks (a reset or an earlier turn-down may have removed it).
         const greenSetup = await this.domPreloadForTest(job, index, worktree, testFile);
@@ -4350,7 +4359,7 @@ export class JobService {
    * A rejection is recorded as a check_failed event and the worktree goes back to the last commit (nothing else is
    * uncommitted while red is worked), so the next attempt starts clean.
    */
-  private async checkRed(job: Job, taskIndex: number, worktree: string, ctx: RunContext, serverFiles?: readonly string[]): Promise<RedResult & { alreadyDone?: true }> {
+  private async checkRed(job: Job, taskIndex: number, worktree: string, ctx: RunContext, serverFiles?: readonly string[], noTestChangeBounce?: boolean): Promise<RedResult & { alreadyDone?: true }> {
     const task = job.plan!.tasks[taskIndex];
     const project = this.resolveProject(job.project);
     const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : project ? TYPESCRIPT_COMMANDS : null);
@@ -4416,6 +4425,11 @@ export class JobService {
           return { ...result, alreadyDone: true };
         }
       }
+    }
+    if (!result.ok && result.noTestChange && noTestChangeBounce) {
+      // FR208 (2): a first no-test-change finish is sent back inside the attempt: nothing is reset and no check_failed event is recorded
+      this.save(job);
+      return result;
     }
     if (!result.ok) {
       await resetJobWorktree(worktree);

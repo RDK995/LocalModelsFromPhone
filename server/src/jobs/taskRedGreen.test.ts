@@ -413,3 +413,50 @@ describe("checkRedStage serverFiles (FR184 (3))", () => {
     expect(bad.reason).toContain("only the test file a.test.ts may change, but other.ts also changed");
   }, 60000);
 });
+
+// FR208 (1): the no-test-change turn-down carries a flag; no other turn-down does.
+describe("checkRedStage noTestChange flag (FR208 (1))", () => {
+  const dirs: string[] = [];
+  afterAll(() => {
+    for (const d of dirs) rmSync(d, { recursive: true, force: true });
+  });
+  const git = (cwd: string, ...args: string[]) => {
+    const r = Bun.spawnSync(["git", ...args], { cwd });
+    if (r.exitCode !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr.toString()}`);
+  };
+  function repo(): string {
+    const dir = mkdtempSync(join(tmpdir(), "red-notestchange-"));
+    dirs.push(dir);
+    git(dir, "init", "-q");
+    git(dir, "config", "user.name", "t");
+    git(dir, "config", "user.email", "t@example.com");
+    writeFileSync(join(dir, "README.md"), "base\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-q", "-m", "base");
+    return dir;
+  }
+  const stage = (worktree: string) =>
+    checkRedStage({ worktree, testFile: "a.test.ts", unitTestCommand: "bun test a.test.ts", commands: TYPESCRIPT_COMMANDS, language: "typescript", lintFile: "" });
+
+  it("sets noTestChange on the no-test-change turn-down, whether the test file is missing or unchanged", async () => {
+    const missing = await stage(repo());
+    expect(missing.ok).toBe(false);
+    expect(missing.reason).toContain("Red stage: there was no test change; a.test.ts is the same as before.");
+    expect(missing.noTestChange).toBe(true);
+    const dir = repo();
+    writeFileSync(join(dir, "a.test.ts"), "x\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-q", "-m", "test");
+    const same = await stage(dir);
+    expect(same.noTestChange).toBe(true);
+  }, 60000);
+
+  it("leaves noTestChange off when other files changed", async () => {
+    const dir = repo();
+    writeFileSync(join(dir, "other.ts"), "x\n");
+    const r = await stage(dir);
+    expect(r.ok).toBe(false);
+    expect(r.reason).toContain("also changed");
+    expect(r.noTestChange).toBeUndefined();
+  }, 60000);
+});
