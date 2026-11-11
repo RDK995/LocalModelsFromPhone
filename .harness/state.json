@@ -61941,16 +61941,19 @@
         "FR203"
       ],
       "traces": "FR203, AC202, FR184, FR188, FR174, FR181, FR118, FR137, FR150",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "3aa5ec2bfb3223b19127c694ffed1966af068986 on m63zzzzg-jest-dom-matchers",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzg.md",
+        "result": "RECORDED; components C16; 12 of 21 files attributed, 4 edges; claim mismatches NONE"
+      },
       "criteria": [
         {
           "id": "M63zzzzg-AC1",
           "text": "\"jest\" is in BUN_TEST_NAMES: a red test calling jest.spyOn(console, \"log\") without an import comes out with jest added to its bun:test import, jest imported from @jest/globals is moved into the bun:test import, and `ReferenceError: jest is not defined` is a broken-runner-name line; the one existing assertion changed is server/src/jobs/redCrash.test.ts:181 (the BUN_TEST_NAMES list, 10 names to 11 with \"jest\" appended), under the owner's recorded OK (AC202 (d), (f), FR203 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zzzzg-T1-verifier.log"
           ]
@@ -61958,7 +61961,7 @@
         {
           "id": "M63zzzzg-AC2",
           "text": "The matcher detector is true for a jest-dom import and for a member call of a jest-dom matcher with no import (the 66jqk4 t0-a4 test), false when matcher names appear only in comments or strings or not at all; needsJestDomTypes is unchanged and its tests pass unmodified (AC202 (a), FR203 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zzzzg-T2-verifier.log"
           ]
@@ -61966,7 +61969,7 @@
         {
           "id": "M63zzzzg-AC3",
           "text": "On a temp worktree the set-up writes test/jest-dom.ts, lists \"./test/jest-dom.ts\" in bunfig.toml's [test] preload after \"./test/happydom.ts\", writes the jest-dom types, leaves an already-set worktree unchanged and refuses the bunfig shapes planBunfig refuses; setDomTestPreload's results are unchanged; and a red test using toBeInTheDocument() with no jest-dom import passes real bun test against a minimal App after the set-up (AC202 (b), (c), FR203 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zzzzg-T2-verifier.log"
           ]
@@ -61974,7 +61977,7 @@
         {
           "id": "M63zzzzg-AC4",
           "text": "Through the job API with the fake model, a red test using jest-dom matchers without importing jest-dom gets the set-up before red: the jest-dom install through the install runner when package.json does not list it, one jest_dom_matchers_set event, and bunfig.toml, test/jest-dom.ts and src/jest-dom.d.ts in the task commit; a failed install gives jest_dom_matchers_not_set and the job carries on; the existing dom_test_preload_set events and texts are unchanged (AC202 (e), FR203 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zzzzg-T3-verifier.log"
           ]
@@ -61982,7 +61985,7 @@
         {
           "id": "M63zzzzg-AC5",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line except redCrash.test.ts:181-192 (the owner-OK'd list); made-up model answer edits listed in Evidence; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC202 (f), FR203 (4), (5)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zzzzg-T4-ac5.log"
           ]
@@ -62069,7 +62072,31 @@
           }
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "WHOLE_MILESTONE",
+          "diff_range": "3aa5ec2bfb3223b19127c694ffed1966af068986..690e4e03",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63zzzzg-review.log",
+          "criteria": {
+            "M63zzzzg-AC1": "PASS",
+            "M63zzzzg-AC2": "PASS",
+            "M63zzzzg-AC3": "PASS",
+            "M63zzzzg-AC4": "PASS",
+            "M63zzzzg-AC5": "PASS"
+          },
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF"
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/jobs/redCrash.test.ts src/jobs/redContent.test.ts src/jobs/domTestPreload.test.ts src/jobs/jestDomTypes.test.ts src/jobs/redCrashJest.test.ts src/jobs/jestDomMatchers.test.ts src/jobs/jestDomVersion.test.ts",
