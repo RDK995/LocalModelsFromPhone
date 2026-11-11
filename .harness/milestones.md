@@ -3603,6 +3603,12 @@ C16
 
 ### Evidence
 
+- Baseline 2c55d813 on m63zzzze-red-isolation-send-back (tree had only others' .harness/evidence/e2e changes and pre-existing untracked files; nothing committed for them).
+- T0 (Cheap haiku attempt 1, BOUNDED_LOW_RISK) PASS, 0b6593cc: M63zzzzc archived to .harness/archive/M63zzzzc.md (59 lines, stub 12); .harness/evidence/M63zzzze-T0-verifier.log.
+- T1 (Mid sonnet attempt 3, ORDINARY_IMPLEMENTATION) PASS, 258304c0: new server/src/jobs/redIsolation.ts (failingTestNames, isolationFilter `^A B x$` - bun -t matches describe+name joined by spaces, isBunTestRunner, runIsolated, isolationCheckRecord, MAX_ISOLATION_NAMES 3); fixture server/fixtures/red-tests/sources/2026-11-11T00-26-16-109Z-ipthuz__962ab0f9__call70__src-App.json (model_calls[70], 0-based, whole-file edit, byte-identical); tests redIsolation.test.ts, redIsolationFixture.test.ts (full file fails incl. "App > POSTs message to /api/message on submit", alone ok). Verifier .harness/evidence/M63zzzze-T1-verifier.log: exit 0, 41 pass / 5 files, 16 pass / 2 files, typecheck 0. AC1.
+- T2 (Mid sonnet attempt 3 FAIL: isolation run of a lone test added a check record, breaking jobsRedScenariosClash.test.ts:219,246 → Top opus attempt 4 PASS, Escalated: tier) 598d2706: isolationClash in jobs.ts after the unchanged FR200 (2) call, RunContext isolationMemory + redGoBacks, red_test_isolation_clash go-back inline; leakCandidates gate in redIsolation.ts; new server/src/http/jobsRedIsolationClash.test.ts (5 tests). Verifier .harness/evidence/M63zzzze-T2-verifier.log: exit 0, 40 pass / 8 http files, 49 pass / 5 jobs files, typecheck 0, `env -u CLAUDECODE` 9 pass / 2 files; jobsRedScenariosClash.test.ts byte-identical to HEAD. AC2.
+- Remaining: T3 refused-edit backstop red_test_send_back (draft packet .harness/tasks/M63zzzze-T3.md, AC3); T4 AC5 checks (Cheap; incl. AC4 jobsRedScenariosClash.test.ts unmodified, replays, focused groups from the grep list in groups of <=8, typecheck).
+
 ### Validation
 
 ### Review
@@ -3616,6 +3622,9 @@ C16
 - Planned 2026-11-11 from fix loop round 3 (FR137 steps 3 and 4), run 2026-11-11T00-26-16-109Z-ipthuz, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 5 criteria; signals none; one outcome.
 - Interpretation (recorded): diagnosis parts (1) to (3) are taken; part (4) (plan_files_added adding the web address api/message as a task file) is left out: it did no harm in this run and is a separate plan change; isolation runs are for bun test projects only, at most 3 names, once per protected-file hash; (2) and (3) share one go-back per task so a task cannot cycle between red and green.
 - The ipthuz plan-reply fixtures (962ab0f9 plan-1, split-1, split-2; 9cac240a plan-1) and red-test fixtures (962ab0f9 t0-a2, t0-a3, t0-a4, t1-a1, t1-a2; 9cac240a t0-a1) are committed with this plan.
+- Interpretation (T2, recorded): isolation runs only for failing tests with another test result printed before them in the full-file output (leakCandidates), since a test that ran first cannot be harmed by the others; this keeps jobsRedScenariosClash.test.ts (one test) unchanged. When bun hides its (pass) lines (agent env such as CLAUDECODE set) and its N pass summary exceeds the printed pass lines, every failing name is a candidate: at most one extra run, never a false clash.
+- Not in scope (T2 worker finding): bun hides (pass) lines when the server's check runner inherits an agent environment (CLAUDECODE/AGENT); taskChecks.ts could strip those variables from child processes so test runs under Claude Code look like the owner's launchd server.
+- Continuation 1 handed off at the turn budget after T2 (2026-11-11); T3 and T4 remain.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

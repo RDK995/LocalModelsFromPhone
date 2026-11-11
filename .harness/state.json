@@ -61692,7 +61692,8 @@
         "Interpretation (recorded): diagnosis parts (1) to (3) are taken; part (4) (plan_files_added adding the web address api/message as a task file) is left out: it did no harm in this run and is a separate plan change; isolation runs are for bun test projects only, at most 3 names, once per protected-file hash; (2) and (3) share one go-back per task so a task cannot cycle between red and green.",
         "The ipthuz plan-reply fixtures (962ab0f9 plan-1, split-1, split-2; 9cac240a plan-1) and red-test fixtures (962ab0f9 t0-a2, t0-a3, t0-a4, t1-a1, t1-a2; 9cac240a t0-a1) are committed with this plan.",
         "Interpretation (T2, recorded): isolation runs only for failing tests with another test result printed before them in the full-file output (leakCandidates), since a test that ran first cannot be harmed by the others; this keeps jobsRedScenariosClash.test.ts (one test) unchanged. When bun hides its (pass) lines (agent env such as CLAUDECODE set) and its N pass summary exceeds the printed pass lines, every failing name is a candidate: at most one extra run, never a false clash.",
-        "Not in scope (T2 worker finding): bun hides (pass) lines when the server's check runner inherits an agent environment (CLAUDECODE/AGENT); taskChecks.ts could strip those variables from child processes so test runs under Claude Code look like the owner's launchd server."
+        "Not in scope (T2 worker finding): bun hides (pass) lines when the server's check runner inherits an agent environment (CLAUDECODE/AGENT); taskChecks.ts could strip those variables from child processes so test runs under Claude Code look like the owner's launchd server.",
+        "Continuation 1 handed off at the turn budget after T2 (2026-11-11); T3 (draft packet .harness/tasks/M63zzzze-T3.md) and T4 (AC5 checks) remain."
       ],
       "depends_on": [
         "M63zzzzd"
