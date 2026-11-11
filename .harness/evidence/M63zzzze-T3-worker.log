@@ -1,0 +1,17 @@
+bun test v1.4.0 (1381054db)
+
+ 22 pass
+ 0 fail
+ 139 expect() calls
+Ran 22 tests across 2 files. [85.89s]
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 48 pass
+ 0 fail
+ 99 expect() calls
+Ran 48 tests across 4 files. [647.00ms]
+$ tsc --noEmit
+src/http/jobsRedSendBack.test.ts(194,34): error TS7006: Parameter 'x' implicitly has an 'any' type.
+src/http/jobsRedSendBack.test.ts(195,32): error TS7006: Parameter 'x' implicitly has an 'any' type.
+typecheck exit 0
+typecheck clean after fix; sendback 6 pass

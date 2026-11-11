@@ -319,6 +319,8 @@ interface AttemptFailure {
   output: string;
   /** FR67 (amended 2026-10-23): the summary the worker gave in its last finish action of the attempt; absent when it never finished. */
   workerReason?: string;
+  /** FR201 (3): the attempt ended at green with a refused edit to the protected test; the ladder sends the test back to red instead. */
+  sendBack?: true;
 }
 
 /**
@@ -2891,6 +2893,29 @@ export class JobService {
         this.stuckWithView(job, ctx, task, `The job reached its ${budget / 60000} minute time budget during ${label}.`, stuck);
         return false;
       }
+      if (result.sendBack && task.test_file) {
+        // FR201 (3): a protected test the worker could not pass and kept asking to change goes back to red once; no ladder attempt is used
+        const testFile = task.test_file;
+        const unit = result.output.split("\n").slice(0, 20).join("\n");
+        job.events.push({ at: now(), kind: "red_test_send_back", detail: `task ${index + 1}: ${testFile} could not be passed and the worker asked to change it; the test goes back to red` });
+        ctx.redGoBacks.add(task);
+        job.protected_tests = (job.protected_tests ?? []).filter((t) => t.path !== testFile);
+        await resetJobWorktree(worktree);
+        rmSync(join(worktree, testFile), { force: true });
+        ctx.redTests.delete(task);
+        ctx.clashMemory.delete(task);
+        ladder.attempts -= 1;
+        ladder.failure = {
+          reason: `${testFile} could not be passed and the worker asked to change it, so ${testFile} was removed and this is the red stage again.\nThe last unit failure:\n${unit}\nIf this task's goal overturns an assertion of an earlier task, the new test may change that earlier assertion; the frozen scenarios stay as they are. Write a new failing test in ${testFile}.`,
+          check: null,
+          scenarios: [],
+          output: unit,
+        };
+        ladder.chosen = null;
+        job.updated_at = now();
+        this.save(job);
+        continue;
+      }
       // The latest earlier failure that reached a check, kept for FR67's locked-check comparison.
       const prior = ladder.checked;
       const priorAttempt = ladder.checkedAttempt;
@@ -3365,7 +3390,12 @@ export class JobService {
     let lastCheck: { check: CheckName; scenarios: string[]; output: string } | null = null;
     /** FR67 (amended 2026-10-23): the summary of the worker's last finish action in this attempt. */
     let lastFinish: string | undefined;
-    const failed = (reason: string): AttemptFailure => ({
+    /** FR201 (3): a worker edit to the protected test file was refused during this attempt. */
+    let refusedTestEdit = false;
+    const failed = (reason: string, loopGuard = false): AttemptFailure => ({
+      ...(redTest !== null && stage === "green" && refusedTestEdit && !ctx.redGoBacks.has(task) && !ctx.scenarioClashes.has(task) && (loopGuard || (ctx.ladders.get(task)?.attempts ?? 0) === 3)
+        ? { sendBack: true as const }
+        : {}),
       ...(lastCheck ? { reason, check: lastCheck.check, scenarios: lastCheck.scenarios, output: lastCheck.output } : { reason, check: null, scenarios: [], output: reason }),
       ...(lastFinish === undefined ? {} : { workerReason: lastFinish }),
     });
@@ -3421,6 +3451,7 @@ export class JobService {
           const result = applyEdit(worktree, editable(), parsed.action, failedApplies);
           outcome = result.ok ? "ok" : "invalid";
           if (!result.ok) detail = result.text;
+          if (!result.ok && stage === "green" && testFile !== "" && parsed.action.path.replace(/^\.\//, "") === testFile.replace(/^\.\//, "")) refusedTestEdit = true;
           feedback = result.text;
           if (result.ok) {
             // FR193 (1): a dependency edit to the manifest re-installs at once, so node_modules and the lockfile follow it
@@ -3574,6 +3605,7 @@ export class JobService {
             return true;
           }
           if (redTest) this.recordStage(job, index, ctx, "green", "failed", guarded.output);
+          if (redTest && guarded.output.includes(`${testFile} was changed but is not one of this task's files`)) refusedTestEdit = true;
           feedback = guarded.output + (greenSetup.feedback ? `\n${greenSetup.feedback}` : "");
           lastCheck = { check: guarded.output.startsWith("Fail-first") ? "fail_first" : "guard", scenarios: [], output: guarded.output };
         } else {
@@ -3621,7 +3653,7 @@ export class JobService {
       if (loop) {
         job.events.push({ at: now(), kind: "loop_guard", detail: `${loop.guard}: ${loop.detail}` });
         this.save(job);
-        return failed(`${label} was stopped: ${loop.detail}`);
+        return failed(`${label} was stopped: ${loop.detail}`, true);
       }
       this.save(job);
       messages.push({ role: "user", content: feedback });
