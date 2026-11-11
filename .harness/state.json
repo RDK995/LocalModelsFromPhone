@@ -62684,7 +62684,8 @@
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "mechanical move of one settled milestone's text, verified by line counts"
           },
-          "evidence": ".harness/evidence/M63zzzzk-T0-verifier.log"
+          "evidence": ".harness/evidence/M63zzzzk-T0-verifier.log",
+          "commit": "96394e3e"
         },
         {
           "id": "T1",
@@ -62699,7 +62700,23 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "one call of the existing domPreloadForTest at workTask's attempt start after a reset, proven by a new job-API test"
           },
-          "evidence": ".harness/evidence/M63zzzzk-T1-verifier.log"
+          "evidence": ".harness/evidence/M63zzzzk-T1-verifier.log",
+          "commit": "3f650ba7"
+        },
+        {
+          "id": "T2",
+          "title": "createRoot root.render act rewrite in the red content check (FR207 (2)) with unit tests redRootRender.test.ts",
+          "result": "PASS",
+          "evidence": ".harness/evidence/M63zzzzk-T2-verifier.log",
+          "rungs": [
+            "Mid sonnet attempt 3 PASS (verifier: group 1 188/0, replay group 20/0, http group 27/0, typecheck 0; fixed texts exact; one event per red check)"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "a pure source detector/rewrite wired into the red content check like the existing path/ending corrections"
+          }
         }
       ],
       "reviews": [],
@@ -62715,7 +62732,9 @@
         "Planned 2026-11-11 from fix loop round 1 (FR137 steps 3 and 4), run 2026-11-11T12-22-07-557Z-r61via, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome.",
         "Interpretation (recorded): diagnosis part 1's extra call before every worker unit check is not taken (the attempt-start call covers the reset and keeps today's check path); part 2 takes the auto-correct form (wrap in act, as paths and file endings are corrected), with a turn-down only when the rewrite is not certain.",
         "The r61via plan-reply fixtures (1c44f603 plan-1, split-1..split-3) and red-test fixtures (1c44f603 t0-a1, t0-a1-2, t0-a2, t0-a2-2, t0-a3, t0-a4) are committed with this plan.",
-        "T1 verifier observation (not a failure): jobsFreshRetryTestSetup.test.ts reads the set-up files inside the fake model's handler for the reset attempt's request; that it is the attempt's first request rests on the scripted reply order, not on an explicit assertion (Mark.workerRequests recorded but unchecked); line ~175 has a no-op conditional."
+        "T1 verifier observation (not a failure): jobsFreshRetryTestSetup.test.ts reads the set-up files inside the fake model's handler for the reset attempt's request; that it is the attempt's first request rests on the scripted reply order, not on an explicit assertion (Mark.workerRequests recorded but unchecked); line ~175 has a no-op conditional.",
+        "Interpretation (T2): the turn-down reason for an uncertain root render is `Red stage: <testFile>: \\`root.render\\` in React 18 is asynchronous; wrap it in \\`act(() => ...)\\` imported from \\`react\\`.` (FR207 (2) says 'the same fixed reason'; the feedback line's 'it was wrapped' would be false on a turn-down). The rewrite runs only when taskFiles is given (as the file-ending correction does).",
+        "Known gap (T2 worker, not covered by a test): the detector's string scanner treats an apostrophe in JSX text (e.g. <p>don't</p>) as a string start to end of line, which can hide a later render on that line; the effect is a render left unwrapped, never a wrong wrap."
       ],
       "depends_on": [
         "M63zzzzj"

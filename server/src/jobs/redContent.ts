@@ -7,6 +7,7 @@
 import { addMissingBunTestImports } from "./redCrash";
 import { correctFileEndings } from "./redEndings";
 import { correctClimbingPaths } from "./redPaths";
+import { rootRenderReason, wrapRootRenders } from "./redRootRender";
 import { unrenderedPropsComponent, unrenderedPropsReason } from "./redUnrenderedProps";
 import { alwaysThrowingTests, alwaysThrowsReason, fixedValuesReason, hasNoChecks, noChecksReason, onlyFixedValueChecks, outOfTaskDecision, outOfTaskPaths, outOfTaskVerdict, taskCodeFiles, testUsesTaskFiles, usesNoTaskFileReason } from "./redTestShape";
 
@@ -23,6 +24,8 @@ export interface RedContentResult {
   pathsCorrected?: { before: string; after: string }[];
   /** FR200 (1): task-file paths with a wrong file ending rewritten to the task file; absent when none. */
   endingsCorrected?: { before: string; after: string }[];
+  /** FR207 (2): React root renders wrapped in act at red ("line N" per statement); absent when none. */
+  rootRendersWrapped?: string[];
   /** FR197 (2): out-of-task paths that are only warnings under outOfTask "certain_only"; absent when none. */
   outOfTaskWarnings?: string[];
 }
@@ -52,10 +55,16 @@ export function redContentCheck(input: {
 
   // FR200 (1): a path with the wrong JavaScript/TypeScript file ending is corrected to the task file, or the test is turned down.
   const endings = correctFileEndings({ testFile, source: climbing.source, taskFiles, exists: input.exists });
-  const source = endings.source;
-  result.source = source;
+  result.source = endings.source;
   if (endings.corrections.length > 0) result.endingsCorrected = endings.corrections;
   if (endings.reason !== null) return { ...result, reason: endings.reason };
+
+  // FR207 (2): a bare React root render is wrapped in act, or the test is turned down when that cannot be done with certainty.
+  const roots = wrapRootRenders(endings.source);
+  if (roots.uncertain !== null) return { ...result, reason: rootRenderReason(testFile) };
+  const source = roots.source;
+  result.source = source;
+  if (roots.wrapped.length > 0) result.rootRendersWrapped = roots.wrapped;
 
   if (!testUsesTaskFiles(testFile, source, taskFiles)) return { ...result, reason: usesNoTaskFileReason(testFile, taskCodeFiles(testFile, taskFiles)) };
   if (onlyFixedValueChecks(source)) return { ...result, reason: fixedValuesReason(testFile) };

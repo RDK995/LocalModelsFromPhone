@@ -57,6 +57,8 @@ export interface RedResult {
   pathsCorrected?: { before: string; after: string }[];
   /** FR200 (1): test paths whose wrong file ending the server rewrote to the task file; absent when none. */
   endingsCorrected?: { before: string; after: string }[];
+  /** FR207 (2): React root renders the server wrapped in act in the test; absent when none. */
+  rootRendersWrapped?: string[];
   /** FR197 (2): out-of-task paths let through under outOfTask "certain_only"; recorded as an event, never sent to the worker. */
   outOfTaskWarnings?: string[];
   /** FR205 (1): set only on the "passed before any code was written" turn-down, so the runner need not match the reason text. */
@@ -99,15 +101,16 @@ export async function checkRedStage(input: {
   }
 
   const testPath = join(worktree, testFile);
-  let added: { importsAdded?: string[]; outOfTaskCheckerFault?: string[]; outOfTaskWarnings?: string[]; pathsCorrected?: { before: string; after: string }[]; endingsCorrected?: { before: string; after: string }[] } = {};
+  let added: { importsAdded?: string[]; outOfTaskCheckerFault?: string[]; outOfTaskWarnings?: string[]; pathsCorrected?: { before: string; after: string }[]; endingsCorrected?: { before: string; after: string }[]; rootRendersWrapped?: string[] } = {};
   if (existsSync(testPath)) {
     // FR181 (1), (2): the test must use the task's code and check something that can change; no lint or unit run otherwise.
     const content = redContentCheck({ testFile, source: readFileSync(testPath, "utf8"), taskFiles: input.taskFiles, fileOwners: input.fileOwners, outOfTask: input.outOfTask, laterJobFiles: input.laterJobFiles, exists: (p) => existsSync(join(worktree, p)) });
-    if (content.importsAdded.length > 0 || content.pathsCorrected !== undefined || content.endingsCorrected !== undefined) {
+    if (content.importsAdded.length > 0 || content.pathsCorrected !== undefined || content.endingsCorrected !== undefined || content.rootRendersWrapped !== undefined) {
       writeFileSync(testPath, content.source);
       if (content.importsAdded.length > 0) added = { importsAdded: content.importsAdded };
       if (content.pathsCorrected !== undefined) added = { ...added, pathsCorrected: content.pathsCorrected };
       if (content.endingsCorrected !== undefined) added = { ...added, endingsCorrected: content.endingsCorrected };
+      if (content.rootRendersWrapped !== undefined) added = { ...added, rootRendersWrapped: content.rootRendersWrapped };
     }
     if (content.outOfTaskCheckerFault !== undefined) added = { ...added, outOfTaskCheckerFault: content.outOfTaskCheckerFault };
     if (content.outOfTaskWarnings !== undefined) added = { ...added, outOfTaskWarnings: content.outOfTaskWarnings };
