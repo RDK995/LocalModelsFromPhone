@@ -3756,7 +3756,7 @@ Cycle 1 (2026-11-11): PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN
 
 ## M63zzzzn — A plan's file entry that is several file names run together is cut apart or sent back, files the job's request names are added to the plan, and the TypeScript kit's lint accepts Tailwind directives, so a task is not blocked from files its own request asks for
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3779,6 +3779,8 @@ C16
 - [ ] **M63zzzzn-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; run 2026-11-11T21-18-17-225Z-ac098s plan-reply fixtures committed; server typecheck and the focused test groups pass with counts recorded (AC209 (g), FR210 (4), (5)).
 
 ### Baseline
+
+093c49d690fa263024ea99aa57c5c7c5d88a2f26 on m63zzzzn-run-together-plan-paths (branched from m63zzzzm-playwright-spec-ignore; tree had only others' untracked files and .harness/evidence/e2e changes, none committed)
 
 ### Evidence
 

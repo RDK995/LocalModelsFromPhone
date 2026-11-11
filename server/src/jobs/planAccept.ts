@@ -12,6 +12,7 @@ import { gateSharedScenariosLate, validatePlan, type PlannedTask } from "./taskP
 import { derivePlanReply, derivedFieldsDetail, goalNamesPathAt } from "./taskPlanDerive";
 import { pathKey, projectPath } from "./projectPath";
 import { filesAddedDetail, pathsRefusedDetail, placeScenariosWhereTheirFilesAre, scenarioMovedDetail, type FileAdded } from "./taskPlanScenarioFiles";
+import { requestFilePaths } from "./requestPaths";
 import { checkedFilePaths } from "./settledCommandScenarios";
 import { addTsconfigForTsx, setPlaceholderTestFiles, testFileSetDetail, tsconfigAddedDetail } from "./taskPlanPlaceholder";
 import type { ProposedScenario } from "./scenarios";
@@ -49,6 +50,8 @@ export interface PlanAcceptContext {
   files: PlanFilesView;
   /** Split mode only: the failing task's files. */
   parentTaskFiles?: readonly string[];
+  /** FR210 (2): the job's request text; plan mode adds the file paths it names that no task lists. Absent or empty: nothing is added. */
+  request?: string;
 }
 
 export interface PlanAcceptEvent {
@@ -155,6 +158,31 @@ function tidyStoredPaths(tasks: readonly PlannedTask[]): { tasks: PlannedTask[];
   return { tasks: out, changes };
 }
 
+/**
+ * FR210 (2): each path the request names that no task lists is added to the only task, else the first task whose goal names it,
+ * else it is left out. One clause per path, in request order. Never mutates its inputs.
+ */
+export function addRequestNamedFiles(
+  tasks: readonly PlannedTask[],
+  request: string,
+): { tasks: PlannedTask[]; added: FileAdded[]; unplaced: string[] } {
+  const files = tasks.map((t) => [...t.files]);
+  const added: FileAdded[] = [];
+  const unplaced: string[] = [];
+  for (const path of requestFilePaths(request)) {
+    const key = pathKey(path);
+    if (files.some((list) => list.some((f) => pathKey(f) === key))) continue;
+    const at = tasks.length === 1 ? 0 : tasks.findIndex((t) => goalNamesPathAt(t.goal, key) >= 0);
+    if (at < 0) {
+      unplaced.push(path);
+      continue;
+    }
+    files[at].push(path);
+    added.push({ task: at + 1, path });
+  }
+  return { tasks: tasks.map((t, i) => (files[i].length === t.files.length ? { ...t } : { ...t, files: files[i] })), added, unplaced };
+}
+
 /** FR179 (2): one model reply through the whole accept step; the events are in the order the job records them (plan_accepted is the caller's). */
 export function acceptPlanReply(content: string, ctx: PlanAcceptContext): PlanAcceptResult {
   const events: PlanAcceptEvent[] = [];
@@ -239,8 +267,21 @@ export function acceptPlanReply(content: string, ctx: PlanAcceptContext): PlanAc
   const withConfig = addTsconfigForTsx(named.tasks, ctx.files.root, ctx.files);
   if (named.changed.length > 0) events.push({ kind: "plan_test_file_set", detail: testFileSetDetail(named.changed) });
   if (withConfig.added.length > 0) events.push({ kind: "plan_tsconfig_added", detail: tsconfigAddedDetail(withConfig.added) });
+  // FR210 (2): plan mode only, after the other fills and before the last tidy.
+  let withRequest = withConfig.tasks;
+  if (ctx.mode === "plan" && (ctx.request ?? "") !== "") {
+    const fromRequest = addRequestNamedFiles(withConfig.tasks, ctx.request ?? "");
+    if (fromRequest.added.length > 0 || fromRequest.unplaced.length > 0) {
+      const clauses = [
+        ...fromRequest.added.map((a) => `${a.path} added to task ${a.task} (named in the job's request)`),
+        ...fromRequest.unplaced.map((p) => `${p} not placed (no task's goal names it)`),
+      ];
+      events.push({ kind: "plan_files_added", detail: clauses.join("; ") });
+    }
+    withRequest = fromRequest.tasks;
+  }
   // FR196 (3): the last step; every task's files and test_file are stored canonical.
-  const tidied = tidyStoredPaths(withConfig.tasks);
+  const tidied = tidyStoredPaths(withRequest);
   if (tidied.changes.length > 0) events.push({ kind: "plan_paths_tidied", detail: tidied.changes.join("; ") });
   return { ok: true, tasks: tidied.tasks, acceptedCount, events };
 }
