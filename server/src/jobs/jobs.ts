@@ -483,6 +483,8 @@ interface RunContext {
   passedAtOnceTurnDowns: Set<PlannedTask>;
   /** FR205 (3): the tasks whose accepted red test followed a passed-at-once turn-down (the test was forced; it may go back to red once if it alone keeps failing). */
   forcedRedTests: Set<PlannedTask>;
+  /** FR206 (2): the worktree was just reset for a fresh retry or a split; the next attempt re-installs the packages the owner allowed (then clears this). */
+  restorePackages: boolean;
 }
 const MAX_FILE_CHARS = 8000;
 
@@ -2675,7 +2677,7 @@ export class JobService {
     };
     // FR71: the job time budget runs from here (planning included), owner-wait time excluded.
     // FR67 (amended 2026-10-23): a start-over after a locked-check send-back carries the budget's start and paused time.
-    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), clashMemory: new Map(), scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set(), forcedRedTests: new Set() };
+    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), clashMemory: new Map(), scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set(), forcedRedTests: new Set(), restorePackages: false };
     const plan = from !== undefined && job.plan ? job.plan : await this.planTasks(job, worktree, stuck);
     if (!plan) return;
     // A split (FR71) replaces a task in plan.tasks in place, so the length is read on every pass.
@@ -2944,6 +2946,7 @@ export class JobService {
       }
       if (n === 2) {
         await resetJobWorktree(worktree);
+        ctx.restorePackages = true;
         step("task_retry_fresh", "retried from the last commit in a fresh conversation with the failure output");
         continue;
       }
@@ -2979,6 +2982,7 @@ export class JobService {
           into.forEach((sub, i) => ctx.ladders.set(sub, i === 0 ? { ...ladder } : { attempts: 0, split: true, asked: false, failure: null, checked: null, checkedAttempt: null, chosen: null }));
           ctx.ladders.delete(task);
           await resetJobWorktree(worktree); // FR162: the first sub-task starts from the last commit, not from files the failed attempt left behind
+          ctx.restorePackages = true;
           // FR162: the reset deleted the failed task's uncommitted red test, so only protected tests still intact at the last commit stay protected
           job.protected_tests = (job.protected_tests ?? []).filter((t) => existsSync(join(worktree, t.path)) && sha256Of(join(worktree, t.path)) === t.sha256);
           step("task_split", `split into ${into.length} smaller tasks: ${into.map((t) => t.goal).join("; ")}`);
@@ -3360,10 +3364,15 @@ export class JobService {
     let stage: "single" | "red" | "green" = !redGreen ? "single" : redTest ? "green" : "red";
     // FR71: a retry starts a fresh conversation that carries the previous failure and the owner's choice.
     const previous = attempt.failure;
+    // FR206 (2): after a reset for a fresh retry or a split, the packages the owner allowed come back before the first prompt is built.
+    const restored = ctx.restorePackages ? await this.restoreAllowedPackages(job, index, worktree) : { specs: [], files: [] };
+    ctx.restorePackages = false;
     const ladderNotes =
       (previous
         ? `\n\nThe previous attempt failed: ${previous.reason}${previous.check ? `\n${failureOutputForModel(previous.output, task.files)}` : ""}`
-        : "") + (attempt.chosen ? `\n\nThe owner chose: ${attempt.chosen}` : "");
+        : "") +
+      (attempt.chosen ? `\n\nThe owner chose: ${attempt.chosen}` : "") +
+      (restored.specs.length > 0 ? `\n\nAlready installed for this job: ${restored.specs.join(", ")}. Do not ask for them again.` : "");
     const contentsOf = (files: string[]) =>
       files.map((f) => {
         const full = join(worktree, f);
@@ -3410,7 +3419,7 @@ export class JobService {
     /** FR70: time spent waiting for the owner's package answer does not count against the wall-clock limit. */
     let pausedMs = 0;
     /** FR70: manifest files an allowed, successful install changed; the file guard accepts them for this task only. */
-    const manifestFiles: string[] = [];
+    const manifestFiles: string[] = [...restored.files];
     /** FR193 (1): the attempt's last failed edit-time lockfile sync; the commit-time sync reuses it at most once, for the same manifest text. */
     let failedEditSync: { manifestText: string | null; failure: string } | null = null;
     const failedApplies = new Map<string, number>();
@@ -3424,6 +3433,8 @@ export class JobService {
     let refusedTestEdit = false;
     /** FR206 (1): the worker's last action in this attempt was a passing named `unit` check. */
     let lastActionPassedUnit = false;
+    /** FR206 (2): the packages whose repeat request was already answered for free in this attempt (a further repeat uses a turn). */
+    const freeRepeats = new Set<string>();
     /** The success ending shared by a finish and a cap finish: record green, mark the task checked, refactor. */
     const completeTask = async (guarded: { sha: string }): Promise<true> => {
       if (redTest) this.recordStage(job, index, ctx, "green", "passed", guarded.sha.slice(0, 7));
@@ -3553,6 +3564,15 @@ export class JobService {
             outcome = "invalid";
             detail = checked.error;
             feedback = checked.error;
+          } else if (this.alreadyInstalled(job, worktree, checked.request)) {
+            // FR206 (2): the owner already allowed this exact package and it is in the manifest, so the answer is at once; the first such repeat per package costs no turn.
+            outcome = "ok";
+            feedback = `${checked.request.package}@${checked.request.version} is already installed`;
+            const spec = `${checked.request.registry}:${checked.request.package}`;
+            if (!freeRepeats.has(spec)) {
+              freeRepeats.add(spec);
+              turn--;
+            }
           } else {
             const pausedAt = clock();
             const answered = await this.waitForPackageAnswer(job, index, checked.request);
@@ -3565,24 +3585,10 @@ export class JobService {
               feedback = installed.text;
               if (installed.ok) manifestFiles.push(...MANIFEST_FILES[answered.registry]);
               else isError = true;
-              if (installed.ok && answered.registry === "npm" && answered.package === "react-dom" && language === "typescript") {
-                // FR162 (2): react-dom means React code, so the server sets tsconfig.json up for it and lets the task commit it.
-                const tsconfig = setTsconfigForReact(worktree);
-                if (tsconfig.kind === "set") {
-                  manifestFiles.push("tsconfig.json");
-                  job.events.push({ at: now(), kind: "tsconfig_set_for_react", detail: `task ${index + 1}: set ${tsconfig.set.join(", ")} in tsconfig.json for react-dom` });
-                  feedback += `\nThe server set ${tsconfig.set.join(", ")} in tsconfig.json for React.`;
-                  this.save(job);
-                } else if (tsconfig.kind === "not_set") {
-                  job.events.push({ at: now(), kind: "tsconfig_not_set", detail: `task ${index + 1}: tsconfig.json was not set for react-dom: ${tsconfig.reason}` });
-                  this.save(job);
-                }
-              }
-              if (installed.ok && answered.registry === "npm" && /^@testing-library\/[^/]+$/.test(answered.package) && language === "typescript") {
-                // FR184 (4): a Testing Library package means tests that draw a screen, so the server sets the simulated page up for it.
-                const dom = await this.setUpDomTestPreload(job, index, worktree, `allowed npm ${answered.package}`);
-                manifestFiles.push(...dom.files);
-                if (dom.feedback) feedback += `\n${dom.feedback}`;
+              if (installed.ok) {
+                const setUp = await this.setUpAfterInstall(job, index, worktree, answered, language);
+                manifestFiles.push(...setUp.files);
+                feedback += setUp.feedback;
               }
             } else {
               feedback = `The owner refused ${answered.registry} package ${spec}. Continue the task without it.`;
@@ -4043,6 +4049,101 @@ export class JobService {
     job.events.push({ at, kind: "library_step_requested", detail: `${entry.step}: ${entry.reason}` });
     this.save(job);
     return new Promise((resolve) => this.libraryStepWaiters.set(job.id, { job, resolve: () => resolve(entry) }));
+  }
+
+  /**
+   * After an allowed install that worked: react-dom sets tsconfig.json up for React (FR162 (2)); a Testing Library package sets the
+   * simulated page up (FR184 (4)). Returns the files the task commit may take and the text to add to the worker's feedback.
+   */
+  private async setUpAfterInstall(job: Job, index: number, worktree: string, entry: PackageRequest, language: "python" | "typescript"): Promise<{ files: string[]; feedback: string }> {
+    const files: string[] = [];
+    let feedback = "";
+    if (entry.registry === "npm" && entry.package === "react-dom" && language === "typescript") {
+      // FR162 (2): react-dom means React code, so the server sets tsconfig.json up for it and lets the task commit it.
+      const tsconfig = setTsconfigForReact(worktree);
+      if (tsconfig.kind === "set") {
+        files.push("tsconfig.json");
+        job.events.push({ at: now(), kind: "tsconfig_set_for_react", detail: `task ${index + 1}: set ${tsconfig.set.join(", ")} in tsconfig.json for react-dom` });
+        feedback += `\nThe server set ${tsconfig.set.join(", ")} in tsconfig.json for React.`;
+        this.save(job);
+      } else if (tsconfig.kind === "not_set") {
+        job.events.push({ at: now(), kind: "tsconfig_not_set", detail: `task ${index + 1}: tsconfig.json was not set for react-dom: ${tsconfig.reason}` });
+        this.save(job);
+      }
+    }
+    if (entry.registry === "npm" && /^@testing-library\/[^/]+$/.test(entry.package) && language === "typescript") {
+      // FR184 (4): a Testing Library package means tests that draw a screen, so the server sets the simulated page up for it.
+      const dom = await this.setUpDomTestPreload(job, index, worktree, `allowed npm ${entry.package}`);
+      files.push(...dom.files);
+      if (dom.feedback) feedback += `\n${dom.feedback}`;
+    }
+    return { files, feedback };
+  }
+
+  /** FR206 (2): true when the manifest at the worktree lists the package (npm: package.json dependency sections; pypi: pyproject.toml or requirements.txt). */
+  private packageInManifest(worktree: string, registry: "npm" | "pypi", name: string): boolean {
+    const read = (file: string): string => {
+      try {
+        return readFileSync(join(worktree, file), "utf-8");
+      } catch {
+        return "";
+      }
+    };
+    if (registry === "npm") {
+      try {
+        const manifest = JSON.parse(read("package.json")) as Record<string, unknown>;
+        return ["dependencies", "devDependencies", "peerDependencies"].some((k) => {
+          const section = manifest[k];
+          return typeof section === "object" && section !== null && Object.prototype.hasOwnProperty.call(section, name);
+        });
+      } catch {
+        return false;
+      }
+    }
+    const norm = (text: string) => text.toLowerCase().replace(/[-_.]+/g, "-");
+    const wanted = norm(name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(^|["'\\s])${wanted}(?=[\\s\\[<>=!~;,"']|$)`, "m").test(norm(read("pyproject.toml"))) || new RegExp(`^\\s*${wanted}(?=[\\s\\[<>=!~;#]|$)`, "m").test(norm(read("requirements.txt")));
+  }
+
+  /** FR206 (2): the job already has an allowed, exit-0 install of exactly this package and version, and it is in the manifest now. */
+  private alreadyInstalled(job: Job, worktree: string, request: PackageRequestInput): boolean {
+    return (
+      job.package_requests.some(
+        (r) => r.registry === request.registry && r.package === request.package && r.version === request.version && r.decision?.kind === "allow" && r.install?.exit_status === 0 && !r.install.timed_out
+      ) && this.packageInManifest(worktree, request.registry, request.package)
+    );
+  }
+
+  /**
+   * FR206 (2): after a reset for a fresh retry or a split, installs again the packages the owner allowed earlier in the job (latest request
+   * per registry and package, exit 0) that the manifest at the reset commit lacks. Records one `packages_restored` event.
+   */
+  private async restoreAllowedPackages(job: Job, index: number, worktree: string): Promise<{ specs: string[]; files: string[] }> {
+    const latest = new Map<string, PackageRequest>();
+    for (const r of job.package_requests) latest.set(`${r.registry}:${r.package}`, r);
+    const language = this.resolveProject(job.project)?.language === "python" ? "python" : "typescript";
+    const specs: string[] = [];
+    const files: string[] = [];
+    const failed: string[] = [];
+    for (const r of latest.values()) {
+      if (r.decision?.kind !== "allow" || r.install?.exit_status !== 0 || r.install.timed_out) continue;
+      if (this.packageInManifest(worktree, r.registry, r.package)) continue;
+      const copy: PackageRequest = { ...r, install: null };
+      const installed = await this.installPackage(job, index, worktree, copy);
+      const spec = `${r.package}@${r.version}`;
+      if (!installed.ok) {
+        failed.push(`${spec} (exit ${copy.install?.exit_status ?? 1})`);
+        continue;
+      }
+      specs.push(spec);
+      files.push(...MANIFEST_FILES[r.registry], ...(await this.setUpAfterInstall(job, index, worktree, copy, language)).files);
+    }
+    if (specs.length > 0) {
+      job.events.push({ at: now(), kind: "packages_restored", detail: `task ${index + 1}: re-installed after the reset: ${specs.join(", ")}${failed.length > 0 ? `; not restored: ${failed.join(", ")}` : ""}` });
+      job.updated_at = now();
+      this.save(job);
+    }
+    return { specs, files };
   }
 
   /**
