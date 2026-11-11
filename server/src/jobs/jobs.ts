@@ -17,7 +17,7 @@ import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
 import { DEFAULT_WORKTREES_DIR, JobStore, type FeatureJobRequestRecord, type Job, type JobAnswer, type JobProposal, type LibraryStepRequest, type MislabelSendBack, type MislabelSign, type PackageRequest, type TaskQuestion } from "./jobStore";
 import { setTsconfigForReact } from "./reactTsconfig";
 import { interactionDepsArgv, interactionDepsLabel, citesOnlyRuleSeven, isMenuInteractionScenario, listsInteractionDeps, usesInteractionSteps } from "./interactionDeps";
-import { DOM_TEST_PRELOAD_FILE, JEST_DOM_TYPES_FILE, needsDomTestPreload, needsJestDomTypes, setDomTestPreload, setJestDomTypes } from "./domTestPreload";
+import { DOM_TEST_PRELOAD_FILE, JEST_DOM_PRELOAD_FILE, JEST_DOM_TYPES_FILE, jestDomInstallArgv, jestDomLabel, listsJestDom, needsDomTestPreload, needsJestDomTypes, setDomTestPreload, setJestDomPreload, setJestDomTypes, usesJestDomMatchers } from "./domTestPreload";
 import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, reactPairPartner, runInstall, validatePackageRequest, type InstallRunner, type PackageRequestInput } from "./packageInstall";
 import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
 import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS, TYPESCRIPT_FILE_COMMANDS, PYTHON_FILE_COMMANDS } from "./createProject";
@@ -4038,12 +4038,22 @@ export class JobService {
     }
     const wantsPage = needsDomTestPreload(source);
     const wantsJestDom = needsJestDomTypes(source);
-    if (!wantsPage && !wantsJestDom) return { files: [], feedback: "" };
+    const wantsMatchers = usesJestDomMatchers(source);
+    if (!wantsPage && !wantsJestDom && !wantsMatchers) return { files: [], feedback: "" };
     const page = wantsPage
       ? await this.setUpDomTestPreload(job, index, worktree, `${testFile} imports a library that draws a screen`)
       : { files: [] as string[], feedback: "" };
-    if (!wantsJestDom) return page;
-    // FR188 (3): the jest-dom matcher types for bun:test, so the typecheck accepts toBeInTheDocument() and the other checks.
+    const first = wantsJestDom ? await this.setUpJestDomTypesForImport(job, index, worktree, testFile, page) : page;
+    if (!wantsMatchers) return first;
+    const matchers = await this.setUpJestDomMatchers(job, index, worktree, testFile, !wantsJestDom);
+    return {
+      files: [...new Set([...first.files, ...matchers.files])],
+      feedback: [first.feedback, matchers.feedback].filter(Boolean).join("\n"),
+    };
+  }
+
+  /** FR188 (3): the jest-dom matcher types for bun:test, so the typecheck accepts toBeInTheDocument() and the other checks. */
+  private async setUpJestDomTypesForImport(job: Job, index: number, worktree: string, testFile: string, page: { files: string[]; feedback: string }): Promise<{ files: string[]; feedback: string }> {
     const n = index + 1;
     const types = setJestDomTypes(worktree);
     const files = [...page.files];
@@ -4059,6 +4069,65 @@ export class JobService {
     this.save(job);
     const note = `The server set up the jest-dom matcher types for bun:test (${JEST_DOM_TYPES_FILE}), so expect(...).toBeInTheDocument() and the other jest-dom checks typecheck.`;
     return { files, feedback: page.feedback ? `${page.feedback}\n${note}` : note };
+  }
+
+  /**
+   * FR203 (1) (a)-(c): registers jest-dom's matchers for bun test before the test runs: installs the pinned package when
+   * package.json does not list it, then the preload and (when the test does not import jest-dom) the types. Never blocks the job.
+   */
+  private async setUpJestDomMatchers(job: Job, index: number, worktree: string, testFile: string, withTypes: boolean): Promise<{ files: string[]; feedback: string }> {
+    const n = index + 1;
+    let packageText = "";
+    try {
+      packageText = readFileSync(join(worktree, "package.json"), "utf-8");
+    } catch {}
+    const files: string[] = [];
+    const changed: string[] = [];
+    if (!listsJestDom(packageText)) {
+      const argv = jestDomInstallArgv();
+      let result: { exit_status: number; output: string; timed_out: boolean };
+      try {
+        result = await (this.limits.installRunner ?? runInstall)(worktree, argv, this.limits.installTimeoutMs ?? INSTALL_TIMEOUT_MS);
+      } catch (error) {
+        result = { exit_status: 1, output: `The install could not run: ${error instanceof Error ? error.message : String(error)}`, timed_out: false };
+      }
+      job.checks.push({ at: now(), task: index, check: "package_install", command: argv.join(" "), exit_status: result.exit_status, output: result.output });
+      if (result.exit_status !== 0 || result.timed_out) {
+        const firstLine = result.output.split("\n").find((l) => l.trim()) ?? (result.timed_out ? "the install timed out" : `exit ${result.exit_status}`);
+        const detail = `task ${n}: could not add ${jestDomLabel()}: ${firstLine}`;
+        // the green stage tries again; the same failure is recorded once
+        if (!job.events.some((e) => e.kind === "jest_dom_matchers_not_set" && e.detail === detail)) job.events.push({ at: now(), kind: "jest_dom_matchers_not_set", detail });
+        this.save(job);
+        return { files: [], feedback: "" };
+      }
+      files.push(...MANIFEST_FILES.npm);
+      changed.push(jestDomLabel());
+    }
+    const preload = setJestDomPreload(worktree);
+    if (preload.kind === "not_set") {
+      job.events.push({ at: now(), kind: "jest_dom_matchers_not_set", detail: `task ${n}: ${preload.reason}` });
+    } else {
+      files.push("bunfig.toml", JEST_DOM_PRELOAD_FILE);
+      if (preload.kind === "set") changed.push(...preload.set);
+    }
+    if (withTypes) {
+      const types = setJestDomTypes(worktree);
+      if (types.kind === "not_set") {
+        job.events.push({ at: now(), kind: "jest_dom_matchers_not_set", detail: `task ${n}: jest-dom types: ${types.reason}` });
+      } else {
+        files.push(JEST_DOM_TYPES_FILE);
+        if (types.kind === "set") {
+          if (types.set.includes("tsconfig.json")) files.push("tsconfig.json");
+          changed.push(...types.set);
+        }
+      }
+    }
+    this.save(job);
+    if (changed.length === 0) return { files, feedback: "" };
+    job.events.push({ at: now(), kind: "jest_dom_matchers_set", detail: `task ${n}: ${testFile} uses jest-dom matchers; set ${changed.join(", ")}` });
+    this.save(job);
+    const feedback = preload.kind === "not_set" ? "" : `The server registered jest-dom's matchers for bun test (preloaded from ./${JEST_DOM_PRELOAD_FILE} in bunfig.toml), so expect(...).toBeInTheDocument() and the other jest-dom checks work without importing jest-dom.`;
+    return { files, feedback };
   }
 
   /**

@@ -298,3 +298,19 @@ export function usesJestDomMatchers(source: string): boolean {
   }
   return false;
 }
+
+/** FR203 (1) (a): the jest-dom version the server itself uses (server/package.json devDependency), pinned for projects. */
+export const JEST_DOM_VERSION = "7.0.1";
+export const JEST_DOM_PACKAGE = "@testing-library/jest-dom";
+export const jestDomLabel = (): string => `${JEST_DOM_PACKAGE}@${JEST_DOM_VERSION}`;
+export const jestDomInstallArgv = (): string[] => ["bun", "add", "--dev", "--exact", jestDomLabel()];
+
+/** True when package.json lists jest-dom in dependencies or devDependencies. Unreadable text lists nothing. */
+export function listsJestDom(packageJsonText: string): boolean {
+  try {
+    const pkg = JSON.parse(packageJsonText);
+    return Boolean(pkg?.dependencies?.[JEST_DOM_PACKAGE] ?? pkg?.devDependencies?.[JEST_DOM_PACKAGE]);
+  } catch {
+    return false;
+  }
+}
