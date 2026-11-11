@@ -22,6 +22,7 @@
  *   --evidence-dir (.harness/evidence/e2e)  --claude-bin (~/.local/bin/claude)  --runner-cmd ("bun run scripts/e2e-runner.ts")
  *   --test-server-cmd ("bun run scripts/test-server.ts")  --alert-to-file <path> (append alerts to a file instead of the phone)
  *   --round <n>  --start-at build --milestone <id> --feature <name>  (or --feature <name> alone: start the runs at that feature)
+ *   --max-rounds <n> (the round limit: the loop stops after the run of round n fails; default 5; a whole number of at least 1)
  *   --real-url (http://127.0.0.1:7789; given to the runner for its read-only busy check)  --no-real-url (leave it out entirely)
  *   --practice-fail-updates (practice/test only: problem and fix updates fail to send; stop alerts are unaffected)
  *   --repo-root <path>, --runner-limit-ms <n>, --session-limit-ms <n> (override the 3 h / per-step limits; for practice runs and tests),
@@ -622,7 +623,7 @@ export async function signInCheck(opts: { claudeBin?: string; pluginDir?: string
 
 const VALUE_OPTIONS = [
   "--state-dir", "--round-log", "--features", "--evidence-dir", "--claude-bin", "--runner-cmd", "--test-server-cmd", "--alert-to-file",
-  "--round", "--start-at", "--milestone", "--feature", "--real-url", "--plugin-dir", "--repo-root", "--runner-limit-ms", "--session-limit-ms", "--stop-wait-ms", "--test-projects-file", "--red-tests-dir",
+  "--round", "--max-rounds", "--start-at", "--milestone", "--feature", "--real-url", "--plugin-dir", "--repo-root", "--runner-limit-ms", "--session-limit-ms", "--stop-wait-ms", "--test-projects-file", "--red-tests-dir",
 ];
 
 export function parseArgs(argv: string[]): { values: Map<string, string>; noRealUrl: boolean } {
@@ -775,6 +776,9 @@ async function run(argv: string[]): Promise<number> {
     } else if (feature) {
       start = { at: "run", feature };
     }
+    const maxRoundsText = values.get("--max-rounds");
+    const maxRounds = maxRoundsText === undefined ? undefined : Number(maxRoundsText);
+    if (maxRounds !== undefined && (!Number.isInteger(maxRounds) || maxRounds < 1)) throw new Error(`--max-rounds needs a whole number of at least 1, not "${maxRoundsText}"`);
     roundLogStarted = true;
     const outcome: DriverOutcome = await runLoop({
       steps,
@@ -783,6 +787,7 @@ async function run(argv: string[]): Promise<number> {
       update: sendUpdate,
       features,
       round: values.has("--round") ? Number(values.get("--round")) : undefined,
+      maxRounds,
       start,
       stopRequested: () => stopFlag || existsSync(p.stopFile),
       log,
