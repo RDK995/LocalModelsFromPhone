@@ -3614,61 +3614,7 @@ FR207 (AC206). Fix loop round 1's fix (FR137 steps 3 and 4). Run 2026-11-11T12-2
 
 Owns: FR207. Traces to: FR207, AC206, FR118, FR188, FR202, FR206, FR162, FR71, FR137, FR150. Depends on: M63zzzzj.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzzzk.md — RECORDED; components C16; 6 of 6 committed code files attributed, 1 edge (test-only, C16 test to C4 createServer); claim mismatches none
-
-### Acceptance Criteria
-
-- [x] **M63zzzzk-AC1**: A fresh retry (and a split) of a green-stage red/green task whose protected test uses a jest-dom matcher has test/jest-dom.ts, the bunfig.toml matcher preload and the screen preload in place before the first worker turn, and the worker's unit check does not fail with "toHaveTextContent is not a function"; an attempt with no reset records no extra set-up events (AC206 (a), FR207 (1)).
-- [x] **M63zzzzk-AC2**: A red test with a bare `createRoot(...)` then `root.render(...)` (assigned or chained) is rewritten to `act(() => { ... })` with `act` imported from react once and the correction recorded with one event and the fixed feedback line; one already inside `act(`, one with no createRoot and an existing act import are left alone; an uncertain match is turned down with the fixed reason; run r61via's createRoot red test is wrapped (AC206 (b), FR207 (2)).
-- [x] **M63zzzzk-AC3**: The jest-dom/DOM preload, package-restore, fresh-retry/split and ladder job-API tests (src/http/jobsJestDomMatchers.test.ts, jobsDomTestPreload.test.ts, jobsJestDomTypes.test.ts, jobsPackagesRestore.test.ts, jobsSplitReset.test.ts, jobsSplitFreshLadder.test.ts, jobsLadder.test.ts) and the red content tests (src/jobs/redContent.test.ts, redContentBareName.test.ts, redEndings.test.ts) pass with their assertions unchanged (AC206 (c), FR207 (4)).
-- [x] **M63zzzzk-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; made-up model answer edits listed in Evidence; schemas and prompts unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused test groups pass with counts recorded (AC206 (c), FR207 (3), (4)).
-
-### Baseline
-
-ce196aff376028b1da2731b0af46d7c31a2ceed4 on m63zzzzk-root-render-act-test-setup
-
-### Evidence
-
-- M63zzzzk-AC1: src/http/jobsFreshRetryTestSetup.test.ts (new, T1 3f650ba7): (a) after task_retry_fresh of a green-stage task whose protected test uses toHaveTextContent, test/jest-dom.ts and bunfig.toml ./test/jest-dom.ts + ./test/happydom.ts preloads are present at the reset attempt's worker request and the unit check does not report 'toHaveTextContent is not a function'; (b) the same after task_split; (c) no reset -> set-up events exactly [dom_test_preload_set, jest_dom_matchers_set] as today; verifier red-first at ce196aff (/tmp worktree) 2 pass/2 fail ((a),(b) fail), group A 38/0 exit 0 - .harness/evidence/M63zzzzk-T1-verifier.log; note: 'first request' rests on scripted reply order (see Follow-ups)
-- M63zzzzk-AC2: src/jobs/redRootRender.test.ts (new, T2 a017c29f) via redContentCheck: assigned and chained createRoot renders wrapped in act(() => { ... }), act imported once (two renders -> one import); inside act( unchanged; no createRoot unchanged; existing act import not duplicated; non-JS/TS unchanged; uncertain (const x = root.render(...), unbalanced) turned down with the fixed reason; rootRendersWrapped recorded, one red_test_paths_corrected event per red check (jobs.ts), fixed feedback line exact; r61via fixture 1c44f603 t0-a2-2 createRoot render wrapped, Testing Library render untouched; group 1 188/0, replay group 20/0, http group 27/0, typecheck 0 - .harness/evidence/M63zzzzk-T2-verifier.log
-- M63zzzzk-AC3: At a017c29f: jobsJestDomMatchers, jobsDomTestPreload, jobsJestDomTypes, jobsPackagesRestore, jobsSplitReset, jobsSplitFreshLadder, jobsLadder + jobsFreshRetryTestSetup 38/0 exit 0; redContent, redContentBareName, redEndings, domTestPreload, redPathsDetail, redRootRender 70/0 exit 0 - .harness/evidence/M63zzzzk-T3-checks.log; the same red content files 188/0 (group with taskRedGreen, redTestShape) - .harness/evidence/M63zzzzk-T2-verifier.log; no existing test file modified (git diff --name-status ce196aff..a017c29f -- server: A jobsFreshRetryTestSetup.test.ts, A redRootRender.test.ts, A redRootRender.ts, M jobs.ts, M redContent.ts, M taskRedGreen.ts)
-- M63zzzzk-AC4: git diff ce196aff..a017c29f -- server: existing test files modified none, removed/changed expect lines none; made-up model answer edits: none; schema/prompt grep hits only inside the new test file; the only new server reply text is the red-pass feedback line appended like the correction lines; plan replay 'accepted 40 of 131, 86 context incomplete' (gateLost pass); red replay 'red tests: good accepted 24 of 28, fake turned down 4 of 4, unlabelled accepted 39 of 61, 1 context incomplete' (gateWrong pass); groups 38/0, 70/0, 37/0, 20/0, typecheck exit 0 - .harness/evidence/M63zzzzk-T3-checks.log, .harness/evidence/M63zzzzk-T3-verifier.log
-- Tasks: T0 archive M63zzzzi (Cheap/haiku, BOUNDED_LOW_RISK) attempt 1 PASS, 96394e3e. T1 attempt-start test set-up after a reset (Mid/sonnet, ORDINARY_IMPLEMENTATION) attempt 3 PASS, 3f650ba7. T2 createRoot act rewrite at red (Mid/sonnet, ORDINARY_IMPLEMENTATION) attempt 3 PASS, a017c29f. T3 AC3/AC4 checks (Cheap/haiku, BOUNDED_LOW_RISK) attempt 1 PASS, no code change.
-- Made-up model answer edits in existing tests: none (no existing test file changed).
-
-### Validation
-
-- `cd server && bun test src/http/jobsJestDomMatchers.test.ts src/http/jobsDomTestPreload.test.ts src/http/jobsJestDomTypes.test.ts src/http/jobsPackagesRestore.test.ts src/http/jobsSplitReset.test.ts src/http/jobsSplitFreshLadder.test.ts src/http/jobsLadder.test.ts src/http/jobsFreshRetryTestSetup.test.ts`
-- `cd server && bun test src/jobs/redContent.test.ts src/jobs/redContentBareName.test.ts src/jobs/redEndings.test.ts src/jobs/domTestPreload.test.ts src/jobs/redPathsDetail.test.ts src/jobs/redRootRender.test.ts`
-- `cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsRedSendBack.test.ts src/http/jobsTurnCapFinish.test.ts src/http/jobsWorkerActions.test.ts`
-- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts`
-- `cd server && bun run typecheck`
-
-### Review
-
-- Cycle 1: PASS (whole milestone, diff ce196aff..8375d26e). Reviewer tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF. Per-criterion: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS. Findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Validation log .harness/evidence/M63zzzzk-review.log (groups 38/0, 70/0, 37/0, 20/0; typecheck clean).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-11 from fix loop round 1 (FR137 steps 3 and 4), run 2026-11-11T12-22-07-557Z-r61via, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
-- Interpretation (recorded): diagnosis part 1's extra call before every worker unit check is not taken (the attempt-start call covers the reset and keeps today's check path); part 2 takes the auto-correct form (wrap in act, as paths and file endings are corrected), with a turn-down only when the rewrite is not certain.
-- The r61via plan-reply fixtures (1c44f603 plan-1, split-1..split-3) and red-test fixtures (1c44f603 t0-a1, t0-a1-2, t0-a2, t0-a2-2, t0-a3, t0-a4) are committed with this plan.
-- T1 verifier observation (not a failure): jobsFreshRetryTestSetup.test.ts reads the set-up files inside the fake model's handler for the reset attempt's request; that it is the attempt's first request rests on the scripted reply order, not on an explicit assertion (Mark.workerRequests recorded but unchecked); line ~175 has a no-op conditional.
-- Interpretation (T2): the turn-down reason for an uncertain root render is `Red stage: <testFile>: \`root.render\` in React 18 is asynchronous; wrap it in \`act(() => ...)\` imported from \`react\`.` (FR207 (2) says 'the same fixed reason'; the feedback line's 'it was wrapped' would be false on a turn-down). The rewrite runs only when taskFiles is given (as the file-ending correction does).
-- Known gap (T2 worker, not covered by a test): the detector's string scanner treats an apostrophe in JSX text (e.g. <p>don't</p>) as a string start to end of line, which can hide a later render on that line; the effect is a render left unwrapped, never a wrong wrap.
-- T3 verifier re-ran only the replay group and typecheck; groups 1-3 at a017c29f (38/0, 70/0, 37/0) come from the T3 worker run, with the same files independently run by the T1 verifier (at 3f650ba7) and T2 verifier (red content + http red files at the T2 diff). The reviewer's run settles them.
-- Untracked server/src/jobs/orkerTurn.ts and server/scripts/e2e-runner-package.test.ts (and server/fixtures/** untracked replies/tests) pre-date this milestone's baseline and are not its work; left uncommitted.
-- milestones.md is ~4120 lines, past the ~400-line threshold; one settled milestone (M63zzzzi) archived this phase (T0); M63zzzzj is the most recently settled and M64 is BLOCKED, so nothing else is archivable now.
+Detail: `.harness/archive/M63zzzzk.md`
 
 ## M63zzzzl — A red-stage finish that leaves the test file unchanged is sent back to the worker once inside the same attempt, with no ladder attempt used, so one untrue "I wrote the test" turn does not end a task
 
