@@ -6,7 +6,7 @@ import type { PlanReplyFixture } from "../../scripts/plan-replay-collect";
 
 /** M63zzzzn-AC1/AC2: FR210 (1), (5). */
 const REQUEST =
-  "Initialize the basic SvelteKit structure (svelte.config.js, vite.config.ts, src/app.html, src/routes/+layout.svelte), then install tailwindcss, postcss, and autoprefixer as dev dependencies with bun, create tailwind.config.js and postcss.config.js at the project root, and add the directives to a new src/app.css.";
+  "The src/ folder is still empty (just a .gitkeep), so I need a minimal SvelteKit bootstrap in place before Tailwind can be wired up. Initialize the basic SvelteKit structure (svelte.config.js, vite.config.ts, src/app.html, src/routes/+layout.svelte), then install tailwindcss, postcss, and autoprefixer as dev dependencies with bun, create tailwind.config.js and postcss.config.js at the project root, and add the @tailwind base/components/utilities directives to a new src/app.css that gets imported in the layout so it loads on every page.";
 
 const ctx = (over: Partial<PlanAcceptContext> = {}): PlanAcceptContext => ({
   mode: "plan",
@@ -61,6 +61,18 @@ describe("a covered entry is cut apart", () => {
     const bad = acceptPlanReply(reply([task("Do a", ["a.ts"]), task("Do b", ["b.ts.zzz/c.ts"])]), ctx({ mode: "split", parentTaskFiles: parent }));
     expect(bad.ok).toBe(false);
     if (!bad.ok) expect(bad.reasons[0]).toContain("looks like several file names joined together");
+  });
+  it("split mode cuts a covered entry apart", () => {
+    const r = acceptPlanReply(
+      reply([task("Do a", ["a.ts"]), task("Do b", ["b.ts"]), task("Do both again", ["a.tsb.ts"])]),
+      ctx({ mode: "split", parentTaskFiles: ["a.ts", "b.ts"] }),
+    );
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const ev = r.events.filter((e) => e.kind === "plan_paths_split");
+    expect(ev.length).toBe(1);
+    expect(ev[0].detail).toBe(`task 3: "a.tsb.ts" -> a.ts, b.ts`);
+    expect(r.tasks[2].files).toEqual(["a.ts", "b.ts"]);
   });
 });
 
