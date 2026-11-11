@@ -125,6 +125,33 @@ function readJson(path: string): any {
 }
 
 /**
+ * The run's own feature and job records in a features folder and a jobs folder (FR202). A record is ignored only when it
+ * parses to an object whose `project` is a string other than `project`, or (features only) when a target feature id is known
+ * and its `id` is a different string. Every other file is kept, so unreadable records keep their existing reasons.
+ */
+function pickRunRecords(opts: { featuresDir: string; jobsDir: string; project: string; targetFeatureId?: string }):
+  | { ok: true; featureFile: string; jobFiles: string[] }
+  | { ok: false; count: number } {
+  const { featuresDir, jobsDir, project, targetFeatureId } = opts;
+  const otherProject = (parsed: any) => !!parsed && typeof parsed === "object" && typeof parsed.project === "string" && parsed.project !== project;
+  const list = (dir: string, ignored: (parsed: any) => boolean) =>
+    (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".json")).sort() : []).filter((f) => !ignored(readJson(join(dir, f))));
+  const featureFiles = list(featuresDir, (parsed) =>
+    otherProject(parsed) || (targetFeatureId !== undefined && !!parsed && typeof parsed === "object" && typeof parsed.id === "string" && parsed.id !== targetFeatureId));
+  const jobFiles = list(jobsDir, otherProject);
+  if (featureFiles.length !== 1) return { ok: false, count: featureFiles.length };
+  return { ok: true, featureFile: featureFiles[0], jobFiles };
+}
+
+/** The feature a run belongs to: its evidence feature.json id, else the one feature id its snapshot's run.json names. */
+function targetFeatureIdOf(evidenceRoot: string, runId: string, runJson?: RunJson): string | undefined {
+  const fromEvidence = evidenceFeatureId(evidenceRoot, runId);
+  if (fromEvidence !== undefined) return fromEvidence;
+  const ids = runJson?.feature_ids;
+  return Array.isArray(ids) && ids.length === 1 && typeof ids[0] === "string" ? ids[0] : undefined;
+}
+
+/**
  * The job-record fields startJob / runJob / climbLadder / workTask read when a job restarts after FR75's resume, and how the
  * rewind treats each one (read from JobService.recover, resume, startJob and runJob in server/src/jobs/jobs.ts, plus the Job type in
  * jobStore.ts). Fields outside this list make planRewind give up: the rewind does not know how to set them.
@@ -379,10 +406,16 @@ export function prepareResume(opts: { runId: string; home: string; evidenceRoot:
   const snap = checkpoint.folder;
   const sayFresh = (why: string) => fresh(`Run ${runId} cannot be resumed (${why}), so a fresh run is done.`);
 
-  const featureFiles = existsSync(join(snap, "features")) ? readdirSync(join(snap, "features")).filter((f) => f.endsWith(".json")).sort() : [];
-  const jobFiles = existsSync(join(snap, "jobs")) ? readdirSync(join(snap, "jobs")).filter((f) => f.endsWith(".json")).sort() : [];
-  if (featureFiles.length !== 1) return sayFresh(`the checkpoint holds ${featureFiles.length} features, not one`);
-  const feature = readJson(join(snap, "features", featureFiles[0]));
+  const picked = pickRunRecords({
+    featuresDir: join(snap, "features"),
+    jobsDir: join(snap, "jobs"),
+    project,
+    targetFeatureId: targetFeatureIdOf(evidenceRoot, runId, checkpoint.runJson),
+  });
+  if (!picked.ok) return sayFresh(`the checkpoint holds ${picked.count} features of project ${project}, not one`);
+  const featureFile = picked.featureFile;
+  const jobFiles = picked.jobFiles;
+  const feature = readJson(join(snap, "features", featureFile));
   if (!feature || typeof feature.id !== "string") return sayFresh("the feature record is not readable");
   const jobs = new Map<string, any>();
   for (const file of jobFiles) {
@@ -414,7 +447,7 @@ export function prepareResume(opts: { runId: string; home: string; evidenceRoot:
   if (existsSync(paths.projectsFile) && !projectsFile) return sayFresh("projects.json is not readable");
   if (Array.isArray(projectsFile?.projects) && projectsFile.projects.some((p: any) => p?.name === project)) return sayFresh(`project ${project} is already listed in projects.json`);
   const copies: Array<{ from: string; to: string }> = [{ from: projectSrc, to: join(paths.projectsRoot, project) }];
-  for (const file of featureFiles) copies.push({ from: join(snap, "features", file), to: join(paths.features, file) });
+  copies.push({ from: join(snap, "features", featureFile), to: join(paths.features, featureFile) });
   for (const file of jobFiles) copies.push({ from: join(snap, "jobs", file), to: join(paths.jobs, file) });
   for (const [id, record] of jobs) {
     if (record.worktree) {
@@ -472,7 +505,7 @@ export function prepareResume(opts: { runId: string; home: string; evidenceRoot:
     const clean = gitOut(worktree, ["clean", "-fd"]);
     if (clean.status !== 0) return sayFresh(`git clean in the job worktree failed: ${clean.stderr.trim().split("\n")[0]}`);
     writeFileSync(join(paths.jobs, `${planned.point.jobId}.json`), JSON.stringify(planned.job, null, 2) + "\n");
-    writeFileSync(join(paths.features, featureFiles[0]), JSON.stringify(planned.feature, null, 2) + "\n");
+    writeFileSync(join(paths.features, featureFile), JSON.stringify(planned.feature, null, 2) + "\n");
   } catch (error) {
     return sayFresh(`restoring failed: ${error instanceof Error ? error.message : String(error)}`);
   }
@@ -506,6 +539,7 @@ export function previewResume(opts: { runId: string; home: string; evidenceRoot:
   let featuresDir: string;
   let jobsDir: string;
   let projectSrc: string;
+  let runJson: RunJson | undefined;
   const live = liveRunId({ home: paths.home, evidenceRoot, project });
   if (live.status === "found" && live.runId === runId) {
     featuresDir = paths.features;
@@ -517,16 +551,17 @@ export function previewResume(opts: { runId: string; home: string; evidenceRoot:
     featuresDir = join(checkpoint.folder, "features");
     jobsDir = join(checkpoint.folder, "jobs");
     projectSrc = join(checkpoint.folder, "projects", project);
+    runJson = checkpoint.runJson;
   }
   const found = (resumable: boolean, reason: string, stuckStage: string | null, point?: ResumePoint): PreviewResult => ({
     checkpointFound: true, resumable, reason, stuckStage, ...(point ? { point } : {}),
   });
   const no = (why: string, stuckStage: string | null = null) => found(false, `run ${runId} cannot be resumed (${why})`, stuckStage);
 
-  const featureFiles = existsSync(featuresDir) ? readdirSync(featuresDir).filter((f) => f.endsWith(".json")).sort() : [];
-  const jobFiles = existsSync(jobsDir) ? readdirSync(jobsDir).filter((f) => f.endsWith(".json")).sort() : [];
-  if (featureFiles.length !== 1) return no(`the saved state holds ${featureFiles.length} features, not one`);
-  const feature = readJson(join(featuresDir, featureFiles[0]));
+  const picked = pickRunRecords({ featuresDir, jobsDir, project, targetFeatureId: targetFeatureIdOf(evidenceRoot, runId, runJson) });
+  if (!picked.ok) return no(`the saved state holds ${picked.count} features of project ${project}, not one`);
+  const jobFiles = picked.jobFiles;
+  const feature = readJson(join(featuresDir, picked.featureFile));
   if (!feature || typeof feature.id !== "string") return no("the feature record is not readable");
   const jobs = new Map<string, any>();
   for (const file of jobFiles) {
