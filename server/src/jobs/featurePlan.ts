@@ -10,6 +10,7 @@ import { checkProposal, proposalSchema, readStepLibrary, readStepLibraryEntries,
 import { readServerStepLibrary } from "./stepLibrary";
 import { PROVABLE_CHECK_RULE } from "./provableCheckRule";
 import { checkMenuBlock, checkMenuProposal, harnessFolderPaths, PY_HARNESS_FOLDERS, TS_HARNESS_FOLDERS, menuFor, menuProposalSchema, movedStepsDetail, offeredPhrases, type MenuCommands, type MenuEntry, type MenuStepMove } from "./checkMenu";
+import type { FeatureCheckRun } from "@shared/api";
 import { PYTHON_COMMANDS, TYPESCRIPT_COMMANDS } from "./createProject";
 
 /** FR103: a plan holds at most this many jobs; a bigger feature is answered "too big". */
@@ -590,6 +591,24 @@ export async function legacyChecksFixUp(deps: FeatureQuestionDeps, feature: Feat
   return { title: feature.title, jobs: entry.jobs, kept, missing, ...(feature_title ? { feature_title } : {}) };
 }
 
+/** FR220 (2): why a planned check that already passes on the project's current commit is turned down (several: joined with "; "). */
+const alreadyPassesReason = (names: string[]): string =>
+  names.map((n) => `the check "${n}" already passes before any work, so it cannot show a job's work was done`).join("; ");
+
+/**
+ * FR220 (2): runs the first plan's planned checks once on the project's current commit (needs `deps.runBaseChecks`); `passing` names
+ * the checks that pass there. Without the dep, or when the run cannot be made (the dep throws), nothing is turned down and no run is kept.
+ */
+async function baseGate(deps: FeatureQuestionDeps, feature: Feature, plan: FeaturePlan): Promise<{ run?: FeatureCheckRun; passing: string[] }> {
+  if (!deps.runBaseChecks) return { passing: [] };
+  try {
+    const run = await deps.runBaseChecks(feature, plan);
+    return { run, passing: run.results.filter((r) => r.result === "pass").map((r) => r.name) };
+  } catch {
+    return { passing: [] };
+  }
+}
+
 /** FR116: what a failed fix-up's pause adds: the step, the choices the owner has and the one suggested. */
 const FIXUP_PAUSE = { pause_step: "checks_fixup", pause_choices: ["try_again", "carry_on", "stop"], pause_suggested: "try_again" } as const satisfies Partial<Feature>;
 
@@ -648,9 +667,31 @@ export async function runFeatureChecksFixUp(deps: FeatureQuestionDeps, id: strin
       const checks_proposals = [...(fresh.checks_proposals ?? []), entry];
       if (reply.ok) {
         const added = reply.proposal.scenarios.map((scenario, i) => ({ scenario, job: reply.check_jobs[i] }));
-        const plan = planFromChecks(current.title, current.jobs, current.feature_title ?? reply.proposal.feature, [...current.kept, ...added]);
-        store.update(id, { state: "waiting_for_plan_approval", plan, title: plan.title, checks_proposals, checks_fixup: undefined });
-        return;
+        const all = [...current.kept, ...added];
+        const plan = planFromChecks(current.title, current.jobs, current.feature_title ?? reply.proposal.feature, all);
+        const gate = await baseGate(deps, fresh, plan);
+        const now = stillPlanning();
+        if (!now) return; // late result: the feature has moved on
+        if (gate.passing.length === 0) {
+          store.update(id, { state: "waiting_for_plan_approval", plan, title: plan.title, checks_proposals, checks_fixup: undefined, ...(gate.run ? { base_check_run: gate.run } : {}) });
+          return;
+        }
+        // FR220 (2): a check that already passes turns the answer down; the jobs left without a check are asked again.
+        detail = alreadyPassesReason(gate.passing);
+        const keptNow = all.filter((c) => !gate.passing.includes(c.scenario.name));
+        const missingNow = current.jobs.map((_, i) => i + 1).filter((j) => !keptNow.some((c) => c.job === j));
+        const turned = checks_proposals.map((p, i) => (i === checks_proposals.length - 1 ? { ...p, accepted: false, detail } : p));
+        const job_listNow = now.job_list ? { ...now.job_list, checks: [...keptNow].sort((x, y) => x.job - y.job) } : now.job_list;
+        recordTurnedDown(store, id, { step: "fixup", attempt, answer: content, thinking: thought.text(), reason: detail });
+        if (missingNow.length === 0) {
+          const reduced = planFromChecks(current.title, current.jobs, current.feature_title ?? reply.proposal.feature, keptNow);
+          const again = await baseGate(deps, now, reduced);
+          if (!stillPlanning()) return;
+          store.update(id, { state: "waiting_for_plan_approval", plan: reduced, title: reduced.title, checks_proposals: turned, checks_fixup: undefined, job_list: job_listNow, ...(again.run ? { base_check_run: again.run } : {}) });
+          return;
+        }
+        store.update(id, { checks_proposals: turned, checks_fixup: { ...current, kept: keptNow, missing: missingNow }, job_list: job_listNow });
+        continue;
       }
       // FR119: each job asked that got 1-2 valid checks keeps them at once, in the fix-up record and the saved job list.
       const added = keepValidChecks(parsed, current.jobs, library, keyedLibrary, menu)
@@ -665,8 +706,27 @@ export async function runFeatureChecksFixUp(deps: FeatureQuestionDeps, id: strin
       recordTurnedDown(store, id, { step: "fixup", attempt, answer: content, thinking: thought.text(), reason: detail });
       if (missing.length === 0) {
         const plan = planFromChecks(current.title, current.jobs, current.feature_title ?? "Feature checks", kept);
-        store.update(id, { state: "waiting_for_plan_approval", plan, title: plan.title, checks_proposals, checks_fixup: undefined, job_list });
-        return;
+        const gate = await baseGate(deps, fresh, plan);
+        const now = stillPlanning();
+        if (!now) return; // late result: the feature has moved on
+        if (gate.passing.length === 0) {
+          store.update(id, { state: "waiting_for_plan_approval", plan, title: plan.title, checks_proposals, checks_fixup: undefined, job_list, ...(gate.run ? { base_check_run: gate.run } : {}) });
+          return;
+        }
+        // FR220 (2): the passing checks are dropped; the jobs left without a check are asked again.
+        detail = alreadyPassesReason(gate.passing);
+        const keptNow = kept.filter((c) => !gate.passing.includes(c.scenario.name));
+        const missingNow = current.jobs.map((_, i) => i + 1).filter((j) => !keptNow.some((c) => c.job === j));
+        const job_listNow = job_list ? { ...job_list, checks: [...keptNow].sort((x, y) => x.job - y.job) } : job_list;
+        if (missingNow.length === 0) {
+          const reduced = planFromChecks(current.title, current.jobs, current.feature_title ?? "Feature checks", keptNow);
+          const again = await baseGate(deps, now, reduced);
+          if (!stillPlanning()) return;
+          store.update(id, { state: "waiting_for_plan_approval", plan: reduced, title: reduced.title, checks_proposals, checks_fixup: undefined, job_list: job_listNow, ...(again.run ? { base_check_run: again.run } : {}) });
+          return;
+        }
+        store.update(id, { checks_proposals, checks_fixup: { ...current, kept: keptNow, missing: missingNow }, job_list: job_listNow });
+        continue;
       }
       store.update(id, { checks_proposals, checks_fixup: { ...current, kept, missing }, job_list });
     }
@@ -792,16 +852,44 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string, note
         };
         const checks_proposals = [...(fresh.checks_proposals ?? []), entry];
         // The plan's (or the re-plan's) checks are the saved checks and this answer's, in job order.
-        const finish = (parts: SavedCheck[], title: string): void => {
+        // FR220 (2): the first plan only (not the re-plan): the plan's checks run once on the project's current commit before the owner
+        // sees it. True: the feature moved on (or left planning); false: a check already passes, the answer was turned down, ask again.
+        const moveOnOrTurnDown = async (plan: FeaturePlan, recorded: boolean): Promise<boolean> => {
+          if (rp) {
+            store.update(id, { state: "waiting_for_plan_approval", plan, title: plan.title, checks_proposals, job_list });
+            return true;
+          }
+          const gate = await baseGate(deps, fresh, plan);
+          const now = stillPlanning();
+          if (!now) return true; // late result: the feature has moved on
+          if (gate.passing.length === 0) {
+            store.update(id, { state: "waiting_for_plan_approval", plan, title: plan.title, checks_proposals, job_list, ...(gate.run ? { base_check_run: gate.run } : {}) });
+            return true;
+          }
+          const reason = alreadyPassesReason(gate.passing);
+          const turned = recorded ? checks_proposals : checks_proposals.map((p, i) => (i === checks_proposals.length - 1 ? { ...p, accepted: false, detail: reason } : p));
+          const left = job_list ? { ...job_list, checks: (job_list.checks ?? []).filter((c) => !gate.passing.includes(c.scenario.name)) } : job_list;
+          store.update(id, { checks_proposals: turned, job_list: left });
+          checksDetail = reason;
+          if (!recorded) recordTurnedDown(store, id, { step: "checks", attempt, answer: content, thinking: thought.text(), reason });
+          return false;
+        };
+        // After a turn-down for a check that already passes: true when every asked job still holds a saved check (the fix-up gate decides).
+        const stillHolds = (): boolean => allAsked.every((j) => (store.get(id)?.job_list?.checks ?? []).some((c) => c.job === j));
+        const finish = async (parts: SavedCheck[], title: string, recorded = false): Promise<boolean> => {
           const plan = planFromChecks(list.title, list.jobs, title, parts);
           if (rp && fresh.replan) {
             store.update(id, { state: "waiting_for_plan_approval", replan: { ...fresh.replan, proposed: rp.newJobs, proposed_checks: { proposal: plan.checks, check_jobs: plan.check_jobs! } }, checks_proposals, job_list });
-            return;
+            return true;
           }
-          store.update(id, { state: "waiting_for_plan_approval", plan, title: plan.title, checks_proposals, job_list });
+          return moveOnOrTurnDown(plan, recorded);
         };
         if (reply.ok) {
-          if (saved.length > 0) return finish([...saved, ...reply.proposal.scenarios.map((scenario, i) => ({ scenario, job: reply.check_jobs[i] }))], feature_title ?? reply.proposal.feature);
+          if (saved.length > 0) {
+            if (await finish([...saved, ...reply.proposal.scenarios.map((scenario, i) => ({ scenario, job: reply.check_jobs[i] }))], feature_title ?? reply.proposal.feature)) return;
+            if (stillHolds()) break;
+            continue;
+          }
           if (rp && fresh.replan) {
             store.update(id, {
               state: "waiting_for_plan_approval",
@@ -812,14 +900,18 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string, note
             return;
           }
           const plan: FeaturePlan = { too_big: false, title: list.title, jobs: list.jobs, checks: reply.proposal, checks_feature: reply.checks_feature, checks_text: reply.checks_text, check_jobs: reply.check_jobs };
-          store.update(id, { state: "waiting_for_plan_approval", plan, title: plan.title, checks_proposals, job_list });
-          return;
+          if (await moveOnOrTurnDown(plan, false)) return;
+          if (stillHolds()) break;
+          continue;
         }
         store.update(id, { checks_proposals, job_list });
         checksDetail = reply.detail;
         recordTurnedDown(store, id, { step: rp ? "re_plan_checks" : "checks", attempt, answer: content, thinking: thought.text(), reason: checksDetail });
         // Every asked job now has saved checks although the answer as a whole was turned down: nothing is left to ask for.
-        if (allAsked.every((j) => savedAfter.some((c) => c.job === j))) return finish(savedAfter, feature_title ?? "Feature checks");
+        if (allAsked.every((j) => savedAfter.some((c) => c.job === j))) {
+          if (await finish(savedAfter, feature_title ?? "Feature checks", true)) return;
+          if (stillHolds()) break;
+        }
       }
       if (rp) return pause(`The feature model's checks did not fit the expected form ${MAX_FEATURE_PLAN_ATTEMPTS} times: ${checksDetail}.`);
       // FR116: ask once more (the fix-up) for the jobs still without saved checks.
@@ -827,12 +919,31 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string, note
       const kept: Array<Required<KeptCheck>> = latest?.checks ?? [];
       const missing = allAsked.filter((j) => !kept.some((c) => c.job === j));
       const feature_title = latest?.feature_title;
+      let keptNow = kept;
+      let missingNow = missing;
       if (missing.length === 0) {
         const plan = planFromChecks(list.title, list.jobs, feature_title ?? "Feature checks", kept);
-        store.update(id, { state: "waiting_for_plan_approval", plan, title: plan.title });
-        return;
+        const cur = stillPlanning();
+        if (!cur) return;
+        const gate = await baseGate(deps, cur, plan);
+        if (!stillPlanning()) return; // late result: the feature has moved on
+        if (gate.passing.length === 0) {
+          store.update(id, { state: "waiting_for_plan_approval", plan, title: plan.title, ...(gate.run ? { base_check_run: gate.run } : {}) });
+          return;
+        }
+        // FR220 (2): the passing checks are dropped; the jobs left without a check go to the fix-up (no new answer, so no turn-down is recorded).
+        keptNow = kept.filter((c) => !gate.passing.includes(c.scenario.name));
+        missingNow = allAsked.filter((j) => !keptNow.some((c) => c.job === j));
+        if (missingNow.length === 0) {
+          const reduced = planFromChecks(list.title, list.jobs, feature_title ?? "Feature checks", keptNow);
+          const again = await baseGate(deps, cur, reduced);
+          if (!stillPlanning()) return;
+          store.update(id, { state: "waiting_for_plan_approval", plan: reduced, title: reduced.title, job_list: latest ? { ...latest, checks: keptNow } : latest, ...(again.run ? { base_check_run: again.run } : {}) });
+          return;
+        }
+        if (latest) store.update(id, { job_list: { ...latest, checks: keptNow } });
       }
-      store.update(id, { checks_fixup: { title: list.title, jobs: list.jobs, kept, missing, ...(feature_title ? { feature_title } : {}) } });
+      store.update(id, { checks_fixup: { title: list.title, jobs: list.jobs, kept: keptNow, missing: missingNow, ...(feature_title ? { feature_title } : {}) } });
       await runFeatureChecksFixUp(deps, id);
     };
     const replan = feature.replan;

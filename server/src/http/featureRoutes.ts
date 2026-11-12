@@ -22,6 +22,7 @@ import type { Route } from "./server";
 import type { FeatureCommentaryResponse, FeatureLiveView, FeaturesListResponse } from "@shared/api";
 import type { JobsOptions } from "./jobRoutes";
 import { dirname, join } from "path";
+import { spawnSync } from "child_process";
 
 /** FR103: the third rejected plan ends the feature as not agreed. */
 const MAX_PLAN_REJECTIONS = 3;
@@ -131,6 +132,18 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
           });
         }
       : undefined;
+  // FR220 (2): the first plan's checks run once on the project's current branch (the ref the feature branch is made from at approval).
+  const runBaseChecks =
+    options.featureChecks && projects
+      ? async (feature: Feature, plan: FeaturePlan) => {
+          const entry = readProjectsConfig(projects.configFile).projects.find((p) => p.name === feature.project);
+          if (!entry) throw new Error("The project can no longer be found.");
+          const head = spawnSync("git", ["symbolic-ref", "--short", "HEAD"], { cwd: entry.folder, encoding: "utf-8" });
+          const branch = head.stdout.trim();
+          if (head.status !== 0 || !branch) throw new Error("The project is not on a branch.");
+          return runFeatureChecks({ folder: entry.folder, branch, language: entry.language as "typescript" | "python", commands: entry.commands, plan, afterJob: 0 });
+        }
+      : undefined;
   const approvalDeps = { store, projectFolder, createJob, makeJob: rewriteJobs ? makeRewrittenJob : undefined, runChecks };
   if (options.featureJobs && jobService) {
     jobService.onSignOffApproved((job) => onFeatureJobApproved(approvalDeps, job));
@@ -154,6 +167,7 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
     jobsDir: options.jobsDir,
     projectFolder,
     checkMenu: options.checkMenu,
+    runBaseChecks,
     projectCommands: (name) => {
       if (!projects) return undefined;
       try {

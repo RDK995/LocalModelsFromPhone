@@ -4,7 +4,8 @@
  */
 
 import { buildCodeMap, listScenarioNames } from "./codeMap";
-import { featureCallLogger, recordTurnedDown, thinkingCatcher, type Feature, type FeatureQuestion, type FeatureStore } from "./featureStore";
+import { featureCallLogger, recordTurnedDown, thinkingCatcher, type Feature, type FeaturePlan, type FeatureQuestion, type FeatureStore } from "./featureStore";
+import type { FeatureCheckRun } from "@shared/api";
 import { readServerStepLibrary } from "./stepLibrary";
 import { readStepLibrary } from "./scenarios";
 import type { MenuCommands } from "./checkMenu";
@@ -162,6 +163,11 @@ export interface FeatureQuestionDeps {
   checkMenu?: boolean;
   /** FR164: the project's own commands (a menu `command` blank may name them); undefined when the project is unknown. */
   projectCommands?: (name: string) => MenuCommands | undefined;
+  /**
+   * FR220 (2): with feature checks on, runs the first plan's planned checks once on the project's current commit (the commit the
+   * feature branch will start from); a check that passes there turns the checks answer down. Absent: nothing runs. May throw: no run.
+   */
+  runBaseChecks?: (feature: Feature, plan: FeaturePlan) => Promise<FeatureCheckRun>;
 }
 
 /**
