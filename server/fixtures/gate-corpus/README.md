@@ -20,6 +20,15 @@ One JSON file per gate decision from the saved e2e runs (`.harness/evidence/e2e/
 
 `context incomplete` (the verdict depends on files the saved run cannot show) is counted, never wrong, as in redReplay.
 
+## Already-done cases (gate `already-done`, `cases/already-done-*.json`)
+
+`kind` is `ending` (the server ended the job as already done) or `not-ending` (the job did its work). `replay` is `already_done`:
+`input.feature_fixture` (a path under `fixtures/`, here `already-done/7ffwv2-feature.json`, referenced, never copied) and `input.index` (the 1-based
+job) are run through `alreadyDoneEvidence` (FR220); the replayed outcome is `already done` (evidence) or `not already done` (null), compared with
+`right_answer.outcomes`. `label_source` is the run's `diagnosis` path and a short `quote`. Written by `collect-already-done.ts`, which also writes the
+"Already-done decisions left out" part of `excluded.md` (runs with saved check runs whose diagnosis does not settle the decision, and the first-plan
+base-check refusal, whose `baseGate` is not an exported pure function).
+
 ## Labels
 
 Never guessed. FR186 labels are used as they are; FR186 known-wrong fixtures are excluded as redReplay excludes them. A decision whose

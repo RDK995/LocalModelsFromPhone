@@ -149,8 +149,10 @@ cases.push({
 ex("2026-11-11T12-22-07-557Z-r61via", "job 1c44f603 task 0: set-up put back after task_retry_fresh (restoreAllowedPackages / setUpAfterInstall)", "decided inside jobs.ts with a real worktree; only the pure needs-which-preload decision is replayed (case red-slip-r61via-matcher-preload)");
 
 const OUT = join(HERE, "cases");
-rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
+for (const f of readdirSync(OUT)) if (!f.startsWith("already-done-")) rmSync(join(OUT, f)); // the already-done cases come from collect-already-done.ts
+const priorExcluded = existsSync(join(HERE, "excluded.md")) ? readFileSync(join(HERE, "excluded.md"), "utf8") : "";
+const alreadyDonePart = priorExcluded.includes("## Already-done decisions left out") ? priorExcluded.slice(priorExcluded.indexOf("## Already-done decisions left out")) : "";
 const ids = new Set<string>();
 for (const c of cases) {
   if (ids.has(c.id)) throw new Error(`duplicate case id ${c.id}`);
@@ -169,5 +171,6 @@ writeFileSync(join(HERE, "excluded.md"), [
   "|---|---|---|",
   ...excluded,
   "",
+  ...(alreadyDonePart ? [alreadyDonePart.trimEnd(), ""] : []),
 ].join("\n"));
 console.log(`${cases.length} cases, ${excluded.length} excluded`);

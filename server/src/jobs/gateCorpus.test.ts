@@ -11,10 +11,13 @@ import { replayRedTests, type RedTestFixture } from "./redReplay";
 import { redContentCheck } from "./redContent";
 import { brokenRunnerNameOnly, crashBeforeTests, outsideEnoentReads } from "./redCrash";
 import { needsDomTestPreload, usesJestDomMatchers } from "./domTestPreload";
+import { alreadyDoneEvidence } from "./featureJobs";
+import type { Feature } from "./featureStore";
 
 const ROOT = join(import.meta.dir, "../../..");
 const CORPUS = join(import.meta.dir, "../../fixtures/gate-corpus");
 const RED_TESTS = join(import.meta.dir, "../../fixtures/red-tests/tests");
+const FIXTURES = join(import.meta.dir, "../../fixtures");
 
 interface GateCase {
   id: string;
@@ -64,7 +67,13 @@ const preload: Adapter = (c) => {
   return { outcome: parts.length === 0 ? "none" : parts.join(" + ") };
 };
 
-const ADAPTERS: Record<string, Adapter> = { content, run_output: runOutput, preload };
+/** The already-done ending (FR216, FR220): alreadyDoneEvidence on the saved feature (plan, check_runs, base_check_run) at the job's index. */
+const alreadyDone: Adapter = (c) => {
+  const feature = JSON.parse(readFileSync(join(FIXTURES, c.input.feature_fixture), "utf8")) as Feature;
+  return { outcome: alreadyDoneEvidence(feature, c.input.index) === null ? "not already done" : "already done" };
+};
+
+const ADAPTERS: Record<string, Adapter> = { content, run_output: runOutput, preload, already_done: alreadyDone };
 
 const cases: GateCase[] = readdirSync(join(CORPUS, "cases"))
   .filter((f) => f.endsWith(".json"))
@@ -93,7 +102,9 @@ const results = cases.map((c) => {
 
 describe("FR221: gate decision corpus", () => {
   it("prints counts per gate and per decision kind", () => {
-    const excludedRows = excludedText.split("\n").filter((l) => /^\| 2026-/.test(l)).length;
+    // excluded.md: the red decisions, then (from its "Already-done" heading) the already-done ones.
+    const [redPart, alreadyDonePart = ""] = excludedText.split("## Already-done decisions left out");
+    const excludedOf = (gate: string) => (gate === "already-done" ? alreadyDonePart : redPart).split("\n").filter((l) => /^\| (2026-|\(all runs\))/.test(l)).length;
     for (const gate of [...new Set(cases.map((c) => c.gate))].sort()) {
       const of = results.filter((x) => x.c.gate === gate);
       const line = (rs: typeof of) => {
@@ -102,7 +113,7 @@ describe("FR221: gate decision corpus", () => {
         const inc = rs.filter((x) => x.r.outcome === "context incomplete").length;
         return `${rs.length} cases, ${rs.length - w.length - inc} right, ${w.length} wrong (${k} known-wrong), ${inc} context incomplete`;
       };
-      console.log(`${gate}: ${line(of)}, ${excludedRows} excluded (excluded.md)`);
+      console.log(`${gate}: ${line(of)}, ${excludedOf(gate)} excluded (excluded.md)`);
       for (const kind of [...new Set(of.map((x) => x.c.kind))].sort()) console.log(`  ${gate} ${kind}: ${line(of.filter((x) => x.c.kind === kind))}`);
     }
     for (const x of results) if (x.wrong !== null) console.log(`  wrong: ${x.c.id}: ${x.wrong}${knownWrong.some((k) => k.id === x.c.id) ? " (known-wrong)" : ""}`);
