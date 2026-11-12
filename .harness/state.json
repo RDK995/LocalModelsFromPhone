@@ -63499,16 +63499,19 @@
         "FR212"
       ],
       "traces": "FR212, AC211, FR211, FR181, FR189, FR200, FR196, FR137, FR150",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "b30595188beb70672cabd1fd6e1388342ffd3cdd on m63zzzzp-task-file-import-first",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzp.md",
+        "result": "RECORDED; component C16 (C4, C7 context only); 34 of 43 files attributed, 2 edges; claim mismatches 3 (job-API test in C4 folder attributed to C16; uncommitted entries outside .harness/ at record time, incl. other runs' fixtures not in this milestone; C4/C7 test-side context only)"
+      },
       "criteria": [
         {
           "id": "M63zzzzp-AC1",
           "text": "For task files src/index.ts and package.json and test src/index.test.ts, run 2026-11-12T01-58-38-164Z-twm6jh's specifiers \"kit-typescript\" and \"@kit-typescript\" (package name kit-typescript given) and \"../index\" are each rewritten to \"./index\" through redContentCheck, with one importsCorrected entry each (AC211 (a), FR212 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "src/jobs/redTaskFileImport.test.ts AC1 it.each: \"kit-typescript\", \"@kit-typescript\" (packageName kit-typescript), \"../index\" each -> \"./index\" with one importsCorrected entry; passing (T1 verifier 186/0) — .harness/evidence/M63zzzzp-T1-verifier.log"
           ]
@@ -63516,7 +63519,7 @@
         {
           "id": "M63zzzzp-AC2",
           "text": "The run's aaba10c9 t1-a3 red test (import { countWords } from \"../index\") with existing-file inputs holding src/countWords.ts exporting countWords is rewritten to \"./index\", not \"./countWords\", and passes the content check (reason null) (AC211 (b), FR212 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "src/jobs/redTaskFileImport.test.ts AC2: fixture twm6jh aaba10c9 t1-a3 with existingFiles src/countWords.ts exporting countWords -> importsCorrected exactly [../index -> ./index], no ./countWords, reason null — .harness/evidence/M63zzzzp-T1-verifier.log; T1b: rewritten specifier not offered to correctMissingImports, order task-file first — .harness/evidence/M63zzzzp-T1b-verifier.log",
             "T1b recheck on committed HEAD 5cc14846: order and no-second-rewrite tests 2/0, group 30/0 — .harness/evidence/M63zzzzp-T1b-verifier-recheck.log"
@@ -63525,7 +63528,7 @@
         {
           "id": "M63zzzzp-AC3",
           "text": "No rewrite when two task code files share the base name, when the specifier names an existing file, or for a bare package name without the package-name input; FR211's existing tests (t0-a2 to ../src/word-counter.ts, t1-a1 turned down) still pass (AC211 (c), FR212 (1), (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "src/jobs/redTaskFileImport.test.ts AC3: no rewrite for two same-base-name task files, an existing file, and kit-typescript without packageName; src/jobs/redMissingImport.test.ts (FR211) unchanged and passing in the same 186/0 group — .harness/evidence/M63zzzzp-T1-verifier.log"
           ]
@@ -63533,7 +63536,7 @@
         {
           "id": "M63zzzzp-AC4",
           "text": "A test whose unresolved import matches no task code file, with one importable task code file, is turned down with the new reason naming the import and the right specifier followed by the usesNoTaskFileReason text; usesNoTaskFileReason's output is unchanged (AC211 (d), FR212 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "src/jobs/redTaskFileImport.test.ts AC4: ./util with task src/greet.ts turned down with full string 'Red stage: src/greet.test.ts imports \"./util\", which is not src/greet.ts; import it as \"./greet\". ' + usesNoTaskFileReason text; literal usesNoTaskFileReason text asserted; existing reason-asserting tests (redTestShape, redTestShapeBareName, redContentBareName, taskRedGreen, jobsRedTestShape, jobsRedBareName, jobsUntestableSendBack, jobsRedGatePython, jobsScenarioReview) all pass unchanged — .harness/evidence/M63zzzzp-T1-verifier.log"
           ]
@@ -63541,7 +63544,7 @@
         {
           "id": "M63zzzzp-AC5",
           "text": "A job-API test (red stage through checkRedStage in a git worktree with a package.json name) whose red test imports from the package name ends with \"./index\" in the test file and one red_test_paths_corrected event naming the before and after specifiers (AC211 (e), FR212 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "src/http/jobsRedTaskFileImport.test.ts: job-API red stage in a git worktree with package.json name kit-typescript; test file ends with from \"./index\"; exactly one red_test_paths_corrected event 'task 1: src/index.test.ts: \"kit-typescript\" -> \"./index\"'; 46/0 — .harness/evidence/M63zzzzp-T2-verifier.log",
             "Recheck on committed HEAD 5cc14846: job-API test 2/0, group 46/0 — .harness/evidence/M63zzzzp-T2-verifier-recheck.log"
@@ -63550,7 +63553,7 @@
         {
           "id": "M63zzzzp-AC6",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; run 2026-11-12T01-58-38-164Z-twm6jh red-test and plan-reply fixtures committed (aaba10c9 t1-a3 labelled good in labels.json if the fixed check accepts it); the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC211, FR212 (3), (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "git diff b3059518..5cc14846 -- server: 7 files, +464/-10; no existing test file changed (only new test files and an append to the new redTaskFileImport.test.ts); no prompt or schema file changed",
             "Replay scores: before (b3059518, T1 worker log) 'red tests: good accepted 33 of 37, fake turned down 5 of 5, unlabelled accepted 40 of 66, 3 context incomplete'; after (5cc14846, T1/T2/T1b verifiers) 'red tests: good accepted 33 of 37, fake turned down 5 of 5, unlabelled accepted 42 of 65, 4 context incomplete'; plan replay 'accepted 40 of 158, 113 context incomplete' unchanged; redReplay/redReplayCertain/planReplay 20/0",
@@ -63633,7 +63636,33 @@
           "commit": "5cc14846"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "WHOLE_MILESTONE",
+          "diff_range": "b30595188beb70672cabd1fd6e1388342ffd3cdd..d7c0e0d9",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63zzzzp-review.log",
+          "criteria": {
+            "M63zzzzp-AC1": "PASS",
+            "M63zzzzp-AC2": "PASS",
+            "M63zzzzp-AC3": "PASS",
+            "M63zzzzp-AC4": "PASS",
+            "M63zzzzp-AC5": "PASS",
+            "M63zzzzp-AC6": "PASS"
+          },
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "note": "reviewer re-ran focused groups 188/0, 31/0, 46/0, replays 20/0 (red replay: good accepted 33 of 37, fake turned down 5 of 5, unlabelled accepted 42 of 65, 4 context incomplete; plan replay accepted 40 of 158, 113 context incomplete, unchanged); typecheck 0; no existing test file changed; no prompt or schema changed. Group counts differ from the build record's groupings (186/64/48); all 0 fail."
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/jobs/redTaskFileImport.test.ts src/jobs/redMissingImport.test.ts src/jobs/redTestShape.test.ts src/jobs/redTestShapeBareName.test.ts src/jobs/redOutOfTaskCertain.test.ts src/jobs/redClimbingPaths.test.ts src/jobs/redContentBareName.test.ts src/jobs/redContent.test.ts",

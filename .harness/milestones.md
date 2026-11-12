@@ -3723,7 +3723,7 @@ Cycle 1 (2026-11-12): PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN
 
 ## M63zzzzp — A red-stage test that imports the task's own new code file by a wrong path or as the package root is corrected to that file before any other import correction, or sent back naming the exact import to write, so a task is not stuck guessing an import path
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3737,14 +3737,16 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzp.md — RECORDED; component C16 (C4, C7 context only); 34 of 43 files attributed, 2 edges; claim mismatches 3 (job-API test in C4 folder attributed to C16; uncommitted entries outside .harness/ at record time, incl. other runs' fixtures not in this milestone; C4/C7 test-side context only)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzp-AC1**: For task files src/index.ts and package.json and test src/index.test.ts, run 2026-11-12T01-58-38-164Z-twm6jh's specifiers "kit-typescript" and "@kit-typescript" (package name kit-typescript given) and "../index" are each rewritten to "./index" through redContentCheck, with one importsCorrected entry each (AC211 (a), FR212 (1)).
-- [ ] **M63zzzzp-AC2**: The run's aaba10c9 t1-a3 red test (import { countWords } from "../index") with existing-file inputs holding src/countWords.ts exporting countWords is rewritten to "./index", not "./countWords", and passes the content check (reason null) (AC211 (b), FR212 (1)).
-- [ ] **M63zzzzp-AC3**: No rewrite when two task code files share the base name, when the specifier names an existing file, or for a bare package name without the package-name input; FR211's existing tests (t0-a2 to ../src/word-counter.ts, t1-a1 turned down) still pass (AC211 (c), FR212 (1), (3)).
-- [ ] **M63zzzzp-AC4**: A test whose unresolved import matches no task code file, with one importable task code file, is turned down with the new reason naming the import and the right specifier followed by the usesNoTaskFileReason text; usesNoTaskFileReason's output is unchanged (AC211 (d), FR212 (2)).
-- [ ] **M63zzzzp-AC5**: A job-API test (red stage through checkRedStage in a git worktree with a package.json name) whose red test imports from the package name ends with "./index" in the test file and one red_test_paths_corrected event naming the before and after specifiers (AC211 (e), FR212 (1)).
-- [ ] **M63zzzzp-AC6**: git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; run 2026-11-12T01-58-38-164Z-twm6jh red-test and plan-reply fixtures committed (aaba10c9 t1-a3 labelled good in labels.json if the fixed check accepts it); the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC211, FR212 (3), (4)).
+- [x] **M63zzzzp-AC1**: For task files src/index.ts and package.json and test src/index.test.ts, run 2026-11-12T01-58-38-164Z-twm6jh's specifiers "kit-typescript" and "@kit-typescript" (package name kit-typescript given) and "../index" are each rewritten to "./index" through redContentCheck, with one importsCorrected entry each (AC211 (a), FR212 (1)).
+- [x] **M63zzzzp-AC2**: The run's aaba10c9 t1-a3 red test (import { countWords } from "../index") with existing-file inputs holding src/countWords.ts exporting countWords is rewritten to "./index", not "./countWords", and passes the content check (reason null) (AC211 (b), FR212 (1)).
+- [x] **M63zzzzp-AC3**: No rewrite when two task code files share the base name, when the specifier names an existing file, or for a bare package name without the package-name input; FR211's existing tests (t0-a2 to ../src/word-counter.ts, t1-a1 turned down) still pass (AC211 (c), FR212 (1), (3)).
+- [x] **M63zzzzp-AC4**: A test whose unresolved import matches no task code file, with one importable task code file, is turned down with the new reason naming the import and the right specifier followed by the usesNoTaskFileReason text; usesNoTaskFileReason's output is unchanged (AC211 (d), FR212 (2)).
+- [x] **M63zzzzp-AC5**: A job-API test (red stage through checkRedStage in a git worktree with a package.json name) whose red test imports from the package name ends with "./index" in the test file and one red_test_paths_corrected event naming the before and after specifiers (AC211 (e), FR212 (1)).
+- [x] **M63zzzzp-AC6**: git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; run 2026-11-12T01-58-38-164Z-twm6jh red-test and plan-reply fixtures committed (aaba10c9 t1-a3 labelled good in labels.json if the fixed check accepts it); the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC211, FR212 (3), (4)).
 
 ### Baseline
 
@@ -3772,6 +3774,8 @@ b30595188beb70672cabd1fd6e1388342ffd3cdd on m63zzzzp-task-file-import-first
 - `cd server && bun run typecheck`
 
 ### Review
+
+Cycle 1 (2026-11-12): PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF, whole milestone, diff b3059518..d7c0e0d9; AC1-AC6 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran focused groups 188/0, 31/0, 46/0, replays 20/0 (red replay score line matches Evidence after-line; plan replay unchanged), typecheck 0, no existing test file changed (.harness/evidence/M63zzzzp-review.log).
 
 ### Review Cycles
 
