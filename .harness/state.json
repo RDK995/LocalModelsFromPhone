@@ -64393,7 +64393,7 @@
         "FR217"
       ],
       "traces": "FR217, AC216, FR78, FR130, FR139, FR163, FR172, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "14ab363878c83334ecc23311ff23c1ee4b07e1ef on m63zzzzu-unanswerable-objection-set-aside",
@@ -64403,28 +64403,85 @@
           "id": "M63zzzzu-AC1",
           "text": "Run 2026-11-12T14-26-47-866Z-smr8pj's scenario review verdict (its three reasons word for word, from the run folder's job record) against a scripted TypeScript menu job whose proposal holds two put-in feature checks and one own scenario, each with given only \"the project folder has a package.json\", passes the review: one review request, one scenario_review_unanswerable_objection_set_aside event naming all three scenarios, the job waiting_for_you with the proposal offered and no review_objection (AC216, FR217 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 (7d8aa181): src/http/scenarioReviewUnanswerableObjection.test.ts AC1 test lines 167-177 (verdict byte-equal to run job record reply; one review request, one set-aside event naming all three, waiting_for_you, no review_objection) — .harness/evidence/M63zzzzu-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzu-AC2",
           "text": "Bounds of (1): a reason naming a put-in feature check marked untestable still goes to FR130's send-back; an own-scenario reason that says \"Given\" but also quotes a When or Then phrase of that scenario, one that does not mention the Given (e.g. \"(3) the steps are in the wrong order\"), one against a scenario whose given holds more than one step, or one from a menu with more than one Given phrase is sent back as today with no set-aside event; a verdict mixing a set-aside reason and a kept reason sends back only the kept reason; a job with the menu off is unchanged (AC216, FR217 (1), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 (7d8aa181): same file, tests at lines 179, 187, 195, 203, 210, 218 (helper-level two-Given menu), 226, 241 — .harness/evidence/M63zzzzu-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzu-AC3",
           "text": "menuProposalSchema's step args items carry pattern ^[^\\n\\r]*$; checkMenuProposal refusing a text value \"line one\\nline two\" gives a one-line reason showing the value JSON-escaped and saying it holds a line break; a refused value with no line break (e.g. \"bad name!\") reads exactly as today (AC216, FR217 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T3 (aafa6c27): src/jobs/checkMenuLineBreak.test.ts (pattern, regex, escaped one-line line-break refusal, exact old text for 'bad name!') — .harness/evidence/M63zzzzu-T3-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzu-AC4",
           "text": "git diff of existing test files from Baseline changes no expect line; prompts unchanged and the schema changed only by the args pattern; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC216, FR217 (4), (5)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "git diff --stat 14ab3638 HEAD -- '*.test.ts' only two new files; schema diff only args pattern; replay lines identical before/after (plan accepted 40 of 171, 126 context incomplete; red good accepted 36 of 40, fake turned down 5 of 5, unlabelled accepted 43 of 70, 5 context incomplete); typecheck 0; http 38/0, menu 77/0, jobsCheckMenu 5/0, replays 20/0 — T2/T3 verifier logs"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "archive M63zzzzs detail to .harness/archive/M63zzzzs.md",
+          "result": "PASS",
+          "rungs": [
+            "Cheap haiku attempt 1 PASS (orchestrator cmp IDENTICAL, 4308 -> 4255 lines)"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "move one settled milestone's detail unchanged; checked by cmp"
+          },
+          "evidence": ".harness/archive/M63zzzzs.md",
+          "commit": "92f749bf"
+        },
+        {
+          "id": "T2",
+          "title": "FR217 (1) unanswerable objection set-aside in proposeScenarios (jobs.ts unanswerableObjections); tests src/http/scenarioReviewUnanswerableObjection.test.ts",
+          "result": "PASS",
+          "rungs": [
+            "Mid sonnet attempt 3 PASS (verifier: http group 38/0, replays 20/0, typecheck 0; no tracked test file changed)"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "one new set-aside step beside the FR172 (5) set-aside; clear HTTP test oracle"
+          },
+          "evidence": ".harness/evidence/M63zzzzu-T2-verifier.log",
+          "commit": "7d8aa181"
+        },
+        {
+          "id": "T3",
+          "title": "FR217 (2) args pattern and escaped line-break refusal in checkMenu.ts; tests src/jobs/checkMenuLineBreak.test.ts",
+          "result": "PASS",
+          "rungs": [
+            "Cheap haiku attempt 1 PASS (verifier: menu group 77/0, jobsCheckMenu 5/0, replays 20/0, typecheck 0)"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "schema pattern on one property and one message format with stated inputs and outputs"
+          },
+          "evidence": ".harness/evidence/M63zzzzu-T3-verifier.log",
+          "commit": "aafa6c27"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
@@ -64436,7 +64493,10 @@
       "follow_ups": [
         "Planned 2026-11-12 from fix loop round 2 (FR137 steps 3 and 4), run 2026-11-12T14-26-47-866Z-smr8pj, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome (a menu job's scenario proposal is not sent back for objections no rewrite can answer, and line-break values are ruled out up front).",
         "Existing tests' assertions unchanged: checked at planning that the only menu-job review-fail tests (src/http/scenarioReviewMenuInteraction.test.ts) use reasons that neither name a feature check nor mention the Given (\"(3) the steps are in the wrong order\", rule (7)), so (1) leaves them as they are; the feature-check review tests (featureCheckReviewSendBack, impossibleChecksRemoved, impossibleChecksRemovedRoutes) run with the menu off and use untestable reasons; no existing test asserts the args item schema or the text of a line-break refusal (checkMenuProposal.test.ts:132 only expects a refusal). Made-up model answers may be edited with assertions unchanged (owner's standing class-level OK), each listed in Evidence; any existing expect line changing is a stop for the owner.",
-        "Interpretation (recorded): diagnosis steps 1 and 3 taken; step 2 not planned (it changes server/src/http/jobsCheckMenu.test.ts:144 and server/src/jobs/checkMenuMoveGroup.test.ts:55); the diagnosis says step 1 alone would have let this run carry on. Rule (b) adds the guard that the reason quotes no When or Then phrase of the scenario. If the model backend refuses a request carrying the args pattern, the pattern is left out and that is recorded; the escaped refusal is built either way. The run reached no plan and no first test, so there are no plan-reply or red-test fixtures; the review verdict for AC1 is taken from the run folder's job record by the task that writes AC1's test. The round log names this run's entry; this fix is fix loop round 2 as the step names it."
+        "Interpretation (recorded): diagnosis steps 1 and 3 taken; step 2 not planned (it changes server/src/http/jobsCheckMenu.test.ts:144 and server/src/jobs/checkMenuMoveGroup.test.ts:55); the diagnosis says step 1 alone would have let this run carry on. Rule (b) adds the guard that the reason quotes no When or Then phrase of the scenario. If the model backend refuses a request carrying the args pattern, the pattern is left out and that is recorded; the escaped refusal is built either way. The run reached no plan and no first test, so there are no plan-reply or red-test fixtures; the review verdict for AC1 is taken from the run folder's job record by the task that writes AC1's test. The round log names this run's entry; this fix is fix loop round 2 as the step names it.",
+        "Interpretation (T2, recorded): \"quotes a When or Then step\" = after lowercasing and removing ' \" ` and collapsing whitespace, the reason contains the step's filled-in text or its phrase with the {string} blanks removed (the blank-removed variant is always tried, which can only keep more reasons for send-back); \"says Given\" = /\\bgiven\\b/i or the reason quotes the Given phrase. AC2's two-Given bound is shown on the helper with an invented menu because no shipped menu has two Given phrases.",
+        "Not shown here (live only): whether the model backend accepts a JSON schema `pattern` on args items; per Interpretation above, if it refuses, the pattern is to be left out and recorded.",
+        "Pre-existing untracked/modified files left alone and not committed (ownership unclear): reports/, research_notes/, server/fixtures/ plan-replies and red-tests jsons, server/scripts/e2e-runner-package.test.ts, server/src/jobs/orkerTurn.ts, .harness/as-built/M63zzt.md, .harness/tasks/M63zzzzq-T2.md, .harness/evidence/review-bench/, and the modified .harness/evidence/e2e/ driver files."
       ],
       "depends_on": [
         "M63zzzzt"
