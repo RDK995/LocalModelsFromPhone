@@ -1,0 +1,15 @@
+commit: 28b1b820941cea7df7c8b0d381abef82fa5ce630
+date: 2026-11-12T18:33:08Z
+command: cd server && bun test src/http/scenarioReviewLabelledNames.test.ts src/http/scenarioReviewUnanswerableObjection.test.ts
+bun test v1.4.0 (1381054db)
+
+ 14 pass
+ 0 fail
+ 74 expect() calls
+Ran 14 tests across 2 files. [2.13s]
+EXIT_STATUS=0
+
+=== second command ===
+command: cd server && bun run typecheck
+$ tsc --noEmit
+EXIT_STATUS=0
