@@ -4232,6 +4232,44 @@ FR134–FR138.)
   to `labels.json` as good in the build if the fixed check accepts it. The plan replay keeps every accepted id and the red replay gets
   none wrong outside known-wrong.json, with the before/after score line in Evidence. Existing tests' assertions are unchanged; any
   existing expect line changing is a stop for the owner.
+- [FR213] **In the red stage, the check after each edit of the task's test file does not tell the worker to fix what the server itself repairs at the red check, or the expected missing task file; it says what the server will do instead** (added
+  2026-11-12, fix loop round 7 (FR137 steps 3 and 4): run 2026-11-12T03-16-36-176Z-cm9zin, diagnosis
+  `.harness/evidence/e2e/2026-11-12T03-16-36-176Z-cm9zin/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR68 (per-edit file checks) for the red stage only.)
+  In plain words: in run 2026-11-12T03-16-36-176Z-cm9zin of the test feature, resumed at job aaba10c9 task 2 ("Create src/index.ts to re-export
+  countWords", files `src/index.ts`, `package.json`; test `src/index.test.ts`), red never passed. After every edit of the test file the
+  per-edit typecheck (`runFileChecks`, `bunx tsc --noEmit`, jobs.ts red/green edit branch) reported `TS2307 Cannot find module './index'`
+  (the task's own file, which green writes) and `TS2304/TS2593 Cannot find name 'it'/'expect'` (bun:test names the red check adds by
+  itself, FR174/FR181), each with "The edit stays applied; fix it." The worker "fixed" them by deleting the import or the test body;
+  the red check then turned the test down ("does not use src/index.ts", "has no checks"), attempt 3 ran out of turns, the split was
+  rejected twice and the job asked a task question the runner never answers. Attempt 2's first draft (`./index` with bare
+  `describe`/`it`/`expect`) would have passed the red check after its own repairs.
+  (1) **Server repairs counted at edit time.** In the red stage, when the edited path is the task's test file (projectPath form) and the
+  edit applied, the server works out in memory, on the file as now written, what `redContentCheck`'s repairs would change:
+  `addMissingBunTestImports` names, and FR189 / FR200 / FR212 (1) / FR211 (2) path and import rewrites (same inputs as `checkRedStage`:
+  task files, existing committed code files, the worktree's package.json name). The file on disk is not rewritten at edit time (the
+  red check still makes and reports every repair as today, so its events, feedback and the protected test are unchanged).
+  (2) **Diagnostics the server handles do not fail the edit.** Of the per-edit typecheck lines that mention the test file, these are
+  taken out of the failure: (a) "Cannot find name '<n>'" (TS2304, TS2582, TS2593) where `<n>` is a name (1) would add to the bun:test
+  import; (b) "Cannot find module '<s>'" (TS2307) where `<s>` is a specifier (1) would rewrite; (c) TS2307 where `<s>` is relative and
+  resolves (from the test's folder, with or without an importable ending) to a task code file that does not exist yet. When no other
+  line mentions the test file, the check is reported as not failed (the turn is not an error turn) with one line per kind, e.g.
+  `The typecheck check of src/index.test.ts found only what the red check handles: the server adds it, expect to the bun:test import;
+  "./index" is src/index.ts, the code the green stage writes, so keep the import.` When other lines remain, the edit fails as today
+  ("The edit stays applied; fix it.") with only the remaining lines shown, followed by the same handled-items line.
+  (3) **Unchanged.** The green and refactor stages, edits of any other file, the lint check, the red check (`checkRedStage`,
+  `redContentCheck`) and its events and feedback, every prompt and schema, the ladder, the split, and `runFileChecks` with no red-stage
+  input (its existing output is byte-for-byte the same).
+  (4) **Tests and proof.** New tests (new files): (a) the in-memory edit-time repair for run 2026-11-12T03-16-36-176Z-cm9zin's attempt-2 draft
+  (`import { countWords } from "./index"` with bare `describe`/`it`/`expect`, task files `src/index.ts`, `package.json`) names
+  `describe`, `it`, `expect` and no rewrite, and for `"@kit-typescript"` (package name `kit-typescript`) names the rewrite to `"./index"`;
+  (b) the per-edit check given that typecheck output (only TS2307 './index' and TS2304/TS2593 'it'/'expect' lines) is not failed and
+  has no "fix it", and with an extra `Cannot find name 'Deno'` line still fails showing only that line; with no red-stage input the
+  output is unchanged; (c) a job-API red stage where the worker writes the attempt-2 draft gets edit feedback with no "fix it" and the
+  handled-items line, the turn is not an error turn, and after finish the red check accepts the test (red_passed) with the same
+  `red_test_imports_added` event as today; (d) a green-stage edit with the same TS2307 still fails as today. Run 2026-11-12T03-16-36-176Z-cm9zin's red-test and
+  plan-reply fixtures are committed with this plan. The plan replay keeps every accepted id and the red replay gets none wrong outside
+  known-wrong.json, with the before/after score line in Evidence. Existing tests' assertions are unchanged; any existing expect line
+  changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -5968,6 +6006,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
     records one `red_test_paths_corrected` event; existing tests' assertions unchanged; the twm6jh fixtures committed; the plan replay
     keeps every accepted id and the red replay gets none wrong outside known-wrong.json; prompts and schemas unchanged; server
     typecheck and the focused tests pass with counts recorded.
+212. **AC212** - Red-stage per-edit check does not ask for fixes the server makes itself or for the expected missing task file (FR213):
+    tests show (a) the in-memory edit-time repair names `describe`, `it`, `expect` for run 2026-11-12T03-16-36-176Z-cm9zin's attempt-2 draft and the
+    `"@kit-typescript"` -> `"./index"` rewrite with the package name; (b) the red-stage per-edit check with only handled TS2307/TS2304/
+    TS2593 lines is not failed and says what the server handles, an extra unhandled line still fails with only that line, and with no
+    red-stage input the output is unchanged; (c) a job-API red stage with the attempt-2 draft gets no "fix it", no error turn, and red
+    passes with the same events as today; (d) a green-stage edit with the same TS2307 still fails; existing tests' assertions
+    unchanged; the cm9zin fixtures committed; the plan replay keeps every accepted id and the red replay gets none wrong outside
+    known-wrong.json; prompts and schemas unchanged; server typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -7941,6 +7987,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
   the task-file rewrite runs before FR211 (2) and its rewrites are not offered to it; the package name comes from the worktree's
   package.json through a new optional input; the longer send-back is a new function so `usesNoTaskFileReason` and its tests stay as
   they are (FR150). Planned as M63zzzzp, before M64.
+- **2026-11-12 - In the first-test step, the check after each edit no longer tells the model to fix what the server fixes itself, or the missing file the next step writes (FR213, AC212).** Fix loop round 7 (FR137 steps 3 and 4):
+  run 2026-11-12T03-16-36-176Z-cm9zin, diagnosis `.harness/evidence/e2e/2026-11-12T03-16-36-176Z-cm9zin/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). In plain
+  words: while writing the first, failing test, the model was told after every edit to fix two things that were fine: the test's own
+  missing code file (which is the whole point of a failing test) and some test words the server adds by itself later. It kept
+  deleting the useful parts of the test until it ran out of tries. Now that quick check leaves those out and says what the server
+  will do instead. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in writing (not shown to the owner): both
+  diagnosis parts are taken, but part 1's repairs are worked out in memory at edit time instead of written back to the file, because
+  writing them at edit time would move the red check's existing repair events and feedback (jobsRedCrash AC173 (c) counts one
+  `red_test_imports_added` event before red_passed; jobsRedEndings AC199 expects the "The server changed ..." text after finish), which
+  would change existing tests' assertions; the red check still writes and reports every repair as today (FR150). Planned as M63zzzzq, before M64.
 ## Open Questions
 
 None

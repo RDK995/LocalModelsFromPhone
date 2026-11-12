@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzp",
+  "current_milestone": "M63zzzzq",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -213,7 +213,8 @@
     "FR209": "M63zzzzm",
     "FR210": "M63zzzzn",
     "FR211": "M63zzzzo",
-    "FR212": "M63zzzzp"
+    "FR212": "M63zzzzp",
+    "FR213": "M63zzzzq"
   },
   "milestones": {
     "M1": {
@@ -63684,6 +63685,77 @@
       ],
       "depends_on": [
         "M63zzzzo"
+      ]
+    },
+    "M63zzzzq": {
+      "id": "M63zzzzq",
+      "title": "In the red stage, the check after each edit of the task's test file no longer tells the worker to fix what the server repairs itself at the red check or the expected missing task file, and says what the server will do instead, so a worker does not delete a good failing test",
+      "outcome": "FR213 (AC212). Fix loop round 7's fix (FR137 steps 3 and 4). Run 2026-11-12T03-16-36-176Z-cm9zin, diagnosis `.harness/evidence/e2e/2026-11-12T03-16-36-176Z-cm9zin/diagnosis.md` (commit 65f3d095), its proposed fix (fix_kind \"code\"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). FR150's standing rule applies. What failed: resumed at job aaba10c9 task 2 (\"Create src/index.ts to re-export countWords\", files src/index.ts, package.json; test src/index.test.ts), red never passed: after each test-file edit the per-edit typecheck (runFileChecks, bunx tsc --noEmit, jobs.ts ~3529) reported TS2307 Cannot find module './index' (the task's own file, written by green) and TS2304/TS2593 Cannot find name 'it'/'expect' (names addMissingBunTestImports adds at the red check) with \"The edit stays applied; fix it.\"; the worker deleted the import or the test body, the red check turned the test down (\"does not use src/index.ts\", \"has no checks\"), attempt 3 ran out of its 12 turns, two split replies were rejected and the job asked a task question the runner never answers. Fix (FR213 (1)-(2)): (1) in the red stage, for an applied edit of the task's test file, the server computes in memory (no write-back) what redContentCheck's repairs would change (bun:test names added; FR189/FR200/FR212 (1)/FR211 (2) rewrites; same inputs as checkRedStage incl. committed code files and the package.json name); (2) the red-stage per-edit typecheck drops lines mentioning the test file that are TS2304/TS2582/TS2593 for a name (1) adds, TS2307 for a specifier (1) rewrites, or TS2307 for a relative specifier resolving to a not-yet-existing task code file; with nothing else left the check is not failed (no error turn) and one handled-items line says what the server will do (\"... so keep the import.\"); otherwise it fails as today showing only the remaining lines plus that line. Unchanged: green/refactor stages, edits of other files, the lint check, checkRedStage/redContentCheck and their events and feedback, prompts and schemas, the ladder and split, runFileChecks output with no red-stage input.",
+      "architecture": "C16",
+      "requirements": [
+        "FR213"
+      ],
+      "traces": "FR213, AC212, FR68, FR174, FR181, FR189, FR200, FR211, FR212, FR137, FR150",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzq-AC1",
+          "text": "The in-memory edit-time repair for run 2026-11-12T03-16-36-176Z-cm9zin's aaba10c9 task 2 attempt-2 draft (import { countWords } from \"./index\" with bare describe/it/expect; task files src/index.ts, package.json; test src/index.test.ts) names describe, it, expect to add and no rewrite; for import from \"@kit-typescript\" with package name kit-typescript it names the rewrite to \"./index\"; the file on disk is not changed (AC212 (a), FR213 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzq-AC2",
+          "text": "The red-stage per-edit check given typecheck output whose only lines for src/index.test.ts are TS2307 './index' (src/index.ts not existing) and TS2304/TS2593 'it'/'expect' reports not failed, has no \"fix it\", and has the handled-items line naming the bun:test names and that \"./index\" is src/index.ts, the code the green stage writes; with an extra \"Cannot find name 'Deno'\" line it fails (\"The edit stays applied; fix it.\") showing only that line plus the handled-items line (AC212 (b), FR213 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzq-AC3",
+          "text": "runFileChecks called without the red-stage input gives byte-for-byte the same output as before for the same command results; workerActions.test.ts and jobsWorkerEdits.test.ts pass unchanged (AC212 (b), FR213 (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzq-AC4",
+          "text": "A job-API test (red stage through the worker loop in a git worktree, real per-edit typecheck) where the worker writes the attempt-2 draft then finishes: the edit turn's feedback has no \"fix it\" and has the handled-items line, the turn is not recorded as an error turn, and the red check accepts the test (red_passed) with one red_test_imports_added event as today (AC212 (c), FR213 (1), (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzq-AC5",
+          "text": "A green-stage edit whose per-edit typecheck reports the same TS2307 for a missing module still fails with \"The edit stays applied; fix it.\" as today (AC212 (d), FR213 (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzq-AC6",
+          "text": "git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; run 2026-11-12T03-16-36-176Z-cm9zin red-test and plan-reply fixtures committed; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC212, FR213 (3), (4)).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [
+        "cd server && bun test src/jobs/workerActions.test.ts src/jobs/redContent.test.ts src/jobs/redTaskFileImport.test.ts src/jobs/redCrash.test.ts src/jobs/redMissingImport.test.ts src/jobs/taskRedGreen.test.ts",
+        "cd server && bun test src/http/jobsWorkerEdits.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedEndings.test.ts src/http/jobsRedTaskFileImport.test.ts src/http/jobsRedMissingImport.test.ts",
+        "cd server && bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts src/jobs/planReplay.test.ts",
+        "cd server && bun run typecheck"
+      ],
+      "follow_ups": [
+        "Planned 2026-11-12 from fix loop round 7 (FR137 steps 3 and 4), run 2026-11-12T03-16-36-176Z-cm9zin, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 6 criteria; signals none; one outcome.",
+        "Interpretation (recorded): both diagnosis parts taken; part 1's repairs are computed in memory at edit time and not written back, because writing them at edit time would move the red check's existing repair events and feedback (src/http/jobsRedCrash.test.ts AC173 (c) counts one red_test_imports_added event before red_passed; src/http/jobsRedEndings.test.ts AC199 expects \"The server changed ...\" in the reply after finish) and so change existing tests' assertions; the red check still writes and reports every repair (FR150). Part 2 is limited to relative specifiers resolving to a task code file, plus specifiers the repairs rewrite, so a missing dependency or a made-up alias such as \"@/\" still fails the edit. New tests go in new files (e.g. src/jobs/redEditCheck.test.ts, src/http/jobsRedEditCheck.test.ts), added to the validation commands when written.",
+        "No existing test is expected to need an assertion change: runFileChecks keeps its output without the new red-stage input, and the red check is untouched. If any existing expect line has to change, that is a stop for the owner (the e2e driver's session rule).",
+        "The 2026-11-12T03-16-36-176Z-cm9zin red-test fixtures (aaba10c9 t0-a1, t1-a1, t1-a1-2, t1-a2, t1-a2-2, t1-a3) and plan-reply fixtures (aaba10c9 plan-1, split-1..split-4) are committed with this plan; they hold the final (deleted-body) test files, so none is labelled in labels.json at planning."
+      ],
+      "depends_on": [
+        "M63zzzzp"
       ]
     },
     "M64": {

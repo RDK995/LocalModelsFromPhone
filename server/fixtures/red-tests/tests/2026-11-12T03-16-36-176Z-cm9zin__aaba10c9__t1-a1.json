@@ -1,0 +1,40 @@
+{
+  "id": "2026-11-12T03-16-36-176Z-cm9zin__aaba10c9__t1-a1",
+  "run_id": "2026-11-12T03-16-36-176Z-cm9zin",
+  "job_id": "aaba10c9-3bd7-48e0-839b-b2553187569e",
+  "task": 1,
+  "attempt": 1,
+  "at": "2026-11-12T02:35:22.067Z",
+  "verdict": "turned down",
+  "reason": "Red stage: src/index.test.ts does not use src/index.ts, so it cannot fail because that code is missing. Import the code under test in the test file.",
+  "test_file": "src/index.test.ts",
+  "text": "// @ts-nocheck\n\nimport { countWords } from \"kit-typescript\";\n\nimport { describe, it, expect } from \"bun:test\";\n\ndescribe(\"countWords re-export\", () => {\n  it(\"should be defined\", () => {\n    expect(countWords).toBeDefined();\n  });\n});\n",
+  "task_files": [
+    "src/index.ts",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "src/countWords.ts": 1
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-aaba10c9-3bd7-48e0-839b-b2553187569e.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": [
+    "files committed by earlier tasks"
+  ]
+}

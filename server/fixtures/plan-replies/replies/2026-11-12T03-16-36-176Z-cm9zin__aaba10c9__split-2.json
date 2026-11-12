@@ -1,0 +1,98 @@
+{
+  "id": "2026-11-12T03-16-36-176Z-cm9zin__aaba10c9__split-2",
+  "run_id": "2026-11-12T03-16-36-176Z-cm9zin",
+  "job_id": "aaba10c9-3bd7-48e0-839b-b2553187569e",
+  "step": "split",
+  "at": "2026-11-12T02:36:01.852Z",
+  "outcome": "invalid",
+  "detail": "The split has 1 task; it needs 2 or more.",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Create src/index.ts to re-export countWords for package-root imports.\",\n      \"files\": [\n        \"src/index.ts\"\n      ],\n      \"scenarios\": [\n        \"src/index.ts re-exports countWords for package-root import\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": null,
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "countWords returns correct count for a simple two-word text",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I call the function {string} in {string} with {string}",
+            "args": [
+              "countWords",
+              "src/countWords.ts",
+              "hello world"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the result is {string}",
+            "args": [
+              "2"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "src/index.ts re-exports countWords for package-root import",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "src/index.ts"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/index.ts",
+              "countWords"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "src/index.ts re-exports countWords for package-root import"
+    ],
+    "files": null,
+    "parent_task": {
+      "goal": "Create src/index.ts to re-export countWords for package-root imports.",
+      "files": [
+        "src/index.ts",
+        "package.json"
+      ],
+      "scenarios": [
+        "src/index.ts re-exports countWords for package-root import"
+      ],
+      "unit_test_command": "bun test src/index.test.ts",
+      "test_file": "src/index.test.ts"
+    }
+  },
+  "missing": [
+    "project commands",
+    "language",
+    "files committed by earlier tasks",
+    "tsconfig.json content"
+  ]
+}
