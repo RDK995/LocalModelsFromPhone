@@ -1449,3 +1449,27 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-12T01:18:02.302Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The second of three jobs got stuck while building its first piece. The coder wrote a test that loads the word counting code under the wrong name, so the test could never pass, and the server let that test through instead of sending it back. After that the coder was not allowed to change the test, tried several times, and finally asked for help, which the test runner cannot give. The fix is for the server to catch a test that loads code that does not exist, and either correct the name or send the test back before work starts.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: When a test loads code under a name that does not exist, the server will now fix the name if exactly one existing file has that code, and otherwise send the test back before work starts. The server will also stop mixing up a loaded name with a plain text file that happens to share it. This should stop a job from getting stuck on a test it can never pass, which is what stopped the second job this time.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+
+## Run 63
+- Round: 5
+- Feature: e2e-word-count
+- Run id: 2026-11-12T01-58-38-164Z-twm6jh
+- Run folder: .harness/evidence/e2e/2026-11-12T01-58-38-164Z-twm6jh/
+- Code commit: 96f9a86fbad4684b9617329477e8d99398175c38
+- Result: fail
+- Runner's reason: FAIL e2e-word-count (feature fa854c19-d890-4a4b-8e64-3ccdc0a6cf40): job aaba10c9-3bd7-48e0-839b-b2553187569e is waiting for task_question, which the runner does not answer
+- Diagnosis: .harness/evidence/e2e/2026-11-12T01-58-38-164Z-twm6jh/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzp
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The word-count test stopped on its second step, adding a small front-door file that passes the counting function on. The test written for it kept pointing at the wrong place for that new file, and the server sent it back without saying which path was wrong. The fix makes the server point the test at the new file itself when only one file fits, or tell the model the exact path to use. This is being built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-12T02:36:07.524Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The word-count run stopped on its second task, which was to add a small front-door file that passes the counting function on. The model's test kept pointing at the wrong place for that new file, three times in a row, and the server only said 'use the code' without saying which path was wrong. After that the job asked a question the test runner never answers, so it sat waiting. The fix is for the server to correct that kind of wrong path itself, or tell the model the exact right one.

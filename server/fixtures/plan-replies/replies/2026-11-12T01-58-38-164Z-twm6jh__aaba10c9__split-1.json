@@ -1,0 +1,98 @@
+{
+  "id": "2026-11-12T01-58-38-164Z-twm6jh__aaba10c9__split-1",
+  "run_id": "2026-11-12T01-58-38-164Z-twm6jh",
+  "job_id": "aaba10c9-3bd7-48e0-839b-b2553187569e",
+  "step": "split",
+  "at": "2026-11-12T02:35:58.097Z",
+  "outcome": "invalid",
+  "detail": "Task 1 names the scenario \"countWords returns 0 for empty string\", which is not one of the approved scenarios. Use the exact name of an approved scenario, or remove \"countWords returns 0 for empty string\" from task 1.\nTask 1 names the scenario \"countWords returns 0 for whitespace-only string\", which is not one of the approved scenarios. Use the exact name of an approved scenario, or remove \"countWords returns 0 for whitespace-only string\" from task 1.\nTask 1 names the scenario \"countWords returns 1 for single word like 'hello'\", which is not one of the approved scenarios. Use the exact name of an approved scenario, or remove \"countWords returns 1 for single word like 'hello'\" from task 1.\nTask 1 names the scenario \"countWords returns 2 for two words separated by single space\", which is not one of the approved scenarios. Use the exact name of an approved scenario, or remove \"countWords returns 2 for two words separated by single space\" from task 1.\nTask 1 names the scenario \"countWords returns 1 for 'hello,world' (no space)\", which is not one of the approved scenarios. Use the exact name of an approved scenario, or remove \"countWords returns 1 for 'hello,world' (no space)\" from task 1.\nTask 1 names the scenario \"countWords ignores multiple spaces between words\", which is not one of the approved scenarios. Use the exact name of an approved scenario, or remove \"countWords ignores multiple spaces between words\" from task 1.\nTask 3 only adds the new test file(s) \"src/index.test.ts\" for code that task 2 changes; a test added after its code cannot fail first. Put a new test in the same task as the code it tests: list it in task 2's files, have task 2's unit_test_command run it, and move task 3's scenarios to task 2.\nTask 3 names the scenario \"src/index.test.ts imports and uses countWords from src/index.ts\", which is not one of the approved scenarios. Use the exact name of an approved scenario, or remove \"src/index.test.ts imports and uses countWords from src/index.ts\" from task 3.",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Create src/countWords.ts with a pure function countWords(text: string): number\",\n      \"files\": [\n        \"src/countWords.ts\"\n      ],\n      \"scenarios\": [\n        \"countWords returns 0 for empty string\",\n        \"countWords returns 0 for whitespace-only string\",\n        \"countWords returns 1 for single word like 'hello'\",\n        \"countWords returns 2 for two words separated by single space\",\n        \"countWords returns 1 for 'hello,world' (no space)\",\n        \"countWords ignores multiple spaces between words\"\n      ]\n    },\n    {\n      \"goal\": \"Create src/index.ts to re-export countWords for package-root imports\",\n      \"files\": [\n        \"src/index.ts\"\n      ],\n      \"scenarios\": [\n        \"src/index.ts re-exports countWords for package-root import\"\n      ]\n    },\n    {\n      \"goal\": \"Create src/index.test.ts to test src/index.ts re-export\",\n      \"files\": [\n        \"src/index.test.ts\"\n      ],\n      \"scenarios\": [\n        \"src/index.test.ts imports and uses countWords from src/index.ts\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": null,
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "countWords returns correct count for a simple two-word text",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I call the function {string} in {string} with {string}",
+            "args": [
+              "countWords",
+              "src/countWords.ts",
+              "hello world"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the result is {string}",
+            "args": [
+              "2"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "src/index.ts re-exports countWords for package-root import",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "src/index.ts"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/index.ts",
+              "countWords"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "src/index.ts re-exports countWords for package-root import"
+    ],
+    "files": null,
+    "parent_task": {
+      "goal": "Create src/index.ts to re-export countWords for package-root imports.",
+      "files": [
+        "src/index.ts",
+        "package.json"
+      ],
+      "scenarios": [
+        "src/index.ts re-exports countWords for package-root import"
+      ],
+      "unit_test_command": "bun test src/index.test.ts",
+      "test_file": "src/index.test.ts"
+    }
+  },
+  "missing": [
+    "project commands",
+    "language",
+    "files committed by earlier tasks",
+    "tsconfig.json content"
+  ]
+}

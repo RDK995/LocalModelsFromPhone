@@ -3895,6 +3895,55 @@ Cycle 1 (2026-11-12): PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN
 - milestones.md is 4291 lines: 301 of 306 milestones are already archived stubs; the remaining unarchived settled ones (M63zzzzl, M63zzzzm) are small, so archiving now would not bring it near 400. The stub list itself is the size; a different archive layout is a harness decision.
 - Implementation 2026-11-12: T1 Mid, T2 Mid, T3 Cheap, T4 Mid, T4b Cheap; no existing test's assertions changed; the 2026-11-08 standing rule was not used.
 
+## M63zzzzp — A red-stage test that imports the task's own new code file by a wrong path or as the package root is corrected to that file before any other import correction, or sent back naming the exact import to write, so a task is not stuck guessing an import path
+
+Status: TODO
+
+### Outcome
+
+FR212 (AC211). Fix loop round 6's fix (FR137 steps 3 and 4). Run 2026-11-12T01-58-38-164Z-twm6jh, diagnosis `.harness/evidence/e2e/2026-11-12T01-58-38-164Z-twm6jh/diagnosis.md` (commit 8d824383), its proposed fix (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. What failed: job aaba10c9 task 2 ("Create src/index.ts to re-export countWords", files src/index.ts, package.json; test src/index.test.ts) red failed three times: the model imported countWords from "kit-typescript" (package.json name), "@kit-typescript", then "../index"; FR211 (2)'s correctMissingImports rewrote attempt 3's "../index" to "./countWords" (committed src/countWords.ts exports countWords; event red_test_paths_corrected), so testUsesTaskFiles failed and usesNoTaskFileReason named no import; two split replies were invalid and the job asked a task question the runner never answers. Fix (FR212 (1)-(2)): (1) in redContentCheck, after FR189/FR200 corrections and before correctMissingImports, an unresolved import specifier is rewritten to the one task code file (taskCodeFiles, importable ending) whose base name matches a relative specifier's last segment, or, for a bare specifier equal to the package.json name (optionally with a leading @) or ./.., to the task's single index code file; zero or several matches: no rewrite; rewritten specifiers are not offered to correctMissingImports; package name via a new optional checkRedStage input from the worktree's package.json; rewrites recorded in importsCorrected and reported as red_test_paths_corrected; (2) when testUsesTaskFiles still fails with an unresolved import and one importable task code file, a new reason names the import and the right specifier, followed by the unchanged usesNoTaskFileReason text. Prompts, schemas, FR211 (3), the out-of-task checks, the worker file guard, the protected test, the ladder and the split are unchanged.
+
+Owns: FR212. Traces to: FR212, AC211, FR211, FR181, FR189, FR200, FR196, FR137, FR150. Depends on: M63zzzzo.
+
+### Architecture
+
+C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzzp-AC1**: For task files src/index.ts and package.json and test src/index.test.ts, run 2026-11-12T01-58-38-164Z-twm6jh's specifiers "kit-typescript" and "@kit-typescript" (package name kit-typescript given) and "../index" are each rewritten to "./index" through redContentCheck, with one importsCorrected entry each (AC211 (a), FR212 (1)).
+- [ ] **M63zzzzp-AC2**: The run's aaba10c9 t1-a3 red test (import { countWords } from "../index") with existing-file inputs holding src/countWords.ts exporting countWords is rewritten to "./index", not "./countWords", and passes the content check (reason null) (AC211 (b), FR212 (1)).
+- [ ] **M63zzzzp-AC3**: No rewrite when two task code files share the base name, when the specifier names an existing file, or for a bare package name without the package-name input; FR211's existing tests (t0-a2 to ../src/word-counter.ts, t1-a1 turned down) still pass (AC211 (c), FR212 (1), (3)).
+- [ ] **M63zzzzp-AC4**: A test whose unresolved import matches no task code file, with one importable task code file, is turned down with the new reason naming the import and the right specifier followed by the usesNoTaskFileReason text; usesNoTaskFileReason's output is unchanged (AC211 (d), FR212 (2)).
+- [ ] **M63zzzzp-AC5**: A job-API test (red stage through checkRedStage in a git worktree with a package.json name) whose red test imports from the package name ends with "./index" in the test file and one red_test_paths_corrected event naming the before and after specifiers (AC211 (e), FR212 (1)).
+- [ ] **M63zzzzp-AC6**: git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; run 2026-11-12T01-58-38-164Z-twm6jh red-test and plan-reply fixtures committed (aaba10c9 t1-a3 labelled good in labels.json if the fixed check accepts it); the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC211, FR212 (3), (4)).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+- `cd server && bun test src/jobs/redMissingImport.test.ts src/jobs/redTestShape.test.ts src/jobs/redTestShapeBareName.test.ts src/jobs/redOutOfTaskCertain.test.ts src/jobs/redClimbingPaths.test.ts`
+- `cd server && bun test src/http/jobsRedMissingImport.test.ts src/http/jobsRedEndings.test.ts src/jobs/taskRedGreen.test.ts`
+- `cd server && bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts src/jobs/planReplay.test.ts`
+- `cd server && bun run typecheck`
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-12 from fix loop round 6 (FR137 steps 3 and 4), run 2026-11-12T01-58-38-164Z-twm6jh, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 6 criteria; signals none; one outcome.
+- Interpretation (recorded): both diagnosis parts taken. Found at planning, not in the diagnosis: the job's events show FR211 (2) rewrote attempt 3's "../index" to "./countWords" (red_test_paths_corrected at 2026-11-12T02:35:50.941Z), so the task-file rewrite runs before correctMissingImports and its rewrites are not offered to it. The package name comes from the worktree's package.json through a new optional input (the red replay has no file contents, so only the relative rule applies there). The longer send-back is a new function so usesNoTaskFileReason and its existing tests stay unchanged (FR150). New tests go in new files (e.g. src/jobs/redTaskFileImport.test.ts, src/http/jobsRedTaskFileImport.test.ts), added to the validation commands when written.
+- No existing test is expected to need an assertion change: usesNoTaskFileReason is not changed; the FR211 tests' specifiers match no task code file by base name (features/word_count.feature is not importable; AC4's ./word_count vs task file src/greet.ts). If any existing expect line has to change, that is a stop for the owner (the e2e driver's session rule).
+- The 2026-11-12T01-58-38-164Z-twm6jh red-test fixtures (aaba10c9 t0-a1, t1-a1, t1-a2, t1-a3) and plan-reply fixtures (aaba10c9 plan-1, split-1, split-2) are committed with this plan; labels.json is changed in the build (labelling t1-a3 good now would fail the replay gate before the fix).
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED

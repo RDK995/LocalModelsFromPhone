@@ -4189,6 +4189,49 @@ FR134–FR138.)
   fake with this diagnosis (they import a module that does not exist, so they can never pass as written). The plan replay keeps every
   accepted id and the red replay gets none wrong outside known-wrong.json, with the before/after score line in Evidence. Existing
   tests' assertions are unchanged; any existing expect line changing is a stop for the owner.
+- [FR212] **A red-stage test that imports the task's own new code file by a wrong path (or as the package root) is corrected to that file before any other import correction, or sent back with the exact import to write** (added
+  2026-11-12, fix loop round 6 (FR137 steps 3 and 4): run 2026-11-12T01-58-38-164Z-twm6jh, diagnosis
+  `.harness/evidence/e2e/2026-11-12T01-58-38-164Z-twm6jh/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR211 (2) (order) and FR181 (1) (reason).)
+  In plain words: in run 2026-11-12T01-58-38-164Z-twm6jh of the test feature, job aaba10c9 task 1 (`src/countWords.ts`) passed red and
+  green. Task 2 ("Create src/index.ts to re-export countWords", files `src/index.ts`, `package.json`; test `src/index.test.ts`) failed red
+  three times: the model imported `countWords` from `"kit-typescript"` (the package.json name, i.e. "the package root"), then
+  `"@kit-typescript"`, then `"../index"` (from `src/` that names `index` at the project root). Each time it meant the task's own new
+  file `src/index.ts`. The server never corrected it: FR211 (2) only rewrites to an existing file, and on attempt 3 it rewrote
+  `"../index"` to `"./countWords"` (job event `red_test_paths_corrected` `task 2: src/index.test.ts: "../index" -> "./countWords"`,
+  because the committed `src/countWords.ts` exports `countWords`), so the test then did not use `src/index.ts` and `testUsesTaskFiles`
+  turned it down with the generic `usesNoTaskFileReason` ("Import the code under test in the test file."), which names no import. Two
+  split replies were invalid and the job asked a task question the runner never answers.
+  (1) **Task file first.** In `redContentCheck`, after FR189 climbing and FR200 ending corrections and before FR211 (2)'s
+  `correctMissingImports`, each import specifier of the red test that does not resolve to an existing file or a task file is
+  rewritten to the relative path from the test's folder to a task code file (`taskCodeFiles`, importable ending only, FR211 (1)'s
+  list) when exactly one task code file matches: (a) a relative specifier (`./`, `../`) whose last segment without ending equals that
+  file's base name without ending (`../index` -> `./index` for `src/index.ts`; `./lib/countWords` -> `./countWords`); or (b) a bare
+  specifier equal to the project's package.json `name`, or that name with a leading `@`, or `.`/`..`, when the task has exactly one
+  code file and its base name is `index` (the package root). Zero or several matches: no rewrite. The rewritten specifier has no
+  ending when the original had none (as FR211 (2)'s `rewrittenSpecifier`). A rewritten specifier is not offered to
+  `correctMissingImports`. The package name reaches `redContentCheck` through a new optional input supplied by `checkRedStage` from
+  the worktree's package.json; callers that do not pass it (the red replay, pure-function tests) get (a) only. Each rewrite is recorded
+  in `importsCorrected` and reported as today (`red_test_paths_corrected` via `importsCorrectedDetail`, model feedback via
+  `importsCorrectedFeedback`).
+  (2) **Name the import when sent back.** When `testUsesTaskFiles` still fails, the test has a relative or bare non-package import that
+  resolves to no existing file and no task file, and the task has exactly one importable code file, the reason is
+  `Red stage: <test file> imports "<specifier>", which is not <task file>; import it as "<right specifier>".` followed by the existing
+  `usesNoTaskFileReason` text; otherwise the reason is `usesNoTaskFileReason` unchanged. `usesNoTaskFileReason` itself is unchanged
+  (a new function builds the longer reason).
+  (3) **Unchanged.** Every prompt and schema; FR189, FR200 and FR211 corrections other than the order in (1); FR211 (3)'s send-back;
+  the out-of-task checks; the worker's file guard; the protected test after red; the ladder and the split; the runner's handling of
+  task questions.
+  (4) **Tests and proof.** New tests (new files): (a) for task files `src/index.ts`, `package.json` and test `src/index.test.ts`, the
+  run's three specifiers `"kit-typescript"` and `"@kit-typescript"` (package name `kit-typescript` given) and `"../index"` are each
+  rewritten to `"./index"`; (b) with committed `src/countWords.ts` exporting `countWords` in the existing-file inputs, the attempt-3
+  test is rewritten to `./index` (not `./countWords`) and accepted with one `importsCorrected` entry; (c) no rewrite when two task code
+  files share the base name, when the specifier names an existing file, or for a bare package name without the package-name input;
+  (d) the named send-back reason for an import that cannot be matched with one task code file; (e) a job-API red stage (checkRedStage
+  in a git worktree) rewrites `"kit-typescript"` to `"./index"` and records one `red_test_paths_corrected` event. Run
+  2026-11-12T01-58-38-164Z-twm6jh's red-test and plan-reply fixtures are committed with this plan; its aaba10c9 t1-a3 red test is added
+  to `labels.json` as good in the build if the fixed check accepts it. The plan replay keeps every accepted id and the red replay gets
+  none wrong outside known-wrong.json, with the before/after score line in Evidence. Existing tests' assertions are unchanged; any
+  existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -5916,6 +5959,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
     FR197's warning; existing tests' assertions unchanged; the 7ucvha red-test fixtures committed and t0-a2, t1-a1 labelled fake; the
     plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; prompts and schemas unchanged;
     server typecheck and the focused tests pass with counts recorded.
+211. **AC211** - Import of the task's own new code file corrected first, or sent back naming the right import (FR212):
+    tests show (a) run 2026-11-12T01-58-38-164Z-twm6jh's specifiers `"kit-typescript"`, `"@kit-typescript"` (with the package name) and
+    `"../index"` are rewritten to `"./index"` for task files `src/index.ts`, `package.json`; (b) with committed `src/countWords.ts`
+    exporting `countWords`, the attempt-3 test is rewritten to `./index`, not `./countWords`, and accepted; (c) no rewrite for two
+    same-named task code files, an existing file, or a bare package name without the package-name input; (d) an unmatched import gets
+    the named send-back reason, and `usesNoTaskFileReason` is unchanged; (e) a job-API red stage rewrites the package-root import and
+    records one `red_test_paths_corrected` event; existing tests' assertions unchanged; the twm6jh fixtures committed; the plan replay
+    keeps every accepted id and the red replay gets none wrong outside known-wrong.json; prompts and schemas unchanged; server
+    typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -7879,6 +7931,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
   three diagnosis parts are taken; `.svelte`, `.vue` and `.json` are kept as importable endings beside the diagnosis's list so imports
   that match today still match; when the imported names cannot be read (a dynamic import read by key) there is no correction, only the
   send-back (FR150); the run's two faulty red tests are labelled fake in the replay set. Planned as M63zzzzo, before M64.
+- **2026-11-12 - A test that loads the task's own new file by a wrong path is corrected to that file, or sent back with the exact path to write (FR212, AC211).** Fix loop round 6 (FR137 steps 3 and 4):
+  run 2026-11-12T01-58-38-164Z-twm6jh, diagnosis `.harness/evidence/e2e/2026-11-12T01-58-38-164Z-twm6jh/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the task was to add a small front-door file that passes the counting function on. The model's test kept pointing at the
+  wrong place for that new file, three times, and the server only said "use the code" without saying which path was wrong; on the
+  third try it even pointed the test at the counting file instead. Now the server points the test at the task's own new file when
+  exactly one file fits, and otherwise tells the model the exact path to write. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in writing (not shown to the owner): both
+  diagnosis parts are taken; found at planning (not in the diagnosis) that FR211 (2) rewrote attempt 3's `../index` to `./countWords`, so
+  the task-file rewrite runs before FR211 (2) and its rewrites are not offered to it; the package name comes from the worktree's
+  package.json through a new optional input; the longer send-back is a new function so `usesNoTaskFileReason` and its tests stay as
+  they are (FR150). Planned as M63zzzzp, before M64.
 ## Open Questions
 
 None
