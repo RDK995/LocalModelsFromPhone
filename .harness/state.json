@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzy",
+  "current_milestone": "M63zzzzz",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -65084,46 +65084,53 @@
       "architecture": "C16",
       "requirements": [],
       "traces": "FR221, AC220, FR179, FR186, FR216, FR220, FR137",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 1,
       "review_override": null,
       "baseline": "280ad7b0770dd55af84b5ceef59a7add4c3312ec on m63zzzzy-gate-corpus-red-done",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzy.md",
+        "result": "RECORDED \u2014 components C16, NEW-gate-corpus, C9; 113 of 128 files attributed; 2 claim mismatches: C9 observed (server/scripts/e2e-runner-package.test.ts, untracked) but not claimed; NEW-gate-corpus observed (76 files under server/fixtures/gate-corpus/) but not claimed"
+      },
       "criteria": [
         {
           "id": "M63zzzzy-AC1",
           "text": "A corpus under server/fixtures/ holds one case for each red-stage decision (acceptance, rejection, repair, locking) and each already-done ending found in the saved runs under .harness/evidence/e2e/, each case storing the gate input as saved in the run and its right answer labelled from that run's diagnosis; FR186 red-test replay cases are brought in or referenced, none relabelled differently; case counts per run listed in Evidence.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1 (6b040d8d) red corpus server/fixtures/gate-corpus/cases/ 51 red cases (acceptance 42, rejection 8, repair 1); FR186 fixtures referenced by id, labels identical to labels.json/auto_label (verifier script compared all 46 FR186-referencing cases, 0 mismatch); per run: z3fndd 1, 6elirq 2, gyltly 1, faso38 1, tbjuyo 1, rbu9pd 2, 44zbdm 2, c0sinu 2, 9nwcru 1, 82swzo 1, i35hy6 1, 3eoj75 2, q4z53o 4, 9hursh 3, yuiirl 1, 3lrcym 1, ipthuz 2, c5c5u1 1, dv17lz 1, zuagv3 3, r61via 1, rr9vcm 4, v8tuaq 4, 7ucvha 3, twm6jh 1, vs5mqp 2, 572c8x 1, 7ffwv2 2 (all other runs 0) - .harness/evidence/M63zzzzy-T1-verifier.log",
             "T2 (0f12d803) already-done: 3 cases, all run 2026-11-12T18-42-25-658Z-7ffwv2 (job1, job2 not-ending; job3 ending labelled 'not already done' from diagnosis), replayed through alreadyDoneEvidence; verifier searched all 75 run dirs: the only already_done outcome in saved data is 7ffwv2 job 3 - .harness/evidence/M63zzzzy-T2-verifier.log",
-            "GAP: locking decisions (77) have no cases - all in excluded.md with reason 'decided inside workTask in jobs.ts (protected_tests) with a real worktree; no exported pure function; replay needs a server source change AC4 forbids'. The 5 bun:test import-repair events are excluded as not tied for certain to a labelled saved test text."
+            "GAP: locking decisions (77) have no cases - all in excluded.md with reason 'decided inside workTask in jobs.ts (protected_tests) with a real worktree; no exported pure function; replay needs a server source change AC4 forbids'. The 5 bun:test import-repair events are excluded as not tied for certain to a labelled saved test text.",
+            "Cycle 2 review PASS (opus, whole milestone 280ad7b0..0d73fa9f) \u2014 .harness/evidence/M63zzzzy-review.log"
           ]
         },
         {
           "id": "M63zzzzy-AC2",
           "text": "The corpus includes at least one case for each red-stage known slip FR221 names: Run 37's good red test rejected by the M63zzzl check; the server's screen-test preload crash and the preload lost after a fresh retry (runs c5c5u1, r61via); the out-of-project path variants (i35hy6, dv17lz, vs5mqp); each listed by case id in Evidence.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "Run 37 (run-table row 37 = 2026-11-09T21-48-31-247Z-c0sinu, confirmed line 46 of run-table.md): red-2026-11-09T21-48-31-247Z-c0sinu__93fdfa37__t0-a2 (good, replays accepted); c5c5u1 preload crash: red-slip-c5c5u1-preload-crash (on gate-corpus/known-wrong.json: current code replays 'crash', right answer 'server fault'); r61via preload lost after fresh retry: red-slip-r61via-matcher-preload (covers the set-up decision; the loss itself in jobs.ts restoreAllowedPackages/setUpAfterInstall is excluded); i35hy6: red-slip-i35hy6-climbing-path; dv17lz: red-slip-dv17lz-climbing-path-variable; vs5mqp: red-slip-vs5mqp-relative-outside-read; each label_source quote verbatim in its diagnosis.md - .harness/evidence/M63zzzzy-T1-verifier.log"
+            "Run 37 (run-table row 37 = 2026-11-09T21-48-31-247Z-c0sinu, confirmed line 46 of run-table.md): red-2026-11-09T21-48-31-247Z-c0sinu__93fdfa37__t0-a2 (good, replays accepted); c5c5u1 preload crash: red-slip-c5c5u1-preload-crash (on gate-corpus/known-wrong.json: current code replays 'crash', right answer 'server fault'); r61via preload lost after fresh retry: red-slip-r61via-matcher-preload (covers the set-up decision; the loss itself in jobs.ts restoreAllowedPackages/setUpAfterInstall is excluded); i35hy6: red-slip-i35hy6-climbing-path; dv17lz: red-slip-dv17lz-climbing-path-variable; vs5mqp: red-slip-vs5mqp-relative-outside-read; each label_source quote verbatim in its diagnosis.md - .harness/evidence/M63zzzzy-T1-verifier.log",
+            "Cycle 2 review PASS (opus, whole milestone 280ad7b0..0d73fa9f) \u2014 .harness/evidence/M63zzzzy-review.log"
           ]
         },
         {
           "id": "M63zzzzy-AC3",
           "text": "One fast test (`cd server && bun test <corpus test>`, seconds long) replays every case through the current code, prints counts per gate and passes on the current code; altering one case's right answer makes it fail naming that case (shown in Evidence, the alteration not committed).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "`cd server && bun test src/jobs/gateCorpus.test.ts` 57 pass 0 fail (~65ms), prints 'already-done: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 22 excluded (excluded.md)' and 'red: 51 cases, 48 right, 1 wrong (1 known-wrong), 2 context incomplete, 183 excluded (excluded.md)' plus per-kind lines - .harness/evidence/M63zzzzy-T2-verifier.log",
-            "Fail demos run by verifiers, not committed: red-slip-vs5mqp-relative-outside-read 'outside read'->'valid red' => '(fail) FR221: gate decision corpus > case red-slip-vs5mqp-relative-outside-read replays to its right answer' exit 1, restored cmp-identical (.harness/evidence/M63zzzzy-T1-verifier.log); already-done-7ffwv2-job3 'not already done'->'already done' => '(fail) ... case already-done-7ffwv2-job3 replays to its right answer' exit 1, restored (.harness/evidence/M63zzzzy-T2-verifier.log); known-wrong.json guard: adding a right case fails 'known-wrong.json names only cases that are still wrong' (.harness/evidence/M63zzzzy-T1-verifier.log)"
+            "Fail demos run by verifiers, not committed: red-slip-vs5mqp-relative-outside-read 'outside read'->'valid red' => '(fail) FR221: gate decision corpus > case red-slip-vs5mqp-relative-outside-read replays to its right answer' exit 1, restored cmp-identical (.harness/evidence/M63zzzzy-T1-verifier.log); already-done-7ffwv2-job3 'not already done'->'already done' => '(fail) ... case already-done-7ffwv2-job3 replays to its right answer' exit 1, restored (.harness/evidence/M63zzzzy-T2-verifier.log); known-wrong.json guard: adding a right case fails 'known-wrong.json names only cases that are still wrong' (.harness/evidence/M63zzzzy-T1-verifier.log)",
+            "Cycle 2 review PASS (opus, whole milestone 280ad7b0..0d73fa9f) \u2014 .harness/evidence/M63zzzzy-review.log"
           ]
         },
         {
           "id": "M63zzzzy-AC4",
           "text": "Cases whose right answer the evidence does not settle are left out and listed with run, decision and reason in a file next to the corpus; server behaviour does not change (owner 2026-11-12 after cycle-1 review: \"Allow it now\" \u2014 server source may change only to pull a gate decision such as red-stage locking out into an exported pure function with no behaviour change, so its cases can be replayed; every other server source change is still out of scope); existing test assertions unchanged (git diff of existing test files from Baseline changes no expect line); server typecheck and the focused tests (red replay, plan replay) pass with counts recorded.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/fixtures/gate-corpus/excluded.md: 183 red rows (77 locking, 79 unlabelled, 17 resumed-run duplicates, 4 FR186 known-wrong, 5 repair not tied, 1 r61via re-set) + 22 already-done rows (21 runs no already-done decision recorded, 1 first-plan base-check refusal: baseGate not exported, runs real checks) - .harness/evidence/M63zzzzy-T1-verifier.log, .harness/evidence/M63zzzzy-T2-verifier.log",
-            "`git diff 280ad7b0 --name-only -- server shared` touches only server/src/jobs/gateCorpus.test.ts (new), server/fixtures/gate-corpus/** (new) and 7 previously untracked FR186 fixtures server/fixtures/red-tests/tests/{zuagv3 x3, v8tuaq x4}.json committed as corpus inputs; no existing test file changed, 0 expect lines changed; typecheck exit 0; redReplay+planReplay 16 pass 0 fail, red line 'red tests: good accepted 38 of 42, fake turned down 5 of 5, unlabelled accepted 46 of 73, 5 context incomplete'; with alreadyDoneNeedsRed 24 pass 0 fail - .harness/evidence/M63zzzzy-T1-verifier.log, .harness/evidence/M63zzzzy-T2-verifier.log"
+            "`git diff 280ad7b0 --name-only -- server shared` touches only server/src/jobs/gateCorpus.test.ts (new), server/fixtures/gate-corpus/** (new) and 7 previously untracked FR186 fixtures server/fixtures/red-tests/tests/{zuagv3 x3, v8tuaq x4}.json committed as corpus inputs; no existing test file changed, 0 expect lines changed; typecheck exit 0; redReplay+planReplay 16 pass 0 fail, red line 'red tests: good accepted 38 of 42, fake turned down 5 of 5, unlabelled accepted 46 of 73, 5 context incomplete'; with alreadyDoneNeedsRed 24 pass 0 fail - .harness/evidence/M63zzzzy-T1-verifier.log, .harness/evidence/M63zzzzy-T2-verifier.log",
+            "Cycle 2 review PASS (opus, whole milestone 280ad7b0..0d73fa9f) \u2014 .harness/evidence/M63zzzzy-review.log"
           ]
         }
       ],
@@ -65265,6 +65272,31 @@
             "server/src/jobs/redLock.ts",
             "server/src/jobs/domTestPreload.ts"
           ]
+        },
+        {
+          "cycle": 2,
+          "verdict": "PASS",
+          "scope": "MILESTONE",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "TOP_ROUTED_TASK_IN_DIFF",
+          "diff_range": "280ad7b0770dd55af84b5ceef59a7add4c3312ec..0d73fa9f",
+          "correction_diff": "8ea1c1d1..0d73fa9f",
+          "widened": "corrections changed jobs.ts, redLock.ts, domTestPreload.ts which no cycle-1 finding named",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63zzzzy-review.log",
+          "criteria": {
+            "M63zzzzy-AC1": "PASS",
+            "M63zzzzy-AC2": "PASS",
+            "M63zzzzy-AC3": "PASS",
+            "M63zzzzy-AC4": "PASS"
+          },
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "reviewer re-ran gateCorpus 74/0, red/plan/already-done replay 24/0, typecheck 0, focused http groups A 15/0, B 21/0, C 51/0 (foreground, <=3 slow files per call); altered faso38 lock case failed naming it; full suite not run (owner rule 2026-10-18)."
         }
       ],
       "findings": [],
