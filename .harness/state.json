@@ -65085,7 +65085,7 @@
       "requirements": [],
       "traces": "FR221, AC220, FR179, FR186, FR216, FR220, FR137",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "280ad7b0770dd55af84b5ceef59a7add4c3312ec on m63zzzzy-gate-corpus-red-done",
       "as_built": null,
@@ -65159,9 +65159,114 @@
           },
           "evidence": ".harness/evidence/M63zzzzy-T2-verifier.log",
           "commit": "0f12d803"
+        },
+        {
+          "id": "T3",
+          "title": "Fix 1 (IMPORTANT, locking): red-stage lock decision pulled into pure lockRedTest/unlockRedTest (server/src/jobs/redLock.ts), 16 red-lock cases",
+          "result": "PASS",
+          "rungs": [
+            "Top opus attempt 4 PASS (verifier PASS x2)"
+          ],
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "CROSS_CUTTING",
+            "detail": "no-behaviour-change extraction from workTask's protected_tests lock/unlock sites in jobs.ts"
+          },
+          "evidence": ".harness/evidence/M63zzzzy-T3-verifier.log",
+          "commit": "90f7ca36"
+        },
+        {
+          "id": "T4",
+          "title": "Fix 2 (IMPORTANT, r61via): after-reset test set-up decision pulled into pure testSetupAfterReset (domTestPreload.ts); r61via case replays it",
+          "result": "PASS",
+          "rungs": [
+            "Top opus attempt 4 INTERRUPTED at turn limit after code + before-runs (same agent resumed only to finish after-runs and report), PASS (verifier PASS)"
+          ],
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "DIFFICULT_CONCURRENCY",
+            "detail": "worktree lifecycle across task_retry_fresh; no-behaviour-change extraction"
+          },
+          "evidence": ".harness/evidence/M63zzzzy-T4-verifier.log",
+          "commit": "2e7608df"
+        },
+        {
+          "id": "T5",
+          "title": "OPTIONAL findings: context-incomplete.json guard, c5c5u1 known-wrong reason; faso38 lock quote replaced",
+          "result": "PASS",
+          "rungs": [
+            "Cheap haiku attempt 1 PASS (verifier PASS)"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "test-only guard list and note text stated exactly in packet"
+          },
+          "evidence": ".harness/evidence/M63zzzzy-T5-verifier.log",
+          "commit": "1dab16b4"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "tier": "Top",
+          "reason_code": "MILESTONE_REVIEW",
+          "diff_range": "280ad7b0770dd55af84b5ceef59a7add4c3312ec..0d74161a",
+          "artifact": ".harness/reviews/M63zzzzy-cycle1.md",
+          "pre_correction": "8ea1c1d123ead95075b045b89c56f749fa54a6f1",
+          "correction_diff": "8ea1c1d123ead95075b045b89c56f749fa54a6f1..HEAD",
+          "correction_files": [
+            ".harness/evidence/M63zzzzy-T3-verifier-return.md",
+            ".harness/evidence/M63zzzzy-T3-verifier.log",
+            ".harness/evidence/M63zzzzy-T3-verifier2-return.md",
+            ".harness/evidence/M63zzzzy-T3-worker.log",
+            ".harness/evidence/M63zzzzy-T4-verifier.log",
+            ".harness/evidence/M63zzzzy-T4-worker.log",
+            ".harness/evidence/M63zzzzy-T5-verifier.log",
+            ".harness/evidence/M63zzzzy-T5-worker.log",
+            ".harness/tasks/M63zzzzy-T3.md",
+            ".harness/tasks/M63zzzzy-T4.md",
+            ".harness/tasks/M63zzzzy-T5.md",
+            ".harness/tasks/_M63zzzzy-fix1-rules.txt",
+            "server/fixtures/gate-corpus/README.md",
+            "server/fixtures/gate-corpus/cases/red-lock-2026-11-09T17-29-38-313Z-faso38__3fd82fa7__t0-174933.json",
+            "server/fixtures/gate-corpus/cases/red-lock-2026-11-09T18-33-53-308Z-tbjuyo__ab1b6ec1__t0-185351.json",
+            "server/fixtures/gate-corpus/cases/red-lock-2026-11-09T19-44-39-431Z-rbu9pd__30a7f91b__t2-195711.json",
+            "server/fixtures/gate-corpus/cases/red-lock-2026-11-09T20-40-12-856Z-44zbdm__eaf552a4__t0-210512.json",
+            "server/fixtures/gate-corpus/cases/red-lock-2026-11-09T23-20-02-277Z-9nwcru__6ad305b1__t0-233820.json",
+            "server/fixtures/gate-corpus/cases/red-lock-2026-11-10T01-21-09-928Z-6n0h3r__920d06e4__t0-014700.json",
+            "server/fixtures/gate-corpus/cases/red-lock-2026-11-10T02-21-40-896Z-i35hy6__16812996__t0-023514.json",
+            "server/fixtures/gate-corpus/cases/red-lock-2026-11-10T22-54-57-027Z-xpsbb1__920e21e8__t0-230435.json",
+            "server/fixtures/gate-corpus/cases/red-lock-2026-11-11T00-26-16-109Z-ipthuz__962ab0f9__t1-010025.json",
+            "server/fixtures/gate-corpus/cases/red-lock-2026-11-11T03-20-52-773Z-66jqk4__f85b01c3__t0-033732.json",
+            "server/fixtures/gate-corpus/cases/red-lock-2026-11-11T08-48-27-072Z-zuagv3__49a94db8__t1-091050.json",
+            "server/fixtures/gate-corpus/cases/red-lock-2026-11-11T10-38-00-935Z-t3w504__1c44f603__t0-110615.json",
+            "server/fixtures/gate-corpus/cases/red-lock-2026-11-11T12-22-07-557Z-r61via__1c44f603__t0-122329.json",
+            "server/fixtures/gate-corpus/cases/red-lock-2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__t1-011444.json",
+            "server/fixtures/gate-corpus/cases/red-lock-2026-11-12T08-02-22-353Z-vs5mqp__78026487__t0-092958.json",
+            "server/fixtures/gate-corpus/cases/red-lock-2026-11-12T12-36-19-678Z-572c8x__9b33a055__t0-130306.json",
+            "server/fixtures/gate-corpus/cases/red-slip-r61via-matcher-preload.json",
+            "server/fixtures/gate-corpus/collect.ts",
+            "server/fixtures/gate-corpus/context-incomplete.json",
+            "server/fixtures/gate-corpus/excluded.md",
+            "server/fixtures/gate-corpus/known-wrong.json",
+            "server/src/jobs/domTestPreload.ts",
+            "server/src/jobs/gateCorpus.test.ts",
+            "server/src/jobs/jobs.ts",
+            "server/src/jobs/redLock.ts"
+          ],
+          "unnamed_files_changed": [
+            "server/src/jobs/jobs.ts",
+            "server/src/jobs/redLock.ts",
+            "server/src/jobs/domTestPreload.ts"
+          ]
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/jobs/gateCorpus.test.ts",
@@ -65175,7 +65280,9 @@
         "Committed 7 previously untracked FR186 fixtures (zuagv3 x3, v8tuaq x4 under server/fixtures/red-tests/tests/) because corpus cases reference them; the other 6 untracked red-test fixtures (c5c5u1 x3, zuagv3 9542ee89 t0-a1, wjb23c x2) were left untracked.",
         "known-wrong: red-slip-c5c5u1-preload-crash (current code reports the server-written preload test/jest-dom.ts crash as a test-file crash); a later loop fix should make it right and remove it.",
         "excluded.md reason text for zuagv3 and 3lrcym already-done rows is generic; their diagnoses describe a red-stage 'already passes' refusal, a different gate (verifier observation).",
-        "2026-11-12 owner decision on cycle-1 findings (locking cases, r61via retry slip): chose 'Allow it now' over moving locking cases to the FR222 milestone; AC4 relaxed from 'no server source outside tests and fixtures changes' to 'server behaviour does not change' (pure extraction allowed)."
+        "2026-11-12 owner decision on cycle-1 findings (locking cases, r61via retry slip): chose 'Allow it now' over moving locking cases to the FR222 milestone; AC4 relaxed from 'no server source outside tests and fixtures changes' to 'server behaviour does not change' (pure extraction allowed).",
+        "All 16 red-lock cases have right answer 'locked'; none 'not locked' (no saved run settles a red pass that should not lock), so the locking replay only catches a lock that goes missing (T3 second verifier).",
+        "Lock quotes use collect.ts's documented whitespace-normalised match (line breaks count as one space, asserted in collect.ts); 4 quotes (9nwcru, 7ucvha, 6n0h3r, zuagv3) wrap a line in diagnosis.md and were accepted as such."
       ],
       "depends_on": [
         "M63zzzzx"
