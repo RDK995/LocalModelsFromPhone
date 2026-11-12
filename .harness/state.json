@@ -63996,10 +63996,10 @@
         "FR215"
       ],
       "traces": "FR215, AC214, FR103, FR112, FR116, FR164, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "30778512186afcebbd00797fa8fbbfd01487512b on m63zzzzs-plan-harness-folders",
       "as_built": null,
       "criteria": [
         {

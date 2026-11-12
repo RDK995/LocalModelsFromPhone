@@ -9,7 +9,7 @@ import { featureCallLogger, recordTurnedDown, thinkingCatcher, type Feature, typ
 import { checkProposal, proposalSchema, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, type Proposal } from "./scenarios";
 import { readServerStepLibrary } from "./stepLibrary";
 import { PROVABLE_CHECK_RULE } from "./provableCheckRule";
-import { checkMenuBlock, checkMenuProposal, menuFor, menuProposalSchema, movedStepsDetail, offeredPhrases, type MenuCommands, type MenuEntry, type MenuStepMove } from "./checkMenu";
+import { checkMenuBlock, checkMenuProposal, harnessFolderPaths, PY_HARNESS_FOLDERS, TS_HARNESS_FOLDERS, menuFor, menuProposalSchema, movedStepsDetail, offeredPhrases, type MenuCommands, type MenuEntry, type MenuStepMove } from "./checkMenu";
 import { PYTHON_COMMANDS, TYPESCRIPT_COMMANDS } from "./createProject";
 
 /** FR103: a plan holds at most this many jobs; a bigger feature is answered "too big". */
@@ -114,13 +114,31 @@ export function featureReplanSchema(): Schema {
 export type FeatureJobList = { too_big: false; title: string; jobs: FeaturePlanJob[] };
 export type FeaturePlanReply = { ok: true; plan: FeatureJobList | FeatureTooBigPlan } | { ok: false; detail: string };
 
+export { PY_HARNESS_FOLDERS, TS_HARNESS_FOLDERS };
+
+/** FR215: a plain reason when a job's request names a path in one of the harness's own folders, else undefined. `firstJob` is the 1-based number of the first job in `jobs`. */
+function harnessFolderRefusal(jobs: FeaturePlanJob[], firstJob: number, language?: string): string | undefined {
+  const python = language === "python";
+  const folders: readonly string[] = python ? PY_HARNESS_FOLDERS : TS_HARNESS_FOLDERS;
+  for (const [i, job] of jobs.entries()) {
+    const path = harnessFolderPaths(job.request, folders)[0];
+    if (path === undefined) continue;
+    const bare = path.replace(/^\.\//, "");
+    const folder = folders.find((f) => bare.startsWith(`${f}/`))!;
+    const place = folder === "features" ? "the harness's own checks folder" : "the harness's own folder";
+    const outside = python ? "src/kit/word_count.py" : "src/wordCount.test.ts";
+    return `job ${firstJob + i} asks for "${path}", which is in ${place} (${folder}/); put the project's own files and tests outside ${folder}/, such as "${outside}"`;
+  }
+  return undefined;
+}
+
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
 const bad = (detail: string): { ok: false; detail: string } => ({ ok: false, detail });
 
 /** Checks the plan call's answer (a stray `checks` key is ignored). Never throws; a refusal carries the problem in plain words. */
 /** `_library` is unused since FR112 (checks are validated by validateFeatureChecks); kept so callers need not change. */
-export function validateFeaturePlan(value: unknown, _library?: string[]): FeaturePlanReply {
+export function validateFeaturePlan(value: unknown, _library?: string[], language?: string): FeaturePlanReply {
   try {
     if (!isObject(value)) return bad("the answer was not a JSON object");
     if (value.too_big === true) {
@@ -148,6 +166,8 @@ export function validateFeaturePlan(value: unknown, _library?: string[]): Featur
       }
       jobs.push({ title: j.title.trim(), request: j.request.trim(), builds_on: [...(raw as number[])] });
     }
+    const folderReason = harnessFolderRefusal(jobs, 1, language);
+    if (folderReason !== undefined) return bad(folderReason);
     return { ok: true, plan: { too_big: false, title: value.title.trim(), jobs } };
   } catch {
     return bad("the answer could not be read");
@@ -274,7 +294,7 @@ export function keepValidChecks(
  * FR106: checks a re-plan reply, `{ jobs: [...] }`: the new list for the jobs from `fromIndex` (1-based) on. 1 to
  * (6 - (fromIndex - 1)) jobs, each building only on kept jobs or earlier new jobs. Never throws.
  */
-export function validateFeatureReplan(value: unknown, fromIndex: number): { ok: true; jobs: FeaturePlanJob[] } | { ok: false; detail: string } {
+export function validateFeatureReplan(value: unknown, fromIndex: number, language?: string): { ok: true; jobs: FeaturePlanJob[] } | { ok: false; detail: string } {
   try {
     if (!isObject(value)) return bad("the answer was not a JSON object");
     if (!Array.isArray(value.jobs) || value.jobs.length === 0) return bad("the new list has no jobs");
@@ -295,6 +315,8 @@ export function validateFeatureReplan(value: unknown, fromIndex: number): { ok: 
       }
       jobs.push({ title: j.title.trim(), request: j.request.trim(), builds_on: [...(raw as number[])] });
     }
+    const folderReason = harnessFolderRefusal(jobs, fromIndex, language);
+    if (folderReason !== undefined) return bad(folderReason);
     return { ok: true, jobs };
   } catch {
     return bad("the answer could not be read");
@@ -816,7 +838,7 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string, note
         parsed = undefined;
       }
       if (replan) {
-        const redone = validateFeatureReplan(parsed, replan.from_index);
+        const redone = validateFeatureReplan(parsed, replan.from_index, feature.language);
         if (redone.ok) {
           const current = stillPlanning();
           if (!current) return; // late reply: the feature has moved on
@@ -840,7 +862,7 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string, note
         );
         continue;
       }
-      const reply = validateFeaturePlan(parsed);
+      const reply = validateFeaturePlan(parsed, undefined, feature.language);
       if (reply.ok) {
         if (!stillPlanning()) return; // late reply: the feature has moved on
         if (reply.plan.too_big) {

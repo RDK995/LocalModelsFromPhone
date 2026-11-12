@@ -3829,7 +3829,7 @@ a4a5bc490273bf0ce3ad78323c6ade568ef2ee66 on m63zzzzr-red-outside-read-any-fail
 
 ## M63zzzzs — The feature plan is turned down when a job's request names a file in the harness's own folders (features/, node_modules/, .git/; for Python features/, .venv/, .git/), so a job that could never be checked is re-planned before checks are asked for, and the call-the-function check may take an empty input
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3853,6 +3853,8 @@ C16
 - [ ] **M63zzzzs-AC6**: git diff of existing test files from Baseline changes no expect line; prompts and schemas unchanged apart from (2)'s menu wording if any; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC214, FR215 (3), (4)).
 
 ### Baseline
+
+30778512186afcebbd00797fa8fbbfd01487512b on m63zzzzs-plan-harness-folders
 
 ### Evidence
 

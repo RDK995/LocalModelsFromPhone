@@ -486,6 +486,25 @@ const KEYPATH_MAX_LENGTH = 200;
 const FUNCTION_NAME = /^[A-Za-z_$][A-Za-z0-9_$]{0,63}$/;
 const PY_PACKAGE_NAME = /^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$/;
 const PY_FUNCTION_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
+/** FR215: the folders checks may not look at, one definition for checkBlank's "path"/"pypath" and the plan check. */
+export const TS_HARNESS_FOLDERS = ["features", "node_modules", ".git"] as const;
+export const PY_HARNESS_FOLDERS = ["features", ".venv", ".git"] as const;
+
+/**
+ * FR215: the paths in `text` that start in one of `folders` (folder, then "/"), as written, deduped, in order. A path starts at
+ * the beginning of the text or after a character that is not part of a path, so "src/features/a.ts" and "features" do not match.
+ */
+export function harnessFolderPaths(text: string, folders: readonly string[]): string[] {
+  const names = folders.map((f) => f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  const found = new RegExp(`(?<![\\w./~-])(?:\\./)?(?:${names})/[^\\s"'\`)\\]>,;]*`, "g");
+  const out: string[] = [];
+  for (const m of text.matchAll(found)) {
+    const path = m[0].replace(/[.:!?]+$/, "");
+    if (!out.includes(path)) out.push(path);
+  }
+  return out;
+}
+
 const tidy = (s: string): string => s.trim().replace(/\s+/g, " ");
 
 /** Undefined when the value fits the blank's type, else the broken rule in plain words. */
@@ -496,7 +515,7 @@ export function checkBlank(type: MenuBlank, value: string, commands: MenuCommand
       if (value.startsWith("/") || value.includes("\\") || value.split("/").includes("..")) {
         return "is not a project-relative path; use a path inside the project with no leading \"/\", no \"..\" and no backslash, such as \"src/App.tsx\"";
       }
-      if (["features", "node_modules", ".git"].some((d) => value === d || value.startsWith(`${d}/`))) {
+      if (TS_HARNESS_FOLDERS.some((d) => value === d || value.startsWith(`${d}/`))) {
         return "is in a folder checks may not look at; use a path outside features/, node_modules/ and .git/, such as \"src/App.tsx\"";
       }
       return undefined;
@@ -542,7 +561,7 @@ export function checkBlank(type: MenuBlank, value: string, commands: MenuCommand
       if (value.startsWith("/") || value.includes("\\") || value.split("/").includes("..")) {
         return "is not a project-relative path; use a path inside the project with no leading \"/\", no \"..\" and no backslash, such as \"src/kit/app.py\"";
       }
-      if (["features", ".venv", ".git"].some((d) => value === d || value.startsWith(`${d}/`))) {
+      if (PY_HARNESS_FOLDERS.some((d) => value === d || value.startsWith(`${d}/`))) {
         return "is in a folder checks may not look at; use a path outside features/, .venv/ and .git/, such as \"src/kit/app.py\"";
       }
       return undefined;
