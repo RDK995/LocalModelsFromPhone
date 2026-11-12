@@ -14,7 +14,7 @@ export type RedEditHandled = {
   namesAdded: string[];
   /**
    * Owner Option A 2026-11-12: the bun:test globals bun test supplies at run time because the test has no bun:test import;
-   * empty when it has one (then namesAdded covers them).
+   * empty when it has one or when the red check adds the names to a new import line (FR218; then namesAdded covers them).
    */
   globalsSupplied: string[];
   /** Every specifier or path rewrite the red check would make, as it reports it. */
@@ -50,7 +50,7 @@ export function redEditRepairs(input: {
   return {
     testFile: input.testFile,
     namesAdded: r.importsAdded,
-    globalsSupplied: BUN_TEST_IMPORT.test(input.source) ? [] : BUN_TEST_GLOBALS,
+    globalsSupplied: r.importsAdded.length > 0 || BUN_TEST_IMPORT.test(input.source) ? [] : BUN_TEST_GLOBALS,
     rewrites: [...(r.pathsCorrected ?? []), ...(r.endingsCorrected ?? []), ...(r.importsCorrected ?? [])],
     taskCodeFileFor: (specifier) => {
       if (!specifier.startsWith("./") && !specifier.startsWith("../")) return null;

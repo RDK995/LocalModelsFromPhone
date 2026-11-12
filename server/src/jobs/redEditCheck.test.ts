@@ -147,20 +147,20 @@ describe("Option A: bun:test globals supplied by bun test (FR213, owner 2026-11-
   mkdirSync(join(dir, "src"), { recursive: true });
   writeFileSync(join(dir, TEST), realDraft);
   const red = redEditRepairs(realInput);
-  it("names no bun:test name to add and no rewrite for the real draft, and writes nothing", () => {
-    expect(red.namesAdded).toEqual([]);
+  it("names the called bun:test names to add, supplies no globals and no rewrite for the real draft, and writes nothing", () => {
+    expect(red.namesAdded).toEqual(["describe", "it", "expect"]);
     expect(red.rewrites).toEqual([]);
-    expect(red.globalsSupplied).toContain("describe");
+    expect(red.globalsSupplied).toEqual([]);
     expect(readFileSync(join(dir, TEST), "utf8")).toBe(realDraft);
   });
   it("supplies no globals when the draft imports from bun:test", () => {
     expect(redEditRepairs(input(draft("./index"))).globalsSupplied).toEqual([]);
   });
-  it("handles the describe/it/expect lines and says bun test supplies them", () => {
+  it("handles the describe/it/expect lines and says the server adds them to the bun:test import", () => {
     const r = filterRedTypecheck(REAL_TSC.join("\n"), red);
     expect(r.remaining).toEqual([]);
     expect(r.handledLine).toBe(
-      'The typecheck check of src/index.test.ts found only what the red check handles: bun test supplies describe, it, expect when it runs the test; "./index" is src/index.ts, the code the green stage writes, so keep the import.',
+      'The typecheck check of src/index.test.ts found only what the red check handles: the server adds describe, it, expect to the bun:test import; "./index" is src/index.ts, the code the green stage writes, so keep the import.',
     );
   });
   it("does not fail the edit in runFileChecks", async () => {
@@ -170,7 +170,7 @@ describe("Option A: bun:test globals supplied by bun test (FR213, owner 2026-11-
     const out = await runFileChecks(wt, { lint_file: lint, typecheck_file: script("tc-real.sh", REAL_TSC, 2) }, TEST, 10_000, red);
     expect(out).not.toContain("fix it");
     expect(out).not.toMatch(/check of .* (failed \(|did not finish)/);
-    expect(out).toContain("bun test supplies describe, it, expect");
+    expect(out).toContain("the server adds describe, it, expect to the bun:test import");
     expect(out).toContain('"./index" is src/index.ts');
   });
   it("still fails when a line is not a bun:test global (Deno)", async () => {

@@ -218,10 +218,10 @@ describe('x', () => { test('y', () => { expect(1).toBe(1); }); });
     expect(addMissingBunTestImports("a.test.ts", source)).toEqual({ source, added: [] });
   });
 
-  it("returns the identical source when there is no named bun:test import", () => {
+  it("adds the import line when there is no bun:test import, and leaves a star import alone", () => {
     const noImport = `describe("x", () => {});\n`;
     const starImport = `import * as b from "bun:test";\ndescribe("x", () => {});\n`;
-    expect(addMissingBunTestImports("a.test.ts", noImport)).toEqual({ source: noImport, added: [] });
+    expect(addMissingBunTestImports("a.test.ts", noImport)).toEqual({ source: `import { describe } from "bun:test";\n${noImport}`, added: ["describe"] });
     expect(addMissingBunTestImports("a.test.ts", starImport)).toEqual({ source: starImport, added: [] });
   });
 
@@ -385,14 +385,14 @@ describe('x', () => { it('y', () => { vi.fn(); }); });
     const source = `import expect from 'expect';
 describe("x", () => { expect(1).toBe(1); });
 `;
-    expect(addMissingBunTestImports("a.test.ts", source)).toEqual({ source, added: [] });
+    expect(addMissingBunTestImports("a.test.ts", source)).toEqual({ source: `import { describe } from "bun:test";\n${source}`, added: ["describe"] });
   });
 
   it("leaves a namespace import from 'vitest' unchanged", () => {
     const source = `import * as e from 'vitest';
 describe("x", () => { e.expect(1).toBe(1); });
 `;
-    expect(addMissingBunTestImports("a.test.ts", source)).toEqual({ source, added: [] });
+    expect(addMissingBunTestImports("a.test.ts", source)).toEqual({ source: `import { describe } from "bun:test";\n${source}`, added: ["describe"] });
   });
 
   it("leaves a .py file unchanged even when it has a vitest-style import", () => {

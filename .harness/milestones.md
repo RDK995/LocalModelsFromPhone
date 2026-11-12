@@ -3790,7 +3790,7 @@ C16
 
 ## M63zzzzv — A test file that calls bun:test names with no bun:test import gets one import line added by the red check, so the green typecheck passes; and an accepted split keeps each scenario only on the sub-task that can make it pass
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3812,6 +3812,8 @@ C16
 - [ ] **M63zzzzv-AC4**: Every changed existing expect line is listed in Evidence by file:line, old -> new, and each is one the owner's 2026-11-12 OK covers (a test file with no bun:test import left unchanged / no import added / no red_test_imports_added / 'bun test supplies ...'); git diff of existing test files from Baseline changes no other expect line; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC217, FR218 (3), (4)).
 
 ### Baseline
+
+4fc0d1057da9a9ec4182e924430a69eec98e7f4b on m63zzzzv-bun-test-import-split-scenarios (tree had only pre-existing others' changes, listed under Follow-ups, left uncommitted)
 
 ### Evidence
 

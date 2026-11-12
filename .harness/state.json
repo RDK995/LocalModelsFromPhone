@@ -64543,10 +64543,10 @@
         "FR218"
       ],
       "traces": "FR218, AC217, FR174, FR213, FR175, FR162, FR170, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "4fc0d1057da9a9ec4182e924430a69eec98e7f4b on m63zzzzv-bun-test-import-split-scenarios",
       "as_built": null,
       "criteria": [
         {

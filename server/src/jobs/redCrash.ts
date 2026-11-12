@@ -281,10 +281,57 @@ export function addMissingBunTestImports(
   return { source: called.source, added: [...moved.moved, ...called.added] };
 }
 
+// The same test as BUN_TEST_IMPORT in redEditCheck.ts: any form of bun:test import.
+const ANY_BUN_TEST_IMPORT = /\bfrom\s*["']bun:test["']|\brequire\(\s*["']bun:test["']\s*\)|\bimport\s*["']bun:test["']/;
+
+/** The bun:test names the source calls but neither binds by an import (other than the one at skipImportAt) nor declares, in BUN_TEST_NAMES order. */
+function calledUnboundBunTestNames(source: string, skipImportAt: number | undefined, bound: Set<string> = new Set()): string[] {
+  for (const m of source.matchAll(IMPORT_BINDING_CLAUSE)) {
+    if (skipImportAt !== undefined && m.index === skipImportAt) continue;
+    for (const word of m[1].match(/[A-Za-z_$][\w$]*/g) ?? []) bound.add(word);
+  }
+  return BUN_TEST_NAMES.filter((name) => {
+    if (bound.has(name)) return false;
+    if (new RegExp(`\\b(const|let|var|function|class)\\s+${name}\\b`).test(source)) return false;
+    return new RegExp(`(?<![.\\w$])${name}(\\s*\\(|\\.[A-Za-z_$][\\w$]*\\s*\\()`).test(source);
+  });
+}
+
+/** Where a new first import goes: after a leading shebang line and after the leading comment block (// lines, block comments, and the blank lines among them). */
+function importInsertOffset(source: string): number {
+  const lines = source.split("\n");
+  let i = 0;
+  let offset = 0;
+  const take = (): void => {
+    offset += lines[i].length + 1;
+    i++;
+  };
+  if (lines[0]?.startsWith("#!")) take();
+  for (; i < lines.length - 1; ) {
+    const t = lines[i].trim();
+    if (t === "" || t.startsWith("//")) {
+      take();
+    } else if (t.startsWith("/*")) {
+      let j = i;
+      for (; j < lines.length - 1 && !lines[j].includes("*/"); ) j++;
+      if (!lines[j].trim().endsWith("*/")) break;
+      for (; i <= j; ) take();
+    } else break;
+  }
+  return Math.min(offset, source.length);
+}
+
 function addCalledBunTestNames(source: string): { source: string; added: string[] } {
   const unchanged = { source, added: [] as string[] };
 
   const namedImports = [...source.matchAll(BUN_TEST_NAMED_IMPORT)].filter((m) => m[1] === undefined);
+  // FR218 (1): no bun:test import of any form (the red edit check's own test) gets one new import line.
+  if (!ANY_BUN_TEST_IMPORT.test(source)) {
+    const names = calledUnboundBunTestNames(source, undefined);
+    if (names.length === 0) return unchanged;
+    const at = importInsertOffset(source);
+    return { source: `${source.slice(0, at)}import { ${names.join(", ")} } from "bun:test";\n${source.slice(at)}`, added: names };
+  }
   if (namedImports.length !== 1) return unchanged;
   const importMatch = namedImports[0];
   const entries = importMatch[2]
@@ -297,16 +344,7 @@ function addCalledBunTestNames(source: string): { source: string; added: string[
     const alias = /^[$\w]+\s+as\s+([$\w]+)$/.exec(entry);
     bound.add(alias ? alias[1] : entry);
   }
-  for (const m of source.matchAll(IMPORT_BINDING_CLAUSE)) {
-    if (m.index === importMatch.index) continue;
-    for (const word of m[1].match(/[A-Za-z_$][\w$]*/g) ?? []) bound.add(word);
-  }
-
-  const added = BUN_TEST_NAMES.filter((name) => {
-    if (bound.has(name)) return false;
-    if (new RegExp(`\\b(const|let|var|function|class)\\s+${name}\\b`).test(source)) return false;
-    return new RegExp(`(?<![.\\w$])${name}(\\s*\\(|\\.[A-Za-z_$][\\w$]*\\s*\\()`).test(source);
-  });
+  const added = calledUnboundBunTestNames(source, importMatch.index, bound);
   if (added.length === 0) return unchanged;
 
   // Replace only the braces of the import; every other byte stays the same.

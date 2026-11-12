@@ -163,18 +163,18 @@ describe("red-stage per-edit check handles what the red check handles (FR213)", 
     writeFileSync(configFile, JSON.stringify(cfg));
   }, 240000);
 
-  it("AC4: the attempt-2 draft's edit turn has no 'fix it', has the handled line, and red is accepted with no imports event", async () => {
+  it("AC4: the attempt-2 draft's edit turn has no 'fix it', has the handled line, and red is accepted with the bun:test import added", async () => {
     const id = await approved([planOf(indexTask), edit(IDX_TEST, "", REAL_DRAFT), finish, edit("src/index.ts", "", COUNT_SRC), finish]);
     const job = await waitUntil(id, (j) => j.events.some((e: any) => e.kind === "red_passed") || ["stuck", "ready_for_sign_off"].includes(j.state), "red_passed");
     const feedback = lastUser(workerRequests()[1]);
     expect(feedback).toContain("Edit applied to src/index.test.ts");
     expect(feedback).not.toContain("fix it");
     expect(feedback).not.toMatch(/check of .* (failed \(|did not finish)/);
-    expect(feedback).toContain("bun test supplies describe, it, expect when it runs the test");
+    expect(feedback).toContain("the server adds describe, it, expect to the bun:test import");
     expect(feedback).toContain('"./index" is src/index.ts, the code the green stage writes');
     expect(kinds(job)).toContain("red_passed");
-    expect(kinds(job)).not.toContain("red_test_imports_added");
-    expect(worktreeFile(job, IDX_TEST)).toBe(REAL_DRAFT);
+    expect(kinds(job)).toContain("red_test_imports_added");
+    expect(worktreeFile(job, IDX_TEST)).toBe(`import { describe, it, expect } from "bun:test";\n${REAL_DRAFT}`);
     // let the job finish its green stage so it does not take the next test's scripted replies
     await waitUntil(id, (j) => !["queued", "running"].includes(j.state), "the job to stop running");
   }, 240000);
