@@ -4306,6 +4306,45 @@ FR134–FR138.)
   the owner. Run 2026-11-12T08-02-22-353Z-vs5mqp's red-test and plan-reply fixtures are committed with this plan. The plan replay keeps every
   accepted id and the red replay gets none wrong outside known-wrong.json, with the before/after score line in Evidence.
 
+- [FR215] **The feature plan is turned down when a job's request names a file in a folder the harness keeps for itself (features/, node_modules/ and .git/; for Python projects features/, .venv/ and .git/), with the job, the path and a place outside those folders named, so the model re-plans before any checks are asked for** (added
+  2026-11-12, fix loop round 10 (FR137 steps 3 and 4): run 2026-11-12T11-29-24-017Z-g48dmq, diagnosis
+  `.harness/evidence/e2e/2026-11-12T11-29-24-017Z-g48dmq/diagnosis.md`, its proposed fix steps 1 and 2 (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR103's plan check and FR164's menu.)
+  In plain words: in run 2026-11-12T11-29-24-017Z-g48dmq of the test feature (e2e-word-count) the model read "with tests" as "write Cucumber feature
+  files". The accepted feature plan had three jobs; jobs 2 and 3 put all their work in `features/word-count.feature` and
+  `features/steps/word-count.steps.ts`. That folder is the harness's own checks folder, and the check menu's "path" blank turns down
+  any path into it (checkBlank, server/src/jobs/checkMenu.ts ~499), while a command check may only name the unit, typecheck or lint
+  command or `bun run <script>`. So jobs 2 and 3 could never get a valid feature check: the checks call (3 tries) and the checks fix-up
+  (3 tries, about 17 minutes) were all turned down and the feature paused at `checks_fixup`. validateFeaturePlan
+  (server/src/jobs/featurePlan.ts ~123) accepts any job request, so nothing caught it at the plan step. A smaller cost: three tries
+  were turned down because the TypeScript menu step "I call the function {string} in {string} with {string}" does not let its input be
+  empty or blank, so "empty input returns 0" could not be checked.
+  (1) **Harness folders turned down at the plan step.** validateFeaturePlan (and the re-plan check that uses the same job rules) turns
+  a plan down when a job's request names a path in one of the harness's own folders: `features/`, `node_modules/` and `.git/` for a
+  TypeScript feature, `features/`, `.venv/` and `.git/` for a Python feature. The folder lists are the ones checkBlank's "path" and
+  "pypath" blanks use, exported once from checkMenu.ts and used by both, so they cannot drift. Paths are found in the request text with
+  a simple pattern: a token that starts with one of the folders followed by "/" (for example `features/word-count.feature`,
+  `features/steps/x.steps.ts`, or the bare `features/`), optionally after "./" or inside quotes or backticks; a word like
+  "features" without a following "/" is not a path and is not turned down. The refusal is in plain words and goes through the plan
+  call's existing retry with the reason (MAX_FEATURE_PLAN_ATTEMPTS unchanged), for example: `job 2 asks for "features/word-count.feature",
+  which is in the harness's own checks folder (features/); put the project's own files and tests outside features/, such as
+  "src/wordCount.test.ts"`. A plan with no such path is accepted as today. The language comes from the feature (as featureMenuOf does);
+  callers that do not pass one get the TypeScript list.
+  (2) **An empty input is allowed in the call-the-function step.** The TypeScript menu entry "I call the function {string} in {string} with
+  {string}" takes its third blank as the `value` type (one line, at most 200 characters, may be empty) instead of `text`, matching the
+  Python entry's `pyvalue`; the step definition passes the text as written, so `with ""` calls the function with an empty string. Only
+  this entry's blank type changes; the `text` blank type and every other entry are unchanged. If the menu block shown to the model names
+  the blank type, that wording follows from this change only.
+  (3) **Unchanged.** The checks call, the checks fix-up and their retries, checkBlank's rules, every other plan check, every prompt and
+  schema (apart from (2)'s menu wording, if any).
+  (4) **Tests and proof.** New tests (new file, e.g. `src/jobs/featurePlanHarnessFolders.test.ts`): run 2026-11-12T11-29-24-017Z-g48dmq's job list (from the run
+  folder's feature.json) is turned down naming job 2 and `features/word-count.feature`; a request naming `features/steps/x.steps.ts`,
+  `./features/a.feature`, `node_modules/x/index.js` or `.git/config` is turned down; for a Python feature `.venv/lib/x.py` is turned down and
+  `node_modules/` is not; a request that only says "features" or names `src/features/list.ts` is accepted; the folder lists are the same
+  object checkBlank uses; through runFeaturePlan with a scripted model, a first plan with a features/ job and a second without is
+  accepted on try 2 with the refusal recorded; the call-the-function step with `with ""` and `with "   "` fits the menu and the step runs
+  the function with that input. Existing tests' assertions are unchanged; any existing expect line changing is a stop for the owner (if
+  (2) would need one, (2) is dropped and recorded, and (1) is still built). The plan replay keeps every accepted id and the red replay
+  gets none wrong outside known-wrong.json, with the before/after score line in Evidence.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -6058,6 +6097,13 @@ All proven against the live Mac Studio and Ollama, not mocks.
     expect lines the owner's one-off OK names changed, each listed by file:line, old -> new; the vs5mqp fixtures committed; the plan
     replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; prompts and schemas unchanged; server
     typecheck and the focused tests pass with counts recorded.
+214. **AC214** - The feature plan is turned down when a job's request names a file in the harness's own folders, and the call-the-function step allows an empty input (FR215):
+    tests show run 2026-11-12T11-29-24-017Z-g48dmq's job list turned down naming job 2 and `features/word-count.feature`; requests naming
+    `features/steps/x.steps.ts`, `./features/a.feature`, `node_modules/x/index.js` or `.git/config` turned down; for Python `.venv/` turned down and
+    `node_modules/` not; "features" without "/" and `src/features/list.ts` accepted; the folder lists shared with checkBlank; runFeaturePlan
+    accepting a clean second plan after a features/ refusal; the call-the-function step with an empty or blank input fitting the menu and
+    running; existing tests' assertions unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside
+    known-wrong.json; server typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -8054,6 +8100,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
   standing rule; any other existing assertion change is a stop. Made by Claude in writing (not shown to the owner): step 3 of the
   diagnosis (green-stage send-back) is not planned; the ENOENT is matched to the next fail line because bun prints the error before it.
   Planned as M63zzzzr, before M64.
+- **2026-11-12 - A feature plan that puts a job's files in the harness's own checks folder is now turned down straight away, and the call-the-function check may use an empty input (FR215, AC214).** Fix loop round 10 (FR137 steps 3 and 4):
+  run 2026-11-12T11-29-24-017Z-g48dmq, diagnosis `.harness/evidence/e2e/2026-11-12T11-29-24-017Z-g48dmq/diagnosis.md`, its proposed fix steps 1 and 2 (fix_kind "code"; no prompt change). In plain
+  words: the model planned two of three jobs as files inside the folder the harness keeps for its own checks, where checks may not look,
+  so those jobs could never be checked and six tries were refused. Now the plan step refuses such a plan with a plain reason, so the model
+  plans ordinary test files elsewhere. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)").
+  Made by Claude in writing (not shown to the owner): the folder list follows the feature's language as checkBlank does; a bare word
+  "features" with no "/" is not treated as a path; the secondary empty-input change is dropped if it would change an existing assertion.
+  Planned as M63zzzzs, before M64.
 ## Open Questions
 
 None

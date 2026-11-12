@@ -3827,6 +3827,55 @@ a4a5bc490273bf0ce3ad78323c6ade568ef2ee66 on m63zzzzr-red-outside-read-any-fail
 - Housekeeping: M63zzzzp detail archived unchanged to .harness/archive/M63zzzzp.md (milestones.md 4289 -> 4229 lines; 60-line section body moved, heading/Status/Outcome kept with Detail pointer) by the orchestrator, not a worker task. File stays far above 400 lines because of ~300 archived stubs.
 - 6 criteria (size 6-7 band): run as one milestone, one Mid task.
 
+## M63zzzzs — The feature plan is turned down when a job's request names a file in the harness's own folders (features/, node_modules/, .git/; for Python features/, .venv/, .git/), so a job that could never be checked is re-planned before checks are asked for, and the call-the-function check may take an empty input
+
+Status: TODO
+
+### Outcome
+
+FR215 (AC214). Fix loop round 10's fix (FR137 steps 3 and 4). Run 2026-11-12T11-29-24-017Z-g48dmq, diagnosis `.harness/evidence/e2e/2026-11-12T11-29-24-017Z-g48dmq/diagnosis.md` (commit 22924bc9), its proposed fix steps 1 and 2 (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). What failed: feature a3e897fe (e2e-word-count) paused at checks_fixup after about 40 minutes, before any job was built. The accepted feature plan's jobs 2 and 3 put all their work in features/word-count.feature and features/steps/word-count.steps.ts, the harness's own checks folder; checkBlank's "path" blank (server/src/jobs/checkMenu.ts ~499) turns down any path into features/, and a command check may only be the unit, typecheck or lint command or `bun run <script>`, so those jobs had no valid feature check: checks call 3 tries and fix-up 3 tries all turned down (fix-up try 2 a features/ path, try 3 `bunx cucumber ... --dry-run`). validateFeaturePlan (server/src/jobs/featurePlan.ts ~123) accepts any job request. Smaller cost: checks tries 1-2 and fix-up try 1 were turned down because the TypeScript step "I call the function {string} in {string} with {string}" has a `text` third blank, which may not be empty or blank. Fix (FR215 (1)-(2)): (1) export the harness folder lists once from checkMenu.ts (TypeScript: features, node_modules, .git; Python: features, .venv, .git) and use them in checkBlank's "path" and "pypath" cases and in a new pure helper that finds paths into those folders in a job request (a token starting with the folder and "/", optionally after "./" or inside quotes or backticks; a bare word without "/" and a nested folder such as src/features/ are not matches); validateFeaturePlan and validateFeatureReplan turn a plan down when any job's request names such a path, with a plain reason naming the job, the path and a place outside the folder (e.g. `job 2 asks for "features/word-count.feature", which is in the harness's own checks folder (features/); put the project's own files and tests outside features/, such as "src/wordCount.test.ts"`); the list follows the feature's language (an optional language argument, TypeScript when omitted; runFeaturePlan passes feature.language); the refusal goes through the existing plan retry (MAX_FEATURE_PLAN_ATTEMPTS unchanged). (2) the TypeScript menu entry "I call the function {string} in {string} with {string}" takes `value` as its third blank (like the Python entry's `pyvalue`) so `with ""` fits; the step passes the text as written. If (2) would need an existing expect line changed, (2) is dropped and recorded and (1) still built. Unchanged: the checks call, the checks fix-up and their retries, checkBlank's rules, every other plan check, the `text` blank type and every other menu entry, prompts and schemas (apart from the menu block naming the blank type, if it does).
+
+Owns: FR215. Traces to: FR215, AC214, FR103, FR112, FR116, FR164, FR137, FR150. Depends on: M63zzzzr.
+
+### Architecture
+
+C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzzs-AC1**: Run 2026-11-12T11-29-24-017Z-g48dmq's job list (from the run folder's feature.json job_list, committed as a fixture) through validateFeaturePlan is turned down with a reason naming job 2, "features/word-count.feature", "features/" and a place outside it; with jobs 2 and 3 removed the same plan is accepted unchanged (AC214, FR215 (1)).
+- [ ] **M63zzzzs-AC2**: Requests naming features/steps/x.steps.ts, ./features/a.feature, `features/` in backticks, node_modules/x/index.js or .git/config are turned down for a TypeScript feature; for a Python feature .venv/lib/x.py and features/a.feature are turned down and node_modules/x is not; a request that only says "features" (no "/") or names src/features/list.ts is accepted; validateFeatureReplan turns down a new job naming features/ the same way (AC214, FR215 (1)).
+- [ ] **M63zzzzs-AC3**: The folder lists the plan check uses are the same exported values checkBlank's "path" and "pypath" cases use (one definition in checkMenu.ts, imported by featurePlan.ts); checkBlank's existing path tests pass unchanged (AC214, FR215 (1)).
+- [ ] **M63zzzzs-AC4**: runFeaturePlan with a scripted model whose first plan reply has a job naming features/word-count.feature and second reply has none accepts the second plan on try 2, records the first refusal with the new reason, and asks for checks only on the accepted plan (AC214, FR215 (1)).
+- [ ] **M63zzzzs-AC5**: The TypeScript menu step 'When I call the function "wordCount" in "src/wordCount.ts" with ""' and 'with "   "' fit the menu (checkMenuProposal accepts them) and, run against a small project, call the function with that exact input and record its result; the `text` blank still refuses an empty value elsewhere; or, if this would change an existing expect line, (2) is dropped and the reason recorded in follow_ups (AC214, FR215 (2), (4)).
+- [ ] **M63zzzzs-AC6**: git diff of existing test files from Baseline changes no expect line; prompts and schemas unchanged apart from (2)'s menu wording if any; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC214, FR215 (3), (4)).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+- `cd server && bun test src/jobs/featurePlan.test.ts src/jobs/featurePlanMenu.test.ts src/jobs/featurePlanMovedSteps.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuBlanks.test.ts src/jobs/checkMenuJsonFunction.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/checkMenuPython.test.ts`
+- `cd server && bun test src/http/featureChecksFixUp.test.ts src/http/featureChecksFixUpPause.test.ts src/http/featureChecksMenu.test.ts src/http/featureChecksPutInMenu.test.ts src/http/featureJobs.test.ts`
+- `cd server && bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts src/jobs/planReplay.test.ts`
+- `cd server && bun run typecheck`
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-12 from fix loop round 10 (FR137 steps 3 and 4), run 2026-11-12T11-29-24-017Z-g48dmq, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 6 criteria; signals none; one outcome (a plan the checks step can never satisfy is refused at the plan step).
+- Existing tests' assertions unchanged: checked at planning that no existing test feeds a job request naming features/, node_modules/, .git/ or .venv/ to validateFeaturePlan or the feature routes, and that no existing test asserts the call-the-function entry's blanks or refuses its empty input. Made-up model answers may be edited with assertions unchanged (owner's standing class-level OK), each listed in Evidence; any existing expect line changing is a stop for the owner.
+- Interpretation (recorded): diagnosis steps 1 and 2 taken. The folder list follows the feature's language as featureMenuOf does. New tests go in a new file (e.g. src/jobs/featurePlanHarnessFolders.test.ts), added to the validation commands when written. No job ran in this run, so it has no red-test or plan-reply fixtures; its feature.json job_list is the fixture for AC1 (e.g. server/fixtures/feature-plans/2026-11-12T11-29-24-017Z-g48dmq__a3e897fe__job-list.json, committed by T1). Round log entry is Run 66 (labelled round 9 there); this fix is fix loop round 10 as the step names it.
+- Secondary (diagnosis note, not in scope): the questions stage asked how many Cucumber scenarios to write, reading "with tests" as Cucumber files; with (1) the plan is refused and re-planned, so no question-stage change is planned.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED
