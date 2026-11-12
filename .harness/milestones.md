@@ -3761,7 +3761,7 @@ Cycle 1 (2026-11-12): PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN
 
 ## M63zzzzr — The red check turns down a red run when any failing test reads a missing file outside the project, with relative paths resolved against the folder bun test runs in, and names that test and path, so a test that can never pass is rewritten before it is locked
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3774,6 +3774,8 @@ Owns: FR214. Traces to: FR214, AC213, FR189, FR174, FR181, FR137, FR150. Depends
 C16
 
 ### As-Built
+
+.harness/as-built/M63zzzzr.md — RECORDED; component C16 (C9 uncommitted, not claimed); 6 of 41 files attributed, 0 edges; claim mismatches 1 (uncommitted server/scripts/e2e-runner-package.test.ts citing M63zx, outside this milestone's commits)
 
 ### Acceptance Criteria
 
@@ -3806,6 +3808,8 @@ a4a5bc490273bf0ce3ad78323c6ade568ef2ee66 on m63zzzzr-red-outside-read-any-fail
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1 (WHOLE_MILESTONE, a4a5bc49..181abc7b): PASS — tier Mid, model sonnet (MID_ROUTED_TASK_IN_DIFF); AC1-AC6 PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran 8 focused files 130/0, typecheck 0, red replay score unchanged — .harness/evidence/M63zzzzr-review.log
 
 ### Review Cycles
 
