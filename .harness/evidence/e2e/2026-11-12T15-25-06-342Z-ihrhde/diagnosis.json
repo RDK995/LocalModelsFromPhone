@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "task",
+  "phone_update": "The word-count job wrote correct code and its tests passed, but the project's type check kept failing because the test file never said where its test helpers come from, and the app only fixes that when part of the line is already there. After several tries the app split the job in two and gave the first half, which only touches the settings file, checks that need the counting code from the second half. That half could never pass, so the job stopped to ask a question nobody answers. The fix is to always add the missing line to test files, and to run each check only on the part of a split job that can make it pass."
+}
