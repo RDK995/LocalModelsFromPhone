@@ -1,0 +1,187 @@
+COMMIT: 286659b627c7b0fb3195e9b044b781327530142a
+BRANCH: m63zzzzt-tests-only-already-done
+COMMAND: cd server && bun test src/http/featureJobAlreadyDone.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts && bun run typecheck
+=== RUN 1 (packet Tests command) ===
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 171, 126 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 36 of 40, fake turned down 5 of 5, unlabelled accepted 43 of 70, 5 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 24 pass
+ 0 fail
+ 211 expect() calls
+Ran 24 tests across 3 files. [109.89s]
+$ tsc --noEmit
+EXIT STATUS: 0
+8d2239e03b02c04ab39c64a47ec3fd6a76016b442d464290a46f8b236dad9b1f  server/src/jobs/jobs.ts
+backup at /tmp/m63zzzzt-t5-jobs-backup.ts
+=== MUTATION RUN (endIfAlreadyDone line at jobs.ts:2551 commented out; only that line changed) ===
+COMMAND: cd server && bun test src/http/featureJobAlreadyDone.test.ts -t "M63zzzzt-AC4"
+bun test v1.4.0 (1381054db)
+
+src/http/featureJobAlreadyDone.test.ts:
+153 | 
+154 | /** A feature with `jobs` planned jobs; job 1 is built and approved at sign-off, then job 2 is made and waits for the owner's word. */
+155 | async function featureAtJob2(jobs: number, n: number): Promise<{ id: string; job1: string; job2: string }> {
+156 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, n))];
+157 |   const res = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+158 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 404
+
+      at featureAtJob2 (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureJobAlreadyDone.test.ts:158:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureJobAlreadyDone.test.ts:276:32)
+(fail) a feature job whose planned checks already pass ends as already done (M63zzzzt-T2, FR216 (2)) > M63zzzzt-AC4: the last job (2 of 2) ends as already done, adds no commit, and the feature is done [2.14ms]
+153 | 
+154 | /** A feature with `jobs` planned jobs; job 1 is built and approved at sign-off, then job 2 is made and waits for the owner's word. */
+155 | async function featureAtJob2(jobs: number, n: number): Promise<{ id: string; job1: string; job2: string }> {
+156 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, n))];
+157 |   const res = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+158 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 404
+
+      at featureAtJob2 (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureJobAlreadyDone.test.ts:158:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureJobAlreadyDone.test.ts:310:32)
+(fail) a feature job whose planned checks already pass ends as already done (M63zzzzt-T2, FR216 (2)) > M63zzzzt-AC4: job 2 of 3 ends as already done and the feature makes job 3 [0.47ms]
+153 | 
+154 | /** A feature with `jobs` planned jobs; job 1 is built and approved at sign-off, then job 2 is made and waits for the owner's word. */
+155 | async function featureAtJob2(jobs: number, n: number): Promise<{ id: string; job1: string; job2: string }> {
+156 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, n))];
+157 |   const res = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+158 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 404
+
+      at featureAtJob2 (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureJobAlreadyDone.test.ts:158:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureJobAlreadyDone.test.ts:339:32)
+(fail) a feature job whose planned checks already pass ends as already done (M63zzzzt-T2, FR216 (2)) > M63zzzzt-AC4: job 2's only new check is settled by the project's typecheck command (send-backs used up), it ends as already done [0.53ms]
+
+ 0 pass
+ 5 filtered out
+ 3 fail
+ 3 expect() calls
+Ran 3 tests across 1 file. [122.00ms]
+EXIT STATUS: 1
+RESTORED jobs.ts line 2551 exactly; sha256 8d2239e0... matches baseline; git diff HEAD -- server/src/jobs/jobs.ts lines: 0
+
+=== MUTATION RUN 2 (full file, the valid check; jobs.ts:2551 commented out) ===
+=== MUTATION RUN 2 (full file; jobs.ts:2551 commented out, nothing else) ===
+COMMAND: cd server && bun test src/http/featureJobAlreadyDone.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/featureJobAlreadyDone.test.ts:
+361 |     const from = chats().length;
+362 |     replies = [];
+363 |     expect((await post(`/v1/jobs/${job2}/approve`)).status).toBe(200);
+364 |     expect((await post("/v1/jobs/run-queue")).status).toBe(200);
+365 |     const ended = await waitFor(`/v1/jobs/${job2}`, (j) => ["stuck", "approved", "stopped"].includes(j.state) || (j.waiting_for === "approval" && j.proposals.length === 4), "ended as already done");
+366 |     expect(ended.state).toBe("approved");
+                              ^
+error: expect(received).toBe(expected)
+
+Expected: "approved"
+Received: "stuck"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureJobAlreadyDone.test.ts:366:25)
+(fail) a feature job whose planned checks already pass ends as already done (M63zzzzt-T2, FR216 (2)) > M63zzzzt-AC4: job 2's only new check is settled by the project's typecheck command (send-backs used up), it ends as already done [15083.73ms]
+
+ 7 pass
+ 1 fail
+ 162 expect() calls
+Ran 8 tests across 1 file. [104.60s]
+EXIT STATUS: 1
+RESTORE: line 2551 restored by exact edit; cmp vs pre-mutation backup IDENTICAL; sha256 8d2239e03b02c04ab39c64a47ec3fd6a76016b442d464290a46f8b236dad9b1f; git diff HEAD -- server/src/jobs/jobs.ts lines: 0
+
+=== CHECKS ===
+numstat featureJobAlreadyDone.test.ts:
+52	0	server/src/http/featureJobAlreadyDone.test.ts
+deleted lines in that file (expect none):
+0
+deleted expect lines across ALL modified test files (informational):
+       0
+modified test files:
+server/src/http/featureJobAlreadyDone.test.ts
+server/src/jobs/featureCommentary.test.ts
+server/src/jobs/featureHandoff.test.ts
+
+=== NOTE: -t runs were not a valid mutation check (file tests share state; 'setup' test skipped -> POST /v1/features 404 even unmutated). Baseline -t output follows for the record ===
+=== BASELINE -t RUN (UNMUTATED) ===
+COMMAND: cd server && bun test src/http/featureJobAlreadyDone.test.ts -t "M63zzzzt-AC4"
+bun test v1.4.0 (1381054db)
+
+src/http/featureJobAlreadyDone.test.ts:
+153 | 
+154 | /** A feature with `jobs` planned jobs; job 1 is built and approved at sign-off, then job 2 is made and waits for the owner's word. */
+155 | async function featureAtJob2(jobs: number, n: number): Promise<{ id: string; job1: string; job2: string }> {
+156 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, n))];
+157 |   const res = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+158 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 404
+
+      at featureAtJob2 (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureJobAlreadyDone.test.ts:158:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureJobAlreadyDone.test.ts:276:32)
+(fail) a feature job whose planned checks already pass ends as already done (M63zzzzt-T2, FR216 (2)) > M63zzzzt-AC4: the last job (2 of 2) ends as already done, adds no commit, and the feature is done [2.14ms]
+153 | 
+154 | /** A feature with `jobs` planned jobs; job 1 is built and approved at sign-off, then job 2 is made and waits for the owner's word. */
+155 | async function featureAtJob2(jobs: number, n: number): Promise<{ id: string; job1: string; job2: string }> {
+156 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, n))];
+157 |   const res = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+158 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 404
+
+      at featureAtJob2 (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureJobAlreadyDone.test.ts:158:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureJobAlreadyDone.test.ts:310:32)
+(fail) a feature job whose planned checks already pass ends as already done (M63zzzzt-T2, FR216 (2)) > M63zzzzt-AC4: job 2 of 3 ends as already done and the feature makes job 3 [0.38ms]
+153 | 
+154 | /** A feature with `jobs` planned jobs; job 1 is built and approved at sign-off, then job 2 is made and waits for the owner's word. */
+155 | async function featureAtJob2(jobs: number, n: number): Promise<{ id: string; job1: string; job2: string }> {
+156 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, n))];
+157 |   const res = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+158 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 404
+
+      at featureAtJob2 (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureJobAlreadyDone.test.ts:158:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureJobAlreadyDone.test.ts:339:32)
+(fail) a feature job whose planned checks already pass ends as already done (M63zzzzt-T2, FR216 (2)) > M63zzzzt-AC4: job 2's only new check is settled by the project's typecheck command (send-backs used up), it ends as already done [0.55ms]
+
+ 0 pass
+ 5 filtered out
+ 3 fail
+ 3 expect() calls
+Ran 3 tests across 1 file. [121.00ms]
+EXIT STATUS: 1

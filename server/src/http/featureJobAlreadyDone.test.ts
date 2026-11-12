@@ -328,6 +328,58 @@ describe("a feature job whose planned checks already pass ends as already done (
     expect(git("rev-parse", branch)).toBe(tip);
   }, 600000);
 
+  it("M63zzzzt-AC4: job 2's only new check is settled by the project's typecheck command (send-backs used up), it ends as already done", async () => {
+    const typecheck = {
+      name: "Typecheck passes",
+      label: "new",
+      given: [{ new_step: "the project has its source files" }],
+      when: [{ new_step: "I run the project typecheck command" }],
+      then: [{ new_step: "the typecheck succeeds" }],
+    };
+    const { id, job2 } = await featureAtJob2(2, 13);
+    const branch = (await feature(id)).branch as string;
+    const tip = git("rev-parse", branch);
+    // two send-backs first (no check run recorded; MAX_MISLABEL_SEND_BACKS), as today, so the typecheck settling meets the cap
+    const bad = passingSteps(13);
+    const keeping = (c: any) => ({ ...c, label: "keeps_working" });
+    const goodbyes = JSON.parse(withExtra(13, ["Bob"])).scenarios;
+    for (const offered of [2, 3]) {
+      const proposal =
+        offered === 2
+          ? withExtra(13, ["Bob"])
+          : JSON.stringify({ feature: "Farewell", scenarios: [...goodbyes.map(keeping), typecheck] });
+      replies = [bad, bad, proposal];
+      expect((await post(`/v1/jobs/${job2}/approve`)).status).toBe(200);
+      expect((await post("/v1/jobs/run-queue")).status).toBe(200);
+      const sent = await waitFor(`/v1/jobs/${job2}`, (j) => ["stuck", "approved", "stopped"].includes(j.state) || (j.waiting_for === "approval" && j.proposals.length === offered), `proposal ${offered} offered`);
+      expect(sent.state).toBe("waiting_for_you");
+      expect(sentBackEvents(sent)).toBe(offered - 1);
+      expect(alreadyDone(sent)).toEqual([]);
+    }
+    // now the check run after job 1 shows the planned check passing: the third approval ends the job as already done
+    recordCheckRun(id, 1, tip, [["Shout at Ann", "pass"], ["Say goodbye", "pass"]]);
+    const from = chats().length;
+    replies = [];
+    expect((await post(`/v1/jobs/${job2}/approve`)).status).toBe(200);
+    expect((await post("/v1/jobs/run-queue")).status).toBe(200);
+    const ended = await waitFor(`/v1/jobs/${job2}`, (j) => ["stuck", "approved", "stopped"].includes(j.state) || (j.waiting_for === "approval" && j.proposals.length === 4), "ended as already done");
+    expect(ended.state).toBe("approved");
+    expect(ended.stuck).toBeNull();
+    expect(sentBackEvents(ended)).toBe(2);
+    const events = alreadyDone(ended);
+    expect(events.length).toBe(1);
+    expect(events[0].detail).toContain("after job 1");
+    expect(events[0].detail).toContain(tip);
+    expect(events[0].detail).toContain('"Say goodbye"');
+    expect(ended.events.some((e: any) => e.kind === "checks_settled_by_command")).toBe(false);
+    expect(chats().slice(from).filter(isProposalCall).length).toBe(0);
+    const f = await waitFor(`/v1/features/${id}`, (x) => x.state !== "running", "the feature done");
+    expect(f.state).toBe("done");
+    expect(f.jobs[1].outcome).toBe("already_done");
+    expect(git("rev-parse", branch)).toBe(tip);
+    expect(git("rev-parse", `ken-code/${job2}`)).toBe(tip);
+  }, 600000);
+
   it("M63zzzzt-AC5: with no check run recorded, the checks are sent back and the job becomes stuck as today", async () => {
     const { id, job2 } = await featureAtJob2(2, 21);
     expect((await feature(id)).check_runs ?? []).toEqual([]);
