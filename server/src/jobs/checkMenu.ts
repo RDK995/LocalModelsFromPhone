@@ -199,7 +199,7 @@ export const TYPESCRIPT_MENU: readonly MenuEntry[] = [
     phrase: "I call the function {string} in {string} with {string}",
     meaning: "Calls the named exported function of the file with this one text argument (waiting for it if it is async) and records what it returned or threw.",
     example: 'I call the function "slugify" in "src/slugify.ts" with "Hello World"',
-    blanks: ["function", "path", "text"],
+    blanks: ["function", "path", "value"],
   },
   {
     keyword: "When",
