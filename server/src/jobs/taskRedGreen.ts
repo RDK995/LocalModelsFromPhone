@@ -10,7 +10,7 @@ import { join } from "path";
 import type { AllowListLanguage } from "./allowList";
 import type { ProjectCommands } from "./projects";
 import { CHECK_TIMEOUT_MS, REFUSED_EXIT_STATUS, run, unitTestArgv, words } from "./taskChecks";
-import { brokenRunnerNameOnly, crashBeforeTests, crashReason, outsideEnoentOnly, outsideEnoentReason } from "./redCrash";
+import { brokenRunnerNameOnly, crashBeforeTests, crashReason, outsideEnoentReads, outsideReadsReason } from "./redCrash";
 import { redContentCheck } from "./redContent";
 import { IMPORT_EXTENSIONS } from "./redTestShape";
 import { changedPaths, git, isTestFile } from "./taskGuards";
@@ -199,7 +199,8 @@ export async function checkRedStage(input: {
   } catch {
     // the raw path alone is used
   }
-  const missing = outsideEnoentOnly(r.output, roots);
-  if (missing !== null) return { ok: false, runs, output: shown, reason: outsideEnoentReason(testFile, missing), ...added };
+  // FR214: any failing test that reads a missing file outside the project (relative paths resolved against the worktree) can never pass.
+  const outside = outsideEnoentReads(r.output, roots, worktree);
+  if (outside !== null) return { ok: false, runs, output: shown, reason: outsideReadsReason(testFile, outside), ...added };
   return { ok: true, runs, reason: "", ...added };
 }

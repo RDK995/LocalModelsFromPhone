@@ -6,6 +6,8 @@
  * are bun:test names the runner does not provide is recognised. Nothing calls these yet.
  */
 
+import { resolve } from "path";
+
 const BUN_UNHANDLED_HEADER = "# Unhandled error between tests";
 const BUN_PASS_SUMMARY = /^\s*0 pass\b/m;
 const BUN_EXPORT_MISSING = /Export named '.*' not found in module/;
@@ -165,6 +167,41 @@ export function outsideEnoentOnly(output: string, roots: readonly string[]): str
 /** FR189 (4): the plain rejection reason for a red test whose only failures are reads of files outside the project. */
 export function outsideEnoentReason(testFile: string, missing: readonly string[]): string {
   return `Red stage: every failure in ${testFile} is a read of a file outside the job's project folder (${missing.join(", ")}), so the test can never pass. Read files from the test's own folder inside the project instead.`;
+}
+
+/**
+ * FR214: every ENOENT read in the run that resolves outside all of `roots`, with the name of the test that failed
+ * for it (the next "(fail)" line). A relative path is resolved against `cwd` (the folder the run started in). Other
+ * errors in the run do not matter. Null when the run has no failure or no outside read.
+ */
+export function outsideEnoentReads(
+  output: string,
+  roots: readonly string[],
+  cwd: string,
+): { path: string; test: string | null }[] | null {
+  const lines = output.split("\n").map((line) => line.trim());
+  if (!lines.some((line) => BUN_FAIL_LINE.test(line))) return null;
+  const reads: { path: string; test: string | null }[] = [];
+  lines.forEach((line, index) => {
+    const path = ENOENT_LINE.exec(line)?.[1];
+    if (path === undefined) return;
+    const normalized = (path.startsWith("/") ? path : resolve(cwd, path)).replace(/\/+$/, "");
+    const inside = roots.some((root) => {
+      const r = root.replace(/\/+$/, "");
+      return normalized === r || normalized.startsWith(`${r}/`);
+    });
+    if (inside) return;
+    const failLine = lines.slice(index + 1).find((l) => l.startsWith("(fail)"));
+    const test = failLine === undefined ? null : failLine.replace(/^\(fail\)\s*/, "").replace(/\s*\[[^\]]*\]\s*$/, "") || null;
+    if (!reads.some((read) => read.path === path && read.test === test)) reads.push({ path, test });
+  });
+  return reads.length === 0 ? null : reads;
+}
+
+/** FR214: the plain rejection reason for a red run in which some test reads a missing file outside the project. */
+export function outsideReadsReason(testFile: string, reads: readonly { path: string; test: string | null }[]): string {
+  const named = reads.map((read) => (read.test === null ? read.path : `${read.path} (test "${read.test}")`)).join("; ");
+  return `Red stage: ${testFile} reads a file outside the job's project folder: ${named}. A read outside the project can never pass. Read files by a path from the project root (such as "package.json") or from import.meta.dir.`;
 }
 
 // FR181 (3): a named import from a runner package that is not bun:test. Group 1 is the braces contents;

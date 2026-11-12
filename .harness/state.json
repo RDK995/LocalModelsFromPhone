@@ -63861,10 +63861,10 @@
         "FR214"
       ],
       "traces": "FR214, AC213, FR189, FR174, FR181, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "a4a5bc490273bf0ce3ad78323c6ade568ef2ee66 on m63zzzzr-red-outside-read-any-fail",
       "as_built": null,
       "criteria": [
         {

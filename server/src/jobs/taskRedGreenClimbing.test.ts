@@ -107,10 +107,12 @@ describe("checkRedStage climbing paths and outside reads (FR189 (3), (4))", () =
     expect(r.ok).toBe(true);
   }, 60000);
 
-  it("keeps an outside read plus an assertion failure as a valid red", async () => {
+  it("turns down an outside read plus an assertion failure", async () => {
     const src = `${head}test("x", () => {\n  expect(readFileSync(join("/tmp", "no-such-dir-zzq", "gone.txt"), 'utf8')).toContain('a');\n});\ntest("y", () => {\n  expect(1).toBe(2);\n});\n`;
     const r = await stage(repoWith("a.test.ts", src), "a.test.ts");
-    expect(r.ok).toBe(true);
+    expect(r.ok).toBe(false);
+    expect(r.reason).toContain("/tmp/no-such-dir-zzq/gone.txt");
+    expect(r.reason).toContain("outside");
     expect(r.pathsCorrected).toBeUndefined();
   }, 60000);
 });
