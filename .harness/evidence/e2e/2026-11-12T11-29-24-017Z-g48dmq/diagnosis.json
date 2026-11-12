@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "feature_plan",
+  "phone_update": "The word-count test stopped during planning, before anything was built. The plan put two of its three jobs entirely inside the folder the app keeps for its own checks, and checks are not allowed to look in there, so those jobs could never be checked. The model tried six times to write checks and was refused each time. The likely fix is for the planner to refuse such a plan straight away, so the model plans ordinary test files in the normal place instead."
+}
