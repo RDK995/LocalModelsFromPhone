@@ -3767,7 +3767,7 @@ C16
 
 ## M63zzzzt — A feature plan job that only adds tests for an earlier job's work is turned down at the plan step, and a feature job whose planned checks all already pass when it starts ends as already done by earlier work instead of getting stuck at the red gate
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3781,14 +3781,16 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzzt.md` — RECORDED; components C16, C4, C1, C9, NEW-shared-wire-types; 4 claim mismatches (only C16 claimed)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzt-AC1**: Run 2026-11-12T12-36-19-678Z-572c8x's job list (from the run folder's feature.json job_list, committed as a fixture under server/fixtures/feature-plans/) through validateFeaturePlan is turned down with a reason naming job 2 and job 1 and saying to fold the test cases into job 1's request; the same list with job 2's builds_on emptied is accepted, and with job 2 retitled to build something as well (e.g. "Add a word count summary with tests") is accepted (AC215, FR216 (1)).
-- [ ] **M63zzzzt-AC2**: The tests-only test: titles "Add tests for X", "Write unit tests for X", "Create a test file for X", "Tests for X" with requests naming only test files (src/a.test.ts, tests/test_a.py, a_test.py) or no path are tests-only; a title naming another thing to build, or a request also naming a non-test file such as src/a.ts, is not; validateFeatureReplan turns down a new tests-only job building on a kept job (fromIndex > 1) the same way, naming the right job numbers (AC215, FR216 (1)).
-- [ ] **M63zzzzt-AC3**: runFeaturePlan with a scripted model whose first plan reply has a tests-only job 2 building on job 1 and whose second reply has none accepts the second plan on try 2, records the first refusal with the new reason, and asks for checks only on the accepted plan (AC215, FR216 (1)).
-- [ ] **M63zzzzt-AC4**: With a scripted model, a feature job 2 whose feature has a check run with after_job 1 showing every one of job 2's planned feature checks as "pass", and whose red gate finds every new scenario passing before the work, is not sent back and does not become stuck: it ends as already done by earlier work with an event naming the check run, adds no commit, the feature records outcome "already_done" for it and moves on (to done when it is the last job; to making job 3 when there is one) (AC215, FR216 (2)).
-- [ ] **M63zzzzt-AC5**: The same red gate case with no check run recorded, with a check run for another job, with one of job 2's planned checks not "pass", or for a job that is not a feature job, sends the checks back and after MAX_MISLABEL_SEND_BACKS becomes stuck exactly as today (AC215, FR216 (2), (3)).
-- [ ] **M63zzzzt-AC6**: git diff of existing test files from Baseline changes no expect line; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC215, FR216 (3), (4)).
+- [x] **M63zzzzt-AC1**: Run 2026-11-12T12-36-19-678Z-572c8x's job list (from the run folder's feature.json job_list, committed as a fixture under server/fixtures/feature-plans/) through validateFeaturePlan is turned down with a reason naming job 2 and job 1 and saying to fold the test cases into job 1's request; the same list with job 2's builds_on emptied is accepted, and with job 2 retitled to build something as well (e.g. "Add a word count summary with tests") is accepted (AC215, FR216 (1)).
+- [x] **M63zzzzt-AC2**: The tests-only test: titles "Add tests for X", "Write unit tests for X", "Create a test file for X", "Tests for X" with requests naming only test files (src/a.test.ts, tests/test_a.py, a_test.py) or no path are tests-only; a title naming another thing to build, or a request also naming a non-test file such as src/a.ts, is not; validateFeatureReplan turns down a new tests-only job building on a kept job (fromIndex > 1) the same way, naming the right job numbers (AC215, FR216 (1)).
+- [x] **M63zzzzt-AC3**: runFeaturePlan with a scripted model whose first plan reply has a tests-only job 2 building on job 1 and whose second reply has none accepts the second plan on try 2, records the first refusal with the new reason, and asks for checks only on the accepted plan (AC215, FR216 (1)).
+- [x] **M63zzzzt-AC4**: With a scripted model, a feature job 2 whose feature has a check run with after_job 1 showing every one of job 2's planned feature checks as "pass", and whose red gate finds every new scenario passing before the work, is not sent back and does not become stuck: it ends as already done by earlier work with an event naming the check run, adds no commit, the feature records outcome "already_done" for it and moves on (to done when it is the last job; to making job 3 when there is one) (AC215, FR216 (2)).
+- [x] **M63zzzzt-AC5**: The same red gate case with no check run recorded, with a check run for another job, with one of job 2's planned checks not "pass", or for a job that is not a feature job, sends the checks back and after MAX_MISLABEL_SEND_BACKS becomes stuck exactly as today (AC215, FR216 (2), (3)).
+- [x] **M63zzzzt-AC6**: git diff of existing test files from Baseline changes no expect line; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC215, FR216 (3), (4)).
 
 ### Baseline
 
@@ -3825,6 +3827,7 @@ cf0a94c247a80a653031744369eeed13f83da205 on m63zzzzt-tests-only-already-done
   - Corrections: F1 → T3 (f5eef6ab); F2, F3 → T4 (7479ef03); F4 → T5 (8b333be8). Correction diff `git diff 286659b6 HEAD`.
   - Files changed by the corrections (`git diff --name-only 286659b6 HEAD`, outside .harness/): server/src/http/featureAlreadyDoneTryAgain.test.ts, server/src/http/featureJobAlreadyDone.test.ts, server/src/http/featureRoutes.ts, server/src/jobs/featureCommentary.test.ts, server/src/jobs/featureCommentary.ts, server/src/jobs/featureHandoff.test.ts, server/src/jobs/featureHandoff.ts.
   - Files no finding named: YES, three test files — featureAlreadyDoneTryAgain.test.ts (new; F1's suggested test), featureCommentary.test.ts (F2's test), featureHandoff.test.ts (F3's test); each only adds tests for its finding's correction. Every production file changed is named by a finding (F1 featureRoutes.ts, F2 featureCommentary.ts, F3 featureHandoff.ts; F4 named featureJobAlreadyDone.test.ts). No existing expect line changed (verifiers: test diffs additions only).
+- Cycle 2: PASS — tier Mid, model sonnet (MID_ROUTED_TASK_IN_DIFF), scope correction diff 286659b6..f1673fc0; every criterion AC1-AC6 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer log `.harness/evidence/M63zzzzt-review.log`.
 
 ### Review Cycles
 

@@ -64144,58 +64144,67 @@
         "FR216"
       ],
       "traces": "FR216, AC215, FR103, FR104, FR106, FR107, FR67, FR137, FR150",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 1,
       "review_override": null,
       "baseline": "cf0a94c247a80a653031744369eeed13f83da205 on m63zzzzt-tests-only-already-done",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzt.md",
+        "result": "RECORDED — components C16, C4, C1, C9, NEW-shared-wire-types; 4 claim mismatches (C4, C1, C9, NEW-shared-wire-types observed, only C16 claimed)"
+      },
       "criteria": [
         {
           "id": "M63zzzzt-AC1",
           "text": "Run 2026-11-12T12-36-19-678Z-572c8x's job list (from the run folder's feature.json job_list, committed as a fixture under server/fixtures/feature-plans/) through validateFeaturePlan is turned down with a reason naming job 2 and job 1 and saying to fold the test cases into job 1's request; the same list with job 2's builds_on emptied is accepted, and with job 2 retitled to build something as well (e.g. \"Add a word count summary with tests\") is accepted (AC215, FR216 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T1 (5dd5fb65): src/jobs/featurePlanTestsOnly.test.ts 'AC1: the diagnosed run's job list' on fixture server/fixtures/feature-plans/2026-11-12T12-36-19-678Z-572c8x__9b33a055__job-list.json (refused naming job 2 and job 1 with the fold-into reason; accepted with builds_on emptied; accepted retitled) — .harness/evidence/M63zzzzt-T1-verifier.log"
+            "T1 (5dd5fb65): src/jobs/featurePlanTestsOnly.test.ts 'AC1: the diagnosed run's job list' on fixture server/fixtures/feature-plans/2026-11-12T12-36-19-678Z-572c8x__9b33a055__job-list.json (refused naming job 2 and job 1 with the fold-into reason; accepted with builds_on emptied; accepted retitled) — .harness/evidence/M63zzzzt-T1-verifier.log",
+            "Review cycle 2 (sonnet, diff 286659b6..f1673fc0): PASS — .harness/evidence/M63zzzzt-review.log"
           ]
         },
         {
           "id": "M63zzzzt-AC2",
           "text": "The tests-only test: titles \"Add tests for X\", \"Write unit tests for X\", \"Create a test file for X\", \"Tests for X\" with requests naming only test files (src/a.test.ts, tests/test_a.py, a_test.py) or no path are tests-only; a title naming another thing to build, or a request also naming a non-test file such as src/a.ts, is not; validateFeatureReplan turns down a new tests-only job building on a kept job (fromIndex > 1) the same way, naming the right job numbers (AC215, FR216 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T1 (5dd5fb65): featurePlanTestsOnly.test.ts 'AC2: which jobs are tests-only' incl. validateFeatureReplan fromIndex 3 refusals — .harness/evidence/M63zzzzt-T1-verifier.log"
+            "T1 (5dd5fb65): featurePlanTestsOnly.test.ts 'AC2: which jobs are tests-only' incl. validateFeatureReplan fromIndex 3 refusals — .harness/evidence/M63zzzzt-T1-verifier.log",
+            "Review cycle 2 (sonnet, diff 286659b6..f1673fc0): PASS — .harness/evidence/M63zzzzt-review.log"
           ]
         },
         {
           "id": "M63zzzzt-AC3",
           "text": "runFeaturePlan with a scripted model whose first plan reply has a tests-only job 2 building on job 1 and whose second reply has none accepts the second plan on try 2, records the first refusal with the new reason, and asks for checks only on the accepted plan (AC215, FR216 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T1 (5dd5fb65): featurePlanTestsOnly.test.ts 'AC3: runFeaturePlan re-plans through the plan retry' — .harness/evidence/M63zzzzt-T1-verifier.log"
+            "T1 (5dd5fb65): featurePlanTestsOnly.test.ts 'AC3: runFeaturePlan re-plans through the plan retry' — .harness/evidence/M63zzzzt-T1-verifier.log",
+            "Review cycle 2 (sonnet, diff 286659b6..f1673fc0): PASS — .harness/evidence/M63zzzzt-review.log"
           ]
         },
         {
           "id": "M63zzzzt-AC4",
           "text": "With a scripted model, a feature job 2 whose feature has a check run with after_job 1 showing every one of job 2's planned feature checks as \"pass\", and whose red gate finds every new scenario passing before the work, is not sent back and does not become stuck: it ends as already done by earlier work with an event naming the check run, adds no commit, the feature records outcome \"already_done\" for it and moves on (to done when it is the last job; to making job 3 when there is one) (AC215, FR216 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T2 (01a0a1b4): src/http/featureJobAlreadyDone.test.ts AC4 tests (2 of 2 -> feature done; 2 of 3 -> job 3 made; already_done event names check run; no commit; outcome already_done) — .harness/evidence/M63zzzzt-T2-verifier.log"
+            "T2 (01a0a1b4): src/http/featureJobAlreadyDone.test.ts AC4 tests (2 of 2 -> feature done; 2 of 3 -> job 3 made; already_done event names check run; no commit; outcome already_done) — .harness/evidence/M63zzzzt-T2-verifier.log",
+            "Review cycle 2 (sonnet, diff 286659b6..f1673fc0): PASS — .harness/evidence/M63zzzzt-review.log"
           ]
         },
         {
           "id": "M63zzzzt-AC5",
           "text": "The same red gate case with no check run recorded, with a check run for another job, with one of job 2's planned checks not \"pass\", or for a job that is not a feature job, sends the checks back and after MAX_MISLABEL_SEND_BACKS becomes stuck exactly as today (AC215, FR216 (2), (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T2 (01a0a1b4): featureJobAlreadyDone.test.ts AC5 tests (no check run; run for another job; one check not pass; non-feature job -> send-back then stuck red_gate) — .harness/evidence/M63zzzzt-T2-verifier.log"
+            "T2 (01a0a1b4): featureJobAlreadyDone.test.ts AC5 tests (no check run; run for another job; one check not pass; non-feature job -> send-back then stuck red_gate) — .harness/evidence/M63zzzzt-T2-verifier.log",
+            "Review cycle 2 (sonnet, diff 286659b6..f1673fc0): PASS — .harness/evidence/M63zzzzt-review.log"
           ]
         },
         {
           "id": "M63zzzzt-AC6",
           "text": "git diff of existing test files from Baseline changes no expect line; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC215, FR216 (3), (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "No tracked test file changed (git diff --stat cf0a94c2 -- '*.test.ts' empty); no prompt/schema change; replay lines identical before/after: 'accepted 40 of 171, 126 context incomplete' and 'red tests: good accepted 36 of 40, fake turned down 5 of 5, unlabelled accepted 43 of 70, 5 context incomplete'; server and mobile typecheck exit 0 — T1/T2 verifier logs"
+            "No tracked test file changed (git diff --stat cf0a94c2 -- '*.test.ts' empty); no prompt/schema change; replay lines identical before/after: 'accepted 40 of 171, 126 context incomplete' and 'red tests: good accepted 36 of 40, fake turned down 5 of 5, unlabelled accepted 43 of 70, 5 context incomplete'; server and mobile typecheck exit 0 — T1/T2 verifier logs",
+            "Review cycle 2 (sonnet, diff 286659b6..f1673fc0): PASS — .harness/evidence/M63zzzzt-review.log"
           ]
         }
       ],
@@ -64325,6 +64334,31 @@
               "commit": "8b333be8"
             }
           ]
+        },
+        {
+          "cycle": 2,
+          "verdict": "PASS",
+          "scope": "CORRECTION_DIFF",
+          "diff_range": "286659b627c7b0fb3195e9b044b781327530142a..f1673fc0",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63zzzzt-review.log",
+          "criteria": {
+            "M63zzzzt-AC1": "PASS",
+            "M63zzzzt-AC2": "PASS",
+            "M63zzzzt-AC3": "PASS",
+            "M63zzzzt-AC4": "PASS",
+            "M63zzzzt-AC5": "PASS",
+            "M63zzzzt-AC6": "PASS"
+          },
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "note": "correction tasks T3 Mid, T4 Cheap, T5 Mid; reviewer re-ran every Validation group (47/19/20/49/14 pass, 0 fail), server and mobile typecheck 0; plan replay accepted 40/171 and red replay 36/40 good, 5/5 fake turned down, unchanged from recorded scores; *.test.ts diff from baseline insertions only."
         }
       ],
       "findings": [],
