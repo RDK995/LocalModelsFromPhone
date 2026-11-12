@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzx",
+  "current_milestone": "M63zzzzy",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -221,7 +221,14 @@
     "FR217": "M63zzzzu",
     "FR218": "M63zzzzv",
     "FR219": "M63zzzzw",
-    "FR220": "M63zzzzx"
+    "FR220": "M63zzzzx",
+    "FR221": "M63zzzzz",
+    "FR222": "M63zzzzzb",
+    "FR223": "M63zzzzzd",
+    "FR224": "M63zzzzzf",
+    "FR225": "M63zzzzzh",
+    "FR227": "M63zzzzzj",
+    "FR226": "M63zzzzzk"
   },
   "milestones": {
     "M1": {
@@ -65068,6 +65075,647 @@
       ],
       "depends_on": [
         "M63zzzzw"
+      ]
+    },
+    "M63zzzzy": {
+      "id": "M63zzzzy",
+      "title": "Every red-stage and already-done decision from the saved e2e runs is kept as a labelled corpus case, and one fast replay test runs them all, prints counts per gate and fails on any wrong decision",
+      "outcome": "First part of FR221 (AC220), split at planning from FR221 on signals SUBSYSTEMS_GT_3 (seven gate families: feature plan, checks and checks fix-up, scenario proposals, scenario review verdict handling, red stage, plan and split acceptance, already-done) and WORKER_TASKS_GT_6 (labelling every decision of 73 saved runs); the seam is by gate family, red stage and already-done here, the rest in M63zzzzz. Agreement: owner 2026-11-12 in a harness:roast-requirements round after the 73-run review of `.harness/evidence/e2e/run-table.md` (requirements commit 66310bf3, full interpretation agreed: \"Yes\"). Builds the corpus (e.g. server/fixtures/gate-corpus/, one case per decision: the gate input as saved in the run (model reply, files, job state needed) and its right answer, labelled by Claude from that run's diagnosis) and one fast replay test (e.g. server/src/jobs/gateCorpus.test.ts) that replays every case through the current code, prints counts per gate and fails when any decision differs from its right answer. It extends FR186's red-test replay (server/src/jobs/redReplay.ts, server/fixtures/red-tests/) and FR179's plan replay (server/src/jobs/planReplay.ts): existing replay cases are brought in or referenced, never relabelled differently. A case whose right answer the evidence does not settle is left out and listed with the reason in a file next to the corpus, never guessed. No change in server behaviour. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). The owner's real server (127.0.0.1:7789) is read-only and the fix-loop driver is not started. No live step.",
+      "architecture": "C16",
+      "requirements": [],
+      "traces": "FR221, AC220, FR179, FR186, FR216, FR220, FR137",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzy-AC1",
+          "text": "A corpus under server/fixtures/ holds one case for each red-stage decision (acceptance, rejection, repair, locking) and each already-done ending found in the saved runs under .harness/evidence/e2e/, each case storing the gate input as saved in the run and its right answer labelled from that run's diagnosis; FR186 red-test replay cases are brought in or referenced, none relabelled differently; case counts per run listed in Evidence.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzy-AC2",
+          "text": "The corpus includes at least one case for each red-stage known slip FR221 names: Run 37's good red test rejected by the M63zzzl check; the server's screen-test preload crash and the preload lost after a fresh retry (runs c5c5u1, r61via); the out-of-project path variants (i35hy6, dv17lz, vs5mqp); each listed by case id in Evidence.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzy-AC3",
+          "text": "One fast test (`cd server && bun test <corpus test>`, seconds long) replays every case through the current code, prints counts per gate and passes on the current code; altering one case's right answer makes it fail naming that case (shown in Evidence, the alteration not committed).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzy-AC4",
+          "text": "Cases whose right answer the evidence does not settle are left out and listed with run, decision and reason in a file next to the corpus; no server source outside tests and fixtures changes; existing test assertions unchanged (git diff of existing test files from Baseline changes no expect line); server typecheck and the focused tests (red replay, plan replay) pass with counts recorded.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planned 2026-11-12 from FR221-FR227 (requirements commit 66310bf3). FR221 split into M63zzzzy (red stage, already-done) and M63zzzzz (plan, checks, scenarios, review verdicts, plan/split acceptance; owns FR221) on signals SUBSYSTEMS_GT_3 and WORKER_TASKS_GT_6. 4 criteria. Entry point: the corpus test command."
+      ],
+      "depends_on": [
+        "M63zzzzx"
+      ],
+      "complexity_signals": [
+        "SUBSYSTEMS_GT_3",
+        "WORKER_TASKS_GT_6"
+      ]
+    },
+    "M63zzzzz": {
+      "id": "M63zzzzz",
+      "title": "The gate corpus also holds every feature plan, checks, checks fix-up, scenario proposal, scenario review verdict handling and plan or split acceptance decision from the saved runs, with every known slip FR221 names, so one replay covers every gate",
+      "outcome": "FR221 (AC220), second part (first part M63zzzzy). Agreement: owner 2026-11-12 in a harness:roast-requirements round after the 73-run review of `.harness/evidence/e2e/run-table.md` (requirements commit 66310bf3, full interpretation agreed: \"Yes\"). Adds to the M63zzzzy corpus the decisions of the remaining gates in the saved runs: the feature plan and its checks and checks fix-up, scenario proposals and the handling of scenario review verdicts, and plan and split acceptance, each with the gate input as saved and its right answer labelled from the run's diagnosis; FR179 plan-replay cases brought in or referenced, never relabelled differently. Unsure cases are left out and listed with reasons, never guessed. Writes next to the corpus how a later loop fix adds its run's decisions (its diagnosis labels them). From here on FR179's \"block if it gets worse\" rule applies to every milestone: a milestone whose corpus test fails is not DONE, so every later milestone's criteria require the corpus to pass. No change in server behaviour. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). The owner's real server (127.0.0.1:7789) is read-only and the fix-loop driver is not started. No live step.",
+      "architecture": "C16",
+      "requirements": [
+        "FR221"
+      ],
+      "traces": "FR221, AC220, FR179, FR186, FR137",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzz-AC1",
+          "text": "The corpus gains one case for each feature plan, checks and checks fix-up, scenario proposal, scenario review verdict handling, and plan and split acceptance decision in the saved runs under .harness/evidence/e2e/, gate input as saved and right answer labelled from the run's diagnosis; FR179 plan-replay cases brought in or referenced, none relabelled differently; case counts per gate listed in Evidence.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzz-AC2",
+          "text": "The corpus includes cases for the labelled reviewer scenario names (smr8pj, kx2of4) and the server-installed package blamed on the worker (c0sinu); a test asserts the corpus has at least one case for every known slip FR221 lists (Run 37, c5c5u1, r61via, c0sinu, i35hy6, dv17lz, vs5mqp, smr8pj, kx2of4).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzz-AC3",
+          "text": "The corpus test prints counts for every gate (feature plan, checks, checks fix-up, scenario proposal, review verdict handling, red stage, plan and split acceptance, already-done), passes on the current code, and fails naming the case when any one case is altered to the wrong answer (one altered case per gate shown in Evidence, not committed).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzz-AC4",
+          "text": "Every left-out case is listed with run, decision and reason in the file next to the corpus; a short note next to the corpus says how a later loop fix adds its run's decisions; existing test assertions unchanged; server typecheck and the focused tests pass with counts recorded.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Second part of the FR221 split (see M63zzzzy). 4 criteria. Entry point: the corpus test command."
+      ],
+      "depends_on": [
+        "M63zzzzy"
+      ],
+      "complexity_signals": []
+    },
+    "M63zzzzza": {
+      "id": "M63zzzzza",
+      "title": "The first red-stage rules (red gate, TypeScript and Python gates, paths, crash, content, test shape) are rows in one red-stage rules table in one module, each with what it detects, its decision and its plain reason, with no change in behaviour",
+      "outcome": "First part of FR222 (AC221), split at planning on signals PRODUCTION_FILES_GT_8 (15 server/src/jobs/red*.ts modules, 2964 lines on 2026-11-12, plus the red-stage logic in server/src/jobs/jobs.ts, 6039 lines) and WORKER_TASKS_GT_6; the seam is by module, these seven here and the rest plus jobs.ts in M63zzzzzb. Built after FR221 (FR222). Agreement: owner 2026-11-12 in a harness:roast-requirements round after the 73-run review of `.harness/evidence/e2e/run-table.md` (requirements commit 66310bf3, full interpretation agreed: \"Yes\"). One module (e.g. server/src/jobs/redRules.ts) holds one table: for each rule, what it detects, its decision (accept, reject, repair, warn) and its plain reason. The rules now in redGate.ts, redGateTypescript.ts, redGatePython.ts, redPaths.ts, redCrash.ts, redContent.ts and redTestShape.ts become rows of it. Pure refactor: every FR221 corpus case and every existing test gives the same result before and after, with no existing test assertion changed (import-path-only test edits allowed, each listed in Evidence). Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). The owner's real server (127.0.0.1:7789) is read-only and the fix-loop driver is not started. No live step.",
+      "architecture": "C16",
+      "requirements": [],
+      "traces": "FR222, AC221, FR221, FR186",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzza-AC1",
+          "text": "One module holds one red-stage rules table, one row per rule with what it detects, its decision (accept, reject, repair, warn) and its plain reason; the rules from redGate.ts, redGateTypescript.ts, redGatePython.ts, redPaths.ts, redCrash.ts, redContent.ts and redTestShape.ts are rows of it and are decided through it (each old file removed or reduced to its row's detector, listed in Evidence).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzza-AC2",
+          "text": "The FR221 corpus test gives the same decision for every case before and after (before/after per-gate counts in Evidence), and the red replay and plan replay scores are unchanged.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzza-AC3",
+          "text": "The existing server tests that drive jobs through the red stage over the job HTTP routes, and the unit tests of the moved modules, pass with no assertion changed (git diff of existing test files from Baseline changes no expect line; import-path-only edits listed in Evidence); server typecheck passes; counts recorded.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "FR222 split into M63zzzzza and M63zzzzzb (owns FR222) on signals PRODUCTION_FILES_GT_8 and WORKER_TASKS_GT_6. 3 criteria. Entry point: existing job HTTP route tests and the corpus test."
+      ],
+      "depends_on": [
+        "M63zzzzz"
+      ],
+      "complexity_signals": [
+        "PRODUCTION_FILES_GT_8",
+        "WORKER_TASKS_GT_6"
+      ]
+    },
+    "M63zzzzzb": {
+      "id": "M63zzzzzb",
+      "title": "The remaining red-stage rules (edit check, endings, isolation, missing import, root render, task-file import, unrendered props) and the red-stage decisions in jobs.ts are rows in the same table, so no red-stage decision is made outside the one module, with no change in behaviour",
+      "outcome": "FR222 (AC221), second part (first part M63zzzzza). Agreement: owner 2026-11-12 in a harness:roast-requirements round after the 73-run review of `.harness/evidence/e2e/run-table.md` (requirements commit 66310bf3, full interpretation agreed: \"Yes\"). The rules now in redEditCheck.ts, redEndings.ts, redIsolation.ts, redMissingImport.ts, redRootRender.ts, redTaskFileImport.ts, redUnrenderedProps.ts and any red-stage module added after 2026-11-12, and the red-stage decision logic in server/src/jobs/jobs.ts (accepting, rejecting, repairing and locking a red run), become rows of the M63zzzzza table; redReplay.ts stays replay tooling and replays through the module. Pure refactor: every FR221 corpus case and every existing test gives the same result before and after, with no existing test assertion changed. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). The owner's real server (127.0.0.1:7789) is read-only and the fix-loop driver is not started. No live step.",
+      "architecture": "C16",
+      "requirements": [
+        "FR222"
+      ],
+      "traces": "FR222, AC221, FR221, FR186",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzb-AC1",
+          "text": "The rules from redEditCheck.ts, redEndings.ts, redIsolation.ts, redMissingImport.ts, redRootRender.ts, redTaskFileImport.ts, redUnrenderedProps.ts (and any red-stage module added after 2026-11-12) and the red-stage decision logic in jobs.ts are rows of the one table; a listing in Evidence shows no red-stage accept, reject, repair or warn decision made outside the module.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzb-AC2",
+          "text": "The FR221 corpus test gives the same decision for every case before and after (before/after per-gate counts in Evidence), and the red replay and plan replay scores are unchanged.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzb-AC3",
+          "text": "The existing server tests that drive jobs through the red stage over the job HTTP routes, and the unit tests of the moved modules, pass with no assertion changed (git diff of existing test files from Baseline changes no expect line; import-path-only edits listed in Evidence); server typecheck passes; counts recorded.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Second part of the FR222 split (see M63zzzzza). 3 criteria."
+      ],
+      "depends_on": [
+        "M63zzzzza"
+      ],
+      "complexity_signals": []
+    },
+    "M63zzzzzc": {
+      "id": "M63zzzzzc",
+      "title": "When a task's green attempts fail twice in a row with the same failure against its locked red test, the server opens one dispute, and a fixed rule that proves the test cannot pass unlocks it so a new red test for the same scenario is written, failing first and passing the red gate before it is locked",
+      "outcome": "First part of FR223 (AC222), split at planning on signals CONCURRENCY_LIFECYCLE (a locked test is unlocked and relocked inside a running task) and SUBSYSTEMS_GT_3 (green ladder, red-stage gate, review model, e2e run report); the seam is the decider: fixed rules here, the review model and the run report in M63zzzzzd. Agreement: owner 2026-11-12 in a harness:roast-requirements round after the 73-run review of `.harness/evidence/e2e/run-table.md` (requirements commit 66310bf3, full interpretation agreed: \"Yes\"). Owner chose \"Rules, then checker (Recommended)\". After 2 green attempts in a row against a locked red test with the same failure (same failing assertion or error) the server opens a dispute for that task; fixed rules that prove the test cannot pass are tried (it reads outside the project; it needs a file no task of the job may create; it crashes before any assertion; it contradicts another locked check of the job), as rows of the FR222 table where they fit. A rule that decides \"wrong\" unlocks the test and a new red test is written for the same scenario; it must fail first and passes the same red-stage gate before it is locked. Until M63zzzzzd, a dispute no rule decides leaves the test locked and the task goes on as today. At most one dispute per task; after it the task goes stuck or asks as today. The worker cannot open or win a dispute and cannot change the locked test. Every dispute, its decider (rule name) and outcome are job events. Applies to the real app. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). The owner's real server (127.0.0.1:7789) is read-only and the fix-loop driver is not started. No live step.",
+      "architecture": "C16, C4",
+      "requirements": [],
+      "traces": "FR223, AC222, FR221, FR222",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzc-AC1",
+          "text": "Tests driving a job over the job HTTP routes with a stub model show a dispute opened after 2 green attempts in a row with the same failing assertion or error against the locked red test, and none opened when the failure differs between the two attempts.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzc-AC2",
+          "text": "For each fixed rule (reads outside the project; needs a file no task of the job may create; crashes before any assertion; contradicts another locked check of the job) a test shows the wrong test unlocked and a new red test for the same scenario written, which must fail first and pass the red-stage gate before it is locked (a new test that passes at once or fails the gate is not locked).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzc-AC3",
+          "text": "A second qualifying failure run on the same task after its dispute opens no second dispute and the task goes stuck or asks as today; the worker cannot open a dispute or change the locked test (its edits to the locked test refused as today); a dispute no rule decides leaves the test locked.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzc-AC4",
+          "text": "Each dispute, its decider (rule name) and outcome are job events readable from GET /v1/jobs/{id}; the FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; existing test assertions unchanged; server typecheck and the focused tests pass with counts recorded.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "FR223 split into M63zzzzzc and M63zzzzzd (owns FR223) on signals CONCURRENCY_LIFECYCLE and SUBSYSTEMS_GT_3. 4 criteria. Entry point: job HTTP routes."
+      ],
+      "depends_on": [
+        "M63zzzzzb"
+      ],
+      "complexity_signals": [
+        "CONCURRENCY_LIFECYCLE",
+        "SUBSYSTEMS_GT_3"
+      ]
+    },
+    "M63zzzzzd": {
+      "id": "M63zzzzzd",
+      "title": "When no fixed rule decides a dispute, the job's review model judges whether the locked test is wrong; a \"wrong\" verdict unlocks it for a rewrite, a \"right\" verdict keeps it locked, and every dispute shows in the e2e run report",
+      "outcome": "FR223 (AC222), second part (first part M63zzzzzc). Agreement: owner 2026-11-12 in a harness:roast-requirements round after the 73-run review of `.harness/evidence/e2e/run-table.md` (requirements commit 66310bf3, full interpretation agreed: \"Yes\"). If no fixed rule decides, the job's review model (never the worker or the job model's own green attempt) judges, from the task, the scenario, the test and the failure, whether the test is wrong. Wrong: the test is unlocked and a new red test is written as in M63zzzzzc. Right: the test stays locked and the task goes on as today. Interpretation (recorded): a verdict that cannot be read leaves the test locked, recorded with decider \"review model\" and its outcome. Every dispute, its decider (rule name or \"review model\") and outcome appear in the e2e run report (server/scripts/e2e-runner.ts report). Applies to the real app. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). The owner's real server (127.0.0.1:7789) is read-only and the fix-loop driver is not started. No live step.",
+      "architecture": "C16, C4, C9",
+      "requirements": [
+        "FR223"
+      ],
+      "traces": "FR223, AC222, FR221, FR222, FR82",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzd-AC1",
+          "text": "With no fixed rule deciding, a stub review model's \"wrong\" verdict unlocks the test and a new red test for the same scenario is written and gated as in M63zzzzzc; the recorded model calls show the judgement went to the job's review model with the task, scenario, test and failure, not to the worker or the job model's green attempt.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzd-AC2",
+          "text": "A \"right\" verdict keeps the test locked and the task goes on as today; an unreadable verdict also leaves it locked; both recorded as job events with decider \"review model\" and the outcome.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzd-AC3",
+          "text": "Runner tests show each dispute (job, task, decider, outcome) listed in the e2e run report.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzd-AC4",
+          "text": "The FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; existing test assertions unchanged; server typecheck and the focused tests pass with counts recorded.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Second part of the FR223 split (see M63zzzzzc). 4 criteria. Interpretation recorded: unreadable verdict leaves the test locked."
+      ],
+      "depends_on": [
+        "M63zzzzzc"
+      ],
+      "complexity_signals": []
+    },
+    "M63zzzzze": {
+      "id": "M63zzzzze",
+      "title": "A task may edit, and read as its own, any file its job may change, a file outside the job is still refused, its own red test must still fail first, and a task whose work an earlier task already did takes the already-done path",
+      "outcome": "First part of FR224 (AC223), split at planning on signals SUBSYSTEMS_GT_3 (edit boundary, reads-as-own, checks, plan and split repairs) and MULTIPLE_OUTCOMES (the task boundary itself, and the plan checks and repairs that enforce it, are separately demonstrable); the seam is the boundary here, the plan checks, repairs and send-backs in M63zzzzzf. Agreement: owner 2026-11-12 in a harness:roast-requirements round after the 73-run review of `.harness/evidence/e2e/run-table.md` (requirements commit 66310bf3, full interpretation agreed: \"Yes\"). Owner chose \"Any file in the job (Recommended)\". The boundary for edits, reads-as-own and checks becomes the job's allowed files, not the task's. A file outside the job is still refused. Each task's own red test must still fail before its work begins; a task whose work an earlier task already did goes the existing already-done path (FR216, FR220). Existing test assertions that check exactly per-task ownership may be updated as one class (each listed in Evidence); interpretation (recorded): FR221 corpus cases whose right answer was exactly a per-task ownership refusal are relabelled under the same class agreement, each listed in Evidence; any other assertion or label change is a stop for the owner. Applies to the real app. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). The owner's real server (127.0.0.1:7789) is read-only and the fix-loop driver is not started. No live step.",
+      "architecture": "C16, C4",
+      "requirements": [],
+      "traces": "FR224, AC223, FR216, FR220, FR221",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzze-AC1",
+          "text": "Tests driving a job over the job HTTP routes show a later task's edit of a file an earlier task of the same job owns allowed and its read of it treated as its own, and an edit of a file outside the job's allowed files refused as today.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzze-AC2",
+          "text": "A task's own red test still has to fail before its work begins; a task whose work an earlier task already did ends on the existing already-done path (FR216, FR220).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzze-AC3",
+          "text": "Changed existing assertions and relabelled corpus cases are only ones that check exactly per-task ownership, each listed in Evidence; the FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; server typecheck and the focused tests pass with counts recorded.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "FR224 split into M63zzzzze and M63zzzzzf (owns FR224) on signals SUBSYSTEMS_GT_3 and MULTIPLE_OUTCOMES. 3 criteria. Interpretation recorded: per-task-ownership corpus labels are in the same class as the test assertions."
+      ],
+      "depends_on": [
+        "M63zzzzzd"
+      ],
+      "complexity_signals": [
+        "SUBSYSTEMS_GT_3",
+        "MULTIPLE_OUTCOMES"
+      ]
+    },
+    "M63zzzzzf": {
+      "id": "M63zzzzzf",
+      "title": "Plan checks, repairs and send-backs that exist only to enforce per-task file ownership are removed or relaxed, so a plan whose check needs another task's file in the same job is accepted, while a check needing a file outside the job is still turned down",
+      "outcome": "FR224 (AC223), second part (first part M63zzzzze). Agreement: owner 2026-11-12 in a harness:roast-requirements round after the 73-run review of `.harness/evidence/e2e/run-table.md` (requirements commit 66310bf3, full interpretation agreed: \"Yes\"). Plan checks, repairs and send-backs that exist only to enforce per-task ownership (for example moving a shared check to the last task, rejecting a check that needs another task's file, and scenario placement by per-task files such as gateSharedScenariosLate in server/src/jobs/taskPlan.ts and placeScenariosWhereTheirFilesAre in server/src/jobs/taskPlanScenarioFiles.ts where they exist only for that) are removed or relaxed; each one removed, relaxed or kept is listed in Evidence with its file and reason. Existing per-task-ownership assertions and corpus labels may be updated as one class, each listed; any other change is a stop for the owner. Applies to the real app. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). The owner's real server (127.0.0.1:7789) is read-only and the fix-loop driver is not started. No live step.",
+      "architecture": "C16, C4",
+      "requirements": [
+        "FR224"
+      ],
+      "traces": "FR224, AC223, FR221, FR179",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzf-AC1",
+          "text": "Tests over the job and feature HTTP routes with a stub model show a plan (or split) whose check or scenario needs another task's file in the same job accepted with no send-back and no check moved to the last task; each per-task-ownership check, repair or send-back removed, relaxed or kept is listed in Evidence with file and reason.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzf-AC2",
+          "text": "A plan check that needs a file outside the job is still turned down as today.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzf-AC3",
+          "text": "Changed existing assertions and relabelled corpus cases are only per-task-ownership ones, each listed in Evidence; the FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; the plan replay keeps every accepted id; server typecheck and the focused tests pass with counts recorded.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Second part of the FR224 split (see M63zzzzze). 3 criteria."
+      ],
+      "depends_on": [
+        "M63zzzzze"
+      ],
+      "complexity_signals": []
+    },
+    "M63zzzzzg": {
+      "id": "M63zzzzzg",
+      "title": "In an e2e run, a job waiting on a task question is answered by a fresh headless Claude stand-in that picks one option with a one-line reason, the runner sends it and the run goes on (at most 3 per run), and the run report lists each helped answer and gives the result FAIL (helped N)",
+      "outcome": "First part of FR225 (AC224), split at planning on signals SUBSYSTEMS_GT_3 (runner, driver sessions, run report, round log, run table, end condition, diagnosis) and MULTIPLE_OUTCOMES (a run that carries on, and how the loop counts and diagnoses it); the seam is the runner here, the driver's round log, run table, end condition and diagnosis in M63zzzzzh. Agreement: owner 2026-11-12 in a harness:roast-requirements round after the 73-run review of `.harness/evidence/e2e/run-table.md` (requirements commit 66310bf3, full interpretation agreed: \"Yes\"). Owner chose \"Stand-in answers (Recommended)\"; amends FR135 and FR137. When a test-server job waits on a task_question, the e2e runner (server/scripts/e2e-runner.ts) gives the question, its options and the job's recent failure to a fresh headless Claude session (as the driver's other steps, server/scripts/e2e-driver-sessions.ts) acting for the owner, which picks one option with a one-line reason; the runner sends that choice through the existing answer route and the run continues. At most 3 helped answers per run; a 4th task question ends the run as today. A run with any helped answer is never a pass: the run report gives \"FAIL (helped N)\" and lists every helped answer (job, task, question, options, choice, reason). The real app is unchanged: the owner is still asked. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). The owner's real server (127.0.0.1:7789) is read-only and the fix-loop driver is not started. No live step.",
+      "architecture": "C9",
+      "requirements": [],
+      "traces": "FR225, AC224, FR135, FR137",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzg-AC1",
+          "text": "Runner tests (stub server and stub stand-in session) show a task_question's question, options and the job's recent failure given to a fresh stand-in session, its chosen option sent through the existing answer route, and the run going on.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzg-AC2",
+          "text": "Up to 3 helped answers are given in one run; a 4th task question ends the run as today.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzg-AC3",
+          "text": "The run report lists each helped answer (job, task, question, options, choice, reason) and gives the run's result as \"FAIL (helped N)\", never a pass, even when every job is approved.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzg-AC4",
+          "text": "The real app's task question behaviour is unchanged (the existing server task-question tests pass with no assertion changed and no server/src change from Baseline); the FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; the focused runner tests pass with counts recorded.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "FR225 split into M63zzzzzg and M63zzzzzh (owns FR225) on signals SUBSYSTEMS_GT_3 and MULTIPLE_OUTCOMES. 4 criteria. Entry point: the e2e runner."
+      ],
+      "depends_on": [
+        "M63zzzzzf"
+      ],
+      "complexity_signals": [
+        "SUBSYSTEMS_GT_3",
+        "MULTIPLE_OUTCOMES"
+      ]
+    },
+    "M63zzzzzh": {
+      "id": "M63zzzzzh",
+      "title": "A helped e2e run is recorded as FAIL (helped N) in the round log and run table and never counts toward the loop's end condition, and its diagnosis covers every trap in the run with its proposed fixes planned as one round",
+      "outcome": "FR225 (AC224), second part (first part M63zzzzzg). Agreement: owner 2026-11-12 in a harness:roast-requirements round after the 73-run review of `.harness/evidence/e2e/run-table.md` (requirements commit 66310bf3, full interpretation agreed: \"Yes\"). A run with any helped answer is \"FAIL (helped N)\" in the round log (server/scripts/e2e-round-log.ts) and run table (server/scripts/e2e-run-table.ts), and the driver never counts it toward FR138's end condition. The diagnosis step covers every trap in the run (each helped question is a trap to diagnose) and its proposed fixes are planned as one round. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). The owner's real server (127.0.0.1:7789) is read-only and the fix-loop driver is not started. No live step.",
+      "architecture": "C9",
+      "requirements": [
+        "FR225"
+      ],
+      "traces": "FR225, AC224, FR137, FR138",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzh-AC1",
+          "text": "Round log and run table tests record a helped run as \"FAIL (helped N)\".",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzh-AC2",
+          "text": "Driver tests show a helped run with every job approved not counted as a pass toward FR138's end condition.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzh-AC3",
+          "text": "Driver tests show the diagnosis step for a helped run given every trap in the run (each helped answer's question included) and its proposed fixes planned as one round.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzh-AC4",
+          "text": "The FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; existing test assertions unchanged; the focused driver tests pass with counts recorded.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Second part of the FR225 split (see M63zzzzzg). 4 criteria."
+      ],
+      "depends_on": [
+        "M63zzzzzg"
+      ],
+      "complexity_signals": []
+    },
+    "M63zzzzzi": {
+      "id": "M63zzzzzi",
+      "title": "The driver counts loop fixes built since the last re-check and, after the 5th, runs fresh each test feature that has passed before, before going on; a failure there is an ordinary loop failure and the round log records the re-check",
+      "outcome": "First part of FR226 (AC225), split at planning on signal IMPLEMENTATION_PLUS_LIVE_PROOF: the driver change here (tests only), the one live run of e2e-front-end-screen in M63zzzzzk. Agreement: owner 2026-11-12 in a harness:roast-requirements round after the 73-run review of `.harness/evidence/e2e/run-table.md` (requirements commit 66310bf3, full interpretation agreed: \"Yes\"). Owner chose \"Live re-run every 5 fixes\"; amends FR137 and FR138. The driver (server/scripts/e2e-driver.ts, e2e-driver-core.ts) counts loop fixes built since the last re-check; at 5 it runs, for real and fresh, each feature that has passed at least once (a helped run, FR225, is not a pass), before going on; the count then restarts. A failure there is an ordinary loop failure (diagnose, fix). The round log records each re-check run. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). The owner's real server (127.0.0.1:7789) is read-only and the fix-loop driver is not started. No live step.",
+      "architecture": "C9",
+      "requirements": [],
+      "traces": "FR226, AC225, FR137, FR138, FR225",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzi-AC1",
+          "text": "Driver tests show, after the 5th built fix since the last re-check, a fresh run of each feature that has passed at least once (helped runs not counted) before the loop goes on, the count restarting after it, and no re-check after fewer than 5.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzi-AC2",
+          "text": "Driver tests show a failing re-check run treated as an ordinary loop failure (diagnose, fix).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzi-AC3",
+          "text": "Round log tests show each re-check run and its result recorded; the FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; the focused driver tests pass with counts recorded.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "FR226 split into M63zzzzzi (driver) and M63zzzzzk (live run; owns FR226) on signal IMPLEMENTATION_PLUS_LIVE_PROOF. 3 criteria."
+      ],
+      "depends_on": [
+        "M63zzzzzh"
+      ],
+      "complexity_signals": [
+        "IMPLEMENTATION_PLUS_LIVE_PROOF"
+      ]
+    },
+    "M63zzzzzj": {
+      "id": "M63zzzzzj",
+      "title": "A written report under .harness/evidence/ shows where feature planning time goes, per model call and retry, and sets the two review models' verdicts side by side on the recent word-count scenario reviews",
+      "outcome": "FR227 (AC226). Agreement: owner 2026-11-12 in a harness:roast-requirements round after the 73-run review of `.harness/evidence/e2e/run-table.md` (requirements commit 66310bf3, full interpretation agreed: \"Yes\"). Report only; no code or model change; the owner decides any model switch or fix afterwards and nothing switches automatically. (1) From the saved runs' requests and job/feature model calls, the time from the feature's answers to plan approval (20-70 min on e2e-word-count; run 2026-11-12T08-02-22-353Z-vs5mqp: /enough 08:05:18Z to plan approve 09:11:41Z, 66 of 93 min) is broken down per model call and retry. (2) The scenario reviews of the recent e2e-word-count runs (including smr8pj and kx2of4) are replayed through gemma4:31b (review model since 2026-11-11) and qwen3.8:27b on the test server and their verdicts compared. Any replay helper lives under .harness/evidence/ with the report. The owner's real server (127.0.0.1:7789) is read-only and the fix-loop driver is not started. Placed after FR225 (FR227 may go anywhere) so the live re-run M63zzzzzk is the last step before the loop restarts.",
+      "architecture": "C9, C16",
+      "requirements": [
+        "FR227"
+      ],
+      "traces": "FR227, AC226",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzj-AC1",
+          "text": "A report under .harness/evidence/ breaks down, per model call and retry, the time from the feature's answers to plan approval for at least run 2026-11-12T08-02-22-353Z-vs5mqp, from its saved requests and model calls.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzj-AC2",
+          "text": "The report sets side by side the verdicts of gemma4:31b and qwen3.8:27b, replayed on the test server, on the recent e2e-word-count scenario reviews including smr8pj and kx2of4, with the raw replies saved next to it.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzj-AC3",
+          "text": "No product code, prompt or model setting changes (git diff from Baseline names only .harness/ paths); the report names the decisions left to the owner and switches nothing.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planned 2026-11-12. 3 criteria; signals: none counted (report only; the live replay on the test server is the entry point, no implementation), so not split."
+      ],
+      "depends_on": [
+        "M63zzzzzi"
+      ],
+      "complexity_signals": []
+    },
+    "M63zzzzzk": {
+      "id": "M63zzzzzk",
+      "title": "With FR221-FR225 built, one live fresh run of e2e-front-end-screen is made and recorded in the round log before the loop restarts on e2e-word-count",
+      "outcome": "FR226 (AC225), second part (first part M63zzzzzi). Proof only. Agreement: owner 2026-11-12 in a harness:roast-requirements round after the 73-run review of `.harness/evidence/e2e/run-table.md` (requirements commit 66310bf3, full interpretation agreed: \"Yes\"). Once FR221-FR225 are built (M63zzzzy-M63zzzzzh DONE) and the re-check (M63zzzzzi) is in place, one live fresh run of e2e-front-end-screen is made on the test server through the e2e runner on the current commit, and its run folder and result are recorded in the round log. A failure there is an ordinary loop failure (diagnosed, its fixes planned as a loop round), not a reason to redo this milestone. The owner's real server (127.0.0.1:7789) is untouched; the loop is not restarted on e2e-word-count by this milestone (restarting it is the owner's call, and it comes after this entry).",
+      "architecture": "C9, C16",
+      "requirements": [
+        "FR226"
+      ],
+      "traces": "FR226, AC225, FR221, FR222, FR223, FR224, FR225, FR137",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzk-AC1",
+          "text": "A read-only readiness check, before the run, records that M63zzzzy-M63zzzzzi are DONE, the test server runs the current commit (restarted the way the driver's run step does if not), the driver is not running and the owner's real server is untouched.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzk-AC2",
+          "text": "One live fresh run of e2e-front-end-screen through the e2e runner completes (pass or fail) with its run folder under .harness/evidence/e2e/, and its result is recorded in the round log.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzk-AC3",
+          "text": "The round log entry precedes any later e2e-word-count run; a failed run is recorded as an ordinary loop failure with its diagnosis requested, not as a stop.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Second part of the FR226 split (see M63zzzzzi). 3 criteria; proof-only, as M63zt."
+      ],
+      "depends_on": [
+        "M63zzzzzj"
+      ],
+      "complexity_signals": [
+        "IMPLEMENTATION_PLUS_LIVE_PROOF"
       ]
     },
     "M64": {
