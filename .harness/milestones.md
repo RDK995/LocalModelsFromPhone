@@ -3828,7 +3828,7 @@ Cycle 1 (2026-11-11): PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN
 
 ## M63zzzzo — A red-stage test that imports code under a name that does not exist is corrected to the one existing file that has that code or sent back before it is protected, and an import is never matched to a task file that cannot be imported, so a task is not stuck on a test it can never pass
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3851,6 +3851,8 @@ C16
 - [ ] **M63zzzzo-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; run 2026-11-11T23-41-14-309Z-7ucvha red-test fixtures committed and eefe21e4 t0-a2 and t1-a1 added to labels.json as fake with the diagnosis; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC210 (e), FR211 (4), (5)).
 
 ### Baseline
+
+c63190359eeada4e848187b473c67fcc8fa628c4 on m63zzzzo-missing-import-red (branched from m63zzzzn-run-together-plan-paths; tree had only others' untracked files and .harness/evidence/e2e changes, none committed). Replay scores before the fix: red tests: good accepted 33 of 37, fake turned down 4 of 4, unlabelled accepted 41 of 64, 2 context incomplete; plan replay: accepted 40 of 155, 110 context incomplete.
 
 ### Evidence
 

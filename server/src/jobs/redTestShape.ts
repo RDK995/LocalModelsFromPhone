@@ -47,10 +47,18 @@ function resolveSpecifier(testFile: string, specifier: string): string | null {
   return result.ok ? result.path : null;
 }
 
-/** Equal to the candidate path, or to it with its extension removed (`./+page` for `+page.svelte`). */
-function matchesCandidate(resolved: string, candidate: string): boolean {
-  const withoutExtension = candidate.slice(0, candidate.length - posix.extname(candidate).length);
-  return resolved === candidate || resolved === withoutExtension;
+// FR211 (1): endings of task files an import specifier may name without the ending.
+const IMPORTABLE_ENDINGS = [...IMPORT_EXTENSIONS, ".svelte", ".vue", ".json"];
+
+/**
+ * Equal to the candidate path, or to it with its extension removed (`./+page` for `+page.svelte`). FR211 (1): for an
+ * import specifier (`specifier` true) the ending-removed match applies only to a candidate with an importable ending.
+ */
+function matchesCandidate(resolved: string, candidate: string, specifier = false): boolean {
+  const ending = posix.extname(candidate);
+  if (resolved === candidate) return true;
+  if (specifier && !IMPORTABLE_ENDINGS.includes(ending)) return false;
+  return resolved === candidate.slice(0, candidate.length - ending.length);
 }
 
 // FR185 (2): the start of a describe, it or test call (or its .only, .skip, .todo or .each form), right before its first argument.
@@ -97,13 +105,13 @@ export function testUsesTaskFiles(testFile: string, source: string, files: reado
   const candidates = taskCodeFiles(testFile, files).map((f) => pathKey(f));
   if (candidates.length === 0) return true;
 
-  return stringLiterals(source).some(({ literal, isTitle }) => {
+  return stringLiterals(source).some(({ literal, isTitle, isSpecifier }) => {
     const resolved = resolveSpecifier(testFile, literal);
-    if (resolved !== null && candidates.some((candidate) => matchesCandidate(resolved, candidate))) return true;
+    if (resolved !== null && candidates.some((candidate) => matchesCandidate(resolved, candidate, isSpecifier))) return true;
     // FR191 (1): a bare name that is not a test title also names a file next to the test file.
     if (isTitle || literal.includes("/")) return false;
     const near = resolveSpecifier(testFile, `./${literal}`);
-    return near !== null && candidates.some((candidate) => matchesCandidate(near, candidate));
+    return near !== null && candidates.some((candidate) => matchesCandidate(near, candidate, isSpecifier));
   });
 }
 
@@ -112,7 +120,7 @@ function importCandidate(testFile: string, specifier: string, tasks: readonly st
   if (!specifier.startsWith("./") && !specifier.startsWith("../")) return null;
   const path = resolveSpecifier(testFile, specifier);
   if (path === null) return null;
-  if (path === pathKey(testFile) || tasks.some((task) => matchesCandidate(path, task)) || exists(path)) {
+  if (path === pathKey(testFile) || tasks.some((task) => matchesCandidate(path, task, true)) || exists(path)) {
     return null;
   }
   if (posix.extname(specifier) === "" && IMPORT_EXTENSIONS.some((e) => exists(path + e) || exists(`${path}/index${e}`))) {
