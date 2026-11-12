@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "scenarios",
+  "phone_update": "The word-count run got through planning but got stuck writing the first job's checks. The checking model objected to the opening line that every check must start with, even though it is the only one allowed, and the code passed that objection on as if it could be fixed. The writing model then tried rewrites the code refuses, plus test text with line breaks, and ran out of tries. The fix is in the code: drop objections that cannot be fixed, and stop the model from producing step layouts that will be refused."
+}
