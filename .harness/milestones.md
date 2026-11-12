@@ -3821,7 +3821,7 @@ C16
 
 ## M63zzzzy — Every red-stage and already-done decision from the saved e2e runs is kept as a labelled corpus case, and one fast replay test runs them all, prints counts per gate and fails on any wrong decision
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3848,7 +3848,21 @@ C16
 
 ### Evidence
 
+- AC1: T1 (6b040d8d) red corpus server/fixtures/gate-corpus/cases/ 51 red cases (acceptance 42, rejection 8, repair 1); FR186 fixtures referenced by id, labels identical to labels.json/auto_label (verifier script compared all 46 FR186-referencing cases, 0 mismatch); per run: z3fndd 1, 6elirq 2, gyltly 1, faso38 1, tbjuyo 1, rbu9pd 2, 44zbdm 2, c0sinu 2, 9nwcru 1, 82swzo 1, i35hy6 1, 3eoj75 2, q4z53o 4, 9hursh 3, yuiirl 1, 3lrcym 1, ipthuz 2, c5c5u1 1, dv17lz 1, zuagv3 3, r61via 1, rr9vcm 4, v8tuaq 4, 7ucvha 3, twm6jh 1, vs5mqp 2, 572c8x 1, 7ffwv2 2 (all other runs 0) - .harness/evidence/M63zzzzy-T1-verifier.log
+- AC1: T2 (0f12d803) already-done: 3 cases, all run 2026-11-12T18-42-25-658Z-7ffwv2 (job1, job2 not-ending; job3 ending labelled 'not already done' from diagnosis), replayed through alreadyDoneEvidence; verifier searched all 75 run dirs: the only already_done outcome in saved data is 7ffwv2 job 3 - .harness/evidence/M63zzzzy-T2-verifier.log
+- AC1: GAP: locking decisions (77) have no cases - all in excluded.md with reason 'decided inside workTask in jobs.ts (protected_tests) with a real worktree; no exported pure function; replay needs a server source change AC4 forbids'. The 5 bun:test import-repair events are excluded as not tied for certain to a labelled saved test text.
+- AC2: Run 37 (run-table row 37 = 2026-11-09T21-48-31-247Z-c0sinu, confirmed line 46 of run-table.md): red-2026-11-09T21-48-31-247Z-c0sinu__93fdfa37__t0-a2 (good, replays accepted); c5c5u1 preload crash: red-slip-c5c5u1-preload-crash (on gate-corpus/known-wrong.json: current code replays 'crash', right answer 'server fault'); r61via preload lost after fresh retry: red-slip-r61via-matcher-preload (covers the set-up decision; the loss itself in jobs.ts restoreAllowedPackages/setUpAfterInstall is excluded); i35hy6: red-slip-i35hy6-climbing-path; dv17lz: red-slip-dv17lz-climbing-path-variable; vs5mqp: red-slip-vs5mqp-relative-outside-read; each label_source quote verbatim in its diagnosis.md - .harness/evidence/M63zzzzy-T1-verifier.log
+- AC3: `cd server && bun test src/jobs/gateCorpus.test.ts` 57 pass 0 fail (~65ms), prints 'already-done: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 22 excluded (excluded.md)' and 'red: 51 cases, 48 right, 1 wrong (1 known-wrong), 2 context incomplete, 183 excluded (excluded.md)' plus per-kind lines - .harness/evidence/M63zzzzy-T2-verifier.log
+- AC3: Fail demos run by verifiers, not committed: red-slip-vs5mqp-relative-outside-read 'outside read'->'valid red' => '(fail) FR221: gate decision corpus > case red-slip-vs5mqp-relative-outside-read replays to its right answer' exit 1, restored cmp-identical (.harness/evidence/M63zzzzy-T1-verifier.log); already-done-7ffwv2-job3 'not already done'->'already done' => '(fail) ... case already-done-7ffwv2-job3 replays to its right answer' exit 1, restored (.harness/evidence/M63zzzzy-T2-verifier.log); known-wrong.json guard: adding a right case fails 'known-wrong.json names only cases that are still wrong' (.harness/evidence/M63zzzzy-T1-verifier.log)
+- AC4: server/fixtures/gate-corpus/excluded.md: 183 red rows (77 locking, 79 unlabelled, 17 resumed-run duplicates, 4 FR186 known-wrong, 5 repair not tied, 1 r61via re-set) + 22 already-done rows (21 runs no already-done decision recorded, 1 first-plan base-check refusal: baseGate not exported, runs real checks) - .harness/evidence/M63zzzzy-T1-verifier.log, .harness/evidence/M63zzzzy-T2-verifier.log
+- AC4: `git diff 280ad7b0 --name-only -- server shared` touches only server/src/jobs/gateCorpus.test.ts (new), server/fixtures/gate-corpus/** (new) and 7 previously untracked FR186 fixtures server/fixtures/red-tests/tests/{zuagv3 x3, v8tuaq x4}.json committed as corpus inputs; no existing test file changed, 0 expect lines changed; typecheck exit 0; redReplay+planReplay 16 pass 0 fail, red line 'red tests: good accepted 38 of 42, fake turned down 5 of 5, unlabelled accepted 46 of 73, 5 context incomplete'; with alreadyDoneNeedsRed 24 pass 0 fail - .harness/evidence/M63zzzzy-T1-verifier.log, .harness/evidence/M63zzzzy-T2-verifier.log
+- Tasks: T1 red corpus + replay test Top opus attempt 4 PASS (routed Top: AMBIGUOUS) (6b040d8d, `.harness/evidence/M63zzzzy-T1-verifier.log`); T2 already-done family Mid sonnet attempt 3 PASS (routed Mid: ORDINARY_IMPLEMENTATION) (0f12d803, `.harness/evidence/M63zzzzy-T2-verifier.log`).
+
 ### Validation
+
+- `cd server && bun test src/jobs/gateCorpus.test.ts`
+- `cd server && bun test src/jobs/redReplay.test.ts src/jobs/planReplay.test.ts src/jobs/alreadyDoneNeedsRed.test.ts`
+- `cd server && bun run typecheck`
 
 ### Review
 
@@ -3859,6 +3873,11 @@ C16
 ### Follow-ups
 
 - Planned 2026-11-12 from FR221-FR227 (requirements commit 66310bf3). FR221 split into M63zzzzy (red stage, already-done) and M63zzzzz (plan, checks, scenarios, review verdicts, plan/split acceptance; owns FR221) on signals SUBSYSTEMS_GT_3 and WORKER_TASKS_GT_6. 4 criteria. Entry point: the corpus test command.
+- Size check 2026-11-12: 4 criteria; entry point the corpus test command; split signals already applied at planning. milestones.md is 4737 lines but every settled milestone except M63zzzzx (most recent) and M64 (BLOCKED) is already archived (313 Detail: pointers); nothing further may be archived.
+- Locking decisions (77) are excluded, not cased: the lock is decided inline in workTask (server/src/jobs/jobs.ts ~3800, protected_tests) with a real worktree and no exported pure function; replaying it needs a no-behaviour-change extraction into server source, which AC4 forbids. Reviewer/owner to judge against AC1's 'locking' wording; options: accept exclusion, allow a pure-function extraction, or move locking to M63zzzzz.
+- Committed 7 previously untracked FR186 fixtures (zuagv3 x3, v8tuaq x4 under server/fixtures/red-tests/tests/) because corpus cases reference them; the other 6 untracked red-test fixtures (c5c5u1 x3, zuagv3 9542ee89 t0-a1, wjb23c x2) were left untracked.
+- known-wrong: red-slip-c5c5u1-preload-crash (current code reports the server-written preload test/jest-dom.ts crash as a test-file crash); a later loop fix should make it right and remove it.
+- excluded.md reason text for zuagv3 and 3lrcym already-done rows is generic; their diagnoses describe a red-stage 'already passes' refusal, a different gate (verifier observation).
 
 ## M63zzzzz — The gate corpus also holds every feature plan, checks, checks fix-up, scenario proposal, scenario review verdict handling and plan or split acceptance decision from the saved runs, with every known slip FR221 names, so one replay covers every gate
 
