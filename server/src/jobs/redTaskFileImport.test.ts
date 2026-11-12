@@ -102,3 +102,36 @@ describe("named send-back (FR212 (2))", () => {
     expect(result.reason).toBe(usesNoTaskFileReason(test, ["src/greet.ts"]));
   });
 });
+
+describe("importsCorrected order and no second rewrite (FR212 (1))", () => {
+  const existingFiles = new Map([["src/countWords.ts", "export function countWords(s: string): number { return 0; }\n"]]);
+
+  it("lists the task-file correction before the missing-import correction", () => {
+    const text = `import { expect, test } from "bun:test";\nimport { countWords } from "../index";\nimport { countWords as cw } from "./lib/words";\ntest("x", () => { expect(countWords("a")).toBe(cw("a")); });\n`;
+    const result = redContentCheck({
+      testFile: TEST,
+      source: text,
+      taskFiles: TASKS,
+      exists: () => false,
+      existingFiles,
+    });
+    expect(result.importsCorrected).toEqual([
+      { before: "../index", after: "./index" },
+      { before: "./lib/words", after: "./countWords" },
+    ]);
+  });
+
+  it("does not offer the rewritten task-file specifier to correctMissingImports", () => {
+    const text = `import { countWords } from "../index";\n\ntest("uses", () => {\n  expect(countWords("a")).toBe(1);\n});\n`;
+    const result = redContentCheck({
+      testFile: TEST,
+      source: text,
+      taskFiles: TASKS,
+      exists: () => false,
+      existingFiles,
+    });
+    expect(result.importsCorrected).toEqual([{ before: "../index", after: "./index" }]);
+    expect(result.source).toContain('from "./index"');
+    expect(result.source).not.toContain("./countWords");
+  });
+});
