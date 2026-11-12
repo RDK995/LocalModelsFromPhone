@@ -130,3 +130,56 @@ describe("runFileChecks with the red input (FR213 (2), (3))", () => {
     expect(other).toContain("failed (");
   });
 });
+
+// FR213 (1)-(3), owner Option A 2026-11-12: the run's real attempt-2 draft has no bun:test import, so the red check adds
+// nothing, but bun test supplies describe/it/expect as globals and the red check accepts the draft.
+const realDraft = `import { countWords } from "./index";\n\ndescribe("index", () => {\n  it("re-exports countWords", () => {\n    expect(typeof countWords).toBe("function");\n  });\n});\n`;
+const REAL_TSC = [
+  "src/index.test.ts(1,28): error TS2307: Cannot find module './index' or its corresponding type declarations.",
+  "src/index.test.ts(3,1): error TS2582: Cannot find name 'describe'. Do you need to install type definitions for a test runner?",
+  "src/index.test.ts(4,3): error TS2593: Cannot find name 'it'. Do you need to install type definitions for a test runner?",
+  "src/index.test.ts(5,5): error TS2304: Cannot find name 'expect'.",
+];
+const realInput = { testFile: TEST, source: realDraft, taskFiles: ["src/index.ts", "package.json"], exists: () => false, existingFiles: new Map([["src/countWords.ts", "export const countWords = () => 0;\n"]]), packageName: "kit-typescript" };
+
+describe("Option A: bun:test globals supplied by bun test (FR213, owner 2026-11-12)", () => {
+  const dir = join(root, "real");
+  mkdirSync(join(dir, "src"), { recursive: true });
+  writeFileSync(join(dir, TEST), realDraft);
+  const red = redEditRepairs(realInput);
+  it("names no bun:test name to add and no rewrite for the real draft, and writes nothing", () => {
+    expect(red.namesAdded).toEqual([]);
+    expect(red.rewrites).toEqual([]);
+    expect(red.globalsSupplied).toContain("describe");
+    expect(readFileSync(join(dir, TEST), "utf8")).toBe(realDraft);
+  });
+  it("supplies no globals when the draft imports from bun:test", () => {
+    expect(redEditRepairs(input(draft("./index"))).globalsSupplied).toEqual([]);
+  });
+  it("handles the describe/it/expect lines and says bun test supplies them", () => {
+    const r = filterRedTypecheck(REAL_TSC.join("\n"), red);
+    expect(r.remaining).toEqual([]);
+    expect(r.handledLine).toBe(
+      'The typecheck check of src/index.test.ts found only what the red check handles: bun test supplies describe, it, expect when it runs the test; "./index" is src/index.ts, the code the green stage writes, so keep the import.',
+    );
+  });
+  it("does not fail the edit in runFileChecks", async () => {
+    const wt = join(root, "wt-real");
+    mkdirSync(wt, { recursive: true });
+    const lint = script("lint-real.sh", [], 0);
+    const out = await runFileChecks(wt, { lint_file: lint, typecheck_file: script("tc-real.sh", REAL_TSC, 2) }, TEST, 10_000, red);
+    expect(out).not.toContain("fix it");
+    expect(out).not.toMatch(/check of .* (failed \(|did not finish)/);
+    expect(out).toContain("bun test supplies describe, it, expect");
+    expect(out).toContain('"./index" is src/index.ts');
+  });
+  it("still fails when a line is not a bun:test global (Deno)", async () => {
+    const wt = join(root, "wt-real2");
+    mkdirSync(wt, { recursive: true });
+    const lint = script("lint-real2.sh", [], 0);
+    const deno = "src/index.test.ts(6,3): error TS2304: Cannot find name 'Deno'.";
+    const out = await runFileChecks(wt, { lint_file: lint, typecheck_file: script("tc-real2.sh", [...REAL_TSC, deno], 2) }, TEST, 10_000, red);
+    expect(out).toContain("The edit stays applied; fix it.");
+    expect(out).toContain("Cannot find name 'Deno'");
+  });
+});

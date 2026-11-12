@@ -1,0 +1,929 @@
+=== VERIFIER LOG M63zzzzq-T2 ===
+date: 2026-11-12T07:54:07Z
+HEAD: 248c4ebf465c1aa086c3c267b99a92a0723891d7
+--- git status --porcelain ---
+ M .harness/evidence/e2e/driver/commands.log
+ M .harness/evidence/e2e/driver/current-step.json
+ M .harness/evidence/e2e/driver/driver.log
+ M .harness/evidence/e2e/driver/outcome.json
+ M .harness/evidence/e2e/driver/steps/0001-git.log
+ M .harness/evidence/e2e/driver/steps/0002-build.log
+ M .harness/evidence/e2e/driver/steps/0003-git.log
+ M .harness/evidence/e2e/driver/steps/0004-build.log
+ M .harness/evidence/e2e/dry-run/round-log.md
+ M .harness/evidence/e2e/round-log.md
+ M server/src/jobs/jobs.ts
+ M server/src/jobs/redEditCheck.test.ts
+ M server/src/jobs/redEditCheck.ts
+?? .harness/as-built/M63zzt.md
+?? .harness/evidence/M63zzt-T2-verifier.log
+?? .harness/evidence/M63zzt/driver-start.md
+?? .harness/evidence/M63zzzzq-T2-verifier.log
+?? .harness/evidence/M63zzzzq-T2-worker.log
+?? .harness/evidence/e2e/2026-11-07T14-14-05-354Z-25uzzn/feature.json
+?? .harness/evidence/e2e/2026-11-07T14-14-05-354Z-25uzzn/fix-plan.json
+?? .harness/evidence/e2e/2026-11-07T14-14-05-354Z-25uzzn/git-log.txt
+?? .harness/evidence/e2e/2026-11-07T14-14-05-354Z-25uzzn/jobs/
+?? .harness/evidence/e2e/2026-11-07T14-14-05-354Z-25uzzn/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-07T14-14-05-354Z-25uzzn/report.md
+?? .harness/evidence/e2e/2026-11-07T14-14-05-354Z-25uzzn/requests.jsonl
+?? .harness/evidence/e2e/2026-11-07T14-14-05-354Z-25uzzn/runner.log
+?? .harness/evidence/e2e/2026-11-07T14-58-24-832Z-h0kv01/feature.json
+?? .harness/evidence/e2e/2026-11-07T14-58-24-832Z-h0kv01/fix-plan.json
+?? .harness/evidence/e2e/2026-11-07T14-58-24-832Z-h0kv01/git-log.txt
+?? .harness/evidence/e2e/2026-11-07T14-58-24-832Z-h0kv01/jobs/
+?? .harness/evidence/e2e/2026-11-07T14-58-24-832Z-h0kv01/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-07T14-58-24-832Z-h0kv01/report.md
+?? .harness/evidence/e2e/2026-11-07T14-58-24-832Z-h0kv01/requests.jsonl
+?? .harness/evidence/e2e/2026-11-07T14-58-24-832Z-h0kv01/runner.log
+?? .harness/evidence/e2e/2026-11-07T18-03-48-040Z-ye4s3b/feature.json
+?? .harness/evidence/e2e/2026-11-07T18-03-48-040Z-ye4s3b/git-log.txt
+?? .harness/evidence/e2e/2026-11-07T18-03-48-040Z-ye4s3b/jobs/
+?? .harness/evidence/e2e/2026-11-07T18-03-48-040Z-ye4s3b/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-07T18-03-48-040Z-ye4s3b/report.md
+?? .harness/evidence/e2e/2026-11-07T18-03-48-040Z-ye4s3b/requests.jsonl
+?? .harness/evidence/e2e/2026-11-07T18-03-48-040Z-ye4s3b/runner.log
+?? .harness/evidence/e2e/2026-11-07T19-36-53-905Z-0yexq1/feature.json
+?? .harness/evidence/e2e/2026-11-07T19-36-53-905Z-0yexq1/fix-plan.json
+?? .harness/evidence/e2e/2026-11-07T19-36-53-905Z-0yexq1/git-log.txt
+?? .harness/evidence/e2e/2026-11-07T19-36-53-905Z-0yexq1/jobs/
+?? .harness/evidence/e2e/2026-11-07T19-36-53-905Z-0yexq1/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-07T19-36-53-905Z-0yexq1/report.md
+?? .harness/evidence/e2e/2026-11-07T19-36-53-905Z-0yexq1/requests.jsonl
+?? .harness/evidence/e2e/2026-11-07T19-36-53-905Z-0yexq1/runner.log
+?? .harness/evidence/e2e/2026-11-07T20-44-47-033Z-1ouptl/feature.json
+?? .harness/evidence/e2e/2026-11-07T20-44-47-033Z-1ouptl/fix-plan.json
+?? .harness/evidence/e2e/2026-11-07T20-44-47-033Z-1ouptl/git-log.txt
+?? .harness/evidence/e2e/2026-11-07T20-44-47-033Z-1ouptl/jobs/
+?? .harness/evidence/e2e/2026-11-07T20-44-47-033Z-1ouptl/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-07T20-44-47-033Z-1ouptl/report.md
+?? .harness/evidence/e2e/2026-11-07T20-44-47-033Z-1ouptl/requests.jsonl
+?? .harness/evidence/e2e/2026-11-07T20-44-47-033Z-1ouptl/runner.log
+?? .harness/evidence/e2e/2026-11-07T21-17-04-272Z-vjzpxi/feature.json
+?? .harness/evidence/e2e/2026-11-07T21-17-04-272Z-vjzpxi/fix-plan.json
+?? .harness/evidence/e2e/2026-11-07T21-17-04-272Z-vjzpxi/git-log.txt
+?? .harness/evidence/e2e/2026-11-07T21-17-04-272Z-vjzpxi/jobs/
+?? .harness/evidence/e2e/2026-11-07T21-17-04-272Z-vjzpxi/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-07T21-17-04-272Z-vjzpxi/report.md
+?? .harness/evidence/e2e/2026-11-07T21-17-04-272Z-vjzpxi/requests.jsonl
+?? .harness/evidence/e2e/2026-11-07T21-17-04-272Z-vjzpxi/runner.log
+?? .harness/evidence/e2e/2026-11-07T21-49-11-479Z-fi9mfd/feature.json
+?? .harness/evidence/e2e/2026-11-07T21-49-11-479Z-fi9mfd/fix-plan.json
+?? .harness/evidence/e2e/2026-11-07T21-49-11-479Z-fi9mfd/git-log.txt
+?? .harness/evidence/e2e/2026-11-07T21-49-11-479Z-fi9mfd/jobs/
+?? .harness/evidence/e2e/2026-11-07T21-49-11-479Z-fi9mfd/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-07T21-49-11-479Z-fi9mfd/report.md
+?? .harness/evidence/e2e/2026-11-07T21-49-11-479Z-fi9mfd/requests.jsonl
+?? .harness/evidence/e2e/2026-11-07T21-49-11-479Z-fi9mfd/runner.log
+?? .harness/evidence/e2e/2026-11-08T00-02-22-848Z-yqctm8/feature.json
+?? .harness/evidence/e2e/2026-11-08T00-02-22-848Z-yqctm8/fix-plan.json
+?? .harness/evidence/e2e/2026-11-08T00-02-22-848Z-yqctm8/git-log.txt
+?? .harness/evidence/e2e/2026-11-08T00-02-22-848Z-yqctm8/jobs/
+?? .harness/evidence/e2e/2026-11-08T00-02-22-848Z-yqctm8/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-08T00-02-22-848Z-yqctm8/report.md
+?? .harness/evidence/e2e/2026-11-08T00-02-22-848Z-yqctm8/requests.jsonl
+?? .harness/evidence/e2e/2026-11-08T00-02-22-848Z-yqctm8/runner.log
+?? .harness/evidence/e2e/2026-11-08T00-54-34-640Z-2n0rkt/feature.json
+?? .harness/evidence/e2e/2026-11-08T00-54-34-640Z-2n0rkt/fix-plan.json
+?? .harness/evidence/e2e/2026-11-08T00-54-34-640Z-2n0rkt/git-log.txt
+?? .harness/evidence/e2e/2026-11-08T00-54-34-640Z-2n0rkt/jobs/
+?? .harness/evidence/e2e/2026-11-08T00-54-34-640Z-2n0rkt/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-08T00-54-34-640Z-2n0rkt/report.md
+?? .harness/evidence/e2e/2026-11-08T00-54-34-640Z-2n0rkt/requests.jsonl
+?? .harness/evidence/e2e/2026-11-08T00-54-34-640Z-2n0rkt/runner.log
+?? .harness/evidence/e2e/2026-11-08T02-16-06-446Z-xf39d4/feature.json
+?? .harness/evidence/e2e/2026-11-08T02-16-06-446Z-xf39d4/fix-plan.json
+?? .harness/evidence/e2e/2026-11-08T02-16-06-446Z-xf39d4/git-log.txt
+?? .harness/evidence/e2e/2026-11-08T02-16-06-446Z-xf39d4/jobs/
+?? .harness/evidence/e2e/2026-11-08T02-16-06-446Z-xf39d4/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-08T02-16-06-446Z-xf39d4/report.md
+?? .harness/evidence/e2e/2026-11-08T02-16-06-446Z-xf39d4/requests.jsonl
+?? .harness/evidence/e2e/2026-11-08T02-16-06-446Z-xf39d4/runner.log
+?? .harness/evidence/e2e/2026-11-08T03-38-33-579Z-9omrmd/feature.json
+?? .harness/evidence/e2e/2026-11-08T03-38-33-579Z-9omrmd/fix-plan.json
+?? .harness/evidence/e2e/2026-11-08T03-38-33-579Z-9omrmd/git-log.txt
+?? .harness/evidence/e2e/2026-11-08T03-38-33-579Z-9omrmd/jobs/
+?? .harness/evidence/e2e/2026-11-08T03-38-33-579Z-9omrmd/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-08T03-38-33-579Z-9omrmd/report.md
+?? .harness/evidence/e2e/2026-11-08T03-38-33-579Z-9omrmd/requests.jsonl
+?? .harness/evidence/e2e/2026-11-08T03-38-33-579Z-9omrmd/runner.log
+?? .harness/evidence/e2e/2026-11-08T04-42-14-864Z-yflmjz/feature.json
+?? .harness/evidence/e2e/2026-11-08T04-42-14-864Z-yflmjz/fix-plan.json
+?? .harness/evidence/e2e/2026-11-08T04-42-14-864Z-yflmjz/git-log.txt
+?? .harness/evidence/e2e/2026-11-08T04-42-14-864Z-yflmjz/jobs/
+?? .harness/evidence/e2e/2026-11-08T04-42-14-864Z-yflmjz/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-08T04-42-14-864Z-yflmjz/report.md
+?? .harness/evidence/e2e/2026-11-08T04-42-14-864Z-yflmjz/requests.jsonl
+?? .harness/evidence/e2e/2026-11-08T04-42-14-864Z-yflmjz/runner.log
+?? .harness/evidence/e2e/2026-11-08T05-45-48-220Z-rnnozp/feature.json
+?? .harness/evidence/e2e/2026-11-08T05-45-48-220Z-rnnozp/git-log.txt
+?? .harness/evidence/e2e/2026-11-08T05-45-48-220Z-rnnozp/jobs/
+?? .harness/evidence/e2e/2026-11-08T05-45-48-220Z-rnnozp/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-08T05-45-48-220Z-rnnozp/report.md
+?? .harness/evidence/e2e/2026-11-08T05-45-48-220Z-rnnozp/requests.jsonl
+?? .harness/evidence/e2e/2026-11-08T05-45-48-220Z-rnnozp/runner.log
+?? .harness/evidence/e2e/2026-11-08T07-38-26-452Z-z6mkfx/feature.json
+?? .harness/evidence/e2e/2026-11-08T07-38-26-452Z-z6mkfx/fix-plan.json
+?? .harness/evidence/e2e/2026-11-08T07-38-26-452Z-z6mkfx/git-log.txt
+?? .harness/evidence/e2e/2026-11-08T07-38-26-452Z-z6mkfx/jobs/
+?? .harness/evidence/e2e/2026-11-08T07-38-26-452Z-z6mkfx/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-08T07-38-26-452Z-z6mkfx/report.md
+?? .harness/evidence/e2e/2026-11-08T07-38-26-452Z-z6mkfx/requests.jsonl
+?? .harness/evidence/e2e/2026-11-08T07-38-26-452Z-z6mkfx/runner.log
+?? .harness/evidence/e2e/2026-11-08T08-00-05-876Z-w2iwb1/feature.json
+?? .harness/evidence/e2e/2026-11-08T08-00-05-876Z-w2iwb1/fix-plan.json
+?? .harness/evidence/e2e/2026-11-08T08-00-05-876Z-w2iwb1/git-log.txt
+?? .harness/evidence/e2e/2026-11-08T08-00-05-876Z-w2iwb1/jobs/
+?? .harness/evidence/e2e/2026-11-08T08-00-05-876Z-w2iwb1/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-08T08-00-05-876Z-w2iwb1/report.md
+?? .harness/evidence/e2e/2026-11-08T08-00-05-876Z-w2iwb1/requests.jsonl
+?? .harness/evidence/e2e/2026-11-08T08-00-05-876Z-w2iwb1/runner.log
+?? .harness/evidence/e2e/2026-11-08T09-05-02-457Z-0rzj0n/feature.json
+?? .harness/evidence/e2e/2026-11-08T09-05-02-457Z-0rzj0n/git-log.txt
+?? .harness/evidence/e2e/2026-11-08T09-05-02-457Z-0rzj0n/jobs/
+?? .harness/evidence/e2e/2026-11-08T09-05-02-457Z-0rzj0n/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-08T09-05-02-457Z-0rzj0n/report.md
+?? .harness/evidence/e2e/2026-11-08T09-05-02-457Z-0rzj0n/requests.jsonl
+?? .harness/evidence/e2e/2026-11-08T09-05-02-457Z-0rzj0n/runner.log
+?? .harness/evidence/e2e/2026-11-08T19-58-40-104Z-bc9ly9/fix-plan.json
+?? .harness/evidence/e2e/2026-11-08T19-58-40-104Z-bc9ly9/git-log.txt
+?? .harness/evidence/e2e/2026-11-08T19-58-40-104Z-bc9ly9/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-08T19-58-40-104Z-bc9ly9/report.md
+?? .harness/evidence/e2e/2026-11-08T19-58-40-104Z-bc9ly9/requests.jsonl
+?? .harness/evidence/e2e/2026-11-08T19-58-40-104Z-bc9ly9/runner.log
+?? .harness/evidence/e2e/2026-11-08T22-23-29-893Z-eejxrr/feature.json
+?? .harness/evidence/e2e/2026-11-08T22-23-29-893Z-eejxrr/fix-plan.json
+?? .harness/evidence/e2e/2026-11-08T22-23-29-893Z-eejxrr/git-log.txt
+?? .harness/evidence/e2e/2026-11-08T22-23-29-893Z-eejxrr/jobs/
+?? .harness/evidence/e2e/2026-11-08T22-23-29-893Z-eejxrr/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-08T22-23-29-893Z-eejxrr/report.md
+?? .harness/evidence/e2e/2026-11-08T22-23-29-893Z-eejxrr/requests.jsonl
+?? .harness/evidence/e2e/2026-11-08T22-23-29-893Z-eejxrr/runner.log
+?? .harness/evidence/e2e/2026-11-08T22-53-22-143Z-webw58/feature.json
+?? .harness/evidence/e2e/2026-11-08T22-53-22-143Z-webw58/fix-plan.json
+?? .harness/evidence/e2e/2026-11-08T22-53-22-143Z-webw58/git-log.txt
+?? .harness/evidence/e2e/2026-11-08T22-53-22-143Z-webw58/jobs/
+?? .harness/evidence/e2e/2026-11-08T22-53-22-143Z-webw58/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-08T22-53-22-143Z-webw58/report.md
+?? .harness/evidence/e2e/2026-11-08T22-53-22-143Z-webw58/requests.jsonl
+?? .harness/evidence/e2e/2026-11-08T22-53-22-143Z-webw58/runner.log
+?? .harness/evidence/e2e/2026-11-08T23-43-21-112Z-g6w57k/feature.json
+?? .harness/evidence/e2e/2026-11-08T23-43-21-112Z-g6w57k/fix-plan.json
+?? .harness/evidence/e2e/2026-11-08T23-43-21-112Z-g6w57k/git-log.txt
+?? .harness/evidence/e2e/2026-11-08T23-43-21-112Z-g6w57k/jobs/
+?? .harness/evidence/e2e/2026-11-08T23-43-21-112Z-g6w57k/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-08T23-43-21-112Z-g6w57k/report.md
+?? .harness/evidence/e2e/2026-11-08T23-43-21-112Z-g6w57k/requests.jsonl
+?? .harness/evidence/e2e/2026-11-08T23-43-21-112Z-g6w57k/runner.log
+?? .harness/evidence/e2e/2026-11-09T00-10-08-343Z-z3fndd/feature.json
+?? .harness/evidence/e2e/2026-11-09T00-10-08-343Z-z3fndd/fix-plan.json
+?? .harness/evidence/e2e/2026-11-09T00-10-08-343Z-z3fndd/git-log.txt
+?? .harness/evidence/e2e/2026-11-09T00-10-08-343Z-z3fndd/jobs/
+?? .harness/evidence/e2e/2026-11-09T00-10-08-343Z-z3fndd/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-09T00-10-08-343Z-z3fndd/report.md
+?? .harness/evidence/e2e/2026-11-09T00-10-08-343Z-z3fndd/requests.jsonl
+?? .harness/evidence/e2e/2026-11-09T00-10-08-343Z-z3fndd/runner.log
+?? .harness/evidence/e2e/2026-11-09T01-05-07-306Z-nsusu1/feature.json
+?? .harness/evidence/e2e/2026-11-09T01-05-07-306Z-nsusu1/git-log.txt
+?? .harness/evidence/e2e/2026-11-09T01-05-07-306Z-nsusu1/jobs/
+?? .harness/evidence/e2e/2026-11-09T01-05-07-306Z-nsusu1/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-09T01-05-07-306Z-nsusu1/report.md
+?? .harness/evidence/e2e/2026-11-09T01-05-07-306Z-nsusu1/requests.jsonl
+?? .harness/evidence/e2e/2026-11-09T01-05-07-306Z-nsusu1/runner.log
+?? .harness/evidence/e2e/2026-11-09T01-27-32-233Z-1oypql/feature.json
+?? .harness/evidence/e2e/2026-11-09T01-27-32-233Z-1oypql/fix-plan.json
+?? .harness/evidence/e2e/2026-11-09T01-27-32-233Z-1oypql/git-log.txt
+?? .harness/evidence/e2e/2026-11-09T01-27-32-233Z-1oypql/jobs/
+?? .harness/evidence/e2e/2026-11-09T01-27-32-233Z-1oypql/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-09T01-27-32-233Z-1oypql/report.md
+?? .harness/evidence/e2e/2026-11-09T01-27-32-233Z-1oypql/requests.jsonl
+?? .harness/evidence/e2e/2026-11-09T01-27-32-233Z-1oypql/runner.log
+?? .harness/evidence/e2e/2026-11-09T02-15-53-178Z-3xz2oe/feature.json
+?? .harness/evidence/e2e/2026-11-09T02-15-53-178Z-3xz2oe/fix-plan.json
+?? .harness/evidence/e2e/2026-11-09T02-15-53-178Z-3xz2oe/git-log.txt
+?? .harness/evidence/e2e/2026-11-09T02-15-53-178Z-3xz2oe/jobs/
+?? .harness/evidence/e2e/2026-11-09T02-15-53-178Z-3xz2oe/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-09T02-15-53-178Z-3xz2oe/report.md
+?? .harness/evidence/e2e/2026-11-09T02-15-53-178Z-3xz2oe/requests.jsonl
+?? .harness/evidence/e2e/2026-11-09T02-15-53-178Z-3xz2oe/runner.log
+?? .harness/evidence/e2e/2026-11-09T03-04-11-833Z-6elirq/feature.json
+?? .harness/evidence/e2e/2026-11-09T03-04-11-833Z-6elirq/fix-plan.json
+?? .harness/evidence/e2e/2026-11-09T03-04-11-833Z-6elirq/git-log.txt
+?? .harness/evidence/e2e/2026-11-09T03-04-11-833Z-6elirq/jobs/
+?? .harness/evidence/e2e/2026-11-09T03-04-11-833Z-6elirq/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-09T03-04-11-833Z-6elirq/report.md
+?? .harness/evidence/e2e/2026-11-09T03-04-11-833Z-6elirq/requests.jsonl
+?? .harness/evidence/e2e/2026-11-09T03-04-11-833Z-6elirq/runner.log
+?? .harness/evidence/e2e/2026-11-09T09-27-37-643Z-5qru72/feature.json
+?? .harness/evidence/e2e/2026-11-09T09-27-37-643Z-5qru72/fix-plan.json
+?? .harness/evidence/e2e/2026-11-09T09-27-37-643Z-5qru72/git-log.txt
+?? .harness/evidence/e2e/2026-11-09T09-27-37-643Z-5qru72/jobs/
+?? .harness/evidence/e2e/2026-11-09T09-27-37-643Z-5qru72/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-09T09-27-37-643Z-5qru72/report.md
+?? .harness/evidence/e2e/2026-11-09T09-27-37-643Z-5qru72/requests.jsonl
+?? .harness/evidence/e2e/2026-11-09T09-27-37-643Z-5qru72/runner.log
+?? .harness/evidence/e2e/2026-11-09T10-26-08-252Z-gyltly/feature.json
+?? .harness/evidence/e2e/2026-11-09T10-26-08-252Z-gyltly/git-log.txt
+?? .harness/evidence/e2e/2026-11-09T10-26-08-252Z-gyltly/jobs/
+?? .harness/evidence/e2e/2026-11-09T10-26-08-252Z-gyltly/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-09T10-26-08-252Z-gyltly/report.md
+?? .harness/evidence/e2e/2026-11-09T10-26-08-252Z-gyltly/requests.jsonl
+?? .harness/evidence/e2e/2026-11-09T10-26-08-252Z-gyltly/runner.log
+?? .harness/evidence/e2e/2026-11-09T10-53-16-590Z-el70k7/feature.json
+?? .harness/evidence/e2e/2026-11-09T10-53-16-590Z-el70k7/fix-plan.json
+?? .harness/evidence/e2e/2026-11-09T10-53-16-590Z-el70k7/git-log.txt
+?? .harness/evidence/e2e/2026-11-09T10-53-16-590Z-el70k7/jobs/
+?? .harness/evidence/e2e/2026-11-09T10-53-16-590Z-el70k7/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-09T10-53-16-590Z-el70k7/report.md
+?? .harness/evidence/e2e/2026-11-09T10-53-16-590Z-el70k7/requests.jsonl
+?? .harness/evidence/e2e/2026-11-09T10-53-16-590Z-el70k7/runner.log
+?? .harness/evidence/e2e/2026-11-09T11-43-15-317Z-eufiln/feature.json
+?? .harness/evidence/e2e/2026-11-09T11-43-15-317Z-eufiln/git-log.txt
+?? .harness/evidence/e2e/2026-11-09T11-43-15-317Z-eufiln/jobs/
+?? .harness/evidence/e2e/2026-11-09T11-43-15-317Z-eufiln/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-09T11-43-15-317Z-eufiln/report.md
+?? .harness/evidence/e2e/2026-11-09T11-43-15-317Z-eufiln/requests.jsonl
+?? .harness/evidence/e2e/2026-11-09T11-43-15-317Z-eufiln/runner.log
+?? .harness/evidence/e2e/2026-11-09T17-29-38-313Z-faso38/feature.json
+?? .harness/evidence/e2e/2026-11-09T17-29-38-313Z-faso38/fix-plan.json
+?? .harness/evidence/e2e/2026-11-09T17-29-38-313Z-faso38/git-log.txt
+?? .harness/evidence/e2e/2026-11-09T17-29-38-313Z-faso38/jobs/
+?? .harness/evidence/e2e/2026-11-09T17-29-38-313Z-faso38/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-09T17-29-38-313Z-faso38/report.md
+?? .harness/evidence/e2e/2026-11-09T17-29-38-313Z-faso38/requests.jsonl
+?? .harness/evidence/e2e/2026-11-09T17-29-38-313Z-faso38/runner.log
+?? .harness/evidence/e2e/2026-11-09T18-33-53-308Z-tbjuyo/feature.json
+?? .harness/evidence/e2e/2026-11-09T18-33-53-308Z-tbjuyo/fix-plan.json
+?? .harness/evidence/e2e/2026-11-09T18-33-53-308Z-tbjuyo/git-log.txt
+?? .harness/evidence/e2e/2026-11-09T18-33-53-308Z-tbjuyo/jobs/
+?? .harness/evidence/e2e/2026-11-09T18-33-53-308Z-tbjuyo/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-09T18-33-53-308Z-tbjuyo/report.md
+?? .harness/evidence/e2e/2026-11-09T18-33-53-308Z-tbjuyo/requests.jsonl
+?? .harness/evidence/e2e/2026-11-09T18-33-53-308Z-tbjuyo/runner.log
+?? .harness/evidence/e2e/2026-11-09T19-44-39-431Z-rbu9pd/feature.json
+?? .harness/evidence/e2e/2026-11-09T19-44-39-431Z-rbu9pd/fix-plan.json
+?? .harness/evidence/e2e/2026-11-09T19-44-39-431Z-rbu9pd/git-log.txt
+?? .harness/evidence/e2e/2026-11-09T19-44-39-431Z-rbu9pd/jobs/
+?? .harness/evidence/e2e/2026-11-09T19-44-39-431Z-rbu9pd/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-09T19-44-39-431Z-rbu9pd/report.md
+?? .harness/evidence/e2e/2026-11-09T19-44-39-431Z-rbu9pd/requests.jsonl
+?? .harness/evidence/e2e/2026-11-09T19-44-39-431Z-rbu9pd/runner.log
+?? .harness/evidence/e2e/2026-11-09T20-40-12-856Z-44zbdm/feature.json
+?? .harness/evidence/e2e/2026-11-09T20-40-12-856Z-44zbdm/fix-plan.json
+?? .harness/evidence/e2e/2026-11-09T20-40-12-856Z-44zbdm/git-log.txt
+?? .harness/evidence/e2e/2026-11-09T20-40-12-856Z-44zbdm/jobs/
+?? .harness/evidence/e2e/2026-11-09T20-40-12-856Z-44zbdm/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-09T20-40-12-856Z-44zbdm/report.md
+?? .harness/evidence/e2e/2026-11-09T20-40-12-856Z-44zbdm/requests.jsonl
+?? .harness/evidence/e2e/2026-11-09T20-40-12-856Z-44zbdm/runner.log
+?? .harness/evidence/e2e/2026-11-09T21-48-31-247Z-c0sinu/feature.json
+?? .harness/evidence/e2e/2026-11-09T21-48-31-247Z-c0sinu/fix-plan.json
+?? .harness/evidence/e2e/2026-11-09T21-48-31-247Z-c0sinu/git-log.txt
+?? .harness/evidence/e2e/2026-11-09T21-48-31-247Z-c0sinu/jobs/
+?? .harness/evidence/e2e/2026-11-09T21-48-31-247Z-c0sinu/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-09T21-48-31-247Z-c0sinu/report.md
+?? .harness/evidence/e2e/2026-11-09T21-48-31-247Z-c0sinu/requests.jsonl
+?? .harness/evidence/e2e/2026-11-09T21-48-31-247Z-c0sinu/runner.log
+?? .harness/evidence/e2e/2026-11-09T23-20-02-277Z-9nwcru/feature.json
+?? .harness/evidence/e2e/2026-11-09T23-20-02-277Z-9nwcru/git-log.txt
+?? .harness/evidence/e2e/2026-11-09T23-20-02-277Z-9nwcru/jobs/
+?? .harness/evidence/e2e/2026-11-09T23-20-02-277Z-9nwcru/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-09T23-20-02-277Z-9nwcru/report.md
+?? .harness/evidence/e2e/2026-11-09T23-20-02-277Z-9nwcru/requests.jsonl
+?? .harness/evidence/e2e/2026-11-09T23-20-02-277Z-9nwcru/runner.log
+?? .harness/evidence/e2e/2026-11-10T00-35-31-021Z-82swzo/feature.json
+?? .harness/evidence/e2e/2026-11-10T00-35-31-021Z-82swzo/fix-plan.json
+?? .harness/evidence/e2e/2026-11-10T00-35-31-021Z-82swzo/git-log.txt
+?? .harness/evidence/e2e/2026-11-10T00-35-31-021Z-82swzo/jobs/
+?? .harness/evidence/e2e/2026-11-10T00-35-31-021Z-82swzo/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-10T00-35-31-021Z-82swzo/report.md
+?? .harness/evidence/e2e/2026-11-10T00-35-31-021Z-82swzo/requests.jsonl
+?? .harness/evidence/e2e/2026-11-10T00-35-31-021Z-82swzo/runner.log
+?? .harness/evidence/e2e/2026-11-10T01-21-09-928Z-6n0h3r/feature.json
+?? .harness/evidence/e2e/2026-11-10T01-21-09-928Z-6n0h3r/fix-plan.json
+?? .harness/evidence/e2e/2026-11-10T01-21-09-928Z-6n0h3r/git-log.txt
+?? .harness/evidence/e2e/2026-11-10T01-21-09-928Z-6n0h3r/jobs/
+?? .harness/evidence/e2e/2026-11-10T01-21-09-928Z-6n0h3r/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-10T01-21-09-928Z-6n0h3r/report.md
+?? .harness/evidence/e2e/2026-11-10T01-21-09-928Z-6n0h3r/requests.jsonl
+?? .harness/evidence/e2e/2026-11-10T01-21-09-928Z-6n0h3r/runner.log
+?? .harness/evidence/e2e/2026-11-10T02-21-40-896Z-i35hy6/feature.json
+?? .harness/evidence/e2e/2026-11-10T02-21-40-896Z-i35hy6/fix-plan.json
+?? .harness/evidence/e2e/2026-11-10T02-21-40-896Z-i35hy6/git-log.txt
+?? .harness/evidence/e2e/2026-11-10T02-21-40-896Z-i35hy6/jobs/
+?? .harness/evidence/e2e/2026-11-10T02-21-40-896Z-i35hy6/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-10T02-21-40-896Z-i35hy6/report.md
+?? .harness/evidence/e2e/2026-11-10T02-21-40-896Z-i35hy6/requests.jsonl
+?? .harness/evidence/e2e/2026-11-10T02-21-40-896Z-i35hy6/runner.log
+?? .harness/evidence/e2e/2026-11-10T03-08-17-369Z-nclx53/feature.json
+?? .harness/evidence/e2e/2026-11-10T03-08-17-369Z-nclx53/fix-plan.json
+?? .harness/evidence/e2e/2026-11-10T03-08-17-369Z-nclx53/git-log.txt
+?? .harness/evidence/e2e/2026-11-10T03-08-17-369Z-nclx53/jobs/
+?? .harness/evidence/e2e/2026-11-10T03-08-17-369Z-nclx53/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-10T03-08-17-369Z-nclx53/report.md
+?? .harness/evidence/e2e/2026-11-10T03-08-17-369Z-nclx53/requests.jsonl
+?? .harness/evidence/e2e/2026-11-10T03-08-17-369Z-nclx53/runner.log
+?? .harness/evidence/e2e/2026-11-10T03-49-27-072Z-vzcoje/feature.json
+?? .harness/evidence/e2e/2026-11-10T03-49-27-072Z-vzcoje/fix-plan.json
+?? .harness/evidence/e2e/2026-11-10T03-49-27-072Z-vzcoje/git-log.txt
+?? .harness/evidence/e2e/2026-11-10T03-49-27-072Z-vzcoje/jobs/
+?? .harness/evidence/e2e/2026-11-10T03-49-27-072Z-vzcoje/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-10T03-49-27-072Z-vzcoje/report.md
+?? .harness/evidence/e2e/2026-11-10T03-49-27-072Z-vzcoje/requests.jsonl
+?? .harness/evidence/e2e/2026-11-10T03-49-27-072Z-vzcoje/runner.log
+?? .harness/evidence/e2e/2026-11-10T07-02-53-766Z-j39xin/feature.json
+?? .harness/evidence/e2e/2026-11-10T07-02-53-766Z-j39xin/fix-plan.json
+?? .harness/evidence/e2e/2026-11-10T07-02-53-766Z-j39xin/git-log.txt
+?? .harness/evidence/e2e/2026-11-10T07-02-53-766Z-j39xin/jobs/
+?? .harness/evidence/e2e/2026-11-10T07-02-53-766Z-j39xin/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-10T07-02-53-766Z-j39xin/report.md
+?? .harness/evidence/e2e/2026-11-10T07-02-53-766Z-j39xin/requests.jsonl
+?? .harness/evidence/e2e/2026-11-10T07-02-53-766Z-j39xin/runner.log
+?? .harness/evidence/e2e/2026-11-10T07-48-47-032Z-7j7v7s/feature.json
+?? .harness/evidence/e2e/2026-11-10T07-48-47-032Z-7j7v7s/fix-plan.json
+?? .harness/evidence/e2e/2026-11-10T07-48-47-032Z-7j7v7s/git-log.txt
+?? .harness/evidence/e2e/2026-11-10T07-48-47-032Z-7j7v7s/jobs/
+?? .harness/evidence/e2e/2026-11-10T07-48-47-032Z-7j7v7s/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-10T07-48-47-032Z-7j7v7s/report.md
+?? .harness/evidence/e2e/2026-11-10T07-48-47-032Z-7j7v7s/requests.jsonl
+?? .harness/evidence/e2e/2026-11-10T07-48-47-032Z-7j7v7s/runner.log
+?? .harness/evidence/e2e/2026-11-10T09-15-42-004Z-3eoj75/feature.json
+?? .harness/evidence/e2e/2026-11-10T09-15-42-004Z-3eoj75/fix-plan.json
+?? .harness/evidence/e2e/2026-11-10T09-15-42-004Z-3eoj75/git-log.txt
+?? .harness/evidence/e2e/2026-11-10T09-15-42-004Z-3eoj75/jobs/
+?? .harness/evidence/e2e/2026-11-10T09-15-42-004Z-3eoj75/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-10T09-15-42-004Z-3eoj75/report.md
+?? .harness/evidence/e2e/2026-11-10T09-15-42-004Z-3eoj75/requests.jsonl
+?? .harness/evidence/e2e/2026-11-10T09-15-42-004Z-3eoj75/runner.log
+?? .harness/evidence/e2e/2026-11-10T09-50-36-124Z-q4z53o/feature.json
+?? .harness/evidence/e2e/2026-11-10T09-50-36-124Z-q4z53o/fix-plan.json
+?? .harness/evidence/e2e/2026-11-10T09-50-36-124Z-q4z53o/git-log.txt
+?? .harness/evidence/e2e/2026-11-10T09-50-36-124Z-q4z53o/jobs/
+?? .harness/evidence/e2e/2026-11-10T09-50-36-124Z-q4z53o/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-10T09-50-36-124Z-q4z53o/report.md
+?? .harness/evidence/e2e/2026-11-10T09-50-36-124Z-q4z53o/requests.jsonl
+?? .harness/evidence/e2e/2026-11-10T09-50-36-124Z-q4z53o/runner.log
+?? .harness/evidence/e2e/2026-11-10T10-31-13-818Z-9hursh/feature.json
+?? .harness/evidence/e2e/2026-11-10T10-31-13-818Z-9hursh/git-log.txt
+?? .harness/evidence/e2e/2026-11-10T10-31-13-818Z-9hursh/jobs/
+?? .harness/evidence/e2e/2026-11-10T10-31-13-818Z-9hursh/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-10T10-31-13-818Z-9hursh/report.md
+?? .harness/evidence/e2e/2026-11-10T10-31-13-818Z-9hursh/requests.jsonl
+?? .harness/evidence/e2e/2026-11-10T10-31-13-818Z-9hursh/runner.log
+?? .harness/evidence/e2e/2026-11-10T21-57-38-393Z-3lrcym/feature.json
+?? .harness/evidence/e2e/2026-11-10T21-57-38-393Z-3lrcym/fix-plan.json
+?? .harness/evidence/e2e/2026-11-10T21-57-38-393Z-3lrcym/git-log.txt
+?? .harness/evidence/e2e/2026-11-10T21-57-38-393Z-3lrcym/jobs/
+?? .harness/evidence/e2e/2026-11-10T21-57-38-393Z-3lrcym/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-10T21-57-38-393Z-3lrcym/report.md
+?? .harness/evidence/e2e/2026-11-10T21-57-38-393Z-3lrcym/requests.jsonl
+?? .harness/evidence/e2e/2026-11-10T21-57-38-393Z-3lrcym/runner.log
+?? .harness/evidence/e2e/2026-11-10T22-54-57-027Z-xpsbb1/feature.json
+?? .harness/evidence/e2e/2026-11-10T22-54-57-027Z-xpsbb1/fix-plan.json
+?? .harness/evidence/e2e/2026-11-10T22-54-57-027Z-xpsbb1/git-log.txt
+?? .harness/evidence/e2e/2026-11-10T22-54-57-027Z-xpsbb1/jobs/
+?? .harness/evidence/e2e/2026-11-10T22-54-57-027Z-xpsbb1/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-10T22-54-57-027Z-xpsbb1/report.md
+?? .harness/evidence/e2e/2026-11-10T22-54-57-027Z-xpsbb1/requests.jsonl
+?? .harness/evidence/e2e/2026-11-10T22-54-57-027Z-xpsbb1/runner.log
+?? .harness/evidence/e2e/2026-11-11T00-26-16-109Z-ipthuz/feature.json
+?? .harness/evidence/e2e/2026-11-11T00-26-16-109Z-ipthuz/fix-plan.json
+?? .harness/evidence/e2e/2026-11-11T00-26-16-109Z-ipthuz/git-log.txt
+?? .harness/evidence/e2e/2026-11-11T00-26-16-109Z-ipthuz/jobs/
+?? .harness/evidence/e2e/2026-11-11T00-26-16-109Z-ipthuz/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-11T00-26-16-109Z-ipthuz/report.md
+?? .harness/evidence/e2e/2026-11-11T00-26-16-109Z-ipthuz/requests.jsonl
+?? .harness/evidence/e2e/2026-11-11T00-26-16-109Z-ipthuz/runner.log
+?? .harness/evidence/e2e/2026-11-11T03-20-52-773Z-66jqk4/feature.json
+?? .harness/evidence/e2e/2026-11-11T03-20-52-773Z-66jqk4/fix-plan.json
+?? .harness/evidence/e2e/2026-11-11T03-20-52-773Z-66jqk4/git-log.txt
+?? .harness/evidence/e2e/2026-11-11T03-20-52-773Z-66jqk4/jobs/
+?? .harness/evidence/e2e/2026-11-11T03-20-52-773Z-66jqk4/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-11T03-20-52-773Z-66jqk4/report.md
+?? .harness/evidence/e2e/2026-11-11T03-20-52-773Z-66jqk4/requests.jsonl
+?? .harness/evidence/e2e/2026-11-11T03-20-52-773Z-66jqk4/runner.log
+?? .harness/evidence/e2e/2026-11-11T07-47-25-097Z-c5c5u1/feature.json
+?? .harness/evidence/e2e/2026-11-11T07-47-25-097Z-c5c5u1/git-log.txt
+?? .harness/evidence/e2e/2026-11-11T07-47-25-097Z-c5c5u1/jobs/
+?? .harness/evidence/e2e/2026-11-11T07-47-25-097Z-c5c5u1/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-11T07-47-25-097Z-c5c5u1/report.md
+?? .harness/evidence/e2e/2026-11-11T07-47-25-097Z-c5c5u1/requests.jsonl
+?? .harness/evidence/e2e/2026-11-11T07-47-25-097Z-c5c5u1/runner.log
+?? .harness/evidence/e2e/2026-11-11T08-06-04-160Z-dv17lz/feature.json
+?? .harness/evidence/e2e/2026-11-11T08-06-04-160Z-dv17lz/fix-plan.json
+?? .harness/evidence/e2e/2026-11-11T08-06-04-160Z-dv17lz/git-log.txt
+?? .harness/evidence/e2e/2026-11-11T08-06-04-160Z-dv17lz/jobs/
+?? .harness/evidence/e2e/2026-11-11T08-06-04-160Z-dv17lz/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-11T08-06-04-160Z-dv17lz/report.md
+?? .harness/evidence/e2e/2026-11-11T08-06-04-160Z-dv17lz/requests.jsonl
+?? .harness/evidence/e2e/2026-11-11T08-06-04-160Z-dv17lz/runner.log
+?? .harness/evidence/e2e/2026-11-11T08-48-27-072Z-zuagv3/feature.json
+?? .harness/evidence/e2e/2026-11-11T08-48-27-072Z-zuagv3/fix-plan.json
+?? .harness/evidence/e2e/2026-11-11T08-48-27-072Z-zuagv3/git-log.txt
+?? .harness/evidence/e2e/2026-11-11T08-48-27-072Z-zuagv3/jobs/
+?? .harness/evidence/e2e/2026-11-11T08-48-27-072Z-zuagv3/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-11T08-48-27-072Z-zuagv3/report.md
+?? .harness/evidence/e2e/2026-11-11T08-48-27-072Z-zuagv3/requests.jsonl
+?? .harness/evidence/e2e/2026-11-11T08-48-27-072Z-zuagv3/runner.log
+?? .harness/evidence/e2e/2026-11-11T10-38-00-935Z-t3w504/feature.json
+?? .harness/evidence/e2e/2026-11-11T10-38-00-935Z-t3w504/fix-plan.json
+?? .harness/evidence/e2e/2026-11-11T10-38-00-935Z-t3w504/git-log.txt
+?? .harness/evidence/e2e/2026-11-11T10-38-00-935Z-t3w504/jobs/
+?? .harness/evidence/e2e/2026-11-11T10-38-00-935Z-t3w504/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-11T10-38-00-935Z-t3w504/report.md
+?? .harness/evidence/e2e/2026-11-11T10-38-00-935Z-t3w504/requests.jsonl
+?? .harness/evidence/e2e/2026-11-11T10-38-00-935Z-t3w504/runner.log
+?? .harness/evidence/e2e/2026-11-11T12-22-07-557Z-r61via/feature.json
+?? .harness/evidence/e2e/2026-11-11T12-22-07-557Z-r61via/fix-plan.json
+?? .harness/evidence/e2e/2026-11-11T12-22-07-557Z-r61via/git-log.txt
+?? .harness/evidence/e2e/2026-11-11T12-22-07-557Z-r61via/jobs/
+?? .harness/evidence/e2e/2026-11-11T12-22-07-557Z-r61via/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-11T12-22-07-557Z-r61via/report.md
+?? .harness/evidence/e2e/2026-11-11T12-22-07-557Z-r61via/requests.jsonl
+?? .harness/evidence/e2e/2026-11-11T12-22-07-557Z-r61via/runner.log
+?? .harness/evidence/e2e/2026-11-11T16-45-52-018Z-88akbb/feature.json
+?? .harness/evidence/e2e/2026-11-11T16-45-52-018Z-88akbb/fix-plan.json
+?? .harness/evidence/e2e/2026-11-11T16-45-52-018Z-88akbb/git-log.txt
+?? .harness/evidence/e2e/2026-11-11T16-45-52-018Z-88akbb/jobs/
+?? .harness/evidence/e2e/2026-11-11T16-45-52-018Z-88akbb/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-11T16-45-52-018Z-88akbb/report.md
+?? .harness/evidence/e2e/2026-11-11T16-45-52-018Z-88akbb/requests.jsonl
+?? .harness/evidence/e2e/2026-11-11T16-45-52-018Z-88akbb/runner.log
+?? .harness/evidence/e2e/2026-11-11T19-07-04-960Z-rr9vcm/feature.json
+?? .harness/evidence/e2e/2026-11-11T19-07-04-960Z-rr9vcm/fix-plan.json
+?? .harness/evidence/e2e/2026-11-11T19-07-04-960Z-rr9vcm/git-log.txt
+?? .harness/evidence/e2e/2026-11-11T19-07-04-960Z-rr9vcm/jobs/
+?? .harness/evidence/e2e/2026-11-11T19-07-04-960Z-rr9vcm/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-11T19-07-04-960Z-rr9vcm/report.md
+?? .harness/evidence/e2e/2026-11-11T19-07-04-960Z-rr9vcm/requests.jsonl
+?? .harness/evidence/e2e/2026-11-11T19-07-04-960Z-rr9vcm/runner.log
+?? .harness/evidence/e2e/2026-11-11T21-18-17-225Z-ac098s/feature.json
+?? .harness/evidence/e2e/2026-11-11T21-18-17-225Z-ac098s/fix-plan.json
+?? .harness/evidence/e2e/2026-11-11T21-18-17-225Z-ac098s/git-log.txt
+?? .harness/evidence/e2e/2026-11-11T21-18-17-225Z-ac098s/jobs/
+?? .harness/evidence/e2e/2026-11-11T21-18-17-225Z-ac098s/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-11T21-18-17-225Z-ac098s/report.md
+?? .harness/evidence/e2e/2026-11-11T21-18-17-225Z-ac098s/requests.jsonl
+?? .harness/evidence/e2e/2026-11-11T21-18-17-225Z-ac098s/runner.log
+?? .harness/evidence/e2e/2026-11-11T22-05-13-161Z-v8tuaq/
+?? .harness/evidence/e2e/2026-11-11T23-41-14-309Z-7ucvha/feature.json
+?? .harness/evidence/e2e/2026-11-11T23-41-14-309Z-7ucvha/fix-plan.json
+?? .harness/evidence/e2e/2026-11-11T23-41-14-309Z-7ucvha/git-log.txt
+?? .harness/evidence/e2e/2026-11-11T23-41-14-309Z-7ucvha/jobs/
+?? .harness/evidence/e2e/2026-11-11T23-41-14-309Z-7ucvha/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-11T23-41-14-309Z-7ucvha/report.md
+?? .harness/evidence/e2e/2026-11-11T23-41-14-309Z-7ucvha/requests.jsonl
+?? .harness/evidence/e2e/2026-11-11T23-41-14-309Z-7ucvha/runner.log
+?? .harness/evidence/e2e/2026-11-12T01-58-38-164Z-twm6jh/feature.json
+?? .harness/evidence/e2e/2026-11-12T01-58-38-164Z-twm6jh/fix-plan.json
+?? .harness/evidence/e2e/2026-11-12T01-58-38-164Z-twm6jh/git-log.txt
+?? .harness/evidence/e2e/2026-11-12T01-58-38-164Z-twm6jh/jobs/
+?? .harness/evidence/e2e/2026-11-12T01-58-38-164Z-twm6jh/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-12T01-58-38-164Z-twm6jh/report.md
+?? .harness/evidence/e2e/2026-11-12T01-58-38-164Z-twm6jh/requests.jsonl
+?? .harness/evidence/e2e/2026-11-12T01-58-38-164Z-twm6jh/runner.log
+?? .harness/evidence/e2e/2026-11-12T03-16-36-176Z-cm9zin/feature.json
+?? .harness/evidence/e2e/2026-11-12T03-16-36-176Z-cm9zin/fix-plan.json
+?? .harness/evidence/e2e/2026-11-12T03-16-36-176Z-cm9zin/git-log.txt
+?? .harness/evidence/e2e/2026-11-12T03-16-36-176Z-cm9zin/jobs/
+?? .harness/evidence/e2e/2026-11-12T03-16-36-176Z-cm9zin/real-server.jsonl
+?? .harness/evidence/e2e/2026-11-12T03-16-36-176Z-cm9zin/report.md
+?? .harness/evidence/e2e/2026-11-12T03-16-36-176Z-cm9zin/requests.jsonl
+?? .harness/evidence/e2e/2026-11-12T03-16-36-176Z-cm9zin/runner.log
+?? .harness/evidence/e2e/driver/driver.pid
+?? .harness/evidence/e2e/driver/steps/0002-git.log
+?? .harness/evidence/e2e/driver/steps/0003-test-server.log
+?? .harness/evidence/e2e/driver/steps/0004-review.log
+?? .harness/evidence/e2e/driver/steps/0004-run.log
+?? .harness/evidence/e2e/driver/steps/0004-test-server.log
+?? .harness/evidence/e2e/driver/steps/0005-git.log
+?? .harness/evidence/e2e/driver/steps/0005-test-server.log
+?? .harness/evidence/e2e/driver/steps/0006-diagnose.log
+?? .harness/evidence/e2e/driver/steps/0006-review.log
+?? .harness/evidence/e2e/driver/steps/0006-test-server.log
+?? .harness/evidence/e2e/driver/steps/0007-git.log
+?? .harness/evidence/e2e/driver/steps/0007-test-server.log
+?? .harness/evidence/e2e/driver/steps/0008-plan-fix.log
+?? .harness/evidence/e2e/driver/steps/0008-run.log
+?? .harness/evidence/e2e/driver/steps/0008-test-server.log
+?? .harness/evidence/e2e/driver/steps/0009-git.log
+?? .harness/evidence/e2e/driver/steps/0009-test-server.log
+?? .harness/evidence/e2e/driver/steps/0010-build.log
+?? .harness/evidence/e2e/driver/steps/0010-diagnose.log
+?? .harness/evidence/e2e/driver/steps/0010-git.log
+?? .harness/evidence/e2e/driver/steps/0010-test-server.log
+?? .harness/evidence/e2e/driver/steps/0011-git.log
+?? .harness/evidence/e2e/driver/steps/0011-test-server.log
+?? .harness/evidence/e2e/driver/steps/0012-build.log
+?? .harness/evidence/e2e/driver/steps/0012-git.log
+?? .harness/evidence/e2e/driver/steps/0012-plan-fix.log
+?? .harness/evidence/e2e/driver/steps/0012-review.log
+?? .harness/evidence/e2e/driver/steps/0012-run.log
+?? .harness/evidence/e2e/driver/steps/0012-test-server.log
+?? .harness/evidence/e2e/driver/steps/0013-git.log
+?? .harness/evidence/e2e/driver/steps/0013-test-server.log
+?? .harness/evidence/e2e/driver/steps/0014-build.log
+?? .harness/evidence/e2e/driver/steps/0014-diagnose.log
+?? .harness/evidence/e2e/driver/steps/0014-git.log
+?? .harness/evidence/e2e/driver/steps/0014-review.log
+?? .harness/evidence/e2e/driver/steps/0014-run.log
+?? .harness/evidence/e2e/driver/steps/0014-test-server.log
+?? .harness/evidence/e2e/driver/steps/0015-git.log
+?? .harness/evidence/e2e/driver/steps/0015-test-server.log
+?? .harness/evidence/e2e/driver/steps/0016-diagnose.log
+?? .harness/evidence/e2e/driver/steps/0016-plan-fix.log
+?? .harness/evidence/e2e/driver/steps/0016-review.log
+?? .harness/evidence/e2e/driver/steps/0016-run.log
+?? .harness/evidence/e2e/driver/steps/0016-test-server.log
+?? .harness/evidence/e2e/driver/steps/0017-git.log
+?? .harness/evidence/e2e/driver/steps/0017-test-server.log
+?? .harness/evidence/e2e/driver/steps/0018-build.log
+?? .harness/evidence/e2e/driver/steps/0018-diagnose.log
+?? .harness/evidence/e2e/driver/steps/0018-plan-fix.log
+?? .harness/evidence/e2e/driver/steps/0018-test-server.log
+?? .harness/evidence/e2e/driver/steps/0019-git.log
+?? .harness/evidence/e2e/driver/steps/0019-test-server.log
+?? .harness/evidence/e2e/driver/steps/0020-build.log
+?? .harness/evidence/e2e/driver/steps/0020-git.log
+?? .harness/evidence/e2e/driver/steps/0020-plan-fix.log
+?? .harness/evidence/e2e/driver/steps/0020-review.log
+?? .harness/evidence/e2e/driver/steps/0020-test-server.log
+?? .harness/evidence/e2e/driver/steps/0021-git.log
+?? .harness/evidence/e2e/driver/steps/0021-replay-gate.log
+?? .harness/evidence/e2e/driver/steps/0021-test-server.log
+?? .harness/evidence/e2e/driver/steps/0022-build.log
+?? .harness/evidence/e2e/driver/steps/0022-git.log
+?? .harness/evidence/e2e/driver/steps/0022-run.log
+?? .harness/evidence/e2e/driver/steps/0022-test-server.log
+?? .harness/evidence/e2e/driver/steps/0023-git.log
+?? .harness/evidence/e2e/driver/steps/0023-test-server.log
+?? .harness/evidence/e2e/driver/steps/0024-diagnose.log
+?? .harness/evidence/e2e/driver/steps/0024-git.log
+?? .harness/evidence/e2e/driver/steps/0024-review.log
+?? .harness/evidence/e2e/driver/steps/0024-run.log
+?? .harness/evidence/e2e/driver/steps/0025-git.log
+?? .harness/evidence/e2e/driver/steps/0025-test-server.log
+?? .harness/evidence/e2e/driver/steps/0026-diagnose.log
+?? .harness/evidence/e2e/driver/steps/0026-plan-fix.log
+?? .harness/evidence/e2e/driver/steps/0026-run.log
+?? .harness/evidence/e2e/driver/steps/0026-test-server.log
+?? .harness/evidence/e2e/driver/steps/0027-git.log
+?? .harness/evidence/e2e/driver/steps/0027-test-server.log
+?? .harness/evidence/e2e/driver/steps/0028-build.log
+?? .harness/evidence/e2e/driver/steps/0028-diagnose.log
+?? .harness/evidence/e2e/driver/steps/0028-plan-fix.log
+?? .harness/evidence/e2e/driver/steps/0028-test-server.log
+?? .harness/evidence/e2e/driver/steps/0029-git.log
+?? .harness/evidence/e2e/driver/steps/0029-test-server.log
+?? .harness/evidence/e2e/driver/steps/0030-build.log
+?? .harness/evidence/e2e/driver/steps/0030-plan-fix.log
+?? .harness/evidence/e2e/driver/steps/0030-review.log
+?? .harness/evidence/e2e/driver/steps/0030-test-server.log
+?? .harness/evidence/e2e/driver/steps/0031-git.log
+?? .harness/evidence/e2e/driver/steps/0032-build.log
+?? .harness/evidence/e2e/driver/steps/0032-git.log
+?? .harness/evidence/e2e/driver/steps/0032-review.log
+?? .harness/evidence/e2e/driver/steps/0032-test-server.log
+?? .harness/evidence/e2e/driver/steps/0033-git.log
+?? .harness/evidence/e2e/driver/steps/0033-test-server.log
+?? .harness/evidence/e2e/driver/steps/0034-review.log
+?? .harness/evidence/e2e/driver/steps/0034-run.log
+?? .harness/evidence/e2e/driver/steps/0034-test-server.log
+?? .harness/evidence/e2e/driver/steps/0035-git.log
+?? .harness/evidence/e2e/driver/steps/0035-replay-gate.log
+?? .harness/evidence/e2e/driver/steps/0035-test-server.log
+?? .harness/evidence/e2e/driver/steps/0036-diagnose.log
+?? .harness/evidence/e2e/driver/steps/0036-git.log
+?? .harness/evidence/e2e/driver/steps/0036-test-server.log
+?? .harness/evidence/e2e/driver/steps/0037-git.log
+?? .harness/evidence/e2e/driver/steps/0037-test-server.log
+?? .harness/evidence/e2e/driver/steps/0038-git.log
+?? .harness/evidence/e2e/driver/steps/0038-plan-fix.log
+?? .harness/evidence/e2e/driver/steps/0038-run.log
+?? .harness/evidence/e2e/driver/steps/0038-test-server.log
+?? .harness/evidence/e2e/driver/steps/0039-git.log
+?? .harness/evidence/e2e/driver/steps/0039-test-server.log
+?? .harness/evidence/e2e/driver/steps/0040-build.log
+?? .harness/evidence/e2e/driver/steps/0040-diagnose.log
+?? .harness/evidence/e2e/driver/steps/0040-git.log
+?? .harness/evidence/e2e/driver/steps/0040-run.log
+?? .harness/evidence/e2e/driver/steps/0040-test-server.log
+?? .harness/evidence/e2e/driver/steps/0041-git.log
+?? .harness/evidence/e2e/driver/steps/0041-test-server.log
+?? .harness/evidence/e2e/driver/steps/0042-build.log
+?? .harness/evidence/e2e/driver/steps/0042-diagnose.log
+?? .harness/evidence/e2e/driver/steps/0042-git.log
+?? .harness/evidence/e2e/driver/steps/0042-plan-fix.log
+?? .harness/evidence/e2e/driver/steps/0042-review.log
+?? .harness/evidence/e2e/driver/steps/0042-run.log
+?? .harness/evidence/e2e/driver/steps/0043-git.log
+?? .harness/evidence/e2e/driver/steps/0043-test-server.log
+?? .harness/evidence/e2e/driver/steps/0044-build.log
+?? .harness/evidence/e2e/driver/steps/0044-diagnose.log
+?? .harness/evidence/e2e/driver/steps/0044-git.log
+?? .harness/evidence/e2e/driver/steps/0044-plan-fix.log
+?? .harness/evidence/e2e/driver/steps/0044-review.log
+?? .harness/evidence/e2e/driver/steps/0044-run.log
+?? .harness/evidence/e2e/driver/steps/0045-git.log
+?? .harness/evidence/e2e/driver/steps/0045-test-server.log
+?? .harness/evidence/e2e/driver/steps/0046-build.log
+?? .harness/evidence/e2e/driver/steps/0046-diagnose.log
+?? .harness/evidence/e2e/driver/steps/0046-plan-fix.log
+?? .harness/evidence/e2e/driver/steps/0046-review.log
+?? .harness/evidence/e2e/driver/steps/0046-run.log
+?? .harness/evidence/e2e/driver/steps/0046-test-server.log
+?? .harness/evidence/e2e/driver/steps/0047-git.log
+?? .harness/evidence/e2e/driver/steps/0047-replay-gate.log
+?? .harness/evidence/e2e/driver/steps/0047-test-server.log
+?? .harness/evidence/e2e/driver/steps/0048-build.log
+?? .harness/evidence/e2e/driver/steps/0048-diagnose.log
+?? .harness/evidence/e2e/driver/steps/0048-git.log
+?? .harness/evidence/e2e/driver/steps/0048-plan-fix.log
+?? .harness/evidence/e2e/driver/steps/0048-review.log
+?? .harness/evidence/e2e/driver/steps/0048-test-server.log
+?? .harness/evidence/e2e/driver/steps/0049-git.log
+?? .harness/evidence/e2e/driver/steps/0049-test-server.log
+?? .harness/evidence/e2e/driver/steps/0050-build.log
+?? .harness/evidence/e2e/driver/steps/0050-plan-fix.log
+?? .harness/evidence/e2e/driver/steps/0050-review.log
+?? .harness/evidence/e2e/driver/steps/0050-run.log
+?? .harness/evidence/e2e/driver/steps/0050-test-server.log
+?? .harness/evidence/e2e/driver/steps/0051-git.log
+?? .harness/evidence/e2e/driver/steps/0051-test-server.log
+?? .harness/evidence/e2e/driver/steps/0052-build.log
+?? .harness/evidence/e2e/driver/steps/0052-diagnose.log
+?? .harness/evidence/e2e/driver/steps/0052-git.log
+?? .harness/evidence/e2e/driver/steps/0052-review.log
+?? .harness/evidence/e2e/driver/steps/0052-test-server.log
+?? .harness/evidence/e2e/driver/steps/0053-git.log
+?? .harness/evidence/e2e/driver/steps/0053-test-server.log
+?? .harness/evidence/e2e/driver/steps/0054-review.log
+?? .harness/evidence/e2e/driver/steps/0054-run.log
+?? .harness/evidence/e2e/driver/steps/0054-test-server.log
+?? .harness/evidence/e2e/driver/steps/0055-git.log
+?? .harness/evidence/e2e/driver/steps/0055-replay-gate.log
+?? .harness/evidence/e2e/driver/steps/0055-test-server.log
+?? .harness/evidence/e2e/driver/steps/0056-diagnose.log
+?? .harness/evidence/e2e/driver/steps/0056-git.log
+?? .harness/evidence/e2e/driver/steps/0056-test-server.log
+?? .harness/evidence/e2e/driver/steps/0057-git.log
+?? .harness/evidence/e2e/driver/steps/0057-test-server.log
+?? .harness/evidence/e2e/driver/steps/0058-git.log
+?? .harness/evidence/e2e/driver/steps/0058-plan-fix.log
+?? .harness/evidence/e2e/driver/steps/0058-run.log
+?? .harness/evidence/e2e/driver/steps/0058-test-server.log
+?? .harness/evidence/e2e/driver/steps/0059-git.log
+?? .harness/evidence/e2e/driver/steps/0059-test-server.log
+?? .harness/evidence/e2e/driver/steps/0060-build.log
+?? .harness/evidence/e2e/driver/steps/0060-diagnose.log
+?? .harness/evidence/e2e/driver/steps/0060-git.log
+?? .harness/evidence/e2e/driver/steps/0060-run.log
+?? .harness/evidence/e2e/driver/steps/0061-git.log
+?? .harness/evidence/e2e/driver/steps/0061-test-server.log
+?? .harness/evidence/e2e/driver/steps/0062-diagnose.log
+?? .harness/evidence/e2e/driver/steps/0062-plan-fix.log
+?? .harness/evidence/e2e/driver/steps/0062-review.log
+?? .harness/evidence/e2e/driver/steps/0062-run.log
+?? .harness/evidence/e2e/driver/steps/0063-git.log
+?? .harness/evidence/e2e/driver/steps/0064-build.log
+?? .harness/evidence/e2e/driver/steps/0064-diagnose.log
+?? .harness/evidence/e2e/driver/steps/0064-plan-fix.log
+?? .harness/evidence/e2e/driver/steps/0064-test-server.log
+?? .harness/evidence/e2e/driver/steps/0065-git.log
+?? .harness/evidence/e2e/driver/steps/0065-test-server.log
+?? .harness/evidence/e2e/driver/steps/0066-build.log
+?? .harness/evidence/e2e/driver/steps/0066-plan-fix.log
+?? .harness/evidence/e2e/driver/steps/0066-review.log
+?? .harness/evidence/e2e/driver/steps/0066-test-server.log
+?? .harness/evidence/e2e/driver/steps/0067-git.log
+?? .harness/evidence/e2e/driver/steps/0067-replay-gate.log
+?? .harness/evidence/e2e/driver/steps/0067-test-server.log
+?? .harness/evidence/e2e/driver/steps/0068-build.log
+?? .harness/evidence/e2e/driver/steps/0068-git.log
+?? .harness/evidence/e2e/driver/steps/0068-review.log
+?? .harness/evidence/e2e/driver/steps/0068-test-server.log
+?? .harness/evidence/e2e/driver/steps/0069-git.log
+?? .harness/evidence/e2e/driver/steps/0070-git.log
+?? .harness/evidence/e2e/driver/steps/0070-review.log
+?? .harness/evidence/e2e/driver/steps/0070-run.log
+?? .harness/evidence/e2e/driver/steps/0070-test-server.log
+?? .harness/evidence/e2e/driver/steps/0071-git.log
+?? .harness/evidence/e2e/driver/steps/0071-test-server.log
+?? .harness/evidence/e2e/driver/steps/0072-diagnose.log
+?? .harness/evidence/e2e/driver/steps/0072-review.log
+?? .harness/evidence/e2e/driver/steps/0072-run.log
+?? .harness/evidence/e2e/driver/steps/0072-test-server.log
+?? .harness/evidence/e2e/driver/steps/0073-git.log
+?? .harness/evidence/e2e/driver/steps/0073-test-server.log
+?? .harness/evidence/e2e/driver/steps/0074-diagnose.log
+?? .harness/evidence/e2e/driver/steps/0074-plan-fix.log
+?? .harness/evidence/e2e/driver/steps/0074-test-server.log
+?? .harness/evidence/e2e/driver/steps/0075-git.log
+?? .harness/evidence/e2e/driver/steps/0075-test-server.log
+?? .harness/evidence/e2e/driver/steps/0076-build.log
+?? .harness/evidence/e2e/driver/steps/0076-git.log
+?? .harness/evidence/e2e/driver/steps/0076-plan-fix.log
+?? .harness/evidence/e2e/driver/steps/0076-test-server.log
+?? .harness/evidence/e2e/driver/steps/0077-git.log
+?? .harness/evidence/e2e/driver/steps/0077-test-server.log
+?? .harness/evidence/e2e/driver/steps/0078-build.log
+?? .harness/evidence/e2e/driver/steps/0078-git.log
+?? .harness/evidence/e2e/driver/steps/0078-run.log
+?? .harness/evidence/e2e/driver/steps/0078-test-server.log
+?? .harness/evidence/e2e/driver/steps/0079-git.log
+?? .harness/evidence/e2e/driver/steps/0079-test-server.log
+?? .harness/evidence/e2e/driver/steps/0080-diagnose.log
+?? .harness/evidence/e2e/driver/steps/0080-git.log
+?? .harness/evidence/e2e/driver/steps/0080-review.log
+?? .harness/evidence/e2e/driver/steps/0080-run.log
+?? .harness/evidence/e2e/driver/steps/0081-git.log
+?? .harness/evidence/e2e/driver/steps/0081-test-server.log
+?? .harness/evidence/e2e/driver/steps/0082-diagnose.log
+?? .harness/evidence/e2e/driver/steps/0082-plan-fix.log
+?? .harness/evidence/e2e/driver/steps/0082-run.log
+?? .harness/evidence/e2e/driver/steps/0082-test-server.log
+?? .harness/evidence/e2e/driver/steps/0083-git.log
+?? .harness/evidence/e2e/driver/steps/0083-test-server.log
+?? .harness/evidence/e2e/driver/steps/0084-build.log
+?? .harness/evidence/e2e/driver/steps/0084-diagnose.log
+?? .harness/evidence/e2e/driver/steps/0084-plan-fix.log
+?? .harness/evidence/e2e/driver/steps/0084-test-server.log
+?? .harness/evidence/e2e/driver/steps/0085-git.log
+?? .harness/evidence/e2e/driver/steps/0085-test-server.log
+?? .harness/evidence/e2e/driver/steps/0086-build.log
+?? .harness/evidence/e2e/driver/steps/0086-review.log
+?? .harness/evidence/e2e/driver/steps/0086-test-server.log
+?? .harness/evidence/e2e/driver/steps/0087-git.log
+?? .harness/evidence/e2e/driver/steps/0088-git.log
+?? .harness/evidence/e2e/driver/steps/0088-review.log
+?? .harness/evidence/e2e/driver/steps/0088-test-server.log
+?? .harness/evidence/e2e/driver/steps/0089-git.log
+?? .harness/evidence/e2e/driver/steps/0089-test-server.log
+?? .harness/evidence/e2e/driver/steps/0090-review.log
+?? .harness/evidence/e2e/driver/steps/0090-run.log
+?? .harness/evidence/e2e/driver/steps/0090-test-server.log
+?? .harness/evidence/e2e/driver/steps/0091-git.log
+?? .harness/evidence/e2e/driver/steps/0091-test-server.log
+?? .harness/evidence/e2e/driver/steps/0092-diagnose.log
+?? .harness/evidence/e2e/driver/steps/0092-test-server.log
+?? .harness/evidence/e2e/driver/steps/0093-git.log
+?? .harness/evidence/e2e/driver/steps/0093-test-server.log
+?? .harness/evidence/e2e/driver/steps/0094-git.log
+?? .harness/evidence/e2e/driver/steps/0094-test-server.log
+?? .harness/evidence/e2e/driver/steps/0095-test-server.log
+?? .harness/evidence/e2e/driver/steps/0096-run.log
+?? .harness/evidence/e2e/driver/steps/0096-test-server.log
+?? .harness/evidence/e2e/driver/steps/0097-git.log
+?? .harness/evidence/e2e/driver/steps/0098-diagnose.log
+?? .harness/evidence/e2e/driver/steps/0098-git.log
+?? .harness/evidence/e2e/driver/steps/0099-test-server.log
+?? .harness/evidence/e2e/driver/steps/0100-run.log
+?? .harness/evidence/e2e/driver/steps/0101-git.log
+?? .harness/evidence/e2e/driver/steps/0102-diagnose.log
+?? .harness/evidence/e2e/driver/steps/check.log
+?? .harness/evidence/e2e/dry-run/2026-11-08T13-28-17-827Z-tb0jvw/
+?? .harness/evidence/e2e/dry-run/2026-11-08T13-28-23-568Z-7y12j4/
+?? .harness/evidence/e2e/dry-run/2026-11-08T13-32-59-792Z-z7g75c/
+?? .harness/evidence/e2e/dry-run/2026-11-08T13-36-52-414Z-rtqyo0/
+?? .harness/evidence/e2e/dry-run/2026-11-08T13-36-58-534Z-sehgq5/
+?? .harness/evidence/e2e/run-table.md
+?? .harness/evidence/review-bench/run-gemma4-31b-fix.log
+?? .harness/evidence/review-bench/run-gemma4-31b-fix/
+?? .harness/evidence/review-bench/run-qwen3-8-27b-q8_0-fix.log
+?? .harness/evidence/review-bench/run-qwen3-8-27b-q8_0-fix/
+?? .harness/tasks/M63zzzzq-T2-handoff.md
+?? .harness/tasks/M63zzzzq-T2.md
+?? "reports/M51 series audit.md"
+?? "reports/Model roles and upgrade options.md"
+?? reports/linkedin-graphic-src/
+?? reports/linkedin-self-fixing-loop.gif
+?? reports/linkedin-self-fixing-loop.mp4
+?? reports/linkedin-self-fixing-loop.png
+?? "research_notes/Model roles and upgrade options/"
+?? server/fixtures/plan-replies/replies/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__split-2.json
+?? server/fixtures/plan-replies/replies/2026-11-11T08-48-27-072Z-zuagv3__9542ee89__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__split-2.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__7c22cb48__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__cb130003__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__eda4c99f__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__da59b177__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__da59b177__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__split-2.json
+?? server/fixtures/red-tests/tests/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__t0-a2.json
+?? server/fixtures/red-tests/tests/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__t0-a3.json
+?? server/fixtures/red-tests/tests/2026-11-11T08-48-27-072Z-zuagv3__49a94db8__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-11T08-48-27-072Z-zuagv3__9542ee89__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-11T08-48-27-072Z-zuagv3__9542ee89__t0-a2.json
+?? server/fixtures/red-tests/tests/2026-11-11T08-48-27-072Z-zuagv3__9542ee89__t1-a1.json
+?? server/fixtures/red-tests/tests/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__t0-a2.json
+?? server/fixtures/red-tests/tests/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__t1-a1.json
+?? server/fixtures/red-tests/tests/2026-11-11T22-05-13-161Z-v8tuaq__7c22cb48__t1-a1.json
+?? server/fixtures/red-tests/tests/2026-11-11T22-05-13-161Z-v8tuaq__cb130003__t0-a1.json
+?? server/scripts/e2e-runner-package.test.ts
+?? server/src/http/jobsRedEditCheck.test.ts
+?? server/src/jobs/orkerTurn.ts
+--- diff --stat 248c4ebf (tracked) ---
+ .harness/evidence/e2e/driver/commands.log         | 1106 +++++++++++++++++++++
+ .harness/evidence/e2e/driver/current-step.json    |    2 +-
+ .harness/evidence/e2e/driver/driver.log           |  270 +++++
+ .harness/evidence/e2e/driver/outcome.json         |    8 +-
+ .harness/evidence/e2e/driver/steps/0001-git.log   |    2 +-
+ .harness/evidence/e2e/driver/steps/0002-build.log |    3 +-
+ .harness/evidence/e2e/driver/steps/0003-git.log   |    2 +-
+ .harness/evidence/e2e/driver/steps/0004-build.log |    1 -
+ .harness/evidence/e2e/dry-run/round-log.md        |   96 ++
+ .harness/evidence/e2e/round-log.md                |    4 +
+ server/src/jobs/jobs.ts                           |   43 +-
+ server/src/jobs/redEditCheck.test.ts              |   53 +
+ server/src/jobs/redEditCheck.ts                   |   15 +
+ 13 files changed, 1594 insertions(+), 11 deletions(-)
+=== CMD1: cd server && bun test src/jobs/redEditCheck.test.ts src/jobs/workerActions.test.ts src/jobs/redContent.test.ts src/jobs/redCrash.test.ts src/jobs/taskRedGreen.test.ts
+bun test v1.4.0 (1381054db)
+
+ 121 pass
+ 0 fail
+ 339 expect() calls
+Ran 121 tests across 5 files. [3.48s]
+EXIT_STATUS=0
+
+=== CMD2: cd server && bun test src/http/jobsRedEditCheck.test.ts src/http/jobsWorkerEdits.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedEndings.test.ts src/http/jobsRedTaskFileImport.test.ts src/http/jobsRedMissingImport.test.ts
+bun test v1.4.0 (1381054db)
+
+ 18 pass
+ 0 fail
+ 84 expect() calls
+Ran 18 tests across 6 files. [57.31s]
+EXIT_STATUS=0
+
+=== CMD3: cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 163, 118 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 34 of 38, fake turned down 5 of 5, unlabelled accepted 42 of 69, 5 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 20 pass
+ 0 fail
+ 58 expect() calls
+Ran 20 tests across 3 files. [325.00ms]
+EXIT_STATUS=0
+
+=== CMD4: cd server && bun run typecheck
+$ tsc --noEmit
+EXIT_STATUS=0
+
+=== CMD2b (supplementary, per-test names): cd server && bun test --verbose src/http/jobsRedEditCheck.test.ts
+bun test v1.4.0 (1381054db)
+
+ 3 pass
+ 0 fail
+ 12 expect() calls
+Ran 3 tests across 1 file. [8.35s]
+EXIT_STATUS=0
+
+=== VERIFIER CHECKS (summary of the commands above; all run by the verifier) ===
+Commands run: CMD1 (5 files) exit 0 "121 pass / 0 fail"; CMD2 (6 files) exit 0 "18 pass / 0 fail"; CMD3 replay (3 files) exit 0 "20 pass / 0 fail"; CMD4 typecheck exit 0 (tsc --noEmit, no output); CMD2b (new file alone, verbose) exit 0 "3 pass / 0 fail".
+
+Replay score lines, AFTER vs BEFORE (identical):
+- planReplay AFTER : "accepted 40 of 163, 118 context incomplete"  == BEFORE
+- redReplay AFTER  : "red tests: good accepted 34 of 38, fake turned down 5 of 5, unlabelled accepted 42 of 69, 5 context incomplete"  == BEFORE
+
+Test-file weakening:
+- git diff 88131544 -- '*.test.ts': only server/src/jobs/redEditCheck.test.ts changed (T1 created it); removed lines: NONE.
+- git diff 248c4ebf -- '*.test.ts': removed lines: NONE (additions only, 53 lines).
+- server/src/http/jobsRedEditCheck.test.ts is new (untracked); it has no existing assertions to change.
+
+Prompt/schema check: git diff --stat 88131544 -- 'server/src/**/prompts*' 'server/**/schema*' 'server/**/*prompt*' 'server/**/*schema*' printed nothing; git diff --name-only 88131544 | grep -iE 'prompt|schema' printed nothing. Changed server files since 88131544: jobs.ts, redEditCheck.test.ts, redEditCheck.ts, taskRedGreen.ts, workerActions.ts (the last two are T1, committed; not changed in this task's range).
+
+Call sites: jobs.ts:3532 (red-stage per-edit call, passes red only when stage === "red" and the edited path is the test file). jobs.ts:3924 is inside refactorTask (method starts 3841, refactor loop after green commit), not a red-stage edit path: left unchanged.
+
+AC4 / AC5 read from server/src/http/jobsRedEditCheck.test.ts:
+- AC4 test (line 166): asserts feedback contains "Edit applied to src/index.test.ts", not "fix it", no check-failed regex, handled line text, '"./index" is src/index.ts, the code the green stage writes', red_passed present, red_test_imports_added absent, test file equals the draft. Note: "not an error turn" is asserted through the absence of the check-failed regex, which is the condition jobs.ts:3534 uses to set isError; the test does not read the recorded turn outcome.
+- AC5 test (line 182): asserts "The edit stays applied; fix it." and "Cannot find module './nope'" in the green-stage edit feedback.
+- Per-file typecheck is a shell script (tc.sh), not bunx tsc, as the test header states.
+
+Red-first evidence: NOT independently verified by the verifier (the worker's claim of 3 of 17 failing with globalsSupplied forced to [] was not re-run).
+
+Files in the range outside this task (excluded per instructions, owned by others): .harness/evidence/e2e/**, server/fixtures/**, server/scripts/**, server/src/jobs/orkerTurn.ts.
+
+Result: PASS (see report).

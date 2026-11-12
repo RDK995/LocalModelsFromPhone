@@ -38,7 +38,8 @@ import { endingsCorrectedDetail, endingsCorrectedFeedback } from "./redEndings";
 import { importsCorrectedDetail, importsCorrectedFeedback } from "./redMissingImport";
 import { rootRendersWrappedDetail, rootRendersWrappedFeedback } from "./redRootRender";
 import { importsAddedDetail, pathsCorrectedDetail, pathsCorrectedFeedback } from "./redCrash";
-import { checkRedStage, isKeepsWorkingOnlyTask, usesRedGreen, type RedResult } from "./taskRedGreen";
+import { checkRedStage, committedCodeFiles, isKeepsWorkingOnlyTask, packageNameOf, usesRedGreen, type RedResult } from "./taskRedGreen";
+import { redEditRepairs } from "./redEditCheck";
 import { discardTidyUp, refactorMessage } from "./taskRefactor";
 import { pathKey } from "./projectPath";
 import { unitFailingFiles } from "./unitFailingFiles";
@@ -3526,7 +3527,9 @@ export class JobService {
             if (project) {
               const defaults = project.language === "python" ? PYTHON_FILE_COMMANDS : TYPESCRIPT_FILE_COMMANDS;
               const fileCommands = { lint_file: project.commands?.lint_file ?? defaults.lint_file, typecheck_file: project.commands?.typecheck_file ?? defaults.typecheck_file };
-              const fileChecks = await runFileChecks(worktree, fileCommands, parsed.action.path);
+              // FR213 (2), (3): in the red stage an edit of the test file is checked knowing what the red check repairs or accepts itself
+              const red = stage === "red" && testFile !== "" && pathKey(parsed.action.path) === pathKey(testFile) ? await this.redEditHandled(job, index, worktree, testFile) : undefined;
+              const fileChecks = await runFileChecks(worktree, fileCommands, parsed.action.path, undefined, red);
               feedback += `\n${fileChecks}`;
               if (/check of .* (failed \(|did not finish)/.test(fileChecks)) isError = true;
             }
@@ -4398,6 +4401,42 @@ export class JobService {
       files,
       feedback: `The server set up a simulated page for bun test (happy-dom, preloaded from ./${DOM_TEST_PRELOAD_FILE} in bunfig.toml), so tests that render can use document and window.`,
     };
+  }
+
+  /**
+   * FR213 (1): what the red check would repair or accept in the test file as it is on disk now, worked out in memory from the same
+   * inputs checkRedStage gives redContentCheck (owner Option A 2026-11-12 for the bun:test globals). Writes nothing.
+   */
+  private async redEditHandled(job: Job, taskIndex: number, worktree: string, testFile: string) {
+    const task = job.plan!.tasks[taskIndex];
+    const own = new Set(task.files.map((f) => pathKey(f)));
+    const fileOwners = new Map<string, number>();
+    job.plan!.tasks.forEach((other, j) => {
+      if (j === taskIndex) return;
+      for (const f of other.files) {
+        const path = pathKey(f);
+        if (!own.has(path) && !fileOwners.has(path)) fileOwners.set(path, j + 1);
+      }
+    });
+    let source: string;
+    try {
+      source = readFileSync(join(worktree, testFile), "utf8");
+    } catch {
+      return undefined;
+    }
+    return redEditRepairs({
+      testFile,
+      source,
+      taskFiles: task.files,
+      fileOwners,
+      outOfTask: "certain_only",
+      ...(job.feature && this.models.laterJobRequests
+        ? { laterJobFiles: laterJobFileOwners(this.models.laterJobRequests(job.feature.id, job.feature.index), job.feature.index + 1) }
+        : {}),
+      existingFiles: await committedCodeFiles(worktree, testFile),
+      packageName: packageNameOf(worktree),
+      exists: (p) => existsSync(join(worktree, p)),
+    });
   }
 
   /**

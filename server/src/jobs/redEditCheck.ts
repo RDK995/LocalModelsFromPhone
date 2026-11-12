@@ -12,11 +12,19 @@ export type RedEditHandled = {
   testFile: string;
   /** The bun:test names the red check would add to the import. */
   namesAdded: string[];
+  /**
+   * Owner Option A 2026-11-12: the bun:test globals bun test supplies at run time because the test has no bun:test import;
+   * empty when it has one (then namesAdded covers them).
+   */
+  globalsSupplied: string[];
   /** Every specifier or path rewrite the red check would make, as it reports it. */
   rewrites: { before: string; after: string }[];
   /** For a relative specifier: the task code file it names that does not exist yet, else null. */
   taskCodeFileFor: (specifier: string) => string | null;
 };
+
+const BUN_TEST_GLOBALS = ["describe", "it", "test", "expect", "beforeEach", "afterEach", "beforeAll", "afterAll", "mock", "spyOn", "jest"];
+const BUN_TEST_IMPORT = /\bfrom\s*["']bun:test["']|\brequire\(\s*["']bun:test["']\s*\)|\bimport\s*["']bun:test["']/;
 
 const ENDINGS = [".ts", ".tsx", ".js", ".jsx", ".mts", ".cts"];
 const withoutEnding = (p: string): string => {
@@ -42,6 +50,7 @@ export function redEditRepairs(input: {
   return {
     testFile: input.testFile,
     namesAdded: r.importsAdded,
+    globalsSupplied: BUN_TEST_IMPORT.test(input.source) ? [] : BUN_TEST_GLOBALS,
     rewrites: [...(r.pathsCorrected ?? []), ...(r.endingsCorrected ?? []), ...(r.importsCorrected ?? [])],
     taskCodeFileFor: (specifier) => {
       if (!specifier.startsWith("./") && !specifier.startsWith("../")) return null;
@@ -60,6 +69,7 @@ const MODULE = /Cannot find module '([^']+)'/;
 export function filterRedTypecheck(output: string, red: RedEditHandled): { remaining: string[]; handledLine: string | null } {
   const remaining: string[] = [];
   const names: string[] = [];
+  const supplied: string[] = [];
   const rewrites: { before: string; after: string }[] = [];
   const kept: { specifier: string; file: string }[] = [];
   for (const line of output.split("\n")) {
@@ -67,6 +77,10 @@ export function filterRedTypecheck(output: string, red: RedEditHandled): { remai
     const name = NAME_CODES.test(line) ? NAME.exec(line)?.[1] : undefined;
     if (name !== undefined && red.namesAdded.includes(name)) {
       if (!names.includes(name)) names.push(name);
+      continue;
+    }
+    if (name !== undefined && red.globalsSupplied.includes(name)) {
+      if (!supplied.includes(name)) supplied.push(name);
       continue;
     }
     const specifier = line.includes("TS2307") ? MODULE.exec(line)?.[1] : undefined;
@@ -86,6 +100,7 @@ export function filterRedTypecheck(output: string, red: RedEditHandled): { remai
   }
   const clauses = [
     ...(names.length > 0 ? [`the server adds ${red.namesAdded.filter((n) => names.includes(n)).join(", ")} to the bun:test import`] : []),
+    ...(supplied.length > 0 ? [`bun test supplies ${supplied.join(", ")} when it runs the test`] : []),
     ...rewrites.map((w) => `the server rewrites "${w.before}" to "${w.after}"`),
     ...kept.map((k) => `"${k.specifier}" is ${k.file}, the code the green stage writes, so keep the import`),
   ];
