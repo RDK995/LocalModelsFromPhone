@@ -399,6 +399,40 @@ function withoutScenarios(proposal: Proposal, names: ReadonlySet<string>): Propo
   return { ...proposal, scenarios: proposal.scenarios.filter((s) => !names.has(s.name)) };
 }
 
+/**
+ * FR217 (1): the review reasons of a menu job that no rewrite can answer, which code sets aside. Pure.
+ * (a) The reason names a put-in feature check (`featureCheckNames`) and is not marked untestable.
+ * (b) The reason names one of the job's own scenarios, the menu has exactly one Given phrase, the scenario's given group is exactly that one
+ *     step, the reason quotes that Given phrase or says "Given" as a whole word (/\bgiven\b/i), and it quotes no When or Then step of the scenario.
+ * "Quotes": after both texts are lowercased, stripped of the characters ' " ` and have their whitespace collapsed, the reason contains the step
+ * text. A step's text is tried filled in (each blank given its value, as it reads in the proposal) and as its phrase with the blanks removed.
+ */
+export function unanswerableObjections(
+  reasons: ReadonlyArray<{ scenario: string; reason: string; untestable?: boolean }>,
+  proposal: Proposal,
+  menu: readonly MenuEntry[],
+  featureCheckNames: ReadonlySet<string>
+): Array<{ scenario: string; reason: string; untestable?: boolean }> {
+  const norm = (t: string) => t.toLowerCase().replace(/['"`]/g, "").replace(/\s+/g, " ").trim();
+  const quotes = (reason: string, text: string) => text !== "" && reason.includes(text);
+  const stepTexts = (st: ProposedScenario["given"][number]): string[] => {
+    if (!("phrase" in st)) return [norm(st.new_step)];
+    let i = 0;
+    return [norm(st.phrase.replace(/\{[a-z]+\}/g, () => st.args[i++] ?? "")), norm(st.phrase.replace(/\{[a-z]+\}/g, ""))];
+  };
+  const givens = menu.filter((e) => e.keyword === "Given");
+  return reasons.filter((r) => {
+    if (featureCheckNames.has(r.scenario)) return r.untestable !== true;
+    const sc = proposal.scenarios.find((s) => s.name === r.scenario);
+    if (!sc || givens.length !== 1) return false;
+    const given = givens[0]!.phrase;
+    if (sc.given.length !== 1 || !("phrase" in sc.given[0]!) || sc.given[0]!.phrase !== given) return false;
+    const text = norm(r.reason);
+    if (!quotes(text, norm(given)) && !/\bgiven\b/i.test(r.reason)) return false;
+    return ![...sc.when, ...sc.then].some((st) => stepTexts(st).some((t) => quotes(text, t)));
+  });
+}
+
 /** FR131: the plain-words note an owner sees on a proposal offered while the untestable send-back is open. */
 const UNTESTABLE_NOTE = "These checks were sent back and rewritten because tests could not be written for them.";
 
@@ -5080,6 +5114,22 @@ export class JobService {
                 job.updated_at = asideAt;
                 this.save(job);
                 verdict.reasons = verdict.reasons.filter((r) => !setAside.includes(r));
+                failedReasons = verdict.reasons;
+                failed = failedReasons.length > 0;
+              }
+            }
+            if (failed && menu) {
+              // FR217 (1): an objection no rewrite can answer (a put-in feature check, or the menu's only Given step) is set aside.
+              const unanswerable = unanswerableObjections(verdict.reasons, proposal, menu, featureCheckNames);
+              if (unanswerable.length > 0) {
+                const fresh = this.store.load(id);
+                if (!fresh || fresh.state === "thrown_away") return;
+                Object.assign(job, fresh);
+                const asideAt = now();
+                job.events.push({ at: asideAt, kind: "scenario_review_unanswerable_objection_set_aside", detail: `The reviewer's objections that no rewrite can answer were set aside (a put-in feature check cannot be rewritten here; the menu's only Given step cannot be removed): ${unanswerable.map((r) => `"${r.scenario}": ${r.reason}`).join("; ")}` });
+                job.updated_at = asideAt;
+                this.save(job);
+                verdict.reasons = verdict.reasons.filter((r) => !unanswerable.includes(r));
                 failedReasons = verdict.reasons;
                 failed = failedReasons.length > 0;
               }
