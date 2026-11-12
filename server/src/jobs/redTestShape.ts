@@ -26,7 +26,7 @@ const FILE_EXTENSIONS = [
   ".ico", ".xml", ".csv", ".sh", ".lock",
 ];
 // Extensions tried for an extensionless relative import specifier (FR182 (1)(A)).
-const IMPORT_EXTENSIONS = [".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"];
+export const IMPORT_EXTENSIONS = [".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"];
 
 
 /** The task's own code files: `files` minus the test file, config-only files and test files. Input order is kept. */
@@ -175,6 +175,26 @@ export function outOfTaskPaths(
       ? importCandidate(testFile, literal, tasks, exists)
       : literalCandidate(testFile, literal, tasks, exists);
     if (path !== null && !found.includes(path)) found.push(path);
+  }
+  return found;
+}
+
+/**
+ * FR211 (2), (3): the relative import specifiers (as written) that importCandidate flags, each with the project-root-relative
+ * path it names, in order of first appearance. Titles are skipped, as in outOfTaskPaths. Never mutates its inputs.
+ */
+export function flaggedImportSpecifiers(
+  testFile: string,
+  source: string,
+  taskFiles: readonly string[],
+  exists: (path: string) => boolean,
+): { specifier: string; path: string }[] {
+  const tasks = taskFiles.map((f) => pathKey(f));
+  const found: { specifier: string; path: string }[] = [];
+  for (const { literal, isSpecifier, isTitle } of stringLiterals(source)) {
+    if (isTitle || !isSpecifier || found.some((f) => f.specifier === literal)) continue;
+    const path = importCandidate(testFile, literal, tasks, exists);
+    if (path !== null) found.push({ specifier: literal, path });
   }
   return found;
 }

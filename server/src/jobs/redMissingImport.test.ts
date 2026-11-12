@@ -1,4 +1,6 @@
 import { describe, it, expect } from "bun:test";
+import { readFileSync } from "node:fs";
+import { redContentCheck } from "./redContent";
 import { outOfTaskPaths, testUsesTaskFiles } from "./redTestShape";
 
 // FR211 (1), (5)(c): an import specifier matches, by stripping its ending, only an importable task file.
@@ -46,5 +48,89 @@ describe("import specifiers match only importable task files (FR211 (1))", () =>
   it("does not flag an exact specifier match such as ./styles.css", () => {
     const source = `import "./styles.css";\nexpect(1).toBe(1);\n`;
     expect(outOfTaskPaths("src/s.test.ts", source, ["src/styles.css", "src/s.test.ts"], none)).toEqual([]);
+  });
+});
+
+// FR211 (2), (3): a missing imported module is corrected when certain, otherwise sent back at red.
+const fixture = (name: string): string =>
+  (JSON.parse(readFileSync(new URL(`../../fixtures/red-tests/tests/2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__${name}.json`, import.meta.url), "utf8")) as { text: string }).text;
+const onlyFeature = (p: string) => p === "features/word_count.feature";
+const run = (source: string, existingFiles?: ReadonlyMap<string, string>, exists: (p: string) => boolean = onlyFeature) =>
+  redContentCheck({ testFile: WC_TEST, source, taskFiles: FEATURE_TASKS, exists, outOfTask: "certain_only", existingFiles });
+const COUNTER = "export function countWords(text: string): number { return text.split(/\\s+/).length; }";
+
+describe("missing imported module (FR211 (2), (3))", () => {
+  it("turns down t1-a1 (names read by key) with or without existing files, and never corrects it", () => {
+    const start = "Red stage: features/word_count.test.ts imports ./word_count, which does not exist and which this task may not create.";
+    for (const existing of [undefined, new Map([["src/word-counter.ts", COUNTER]])]) {
+      const r = run(fixture("t1-a1"), existing, () => false);
+      expect(r.reason?.startsWith(start)).toBe(true);
+      expect(r.reason).toContain("Test only this task's files: features/word_count.feature, package.json.");
+      expect(r.reason).not.toContain("exported by");
+      expect(r.importsCorrected).toBeUndefined();
+    }
+    expect(run(fixture("t1-a1"), undefined, onlyFeature).reason).not.toBeNull();
+  });
+
+  it("corrects t0-a2 to the one file that exports countWords", () => {
+    const r = run(fixture("t0-a2"), new Map([["src/word-counter.ts", COUNTER], ["src/other.ts", "export const x = 1;"]]));
+    expect(r.source).toContain('import { countWords } from "../src/word-counter.ts";');
+    expect(r.importsCorrected).toEqual([{ before: "../src/word_count.ts", after: "../src/word-counter.ts" }]);
+    expect(r.reason).toBeNull();
+  });
+
+  it("turns t0-a2 down naming both files when two export countWords", () => {
+    const r = run(fixture("t0-a2"), new Map([["src/word-counter.ts", COUNTER], ["src/count.ts", "export const countWords = () => 1;"]]));
+    expect(r.importsCorrected).toBeUndefined();
+    expect(r.reason).toContain("imports ../src/word_count.ts, which does not exist");
+    expect(r.reason).toContain("countWords are exported by src/count.ts, src/word-counter.ts; import from there.");
+  });
+
+  it("turns t0-a2 down without existing files", () => {
+    const r = run(fixture("t0-a2"));
+    expect(r.reason).toContain("../src/word_count.ts");
+    expect(r.reason).not.toContain("exported by");
+  });
+
+  it("corrects an extensionless specifier without adding an ending", () => {
+    const source = fixture("t0-a2").replace("../src/word_count.ts", "../src/word_count");
+    const r = run(source, new Map([["src/word-counter.ts", COUNTER]]));
+    expect(r.source).toContain('from "../src/word-counter";');
+    expect(r.importsCorrected).toEqual([{ before: "../src/word_count", after: "../src/word-counter" }]);
+    expect(r.reason).toBeNull();
+  });
+
+  it("reads renamed, default and destructured names and ignores test files", () => {
+    const files = new Map([
+      ["src/a.ts", "export default function main() {}\nexport { helper as tool };"],
+      ["src/a.test.ts", "export default 1; export const tool = 1;"],
+    ]);
+    const source = `import { it, expect } from "bun:test";
+import main, { tool as t } from "../src/gone";
+const { tool } = await import("../src/gone");
+it("x", () => { expect(main(t, tool)).toBe(1); readFileSync("features/word_count.feature"); });
+`;
+    const r = run(source, files);
+    expect(r.importsCorrected).toEqual([{ before: "../src/gone", after: "../src/a" }]);
+    expect(r.source.match(/\.\.\/src\/a"/g)?.length).toBe(2);
+  });
+
+  it("does not turn down a specifier that resolves to an importable task file", () => {
+    const source = `import { it, expect } from "bun:test";
+import { countWords } from "./word_count";
+it("x", () => { expect(countWords("a")).toBe(1); });
+`;
+    const r = redContentCheck({ testFile: WC_TEST, source, taskFiles: ["features/word_count.ts", WC_TEST], exists: none, outOfTask: "certain_only" });
+    expect(r.reason).toBeNull();
+  });
+
+  it("keeps a missing non-specifier literal as a warning only", () => {
+    const source = `import { it, expect } from "bun:test";
+import { countWords } from "./word_count.feature";
+it("x", () => { expect(readFileSync("data/missing.txt")).toBe(countWords); });
+`;
+    const r = run(source);
+    expect(r.reason).toBeNull();
+    expect(r.outOfTaskWarnings).toEqual(["data/missing.txt"]);
   });
 });

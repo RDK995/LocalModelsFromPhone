@@ -7,9 +7,10 @@
 import { addMissingBunTestImports } from "./redCrash";
 import { correctFileEndings } from "./redEndings";
 import { correctClimbingPaths } from "./redPaths";
+import { correctMissingImports, missingImportReason } from "./redMissingImport";
 import { rootRenderReason, wrapRootRenders } from "./redRootRender";
 import { unrenderedPropsComponent, unrenderedPropsReason } from "./redUnrenderedProps";
-import { alwaysThrowingTests, alwaysThrowsReason, fixedValuesReason, hasNoChecks, noChecksReason, onlyFixedValueChecks, outOfTaskDecision, outOfTaskPaths, outOfTaskVerdict, taskCodeFiles, testUsesTaskFiles, usesNoTaskFileReason } from "./redTestShape";
+import { alwaysThrowingTests, alwaysThrowsReason, fixedValuesReason, flaggedImportSpecifiers, hasNoChecks, noChecksReason, onlyFixedValueChecks, outOfTaskDecision, outOfTaskPaths, outOfTaskVerdict, taskCodeFiles, testUsesTaskFiles, usesNoTaskFileReason } from "./redTestShape";
 
 export interface RedContentResult {
   /** The plain reason a test is turned down; null when the content checks all pass. */
@@ -26,6 +27,8 @@ export interface RedContentResult {
   endingsCorrected?: { before: string; after: string }[];
   /** FR207 (2): React root renders wrapped in act at red ("line N" per statement); absent when none. */
   rootRendersWrapped?: string[];
+  /** FR211 (2): relative import specifiers of missing modules rewritten to the one existing file that exports the imported names; absent when none. */
+  importsCorrected?: { before: string; after: string }[];
   /** FR197 (2): out-of-task paths that are only warnings under outOfTask "certain_only"; absent when none. */
   outOfTaskWarnings?: string[];
 }
@@ -42,6 +45,8 @@ export function redContentCheck(input: {
   outOfTask?: "certain_only";
   /** FR197 (1): path -> 1-based number of a later job in the feature plan that owns it; used with "certain_only". */
   laterJobFiles?: ReadonlyMap<string, number>;
+  /** FR211 (2): the project's existing committed code files, path (pathKey form) -> text. Without it no import is corrected. */
+  existingFiles?: ReadonlyMap<string, string>;
 }): RedContentResult {
   const { testFile, taskFiles } = input;
   const fixed = addMissingBunTestImports(testFile, input.source);
@@ -59,8 +64,19 @@ export function redContentCheck(input: {
   if (endings.corrections.length > 0) result.endingsCorrected = endings.corrections;
   if (endings.reason !== null) return { ...result, reason: endings.reason };
 
+  // FR211 (2): an import of a missing module is corrected to the one existing file that exports the imported names.
+  const missing = correctMissingImports({
+    testFile,
+    source: endings.source,
+    flagged: flaggedImportSpecifiers(testFile, endings.source, taskFiles, input.exists),
+    existingFiles: input.existingFiles,
+  });
+  if (missing.corrections.length > 0) result.importsCorrected = missing.corrections;
+  const correctedPaths = new Set(missing.corrected);
+  const exists = (path: string): boolean => input.exists(path) || correctedPaths.has(path);
+
   // FR207 (2): a bare React root render is wrapped in act, or the test is turned down when that cannot be done with certainty.
-  const roots = wrapRootRenders(endings.source);
+  const roots = wrapRootRenders(missing.source);
   if (roots.uncertain !== null) return { ...result, reason: rootRenderReason(testFile) };
   const source = roots.source;
   result.source = source;
@@ -76,12 +92,23 @@ export function redContentCheck(input: {
   const unrendered = unrenderedPropsComponent(source);
   if (unrendered !== null) return { ...result, reason: unrenderedPropsReason(testFile, unrendered) };
   // FR182 (2): a test that reads project files this task may not create, and that do not exist, is turned down.
-  const outside = outOfTaskPaths(testFile, source, taskFiles, input.exists);
+  const outside = outOfTaskPaths(testFile, source, taskFiles, exists);
   // FR185 (3): a task file is never named as out of task; a list of only task files is a checker fault and red carries on.
   if (input.outOfTask === "certain_only") {
-    const verdict = outOfTaskVerdict(testFile, outside, taskFiles, input.fileOwners, input.laterJobFiles);
+    // FR211 (3): a missing relative import that no task owns is certain; the rest keep FR197's rules.
+    const owned = (p: string): boolean => input.fileOwners?.has(p) === true || input.laterJobFiles?.has(p) === true;
+    const dropped = outOfTaskDecision(testFile, outside, taskFiles, input.fileOwners).dropped;
+    const imports = flaggedImportSpecifiers(testFile, source, taskFiles, exists).filter(
+      (f) => outside.includes(f.path) && !owned(f.path) && !dropped.includes(f.path),
+    );
+    const importPaths = new Set(imports.map((f) => f.path));
+    const verdict = outOfTaskVerdict(testFile, outside.filter((p) => !importPaths.has(p)), taskFiles, input.fileOwners, input.laterJobFiles);
     if (verdict.dropped.length > 0) result.outOfTaskCheckerFault = verdict.dropped;
     if (verdict.warned.length > 0) result.outOfTaskWarnings = verdict.warned;
+    if (verdict.reason === null && imports.length > 0) {
+      const specifiers = imports.map((f) => f.specifier);
+      return { ...result, reason: missingImportReason({ testFile, source, specifiers, taskFiles, existingFiles: input.existingFiles }) };
+    }
     return { ...result, reason: verdict.reason };
   }
   const decision = outOfTaskDecision(testFile, outside, taskFiles, input.fileOwners);
