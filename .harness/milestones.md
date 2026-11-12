@@ -3811,7 +3811,7 @@ cd97ba2afcd3e278f77b9b5b1c729542f2703761 on m63zzzzw-labelled-review-names
 
 ## M63zzzzx — A feature job ends as already done by earlier work only when each of its planned checks was once seen not passing, and a feature plan whose check already passes on the project's commit before any work is turned down when the plan is made, so a check that can never fail cannot close a job whose work was never done
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3825,11 +3825,13 @@ C16
 
 ### As-Built
 
+- `.harness/as-built/M63zzzzx.md` — RECORDED: components C16, C4, NEW-wire-shapes; 5 claim mismatches (C4 and NEW-wire-shapes observed but not claimed; C16 has no entry under ## Components in architecture.md; 7ffwv2 replay fixtures predate the baseline, outside the range; 43 uncommitted files outside .harness/ not in the range)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzx-AC1**: alreadyDoneEvidence on its own: run 2026-11-12T18-42-25-658Z-7ffwv2's check_runs (from its feature.json) and plan give null for job 3 ("cucumber tests execution" passed after job 1 and after job 2); a planned check that failed after job 1 and passed after job 2 gives evidence; one not yet runnable after job 1 and passing after job 2 gives evidence; a check that passed in the base check run and every later run gives null; a job with two planned checks where only one was ever not passing gives null; today's null cases (no plan, too big, no checks, no run after the previous job, a check not passing in it) stay null (AC219, FR220 (1)).
-- [ ] **M63zzzzx-AC2**: With feature checks on, a first plan's checks answer whose check uses only kit steps (Given the project folder has a package.json / When I run the project command "<a command that succeeds on the project's commit>" / Then the command succeeded) is turned down with a recorded turn-down whose reason names the check and says it already passes before any work; the next answer (a check with a new Then step, not yet runnable) is accepted, the feature reaches waiting_for_plan_approval with its base check run stored (after_job 0) and check_runs empty; with feature checks off the same first answer is accepted with no base run (AC219, FR220 (2)).
-- [ ] **M63zzzzx-AC3**: Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts, schemas and the runner unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC219, FR220 (3), (4)).
+- [x] **M63zzzzx-AC1**: alreadyDoneEvidence on its own: run 2026-11-12T18-42-25-658Z-7ffwv2's check_runs (from its feature.json) and plan give null for job 3 ("cucumber tests execution" passed after job 1 and after job 2); a planned check that failed after job 1 and passed after job 2 gives evidence; one not yet runnable after job 1 and passing after job 2 gives evidence; a check that passed in the base check run and every later run gives null; a job with two planned checks where only one was ever not passing gives null; today's null cases (no plan, too big, no checks, no run after the previous job, a check not passing in it) stay null (AC219, FR220 (1)).
+- [x] **M63zzzzx-AC2**: With feature checks on, a first plan's checks answer whose check uses only kit steps (Given the project folder has a package.json / When I run the project command "<a command that succeeds on the project's commit>" / Then the command succeeded) is turned down with a recorded turn-down whose reason names the check and says it already passes before any work; the next answer (a check with a new Then step, not yet runnable) is accepted, the feature reaches waiting_for_plan_approval with its base check run stored (after_job 0) and check_runs empty; with feature checks off the same first answer is accepted with no base run (AC219, FR220 (2)).
+- [x] **M63zzzzx-AC3**: Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts, schemas and the runner unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC219, FR220 (3), (4)).
 
 ### Baseline
 
@@ -3851,6 +3853,8 @@ C16
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1 (2026-11-12): PASS — tier Mid, reviewer sonnet (MID_ROUTED_TASK_IN_DIFF), scope whole milestone `679a56ea..64193973`; AC1 PASS, AC2 PASS, AC3 PASS; findings 0 blocker / 0 important / 0 optional; no report file. Reviewer re-ran focused group of 5 files 25/0, six existing check-related HTTP tests 29/0, planReplay 5/0, redReplay + redReplayCertain 15/0, typecheck exit 0 (`.harness/evidence/M63zzzzx-review.log`). Reviewer noted it did not itself capture the replay score lines against the before figures, only that the replay tests pass.
 
 ### Review Cycles
 
