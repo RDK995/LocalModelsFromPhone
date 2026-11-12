@@ -1,0 +1,79 @@
+M63zzzzy-T4 worker log; commit 90f7ca36d8b7903791314f198ae7bb99d3e9ca09
+=== BEFORE G1
+exit 0
+ 16 pass
+ 0 fail
+Ran 16 tests across 3 files. [70.04s]
+=== BEFORE G2
+exit 0
+ 30 pass
+ 0 fail
+Ran 30 tests across 3 files. [78.35s]
+=== BEFORE G3
+exit 0
+ 11 pass
+ 0 fail
+Ran 11 tests across 2 files. [3.03s]
+=== BEFORE G4 (dom preload set-up tests)
+exit 0
+ 16 pass
+ 0 fail
+Ran 16 tests across 3 files. [74.44s]
+=== BEFORE G5 (playwright http + unit dom tests)
+exit 0
+ 84 pass
+ 0 fail
+Ran 84 tests across 5 files. [13.50s]
+=== SLIP DEMO: testSetupAfterReset temporarily returns jestDomMatchers false (the r61via slip); cd server && bun test src/jobs/gateCorpus.test.ts
+exit 1
+  red set-up: 1 cases, 0 right, 1 wrong (0 known-wrong), 0 context incomplete
+  wrong: red-slip-c5c5u1-preload-crash: replayed "crash", right answer one of ["server fault"] (known-wrong)
+  wrong: red-slip-r61via-matcher-preload: replayed "dom preload", right answer one of ["dom preload + jest-dom matchers"]
+153 |       expect({ case: x.c.id, wrong: x.wrong }).toEqual({ case: x.c.id, wrong: null });
+(fail) FR221: gate decision corpus > case red-slip-r61via-matcher-preload replays to its right answer [0.18ms]
+ 72 pass
+ 1 fail
+Ran 73 tests across 1 file. [62.00ms]
+=== AFTER corpus
+exit 0
+already-done: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 22 excluded (excluded.md)
+red: 67 cases, 64 right, 1 wrong (1 known-wrong), 2 context incomplete, 170 excluded (excluded.md)
+  red set-up: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  wrong: red-slip-c5c5u1-preload-crash: replayed "crash", right answer one of ["server fault"] (known-wrong)
+ 73 pass
+ 0 fail
+Ran 73 tests across 1 file. [65.00ms]
+=== AFTER redReplay/planReplay/alreadyDoneNeedsRed
+exit 0
+ 24 pass
+ 0 fail
+Ran 24 tests across 3 files. [196.00ms]
+=== typecheck
+exit 0
+$ tsc --noEmit
+=== AFTER G1
+exit 0
+ 16 pass
+ 0 fail
+Ran 16 tests across 3 files. [68.80s]
+=== AFTER G2 (jobsRedCrash, jobsRedGreen, jobsDelete)
+exit 0
+ 30 pass
+ 0 fail
+Ran 30 tests across 3 files. [78.56s]
+=== AFTER G3 (jobsChangedFiles, jobsChangedFilesApproved)
+exit 0
+ 11 pass
+ 0 fail
+Ran 11 tests across 2 files. [2.95s]
+(BEFORE G4 files: src/http/jobsJestDomMatchers.test.ts src/http/jobsJestDomTypes.test.ts src/http/jobsDomTestPreload.test.ts; BEFORE G5 files: src/http/jobsPlaywrightSpecs.test.ts src/jobs/domTestPreload.test.ts src/jobs/jestDomMatchers.test.ts src/jobs/jestDomTypes.test.ts src/jobs/jestDomVersion.test.ts)
+=== AFTER G4 (jobsJestDomMatchers, jobsJestDomTypes, jobsDomTestPreload)
+exit 0
+ 16 pass
+ 0 fail
+Ran 16 tests across 3 files. [74.33s]
+=== AFTER G5 (jobsPlaywrightSpecs, domTestPreload, jestDomMatchers, jestDomTypes, jestDomVersion)
+exit 0
+ 84 pass
+ 0 fail
+Ran 84 tests across 5 files. [13.03s]

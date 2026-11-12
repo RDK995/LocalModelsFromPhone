@@ -300,6 +300,45 @@ export function usesJestDomMatchers(source: string): boolean {
   return false;
 }
 
+/**
+ * FR184 (3), FR188 (3), FR203 (1), FR209 (1)-(3): which test set-up the server writes for a task's test file. `ignorePlaywright`
+ * (bunfig.toml pathIgnorePatterns), `domPreload` (happy-dom preload), `jestDomTypes` (types for a jest-dom import), `jestDomMatchers`
+ * (the matcher preload) and `matcherTypes` (the matcher preload also writes the types, since the test does not import jest-dom).
+ */
+export interface TestSetupPlan {
+  ignorePlaywright: boolean;
+  domPreload: boolean;
+  jestDomTypes: boolean;
+  jestDomMatchers: boolean;
+  matcherTypes: boolean;
+}
+
+const NO_TEST_SETUP: TestSetupPlan = { ignorePlaywright: false, domPreload: false, jestDomTypes: false, jestDomMatchers: false, matcherTypes: false };
+
+/**
+ * The test set-up for a test file (the decision domPreloadForTest acts on). `testSource` is the file's text, or null when the task has
+ * no test file or it cannot be read. Python projects get none. Pure: no I/O.
+ */
+export function testSetupPlan(input: { language: "python" | "typescript"; testSource: string | null }): TestSetupPlan {
+  if (input.language === "python") return { ...NO_TEST_SETUP };
+  if (input.testSource === null) return { ...NO_TEST_SETUP, ignorePlaywright: true };
+  const source = input.testSource;
+  const domPreload = needsDomTestPreload(source);
+  const jestDomTypes = needsJestDomTypes(source);
+  const jestDomMatchers = usesJestDomMatchers(source);
+  return { ignorePlaywright: true, domPreload, jestDomTypes, jestDomMatchers, matcherTypes: jestDomMatchers && !jestDomTypes };
+}
+
+/**
+ * FR206 (2), FR207 (1): after the worktree is reset (a fresh retry or a split) and the allowed packages are restored, or when the
+ * protected red test is written back, the test set-up the reset removed is written again before the first prompt; otherwise none.
+ * Pure: no I/O, no worktree, no job mutation.
+ */
+export function testSetupAfterReset(input: { language: "python" | "typescript"; redTestRestored: boolean; afterReset: boolean; testSource: string | null }): TestSetupPlan {
+  if (!input.redTestRestored && !input.afterReset) return { ...NO_TEST_SETUP };
+  return testSetupPlan(input);
+}
+
 /** FR203 (1) (a): the jest-dom version the server itself uses (server/package.json devDependency), pinned for projects. */
 export const JEST_DOM_VERSION = "7.0.1";
 export const JEST_DOM_PACKAGE = "@testing-library/jest-dom";

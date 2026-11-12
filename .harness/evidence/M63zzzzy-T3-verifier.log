@@ -265,3 +265,21 @@ FOUND red-lock-2026-11-11T00-26-16-109Z-ipthuz__962ab0f9__t1-010025 kind=locking
 FOUND red-lock-2026-11-10T22-54-57-027Z-xpsbb1__920e21e8__t0-230435 kind=locking outcome=locked diag=exists
 MISSING red-lock-2026-11-11T08-48-27-072Z-zuagv3__49a94db8__t1-091050 kind=locking outcome=locked diag=exists
 red-lock cases=16 quotes found=12
+
+ 54 pass
+ 0 fail
+ 455 expect() calls
+Ran 54 tests across 8 files. [356.79s]
+EXIT GROUP1: 0
+
+=== GROUP 2 ===
+COMMIT: 90f7ca36d8b7903791314f198ae7bb99d3e9ca09
+DATE: 2026-11-12T22:25:29Z
+COMMAND: cd server && bun test src/http/jobsLadder.test.ts src/http/jobsRedForcedSendBack.test.ts src/http/jobsRedNoTestChange.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRefactor.test.ts src/http/jobsRecord.test.ts
+bun test v1.4.0 (1381054db)
+
+ 31 pass
+ 0 fail
+ 359 expect() calls
+Ran 31 tests across 6 files. [150.14s]
+EXIT GROUP2: 0

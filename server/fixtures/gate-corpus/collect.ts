@@ -190,13 +190,22 @@ cases.push({
   label_source: { diagnosis: ".harness/evidence/e2e/2026-11-12T08-02-22-353Z-vs5mqp/diagnosis.md", quote: "At red it already failed with `ENOENT: no such file or directory, open '../package.json'` — not because the script was missing." },
 });
 cases.push({
-  id: "red-slip-r61via-matcher-preload", gate: "red", kind: "repair", run_id: "2026-11-11T12-22-07-557Z-r61via", job_id: "1c44f603-4042-4df9-8df7-ed1a8fa4c0df", task: 0, attempt: 2, slip: "jest-dom matcher preload lost after a fresh retry",
-  saved: { event: "packages_restored after task_retry_fresh (happy-dom preload set, jest-dom matcher preload not set)" }, replay: "preload",
-  input: { red_fixture: "2026-11-11T12-22-07-557Z-r61via__1c44f603__t0-a2-2", note: "the protected (locked) test; the decision replayed is which test set-up it needs, which the fresh retry must put back" },
+  id: "red-slip-r61via-matcher-preload", gate: "red", kind: "set-up", run_id: "2026-11-11T12-22-07-557Z-r61via", job_id: "1c44f603-4042-4df9-8df7-ed1a8fa4c0df", task: 0, attempt: 2, slip: "jest-dom matcher preload lost after a fresh retry",
+  saved: { event: "task_retry_fresh (12:23:49) then packages_restored: happy-dom preload set again, jest-dom matcher preload not set" }, replay: "set_up_after_reset",
+  input: {
+    red_fixture: "2026-11-11T12-22-07-557Z-r61via__1c44f603__t0-a2-2", language: "typescript", red_test_restored: true, after_reset: true,
+    note: "covers: which test set-up workTask writes back after the reset of a fresh retry, before the first prompt (testSetupAfterReset), for the protected red test of attempt 2; a regression that drops the matcher preload there makes this case wrong. Does not cover: the package re-installs themselves (restoreAllowedPackages), whether the files are written correctly on disk, or the set-up written on a finish",
+  },
   right_answer: { outcomes: ["dom preload + jest-dom matchers"] },
   label_source: { diagnosis: ".harness/evidence/e2e/2026-11-11T12-22-07-557Z-r61via/diagnosis.md", quote: "re-installed the allowed packages (`packages_restored`, including `@testing-library/jest-dom@6.4.0`) and the happy-dom preload, but **not** the jest-dom matcher preload" },
 });
-ex("2026-11-11T12-22-07-557Z-r61via", "job 1c44f603 task 0: set-up put back after task_retry_fresh (restoreAllowedPackages / setUpAfterInstall)", "decided inside jobs.ts with a real worktree; only the pure needs-which-preload decision is replayed (case red-slip-r61via-matcher-preload)");
+// Other saved resets whose diagnosis does not say what test set-up had to come back.
+for (const [run, job, decision] of [
+  ["2026-11-11T16-45-52-018Z-88akbb", "2c0c29e2", "task 0: set-up put back after task_retry_fresh (17:10:15) and task_split (17:11:58)"],
+  ["2026-11-11T19-07-04-960Z-rr9vcm", "1db307f8", "task 1: set-up put back after task_retry_fresh (20:38:58) and task_split (20:41:53)"],
+  ["2026-11-11T21-18-17-225Z-ac098s", "27d00832", "task 0: set-up put back after task_retry_fresh (21:34:14)"],
+  ["2026-11-11T22-05-13-161Z-v8tuaq", "37ee6953", "task 0: set-up put back after task_retry_fresh (22:36:50) and task_split (22:39:05)"],
+]) ex(run, `job ${job} ${decision}`, "unlabelled: the diagnosis does not say which test set-up the reset had to put back");
 
 const OUT = join(HERE, "cases");
 mkdirSync(OUT, { recursive: true });

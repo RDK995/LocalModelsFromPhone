@@ -5,13 +5,13 @@ One JSON file per gate decision from the saved e2e runs (`.harness/evidence/e2e/
 
 ## Case format (`cases/<id>.json`)
 
-- `id`, `gate` (`"red"`; a later family adds its own gate name), `kind` (`acceptance` | `rejection` | `repair` | `locking`, see "Locking cases" below),
+- `id`, `gate` (`"red"`; a later family adds its own gate name), `kind` (`acceptance` | `rejection` | `repair` | `locking` | `set-up`, see "Locking cases" and "Set-up cases" below),
   `run_id`, `job_id`, `task` (0-based, like `task_stages`), `attempt`.
 - `saved`: what the server decided in the run (verdict and reason, or the repair event).
 - `replay`: the adapter in the test that replays it: `content` (red content check through `replayRedTests` / `redContentCheck`,
   outcome `accepted` | `accepted after repair` | `turned down` | `context incomplete`), `run_output` (`crashBeforeTests`,
   `brokenRunnerNameOnly`, `outsideEnoentReads` in `checkRedStage` order: `crash` | `broken runner name` | `outside read` | `valid red`),
-  `preload` (`needsDomTestPreload`, `usesJestDomMatchers`).
+  `set_up_after_reset` (`testSetupAfterReset`, see "Set-up cases" below).
 - `input`: the gate input as saved in the run: `red_fixture` (an FR186 fixture id in `../red-tests/tests/`, referenced, never copied),
   or `fixture` (the same shape, rebuilt by the FR186 collector, for a run FR186 does not hold), or the red run output.
 - `right_answer`: `outcomes` (the allowed replayed outcomes) and optional detail fields (`imports_added`, `paths_corrected`) that must match exactly.
@@ -29,6 +29,14 @@ is kept; `right_answer.locked` (path and sha256) must match exactly. `label_sour
 locked (the `LOCKS` table in `collect.ts`, checked against the diagnosis text). A pass whose diagnosis says nothing about it, or whose lock the
 run no longer saves (the path was locked again later or dropped), is a line in `excluded.md`. Whether the test should have been accepted is the
 acceptance case's question, not this one.
+
+## Set-up cases (gate `red`, kind `set-up`)
+
+The test set-up workTask writes back before the first prompt after a reset (a fresh retry or a split) or when the protected red test is
+written back (FR206 (2), FR207 (1)). `replay` is `set_up_after_reset`: `testSetupAfterReset` (`src/jobs/domTestPreload.ts`, the decision
+workTask acts on) on `input.red_fixture`'s test text with `input.language`, `input.red_test_restored` and `input.after_reset`. Outcome: what is
+written, `dom preload`, `jest-dom types`, `jest-dom matchers` joined by ` + `, or `none`. It covers the decision only, not the package
+re-installs (`restoreAllowedPackages`) or the files on disk. A saved reset whose diagnosis does not say what had to come back is a line in `excluded.md`.
 
 ## Already-done cases (gate `already-done`, `cases/already-done-*.json`)
 

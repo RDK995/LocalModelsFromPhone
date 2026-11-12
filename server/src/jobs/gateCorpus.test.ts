@@ -10,7 +10,7 @@ import { join } from "path";
 import { replayRedTests, type RedTestFixture } from "./redReplay";
 import { redContentCheck } from "./redContent";
 import { brokenRunnerNameOnly, crashBeforeTests, outsideEnoentReads } from "./redCrash";
-import { needsDomTestPreload, usesJestDomMatchers } from "./domTestPreload";
+import { testSetupAfterReset } from "./domTestPreload";
 import { alreadyDoneEvidence } from "./featureJobs";
 import type { Feature } from "./featureStore";
 import { lockRedTest } from "./redLock";
@@ -61,11 +61,15 @@ const runOutput: Adapter = (c) => {
   return { outcome: "valid red" };
 };
 
-/** Which test set-up the server must give a test file (the DOM preload, the jest-dom matcher preload). */
-const preload: Adapter = (c) => {
-  const text = fixtureOf(c.input).text ?? "";
-  const parts = [needsDomTestPreload(text) ? "dom preload" : null, usesJestDomMatchers(text) ? "jest-dom matchers" : null].filter((p) => p !== null);
-  return { outcome: parts.length === 0 ? "none" : parts.join(" + ") };
+/**
+ * The test set-up written back before the first prompt after a reset (FR206 (2), FR207 (1)): testSetupAfterReset, the decision workTask
+ * acts on, on the saved test text (`red_fixture`) with `language`, `red_test_restored` and `after_reset` (a fresh retry or a split).
+ * Outcome: what is written ("dom preload", "jest-dom types", "jest-dom matchers", joined by " + "), or "none".
+ */
+const setUpAfterReset: Adapter = (c) => {
+  const plan = testSetupAfterReset({ language: c.input.language, redTestRestored: c.input.red_test_restored, afterReset: c.input.after_reset, testSource: fixtureOf(c.input).text ?? null });
+  const parts = [plan.domPreload ? "dom preload" : null, plan.jestDomTypes ? "jest-dom types" : null, plan.jestDomMatchers ? "jest-dom matchers" : null].filter((p) => p !== null);
+  return { outcome: parts.length === 0 ? "none" : parts.join(" + "), detail: { plan } };
 };
 
 /** The already-done ending (FR216, FR220): alreadyDoneEvidence on the saved feature (plan, check_runs, base_check_run) at the job's index. */
@@ -84,7 +88,7 @@ const lock: Adapter = (c) => {
   return { outcome: mine.length === 1 && kept ? "locked" : "not locked", detail: { locked: mine[0] } };
 };
 
-const ADAPTERS: Record<string, Adapter> = { content, run_output: runOutput, preload, already_done: alreadyDone, lock };
+const ADAPTERS: Record<string, Adapter> = { content, run_output: runOutput, set_up_after_reset: setUpAfterReset, already_done: alreadyDone, lock };
 
 const cases: GateCase[] = readdirSync(join(CORPUS, "cases"))
   .filter((f) => f.endsWith(".json"))

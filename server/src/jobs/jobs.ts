@@ -17,7 +17,7 @@ import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
 import { DEFAULT_WORKTREES_DIR, JobStore, type FeatureJobRequestRecord, type Job, type JobAnswer, type JobProposal, type LibraryStepRequest, type MislabelSendBack, type MislabelSign, type PackageRequest, type TaskQuestion } from "./jobStore";
 import { setTsconfigForReact } from "./reactTsconfig";
 import { interactionDepsArgv, interactionDepsLabel, citesOnlyRuleSeven, isMenuInteractionScenario, listsInteractionDeps, usesInteractionSteps } from "./interactionDeps";
-import { DOM_TEST_PRELOAD_FILE, JEST_DOM_PRELOAD_FILE, JEST_DOM_TYPES_FILE, jestDomInstallArgv, jestDomLabel, listsJestDom, needsDomTestPreload, needsJestDomTypes, setDomTestPreload, setJestDomPreload, setJestDomTypes, setPlaywrightSpecsIgnored, usesJestDomMatchers } from "./domTestPreload";
+import { DOM_TEST_PRELOAD_FILE, JEST_DOM_PRELOAD_FILE, JEST_DOM_TYPES_FILE, jestDomInstallArgv, jestDomLabel, listsJestDom, setDomTestPreload, setJestDomPreload, setJestDomTypes, setPlaywrightSpecsIgnored, testSetupAfterReset, testSetupPlan, type TestSetupPlan } from "./domTestPreload";
 import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, reactPairPartner, runInstall, validatePackageRequest, type InstallRunner, type PackageRequestInput } from "./packageInstall";
 import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
 import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS, TYPESCRIPT_FILE_COMMANDS, PYTHON_FILE_COMMANDS } from "./createProject";
@@ -3518,7 +3518,13 @@ export class JobService {
     const restored = afterReset ? await this.restoreAllowedPackages(job, index, worktree) : { specs: [], files: [] };
     ctx.restorePackages = false;
     // FR207 (1): the reset also removed the test set-up the server made for the red test (screen preload, jest-dom matchers and types); it comes back before the first prompt.
-    const testSetup = redTest !== null || afterReset ? await this.domPreloadForTest(job, index, worktree, testFile) : { files: [], feedback: "" };
+    const testSetup = await this.writeTestSetup(
+      job,
+      index,
+      worktree,
+      testFile,
+      testSetupAfterReset({ language: this.testSetupLanguage(job), redTestRestored: redTest !== null, afterReset, testSource: this.readTestSource(worktree, testFile) })
+    );
     const ladderNotes =
       (previous
         ? `\n\nThe previous attempt failed: ${previous.reason}${previous.check ? `\n${failureOutputForModel(previous.output, task.files)}` : ""}`
@@ -4360,30 +4366,40 @@ export class JobService {
    * Returns nothing to do for any other test file.
    */
   private async domPreloadForTest(job: Job, index: number, worktree: string, testFile: string): Promise<{ files: string[]; feedback: string }> {
-    if (this.resolveProject(job.project)?.language === "python") return { files: [], feedback: "" };
+    return this.writeTestSetup(job, index, worktree, testFile, testSetupPlan({ language: this.testSetupLanguage(job), testSource: this.readTestSource(worktree, testFile) }));
+  }
+
+  /** The project language as the test set-up decision sees it: python, or typescript for anything else. */
+  private testSetupLanguage(job: Job): "python" | "typescript" {
+    return this.resolveProject(job.project)?.language === "python" ? "python" : "typescript";
+  }
+
+  /** The task's test file text, or null when there is no test file or it cannot be read. */
+  private readTestSource(worktree: string, testFile: string): string | null {
+    if (!testFile) return null;
+    try {
+      return readFileSync(join(worktree, testFile), "utf-8");
+    } catch {
+      return null;
+    }
+  }
+
+  /** Writes the test set-up `plan` asks for (testSetupPlan / testSetupAfterReset). Returns the files the task commit may take and the worker's feedback. */
+  private async writeTestSetup(job: Job, index: number, worktree: string, testFile: string, plan: TestSetupPlan): Promise<{ files: string[]; feedback: string }> {
+    if (!plan.ignorePlaywright) return { files: [], feedback: "" };
     // FR209 (1)-(3): a Playwright spec stays out of bun test, whether or not the task has a test file that draws a screen.
     const playwright = this.ignorePlaywrightSpecs(job, index, worktree);
     const withPlaywright = (r: { files: string[]; feedback: string }): { files: string[]; feedback: string } => ({
       files: [...new Set([...r.files, ...playwright.files])],
       feedback: [r.feedback, playwright.feedback].filter(Boolean).join("\n"),
     });
-    if (!testFile) return withPlaywright({ files: [], feedback: "" });
-    let source = "";
-    try {
-      source = readFileSync(join(worktree, testFile), "utf-8");
-    } catch {
-      return withPlaywright({ files: [], feedback: "" });
-    }
-    const wantsPage = needsDomTestPreload(source);
-    const wantsJestDom = needsJestDomTypes(source);
-    const wantsMatchers = usesJestDomMatchers(source);
-    if (!wantsPage && !wantsJestDom && !wantsMatchers) return withPlaywright({ files: [], feedback: "" });
-    const page = wantsPage
+    if (!plan.domPreload && !plan.jestDomTypes && !plan.jestDomMatchers) return withPlaywright({ files: [], feedback: "" });
+    const page = plan.domPreload
       ? await this.setUpDomTestPreload(job, index, worktree, `${testFile} imports a library that draws a screen`)
       : { files: [] as string[], feedback: "" };
-    const first = wantsJestDom ? await this.setUpJestDomTypesForImport(job, index, worktree, testFile, page) : page;
-    if (!wantsMatchers) return withPlaywright(first);
-    const matchers = await this.setUpJestDomMatchers(job, index, worktree, testFile, !wantsJestDom);
+    const first = plan.jestDomTypes ? await this.setUpJestDomTypesForImport(job, index, worktree, testFile, page) : page;
+    if (!plan.jestDomMatchers) return withPlaywright(first);
+    const matchers = await this.setUpJestDomMatchers(job, index, worktree, testFile, plan.matcherTypes);
     return withPlaywright({
       files: [...new Set([...first.files, ...matchers.files])],
       feedback: [first.feedback, matchers.feedback].filter(Boolean).join("\n"),

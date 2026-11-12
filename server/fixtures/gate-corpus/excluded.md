@@ -2,7 +2,7 @@
 
 Written by `bun fixtures/gate-corpus/collect.ts` (from server/). Each line is a red-stage decision in the saved runs that is not a case, with the reason. FR221: a decision whose right answer the evidence does not settle is listed here, never guessed.
 
-167 decisions.
+170 decisions.
 
 | run | decision | reason |
 |---|---|---|
@@ -137,15 +137,18 @@ Written by `bun fixtures/gate-corpus/collect.ts` (from server/). Each line is a 
 | 2026-11-11T12-22-07-557Z-r61via | job 1c44f603 task 0 attempt 2 rejection | same decision as 2026-11-11T10-38-00-935Z-t3w504__1c44f603__t0-a2 (the job file was carried into this resumed run) |
 | 2026-11-11T12-22-07-557Z-r61via | job 1c44f603 task 0 attempt 3 rejection | same decision as 2026-11-11T10-38-00-935Z-t3w504__1c44f603__t0-a3 (the job file was carried into this resumed run) |
 | 2026-11-11T12-22-07-557Z-r61via | job 1c44f603 task 0 attempt 4 acceptance | same decision as 2026-11-11T10-38-00-935Z-t3w504__1c44f603__t0-a4 (the job file was carried into this resumed run) |
-| 2026-11-11T12-22-07-557Z-r61via | job 1c44f603 task 0: set-up put back after task_retry_fresh (restoreAllowedPackages / setUpAfterInstall) | decided inside jobs.ts with a real worktree; only the pure needs-which-preload decision is replayed (case red-slip-r61via-matcher-preload) |
 | 2026-11-11T16-45-52-018Z-88akbb | job 2c0c29e2 task 0 attempt 1 acceptance | unlabelled: no labels.json entry, not auto-labelled good, and no diagnosis quote settles it |
 | 2026-11-11T16-45-52-018Z-88akbb | job 2c0c29e2 task 0 attempt 4 rejection | unlabelled: no labels.json entry, not auto-labelled good, and no diagnosis quote settles it |
 | 2026-11-11T16-45-52-018Z-88akbb | job 2c0c29e2 task 0 locking (red_passed at 2026-11-11T17:07:34.297Z) | the run's diagnosis.md does not say which test was locked at this red pass |
+| 2026-11-11T16-45-52-018Z-88akbb | job 2c0c29e2 task 0: set-up put back after task_retry_fresh (17:10:15) and task_split (17:11:58) | unlabelled: the diagnosis does not say which test set-up the reset had to put back |
 | 2026-11-11T19-07-04-960Z-rr9vcm | job 1db307f8 task 0 locking (red_passed at 2026-11-11T20:30:08.059Z) | the run's diagnosis.md does not say which test was locked at this red pass |
+| 2026-11-11T19-07-04-960Z-rr9vcm | job 1db307f8 task 1: set-up put back after task_retry_fresh (20:38:58) and task_split (20:41:53) | unlabelled: the diagnosis does not say which test set-up the reset had to put back |
 | 2026-11-11T19-07-04-960Z-rr9vcm | job 7963075c task 0 locking (red_passed at 2026-11-11T19:57:01.390Z) | the run's diagnosis.md does not say which test was locked at this red pass |
 | 2026-11-11T19-07-04-960Z-rr9vcm | job 8a7fb6a9 task 0 locking (red_passed at 2026-11-11T19:41:55.601Z) | the run's diagnosis.md does not say which test was locked at this red pass |
 | 2026-11-11T19-07-04-960Z-rr9vcm | job db6d1baf task 0 locking (red_passed at 2026-11-11T20:12:49.999Z) | the run's diagnosis.md does not say which test was locked at this red pass |
+| 2026-11-11T21-18-17-225Z-ac098s | job 27d00832 task 0: set-up put back after task_retry_fresh (21:34:14) | unlabelled: the diagnosis does not say which test set-up the reset had to put back |
 | 2026-11-11T22-05-13-161Z-v8tuaq | job 37ee6953 task 0 locking (red_passed at 2026-11-11T22:35:32.920Z) | the run has no diagnosis.md, so nothing settles which test was locked at this red pass |
+| 2026-11-11T22-05-13-161Z-v8tuaq | job 37ee6953 task 0: set-up put back after task_retry_fresh (22:36:50) and task_split (22:39:05) | unlabelled: the diagnosis does not say which test set-up the reset had to put back |
 | 2026-11-11T22-05-13-161Z-v8tuaq | job 37ee6953 task 1 locking (red_passed at 2026-11-11T22:40:17.747Z) | the run has no diagnosis.md, so nothing settles which test was locked at this red pass |
 | 2026-11-11T22-05-13-161Z-v8tuaq | job 7c22cb48 task 1 locking (red_passed at 2026-11-11T23:05:41.539Z) | the run has no diagnosis.md, so nothing settles which test was locked at this red pass |
 | 2026-11-11T22-05-13-161Z-v8tuaq | job cb130003 task 0 locking (red_passed at 2026-11-11T22:53:35.679Z) | the run has no diagnosis.md, so nothing settles which test was locked at this red pass |
