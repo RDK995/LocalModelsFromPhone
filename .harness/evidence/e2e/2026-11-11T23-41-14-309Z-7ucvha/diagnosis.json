@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "task",
+  "phone_update": "The second of three jobs got stuck while building its first piece. The coder wrote a test that loads the word counting code under the wrong name, so the test could never pass, and the server let that test through instead of sending it back. After that the coder was not allowed to change the test, tried several times, and finally asked for help, which the test runner cannot give. The fix is for the server to catch a test that loads code that does not exist, and either correct the name or send the test back before work starts."
+}
