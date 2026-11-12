@@ -1408,3 +1408,44 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-11T21:35:11.350Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The first job, setting up the page styling, got stuck and ended by asking a question that nobody was there to answer. The real cause was earlier: the plan glued several file names into one long garbled name, so the job was blocked from creating three files it needed to build the page skeleton. The style checker also rejected the styling lines the job was required to write. Both can be caught and fixed automatically when the plan is accepted.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: When a plan glues several file names into one long garbled name, the server will now pull it apart or send the plan back to be redone. Any files the job's own request names will always be allowed for the job, and the starter project's style checker will accept the styling lines the job has to write. This should stop the first job from being blocked out of the files it needs, which is what stopped it this time.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 61
+- Round: 4
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-11T22-05-13-161Z-v8tuaq
+- Run folder: .harness/evidence/e2e/2026-11-11T22-05-13-161Z-v8tuaq/
+- Code commit: b1377e08d8804c95333d13dd6bd5cf1925203f3f
+- Result: pass
+- Runner's reason: PASS e2e-front-end-screen (feature af4847ca-7299-45a6-b04c-546592a38c55): the feature is done with all 4 planned jobs approved
+- Diagnosis: -
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: -
+- Date: 2026-11-11T23:41:14.186Z
+
+## Run 62
+- Round: 4
+- Feature: e2e-word-count
+- Run id: 2026-11-11T23-41-14-309Z-7ucvha
+- Run folder: .harness/evidence/e2e/2026-11-11T23-41-14-309Z-7ucvha/
+- Code commit: b1377e08d8804c95333d13dd6bd5cf1925203f3f
+- Result: fail
+- Runner's reason: FAIL e2e-word-count (feature b029822d-c5b2-499b-8384-852e5b281d2b): job eefe21e4-f67c-49cb-9ffd-3b39fe7ee0d4 is waiting for task_question, which the runner does not answer
+- Diagnosis: .harness/evidence/e2e/2026-11-11T23-41-14-309Z-7ucvha/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzo
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The second job got stuck because its test loaded the word counting code under the wrong name, and the server let that test through by mixing the name up with a text file. The fix makes the server correct the name when exactly one existing file has that code, and otherwise send the test back before work starts. It is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-12T01:18:02.302Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The second of three jobs got stuck while building its first piece. The coder wrote a test that loads the word counting code under the wrong name, so the test could never pass, and the server let that test through instead of sending it back. After that the coder was not allowed to change the test, tried several times, and finally asked for help, which the test runner cannot give. The fix is for the server to catch a test that loads code that does not exist, and either correct the name or send the test back before work starts.

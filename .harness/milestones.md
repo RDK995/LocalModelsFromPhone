@@ -3826,6 +3826,53 @@ Cycle 1 (2026-11-11): PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN
 - T1 and T2 workers wrote tests and code together (no red log); T3 has a red log. Tests pass against the fixed failure cases.
 - Archiving due: milestones.md about 4250 lines (> 400); not archived this phase (turn budget); next phase should archive older settled milestones.
 
+## M63zzzzo — A red-stage test that imports code under a name that does not exist is corrected to the one existing file that has that code or sent back before it is protected, and an import is never matched to a task file that cannot be imported, so a task is not stuck on a test it can never pass
+
+Status: TODO
+
+### Outcome
+
+FR211 (AC210). Fix loop round 5's fix (FR137 steps 3 and 4). Run 2026-11-11T23-41-14-309Z-7ucvha, diagnosis `.harness/evidence/e2e/2026-11-11T23-41-14-309Z-7ucvha/diagnosis.md` (commit 2f4d4ada), its proposed fix (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. What failed: job eefe21e4 ("Define word count scenarios") task 2 (files features/word_count.feature, package.json; test features/word_count.test.ts) red test imported ./word_count (features/word_count), which does not exist and no task may create; matchesCandidate in server/src/jobs/redTestShape.ts strips any ending from a task file, so ./word_count matched features/word_count.feature and the out-of-task check never listed it; red passed, the test was protected, every green try failed with "Cannot find module './word_count'" and the worker asked a task question. The task's earlier red test (t0-a2, ../src/word_count.ts) was only warned about under certain_only. Fix (FR211 (1)-(3)): (1) for import specifiers, ending-stripped matching against task files only for importable endings (.ts .tsx .js .jsx .mjs .cjs plus .svelte .vue .json), in importCandidate and testUsesTaskFiles; (2) redContentCheck rewrites a relative import of a missing module to the one existing committed code file that exports every imported name (new optional existing-file inputs from checkRedStage; new importsCorrected field written back and reported as a red_test_paths_corrected event by jobs.ts); (3) under certain_only an uncorrected relative-import flag is certain and the test is turned down with the FR211 (3) reason naming the exporting files. Non-specifier literals keep FR197's warning. Prompts, schemas, FR189/FR200 corrections, FR185's checker-fault drop, the worker file guard, the protected test, the ladder and the split are unchanged.
+
+Owns: FR211. Traces to: FR211, AC210, FR197, FR181, FR182, FR185, FR186, FR189, FR200, FR137, FR150. Depends on: M63zzzzn.
+
+### Architecture
+
+C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzzo-AC1**: Run 2026-11-11T23-41-14-309Z-7ucvha's eefe21e4 t1-a1 red test (import("./word_count") twice, task files features/word_count.feature and package.json) through redContentCheck with outOfTask certain_only is turned down with the FR211 (3) reason naming ./word_count, both without existing-file inputs and with inputs holding src/word-counter.ts exporting countWords (names read by key cannot be read, so no correction) (AC210 (a), FR211 (1), (3)).
+- [ ] **M63zzzzo-AC2**: The eefe21e4 t0-a2 red test (import { countWords } from "../src/word_count.ts") with existing-file inputs where only src/word-counter.ts exports countWords is rewritten to ../src/word-counter.ts with one importsCorrected entry and reason null; with two existing files exporting countWords it is turned down naming both; without the inputs it is turned down (AC210 (b), FR211 (2), (3)).
+- [ ] **M63zzzzo-AC3**: Still matching: ./word_count against task file features/word_count.ts, ./+page.svelte against src/routes/+page.svelte, ./App against src/App.tsx; testUsesTaskFiles is false for a test whose only specifier is ./word_count against task file features/word_count.feature and true when it also reads features/word_count.feature in a string; a non-specifier missing literal is still only a warning under certain_only (AC210 (c), (e), FR211 (1), (3)).
+- [ ] **M63zzzzo-AC4**: A job-API test (red stage through checkRedStage in a git worktree) whose red test imports a misnamed module that one committed file exports ends with the rewritten import in the test file and one red_test_paths_corrected event naming the before and after specifiers (AC210 (d), FR211 (2)).
+- [ ] **M63zzzzo-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; run 2026-11-11T23-41-14-309Z-7ucvha red-test fixtures committed and eefe21e4 t0-a2 and t1-a1 added to labels.json as fake with the diagnosis; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC210 (e), FR211 (4), (5)).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+- `cd server && bun test src/jobs/redTestShape.test.ts src/jobs/redOutOfTaskCertain.test.ts src/jobs/redClimbingPaths.test.ts src/jobs/redClimbingAliasReplay.test.ts`
+- `cd server && bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts src/jobs/planReplay.test.ts`
+- `cd server && bun run typecheck`
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-12 from fix loop round 5 (FR137 steps 3 and 4), run 2026-11-11T23-41-14-309Z-7ucvha, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 5 criteria; signals none; one outcome.
+- Interpretation (recorded): all three diagnosis parts taken; .svelte, .vue and .json kept as importable endings beside IMPORT_EXTENSIONS so component and ./App-style imports that match today still match; no correction when the imported names cannot be read (dynamic import read by key), only the send-back (FR150). New tests go in new files (e.g. src/jobs/redMissingImport.test.ts, src/http/jobsRedMissingImport.test.ts); the job-API test file is added to the validation commands when written.
+- No existing test is expected to need an assertion change: the FR197 warning tests use non-specifier literals (readFileSync paths) and their specifiers resolve to task code files; the red replay's only good fixture with a flagged relative import is this run's eefe21e4 t0-a2, which is relabelled fake (it imports a module that does not exist). If any existing expect line has to change, that is a stop for the owner (the e2e driver's session rule).
+- The 2026-11-11T23-41-14-309Z-7ucvha red-test fixtures (da59b177 t0-a1, eefe21e4 t0-a2, t1-a1) are committed with this plan; labels.json is changed in the build (labelling them fake now would fail the replay gate before the fix). checkRedStage's write-back condition must include importsCorrected.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED

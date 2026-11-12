@@ -1,0 +1,36 @@
+{
+  "id": "2026-11-11T23-41-14-309Z-7ucvha__da59b177__t0-a1",
+  "run_id": "2026-11-11T23-41-14-309Z-7ucvha",
+  "job_id": "da59b177-5343-4d03-baf4-0484e9b1946a",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-12T00:53:00.680Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/word-counter.test.ts",
+  "text": "import { describe, expect, test } from \"bun:test\";\nimport { countWords } from \"./word-counter\";\n\ndescribe(\"countWords\", () => {\n  test(\"counts words in a normal sentence\", () => {\n    expect(countWords(\"hello world\")).toBe(2);\n    expect(countWords(\"the quick brown fox\")).toBe(4);\n  });\n\n  test(\"normalizes whitespace (spaces, tabs, newlines)\", () => {\n    expect(countWords(\"hello\\t\\n world\\n\\n\\tfoo\")).toBe(3);\n    expect(countWords(\"   \")).toBe(0);\n    expect(countWords(\"\")).toBe(0);\n    expect(countWords(\"  hello   world  \")).toBe(2);\n  });\n\n  test(\"counts a single word\", () => {\n    expect(countWords(\"hello\")).toBe(1);\n    expect(countWords(\"  hello  \")).toBe(1);\n  });\n});\n",
+  "task_files": [
+    "src/word-counter.ts",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-da59b177-5343-4d03-baf4-0484e9b1946a.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

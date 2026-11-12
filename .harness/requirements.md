@@ -4135,6 +4135,60 @@ FR134–FR138.)
   `@tailwind` directives. Run 2026-11-11T21-18-17-225Z-ac098s's plan-reply fixtures (27d00832 plan-1, split-1, split-2) are committed with this plan. The plan
   replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json. Existing tests' assertions are unchanged;
   any existing expect line changing is a stop for the owner.
+- [FR211] **A red-stage test that imports code under a name that does not exist is corrected to the one existing file that has that code, or sent back before it is protected, and an import is never matched to a task file that cannot be imported (such as a `.feature` file)** (added
+  2026-11-12, fix loop round 5 (FR137 steps 3 and 4): run 2026-11-11T23-41-14-309Z-7ucvha, diagnosis
+  `.harness/evidence/e2e/2026-11-11T23-41-14-309Z-7ucvha/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR197 (1)-(2) for import specifiers, and FR181 (1).)
+  In plain words: in run 2026-11-11T23-41-14-309Z-7ucvha of the test feature, job 1 built `src/word-counter.ts` (exports `countWords`) and was approved. Job 2
+  (eefe21e4, "Define word count scenarios") task 2 (files `features/word_count.feature`, `package.json`; test
+  `features/word_count.test.ts`) wrote a red test whose two `import("./word_count")` calls name `features/word_count`, a module that
+  does not exist and that no task may create. The red stage passed it, because `matchesCandidate` (redTestShape.ts) strips any ending
+  from a task file, so `./word_count` counted as `features/word_count.feature` (a Gherkin text file that can never be imported) and
+  the out-of-task check never listed it. Once protected, every green try failed with "Cannot find module './word_count'" (typecheck
+  TS2307 and `bun test`), the worker could neither fix the import nor create the module, and it asked a task question nobody answers.
+  The task's first red test (t0-a2, `import { countWords } from "../src/word_count.ts"`) had the same fault and, under
+  `certain_only`, was only warned about ("which no task owns; let through"). A relative import of a missing module is certain to break,
+  so it must not be let through.
+  (1) **Imports match only importable task files.** For a string literal that is an import specifier (static `import`/`export ... from`,
+  dynamic `import()`, `require()`; `stringLiterals`' `isSpecifier`), the ending-stripped match against a task file applies only when that
+  task file's ending is importable: `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs` (IMPORT_EXTENSIONS), plus `.svelte`, `.vue` and `.json`
+  (kept so `./App`-style and component imports that match today still match). A specifier never matches a task file with any other
+  ending (`.feature`, `.md`, `.txt`, `.css`, `.html`, ...) by stripping. Exact matches (`./styles.css` for task file `styles.css`) are
+  unchanged. This applies in `importCandidate` (out-of-task paths) and in `testUsesTaskFiles`; non-specifier literals (file paths read in
+  strings) keep today's matching.
+  (2) **Missing imported module: correct when certain.** In `redContentCheck`, for each relative import specifier (`./` or `../`) that
+  `importCandidate` flags (it resolves to no existing file, no task file and no `index` file under IMPORT_EXTENSIONS), when the names the
+  test takes from it can be read (named imports `import { a, b } from`, a default import, or a destructured
+  `const { a } = await import(...)` / `require(...)`), and exactly one existing project code file (IMPORT_EXTENSIONS ending, not a test
+  file, not the test itself) exports every one of those names (`export function|const|let|var|class|async function <name>`, `export { ... <name> ... }`,
+  `export default` for a default import), the specifier is rewritten to the relative path from the test's folder to that file
+  (with no ending when the original had none, else with that file's ending; here `../src/word-counter`), the rewritten source is written
+  back, and each rewrite is recorded in a new `importsCorrected` field (`{ before, after }`), reported by `jobs.ts` as a
+  `red_test_paths_corrected` event (`task <n>: <test file>: "<before>" -> "<after>"`, like `pathsCorrected`). The existing files and
+  their text reach `redContentCheck` through new optional inputs supplied by `checkRedStage` from the worktree (committed code
+  files); callers that do not pass them (the red replay, the pure-function tests) get no correction.
+  (3) **Otherwise: sent back at red.** Under `outOfTask: "certain_only"`, a flagged path that came from a relative import specifier and
+  was not corrected by (2) is certain (turns the test down) unless it resolves to one of this task's importable files. The reason is
+  `Red stage: <test file> imports <specifier>, which does not exist and which this task may not create.` followed, when the imported names
+  are known and existing project files export them, by ` <names> are exported by <files>; import from there.`, then ` Test only this
+  task's files: <files>.` A flagged non-specifier literal keeps FR197 (2)'s warning, and climbing, other-task and later-job paths keep
+  FR197 (1)'s reasons. Without `certain_only` the current turn-down is unchanged.
+  (4) **Unchanged.** Every prompt and schema; FR189 climbing-path and FR200 file-ending corrections and their order (they run first); the
+  out-of-task warning for non-specifier literals; FR185's checker-fault drop; the worker's file guard; the protected test after red; the
+  ladder and the split; the runner's handling of task questions.
+  (5) **Tests and proof.** New tests: (a) run 2026-11-11T23-41-14-309Z-7ucvha's t1-a1 red test with task files `features/word_count.feature`,
+  `package.json` is turned down under `certain_only` with the reason naming `./word_count` (no existing-file inputs), and with the
+  worktree inputs holding `src/word-counter.ts` (exports `countWords`) its dynamic import is still turned down when the names cannot be
+  read, naming the module; (b) the t0-a2 test (`import { countWords } from "../src/word_count.ts"`) with those inputs is corrected to
+  `../src/word-counter.ts` with one `importsCorrected` entry and accepted; with two existing files exporting `countWords` it is turned
+  down naming both; (c) `./word_count` with task file `features/word_count.ts` still passes, `./+page.svelte` and `./App` (task file
+  `src/App.tsx`) still match, and `testUsesTaskFiles` is false for a test whose only specifier is `./word_count` against task file
+  `features/word_count.feature` but true when it also reads `features/word_count.feature` in a string; (d) a job-API test (red stage
+  through checkRedStage in a git worktree) where the test imports a misnamed module that one committed file exports ends with the
+  rewritten import and a `red_test_paths_corrected` event. Run 2026-11-11T23-41-14-309Z-7ucvha's red-test fixtures (da59b177 t0-a1,
+  eefe21e4 t0-a2, t1-a1) are committed with this plan; eefe21e4 t0-a2 (auto-labelled good) and t1-a1 are added to `labels.json` as
+  fake with this diagnosis (they import a module that does not exist, so they can never pass as written). The plan replay keeps every
+  accepted id and the red replay gets none wrong outside known-wrong.json, with the before/after score line in Evidence. Existing
+  tests' assertions are unchanged; any existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -5852,6 +5906,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
     task's files; (f) the TypeScript kit's lint passes on `@tailwind` directives; (g) existing tests' assertions unchanged; the plan
     replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; prompts and schemas unchanged; server
     typecheck and the focused tests pass with counts recorded.
+210. **AC210** - Missing imported module corrected or sent back at red; imports matched only to importable task files (FR211):
+    tests show (a) run 2026-11-11T23-41-14-309Z-7ucvha's t1-a1 red test (`import("./word_count")`, task file `features/word_count.feature`) is turned down
+    under `certain_only` with the reason naming `./word_count`; (b) its t0-a2 test is corrected to `../src/word-counter.ts` when exactly one
+    existing file exports `countWords` (one `importsCorrected` entry) and turned down naming both files when two do; (c) `./word_count`
+    against a task file `features/word_count.ts`, `./+page.svelte` and `./App` still match, and an import never matches a `.feature`
+    task file by stripping its ending, in the out-of-task check and in `testUsesTaskFiles`; (d) a job-API red stage rewrites a
+    misnamed import that one committed file exports and records a `red_test_paths_corrected` event; (e) non-specifier literals keep
+    FR197's warning; existing tests' assertions unchanged; the 7ucvha red-test fixtures committed and t0-a2, t1-a1 labelled fake; the
+    plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; prompts and schemas unchanged;
+    server typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -7806,6 +7870,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   parts are taken; for part 3 the kit's lint setting is changed rather than adding the lint config to a task's files, since it is one
   fixed setting and keeps task file lists as the plan wrote them; a request path that fits no task by its goal is left unplaced rather
   than guessed (FR150). Planned as M63zzzzn, before M64.
+- **2026-11-12 - A test that loads code under a name that does not exist is corrected or sent back before work starts, so a task is not stuck on a test it can never pass (FR211, AC210).** Fix loop round 5 (FR137 steps 3 and 4):
+  run 2026-11-11T23-41-14-309Z-7ucvha, diagnosis `.harness/evidence/e2e/2026-11-11T23-41-14-309Z-7ucvha/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the second job's test loaded the word counting code under the wrong name, and the server let that test through because it
+  mixed the name up with a text file of the same name. Once the test was locked in, the job could never pass. Now the server only
+  matches a loaded name to real code files, corrects the name when exactly one existing file has the code the test asks for, and
+  otherwise sends the test back with the right file named. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Made by Claude in writing (not shown to the owner): all
+  three diagnosis parts are taken; `.svelte`, `.vue` and `.json` are kept as importable endings beside the diagnosis's list so imports
+  that match today still match; when the imported names cannot be read (a dynamic import read by key) there is no correction, only the
+  send-back (FR150); the run's two faulty red tests are labelled fake in the replay set. Planned as M63zzzzo, before M64.
 ## Open Questions
 
 None
