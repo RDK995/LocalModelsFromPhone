@@ -3758,7 +3758,7 @@ a4a5bc490273bf0ce3ad78323c6ade568ef2ee66 on m63zzzzr-red-outside-read-any-fail
 
 ## M63zzzzs — The feature plan is turned down when a job's request names a file in the harness's own folders (features/, node_modules/, .git/; for Python features/, .venv/, .git/), so a job that could never be checked is re-planned before checks are asked for, and the call-the-function check may take an empty input
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3772,14 +3772,16 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzs.md — RECORDED; component C16; 5 of 41 files attributed (all 5 committed files; 36 uncommitted or untracked unmapped), 0 edges; claim mismatches NONE
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzs-AC1**: Run 2026-11-12T11-29-24-017Z-g48dmq's job list (from the run folder's feature.json job_list, committed as a fixture) through validateFeaturePlan is turned down with a reason naming job 2, "features/word-count.feature", "features/" and a place outside it; with jobs 2 and 3 removed the same plan is accepted unchanged (AC214, FR215 (1)).
-- [ ] **M63zzzzs-AC2**: Requests naming features/steps/x.steps.ts, ./features/a.feature, `features/` in backticks, node_modules/x/index.js or .git/config are turned down for a TypeScript feature; for a Python feature .venv/lib/x.py and features/a.feature are turned down and node_modules/x is not; a request that only says "features" (no "/") or names src/features/list.ts is accepted; validateFeatureReplan turns down a new job naming features/ the same way (AC214, FR215 (1)).
-- [ ] **M63zzzzs-AC3**: The folder lists the plan check uses are the same exported values checkBlank's "path" and "pypath" cases use (one definition in checkMenu.ts, imported by featurePlan.ts); checkBlank's existing path tests pass unchanged (AC214, FR215 (1)).
-- [ ] **M63zzzzs-AC4**: runFeaturePlan with a scripted model whose first plan reply has a job naming features/word-count.feature and second reply has none accepts the second plan on try 2, records the first refusal with the new reason, and asks for checks only on the accepted plan (AC214, FR215 (1)).
-- [ ] **M63zzzzs-AC5**: The TypeScript menu step 'When I call the function "wordCount" in "src/wordCount.ts" with ""' and 'with "   "' fit the menu (checkMenuProposal accepts them) and, run against a small project, call the function with that exact input and record its result; the `text` blank still refuses an empty value elsewhere; or, if this would change an existing expect line, (2) is dropped and the reason recorded in follow_ups (AC214, FR215 (2), (4)).
-- [ ] **M63zzzzs-AC6**: git diff of existing test files from Baseline changes no expect line; prompts and schemas unchanged apart from (2)'s menu wording if any; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC214, FR215 (3), (4)).
+- [x] **M63zzzzs-AC1**: Run 2026-11-12T11-29-24-017Z-g48dmq's job list (from the run folder's feature.json job_list, committed as a fixture) through validateFeaturePlan is turned down with a reason naming job 2, "features/word-count.feature", "features/" and a place outside it; with jobs 2 and 3 removed the same plan is accepted unchanged (AC214, FR215 (1)).
+- [x] **M63zzzzs-AC2**: Requests naming features/steps/x.steps.ts, ./features/a.feature, `features/` in backticks, node_modules/x/index.js or .git/config are turned down for a TypeScript feature; for a Python feature .venv/lib/x.py and features/a.feature are turned down and node_modules/x is not; a request that only says "features" (no "/") or names src/features/list.ts is accepted; validateFeatureReplan turns down a new job naming features/ the same way (AC214, FR215 (1)).
+- [x] **M63zzzzs-AC3**: The folder lists the plan check uses are the same exported values checkBlank's "path" and "pypath" cases use (one definition in checkMenu.ts, imported by featurePlan.ts); checkBlank's existing path tests pass unchanged (AC214, FR215 (1)).
+- [x] **M63zzzzs-AC4**: runFeaturePlan with a scripted model whose first plan reply has a job naming features/word-count.feature and second reply has none accepts the second plan on try 2, records the first refusal with the new reason, and asks for checks only on the accepted plan (AC214, FR215 (1)).
+- [x] **M63zzzzs-AC5**: The TypeScript menu step 'When I call the function "wordCount" in "src/wordCount.ts" with ""' and 'with "   "' fit the menu (checkMenuProposal accepts them) and, run against a small project, call the function with that exact input and record its result; the `text` blank still refuses an empty value elsewhere; or, if this would change an existing expect line, (2) is dropped and the reason recorded in follow_ups (AC214, FR215 (2), (4)).
+- [x] **M63zzzzs-AC6**: git diff of existing test files from Baseline changes no expect line; prompts and schemas unchanged apart from (2)'s menu wording if any; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC214, FR215 (3), (4)).
 
 ### Baseline
 
@@ -3805,6 +3807,8 @@ C16
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1 (WHOLE_MILESTONE, 30778512..0d1a07d0): PASS — tier Mid, model sonnet (MID_ROUTED_TASK_IN_DIFF); AC1-AC6 PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran focused 21/0, jobs 104/0, http 27/0, replays 20/0, typecheck 0; existing test assertions unchanged — .harness/evidence/M63zzzzs-review.log
 
 ### Review Cycles
 
