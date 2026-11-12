@@ -4270,6 +4270,8 @@ FR134–FR138.)
   plan-reply fixtures are committed with this plan. The plan replay keeps every accepted id and the red replay gets none wrong outside
   known-wrong.json, with the before/after score line in Evidence. Existing tests' assertions are unchanged; any existing expect line
   changing is a stop for the owner.
+  Owner decision 2026-11-12 ("Quick check ignores it (Recommended)"): in the red stage, bare bun:test names in a test file with no bun:test import are handled at edit time (bun test supplies them as globals); the red check does not add a bun:test import.
+
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
