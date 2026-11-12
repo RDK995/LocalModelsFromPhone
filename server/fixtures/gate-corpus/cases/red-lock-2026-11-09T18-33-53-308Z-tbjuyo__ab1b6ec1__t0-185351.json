@@ -1,0 +1,34 @@
+{
+  "id": "red-lock-2026-11-09T18-33-53-308Z-tbjuyo__ab1b6ec1__t0-185351",
+  "gate": "red",
+  "kind": "locking",
+  "run_id": "2026-11-09T18-33-53-308Z-tbjuyo",
+  "job_id": "ab1b6ec1-d426-4ead-bf23-99d39c690902",
+  "task": 0,
+  "attempt": 1,
+  "saved": {
+    "event": "red_passed",
+    "at": "2026-11-09T18:53:51.922Z",
+    "detail": "task 1: package.test.ts fails as expected"
+  },
+  "replay": "lock",
+  "input": {
+    "test_file": "package.test.ts",
+    "sha256": "89a15316fc53ad147ef8a9b06c972d3d3c4d4f4ff6e13dd5e163e109de257164",
+    "protected_before": [],
+    "note": "sha256: the run's saved protected_tests entry for the test (its last lock). protected_before: the saved entries for other paths whose last red pass came earlier (the locks still held at the end of the run; locks dropped later are not saved)"
+  },
+  "right_answer": {
+    "outcomes": [
+      "locked"
+    ],
+    "locked": {
+      "path": "package.test.ts",
+      "sha256": "89a15316fc53ad147ef8a9b06c972d3d3c4d4f4ff6e13dd5e163e109de257164"
+    }
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-09T18-33-53-308Z-tbjuyo/diagnosis.md",
+    "quote": "The red gate accepted the test (\"package.test.ts fails as expected\") and protected it."
+  }
+}

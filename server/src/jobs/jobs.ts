@@ -40,6 +40,7 @@ import { rootRendersWrappedDetail, rootRendersWrappedFeedback } from "./redRootR
 import { importsAddedDetail, pathsCorrectedDetail, pathsCorrectedFeedback } from "./redCrash";
 import { checkRedStage, committedCodeFiles, isKeepsWorkingOnlyTask, packageNameOf, usesRedGreen, type RedResult } from "./taskRedGreen";
 import { redEditRepairs } from "./redEditCheck";
+import { lockRedTest, unlockRedTest } from "./redLock";
 import { discardTidyUp, refactorMessage } from "./taskRefactor";
 import { pathKey } from "./projectPath";
 import { unitFailingFiles } from "./unitFailingFiles";
@@ -3797,7 +3798,7 @@ export class JobService {
           const full = join(worktree, testFile);
           redTest = { path: testFile, content: readFileSync(full) };
           ctx.redTests.set(task, redTest);
-          job.protected_tests = [...(job.protected_tests ?? []).filter((t) => t.path !== testFile), { path: testFile, sha256: sha256Of(full) }];
+          job.protected_tests = lockRedTest(job.protected_tests, testFile, sha256Of(full));
           if (ctx.passedAtOnceTurnDowns.has(task)) ctx.forcedRedTests.add(task);
           stage = "green";
           this.recordStage(job, index, ctx, "red", "passed", `${testFile} fails as expected`);
@@ -3826,7 +3827,7 @@ export class JobService {
           const clash = redTest ? await this.scenariosClash(job, index, ctx, redTest.path, check) : null;
           if (clash) {
             job.events.push({ at: now(), kind: "red_test_scenarios_clash", detail: `task ${index + 1}: ${testFile} and the approved scenarios ask for different things; the test goes back to red` });
-            job.protected_tests = (job.protected_tests ?? []).filter((t) => t.path !== testFile);
+            job.protected_tests = unlockRedTest(job.protected_tests, testFile);
             await resetJobWorktree(worktree); // red wants only the test file changed: the green edits and the removed test go back to the last commit
             rmSync(join(worktree, testFile), { force: true });
             ctx.redTests.delete(task);
@@ -3840,7 +3841,7 @@ export class JobService {
             if (leak) {
               const quoted = leak.names.map((n) => `"${n}"`).join(", ");
               job.events.push({ at: now(), kind: "red_test_isolation_clash", detail: `task ${index + 1}: ${testFile}: ${quoted} passes alone but fails after the other tests; the test goes back to red` });
-              job.protected_tests = (job.protected_tests ?? []).filter((t) => t.path !== testFile);
+              job.protected_tests = unlockRedTest(job.protected_tests, testFile);
               await resetJobWorktree(worktree);
               rmSync(join(worktree, testFile), { force: true });
               ctx.redTests.delete(task);

@@ -1,0 +1,34 @@
+{
+  "id": "red-lock-2026-11-11T03-20-52-773Z-66jqk4__f85b01c3__t0-033732",
+  "gate": "red",
+  "kind": "locking",
+  "run_id": "2026-11-11T03-20-52-773Z-66jqk4",
+  "job_id": "f85b01c3-71fd-48cc-873d-64d24a85639e",
+  "task": 0,
+  "attempt": 4,
+  "saved": {
+    "event": "red_passed",
+    "at": "2026-11-11T03:37:32.934Z",
+    "detail": "task 1: src/App.test.tsx fails as expected"
+  },
+  "replay": "lock",
+  "input": {
+    "test_file": "src/App.test.tsx",
+    "sha256": "3d39498cc542c96ecd945ee1202b34ef4d08cdd997e8a8c04ff05557df8cc0ed",
+    "protected_before": [],
+    "note": "sha256: the run's saved protected_tests entry for the test (its last lock). protected_before: the saved entries for other paths whose last red pass came earlier (the locks still held at the end of the run; locks dropped later are not saved)"
+  },
+  "right_answer": {
+    "outcomes": [
+      "locked"
+    ],
+    "locked": {
+      "path": "src/App.test.tsx",
+      "sha256": "3d39498cc542c96ecd945ee1202b34ef4d08cdd997e8a8c04ff05557df8cc0ed"
+    }
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-11T03-20-52-773Z-66jqk4/diagnosis.md",
+    "quote": "The protected red test `src/App.test.tsx` calls jest-dom matchers"
+  }
+}

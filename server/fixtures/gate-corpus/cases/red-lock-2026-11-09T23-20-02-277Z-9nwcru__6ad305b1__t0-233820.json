@@ -1,0 +1,34 @@
+{
+  "id": "red-lock-2026-11-09T23-20-02-277Z-9nwcru__6ad305b1__t0-233820",
+  "gate": "red",
+  "kind": "locking",
+  "run_id": "2026-11-09T23-20-02-277Z-9nwcru",
+  "job_id": "6ad305b1-a897-45bc-b3de-e26b35a19850",
+  "task": 0,
+  "attempt": 4,
+  "saved": {
+    "event": "red_passed",
+    "at": "2026-11-09T23:38:20.454Z",
+    "detail": "task 1: src/components/MessageForm.test.tsx fails as expected"
+  },
+  "replay": "lock",
+  "input": {
+    "test_file": "src/components/MessageForm.test.tsx",
+    "sha256": "9be0b89d2244ae07e49650f36fa570f5abd3d5504738f545e5e2d48b40e37114",
+    "protected_before": [],
+    "note": "sha256: the run's saved protected_tests entry for the test (its last lock). protected_before: the saved entries for other paths whose last red pass came earlier (the locks still held at the end of the run; locks dropped later are not saved)"
+  },
+  "right_answer": {
+    "outcomes": [
+      "locked"
+    ],
+    "locked": {
+      "path": "src/components/MessageForm.test.tsx",
+      "sha256": "9be0b89d2244ae07e49650f36fa570f5abd3d5504738f545e5e2d48b40e37114"
+    }
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-09T23-20-02-277Z-9nwcru/diagnosis.md",
+    "quote": "the red stage accepted `src/components/MessageForm.test.tsx` (23:38:20, `red_passed`), and that file became a protected test."
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "red-lock-2026-11-09T19-44-39-431Z-rbu9pd__30a7f91b__t2-195711",
+  "gate": "red",
+  "kind": "locking",
+  "run_id": "2026-11-09T19-44-39-431Z-rbu9pd",
+  "job_id": "30a7f91b-f92d-4cd4-bfc0-c473957d5e48",
+  "task": 2,
+  "attempt": 1,
+  "saved": {
+    "event": "red_passed",
+    "at": "2026-11-09T19:57:11.447Z",
+    "detail": "task 3: src/main.test.tsx fails as expected"
+  },
+  "replay": "lock",
+  "input": {
+    "test_file": "src/main.test.tsx",
+    "sha256": "673afa108165fab717b68c08a270d9f3e012dc1f20843643514855ddf697811c",
+    "protected_before": [
+      {
+        "path": "vite.config.test.ts",
+        "sha256": "811064285bf7d9dab00002b38d361ad98adc12f52b858b90f9854a2431a5a08e"
+      }
+    ],
+    "note": "sha256: the run's saved protected_tests entry for the test (its last lock). protected_before: the saved entries for other paths whose last red pass came earlier (the locks still held at the end of the run; locks dropped later are not saved)"
+  },
+  "right_answer": {
+    "outcomes": [
+      "locked"
+    ],
+    "locked": {
+      "path": "src/main.test.tsx",
+      "sha256": "673afa108165fab717b68c08a270d9f3e012dc1f20843643514855ddf697811c"
+    }
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-09T19-44-39-431Z-rbu9pd/diagnosis.md",
+    "quote": "The task logged \"src/main.test.tsx fails as expected\" and the file was saved as a protected test."
+  }
+}

@@ -13,6 +13,7 @@ import { brokenRunnerNameOnly, crashBeforeTests, outsideEnoentReads } from "./re
 import { needsDomTestPreload, usesJestDomMatchers } from "./domTestPreload";
 import { alreadyDoneEvidence } from "./featureJobs";
 import type { Feature } from "./featureStore";
+import { lockRedTest } from "./redLock";
 
 const ROOT = join(import.meta.dir, "../../..");
 const CORPUS = join(import.meta.dir, "../../fixtures/gate-corpus");
@@ -73,7 +74,17 @@ const alreadyDone: Adapter = (c) => {
   return { outcome: alreadyDoneEvidence(feature, c.input.index) === null ? "not already done" : "already done" };
 };
 
-const ADAPTERS: Record<string, Adapter> = { content, run_output: runOutput, preload, already_done: alreadyDone };
+/** Red-stage locking (FR221): lockRedTest on the saved locks and the red test; "locked" when the test holds exactly one lock and every other lock is kept. */
+const lock: Adapter = (c) => {
+  const before = c.input.protected_before as { path: string; sha256: string }[];
+  const after = lockRedTest(before, c.input.test_file, c.input.sha256);
+  const mine = after.filter((t) => t.path === c.input.test_file);
+  const others = after.filter((t) => t.path !== c.input.test_file);
+  const kept = JSON.stringify(others) === JSON.stringify(before.filter((t) => t.path !== c.input.test_file));
+  return { outcome: mine.length === 1 && kept ? "locked" : "not locked", detail: { locked: mine[0] } };
+};
+
+const ADAPTERS: Record<string, Adapter> = { content, run_output: runOutput, preload, already_done: alreadyDone, lock };
 
 const cases: GateCase[] = readdirSync(join(CORPUS, "cases"))
   .filter((f) => f.endsWith(".json"))

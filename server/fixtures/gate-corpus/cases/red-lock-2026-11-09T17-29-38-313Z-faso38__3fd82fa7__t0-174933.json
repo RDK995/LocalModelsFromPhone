@@ -1,0 +1,34 @@
+{
+  "id": "red-lock-2026-11-09T17-29-38-313Z-faso38__3fd82fa7__t0-174933",
+  "gate": "red",
+  "kind": "locking",
+  "run_id": "2026-11-09T17-29-38-313Z-faso38",
+  "job_id": "3fd82fa7-e26c-4655-808a-fce6ce02a9fb",
+  "task": 0,
+  "attempt": 4,
+  "saved": {
+    "event": "red_passed",
+    "at": "2026-11-09T17:49:33.412Z",
+    "detail": "task 1: src/routes/+page.test.ts fails as expected"
+  },
+  "replay": "lock",
+  "input": {
+    "test_file": "src/routes/+page.test.ts",
+    "sha256": "ca57fc65bd57b9958092e9d2e58b90a437f19f926dfc743605015e1c2b52d71b",
+    "protected_before": [],
+    "note": "sha256: the run's saved protected_tests entry for the test (its last lock). protected_before: the saved entries for other paths whose last red pass came earlier (the locks still held at the end of the run; locks dropped later are not saved)"
+  },
+  "right_answer": {
+    "outcomes": [
+      "locked"
+    ],
+    "locked": {
+      "path": "src/routes/+page.test.ts",
+      "sha256": "ca57fc65bd57b9958092e9d2e58b90a437f19f926dfc743605015e1c2b52d71b"
+    }
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-09T17-29-38-313Z-faso38/diagnosis.md",
+    "quote": "Fixes 1 to 3 alone would have rejected or repaired this test at 17:49:33, before it was protected."
+  }
+}

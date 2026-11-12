@@ -5,7 +5,7 @@ One JSON file per gate decision from the saved e2e runs (`.harness/evidence/e2e/
 
 ## Case format (`cases/<id>.json`)
 
-- `id`, `gate` (`"red"`; a later family adds its own gate name), `kind` (`acceptance` | `rejection` | `repair`; locking is excluded, see excluded.md),
+- `id`, `gate` (`"red"`; a later family adds its own gate name), `kind` (`acceptance` | `rejection` | `repair` | `locking`, see "Locking cases" below),
   `run_id`, `job_id`, `task` (0-based, like `task_stages`), `attempt`.
 - `saved`: what the server decided in the run (verdict and reason, or the repair event).
 - `replay`: the adapter in the test that replays it: `content` (red content check through `replayRedTests` / `redContentCheck`,
@@ -19,6 +19,16 @@ One JSON file per gate decision from the saved e2e runs (`.harness/evidence/e2e/
   task later committed), or `diagnosis` + `quote` for a hand-labelled known slip (`slip` names it).
 
 `context incomplete` (the verdict depends on files the saved run cannot show) is counted, never wrong, as in redReplay.
+
+## Locking cases (gate `red`, kind `locking`, `cases/red-lock-*.json`)
+
+One per `red_passed` event. `replay` is `lock`: `lockRedTest` (`src/jobs/redLock.ts`, the call workTask makes when red holds) on
+`input.protected_before` (the run's saved locks for other paths whose last red pass came earlier), `input.test_file` (from the event) and
+`input.sha256` (the run's saved `protected_tests` entry for the test). Outcome `locked` when the test holds exactly one lock and every other lock
+is kept; `right_answer.locked` (path and sha256) must match exactly. `label_source` is the run's `diagnosis` and a `quote` saying which test was
+locked (the `LOCKS` table in `collect.ts`, checked against the diagnosis text). A pass whose diagnosis says nothing about it, or whose lock the
+run no longer saves (the path was locked again later or dropped), is a line in `excluded.md`. Whether the test should have been accepted is the
+acceptance case's question, not this one.
 
 ## Already-done cases (gate `already-done`, `cases/already-done-*.json`)
 

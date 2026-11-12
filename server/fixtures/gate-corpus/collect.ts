@@ -38,6 +38,7 @@ const SLIPS: Record<string, { case_id: string; replay: string; outcomes: string[
 };
 
 const repairs: { run: string; job: any; e: any }[] = [];
+const locks: { run: string; job: any; e: any }[] = [];
 const seen = new Map<string, string>(); // job|task|attempt|at -> first id
 const finishKeys = new Set<string>(); // job|task|attempt with a rebuilt finish
 const runs = readdirSync(EVIDENCE).filter((d) => d.startsWith("2026-") && existsSync(join(EVIDENCE, d, "jobs"))).sort();
@@ -91,7 +92,7 @@ for (const run of runs) {
       if (seen.has(k)) continue;
       seen.set(k, run);
       if (repair) { repairs.push({ run, job, e }); continue; }
-      ex(run, `job ${j8} task ${Number(/^task (\d+):/.exec(String(e.detail))?.[1]) - 1} locking (red_passed at ${e.at})`, "locking is decided inline in workTask (server/src/jobs/jobs.ts, protected_tests); no pure exported function replays it and server source may not change in M63zzzzy");
+      locks.push({ run, job, e });
     }
   }
 }
@@ -110,6 +111,55 @@ for (const { run, job, e } of repairs) {
   if (e.kind === "red_test_imports_added") right.imports_added = /added (.+) to its bun:test import/.exec(detail)?.[1].split(/, | and /) ?? [];
   else right.paths_corrected = [...detail.matchAll(/"([^"]+)" -> "([^"]+)"/g)].map((m) => ({ before: m[1], after: m[2] }));
   cases.push({ id: `red-repair-${finish.id.slice(4)}`, gate: "red", kind: "repair", run_id: finish.run_id, job_id: job.id, task, attempt: finish.attempt, saved: { event: e.kind, detail: e.detail }, replay: "content", input: (finish as any).input, right_answer: right, label_source: { ...(finish as any).label_source, repair_event: `${e.kind} ${e.at}: ${detail}` } });
+}
+
+// Locks (red_passed): a case when the run's diagnosis says which test was locked at that pass and the run saves what it locked.
+/** Hand labels: run|job8|red_passed at -> diagnosis quote (verbatim; line breaks and indents count as one space). */
+const LOCKS: Record<string, string> = {
+  "2026-11-09T02-15-53-178Z-3xz2oe|4f8ed6f5|2026-11-09T02:31:54.441Z": "The server's red check recorded this as \"index.test.ts fails as expected\" and then **protected** the file (`job.protected_tests` now holds its sha256).",
+  "2026-11-09T17-29-38-313Z-faso38|3fd82fa7|2026-11-09T17:49:33.412Z": "Fixes 1 to 3 alone would have rejected or repaired this test at 17:49:33, before it was protected.",
+  "2026-11-09T18-33-53-308Z-tbjuyo|ab1b6ec1|2026-11-09T18:53:51.922Z": "The red gate accepted the test (\"package.test.ts fails as expected\") and protected it.",
+  "2026-11-09T19-44-39-431Z-rbu9pd|30a7f91b|2026-11-09T19:57:11.447Z": "The task logged \"src/main.test.tsx fails as expected\" and the file was saved as a protected test.",
+  "2026-11-09T20-40-12-856Z-44zbdm|eaf552a4|2026-11-09T21:05:12.607Z": "The red gate counted that as the right kind of failure, passed it at 21:05:12, and locked the test file.",
+  "2026-11-09T23-20-02-277Z-9nwcru|6ad305b1|2026-11-09T23:38:20.454Z": "the red stage accepted `src/components/MessageForm.test.tsx` (23:38:20, `red_passed`), and that file became a protected test.",
+  "2026-11-10T01-21-09-928Z-6n0h3r|920d06e4|2026-11-10T01:47:00.432Z": "the test file is frozen (protected test, sha256 recorded)",
+  "2026-11-10T02-21-40-896Z-i35hy6|16812996|2026-11-10T02:35:14.790Z": "The red check accepted the test at 02:35:14 (\"vite.config.test.ts fails as expected\") and protected it.",
+  "2026-11-10T22-54-57-027Z-xpsbb1|920e21e8|2026-11-10T23:04:35.211Z": "The red check passed (the file was missing, so every test failed) and `index.test.ts` was **protected**.",
+  "2026-11-11T00-26-16-109Z-ipthuz|962ab0f9|2026-11-11T01:00:25.989Z": "The red gate passed (01:00:25) and the file was locked.",
+  "2026-11-11T03-20-52-773Z-66jqk4|f85b01c3|2026-11-11T03:37:32.934Z": "The protected red test `src/App.test.tsx` calls jest-dom matchers",
+  "2026-11-11T08-48-27-072Z-zuagv3|49a94db8|2026-11-11T09:10:50.154Z": "it accepted this (`red_passed` 09:10:50) and the file became protected.",
+  "2026-11-11T10-38-00-935Z-t3w504|1c44f603|2026-11-11T11:06:15.586Z": "its green code passed the protected test on turn 12.",
+  "2026-11-11T12-22-07-557Z-r61via|1c44f603|2026-11-11T12:23:29.357Z": "Attempt 2 (12:23:29): red passed (`Cannot find module './App'`). The test file was protected.",
+  "2026-11-11T23-41-14-309Z-7ucvha|eefe21e4|2026-11-12T01:14:44.069Z": "The red stage passed the test anyway (\"features/word_count.test.ts fails as expected\", 01:14:44Z). It failed because the feature file did not exist yet. After that the test was protected, so the worker could not change it.",
+  "2026-11-12T08-02-22-353Z-vs5mqp|78026487|2026-11-12T09:29:58.003Z": "The file was then locked (protected test, sha256 493b14…).",
+  "2026-11-12T12-36-19-678Z-572c8x|9b33a055|2026-11-12T13:03:06.680Z": "so it already wrote `src/word-count.test.ts` (it is in job 1's `protected_tests`)",
+};
+const flat = (t: string) => t.replace(/\s+/g, " ");
+for (const { run, job, e } of locks) {
+  const j8 = String(job.id).slice(0, 8);
+  const task = Number(/^task (\d+):/.exec(String(e.detail))?.[1]) - 1;
+  const decision = `job ${j8} task ${task} locking (red_passed at ${e.at})`;
+  const testFile = /^task \d+: (.+) fails as expected$/.exec(String(e.detail))?.[1];
+  const diagnosis = join(EVIDENCE, run, "diagnosis.md");
+  const quote = LOCKS[`${run}|${j8}|${e.at}`];
+  if (quote === undefined) { ex(run, decision, existsSync(diagnosis) ? "the run's diagnosis.md does not say which test was locked at this red pass" : "the run has no diagnosis.md, so nothing settles which test was locked at this red pass"); continue; }
+  if (!flat(readFileSync(diagnosis, "utf8")).includes(quote)) throw new Error(`lock quote not in ${diagnosis}: ${quote}`);
+  // what the run saves: job.protected_tests at the end of the run; it holds this lock only when no later red pass re-locked the path.
+  const passes = (job.events as any[]).filter((x) => x.kind === "red_passed");
+  const pathOf = (x: any) => /^task \d+: (.+) fails as expected$/.exec(String(x.detail))?.[1];
+  const lastPass = (p: string) => passes.filter((x) => pathOf(x) === p).map((x) => String(x.at)).sort().at(-1);
+  const saved = (job.protected_tests ?? []).find((t: any) => t.path === testFile);
+  if (testFile === undefined || saved === undefined || lastPass(testFile) !== e.at) { ex(run, decision, "the diagnosis settles which test was locked, but the run does not save what was locked at this pass: the job's protected_tests holds only the last lock of each path, and this path was locked again later or dropped"); continue; }
+  const before = (job.protected_tests as { path: string; sha256: string }[]).filter((t) => t.path !== testFile && (lastPass(t.path) ?? "") !== "" && lastPass(t.path)! < e.at);
+  const stage = (job.task_stages ?? []).find((s: any) => s.stage === "red" && s.result === "passed" && s.task === task && Math.abs(Date.parse(s.at) - Date.parse(e.at)) <= 5000);
+  const attempt = stage?.attempt ?? null;
+  cases.push({
+    id: `red-lock-${run}__${j8}__t${task}-${String(e.at).slice(11, 19).replace(/:/g, "")}`, gate: "red", kind: "locking", run_id: run, job_id: job.id, task, attempt,
+    saved: { event: "red_passed", at: e.at, detail: e.detail }, replay: "lock",
+    input: { test_file: testFile, sha256: saved.sha256, protected_before: before, note: "sha256: the run's saved protected_tests entry for the test (its last lock). protected_before: the saved entries for other paths whose last red pass came earlier (the locks still held at the end of the run; locks dropped later are not saved)" },
+    right_answer: { outcomes: ["locked"], locked: { path: testFile, sha256: saved.sha256 } },
+    label_source: { diagnosis: `.harness/evidence/e2e/${run}/diagnosis.md`, quote },
+  });
 }
 
 function fixtureAt(id: string | undefined): string {
