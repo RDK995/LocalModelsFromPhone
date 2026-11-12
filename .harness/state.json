@@ -64791,16 +64791,19 @@
         "FR219"
       ],
       "traces": "FR219, AC218, FR78, FR217, FR172, FR139, FR130, FR137, FR150",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "cd97ba2afcd3e278f77b9b5b1c729542f2703761 on m63zzzzw-labelled-review-names",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzw.md",
+        "result": "RECORDED — components C16 (test-only context C4, C5, C6, C7); 1 claim mismatch: C16 has no entry under ## Components in architecture.md (defined in D-M36-1)"
+      },
       "criteria": [
         {
           "id": "M63zzzzw-AC1",
           "text": "Name matching on its own: an exact real name is unchanged; `<name> (new)`, `<name> (keeps working)`, `<name>(NEW)`, `\"<name>\"`, `'<name> (new)'`, `Scenario: <name> (new)` and the name in different letter case or with doubled spaces are each rewritten to the real name (feature check names included); a name matching no real name, and a tidied name matching two real names, are left unchanged; the reason text and untestable flag are never changed (AC218, FR219 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1 (2323e96c) + T1b (28b1b820): src/jobs/reviewScenarioNames.test.ts (exact unchanged; each labelled/quoted/Scenario:/case/space form rewritten; feature check names; duplicate real name; no match and two matches left unchanged; reason and untestable unchanged; input not mutated) - .harness/evidence/M63zzzzw-T3-verify.log CMD 1 43 pass 0 fail"
           ]
@@ -64808,7 +64811,7 @@
         {
           "id": "M63zzzzw-AC2",
           "text": "Run 2026-11-12T17-49-02-346Z-kx2of4's first proposal and its first scenario review reply (three reasons word for word, each scenario name ending in \" (new)\", from .harness/evidence/e2e/2026-11-12T17-49-02-346Z-kx2of4/jobs/1943081d-184a-4176-9378-f0468e547e45.json) through the scripted TypeScript menu job path give one scenario review request, one scenario_review_unanswerable_objection_set_aside event whose detail names the three scenarios by their real names (no \"(new)\"), no proposal_rejected and no send-back, the review counted as passed and the proposal offered to the owner; with the reply's names exact the outcome is the same; a labelled reason that FR217 (1) would not set aside (e.g. it quotes a When step) is still sent back, with the real name in the send-back text (AC218, FR219 (1), (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T2 (48169084): src/http/scenarioReviewLabelledNames.test.ts AC2 (a) real reply labelled names set aside by real names, (b) exact names same outcome, (c) labelled When-quoting reason sent back with the real name - .harness/evidence/M63zzzzw-T3-verify.log CMD 1"
           ]
@@ -64816,7 +64819,7 @@
         {
           "id": "M63zzzzw-AC3",
           "text": "Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner); prompts, the review text and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC218, FR219 (2), (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T3: .harness/evidence/M63zzzzw-T3-verify.log - groups 43/0 and 29/0, replays 20/0 (plan `accepted 40 of 175, 130 context incomplete`, red `red tests: good accepted 36 of 40, fake turned down 5 of 5, unlabelled accepted 44 of 71, 5 context incomplete`, both identical to baseline), typecheck exit 0; diff from baseline in server/: A scenarioReviewLabelledNames.test.ts, M jobs.ts, A reviewScenarioNames.test.ts, so no existing test file and no expect line changed; no prompt/schema/review-text line in the jobs.ts diff"
           ]
@@ -64888,7 +64891,30 @@
           "commit": "phase-complete commit"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "MILESTONE",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "diff_range": "cd97ba2afcd3e278f77b9b5b1c729542f2703761..2670acb8",
+          "artifact": null,
+          "validation_log": null,
+          "criteria": {
+            "M63zzzzw-AC1": "PASS",
+            "M63zzzzw-AC2": "PASS",
+            "M63zzzzw-AC3": "PASS"
+          },
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "tasks T1/T2 Mid, T1b/T3 Cheap; reviewer re-ran focused groups 43/0 and 29/0, plan+red replays (incl. redReplayCertain) 20/0, typecheck clean; no existing test file changed; no prompt/schema/review-text change. Reviewer noted it did not itself re-compare the replay fixture against the run's job record word for word, nor re-read the replay score lines against the before figures."
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/jobs/reviewScenarioNames.test.ts src/http/scenarioReviewLabelledNames.test.ts src/http/scenarioReviewUnanswerableObjection.test.ts src/http/scenarioReviewMenuInteraction.test.ts src/http/scenarioReviewProvableRule.test.ts",
