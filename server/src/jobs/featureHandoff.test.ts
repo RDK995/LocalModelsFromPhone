@@ -124,6 +124,22 @@ describe("buildHandoffNote content", () => {
   });
 });
 
+describe("buildHandoffNote last job ending", () => {
+  it("says an approved job with an already_done event was already done, with no commit", async () => {
+    const done = job("jd", 3, "approved", base0, [], { events: [{ at: "2026-10-20T10:00:00.000Z", kind: "already_done", detail: "Already done" }] } as Partial<Job>);
+    const note = await buildHandoffNote({ folder, feature, jobs: [jobs[0], done], nextIndex: 3 });
+    expect(note).toContain("ended already done by earlier work (no commit was made).");
+    expect(note).not.toContain("ended approved at sign-off.");
+  });
+
+  it("still says an approved job without an already_done event ended approved at sign-off", async () => {
+    const signed = job("js2", 3, "approved", base0, [], { events: [{ at: "2026-10-20T10:00:00.000Z", kind: "approved" }] } as Partial<Job>);
+    const note = await buildHandoffNote({ folder, feature, jobs: [jobs[0], signed], nextIndex: 3 });
+    expect(note).toContain("ended approved at sign-off.");
+    expect(note).not.toContain("already done");
+  });
+});
+
 describe("buildHandoffNote size cap", () => {
   const full = () => buildHandoffNote({ folder, feature, jobs, nextIndex: 4 });
 

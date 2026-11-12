@@ -88,6 +88,7 @@ async function jobDetail(folder: string, job: Job): Promise<string[]> {
 function endedInWords(head: string, job: Job): string {
   switch (job.state) {
     case "approved":
+      if (job.events?.some((e) => e.kind === "already_done")) return `${head} ended already done by earlier work (no commit was made).`;
       return `${head} ended approved at sign-off.`;
     case "stuck":
       return `${head} ended stuck${job.stuck?.reason ? `: ${job.stuck.reason}` : ""}.`;

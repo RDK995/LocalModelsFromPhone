@@ -145,6 +145,14 @@ describe("featureCommentary (M63r T3)", () => {
     ]);
   });
 
+  it("a job that was already done by earlier work is described that way", () => {
+    const f: Feature = {
+      ...base(),
+      jobs: [{ id: "j1", title: "Job 1", outcome: "already_done", index: 1, ended_at: at("10:11:00") }],
+    } as unknown as Feature;
+    expect(featureCommentary(f)).toContain("Job 1 was already done by earlier work.");
+  });
+
   it("AC3: an old record with only its opening fields gives just the opening sentence, and nothing throws on odd shapes", () => {
     expect(featureCommentary(base())).toEqual(['You asked for a feature: "Add a shout option".']);
     const odd = { ...base(), questions: [{ question: "Old?", options: [] }], model_calls: [{ at: at("10:01:00"), line: {} }], jobs: [{ id: "j", title: "t" }] } as unknown as Feature;

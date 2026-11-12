@@ -31,6 +31,7 @@ const JOB_ENDINGS: Record<string, string> = {
   stuck: "got stuck",
   not_agreed: "was not agreed",
   thrown_away: "was thrown away",
+  already_done: "was already done by earlier work",
 };
 
 const CHOICE_WORDS: Record<string, string> = {
