@@ -400,6 +400,38 @@ function withoutScenarios(proposal: Proposal, names: ReadonlySet<string>): Propo
 }
 
 /**
+ * FR219 (1): a review reason whose `scenario` is not exactly a real name (`realNames`: the proposal's scenarios and put-in feature checks) but
+ * reads as one once tidied (trimmed, surrounding quotes, a leading "Scenario:"/"Scenario Outline:" and a trailing "(new)"/"(keeps working)"
+ * taken off, whitespace collapsed, lowercased) is rewritten to that real name, when exactly one real name tidies the same. Otherwise the reason
+ * is left as it is. Pure: returns new objects, never touches its input.
+ */
+export function matchReviewScenarioNames<R extends { scenario: string }>(reasons: ReadonlyArray<R>, realNames: Iterable<string>): R[] {
+  const tidy = (name: string): string => {
+    let s = name;
+    for (;;) {
+      const next = s
+        .trim()
+        .replace(/^['"`]+|['"`]+$/g, "")
+        .replace(/^scenario(\s+outline)?\s*:\s*/i, "")
+        .replace(/\s*\(\s*(new|keeps working)\s*\)\s*$/i, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (next === s) return s.toLowerCase();
+      s = next;
+    }
+  };
+  const real = [...realNames];
+  const realSet = new Set(real);
+  const tidied = real.map((n) => ({ name: n, key: tidy(n) }));
+  return reasons.map((r) => {
+    if (realSet.has(r.scenario)) return r;
+    const key = tidy(r.scenario);
+    const hits = tidied.filter((t) => t.key === key);
+    return hits.length === 1 ? { ...r, scenario: hits[0]!.name } : r;
+  });
+}
+
+/**
  * FR217 (1): the review reasons of a menu job that no rewrite can answer, which code sets aside. Pure.
  * (a) The reason names a put-in feature check (`featureCheckNames`) and is not marked untestable.
  * (b) The reason names one of the job's own scenarios, the menu has exactly one Given phrase, the scenario's given group is exactly that one
@@ -5098,6 +5130,8 @@ export class JobService {
             reviews++;
             const verdict = await this.reviewScenarios(id, language, library, plainText.text, reviews);
             if (verdict === null) return;
+            // FR219 (1): a reason's scenario name that carries the shown label, quotes, other case etc. is rewritten to the real name first.
+            verdict.reasons = matchReviewScenarioNames(verdict.reasons, [...proposal.scenarios.map((s) => s.name), ...featureCheckNames]);
             let failedReasons = verdict.passed ? [] : verdict.reasons;
             let failed = !verdict.passed;
             if (failed && menu) {
