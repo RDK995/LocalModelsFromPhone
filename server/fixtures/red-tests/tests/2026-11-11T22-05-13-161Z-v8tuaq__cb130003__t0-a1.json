@@ -1,0 +1,42 @@
+{
+  "id": "2026-11-11T22-05-13-161Z-v8tuaq__cb130003__t0-a1",
+  "run_id": "2026-11-11T22-05-13-161Z-v8tuaq",
+  "job_id": "cb130003-f746-4de9-8b7f-54e90591d75e",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-11T22:53:35.414Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { describe, expect, spyOn, test } from \"bun:test\";\nimport { createElement } from \"react\";\nimport { fireEvent, render, screen } from \"@testing-library/react\";\n\nimport { App } from \"./App\";\n\ndescribe(\"App UI structure\", () => {\n  test(\"renders a header, a text input, and a submit button\", () => {\n    render(createElement(App));\n\n    const header = screen.getByRole(\"heading\", { name: /app/i });\n    expect(header).toBeTruthy();\n\n    const input = screen.getByRole(\"textbox\");\n    expect(input).toBeTruthy();\n\n    const submitButton = screen.getByRole(\"button\", { name: /submit/i });\n    expect(submitButton).toBeTruthy();\n  });\n});\n\ndescribe(\"App submit logic\", () => {\n  test(\"displays an alert when a non-empty value is submitted\", () => {\n    const alertSpy = spyOn(window, \"alert\").mockImplementation(() => {});\n    render(createElement(App));\n\n    const input = screen.getByRole(\"textbox\");\n    const submitButton = screen.getByRole(\"button\", { name: /submit/i });\n\n    fireEvent.change(input, { target: { value: \"Hello\" } });\n    fireEvent.click(submitButton);\n\n    expect(alertSpy).toHaveBeenCalledWith(expect.stringContaining(\"Hello\"));\n    alertSpy.mockRestore();\n  });\n\n  test(\"does not display an alert when an empty value is submitted\", () => {\n    const alertSpy = spyOn(window, \"alert\").mockImplementation(() => {});\n    render(createElement(App));\n\n    const input = screen.getByRole(\"textbox\");\n    const submitButton = screen.getByRole(\"button\", { name: /submit/i });\n\n    fireEvent.change(input, { target: { value: \"\" } });\n    fireEvent.click(submitButton);\n\n    expect(alertSpy).not.toHaveBeenCalled();\n    alertSpy.mockRestore();\n  });\n});\n",
+  "task_files": [
+    "src/App.tsx",
+    "package.json",
+    "App.tsx"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-37ee6953-7c0e-4d80-a2f9-1c192f960309.feature",
+    "features/job-cb130003-f746-4de9-8b7f-54e90591d75e.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

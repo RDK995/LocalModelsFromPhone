@@ -1,0 +1,130 @@
+/**
+ * FR221 / AC220 (M63zzzzy): replays every gate corpus case (server/fixtures/gate-corpus/cases/*.json) through the current
+ * server code with no model, network, worktree or run of a replayed test, prints counts per gate and per decision kind,
+ * and fails naming the case when a replayed decision differs from its right answer (outside known-wrong.json).
+ * A gate family is one replay adapter below plus its cases; a later family adds an adapter and its cases only.
+ */
+import { describe, expect, it } from "bun:test";
+import { readFileSync, readdirSync } from "fs";
+import { join } from "path";
+import { replayRedTests, type RedTestFixture } from "./redReplay";
+import { redContentCheck } from "./redContent";
+import { brokenRunnerNameOnly, crashBeforeTests, outsideEnoentReads } from "./redCrash";
+import { needsDomTestPreload, usesJestDomMatchers } from "./domTestPreload";
+
+const ROOT = join(import.meta.dir, "../../..");
+const CORPUS = join(import.meta.dir, "../../fixtures/gate-corpus");
+const RED_TESTS = join(import.meta.dir, "../../fixtures/red-tests/tests");
+
+interface GateCase {
+  id: string;
+  gate: string;
+  kind: string;
+  run_id: string;
+  replay: string;
+  input: Record<string, any>;
+  right_answer: { outcomes: string[]; [k: string]: unknown };
+  label_source: Record<string, unknown>;
+}
+/** One replayed decision: `outcome` is compared with right_answer.outcomes; `detail` with any other right_answer field. */
+interface Replayed {
+  outcome: string;
+  detail?: Record<string, unknown>;
+}
+type Adapter = (c: GateCase) => Replayed;
+
+const fixtureOf = (input: Record<string, any>): RedTestFixture =>
+  input.red_fixture !== undefined ? (JSON.parse(readFileSync(join(RED_TESTS, `${input.red_fixture}.json`), "utf8")) as RedTestFixture) : (input.fixture as RedTestFixture);
+
+/** Red content check, exactly as redReplay replays it; an accepted test the check rewrote is "accepted after repair". */
+const content: Adapter = (c) => {
+  const f = fixtureOf(c.input);
+  const [r] = replayRedTests([f], { fake: [], good: [] });
+  if (r.outcome !== "accepted") return { outcome: r.outcome };
+  const known = new Set(f.files);
+  const res = redContentCheck({ testFile: f.test_file, source: f.text!, taskFiles: f.task_files, fileOwners: new Map(Object.entries(f.file_owners ?? {})), outOfTask: "certain_only", exists: (p) => known.has(p) });
+  const detail = { imports_added: res.importsAdded, paths_corrected: [...(res.pathsCorrected ?? []), ...(res.endingsCorrected ?? []), ...(res.importsCorrected ?? [])] };
+  const repaired = res.importsAdded.length > 0 || detail.paths_corrected.length > 0 || (res.rootRendersWrapped ?? []).length > 0;
+  return { outcome: repaired ? "accepted after repair" : "accepted", detail };
+};
+
+/** The red run-output checks in checkRedStage's order: crash before tests, broken runner name, reads outside the project. */
+const runOutput: Adapter = (c) => {
+  const output: string = c.input.red_output_file !== undefined ? readFileSync(join(ROOT, c.input.red_output_file), "utf8") : c.input.output;
+  if (crashBeforeTests(output) !== null) return { outcome: "crash" };
+  if (brokenRunnerNameOnly(output) !== null) return { outcome: "broken runner name" };
+  if (outsideEnoentReads(output, c.input.roots, c.input.cwd) !== null) return { outcome: "outside read" };
+  return { outcome: "valid red" };
+};
+
+/** Which test set-up the server must give a test file (the DOM preload, the jest-dom matcher preload). */
+const preload: Adapter = (c) => {
+  const text = fixtureOf(c.input).text ?? "";
+  const parts = [needsDomTestPreload(text) ? "dom preload" : null, usesJestDomMatchers(text) ? "jest-dom matchers" : null].filter((p) => p !== null);
+  return { outcome: parts.length === 0 ? "none" : parts.join(" + ") };
+};
+
+const ADAPTERS: Record<string, Adapter> = { content, run_output: runOutput, preload };
+
+const cases: GateCase[] = readdirSync(join(CORPUS, "cases"))
+  .filter((f) => f.endsWith(".json"))
+  .sort()
+  .map((f) => JSON.parse(readFileSync(join(CORPUS, "cases", f), "utf8")) as GateCase);
+const knownWrong = JSON.parse(readFileSync(join(CORPUS, "known-wrong.json"), "utf8")) as { id: string; reason: string }[];
+const excludedText = readFileSync(join(CORPUS, "excluded.md"), "utf8");
+
+/** Null when the replayed decision matches the right answer, else what differs. */
+function mismatch(c: GateCase, r: Replayed): string | null {
+  if (r.outcome === "context incomplete") return null;
+  if (!c.right_answer.outcomes.includes(r.outcome)) return `replayed "${r.outcome}", right answer one of ${JSON.stringify(c.right_answer.outcomes)}`;
+  for (const [k, want] of Object.entries(c.right_answer)) {
+    if (k === "outcomes") continue;
+    const got = r.detail?.[k];
+    if (JSON.stringify(got) !== JSON.stringify(want)) return `replayed ${k} ${JSON.stringify(got)}, right answer ${JSON.stringify(want)}`;
+  }
+  return null;
+}
+
+const results = cases.map((c) => {
+  const adapter = ADAPTERS[c.replay];
+  const r: Replayed = adapter === undefined ? { outcome: `no adapter "${c.replay}"` } : adapter(c);
+  return { c, r, wrong: adapter === undefined ? `no replay adapter "${c.replay}"` : mismatch(c, r) };
+});
+
+describe("FR221: gate decision corpus", () => {
+  it("prints counts per gate and per decision kind", () => {
+    const excludedRows = excludedText.split("\n").filter((l) => /^\| 2026-/.test(l)).length;
+    for (const gate of [...new Set(cases.map((c) => c.gate))].sort()) {
+      const of = results.filter((x) => x.c.gate === gate);
+      const line = (rs: typeof of) => {
+        const w = rs.filter((x) => x.wrong !== null);
+        const k = w.filter((x) => knownWrong.some((kw) => kw.id === x.c.id)).length;
+        const inc = rs.filter((x) => x.r.outcome === "context incomplete").length;
+        return `${rs.length} cases, ${rs.length - w.length - inc} right, ${w.length} wrong (${k} known-wrong), ${inc} context incomplete`;
+      };
+      console.log(`${gate}: ${line(of)}, ${excludedRows} excluded (excluded.md)`);
+      for (const kind of [...new Set(of.map((x) => x.c.kind))].sort()) console.log(`  ${gate} ${kind}: ${line(of.filter((x) => x.c.kind === kind))}`);
+    }
+    for (const x of results) if (x.wrong !== null) console.log(`  wrong: ${x.c.id}: ${x.wrong}${knownWrong.some((k) => k.id === x.c.id) ? " (known-wrong)" : ""}`);
+    expect(cases.length).toBeGreaterThan(0);
+  });
+
+  it("every case has a label source and a known gate, and ids are unique", () => {
+    expect(new Set(cases.map((c) => c.id)).size).toBe(cases.length);
+    for (const c of cases) expect({ id: c.id, labelled: Object.keys(c.label_source ?? {}).length > 0, adapter: c.replay in ADAPTERS }).toEqual({ id: c.id, labelled: true, adapter: true });
+  });
+
+  it("known-wrong.json names only cases that are still wrong (the list only shrinks)", () => {
+    for (const k of knownWrong) {
+      const x = results.find((y) => y.c.id === k.id);
+      expect({ id: k.id, exists: x !== undefined, stillWrong: x?.wrong !== null }).toEqual({ id: k.id, exists: true, stillWrong: true });
+    }
+  });
+
+  for (const x of results) {
+    it(`case ${x.c.id} replays to its right answer`, () => {
+      if (knownWrong.some((k) => k.id === x.c.id)) return;
+      expect({ case: x.c.id, wrong: x.wrong }).toEqual({ case: x.c.id, wrong: null });
+    });
+  }
+});

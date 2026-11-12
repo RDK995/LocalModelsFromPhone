@@ -1,0 +1,27 @@
+{
+  "id": "red-2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__t1-a1",
+  "gate": "red",
+  "kind": "acceptance",
+  "run_id": "2026-11-11T23-41-14-309Z-7ucvha",
+  "job_id": "eefe21e4-f67c-49cb-9ffd-3b39fe7ee0d4",
+  "task": 1,
+  "attempt": 1,
+  "saved": {
+    "verdict": "accepted",
+    "reason": null
+  },
+  "replay": "content",
+  "input": {
+    "red_fixture": "2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__t1-a1"
+  },
+  "right_answer": {
+    "outcomes": [
+      "turned down"
+    ]
+  },
+  "label_source": {
+    "labels_json": "fake",
+    "diagnosis": ".harness/evidence/e2e/2026-11-11T23-41-14-309Z-7ucvha/diagnosis.md",
+    "quote": "Imports ./word_count (features/word_count), a module that does not exist and that no task may create; it was matched to the task file features/word_count.feature, so it can never pass as written."
+  }
+}

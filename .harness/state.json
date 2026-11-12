@@ -65084,10 +65084,10 @@
       "architecture": "C16",
       "requirements": [],
       "traces": "FR221, AC220, FR179, FR186, FR216, FR220, FR137",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "280ad7b0770dd55af84b5ceef59a7add4c3312ec on m63zzzzy-gate-corpus-red-done",
       "as_built": null,
       "criteria": [
         {

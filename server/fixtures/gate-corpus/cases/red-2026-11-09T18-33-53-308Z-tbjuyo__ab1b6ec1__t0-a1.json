@@ -1,0 +1,27 @@
+{
+  "id": "red-2026-11-09T18-33-53-308Z-tbjuyo__ab1b6ec1__t0-a1",
+  "gate": "red",
+  "kind": "acceptance",
+  "run_id": "2026-11-09T18-33-53-308Z-tbjuyo",
+  "job_id": "ab1b6ec1-d426-4ead-bf23-99d39c690902",
+  "task": 0,
+  "attempt": 1,
+  "saved": {
+    "verdict": "accepted",
+    "reason": null
+  },
+  "replay": "content",
+  "input": {
+    "red_fixture": "2026-11-09T18-33-53-308Z-tbjuyo__ab1b6ec1__t0-a1"
+  },
+  "right_answer": {
+    "outcomes": [
+      "turned down"
+    ]
+  },
+  "label_source": {
+    "labels_json": "fake",
+    "diagnosis": ".harness/evidence/e2e/2026-11-09T18-33-53-308Z-tbjuyo/diagnosis.md",
+    "quote": "package.test.ts reads index.html, vite.config.ts and src/main.tsx, files that later tasks create, so it cannot pass in its own task."
+  }
+}

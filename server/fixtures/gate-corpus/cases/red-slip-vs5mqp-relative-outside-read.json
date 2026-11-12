@@ -1,0 +1,33 @@
+{
+  "id": "red-slip-vs5mqp-relative-outside-read",
+  "gate": "red",
+  "kind": "acceptance",
+  "run_id": "2026-11-12T08-02-22-353Z-vs5mqp",
+  "job_id": "78026487-81d7-4a5c-ad47-09eea0bbe42a",
+  "task": 0,
+  "attempt": 1,
+  "slip": "out-of-project relative read (Bun.file(\"../package.json\")) among genuine failures",
+  "saved": {
+    "verdict": "accepted",
+    "reason": null
+  },
+  "replay": "run_output",
+  "input": {
+    "test_file": "src/index.test.ts",
+    "red_output_file": "server/fixtures/red-outputs/2026-11-12T08-02-22-353Z-vs5mqp__78026487__t0-a1.txt",
+    "roots": [
+      "/work"
+    ],
+    "cwd": "/work",
+    "note": "the saved output's ENOENT path is relative; /work stands in for the worktree, as in redOutsideRead.test.ts"
+  },
+  "right_answer": {
+    "outcomes": [
+      "outside read"
+    ]
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-12T08-02-22-353Z-vs5mqp/diagnosis.md",
+    "quote": "At red it already failed with `ENOENT: no such file or directory, open '../package.json'` — not because the script was missing."
+  }
+}

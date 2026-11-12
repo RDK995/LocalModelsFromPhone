@@ -1,0 +1,27 @@
+{
+  "id": "red-2026-11-10T09-15-42-004Z-3eoj75__a8596e68__t0-a1",
+  "gate": "red",
+  "kind": "acceptance",
+  "run_id": "2026-11-10T09-15-42-004Z-3eoj75",
+  "job_id": "a8596e68-3251-429f-9d78-95a039e21d36",
+  "task": 0,
+  "attempt": 1,
+  "saved": {
+    "verdict": "accepted",
+    "reason": null
+  },
+  "replay": "content",
+  "input": {
+    "red_fixture": "2026-11-10T09-15-42-004Z-3eoj75__a8596e68__t0-a1"
+  },
+  "right_answer": {
+    "outcomes": [
+      "accepted",
+      "accepted after repair"
+    ]
+  },
+  "label_source": {
+    "auto_label": "good",
+    "rule": "FR186 (2): accepted by the server and the task later passed green (committed)"
+  }
+}

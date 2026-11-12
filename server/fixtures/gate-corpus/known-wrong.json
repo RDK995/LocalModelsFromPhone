@@ -1,0 +1,6 @@
+[
+  {
+    "id": "red-slip-c5c5u1-preload-crash",
+    "reason": "Current code still turns the red run down as a test-file crash (crashBeforeTests -> crashReason) when the crash is in the server-written preload test/jest-dom.ts; the fix taken for c5c5u1 pinned @testing-library/jest-dom 7.0.1 (JEST_DOM_VERSION) instead of changing the gate. Baseline 280ad7b0, M63zzzzy-T1. This list only shrinks."
+  }
+]

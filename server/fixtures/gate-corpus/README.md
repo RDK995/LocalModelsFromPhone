@@ -1,0 +1,33 @@
+# Gate decision corpus (FR221, AC220)
+
+One JSON file per gate decision from the saved e2e runs (`.harness/evidence/e2e/2026-*`), replayed by
+`src/jobs/gateCorpus.test.ts` (`cd server && bun test src/jobs/gateCorpus.test.ts`): no model, network, worktree, or run of a replayed test.
+
+## Case format (`cases/<id>.json`)
+
+- `id`, `gate` (`"red"`; a later family adds its own gate name), `kind` (`acceptance` | `rejection` | `repair`; locking is excluded, see excluded.md),
+  `run_id`, `job_id`, `task` (0-based, like `task_stages`), `attempt`.
+- `saved`: what the server decided in the run (verdict and reason, or the repair event).
+- `replay`: the adapter in the test that replays it: `content` (red content check through `replayRedTests` / `redContentCheck`,
+  outcome `accepted` | `accepted after repair` | `turned down` | `context incomplete`), `run_output` (`crashBeforeTests`,
+  `brokenRunnerNameOnly`, `outsideEnoentReads` in `checkRedStage` order: `crash` | `broken runner name` | `outside read` | `valid red`),
+  `preload` (`needsDomTestPreload`, `usesJestDomMatchers`).
+- `input`: the gate input as saved in the run: `red_fixture` (an FR186 fixture id in `../red-tests/tests/`, referenced, never copied),
+  or `fixture` (the same shape, rebuilt by the FR186 collector, for a run FR186 does not hold), or the red run output.
+- `right_answer`: `outcomes` (the allowed replayed outcomes) and optional detail fields (`imports_added`, `paths_corrected`) that must match exactly.
+- `label_source`: `labels_json` (the FR186 `../red-tests/labels.json` entry, with its diagnosis and why), `auto_label` (FR186 (2): accepted and the
+  task later committed), or `diagnosis` + `quote` for a hand-labelled known slip (`slip` names it).
+
+`context incomplete` (the verdict depends on files the saved run cannot show) is counted, never wrong, as in redReplay.
+
+## Labels
+
+Never guessed. FR186 labels are used as they are; FR186 known-wrong fixtures are excluded as redReplay excludes them. A decision whose
+right answer the evidence does not settle is a line in `excluded.md` (run, decision, reason). `known-wrong.json` lists cases the current
+code still decides wrongly, each with a reason; it only shrinks (the test fails when a listed case becomes right, so remove it then).
+
+## Adding a later run
+
+Run `bun fixtures/gate-corpus/collect.ts` from `server/` after the run's red fixtures are added (FR186 (5)) and its diagnosis is written.
+It regenerates `cases/` and `excluded.md` deterministically. To label a slip from the new diagnosis, add an entry to `SLIPS` (or a
+hand case at the bottom) with the diagnosis path and a short quote. A new gate family adds its cases plus one adapter in `ADAPTERS`.

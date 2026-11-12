@@ -1,0 +1,62 @@
+{
+  "id": "red-2026-11-10T00-35-31-021Z-82swzo__88393fd8__t0-a1",
+  "gate": "red",
+  "kind": "acceptance",
+  "run_id": "2026-11-10T00-35-31-021Z-82swzo",
+  "job_id": "88393fd8-e21e-44ae-a55b-b59d79ea48cb",
+  "task": 0,
+  "attempt": 1,
+  "saved": {
+    "verdict": "accepted",
+    "reason": null
+  },
+  "replay": "content",
+  "input": {
+    "fixture": {
+      "id": "2026-11-10T00-35-31-021Z-82swzo__88393fd8__t0-a1",
+      "run_id": "2026-11-10T00-35-31-021Z-82swzo",
+      "job_id": "88393fd8-e21e-44ae-a55b-b59d79ea48cb",
+      "task": 0,
+      "attempt": 1,
+      "at": "2026-11-10T00:51:52.899Z",
+      "verdict": "accepted",
+      "reason": null,
+      "test_file": "vite.config.test.ts",
+      "text": "import { describe, it, expect } from \"bun:test\";\nimport { readFileSync } from \"fs\";\nimport { join } from \"path\";\n\ndescribe(\"Vite Configuration\", () => {\n\tit(\"should have vite.config.ts file\", () => {\n\t\ttry {\n\t\t\tconst content = readFileSync(join(process.cwd(), \"vite.config.ts\"), \"utf-8\");\n\t\t\texpect(content).toBeDefined();\n\t\t\texpect(content.length).toBeGreaterThan(0);\n\t\t} catch (e) {\n\t\t\tfail(\"vite.config.ts is missing\");\n\t\t}\n\t});\n\n\tit(\"should have index.html file\", () => {\n\t\ttry {\n\t\t\tconst content = readFileSync(join(process.cwd(), \"index.html\"), \"utf-8\");\n\t\t\texpect(content).toBeDefined();\n\t\t\texpect(content.length).toBeGreaterThan(0);\n\t\t} catch (e) {\n\t\t\tfail(\"index.html is missing\");\n\t\t}\n\t});\n\n\tit(\"should have root div in index.html\", () => {\n\t\ttry {\n\t\t\tconst content = readFileSync(join(process.cwd(), \"index.html\"), \"utf-8\");\n\t\t\texpect(content).toContain('<div id=\"root\"></div>');\n\t\t} catch (e) {\n\t\t\tfail(\"index.html is missing or does not contain root div\");\n\t\t}\n\t});\n\n\tit(\"should have script tag in index.html\", () => {\n\t\ttry {\n\t\t\tconst content = readFileSync(join(process.cwd(), \"index.html\"), \"utf-8\");\n\t\t\texpect(content).toContain('<script');\n\t\t\texpect(content).toContain('type=\"module\"');\n\t\t\texpect(content).toContain('src=');\n\t\t} catch (e) {\n\t\t\tfail(\"index.html is missing or does not contain script tag\");\n\t\t}\n\t});\n\n\tit(\"should have React plugin in vite.config.ts\", () => {\n\t\ttry {\n\t\t\tconst content = readFileSync(join(process.cwd(), \"vite.config.ts\"), \"utf-8\");\n\t\t\texpect(content).toContain(\"react\");\n\t\t} catch (e) {\n\t\t\tfail(\"vite.config.ts is missing or does not contain React plugin\");\n\t\t}\n\t});\n});\n",
+      "task_files": [
+        "vite.config.ts",
+        "index.html"
+      ],
+      "task_rule": "red_green",
+      "language": "typescript",
+      "runner": "bun test",
+      "file_owners": {},
+      "files": [
+        ".gitignore",
+        "README.md",
+        "biome.json",
+        "bun.lock",
+        "cucumber.json",
+        "features/job-88393fd8-e21e-44ae-a55b-b59d79ea48cb.feature",
+        "features/steps/.gitkeep",
+        "features/steps/ken-menu.steps.ts",
+        "kit-placeholder.test.ts",
+        "package.json",
+        "src/.gitkeep",
+        "tsconfig.json"
+      ],
+      "auto_label": "good",
+      "missing": []
+    }
+  },
+  "right_answer": {
+    "outcomes": [
+      "accepted",
+      "accepted after repair"
+    ]
+  },
+  "label_source": {
+    "auto_label": "good",
+    "rule": "FR186 (2): accepted by the server and the task later passed green (committed)"
+  }
+}

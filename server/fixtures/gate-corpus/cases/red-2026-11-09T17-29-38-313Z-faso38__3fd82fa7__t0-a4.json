@@ -1,0 +1,27 @@
+{
+  "id": "red-2026-11-09T17-29-38-313Z-faso38__3fd82fa7__t0-a4",
+  "gate": "red",
+  "kind": "acceptance",
+  "run_id": "2026-11-09T17-29-38-313Z-faso38",
+  "job_id": "3fd82fa7-e26c-4655-808a-fce6ce02a9fb",
+  "task": 0,
+  "attempt": 4,
+  "saved": {
+    "verdict": "accepted",
+    "reason": null
+  },
+  "replay": "content",
+  "input": {
+    "red_fixture": "2026-11-09T17-29-38-313Z-faso38__3fd82fa7__t0-a4"
+  },
+  "right_answer": {
+    "outcomes": [
+      "turned down"
+    ]
+  },
+  "label_source": {
+    "labels_json": "fake",
+    "diagnosis": ".harness/evidence/e2e/2026-11-09T17-29-38-313Z-faso38/diagnosis.md",
+    "quote": "expect(false).toBe(true) with expect imported from 'expect': it can never pass and never imports the page."
+  }
+}

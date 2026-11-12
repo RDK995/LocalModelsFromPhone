@@ -3821,7 +3821,7 @@ C16
 
 ## M63zzzzy — Every red-stage and already-done decision from the saved e2e runs is kept as a labelled corpus case, and one fast replay test runs them all, prints counts per gate and fails on any wrong decision
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3843,6 +3843,8 @@ C16
 - [ ] **M63zzzzy-AC4**: Cases whose right answer the evidence does not settle are left out and listed with run, decision and reason in a file next to the corpus; no server source outside tests and fixtures changes; existing test assertions unchanged (git diff of existing test files from Baseline changes no expect line); server typecheck and the focused tests (red replay, plan replay) pass with counts recorded.
 
 ### Baseline
+
+280ad7b0770dd55af84b5ceef59a7add4c3312ec on m63zzzzy-gate-corpus-red-done
 
 ### Evidence
 

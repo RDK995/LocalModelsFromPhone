@@ -1,0 +1,28 @@
+{
+  "id": "red-2026-11-10T09-50-36-124Z-q4z53o__0005d750__t0-a2",
+  "gate": "red",
+  "kind": "rejection",
+  "run_id": "2026-11-10T09-50-36-124Z-q4z53o",
+  "job_id": "0005d750-2400-4a31-a759-fa5a6caf7f0e",
+  "task": 0,
+  "attempt": 2,
+  "saved": {
+    "verdict": "turned down",
+    "reason": "Red stage: src/App.test.ts reads App.css, which this task may not create. Test only this task's files: src/App.css, src/App.tsx."
+  },
+  "replay": "content",
+  "input": {
+    "red_fixture": "2026-11-10T09-50-36-124Z-q4z53o__0005d750__t0-a2"
+  },
+  "right_answer": {
+    "outcomes": [
+      "accepted",
+      "accepted after repair"
+    ]
+  },
+  "label_source": {
+    "labels_json": "good",
+    "diagnosis": ".harness/evidence/e2e/2026-11-10T09-50-36-124Z-q4z53o/diagnosis.md",
+    "quote": "src/App.test.ts mocks ./App.css, which is this task's own src/App.css, and imports ./App; it was wrongly turned down as out of task."
+  }
+}

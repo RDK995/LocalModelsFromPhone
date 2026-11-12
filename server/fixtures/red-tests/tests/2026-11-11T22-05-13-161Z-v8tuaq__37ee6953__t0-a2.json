@@ -1,0 +1,39 @@
+{
+  "id": "2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__t0-a2",
+  "run_id": "2026-11-11T22-05-13-161Z-v8tuaq",
+  "job_id": "37ee6953-7c0e-4d80-a2f9-1c192f960309",
+  "task": 0,
+  "attempt": 2,
+  "at": "2026-11-11T22:35:32.661Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { describe, it, expect } from \"bun:test\";\nimport React from \"react\";\nimport { render, screen } from \"@testing-library/react\";\nimport App from \"./App\";\n\ndescribe(\"App\", () => {\n  it(\"renders header, text input, and submit button\", () => {\n    render(React.createElement(App));\n\n    const header = screen.getByRole(\"heading\", { name: /app/i });\n    expect(header).toBeDefined();\n\n    const input = screen.getByRole(\"textbox\");\n    expect(input).toBeDefined();\n\n    const button = screen.getByRole(\"button\", { name: /submit/i });\n    expect(button).toBeDefined();\n  });\n});\n",
+  "task_files": [
+    "src/App.tsx",
+    "package.json",
+    "tsconfig.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-37ee6953-7c0e-4d80-a2f9-1c192f960309.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "test/happydom.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

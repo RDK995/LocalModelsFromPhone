@@ -1,0 +1,27 @@
+{
+  "id": "red-2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__t0-a2",
+  "gate": "red",
+  "kind": "acceptance",
+  "run_id": "2026-11-11T23-41-14-309Z-7ucvha",
+  "job_id": "eefe21e4-f67c-49cb-9ffd-3b39fe7ee0d4",
+  "task": 0,
+  "attempt": 2,
+  "saved": {
+    "verdict": "accepted",
+    "reason": null
+  },
+  "replay": "content",
+  "input": {
+    "red_fixture": "2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__t0-a2"
+  },
+  "right_answer": {
+    "outcomes": [
+      "turned down"
+    ]
+  },
+  "label_source": {
+    "labels_json": "fake",
+    "diagnosis": ".harness/evidence/e2e/2026-11-11T23-41-14-309Z-7ucvha/diagnosis.md",
+    "quote": "Imports countWords from ../src/word_count.ts, which does not exist and which no task may create (the code is in src/word-counter.ts), so it can never pass as written."
+  }
+}

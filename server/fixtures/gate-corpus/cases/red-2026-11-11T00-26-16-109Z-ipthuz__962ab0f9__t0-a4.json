@@ -1,0 +1,27 @@
+{
+  "id": "red-2026-11-11T00-26-16-109Z-ipthuz__962ab0f9__t0-a4",
+  "gate": "red",
+  "kind": "acceptance",
+  "run_id": "2026-11-11T00-26-16-109Z-ipthuz",
+  "job_id": "962ab0f9-056b-4737-898e-eaf0430a7320",
+  "task": 0,
+  "attempt": 4,
+  "saved": {
+    "verdict": "accepted",
+    "reason": null
+  },
+  "replay": "content",
+  "input": {
+    "red_fixture": "2026-11-11T00-26-16-109Z-ipthuz__962ab0f9__t0-a4"
+  },
+  "right_answer": {
+    "outcomes": [
+      "accepted",
+      "accepted after repair"
+    ]
+  },
+  "label_source": {
+    "auto_label": "good",
+    "rule": "FR186 (2): accepted by the server and the task later passed green (committed)"
+  }
+}
