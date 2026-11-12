@@ -3811,6 +3811,8 @@ cf0a94c247a80a653031744369eeed13f83da205 on m63zzzzt-tests-only-already-done
 - `cd server && bun test src/jobs/featurePlan.test.ts src/jobs/featurePlanHarnessFolders.test.ts src/jobs/featurePlanMenu.test.ts src/jobs/featurePlanMovedSteps.test.ts src/jobs/featureReplan.test.ts src/jobs/featureChecksFixUp.test.ts`
 - `cd server && bun test src/http/featureJobs.test.ts src/http/featureChecksRun.test.ts src/http/featureJobProvesChecks.test.ts src/http/featureRecord.test.ts src/http/featureChecksRewritten.test.ts`
 - `cd server && bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts src/jobs/planReplay.test.ts`
+- `cd server && bun test src/jobs/featurePlanTestsOnly.test.ts src/http/featureJobAlreadyDone.test.ts src/http/featureRetryKeepsChecksMislabel.test.ts` (new tests added by T1/T2, plus the existing mislabel send-back test)
+- `cd mobile && bun run typecheck` (T2 touched mobile/src/ui labels)
 - `cd server && bun run typecheck`
 
 ### Review
