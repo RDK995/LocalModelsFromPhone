@@ -3738,7 +3738,7 @@ Cycle 1 (2026-11-12): PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN
 
 ## M63zzzzq — In the red stage, the check after each edit of the task's test file no longer tells the worker to fix what the server repairs itself at the red check or the expected missing task file, and says what the server will do instead, so a worker does not delete a good failing test
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3752,14 +3752,16 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzq.md — RECORDED; component C16; 6 of 49 files attributed, 1 cross-component edge (C16 test to C4 createServer, test-only); claim mismatches NONE (C16 defined in D-M36-1, no ### C16 entry under ## Components)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzq-AC1**: The in-memory edit-time repair for run 2026-11-12T03-16-36-176Z-cm9zin's aaba10c9 task 2 attempt-2 draft (import { countWords } from "./index" with bare describe/it/expect and no bun:test import; task files src/index.ts, package.json; test src/index.test.ts) names no bun:test name to add and no rewrite, and the red-stage per-edit check treats its 'describe'/'it'/'expect' Cannot find name lines as handled because bun test supplies them; for a draft with a bun:test import it names describe, it, expect to add; for import from "@kit-typescript" with package name kit-typescript it names the rewrite to "./index"; the file on disk is not changed (AC212 (a), FR213 (1); owner Option A 2026-11-12).
-- [ ] **M63zzzzq-AC2**: The red-stage per-edit check given typecheck output whose only lines for src/index.test.ts are TS2307 './index' (src/index.ts not existing) and TS2304/TS2593 'it'/'expect' reports not failed, has no "fix it", and has the handled-items line naming the bun:test names and that "./index" is src/index.ts, the code the green stage writes; with an extra "Cannot find name 'Deno'" line it fails ("The edit stays applied; fix it.") showing only that line plus the handled-items line (AC212 (b), FR213 (2)).
-- [ ] **M63zzzzq-AC3**: runFileChecks called without the red-stage input gives byte-for-byte the same output as before for the same command results; workerActions.test.ts and jobsWorkerEdits.test.ts pass unchanged (AC212 (b), FR213 (3)).
-- [ ] **M63zzzzq-AC4**: A job-API test (red stage through the worker loop in a git worktree, real per-edit typecheck) where the worker writes the attempt-2 draft then finishes: the edit turn's feedback has no "fix it" and has the handled-items line, the turn is not recorded as an error turn, and the red check accepts the test (red_passed) with no red_test_imports_added event, as today for that draft (AC212 (c), FR213 (1), (2); owner Option A 2026-11-12).
-- [ ] **M63zzzzq-AC5**: A green-stage edit whose per-edit typecheck reports the same TS2307 for a missing module still fails with "The edit stays applied; fix it." as today (AC212 (d), FR213 (3)).
-- [ ] **M63zzzzq-AC6**: git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; run 2026-11-12T03-16-36-176Z-cm9zin red-test and plan-reply fixtures committed; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC212, FR213 (3), (4)).
+- [x] **M63zzzzq-AC1**: The in-memory edit-time repair for run 2026-11-12T03-16-36-176Z-cm9zin's aaba10c9 task 2 attempt-2 draft (import { countWords } from "./index" with bare describe/it/expect and no bun:test import; task files src/index.ts, package.json; test src/index.test.ts) names no bun:test name to add and no rewrite, and the red-stage per-edit check treats its 'describe'/'it'/'expect' Cannot find name lines as handled because bun test supplies them; for a draft with a bun:test import it names describe, it, expect to add; for import from "@kit-typescript" with package name kit-typescript it names the rewrite to "./index"; the file on disk is not changed (AC212 (a), FR213 (1); owner Option A 2026-11-12).
+- [x] **M63zzzzq-AC2**: The red-stage per-edit check given typecheck output whose only lines for src/index.test.ts are TS2307 './index' (src/index.ts not existing) and TS2304/TS2593 'it'/'expect' reports not failed, has no "fix it", and has the handled-items line naming the bun:test names and that "./index" is src/index.ts, the code the green stage writes; with an extra "Cannot find name 'Deno'" line it fails ("The edit stays applied; fix it.") showing only that line plus the handled-items line (AC212 (b), FR213 (2)).
+- [x] **M63zzzzq-AC3**: runFileChecks called without the red-stage input gives byte-for-byte the same output as before for the same command results; workerActions.test.ts and jobsWorkerEdits.test.ts pass unchanged (AC212 (b), FR213 (3)).
+- [x] **M63zzzzq-AC4**: A job-API test (red stage through the worker loop in a git worktree, real per-edit typecheck) where the worker writes the attempt-2 draft then finishes: the edit turn's feedback has no "fix it" and has the handled-items line, the turn is not recorded as an error turn, and the red check accepts the test (red_passed) with no red_test_imports_added event, as today for that draft (AC212 (c), FR213 (1), (2); owner Option A 2026-11-12).
+- [x] **M63zzzzq-AC5**: A green-stage edit whose per-edit typecheck reports the same TS2307 for a missing module still fails with "The edit stays applied; fix it." as today (AC212 (d), FR213 (3)).
+- [x] **M63zzzzq-AC6**: git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; run 2026-11-12T03-16-36-176Z-cm9zin red-test and plan-reply fixtures committed; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC212, FR213 (3), (4)).
 
 ### Baseline
 
@@ -3782,6 +3784,8 @@ C16
 - `cd server && bun run typecheck`
 
 ### Review
+
+Cycle 1 (2026-11-12): PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF, whole milestone, diff 88131544..ef082ce9; AC1-AC6 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran focused groups 151/0, job-API 18/0, replays 20/0 (score lines unchanged from before), typecheck 0, no removed expect line, no prompt or schema changed (.harness/evidence/M63zzzzq-review.log).
 
 ### Review Cycles
 
