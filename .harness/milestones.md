@@ -3790,7 +3790,7 @@ C16
 
 ## M63zzzzv — A test file that calls bun:test names with no bun:test import gets one import line added by the red check, so the green typecheck passes; and an accepted split keeps each scenario only on the sub-task that can make it pass
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3804,12 +3804,14 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzzv.md` — RECORDED — components C16 (context C4); 1 claim mismatch: C16 has no ### C16 under ## Components in architecture.md (defined under ## Deviations, D-M36-1)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzv-AC1**: Run 2026-11-12T15-25-06-342Z-ihrhde's red test (server/fixtures/red-tests/tests/2026-11-12T15-25-06-342Z-ihrhde__933708ab__t0-a1.json, only import ./word-count, calls describe/it/expect) through addMissingBunTestImports gains exactly one line `import { describe, it, expect } from "bun:test";` at the top with every other byte unchanged and added = [describe, it, expect]; through redContentCheck/redEditRepairs it gives importsAdded/namesAdded with those names and globalsSupplied empty; a real `tsc --noEmit` on the repaired file in a temp project with the kit's bun types exits 0 while the unrepaired file fails with TS2593/TS2304 (AC217, FR218 (1)).
-- [ ] **M63zzzzv-AC2**: Bounds of (1): a file with one named bun:test import gets names added exactly as before; two named imports, or only a star / default / side-effect / require bun:test import, leave the file unchanged; a name the file declares itself (e.g. `function describe`) or binds by another import is not added; a shebang and leading comment block stay above the new line; a Python test file is unchanged; a file with no bun:test import that calls no bun:test name is unchanged; a job-API red stage with such a draft records red_test_imports_added and the worktree file holds the new import line (AC217, FR218 (1), (3)).
-- [ ] **M63zzzzv-AC3**: Run 2026-11-12T15-25-06-342Z-ihrhde's split reply (server/fixtures/plan-replies/replies/2026-11-12T15-25-06-342Z-ihrhde__933708ab__split-1.json, its context, parent files) through acceptPlanReply in split mode leaves sub-task 1 (package.json) with no scenarios and sub-task 2 with all three, with one plan_scenarios_moved event naming each move from task 1 to task 2, even when src/word-count.ts exists on disk; rule (b) moves a scenario naming a later sub-task's file when no scenario is shared; a split where nothing is shared or misplaced has no such event; plan mode is unchanged; a split sub-task left with no scenarios runs its unit test command only (job-API test) (AC217, FR218 (2), (3)).
-- [ ] **M63zzzzv-AC4**: Every changed existing expect line is listed in Evidence by file:line, old -> new, and each is one the owner's 2026-11-12 OK covers (a test file with no bun:test import left unchanged / no import added / no red_test_imports_added / 'bun test supplies ...'); git diff of existing test files from Baseline changes no other expect line; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC217, FR218 (3), (4)).
+- [x] **M63zzzzv-AC1**: Run 2026-11-12T15-25-06-342Z-ihrhde's red test (server/fixtures/red-tests/tests/2026-11-12T15-25-06-342Z-ihrhde__933708ab__t0-a1.json, only import ./word-count, calls describe/it/expect) through addMissingBunTestImports gains exactly one line `import { describe, it, expect } from "bun:test";` at the top with every other byte unchanged and added = [describe, it, expect]; through redContentCheck/redEditRepairs it gives importsAdded/namesAdded with those names and globalsSupplied empty; a real `tsc --noEmit` on the repaired file in a temp project with the kit's bun types exits 0 while the unrepaired file fails with TS2593/TS2304 (AC217, FR218 (1)).
+- [x] **M63zzzzv-AC2**: Bounds of (1): a file with one named bun:test import gets names added exactly as before; two named imports, or only a star / default / side-effect / require bun:test import, leave the file unchanged; a name the file declares itself (e.g. `function describe`) or binds by another import is not added; a shebang and leading comment block stay above the new line; a Python test file is unchanged; a file with no bun:test import that calls no bun:test name is unchanged; a job-API red stage with such a draft records red_test_imports_added and the worktree file holds the new import line (AC217, FR218 (1), (3)).
+- [x] **M63zzzzv-AC3**: Run 2026-11-12T15-25-06-342Z-ihrhde's split reply (server/fixtures/plan-replies/replies/2026-11-12T15-25-06-342Z-ihrhde__933708ab__split-1.json, its context, parent files) through acceptPlanReply in split mode leaves sub-task 1 (package.json) with no scenarios and sub-task 2 with all three, with one plan_scenarios_moved event naming each move from task 1 to task 2, even when src/word-count.ts exists on disk; rule (b) moves a scenario naming a later sub-task's file when no scenario is shared; a split where nothing is shared or misplaced has no such event; plan mode is unchanged; a split sub-task left with no scenarios runs its unit test command only (job-API test) (AC217, FR218 (2), (3)).
+- [x] **M63zzzzv-AC4**: Every changed existing expect line is listed in Evidence by file:line, old -> new, and each is one the owner's 2026-11-12 OK covers (a test file with no bun:test import left unchanged / no import added / no red_test_imports_added / 'bun test supplies ...'); git diff of existing test files from Baseline changes no other expect line; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC217, FR218 (3), (4)).
 
 ### Baseline
 
@@ -3840,6 +3842,8 @@ C16
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1: PASS — tier Mid, model sonnet (MID_ROUTED_TASK_IN_DIFF: T1/T2 Mid, T0/T3/T4 Cheap), scope whole milestone diff 4fc0d105..bdefcf57; every criterion AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran red group 170/0, red http group 11/0, planAccept group 53/0, split http group 23/0, plan+red replays 16/0, redReplayCertain 4/0 (plan accepted 40 of 175, red good 36/40, fake 5/5 — unchanged), typecheck 0; reviewer log `.harness/evidence/M63zzzzv-review.log`.
 
 ### Review Cycles
 

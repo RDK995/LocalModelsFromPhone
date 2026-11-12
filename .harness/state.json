@@ -64543,16 +64543,19 @@
         "FR218"
       ],
       "traces": "FR218, AC217, FR174, FR213, FR175, FR162, FR170, FR137, FR150",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "4fc0d1057da9a9ec4182e924430a69eec98e7f4b on m63zzzzv-bun-test-import-split-scenarios",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzv.md",
+        "result": "RECORDED — components C16 (context C4); 1 claim mismatch: C16 has no ### C16 under ## Components in architecture.md (defined under ## Deviations, D-M36-1)"
+      },
       "criteria": [
         {
           "id": "M63zzzzv-AC1",
           "text": "Run 2026-11-12T15-25-06-342Z-ihrhde's red test (server/fixtures/red-tests/tests/2026-11-12T15-25-06-342Z-ihrhde__933708ab__t0-a1.json, only import ./word-count, calls describe/it/expect) through addMissingBunTestImports gains exactly one line `import { describe, it, expect } from \"bun:test\";` at the top with every other byte unchanged and added = [describe, it, expect]; through redContentCheck/redEditRepairs it gives importsAdded/namesAdded with those names and globalsSupplied empty; a real `tsc --noEmit` on the repaired file in a temp project with the kit's bun types exits 0 while the unrepaired file fails with TS2593/TS2304 (AC217, FR218 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1 (fbc02cca) src/jobs/redCrashNoImport.test.ts:25 (ihrhde t0-a1 draft gains `import { describe, it, expect } from \"bun:test\";` on top, added=[describe,it,expect]), :30 (redContentCheck/redEditRepairs namesAdded set, globalsSupplied empty), :58 (real tsc fails TS2593/TS2304 unrepaired), :64 (real tsc exits 0 repaired) — .harness/evidence/M63zzzzv-T1-verifier.log CMD1 170 pass/0 fail exit 0"
           ]
@@ -64560,7 +64563,7 @@
         {
           "id": "M63zzzzv-AC2",
           "text": "Bounds of (1): a file with one named bun:test import gets names added exactly as before; two named imports, or only a star / default / side-effect / require bun:test import, leave the file unchanged; a name the file declares itself (e.g. `function describe`) or binds by another import is not added; a shebang and leading comment block stay above the new line; a Python test file is unchanged; a file with no bun:test import that calls no bun:test name is unchanged; a job-API red stage with such a draft records red_test_imports_added and the worktree file holds the new import line (AC217, FR218 (1), (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1 (fbc02cca) src/jobs/redCrashNoImport.test.ts:72,:80,:84,:91,:99,:107,:111,:115 (bounds); job-API: src/http/jobsRedEditCheck.test.ts:176-177 red_test_imports_added recorded and worktree file holds the import line — .harness/evidence/M63zzzzv-T1-verifier.log CMD1 170/0, CMD2 11/0, exit 0"
           ]
@@ -64568,7 +64571,7 @@
         {
           "id": "M63zzzzv-AC3",
           "text": "Run 2026-11-12T15-25-06-342Z-ihrhde's split reply (server/fixtures/plan-replies/replies/2026-11-12T15-25-06-342Z-ihrhde__933708ab__split-1.json, its context, parent files) through acceptPlanReply in split mode leaves sub-task 1 (package.json) with no scenarios and sub-task 2 with all three, with one plan_scenarios_moved event naming each move from task 1 to task 2, even when src/word-count.ts exists on disk; rule (b) moves a scenario naming a later sub-task's file when no scenario is shared; a split where nothing is shared or misplaced has no such event; plan mode is unchanged; a split sub-task left with no scenarios runs its unit test command only (job-API test) (AC217, FR218 (2), (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T2 (03e684c0) + T4 (ca1c213e) src/jobs/planAcceptSplitScenarios.test.ts:40 (ihrhde split-1 replay, word-count.ts present and absent: task1 [], task2 all three, one plan_scenarios_moved), :52 (rule b), :67 (no event), :82 (plan mode unchanged, r.ok asserted); job-API src/http/jobsSplitNoScenarios.test.ts:168 (sub-task 1 unit check only `bun test <test>`, no task-0 scenarios check, job reaches task 2, not stuck) — .harness/evidence/M63zzzzv-T2-verifier.log (53/0, 23/0), .harness/evidence/M63zzzzv-T4-verifier.log (7/0, exit 0)"
           ]
@@ -64576,7 +64579,7 @@
         {
           "id": "M63zzzzv-AC4",
           "text": "Every changed existing expect line is listed in Evidence by file:line, old -> new, and each is one the owner's 2026-11-12 OK covers (a test file with no bun:test import left unchanged / no import added / no red_test_imports_added / 'bun test supplies ...'); git diff of existing test files from Baseline changes no other expect line; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC217, FR218 (3), (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "Changed existing expect lines (git diff 4fc0d105..HEAD), all of the owner-OK'd kind (file with no bun:test import left unchanged / no import / no event / 'bun test supplies' message): jobsRedEditCheck.test.ts:173 'bun test supplies describe, it, expect when it runs the test' -> 'the server adds describe, it, expect to the bun:test import'; :176 not.toContain('red_test_imports_added') -> toContain; :177 toBe(REAL_DRAFT) -> toBe(import line + REAL_DRAFT); redCrash.test.ts:224 noImport {source: noImport, added: []} -> {import { describe } line + noImport, added: [describe]}; :388 (default import from 'expect', no bun:test import) {source, added: []} -> {import { describe } line + source, added:[describe]}; :395 (namespace import from 'vitest', no bun:test import) same old -> new; redEditCheck.test.ts:151 namesAdded [] -> [describe,it,expect]; :153 globalsSupplied toContain('describe') -> toEqual([]); :163 message 'bun test supplies describe, it, expect when it runs the test' -> 'the server adds describe, it, expect to the bun:test import'; :173 same message change. Only it() titles otherwise changed (redCrash.test.ts:221, redEditCheck.test.ts:150,:159, jobsRedEditCheck.test.ts:166). redCrash.test.ts:225 star import unchanged. Production files changed: redCrash.ts, redEditCheck.ts, planAccept.ts, splitScenarioPlace.ts (new); no prompt or schema file.",
             "Replays: before (.harness/evidence/M63zzzzv/replay-before.log, HEAD 4fc0d105) `accepted 40 of 175, 130 context incomplete` / `red tests: good accepted 36 of 40, fake turned down 5 of 5, unlabelled accepted 44 of 71, 5 context incomplete`; after (.harness/evidence/M63zzzzv-T4-verifier.log CMD2, at T4 tree) identical lines, same five plan and four red messages; 16 pass/0 fail exit 0; redReplayCertain in T2 verifier CMD3 20/0.",
@@ -64731,7 +64734,31 @@
           "commit": "ca1c213e"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "MILESTONE",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "diff_range": "4fc0d1057da9a9ec4182e924430a69eec98e7f4b..bdefcf57",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63zzzzv-review.log",
+          "criteria": {
+            "M63zzzzv-AC1": "PASS",
+            "M63zzzzv-AC2": "PASS",
+            "M63zzzzv-AC3": "PASS",
+            "M63zzzzv-AC4": "PASS"
+          },
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "tasks T1/T2 Mid, T0/T3/T4 Cheap; reviewer re-ran red group 170/0, red http group 11/0, planAccept group 53/0, split http group 23/0, plan+red replays 16/0 and redReplayCertain 4/0 (plan accepted 40 of 175, red good 36/40, fake 5/5 — unchanged from baseline), typecheck 0; every changed existing expect line owner-OK'd and listed in AC4 Evidence."
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/jobs/redCrashNoImport.test.ts src/jobs/redCrash.test.ts src/jobs/redEditCheck.test.ts src/jobs/redContent.test.ts src/jobs/redTestShape.test.ts",
