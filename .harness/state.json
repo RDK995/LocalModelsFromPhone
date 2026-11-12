@@ -63696,7 +63696,7 @@
         "FR213"
       ],
       "traces": "FR213, AC212, FR68, FR174, FR181, FR189, FR200, FR211, FR212, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "88131544f1bb796efa79f74e338bb2c1bbd98d4d on m63zzzzq-red-edit-check-handled",
@@ -63706,19 +63706,25 @@
           "id": "M63zzzzq-AC1",
           "text": "The in-memory edit-time repair for run 2026-11-12T03-16-36-176Z-cm9zin's aaba10c9 task 2 attempt-2 draft (import { countWords } from \"./index\" with bare describe/it/expect; task files src/index.ts, package.json; test src/index.test.ts) names describe, it, expect to add and no rewrite; for import from \"@kit-typescript\" with package name kit-typescript it names the rewrite to \"./index\"; the file on disk is not changed (AC212 (a), FR213 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 (5f28a846): src/jobs/redEditCheck.test.ts 'names the bun:test names to add and no rewrite for the attempt-2 draft, and writes nothing' passes, but on a variant draft that has `import { test } from \"bun:test\"`; on the run's real draft (no bun:test import) redContentCheck names nothing to add — see escalation"
+          ]
         },
         {
           "id": "M63zzzzq-AC2",
           "text": "The red-stage per-edit check given typecheck output whose only lines for src/index.test.ts are TS2307 './index' (src/index.ts not existing) and TS2304/TS2593 'it'/'expect' reports not failed, has no \"fix it\", and has the handled-items line naming the bun:test names and that \"./index\" is src/index.ts, the code the green stage writes; with an extra \"Cannot find name 'Deno'\" line it fails (\"The edit stays applied; fix it.\") showing only that line plus the handled-items line (AC212 (b), FR213 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 (5f28a846): runFileChecks with the red input tests pass (verifier 131/0); the 'it'/'expect' lines are only handled when the draft has a bun:test import — see escalation"
+          ]
         },
         {
           "id": "M63zzzzq-AC3",
           "text": "runFileChecks called without the red-stage input gives byte-for-byte the same output as before for the same command results; workerActions.test.ts and jobsWorkerEdits.test.ts pass unchanged (AC212 (b), FR213 (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 (5f28a846): 'is byte-for-byte as before without the red input, or for another edited path' passes; verifier notes it compares a literal header plus toContain rather than one full literal"
+          ]
         },
         {
           "id": "M63zzzzq-AC4",
@@ -63739,7 +63745,24 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "redEditCheck.ts (redEditRepairs in memory via redContentCheck, filterRedTypecheck) and optional red input on runFileChecks; tests in src/jobs/redEditCheck.test.ts",
+          "result": "PASS",
+          "rungs": [
+            "Mid sonnet attempt 3 PASS (verifier: group 1 131/0, replay 20/0 with score lines identical to BEFORE, typecheck 0; no existing test file changed; taskRedGreen.ts only two export keywords)"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new pure module plus one optional parameter on runFileChecks"
+          },
+          "evidence": ".harness/evidence/M63zzzzq-T1-verifier.log",
+          "commit": "5f28a846"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
@@ -63752,11 +63775,24 @@
         "Planned 2026-11-12 from fix loop round 7 (FR137 steps 3 and 4), run 2026-11-12T03-16-36-176Z-cm9zin, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 6 criteria; signals none; one outcome.",
         "Interpretation (recorded): both diagnosis parts taken; part 1's repairs are computed in memory at edit time and not written back, because writing them at edit time would move the red check's existing repair events and feedback (src/http/jobsRedCrash.test.ts AC173 (c) counts one red_test_imports_added event before red_passed; src/http/jobsRedEndings.test.ts AC199 expects \"The server changed ...\" in the reply after finish) and so change existing tests' assertions; the red check still writes and reports every repair (FR150). Part 2 is limited to relative specifiers resolving to a task code file, plus specifiers the repairs rewrite, so a missing dependency or a made-up alias such as \"@/\" still fails the edit. New tests go in new files (e.g. src/jobs/redEditCheck.test.ts, src/http/jobsRedEditCheck.test.ts), added to the validation commands when written.",
         "No existing test is expected to need an assertion change: runFileChecks keeps its output without the new red-stage input, and the red check is untouched. If any existing expect line has to change, that is a stop for the owner (the e2e driver's session rule).",
-        "The 2026-11-12T03-16-36-176Z-cm9zin red-test fixtures (aaba10c9 t0-a1, t1-a1, t1-a1-2, t1-a2, t1-a2-2, t1-a3) and plan-reply fixtures (aaba10c9 plan-1, split-1..split-4) are committed with this plan; they hold the final (deleted-body) test files, so none is labelled in labels.json at planning."
+        "The 2026-11-12T03-16-36-176Z-cm9zin red-test fixtures (aaba10c9 t0-a1, t1-a1, t1-a1-2, t1-a2, t1-a2-2, t1-a3) and plan-reply fixtures (aaba10c9 plan-1, split-1..split-4) are committed with this plan; they hold the final (deleted-body) test files, so none is labelled in labels.json at planning.",
+        "2026-11-12 implementation phase: T1 accepted (5f28a846); BLOCKED before T2 on AC1/AC4 vs the run's real attempt-2 draft (no bun:test import, redContentCheck adds no names) — see Escalation. 6 criteria (size note). Archiving not applied: milestones.md is 4260 lines but 304 of 308 milestones already carry Detail: pointers; the rest are M63zzzzp (most recently settled, not archivable), M63zzzzq (active), M64 (BLOCKED) and M63zzzzo (DONE; archiving it saves about 57 lines, left for the next phase that archives)."
       ],
       "depends_on": [
         "M63zzzzp"
-      ]
+      ],
+      "escalation": {
+        "problem": "Two acceptance criteria describe the run's attempt-2 test draft as something the red check repairs, but the red check does not repair it. The real draft (job aaba10c9 JSON in the cm9zin run folder) is `import { countWords } from \"./index\";` with describe/it/expect and NO bun:test import. addMissingBunTestImports (redCrash.ts:237, addCalledBunTestNames) adds names only to an existing single named bun:test import, so redContentCheck on that draft gives importsAdded [] and reason null (probe: {\"reason\":null,\"importsAdded\":[],\"changed\":false}). M63zzzzq-AC1 requires the edit-time repair (defined by FR213 (1) as what redContentCheck would change) to name describe, it, expect for that draft; M63zzzzq-AC4 requires one red_test_imports_added event 'as today', and today there are none. Making either true needs a red-check change, which FR213 (3) rules out. As written, FR213 (2)(a) would still fail the real draft's edit on the 'it'/'expect' typecheck lines, so the milestone would not fix the failure it was planned for.",
+        "affected": "FR213 (1), (2)(a), (4)(a), (c); AC212 (a), (c); M63zzzzq-AC1, M63zzzzq-AC4 (T2 not started)",
+        "attempts": [
+          "T1 (Mid, PASS, commit 5f28a846) built the edit-time repair and filter as written; its worker reported that addMissingBunTestImports adds nothing without a bun:test import, and tested AC1 on a variant draft with `import { test } from \"bun:test\"`.",
+          "Orchestrator extracted every src/index.test.ts edit from .harness/evidence/e2e/2026-11-12T03-16-36-176Z-cm9zin/jobs/aaba10c9-3bd7-48e0-839b-b2553187569e.json: the './index' + describe/it/expect draft has no import line other than countWords.",
+          "Orchestrator ran redContentCheck on that draft (task files src/index.ts, package.json; src/countWords.ts committed; package name kit-typescript): reason null, importsAdded [], source unchanged. No other repair in redContent.ts/redCrash.ts adds a bun:test import line when none exists."
+        ],
+        "remaining": "Decide what the edit-time check does with bare describe/it/expect when the test has no bun:test import, and amend AC1/AC4 to match. T2 (wire into jobs.ts red edit branch; job-API test src/http/jobsRedEditCheck.test.ts for AC4, AC5) waits on this.",
+        "recommended": "Option A: in the red stage only, also treat 'Cannot find name' lines for bun:test names (describe, it, test, expect, beforeEach, ...) as handled when the test file has no bun:test import, because bun test supplies them as globals when it runs the test and the red check already accepts that draft (reason null); the handled line says bun test supplies them. Amend AC1 to 'names no bun:test name to add and no rewrite for the real draft; names describe, it, expect for a draft with a bun:test import' and AC4 to 'no red_test_imports_added event, as today'. Red check, events and existing tests unchanged. Option B (red check adds a missing bun:test import line) changes red-check events and replay behaviour and may need existing assertions changed.",
+        "resolution": null
+      }
     },
     "M64": {
       "id": "M64",

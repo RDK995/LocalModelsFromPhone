@@ -3795,7 +3795,7 @@ Cycle 1 (2026-11-12): PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN
 
 ## M63zzzzq — In the red stage, the check after each edit of the task's test file no longer tells the worker to fix what the server repairs itself at the red check or the expected missing task file, and says what the server will do instead, so a worker does not delete a good failing test
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -3824,6 +3824,10 @@ C16
 
 ### Evidence
 
+- T1 — redEditCheck.ts + runFileChecks red input   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit 5f28a846; verifier .harness/evidence/M63zzzzq-T1-verifier.log: `bun test src/jobs/redEditCheck.test.ts src/jobs/workerActions.test.ts src/jobs/redContent.test.ts src/jobs/redTaskFileImport.test.ts src/jobs/redCrash.test.ts src/jobs/taskRedGreen.test.ts` exit 0, 131 pass 0 fail; replay `bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts` exit 0, 20 pass 0 fail; `bun run typecheck` exit 0; no existing test file changed.
+- Replay score BEFORE (worker, at 88131544, .harness/evidence/M63zzzzq-T1-worker.log): `accepted 40 of 163, 118 context incomplete`; `red tests: good accepted 34 of 38, fake turned down 5 of 5, unlabelled accepted 42 of 69, 5 context incomplete`. AFTER T1 (verifier): identical.
+- AC1: T1's test passes on a variant draft with `import { test } from "bun:test"`; on the run's real draft redContentCheck names nothing to add (see escalation). AC2: passes for that variant. AC3: passes; verifier notes the check is a literal header plus toContain, not one full literal. AC4, AC5, AC6: not started (T2 not routed).
+
 ### Validation
 
 - `cd server && bun test src/jobs/workerActions.test.ts src/jobs/redContent.test.ts src/jobs/redTaskFileImport.test.ts src/jobs/redCrash.test.ts src/jobs/redMissingImport.test.ts src/jobs/taskRedGreen.test.ts`
@@ -3843,6 +3847,25 @@ C16
 - Interpretation (recorded): both diagnosis parts taken; part 1's repairs are computed in memory at edit time and not written back, because writing them at edit time would move the red check's existing repair events and feedback (src/http/jobsRedCrash.test.ts AC173 (c) counts one red_test_imports_added event before red_passed; src/http/jobsRedEndings.test.ts AC199 expects "The server changed ..." in the reply after finish) and so change existing tests' assertions; the red check still writes and reports every repair (FR150). Part 2 is limited to relative specifiers resolving to a task code file, plus specifiers the repairs rewrite, so a missing dependency or a made-up alias such as "@/" still fails the edit. New tests go in new files (e.g. src/jobs/redEditCheck.test.ts, src/http/jobsRedEditCheck.test.ts), added to the validation commands when written.
 - No existing test is expected to need an assertion change: runFileChecks keeps its output without the new red-stage input, and the red check is untouched. If any existing expect line has to change, that is a stop for the owner (the e2e driver's session rule).
 - The 2026-11-12T03-16-36-176Z-cm9zin red-test fixtures (aaba10c9 t0-a1, t1-a1, t1-a1-2, t1-a2, t1-a2-2, t1-a3) and plan-reply fixtures (aaba10c9 plan-1, split-1..split-4) are committed with this plan; they hold the final (deleted-body) test files, so none is labelled in labels.json at planning.
+- BLOCKED 2026-11-12 (Human Escalation Contract):
+
+  Problem:
+  Two acceptance criteria describe the run's attempt-2 test draft as something the red check repairs, but the red check does not repair it. The real draft (job aaba10c9 JSON in the cm9zin run folder) is `import { countWords } from "./index";` with describe/it/expect and NO bun:test import. addMissingBunTestImports (redCrash.ts:237, addCalledBunTestNames) adds names only to an existing single named bun:test import, so redContentCheck on that draft gives importsAdded [] and reason null (probe: {"reason":null,"importsAdded":[],"changed":false}). M63zzzzq-AC1 requires the edit-time repair (defined by FR213 (1) as what redContentCheck would change) to name describe, it, expect for that draft; M63zzzzq-AC4 requires one red_test_imports_added event 'as today', and today there are none. Making either true needs a red-check change, which FR213 (3) rules out. As written, FR213 (2)(a) would still fail the real draft's edit on the 'it'/'expect' typecheck lines, so the milestone would not fix the failure it was planned for.
+
+  Requirement/milestone affected:
+  FR213 (1), (2)(a), (4)(a), (c); AC212 (a), (c); M63zzzzq-AC1, M63zzzzq-AC4 (T2 not started)
+
+  Attempts made:
+  1. T1 (Mid, PASS, commit 5f28a846) built the edit-time repair and filter as written; its worker reported that addMissingBunTestImports adds nothing without a bun:test import, and tested AC1 on a variant draft with `import { test } from "bun:test"`.
+  2. Orchestrator extracted every src/index.test.ts edit from .harness/evidence/e2e/2026-11-12T03-16-36-176Z-cm9zin/jobs/aaba10c9-3bd7-48e0-839b-b2553187569e.json: the './index' + describe/it/expect draft has no import line other than countWords.
+  3. Orchestrator ran redContentCheck on that draft (task files src/index.ts, package.json; src/countWords.ts committed; package name kit-typescript): reason null, importsAdded [], source unchanged. No other repair in redContent.ts/redCrash.ts adds a bun:test import line when none exists.
+
+  Remaining issue:
+  Decide what the edit-time check does with bare describe/it/expect when the test has no bun:test import, and amend AC1/AC4 to match. T2 (wire into jobs.ts red edit branch; job-API test src/http/jobsRedEditCheck.test.ts for AC4, AC5) waits on this.
+
+  Recommended decision:
+  Option A: in the red stage only, also treat 'Cannot find name' lines for bun:test names (describe, it, test, expect, beforeEach, ...) as handled when the test file has no bun:test import, because bun test supplies them as globals when it runs the test and the red check already accepts that draft (reason null); the handled line says bun test supplies them. Amend AC1 to 'names no bun:test name to add and no rewrite for the real draft; names describe, it, expect for a draft with a bun:test import' and AC4 to 'no red_test_imports_added event, as today'. Red check, events and existing tests unchanged. Option B (red check adds a missing bun:test import line) changes red-check events and replay behaviour and may need existing assertions changed.
+- 2026-11-12 implementation phase: T1 accepted (5f28a846); BLOCKED before T2 on AC1/AC4 vs the run's real attempt-2 draft (no bun:test import, redContentCheck adds no names) — see Escalation. 6 criteria (size note). Archiving not applied: milestones.md is 4260 lines but 304 of 308 milestones already carry Detail: pointers; the rest are M63zzzzp (most recently settled, not archivable), M63zzzzq (active), M64 (BLOCKED) and M63zzzzo (DONE; archiving it saves about 57 lines, left for the next phase that archives).
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
