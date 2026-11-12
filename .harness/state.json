@@ -63310,16 +63310,19 @@
         "FR211"
       ],
       "traces": "FR211, AC210, FR197, FR181, FR182, FR185, FR186, FR189, FR200, FR137, FR150",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "c63190359eeada4e848187b473c67fcc8fa628c4 on m63zzzzo-missing-import-red",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzo.md",
+        "result": "RECORDED; components C16 (C9 observed only via an uncommitted file not in this milestone's diff; C4 context); 36 of 44 files attributed, 1 edge; claim mismatches 2 (that uncommitted C9 file; C16 defined in D-M36-1 not in ## Components)"
+      },
       "criteria": [
         {
           "id": "M63zzzzo-AC1",
           "text": "Run 2026-11-11T23-41-14-309Z-7ucvha's eefe21e4 t1-a1 red test (import(\"./word_count\") twice, task files features/word_count.feature and package.json) through redContentCheck with outOfTask certain_only is turned down with the FR211 (3) reason naming ./word_count, both without existing-file inputs and with inputs holding src/word-counter.ts exporting countWords (names read by key cannot be read, so no correction) (AC210 (a), FR211 (1), (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "src/jobs/redMissingImport.test.ts:63 (t1-a1 verbatim fixture text, certain_only, without and with existingFiles src/word-counter.ts: turned down with the FR211 (3) reason naming ./word_count; no importsCorrected) (T2 fd035757) - .harness/evidence/M63zzzzo-T2-verifier.log"
           ]
@@ -63327,7 +63330,7 @@
         {
           "id": "M63zzzzo-AC2",
           "text": "The eefe21e4 t0-a2 red test (import { countWords } from \"../src/word_count.ts\") with existing-file inputs where only src/word-counter.ts exports countWords is rewritten to ../src/word-counter.ts with one importsCorrected entry and reason null; with two existing files exporting countWords it is turned down naming both; without the inputs it is turned down (AC210 (b), FR211 (2), (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "src/jobs/redMissingImport.test.ts:75 (t0-a2 rewritten to ../src/word-counter.ts, one importsCorrected entry, reason null), :82 (two exporting files: turned down naming both), :89 (no existingFiles: turned down), :95 (extensionless -> ../src/word-counter) (T2 fd035757) - .harness/evidence/M63zzzzo-T2-verifier.log"
           ]
@@ -63335,7 +63338,7 @@
         {
           "id": "M63zzzzo-AC3",
           "text": "Still matching: ./word_count against task file features/word_count.ts, ./+page.svelte against src/routes/+page.svelte, ./App against src/App.tsx; testUsesTaskFiles is false for a test whose only specifier is ./word_count against task file features/word_count.feature and true when it also reads features/word_count.feature in a string; a non-specifier missing literal is still only a warning under certain_only (AC210 (c), (e), FR211 (1), (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "src/jobs/redMissingImport.test.ts T1 block (./word_count vs features/word_count.ts, ./+page.svelte, ./App vs src/App.tsx still match; testUsesTaskFiles false for only ./word_count vs .feature, true with a string read; outOfTaskPaths flags features/word_count; ./styles.css exact match not flagged) (T1 f0c55bc0) and :127 (non-specifier data/missing.txt only in outOfTaskWarnings, reason null) (T2) - .harness/evidence/M63zzzzo-T1-verifier.log, .harness/evidence/M63zzzzo-T2-verifier.log"
           ]
@@ -63343,7 +63346,7 @@
         {
           "id": "M63zzzzo-AC4",
           "text": "A job-API test (red stage through checkRedStage in a git worktree) whose red test imports a misnamed module that one committed file exports ends with the rewritten import in the test file and one red_test_paths_corrected event naming the before and after specifiers (AC210 (d), FR211 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "src/http/jobsRedMissingImport.test.ts \"AC4: the import is corrected, locked corrected, and one event records it\" (git worktree job; worktree src/greet.test.ts reads ./word-counter; exactly one red_test_paths_corrected event detail `task 1: src/greet.test.ts: \"./word_count\" -> \"./word-counter\"`; red_passed) and redMissingImport.test.ts importsCorrectedDetail exact text (T4 e943bb61) - .harness/evidence/M63zzzzo-T4-verifier.log"
           ]
@@ -63351,7 +63354,7 @@
         {
           "id": "M63zzzzo-AC5",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; run 2026-11-11T23-41-14-309Z-7ucvha red-test fixtures committed and eefe21e4 t0-a2 and t1-a1 added to labels.json as fake with the diagnosis; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC210 (e), FR211 (4), (5)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "git diff c6319035..e943bb61: no pre-existing test file modified (0 removed expect lines), no prompt/schema file changed; 7ucvha fixtures committed at c6319035; labels.json +2 fake entries (T3 87a47f4a); replay before: 'red tests: good accepted 33 of 37, fake turned down 4 of 4, unlabelled accepted 41 of 64, 2 context incomplete' / 'accepted 40 of 155, 110 context incomplete'; after: 'red tests: good accepted 32 of 36, fake turned down 5 of 5, unlabelled accepted 40 of 63, 3 context incomplete' / 'accepted 40 of 155, 110 context incomplete' (plan replay accepted id set identical to c6319035; red gate none wrong outside known-wrong.json); typecheck 0; focused groups 142/0, 150/0, 34/0, 46/0, replays 20/0 - .harness/evidence/M63zzzzo-T3-verifier.log, .harness/evidence/M63zzzzo-T4-verifier.log"
           ]
@@ -63439,7 +63442,32 @@
           "commit": "e943bb61"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "WHOLE_MILESTONE",
+          "diff_range": "c63190359eeada4e848187b473c67fcc8fa628c4..17fdc21c",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63zzzzo-review.log",
+          "criteria": {
+            "M63zzzzo-AC1": "PASS",
+            "M63zzzzo-AC2": "PASS",
+            "M63zzzzo-AC3": "PASS",
+            "M63zzzzo-AC4": "PASS",
+            "M63zzzzo-AC5": "PASS"
+          },
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "note": "reviewer re-ran focused groups 151/151, 31/31, replays 20/20 (red replay: good accepted 32 of 36, fake turned down 5 of 5, unlabelled accepted 40 of 63, 3 context incomplete; plan replay accepted 40 of 155); typecheck clean; no existing test file changed."
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/jobs/redMissingImport.test.ts src/jobs/redTestShape.test.ts src/jobs/redOutOfTaskCertain.test.ts src/jobs/redClimbingPaths.test.ts src/jobs/redClimbingAliasReplay.test.ts",

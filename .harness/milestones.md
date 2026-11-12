@@ -3828,7 +3828,7 @@ Cycle 1 (2026-11-11): PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN
 
 ## M63zzzzo — A red-stage test that imports code under a name that does not exist is corrected to the one existing file that has that code or sent back before it is protected, and an import is never matched to a task file that cannot be imported, so a task is not stuck on a test it can never pass
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3842,13 +3842,15 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzo.md — RECORDED; components C16 (C9 observed only via an uncommitted file not in this milestone's diff; C4 context); 36 of 44 files attributed, 1 edge; claim mismatches 2 (that uncommitted C9 file; C16 defined in D-M36-1 not in ## Components)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzo-AC1**: Run 2026-11-11T23-41-14-309Z-7ucvha's eefe21e4 t1-a1 red test (import("./word_count") twice, task files features/word_count.feature and package.json) through redContentCheck with outOfTask certain_only is turned down with the FR211 (3) reason naming ./word_count, both without existing-file inputs and with inputs holding src/word-counter.ts exporting countWords (names read by key cannot be read, so no correction) (AC210 (a), FR211 (1), (3)).
-- [ ] **M63zzzzo-AC2**: The eefe21e4 t0-a2 red test (import { countWords } from "../src/word_count.ts") with existing-file inputs where only src/word-counter.ts exports countWords is rewritten to ../src/word-counter.ts with one importsCorrected entry and reason null; with two existing files exporting countWords it is turned down naming both; without the inputs it is turned down (AC210 (b), FR211 (2), (3)).
-- [ ] **M63zzzzo-AC3**: Still matching: ./word_count against task file features/word_count.ts, ./+page.svelte against src/routes/+page.svelte, ./App against src/App.tsx; testUsesTaskFiles is false for a test whose only specifier is ./word_count against task file features/word_count.feature and true when it also reads features/word_count.feature in a string; a non-specifier missing literal is still only a warning under certain_only (AC210 (c), (e), FR211 (1), (3)).
-- [ ] **M63zzzzo-AC4**: A job-API test (red stage through checkRedStage in a git worktree) whose red test imports a misnamed module that one committed file exports ends with the rewritten import in the test file and one red_test_paths_corrected event naming the before and after specifiers (AC210 (d), FR211 (2)).
-- [ ] **M63zzzzo-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; run 2026-11-11T23-41-14-309Z-7ucvha red-test fixtures committed and eefe21e4 t0-a2 and t1-a1 added to labels.json as fake with the diagnosis; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC210 (e), FR211 (4), (5)).
+- [x] **M63zzzzo-AC1**: Run 2026-11-11T23-41-14-309Z-7ucvha's eefe21e4 t1-a1 red test (import("./word_count") twice, task files features/word_count.feature and package.json) through redContentCheck with outOfTask certain_only is turned down with the FR211 (3) reason naming ./word_count, both without existing-file inputs and with inputs holding src/word-counter.ts exporting countWords (names read by key cannot be read, so no correction) (AC210 (a), FR211 (1), (3)).
+- [x] **M63zzzzo-AC2**: The eefe21e4 t0-a2 red test (import { countWords } from "../src/word_count.ts") with existing-file inputs where only src/word-counter.ts exports countWords is rewritten to ../src/word-counter.ts with one importsCorrected entry and reason null; with two existing files exporting countWords it is turned down naming both; without the inputs it is turned down (AC210 (b), FR211 (2), (3)).
+- [x] **M63zzzzo-AC3**: Still matching: ./word_count against task file features/word_count.ts, ./+page.svelte against src/routes/+page.svelte, ./App against src/App.tsx; testUsesTaskFiles is false for a test whose only specifier is ./word_count against task file features/word_count.feature and true when it also reads features/word_count.feature in a string; a non-specifier missing literal is still only a warning under certain_only (AC210 (c), (e), FR211 (1), (3)).
+- [x] **M63zzzzo-AC4**: A job-API test (red stage through checkRedStage in a git worktree) whose red test imports a misnamed module that one committed file exports ends with the rewritten import in the test file and one red_test_paths_corrected event naming the before and after specifiers (AC210 (d), FR211 (2)).
+- [x] **M63zzzzo-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; run 2026-11-11T23-41-14-309Z-7ucvha red-test fixtures committed and eefe21e4 t0-a2 and t1-a1 added to labels.json as fake with the diagnosis; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC210 (e), FR211 (4), (5)).
 
 ### Baseline
 
@@ -3875,6 +3877,8 @@ c63190359eeada4e848187b473c67fcc8fa628c4 on m63zzzzo-missing-import-red (branche
 - `cd server && bun run typecheck`
 
 ### Review
+
+Cycle 1 (2026-11-12): PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF, whole milestone, diff c6319035..17fdc21c; AC1-AC5 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran focused groups 151/151, 31/31, replays 20/20 (red replay score line matches Evidence after-line), typecheck clean (.harness/evidence/M63zzzzo-review.log).
 
 ### Review Cycles
 
