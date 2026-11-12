@@ -117,7 +117,7 @@ for (const { run, job, e } of repairs) {
 /** Hand labels: run|job8|red_passed at -> diagnosis quote (verbatim; line breaks and indents count as one space). */
 const LOCKS: Record<string, string> = {
   "2026-11-09T02-15-53-178Z-3xz2oe|4f8ed6f5|2026-11-09T02:31:54.441Z": "The server's red check recorded this as \"index.test.ts fails as expected\" and then **protected** the file (`job.protected_tests` now holds its sha256).",
-  "2026-11-09T17-29-38-313Z-faso38|3fd82fa7|2026-11-09T17:49:33.412Z": "Fixes 1 to 3 alone would have rejected or repaired this test at 17:49:33, before it was protected.",
+  "2026-11-09T17-29-38-313Z-faso38|3fd82fa7|2026-11-09T17:49:33.412Z": "`checkRedStage` (server/src/jobs/taskRedGreen.ts) still accepted it: \"src/routes/+page.test.ts fails as expected\". The file then became a protected test.",
   "2026-11-09T18-33-53-308Z-tbjuyo|ab1b6ec1|2026-11-09T18:53:51.922Z": "The red gate accepted the test (\"package.test.ts fails as expected\") and protected it.",
   "2026-11-09T19-44-39-431Z-rbu9pd|30a7f91b|2026-11-09T19:57:11.447Z": "The task logged \"src/main.test.tsx fails as expected\" and the file was saved as a protected test.",
   "2026-11-09T20-40-12-856Z-44zbdm|eaf552a4|2026-11-09T21:05:12.607Z": "The red gate counted that as the right kind of failure, passed it at 21:05:12, and locked the test file.",

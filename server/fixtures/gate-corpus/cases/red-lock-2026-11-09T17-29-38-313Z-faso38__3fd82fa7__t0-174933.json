@@ -29,6 +29,6 @@
   },
   "label_source": {
     "diagnosis": ".harness/evidence/e2e/2026-11-09T17-29-38-313Z-faso38/diagnosis.md",
-    "quote": "Fixes 1 to 3 alone would have rejected or repaired this test at 17:49:33, before it was protected."
+    "quote": "`checkRedStage` (server/src/jobs/taskRedGreen.ts) still accepted it: \"src/routes/+page.test.ts fails as expected\". The file then became a protected test."
   }
 }

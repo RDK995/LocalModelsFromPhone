@@ -1,0 +1,146 @@
+# M63zzzzy-T5 worker log
+# commit at start: 2e7608df355cf74826c49a0d406084c1e9da4d06 (nothing committed by this task)
+
+== 1. baseline before edits: cd server && bun test src/jobs/gateCorpus.test.ts
+== baseline: cd server && bun test src/jobs/gateCorpus.test.ts (before edits)
+bun test v1.4.0 (1381054db)
+
+src/jobs/gateCorpus.test.ts:
+already-done: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 22 excluded (excluded.md)
+  already-done ending: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  already-done not-ending: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+red: 67 cases, 64 right, 1 wrong (1 known-wrong), 2 context incomplete, 170 excluded (excluded.md)
+  red acceptance: 42 cases, 40 right, 0 wrong (0 known-wrong), 2 context incomplete
+  red locking: 16 cases, 16 right, 0 wrong (0 known-wrong), 0 context incomplete
+  red rejection: 8 cases, 7 right, 1 wrong (1 known-wrong), 0 context incomplete
+  red set-up: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  wrong: red-slip-c5c5u1-preload-crash: replayed "crash", right answer one of ["server fault"] (known-wrong)
+
+ 73 pass
+ 0 fail
+ 142 expect() calls
+Ran 73 tests across 1 file. [65.00ms]
+EXIT 0
+
+== 2. FAIL DEMO: context-incomplete.json with rr9vcm entry removed (temporary), then restored byte-identical
+== cmd: cd server && bun test src/jobs/gateCorpus.test.ts
+== FAIL DEMO: context-incomplete.json with rr9vcm entry removed (temporary)
+== cmd: cd server && bun test src/jobs/gateCorpus.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/gateCorpus.test.ts:
+already-done: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 22 excluded (excluded.md)
+  already-done ending: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  already-done not-ending: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+red: 67 cases, 63 right, 2 wrong (1 known-wrong), 2 context incomplete, 170 excluded (excluded.md)
+  red acceptance: 42 cases, 39 right, 1 wrong (0 known-wrong), 2 context incomplete
+  red locking: 16 cases, 16 right, 0 wrong (0 known-wrong), 0 context incomplete
+  red rejection: 8 cases, 7 right, 1 wrong (1 known-wrong), 0 context incomplete
+  red set-up: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  wrong: red-2026-11-11T19-07-04-960Z-rr9vcm__1db307f8__t0-a1: replayed "context incomplete" and is not listed in context-incomplete.json
+  wrong: red-slip-c5c5u1-preload-crash: replayed "crash", right answer one of ["server fault"] (known-wrong)
+156 |   });
+157 | 
+158 |   for (const x of results) {
+159 |     it(`case ${x.c.id} replays to its right answer`, () => {
+160 |       if (knownWrong.some((k) => k.id === x.c.id)) return;
+161 |       expect({ case: x.c.id, wrong: x.wrong }).toEqual({ case: x.c.id, wrong: null });
+                                                     ^
+error: expect(received).toEqual(expected)
+
+@@ -2,3 +2,3 @@
+    "case": "red-2026-11-11T19-07-04-960Z-rr9vcm__1db307f8__t0-a1",
+-   "wrong": null,
++   "wrong": "replayed "context incomplete" and is not listed in context-incomplete.json",
+  }
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/gateCorpus.test.ts:161:48)
+(fail) FR221: gate decision corpus > case red-2026-11-11T19-07-04-960Z-rr9vcm__1db307f8__t0-a1 replays to its right answer [0.22ms]
+
+ 73 pass
+ 1 fail
+ 143 expect() calls
+Ran 74 tests across 1 file. [66.00ms]
+EXIT 1
+
+bun test v1.4.0 (1381054db)
+
+src/jobs/gateCorpus.test.ts:
+already-done: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 22 excluded (excluded.md)
+  already-done ending: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  already-done not-ending: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+red: 67 cases, 64 right, 1 wrong (1 known-wrong), 2 context incomplete, 170 excluded (excluded.md)
+  red acceptance: 42 cases, 40 right, 0 wrong (0 known-wrong), 2 context incomplete
+  red locking: 16 cases, 16 right, 0 wrong (0 known-wrong), 0 context incomplete
+  red rejection: 8 cases, 7 right, 1 wrong (1 known-wrong), 0 context incomplete
+  red set-up: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  wrong: red-slip-c5c5u1-preload-crash: replayed "crash", right answer one of ["server fault"] (known-wrong)
+
+ 74 pass
+ 0 fail
+ 144 expect() calls
+Ran 74 tests across 1 file. [63.00ms]
+== 3. cd server && bun test src/jobs/gateCorpus.test.ts (final, restored files)
+bun test v1.4.0 (1381054db)
+
+src/jobs/gateCorpus.test.ts:
+already-done: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 22 excluded (excluded.md)
+  already-done ending: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  already-done not-ending: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+red: 67 cases, 64 right, 1 wrong (1 known-wrong), 2 context incomplete, 170 excluded (excluded.md)
+  red acceptance: 42 cases, 40 right, 0 wrong (0 known-wrong), 2 context incomplete
+  red locking: 16 cases, 16 right, 0 wrong (0 known-wrong), 0 context incomplete
+  red rejection: 8 cases, 7 right, 1 wrong (1 known-wrong), 0 context incomplete
+  red set-up: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  wrong: red-slip-c5c5u1-preload-crash: replayed "crash", right answer one of ["server fault"] (known-wrong)
+
+ 74 pass
+ 0 fail
+ 144 expect() calls
+Ran 74 tests across 1 file. [64.00ms]
+
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 180, 135 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+ 5 pass
+ 0 fail
+ 12 expect() calls
+Ran 5 tests across 1 file. [139.00ms]
+
+bun test v1.4.0 (1381054db)
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 38 of 42, fake turned down 5 of 5, unlabelled accepted 46 of 73, 5 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 11 pass
+ 0 fail
+ 25 expect() calls
+Ran 11 tests across 1 file. [75.00ms]
+
+$ tsc --noEmit
+
+== SUMMARY
+bun test src/jobs/gateCorpus.test.ts (after edits, restored) -> exit 0; 74 pass, 0 fail, 144 expect() calls
+bun test src/jobs/planReplay.test.ts -> exit 0; 5 pass, 0 fail
+bun test src/jobs/redReplay.test.ts -> exit 0; 11 pass, 0 fail
+bun run typecheck -> exit 0
+Fail demo (rr9vcm entry removed from context-incomplete.json): exit 1, 73 pass, 1 fail; failing line:
+  (fail) FR221: gate decision corpus > case red-2026-11-11T19-07-04-960Z-rr9vcm__1db307f8__t0-a1 replays to its right answer
+  "wrong": "replayed \"context incomplete\" and is not listed in context-incomplete.json"
+Context-incomplete ids: red-2026-11-11T19-07-04-960Z-rr9vcm__1db307f8__t0-a1, red-2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__t1-a1
+Regeneration (collect.ts): only cases/red-lock-2026-11-09T17-29-38-313Z-faso38__3fd82fa7__t0-174933.json changed (sha256 checked before/after).

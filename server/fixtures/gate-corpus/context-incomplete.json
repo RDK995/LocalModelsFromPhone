@@ -1,0 +1,10 @@
+[
+  {
+    "id": "red-2026-11-11T19-07-04-960Z-rr9vcm__1db307f8__t0-a1",
+    "reason": "The saved fixture has no text (its test text was not recoverable from the run, missing: \"test text not recoverable\"), so the content check cannot run and the replay returns context incomplete. Right answer accepted (auto label, the task later passed green); it is counted, not compared, until the text can be recovered."
+  },
+  {
+    "id": "red-2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__t1-a1",
+    "reason": "The saved fixture lacks the files committed by earlier tasks (missing: \"files committed by earlier tasks\"), and the check's verdict on the import flips depending on whether those files exist, so the replay cannot settle it and returns context incomplete. Right answer turned down (the import of ./word_count does not exist and no task may create it)."
+  }
+]

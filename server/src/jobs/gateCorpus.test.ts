@@ -95,11 +95,12 @@ const cases: GateCase[] = readdirSync(join(CORPUS, "cases"))
   .sort()
   .map((f) => JSON.parse(readFileSync(join(CORPUS, "cases", f), "utf8")) as GateCase);
 const knownWrong = JSON.parse(readFileSync(join(CORPUS, "known-wrong.json"), "utf8")) as { id: string; reason: string }[];
+const contextIncomplete = JSON.parse(readFileSync(join(CORPUS, "context-incomplete.json"), "utf8")) as { id: string; reason: string }[];
 const excludedText = readFileSync(join(CORPUS, "excluded.md"), "utf8");
 
 /** Null when the replayed decision matches the right answer, else what differs. */
 function mismatch(c: GateCase, r: Replayed): string | null {
-  if (r.outcome === "context incomplete") return null;
+  if (r.outcome === "context incomplete") return contextIncomplete.some((k) => k.id === c.id) ? null : `replayed "context incomplete" and is not listed in context-incomplete.json`;
   if (!c.right_answer.outcomes.includes(r.outcome)) return `replayed "${r.outcome}", right answer one of ${JSON.stringify(c.right_answer.outcomes)}`;
   for (const [k, want] of Object.entries(c.right_answer)) {
     if (k === "outcomes") continue;
@@ -144,6 +145,13 @@ describe("FR221: gate decision corpus", () => {
     for (const k of knownWrong) {
       const x = results.find((y) => y.c.id === k.id);
       expect({ id: k.id, exists: x !== undefined, stillWrong: x?.wrong !== null }).toEqual({ id: k.id, exists: true, stillWrong: true });
+    }
+  });
+
+  it("context-incomplete.json names only cases that still replay context incomplete", () => {
+    for (const k of contextIncomplete) {
+      const x = results.find((y) => y.c.id === k.id);
+      expect({ id: k.id, exists: x !== undefined, stillIncomplete: x?.r.outcome === "context incomplete" }).toEqual({ id: k.id, exists: true, stillIncomplete: true });
     }
   });
 

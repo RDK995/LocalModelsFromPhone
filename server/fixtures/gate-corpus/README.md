@@ -18,7 +18,7 @@ One JSON file per gate decision from the saved e2e runs (`.harness/evidence/e2e/
 - `label_source`: `labels_json` (the FR186 `../red-tests/labels.json` entry, with its diagnosis and why), `auto_label` (FR186 (2): accepted and the
   task later committed), or `diagnosis` + `quote` for a hand-labelled known slip (`slip` names it).
 
-`context incomplete` (the verdict depends on files the saved run cannot show) is counted, never wrong, as in redReplay.
+`context incomplete` (the verdict depends on files the saved run cannot show) is counted, never wrong, as in redReplay; each such case must be listed in `context-incomplete.json` (id and reason), so an unlisted one fails the test and a listed one that no longer replays `context incomplete` fails the guard.
 
 ## Locking cases (gate `red`, kind `locking`, `cases/red-lock-*.json`)
 
@@ -51,7 +51,7 @@ base-check refusal, whose `baseGate` is not an exported pure function).
 
 Never guessed. FR186 labels are used as they are; FR186 known-wrong fixtures are excluded as redReplay excludes them. A decision whose
 right answer the evidence does not settle is a line in `excluded.md` (run, decision, reason). `known-wrong.json` lists cases the current
-code still decides wrongly, each with a reason; it only shrinks (the test fails when a listed case becomes right, so remove it then).
+code still decides wrongly, each with a reason; it only shrinks (the test fails when a listed case becomes right, so remove it then). `red-slip-c5c5u1-preload-crash` has the right answer `server fault`, which `runOutput` cannot return today, so a gate change alone cannot make it right; the fix must also teach `runOutput` that outcome.
 
 ## Adding a later run
 
