@@ -63696,7 +63696,7 @@
         "FR213"
       ],
       "traces": "FR213, AC212, FR68, FR174, FR181, FR189, FR200, FR211, FR212, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "88131544f1bb796efa79f74e338bb2c1bbd98d4d on m63zzzzq-red-edit-check-handled",
@@ -63707,7 +63707,8 @@
           "text": "The in-memory edit-time repair for run 2026-11-12T03-16-36-176Z-cm9zin's aaba10c9 task 2 attempt-2 draft (import { countWords } from \"./index\" with bare describe/it/expect and no bun:test import; task files src/index.ts, package.json; test src/index.test.ts) names no bun:test name to add and no rewrite, and the red-stage per-edit check treats its 'describe'/'it'/'expect' Cannot find name lines as handled because bun test supplies them; for a draft with a bun:test import it names describe, it, expect to add; for import from \"@kit-typescript\" with package name kit-typescript it names the rewrite to \"./index\"; the file on disk is not changed (AC212 (a), FR213 (1); owner Option A 2026-11-12).",
           "status": "PENDING",
           "evidence": [
-            "T1 (5f28a846): src/jobs/redEditCheck.test.ts 'names the bun:test names to add and no rewrite for the attempt-2 draft, and writes nothing' passes, but on a variant draft that has `import { test } from \"bun:test\"`; on the run's real draft (no bun:test import) redContentCheck names nothing to add — see escalation"
+            "T1 (5f28a846): src/jobs/redEditCheck.test.ts 'names the bun:test names to add and no rewrite for the attempt-2 draft, and writes nothing' passes, but on a variant draft that has `import { test } from \"bun:test\"`; on the run's real draft (no bun:test import) redContentCheck names nothing to add — see escalation",
+            "T2 (57076f5f): src/jobs/redEditCheck.test.ts 'Option A' block on the run's real draft (no bun:test import): namesAdded [] and rewrites [], globalsSupplied includes describe; exact handled line 'bun test supplies describe, it, expect when it runs the test; \"./index\" is src/index.ts, the code the green stage writes, so keep the import.'; runFileChecks with red input not failed, no 'fix it'; Deno line still fails; T1 tests (bun:test-import variant names describe/it/expect; @kit-typescript -> ./index) unchanged and passing. Verifier .harness/evidence/M63zzzzq-T2-verifier.log group 1 121/0. Disk-unchanged assertion is on a file the test writes (redEditRepairs is pure)."
           ]
         },
         {
@@ -63715,7 +63716,8 @@
           "text": "The red-stage per-edit check given typecheck output whose only lines for src/index.test.ts are TS2307 './index' (src/index.ts not existing) and TS2304/TS2593 'it'/'expect' reports not failed, has no \"fix it\", and has the handled-items line naming the bun:test names and that \"./index\" is src/index.ts, the code the green stage writes; with an extra \"Cannot find name 'Deno'\" line it fails (\"The edit stays applied; fix it.\") showing only that line plus the handled-items line (AC212 (b), FR213 (2)).",
           "status": "PENDING",
           "evidence": [
-            "T1 (5f28a846): runFileChecks with the red input tests pass (verifier 131/0); the 'it'/'expect' lines are only handled when the draft has a bun:test import — see escalation"
+            "T1 (5f28a846): runFileChecks with the red input tests pass (verifier 131/0); the 'it'/'expect' lines are only handled when the draft has a bun:test import — see escalation",
+            "T1+T2: filterRedTypecheck/runFileChecks tests in src/jobs/redEditCheck.test.ts cover TS2307 './index' + describe/it/expect lines -> not failed with handled line, and the extra Deno line -> 'The edit stays applied; fix it.' with only that line plus the handled line (verifier 121/0)."
           ]
         },
         {
@@ -63723,26 +63725,33 @@
           "text": "runFileChecks called without the red-stage input gives byte-for-byte the same output as before for the same command results; workerActions.test.ts and jobsWorkerEdits.test.ts pass unchanged (AC212 (b), FR213 (3)).",
           "status": "PENDING",
           "evidence": [
-            "T1 (5f28a846): 'is byte-for-byte as before without the red input, or for another edited path' passes; verifier notes it compares a literal header plus toContain rather than one full literal"
+            "T1 (5f28a846): 'is byte-for-byte as before without the red input, or for another edited path' passes; verifier notes it compares a literal header plus toContain rather than one full literal",
+            "T1 byte-for-byte test still passes; src/jobs/workerActions.test.ts (group 1, 121/0) and src/http/jobsWorkerEdits.test.ts (group 2, 18/0) pass with no change to either file (verifier T2)."
           ]
         },
         {
           "id": "M63zzzzq-AC4",
           "text": "A job-API test (red stage through the worker loop in a git worktree, real per-edit typecheck) where the worker writes the attempt-2 draft then finishes: the edit turn's feedback has no \"fix it\" and has the handled-items line, the turn is not recorded as an error turn, and the red check accepts the test (red_passed) with no red_test_imports_added event, as today for that draft (AC212 (c), FR213 (1), (2); owner Option A 2026-11-12).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 (57076f5f): src/http/jobsRedEditCheck.test.ts 'AC4' job-API test (red stage through the worker loop in a git worktree): edit feedback has the handled line and no 'fix it', does not match the error-turn regex used at jobs.ts:3534 to set isError, red_passed present, no red_test_imports_added event, test file unchanged. Per-edit typecheck is a per-file shell script standing in for bunx tsc through the real runFileChecks path (recorded in the test header). Verifier group 2 18/0."
+          ]
         },
         {
           "id": "M63zzzzq-AC5",
           "text": "A green-stage edit whose per-edit typecheck reports the same TS2307 for a missing module still fails with \"The edit stays applied; fix it.\" as today (AC212 (d), FR213 (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 (57076f5f): src/http/jobsRedEditCheck.test.ts 'AC5' green-stage edit with TS2307 Cannot find module './nope' still gets 'The edit stays applied; fix it.' (verifier group 2 18/0)."
+          ]
         },
         {
           "id": "M63zzzzq-AC6",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; run 2026-11-12T03-16-36-176Z-cm9zin red-test and plan-reply fixtures committed; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC212, FR213 (3), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Verifier T2: git diff 88131544 -- '*.test.ts' changes only redEditCheck.test.ts (new in T1), no removed lines; no prompt or schema file changed since 88131544; cm9zin red-test (t0-a1, t1-a1, t1-a1-2, t1-a2, t1-a2-2, t1-a3) and plan-reply (plan-1, split-1..4) fixtures tracked since 88131544; replay BEFORE = AFTER: 'accepted 40 of 163, 118 context incomplete' and 'red tests: good accepted 34 of 38, fake turned down 5 of 5, unlabelled accepted 42 of 69, 5 context incomplete' (20/0); typecheck exit 0; groups 121/0 and 18/0."
+          ]
         }
       ],
       "tasks": [
@@ -63761,14 +63770,31 @@
           },
           "evidence": ".harness/evidence/M63zzzzq-T1-verifier.log",
           "commit": "5f28a846"
+        },
+        {
+          "id": "T2",
+          "title": "Option A globalsSupplied in redEditCheck.ts; red-stage test-file per-edit check wired in jobs.ts (redEditHandled); job-API test src/http/jobsRedEditCheck.test.ts",
+          "result": "PASS",
+          "rungs": [
+            "Mid sonnet attempt 3 INTERRUPTED (earlier phase cut off; uncommitted work left, no log)",
+            "Mid sonnet attempt 3 continued from handoff .harness/tasks/M63zzzzq-T2-handoff.md: PASS (verifier: group 1 121/0, group 2 18/0, replay 20/0 score lines identical, typecheck 0; no existing test changed)"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "extend T1's pure module, one call-site argument in jobs.ts, new job-API test file"
+          },
+          "evidence": ".harness/evidence/M63zzzzq-T2-verifier.log",
+          "commit": "57076f5f"
         }
       ],
       "reviews": [],
       "findings": [],
       "validation": [
-        "cd server && bun test src/jobs/workerActions.test.ts src/jobs/redContent.test.ts src/jobs/redTaskFileImport.test.ts src/jobs/redCrash.test.ts src/jobs/redMissingImport.test.ts src/jobs/taskRedGreen.test.ts",
-        "cd server && bun test src/http/jobsWorkerEdits.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedEndings.test.ts src/http/jobsRedTaskFileImport.test.ts src/http/jobsRedMissingImport.test.ts",
-        "cd server && bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts src/jobs/planReplay.test.ts",
+        "cd server && bun test src/jobs/redEditCheck.test.ts src/jobs/workerActions.test.ts src/jobs/redContent.test.ts src/jobs/redCrash.test.ts src/jobs/taskRedGreen.test.ts src/jobs/redTaskFileImport.test.ts src/jobs/redMissingImport.test.ts",
+        "cd server && bun test src/http/jobsRedEditCheck.test.ts src/http/jobsWorkerEdits.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedEndings.test.ts src/http/jobsRedTaskFileImport.test.ts src/http/jobsRedMissingImport.test.ts",
+        "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts",
         "cd server && bun run typecheck"
       ],
       "follow_ups": [
@@ -63777,7 +63803,8 @@
         "No existing test is expected to need an assertion change: runFileChecks keeps its output without the new red-stage input, and the red check is untouched. If any existing expect line has to change, that is a stop for the owner (the e2e driver's session rule).",
         "The 2026-11-12T03-16-36-176Z-cm9zin red-test fixtures (aaba10c9 t0-a1, t1-a1, t1-a1-2, t1-a2, t1-a2-2, t1-a3) and plan-reply fixtures (aaba10c9 plan-1, split-1..split-4) are committed with this plan; they hold the final (deleted-body) test files, so none is labelled in labels.json at planning.",
         "2026-11-12 implementation phase: T1 accepted (5f28a846); BLOCKED before T2 on AC1/AC4 vs the run's real attempt-2 draft (no bun:test import, redContentCheck adds no names) — see Escalation. 6 criteria (size note). Archiving not applied: milestones.md is 4260 lines but 304 of 308 milestones already carry Detail: pointers; the rest are M63zzzzp (most recently settled, not archivable), M63zzzzq (active), M64 (BLOCKED) and M63zzzzo (DONE; archiving it saves about 57 lines, left for the next phase that archives).",
-        "Owner decision 2026-11-12 (asked in the top session; answer word for word: \"Quick check ignores it (Recommended)\"): Option A. In the red stage only, the per-edit check also treats TS2304/TS2582/TS2593 \"Cannot find name\" lines for bun:test names (describe, it, test, expect, beforeEach, afterEach, beforeAll, afterAll, mock, spyOn, jest) as handled when the test file has no bun:test import, because bun test supplies them as globals and the red check already accepts that draft (reason null); the handled-items line says bun test supplies them. AC1 and AC4 amended to match. Red check, its events and existing tests unchanged. Status BLOCKED -> IN_PROGRESS; T2 may proceed."
+        "Owner decision 2026-11-12 (asked in the top session; answer word for word: \"Quick check ignores it (Recommended)\"): Option A. In the red stage only, the per-edit check also treats TS2304/TS2582/TS2593 \"Cannot find name\" lines for bun:test names (describe, it, test, expect, beforeEach, afterEach, beforeAll, afterAll, mock, spyOn, jest) as handled when the test file has no bun:test import, because bun test supplies them as globals and the red check already accepts that draft (reason null); the handled-items line says bun test supplies them. AC1 and AC4 amended to match. Red check, its events and existing tests unchanged. Status BLOCKED -> IN_PROGRESS; T2 may proceed.",
+        "2026-11-12 implementation phase (after Option A): T2 accepted (57076f5f). The uncommitted globalsSupplied/jobs.ts/jobsRedEditCheck.test.ts work found in the tree was an interrupted Mid attempt; a fresh Mid worker continued it from a handoff and the verifier confirmed it before commit. jobs.ts ~3924 runFileChecks call is the refactor loop (refactorTask), left unchanged. AC4's job-API test uses a per-file shell script as the typecheck_file command rather than bunx tsc, and checks 'not an error turn' through the same regex jobs.ts uses to set isError, not the recorded turn outcome. Red-first for T2 was shown by the worker (globalsSupplied forced to [] -> 3 of 17 fail), not re-run by the verifier. Tiers: T1 Mid, T2 Mid. Archiving: M63zzzzo detail moved unchanged to .harness/archive/M63zzzzo.md (milestones.md 4290 -> 4233 lines, archive 69 lines, stub 12)."
       ],
       "depends_on": [
         "M63zzzzp"
