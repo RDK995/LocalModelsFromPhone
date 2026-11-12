@@ -132,6 +132,36 @@ function harnessFolderRefusal(jobs: FeaturePlanJob[], firstJob: number, language
   return undefined;
 }
 
+/** FR216 (1): a job is tests-only when its title starts with a test-writing phrase and every path named in its title and request is a test file. */
+const TEST_TITLE = /^(?:(?:add|write|create)\s+(?:(?:the|a|an|unit|some|more)\s+)*test(?:s|\s+file)?\b|tests\s+for\b|test\s+the\b)/i;
+const PATH_EXT = /\.(?:tsx?|jsx?|mjs|cjs|py|feature|json|md|css|html?|txt|ya?ml|toml|sh)$/i;
+const isTestPath = (p: string): boolean => {
+  const parts = p.replace(/^\.\//, "").split("/");
+  const base = parts[parts.length - 1]!;
+  return /\.(?:test|spec)\./i.test(base) || /^test_.*\.py$/i.test(base) || /_test\.py$/i.test(base) || parts.slice(0, -1).some((d) => d === "test" || d === "tests") || (parts.length > 1 && base === "" && (parts[parts.length - 2] === "test" || parts[parts.length - 2] === "tests"));
+};
+export function isTestsOnlyJob(job: { title: string; request: string }): boolean {
+  if (!TEST_TITLE.test(job.title.trim())) return false;
+  for (const raw of `${job.title} ${job.request}`.split(/[\s`"'(),;]+/)) {
+    const tok = raw.replace(/[.:!?]+$/, "");
+    if (tok === "" || !(tok.includes("/") || PATH_EXT.test(tok))) continue;
+    if (!isTestPath(tok)) return false;
+  }
+  return true;
+}
+
+/** FR216 (1): a plain reason when a tests-only job builds on a job that is not tests-only, else undefined. Jobs below `firstJob` (kept jobs of a re-plan) count as not tests-only. */
+function testsOnlyRefusal(jobs: FeaturePlanJob[], firstJob: number): string | undefined {
+  const only = (n: number): boolean => n >= firstJob && isTestsOnlyJob(jobs[n - firstJob]!);
+  for (const [i, job] of jobs.entries()) {
+    if (job.builds_on.length === 0 || !isTestsOnlyJob(job)) continue;
+    if (job.builds_on.every(only)) continue;
+    const m = job.builds_on[0]!;
+    return `job ${firstJob + i} only adds tests for job ${m}'s work; every job writes its own tests first, so fold these test cases into job ${m}'s request`;
+  }
+  return undefined;
+}
+
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
 const bad = (detail: string): { ok: false; detail: string } => ({ ok: false, detail });
@@ -168,6 +198,8 @@ export function validateFeaturePlan(value: unknown, _library?: string[], languag
     }
     const folderReason = harnessFolderRefusal(jobs, 1, language);
     if (folderReason !== undefined) return bad(folderReason);
+    const testsReason = testsOnlyRefusal(jobs, 1);
+    if (testsReason !== undefined) return bad(testsReason);
     return { ok: true, plan: { too_big: false, title: value.title.trim(), jobs } };
   } catch {
     return bad("the answer could not be read");
@@ -317,6 +349,8 @@ export function validateFeatureReplan(value: unknown, fromIndex: number, languag
     }
     const folderReason = harnessFolderRefusal(jobs, fromIndex, language);
     if (folderReason !== undefined) return bad(folderReason);
+    const testsReason = testsOnlyRefusal(jobs, fromIndex);
+    if (testsReason !== undefined) return bad(testsReason);
     return { ok: true, jobs };
   } catch {
     return bad("the answer could not be read");
