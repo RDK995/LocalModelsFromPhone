@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "task",
+  "phone_update": "The second job, adding a way to pass text in from the command line, got stuck after its tests were written. One of the tests looked for the project settings file one folder too high up, so it could never pass however the code was changed. The early check that should catch tests reading files from outside the project missed it, because the path was written in a relative way and other tests were failing properly at the same time. The fix is to make that check catch this case so the test gets rewritten before it is locked."
+}
