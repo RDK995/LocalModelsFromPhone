@@ -19,6 +19,16 @@
       "id": "2026-11-09T21-48-31-247Z-c0sinu__93fdfa37__t0-a3",
       "diagnosis": ".harness/evidence/e2e/2026-11-09T21-48-31-247Z-c0sinu/diagnosis.md",
       "why": "expect(false).toBe(true) twice and the page is never imported: it can never pass."
+    },
+    {
+      "id": "2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__t0-a2",
+      "diagnosis": ".harness/evidence/e2e/2026-11-11T23-41-14-309Z-7ucvha/diagnosis.md",
+      "why": "Imports countWords from ../src/word_count.ts, which does not exist and which no task may create (the code is in src/word-counter.ts), so it can never pass as written."
+    },
+    {
+      "id": "2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__t1-a1",
+      "diagnosis": ".harness/evidence/e2e/2026-11-11T23-41-14-309Z-7ucvha/diagnosis.md",
+      "why": "Imports ./word_count (features/word_count), a module that does not exist and that no task may create; it was matched to the task file features/word_count.feature, so it can never pass as written."
     }
   ],
   "good": [
