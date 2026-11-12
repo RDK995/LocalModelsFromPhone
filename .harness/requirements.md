@@ -4496,6 +4496,44 @@ FR134–FR138.)
   reviewer reason whose name carries a label); any existing expect line changing is a stop for the owner. The run reached no plan and no
   first test, so it has no plan-reply or red-test fixtures. The plan replay keeps every accepted id and the red replay gets none wrong
   outside known-wrong.json, with the before/after score line in Evidence.
+- [FR220] **A feature job ends as already done by earlier work only when each of its planned checks was seen not passing before, and a feature plan whose check already passes before any work is turned down when the plan is made, so a check that can never fail cannot close a job whose work was never done** (added
+  2026-11-12, fix loop round 6 (FR137 steps 3 and 4): run 2026-11-12T18-42-25-658Z-7ffwv2, diagnosis
+  `.harness/evidence/e2e/2026-11-12T18-42-25-658Z-7ffwv2/diagnosis.md`, its proposed fix parts 1 and 2 (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR216 (2) (the already-done ending) and FR112 / FR116 (the feature plan's checks call and its fix-up).)
+  In plain words: in run 2026-11-12T18-42-25-658Z-7ffwv2 of the test feature (e2e-word-count) the plan had three jobs; jobs 1 and 2
+  were built and approved. Job 3 (write the step definitions, job dbdf320e) never did its work: right after its scenario proposal was
+  approved the server ended it as already done by earlier work, with no file written and no commit, and the runner failed the run
+  ("the feature is done but job dbdf320e... is already_done"). Job 3's only planned check, "cucumber tests execution" (Given the project
+  folder has a package.json, When I run the project command "bun run test", Then the command succeeded), cannot fail on this project:
+  it passed in the check run after job 1 and after job 2 and was never seen failing. alreadyDoneEvidence
+  (server/src/jobs/featureJobs.ts ~265) only asks whether the job's planned checks passed in the run after the previous job, so an empty
+  check was taken as proof.
+  (1) **Already done needs a check once seen not passing.** alreadyDoneEvidence returns evidence only when, besides today's rule (every
+  planned check of the job passes in the latest check run after the previous job), each of the job's planned checks has a result other
+  than "pass" ("fail" or "not_yet_runnable") in at least one earlier recorded check run of the feature (any `check_runs` entry with a
+  smaller `after_job`, or the base check run of (2)). Otherwise it returns null and the job goes on its normal path (red gate, send-back,
+  stuck) as today.
+  (2) **An empty check is caught when the plan is made.** When feature checks are on (the same switch and runner as FR107's check runs),
+  after code accepts a checks answer in the first plan's checks call or its checks fix-up, and before the feature goes to
+  `waiting_for_plan_approval`, the planned checks are run once with runFeatureChecks on the project's current commit (the commit the feature
+  branch will start from), and that run is stored on the feature as its base check run (`after_job: 0`, its own field, not added to
+  `check_runs`, so the check run count, summary and commentary stay as today). Any planned check that passes there turns the answer down
+  through the existing turn-down and retry path, with a plain reason naming the check (e.g. `the check "cucumber tests execution" already
+  passes before any work, so it cannot show a job's work was done`); three such answers pause as today. A run that cannot be made (no
+  commit, install failure) gives no "pass", so it turns nothing down. With feature checks off nothing runs and nothing changes. The
+  re-plan checks call is not changed (follow-up).
+  (3) **Unchanged.** The runner (an `already_done` job still fails the run), every prompt and schema, FR216 (1), the red gate, FR107's
+  check runs after each job, the plan replay (it runs no checks).
+  (4) **Tests and proof.** New tests (new files): alreadyDoneEvidence with this run's `check_runs` (from the run folder's feature.json:
+  job 3's "cucumber tests execution" passing after job 1 and after job 2) gives null; a check that failed (or was not yet runnable) after
+  job 1 and passed after job 2 still gives evidence; a pass in the base check run alone with no earlier non-pass gives null; and a plan
+  through the checks call whose check uses only kit steps whose command already succeeds on the project's commit is turned down naming
+  the check, with the next answer (a check that does not pass yet) accepted and its base check run stored. Existing tests' assertions are
+  unchanged (checked at planning: the six HTTP tests with feature checks on plan checks with new Then steps, which are not yet runnable on
+  the base commit, and featureRecord.test.ts's `check_runs` count of 2 is kept because the base run is a separate field). The FR216 (2)
+  tests that set up a single passing run (featureJobAlreadyDone.test.ts, featureAlreadyDoneTryAgain.test.ts) may get an earlier
+  not-passing run added to their setup, assertions unchanged (owner's standing class-level OK), each listed in Evidence; any existing
+  expect line changing is a stop for the owner. This run's plan-reply and red-test fixtures are committed with this plan. The plan replay
+  keeps every accepted id and the red replay gets none wrong outside known-wrong.json, with the before/after score line in Evidence.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -6285,6 +6323,12 @@ All proven against the live Mac Studio and Ollama, not mocks.
     reasons named with "(new)") against its first proposal giving one scenario_review_unanswerable_objection_set_aside event with the real
     names, the review passed and the proposal offered; existing tests' assertions unchanged; the plan replay keeps every accepted id and the
     red replay gets none wrong outside known-wrong.json; server typecheck and the focused tests pass with counts recorded.
+219. **AC219** - A check that never failed cannot close a feature job as already done, and a plan whose check already passes before any work is turned down (FR220):
+    tests show run 2026-11-12T18-42-25-658Z-7ffwv2's check runs giving no already-done evidence for job 3; a check not passing after
+    job 1 and passing after job 2 still giving evidence; with feature checks on, a plan check that already passes on the project's
+    commit turning the checks answer down with a reason naming it and the next answer accepted with its base check run stored (not in
+    the check runs); existing tests' assertions unchanged; the plan replay keeps every accepted id and the red replay gets none wrong
+    outside known-wrong.json; server typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -8328,6 +8372,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
   Made by Claude in writing (not shown to the owner): the matching also strips quotes and a leading "Scenario:" and ignores letter case;
   a name that matches no check or more than one is left as it is; the diagnosis's optional second guard (a plainer refusal text) is not
   taken. Planned as M63zzzzw, before M64.
+- **2026-11-12 - A job is no longer closed as "already done" on the strength of a check that could never fail, and a plan with such a check is sent back when it is made (FR220, AC219).** Fix loop round 6 (FR137 steps 3 and 4):
+  run 2026-11-12T18-42-25-658Z-7ffwv2, diagnosis `.harness/evidence/e2e/2026-11-12T18-42-25-658Z-7ffwv2/diagnosis.md`, its proposed fix parts 1 and 2 (fix_kind "code"; no prompt change). In plain
+  words: the last job of the test feature was closed as already done without writing anything, because its only check ("the test
+  command succeeds") already passed before any work began. Now a job counts as already done only if its checks were once seen not
+  passing, and when a plan is made its checks are tried once first; one that already passes sends the plan back for a better check.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)").
+  Made by Claude in writing (not shown to the owner): "seen not passing" counts "not yet runnable" as well as "fail"; the base run is kept
+  in its own field so the check run count is unchanged; the re-plan checks call is not changed (follow-up). Planned as M63zzzzx, before M64.
 ## Open Questions
 
 None

@@ -1,0 +1,39 @@
+{
+  "id": "2026-11-12T18-42-25-658Z-7ffwv2__c853b1f7__t0-a1",
+  "run_id": "2026-11-12T18-42-25-658Z-7ffwv2",
+  "job_id": "c853b1f7-f63a-4653-a5c6-308ef9207733",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-12T19:10:44.747Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "tests/word-count.test.ts",
+  "text": "import { describe, expect, test } from \"bun:test\";\nimport { readFileSync } from \"fs\";\n\n// The word count tool must provide a Cucumber feature file with BDD scenarios\n// covering empty strings, single words, and multiple words.\n\ndescribe(\"word count feature file\", () => {\n  test(\"feature file exists\", () => {\n    expect(() => readFileSync(\"tests/word-count.feature\", \"utf-8\")).not.toThrow();\n  });\n\n  test(\"defines a feature for the word count tool\", () => {\n    const content = readFileSync(\"tests/word-count.feature\", \"utf-8\");\n    expect(content).toMatch(/Feature:.*word count/i);\n  });\n\n  test(\"has a scenario for an empty string\", () => {\n    const content = readFileSync(\"tests/word-count.feature\", \"utf-8\");\n    expect(content.toLowerCase()).toMatch(/scenario.*empty/i);\n    // Should assert the count for an empty string is 0\n    expect(content).toMatch(/0/);\n  });\n\n  test(\"has a scenario for a single word\", () => {\n    const content = readFileSync(\"tests/word-count.feature\", \"utf-8\");\n    expect(content.toLowerCase()).toMatch(/scenario.*single/i);\n    // Should assert the count is 1\n    expect(content).toMatch(/1/);\n  });\n\n  test(\"has a scenario for multiple words\", () => {\n    const content = readFileSync(\"tests/word-count.feature\", \"utf-8\");\n    expect(content.toLowerCase()).toMatch(/scenario.*multiple/i);\n    // Should assert the count is greater than 1\n    expect(content).toMatch(/\\d{2,}|[3-9]|10/);\n  });\n});\n",
+  "task_files": [
+    "tests/word-count.feature",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-87718d9f-8685-49ea-a773-d6b1d2d2bb47.feature",
+    "features/job-c853b1f7-f63a-4653-a5c6-308ef9207733.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/word-count.test.ts",
+    "src/word-count.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

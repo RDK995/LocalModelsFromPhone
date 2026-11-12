@@ -1637,3 +1637,28 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-12T18:21:17.209Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The word-count test stopped at its first job, before any code was written, because the scenario writer gave three unusable rewrites in a row. The reviewer kept objecting to the one allowed setup step, an objection the app is already meant to ignore. That ignore rule never kicked in because the reviewer added the word new to each scenario's name, so the app did not recognise the names. The fix is to match those names in code even when a label like that is stuck on the end.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: When the checking model names a check with an extra label like the word new on the end, or with quotes or different capital letters, the app will now work out which check it means by itself. That lets the app set aside the objection about the one opening line every check must start with, as it was already meant to. This should stop the first word-count job from running out of tries on rewrites that could never be accepted.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 71
+- Round: 5
+- Feature: e2e-word-count
+- Run id: 2026-11-12T18-42-25-658Z-7ffwv2
+- Run folder: .harness/evidence/e2e/2026-11-12T18-42-25-658Z-7ffwv2/
+- Code commit: a06f28f3cd9e806b74a405bc22f9d9846ef4b823
+- Result: fail
+- Runner's reason: FAIL e2e-word-count (feature cadb3ce8-9bd7-4248-acd8-43a58087a6fa): the feature is done but job dbdf320e-9fac-410e-868a-7a02c95022f1 is already_done
+- Diagnosis: .harness/evidence/e2e/2026-11-12T18-42-25-658Z-7ffwv2/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzx
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The last of the three jobs in the word-count test was closed as already done without writing anything, because its only check was one that passed before any work began and so could never fail. The fix: a job only counts as already done if its checks were once seen failing, and when a plan is made its checks are tried once first, so a check that already passes sends the plan back for a better one. This is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-12T19:16:46.518Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The word-count test run failed at the last of its three jobs. That job was meant to write the code linking the plain-language tests to the word counter. The app closed it as already done without writing anything. Its only check was 'the test command succeeds', which already passed before any work began, so the app was fooled by a check that could never fail.

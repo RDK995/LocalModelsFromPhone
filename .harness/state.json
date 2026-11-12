@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzw",
+  "current_milestone": "M63zzzzx",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -220,7 +220,8 @@
     "FR216": "M63zzzzt",
     "FR217": "M63zzzzu",
     "FR218": "M63zzzzv",
-    "FR219": "M63zzzzw"
+    "FR219": "M63zzzzw",
+    "FR220": "M63zzzzx"
   },
   "milestones": {
     "M1": {
@@ -64932,6 +64933,60 @@
       ],
       "depends_on": [
         "M63zzzzv"
+      ]
+    },
+    "M63zzzzx": {
+      "id": "M63zzzzx",
+      "title": "A feature job ends as already done by earlier work only when each of its planned checks was once seen not passing, and a feature plan whose check already passes on the project's commit before any work is turned down when the plan is made, so a check that can never fail cannot close a job whose work was never done",
+      "outcome": "FR220 (AC219). Fix loop round 6's fix (FR137 steps 3 and 4). Run 2026-11-12T18-42-25-658Z-7ffwv2, diagnosis `.harness/evidence/e2e/2026-11-12T18-42-25-658Z-7ffwv2/diagnosis.md` (commit a1aa73f5), its proposed fix parts 1 and 2 (fix_kind \"code\"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). FR150's standing rule applies. What failed: feature e2e-word-count (feature cadb3ce8), 3 jobs; jobs 1 (87718d9f) and 2 (c853b1f7) approved; job 3 (dbdf320e, step definitions in tests/word-count.steps.ts) ended already_done right after its scenario proposal was approved (FR216 (2): endIfAlreadyDone in server/src/jobs/jobs.ts ~2683 with alreadyDoneEvidence in server/src/jobs/featureJobs.ts:265), no file and no commit; the runner (server/scripts/e2e-runner.ts:464) failed the run because job 3 is already_done. Job 3's only planned check \"cucumber tests execution\" (Given the project folder has a package.json / When I run the project command \"bun run test\" / Then the command succeeded) passed in check_runs after job 1 and after job 2 (feature.json; never seen failing), so alreadyDoneEvidence (which only reads the run after job index-1) returned evidence. Fix (FR220 (1)): alreadyDoneEvidence additionally requires each planned check of the job to have a non-pass result (\"fail\" or \"not_yet_runnable\") in at least one earlier check run (any check_runs entry with a smaller after_job than the run used, or the feature's base check run); otherwise null and the job takes its normal path. Fix (FR220 (2)): with feature checks on (same switch and runFeatureChecks runner as FR107, server/src/jobs/featureChecks.ts; wired in server/src/http/featureRoutes.ts ~120 as an optional dep of the planning deps, absent = no change), after code accepts a checks answer in the first plan's checks call or its checks fix-up (server/src/jobs/featurePlan.ts runFeaturePlan checks loop ~730-832 and runFeatureChecksFixUp ~602-668) and before waiting_for_plan_approval, the planned checks run once on the project's current commit; the result is stored as the feature's base check run (after_job 0, its own field e.g. base_check_run, never added to check_runs); any planned check that passes there turns the answer down via recordTurnedDown and the existing retry, reason naming the check (\"the check \\\"<name>\\\" already passes before any work, so it cannot show a job's work was done\"); three such answers pause as today; a run that cannot be made gives no pass and turns nothing down. The re-plan checks call is unchanged (follow-up). Unchanged: the runner, every prompt and schema, FR216 (1), the red gate, FR107 check runs after each job, check_runs counts/summary/commentary, the plan replay. Existing tests' assertions unchanged (checked at planning: featureChecksRewritten, impossibleChecksRemovedRoutes, featureRecord, featureJobProvesChecks, featureCheckReviewSendBack, impossibleChecksRemoved use new Then steps, not yet runnable at base; featureRecord.test.ts:283/:288 check_runs count [1, 2] kept by the separate field). The FR216 (2) HTTP tests that record a single passing run (featureJobAlreadyDone.test.ts AC4 cases, featureAlreadyDoneTryAgain.test.ts) may get an earlier not-passing run added to their setup, assertions unchanged (owner's standing class-level OK), each listed in Evidence; any existing expect line changing is a stop for the owner. Planned tasks: T1 FR220 (1) in featureJobs.ts with new unit tests e.g. src/jobs/alreadyDoneNeedsRed.test.ts using this run's check_runs from .harness/evidence/e2e/2026-11-12T18-42-25-658Z-7ffwv2/feature.json, plus any setup-only edits of the FR216 (2) tests (Mid); T2 FR220 (2) base check run and turn-down in featurePlan.ts, the optional dep wired in featureRoutes.ts, the base_check_run field in featureStore.ts / shared api, new HTTP test e.g. src/http/featurePlanEmptyCheck.test.ts (Mid); T3 replays before/after and the AC checks (Cheap). Signals: none. Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). The owner's real server (127.0.0.1:7789) is read-only and the fix-loop driver is not started. No live step; the fix loop runs the same test again once this is DONE.",
+      "architecture": "C16",
+      "requirements": [
+        "FR220"
+      ],
+      "traces": "FR220, AC219, FR216, FR112, FR116, FR107, FR137, FR150",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzx-AC1",
+          "text": "alreadyDoneEvidence on its own: run 2026-11-12T18-42-25-658Z-7ffwv2's check_runs (from its feature.json) and plan give null for job 3 (\"cucumber tests execution\" passed after job 1 and after job 2); a planned check that failed after job 1 and passed after job 2 gives evidence; one not yet runnable after job 1 and passing after job 2 gives evidence; a check that passed in the base check run and every later run gives null; a job with two planned checks where only one was ever not passing gives null; today's null cases (no plan, too big, no checks, no run after the previous job, a check not passing in it) stay null (AC219, FR220 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzx-AC2",
+          "text": "With feature checks on, a first plan's checks answer whose check uses only kit steps (Given the project folder has a package.json / When I run the project command \"<a command that succeeds on the project's commit>\" / Then the command succeeded) is turned down with a recorded turn-down whose reason names the check and says it already passes before any work; the next answer (a check with a new Then step, not yet runnable) is accepted, the feature reaches waiting_for_plan_approval with its base check run stored (after_job 0) and check_runs empty; with feature checks off the same first answer is accepted with no base run (AC219, FR220 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzx-AC3",
+          "text": "Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts, schemas and the runner unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC219, FR220 (3), (4)).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [
+        "cd server && bun test src/jobs/alreadyDoneNeedsRed.test.ts src/http/featurePlanEmptyCheck.test.ts src/http/featureJobAlreadyDone.test.ts src/http/featureAlreadyDoneTryAgain.test.ts src/http/jobsRedAlreadyDone.test.ts",
+        "cd server && bun test src/http/featureChecksRewritten.test.ts src/http/impossibleChecksRemovedRoutes.test.ts src/http/featureRecord.test.ts src/http/featureJobProvesChecks.test.ts src/http/featureCheckReviewSendBack.test.ts src/http/impossibleChecksRemoved.test.ts",
+        "cd server && bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts src/jobs/planReplay.test.ts",
+        "cd server && bun run typecheck"
+      ],
+      "follow_ups": [
+        "Planned 2026-11-12 from fix loop round 6 (FR137 steps 3 and 4), run 2026-11-12T18-42-25-658Z-7ffwv2, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 3 criteria; signals none; one outcome (an empty check cannot close a job as already done), so not split.",
+        "Existing test assertions: none to change (checked at planning: the six HTTP tests with featureChecks on use new Then steps, not yet runnable on the base commit; featureRecord.test.ts:283/:288 keep check_runs [1, 2] because the base run is its own field). featureJobAlreadyDone.test.ts and featureAlreadyDoneTryAgain.test.ts recordCheckRun set up a single passing run, so their already-done cases may need an earlier not-passing run (or base check run) added to their setup, assertions unchanged, each listed in Evidence. Any existing expect line changing is a stop for the owner.",
+        "Interpretation (recorded): diagnosis parts 1 and 2 both taken; \"once red\" counts \"not_yet_runnable\" as well as \"fail\"; the base run is kept in its own field (not check_runs) so counts, summaries and commentary are unchanged; part 2 applies to the first plan's checks call and its checks fix-up only, the re-plan checks call is a follow-up. Run 7ffwv2's plan-reply fixtures (server/fixtures/plan-replies/replies/2026-11-12T18-42-25-658Z-7ffwv2__{87718d9f,c853b1f7}__plan-1.json) and red-test fixtures (server/fixtures/red-tests/tests/2026-11-12T18-42-25-658Z-7ffwv2__{87718d9f,c853b1f7}__t0-a1.json) committed with this plan. Round log entry is Run 71 (its Round field says 5; this plan follows the step's fix loop round 6).",
+        "Not in scope (follow-up): the re-plan checks call (FR106 / FR112) gets no base check run.",
+        "Pre-existing untracked/modified files left alone and not committed (ownership unclear): reports/, research_notes/, other server/fixtures/ plan-replies and red-tests jsons, server/scripts/e2e-runner-package.test.ts, server/src/jobs/orkerTurn.ts, .harness/as-built/M63zzt.md, .harness/evidence/review-bench/, .harness/evidence/M63zzzzw-T3-validation.log, and the modified .harness/evidence/e2e/ driver files."
+      ],
+      "depends_on": [
+        "M63zzzzw"
       ]
     },
     "M64": {
