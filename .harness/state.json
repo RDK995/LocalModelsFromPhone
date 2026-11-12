@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzt",
+  "current_milestone": "M63zzzzu",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -217,7 +217,8 @@
     "FR213": "M63zzzzq",
     "FR214": "M63zzzzr",
     "FR215": "M63zzzzs",
-    "FR216": "M63zzzzt"
+    "FR216": "M63zzzzt",
+    "FR217": "M63zzzzu"
   },
   "milestones": {
     "M1": {
@@ -64381,6 +64382,64 @@
       ],
       "depends_on": [
         "M63zzzzs"
+      ]
+    },
+    "M63zzzzu": {
+      "id": "M63zzzzu",
+      "title": "In a menu job, a scenario review objection that no rewrite can answer (about a put-in feature check, or about the menu's only Given step) is set aside instead of sent back, and a check value holding a line break is ruled out by the reply form and refused with the value shown escaped on one line",
+      "outcome": "FR217 (AC216). Fix loop round 2's fix (FR137 steps 3 and 4). Run 2026-11-12T14-26-47-866Z-smr8pj, diagnosis `.harness/evidence/e2e/2026-11-12T14-26-47-866Z-smr8pj/diagnosis.md` (commit a8eba2a1), its proposed fix steps 1 and 3 (fix_kind \"code\"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). What failed: feature e2e-word-count, job 1 \"Implement core logic and tests\" (job 9d19c0af) became stuck at the scenario proposal (\"The model gave no usable scenario proposal in 3 attempts\"). Proposal call 2 was valid; the scenario review (gemma4:31b) failed all three scenarios, the two put-in feature checks included, each with \"The Given step 'the project folder has a package.json' is irrelevant to the behaviour of counting words\". That is TYPESCRIPT_MENU's only Given phrase (server/src/jobs/checkMenu.ts:28) and menuProposalSchema requires a step in every group (checkMenu.ts ~632), and the proposer may not rewrite put-in feature checks, yet the reasons went back as \"Fix every point\" (server/src/jobs/jobs.ts ~5134-5148). Rewrites put \"I look at the project files\" under Given (refused at checkMenu.ts ~752: the move would empty Given) and used text values with a line break (refused by checkBlank \"text\", checkMenu.ts ~528, printed raw so the stuck reason was cut at the line break). Fix (FR217 (1)-(2)): (1) in jobs.ts, for a menu job, after FR172 (5)'s browser set-aside and before FR139 removal / FR130 send-back, a reason is set aside (one event scenario_review_unanswerable_objection_set_aside naming each scenario and reason; the job re-loaded and saved as the browser set-aside does) when (a) it names a put-in feature check (job.feature_checks) and is not untestable, or (b) the offered menu has exactly one Given phrase, the named scenario's given group is just that one step, the reason quotes that phrase (case-insensitive) or says \"Given\", and it quotes no phrase of that scenario's When or Then steps; no reason left = the review passed and the proposal is offered as after a pass; otherwise only the rest is sent back. (2) menuProposalSchema gives each args item pattern ^[^\\n\\r]*$; where checkMenuProposal formats a blank refusal, a value holding \\n or \\r is printed with JSON.stringify and the reason says it holds a line break; other values print exactly as today. Not planned: diagnosis step 2 (per-group phrase enums; putting the one Given in first) because it changes existing assertions (server/src/http/jobsCheckMenu.test.ts:144 given enum = every menu phrase; server/src/jobs/checkMenuMoveGroup.test.ts:55 the Given-emptying move is refused). Unchanged: non-menu jobs, FR172 (5), FR139, FR130/FR131, MAX_REVIEW_REWRITES, the review and proposal prompts, the one-line rule, every other schema part.",
+      "architecture": "C16",
+      "requirements": [
+        "FR217"
+      ],
+      "traces": "FR217, AC216, FR78, FR130, FR139, FR163, FR172, FR137, FR150",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzu-AC1",
+          "text": "Run 2026-11-12T14-26-47-866Z-smr8pj's scenario review verdict (its three reasons word for word, from the run folder's job record) against a scripted TypeScript menu job whose proposal holds two put-in feature checks and one own scenario, each with given only \"the project folder has a package.json\", passes the review: one review request, one scenario_review_unanswerable_objection_set_aside event naming all three scenarios, the job waiting_for_you with the proposal offered and no review_objection (AC216, FR217 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzu-AC2",
+          "text": "Bounds of (1): a reason naming a put-in feature check marked untestable still goes to FR130's send-back; an own-scenario reason that says \"Given\" but also quotes a When or Then phrase of that scenario, one that does not mention the Given (e.g. \"(3) the steps are in the wrong order\"), one against a scenario whose given holds more than one step, or one from a menu with more than one Given phrase is sent back as today with no set-aside event; a verdict mixing a set-aside reason and a kept reason sends back only the kept reason; a job with the menu off is unchanged (AC216, FR217 (1), (4)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzu-AC3",
+          "text": "menuProposalSchema's step args items carry pattern ^[^\\n\\r]*$; checkMenuProposal refusing a text value \"line one\\nline two\" gives a one-line reason showing the value JSON-escaped and saying it holds a line break; a refused value with no line break (e.g. \"bad name!\") reads exactly as today (AC216, FR217 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzu-AC4",
+          "text": "git diff of existing test files from Baseline changes no expect line; prompts unchanged and the schema changed only by the args pattern; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC216, FR217 (4), (5)).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [
+        "cd server && bun test src/http/scenarioReviewMenuInteraction.test.ts src/http/jobsCheckMenu.test.ts src/http/featureChecksPutInMenu.test.ts src/http/featureCheckReviewSendBack.test.ts src/http/impossibleChecksRemoved.test.ts",
+        "cd server && bun test src/jobs/checkMenuProposal.test.ts src/jobs/checkMenuBlanks.test.ts src/jobs/checkMenuMoveGroup.test.ts src/jobs/checkMenuPythonProposal.test.ts src/jobs/checkMenu.test.ts",
+        "cd server && bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts src/jobs/planReplay.test.ts",
+        "cd server && bun run typecheck"
+      ],
+      "follow_ups": [
+        "Planned 2026-11-12 from fix loop round 2 (FR137 steps 3 and 4), run 2026-11-12T14-26-47-866Z-smr8pj, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome (a menu job's scenario proposal is not sent back for objections no rewrite can answer, and line-break values are ruled out up front).",
+        "Existing tests' assertions unchanged: checked at planning that the only menu-job review-fail tests (src/http/scenarioReviewMenuInteraction.test.ts) use reasons that neither name a feature check nor mention the Given (\"(3) the steps are in the wrong order\", rule (7)), so (1) leaves them as they are; the feature-check review tests (featureCheckReviewSendBack, impossibleChecksRemoved, impossibleChecksRemovedRoutes) run with the menu off and use untestable reasons; no existing test asserts the args item schema or the text of a line-break refusal (checkMenuProposal.test.ts:132 only expects a refusal). Made-up model answers may be edited with assertions unchanged (owner's standing class-level OK), each listed in Evidence; any existing expect line changing is a stop for the owner.",
+        "Interpretation (recorded): diagnosis steps 1 and 3 taken; step 2 not planned (it changes server/src/http/jobsCheckMenu.test.ts:144 and server/src/jobs/checkMenuMoveGroup.test.ts:55); the diagnosis says step 1 alone would have let this run carry on. Rule (b) adds the guard that the reason quotes no When or Then phrase of the scenario. If the model backend refuses a request carrying the args pattern, the pattern is left out and that is recorded; the escaped refusal is built either way. The run reached no plan and no first test, so there are no plan-reply or red-test fixtures; the review verdict for AC1 is taken from the run folder's job record by the task that writes AC1's test. The round log names this run's entry; this fix is fix loop round 2 as the step names it."
+      ],
+      "depends_on": [
+        "M63zzzzt"
       ]
     },
     "M64": {

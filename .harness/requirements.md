@@ -4393,6 +4393,40 @@ FR134–FR138.)
   expect line changing is a stop for the owner. Run 2026-11-12T12-36-19-678Z-572c8x's plan-reply and red-test fixtures are committed with
   this plan. The plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json, with the before/after
   score line in Evidence.
+- [FR217] **In a menu job, a scenario review objection that no rewrite can answer is set aside instead of sent back, and a check value holding a line break is ruled out by the reply form and refused with the value shown escaped** (added
+  2026-11-12, fix loop round 2 (FR137 steps 3 and 4): run 2026-11-12T14-26-47-866Z-smr8pj, diagnosis
+  `.harness/evidence/e2e/2026-11-12T14-26-47-866Z-smr8pj/diagnosis.md`, its proposed fix steps 1 and 3 (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR78 (A)'s scenario review send-back for menu jobs (next to FR172 (5)'s browser set-aside), FR130's put-in feature checks, FR163 (3)'s menu reply form and checkBlank refusals.)
+  In plain words: in run 2026-11-12T14-26-47-866Z-smr8pj of the test feature (e2e-word-count) job 1 ("Implement core logic and tests", job 9d19c0af)
+  became stuck at the scenario proposal ("The model gave no usable scenario proposal in 3 attempts"). Proposal call 2 was valid, but
+  the reviewer (gemma4:31b) failed all three scenarios, the two put-in feature checks included, with the same reason: the Given step
+  "the project folder has a package.json" is irrelevant to counting words. On the TypeScript menu that is the only Given phrase and
+  every group must hold a step, so the proposer could not remove it, and it may not rewrite the put-in feature checks at all. The
+  objection was still sent back as "fix every point" (server/src/jobs/jobs.ts ~5134-5148). The rewrites put a When step under Given
+  (refused twice: moving it would empty Given) and used text values holding a line break (refused twice; the refusal printed the raw
+  line break, so the stuck reason was cut at the first line).
+  (1) **Unanswerable objections set aside.** In a menu job, after FR172 (5)'s browser set-aside and before FR139/FR130, a review reason
+  is set aside (dropped, with one event `scenario_review_unanswerable_objection_set_aside` naming each set-aside scenario and reason)
+  when (a) it names a put-in feature check and is not marked untestable (the untestable case keeps going to FR130's send-back), or
+  (b) the menu has exactly one Given phrase, the named scenario's given group is just that one step, the reason quotes that phrase or
+  says "Given", and the reason quotes no phrase of the scenario's When or Then steps. If no reason is left the review counts as passed
+  and the proposal is offered as after a pass; otherwise only the remaining reasons are sent back. Non-menu jobs, reasons naming other
+  scenarios, and all other reasons are unchanged.
+  (2) **One-line values.** The menu reply form (menuProposalSchema) gives each `args` item the pattern `^[^\n\r]*$`. A menu step value
+  holding a line break is refused, as today, but the refusal shows the value JSON-escaped (for example `"line one\nline two"`) and says
+  it holds a line break, so the reason stays one line in the steps tried and the stuck record. A value without a line break is shown
+  exactly as today. The one-line rule itself is unchanged (a Gherkin step value cannot hold a raw line break).
+  (3) **Not planned (recorded).** Diagnosis step 2 (a phrase list of its own for each of given, when and then in the reply form, and
+  putting the one Given in first instead of refusing a move that would empty Given) is not planned: it would change what existing tests
+  check (server/src/http/jobsCheckMenu.test.ts:144 expects the given list to hold every menu phrase; server/src/jobs/checkMenuMoveGroup.test.ts:55
+  expects the move that would empty Given to be refused). The diagnosis notes step 1 alone would have let this run carry on.
+  (4) **Unchanged.** FR172 (5), FR139 removal, FR130/FR131 send-back, MAX_REVIEW_REWRITES, the review prompt, every other schema part and
+  check rule.
+  (5) **Tests and proof.** New tests (new files): the run's review verdict (its three reasons word for word) against a menu job with two
+  put-in feature checks and one own scenario whose given is only the package.json Given passes the review with one set-aside event and
+  the proposal offered; the bounds of (b) and the mixed case send back only what is left; the schema pattern and the escaped one-line
+  refusal. Existing tests' assertions are unchanged (checked at planning); any existing expect line changing is a stop for the owner.
+  The run reached no plan and no first test, so it has no plan-reply or red-test fixtures. The plan replay keeps every accepted id and
+  the red replay gets none wrong outside known-wrong.json, with the before/after score line in Evidence.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -6160,6 +6194,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
     moving on to the next job or to done; with a failing check or no check run, the send-back as today; existing tests' assertions
     unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and
     the focused tests pass with counts recorded.
+216. **AC216** - In a menu job, an objection no rewrite can answer is set aside, and a line-break value is ruled out and refused readably (FR217):
+    tests show run 2026-11-12T14-26-47-866Z-smr8pj's review verdict (three reasons, all about the only Given) against two put-in feature checks and one own
+    scenario passing the review with one set-aside event and the proposal offered after one review; a reason that quotes a When or Then
+    step, does not mention the Given, targets a scenario with more Given steps, comes from a menu with more than one Given, or is marked
+    untestable against a feature check is handled as today; a mixed verdict sends back only the remaining reasons; menuProposalSchema's
+    args items carry the no-line-break pattern; a line-break value's refusal is one line with the value escaped; existing tests'
+    assertions unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server
+    typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -8173,6 +8215,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
   Made by Claude in writing (not shown to the owner): "tests-only" is judged from the title's opening words plus every named path being
   a test file; the safety net acts only on the check run recorded for the previous job and only for feature jobs; an already-done job
   ends without a commit or sign-off. Planned as M63zzzzt, before M64.
+- **2026-11-12 - In a menu job, a review objection that no rewrite can answer is now set aside, and a check value with a line break is ruled out by the reply form and refused readably (FR217, AC216).** Fix loop round 2 (FR137 steps 3 and 4):
+  run 2026-11-12T14-26-47-866Z-smr8pj, diagnosis `.harness/evidence/e2e/2026-11-12T14-26-47-866Z-smr8pj/diagnosis.md`, its proposed fix steps 1 and 3 (fix_kind "code"; no prompt change). In plain
+  words: the checking model objected to the opening line every check must start with, the only one the menu has, and to the two
+  feature checks the writing model is not allowed to change; the code passed that on as something to fix, so every rewrite was
+  refused and the job ran out of tries. Now such objections are set aside with a note, and the reply form rules out values with a
+  line break, whose refusal is shown on one line. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)").
+  Made by Claude in writing (not shown to the owner): diagnosis step 2 (own phrase list per group, and putting the one Given in first)
+  is not planned because it would change what two existing tests check (jobsCheckMenu.test.ts:144, checkMenuMoveGroup.test.ts:55);
+  rule (b) also requires the reason to quote no When or Then step; the escaped form is used only for a value holding a line break, so
+  every other refusal reads as today. Planned as M63zzzzu, before M64.
 ## Open Questions
 
 None
