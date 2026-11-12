@@ -125,8 +125,8 @@ export interface Feature {
   jobs?: {
     id: string;
     title: string;
-    /** FR108 / FR106: how the job ended: approved, or one of the outcomes that pause the feature. */
-    outcome?: "approved" | "stuck" | "not_agreed" | "thrown_away";
+    /** FR108 / FR106: how the job ended: approved, already done by earlier work (FR216), or one of the outcomes that pause the feature. */
+    outcome?: "approved" | "already_done" | "stuck" | "not_agreed" | "thrown_away";
     /** FR106: the 1-based plan job number; entries without it are at position + 1. */
     index?: number;
     ended_at?: string;

@@ -46,6 +46,7 @@ export function planView(f: FeatureView): PlanViewResult | null {
 
 const OUTCOME_WORDS = {
   approved: "Approved",
+  already_done: "Already done",
   stuck: "Stuck",
   not_agreed: "Not agreed",
   thrown_away: "Thrown away",

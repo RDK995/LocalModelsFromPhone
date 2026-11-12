@@ -10,7 +10,7 @@ import { legacyChecksFixUp, planFromChecks, runFeaturePlan } from "../jobs/featu
 import { legacyPauseStep } from "../jobs/featureLegacyPause";
 import { renderFeature, renderPlainText, type ProposedScenario } from "../jobs/scenarios";
 import { createFeatureBranch } from "../jobs/worktree";
-import { type CarriedChecks, currentJobId, latestEntriesByIndex, makeJobOf, moveOnFromApprovedJob, onFeatureJobApproved, onFeatureJobEnded, replaceFeatureChecksOfJob, retryFeatureJob, skipFeatureJob, startFeatureJob, type FeatureMoveResult } from "../jobs/featureJobs";
+import { alreadyDoneEvidence, type CarriedChecks, currentJobId, latestEntriesByIndex, makeJobOf, moveOnFromApprovedJob, onFeatureJobAlreadyDone, onFeatureJobApproved, onFeatureJobEnded, replaceFeatureChecksOfJob, retryFeatureJob, skipFeatureJob, startFeatureJob, type FeatureMoveResult } from "../jobs/featureJobs";
 import { featureCommentary } from "../jobs/featureCommentary";
 import { buildHandoffNote } from "../jobs/featureHandoff";
 import { runFeatureChecks } from "../jobs/featureChecks";
@@ -139,6 +139,14 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
       if (job.feature) replaceFeatureChecksOfJob(store, job.feature.id, job.feature.index, checks);
     });
     jobService.onFeatureJobEnded((job) => onFeatureJobEnded({ store }, job));
+    // FR216 (2): a feature job whose planned checks the previous job's check run already passed ends as already done; the feature moves on.
+    jobService.onFeatureJobAlreadyDone({
+      evidence: (job) => {
+        const feature = job.feature ? store.get(job.feature.id) : null;
+        return feature && job.feature ? alreadyDoneEvidence(feature, job.feature.index) : null;
+      },
+      ended: (job) => onFeatureJobAlreadyDone(approvalDeps, job),
+    });
   }
   const deps = (featureModel: FeatureModelChat): FeatureQuestionDeps => ({
     store,

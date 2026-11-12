@@ -217,13 +217,21 @@ export async function moveOnFromApprovedJob(deps: FeatureApprovalDeps, featureId
       })
       .catch(() => {});
   }
+  moveOnToNextJob(deps, feature.id, link);
+}
+
+/**
+ * FR104 / FR216 (2): the feature goes on after job `link.index` ended well: done after the last job, else the next job is made (in the
+ * background with the rewrite, else at once); a next job that cannot be made pauses the feature at "make_job". Never throws.
+ */
+function moveOnToNextJob(deps: FeatureApprovalDeps, featureId: string, link: NonNullable<Job["feature"]>): void {
   if (link.index >= link.total) {
-    deps.store.update(feature.id, { state: "done", ...NO_PAUSE, done_at: new Date().toISOString(), progress: `job ${link.total} of ${link.total}` });
+    deps.store.update(featureId, { state: "done", ...NO_PAUSE, done_at: new Date().toISOString(), progress: `job ${link.total} of ${link.total}` });
     return;
   }
   const next = link.index + 1;
   const pauseUnmade = (error: unknown) =>
-    void deps.store.update(feature.id, {
+    void deps.store.update(featureId, {
       state: "paused",
       pause_reason: `Job ${next} could not be made: ${error instanceof Error ? error.message : String(error)}`,
       paused_job: undefined,
@@ -233,14 +241,55 @@ export async function moveOnFromApprovedJob(deps: FeatureApprovalDeps, featureId
     });
   if (deps.makeJob) {
     // FR105: the rewrite is a long model call, so the next job is made in the background; the sign-off does not wait for it.
-    void deps.makeJob(feature.id, next).catch(pauseUnmade);
+    void deps.makeJob(featureId, next).catch(pauseUnmade);
     return;
   }
   try {
-    startFeatureJob(deps, feature.id, next);
+    startFeatureJob(deps, featureId, next);
   } catch (error) {
     pauseUnmade(error);
   }
+}
+
+/** FR216 (2): the check run that shows a feature job's planned checks all passing before it starts, with those checks' names. */
+export interface AlreadyDoneEvidence {
+  run: FeatureCheckRun;
+  checks: string[];
+}
+
+/**
+ * FR216 (2): the latest check run recorded after job `index - 1` when it shows every feature check planned for job `index` with result
+ * "pass" (matched by scenario name); null when there is no such run, a planned check is missing from it or did not pass, or the job has
+ * no planned checks. Pure.
+ */
+export function alreadyDoneEvidence(feature: Feature, index: number): AlreadyDoneEvidence | null {
+  const plan = feature.plan;
+  if (!plan || plan.too_big) return null;
+  const checks = featureChecksOfJob(plan, index).map((s) => s.name);
+  if (checks.length === 0) return null;
+  const run = [...(feature.check_runs ?? [])].reverse().find((r) => r.after_job === index - 1);
+  if (!run) return null;
+  const passing = new Set(run.results.filter((r) => r.result === "pass").map((r) => r.name));
+  return checks.every((name) => passing.has(name)) ? { run, checks } : null;
+}
+
+/**
+ * FR216 (2): a feature job ended as already done by earlier work (its planned checks already passed in the previous job's check run).
+ * Its outcome is recorded as "already_done"; when the feature is running and this is its current job, the feature moves on as after an
+ * approval, without a fast-forward (the job added no commit) and without a new check run. Never throws.
+ */
+export async function onFeatureJobAlreadyDone(deps: FeatureApprovalDeps, job: Job): Promise<void> {
+  try {
+    const link = job.feature;
+    if (!link) return;
+    const feature = deps.store.get(link.id);
+    if (!feature) return;
+    const endedAt = new Date().toISOString();
+    deps.store.update(feature.id, { jobs: (feature.jobs ?? []).map((j) => (j.id === job.id ? { ...j, outcome: "already_done" as const, ended_at: endedAt } : j)) });
+    const after = deps.store.get(feature.id);
+    if (!after || isFeatureEnded(after.state) || currentJobId(after) !== job.id) return;
+    moveOnToNextJob(deps, feature.id, link);
+  } catch {}
 }
 
 type EndedOutcome = "stuck" | "not_agreed" | "thrown_away";

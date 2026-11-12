@@ -508,7 +508,7 @@ export interface FeatureView {
   /** FR104: the project's commit the branch was made from. */
   base_commit?: string;
   /** FR104: the jobs made so far, in plan order. */
-  jobs?: Array<{ id: string; title: string; /** FR108: how the job ended; approved, stuck, not agreed or thrown away. */ outcome?: "approved" | "stuck" | "not_agreed" | "thrown_away"; /** FR106: the 1-based plan job number; entries without it are at position + 1. */ index?: number; /** FR108: when the job ended (ISO time). */ ended_at?: string; /** FR133: in plain words, why this try stopped; not set on an approved job. */ stopped_reason?: string }>;
+  jobs?: Array<{ id: string; title: string; /** FR108: how the job ended; approved, already done by earlier work (FR216), stuck, not agreed or thrown away. */ outcome?: "approved" | "already_done" | "stuck" | "not_agreed" | "thrown_away"; /** FR106: the 1-based plan job number; entries without it are at position + 1. */ index?: number; /** FR108: when the job ended (ISO time). */ ended_at?: string; /** FR133: in plain words, why this try stopped; not set on an approved job. */ stopped_reason?: string }>;
   /** FR108: every job made for the feature: the handoff note and the planned and rewritten request, with the time. */
   job_requests?: Array<{ index: number; job_id: string; planned_request: string; request_rewrite: { outcome: "rewritten" } | { outcome: "fell_back"; reason: string }; handoff_note: string; /** FR108: the exact request the job was made with (the planned request when the rewrite fell back). */ rewritten_request?: string; at: string }>;
   /** FR108 / FR112: every checks-call answer, accepted or refused, with the job list it was asked for. */

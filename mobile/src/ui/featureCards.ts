@@ -50,6 +50,7 @@ export function toggleOpenCard(open: ReadonlySet<string>, id: string): Set<strin
 
 const OUTCOME_WORDS = {
   approved: "Approved",
+  already_done: "Already done",
   stuck: "Stuck",
   not_agreed: "Not agreed",
   thrown_away: "Thrown away",

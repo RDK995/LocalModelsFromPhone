@@ -216,6 +216,14 @@ function existingScenarioInput(worktree: string, language: "typescript" | "pytho
   return { featureFiles, patterns };
 }
 
+/** FR216 (2): how a feature job's red gate reads its already-done evidence and tells the feature it ended as already done. */
+export interface FeatureAlreadyDoneHandlers {
+  /** The previous job's check run and the job's planned checks when that run passed them all; null otherwise. */
+  evidence: (job: Job) => { run: { after_job: number; commit: string }; checks: string[] } | null;
+  /** Called, awaited, after the job was saved as ended already done. */
+  ended: (job: Job) => Promise<void> | void;
+}
+
 /** FR67 (amended 2026-10-20): the red gate's mislabel signs: a *new* scenario that passed, or a *keeps working* scenario that failed. */
 function mislabelSigns(failures: readonly GateFailure[]): Array<{ scenario: string; sign: MislabelSign }> {
   return failures.flatMap((f) =>
@@ -695,6 +703,8 @@ export class JobService {
   private signOffApprovedListener: ((job: Job) => Promise<void> | void) | null = null;
   /** FR106: called, never awaited, after a feature job is saved as stuck, not agreed or thrown away; the feature reacts (pauses). */
   private featureJobEndedListener: ((job: Job) => Promise<void> | void) | null = null;
+  /** FR216 (2): reads a feature job's already-done evidence (the previous job's check run) and moves the feature on after such a job. */
+  private featureAlreadyDone: FeatureAlreadyDoneHandlers | null = null;
   /** FR94: the live words of each job's current or last model call (memory only). */
   private readonly liveWordsOf = new LiveWords();
   /** FR128: each job's try-again note (null: none), read once from its record; a job's note never changes. */
@@ -1152,6 +1162,14 @@ export class JobService {
   /** FR106: registers the one listener called (not awaited) when a job that belongs to a feature becomes stuck, not agreed or thrown away. */
   onFeatureJobEnded(listener: (job: Job) => Promise<void> | void): void {
     this.featureJobEndedListener = listener;
+  }
+
+  /**
+   * FR216 (2): registers how a feature job's red gate learns that its planned checks already pass (`evidence`, the previous job's check
+   * run; null when not) and the listener called, awaited, after such a job ended as already done by earlier work (`ended`).
+   */
+  onFeatureJobAlreadyDone(handlers: FeatureAlreadyDoneHandlers): void {
+    this.featureAlreadyDone = handlers;
   }
 
   /** FR131: registers the one listener called (synchronously) when the owner approves a feature job's rewritten feature checks. */
@@ -2529,6 +2547,8 @@ export class JobService {
     const names = new Set(settled.map((c) => c.name));
     const left = approved.proposal.scenarios.filter((s) => s.label === "new" && !names.has(s.name));
     if (left.length === 0) {
+      // FR216 (2): every new scenario already succeeds and the previous job's check run passed this job's planned checks: already done.
+      if (await this.endIfAlreadyDone(job, settled.map((c) => ({ scenario: c.name, sign: "new_passed" as MislabelSign })))) return true;
       if (sendBacksUsed(job) >= MAX_MISLABEL_SEND_BACKS) return false;
       const commandOf = (scenario: string) => ran.get(settled.find((c) => c.name === scenario)!.command)!.command;
       await this.sendBackMislabelled(
@@ -2553,6 +2573,59 @@ export class JobService {
   }
 
   /**
+   * FR216 (2): when `signs` say every scenario of the approved checks labelled new passed before the work (and nothing else), the job is a
+   * feature job and the feature's check run after the previous job passed every one of its planned checks, the job ends as already done
+   * by earlier work: its worktree is removed (the branch is kept, with no commit added), it becomes "approved" with an `already_done`
+   * event naming the check run and the checks (no sign-off is asked, no owner decision recorded), and the feature moves on. Returns true
+   * when it ended the job; false leaves today's send-back and stuck behaviour to the caller.
+   */
+  private async endIfAlreadyDone(job: Job, signs: ReadonlyArray<{ scenario: string; sign: MislabelSign }>): Promise<boolean> {
+    const handlers = this.featureAlreadyDone;
+    const approved = job.approved_scenarios;
+    if (!job.feature || !handlers || !approved) return false;
+    const newNames = approved.proposal.scenarios.filter((s) => s.label === "new").map((s) => s.name);
+    if (newNames.length === 0 || signs.length === 0 || signs.some((x) => x.sign !== "new_passed")) return false;
+    const passed = new Set(signs.map((x) => x.scenario));
+    if (!newNames.every((name) => passed.has(name))) return false;
+    let evidence: ReturnType<FeatureAlreadyDoneHandlers["evidence"]>;
+    try {
+      evidence = handlers.evidence(job);
+    } catch {
+      return false;
+    }
+    if (!evidence) return false;
+    const project = this.resolveProject(job.project);
+    if (project && job.worktree) {
+      try {
+        await (this.limits.worktreeRemover ?? removeJobWorktree)(project.folder, job.worktree.path);
+      } catch {
+        return false;
+      }
+    }
+    const at = now();
+    // FR87: setup ends here.
+    this.pauseSetupClock(job);
+    job.state = "approved";
+    job.stage = null;
+    job.current_task = null;
+    job.waiting_for = null;
+    job.updated_at = at;
+    const checks = evidence.checks.map((c) => `"${c}"`).join(", ");
+    job.events.push({
+      at,
+      kind: "already_done",
+      detail: `Already done by earlier work: the feature check run after job ${evidence.run.after_job} (commit ${evidence.run.commit}) passed this job's planned checks ${checks}, and every new scenario passed before the work. No commit was made and no sign-off is asked.`,
+    });
+    this.save(job);
+    try {
+      await handlers.ended(job);
+    } catch {
+      // the job's end stands; the feature's own code records why it could not go on
+    }
+    return true;
+  }
+
+  /**
    * FR67 (amended 2026-10-20): the same scenario showed the same mislabel sign on two red-gate runs in a row. Within
    * MAX_MISLABEL_SEND_BACKS the step-definition attempts stop and the job goes back to the scenario proposer: the approved
    * proposal is marked `checks_sent_back` (its decision stays "approved"; it is not an owner rejection) and the next proposal is
@@ -2564,6 +2637,9 @@ export class JobService {
     found: { signs: Array<{ scenario: string; sign: MislabelSign }>; output: string; lastRun?: boolean; reasonFor?: (scenario: string) => string },
     stepsTried: string[]
   ): Promise<void> {
+    // FR216 (2): a feature job whose every new scenario passed before the work, and whose planned checks the previous job's check run
+    // already passed, is neither sent back nor stuck: it ends as already done by earlier work.
+    if (await this.endIfAlreadyDone(job, found.signs)) return;
     const at = now();
     // FR67 / FR71 (amended 2026-10-23): locked-check send-backs share the cap.
     const sentBefore = sendBacksUsed(job);
