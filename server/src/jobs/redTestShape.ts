@@ -42,19 +42,19 @@ export function taskCodeFiles(testFile: string, files: readonly string[]): strin
  * A specifier as a path from the repo root, or null when it is not a path inside the project (it climbs out, is empty or
  * is a machine path). Relative specifiers resolve against the test file's folder (FR196 (4)).
  */
-function resolveSpecifier(testFile: string, specifier: string): string | null {
+export function resolveSpecifier(testFile: string, specifier: string): string | null {
   const result = projectPath(specifier, { base: posix.dirname(pathKey(testFile)), fromBase: "dotted" });
   return result.ok ? result.path : null;
 }
 
 // FR211 (1): endings of task files an import specifier may name without the ending.
-const IMPORTABLE_ENDINGS = [...IMPORT_EXTENSIONS, ".svelte", ".vue", ".json"];
+export const IMPORTABLE_ENDINGS = [...IMPORT_EXTENSIONS, ".svelte", ".vue", ".json"];
 
 /**
  * Equal to the candidate path, or to it with its extension removed (`./+page` for `+page.svelte`). FR211 (1): for an
  * import specifier (`specifier` true) the ending-removed match applies only to a candidate with an importable ending.
  */
-function matchesCandidate(resolved: string, candidate: string, specifier = false): boolean {
+export function matchesCandidate(resolved: string, candidate: string, specifier = false): boolean {
   const ending = posix.extname(candidate);
   if (resolved === candidate) return true;
   if (specifier && !IMPORTABLE_ENDINGS.includes(ending)) return false;
@@ -113,6 +113,15 @@ export function testUsesTaskFiles(testFile: string, source: string, files: reado
     const near = resolveSpecifier(testFile, `./${literal}`);
     return near !== null && candidates.some((candidate) => matchesCandidate(near, candidate, isSpecifier));
   });
+}
+
+/** FR212: the import specifier string literals of the source (titles skipped), as written, in order of first appearance. */
+export function importSpecifierLiterals(source: string): string[] {
+  const found: string[] = [];
+  for (const { literal, isSpecifier, isTitle } of stringLiterals(source)) {
+    if (!isTitle && isSpecifier && !found.includes(literal)) found.push(literal);
+  }
+  return found;
 }
 
 /** FR182 (1)(A): the file a relative import specifier names, or null when it is not a candidate. */

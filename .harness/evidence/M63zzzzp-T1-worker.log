@@ -1,0 +1,33 @@
+commit b30595188beb70672cabd1fd6e1388342ffd3cdd
+RED: new test file written first and run before implementation: 6 pass 7 fail (fail on missing rewrite/reason)
+== BEFORE replay lines
+accepted 40 of 158, 113 context incomplete
+red tests: good accepted 33 of 37, fake turned down 5 of 5, unlabelled accepted 40 of 66, 3 context incomplete
+== src/jobs/redTaskFileImport.test.ts src/jobs/redMissingImport.test.ts src/jobs/redTestShape.test.ts src/jobs/redTestShapeBareName.test.ts src/jobs/redOutOfTaskCertain.test.ts src/jobs/redClimbingPaths.test.ts src/jobs/redContentBareName.test.ts src/jobs/redContent.test.ts
+exit 0
+ 186 pass
+ 0 fail
+Ran 186 tests across 8 files. [345.00ms]
+== src/jobs/redEndings.test.ts src/jobs/redTestShapeDotSlash.test.ts src/jobs/redTestShapeRootSlash.test.ts src/jobs/redRootRender.test.ts src/jobs/taskRedGreen.test.ts
+exit 0
+ 64 pass
+ 0 fail
+Ran 64 tests across 5 files. [3.17s]
+== src/http/jobsRedTestShape.test.ts src/http/jobsRedBareName.test.ts src/http/jobsUntestableSendBack.test.ts src/http/jobsRedGatePython.test.ts src/http/jobsScenarioReview.test.ts src/http/jobsRedMissingImport.test.ts
+exit 0
+ 48 pass
+ 0 fail
+Ran 48 tests across 6 files. [108.89s]
+== src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts
+exit 0
+ 20 pass
+ 0 fail
+Ran 20 tests across 3 files. [337.00ms]
+accepted 40 of 158, 113 context incomplete
+red tests: good accepted 33 of 37, fake turned down 5 of 5, unlabelled accepted 42 of 65, 4 context incomplete
+== typecheck
+$ tsc --noEmit
+exit 0
+== replay notes
+twm6jh t1-a3 (unlabelled): before turned down; after "context incomplete" (replay's exists-all run b resolves ../index so no rewrite; run a accepts) -> not counted as accepted; not wrong (unlabelled).
+Unlabelled accepted 40 -> 42: two src/main.test.tsx fixtures where "../App" is now rewritten to "./App" (task file src/App.tsx) and accepted. No good turned down, no fake accepted.

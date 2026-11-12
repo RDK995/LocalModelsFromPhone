@@ -7,6 +7,7 @@
 import { addMissingBunTestImports } from "./redCrash";
 import { correctFileEndings } from "./redEndings";
 import { correctClimbingPaths } from "./redPaths";
+import { correctTaskFileImports, taskFileImportReason } from "./redTaskFileImport";
 import { correctMissingImports, missingImportReason } from "./redMissingImport";
 import { rootRenderReason, wrapRootRenders } from "./redRootRender";
 import { unrenderedPropsComponent, unrenderedPropsReason } from "./redUnrenderedProps";
@@ -47,6 +48,8 @@ export function redContentCheck(input: {
   laterJobFiles?: ReadonlyMap<string, number>;
   /** FR211 (2): the project's existing committed code files, path (pathKey form) -> text. Without it no import is corrected. */
   existingFiles?: ReadonlyMap<string, string>;
+  /** FR212 (1): the project's package.json name; without it a bare package name is not matched to the task's index file. */
+  packageName?: string;
 }): RedContentResult {
   const { testFile, taskFiles } = input;
   const fixed = addMissingBunTestImports(testFile, input.source);
@@ -64,14 +67,17 @@ export function redContentCheck(input: {
   if (endings.corrections.length > 0) result.endingsCorrected = endings.corrections;
   if (endings.reason !== null) return { ...result, reason: endings.reason };
 
+  // FR212 (1): an import of the task's own new code file by a wrong path is corrected to that file first.
+  const own = correctTaskFileImports({ testFile, source: endings.source, taskFiles, exists: input.exists, packageName: input.packageName });
   // FR211 (2): an import of a missing module is corrected to the one existing file that exports the imported names.
   const missing = correctMissingImports({
     testFile,
-    source: endings.source,
-    flagged: flaggedImportSpecifiers(testFile, endings.source, taskFiles, input.exists),
+    source: own.source,
+    flagged: flaggedImportSpecifiers(testFile, own.source, taskFiles, input.exists),
     existingFiles: input.existingFiles,
   });
-  if (missing.corrections.length > 0) result.importsCorrected = missing.corrections;
+  const importsCorrected = [...own.corrections, ...missing.corrections];
+  if (importsCorrected.length > 0) result.importsCorrected = importsCorrected;
   const correctedPaths = new Set(missing.corrected);
   const exists = (path: string): boolean => input.exists(path) || correctedPaths.has(path);
 
@@ -82,7 +88,11 @@ export function redContentCheck(input: {
   result.source = source;
   if (roots.wrapped.length > 0) result.rootRendersWrapped = roots.wrapped;
 
-  if (!testUsesTaskFiles(testFile, source, taskFiles)) return { ...result, reason: usesNoTaskFileReason(testFile, taskCodeFiles(testFile, taskFiles)) };
+  if (!testUsesTaskFiles(testFile, source, taskFiles)) {
+    // FR212 (2): name the import to write when one unresolved import could stand for the task's one code file.
+    const named = taskFileImportReason({ testFile, source, taskFiles, exists, packageName: input.packageName });
+    return { ...result, reason: named ?? usesNoTaskFileReason(testFile, taskCodeFiles(testFile, taskFiles)) };
+  }
   if (onlyFixedValueChecks(source)) return { ...result, reason: fixedValuesReason(testFile) };
   // FR183 (3): a test that always throws, or has no checks at all, can never pass.
   const throwing = alwaysThrowingTests(source);

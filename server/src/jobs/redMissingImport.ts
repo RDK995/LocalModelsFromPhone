@@ -52,7 +52,7 @@ function clauseNames(clause: string): string[] | null {
 }
 
 /** Every place `specifier` is written as an import, export, require or import() specifier, with the names read there. */
-function occurrences(source: string, specifier: string): Occurrence[] {
+export function occurrences(source: string, specifier: string): Occurrence[] {
   const found: Occurrence[] = [];
   for (const m of source.matchAll(new RegExp(`(["'\`])${escapeRegex(specifier)}\\1`, "g"))) {
     const start = m.index ?? 0;
@@ -113,7 +113,7 @@ export function exportingFiles(testFile: string, names: readonly string[], exist
 }
 
 /** The specifier from the test's folder to `file`, with the original's ending style (none when it had none). */
-function rewrittenSpecifier(testFile: string, file: string, original: string): string {
+export function rewrittenSpecifier(testFile: string, file: string, original: string): string {
   const relative = posix.relative(posix.dirname(pathKey(testFile)), file);
   const ending = posix.extname(file);
   const target = IMPORT_EXTENSIONS.includes(posix.extname(original)) ? relative : relative.slice(0, relative.length - ending.length);
