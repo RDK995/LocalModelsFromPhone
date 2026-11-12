@@ -63696,10 +63696,10 @@
         "FR213"
       ],
       "traces": "FR213, AC212, FR68, FR174, FR181, FR189, FR200, FR211, FR212, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "88131544f1bb796efa79f74e338bb2c1bbd98d4d on m63zzzzq-red-edit-check-handled",
       "as_built": null,
       "criteria": [
         {

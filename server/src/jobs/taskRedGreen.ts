@@ -71,7 +71,7 @@ export interface RedResult {
 }
 
 /** FR211 (2): the worktree's committed code files (not tests, not the test itself) and their text; only for a JS/TS test file. */
-async function committedCodeFiles(worktree: string, testFile: string): Promise<Map<string, string> | undefined> {
+export async function committedCodeFiles(worktree: string, testFile: string): Promise<Map<string, string> | undefined> {
   if (!IMPORT_EXTENSIONS.some((e) => testFile.endsWith(e))) return undefined;
   const listed = await git(worktree, ["ls-files", "-z"]);
   if (listed.code !== 0) return undefined;
@@ -88,7 +88,7 @@ async function committedCodeFiles(worktree: string, testFile: string): Promise<M
 }
 
 /** FR212 (1): the worktree's package.json "name", or undefined when the file is missing, unreadable, not JSON or has no string name. */
-function packageNameOf(worktree: string): string | undefined {
+export function packageNameOf(worktree: string): string | undefined {
   try {
     const name = (JSON.parse(readFileSync(join(worktree, "package.json"), "utf8")) as { name?: unknown } | null)?.name;
     return typeof name === "string" ? name : undefined;

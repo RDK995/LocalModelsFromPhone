@@ -3795,7 +3795,7 @@ Cycle 1 (2026-11-12): PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN
 
 ## M63zzzzq — In the red stage, the check after each edit of the task's test file no longer tells the worker to fix what the server repairs itself at the red check or the expected missing task file, and says what the server will do instead, so a worker does not delete a good failing test
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3819,6 +3819,8 @@ C16
 - [ ] **M63zzzzq-AC6**: git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; run 2026-11-12T03-16-36-176Z-cm9zin red-test and plan-reply fixtures committed; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC212, FR213 (3), (4)).
 
 ### Baseline
+
+88131544f1bb796efa79f74e338bb2c1bbd98d4d on m63zzzzq-red-edit-check-handled
 
 ### Evidence
 

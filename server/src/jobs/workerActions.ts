@@ -9,6 +9,7 @@ import { type AllowListLanguage, checkCommand, commandArguments, pathCandidates 
 import type { ProjectCommands } from "./projects";
 import type { PlannedTask } from "./taskPlan";
 import { CHECK_TIMEOUT_MS, planChecks, run } from "./taskChecks";
+import { filterRedTypecheck, type RedEditHandled } from "./redEditCheck";
 import { failureOutputForModel } from "./trimOutput";
 import type { WorkerAction } from "./workerTurn";
 
@@ -211,8 +212,9 @@ export type FileCommands = { lint_file: string; typecheck_file: string };
  * Lint then typecheck one edited file in the worktree. A check fails when it exits non-zero and either
  * its command named the file (`{file}`) or some output line mentions the file's path, so a project-wide
  * typecheck only fails the edit for diagnostics in this file. Returns the text appended to the edit's feedback.
+ * FR213 (2): with `red` (the red stage's edit of the test file), typecheck lines the red check handles itself do not fail the edit.
  */
-export async function runFileChecks(worktree: string, commands: FileCommands, path: string, timeoutMs: number = CHECK_TIMEOUT_MS): Promise<string> {
+export async function runFileChecks(worktree: string, commands: FileCommands, path: string, timeoutMs: number = CHECK_TIMEOUT_MS, red?: RedEditHandled): Promise<string> {
   const lines: string[] = [];
   for (const [name, template] of [["lint", commands.lint_file], ["typecheck", commands.typecheck_file]] as const) {
     const named = template.includes("{file}");
@@ -223,6 +225,15 @@ export async function runFileChecks(worktree: string, commands: FileCommands, pa
     if (r.timedOut) {
       lines.push(`The ${name} check of ${path} (${command}) did not finish within ${timeoutMs} ms and was stopped.`);
     } else if (r.code !== 0 && (named || r.output.split("\n").some((l) => l.includes(path)))) {
+      const handled = name === "typecheck" && red !== undefined && red.testFile === path ? filterRedTypecheck(r.output, red) : null;
+      if (handled !== null && handled.handledLine !== null) {
+        if (handled.remaining.length === 0) {
+          lines.push(handled.handledLine);
+        } else {
+          lines.push(`The ${name} check of ${path} failed (${command}, exit ${r.code}). The edit stays applied; fix it.\n${failureOutputForModel(handled.remaining.join("\n"), [path])}\n${handled.handledLine}`);
+        }
+        continue;
+      }
       lines.push(`The ${name} check of ${path} failed (${command}, exit ${r.code}). The edit stays applied; fix it.\n${failureOutputForModel(r.output, [path])}`);
     } else {
       lines.push(`The ${name} check of ${path} passed.`);
