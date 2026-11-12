@@ -4534,6 +4534,65 @@ FR134–FR138.)
   not-passing run added to their setup, assertions unchanged (owner's standing class-level OK), each listed in Evidence; any existing
   expect line changing is a stop for the owner. This run's plan-reply and red-test fixtures are committed with this plan. The plan replay
   keeps every accepted id and the red replay gets none wrong outside known-wrong.json, with the before/after score line in Evidence.
+- [FR221] **Every gate decision from the saved e2e runs is kept as a replay corpus with its right answer; a fast test replays them all and fails when any decision is now wrong** (added
+  2026-11-12, owner 2026-11-12 in a harness:roast-requirements round after the 73-run review of `.harness/evidence/e2e/run-table.md` (1 pass, Run 61 `2026-11-11T22-05-13-161Z-v8tuaq`); full interpretation agreed: "Yes". Extends FR179 (plan replay) and FR186 (red-test replay).)
+  The corpus covers every accept/reject decision the server's gates made in the saved runs under `.harness/evidence/e2e/`: the feature
+  plan and its checks (and checks fix-up), scenario proposals and the handling of scenario review verdicts, red-stage acceptance,
+  rejection and locking, plan and split acceptance, and already-done endings. Each case stores the gate input as saved in the run
+  (model reply, files, job state needed) and its right answer. Labels are written by Claude from each run's diagnosis; a case whose
+  right answer the evidence does not settle is left out and listed with the reason in a file next to the corpus, never guessed. A fast
+  test (part of the focused suite) replays every case through the current code, prints counts per gate, and fails when any case's
+  decision differs from its right answer. FR179's "block if it gets worse" rule applies to every loop fix and every milestone: a
+  milestone whose corpus test fails is not DONE. The corpus must include cases showing these known slips: Run 37's good red test
+  rejected by the M63zzzl check; the server's screen-test preload crash and the preload lost after a fresh retry (runs c5c5u1, r61via);
+  a server-installed package blamed on the worker (c0sinu); the out-of-project path variants (i35hy6, dv17lz, vs5mqp); the labelled
+  reviewer scenario names (smr8pj, kx2of4). New runs' decisions are added the same way by each later loop fix (its diagnosis labels them).
+- [FR222] **The red-stage rules live in one module with one table of rules, with no change in behaviour** (added 2026-11-12, owner 2026-11-12 in a harness:roast-requirements round after the 73-run review of `.harness/evidence/e2e/run-table.md` (1 pass, Run 61 `2026-11-11T22-05-13-161Z-v8tuaq`); full interpretation agreed: "Yes".)
+  The red-stage special-case modules (`server/src/jobs/red*.ts`, 15 on 2026-11-12, plus any added before this is built) and the
+  red-stage decision logic in `server/src/jobs/jobs.ts` are brought into one module holding one table: for each rule, what it detects,
+  its decision (accept, reject, repair, warn) and its plain reason. Nothing changes in behaviour: every FR221 case and every existing
+  test gives the same result before and after, with no existing test assertion changed. Built after FR221.
+- [FR223] **A wrong locked red test can be disputed once per task and rewritten; fixed rules decide first, then the review model** (added
+  2026-11-12, owner 2026-11-12 in a harness:roast-requirements round after the 73-run review of `.harness/evidence/e2e/run-table.md` (1 pass, Run 61 `2026-11-11T22-05-13-161Z-v8tuaq`); full interpretation agreed: "Yes"; owner chose "Rules, then checker (Recommended)", rejected fixed rules only and checking model only.)
+  When the worker's green attempts against a locked red test keep failing with the same failure (same failing assertion or error,
+  2 attempts in a row), the server opens a dispute for that task: (1) fixed rules that prove the test cannot pass are tried first
+  (for example: it reads outside the project; it needs a file no task of the job may create; it crashes before any assertion; it
+  contradicts another locked check of the job); (2) if no rule decides, the job's review model (never the worker or the job model's
+  own green attempt) judges, from the task, the scenario, the test and the failure, whether the test is wrong. If wrong, the test is
+  unlocked and a new red test is written for the same scenario; it must fail first and passes through the same red-stage gate before
+  it is locked. If right, the test stays locked and the task goes on as today. At most one dispute per task; after that the task goes
+  stuck or asks as today. The worker cannot open or win a dispute by itself and cannot change the locked test. Every dispute, its
+  decider (rule name or "review model") and outcome are job events and appear in the e2e run report. Applies to the real app.
+- [FR224] **A task may change any file its job may change; per-task file ownership is removed** (added 2026-11-12, owner 2026-11-12 in a harness:roast-requirements round after the 73-run review of `.harness/evidence/e2e/run-table.md` (1 pass, Run 61 `2026-11-11T22-05-13-161Z-v8tuaq`); full interpretation agreed: "Yes"; owner chose
+  "Any file in the job (Recommended)", rejected auto-merging stuck steps and keeping per-step limits.)
+  The boundary for edits, reads-as-own and checks is the job's allowed files, not the task's. A file outside the job is still
+  refused. Each task's own red test must still fail before its work begins; a task whose work an earlier task already did goes the
+  existing already-done path (FR216, FR220). Plan checks, repairs and send-backs that exist only to enforce per-task ownership (for
+  example moving a shared check to the last task, or rejecting a check that needs another task's file) are removed or relaxed.
+  Existing test assertions that check exactly per-task ownership may be updated under this agreement as one class (each listed in the
+  milestone's Evidence); any other assertion change is a stop for the owner. Applies to the real app.
+- [FR225] **In e2e test runs a Claude stand-in answers a stuck task's question so the run carries on; a helped run is never a pass** (added
+  2026-11-12, owner 2026-11-12 in a harness:roast-requirements round after the 73-run review of `.harness/evidence/e2e/run-table.md` (1 pass, Run 61 `2026-11-11T22-05-13-161Z-v8tuaq`); full interpretation agreed: "Yes"; owner chose "Stand-in answers (Recommended)", rejected skipping to the next job and keeping today's stop.
+  Amends FR135 and FR137.)
+  When a test-server job waits on a `task_question`, the e2e runner gives the question, its options and the job's recent failure to a
+  fresh headless Claude session (as the driver's other steps) acting for the owner, which picks one option with a one-line reason;
+  the runner sends that choice and the run continues. At most 3 helped answers per run; a 4th task question ends the run as today.
+  A run with any helped answer is never a pass: its result is "FAIL (helped N)" in the report, round log and run table, and it does not
+  count toward FR138's end condition. Every helped answer (job, task, question, options, choice, reason) is in the run report. The
+  diagnosis covers every trap in the run and its proposed fixes are planned as one round. The real app is unchanged: the owner is
+  still asked.
+- [FR226] **After every 5 loop fixes, each test feature that has passed before is re-run live** (added 2026-11-12, owner 2026-11-12 in a harness:roast-requirements round after the 73-run review of `.harness/evidence/e2e/run-table.md` (1 pass, Run 61 `2026-11-11T22-05-13-161Z-v8tuaq`); full interpretation agreed: "Yes"; owner chose
+  "Live re-run every 5 fixes" over the recommended single re-run after this batch, and over offline-only. Amends FR137 and FR138.)
+  The driver counts loop fixes built since the last re-check; at 5 it runs, for real and fresh, each feature that has passed at least
+  once (e2e-front-end-screen on 2026-11-12), before going on. A failure there is an ordinary loop failure (diagnose, fix). Separately,
+  once FR221-FR225 are built, one live fresh run of e2e-front-end-screen happens before the loop restarts on e2e-word-count.
+- [FR227] **A written report measures where feature planning time goes and compares the review models on recent scenario reviews** (added
+  2026-11-12, owner 2026-11-12 in a harness:roast-requirements round after the 73-run review of `.harness/evidence/e2e/run-table.md` (1 pass, Run 61 `2026-11-11T22-05-13-161Z-v8tuaq`); full interpretation agreed: "Yes". Report only; no code or model change.)
+  (1) From the saved runs' requests and job/feature model calls, the time from the feature's answers to plan approval (20-70 min on
+  e2e-word-count; run 2026-11-12T08-02-22-353Z-vs5mqp: `/enough` 08:05:18Z to plan approve 09:11:41Z, 66 of 93 min) is broken down
+  per model call and retry. (2) The scenario reviews of the recent e2e-word-count runs (including smr8pj and kx2of4) are replayed
+  through gemma4:31b (review model since 2026-11-11) and qwen3.8:27b on the test server, and their verdicts compared. The report goes
+  under `.harness/evidence/`; the owner decides any model switch or fix afterwards. Nothing switches automatically.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -6329,6 +6388,26 @@ All proven against the live Mac Studio and Ollama, not mocks.
     commit turning the checks answer down with a reason naming it and the next answer accepted with its base check run stored (not in
     the check runs); existing tests' assertions unchanged; the plan replay keeps every accepted id and the red replay gets none wrong
     outside known-wrong.json; server typecheck and the focused tests pass with counts recorded.
+220. **AC220** - The gate decision corpus replays every case and fails on any wrong decision (FR221): the corpus test is in the focused
+    suite, prints per-gate counts, fails when one case is altered to the wrong answer, contains at least one case for each known slip
+    listed in FR221, and the excluded unsure cases are listed with reasons in a file next to it.
+221. **AC221** - The red-stage rules are in one module with one table and nothing changed (FR222): every FR221 case and the existing
+    server tests give the same results before and after, with no existing assertion changed and the counts recorded.
+222. **AC222** - A wrong locked test can be disputed once and rewritten (FR223): tests show a rule-proven wrong test unlocked and a new
+    red test written for the same scenario; a review-model "wrong" verdict unlocking it; a "right" verdict keeping it locked; a second
+    dispute on the same task refused; the new test having to fail first and pass the red-stage gate; the worker unable to open a
+    dispute or change the locked test; the dispute shown in job events and the e2e run report; the FR221 corpus passes.
+223. **AC223** - A task may change another task's file in the same job (FR224): tests show such an edit allowed, a file outside the job
+    refused, a task's red test still having to fail first, and an earlier-done task going the already-done path; changed existing
+    assertions are only per-task-ownership ones, listed in Evidence; the FR221 corpus passes.
+224. **AC224** - A stand-in answers stuck questions in e2e runs (FR225): runner tests show a stand-in choice sent and the run going on,
+    the 4th task question ending the run, a helped run reported "FAIL (helped N)" and never counted as a pass, and each helped answer
+    listed in the report; the real app's task question behaviour is unchanged.
+225. **AC225** - Passed features are re-checked live (FR226): driver tests show, after the 5th built fix, a fresh run of each previously
+    passed feature before the loop goes on, a failure there treated as a loop failure, and the round log recording it; the one live
+    run of e2e-front-end-screen after FR221-FR225 is recorded in the round log.
+226. **AC226** - The planning-time and review-model report exists (FR227): under `.harness/evidence/`, with the per-call time breakdown
+    for at least run vs5mqp and the side-by-side verdicts of both review models on the recent word-count scenario reviews.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -6470,6 +6549,10 @@ All proven against the live Mac Studio and Ollama, not mocks.
   simulator or on the phone; owner chose direct requests); building fixes without the owner's
   OK; running on the owner's real server; a stand-in model instead of the real one for live
   rounds; more than one test run at a time.
+
+- (2026-11-12, FR221-FR227 round) A fallback plan written by the server when the model keeps writing bad plans (owner rejected
+  2026-11-09: "Stop as today"); model fine-tuning (owner 2026-11-07); any automatic switch of the job or review model. The FR225
+  stand-in answers only stuck task questions in e2e runs; it does not replace the real job or review models.
 
 ## Edge Cases
 
@@ -8380,6 +8463,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
   Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)").
   Made by Claude in writing (not shown to the owner): "seen not passing" counts "not yet runnable" as well as "fail"; the base run is kept
   in its own field so the check run count is unchanged; the re-plan checks call is not changed (follow-up). Planned as M63zzzzx, before M64.
+- **2026-11-12 - Loop fundamentals round (FR221-FR227, AC220-AC226).** After the review of 73 e2e runs (1 pass), owner: "Plan the
+  all the changes now using /harness:roast-requirements" and "Let the runs finish"; then answers: wrong locked tests "Rules, then
+  checker (Recommended)"; stuck questions in test runs "Stand-in answers (Recommended)"; task file limits "Any file in the job
+  (Recommended)"; re-checking passes "Live re-run every 5 fixes"; full interpretation "Yes". Then, during Run 72: "Cancel the loop
+  after this test and we can implement the plan" (driver stop-request written 2026-11-12 ~20:40Z; the run finishes, no diagnosis or
+  fix after it). Order: FR221, FR222, FR223, FR224, FR225, FR226; FR227 anywhere (no code); then one live run of
+  e2e-front-end-screen, then the loop restarts. Made by Claude in writing (not shown to the owner): corpus labels by Claude from
+  diagnoses with unsure cases left out; the stand-in is a headless Claude session; several traps in one run are one round; at most 3
+  helped answers per run; a dispute opens after 2 same failures in a row; one dispute per task. Draft kept at
+  `.harness/drafts/2026-11-12-loop-fundamentals.md`.
 ## Open Questions
 
 None
