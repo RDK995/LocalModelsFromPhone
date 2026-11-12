@@ -1543,3 +1543,30 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-12T12:09:51.452Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The word-count test stopped during planning, before anything was built. The plan put two of its three jobs entirely inside the folder the app keeps for its own checks, and checks are not allowed to look in there, so those jobs could never be checked. The model tried six times to write checks and was refused each time. The likely fix is for the planner to refuse such a plan straight away, so the model plans ordinary test files in the normal place instead.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: The planning step will now refuse a plan that puts a job's files in the folder the app keeps for its own checks, and tell the model why, so it plans ordinary test files in the normal place instead. That should stop the word-count test getting stuck before anything is built. Checks will also be allowed to try an empty piece of text, so the model can test that empty input gives zero.
+- Step: build attempt 1: finished
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 67
+- Round: 10
+- Feature: e2e-word-count
+- Run id: 2026-11-12T12-36-19-678Z-572c8x
+- Run folder: .harness/evidence/e2e/2026-11-12T12-36-19-678Z-572c8x/
+- Code commit: 19cd36f01d769944f56dafb0cf500ff660bde20b
+- Result: fail
+- Runner's reason: FAIL e2e-word-count (feature 39c9550e-fdf6-4e44-8948-faa530b46bcc): job a4f008b6-1909-4e6f-8f72-40b6cf8391b8 became stuck: The checks were sent back 2 times for mislabelled scenarios and scenario "count words with multiple whitespace" still passes before the work although marked new.; the feature became paused: Job 2 (Add tests for word count) is stuck: The checks were sent back 2 times for mislabelled scenarios and scenario "count words with multiple whitespace" still passes before the work although marked new.
+- Diagnosis: .harness/evidence/e2e/2026-11-12T12-36-19-678Z-572c8x/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzt
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The word-count test finished its first job but got stuck on the second, because the plan made the second job only add tests for the first job, and the first job had already written the code and its tests, so there was nothing new left to check. The fix makes the planning step refuse a job that only adds tests for an earlier job and ask for those test cases to go into the earlier job instead; and if a job turns out to be already fully done when it starts, it is closed as done and the feature carries on instead of getting stuck. This is being built as its own piece of work, as you agreed, and the same test runs again once it is done.
+- Date: 2026-11-12T13:25:27.713Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The word-count test got through its first job but got stuck on the second one. The plan made the second job just 'add tests', but the first job had already written the code and its tests, so there was nothing left for it to do. Every check it suggested already passed before it started, and the safety rule that says a new check must fail first stopped it. The fix is to turn down plans with a tests-only job like this, and to skip a job automatically when its checks already pass.
+- Loop ended (last entry only): round limit 10 reached, 2026-11-12T13:26:43.905Z

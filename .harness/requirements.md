@@ -4351,6 +4351,48 @@ FR134–FR138.)
   the function with that input. Existing tests' assertions are unchanged; any existing expect line changing is a stop for the owner (if
   (2) would need one, (2) is dropped and recorded, and (1) is still built). The plan replay keeps every accepted id and the red replay
   gets none wrong outside known-wrong.json, with the before/after score line in Evidence.
+
+- [FR216] **The feature plan is turned down when a job only adds tests for an earlier job's work, and a feature job whose planned checks all already pass when it starts ends as already done by earlier work instead of getting stuck at the red gate, so the feature moves on** (added
+  2026-11-12, fix loop round 11 (FR137 steps 3 and 4): run 2026-11-12T12-36-19-678Z-572c8x, diagnosis
+  `.harness/evidence/e2e/2026-11-12T12-36-19-678Z-572c8x/diagnosis.md`, its proposed fix layers 1 and 2 (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR103's plan check, FR106's re-plan check, FR67's red gate send-back for feature jobs, FR104/FR107's move-on after a job.)
+  In plain words: in run 2026-11-12T12-36-19-678Z-572c8x of the test feature (e2e-word-count) the accepted plan had two jobs: job 1
+  "Implement word count function" (`src/word-count.ts`) and job 2 "Add tests for word count" (`src/word-count.test.ts`, builds_on [1]).
+  Job 1 was built test-first (red/green), so it already wrote `src/word-count.test.ts` and was approved. The feature check run after
+  job 1 (feature.json check_runs[0], commit 595875c, after_job 1) found all 4 feature checks passing, including both of job 2's own
+  planned checks. Job 2 started from that commit with nothing left to add: every scenario of all three proposals passed before the
+  work, the checks were sent back twice (MAX_MISLABEL_SEND_BACKS, server/src/jobs/jobs.ts ~2572) and the job ended stuck at red_gate,
+  pausing the feature at job 2 of 2. The red gate behaved correctly; the plan gave job 2 no behaviour of its own, and nothing used the
+  check run the server already held.
+  (1) **Tests-only follow-on job turned down at the plan step.** validateFeaturePlan and validateFeatureReplan (server/src/jobs/featurePlan.ts,
+  next to harnessFolderRefusal) turn a plan down when a job is tests-only AND its builds_on names an earlier job that is not itself
+  tests-only. A job is tests-only when its title starts with a test-writing phrase ("add/write/create [the/a/unit/some/more] test(s)",
+  "add/write/create [a/the] test file", "tests for", "test the"; case-insensitive) and every file path named in its title and request
+  is a test file (`*.test.*`, `*.spec.*`, `test_*.py`, `*_test.py`, or under a `test/` or `tests/` folder; a request naming no path counts).
+  The plain reason, sent back through the existing plan retry (MAX_FEATURE_PLAN_ATTEMPTS unchanged): `job N only adds tests for job M's
+  work; every job writes its own tests first, so fold these test cases into job M's request` (M is the first job named in builds_on).
+  A tests-only job with an empty builds_on, or a plan where no earlier job builds anything, is accepted as today; so is a job whose
+  title names tests alongside something else to build ("Add word count with tests").
+  (2) **Run-time safety net: already done by earlier work.** When a feature job's red gate finds that every scenario marked new passed
+  before the work (the case that today leads to a mislabel send-back, and after MAX_MISLABEL_SEND_BACKS to stuck), and the feature's
+  latest check run recorded for the previous job (check_runs entry with after_job = this job's index - 1) shows every feature check
+  planned for this job (feature checks whose job is this index) with result "pass", the job is not sent back and does not become stuck.
+  It ends as already done by earlier work: an event names the check run and the checks that already passed, the job leaves the run
+  (no commit, no sign-off asked), the feature records the job's outcome as "already_done", and the feature moves on exactly as after an
+  approval (next job made, or the feature done after the last job), with no fast-forward needed because the job added no commit. When
+  the check run is missing (not finished or not recorded), shows any of this job's checks not passing, was recorded for another job, or
+  the job is not a feature job, today's send-back and stuck behaviour is unchanged.
+  (3) **Unchanged.** The red gate's rules for single jobs, MAX_MISLABEL_SEND_BACKS, the checks call and fix-up, the harness-folder
+  refusal (FR215), every other plan check, every prompt and schema.
+  (4) **Tests and proof.** New tests (new files): run 2026-11-12T12-36-19-678Z-572c8x's job list (from the run folder's feature.json
+  job_list, committed as a fixture) is turned down naming job 2 and job 1; with job 2's builds_on emptied, or with job 2 retitled to build
+  something else as well, it is accepted; validateFeatureReplan turns down a new tests-only job building on a kept job; runFeaturePlan
+  with a scripted model accepts a clean second plan after a tests-only refusal; a feature job whose previous check run shows all its
+  planned checks passing ends as already done at the red gate and the feature moves on to the next job or to done; with any of its
+  checks failing, or no check run, the send-back happens as today. Existing tests' assertions are unchanged (checked at planning: the
+  only existing test plan with a test-file job, featurePlanHarnessFolders.test.ts AC4's second plan, has an empty builds_on); any existing
+  expect line changing is a stop for the owner. Run 2026-11-12T12-36-19-678Z-572c8x's plan-reply and red-test fixtures are committed with
+  this plan. The plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json, with the before/after
+  score line in Evidence.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -6110,6 +6152,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
     accepting a clean second plan after a features/ refusal; the call-the-function step with an empty or blank input fitting the menu and
     running; existing tests' assertions unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside
     known-wrong.json; server typecheck and the focused tests pass with counts recorded.
+215. **AC215** - A tests-only follow-on job is turned down at the plan step, and a feature job whose planned checks already pass ends as already done (FR216):
+    tests show run 2026-11-12T12-36-19-678Z-572c8x's job list turned down naming job 2 and job 1 with the fold-into reason; the same list
+    with job 2's builds_on empty, or job 2 also building something, accepted; validateFeatureReplan turning down a new tests-only job that
+    builds on a kept job; runFeaturePlan accepting a clean second plan after the refusal; a feature job whose previous check run shows all
+    its planned checks passing ending as already done at the red gate (no send-back, not stuck, outcome "already_done") with the feature
+    moving on to the next job or to done; with a failing check or no check run, the send-back as today; existing tests' assertions
+    unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and
+    the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -8114,6 +8164,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   Made by Claude in writing (not shown to the owner): the folder list follows the feature's language as checkBlank does; a bare word
   "features" with no "/" is not treated as a path; the secondary empty-input change is dropped if it would change an existing assertion.
   Planned as M63zzzzs, before M64.
+- **2026-11-12 - A feature plan whose job only adds tests for an earlier job is now turned down, and a feature job whose checks already pass when it starts is ended as already done instead of getting stuck (FR216, AC215).** Fix loop round 11 (FR137 steps 3 and 4):
+  run 2026-11-12T12-36-19-678Z-572c8x, diagnosis `.harness/evidence/e2e/2026-11-12T12-36-19-678Z-572c8x/diagnosis.md`, its proposed fix layers 1 and 2 (fix_kind "code"; no prompt change). In plain
+  words: the plan's second job was only "add tests" for the first job's code, but the first job had already written that code and its
+  tests, so every check the second job tried already passed and the rule that a new check must fail first left it stuck. Now the plan
+  step refuses a tests-only job that builds on an earlier job and asks for its test cases to be folded into that job; and if a job's
+  planned checks are already all passing when it starts, the job is ended as already done and the feature moves on. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)").
+  Made by Claude in writing (not shown to the owner): "tests-only" is judged from the title's opening words plus every named path being
+  a test file; the safety net acts only on the check run recorded for the previous job and only for feature jobs; an already-done job
+  ends without a commit or sign-off. Planned as M63zzzzt, before M64.
 ## Open Questions
 
 None
