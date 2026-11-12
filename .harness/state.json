@@ -64791,10 +64791,10 @@
         "FR219"
       ],
       "traces": "FR219, AC218, FR78, FR217, FR172, FR139, FR130, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "cd97ba2afcd3e278f77b9b5b1c729542f2703761 on m63zzzzw-labelled-review-names",
       "as_built": null,
       "criteria": [
         {
@@ -64820,12 +64820,13 @@
       "reviews": [],
       "findings": [],
       "validation": [
-        "cd server && bun test src/jobs/scenarioReviewUnanswerableObjection.test.ts src/jobs/scenarioReviewMenuInteraction.test.ts src/jobs/scenarioReviewProvableRule.test.ts",
+        "cd server && bun test src/http/scenarioReviewUnanswerableObjection.test.ts src/http/scenarioReviewMenuInteraction.test.ts src/http/scenarioReviewProvableRule.test.ts",
         "cd server && bun test src/http/jobsScenarioReview.test.ts src/http/jobsUntestableSendBack.test.ts src/http/jobsScenarioLabels.test.ts src/http/jobsCheckMenuGate.test.ts",
         "cd server && bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts src/jobs/planReplay.test.ts",
         "cd server && bun run typecheck"
       ],
       "follow_ups": [
+        "Implementation phase 2026-11-12: state file was 4323 lines, so settled M63zzzzu was archived (54 lines moved to `.harness/archive/M63zzzzu.md`, stub left; 4323 -> 4271). Validation list corrected: the three scenarioReview*.test.ts files live in server/src/http/, not server/src/jobs/ (planning path slip; same files).",
         "Planned 2026-11-12 from fix loop round 5 (FR137 steps 3 and 4), run 2026-11-12T17-49-02-346Z-kx2of4, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 3 criteria; signals none; one outcome (a reviewer's labelled scenario name finds its scenario), so not split.",
         "Existing test assertions: none to change (checked at planning: grep of server/src and server/scripts finds no reviewer reason whose scenario name carries \"(new)\" or \"(keeps working)\"). Any existing expect line changing is a stop for the owner.",
         "Interpretation (recorded): diagnosis steps 1 and 2 taken; the matching also strips quotes and a leading Scenario:/Scenario Outline: and ignores letter case and doubled spaces (the diagnosis's own list); an ambiguous or unknown name is left as it is. The optional second guard (plainer refusal text when the only Given is a When/Then step) is not taken. The run reached no plan and no first test, so there are no plan-reply or red-test fixtures; the replay test reads the reply word for word from the run folder's job record. Round log entry is Run 70 (its Round field says 4; this plan follows the step's fix loop round 5).",
