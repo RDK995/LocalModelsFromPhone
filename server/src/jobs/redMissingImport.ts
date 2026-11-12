@@ -174,3 +174,13 @@ export function missingImportReason(input: {
   }
   return `${reason} Test only this task's files: ${files.join(", ")}.`;
 }
+
+/** Event detail for red_test_paths_corrected when an import of a missing module was corrected (FR211 (2)). taskNumber is 1-based. */
+export function importsCorrectedDetail(taskNumber: number, testFile: string, corrections: readonly ImportCorrection[]): string {
+  return `task ${taskNumber}: ${testFile}: ${corrections.map((c) => `"${c.before}" -> "${c.after}"`).join("; ")}`;
+}
+
+/** The plain sentence the model is told when the server changed a missing import in its test (FR211 (2)). */
+export function importsCorrectedFeedback(testFile: string, corrections: readonly ImportCorrection[]): string {
+  return `The server changed ${testFile}: ${corrections.map((c) => `"${c.before}" now reads "${c.after}"`).join("; ")}, because the module it imported does not exist.`;
+}

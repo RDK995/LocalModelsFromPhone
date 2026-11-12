@@ -1,6 +1,7 @@
 import { describe, it, expect } from "bun:test";
 import { readFileSync } from "node:fs";
 import { redContentCheck } from "./redContent";
+import { importsCorrectedDetail } from "./redMissingImport";
 import { outOfTaskPaths, testUsesTaskFiles } from "./redTestShape";
 
 // FR211 (1), (5)(c): an import specifier matches, by stripping its ending, only an importable task file.
@@ -132,5 +133,18 @@ it("x", () => { expect(readFileSync("data/missing.txt")).toBe(countWords); });
     const r = run(source);
     expect(r.reason).toBeNull();
     expect(r.outOfTaskWarnings).toEqual(["data/missing.txt"]);
+  });
+});
+
+// FR211 (2): the event text for corrected imports.
+describe("importsCorrectedDetail (FR211 (2))", () => {
+  it("names the task, the test file and each specifier before and after", () => {
+    expect(importsCorrectedDetail(1, "src/count.test.ts", [{ before: "./word_count", after: "./word-counter" }])).toBe('task 1: src/count.test.ts: "./word_count" -> "./word-counter"');
+    expect(
+      importsCorrectedDetail(2, "a.test.ts", [
+        { before: "./a", after: "./b" },
+        { before: "./c", after: "./d" },
+      ]),
+    ).toBe('task 2: a.test.ts: "./a" -> "./b"; "./c" -> "./d"');
   });
 });

@@ -35,6 +35,7 @@ import { readFeatureTexts, stepParameterProblems, stepParameterReason } from "./
 import { findStepTraps, stepTrapReason } from "./stepTraps";
 import { runFailFirst } from "./taskFailFirst";
 import { endingsCorrectedDetail, endingsCorrectedFeedback } from "./redEndings";
+import { importsCorrectedDetail, importsCorrectedFeedback } from "./redMissingImport";
 import { rootRendersWrappedDetail, rootRendersWrappedFeedback } from "./redRootRender";
 import { importsAddedDetail, pathsCorrectedDetail, pathsCorrectedFeedback } from "./redCrash";
 import { checkRedStage, isKeepsWorkingOnlyTask, usesRedGreen, type RedResult } from "./taskRedGreen";
@@ -3656,7 +3657,7 @@ export class JobService {
           stage = "green";
           this.recordStage(job, index, ctx, "red", "passed", `${testFile} fails as expected`);
           job.events.push({ at: now(), kind: "red_passed", detail: `task ${index + 1}: ${testFile} fails as expected` });
-          feedback = `The red stage passed: ${testFile} fails because the code is not written yet. It is now protected.\n${greenNote()}${redSetup.feedback ? `\n${redSetup.feedback}` : ""}${red.pathsCorrected?.length ? `\n${pathsCorrectedFeedback(testFile, red.pathsCorrected)}` : ""}${red.endingsCorrected?.length ? `\n${endingsCorrectedFeedback(testFile, red.endingsCorrected)}` : ""}${red.rootRendersWrapped?.length ? `\n${rootRendersWrappedFeedback()}` : ""}`;
+          feedback = `The red stage passed: ${testFile} fails because the code is not written yet. It is now protected.\n${greenNote()}${redSetup.feedback ? `\n${redSetup.feedback}` : ""}${red.pathsCorrected?.length ? `\n${pathsCorrectedFeedback(testFile, red.pathsCorrected)}` : ""}${red.endingsCorrected?.length ? `\n${endingsCorrectedFeedback(testFile, red.endingsCorrected)}` : ""}${red.importsCorrected?.length ? `\n${importsCorrectedFeedback(testFile, red.importsCorrected)}` : ""}${red.rootRendersWrapped?.length ? `\n${rootRendersWrappedFeedback()}` : ""}`;
         }
       } else if (finished) {
         // FR184 (3): the same set-up before the green checks (a reset or an earlier turn-down may have removed it).
@@ -4446,6 +4447,9 @@ export class JobService {
     }
     if (result.endingsCorrected?.length) {
       job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: endingsCorrectedDetail(taskIndex + 1, task.test_file ?? "", result.endingsCorrected) });
+    }
+    if (result.importsCorrected?.length) {
+      job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: importsCorrectedDetail(taskIndex + 1, task.test_file ?? "", result.importsCorrected) });
     }
     if (result.rootRendersWrapped?.length) {
       job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: rootRendersWrappedDetail(taskIndex + 1, task.test_file ?? "", result.rootRendersWrapped) });
