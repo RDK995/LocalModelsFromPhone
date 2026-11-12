@@ -623,9 +623,11 @@ type Schema = Record<string, unknown>;
 /** The JSON schema for a menu proposal: like proposalSchema, but a step is only a listed phrase with its values, and there is no Examples table. */
 export function menuProposalSchema(offered: string[], maxScenarios: number = MAX_SCENARIOS, minScenarios: number = 1): Schema {
   const str: Schema = { type: "string" };
+  // FR217 (2): a step value is one line, so no line break (LF or CR) in an args item.
+  const argStr: Schema = { type: "string", pattern: "^[^\\n\\r]*$" };
   const step: Schema = {
     type: "object",
-    properties: { phrase: { type: "string", enum: [...offered] }, args: { type: "array", items: str } },
+    properties: { phrase: { type: "string", enum: [...offered] }, args: { type: "array", items: argStr } },
     required: ["phrase", "args"],
     additionalProperties: false,
   };
@@ -807,7 +809,11 @@ export function checkMenuProposal(
           }
           for (const [i, blank] of entry.blanks.entries()) {
             const rule = checkBlank(blank, st.args[i]!, opts.commands);
-            if (rule !== undefined) return fail(`${where}: "${st.args[i]}" ${rule}`);
+            if (rule !== undefined) {
+              // FR217 (2): a value holding a line break is shown JSON-escaped, so the reason stays one line.
+              const value = st.args[i]!;
+              return fail(/[\n\r]/.test(value) ? `${where}: ${JSON.stringify(value)} holds a line break, and it ${rule}` : `${where}: "${st.args[i]}" ${rule}`);
+            }
           }
         }
       }
