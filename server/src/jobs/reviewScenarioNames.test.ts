@@ -37,6 +37,14 @@ describe("matchReviewScenarioNames", () => {
     expect(one(`"${CHECK.toLowerCase()}"`, [NAME, CHECK]).scenario).toBe(CHECK);
   });
 
+  it("counts a real name given twice as one real name", () => {
+    const out = matchReviewScenarioNames(
+      [{ scenario: "Feature check A (new)", reason: "x" }],
+      ["Counts words", "Feature check A", "Feature check A"]
+    )[0]!;
+    expect(out).toEqual({ scenario: "Feature check A", reason: "x" });
+  });
+
   it("leaves a name matching no real name unchanged", () => {
     expect(one("Something else (new)").scenario).toBe("Something else (new)");
   });

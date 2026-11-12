@@ -420,7 +420,7 @@ export function matchReviewScenarioNames<R extends { scenario: string }>(reasons
       s = next;
     }
   };
-  const real = [...realNames];
+  const real = [...new Set(realNames)];
   const realSet = new Set(real);
   const tidied = real.map((n) => ({ name: n, key: tidy(n) }));
   return reasons.map((r) => {
