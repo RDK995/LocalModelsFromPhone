@@ -1,0 +1,197 @@
+{
+ "plan": {
+  "too_big": false,
+  "title": "Implement Word Count Tool with BDD Tests",
+  "jobs": [
+   {
+    "title": "Implement word count logic",
+    "request": "Create a function in src/word-count.ts that takes a string and returns the number of words, where words are defined as sequences of characters separated by whitespace.",
+    "builds_on": []
+   },
+   {
+    "title": "Define BDD scenarios",
+    "request": "Create a Cucumber feature file at tests/word-count.feature with scenarios covering empty strings, single words, and multiple words.",
+    "builds_on": []
+   },
+   {
+    "title": "Implement step definitions",
+    "request": "Implement the Cucumber step definitions in tests/word-count.steps.ts to link the feature file scenarios to the word count function in src/word-count.ts.",
+    "builds_on": [
+     1,
+     2
+    ]
+   }
+  ],
+  "checks": {
+   "feature": "Word Count Tool",
+   "scenarios": [
+    {
+     "name": "countWords with multiple words",
+     "label": "new",
+     "given": [
+      {
+       "phrase": "the project folder has a package.json",
+       "args": []
+      }
+     ],
+     "when": [
+      {
+       "phrase": "I call the function {string} in {string} with {string}",
+       "args": [
+        "countWords",
+        "src/word-count.ts",
+        "Hello world"
+       ]
+      }
+     ],
+     "then": [
+      {
+       "phrase": "the result is {string}",
+       "args": [
+        "2"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "countWords with empty string",
+     "label": "new",
+     "given": [
+      {
+       "phrase": "the project folder has a package.json",
+       "args": []
+      }
+     ],
+     "when": [
+      {
+       "phrase": "I call the function {string} in {string} with {string}",
+       "args": [
+        "countWords",
+        "src/word-count.ts",
+        ""
+       ]
+      }
+     ],
+     "then": [
+      {
+       "phrase": "the result is {string}",
+       "args": [
+        "0"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "feature file creation",
+     "label": "new",
+     "given": [
+      {
+       "phrase": "the project folder has a package.json",
+       "args": []
+      }
+     ],
+     "when": [
+      {
+       "phrase": "I look at the project files",
+       "args": []
+      }
+     ],
+     "then": [
+      {
+       "phrase": "the file {string} exists",
+       "args": [
+        "tests/word-count.feature"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "cucumber tests execution",
+     "label": "new",
+     "given": [
+      {
+       "phrase": "the project folder has a package.json",
+       "args": []
+      }
+     ],
+     "when": [
+      {
+       "phrase": "I run the project command {string}",
+       "args": [
+        "bun run test"
+       ]
+      }
+     ],
+     "then": [
+      {
+       "phrase": "the command succeeded",
+       "args": []
+      }
+     ]
+    }
+   ]
+  },
+  "checks_feature": "Feature: Word Count Tool\n\n  Scenario: countWords with multiple words\n    Given the project folder has a package.json\n    When I call the function \"countWords\" in \"src/word-count.ts\" with \"Hello world\"\n    Then the result is \"2\"\n\n  Scenario: countWords with empty string\n    Given the project folder has a package.json\n    When I call the function \"countWords\" in \"src/word-count.ts\" with \"\"\n    Then the result is \"0\"\n\n  Scenario: feature file creation\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"tests/word-count.feature\" exists\n\n  Scenario: cucumber tests execution\n    Given the project folder has a package.json\n    When I run the project command \"bun run test\"\n    Then the command succeeded\n",
+  "checks_text": "Feature: Word Count Tool\n\nScenario: countWords with multiple words (new)\n  Given the project folder has a package.json\n  When I call the function \"countWords\" in \"src/word-count.ts\" with \"Hello world\"\n  Then the result is \"2\"\n\nScenario: countWords with empty string (new)\n  Given the project folder has a package.json\n  When I call the function \"countWords\" in \"src/word-count.ts\" with \"\"\n  Then the result is \"0\"\n\nScenario: feature file creation (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"tests/word-count.feature\" exists\n\nScenario: cucumber tests execution (new)\n  Given the project folder has a package.json\n  When I run the project command \"bun run test\"\n  Then the command succeeded\n",
+  "check_jobs": [
+   1,
+   1,
+   2,
+   3
+  ]
+ },
+ "check_runs": [
+  {
+   "at": "2026-11-12T19:06:46.362Z",
+   "after_job": 1,
+   "commit": "f9825c1d25128d9dbe0fc2be9f46e16b3ead1a2a",
+   "results": [
+    {
+     "name": "countWords with multiple words",
+     "result": "pass"
+    },
+    {
+     "name": "countWords with empty string",
+     "result": "pass"
+    },
+    {
+     "name": "feature file creation",
+     "result": "fail"
+    },
+    {
+     "name": "cucumber tests execution",
+     "result": "pass"
+    }
+   ],
+   "passed": 3,
+   "total": 4,
+   "summary": "3 of 4 feature checks pass"
+  },
+  {
+   "at": "2026-11-12T19:11:31.864Z",
+   "after_job": 2,
+   "commit": "247486ca000cb797d00213edad330fc02aaa54ba",
+   "results": [
+    {
+     "name": "countWords with multiple words",
+     "result": "pass"
+    },
+    {
+     "name": "countWords with empty string",
+     "result": "pass"
+    },
+    {
+     "name": "feature file creation",
+     "result": "pass"
+    },
+    {
+     "name": "cucumber tests execution",
+     "result": "pass"
+    }
+   ],
+   "passed": 4,
+   "total": 4,
+   "summary": "4 of 4 feature checks pass"
+  }
+ ]
+}

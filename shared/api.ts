@@ -550,6 +550,8 @@ export interface FeatureView {
   stopped_at?: string;
   /** FR107: every run of the feature's checks, oldest first (one after each approved job). */
   check_runs?: FeatureCheckRun[];
+  /** FR220 (2): the planned checks run once on the project's commit when the plan's checks were accepted (after_job 0); kept apart from check_runs. */
+  base_check_run?: FeatureCheckRun;
   /** FR107: the latest run's summary, exactly "n of m feature checks pass". */
   checks_progress?: string;
   created_at: string;

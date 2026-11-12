@@ -193,6 +193,22 @@ function recordCheckRun(id: string, afterJob: number, commit: string, results: A
   });
 }
 
+/** FR220 (1): the feature's base check run (after job 0), in which the named checks had the given results; an already-done job needs a planned check seen not passing in an earlier run. */
+function recordBaseRun(id: string, commit: string, results: Array<[string, "pass" | "fail" | "not_yet_runnable"]>): void {
+  const passed = results.filter(([, r]) => r === "pass").length;
+  featureStore.update(id, {
+    base_check_run: {
+      at: new Date().toISOString(),
+      after_job: 0,
+      commit,
+      results: results.map(([name, result]) => ({ name, result })),
+      passed,
+      total: results.length,
+      summary: `${passed} of ${results.length} feature checks pass`,
+    },
+  });
+}
+
 /** Step definitions that all pass before the work: job 2's farewell check and the extra scenarios "passed before the work although marked new" (FR67). */
 const passingSteps = (n: number) =>
   JSON.stringify({
@@ -222,6 +238,7 @@ describe("try again after a job ended as already done makes the next job (M63zzz
     const { id, job2 } = await featureAtJob2(3, 12);
     const tip = git("rev-parse", (await feature(id)).branch);
     recordCheckRun(id, 1, tip, [["Shout at Ann", "pass"], ["Say goodbye", "pass"], ["Shout at Ann (job 3)", "fail"]]);
+    recordBaseRun(id, tip, [["Say goodbye", "fail"]]);
     const bad = passingSteps(12);
     // making job 3 fails: the plan is cut to two jobs for now, so there is no job 3 to make
     const plan = (await feature(id)).plan;

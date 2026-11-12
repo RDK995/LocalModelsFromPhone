@@ -260,7 +260,8 @@ export interface AlreadyDoneEvidence {
 /**
  * FR216 (2): the latest check run recorded after job `index - 1` when it shows every feature check planned for job `index` with result
  * "pass" (matched by scenario name); null when there is no such run, a planned check is missing from it or did not pass, or the job has
- * no planned checks. Pure.
+ * no planned checks. FR220 (1): also null unless EACH planned check had a result other than "pass" ("fail" or "not_yet_runnable") in at
+ * least one earlier recorded run: a check_runs entry with a smaller after_job, or the base check run. Pure.
  */
 export function alreadyDoneEvidence(feature: Feature, index: number): AlreadyDoneEvidence | null {
   const plan = feature.plan;
@@ -270,7 +271,10 @@ export function alreadyDoneEvidence(feature: Feature, index: number): AlreadyDon
   const run = [...(feature.check_runs ?? [])].reverse().find((r) => r.after_job === index - 1);
   if (!run) return null;
   const passing = new Set(run.results.filter((r) => r.result === "pass").map((r) => r.name));
-  return checks.every((name) => passing.has(name)) ? { run, checks } : null;
+  if (!checks.every((name) => passing.has(name))) return null;
+  const earlier = [...(feature.check_runs ?? []).filter((r) => r.after_job < run.after_job), ...(feature.base_check_run ? [feature.base_check_run] : [])];
+  const seenNotPassing = (name: string) => earlier.some((r) => r.results.some((x) => x.name === name && x.result !== "pass"));
+  return checks.every(seenNotPassing) ? { run, checks } : null;
 }
 
 /**

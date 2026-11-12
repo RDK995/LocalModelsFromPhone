@@ -64944,10 +64944,10 @@
         "FR220"
       ],
       "traces": "FR220, AC219, FR216, FR112, FR116, FR107, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "679a56ea7abc3975666e792a1b1e98e0b0cb8e0c on m63zzzzx-check-never-failed",
       "as_built": null,
       "criteria": [
         {

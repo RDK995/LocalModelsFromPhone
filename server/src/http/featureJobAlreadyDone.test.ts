@@ -195,6 +195,22 @@ function recordCheckRun(id: string, afterJob: number, commit: string, results: A
   });
 }
 
+/** FR220 (1): the feature's base check run (after job 0), in which the named checks had the given results; an already-done job needs a planned check seen not passing in an earlier run. */
+function recordBaseRun(id: string, commit: string, results: Array<[string, "pass" | "fail" | "not_yet_runnable"]>): void {
+  const passed = results.filter(([, r]) => r === "pass").length;
+  featureStore.update(id, {
+    base_check_run: {
+      at: new Date().toISOString(),
+      after_job: 0,
+      commit,
+      results: results.map(([name, result]) => ({ name, result })),
+      passed,
+      total: results.length,
+      summary: `${passed} of ${results.length} feature checks pass`,
+    },
+  });
+}
+
 /** Step definitions that all pass before the work: job 2's farewell check and the extra scenarios "passed before the work although marked new" (FR67). */
 const passingSteps = (n: number) =>
   JSON.stringify({
@@ -277,6 +293,7 @@ describe("a feature job whose planned checks already pass ends as already done (
     const branch = (await feature(id)).branch as string;
     const tip = git("rev-parse", branch);
     recordCheckRun(id, 1, tip, [["Shout at Ann", "pass"], ["Say goodbye", "pass"]]);
+    recordBaseRun(id, tip, [["Say goodbye", "fail"]]);
     const bad = passingSteps(11);
     const from = chats().length;
     replies = [bad, bad];
@@ -311,6 +328,7 @@ describe("a feature job whose planned checks already pass ends as already done (
     const branch = (await feature(id)).branch as string;
     const tip = git("rev-parse", branch);
     recordCheckRun(id, 1, tip, [["Shout at Ann", "pass"], ["Say goodbye", "pass"], ["Shout at Ann (job 3)", "fail"]]);
+    recordBaseRun(id, tip, [["Say goodbye", "fail"]]);
     const bad = passingSteps(12);
     replies = [bad, bad, rw("Rewritten job 3"), NO_QUESTIONS, proposalOfJob(3, 12)];
     expect((await post(`/v1/jobs/${job2}/approve`)).status).toBe(200);
@@ -358,6 +376,7 @@ describe("a feature job whose planned checks already pass ends as already done (
     }
     // now the check run after job 1 shows the planned check passing: the third approval ends the job as already done
     recordCheckRun(id, 1, tip, [["Shout at Ann", "pass"], ["Say goodbye", "pass"]]);
+    recordBaseRun(id, tip, [["Say goodbye", "fail"]]);
     const from = chats().length;
     replies = [];
     expect((await post(`/v1/jobs/${job2}/approve`)).status).toBe(200);
