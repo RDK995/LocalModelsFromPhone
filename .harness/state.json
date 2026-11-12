@@ -64393,42 +64393,49 @@
         "FR217"
       ],
       "traces": "FR217, AC216, FR78, FR130, FR139, FR163, FR172, FR137, FR150",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "14ab363878c83334ecc23311ff23c1ee4b07e1ef on m63zzzzu-unanswerable-objection-set-aside",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzu.md",
+        "result": "RECORDED — components C16 (context C4, C5, C6, C7); 0 claim mismatches"
+      },
       "criteria": [
         {
           "id": "M63zzzzu-AC1",
           "text": "Run 2026-11-12T14-26-47-866Z-smr8pj's scenario review verdict (its three reasons word for word, from the run folder's job record) against a scripted TypeScript menu job whose proposal holds two put-in feature checks and one own scenario, each with given only \"the project folder has a package.json\", passes the review: one review request, one scenario_review_unanswerable_objection_set_aside event naming all three scenarios, the job waiting_for_you with the proposal offered and no review_objection (AC216, FR217 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T2 (7d8aa181): src/http/scenarioReviewUnanswerableObjection.test.ts AC1 test lines 167-177 (verdict byte-equal to run job record reply; one review request, one set-aside event naming all three, waiting_for_you, no review_objection) — .harness/evidence/M63zzzzu-T2-verifier.log"
+            "T2 (7d8aa181): src/http/scenarioReviewUnanswerableObjection.test.ts AC1 test lines 167-177 (verdict byte-equal to run job record reply; one review request, one set-aside event naming all three, waiting_for_you, no review_objection) — .harness/evidence/M63zzzzu-T2-verifier.log",
+            "Review cycle 1 (sonnet, diff 14ab3638..24862382): PASS — .harness/evidence/M63zzzzu-review.log"
           ]
         },
         {
           "id": "M63zzzzu-AC2",
           "text": "Bounds of (1): a reason naming a put-in feature check marked untestable still goes to FR130's send-back; an own-scenario reason that says \"Given\" but also quotes a When or Then phrase of that scenario, one that does not mention the Given (e.g. \"(3) the steps are in the wrong order\"), one against a scenario whose given holds more than one step, or one from a menu with more than one Given phrase is sent back as today with no set-aside event; a verdict mixing a set-aside reason and a kept reason sends back only the kept reason; a job with the menu off is unchanged (AC216, FR217 (1), (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T2 (7d8aa181): same file, tests at lines 179, 187, 195, 203, 210, 218 (helper-level two-Given menu), 226, 241 — .harness/evidence/M63zzzzu-T2-verifier.log"
+            "T2 (7d8aa181): same file, tests at lines 179, 187, 195, 203, 210, 218 (helper-level two-Given menu), 226, 241 — .harness/evidence/M63zzzzu-T2-verifier.log",
+            "Review cycle 1 (sonnet, diff 14ab3638..24862382): PASS — .harness/evidence/M63zzzzu-review.log"
           ]
         },
         {
           "id": "M63zzzzu-AC3",
           "text": "menuProposalSchema's step args items carry pattern ^[^\\n\\r]*$; checkMenuProposal refusing a text value \"line one\\nline two\" gives a one-line reason showing the value JSON-escaped and saying it holds a line break; a refused value with no line break (e.g. \"bad name!\") reads exactly as today (AC216, FR217 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T3 (aafa6c27): src/jobs/checkMenuLineBreak.test.ts (pattern, regex, escaped one-line line-break refusal, exact old text for 'bad name!') — .harness/evidence/M63zzzzu-T3-verifier.log"
+            "T3 (aafa6c27): src/jobs/checkMenuLineBreak.test.ts (pattern, regex, escaped one-line line-break refusal, exact old text for 'bad name!') — .harness/evidence/M63zzzzu-T3-verifier.log",
+            "Review cycle 1 (sonnet, diff 14ab3638..24862382): PASS — .harness/evidence/M63zzzzu-review.log"
           ]
         },
         {
           "id": "M63zzzzu-AC4",
           "text": "git diff of existing test files from Baseline changes no expect line; prompts unchanged and the schema changed only by the args pattern; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC216, FR217 (4), (5)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "git diff --stat 14ab3638 HEAD -- '*.test.ts' only two new files; schema diff only args pattern; replay lines identical before/after (plan accepted 40 of 171, 126 context incomplete; red good accepted 36 of 40, fake turned down 5 of 5, unlabelled accepted 43 of 70, 5 context incomplete); typecheck 0; http 38/0, menu 77/0, jobsCheckMenu 5/0, replays 20/0 — T2/T3 verifier logs"
+            "git diff --stat 14ab3638 HEAD -- '*.test.ts' only two new files; schema diff only args pattern; replay lines identical before/after (plan accepted 40 of 171, 126 context incomplete; red good accepted 36 of 40, fake turned down 5 of 5, unlabelled accepted 43 of 70, 5 context incomplete); typecheck 0; http 38/0, menu 77/0, jobsCheckMenu 5/0, replays 20/0 — T2/T3 verifier logs",
+            "Review cycle 1 (sonnet, diff 14ab3638..24862382): PASS — .harness/evidence/M63zzzzu-review.log"
           ]
         }
       ],
@@ -64482,7 +64489,31 @@
           "commit": "aafa6c27"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "MILESTONE",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "diff_range": "14ab363878c83334ecc23311ff23c1ee4b07e1ef..24862382",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63zzzzu-review.log",
+          "criteria": {
+            "M63zzzzu-AC1": "PASS",
+            "M63zzzzu-AC2": "PASS",
+            "M63zzzzu-AC3": "PASS",
+            "M63zzzzu-AC4": "PASS"
+          },
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "tasks T2 Mid, T3 Cheap, T1 Cheap; reviewer re-ran new tests 17/0, http group 28/0, menu group 70/0, plan replay 5/0 (accepted 40 of 171), red replay 11/0 (good 36/40, fake 5/5), typecheck 0; unchanged scores."
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/http/scenarioReviewMenuInteraction.test.ts src/http/jobsCheckMenu.test.ts src/http/featureChecksPutInMenu.test.ts src/http/featureCheckReviewSendBack.test.ts src/http/impossibleChecksRemoved.test.ts",

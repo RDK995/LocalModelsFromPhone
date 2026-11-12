@@ -3791,7 +3791,7 @@ cf0a94c247a80a653031744369eeed13f83da205 on m63zzzzt-tests-only-already-done
 
 ## M63zzzzu — In a menu job, a scenario review objection that no rewrite can answer (about a put-in feature check, or about the menu's only Given step) is set aside instead of sent back, and a check value holding a line break is ruled out by the reply form and refused with the value shown escaped on one line
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3805,12 +3805,14 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzzu.md` — RECORDED; components C16 (context C4, C5, C6, C7); 0 claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzu-AC1**: Run 2026-11-12T14-26-47-866Z-smr8pj's scenario review verdict (its three reasons word for word, from the run folder's job record) against a scripted TypeScript menu job whose proposal holds two put-in feature checks and one own scenario, each with given only "the project folder has a package.json", passes the review: one review request, one scenario_review_unanswerable_objection_set_aside event naming all three scenarios, the job waiting_for_you with the proposal offered and no review_objection (AC216, FR217 (1)).
-- [ ] **M63zzzzu-AC2**: Bounds of (1): a reason naming a put-in feature check marked untestable still goes to FR130's send-back; an own-scenario reason that says "Given" but also quotes a When or Then phrase of that scenario, one that does not mention the Given (e.g. "(3) the steps are in the wrong order"), one against a scenario whose given holds more than one step, or one from a menu with more than one Given phrase is sent back as today with no set-aside event; a verdict mixing a set-aside reason and a kept reason sends back only the kept reason; a job with the menu off is unchanged (AC216, FR217 (1), (4)).
-- [ ] **M63zzzzu-AC3**: menuProposalSchema's step args items carry pattern ^[^\n\r]*$; checkMenuProposal refusing a text value "line one\nline two" gives a one-line reason showing the value JSON-escaped and saying it holds a line break; a refused value with no line break (e.g. "bad name!") reads exactly as today (AC216, FR217 (2)).
-- [ ] **M63zzzzu-AC4**: git diff of existing test files from Baseline changes no expect line; prompts unchanged and the schema changed only by the args pattern; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC216, FR217 (4), (5)).
+- [x] **M63zzzzu-AC1**: Run 2026-11-12T14-26-47-866Z-smr8pj's scenario review verdict (its three reasons word for word, from the run folder's job record) against a scripted TypeScript menu job whose proposal holds two put-in feature checks and one own scenario, each with given only "the project folder has a package.json", passes the review: one review request, one scenario_review_unanswerable_objection_set_aside event naming all three scenarios, the job waiting_for_you with the proposal offered and no review_objection (AC216, FR217 (1)).
+- [x] **M63zzzzu-AC2**: Bounds of (1): a reason naming a put-in feature check marked untestable still goes to FR130's send-back; an own-scenario reason that says "Given" but also quotes a When or Then phrase of that scenario, one that does not mention the Given (e.g. "(3) the steps are in the wrong order"), one against a scenario whose given holds more than one step, or one from a menu with more than one Given phrase is sent back as today with no set-aside event; a verdict mixing a set-aside reason and a kept reason sends back only the kept reason; a job with the menu off is unchanged (AC216, FR217 (1), (4)).
+- [x] **M63zzzzu-AC3**: menuProposalSchema's step args items carry pattern ^[^\n\r]*$; checkMenuProposal refusing a text value "line one\nline two" gives a one-line reason showing the value JSON-escaped and saying it holds a line break; a refused value with no line break (e.g. "bad name!") reads exactly as today (AC216, FR217 (2)).
+- [x] **M63zzzzu-AC4**: git diff of existing test files from Baseline changes no expect line; prompts unchanged and the schema changed only by the args pattern; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC216, FR217 (4), (5)).
 
 ### Baseline
 
@@ -3835,6 +3837,8 @@ C16
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1: PASS — tier Mid, model sonnet (MID_ROUTED_TASK_IN_DIFF: T2 Mid, T1/T3 Cheap), scope whole milestone diff 14ab3638..24862382; every criterion AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran new tests 17/0, http group 28/0, menu group 70/0, plan replay 5/0 (accepted 40 of 171), red replay 11/0 (unchanged scores), typecheck 0; reviewer log `.harness/evidence/M63zzzzu-review.log`.
 
 ### Review Cycles
 
