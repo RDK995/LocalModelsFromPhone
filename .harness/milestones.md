@@ -3844,7 +3844,7 @@ cf0a94c247a80a653031744369eeed13f83da205 on m63zzzzt-tests-only-already-done
 
 ## M63zzzzu — In a menu job, a scenario review objection that no rewrite can answer (about a put-in feature check, or about the menu's only Given step) is set aside instead of sent back, and a check value holding a line break is ruled out by the reply form and refused with the value shown escaped on one line
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3866,6 +3866,8 @@ C16
 - [ ] **M63zzzzu-AC4**: git diff of existing test files from Baseline changes no expect line; prompts unchanged and the schema changed only by the args pattern; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC216, FR217 (4), (5)).
 
 ### Baseline
+
+14ab363878c83334ecc23311ff23c1ee4b07e1ef on m63zzzzu-unanswerable-objection-set-aside
 
 ### Evidence
 
