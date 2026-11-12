@@ -64791,7 +64791,7 @@
         "FR219"
       ],
       "traces": "FR219, AC218, FR78, FR217, FR172, FR139, FR130, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "cd97ba2afcd3e278f77b9b5b1c729542f2703761 on m63zzzzw-labelled-review-names",
@@ -64801,26 +64801,97 @@
           "id": "M63zzzzw-AC1",
           "text": "Name matching on its own: an exact real name is unchanged; `<name> (new)`, `<name> (keeps working)`, `<name>(NEW)`, `\"<name>\"`, `'<name> (new)'`, `Scenario: <name> (new)` and the name in different letter case or with doubled spaces are each rewritten to the real name (feature check names included); a name matching no real name, and a tidied name matching two real names, are left unchanged; the reason text and untestable flag are never changed (AC218, FR219 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 (2323e96c) + T1b (28b1b820): src/jobs/reviewScenarioNames.test.ts (exact unchanged; each labelled/quoted/Scenario:/case/space form rewritten; feature check names; duplicate real name; no match and two matches left unchanged; reason and untestable unchanged; input not mutated) - .harness/evidence/M63zzzzw-T3-verify.log CMD 1 43 pass 0 fail"
+          ]
         },
         {
           "id": "M63zzzzw-AC2",
           "text": "Run 2026-11-12T17-49-02-346Z-kx2of4's first proposal and its first scenario review reply (three reasons word for word, each scenario name ending in \" (new)\", from .harness/evidence/e2e/2026-11-12T17-49-02-346Z-kx2of4/jobs/1943081d-184a-4176-9378-f0468e547e45.json) through the scripted TypeScript menu job path give one scenario review request, one scenario_review_unanswerable_objection_set_aside event whose detail names the three scenarios by their real names (no \"(new)\"), no proposal_rejected and no send-back, the review counted as passed and the proposal offered to the owner; with the reply's names exact the outcome is the same; a labelled reason that FR217 (1) would not set aside (e.g. it quotes a When step) is still sent back, with the real name in the send-back text (AC218, FR219 (1), (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 (48169084): src/http/scenarioReviewLabelledNames.test.ts AC2 (a) real reply labelled names set aside by real names, (b) exact names same outcome, (c) labelled When-quoting reason sent back with the real name - .harness/evidence/M63zzzzw-T3-verify.log CMD 1"
+          ]
         },
         {
           "id": "M63zzzzw-AC3",
           "text": "Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner); prompts, the review text and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC218, FR219 (2), (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T3: .harness/evidence/M63zzzzw-T3-verify.log - groups 43/0 and 29/0, replays 20/0 (plan `accepted 40 of 175, 130 context incomplete`, red `red tests: good accepted 36 of 40, fake turned down 5 of 5, unlabelled accepted 44 of 71, 5 context incomplete`, both identical to baseline), typecheck exit 0; diff from baseline in server/: A scenarioReviewLabelledNames.test.ts, M jobs.ts, A reviewScenarioNames.test.ts, so no existing test file and no expect line changed; no prompt/schema/review-text line in the jobs.ts diff"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "FR219 (1) matchReviewScenarioNames helper and its call after the review verdict in jobs.ts; tests src/jobs/reviewScenarioNames.test.ts",
+          "result": "PASS",
+          "rungs": [
+            "Mid sonnet PASS (verifier log: http + unit group pass, typecheck 0; attempts before the 2026-11-12 continuation not recorded by the cut-off orchestrator; accepted rung only)"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new pure helper plus one call in the scenario review path"
+          },
+          "evidence": ".harness/evidence/M63zzzzw-T1-verifier.log",
+          "commit": "2323e96c"
+        },
+        {
+          "id": "T1b",
+          "title": "a real name given twice (scenario and feature check) counts as one in matchReviewScenarioNames",
+          "result": "PASS",
+          "rungs": [
+            "Cheap haiku PASS (verifier log; attempts before the 2026-11-12 continuation not recorded by the cut-off orchestrator; accepted rung only)"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one-line de-duplication in a pure helper plus one stated test case"
+          },
+          "evidence": ".harness/evidence/M63zzzzw-T1b-verifier.log",
+          "commit": "28b1b820"
+        },
+        {
+          "id": "T2",
+          "title": "run kx2of4 replay test src/http/scenarioReviewLabelledNames.test.ts (AC2 a, b, c)",
+          "result": "PASS",
+          "rungs": [
+            "Mid sonnet PASS (verifier log: labelled + unanswerable tests pass, typecheck 0; attempts before the 2026-11-12 continuation not recorded by the cut-off orchestrator; accepted rung only)"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "HTTP-level replay test with scripted fake Ollama and fixtures copied from a run record"
+          },
+          "evidence": ".harness/evidence/M63zzzzw-T2-verifier.log",
+          "commit": "48169084"
+        },
+        {
+          "id": "T3",
+          "title": "AC3 evidence: focused groups, replays before/after, expect-line and prompt/schema checks at HEAD 48169084",
+          "result": "PASS",
+          "rungs": [
+            "Cheap haiku-pinned verifier only, attempt 1 PASS (evidence-only task, no code change, so no worker: groups 43/0, 29/0, replays 20/0, typecheck 0; scores unchanged; no existing test file modified; no prompt/schema line). An earlier uncommitted log .harness/evidence/M63zzzzw-T3-validation.log from the cut-off run was not relied on."
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "runs stated commands and records output"
+          },
+          "evidence": ".harness/evidence/M63zzzzw-T3-verify.log",
+          "commit": "phase-complete commit"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
-        "cd server && bun test src/http/scenarioReviewUnanswerableObjection.test.ts src/http/scenarioReviewMenuInteraction.test.ts src/http/scenarioReviewProvableRule.test.ts",
+        "cd server && bun test src/jobs/reviewScenarioNames.test.ts src/http/scenarioReviewLabelledNames.test.ts src/http/scenarioReviewUnanswerableObjection.test.ts src/http/scenarioReviewMenuInteraction.test.ts src/http/scenarioReviewProvableRule.test.ts",
         "cd server && bun test src/http/jobsScenarioReview.test.ts src/http/jobsUntestableSendBack.test.ts src/http/jobsScenarioLabels.test.ts src/http/jobsCheckMenuGate.test.ts",
         "cd server && bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts src/jobs/planReplay.test.ts",
         "cd server && bun run typecheck"
@@ -64830,7 +64901,8 @@
         "Planned 2026-11-12 from fix loop round 5 (FR137 steps 3 and 4), run 2026-11-12T17-49-02-346Z-kx2of4, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 3 criteria; signals none; one outcome (a reviewer's labelled scenario name finds its scenario), so not split.",
         "Existing test assertions: none to change (checked at planning: grep of server/src and server/scripts finds no reviewer reason whose scenario name carries \"(new)\" or \"(keeps working)\"). Any existing expect line changing is a stop for the owner.",
         "Interpretation (recorded): diagnosis steps 1 and 2 taken; the matching also strips quotes and a leading Scenario:/Scenario Outline: and ignores letter case and doubled spaces (the diagnosis's own list); an ambiguous or unknown name is left as it is. The optional second guard (plainer refusal text when the only Given is a When/Then step) is not taken. The run reached no plan and no first test, so there are no plan-reply or red-test fixtures; the replay test reads the reply word for word from the run folder's job record. Round log entry is Run 70 (its Round field says 4; this plan follows the step's fix loop round 5).",
-        "Pre-existing untracked/modified files left alone and not committed (ownership unclear): reports/, research_notes/, other server/fixtures/ plan-replies and red-tests jsons, server/scripts/e2e-runner-package.test.ts, server/src/jobs/orkerTurn.ts, .harness/as-built/M63zzt.md, .harness/evidence/review-bench/, and the modified .harness/evidence/e2e/ driver files."
+        "Pre-existing untracked/modified files left alone and not committed (ownership unclear): reports/, research_notes/, other server/fixtures/ plan-replies and red-tests jsons, server/scripts/e2e-runner-package.test.ts, server/src/jobs/orkerTurn.ts, .harness/as-built/M63zzt.md, .harness/evidence/review-bench/, and the modified .harness/evidence/e2e/ driver files.",
+        "Continuation 2026-11-12: the previous orchestrator was cut off after committing T1, T1b, T2 without recording them; their per-rung attempt history was not recorded, so only the accepted rung is listed. T3 was redone by a verifier; the stray uncommitted .harness/evidence/M63zzzzw-T3-validation.log from the cut-off run is left in place, not relied on. The verifier noted its CMD 6/7 EXIT_STATUS lines in the T3 log are annotations (zero-iteration loop; grep with no match), not command statuses. Validation group 1 extended with the two new test files."
       ],
       "depends_on": [
         "M63zzzzv"
