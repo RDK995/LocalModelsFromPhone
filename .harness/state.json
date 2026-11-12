@@ -63499,10 +63499,10 @@
         "FR212"
       ],
       "traces": "FR212, AC211, FR211, FR181, FR189, FR200, FR196, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "b30595188beb70672cabd1fd6e1388342ffd3cdd on m63zzzzp-task-file-import-first",
       "as_built": null,
       "criteria": [
         {
@@ -63555,7 +63555,8 @@
         "Planned 2026-11-12 from fix loop round 6 (FR137 steps 3 and 4), run 2026-11-12T01-58-38-164Z-twm6jh, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 6 criteria; signals none; one outcome.",
         "Interpretation (recorded): both diagnosis parts taken. Found at planning, not in the diagnosis: the job's events show FR211 (2) rewrote attempt 3's \"../index\" to \"./countWords\" (red_test_paths_corrected at 2026-11-12T02:35:50.941Z), so the task-file rewrite runs before correctMissingImports and its rewrites are not offered to it. The package name comes from the worktree's package.json through a new optional input (the red replay has no file contents, so only the relative rule applies there). The longer send-back is a new function so usesNoTaskFileReason and its existing tests stay unchanged (FR150). New tests go in new files (e.g. src/jobs/redTaskFileImport.test.ts, src/http/jobsRedTaskFileImport.test.ts), added to the validation commands when written.",
         "No existing test is expected to need an assertion change: usesNoTaskFileReason is not changed; the FR211 tests' specifiers match no task code file by base name (features/word_count.feature is not importable; AC4's ./word_count vs task file src/greet.ts). If any existing expect line has to change, that is a stop for the owner (the e2e driver's session rule).",
-        "The 2026-11-12T01-58-38-164Z-twm6jh red-test fixtures (aaba10c9 t0-a1, t1-a1, t1-a2, t1-a3) and plan-reply fixtures (aaba10c9 plan-1, split-1, split-2) are committed with this plan; labels.json is changed in the build (labelling t1-a3 good now would fail the replay gate before the fix)."
+        "The 2026-11-12T01-58-38-164Z-twm6jh red-test fixtures (aaba10c9 t0-a1, t1-a1, t1-a2, t1-a3) and plan-reply fixtures (aaba10c9 plan-1, split-1, split-2) are committed with this plan; labels.json is changed in the build (labelling t1-a3 good now would fail the replay gate before the fix).",
+        "Size at pick-up (2026-11-12): 6 acceptance criteria (6-7: run it, size noted); shape: AC5 exercises the job API red stage (checkRedStage in a git worktree); operational-complexity signals: none."
       ],
       "depends_on": [
         "M63zzzzo"

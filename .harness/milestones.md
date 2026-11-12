@@ -3626,70 +3626,7 @@ FR208 (AC207). Fix loop round 2's fix (FR137 steps 3 and 4). Run 2026-11-11T16-4
 
 Owns: FR208. Traces to: FR208, AC207, FR118, FR137, FR150. Depends on: M63zzzzk.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzzzl.md — RECORDED; components C16, C9; 11 of 30 files attributed, 3 edges; 1 claim mismatch (C9 via uncommitted server/scripts/e2e-runner-package.test.ts, not this milestone)
-
-### Acceptance Criteria
-
-- [x] **M63zzzzl-AC1**: A red-stage finish with no test edit, followed by an edit of the test file and finish, passes red in the same attempt: ladder attempts unchanged, no task_retry, one red_no_test_change event, the worker's next request carries today's reason and the fixed "has not been written yet" line, and no red check or stage entry is recorded for the bounce (AC207 (a), FR208 (1), (2)).
-- [x] **M63zzzzl-AC2**: A second no-test-change finish in the same attempt ends that attempt exactly as today (same reason, red check, stage entry and ladder step); a test file that does not exist yet gets the same single send-back; other red turn-downs (other files changed, passes at once, content check) keep today's handling (AC207 (b), (c), FR208 (2)).
-- [x] **M63zzzzl-AC3**: The red/green, ladder, split and red send-back job-API tests (src/http/jobsRedGreen.test.ts, jobsLadder.test.ts, jobsSplitReset.test.ts, jobsSplitFreshLadder.test.ts, jobsCheckOnlyTask.test.ts, jobsRedSendBack.test.ts, jobsRedForcedSendBack.test.ts) and every other existing test that spends an attempt with a bare finish pass with their assertions unchanged; made-up answer edits (one extra finish per such attempt) listed in Evidence (AC207 (d), FR208 (4)).
-- [x] **M63zzzzl-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; run 88akbb fixtures committed; server typecheck and the focused test groups pass with counts recorded (AC207 (d), FR208 (3), (4)).
-
-### Baseline
-
-e093d48c83632fddb4bf3f60e41a8657ae68a69c on m63zzzzl-red-no-test-change-sendback
-
-### Evidence
-
-- T1 — red finish branch: first no-test-change finish of an attempt sent back inside the attempt (RedResult.noTestChange, red_no_test_change event, fixed line); new job-API test jobsRedNoTestChange.test.ts and taskRedGreen.test.ts cases: Mid (ORDINARY_IMPLEMENTATION); Mid sonnet attempt 3 PASS (verifier at e093d48c: jobsRedNoTestChange + taskRedGreen 29 pass/0 fail, typecheck 0); commit dde28b9e; .harness/evidence/M63zzzzl-T1-verifier.log
-- T2 — one more made-up finish per bare-finish red attempt in jobsRedGreen, jobsSplitReset, jobsSplitFreshLadder (jobsCheckOnlyTask moved to T4): Cheap (BOUNDED_LOW_RISK); Cheap haiku attempt 1: three files pass; jobsCheckOnlyTask 2 fail on worker-turn count expects (not reachable by reply edits: every red attempt now needs two turns) -> remainder re-cut as T4; accepted files verified 19 pass / 2 fail (both jobsCheckOnlyTask), expect-lines-changed 0; commit d3513689; .harness/evidence/M63zzzzl-T2T3-verifier.log
-- T3 — one more made-up finish per bare-finish red attempt in jobsFreshRetryTestSetup, jobsPackagesRestore (jobsPlanDerive needed none: its discovery failure did not reproduce): Cheap (BOUNDED_LOW_RISK); Cheap haiku attempt 1 PASS (verifier: packet tests 20 pass/0 fail exit 0; group 2b 40/0; expect-lines-changed 0); commit 3e408e4b; .harness/evidence/M63zzzzl-T2T3-verifier.log
-- T4 — jobsCheckOnlyTask: toSplit six finishes; worker-turn counts 7->10, 9->12, index [7]->[10] under owner standing rule 2026-11-08: Cheap (BOUNDED_LOW_RISK); Cheap haiku attempt 1 PASS (verifier: 3 pass/0 fail exit 0; only the three packet-named expect lines changed); commit 483bbd4a; .harness/evidence/M63zzzzl-T4-verifier.log
-
-- M63zzzzl-AC1: src/http/jobsRedNoTestChange.test.ts "AC207 (a)" (T1 dde28b9e) and src/jobs/taskRedGreen.test.ts noTestChange cases; verifier 29 pass/0 fail exit 0 - .harness/evidence/M63zzzzl-T1-verifier.log
-- M63zzzzl-AC2: src/http/jobsRedNoTestChange.test.ts "AC207 (b)" (two finishes fail the attempt as today) and "AC207 (c)" (missing test file, same single send-back) (T1 dde28b9e) - .harness/evidence/M63zzzzl-T1-verifier.log; other red turn-downs: jobsRedSendBack, jobsRedForcedSendBack, jobsLadder pass unchanged (verifier group 2b 40/0) - .harness/evidence/M63zzzzl-T2T3-verifier.log
-- M63zzzzl-AC3: Made-up answer edits (one extra finish per bare-finish red attempt): jobsRedGreen.test.ts:220 (finish after sourcePlan); jobsSplitReset.test.ts:143-144 (two finishes in run()); jobsSplitFreshLadder.test.ts:123-126 (attempts 1 and 2 each two finishes); jobsCheckOnlyTask.test.ts:118 (toSplit 3->6 finishes); jobsFreshRetryTestSetup.test.ts:237-238 (two finishes, test (b)); jobsPackagesRestore.test.ts:191-192, 224-225, 246-247, 276-277 (two finishes each in (a)-(d)). Verifier: AC3 groups 19+20+40 pass (only jobsCheckOnlyTask counts failing before T4), T4 jobsCheckOnlyTask 3/0 - .harness/evidence/M63zzzzl-T2T3-verifier.log, .harness/evidence/M63zzzzl-T4-verifier.log. Exception: jobsCheckOnlyTask three count expects changed under the owner standing rule (see Follow-ups).
-- M63zzzzl-AC4: expect-lines-changed 0 in jobsRedGreen, jobsSplitReset, jobsSplitFreshLadder, jobsFreshRetryTestSetup, jobsPackagesRestore, jobsPlanDerive (T2T3 verifier step 1); jobsCheckOnlyTask:147,165,166 changed under the 2026-11-08 standing rule (Follow-ups); planReplay accepted 40 of 133, redReplay good 24/28 fake 4/4 (66 pass across 7 replay/red files), scripts+planAccept groups 134/0 and 25/0, typecheck exit 0 - .harness/evidence/M63zzzzl-T2T3-verifier.log; run 88akbb fixtures committed in e093d48c (7 paths)
-
-### Validation
-
-- `cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsLadder.test.ts src/http/jobsSplitReset.test.ts src/http/jobsSplitFreshLadder.test.ts src/http/jobsCheckOnlyTask.test.ts src/http/jobsRedSendBack.test.ts src/http/jobsRedForcedSendBack.test.ts`
-- `cd server && bun test src/jobs/taskRedGreen.test.ts src/jobs/redContent.test.ts src/jobs/loopGuards.test.ts`
-- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts`
-- `cd server && bun test src/http/jobsRedNoTestChange.test.ts src/http/jobsFreshRetryTestSetup.test.ts src/http/jobsPackagesRestore.test.ts src/http/jobsPlanDerive.test.ts`
-- `cd server && bun run typecheck`
-
-### Review
-
-Cycle 1 (2026-11-11): PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF, whole milestone, diff e093d48c..0a554554; AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (AC207 (c) test does not prove recovery without a ladder step; recorded in Follow-ups); validation log .harness/evidence/M63zzzzl-review.log
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-11 from fix loop round 2 (FR137 steps 3 and 4), run 2026-11-11T16-45-52-018Z-88akbb, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
-- Interpretation (recorded): the diagnosis allows at most two in-attempt send-backs (or leaving it to detectLoop); one is taken, which covers the run and keeps made-up answer edits in existing tests to one extra finish per attempt; the bounce records only an event, so existing red check counts stay unchanged; the side note (the split drops the passed red test) is not taken.
-- About 26 existing job-API test files script a bare finish to spend a red attempt (grep "no test change", "finish, finish"); each such attempt needs one more made-up finish. If any of them needs an expect line changed, that is a stop for the owner.
-- The 2026-11-11T16-45-52-018Z-88akbb plan-reply fixtures (2c0c29e2 plan-1, split-1) and red-test fixtures (2c0c29e2 t0-a1, t0-a4) are committed with this plan.
-- Standing rule applied (owner 2026-11-08, requirements Open Questions): server/src/http/jobsCheckOnlyTask.test.ts:147 old expect(workerRequests().length).toBe(7) new .toBe(10); :165 old .toBe(9) new .toBe(12); :166 old const turn = workerRequests()[7] new workerRequests()[10]. These counted the 3 pre-split worker turns that existed only because one bare finish ended a red attempt (the behaviour FR208 replaces); no reply-only edit can fail a red attempt in one turn now. Owner to be told.
-- Continuation 1 (2026-11-11): the first orchestrator was cut off before recording Baseline/Evidence; Baseline recorded as the planning commit e093d48c (parent of T1).
-- milestones.md is ~4100 lines, far past the 400-line archiving threshold; only one milestone is archived per phase - a bulk archive pass is due.
-- BLOCKED 2026-11-11 (Human Escalation Contract):
-  Problem: commit 483bbd4a (T4) changed three expect lines in an existing test, server/src/http/jobsCheckOnlyTask.test.ts: line 147 expect(workerRequests().length).toBe(7) -> .toBe(10); line 165 .toBe(9) -> .toBe(12); line 166 const turn = workerRequests()[7] -> workerRequests()[10]. FR208's send-back adds one worker turn per red attempt, so the split now comes after 6 worker turns instead of 3, and no reply-only edit can keep the old counts. This build runs under the e2e driver's session prompt, which says without exception: "Keep existing tests' assertions unchanged. A test edit that keeps the assertions unchanged is fine; a fix that needs an existing test's assertions changed is BLOCKED." The requirements note for the owner's 2026-11-08 standing rule says it is "Not yet applied to the e2e driver's own session prompt", so the standing rule did not cover this build; the coordinating session wrongly passed it into the implementation phase and T4 was routed under it. M63zzzzl-AC4 also literally requires "no changed or removed expect line" in existing test files, which the T4 diff does not meet.
-  Requirement/milestone affected: M63zzzzl (FR208, AC207 (d)); criteria M63zzzzl-AC3 (assertions unchanged) and M63zzzzl-AC4 (no changed or removed expect line).
-  Attempts made: 1. T1 dde28b9e: the send-back itself (RedResult.noTestChange, red_no_test_change event, fixed line) plus jobsRedNoTestChange.test.ts and taskRedGreen.test.ts cases; verifier 29 pass/0 fail, typecheck 0 (.harness/evidence/M63zzzzl-T1-verifier.log). 2. T2 d3513689 and T3 3e408e4b: one more made-up finish per bare-finish red attempt in jobsRedGreen, jobsSplitReset, jobsSplitFreshLadder, jobsFreshRetryTestSetup, jobsPackagesRestore, assertions unchanged (expect-lines-changed 0); jobsCheckOnlyTask still failed 2 tests on its worker-turn counts, which reply edits cannot reach (.harness/evidence/M63zzzzl-T2T3-verifier.log). 3. T4 483bbd4a: the three count expects in jobsCheckOnlyTask changed under the standing rule; verifier 3 pass/0 fail, only those three lines changed (.harness/evidence/M63zzzzl-T4-verifier.log). Implementation phase closed at 927eff7f with Status REVIEW; no review has run (Review Cycles 0). Nothing reverted.
-  Remaining issue: only the three changed count expects in jobsCheckOnlyTask.test.ts. All code, the other test edits, replays and typecheck are done and verified.
-  Recommended decision: accept the three changed counts in that one test (the test still checks the same thing; only the number of worker turns before the split moved from 3 to 6). Alternative: revert T4 and redesign the fix so the old counts hold (for example, the send-back not counting as a worker turn), which means a new plan and new work. Resume after an OK: record the owner's answer verbatim here, set Status back to REVIEW, and run the milestone review (AC4's wording is then read with the owner's exception recorded). Plain question for the owner: "The fix for the 'said it wrote the test but did not' problem is built and checked. It gives the worker one second chance, which adds one extra turn. One older test counts turns, so three numbers in it had to go up (7 to 10, 9 to 12, and one position 7 to 10). The rules for this automatic run say no existing test check may be changed without your OK. Do you want to keep those three new numbers, so the work can go to its final review now? Or undo that one change and have the fix redesigned so the old numbers still hold, which means more build time and a new plan?"
-- Owner decision 2026-11-11 (asked in the top session, answer word for word: "Keep them (Recommended)"): keep the three changed expect lines in server/src/http/jobsCheckOnlyTask.test.ts (147: 7->10, 165: 9->12, 166: [7]->[10]) as committed in 483bbd4a. Status set back to REVIEW; M63zzzzl-AC3/AC4 are read with this owner exception for those three lines only. One-off OK, not a standing rule for the driver.
-- Review cycle 1 OPTIONAL (not implemented): the AC207 (c) test in server/src/http/jobsRedNoTestChange.test.ts scripts a second bare finish in the same attempt, so it does not prove the missing-file case recovers without a ladder step.
+Detail: `.harness/archive/M63zzzzl.md`
 
 ## M63zzzzm — A Playwright test file in a TypeScript job is kept out of bun test by the server (pathIgnorePatterns in bunfig.toml), so a task whose frozen scenario needs a Playwright spec is not stuck on a unit check that can never pass
 
@@ -3701,58 +3638,7 @@ FR209 (AC208). Fix loop round 3's fix (FR137 steps 3 and 4). Run 2026-11-11T19-0
 
 Owns: FR209. Traces to: FR209, AC208, FR184, FR137, FR150. Depends on: M63zzzzl.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzzzm.md — RECORDED; components C16; 4 of 24 files attributed, 1 edge; claim mismatches NONE
-
-### Acceptance Criteria
-
-- [x] **M63zzzzm-AC1**: A worktree with tests/e2e.spec.ts importing @playwright/test (throwing when run under bun) and one ordinary src/*.test.tsx: after the server's set-up, bun test in that worktree runs only the ordinary file and exits 0; bunfig.toml has the spec in [test] pathIgnorePatterns and keeps existing preload entries; one playwright_specs_ignored event and the fixed feedback line are recorded (AC208 (a), FR209 (1), (2)).
-- [x] **M63zzzzm-AC2**: A spec naming @playwright/test only in a comment or string is not ignored; a repeat set-up writes nothing and records no event; an unhandled bunfig.toml shape (dotted test. keys, two [test] tables, a pathIgnorePatterns that is not a plain one-line list) writes nothing and records playwright_specs_not_ignored with the reason; a worktree with no Playwright spec gets no write and no event (AC208 (b), (c), (d), FR209 (2)).
-- [x] **M63zzzzm-AC3**: A job-API test where a TypeScript task's unit check would fail on a Playwright spec passes once the server has ignored it, with the event and the feedback line in the worker's next request; the DOM preload and jest-dom job-API tests (src/http/jobsDomTestPreload.test.ts, jobsJestDomMatchers.test.ts, jobsJestDomTypes.test.ts, jobsFreshRetryTestSetup.test.ts, jobsPackagesRestore.test.ts) and src/jobs/domTestPreload.test.ts pass with their assertions unchanged (AC208 (e), (f), FR209 (3), (4)).
-- [x] **M63zzzzm-AC4**: git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; run rr9vcm fixtures committed; server typecheck and the focused test groups pass with counts recorded (AC208 (f), FR209 (3), (4)).
-
-### Baseline
-
-9a9294372baf7fcad3272c4dfe002d7f3df7ea9c on m63zzzzm-playwright-spec-ignore
-
-### Evidence
-
-- T0 — archive M63zzzzk detail (milestones.md 4210 -> 4156 lines): Cheap (BOUNDED_LOW_RISK); Cheap haiku attempt 1 PASS (worker validation exit 0; archive 65 lines; Detail pointer at 3617); commit 67affbb7; .harness/evidence/M63zzzzm-T0-worker.log
-- T1 — findPlaywrightSpecs + setPlaywrightSpecsIgnored (bunfig.toml [test] pathIgnorePatterns planner) in domTestPreload.ts; new src/jobs/playwrightSpecs.test.ts: Mid (ORDINARY_IMPLEMENTATION); Mid sonnet attempt 3 PASS (re-verified on 7ef434c7 after coordinator hand-off: playwrightSpecs + domTestPreload 43 pass/0 fail, typecheck 0; files in allowed list; tests weakened NO); commit 7cb1804b; .harness/evidence/M63zzzzm-T1-verifier.log
-- T2 — ignorePlaywrightSpecs wired into domPreloadForTest, in-turn check action and setUpAfterInstall in jobs.ts; new src/http/jobsPlaywrightSpecs.test.ts: Mid (ORDINARY_IMPLEMENTATION); Mid sonnet attempt 3 PASS (re-verified on 7ef434c7: packet group 1 19 pass/0 fail, group 2 53 pass/0 fail, typecheck 0; files in allowed list; tests weakened NO; design conformance checked); commit 7ef434c7; .harness/evidence/M63zzzzm-T2-verifier-2.log
-- M63zzzzm-AC1: src/jobs/playwrightSpecs.test.ts "(a) bun test fails before, passes after, naming only the ordinary test" (real bun test in a temp worktree with a throwing @playwright/test stub; preload kept; spec in pathIgnorePatterns) (T1 7cb1804b) - .harness/evidence/M63zzzzm-T1-verifier.log; event + fixed feedback line: src/http/jobsPlaywrightSpecs.test.ts (exactly one playwright_specs_ignored, detail "task 1: kept tests/e2e.spec.ts out of bun test; set bunfig.toml", feedback in a worker request) (T2 7ef434c7) - .harness/evidence/M63zzzzm-T2-verifier-2.log
-- M63zzzzm-AC2: src/jobs/playwrightSpecs.test.ts "(b)" comment/string/node_modules/.git not found, @playwright/test/reporter found, no-spec none with no bunfig created; "(c)" repeat unchanged byte-identical; "(d)" dotted test.preload, two [test] tables, multi-line pathIgnorePatterns not_set with reason and byte-identical; existing-entries/"./" case; unreadable bunfig not_set (T1) - .harness/evidence/M63zzzzm-T1-verifier.log; job level: not_set event pushed with dedupe, and no-spec job test records no playwright event and creates no bunfig.toml (jobsPlaywrightSpecs.test.ts, T2) - .harness/evidence/M63zzzzm-T2-verifier-2.log
-- M63zzzzm-AC3: src/http/jobsPlaywrightSpecs.test.ts: TypeScript task with tests/e2e.spec.ts + throwing stub reaches ready_for_sign_off, bunfig.toml committed with the spec, event and feedback line in the worker's request (T2); jobsDomTestPreload, jobsJestDomMatchers, jobsJestDomTypes 19 pass/0 fail (with the new test); jobsFreshRetryTestSetup, jobsPackagesRestore, domTestPreload, playwrightSpecs 53 pass/0 fail; no existing test file in the diff - .harness/evidence/M63zzzzm-T2-verifier-2.log
-- M63zzzzm-AC4: git diff 9a929437 HEAD -- server: only domTestPreload.ts, jobs.ts modified + two new test files; 0 removed/changed expect lines in existing test files; no prompt or schema file changed; rr9vcm fixtures (7 plan-replies, 4 red-tests) tracked, added in 9a929437; validation group 2 (jobsFreshRetryTestSetup, jobsPackagesRestore, jobsRedGreen, jobsLadder) 28 pass/0 fail exit 0; replays (planReplay, redReplay, redReplayCertain) 20 pass/0 fail exit 0; typecheck exit 0 (navigator run on 7ef434c7, 2026-11-11)
-
-### Validation
-
-- `cd server && bun test src/jobs/domTestPreload.test.ts src/http/jobsDomTestPreload.test.ts src/http/jobsJestDomMatchers.test.ts src/http/jobsJestDomTypes.test.ts`
-- `cd server && bun test src/http/jobsFreshRetryTestSetup.test.ts src/http/jobsPackagesRestore.test.ts src/http/jobsRedGreen.test.ts src/http/jobsLadder.test.ts`
-- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts`
-- `cd server && bun run typecheck`
-
-### Review
-
-Cycle 1 (2026-11-11): PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF, whole milestone, diff 9a929437..d0fbdbcd; AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran DOM preload + Playwright group 62 pass/0 fail, fresh-retry/packages-restore/red-green/ladder 28/0, replays 20/0, typecheck clean (no review log written)
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-11 from fix loop round 3 (FR137 steps 3 and 4), run 2026-11-11T19-07-04-960Z-rr9vcm, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 4 criteria; signals none; one outcome.
-- Interpretation (recorded): diagnosis parts 1 and 2 taken; part 2's fallback (unit check with an explicit file list) left out because bun 1.4.0 honours [test] pathIgnorePatterns for bun test and a bun run test script (checked by hand in a scratch folder on 2026-11-11); part 3 (a task question whose every option removes a frozen-scenario file treated as a failed attempt) not taken: telling that from free-text options is not certain (FR150), and with parts 1-2 this run's question no longer arises.
-- No existing test is expected to need an assertion change: nothing is written when no Playwright spec exists. If any existing expect line has to change, that is a stop for the owner (the e2e driver's session rule).
-- The 2026-11-11T19-07-04-960Z-rr9vcm plan-reply fixtures (1db307f8 plan-1, split-1; 7963075c plan-1, plan-2; 8a7fb6a9 plan-1, plan-2; db6d1baf plan-1) and red-test fixtures (1db307f8, 7963075c, 8a7fb6a9, db6d1baf t0-a1) are committed with this plan.
-- 2026-11-11 coordinator hand-off: the first orchestrator was cut off after committing T0-T2 without recording them; T1 and T2 re-verified independently on 7ef434c7 (verifier logs above). T2 verifier caveats: jobsPlaywrightSpecs.test.ts does not itself run the check without the fix (the failure under bun is shown by playwrightSpecs.test.ts (a), same stub shape); its bunfig.toml assertion is substring-only and its feedback check spans all worker requests (the line only exists after set-up). Not blocking; reviewer may judge.
-- milestones.md is 4156 lines (over the ~400 archive line); T0 archived M63zzzzk this phase; further archiving left to later phases.
+Detail: `.harness/archive/M63zzzzm.md`
 
 ## M63zzzzn — A plan's file entry that is several file names run together is cut apart or sent back, files the job's request names are added to the plan, and the TypeScript kit's lint accepts Tailwind directives, so a task is not blocked from files its own request asks for
 
@@ -3764,67 +3650,7 @@ FR210 (AC209). Fix loop round 4's fix (FR137 steps 3 and 4). Run 2026-11-11T21-1
 
 Owns: FR210. Traces to: FR210, AC209, FR196, FR179, FR182, FR137, FR150. Depends on: M63zzzzm.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzzzn.md — RECORDED; components C16 (C9 observed only via an untracked file not in this milestone's diff); 11 of 30 files attributed, 1 edge; claim mismatches 1 (that untracked C9 file)
-
-### Acceptance Criteria
-
-- [x] **M63zzzzn-AC1**: Run 2026-11-11T21-18-17-225Z-ac098s's plan-1 reply through acceptPlanReply with the run's request is sent back with the reason 'Task 1 lists "vite.config.ts.src/app.html...", which looks like several file names joined together; list each file separately.'; an entry made only of known names joined (vite.config.ts.src/app.htmlsrc/app.css with those names known) is stored as the separate names with one plan_paths_split event; split mode applies the same check (AC209 (a), (b), FR210 (1)).
-- [x] **M63zzzzn-AC2**: Not run-together: domain.ts beside main.ts, src/index.ts beside index.ts, a file foo.test.ts, and every entry in the committed plan-reply fixtures that the plan replay accepts (AC209 (c), (g), FR210 (1)).
-- [x] **M63zzzzn-AC3**: With run 2026-11-11T21-18-17-225Z-ac098s's request and a one-task reply listing svelte.config.js, the stored task's files include vite.config.ts, src/app.html and src/routes/+layout.svelte with one plan_files_added event naming the request; .gitkeep, src/ and @tailwind are not added; a two-task plan places a request path on the task whose goal names it and leaves an unnamed one unplaced (named in the event); split mode and a context with no request add nothing; a job-API test whose request names a file the plan leaves out ends with that file in the task's files (AC209 (d), (e), FR210 (2)).
-- [x] **M63zzzzn-AC4**: The TypeScript kit's lint (biome lint as in kits/typescript/package.json, Biome 2.5.15) on a scratch copy of the kit with src/app.css holding the three @tailwind lines fails before the biome.json change and passes after, output recorded (AC209 (f), FR210 (3)).
-- [x] **M63zzzzn-AC5**: git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; run 2026-11-11T21-18-17-225Z-ac098s plan-reply fixtures committed; server typecheck and the focused test groups pass with counts recorded (AC209 (g), FR210 (4), (5)).
-
-### Baseline
-
-093c49d690fa263024ea99aa57c5c7c5d88a2f26 on m63zzzzn-run-together-plan-paths (branched from m63zzzzm-playwright-spec-ignore; tree had only others' untracked files and .harness/evidence/e2e changes, none committed)
-
-### Evidence
-
-- T1 — requestFilePaths (requestPaths.ts) + PlanAcceptContext.request + plan-mode request-named files step with plan_files_added in planAccept.ts; new requestPaths.test.ts, planAcceptRequestFiles.test.ts: Mid (ORDINARY_IMPLEMENTATION); Mid sonnet attempt 3 PASS (verifier: packet group 42 pass/0 fail, replays 16 pass/0 fail, typecheck 0; files in allowed list; tests weakened NO; no red log captured); commit 4a8493a6; .harness/evidence/M63zzzzn-T1-verifier.log
-- T2 — run-together check (runTogetherPaths.ts) before derive/validate in acceptPlanReply, plan and split mode; new runTogetherPaths.test.ts, planAcceptRunTogether.test.ts: Mid (ORDINARY_IMPLEMENTATION); Mid sonnet attempt 3 PASS (verifier: packet group 48 pass/0 fail, replays incl. redReplayCertain 20 pass/0 fail, accepted 40 of 143, typecheck 0; tests weakened NO; no red log captured); commit 8d255095; .harness/evidence/M63zzzzn-T2-verifier.log
-- T3 — jobs.ts plan-path acceptPlanReply passes request: job.request (split path unchanged); new src/http/jobsPlanRequestFiles.test.ts: Mid (ORDINARY_IMPLEMENTATION); Mid sonnet attempt 3 PASS (verifier: http group 21 pass/0 fail, 13 existing replay job tests whose requests name dotted files 39 pass/0 fail, replays 16 pass, typecheck 0; red log .harness/evidence/M63zzzzn-T3-red.log); commit f77f49a7; .harness/evidence/M63zzzzn-T3-verifier.log
-- T4 — kits/typescript/biome.json: css.parser.tailwindDirectives true + linter.rules.suspicious.noUnknownAtRules ignore [tailwind]; scratch-copy lint before/after: Cheap (BOUNDED_LOW_RISK); Cheap haiku attempt 1 BLOCKED (parser option alone accepted by Biome 2.5.15 but lint still exit 1 with 3 noUnknownAtRules tailwind; packet forbade touching the linter block); Cheap haiku attempt 2 (packet T4b, constraint lifted) PASS (verifier own scratch copy: HEAD biome.json exit 1, changed exit 0, @foo bar; still exit 1; replays 16 pass); commit 48fcbe07; .harness/evidence/M63zzzzn-T4-verifier.log
-- T5 — planAcceptRunTogether.test.ts: verbatim run request; split-mode cut test: Cheap (BOUNDED_LOW_RISK); Cheap haiku attempt 1 PASS (verifier: 13 pass/0 fail, replays 16 pass; REQUEST byte-identical to the run's request; no expect line removed); commit b7e42722; .harness/evidence/M63zzzzn-T5-verifier.log
-- M63zzzzn-AC1: src/jobs/planAcceptRunTogether.test.ts "is sent back with the exact reason" (committed ac098s plan-1 fixture reply, run's verbatim request, exact reason string) (T2 8d255095, T5 b7e42722); runTogetherPaths.test.ts "cuts a covered entry apart in place with one clause" (task 2: "vite.config.ts.src/app.htmlsrc/app.css" -> vite.config.ts, src/app.html, src/app.css); planAcceptRunTogether.test.ts plan-mode one plan_paths_split event first; "split mode applies the same check" (send-back) and "split mode cuts a covered entry apart" (task 3: "a.tsb.ts" -> a.ts, b.ts) - .harness/evidence/M63zzzzn-T2-verifier.log, .harness/evidence/M63zzzzn-T5-verifier.log
-- M63zzzzn-AC2: planAcceptRunTogether.test.ts "domain.ts beside main.ts, src/index.ts beside index.ts, foo.test.ts" (ok, no plan_paths_split) and runTogetherPaths.test.ts "one known name inside is not run-together"; planReplay.test.ts "replays every committed reply and loses none from the accepted list" pass (accepted 40 of 143) (T2) - .harness/evidence/M63zzzzn-T2-verifier.log
-- M63zzzzn-AC3: src/jobs/planAcceptRequestFiles.test.ts: one-task ac098s request adds vite.config.ts, src/app.html, src/routes/+layout.svelte, one plan_files_added "(named in the job's request)", .gitkeep/src//@tailwind not added; two-task placement + "not placed (no task's goal names it)"; split mode and no/empty request add nothing; requestPaths.test.ts non-paths and URLs (T1 4a8493a6) - .harness/evidence/M63zzzzn-T1-verifier.log; job API: src/http/jobsPlanRequestFiles.test.ts (request names src/extra.ts, plan leaves it out; stored task files [src/main.ts, src/extra.ts], one plan_files_added) (T3 f77f49a7) - .harness/evidence/M63zzzzn-T3-verifier.log
-- M63zzzzn-AC4: Scratch copy of kits/typescript (Biome 2.5.15) with src/app.css three @tailwind lines: HEAD biome.json bun run lint exit 1 (3 x noUnknownAtRules tailwind); changed biome.json exit 0; @foo bar; still exit 1 (T4 48fcbe07) - .harness/evidence/M63zzzzn-T4-lint.log, .harness/evidence/M63zzzzn-T4-verifier.log
-- M63zzzzn-AC5: git diff 093c49d6 HEAD -- server kits: modified only jobs.ts (+1 line, plan path), planAccept.ts, kits/typescript/biome.json; 6 new files (requestPaths.ts, runTogetherPaths.ts, 4 new tests); no existing test file changed (verifiers T1-T5 Tests Weakened NO); no prompt or schema file changed; ac098s plan-reply fixtures committed in 093c49d6; replays planReplay+redReplay+redReplayCertain 20 pass/0 fail; typecheck exit 0; http group 21 pass/0 fail - .harness/evidence/M63zzzzn-T2-verifier.log, .harness/evidence/M63zzzzn-T3-verifier.log (reviewer reruns)
-
-### Validation
-
-- `cd server && bun test src/jobs/runTogetherPaths.test.ts src/jobs/planAcceptRunTogether.test.ts src/jobs/requestPaths.test.ts src/jobs/planAcceptRequestFiles.test.ts src/jobs/planAccept.test.ts src/jobs/planAcceptPathTidy.test.ts src/jobs/planAcceptSplitGoalFiles.test.ts src/jobs/planAcceptNewScenarioFiles.test.ts`
-- `cd server && bun test src/jobs/planAcceptCheckedFilesReplay.test.ts src/jobs/projectPath.test.ts src/http/jobsPlanRequestFiles.test.ts`
-- `cd server && bun test src/http/jobsPlanScenarioFiles.test.ts src/http/jobsPlanCheckedFiles.test.ts src/http/jobsPlanProjectCommand.test.ts src/http/jobsPlanRedGreen.test.ts src/http/jobsSplitNewTest.test.ts src/http/jobsSplitReplay04.test.ts`
-- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts`
-- `cd server && bun run typecheck`
-- Kit lint: scratch copy of kits/typescript (bun install), src/app.css with @tailwind base/components/utilities; bun run lint exit 0 (HEAD~ biome.json at 093c49d6 exit 1)
-
-### Review
-
-Cycle 1 (2026-11-11): PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF, whole milestone, diff 093c49d6..46d9c341; AC1-AC5 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran focused groups 51/51, 51/51, 19/19, planReplay 5/5, redReplay 11/11, redReplayCertain 4/4, typecheck clean (.harness/evidence/M63zzzzn-review.log); AC4 graded from the recorded T4 lint log. Reviewer note (not a finding): kit biome.json also ignores noUnknownAtRules for tailwind, beyond FR210 (3)'s text; owner may want the requirement text updated.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-11 from fix loop round 4 (FR137 steps 3 and 4), run 2026-11-11T21-18-17-225Z-ac098s, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 5 criteria; signals none; one outcome.
-- Interpretation (recorded): all three diagnosis parts taken; part 3 by the kit's biome.json setting (not by adding biome.json to task files); a request path that no task's goal names is left unplaced rather than guessed (FR150). New tests go in new files (e.g. src/jobs/planAcceptRunTogether.test.ts, src/jobs/planAcceptRequestFiles.test.ts, src/http/jobsPlanRequestFiles.test.ts).
-- No existing test is expected to need an assertion change: existing job-API test requests name no file paths, and the run-together check needs two known names inside one entry. If any existing expect line has to change, that is a stop for the owner (the e2e driver's session rule).
-- The 2026-11-11T21-18-17-225Z-ac098s plan-reply fixtures (27d00832 plan-1, split-1, split-2) are committed with this plan; the run has no red-test fixtures.
-- Interpretation (recorded, T4): FR210 (3)'s css.parser.tailwindDirectives true alone does not make bun run lint pass in Biome 2.5.15 (noUnknownAtRules still reports tailwind); the kit's biome.json also sets linter.rules.suspicious.noUnknownAtRules options.ignore ["tailwind"] so the stated outcome (`@tailwind base;` passes the kit's lint) holds; an unknown at-rule (@foo) still fails. FR210 (3)'s text names only the parser option; owner may want the requirement text updated.
-- Interpretation (recorded, T2): rule (a) read as two or more known-name occurrences inside the entry with at least one starting neither at 0 nor after "/". Known names taken from other plan entries are limited to entries with a listed ending (so folder-like entries such as "src" do not match inside paths); a plan listing an extensionless file (e.g. README) beside a joined "READMEpackage.json" is therefore not cut.
-- Rule (b) applied literally: a folder segment such as ".svelte-kit" or "config.yaml.d" containing a listed ending followed by more text is sent back as run-together. Possible false positive; candidate refinement if a run shows it.
-- T1 and T2 workers wrote tests and code together (no red log); T3 has a red log. Tests pass against the fixed failure cases.
-- Archiving due: milestones.md about 4250 lines (> 400); not archived this phase (turn budget); next phase should archive older settled milestones.
+Detail: `.harness/archive/M63zzzzn.md`
 
 ## M63zzzzo — A red-stage test that imports code under a name that does not exist is corrected to the one existing file that has that code or sent back before it is protected, and an import is never matched to a task file that cannot be imported, so a task is not stuck on a test it can never pass
 
@@ -3897,7 +3723,7 @@ Cycle 1 (2026-11-12): PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN
 
 ## M63zzzzp — A red-stage test that imports the task's own new code file by a wrong path or as the package root is corrected to that file before any other import correction, or sent back naming the exact import to write, so a task is not stuck guessing an import path
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3922,6 +3748,8 @@ C16
 
 ### Baseline
 
+b30595188beb70672cabd1fd6e1388342ffd3cdd on m63zzzzp-task-file-import-first
+
 ### Evidence
 
 ### Validation
@@ -3943,6 +3771,7 @@ C16
 - Interpretation (recorded): both diagnosis parts taken. Found at planning, not in the diagnosis: the job's events show FR211 (2) rewrote attempt 3's "../index" to "./countWords" (red_test_paths_corrected at 2026-11-12T02:35:50.941Z), so the task-file rewrite runs before correctMissingImports and its rewrites are not offered to it. The package name comes from the worktree's package.json through a new optional input (the red replay has no file contents, so only the relative rule applies there). The longer send-back is a new function so usesNoTaskFileReason and its existing tests stay unchanged (FR150). New tests go in new files (e.g. src/jobs/redTaskFileImport.test.ts, src/http/jobsRedTaskFileImport.test.ts), added to the validation commands when written.
 - No existing test is expected to need an assertion change: usesNoTaskFileReason is not changed; the FR211 tests' specifiers match no task code file by base name (features/word_count.feature is not importable; AC4's ./word_count vs task file src/greet.ts). If any existing expect line has to change, that is a stop for the owner (the e2e driver's session rule).
 - The 2026-11-12T01-58-38-164Z-twm6jh red-test fixtures (aaba10c9 t0-a1, t1-a1, t1-a2, t1-a3) and plan-reply fixtures (aaba10c9 plan-1, split-1, split-2) are committed with this plan; labels.json is changed in the build (labelling t1-a3 good now would fail the replay gate before the fix).
+- Size at pick-up (2026-11-12): 6 acceptance criteria (6-7: run it, size noted); shape: AC5 exercises the job API red stage (checkRedStage in a git worktree); operational-complexity signals: none.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

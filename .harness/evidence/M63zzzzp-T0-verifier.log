@@ -1,0 +1,77 @@
+Verifier log: M63zzzzp-T0
+Commit (HEAD): b30595188beb70672cabd1fd6e1388342ffd3cdd
+Command: python3 -I /tmp/m63t0verify/check.py (archive equality, stub format, outside-section diff, line reconciliation)
+Scope status:
+ M .harness/milestones.md
+?? .harness/archive/M63zzzzl.md
+?? .harness/archive/M63zzzzm.md
+?? .harness/archive/M63zzzzn.md
+Milestones diff stat vs HEAD:
+ .harness/milestones.md | 185 ++-----------------------------------------------
+ 1 file changed, 7 insertions(+), 178 deletions(-)
+HEAD line count (wc -l equivalent): 4362
+WORK line count (wc -l equivalent): 4191
+
+== A. archive byte equality (HEAD section vs archive file) ==
+M63zzzzl: HEAD lines 3619-3693 (75 lines, 14535 bytes); archive 14535 bytes, 75 newlines; sha256 section=eb882391fa9ffb692772c485fb788488585534c2e9eb95dcc7d45f1d5318be18 archive=eb882391fa9ffb692772c485fb788488585534c2e9eb95dcc7d45f1d5318be18 equal=True
+M63zzzzm: HEAD lines 3694-3756 (63 lines, 10544 bytes); archive 10544 bytes, 63 newlines; sha256 section=8e423c66d89972e0a8841d292324f848c8f26520ccea6b351a6a64eb702aa3cc archive=8e423c66d89972e0a8841d292324f848c8f26520ccea6b351a6a64eb702aa3cc equal=True
+M63zzzzn: HEAD lines 3757-3828 (72 lines, 14081 bytes); archive 14081 bytes, 72 newlines; sha256 section=5fb4307bf199032ba6aad1bc8d138d0f0631571409d673b2fce09ee20a56bfb8 archive=5fb4307bf199032ba6aad1bc8d138d0f0631571409d673b2fce09ee20a56bfb8 equal=True
+
+== B. stub format ==
+M63zzzzk stub lines: 12 categories: ['HEADING', 'BLANK', 'STATUS', 'BLANK', 'OUTCOME_HDR', 'BLANK', 'PARA', 'BLANK', 'OWNS', 'BLANK', 'DETAIL', 'BLANK']
+-- M63zzzzl: working stub at lines 3619-3630 (12 lines), categories ['HEADING', 'BLANK', 'STATUS', 'BLANK', 'OUTCOME_HDR', 'BLANK', 'PARA', 'BLANK', 'OWNS', 'BLANK', 'DETAIL', 'BLANK']
+   heading equals original: True
+   Status line "Status: DONE": True; original status lines: ['Status: DONE']
+   blank/### Outcome structure ok: True
+   categories match M63zzzzk: True
+   Owns line equals original: True -> Owns: FR208. Traces to: FR208, AC207, FR118, FR137, FR150. Depends on: M63zzzzk.
+   outcome paragraph(s) equal original (1 lines incl. internal blanks): True
+   Detail line and trailing blank: True
+   STUB FORMAT OK: True
+-- M63zzzzm: working stub at lines 3631-3642 (12 lines), categories ['HEADING', 'BLANK', 'STATUS', 'BLANK', 'OUTCOME_HDR', 'BLANK', 'PARA', 'BLANK', 'OWNS', 'BLANK', 'DETAIL', 'BLANK']
+   heading equals original: True
+   Status line "Status: DONE": True; original status lines: ['Status: DONE']
+   blank/### Outcome structure ok: True
+   categories match M63zzzzk: True
+   Owns line equals original: True -> Owns: FR209. Traces to: FR209, AC208, FR184, FR137, FR150. Depends on: M63zzzzl.
+   outcome paragraph(s) equal original (1 lines incl. internal blanks): True
+   Detail line and trailing blank: True
+   STUB FORMAT OK: True
+-- M63zzzzn: working stub at lines 3643-3654 (12 lines), categories ['HEADING', 'BLANK', 'STATUS', 'BLANK', 'OUTCOME_HDR', 'BLANK', 'PARA', 'BLANK', 'OWNS', 'BLANK', 'DETAIL', 'BLANK']
+   heading equals original: True
+   Status line "Status: DONE": True; original status lines: ['Status: DONE']
+   blank/### Outcome structure ok: True
+   categories match M63zzzzk: True
+   Owns line equals original: True -> Owns: FR210. Traces to: FR210, AC209, FR196, FR179, FR182, FR137, FR150. Depends on: M63zzzzm.
+   outcome paragraph(s) equal original (1 lines incl. internal blanks): True
+   Detail line and trailing blank: True
+   STUB FORMAT OK: True
+
+== C. changes outside the three sections ==
+hunks between expected (HEAD with three stubs) and working file: 3
+   --- HEAD+stubs(expected)
+   +++ working
+   @@ -3726 +3726 @@
+   -Status: TODO
+   +Status: IN_PROGRESS
+   @@ -3750,0 +3751,2 @@
+   +b30595188beb70672cabd1fd6e1388342ffd3cdd on m63zzzzp-task-file-import-first
+   +
+   @@ -3771,0 +3774 @@
+   +- Size at pick-up (2026-11-12): 6 acceptance criteria (6-7: run it, size noted); shape: AC5 exercises the job API red stage (checkRedStage in a git worktree); 
+
+== D. other sections byte-identical to HEAD ==
+M63zzzzk: identical=True (HEAD lines 3607-3618, working lines 3607-3618)
+M63zzzzo: identical=True (HEAD lines 3829-3897, working lines 3655-3723)
+M64: identical=True (HEAD lines 3947-4362, working lines 3776-4191)
+M63zzzzp (orchestrator edits expected): HEAD lines 3898-3946, working lines 3724-3775, identical=False
+
+== E. line count reconciliation ==
+M63zzzzl: archive 75 - stub 12 = removed 63
+M63zzzzm: archive 63 - stub 12 = removed 51
+M63zzzzn: archive 72 - stub 12 = removed 60
+sum removed 174; HEAD 4362 - 174 + 36 stub lines = 4188
+working 4191; residual working - predicted = 3 (orchestrator M63zzzzp net line change)
+
+OVERALL ARCHIVE+STUB CHECK: PASS
+Exit Status: 0
