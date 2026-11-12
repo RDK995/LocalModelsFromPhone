@@ -4271,6 +4271,40 @@ FR134–FR138.)
   known-wrong.json, with the before/after score line in Evidence. Existing tests' assertions are unchanged; any existing expect line
   changing is a stop for the owner.
   Owner decision 2026-11-12 ("Quick check ignores it (Recommended)"): in the red stage, bare bun:test names in a test file with no bun:test import are handled at edit time (bun test supplies them as globals); the red check does not add a bun:test import.
+- [FR214] **The red check turns down a red run when any failing test's error is a read of a missing file outside the project, with the path resolved the way bun test sees it (relative paths against the folder bun test runs in), and names that test and path, so a test that can never pass is rewritten before it is locked** (added
+  2026-11-12, fix loop round 8 (FR137 steps 3 and 4): run 2026-11-12T08-02-22-353Z-vs5mqp, diagnosis
+  `.harness/evidence/e2e/2026-11-12T08-02-22-353Z-vs5mqp/diagnosis.md`, its proposed fix steps 1 and 2 (fix_kind "code"; no prompt change; step 3, the green-stage send-back, is not needed). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Owner's one-off OK for this run (2026-11-12, top session, word for word): "Catch it early (Recommended)" - a one-off OK to change what the existing tests in server/src/jobs/taskRedGreenClimbing.test.ts check where they accept an outside-the-project ENOENT read mixed with real failures, or a relative outside path: "keeps an outside read plus an assertion failure as a valid red" and the outsideEnoentOnly case "is null when another error is mixed in, when nothing failed, or when the path is relative" (only its mixed-error and relative-path parts). Not a standing rule. FR150's standing rule applies otherwise. Amends FR189 (4).)
+  In plain words: in run 2026-11-12T08-02-22-353Z-vs5mqp of the test feature, job 78026487 ("Add CLI interface") task 1 wrote
+  `src/index.test.ts` with 12 tests; 7 failed at red and the red check accepted it and locked it. One failing test ("package.json start
+  script > package.json contains a start script") read `Bun.file("../package.json")`; bun test runs in the worktree root, so that path
+  is one folder above the project and failed with `ENOENT: no such file or directory, open '../package.json'`, not because the script
+  was missing. FR189 (4)'s rule (`outsideEnoentOnly`, redCrash.ts, called from checkRedStage in taskRedGreen.ts) only turns down a run
+  when EVERY error line is an ENOENT and only for absolute paths, so it let the test through. Green attempts 2 and 3 made the other 11
+  pass but never that one (the line is in the locked test), the split gave nothing usable and the job asked a task question the runner
+  never answers.
+  (1) **Relative paths resolved.** An ENOENT path in the red run's output that is not absolute is resolved against the folder bun test
+  runs in (the worktree, the cwd checkRedStage passes to the run) before it is compared with the project roots (the worktree as given
+  and as its real path). `../package.json` from the worktree is outside; `package.json` or `src/x.txt` is inside.
+  (2) **Any outside read turns the run down.** After the crash and broken-runner checks, the red run is not a valid red when ANY ENOENT
+  error line in the output resolves outside every root, even when other tests fail for real reasons. Each such ENOENT is matched to the
+  next `(fail) <name>` line after it (bun prints the error before its fail line); the reason starts "Red stage:", names the test file, and
+  for each outside read names the test and the path as written, for example: `the test "package.json start script > package.json
+  contains a start script" reads ../package.json, which is outside the project folder, so it can never pass. Read files by a path from
+  the project root (such as "package.json") or from import.meta.dir.` When no fail line follows, the path is still named without a test
+  name. An ENOENT inside the project (a file the task will create) stays a valid red, as today.
+  (3) **Unchanged.** The crash and broken-runner checks and their order, FR189 (3) path correction, every other red check, the green and
+  refactor stages, the ladder and split, every prompt and schema. A red run whose only failures are outside reads is still turned down
+  (now with the per-test wording).
+  (4) **Tests and proof.** New tests (new file, e.g. `src/jobs/redOutsideRead.test.ts`): a relative `../x` ENOENT mixed with genuine
+  failures is turned down naming the test and path; a relative path inside the project mixed with genuine failures is a valid red; an
+  absolute outside path mixed with genuine failures is turned down; run 2026-11-12T08-02-22-353Z-vs5mqp's real red output for job 78026487 is turned
+  down naming "package.json contains a start script" and `../package.json`; a checkRedStage run in a git worktree with a `../` read plus an
+  assertion failure is turned down. Under the owner's one-off OK above, only these existing expect lines may change, in
+  server/src/jobs/taskRedGreenClimbing.test.ts: "keeps an outside read plus an assertion failure as a valid red" (to turned down) and, in
+  "is null when another error is mixed in, when nothing failed, or when the path is relative", the mixed-error and relative-path parts;
+  each changed expect line is listed in the milestone by file:line, old -> new. Any other existing test assertion change is a stop for
+  the owner. Run 2026-11-12T08-02-22-353Z-vs5mqp's red-test and plan-reply fixtures are committed with this plan. The plan replay keeps every
+  accepted id and the red replay gets none wrong outside known-wrong.json, with the before/after score line in Evidence.
 
 ## Acceptance Criteria
 
@@ -6016,6 +6050,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
     passes with the same events as today; (d) a green-stage edit with the same TS2307 still fails; existing tests' assertions
     unchanged; the cm9zin fixtures committed; the plan replay keeps every accepted id and the red replay gets none wrong outside
     known-wrong.json; prompts and schemas unchanged; server typecheck and the focused tests pass with counts recorded.
+213. **AC213** - The red check turns down a red run when any failing test reads a missing file outside the project, relative paths included (FR214):
+    tests show a relative `../x` ENOENT mixed with genuine failures turned down with a reason naming the test and the path; a relative
+    path inside the project mixed with genuine failures a valid red; an absolute outside path mixed with genuine failures turned down;
+    run 2026-11-12T08-02-22-353Z-vs5mqp's real red output for job 78026487 turned down naming "package.json contains a start script" and
+    `../package.json`; a checkRedStage run in a git worktree with a `../` read plus an assertion failure turned down; only the existing
+    expect lines the owner's one-off OK names changed, each listed by file:line, old -> new; the vs5mqp fixtures committed; the plan
+    replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; prompts and schemas unchanged; server
+    typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -7999,6 +8041,19 @@ All proven against the live Mac Studio and Ollama, not mocks.
   writing them at edit time would move the red check's existing repair events and feedback (jobsRedCrash AC173 (c) counts one
   `red_test_imports_added` event before red_passed; jobsRedEndings AC199 expects the "The server changed ..." text after finish), which
   would change existing tests' assertions; the red check still writes and reports every repair as today (FR150). Planned as M63zzzzq, before M64.
+- **2026-11-12 - The first-test check now turns down a test that reads a missing file outside the project, even when other tests fail for real reasons and even when the path is written relative (FR214, AC213).** Fix loop round 8 (FR137 steps 3 and 4):
+  run 2026-11-12T08-02-22-353Z-vs5mqp, diagnosis `.harness/evidence/e2e/2026-11-12T08-02-22-353Z-vs5mqp/diagnosis.md`, its proposed fix steps 1 and 2 (fix_kind "code"; no prompt change). In plain
+  words: the model wrote a test that looked for the project's settings file one folder too high up, so it could never pass. The early
+  check only caught that kind of test when every failure was such a read and the path was written in full, so it let this one through
+  and locked it. Now the check works out where a relative path really points and turns the test down if any failure is a read from
+  outside the project, naming the test, so it is rewritten before it is locked. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)").
+  Owner's one-off OK (2026-11-12, top session, word for word): "Catch it early (Recommended)" - to change what the existing tests in
+  server/src/jobs/taskRedGreenClimbing.test.ts check where they accept an outside-the-project ENOENT read mixed with real failures, or a
+  relative outside path: "keeps an outside read plus an assertion failure as a valid red" and the outsideEnoentOnly case "is null when
+  another error is mixed in, when nothing failed, or when the path is relative" (only its mixed-error and relative-path parts). Not a
+  standing rule; any other existing assertion change is a stop. Made by Claude in writing (not shown to the owner): step 3 of the
+  diagnosis (green-stage send-back) is not planned; the ENOENT is matched to the next fail line because bun prints the error before it.
+  Planned as M63zzzzr, before M64.
 ## Open Questions
 
 None

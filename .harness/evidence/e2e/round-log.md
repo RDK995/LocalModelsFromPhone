@@ -1515,7 +1515,9 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Owner's answer (word for word): Catch it early (Recommended) (2026-11-12 ~11:10Z: one-off OK to change the existing tests in server/src/jobs/taskRedGreenClimbing.test.ts that accept an outside-the-project read mixed with real failures ("keeps an outside read plus an assertion failure as a valid red" and the outsideEnoentOnly mixed-error/relative-path case), so the red gate turns down a red run when ANY failing test's error is an ENOENT on a path, relative or absolute, resolving outside the project; diagnosis fix steps 1 and 2. Not a standing rule.)
 - Question 2 to owner (word for word): -
 - Owner's answer 2 (word for word): -
-- Fix milestone: -
+- Fix milestone: M63zzzzr
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The second job got stuck because one of its first tests looked for the settings file one folder above the project, so it could never pass, and the early check let it through because other tests were failing for real reasons. The fix makes that early check turn a test down whenever any of its failures is a read from outside the project, working out where a short path really points, and tells the model which test to rewrite. This is being built as its own piece of work, as you agreed, and the same test run starts again once it is done.
 - Date: 2026-11-12T09:35:32.102Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The second job, adding a way to pass text in from the command line, got stuck after its tests were written. One of the tests looked for the project settings file one folder too high up, so it could never pass however the code was changed. The early check that should catch tests reading files from outside the project missed it, because the path was written in a relative way and other tests were failing properly at the same time. The fix is to make that check catch this case so the test gets rewritten before it is locked.

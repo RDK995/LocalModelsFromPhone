@@ -1,0 +1,36 @@
+{
+  "id": "2026-11-12T08-02-22-353Z-vs5mqp__373d08a4__t0-a1",
+  "run_id": "2026-11-12T08-02-22-353Z-vs5mqp",
+  "job_id": "373d08a4-0883-49f6-b877-3ba399b2e88b",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-12T09:19:49.511Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/index.test.ts",
+  "text": "import { describe, expect, test } from \"bun:test\";\nimport { countWords } from \"./index\";\n\ndescribe(\"countWords\", () => {\n  test(\"counts words separated by spaces\", () => {\n    expect(countWords(\"hello world foo\")).toBe(3);\n  });\n\n  test(\"returns 0 for an empty string\", () => {\n    expect(countWords(\"\")).toBe(0);\n  });\n\n  test(\"handles a single word\", () => {\n    expect(countWords(\"solo\")).toBe(1);\n  });\n\n  test(\"ignores multiple spaces between words\", () => {\n    expect(countWords(\"one   two    three\")).toBe(3);\n  });\n\n  test(\"ignores leading and trailing spaces\", () => {\n    expect(countWords(\"  padded words  \")).toBe(2);\n  });\n});\n",
+  "task_files": [
+    "src/index.ts",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-373d08a4-0883-49f6-b877-3ba399b2e88b.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}
