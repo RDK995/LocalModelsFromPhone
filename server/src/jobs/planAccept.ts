@@ -12,6 +12,7 @@ import { gateSharedScenariosLate, validatePlan, type PlannedTask } from "./taskP
 import { derivePlanReply, derivedFieldsDetail, goalNamesPathAt } from "./taskPlanDerive";
 import { pathKey, projectPath } from "./projectPath";
 import { filesAddedDetail, pathsRefusedDetail, placeScenariosWhereTheirFilesAre, scenarioMovedDetail, type FileAdded } from "./taskPlanScenarioFiles";
+import { placeSplitScenarios, splitScenarioMovedDetail } from "./splitScenarioPlace";
 import { requestFilePaths } from "./requestPaths";
 import { cutRunTogetherPaths } from "./runTogetherPaths";
 import { checkedFilePaths } from "./settledCommandScenarios";
@@ -260,7 +261,15 @@ export function acceptPlanReply(modelContent: string, ctx: PlanAcceptContext): P
   }
   const carried = carryCheckedFilesWithMovedScenarios(accepted, last.tasks, gated.moved, ctx.approvedScenarios);
   if (carried.added.length > 0) events.push({ kind: "plan_files_added", detail: filesAddedDetail(carried.added) });
-  const placed = placeScenariosWhereTheirFilesAre(carried.tasks, ctx.approvedScenarios, ctx.files.root, ctx.files.exists);
+  // FR218 (2): split mode only, after the shared-scenario gates; run before the on-disk placement because the split resets the
+  // worktree, so a file on disk now does not count. The placement below then finds these scenarios already where their files are.
+  let toPlace = carried.tasks;
+  if (ctx.mode === "split") {
+    const split = placeSplitScenarios(carried.tasks, ctx.approvedScenarios, ctx.parentTaskFiles ?? []);
+    if (split.moved.length > 0) events.push({ kind: "plan_scenarios_moved", detail: splitScenarioMovedDetail(split.moved) });
+    toPlace = split.tasks;
+  }
+  const placed = placeScenariosWhereTheirFilesAre(toPlace, ctx.approvedScenarios, ctx.files.root, ctx.files.exists);
   if (placed.moved.length > 0) events.push({ kind: "plan_normalised", detail: scenarioMovedDetail(placed.moved) });
   if (placed.added.length > 0) events.push({ kind: "plan_files_added", detail: filesAddedDetail(placed.added) });
   if (placed.refused.length > 0) {
