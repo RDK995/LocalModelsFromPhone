@@ -64144,50 +64144,95 @@
         "FR216"
       ],
       "traces": "FR216, AC215, FR103, FR104, FR106, FR107, FR67, FR137, FR150",
-      "status": "TODO",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "cf0a94c247a80a653031744369eeed13f83da205 on m63zzzzt-tests-only-already-done",
       "as_built": null,
       "criteria": [
         {
           "id": "M63zzzzt-AC1",
           "text": "Run 2026-11-12T12-36-19-678Z-572c8x's job list (from the run folder's feature.json job_list, committed as a fixture under server/fixtures/feature-plans/) through validateFeaturePlan is turned down with a reason naming job 2 and job 1 and saying to fold the test cases into job 1's request; the same list with job 2's builds_on emptied is accepted, and with job 2 retitled to build something as well (e.g. \"Add a word count summary with tests\") is accepted (AC215, FR216 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 (5dd5fb65): src/jobs/featurePlanTestsOnly.test.ts 'AC1: the diagnosed run's job list' on fixture server/fixtures/feature-plans/2026-11-12T12-36-19-678Z-572c8x__9b33a055__job-list.json (refused naming job 2 and job 1 with the fold-into reason; accepted with builds_on emptied; accepted retitled) — .harness/evidence/M63zzzzt-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzt-AC2",
           "text": "The tests-only test: titles \"Add tests for X\", \"Write unit tests for X\", \"Create a test file for X\", \"Tests for X\" with requests naming only test files (src/a.test.ts, tests/test_a.py, a_test.py) or no path are tests-only; a title naming another thing to build, or a request also naming a non-test file such as src/a.ts, is not; validateFeatureReplan turns down a new tests-only job building on a kept job (fromIndex > 1) the same way, naming the right job numbers (AC215, FR216 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 (5dd5fb65): featurePlanTestsOnly.test.ts 'AC2: which jobs are tests-only' incl. validateFeatureReplan fromIndex 3 refusals — .harness/evidence/M63zzzzt-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzt-AC3",
           "text": "runFeaturePlan with a scripted model whose first plan reply has a tests-only job 2 building on job 1 and whose second reply has none accepts the second plan on try 2, records the first refusal with the new reason, and asks for checks only on the accepted plan (AC215, FR216 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 (5dd5fb65): featurePlanTestsOnly.test.ts 'AC3: runFeaturePlan re-plans through the plan retry' — .harness/evidence/M63zzzzt-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzt-AC4",
           "text": "With a scripted model, a feature job 2 whose feature has a check run with after_job 1 showing every one of job 2's planned feature checks as \"pass\", and whose red gate finds every new scenario passing before the work, is not sent back and does not become stuck: it ends as already done by earlier work with an event naming the check run, adds no commit, the feature records outcome \"already_done\" for it and moves on (to done when it is the last job; to making job 3 when there is one) (AC215, FR216 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 (01a0a1b4): src/http/featureJobAlreadyDone.test.ts AC4 tests (2 of 2 -> feature done; 2 of 3 -> job 3 made; already_done event names check run; no commit; outcome already_done) — .harness/evidence/M63zzzzt-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzt-AC5",
           "text": "The same red gate case with no check run recorded, with a check run for another job, with one of job 2's planned checks not \"pass\", or for a job that is not a feature job, sends the checks back and after MAX_MISLABEL_SEND_BACKS becomes stuck exactly as today (AC215, FR216 (2), (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 (01a0a1b4): featureJobAlreadyDone.test.ts AC5 tests (no check run; run for another job; one check not pass; non-feature job -> send-back then stuck red_gate) — .harness/evidence/M63zzzzt-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzt-AC6",
           "text": "git diff of existing test files from Baseline changes no expect line; prompts and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC215, FR216 (3), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "No tracked test file changed (git diff --stat cf0a94c2 -- '*.test.ts' empty); no prompt/schema change; replay lines identical before/after: 'accepted 40 of 171, 126 context incomplete' and 'red tests: good accepted 36 of 40, fake turned down 5 of 5, unlabelled accepted 43 of 70, 5 context incomplete'; server and mobile typecheck exit 0 — T1/T2 verifier logs"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "tests-only plan refusal: isTestsOnlyJob + testsOnlyRefusal in featurePlan.ts; tests src/jobs/featurePlanTestsOnly.test.ts; 572c8x job-list fixture",
+          "result": "PASS",
+          "rungs": [
+            "Mid sonnet attempt 3 PASS (verifier: feature-plan group 86/0, replays 20/0 score lines identical to baseline, typecheck 0; no tracked test file changed)"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new pure tests-only check plus plan-check wiring beside harnessFolderRefusal; clear test oracle"
+          },
+          "evidence": ".harness/evidence/M63zzzzt-T1-verifier.log",
+          "commit": "5dd5fb65"
+        },
+        {
+          "id": "T2",
+          "title": "red-gate already-done safety net: jobs.ts endIfAlreadyDone, featureJobs.ts onFeatureJobAlreadyDone/moveOnToNextJob, outcome already_done; tests src/http/featureJobAlreadyDone.test.ts",
+          "result": "PASS",
+          "rungs": [
+            "Top opus attempt 4 PASS (verifier: http group 28/0, replays 20/0, server typecheck 0, mobile typecheck 0; no tracked test file changed)"
+          ],
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "CROSS_CUTTING",
+            "detail": "new job end path in the job runner red gate reaching the feature store and feature move-on, with an end-state choice"
+          },
+          "evidence": ".harness/evidence/M63zzzzt-T2-verifier.log",
+          "commit": "01a0a1b4"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
@@ -64199,7 +64244,10 @@
       "follow_ups": [
         "Planned 2026-11-12 from fix loop round 11 (FR137 steps 3 and 4), run 2026-11-12T12-36-19-678Z-572c8x, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 6 criteria; signals none; one outcome (a feature job with nothing left to add no longer gets stuck: refused at the plan step, or ended as already done at the red gate).",
         "Existing tests' assertions unchanged: checked at planning that the only existing feature-plan test with a test-file job (src/jobs/featurePlanHarnessFolders.test.ts AC4's second plan, \"Add src/wordCount.test.ts\", titles \"Job 1\"/\"Job 2\") has an empty builds_on and a non-test-phrase title, so (1) accepts it unchanged; no existing feature-plan test or fixture titles a job \"add/write/create tests\"; and the only feature-route test reading red gate and check runs together (src/http/featureChecksRewritten.test.ts) runs job 1 (no previous check run), so (2) does not act there. Made-up model answers may be edited with assertions unchanged (owner's standing class-level OK), each listed in Evidence; any existing expect line changing is a stop for the owner.",
-        "Interpretation (recorded): diagnosis layers 1 and 2 both taken. Safety net reads only the check run recorded for the previous job (after_job = index - 1); the check run is written in the background after an approval, so when it is not yet recorded the job keeps today's behaviour. The already-done job ends without a commit or sign-off; the job's ended state is an existing non-stuck state (e.g. \"stopped\" with the already-done event) unless the store needs a new one, chosen by the implementer and recorded. Run 572c8x's plan-reply fixtures (server/fixtures/plan-replies/replies/2026-11-12T12-36-19-678Z-572c8x__9b33a055__plan-1..3.json) and red-test fixture (server/fixtures/red-tests/tests/2026-11-12T12-36-19-678Z-572c8x__9b33a055__t0-a1.json) committed with this plan; its job-list fixture for AC1 is committed by the task that writes AC1's test. Round log entry is Run 67 (labelled round 10 there); this fix is fix loop round 11 as the step names it."
+        "Interpretation (recorded): diagnosis layers 1 and 2 both taken. Safety net reads only the check run recorded for the previous job (after_job = index - 1); the check run is written in the background after an approval, so when it is not yet recorded the job keeps today's behaviour. The already-done job ends without a commit or sign-off; the job's ended state is an existing non-stuck state (e.g. \"stopped\" with the already-done event) unless the store needs a new one, chosen by the implementer and recorded. Run 572c8x's plan-reply fixtures (server/fixtures/plan-replies/replies/2026-11-12T12-36-19-678Z-572c8x__9b33a055__plan-1..3.json) and red-test fixture (server/fixtures/red-tests/tests/2026-11-12T12-36-19-678Z-572c8x__9b33a055__t0-a1.json) committed with this plan; its job-list fixture for AC1 is committed by the task that writes AC1's test. Round log entry is Run 67 (labelled round 10 there); this fix is fix loop round 11 as the step names it.",
+        "T2 end state 'approved' with already_done event (stopped holds the queue); checks via featureChecksOfJob; T1 kept replan jobs count as not tests-only.",
+        "Follow-up: mobile featureCards.ts progress bar shows already_done job as running (only 'approved' counts as done).",
+        "Pre-existing untracked files left alone, not committed (reports/, research_notes/, untracked server/fixtures replay jsons, server/scripts/e2e-runner-package.test.ts, server/src/jobs/orkerTurn.ts)."
       ],
       "depends_on": [
         "M63zzzzs"
