@@ -87,6 +87,16 @@ async function committedCodeFiles(worktree: string, testFile: string): Promise<M
   return files;
 }
 
+/** FR212 (1): the worktree's package.json "name", or undefined when the file is missing, unreadable, not JSON or has no string name. */
+function packageNameOf(worktree: string): string | undefined {
+  try {
+    const name = (JSON.parse(readFileSync(join(worktree, "package.json"), "utf8")) as { name?: unknown } | null)?.name;
+    return typeof name === "string" ? name : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function checkRedStage(input: {
   worktree: string;
   testFile: string;
@@ -126,7 +136,7 @@ export async function checkRedStage(input: {
   let added: { importsAdded?: string[]; outOfTaskCheckerFault?: string[]; outOfTaskWarnings?: string[]; pathsCorrected?: { before: string; after: string }[]; endingsCorrected?: { before: string; after: string }[]; importsCorrected?: { before: string; after: string }[]; rootRendersWrapped?: string[] } = {};
   if (existsSync(testPath)) {
     // FR181 (1), (2): the test must use the task's code and check something that can change; no lint or unit run otherwise.
-    const content = redContentCheck({ testFile, source: readFileSync(testPath, "utf8"), taskFiles: input.taskFiles, fileOwners: input.fileOwners, outOfTask: input.outOfTask, laterJobFiles: input.laterJobFiles, existingFiles: await committedCodeFiles(worktree, testFile), exists: (p) => existsSync(join(worktree, p)) });
+    const content = redContentCheck({ testFile, source: readFileSync(testPath, "utf8"), taskFiles: input.taskFiles, fileOwners: input.fileOwners, outOfTask: input.outOfTask, laterJobFiles: input.laterJobFiles, existingFiles: await committedCodeFiles(worktree, testFile), packageName: packageNameOf(worktree), exists: (p) => existsSync(join(worktree, p)) });
     if (content.importsAdded.length > 0 || content.pathsCorrected !== undefined || content.endingsCorrected !== undefined || content.importsCorrected !== undefined || content.rootRendersWrapped !== undefined) {
       writeFileSync(testPath, content.source);
       if (content.importsAdded.length > 0) added = { importsAdded: content.importsAdded };
