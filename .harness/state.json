@@ -65119,7 +65119,7 @@
         },
         {
           "id": "M63zzzzy-AC4",
-          "text": "Cases whose right answer the evidence does not settle are left out and listed with run, decision and reason in a file next to the corpus; no server source outside tests and fixtures changes; existing test assertions unchanged (git diff of existing test files from Baseline changes no expect line); server typecheck and the focused tests (red replay, plan replay) pass with counts recorded.",
+          "text": "Cases whose right answer the evidence does not settle are left out and listed with run, decision and reason in a file next to the corpus; server behaviour does not change (owner 2026-11-12 after cycle-1 review: \"Allow it now\" \u2014 server source may change only to pull a gate decision such as red-stage locking out into an exported pure function with no behaviour change, so its cases can be replayed; every other server source change is still out of scope); existing test assertions unchanged (git diff of existing test files from Baseline changes no expect line); server typecheck and the focused tests (red replay, plan replay) pass with counts recorded.",
           "status": "PENDING",
           "evidence": [
             "server/fixtures/gate-corpus/excluded.md: 183 red rows (77 locking, 79 unlabelled, 17 resumed-run duplicates, 4 FR186 known-wrong, 5 repair not tied, 1 r61via re-set) + 22 already-done rows (21 runs no already-done decision recorded, 1 first-plan base-check refusal: baseGate not exported, runs real checks) - .harness/evidence/M63zzzzy-T1-verifier.log, .harness/evidence/M63zzzzy-T2-verifier.log",
@@ -65174,7 +65174,8 @@
         "Locking decisions (77) are excluded, not cased: the lock is decided inline in workTask (server/src/jobs/jobs.ts ~3800, protected_tests) with a real worktree and no exported pure function; replaying it needs a no-behaviour-change extraction into server source, which AC4 forbids. Reviewer/owner to judge against AC1's 'locking' wording; options: accept exclusion, allow a pure-function extraction, or move locking to M63zzzzz.",
         "Committed 7 previously untracked FR186 fixtures (zuagv3 x3, v8tuaq x4 under server/fixtures/red-tests/tests/) because corpus cases reference them; the other 6 untracked red-test fixtures (c5c5u1 x3, zuagv3 9542ee89 t0-a1, wjb23c x2) were left untracked.",
         "known-wrong: red-slip-c5c5u1-preload-crash (current code reports the server-written preload test/jest-dom.ts crash as a test-file crash); a later loop fix should make it right and remove it.",
-        "excluded.md reason text for zuagv3 and 3lrcym already-done rows is generic; their diagnoses describe a red-stage 'already passes' refusal, a different gate (verifier observation)."
+        "excluded.md reason text for zuagv3 and 3lrcym already-done rows is generic; their diagnoses describe a red-stage 'already passes' refusal, a different gate (verifier observation).",
+        "2026-11-12 owner decision on cycle-1 findings (locking cases, r61via retry slip): chose 'Allow it now' over moving locking cases to the FR222 milestone; AC4 relaxed from 'no server source outside tests and fixtures changes' to 'server behaviour does not change' (pure extraction allowed)."
       ],
       "depends_on": [
         "M63zzzzx"
