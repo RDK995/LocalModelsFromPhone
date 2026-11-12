@@ -4427,6 +4427,43 @@ FR134–FR138.)
   refusal. Existing tests' assertions are unchanged (checked at planning); any existing expect line changing is a stop for the owner.
   The run reached no plan and no first test, so it has no plan-reply or red-test fixtures. The plan replay keeps every accepted id and
   the red replay gets none wrong outside known-wrong.json, with the before/after score line in Evidence.
+- [FR218] **A test file that calls bun:test names but has no bun:test import at all gets one import line added by the red check, so the whole-project typecheck passes in green; and an accepted split keeps each scenario only on the sub-task that can make it pass** (added
+  2026-11-12, fix loop round 3 (FR137 steps 3 and 4): run 2026-11-12T15-25-06-342Z-ihrhde, diagnosis
+  `.harness/evidence/e2e/2026-11-12T15-25-06-342Z-ihrhde/diagnosis.md`, its proposed fix steps 1 and 2 (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR174 (2)'s import repair (server/src/jobs/redCrash.ts addCalledBunTestNames), FR213's owner Option A of 2026-11-12 for files with no bun:test import (redEditCheck.ts globalsSupplied), and FR175's split acceptance (planAccept.ts split mode).)
+  Owner's OK for the changed tests, word for word (round log Run 69, run 2026-11-12T15-25-06-342Z-ihrhde): the owner was asked in the top session on 2026-11-12 and answered word for word "Add the line (Recommended)": a one-off OK to change what two existing tests check so the app inserts a missing bun:test import into a test file that has none: server/src/jobs/redCrash.test.ts 'returns the identical source when there is no named bun:test import' and server/src/jobs/redEditCheck.test.ts 'names no bun:test name to add and no rewrite for the real draft' (it may now expect namesAdded to hold the called names and globalsSupplied to be empty). This supersedes the earlier 2026-11-12 Option A for files with no bun:test import. The owner then also answered word for word "One OK for all (Recommended)" (round log Run 69, Owner's answer 2): a class-level OK covering EVERY existing test assertion of the same kind, i.e. any assertion that expects a test file with no bun:test import to be left unchanged, to get no import added / no red_test_imports_added event, or to report the 'bun test supplies ...' message; this includes server/src/http/jobsRedEditCheck.test.ts:173, :176, :177 and server/src/jobs/redEditCheck.test.ts:163, :173, and any further assertion of that same kind found while building. Assertions checking anything else stay unchanged.
+  In plain words: in run 2026-11-12T15-25-06-342Z-ihrhde of the test feature (e2e-word-count), job 1 (job 933708ab) task 1 wrote
+  src/word-count.test.ts calling describe, it and expect with no bun:test import. The red check let that through (Option A: "bun test
+  supplies them at run time"), but the green stage's whole-project typecheck (tsc --noEmit) failed on those names every attempt, and the
+  worker may not touch the test file after red. The ladder then split the task; the split reply put all three scenarios on both sub-tasks,
+  and sub-task 1 (package.json only) was checked against scenarios that call countWords in src/word-count.ts, which only sub-task 2
+  writes and which the split's worktree reset had deleted. The existing gates did not move them: gateSharedScenariosLate keeps a shared
+  scenario when the tasks share a file (both list package.json), and placeScenariosWhereTheirFilesAre counted src/word-count.ts as
+  reachable because it was on disk when the split was accepted. Sub-task 1 failed the same way 3 times and the job asked a task question.
+  (1) **Import line added when there is none.** In addCalledBunTestNames (reached through addMissingBunTestImports from redContentCheck),
+  for a JS/TS test file with no bun:test import of any form (no named, star, default, side-effect or require import of "bun:test"), the
+  bun:test names it calls but does not bind or declare (the same call rule and the same bound/declared filter as today) are put in one new
+  line `import { <names> } from "bun:test";` at the top of the file (after a leading shebang line and any leading comment block), and are
+  reported in `added` / importsAdded, so the red check writes the file and records red_test_imports_added as it does for a named import
+  today. A file with one named bun:test import is handled exactly as today; a file with two or more, or with only a star / default /
+  side-effect / require bun:test import, is unchanged. In redEditRepairs, namesAdded then holds those names and globalsSupplied is empty
+  whenever namesAdded is not empty (otherwise as today), so the handled line says the server adds them to the bun:test import.
+  (2) **Split scenarios kept where they can pass.** In acceptPlanReply split mode only, after the existing scenario gates and placement:
+  (a) a scenario that more than one sub-task names stays only on the last sub-task that names it and is dropped from the earlier ones;
+  (b) a scenario on a sub-task whose steps name (as a `{string}` value) one of the failing task's files that this sub-task and no
+  earlier sub-task lists, while a later sub-task lists it, moves to the last such later sub-task (the file being on disk at split time does
+  not count, since the split resets the worktree to the last commit). One `plan_scenarios_moved` event names each scenario with from and
+  to (`Scenario "<name>" moved from task N to task M`). A sub-task left with no scenarios runs with its unit test command only, as a split
+  task with no scenarios does today. Plan mode is unchanged.
+  (3) **Unchanged.** Every prompt and schema, the split prompt and retry count, FR172/FR190/FR199 gates in plan mode, the green stage's
+  typecheck command, FR181 (3)'s wrong-package move, Python test files, and every other red check.
+  (4) **Tests and proof.** New tests: this run's red test (fixture server/fixtures/red-tests/tests/2026-11-12T15-25-06-342Z-ihrhde__933708ab__t0-a1.json)
+  gets `import { describe, it, expect } from "bun:test";` and a real tsc --noEmit on it with the kit's types passes; a file with one named
+  import behaves exactly as before; a file declaring its own describe gets no describe added; this run's split reply (fixture
+  server/fixtures/plan-replies/replies/2026-11-12T15-25-06-342Z-ihrhde__933708ab__split-1.json) through acceptPlanReply leaves sub-task 1
+  (package.json) with no scenarios and sub-task 2 with all three, with one plan_scenarios_moved event. Existing tests' assertions change
+  only under the owner's OK above, and every changed expect line is listed by file:line, old -> new; any other existing expect line
+  changing is a stop for the owner. The plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json,
+  with the before/after score line in Evidence.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -6202,6 +6239,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
     args items carry the no-line-break pattern; a line-break value's refusal is one line with the value escaped; existing tests'
     assertions unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json; server
     typecheck and the focused tests pass with counts recorded.
+217. **AC217** - A test file with no bun:test import gets the import line added, and a split keeps each scenario only where it can pass (FR218):
+    tests show run 2026-11-12T15-25-06-342Z-ihrhde's red test getting `import { describe, it, expect } from "bun:test";` (with
+    red_test_imports_added, namesAdded holding the names and globalsSupplied empty) and a real tsc --noEmit on it passing; a file with
+    one named bun:test import, two named imports, or only a star import is handled as today; a locally declared name is not added; the
+    run's split reply leaving sub-task 1 with no scenarios and sub-task 2 with all three, with one plan_scenarios_moved event; plan mode
+    unchanged; existing assertions changed only under the owner's 2026-11-12 OK, each listed file:line old -> new; the plan replay keeps
+    every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused tests pass with counts
+    recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -8225,6 +8270,17 @@ All proven against the live Mac Studio and Ollama, not mocks.
   is not planned because it would change what two existing tests check (jobsCheckMenu.test.ts:144, checkMenuMoveGroup.test.ts:55);
   rule (b) also requires the reason to quote no When or Then step; the escaped form is used only for a value holding a line break, so
   every other refusal reads as today. Planned as M63zzzzu, before M64.
+- **2026-11-12 - A test file with no line saying where its test helpers come from now gets that line added, and a split job keeps each check only on the part that can pass it (FR218, AC217).** Fix loop round 3 (FR137 steps 3 and 4):
+  run 2026-11-12T15-25-06-342Z-ihrhde, diagnosis `.harness/evidence/e2e/2026-11-12T15-25-06-342Z-ihrhde/diagnosis.md`, its proposed fix steps 1 and 2 (fix_kind "code"; no prompt change). In plain
+  words: the model's test file used the test helpers without saying where they come from; the early check let that go, but the final
+  type check of the whole project failed on it every time, and the model may not touch the test file by then. The job was then split,
+  and the first half (settings file only) was given checks that need the counting code from the second half, so it could never pass.
+  Now the missing line is added to the test file, and a split keeps each check only on the last part that can make it pass.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Owner's OK for the changed tests (2026-11-12, top
+  session, round log Run 69): "Add the line (Recommended)" and "One OK for all (Recommended)", quoted in full in FR218.
+  Made by Claude in writing (not shown to the owner): the new line goes after a shebang and leading comment block; a file with only a
+  star, default, side-effect or require bun:test import is left as today; globalsSupplied is empty whenever names are added; the
+  split rule's file test ignores files on disk at split time because the split resets the worktree. Planned as M63zzzzv, before M64.
 ## Open Questions
 
 None
