@@ -3799,6 +3799,9 @@ cf0a94c247a80a653031744369eeed13f83da205 on m63zzzzt-tests-only-already-done
 - Tasks:
   - T1 — tests-only plan refusal (featurePlan.ts isTestsOnlyJob + testsOnlyRefusal after harnessFolderRefusal; new src/jobs/featurePlanTestsOnly.test.ts; fixture server/fixtures/feature-plans/2026-11-12T12-36-19-678Z-572c8x__9b33a055__job-list.json)   Mid (sonnet) attempt 3, PASS — routed Mid: ORDINARY_IMPLEMENTATION. Commit 5dd5fb65. Verifier `.harness/evidence/M63zzzzt-T1-verifier.log`: feature-plan group 86 pass/0 fail, replays 20/0, typecheck 0; fixture jobs deep-equal feature.json job_list.
   - T2 — red-gate already-done safety net (jobs.ts endIfAlreadyDone at top of sendBackMislabelled and in settleScenariosByCommand before the cap check; featureJobs.ts alreadyDoneEvidence/onFeatureJobAlreadyDone, moveOnFromApprovedJob tail factored into moveOnToNextJob; outcome union + "already_done" in featureStore.ts and shared/api.ts; wiring in http/featureRoutes.ts; one label each in mobile/src/ui/featureCards.ts and featurePlan.ts; new src/http/featureJobAlreadyDone.test.ts)   Top (opus) attempt 4, PASS — routed Top: CROSS_CUTTING (job runner red gate + feature move-on + store type, job end-state choice). Commit 01a0a1b4. Verifier `.harness/evidence/M63zzzzt-T2-verifier.log`: http group 28 pass/0 fail, replays 20/0, server typecheck 0, mobile typecheck 0.
+  - T3 — review cycle 1 F1: make_job try-again treats outcome "already_done" as finished (featureRoutes.ts one condition; new src/http/featureAlreadyDoneTryAgain.test.ts)   Mid (sonnet) attempt 3, PASS — routed Mid: ORDINARY_IMPLEMENTATION. Commit f5eef6ab. Verifier `.harness/evidence/M63zzzzt-T3-verifier.log`: 29 pass/0 fail, typecheck 0; red against HEAD's featureRoutes.ts: current_job Expected 3 Received 2.
+  - T4 — review cycle 1 F2+F3: JOB_ENDINGS already_done words; handoff endedInWords "ended already done by earlier work (no commit was made)." for an approved job with an already_done event   Cheap (haiku) attempt 1, PASS. Commit 7479ef03. Verifier `.harness/evidence/M63zzzzt-T4-verifier.log`: 28 pass/0 fail, typecheck 0, test diffs additions only.
+  - T5 — review cycle 1 F4: one added featureJobAlreadyDone.test.ts case through the settleScenariosByCommand already-done hook   Mid (sonnet) attempt 3, PASS — routed Mid: ORDINARY_IMPLEMENTATION. Commit 8b333be8. Verifier `.harness/evidence/M63zzzzt-T5-verifier.log`: 24 pass/0 fail, typecheck 0; independent mutation (jobs.ts:2551 removed) failed only the new test (Expected approved, Received stuck), jobs.ts restored byte-identical.
 - AC1: featurePlanTestsOnly.test.ts "AC1: the diagnosed run's job list" (refused toBe "job 2 only adds tests for job 1's work; every job writes its own tests first, so fold these test cases into job 1's request"; accepted with builds_on emptied; accepted retitled "Add a word count summary with tests") — T1 verifier.
 - AC2: featurePlanTestsOnly.test.ts "AC2: which jobs are tests-only" (titles x requests tests-only; non-test title / src/a.ts not; validateFeatureReplan fromIndex 3 refuses "job 3 only adds tests for job 2's work" / "job 4 ... job 3's work") — T1 verifier.
 - AC3: featurePlanTestsOnly.test.ts "AC3: runFeaturePlan re-plans through the plan retry" (attempt 2 accepted, turned_down[0].reason has the new reason, checks requested once) — T1 verifier.
@@ -3812,16 +3815,20 @@ cf0a94c247a80a653031744369eeed13f83da205 on m63zzzzt-tests-only-already-done
 - `cd server && bun test src/http/featureJobs.test.ts src/http/featureChecksRun.test.ts src/http/featureJobProvesChecks.test.ts src/http/featureRecord.test.ts src/http/featureChecksRewritten.test.ts`
 - `cd server && bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts src/jobs/planReplay.test.ts`
 - `cd server && bun test src/jobs/featurePlanTestsOnly.test.ts src/http/featureJobAlreadyDone.test.ts src/http/featureRetryKeepsChecksMislabel.test.ts` (new tests added by T1/T2, plus the existing mislabel send-back test)
+- `cd server && bun test src/http/featureAlreadyDoneTryAgain.test.ts src/jobs/featureCommentary.test.ts src/jobs/featureHandoff.test.ts` (added by review cycle 1 corrections T3/T4)
 - `cd mobile && bun run typecheck` (T2 touched mobile/src/ui labels)
 - `cd server && bun run typecheck`
 
 ### Review
 
 - Cycle 1: `.harness/reviews/M63zzzzt-cycle1.md` — CHANGES REQUIRED, Scope SUBSTANTIVE (diff cf0a94c2..286659b6; reviewer log `.harness/evidence/M63zzzzt-review.log`); 1 IMPORTANT (F1 make_job try-again re-makes an already_done job), 3 OPTIONAL (F2 commentary words, F3 handoff words, F4 command-settled test). Pre-correction: 286659b627c7b0fb3195e9b044b781327530142a
+  - Corrections: F1 → T3 (f5eef6ab); F2, F3 → T4 (7479ef03); F4 → T5 (8b333be8). Correction diff `git diff 286659b6 HEAD`.
+  - Files changed by the corrections (`git diff --name-only 286659b6 HEAD`, outside .harness/): server/src/http/featureAlreadyDoneTryAgain.test.ts, server/src/http/featureJobAlreadyDone.test.ts, server/src/http/featureRoutes.ts, server/src/jobs/featureCommentary.test.ts, server/src/jobs/featureCommentary.ts, server/src/jobs/featureHandoff.test.ts, server/src/jobs/featureHandoff.ts.
+  - Files no finding named: YES, three test files — featureAlreadyDoneTryAgain.test.ts (new; F1's suggested test), featureCommentary.test.ts (F2's test), featureHandoff.test.ts (F3's test); each only adds tests for its finding's correction. Every production file changed is named by a finding (F1 featureRoutes.ts, F2 featureCommentary.ts, F3 featureHandoff.ts; F4 named featureJobAlreadyDone.test.ts). No existing expect line changed (verifiers: test diffs additions only).
 
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 

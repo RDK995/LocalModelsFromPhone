@@ -64145,7 +64145,7 @@
       ],
       "traces": "FR216, AC215, FR103, FR104, FR106, FR107, FR67, FR137, FR150",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "cf0a94c247a80a653031744369eeed13f83da205 on m63zzzzt-tests-only-already-done",
       "as_built": null,
@@ -64231,6 +64231,54 @@
           },
           "evidence": ".harness/evidence/M63zzzzt-T2-verifier.log",
           "commit": "01a0a1b4"
+        },
+        {
+          "id": "T3",
+          "title": "review cycle 1 F1: make_job try-again treats outcome already_done as finished; new src/http/featureAlreadyDoneTryAgain.test.ts",
+          "result": "PASS",
+          "rungs": [
+            "Mid sonnet attempt 3 PASS (verifier: 29 pass/0 fail across featureAlreadyDoneTryAgain, featureJobAlreadyDone, featureJobs, planReplay, redReplay; typecheck 0; red on HEAD's featureRoutes.ts: current_job Expected 3 Received 2)"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "one-condition route fix plus a feature-route test that must make the next job's creation fail"
+          },
+          "evidence": ".harness/evidence/M63zzzzt-T3-verifier.log",
+          "commit": "f5eef6ab"
+        },
+        {
+          "id": "T4",
+          "title": "review cycle 1 F2+F3: JOB_ENDINGS already_done words; endedInWords says already done for an approved job with an already_done event",
+          "result": "PASS",
+          "rungs": [
+            "Cheap haiku attempt 1 PASS (verifier: 28 pass/0 fail commentary+handoff+replays; typecheck 0; test diffs additions only)"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "two wording additions with stated text and stated tests"
+          },
+          "evidence": ".harness/evidence/M63zzzzt-T4-verifier.log",
+          "commit": "7479ef03"
+        },
+        {
+          "id": "T5",
+          "title": "review cycle 1 F4: test the endIfAlreadyDone hook in settleScenariosByCommand (featureJobAlreadyDone.test.ts, one added case)",
+          "result": "PASS",
+          "rungs": [
+            "Mid sonnet attempt 3 PASS (verifier: 24 pass/0 fail; typecheck 0; independent mutation of jobs.ts:2551 made only the new test fail, Expected approved Received stuck; jobs.ts restored byte-identical)"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "test whose set-up needs a scenario settled by running the project's typecheck command through the red gate"
+          },
+          "evidence": ".harness/evidence/M63zzzzt-T5-verifier.log",
+          "commit": "8b333be8"
         }
       ],
       "reviews": [
@@ -64244,7 +64292,39 @@
           "artifact": ".harness/reviews/M63zzzzt-cycle1.md",
           "review_log": ".harness/evidence/M63zzzzt-review.log",
           "pre_correction": "286659b627c7b0fb3195e9b044b781327530142a",
-          "correction_diff": "286659b627c7b0fb3195e9b044b781327530142a..HEAD"
+          "correction_diff": "286659b627c7b0fb3195e9b044b781327530142a..HEAD",
+          "correction_files": [
+            "server/src/http/featureAlreadyDoneTryAgain.test.ts",
+            "server/src/http/featureJobAlreadyDone.test.ts",
+            "server/src/http/featureRoutes.ts",
+            "server/src/jobs/featureCommentary.test.ts",
+            "server/src/jobs/featureCommentary.ts",
+            "server/src/jobs/featureHandoff.test.ts",
+            "server/src/jobs/featureHandoff.ts"
+          ],
+          "files_outside_findings": "yes, three test files no finding named by path: server/src/http/featureAlreadyDoneTryAgain.test.ts (new; F1's suggested test), server/src/jobs/featureCommentary.test.ts (F2's test), server/src/jobs/featureHandoff.test.ts (F3's test); each only adds tests for its finding's correction. Every production file changed is named by a finding (F1 featureRoutes.ts, F2 featureCommentary.ts, F3 featureHandoff.ts); F4 named featureJobAlreadyDone.test.ts.",
+          "corrections": [
+            {
+              "finding": "F1 IMPORTANT",
+              "task": "T3",
+              "commit": "f5eef6ab"
+            },
+            {
+              "finding": "F2 OPTIONAL",
+              "task": "T4",
+              "commit": "7479ef03"
+            },
+            {
+              "finding": "F3 OPTIONAL",
+              "task": "T4",
+              "commit": "7479ef03"
+            },
+            {
+              "finding": "F4 OPTIONAL",
+              "task": "T5",
+              "commit": "8b333be8"
+            }
+          ]
         }
       ],
       "findings": [],
@@ -64254,6 +64334,7 @@
         "cd server && bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts src/jobs/planReplay.test.ts",
         "cd server && bun test src/jobs/featurePlanTestsOnly.test.ts src/http/featureJobAlreadyDone.test.ts src/http/featureRetryKeepsChecksMislabel.test.ts",
         "cd mobile && bun run typecheck",
+        "cd server && bun test src/http/featureAlreadyDoneTryAgain.test.ts src/jobs/featureCommentary.test.ts src/jobs/featureHandoff.test.ts (added by review cycle 1 corrections T3/T4)",
         "cd server && bun run typecheck"
       ],
       "follow_ups": [
