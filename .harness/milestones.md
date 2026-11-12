@@ -3817,6 +3817,8 @@ cf0a94c247a80a653031744369eeed13f83da205 on m63zzzzt-tests-only-already-done
 
 ### Review
 
+- Cycle 1: `.harness/reviews/M63zzzzt-cycle1.md` — CHANGES REQUIRED, Scope SUBSTANTIVE (diff cf0a94c2..286659b6; reviewer log `.harness/evidence/M63zzzzt-review.log`); 1 IMPORTANT (F1 make_job try-again re-makes an already_done job), 3 OPTIONAL (F2 commentary words, F3 handoff words, F4 command-settled test). Pre-correction: 286659b627c7b0fb3195e9b044b781327530142a
+
 ### Review Cycles
 
 0

@@ -64233,7 +64233,20 @@
           "commit": "01a0a1b4"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "tier": "Top",
+          "reason_code": "MILESTONE_REVIEW",
+          "diff_range": "cf0a94c247a80a653031744369eeed13f83da205..286659b6",
+          "artifact": ".harness/reviews/M63zzzzt-cycle1.md",
+          "review_log": ".harness/evidence/M63zzzzt-review.log",
+          "pre_correction": "286659b627c7b0fb3195e9b044b781327530142a",
+          "correction_diff": "286659b627c7b0fb3195e9b044b781327530142a..HEAD"
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/jobs/featurePlan.test.ts src/jobs/featurePlanHarnessFolders.test.ts src/jobs/featurePlanMenu.test.ts src/jobs/featurePlanMovedSteps.test.ts src/jobs/featureReplan.test.ts src/jobs/featureChecksFixUp.test.ts",

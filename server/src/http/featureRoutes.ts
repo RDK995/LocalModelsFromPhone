@@ -629,7 +629,7 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
             const current = feature.current_job ?? 1;
             const currentId = currentJobId(feature);
             const entry = (feature.jobs ?? []).find((j) => j.id === currentId);
-            const index = entry?.outcome === "approved" ? current + 1 : current;
+            const index = entry?.outcome === "approved" || entry?.outcome === "already_done" ? current + 1 : current;
             const total = feature.plan && !feature.plan.too_big ? feature.plan.jobs.length : index;
             store.update(feature.id, { state: "running", current_job: index, progress: `job ${index} of ${total}` });
             makeJobOf({ store, createJob, makeJob: rewriteJobs ? makeRewrittenJob : undefined }, feature.id, index, note);
