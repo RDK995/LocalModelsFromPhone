@@ -1659,6 +1659,12 @@ FR134–FR138.)
   e2e-front-end-screen --test-server-cmd "bash /Users/ryankenny/.phone-models-trial/test-server.sh"`, so it re-runs
   feature (a) on the M63zzzt code and may take up to 5 more fixes (round log labels restart at 1) before the round-limit
   stop. Trial model and FR150's code-first rule unchanged.
+  Amended again 2026-11-12 (owner, after the round-limit stop at 13:26Z following Run 67 / Round 10, run
+  `2026-11-12T12-36-19-678Z-572c8x`, diagnosis in that folder (feature plan's tests-only job 2 can never get a failing-first
+  check; proposed: turn down tests-only jobs in the feature plan, and end a job whose planned checks already pass as done), asked
+  in chat, answer word for word: "Fix it, then 10 more runs"): that run's fix is planned and built, then the driver is restarted
+  with `--round 0 --max-rounds 10 --start-at build --milestone <fix id> --feature e2e-word-count --test-server-cmd "bash
+  /Users/ryankenny/.phone-models-trial/test-server.sh"`, so it may take up to 10 more runs (and their fixes) before the round-limit stop.
 - [FR138] **Test features and the end condition** (added 2026-11-06, owner chose "Two or three
   different features" and "Auto passes, then 1 phone run (Recommended)"). There are three test
   features, each with its language, fixed request and fixed answers written in one file the
