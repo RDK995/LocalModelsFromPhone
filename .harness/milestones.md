@@ -3811,7 +3811,7 @@ cd97ba2afcd3e278f77b9b5b1c729542f2703761 on m63zzzzw-labelled-review-names
 
 ## M63zzzzx — A feature job ends as already done by earlier work only when each of its planned checks was once seen not passing, and a feature plan whose check already passes on the project's commit before any work is turned down when the plan is made, so a check that can never fail cannot close a job whose work was never done
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3838,6 +3838,10 @@ C16
 ### Evidence
 
 - Before (baseline 679a56ea): plan replay `accepted 40 of 177, 132 context incomplete`; red replay `red tests: good accepted 38 of 42, fake turned down 5 of 5, unlabelled accepted 44 of 71, 5 context incomplete` (20 pass, 0 fail) — `.harness/evidence/M63zzzzx-before-replays.log`
+- AC1: T1 (50f2e503): src/jobs/alreadyDoneNeedsRed.test.ts (run 7ffwv2 job 3 null; fail-then-pass and not_yet_runnable-then-pass give evidence; base-run pass then every later pass null; two checks only one once not passing null; existing null cases stay null) - .harness/evidence/M63zzzzx-T3-verify.log CMD 1 17 pass 0 fail
+- AC2: T2 (6b8c954b): src/http/featurePlanEmptyCheck.test.ts (feature checks on: kit-step-only check turned down naming it, next answer accepted, waiting_for_plan_approval with base_check_run after_job 0 and check_runs empty; feature checks off: accepted, no base run) - .harness/evidence/M63zzzzx-T3-verify.log CMD 1 17 pass 0 fail
+- AC3: Existing test files modified since baseline: featureAlreadyDoneTryAgain.test.ts and featureJobAlreadyDone.test.ts, setup-only (earlier not-passing run added), 0 expect lines changed, 0 lines removed; runner/prompts/schemas diff empty; plan replay before/after `accepted 40 of 177, 132 context incomplete` (unchanged); red replay before/after `red tests: good accepted 38 of 42, fake turned down 5 of 5, unlabelled accepted 44 of 71, 5 context incomplete` (unchanged); groups 17/0, 8/0, 11/0, 6/0, 12/0, replays 20/0, typecheck exit 0 - .harness/evidence/M63zzzzx-T3-verify.log, independently re-run by verifier
+- Tasks: T1 FR220 (1) Mid sonnet PASS (50f2e503, `.harness/evidence/M63zzzzx-T1-verifier.log`); T2 FR220 (2) Mid sonnet PASS (6b8c954b, `.harness/evidence/M63zzzzx-T2-verifier.log`); T3 AC3 evidence Cheap haiku attempt 1 PASS, verifier re-ran all 10 commands (`.harness/evidence/M63zzzzx-T3-verify.log`). Attempts before the 2026-11-12 continuation not recorded by the cut-off orchestrator; accepted rungs only.
 
 ### Validation
 
