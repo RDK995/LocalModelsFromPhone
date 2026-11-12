@@ -3859,6 +3859,52 @@ C16
 - redCrash.test.ts:384 and :391 test titles still say 'leaves ... unchanged' though their assertions now expect the import line added (owner OK covered assertions only; titles left as found).
 - .harness/milestones.md is ~4260 lines, over the 400-line archive threshold; T0 archived M63zzzzt only. Further archiving of settled milestones is due in a later phase.
 
+## M63zzzzw — A scenario review reason whose scenario name carries the shown "(new)" or "(keeps working)" label, quotes or a leading "Scenario:" is matched to the real scenario in code as soon as the verdict is read, so the set-aside of an objection no rewrite can answer (and every other rule that looks a reason up by name) finds the scenario it names
+
+Status: TODO
+
+### Outcome
+
+FR219 (AC218). Fix loop round 5's fix (FR137 steps 3 and 4). Run 2026-11-12T17-49-02-346Z-kx2of4, diagnosis `.harness/evidence/e2e/2026-11-12T17-49-02-346Z-kx2of4/diagnosis.md` (commit 92336bdc), its proposed fix steps 1 and 2 (fix_kind "code"; no prompt change; the optional second guard, a plainer refusal text, not taken). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. What failed: feature e2e-word-count, job 1 "Implement word counting logic" (job 1943081d) became stuck at the scenario proposal ("The model gave no usable scenario proposal in 3 attempts") before any code was built. Proposal 1 was valid (TypeScript menu; each scenario Given "the project folder has a package.json" / When I call the function "countWords" ... / Then the result is ..., plus the put-in feature check). Both scenario reviews (gemma4:31b) failed all three scenarios with "The Given step 'the project folder has a package.json' is a test of the project structure/tooling rather than the behaviour of the word count function.", each reason's scenario copied with the label from the review text (`Scenario: <name> (new)`), e.g. "countWords function handles a single word with no spaces (new)". unanswerableObjections (server/src/jobs/jobs.ts ~410, called ~5123) looks names up exactly (featureCheckNames.has(r.scenario), proposal.scenarios.find((s) => s.name === r.scenario)), so FR217 (1) set nothing aside (no scenario_review_unanswerable_objection_set_aside event); the same exact lookup is used by FR172 (5) (~5107), FR139 (~5141) and FR130 (~5170). The objection went back as fix-every-point and four rewrites put a When/Then step under Given, refused by checkMenuProposal (server/src/jobs/checkMenu.ts ~750-760: the move would empty Given). Fix (FR219 (1)): a pure exported helper in server/src/jobs/jobs.ts (e.g. matchReviewScenarioNames(reasons, realNames)) applied once right after `const verdict = await this.reviewScenarios(...)` (~5099) and before FR172 (5), FR217 (1), FR139 and FR130, with realNames = the proposal's scenario names plus featureCheckNames: a reason whose scenario is not an exact real name is tidied (trim; strip surrounding ' " `; strip a leading `Scenario:` / `Scenario Outline:`; strip a trailing `(new)` / `(keeps working)` any case, with or without spaces; collapse whitespace) and compared case-insensitively with each real name tidied the same way; exactly one match = scenario rewritten to that real name; none or several = left as it is; an exact name is never changed. Unchanged: the review prompt and review text (labels still shown), the verdict schema, FR172 (5), FR217 (1)'s rules, FR139, FR130/FR131, MAX_REVIEW_REWRITES, the menu's refusal of a Given-emptying move, every other prompt and schema. Existing tests' assertions unchanged (checked at planning: no existing test has a reviewer reason whose name carries a label); any existing expect line changing is a stop for the owner. Made-up model answers may be edited with assertions unchanged (owner's standing class-level OK), each listed in Evidence. Planned tasks: T1 the helper and its call in jobs.ts, new unit tests e.g. src/jobs/reviewScenarioNames.test.ts (Mid); T2 a new replay test e.g. src/jobs/scenarioReviewLabelledNames.test.ts in the style of scenarioReviewUnanswerableObjection.test.ts using this run's first proposal and review reply word for word from .harness/evidence/e2e/2026-11-12T17-49-02-346Z-kx2of4/jobs/1943081d-184a-4176-9378-f0468e547e45.json (Mid); T3 replays before/after and the AC checks (Cheap). Signals: none. Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). The owner's real server (127.0.0.1:7789) is read-only and the fix-loop driver is not started. No live step; the fix loop runs the same test again once this is DONE.
+
+Owns: FR219. Traces to: FR219, AC218, FR78, FR217, FR172, FR139, FR130, FR137, FR150. Depends on: M63zzzzv.
+
+### Architecture
+
+C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzzw-AC1**: Name matching on its own: an exact real name is unchanged; `<name> (new)`, `<name> (keeps working)`, `<name>(NEW)`, `"<name>"`, `'<name> (new)'`, `Scenario: <name> (new)` and the name in different letter case or with doubled spaces are each rewritten to the real name (feature check names included); a name matching no real name, and a tidied name matching two real names, are left unchanged; the reason text and untestable flag are never changed (AC218, FR219 (1)).
+- [ ] **M63zzzzw-AC2**: Run 2026-11-12T17-49-02-346Z-kx2of4's first proposal and its first scenario review reply (three reasons word for word, each scenario name ending in " (new)", from .harness/evidence/e2e/2026-11-12T17-49-02-346Z-kx2of4/jobs/1943081d-184a-4176-9378-f0468e547e45.json) through the scripted TypeScript menu job path give one scenario review request, one scenario_review_unanswerable_objection_set_aside event whose detail names the three scenarios by their real names (no "(new)"), no proposal_rejected and no send-back, the review counted as passed and the proposal offered to the owner; with the reply's names exact the outcome is the same; a labelled reason that FR217 (1) would not set aside (e.g. it quotes a When step) is still sent back, with the real name in the send-back text (AC218, FR219 (1), (2)).
+- [ ] **M63zzzzw-AC3**: Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner); prompts, the review text and schemas unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC218, FR219 (2), (3)).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+- `cd server && bun test src/jobs/scenarioReviewUnanswerableObjection.test.ts src/jobs/scenarioReviewMenuInteraction.test.ts src/jobs/scenarioReviewProvableRule.test.ts`
+- `cd server && bun test src/http/jobsScenarioReview.test.ts src/http/jobsUntestableSendBack.test.ts src/http/jobsScenarioLabels.test.ts src/http/jobsCheckMenuGate.test.ts`
+- `cd server && bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts src/jobs/planReplay.test.ts`
+- `cd server && bun run typecheck`
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-12 from fix loop round 5 (FR137 steps 3 and 4), run 2026-11-12T17-49-02-346Z-kx2of4, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 3 criteria; signals none; one outcome (a reviewer's labelled scenario name finds its scenario), so not split.
+- Existing test assertions: none to change (checked at planning: grep of server/src and server/scripts finds no reviewer reason whose scenario name carries "(new)" or "(keeps working)"). Any existing expect line changing is a stop for the owner.
+- Interpretation (recorded): diagnosis steps 1 and 2 taken; the matching also strips quotes and a leading Scenario:/Scenario Outline: and ignores letter case and doubled spaces (the diagnosis's own list); an ambiguous or unknown name is left as it is. The optional second guard (plainer refusal text when the only Given is a When/Then step) is not taken. The run reached no plan and no first test, so there are no plan-reply or red-test fixtures; the replay test reads the reply word for word from the run folder's job record. Round log entry is Run 70 (its Round field says 4; this plan follows the step's fix loop round 5).
+- Pre-existing untracked/modified files left alone and not committed (ownership unclear): reports/, research_notes/, other server/fixtures/ plan-replies and red-tests jsons, server/scripts/e2e-runner-package.test.ts, server/src/jobs/orkerTurn.ts, .harness/as-built/M63zzt.md, .harness/evidence/review-bench/, and the modified .harness/evidence/e2e/ driver files.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED

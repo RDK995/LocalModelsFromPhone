@@ -4464,6 +4464,38 @@ FR134–FR138.)
   only under the owner's OK above, and every changed expect line is listed by file:line, old -> new; any other existing expect line
   changing is a stop for the owner. The plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json,
   with the before/after score line in Evidence.
+- [FR219] **A scenario review reason whose scenario name carries the label the review text shows after it ("(new)" or "(keeps working)"), or quotes or a leading "Scenario:", is matched to the real scenario in code as soon as the verdict is read, so every set-aside, removal and send-back rule finds the scenario it names** (added
+  2026-11-12, fix loop round 5 (FR137 steps 3 and 4): run 2026-11-12T17-49-02-346Z-kx2of4, diagnosis
+  `.harness/evidence/e2e/2026-11-12T17-49-02-346Z-kx2of4/diagnosis.md`, its proposed fix steps 1 and 2 (fix_kind "code"; no prompt change; the optional second guard not taken). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR78 (A)'s scenario review verdict handling for every rule that looks a reason up by scenario name: FR172 (5), FR217 (1), FR139 and FR130.)
+  In plain words: in run 2026-11-12T17-49-02-346Z-kx2of4 of the test feature (e2e-word-count) job 1 ("Implement word counting logic", job 1943081d)
+  became stuck at the scenario proposal ("The model gave no usable scenario proposal in 3 attempts") before any code was built. Both
+  scenario reviews failed all three scenarios with the same reason, that the Given step "the project folder has a package.json" checks the
+  project setup and not word counting. That is exactly the objection FR217 (1) sets aside (the menu's only Given step), but no
+  `scenario_review_unanswerable_objection_set_aside` event was recorded: the review text writes each scenario as `Scenario: <name> (new)`
+  and the reviewer copied the label into the name (for example "countWords function handles a single word with no spaces (new)").
+  unanswerableObjections (server/src/jobs/jobs.ts ~410) and the other set-aside, removal and send-back rules look names up exactly, so no
+  reason matched, the objection went back to the writer, and every rewrite tried to put a When or Then step under Given, which the menu
+  refuses (moving it would empty Given).
+  (1) **Names matched once, in code.** In the scenario review handling (server/src/jobs/jobs.ts, right after the verdict comes back from
+  reviewScenarios and before FR172 (5), FR217 (1), FR139 and FR130), each reason whose `scenario` is not exactly one of the proposal's
+  scenario names (the put-in feature checks included) is tidied: surrounding whitespace and quotes (' " `) removed, a leading
+  `Scenario:` or `Scenario Outline:` removed, a trailing label `(new)` or `(keeps working)` removed (any case, with or without spaces
+  around it), whitespace collapsed; the tidied name is compared case-insensitively with the real names, tidied the same way. If exactly
+  one real name matches, the reason's `scenario` is rewritten to that real name; if none or more than one matches, the reason is left as it
+  is. An exact name is never changed. Everything after this point (events, send-back text, removed checks) uses the real name.
+  (2) **Unchanged.** The review prompt and the text shown to the reviewer (labels still shown), the verdict schema, FR172 (5), FR217 (1)'s
+  rules themselves, FR139, FR130/FR131, MAX_REVIEW_REWRITES, the check menu's refusal of a move that would empty Given, non-menu jobs
+  apart from the name matching itself, every other prompt and schema.
+  (3) **Tests and proof.** New tests (new files): the name matching on its own (an exact name unchanged; `name (new)`, `name (keeps working)`,
+  `"name"`, `Scenario: name (new)` and a different-case name mapped to the real name; an unknown name and a name matching two scenarios
+  left unchanged); and this run's real review reply (its three reasons word for word, each ending in "(new)", from the run folder's job
+  record) against this run's first proposal (menu job, one Given phrase, each scenario's given only "the project folder has a package.json",
+  plus the put-in feature check) gives one `scenario_review_unanswerable_objection_set_aside` event naming the three scenarios by their
+  real names, the review counted as passed and the proposal offered to the owner instead of sent back, in the style of
+  scenarioReviewUnanswerableObjection.test.ts. Existing tests' assertions are unchanged (checked at planning: no existing test has a
+  reviewer reason whose name carries a label); any existing expect line changing is a stop for the owner. The run reached no plan and no
+  first test, so it has no plan-reply or red-test fixtures. The plan replay keeps every accepted id and the red replay gets none wrong
+  outside known-wrong.json, with the before/after score line in Evidence.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -6247,6 +6279,12 @@ All proven against the live Mac Studio and Ollama, not mocks.
     unchanged; existing assertions changed only under the owner's 2026-11-12 OK, each listed file:line old -> new; the plan replay keeps
     every accepted id and the red replay gets none wrong outside known-wrong.json; server typecheck and the focused tests pass with counts
     recorded.
+218. **AC218** - A reviewer's scenario name with the shown label, quotes or "Scenario:" still finds its scenario, so an objection no rewrite can answer is set aside (FR219):
+    tests show an exact name unchanged, `name (new)`, `name (keeps working)`, a quoted name, `Scenario: name (new)` and a different-case
+    name mapped to the real name, and an unknown or doubly matching name left unchanged; run 2026-11-12T17-49-02-346Z-kx2of4's review reply (three
+    reasons named with "(new)") against its first proposal giving one scenario_review_unanswerable_objection_set_aside event with the real
+    names, the review passed and the proposal offered; existing tests' assertions unchanged; the plan replay keeps every accepted id and the
+    red replay gets none wrong outside known-wrong.json; server typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -8281,6 +8319,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   Made by Claude in writing (not shown to the owner): the new line goes after a shebang and leading comment block; a file with only a
   star, default, side-effect or require bun:test import is left as today; globalsSupplied is empty whenever names are added; the
   split rule's file test ignores files on disk at split time because the split resets the worktree. Planned as M63zzzzv, before M64.
+- **2026-11-12 - A checking model's objection is now matched to the right check even when it adds the "new" label to the check's name, so an objection no rewrite can answer is set aside as intended (FR219, AC218).** Fix loop round 5 (FR137 steps 3 and 4):
+  run 2026-11-12T17-49-02-346Z-kx2of4, diagnosis `.harness/evidence/e2e/2026-11-12T17-49-02-346Z-kx2of4/diagnosis.md`, its proposed fix steps 1 and 2 (fix_kind "code"; no prompt change). In plain
+  words: the checking model kept objecting to the one opening line every check must start with, an objection the app already sets aside;
+  but it wrote each check's name with the word "new" stuck on the end, so the app did not recognise the names, passed the objection on, and
+  every rewrite was refused until the job ran out of tries. Now the names are matched in code first, ignoring such a label, quotes and
+  letter case. Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)").
+  Made by Claude in writing (not shown to the owner): the matching also strips quotes and a leading "Scenario:" and ignores letter case;
+  a name that matches no check or more than one is left as it is; the diagnosis's optional second guard (a plainer refusal text) is not
+  taken. Planned as M63zzzzw, before M64.
 ## Open Questions
 
 None
