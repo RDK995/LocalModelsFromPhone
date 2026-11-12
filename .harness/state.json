@@ -63310,7 +63310,7 @@
         "FR211"
       ],
       "traces": "FR211, AC210, FR197, FR181, FR182, FR185, FR186, FR189, FR200, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "c63190359eeada4e848187b473c67fcc8fa628c4 on m63zzzzo-missing-import-red",
@@ -63320,38 +63320,130 @@
           "id": "M63zzzzo-AC1",
           "text": "Run 2026-11-11T23-41-14-309Z-7ucvha's eefe21e4 t1-a1 red test (import(\"./word_count\") twice, task files features/word_count.feature and package.json) through redContentCheck with outOfTask certain_only is turned down with the FR211 (3) reason naming ./word_count, both without existing-file inputs and with inputs holding src/word-counter.ts exporting countWords (names read by key cannot be read, so no correction) (AC210 (a), FR211 (1), (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "src/jobs/redMissingImport.test.ts:63 (t1-a1 verbatim fixture text, certain_only, without and with existingFiles src/word-counter.ts: turned down with the FR211 (3) reason naming ./word_count; no importsCorrected) (T2 fd035757) - .harness/evidence/M63zzzzo-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzo-AC2",
           "text": "The eefe21e4 t0-a2 red test (import { countWords } from \"../src/word_count.ts\") with existing-file inputs where only src/word-counter.ts exports countWords is rewritten to ../src/word-counter.ts with one importsCorrected entry and reason null; with two existing files exporting countWords it is turned down naming both; without the inputs it is turned down (AC210 (b), FR211 (2), (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "src/jobs/redMissingImport.test.ts:75 (t0-a2 rewritten to ../src/word-counter.ts, one importsCorrected entry, reason null), :82 (two exporting files: turned down naming both), :89 (no existingFiles: turned down), :95 (extensionless -> ../src/word-counter) (T2 fd035757) - .harness/evidence/M63zzzzo-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzo-AC3",
           "text": "Still matching: ./word_count against task file features/word_count.ts, ./+page.svelte against src/routes/+page.svelte, ./App against src/App.tsx; testUsesTaskFiles is false for a test whose only specifier is ./word_count against task file features/word_count.feature and true when it also reads features/word_count.feature in a string; a non-specifier missing literal is still only a warning under certain_only (AC210 (c), (e), FR211 (1), (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "src/jobs/redMissingImport.test.ts T1 block (./word_count vs features/word_count.ts, ./+page.svelte, ./App vs src/App.tsx still match; testUsesTaskFiles false for only ./word_count vs .feature, true with a string read; outOfTaskPaths flags features/word_count; ./styles.css exact match not flagged) (T1 f0c55bc0) and :127 (non-specifier data/missing.txt only in outOfTaskWarnings, reason null) (T2) - .harness/evidence/M63zzzzo-T1-verifier.log, .harness/evidence/M63zzzzo-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzo-AC4",
           "text": "A job-API test (red stage through checkRedStage in a git worktree) whose red test imports a misnamed module that one committed file exports ends with the rewritten import in the test file and one red_test_paths_corrected event naming the before and after specifiers (AC210 (d), FR211 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "src/http/jobsRedMissingImport.test.ts \"AC4: the import is corrected, locked corrected, and one event records it\" (git worktree job; worktree src/greet.test.ts reads ./word-counter; exactly one red_test_paths_corrected event detail `task 1: src/greet.test.ts: \"./word_count\" -> \"./word-counter\"`; red_passed) and redMissingImport.test.ts importsCorrectedDetail exact text (T4 e943bb61) - .harness/evidence/M63zzzzo-T4-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzo-AC5",
           "text": "git diff of existing test files from Baseline shows no changed or removed expect line; schemas and prompts unchanged; run 2026-11-11T23-41-14-309Z-7ucvha red-test fixtures committed and eefe21e4 t0-a2 and t1-a1 added to labels.json as fake with the diagnosis; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC210 (e), FR211 (4), (5)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "git diff c6319035..e943bb61: no pre-existing test file modified (0 removed expect lines), no prompt/schema file changed; 7ucvha fixtures committed at c6319035; labels.json +2 fake entries (T3 87a47f4a); replay before: 'red tests: good accepted 33 of 37, fake turned down 4 of 4, unlabelled accepted 41 of 64, 2 context incomplete' / 'accepted 40 of 155, 110 context incomplete'; after: 'red tests: good accepted 32 of 36, fake turned down 5 of 5, unlabelled accepted 40 of 63, 3 context incomplete' / 'accepted 40 of 155, 110 context incomplete' (plan replay accepted id set identical to c6319035; red gate none wrong outside known-wrong.json); typecheck 0; focused groups 142/0, 150/0, 34/0, 46/0, replays 20/0 - .harness/evidence/M63zzzzo-T3-verifier.log, .harness/evidence/M63zzzzo-T4-verifier.log"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "import specifiers match only importable task files (matchesCandidate specifier flag in importCandidate and testUsesTaskFiles); new redMissingImport.test.ts",
+          "result": "PASS",
+          "rungs": [
+            "Mid sonnet attempt 3 PASS (verifier: packet group 142 pass/0 fail, replays 20 pass/0 fail, scores unchanged from baseline, typecheck 0; files in allowed list; tests weakened NO; red-first not checkable)"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "matching-rule change in a shared checker with replay gates"
+          },
+          "evidence": ".harness/evidence/M63zzzzo-T1-verifier.log",
+          "commit": "f0c55bc0"
+        },
+        {
+          "id": "T2",
+          "title": "missing imported module corrected (existingFiles input, importsCorrected result, redMissingImport.ts) or sent back under certain_only with the FR211 (3) reason",
+          "result": "PASS",
+          "rungs": [
+            "Mid sonnet attempt 3: worker FAIL-as-anticipated, verifier FAIL only because 7ucvha eefe21e4 t0-a2 (auto-labelled good) was now turned down (the planned relabel, FR211 (5)); group 1 150 pass/0 fail, typecheck 0, tests weakened NO; worker did not see tests fail first. Accepted after T3's relabel made the replay gate green (T3 verifier)."
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new pure correction step plus a certain-verdict rule"
+          },
+          "evidence": ".harness/evidence/M63zzzzo-T2-verifier.log",
+          "commit": "fd035757"
+        },
+        {
+          "id": "T3",
+          "title": "run 7ucvha eefe21e4 t0-a2 and t1-a1 labelled fake in labels.json",
+          "result": "PASS",
+          "rungs": [
+            "Cheap haiku attempt 1 PASS (verifier: 34 pass/0 fail, typecheck 0, labels.json +10/-0, red gate green, plan replay accepted id set identical to c6319035)"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "two JSON entries with stated content"
+          },
+          "evidence": ".harness/evidence/M63zzzzo-T3-verifier.log",
+          "commit": "87a47f4a"
+        },
+        {
+          "id": "T4",
+          "title": "checkRedStage supplies committed code files (git ls-files) as existingFiles, writes back importsCorrected, jobs.ts red_test_paths_corrected event and feedback; new src/http/jobsRedMissingImport.test.ts",
+          "result": "PASS",
+          "rungs": [
+            "Mid sonnet attempt 3: verifier FAIL (narrow) - all commands exit 0 (46 pass/0 fail, replays 20/0, typecheck 0) but packet's append-only rule broken by a whitespace change to an existing import line of redMissingImport.test.ts; tests weakened NO. Fixed by T4b; committed together."
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "threads a new input through checkRedStage plus a job-API test"
+          },
+          "evidence": ".harness/evidence/M63zzzzo-T4-verifier.log",
+          "commit": "e943bb61"
+        },
+        {
+          "id": "T4b",
+          "title": "restore the space in redMissingImport.test.ts's redTestShape import (T4 append-only fix)",
+          "result": "PASS",
+          "rungs": [
+            "Cheap haiku attempt 1 PASS (verifier: 15 pass/0 fail, typecheck 0, numstat 14/0)"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one whitespace character on one stated line"
+          },
+          "evidence": ".harness/evidence/M63zzzzo-T4b-verifier.log",
+          "commit": "e943bb61"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
-        "cd server && bun test src/jobs/redTestShape.test.ts src/jobs/redOutOfTaskCertain.test.ts src/jobs/redClimbingPaths.test.ts src/jobs/redClimbingAliasReplay.test.ts",
+        "cd server && bun test src/jobs/redMissingImport.test.ts src/jobs/redTestShape.test.ts src/jobs/redOutOfTaskCertain.test.ts src/jobs/redClimbingPaths.test.ts src/jobs/redClimbingAliasReplay.test.ts",
+        "cd server && bun test src/http/jobsRedMissingImport.test.ts src/http/jobsRedEndings.test.ts src/http/jobsRedClimbingPaths.test.ts src/jobs/taskRedGreen.test.ts",
         "cd server && bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts src/jobs/planReplay.test.ts",
         "cd server && bun run typecheck"
       ],
@@ -63359,7 +63451,11 @@
         "Planned 2026-11-12 from fix loop round 5 (FR137 steps 3 and 4), run 2026-11-11T23-41-14-309Z-7ucvha, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 5 criteria; signals none; one outcome.",
         "Interpretation (recorded): all three diagnosis parts taken; .svelte, .vue and .json kept as importable endings beside IMPORT_EXTENSIONS so component and ./App-style imports that match today still match; no correction when the imported names cannot be read (dynamic import read by key), only the send-back (FR150). New tests go in new files (e.g. src/jobs/redMissingImport.test.ts, src/http/jobsRedMissingImport.test.ts); the job-API test file is added to the validation commands when written.",
         "No existing test is expected to need an assertion change: the FR197 warning tests use non-specifier literals (readFileSync paths) and their specifiers resolve to task code files; the red replay's only good fixture with a flagged relative import is this run's eefe21e4 t0-a2, which is relabelled fake (it imports a module that does not exist). If any existing expect line has to change, that is a stop for the owner (the e2e driver's session rule).",
-        "The 2026-11-11T23-41-14-309Z-7ucvha red-test fixtures (da59b177 t0-a1, eefe21e4 t0-a2, t1-a1) are committed with this plan; labels.json is changed in the build (labelling them fake now would fail the replay gate before the fix). checkRedStage's write-back condition must include importsCorrected."
+        "The 2026-11-11T23-41-14-309Z-7ucvha red-test fixtures (da59b177 t0-a1, eefe21e4 t0-a2, t1-a1) are committed with this plan; labels.json is changed in the build (labelling them fake now would fail the replay gate before the fix). checkRedStage's write-back condition must include importsCorrected.",
+        "t1-a1 is now 'context incomplete' in the red replay (its fixture lacks earlier tasks' files; the known-files verdict turns it down, the unlisted-files allowance accepts it), so the fake score counts t0-a2 only (fake turned down 5 of 5). Not an error under the gate.",
+        "importsCorrectedFeedback (the model-facing sentence in jobs.ts) has no dedicated test; optional per the T4 packet.",
+        "milestones.md is 4291 lines: 301 of 306 milestones are already archived stubs; the remaining unarchived settled ones (M63zzzzl, M63zzzzm) are small, so archiving now would not bring it near 400. The stub list itself is the size; a different archive layout is a harness decision.",
+        "Implementation 2026-11-12: T1 Mid, T2 Mid, T3 Cheap, T4 Mid, T4b Cheap; no existing test's assertions changed; the 2026-11-08 standing rule was not used."
       ],
       "depends_on": [
         "M63zzzzn"
