@@ -81,8 +81,10 @@ describe("split scenarios stay only where they can pass (FR218 (2))", () => {
 
   it("plan mode with the same scenario on two tasks is handled as before (no plan_scenarios_moved event)", () => {
     const r = acceptPlanReply(fixture.reply, ctx({ mode: "plan", parentTaskFiles: undefined }));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
     expect(movedEvents(r)).toEqual([]);
     // baseline (unchanged by FR218): the earlier gates already leave task 1 with none and task 2 with all three
-    if (r.ok) expect(r.tasks.map((t) => t.scenarios)).toEqual([[], [A, B, C]]);
+    expect(r.tasks.map((t) => t.scenarios)).toEqual([[], [A, B, C]]);
   });
 });

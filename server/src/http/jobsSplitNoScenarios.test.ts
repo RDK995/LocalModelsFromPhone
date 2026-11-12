@@ -180,11 +180,13 @@ describe("a split naming one scenario on both sub-tasks leaves sub-task 1 with n
     // sub-task 1 was checked by its unit test command only: it has a unit check and no scenario (cucumber) run
     const names = job.checks.map((c: any) => c.check);
     expect(names).toContain("unit");
-    expect(job.checks.filter((c: any) => /cucumber|features\//.test(String(c.command)))).toEqual([]);
+    // sub-task 1 is task index 0; sub-task 2 (index 1) carries the scenario and may already have checks in this snapshot
+    expect(job.checks.filter((c: any) => c.task === 0 && (c.check === "scenarios" || /bun run scenarios/.test(String(c.command))))).toEqual([]);
     expect(job.checks.find((c: any) => c.check === "unit").command).toBe(`bun test ${SUB_TEST}`);
-    // the job carries on to sub-task 2: it is not stuck on sub-task 1
-    expect(after.some((e: any) => String(e.detail).startsWith("task 2:"))).toBe(true);
-    expect(job.state).not.toBe("stuck");
+    // the job carries on to sub-task 2: wait for its own event (or a later state) before asserting
+    const later = await waitUntil(api, job.id, (j) => j.events.some((e: any) => String(e.detail).startsWith("task 2:")) || j.state === "stuck" || j.state === "ready_for_sign_off" || (j.state === "waiting_for_you" && j.waiting_for === "task_question"), "task 2 started or a later state");
+    expect(later.events.some((e: any) => String(e.detail).startsWith("task 2:"))).toBe(true);
+    expect(later.state).not.toBe("stuck");
     await api.post(`/v1/jobs/${job.id}/stop`);
     await waitUntil(api, job.id, (j) => j.state !== "running", "the job to stop");
   }, 240000);
