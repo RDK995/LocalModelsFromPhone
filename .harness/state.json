@@ -65333,35 +65333,46 @@
         "FR221"
       ],
       "traces": "FR221, AC220, FR179, FR186, FR137",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 1,
       "review_override": null,
       "baseline": "95ba99d2df0998c44ea2179ca0d0a11415b0bc31 on m63zzzzz-gate-corpus-all-gates",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzz.md",
+        "result": "RECORDED \u2014 components C16, NEW-gate-corpus, C9; 122 of 130 files attributed; 2 claim mismatches: NEW-gate-corpus observed but not claimed; C9 observed (via untracked server/scripts/e2e-runner-package.test.ts) but not claimed"
+      },
       "criteria": [
         {
           "id": "M63zzzzz-AC1",
           "text": "The corpus gains one case for each feature plan, checks and checks fix-up, scenario proposal, scenario review verdict handling, and plan and split acceptance decision in the saved runs under .harness/evidence/e2e/, gate input as saved and right answer labelled from the run's diagnosis; FR179 plan-replay cases brought in or referenced, none relabelled differently; case counts per gate listed in Evidence.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "cycle 2 review PASS (sonnet), .harness/evidence/M63zzzzz-review2.log"
+          ]
         },
         {
           "id": "M63zzzzz-AC2",
           "text": "The corpus includes cases for the labelled reviewer scenario names (smr8pj, kx2of4) and the server-installed package blamed on the worker (c0sinu); a test asserts the corpus has at least one case for every known slip FR221 lists (Run 37, c5c5u1, r61via, c0sinu, i35hy6, dv17lz, vs5mqp, smr8pj, kx2of4).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "cycle 2 review PASS (sonnet), .harness/evidence/M63zzzzz-review2.log"
+          ]
         },
         {
           "id": "M63zzzzz-AC3",
           "text": "The corpus test prints counts for every gate (feature plan, checks, checks fix-up, scenario proposal, review verdict handling, red stage, plan and split acceptance, already-done), passes on the current code, and fails naming the case when any one case is altered to the wrong answer (one altered case per gate shown in Evidence, not committed).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "cycle 2 review PASS (sonnet), .harness/evidence/M63zzzzz-review2.log"
+          ]
         },
         {
           "id": "M63zzzzz-AC4",
           "text": "Every left-out case is listed with run, decision and reason in the file next to the corpus; a short note next to the corpus says how a later loop fix adds its run's decisions; existing test assertions unchanged; server typecheck and the focused tests pass with counts recorded.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "cycle 2 review PASS (sonnet), .harness/evidence/M63zzzzz-review2.log"
+          ]
         }
       ],
       "tasks": [
@@ -65577,7 +65588,33 @@
           ],
           "tier": "Top",
           "reason_code": "TOP_ROUTED_TASK_IN_DIFF",
-          "tier_note": "inferred by the fix-cycle orchestrator: the dispatch did not state the reviewer tier; T4 was routed Top (opus) so the routing rule gives Top"
+          "tier_note": "confirmed by the implement session: cycle-1 reviewer was dispatched at opus (T4 Top-routed)",
+          "model": "opus"
+        },
+        {
+          "cycle": 2,
+          "verdict": "PASS",
+          "scope": "MILESTONE",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_CORRECTION",
+          "diff_range": "95ba99d2df0998c44ea2179ca0d0a11415b0bc31..ff6cddc4",
+          "correction_diff": "a751bb91..ff6cddc4",
+          "widened": "correction changed server/fixtures/gate-corpus/README.md which no cycle-1 finding named",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63zzzzz-review2.log",
+          "criteria": {
+            "M63zzzzz-AC1": "PASS",
+            "M63zzzzz-AC2": "PASS",
+            "M63zzzzz-AC3": "PASS",
+            "M63zzzzz-AC4": "PASS"
+          },
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "reviewer re-ran collect-plan.ts (193 = 62 cases + 118 + 13 excluded; no tracked file changed), gateCorpus 161/0, planReplay+redReplay 16/0, typecheck 0; cycle-1 F1 resolved; cycle-1 OPTIONAL (c0sinu covers checkRedStage only) left as recorded Follow-up; full suite not run (owner rule 2026-10-18)."
         }
       ],
       "findings": [
@@ -65585,9 +65622,10 @@
           "cycle": 1,
           "id": "F1",
           "severity": "IMPORTANT",
-          "status": "FIXED",
+          "status": "RESOLVED",
           "commit": "a8f1f5f1",
-          "summary": "13 saved plan/split calls with no FR179 fixture were neither a case nor an excluded line"
+          "summary": "13 saved plan/split calls with no FR179 fixture were neither a case nor an excluded line",
+          "resolved_by": "fix cycle 1 commit a8f1f5f1; confirmed resolved by cycle 2 review PASS"
         },
         {
           "cycle": 1,

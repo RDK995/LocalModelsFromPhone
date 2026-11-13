@@ -3847,7 +3847,7 @@ C16
 
 ## M63zzzzz — The gate corpus also holds every feature plan, checks, checks fix-up, scenario proposal, scenario review verdict handling and plan or split acceptance decision from the saved runs, with every known slip FR221 names, so one replay covers every gate
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3861,12 +3861,14 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzzz.md` — RECORDED — components C16, NEW-gate-corpus, C9; 122 of 130 files attributed; 2 claim mismatches: NEW-gate-corpus observed but not claimed; C9 observed (via untracked server/scripts/e2e-runner-package.test.ts) but not claimed
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzz-AC1**: The corpus gains one case for each feature plan, checks and checks fix-up, scenario proposal, scenario review verdict handling, and plan and split acceptance decision in the saved runs under .harness/evidence/e2e/, gate input as saved and right answer labelled from the run's diagnosis; FR179 plan-replay cases brought in or referenced, none relabelled differently; case counts per gate listed in Evidence.
-- [ ] **M63zzzzz-AC2**: The corpus includes cases for the labelled reviewer scenario names (smr8pj, kx2of4) and the server-installed package blamed on the worker (c0sinu); a test asserts the corpus has at least one case for every known slip FR221 lists (Run 37, c5c5u1, r61via, c0sinu, i35hy6, dv17lz, vs5mqp, smr8pj, kx2of4).
-- [ ] **M63zzzzz-AC3**: The corpus test prints counts for every gate (feature plan, checks, checks fix-up, scenario proposal, review verdict handling, red stage, plan and split acceptance, already-done), passes on the current code, and fails naming the case when any one case is altered to the wrong answer (one altered case per gate shown in Evidence, not committed).
-- [ ] **M63zzzzz-AC4**: Every left-out case is listed with run, decision and reason in the file next to the corpus; a short note next to the corpus says how a later loop fix adds its run's decisions; existing test assertions unchanged; server typecheck and the focused tests pass with counts recorded.
+- [x] **M63zzzzz-AC1**: The corpus gains one case for each feature plan, checks and checks fix-up, scenario proposal, scenario review verdict handling, and plan and split acceptance decision in the saved runs under .harness/evidence/e2e/, gate input as saved and right answer labelled from the run's diagnosis; FR179 plan-replay cases brought in or referenced, none relabelled differently; case counts per gate listed in Evidence.
+- [x] **M63zzzzz-AC2**: The corpus includes cases for the labelled reviewer scenario names (smr8pj, kx2of4) and the server-installed package blamed on the worker (c0sinu); a test asserts the corpus has at least one case for every known slip FR221 lists (Run 37, c5c5u1, r61via, c0sinu, i35hy6, dv17lz, vs5mqp, smr8pj, kx2of4).
+- [x] **M63zzzzz-AC3**: The corpus test prints counts for every gate (feature plan, checks, checks fix-up, scenario proposal, review verdict handling, red stage, plan and split acceptance, already-done), passes on the current code, and fails naming the case when any one case is altered to the wrong answer (one altered case per gate shown in Evidence, not committed).
+- [x] **M63zzzzz-AC4**: Every left-out case is listed with run, decision and reason in the file next to the corpus; a short note next to the corpus says how a later loop fix adds its run's decisions; existing test assertions unchanged; server typecheck and the focused tests pass with counts recorded.
 
 ### Baseline
 
@@ -3894,6 +3896,7 @@ C16
   - Fix cycle 1 complete. Correction F1 (finding 1, IMPORTANT) Mid sonnet attempt 3 PASS, routed Mid ORDINARY_IMPLEMENTATION (a8f1f5f1, `.harness/tasks/M63zzzzz-F1.md`, worker `.harness/evidence/M63zzzzz-F1-worker.log`, verifier `.harness/evidence/M63zzzzz-F1-verifier.log`). Verifier re-ran everything at exit 0 and returned a narrow FAIL only because the collector's exit-1-on-unaccounted path was not exercised (forcing it would alter the tree); accepted by the orchestrator on reading server/fixtures/gate-corpus/collect-plan.ts:76-130: each saved call is matched to its own fixture, written as an excluded line, or throws (run has diagnosis.md but no fixture); exit 1 also if any fixture matches no saved call. Finding 2 (OPTIONAL) not changed; stays a Follow-up.
   - Correction files (`git diff --name-only a751bb91 HEAD`): .harness/evidence/M63zzzzz-F1-verifier.log, .harness/evidence/M63zzzzz-F1-worker.log, .harness/evidence/M63zzzzz-review.log, .harness/milestones.md, .harness/reviews/M63zzzzz-cycle1.md, .harness/state.json, .harness/tasks/M63zzzzz-F1.md, server/fixtures/gate-corpus/README.md, server/fixtures/gate-corpus/collect-plan.ts, server/fixtures/gate-corpus/excluded.md.
   - UNNAMED FILE CHANGED: server/fixtures/gate-corpus/README.md (two sentences documenting that collect-plan.ts walks the saved runs and exits 1 on an unaccounted call). No finding named README.md; it is documentation only, but strictly it widens the scope beyond the files the finding named. No server source or test file changed.
+- Cycle 2: PASS, tier Mid (sonnet), reason MID_ROUTED_CORRECTION; scope widened to whole milestone (95ba99d2..ff6cddc4) because README.md changed though no finding named it. AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL (cycle-1 OPTIONAL c0sinu stays a Follow-up). Reviewer re-ran collect-plan.ts (no tracked file changed), gateCorpus 161/0, planReplay+redReplay 16/0, typecheck 0 (`.harness/evidence/M63zzzzz-review2.log`). Cycle-1 reviewer tier confirmed Top (opus).
 
 ### Review Cycles
 
