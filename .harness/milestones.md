@@ -3770,54 +3770,7 @@ FR220 (AC219). Fix loop round 6's fix (FR137 steps 3 and 4). Run 2026-11-12T18-4
 
 Owns: FR220. Traces to: FR220, AC219, FR216, FR112, FR116, FR107, FR137, FR150. Depends on: M63zzzzw.
 
-### Architecture
-
-C16
-
-### As-Built
-
-- `.harness/as-built/M63zzzzx.md` — RECORDED: components C16, C4, NEW-wire-shapes; 5 claim mismatches (C4 and NEW-wire-shapes observed but not claimed; C16 has no entry under ## Components in architecture.md; 7ffwv2 replay fixtures predate the baseline, outside the range; 43 uncommitted files outside .harness/ not in the range)
-
-### Acceptance Criteria
-
-- [x] **M63zzzzx-AC1**: alreadyDoneEvidence on its own: run 2026-11-12T18-42-25-658Z-7ffwv2's check_runs (from its feature.json) and plan give null for job 3 ("cucumber tests execution" passed after job 1 and after job 2); a planned check that failed after job 1 and passed after job 2 gives evidence; one not yet runnable after job 1 and passing after job 2 gives evidence; a check that passed in the base check run and every later run gives null; a job with two planned checks where only one was ever not passing gives null; today's null cases (no plan, too big, no checks, no run after the previous job, a check not passing in it) stay null (AC219, FR220 (1)).
-- [x] **M63zzzzx-AC2**: With feature checks on, a first plan's checks answer whose check uses only kit steps (Given the project folder has a package.json / When I run the project command "<a command that succeeds on the project's commit>" / Then the command succeeded) is turned down with a recorded turn-down whose reason names the check and says it already passes before any work; the next answer (a check with a new Then step, not yet runnable) is accepted, the feature reaches waiting_for_plan_approval with its base check run stored (after_job 0) and check_runs empty; with feature checks off the same first answer is accepted with no base run (AC219, FR220 (2)).
-- [x] **M63zzzzx-AC3**: Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts, schemas and the runner unchanged; the plan replay keeps every accepted id and the red replay gets none wrong outside known-wrong.json (before/after score line in Evidence); server typecheck and the focused test groups pass with counts recorded (AC219, FR220 (3), (4)).
-
-### Baseline
-
-679a56ea7abc3975666e792a1b1e98e0b0cb8e0c on m63zzzzx-check-never-failed
-
-### Evidence
-
-- Before (baseline 679a56ea): plan replay `accepted 40 of 177, 132 context incomplete`; red replay `red tests: good accepted 38 of 42, fake turned down 5 of 5, unlabelled accepted 44 of 71, 5 context incomplete` (20 pass, 0 fail) — `.harness/evidence/M63zzzzx-before-replays.log`
-- AC1: T1 (50f2e503): src/jobs/alreadyDoneNeedsRed.test.ts (run 7ffwv2 job 3 null; fail-then-pass and not_yet_runnable-then-pass give evidence; base-run pass then every later pass null; two checks only one once not passing null; existing null cases stay null) - .harness/evidence/M63zzzzx-T3-verify.log CMD 1 17 pass 0 fail
-- AC2: T2 (6b8c954b): src/http/featurePlanEmptyCheck.test.ts (feature checks on: kit-step-only check turned down naming it, next answer accepted, waiting_for_plan_approval with base_check_run after_job 0 and check_runs empty; feature checks off: accepted, no base run) - .harness/evidence/M63zzzzx-T3-verify.log CMD 1 17 pass 0 fail
-- AC3: Existing test files modified since baseline: featureAlreadyDoneTryAgain.test.ts and featureJobAlreadyDone.test.ts, setup-only (earlier not-passing run added), 0 expect lines changed, 0 lines removed; runner/prompts/schemas diff empty; plan replay before/after `accepted 40 of 177, 132 context incomplete` (unchanged); red replay before/after `red tests: good accepted 38 of 42, fake turned down 5 of 5, unlabelled accepted 44 of 71, 5 context incomplete` (unchanged); groups 17/0, 8/0, 11/0, 6/0, 12/0, replays 20/0, typecheck exit 0 - .harness/evidence/M63zzzzx-T3-verify.log, independently re-run by verifier
-- Tasks: T1 FR220 (1) Mid sonnet PASS (50f2e503, `.harness/evidence/M63zzzzx-T1-verifier.log`); T2 FR220 (2) Mid sonnet PASS (6b8c954b, `.harness/evidence/M63zzzzx-T2-verifier.log`); T3 AC3 evidence Cheap haiku attempt 1 PASS, verifier re-ran all 10 commands (`.harness/evidence/M63zzzzx-T3-verify.log`). Attempts before the 2026-11-12 continuation not recorded by the cut-off orchestrator; accepted rungs only.
-
-### Validation
-
-- `cd server && bun test src/jobs/alreadyDoneNeedsRed.test.ts src/http/featurePlanEmptyCheck.test.ts src/http/featureJobAlreadyDone.test.ts src/http/featureAlreadyDoneTryAgain.test.ts src/http/jobsRedAlreadyDone.test.ts`
-- `cd server && bun test src/http/featureChecksRewritten.test.ts src/http/impossibleChecksRemovedRoutes.test.ts src/http/featureRecord.test.ts src/http/featureJobProvesChecks.test.ts src/http/featureCheckReviewSendBack.test.ts src/http/impossibleChecksRemoved.test.ts`
-- `cd server && bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts src/jobs/planReplay.test.ts`
-- `cd server && bun run typecheck`
-
-### Review
-
-- Cycle 1 (2026-11-12): PASS — tier Mid, reviewer sonnet (MID_ROUTED_TASK_IN_DIFF), scope whole milestone `679a56ea..64193973`; AC1 PASS, AC2 PASS, AC3 PASS; findings 0 blocker / 0 important / 0 optional; no report file. Reviewer re-ran focused group of 5 files 25/0, six existing check-related HTTP tests 29/0, planReplay 5/0, redReplay + redReplayCertain 15/0, typecheck exit 0 (`.harness/evidence/M63zzzzx-review.log`). Reviewer noted it did not itself capture the replay score lines against the before figures, only that the replay tests pass.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-12 from fix loop round 6 (FR137 steps 3 and 4), run 2026-11-12T18-42-25-658Z-7ffwv2, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 3 criteria; signals none; one outcome (an empty check cannot close a job as already done), so not split.
-- Existing test assertions: none to change (checked at planning: the six HTTP tests with featureChecks on use new Then steps, not yet runnable on the base commit; featureRecord.test.ts:283/:288 keep check_runs [1, 2] because the base run is its own field). featureJobAlreadyDone.test.ts and featureAlreadyDoneTryAgain.test.ts recordCheckRun set up a single passing run, so their already-done cases may need an earlier not-passing run (or base check run) added to their setup, assertions unchanged, each listed in Evidence. Any existing expect line changing is a stop for the owner.
-- Interpretation (recorded): diagnosis parts 1 and 2 both taken; "once red" counts "not_yet_runnable" as well as "fail"; the base run is kept in its own field (not check_runs) so counts, summaries and commentary are unchanged; part 2 applies to the first plan's checks call and its checks fix-up only, the re-plan checks call is a follow-up. Run 7ffwv2's plan-reply fixtures (server/fixtures/plan-replies/replies/2026-11-12T18-42-25-658Z-7ffwv2__{87718d9f,c853b1f7}__plan-1.json) and red-test fixtures (server/fixtures/red-tests/tests/2026-11-12T18-42-25-658Z-7ffwv2__{87718d9f,c853b1f7}__t0-a1.json) committed with this plan. Round log entry is Run 71 (its Round field says 5; this plan follows the step's fix loop round 6).
-- Not in scope (follow-up): the re-plan checks call (FR106 / FR112) gets no base check run.
-- Pre-existing untracked/modified files left alone and not committed (ownership unclear): reports/, research_notes/, other server/fixtures/ plan-replies and red-tests jsons, server/scripts/e2e-runner-package.test.ts, server/src/jobs/orkerTurn.ts, .harness/as-built/M63zzt.md, .harness/evidence/review-bench/, .harness/evidence/M63zzzzw-T3-validation.log, and the modified .harness/evidence/e2e/ driver files.
+Detail: `.harness/archive/M63zzzzx.md`
 
 ## M63zzzzy — Every red-stage and already-done decision from the saved e2e runs is kept as a labelled corpus case, and one fast replay test runs them all, prints counts per gate and fails on any wrong decision
 
@@ -3894,7 +3847,7 @@ C16
 
 ## M63zzzzz — The gate corpus also holds every feature plan, checks, checks fix-up, scenario proposal, scenario review verdict handling and plan or split acceptance decision from the saved runs, with every known slip FR221 names, so one replay covers every gate
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3916,6 +3869,8 @@ C16
 - [ ] **M63zzzzz-AC4**: Every left-out case is listed with run, decision and reason in the file next to the corpus; a short note next to the corpus says how a later loop fix adds its run's decisions; existing test assertions unchanged; server typecheck and the focused tests pass with counts recorded.
 
 ### Baseline
+
+95ba99d2df0998c44ea2179ca0d0a11415b0bc31 on m63zzzzz-gate-corpus-all-gates
 
 ### Evidence
 
