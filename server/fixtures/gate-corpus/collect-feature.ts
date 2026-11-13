@@ -111,6 +111,9 @@ excluded.sort();
 const path = join(HERE, "excluded.md");
 const text = readFileSync(path, "utf8");
 const head = text.includes(MARKER) ? text.slice(0, text.indexOf(MARKER)).trimEnd() : text.trimEnd();
-writeFileSync(path, `${head}\n\n${MARKER}\n\nWritten by \`bun fixtures/gate-corpus/collect-feature.ts\` (from server/). ${excluded.length} decisions.\n\n| run | decision | reason |\n|---|---|---|\n${excluded.join("\n")}\n`);
+// the scenario proposal / review verdict part (collect-scenarios.ts) follows this one at the end of excluded.md; keep it
+const SCENARIOS_MARKER = "## Scenario proposal and review verdict decisions left out";
+const scenariosPart = text.includes(SCENARIOS_MARKER) ? `\n${text.slice(text.indexOf(SCENARIOS_MARKER)).trimEnd()}\n` : "";
+writeFileSync(path, `${head}\n\n${MARKER}\n\nWritten by \`bun fixtures/gate-corpus/collect-feature.ts\` (from server/). ${excluded.length} decisions.\n\n| run | decision | reason |\n|---|---|---|\n${excluded.join("\n")}\n${scenariosPart}`);
 const n = (g: string) => cases.filter((c) => c.gate === g);
 console.log(`${cases.length} cases (feature-plan ${n("feature-plan").length}, checks ${n("checks").length}, checks-fixup ${n("checks-fixup").length}), ${excluded.length} excluded`);

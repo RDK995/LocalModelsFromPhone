@@ -5,7 +5,7 @@ One JSON file per gate decision from the saved e2e runs (`.harness/evidence/e2e/
 
 ## Case format (`cases/<id>.json`)
 
-- `id`, `gate` (`"red"`, `"already-done"`, `"plan-accept"`, `"feature-plan"`, `"checks"`, `"checks-fixup"`), `kind` (`acceptance` | `rejection` | `repair` | `locking` | `set-up`, see "Locking cases" and "Set-up cases" below),
+- `id`, `gate` (`"red"`, `"already-done"`, `"plan-accept"`, `"feature-plan"`, `"checks"`, `"checks-fixup"`, `"scenario-proposal"`, `"review-verdict"`), `kind` (`acceptance` | `rejection` | `repair` | `locking` | `set-up`, see "Locking cases" and "Set-up cases" below),
   `run_id`, `job_id`, `task` (0-based, like `task_stages`), `attempt`.
 - `saved`: what the server decided in the run (verdict and reason, or the repair event).
 - `replay`: the adapter in the test that replays it: `content` (red content check through `replayRedTests` / `redContentCheck`,
@@ -68,6 +68,24 @@ Found in each saved run's `feature.json`: the plan's accepted job list (`job_lis
 - `checks` and `checks-fixup` (`replay` `feature_checks`): `validateFeatureChecks` on `input.answer` and `input.jobs` with the check menu for `input.language` (`input.menu`), the step library `input.library` (taken as empty: the run does not save the project's library) and, for a later attempt or a fix-up, `input.asked_jobs` and `input.kept_names` (the names of the valid checks earlier answers kept, rebuilt with `keepValidChecks`). Outcome `accepted` or `rejected`. This is the pure decision applied to the answer as saved; the model call itself (and `runFeatureChecksFixUp`) is not replayed. Answers from before the check menu was switched on (9872f3f3, 2026-11-08 13:33) are left out: they were checked against the project's step library, which is not saved. `checkMenuProposal` is reached through `validateFeatureChecks` (the menu path); `validateFeatureReplan` / re-plan checks have no saved decision (no run has a re-plan).
 - `label_source`: the run's `diagnosis` path and a short `quote` (the `PLAN` and `CHECKS` tables in `collect-feature.ts`, checked against the diagnosis text). Where the diagnosis says the plan or checks finished without fault, that is the label `accepted`; where it says the plan should have been turned down, or states the rule a turn-down applied, `rejected`. A decision the run's diagnosis does not settle is a line in the "Feature plan, checks and checks fix-up decisions left out" part of `excluded.md` (also: resumed runs carrying the same decision, and the plan's first-plan base-check refusal, which is not a pure function).
 - Written by `collect-feature.ts` (from `server/`: `bun fixtures/gate-corpus/collect-feature.ts`); it rewrites only these cases and its own part of `excluded.md`, which stays last in the file. To add a later run, add an entry to `PLAN` / `CHECKS` with the diagnosis quote and run it again.
+
+## Scenario proposal cases (gate `scenario-proposal`, `cases/scenario-proposal-*.json`)
+
+One per saved scenario proposal call (`model_calls` step `proposal` in a run's `jobs/*.json`) whose right answer a diagnosis settles. `replay` is `scenario_proposal`:
+`input.reply` (the model's reply as saved) gets the job's feature checks put in by code (`input.feature_checks`, `putInFeatureChecks`) and goes through `checkMenuProposal`
+(the call workTask makes for a menu job, which reaches `checkProposal` of `src/jobs/scenarios.ts`) with the check menu for `input.language` and `input.library` (taken as empty:
+the run does not save the project's library). Outcome `accepted` or `rejected` (kind `acceptance` / `rejection`); `saved` is what the server decided. Calls from before the check
+menu was switched on (9872f3f3, 2026-11-08 13:33) are left out (the library they were checked against is not saved), as are all that no diagnosis settles.
+
+## Review verdict cases (gate `review-verdict`, kind `set-aside` or `sent-back`, `cases/review-verdict-*.json`)
+
+One per saved scenario review call (step `scenario_review`) whose handling a diagnosis settles. `replay` is `review_verdict`: `input.reply` (the reviewer's reply as saved) goes through
+`checkVerdict` (`jobs.ts`), the reasons' scenario names are matched to the real ones (`matchReviewScenarioNames`, FR219 (1)) and the objections no rewrite can answer are set aside
+(`unanswerableObjections`, FR217 (1)), against the proposal the reviewer read (`input.proposal_reply`, the last accepted proposal call's reply, checked as above). Outcome: `unusable verdict`,
+`passed`, `all objections set aside` or `sent back` (`right_answer.sent_back` lists the scenarios left). The browser set-aside and the untestable removal are not replayed (no case has a reason marked untestable).
+The labelled reviewer scenario names (smr8pj, kx2of4: the reviewer copied the shown `(new)` label into every reason's scenario name) are the cases whose `slip` field says so.
+Written by `collect-scenarios.ts` (from `server/`: `bun fixtures/gate-corpus/collect-scenarios.ts`), which also writes the "Scenario proposal and review verdict decisions left out" part of
+`excluded.md` (its last part; `collect-feature.ts` keeps it). To label more decisions add entries to `PROPOSALS` / `REVIEWS` with a diagnosis quote and run it again.
 
 ## Labels
 

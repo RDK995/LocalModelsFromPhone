@@ -740,7 +740,7 @@ const SCENARIO_REVIEW_SCHEMA = reviewSchema("scenario");
 const STEP_DEFINITION_REVIEW_SCHEMA = reviewSchema("step");
 
 /** FR78: a verdict is valid when it parses, says pass or fail, and a fail has at least one non-empty reason. */
-function parseVerdict(content: string, key: "scenario" | "step"): { ok: true; value: { passed: boolean; reasons: Array<Record<string, string | true>> } } | { ok: false; reason: string } {
+export function parseVerdict(content: string, key: "scenario" | "step"): { ok: true; value: { passed: boolean; reasons: Array<Record<string, string | true>> } } | { ok: false; reason: string } {
   let parsed: unknown;
   try {
     parsed = JSON.parse(content);
@@ -759,7 +759,7 @@ function parseVerdict(content: string, key: "scenario" | "step"): { ok: true; va
   return reasons.length > 0 ? { ok: true, value: { passed: false, reasons } } : { ok: false, reason: "A fail verdict gave no reason." };
 }
 
-function checkVerdict(content: string): { ok: true; value: { passed: boolean; reasons: Array<{ scenario: string; reason: string; untestable?: true }> } } | { ok: false; reason: string } {
+export function checkVerdict(content: string): { ok: true; value: { passed: boolean; reasons: Array<{ scenario: string; reason: string; untestable?: true }> } } | { ok: false; reason: string } {
   return parseVerdict(content, "scenario") as ReturnType<typeof checkVerdict>;
 }
 

@@ -16,7 +16,10 @@ import type { Feature } from "./featureStore";
 import { lockRedTest } from "./redLock";
 import { replayAll, type PlanReplyFixture } from "./planReplay";
 import { validateFeatureChecks, validateFeaturePlan } from "./featurePlan";
-import { menuFor } from "./checkMenu";
+import { checkMenuProposal, menuFor } from "./checkMenu";
+import { putInFeatureChecks } from "./featureJobChecks";
+import { MAX_SCENARIOS, type Proposal } from "./scenarios";
+import { checkVerdict, matchReviewScenarioNames, unanswerableObjections } from "./jobs";
 import { PYTHON_COMMANDS, TYPESCRIPT_COMMANDS } from "./createProject";
 
 const ROOT = join(import.meta.dir, "../../..");
@@ -118,7 +121,49 @@ const featureChecks: Adapter = (c) => {
   return { outcome: r.ok ? "accepted" : "rejected", detail: { reason: r.ok ? null : r.detail } };
 };
 
-const ADAPTERS: Record<string, Adapter> = { content, run_output: runOutput, set_up_after_reset: setUpAfterReset, already_done: alreadyDone, lock, plan_accept: planAccept, feature_plan: featurePlan, feature_checks: featureChecks };
+/**
+ * The scenario proposal as workTask's proposal loop checks it for a menu job (FR125, FR163): the saved reply with the job's feature checks put in by code
+ * (putInFeatureChecks), then checkMenuProposal with the check menu for the language and the saved library. Null `proposal` when it is turned down.
+ */
+function checkedProposal(input: Record<string, any>): { ok: true; value: Proposal } | { ok: false; reason: string } {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(input.reply);
+  } catch {
+    return { ok: false, reason: "The reply was not JSON." };
+  }
+  if (input.feature_checks.length > 0) parsed = putInFeatureChecks(parsed, input.feature_checks, MAX_SCENARIOS);
+  const python = input.language === "python";
+  return checkMenuProposal(parsed, { menu: menuFor(python ? "python" : "typescript")!, library: input.library, commands: python ? PYTHON_COMMANDS : TYPESCRIPT_COMMANDS });
+}
+
+/** Scenario proposal acceptance (FR112, FR125, FR163, FR172): "accepted" or "rejected". */
+const scenarioProposal: Adapter = (c) => {
+  const r = checkedProposal(c.input);
+  return { outcome: r.ok ? "accepted" : "rejected", detail: { reason: r.ok ? null : r.reason } };
+};
+
+/**
+ * Scenario review verdict handling (FR78, FR217 (1), FR219 (1)): the reviewer's saved reply through checkVerdict, its scenario names matched to the real
+ * ones (matchReviewScenarioNames) and the objections no rewrite can answer set aside (unanswerableObjections), against the proposal it reviewed
+ * (`proposal_reply`, put through checkedProposal). Outcome: "unusable verdict", "passed", "all objections set aside" or "sent back" (`sent_back`: the
+ * scenarios named by the objections left). The browser set-aside and the untestable removal are not replayed.
+ */
+const reviewVerdict: Adapter = (c) => {
+  const v = checkVerdict(c.input.reply);
+  if (!v.ok) return { outcome: "unusable verdict", detail: { reason: v.reason } };
+  if (v.value.passed) return { outcome: "passed", detail: { sent_back: [] } };
+  const proposal = checkedProposal({ ...c.input, reply: c.input.proposal_reply });
+  if (!proposal.ok) return { outcome: "context incomplete" };
+  const python = c.input.language === "python";
+  const featureCheckNames = new Set<string>(c.input.feature_checks.map((f: { name: string }) => f.name));
+  const reasons = matchReviewScenarioNames(v.value.reasons, [...proposal.value.scenarios.map((s) => s.name), ...featureCheckNames]);
+  const aside = unanswerableObjections(reasons, proposal.value, menuFor(python ? "python" : "typescript")!, featureCheckNames);
+  const left = reasons.filter((r) => !aside.includes(r));
+  return { outcome: left.length === 0 ? "all objections set aside" : "sent back", detail: { sent_back: left.map((r) => r.scenario) } };
+};
+
+const ADAPTERS: Record<string, Adapter> = { content, run_output: runOutput, set_up_after_reset: setUpAfterReset, already_done: alreadyDone, lock, plan_accept: planAccept, feature_plan: featurePlan, feature_checks: featureChecks, scenario_proposal: scenarioProposal, review_verdict: reviewVerdict };
 
 const cases: GateCase[] = readdirSync(join(CORPUS, "cases"))
   .filter((f) => f.endsWith(".json"))
@@ -152,11 +197,16 @@ describe("FR221: gate decision corpus", () => {
     // then (from its "Feature plan, checks and checks fix-up" heading) the feature-plan, checks and checks-fixup ones (one part for the three gates; its lines name the step).
     const [redPart, afterRed = ""] = excludedText.split("## Already-done decisions left out");
     const [alreadyDonePart, afterDone = ""] = afterRed.split("## Plan and split acceptance decisions left out");
-    const [planPart, featurePart = ""] = afterDone.split("## Feature plan, checks and checks fix-up decisions left out");
+    const [planPart, afterPlan = ""] = afterDone.split("## Feature plan, checks and checks fix-up decisions left out");
+    // then (from its "Scenario proposal and review verdict" heading) the scenario-proposal and review-verdict ones (one part for the two gates; its lines name the step).
+    const [featurePart, scenariosPart = ""] = afterPlan.split("## Scenario proposal and review verdict decisions left out");
+    const scenarioLines = scenariosPart.split("\n").filter((l) => /^\| 2026-/.test(l));
     const featureLines = featurePart.split("\n").filter((l) => /^\| 2026-/.test(l));
     const featureOf = (gate: string) => featureLines.filter((l) => (gate === "feature-plan" ? / plan /.test(l.split("|")[2]) : gate === "checks-fixup" ? / fix-up /.test(l.split("|")[2]) : / checks /.test(l.split("|")[2]))).length;
     const excludedOf = (gate: string) =>
-      gate === "feature-plan" || gate === "checks" || gate === "checks-fixup"
+      gate === "scenario-proposal" || gate === "review-verdict"
+        ? scenarioLines.filter((l) => (gate === "scenario-proposal" ? / proposal call /.test(l.split("|")[2]) : / scenario review /.test(l.split("|")[2]))).length
+        : gate === "feature-plan" || gate === "checks" || gate === "checks-fixup"
         ? featureOf(gate)
         : (gate === "already-done" ? alreadyDonePart : gate === "plan-accept" ? planPart : redPart).split("\n").filter((l) => /^\| (2026-|\(all runs\))/.test(l)).length;
     for (const gate of [...new Set(cases.map((c) => c.gate))].sort()) {
