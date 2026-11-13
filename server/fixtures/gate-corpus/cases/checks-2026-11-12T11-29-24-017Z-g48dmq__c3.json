@@ -1,0 +1,259 @@
+{
+  "id": "checks-2026-11-12T11-29-24-017Z-g48dmq__c3",
+  "gate": "checks",
+  "kind": "rejection",
+  "run_id": "2026-11-12T11-29-24-017Z-g48dmq",
+  "job_id": "a3e897fe-b41c-4c26-8d35-4fe8795b4558",
+  "task": null,
+  "attempt": 3,
+  "saved": {
+    "outcome": "rejected",
+    "reason": "job 1 has 3 feature checks, more than 2",
+    "at": "2026-11-12T11:48:22.601Z"
+  },
+  "replay": "feature_checks",
+  "input": {
+    "answer": {
+      "feature": "Word count tool",
+      "scenarios": [
+        {
+          "name": "wordCount source file exists with the exported function name",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/wordCount.ts"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/wordCount.ts",
+                "wordCount"
+              ]
+            }
+          ],
+          "job": 1
+        },
+        {
+          "name": "wordCount returns the correct count for a five-word sentence and for text with extra spaces",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I call the function {string} in {string} with {string}",
+              "args": [
+                "wordCount",
+                "src/wordCount.ts",
+                "one two three four five"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the result is {string}",
+              "args": [
+                "5"
+              ]
+            }
+          ],
+          "job": 1
+        },
+        {
+          "name": "wordCount still counts two words when separated by multiple spaces",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I call the function {string} in {string} with {string}",
+              "args": [
+                "wordCount",
+                "src/wordCount.ts",
+                "hello   world"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the result is {string}",
+              "args": [
+                "2"
+              ]
+            }
+          ],
+          "job": 1
+        },
+        {
+          "name": "feature file exists and carries the Word count title with the given step phrase",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "features/word-count.feature"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "features/word-count.feature",
+                "Word count"
+              ]
+            }
+          ],
+          "job": 2
+        },
+        {
+          "name": "feature file uses the agreed Given When Then step phrases",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "features/word-count.feature",
+                "Given the text is"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "features/word-count.feature",
+                "When I count the words"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "features/word-count.feature",
+                "Then the count is"
+              ]
+            }
+          ],
+          "job": 2
+        },
+        {
+          "name": "step definitions file exists and references the wordCount function",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "features/steps/word-count.steps.ts"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "features/steps/word-count.steps.ts",
+                "wordCount"
+              ]
+            }
+          ],
+          "job": 3
+        }
+      ]
+    },
+    "jobs": [
+      {
+        "title": "Create the wordCount function",
+        "request": "Add a new file src/wordCount.ts that exports a function wordCount(text: string): number. It splits the input on any run of whitespace (spaces, tabs, newlines) and returns the number of resulting non-empty tokens. Empty string or whitespace-only input should return 0. No UI, just the pure function.",
+        "builds_on": []
+      },
+      {
+        "title": "Write the Cucumber feature file",
+        "request": "Add a new file features/word-count.feature with a feature titled 'Word count'. It should contain four scenarios: (1) a basic sentence with 5 words returns 5, (2) an empty string returns 0, (3) a string with multiple consecutive spaces between words still counts correctly, (4) a string mixing tabs and newlines counts correctly. Use Given/When/Then phrasing like 'Given the text is …' / 'When I count the words' / 'Then the count is …'.",
+        "builds_on": []
+      },
+      {
+        "title": "Add step definitions for the word-count feature",
+        "request": "Add a new file features/steps/word-count.steps.ts that defines the Cucumber steps (Given the text is, When I count the words, Then the count is) and wires them to the wordCount function from src/wordCount.ts. Import the function, store the text in a local variable per scenario, and assert the returned number matches the expected count.",
+        "builds_on": [
+          1
+        ]
+      }
+    ],
+    "language": "typescript",
+    "asked_jobs": [
+      1,
+      2,
+      3
+    ],
+    "kept_names": [
+      "wordCount returns correct count for a basic sentence",
+      "wordCount returns 0 for empty input",
+      "wordCount returns 5 for a five-word sentence",
+      "wordCount returns 0 for whitespace-only input"
+    ],
+    "library": [],
+    "menu": true,
+    "note": "the saved answer and job list; the project's step library is taken as empty and the check menu as on (the runs on the menu take their phrases from it)"
+  },
+  "right_answer": {
+    "outcomes": [
+      "rejected"
+    ]
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-12T11-29-24-017Z-g48dmq/diagnosis.md",
+    "quote": "checks try 3: job 1 had 3 checks (more than 2)"
+  }
+}

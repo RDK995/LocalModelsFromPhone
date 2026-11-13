@@ -1,0 +1,114 @@
+{
+  "id": "checks-2026-11-12T14-26-47-866Z-smr8pj__c2",
+  "gate": "checks",
+  "kind": "acceptance",
+  "run_id": "2026-11-12T14-26-47-866Z-smr8pj",
+  "job_id": "1cbd9b74-7a17-4570-97d6-3daf5c6e5b13",
+  "task": null,
+  "attempt": 2,
+  "saved": {
+    "outcome": "accepted",
+    "reason": null,
+    "at": "2026-11-12T14:59:35.648Z"
+  },
+  "replay": "feature_checks",
+  "input": {
+    "answer": {
+      "feature": "A small word-count tool with no screen: it counts the words in a text given to it, with tests",
+      "scenarios": [
+        {
+          "name": "CLI start script exists",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I read the project's package.json",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "package.json has the script {string}",
+              "args": [
+                "start"
+              ]
+            }
+          ],
+          "job": 3
+        },
+        {
+          "name": "End-to-end integration tests pass",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I run the project command {string}",
+              "args": [
+                "bun run test"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the command succeeded",
+              "args": []
+            }
+          ],
+          "job": 3
+        }
+      ]
+    },
+    "jobs": [
+      {
+        "title": "Implement core logic and tests",
+        "request": "Implement the word counting logic in src/word-count.ts to count words separated by whitespace and write unit tests for it in src/word-count.test.ts.",
+        "builds_on": []
+      },
+      {
+        "title": "Implement CLI entry point",
+        "request": "Create src/index.ts to read text from command-line arguments and print the word count to the console using the logic from src/word-count.ts.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Add execution script and integration tests",
+        "request": "Add a start script to package.json to run the tool and create an integration test to verify the end-to-end CLI behavior.",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "language": "typescript",
+    "asked_jobs": [
+      3
+    ],
+    "kept_names": [
+      "Counting words in a basic string",
+      "Counting words with irregular whitespace",
+      "CLI entry point file exists"
+    ],
+    "library": [],
+    "menu": true,
+    "note": "the saved answer and job list; the project's step library is taken as empty and the check menu as on (the runs on the menu take their phrases from it)"
+  },
+  "right_answer": {
+    "outcomes": [
+      "accepted"
+    ]
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-12T14-26-47-866Z-smr8pj/diagnosis.md",
+    "quote": "The feature questions, the feature plan and the feature checks all finished."
+  }
+}

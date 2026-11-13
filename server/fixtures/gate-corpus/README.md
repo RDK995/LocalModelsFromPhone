@@ -5,7 +5,7 @@ One JSON file per gate decision from the saved e2e runs (`.harness/evidence/e2e/
 
 ## Case format (`cases/<id>.json`)
 
-- `id`, `gate` (`"red"`, `"already-done"`, `"plan-accept"`), `kind` (`acceptance` | `rejection` | `repair` | `locking` | `set-up`, see "Locking cases" and "Set-up cases" below),
+- `id`, `gate` (`"red"`, `"already-done"`, `"plan-accept"`, `"feature-plan"`, `"checks"`, `"checks-fixup"`), `kind` (`acceptance` | `rejection` | `repair` | `locking` | `set-up`, see "Locking cases" and "Set-up cases" below),
   `run_id`, `job_id`, `task` (0-based, like `task_stages`), `attempt`.
 - `saved`: what the server decided in the run (verdict and reason, or the repair event).
 - `replay`: the adapter in the test that replays it: `content` (red content check through `replayRedTests` / `redContentCheck`,
@@ -59,6 +59,15 @@ part of `excluded.md`. A reply that replays `context incomplete` follows the rul
 Written by `collect-plan.ts` (from `server/`: `bun fixtures/gate-corpus/collect-plan.ts`). To add a later run, add its FR179 fixtures (and, for a
 reply off the accepted list, an entry in `PLAN_LABELS` with the diagnosis quote) and run it again; it rewrites only `cases/plan-accept-*.json`, the
 `plan-accept-` entries of `context-incomplete.json` and its own part of `excluded.md`.
+
+## Feature plan, checks and checks fix-up cases (gates `feature-plan`, `checks`, `checks-fixup`, `cases/feature-plan-*.json`, `cases/checks-*.json`, `cases/checks-fixup-*.json`)
+
+Found in each saved run's `feature.json`: the plan's accepted job list (`job_list`, saved after the server accepted and trimmed the plan call's answer; the raw reply is not saved) and every `checks_proposals` entry (the checks call's answer with the server's verdict; entries with `fixup: true` are fix-up answers, later attempts of the checks call carry `asked_jobs`). The inputs are copied into the case (`input`), since no fixture holds them.
+
+- `feature-plan` (`replay` `feature_plan`): `validateFeaturePlan` on `input.plan` (`too_big`, `title`, `jobs`) with `input.language`; outcome `accepted` or `rejected` (kind `acceptance` / `rejection`).
+- `checks` and `checks-fixup` (`replay` `feature_checks`): `validateFeatureChecks` on `input.answer` and `input.jobs` with the check menu for `input.language` (`input.menu`), the step library `input.library` (taken as empty: the run does not save the project's library) and, for a later attempt or a fix-up, `input.asked_jobs` and `input.kept_names` (the names of the valid checks earlier answers kept, rebuilt with `keepValidChecks`). Outcome `accepted` or `rejected`. This is the pure decision applied to the answer as saved; the model call itself (and `runFeatureChecksFixUp`) is not replayed. Answers from before the check menu was switched on (9872f3f3, 2026-11-08 13:33) are left out: they were checked against the project's step library, which is not saved. `checkMenuProposal` is reached through `validateFeatureChecks` (the menu path); `validateFeatureReplan` / re-plan checks have no saved decision (no run has a re-plan).
+- `label_source`: the run's `diagnosis` path and a short `quote` (the `PLAN` and `CHECKS` tables in `collect-feature.ts`, checked against the diagnosis text). Where the diagnosis says the plan or checks finished without fault, that is the label `accepted`; where it says the plan should have been turned down, or states the rule a turn-down applied, `rejected`. A decision the run's diagnosis does not settle is a line in the "Feature plan, checks and checks fix-up decisions left out" part of `excluded.md` (also: resumed runs carrying the same decision, and the plan's first-plan base-check refusal, which is not a pure function).
+- Written by `collect-feature.ts` (from `server/`: `bun fixtures/gate-corpus/collect-feature.ts`); it rewrites only these cases and its own part of `excluded.md`, which stays last in the file. To add a later run, add an entry to `PLAN` / `CHECKS` with the diagnosis quote and run it again.
 
 ## Labels
 

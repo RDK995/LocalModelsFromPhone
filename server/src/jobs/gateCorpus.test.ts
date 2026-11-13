@@ -15,6 +15,9 @@ import { alreadyDoneEvidence } from "./featureJobs";
 import type { Feature } from "./featureStore";
 import { lockRedTest } from "./redLock";
 import { replayAll, type PlanReplyFixture } from "./planReplay";
+import { validateFeatureChecks, validateFeaturePlan } from "./featurePlan";
+import { menuFor } from "./checkMenu";
+import { PYTHON_COMMANDS, TYPESCRIPT_COMMANDS } from "./createProject";
 
 const ROOT = join(import.meta.dir, "../../..");
 const CORPUS = join(import.meta.dir, "../../fixtures/gate-corpus");
@@ -96,7 +99,26 @@ const planAccept: Adapter = (c) => {
   return { outcome: r.verdict, detail: { reason: r.reason } };
 };
 
-const ADAPTERS: Record<string, Adapter> = { content, run_output: runOutput, set_up_after_reset: setUpAfterReset, already_done: alreadyDone, lock, plan_accept: planAccept };
+/** Feature plan acceptance (FR112-FR216): validateFeaturePlan on the saved plan (`plan`, the job_list as saved) with the feature's language; "accepted" or "rejected". */
+const featurePlan: Adapter = (c) => {
+  const r = validateFeaturePlan(c.input.plan, undefined, c.input.language);
+  return { outcome: r.ok ? "accepted" : "rejected", detail: { reason: r.ok ? null : r.detail } };
+};
+
+/**
+ * Feature checks and checks fix-up acceptance (FR112, FR116, FR119, FR164): validateFeatureChecks on the saved answer and job list, with the check
+ * menu for the feature's language when `menu` is set, the saved `library`, and for a later attempt or a fix-up the jobs asked (`asked_jobs`) and the
+ * names of the checks already kept (`kept_names`). "accepted" or "rejected".
+ */
+const featureChecks: Adapter = (c) => {
+  const python = c.input.language === "python";
+  const menu = c.input.menu === true ? { menu: menuFor(python ? "python" : "typescript")!, commands: python ? PYTHON_COMMANDS : TYPESCRIPT_COMMANDS } : undefined;
+  const fixup = c.input.asked_jobs !== undefined ? { onlyJobs: c.input.asked_jobs as number[], keptNames: c.input.kept_names as string[] } : undefined;
+  const r = validateFeatureChecks(c.input.answer, c.input.jobs, c.input.library, undefined, undefined, fixup, menu);
+  return { outcome: r.ok ? "accepted" : "rejected", detail: { reason: r.ok ? null : r.detail } };
+};
+
+const ADAPTERS: Record<string, Adapter> = { content, run_output: runOutput, set_up_after_reset: setUpAfterReset, already_done: alreadyDone, lock, plan_accept: planAccept, feature_plan: featurePlan, feature_checks: featureChecks };
 
 const cases: GateCase[] = readdirSync(join(CORPUS, "cases"))
   .filter((f) => f.endsWith(".json"))
@@ -126,10 +148,17 @@ const results = cases.map((c) => {
 
 describe("FR221: gate decision corpus", () => {
   it("prints counts per gate and per decision kind", () => {
-    // excluded.md: the red decisions, then (from its "Already-done" heading) the already-done ones, then (from its "Plan and split" heading) the plan-accept ones.
+    // excluded.md: the red decisions, then (from its "Already-done" heading) the already-done ones, then (from its "Plan and split" heading) the plan-accept ones,
+    // then (from its "Feature plan, checks and checks fix-up" heading) the feature-plan, checks and checks-fixup ones (one part for the three gates; its lines name the step).
     const [redPart, afterRed = ""] = excludedText.split("## Already-done decisions left out");
-    const [alreadyDonePart, planPart = ""] = afterRed.split("## Plan and split acceptance decisions left out");
-    const excludedOf = (gate: string) => (gate === "already-done" ? alreadyDonePart : gate === "plan-accept" ? planPart : redPart).split("\n").filter((l) => /^\| (2026-|\(all runs\))/.test(l)).length;
+    const [alreadyDonePart, afterDone = ""] = afterRed.split("## Plan and split acceptance decisions left out");
+    const [planPart, featurePart = ""] = afterDone.split("## Feature plan, checks and checks fix-up decisions left out");
+    const featureLines = featurePart.split("\n").filter((l) => /^\| 2026-/.test(l));
+    const featureOf = (gate: string) => featureLines.filter((l) => (gate === "feature-plan" ? / plan /.test(l.split("|")[2]) : gate === "checks-fixup" ? / fix-up /.test(l.split("|")[2]) : / checks /.test(l.split("|")[2]))).length;
+    const excludedOf = (gate: string) =>
+      gate === "feature-plan" || gate === "checks" || gate === "checks-fixup"
+        ? featureOf(gate)
+        : (gate === "already-done" ? alreadyDonePart : gate === "plan-accept" ? planPart : redPart).split("\n").filter((l) => /^\| (2026-|\(all runs\))/.test(l)).length;
     for (const gate of [...new Set(cases.map((c) => c.gate))].sort()) {
       const of = results.filter((x) => x.c.gate === gate);
       const line = (rs: typeof of) => {

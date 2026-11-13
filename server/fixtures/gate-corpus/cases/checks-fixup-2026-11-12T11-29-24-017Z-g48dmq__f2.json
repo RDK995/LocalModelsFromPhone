@@ -1,0 +1,231 @@
+{
+  "id": "checks-fixup-2026-11-12T11-29-24-017Z-g48dmq__f2",
+  "gate": "checks-fixup",
+  "kind": "rejection",
+  "run_id": "2026-11-12T11-29-24-017Z-g48dmq",
+  "job_id": "a3e897fe-b41c-4c26-8d35-4fe8795b4558",
+  "task": null,
+  "attempt": 2,
+  "saved": {
+    "outcome": "rejected",
+    "reason": "the feature checks do not fit the scenario form: Scenario \"the Cucumber feature file defines the Word count feature with Given When Then steps\", step \"Then the file {string} exists\": \"features/word-count.feature\" is in a folder checks may not look at; use a path outside features/, node_modules/ and .git/, such as \"src/App.tsx\"",
+    "at": "2026-11-12T12:00:28.565Z"
+  },
+  "replay": "feature_checks",
+  "input": {
+    "answer": {
+      "feature": "word-count",
+      "scenarios": [
+        {
+          "name": "wordCount returns the token count for a five-word sentence",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I call the function {string} in {string} with {string}",
+              "args": [
+                "wordCount",
+                "src/wordCount.ts",
+                "the quick brown fox jumps"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the result is {string}",
+              "args": [
+                "5"
+              ]
+            }
+          ],
+          "job": 1
+        },
+        {
+          "name": "wordCount collapses multiple spaces into a single separator",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I call the function {string} in {string} with {string}",
+              "args": [
+                "wordCount",
+                "src/wordCount.ts",
+                "hello   world   foo"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the result is {string}",
+              "args": [
+                "3"
+              ]
+            }
+          ],
+          "job": 1
+        },
+        {
+          "name": "the Cucumber feature file defines the Word count feature with Given When Then steps",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "features/word-count.feature"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "features/word-count.feature",
+                "Feature: Word count"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "features/word-count.feature",
+                "Given the text is"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "features/word-count.feature",
+                "When I count the words"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "features/word-count.feature",
+                "Then the count is"
+              ]
+            }
+          ],
+          "job": 2
+        },
+        {
+          "name": "the step definitions file imports wordCount and maps the three Cucumber steps",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "features/steps/word-count.steps.ts"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "features/steps/word-count.steps.ts",
+                "wordCount"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "features/steps/word-count.steps.ts",
+                "Given the text is"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "features/steps/word-count.steps.ts",
+                "When I count the words"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "features/steps/word-count.steps.ts",
+                "Then the count is"
+              ]
+            }
+          ],
+          "job": 3
+        }
+      ]
+    },
+    "jobs": [
+      {
+        "title": "Create the wordCount function",
+        "request": "Add a new file src/wordCount.ts that exports a function wordCount(text: string): number. It splits the input on any run of whitespace (spaces, tabs, newlines) and returns the number of resulting non-empty tokens. Empty string or whitespace-only input should return 0. No UI, just the pure function.",
+        "builds_on": []
+      },
+      {
+        "title": "Write the Cucumber feature file",
+        "request": "Add a new file features/word-count.feature with a feature titled 'Word count'. It should contain four scenarios: (1) a basic sentence with 5 words returns 5, (2) an empty string returns 0, (3) a string with multiple consecutive spaces between words still counts correctly, (4) a string mixing tabs and newlines counts correctly. Use Given/When/Then phrasing like 'Given the text is …' / 'When I count the words' / 'Then the count is …'.",
+        "builds_on": []
+      },
+      {
+        "title": "Add step definitions for the word-count feature",
+        "request": "Add a new file features/steps/word-count.steps.ts that defines the Cucumber steps (Given the text is, When I count the words, Then the count is) and wires them to the wordCount function from src/wordCount.ts. Import the function, store the text in a local variable per scenario, and assert the returned number matches the expected count.",
+        "builds_on": [
+          1
+        ]
+      }
+    ],
+    "language": "typescript",
+    "asked_jobs": [
+      1,
+      2,
+      3
+    ],
+    "kept_names": [
+      "wordCount returns correct count for a basic sentence",
+      "wordCount returns 0 for empty input",
+      "wordCount returns 5 for a five-word sentence",
+      "wordCount returns 0 for whitespace-only input",
+      "wordCount returns the number of whitespace-separated words",
+      "wordCount returns zero for an empty string"
+    ],
+    "library": [],
+    "menu": true,
+    "note": "the saved answer and job list; the project's step library is taken as empty and the check menu as on (the runs on the menu take their phrases from it)"
+  },
+  "right_answer": {
+    "outcomes": [
+      "rejected"
+    ]
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-12T11-29-24-017Z-g48dmq/diagnosis.md",
+    "quote": "fix-up try 2: `Then the file \"features/word-count.feature\" exists` — folder checks may not look at"
+  }
+}

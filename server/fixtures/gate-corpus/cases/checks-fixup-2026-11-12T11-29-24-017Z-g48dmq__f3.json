@@ -1,0 +1,120 @@
+{
+  "id": "checks-fixup-2026-11-12T11-29-24-017Z-g48dmq__f3",
+  "gate": "checks-fixup",
+  "kind": "rejection",
+  "run_id": "2026-11-12T11-29-24-017Z-g48dmq",
+  "job_id": "a3e897fe-b41c-4c26-8d35-4fe8795b4558",
+  "task": null,
+  "attempt": 3,
+  "saved": {
+    "outcome": "rejected",
+    "reason": "the feature checks do not fit the scenario form: Scenario \"feature file defines the Word count feature title\", step \"When I run the project command {string}\": \"bunx cucumber features/word-count.feature --dry-run\" is not an allowed command; use the project's unit, typecheck or lint command, or \"bun run <script>\"",
+    "at": "2026-11-12T12:09:50.681Z"
+  },
+  "replay": "feature_checks",
+  "input": {
+    "answer": {
+      "feature": "A small word-count tool with no screen: it counts the words in a text given to it, with tests",
+      "scenarios": [
+        {
+          "name": "feature file defines the Word count feature title",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I run the project command {string}",
+              "args": [
+                "bunx cucumber features/word-count.feature --dry-run"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the command output contains {string}",
+              "args": [
+                "Word count"
+              ]
+            }
+          ],
+          "job": 2
+        },
+        {
+          "name": "step definitions execute the word-count scenarios successfully",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I run the project command {string}",
+              "args": [
+                "bunx cucumber"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the command succeeded",
+              "args": []
+            }
+          ],
+          "job": 3
+        }
+      ]
+    },
+    "jobs": [
+      {
+        "title": "Create the wordCount function",
+        "request": "Add a new file src/wordCount.ts that exports a function wordCount(text: string): number. It splits the input on any run of whitespace (spaces, tabs, newlines) and returns the number of resulting non-empty tokens. Empty string or whitespace-only input should return 0. No UI, just the pure function.",
+        "builds_on": []
+      },
+      {
+        "title": "Write the Cucumber feature file",
+        "request": "Add a new file features/word-count.feature with a feature titled 'Word count'. It should contain four scenarios: (1) a basic sentence with 5 words returns 5, (2) an empty string returns 0, (3) a string with multiple consecutive spaces between words still counts correctly, (4) a string mixing tabs and newlines counts correctly. Use Given/When/Then phrasing like 'Given the text is …' / 'When I count the words' / 'Then the count is …'.",
+        "builds_on": []
+      },
+      {
+        "title": "Add step definitions for the word-count feature",
+        "request": "Add a new file features/steps/word-count.steps.ts that defines the Cucumber steps (Given the text is, When I count the words, Then the count is) and wires them to the wordCount function from src/wordCount.ts. Import the function, store the text in a local variable per scenario, and assert the returned number matches the expected count.",
+        "builds_on": [
+          1
+        ]
+      }
+    ],
+    "language": "typescript",
+    "asked_jobs": [
+      2,
+      3
+    ],
+    "kept_names": [
+      "wordCount returns correct count for a basic sentence",
+      "wordCount returns 0 for empty input",
+      "wordCount returns 5 for a five-word sentence",
+      "wordCount returns 0 for whitespace-only input",
+      "wordCount returns the number of whitespace-separated words",
+      "wordCount returns zero for an empty string",
+      "wordCount returns the token count for a five-word sentence",
+      "wordCount collapses multiple spaces into a single separator"
+    ],
+    "library": [],
+    "menu": true,
+    "note": "the saved answer and job list; the project's step library is taken as empty and the check menu as on (the runs on the menu take their phrases from it)"
+  },
+  "right_answer": {
+    "outcomes": [
+      "rejected"
+    ]
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-12T11-29-24-017Z-g48dmq/diagnosis.md",
+    "quote": "`I run the project command \"bunx cucumber features/word-count.feature --dry-run\"` — not an allowed command."
+  }
+}

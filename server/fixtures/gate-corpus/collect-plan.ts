@@ -81,5 +81,8 @@ writeFileSync(ciPath, `${JSON.stringify([...prior, ...incomplete], null, 2)}\n`)
 const path = join(HERE, "excluded.md");
 const text = readFileSync(path, "utf8");
 const head = text.includes(MARKER) ? text.slice(0, text.indexOf(MARKER)).trimEnd() : text.trimEnd();
-writeFileSync(path, `${head}\n\n${MARKER}\n\nWritten by \`bun fixtures/gate-corpus/collect-plan.ts\` (from server/). ${excluded.length} decisions.\n\n| run | decision | reason |\n|---|---|---|\n${excluded.join("\n")}\n`);
+// the feature plan / checks part (collect-feature.ts) follows this one at the end of excluded.md; keep it
+const FEATURE_MARKER = "## Feature plan, checks and checks fix-up decisions left out";
+const featurePart = text.includes(FEATURE_MARKER) ? `\n${text.slice(text.indexOf(FEATURE_MARKER)).trimEnd()}\n` : "";
+writeFileSync(path, `${head}\n\n${MARKER}\n\nWritten by \`bun fixtures/gate-corpus/collect-plan.ts\` (from server/). ${excluded.length} decisions.\n\n| run | decision | reason |\n|---|---|---|\n${excluded.join("\n")}\n${featurePart}`);
 console.log(`${cases.length} cases (${cases.filter((c) => c.kind === "plan").length} plan, ${cases.filter((c) => c.kind === "split").length} split), ${incomplete.length} context incomplete, ${excluded.length} excluded`);

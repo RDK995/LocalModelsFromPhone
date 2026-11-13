@@ -3875,6 +3875,8 @@ C16
 ### Evidence
 
 - T1 plan and split acceptance family: Mid (sonnet) attempt 3 PASS, verifier PASS (.harness/evidence/M63zzzzz-T1-verifier.log). gateCorpus.test.ts 136 pass 0 fail; plan-accept 62 cases (plan 34, split 28), 42 right, 0 wrong, 20 context incomplete, 118 excluded; red 67 and already-done 3 unchanged.
+- T2 feature plan, checks, checks fix-up families: Mid (sonnet) attempt 3 PASS, verifier PASS (.harness/evidence/M63zzzzz-T2-verifier.log). gateCorpus.test.ts 145 pass 0 fail; feature-plan 5 cases 5 right 73 excluded; checks 2/2 100 excluded; checks-fixup 2/2 10 excluded; other families unchanged.
+- Handoff 2026-11-13 (CONTINUE): remaining T3 (scenario proposal + review verdict, packet written), T4 (c0sinu slip, slip-coverage test, eight gate counts, README; packet written), T5 (Cheap: one altered case per gate for AC3 evidence, not committed; packet to write), then milestone validation record and REVIEW.
 
 ### Validation
 

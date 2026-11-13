@@ -65397,8 +65397,18 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "gate family / coverage work on existing corpus pattern"
           },
-          "attempts": [],
-          "status": "IN_PROGRESS"
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63zzzzz-T2-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "notes": "feature-plan 5 cases (3 accepted, 2 rejected; 73 excluded), checks 2 (1/1; 100 excluded), checks-fixup 2 rejected (10 excluded); inputs copied from feature.json (job_list, checks_proposals), verifier matched all 9; collectors byte-stable; fail demo per new gate reproduced by verifier in a /tmp copy (144 pass/1 fail naming the case). Observation for reviewer: accepted labels rest on 'went through/finished' diagnosis wording; smr8pj plan and checks share one quote. Not covered: re-plan (no saved re-plan), first-plan base-check (baseGate not pure), pre-menu checks (step library not saved)."
         },
         {
           "id": "T3",
