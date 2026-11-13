@@ -3953,6 +3953,8 @@ dfb634b3dcc2618e84d4d98124caf69fcb9ef74c on m63zzzzzf-plan-checks-job-wide
 
 ### Review
 
+- Cycle 1: .harness/reviews/M63zzzzzf-cycle1.md — CHANGES REQUIRED (opus, SUBSTANTIVE): F1 BLOCKER (5 HTTP plan/split tests fail at HEAD, outside recorded groups), F2 IMPORTANT (split mode counts failing task's own files as the job's after the splice), F3 OPTIONAL (unused movedDetail). Pre-correction: 5695983c4fbbc9023bf03e26de18ad1f2f12c687
+
 ### Review Cycles
 
 0

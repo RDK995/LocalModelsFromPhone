@@ -124,19 +124,17 @@ describe("a scenario goes to a task that can reach the files it quotes (M63zzzg)
     await createProject(configFile, { name: "demo", language: "typescript" });
   }, 240000);
 
-  it("M63zzzg-AC3 (a): an accepted plan with both scenarios on task 1 and src/App.tsx only on task 2 moves them to task 2 and records plan_normalised", async () => {
+  it("M63zzzg-AC3 (a): an accepted plan with both scenarios on task 1 and src/App.tsx only on task 2 leaves them on task 1 and records no plan_normalised (FR224)", async () => {
     const api = serverWith("move");
     const id = await approvedWith(api, appSpecs, [
       planOf(task("add the page shell", ["index.html", "src/main.tsx"], [A, B]), task("add the App component", ["src/App.tsx"], [])),
     ]);
     const job = await waitUntil(api, id, (j) => j.plan !== null || j.state === "stuck", "a saved plan");
     await end(api, id);
-    expect(job.plan.tasks[0].scenarios).toEqual([]);
-    expect(job.plan.tasks[1].scenarios).toContain(A);
-    expect(job.plan.tasks[1].scenarios).toContain(B);
+    expect(job.plan.tasks[0].scenarios).toEqual([A, B]);
+    expect(job.plan.tasks[1].scenarios).toEqual([]);
     const moves = ofKind(job, "plan_normalised").filter((e: any) => e.detail.includes("moved from task 1 to task 2"));
-    expect(moves.length).toBe(1);
-    expect(moves[0].detail).toContain("src/App.tsx");
+    expect(moves.length).toBe(0);
     expect(ofKind(job, "plan_files_added").length).toBe(0);
   }, 240000);
 
@@ -165,7 +163,7 @@ describe("a scenario goes to a task that can reach the files it quotes (M63zzzg)
     expect(ofKind(job, "plan_files_added").length).toBe(0);
   }, 240000);
 
-  it("M63zzzg-AC3 (d): an accepted split puts a scenario on the later subtask that lists the file it names, and records plan_normalised", async () => {
+  it("M63zzzg-AC3 (d): an accepted split leaves a scenario on the subtask that has it, and records no plan_normalised (FR224)", async () => {
     const api = serverWith("split");
     const specs: Spec[] = [{ name: A, path: "src/louder.ts", phrase: "header" }];
     const split = planOf(task("make greet loud", ["src/greet.ts"], [A]), task("export the louder greeting", ["src/louder.ts"], []));
@@ -173,9 +171,8 @@ describe("a scenario goes to a task that can reach the files it quotes (M63zzzg)
     const job = await waitUntil(api, id, (j) => (j.task_splits ?? []).length > 0 || j.state === "stuck" || j.state === "ready_for_sign_off", "a split");
     await end(api, id);
     expect(job.task_splits.length).toBeGreaterThan(0);
-    expect(job.task_splits[0].into.map((t: any) => t.scenarios)).toEqual([[], [A]]);
+    expect(job.task_splits[0].into.map((t: any) => t.scenarios)).toEqual([[A], []]);
     const moves = ofKind(job, "plan_normalised").filter((e: any) => e.detail.includes("moved from task 1 to task 2"));
-    expect(moves.length).toBe(1);
-    expect(moves[0].detail).toContain("src/louder.ts");
+    expect(moves.length).toBe(0);
   }, 240000);
 });

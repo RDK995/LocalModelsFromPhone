@@ -66,10 +66,6 @@ export type PlanAcceptResult =
   | { ok: true; tasks: PlannedTask[]; acceptedCount: number; events: PlanAcceptEvent[] }
   | { ok: false; reasons: string[] };
 
-/** FR170: the plan_normalised event's detail, one clause per scenario moved to the later task. */
-const movedDetail = (moved: readonly { scenario: string; from: number; to: number }[]): string =>
-  moved.map((m) => `Scenario "${m.scenario}" moved from task ${m.from} to task ${m.to}`).join("; ");
-
 /**
  * FR192 (2): a scenario gateSharedScenariosLate moved off a task that lists a file the scenario checks takes that file along: the
  * file is added (in canonical form) to the task now carrying the scenario (the last task naming it). Never mutates its inputs.

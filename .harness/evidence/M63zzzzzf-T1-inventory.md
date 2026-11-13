@@ -46,6 +46,14 @@ Every one below asserted a refusal, move, strip or add made because a file belon
 - `jobs/taskPlanCheckedFiles.test.ts:74,79,81-82` (FR192 (2)) — task 2 gets package.json, move event, files-added event → task 2 does not, both tasks keep the scenario, no move, no add event — #3 + #5.
 - `jobs/planAcceptCheckedFilesReplay.test.ts:50,56,58-59` (j39xin) — one holder (task 2) + "package.json added to task 2" → two holders (task 1 first, lists package.json), no such event — #3 + #5.
 
+- `http/jobsPlanSharedScenario.test.ts:127-130` (M63zzz-AC3 (a)) — `[[], [S]]`, one `plan_normalised` event naming S, ordered after `plan_accepted` → `[[S], [S]]`, zero `plan_normalised` — FR170 shared-scenario move to the later task (#3). Title updated.
+- `http/jobsPlanSharedScenario.test.ts:150-152` (M63zzz-AC3 (b), split) — `[[], [S]]`, one `plan_normalised` naming S → `[[S], [S]]`, zero — same move in a split. Title updated.
+- `http/jobsPlanScenarioFiles.test.ts:134-140` (M63zzzg-AC3 (a)) — task 1 `[]`, task 2 holds A and B, one "moved from task 1 to task 2" event naming src/App.tsx → task 1 `[A, B]`, task 2 `[]`, zero such events — FR177 move for task 2's file (#7). Title updated.
+- `http/jobsPlanScenarioFiles.test.ts:176-178` (M63zzzg-AC3 (d)) — already failing at baseline dfb634b3. `[[], [A]]` and one move event naming src/louder.ts → `[[A], []]`, zero move events — the scenario stays on the sub-task the split put it on (the failing expectation was the ownership move; it passes after the update). Title updated.
+- `http/jobsSplitNoScenarios.test.ts:175` (M63zzzzv-T2 FR218 (2)) — one `plan_scenarios_moved` event "moved from task 1 to task 2" → `[]`; `:179` `[[], ["Shout at Ann"]]` → `[["Shout at Ann"], ["Shout at Ann"]]`; `:180-184` "sub-task 1 has no scenario run" (`toEqual([])`) → sub-task 1 (task 0) has a scenarios run (`length > 0`) — FR218 (2) removed sub-task 1's scenario, so it now runs it. Title/comments updated.
+- `http/jobsPlanJobWideChecks.test.ts` — new case only (M63zzzzzf-AC2 split: a parent-only test file is still replaced); no existing assertion changed.
+- `http/jobsSplitNewTest.test.ts:151` (M51zzn-AC1) — NOT edited; passes unchanged through the F2 fix (split job files exclude the failing task's own).
+
 No test was deleted. No corpus case label changed (FR221 gate corpus passes unchanged). No other assertion changed.
 
 ## C. Plan replay (FR179)

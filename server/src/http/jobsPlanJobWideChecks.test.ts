@@ -205,6 +205,19 @@ describe("plan and split checks are judged against the job's files, not one task
     expect(job.task_splits ?? []).toEqual([]);
   }, 240000);
 
+  it("M63zzzzzf-AC2 (split): a test file only the failing task listed, that no sub-task lists, is still replaced in the sub-task's command", async () => {
+    const api = serverWith("splitparentonly");
+    const specs: Spec[] = [{ name: A, path: "src/greet.ts", phrase: "header" }];
+    const plan = planOf(task("make greet loud", ["src/greet.ts", "src/shout.test.ts"], [A], "bun test src/shout.test.ts"), task("export the louder greeting", ["src/louder.ts"], []));
+    const split = planOf(task("make greet loud", ["src/greet.ts"], [A], "bun test src/shout.test.ts"), task("export it from src/louder.ts", ["src/louder.ts"], []));
+    const id = await approvedWith(api, specs, [plan, finish, finish, writeFile, split]);
+    const job = await waitUntil(api, id, (j) => (j.task_splits ?? []).length > 0 || j.state === "stuck" || j.state === "ready_for_sign_off" || (j.state === "waiting_for_you" && j.waiting_for === "task_question"), "a split");
+    await end(api, id);
+    expect(callsOf(job, "split").map((c: any) => c.outcome)).toEqual(["ok"]);
+    expect(job.task_splits[0].into[0].unit_test_command).toBe("");
+    expect(ofKind(job, "plan_test_file_added").map((e: any) => e.detail).join("\n")).toContain("task 1");
+  }, 240000);
+
   it("M63zzzzzf-AC2: a scenario path outside the project is still refused, and a test command running a missing file no task lists is still replaced", async () => {
     const api = serverWith("planout");
     const specs: Spec[] = [{ name: A, path: "../outside.ts", phrase: "header" }];

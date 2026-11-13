@@ -165,23 +165,23 @@ describe("a split naming one scenario on both sub-tasks leaves sub-task 1 with n
     await createProject(configFile, { name: "demo", language: "typescript" });
   }, 240000);
 
-  it("FR218 (2): plan_scenarios_moved is recorded, sub-task 1 runs its unit test only and the job carries on to sub-task 2", async () => {
+  it("FR224 (replaces FR218 (2)): no plan_scenarios_moved is recorded, both sub-tasks keep the scenario as written and the job carries on to sub-task 2", async () => {
     const api = serverWith("shared", 4);
     const committedOrEnded = (a: Api, id: string) =>
       waitUntil(a, id, (j) => j.events.some((e: any) => e.kind === "task_committed") || j.state === "stuck" || j.state === "ready_for_sign_off" || (j.state === "waiting_for_you" && j.waiting_for === "task_question"), "task 1 committed");
     const job = await run(api, sharedSplit, () => {}, [edit("src/greet.ts", GREET_LOUD), finish], committedOrEnded);
     expect(kinds(job)).toContain("task_split");
     const moved = job.events.filter((e: any) => e.kind === "plan_scenarios_moved");
-    expect(moved.map((e: any) => e.detail)).toEqual(['Scenario "Shout at Ann" moved from task 1 to task 2']);
+    expect(moved).toEqual([]);
     const splitAt = job.events.findIndex((e: any) => e.kind === "task_split");
     const after = job.events.slice(splitAt + 1);
     expect(after.some((e: any) => e.kind === "task_committed" && e.detail.startsWith("task 1:"))).toBe(true);
-    expect(job.task_splits[0].into.map((t: any) => t.scenarios)).toEqual([[], ["Shout at Ann"]]);
-    // sub-task 1 was checked by its unit test command only: it has a unit check and no scenario (cucumber) run
+    expect(job.task_splits[0].into.map((t: any) => t.scenarios)).toEqual([["Shout at Ann"], ["Shout at Ann"]]);
+    // FR224: sub-task 1 keeps the scenario as written, so it has a unit check and also runs the scenario (cucumber)
     const names = job.checks.map((c: any) => c.check);
     expect(names).toContain("unit");
-    // sub-task 1 is task index 0; sub-task 2 (index 1) carries the scenario and may already have checks in this snapshot
-    expect(job.checks.filter((c: any) => c.task === 0 && (c.check === "scenarios" || /bun run scenarios/.test(String(c.command))))).toEqual([]);
+    // sub-task 1 is task index 0
+    expect(job.checks.filter((c: any) => c.task === 0 && (c.check === "scenarios" || /bun run scenarios/.test(String(c.command)))).length).toBeGreaterThan(0);
     expect(job.checks.find((c: any) => c.check === "unit").command).toBe(`bun test ${SUB_TEST}`);
     // the job carries on to sub-task 2: wait for its own event (or a later state) before asserting
     const later = await waitUntil(api, job.id, (j) => j.events.some((e: any) => String(e.detail).startsWith("task 2:")) || j.state === "stuck" || j.state === "ready_for_sign_off" || (j.state === "waiting_for_you" && j.waiting_for === "task_question"), "task 2 started or a later state");

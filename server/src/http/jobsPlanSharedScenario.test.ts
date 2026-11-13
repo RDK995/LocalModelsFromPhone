@@ -119,16 +119,13 @@ describe("a scenario shared by two tasks with no file in common runs only on the
     await createProject(configFile, { name: "demo", language: "typescript" });
   }, 240000);
 
-  it("M63zzz-AC3 (a): an accepted job plan with a disjoint pair sharing a scenario is saved with it on the later task, and one plan_normalised event names it", async () => {
+  it("M63zzz-AC3 (a): an accepted job plan with a disjoint pair sharing a scenario is saved with it on both tasks, and no plan_normalised event is recorded (FR224)", async () => {
     const api = serverWith("plan");
     const id = await approvedWith(api, [planOf(task("add the page", ["index.html"], [S]), task("add the script", ["src/main.tsx"], [S]))]);
     const job = await waitUntil(api, id, (j) => j.plan !== null || j.state === "stuck", "a saved plan");
     await end(api, id);
-    expect(job.plan.tasks.map((t: any) => t.scenarios)).toEqual([[], [S]]);
-    expect(normalised(job).length).toBe(1);
-    expect(normalised(job)[0].detail).toContain(S);
-    const kinds = job.events.map((e: any) => e.kind);
-    expect(kinds.indexOf("plan_normalised")).toBeGreaterThan(kinds.indexOf("plan_accepted"));
+    expect(job.plan.tasks.map((t: any) => t.scenarios)).toEqual([[S], [S]]);
+    expect(normalised(job).length).toBe(0);
   }, 240000);
 
   it("M63zzz-AC3 (c): a plan where nothing moves records no plan_normalised event", async () => {
@@ -140,15 +137,14 @@ describe("a scenario shared by two tasks with no file in common runs only on the
     expect(normalised(job).length).toBe(0);
   }, 240000);
 
-  it("M63zzz-AC3 (b): an accepted split with a disjoint pair sharing a scenario is used with it on the later subtask, and one plan_normalised event names it", async () => {
+  it("M63zzz-AC3 (b): an accepted split with a disjoint pair sharing a scenario is used with it on both subtasks, and no plan_normalised event is recorded (FR224)", async () => {
     const api = serverWith("split");
     const split = planOf(task("make greet loud", ["src/greet.ts"], [S]), task("export the loud greeting", ["src/loud.ts"], [S]));
     const id = await approvedWith(api, [planOf(task("shout the greeting", ["src/greet.ts", "src/loud.ts"], [S])), finish, finish, writeFile, split]);
     const job = await waitUntil(api, id, (j) => (j.task_splits ?? []).length > 0 || j.state === "stuck" || j.state === "ready_for_sign_off", "a split");
     await end(api, id);
     expect(job.task_splits.length).toBeGreaterThan(0);
-    expect(job.task_splits[0].into.map((t: any) => t.scenarios)).toEqual([[], [S]]);
-    expect(normalised(job).length).toBe(1);
-    expect(normalised(job)[0].detail).toContain(S);
+    expect(job.task_splits[0].into.map((t: any) => t.scenarios)).toEqual([[S], [S]]);
+    expect(normalised(job).length).toBe(0);
   }, 240000);
 });

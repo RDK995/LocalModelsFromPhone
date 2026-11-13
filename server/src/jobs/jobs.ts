@@ -3541,7 +3541,8 @@ export class JobService {
           ...(trackedFiles === undefined ? {} : { trackedFiles }),
           files: diskFilesView(worktree),
           parentTaskFiles: task.files,
-          jobFiles: jobFiles(job),
+          // FR224: the split replaces the failing task, so the job's files are the other tasks' (the sub-tasks' own are added by the check)
+          jobFiles: [...new Set(job.plan!.tasks.flatMap((t, i) => (i === index ? [] : t.files)))],
         });
         if (checked.ok) {
           reasons = [];
