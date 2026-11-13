@@ -66213,7 +66213,7 @@
         "FR223"
       ],
       "traces": "FR223, AC222, FR221, FR222, FR82",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "47ce632c045e511b89c14b7f43e60f619c40d6b3 on m63zzzzzd-review-model-dispute",
@@ -66255,8 +66255,27 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "new async review-model call inside the green ladder dispute path plus an HTTP test with a stubbed reply queue"
           },
-          "attempts": [],
-          "status": "IN_PROGRESS"
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "FAIL",
+              "verifier": "FAIL: all groups pass (G10 35/0/234, G9 14/0/460, G1 206/0/491, G6 33/0/251, TC 0) but AC1 new-sha256 not shown (rewritten test byte-identical, helper unused); no job model_calls record; step-label cast",
+              "evidence": ".harness/evidence/M63zzzzzd-T1-verifier.log"
+            },
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "verifier": "PASS: G10 36/0/255, G9 14/0/460, G1 206/0/491 gate and replay lines identical to BEFORE log, G6 33/0/251, TC 0; files in allowed list; no test weakened (jobsRedDispute.test.ts differs only by disputeReview: false). Note: 'fails first' shown indirectly (red_passed after decision)",
+              "evidence": ".harness/evidence/M63zzzzzd-T1-verifier-a4.log",
+              "escalated": "tier: Mid attempt 3 falsified (rewritten test byte-identical, no model_calls record, label cast)"
+            }
+          ],
+          "status": "ACCEPTED",
+          "notes": "judgeDispute in jobs.ts (fresh review-model call, label red_test_dispute_review, job.model_calls record); redRules.ts row dispute-review-model, parseDisputeVerdict, disputeReviewDecidedDetail; jobs option disputeReview (default on) via jobRoutes.ts; jobModel.ts step union"
         },
         {
           "id": "T2",
@@ -66283,9 +66302,32 @@
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/http/jobsRedDispute.test.ts src/jobs/redDispute.test.ts src/http/jobsRedDisputeReview.test.ts src/jobs/redDisputeVerdict.test.ts",
+          "result": "36 pass 0 fail 255 expect (verifier)",
+          "evidence": ".harness/evidence/M63zzzzzd-T1-verifier-a4.log"
+        },
+        {
+          "command": "cd server && bun test scripts/e2e-runner-warnings.test.ts scripts/e2e-runner-disputes.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts",
+          "result": "23 pass 0 fail (verifier)",
+          "evidence": ".harness/evidence/M63zzzzzd-T2-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/jobs/gateCorpus.test.ts (G1 of .harness/tasks/_M63zzzzzd-rules.txt)",
+          "result": "G1 206 pass 0 fail 491 expect; gate lines identical to .harness/evidence/M63zzzzza-review.log",
+          "evidence": ".harness/evidence/M63zzzzzd-T1-verifier-a4.log"
+        },
+        {
+          "command": "cd server && bun run typecheck",
+          "result": "exit 0",
+          "evidence": ".harness/evidence/M63zzzzzd-T1-verifier-a4.log"
+        }
+      ],
       "follow_ups": [
-        "Second part of the FR223 split (see M63zzzzzc). 4 criteria. Interpretation recorded: unreadable verdict leaves the test locked."
+        "Second part of the FR223 split (see M63zzzzzc). 4 criteria. Interpretation recorded: unreadable verdict leaves the test locked.",
+        "Runner disputeLines accepts only the four named outcomes (wrong/right/undecided/unreadable verdict); any other outcome word is listed raw (T2 verifier note).",
+        "The dispute review call loads the review model and then the job model again (one model swap per undecided dispute) on the real server."
       ],
       "depends_on": [
         "M63zzzzzc"

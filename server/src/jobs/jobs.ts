@@ -37,7 +37,7 @@ import { runFailFirst } from "./taskFailFirst";
 import { alreadyDoneStageDetail, earlierTaskListsFile, forcedRedSendBack, isolationLeaks, redActionRunsUnit, refusedEditSendBack, reject, ruleFeedback, ruleReason } from "./redRules";
 import { checkRedStage, committedCodeFiles, isKeepsWorkingOnlyTask, packageNameOf, usesRedGreen, type RedResult } from "./taskRedGreen";
 import { redEditRepairs } from "./redEditCheck";
-import { decideDispute, disputeDecidedDetail, disputeOpenedFor, lockRedTest, unlockRedTest, type DisputeInput } from "./redRules";
+import { decideDispute, disputeDecidedDetail, disputeOpenedFor, disputeReviewDecidedDetail, parseDisputeVerdict, type DisputeReviewOutcome, lockRedTest, unlockRedTest, type DisputeInput } from "./redRules";
 import { failureSignature, sameDisputedFailure } from "./redDispute";
 import { discardTidyUp, refactorMessage } from "./taskRefactor";
 import { pathKey } from "./projectPath";
@@ -685,6 +685,8 @@ export interface JobModelOptions {
   jobModel?: JobModelPort;
   /** FR78 (A): review every scenario proposal before the owner sees it. Default true; only tests that script proposal replies turn it off. */
   scenarioReview?: boolean;
+  /** FR223 (second part): when no fixed dispute rule decides, the review model judges the locked red test. Default true; false leaves such a dispute undecided ("decided by none"). */
+  disputeReview?: boolean;
   /** FR78 (B): review the new step definitions before the red gate. Default true; only tests that script step-definition replies turn it off. */
   stepDefinitionReview?: boolean;
   /** FR163 (3): menu mode; a job whose project language has a check menu is a menu job (see `isMenuJob`). Default off. */
@@ -737,6 +739,12 @@ const reviewSchema = (key: "scenario" | "step") => ({
   additionalProperties: false,
 });
 const SCENARIO_REVIEW_SCHEMA = reviewSchema("scenario");
+/** FR223 (second part): the review model's dispute verdict. */
+const DISPUTE_REVIEW_SCHEMA: Record<string, unknown> = {
+  type: "object",
+  properties: { verdict: { type: "string", enum: ["wrong", "right"] }, reason: { type: "string" } },
+  required: ["verdict", "reason"],
+};
 const STEP_DEFINITION_REVIEW_SCHEMA = reviewSchema("step");
 
 /** FR78: a verdict is valid when it parses, says pass or fail, and a fail has at least one non-empty reason. */
@@ -3224,13 +3232,94 @@ export class JobService {
         .map((t) => ({ path: t.path, content: readFileSync(join(worktree, t.path), "utf-8") })),
     };
     const decision = decideDispute(input);
+    const unit = current.output.split("\n").slice(0, 20).join("\n");
+    if (decision === null && this.models.disputeReview !== false) {
+      // FR223 (second part): no fixed rule decided, so the review model judges (never the worker, never the green attempt's conversation).
+      const outcome = await this.judgeDispute(job, task, red, current.output);
+      job.events.push({ at: now(), kind: "red_test_dispute_decided", detail: disputeReviewDecidedDetail(index + 1, red.path, outcome) });
+      job.updated_at = now();
+      this.save(job);
+      if (outcome === "unreadable" || outcome.verdict === "right") return false;
+      await this.returnTestToRed(job, worktree, ctx, ladder, task, red.path, ruleFeedback("dispute-review-model", red.path, "review model", outcome.reason), unit);
+      return true;
+    }
     job.events.push({ at: now(), kind: "red_test_dispute_decided", detail: disputeDecidedDetail(index + 1, red.path, decision) });
     job.updated_at = now();
     this.save(job);
     if (decision === null) return false;
-    const unit = current.output.split("\n").slice(0, 20).join("\n");
     await this.returnTestToRed(job, worktree, ctx, ladder, task, red.path, ruleFeedback(decision.rule, red.path, decision.rule, decision.reason), unit);
     return true;
+  }
+
+  /**
+   * FR223 (second part): one fresh review-model call (a new messages array) that judges whether the locked red test is wrong. The review
+   * model is loaded first and the job model goes back in afterwards (as for FR78's reviews). A reply that cannot be read, or a call
+   * that fails, is "unreadable" (the test stays locked); a stop of the job propagates.
+   */
+  private async judgeDispute(job: Job, task: PlannedTask, red: { path: string; content: Buffer }, failureOutput: string): Promise<DisputeReviewOutcome> {
+    let outcome: DisputeReviewOutcome = "unreadable";
+    const startedAt = Date.now();
+    let callOutcome: "ok" | "invalid" | "error" = "error";
+    let detail: string | undefined;
+    const sink: ReplySink = { content: "", thinkingChars: 0 };
+    try {
+      await this.ensureReviewModel(job.id);
+      const content = await this.chatLogged(this.disputeReviewRequest(job, task, red, failureOutput), "red_test_dispute_review", 1, this.signalFor(job.id), sink, { jobId: job.id });
+      const verdict = parseDisputeVerdict(content);
+      if (verdict !== null) outcome = verdict;
+      callOutcome = verdict === null ? "invalid" : "ok";
+      if (verdict === null) detail = "the reply is not a readable verdict";
+    } catch (error) {
+      if (this.stopped(job.id)) throw error;
+      detail = error instanceof Error ? error.message : String(error);
+    } finally {
+      await this.restoreJobModel(job.id);
+    }
+    // Recorded in `model_calls` the way FR78's scenario review is: the judgement went to the review model.
+    job.model_calls.push({
+      at: now(),
+      step: "red_test_dispute_review",
+      model: this.reviewModelName,
+      duration_ms: Date.now() - startedAt,
+      outcome: callOutcome,
+      ...requestRecord(sink), ...replyRecord(sink.content, sink.thinkingChars, REVIEW_REPLY_CLIP_CHARS),
+      ...(detail === undefined ? {} : { detail }),
+    });
+    return outcome;
+  }
+
+  /** FR223 (second part): a new messages array, the judge's system prompt and one user message; none of the worker's conversation. */
+  private disputeReviewRequest(job: Job, task: PlannedTask, red: { path: string; content: Buffer }, failureOutput: string): OllamaChatRequest {
+    const proposal = job.approved_scenarios?.proposal;
+    const scenarios = task.scenarios.map((name) => {
+      const sc = proposal?.scenarios.find((c) => c.name === name);
+      return sc && proposal ? renderPlainText({ ...proposal, scenarios: [sc] }).text.split("\n").slice(1).join("\n").trim() : `Scenario: ${name}`;
+    });
+    const failure = failureOutput.split("\n").slice(0, 40).join("\n");
+    const user = [
+      `The task's goal: ${task.goal}`,
+      `The task's files: ${task.files.join(", ")}`,
+      `The scenario${scenarios.length === 1 ? "" : "s"} the task covers:\n${scenarios.join("\n\n")}`,
+      `The locked test ${red.path}:\n${red.content.toString("utf-8")}`,
+      `The failure of the green attempts against it (trimmed):\n${failure}`,
+    ].join("\n\n");
+    return {
+      model: this.reviewModelName,
+      messages: [
+        {
+          role: "system",
+          content:
+            "You judge one locked unit test of a coding job. Two attempts to write the task's code both failed the same way against it. You did not write the test or the code. " +
+            "Decide from the task, the scenario, the test and the failure whether the TEST is wrong: it asks for something the scenario does not ask for, can never pass, or contradicts the task. " +
+            "If the failure is the code's fault and a correct implementation could pass the test, the test is right. " +
+            "Reply with JSON only: {\"verdict\": \"wrong\" or \"right\", \"reason\": one plain sentence saying why}.",
+        },
+        { role: "user", content: user },
+      ],
+      format: DISPUTE_REVIEW_SCHEMA,
+      options: { num_ctx: this.jobNumCtx, num_predict: REVIEW_NUM_PREDICT, ...REVIEW_SAMPLING },
+      think: false,
+    };
   }
 
   /** FR71: the job becomes stuck with a stuck view: the failing check, its trimmed output, the steps tried. */

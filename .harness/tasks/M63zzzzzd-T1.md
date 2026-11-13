@@ -42,3 +42,14 @@ Tests (from /Users/ryankenny/Projects/CodingHarnessv2/server, each its own foreg
 - TC: bun run typecheck
 
 Return: Summary; Files changed; Tests run (each command with pass/fail/expect counts verbatim); Test result; Unresolved issues; RESULT: PASS | FAIL | BLOCKED | CONTINUE.
+
+---
+Previous Attempt (cumulative)
+Attempt 3 (Mid, sonnet): worker PASS, verifier FAIL (.harness/evidence/M63zzzzzd-T1-verifier.log). Its changes are still in the working tree (uncommitted) — KEEP them and correct only the points below. Everything else verified (G10 35/0/234, G9 14/0/460, G1 206/0/491, G6 33/0/251, TC 0; exact formats; no existing expect changed).
+Why it failed:
+1. AC1 "a new red test ... locked with a new sha256" is not shown: in jobsRedDisputeReview.test.ts the rewritten test is `edit(LOUD, "", CLEAN)`, byte-identical to the locked test, so the lock stays sha(CLEAN); `expectWrongAndRewritten` (with `not.toBe(oldLock)`) is defined but never called. Fix: the rewritten red test must be different content for the same scenario (it must still fail first and pass the red gate), and the test must assert the new lock is sha(newTest) and differs from the old lock (use the helper or equivalent).
+2. The dispute-review call pushes no record to the job's `model_calls`, unlike the scenario/step reviews. AC1 says "the recorded model calls show the judgement went to the job's review model". Fix: record it in job.model_calls exactly the way the scenario review does, and assert in the AC1 test that the job record's model_calls has one entry for the dispute review naming the review model (and none naming it for the job model).
+3. Remove the cast `"red_test_dispute_review" as JobCallLog["step"]`: add the label to the `JobCallLog["step"]` union in server/src/jobs/jobModel.ts (now allowed: server/src/jobs/jobModel.ts, that union only, plus any matching label list if one exists there).
+4. Add a test in jobsRedDisputeReview.test.ts (a second server with `disputeReview: false`, or reuse) that an undecided dispute makes NO review-model request and records "decided by none".
+Escalated: tier (Mid -> Top, attempt 4, after a falsified Mid attempt).
+Files Allowed To Change for attempt 4: as above plus server/src/jobs/jobModel.ts (step union only).

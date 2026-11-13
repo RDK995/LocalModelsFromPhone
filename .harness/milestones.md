@@ -3879,7 +3879,7 @@ C16, C4
 
 ## M63zzzzzd — When no fixed rule decides a dispute, the job's review model judges whether the locked test is wrong; a "wrong" verdict unlocks it for a rewrite, a "right" verdict keeps it locked, and every dispute shows in the e2e run report
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3908,8 +3908,13 @@ C16, C4, C9
 
 - Size check at pickup: 4 criteria; shape OK (AC1/AC2 through the HTTP job API with a stub model, AC3 through the e2e runner); complexity signals: none (jobs dispute path, rules module, runner report: 3 subsystems, ~3 production files, 2 worker tasks). Archived M63zzzzzb before planning (state file 4646 -> 4602 lines).
 - Tasks: T1 dispute review-model judge (Mid, sonnet, ORDINARY_IMPLEMENTATION, packet .harness/tasks/M63zzzzzd-T1.md); T2 run report disputes section (Cheap, haiku, BOUNDED_LOW_RISK, packet .harness/tasks/M63zzzzzd-T2.md); session rules .harness/tasks/_M63zzzzzd-rules.txt.
+- T1 review model judges an undecided dispute: Mid attempt 3 FAIL (rewritten test byte-identical so no new sha shown; no job model_calls record; step-label cast) -> Top attempt 4 PASS (escalated tier after a falsified Mid attempt). Verifier .harness/evidence/M63zzzzzd-T1-verifier-a4.log. Files: server/src/jobs/jobs.ts (judgeDispute), redRules.ts (row dispute-review-model, parseDisputeVerdict, disputeReviewDecidedDetail), jobModel.ts (step union), server/src/http/jobRoutes.ts (disputeReview option, default on); tests new server/src/http/jobsRedDisputeReview.test.ts (AC1 wrong -> rewritten test locked with new sha, one review-model request with goal/scenario/test/failure, one model_calls entry on the review model; AC2 right and unreadable keep the lock with exact details; disputeReview off -> no request, decided by none), new server/src/jobs/redDisputeVerdict.test.ts. Only change to an existing test file: `disputeReview: false` in makeServer of server/src/http/jobsRedDispute.test.ts (a setup line, no expect).
+- T2 run report disputes: Cheap attempt 1 PASS. Verifier .harness/evidence/M63zzzzzd-T2-verifier.log. server/scripts/e2e-runner.ts disputeLines + "## Red-test disputes" section; new server/scripts/e2e-runner-disputes.test.ts (rule/wrong, review model/right, review model/unreadable verdict, none/undecided lines; absent heading; raw odd detail). Commit 088cca52.
 
 ### Validation
+
+- Reviewer to run from server/, each its own foreground call: groups G1-G7, G8a, G8b, G9, G10, R, TC in .harness/tasks/_M63zzzzzd-rules.txt (G10 add src/jobs/redDisputeVerdict.test.ts). FR221 gate corpus: `cd server && bun test src/jobs/gateCorpus.test.ts` (in G1). Compare with .harness/evidence/M63zzzzza-review.log (G1 gate and replay lines identical at task verification; G4 known 7 redTaskFileImport failures). Test-assertion check: `git diff -U0 47ce632c -- 'server/src/**/*.test.ts' 'server/scripts/*.test.ts'` (new files plus the one disputeReview: false setup line only).
+- Task-level verifier results: G10 36/0/255, G9 14/0/460, G1 206/0/491, G6 33/0/251, R 23/0/2211, TC exit 0.
 
 ### Review
 
@@ -3919,6 +3924,8 @@ C16, C4, C9
 
 ### Follow-ups
 
+- Runner disputeLines accepts only the four named outcomes; any other outcome word is listed raw (T2 verifier note).
+- The dispute review loads the review model then the job model again: one model swap per undecided dispute on the real server.
 - Second part of the FR223 split (see M63zzzzzc). 4 criteria. Interpretation recorded: unreadable verdict leaves the test locked.
 
 ## M63zzzzze — A task may edit, and read as its own, any file its job may change, a file outside the job is still refused, its own red test must still fail first, and a task whose work an earlier task already did takes the already-done path

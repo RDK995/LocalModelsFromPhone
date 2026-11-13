@@ -1,0 +1,277 @@
+# M63zzzzzd-T1 verifier log
+commit: 47ce632c045e511b89c14b7f43e60f619c40d6b3 branch: m63zzzzzd-review-model-dispute
+baseline: 47ce632c
+
+=== G10 ===
+cwd: /Users/ryankenny/Projects/CodingHarnessv2/server
+command: bun test src/http/jobsRedDispute.test.ts src/jobs/redDispute.test.ts src/http/jobsRedDisputeReview.test.ts src/jobs/redDisputeVerdict.test.ts
+-rw-r--r--  1 ryankenny  staff  8222 13 Nov 11:36 src/jobs/redDispute.test.ts
+bun test v1.4.0 (1381054db)
+
+ 35 pass
+ 0 fail
+ 234 expect() calls
+Ran 35 tests across 4 files. [126.71s]
+exit status: 0
+
+=== G9 ===
+command: bun test src/jobs/redRules.test.ts
+bun test v1.4.0 (1381054db)
+
+ 14 pass
+ 0 fail
+ 460 expect() calls
+Ran 14 tests across 1 file. [17.00ms]
+exit status: 0
+
+=== G1 ===
+command: bun test src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts src/jobs/redContent.test.ts src/jobs/redContentBareName.test.ts src/jobs/redClimbingAlias.test.ts src/jobs/redClimbingAliasReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/gateCorpus.test.ts:
+feature-plan: 5 cases, 5 right, 0 wrong (0 known-wrong), 0 context incomplete, 73 excluded (excluded.md)
+  feature-plan acceptance: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+  feature-plan rejection: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+checks: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete, 100 excluded (excluded.md)
+  checks acceptance: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  checks rejection: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+checks-fixup: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete, 10 excluded (excluded.md)
+  checks-fixup rejection: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+scenario-proposal: 11 cases, 11 right, 0 wrong (0 known-wrong), 0 context incomplete, 398 excluded (excluded.md)
+  scenario-proposal acceptance: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+  scenario-proposal rejection: 8 cases, 8 right, 0 wrong (0 known-wrong), 0 context incomplete
+review-verdict: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 338 excluded (excluded.md)
+  review-verdict set-aside: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+red: 68 cases, 65 right, 1 wrong (1 known-wrong), 2 context incomplete, 169 excluded (excluded.md)
+  red acceptance: 42 cases, 40 right, 0 wrong (0 known-wrong), 2 context incomplete
+  red locking: 16 cases, 16 right, 0 wrong (0 known-wrong), 0 context incomplete
+  red rejection: 9 cases, 8 right, 1 wrong (1 known-wrong), 0 context incomplete
+  red set-up: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+plan-accept: 62 cases, 42 right, 0 wrong (0 known-wrong), 20 context incomplete, 131 excluded (excluded.md)
+  plan-accept plan: 34 cases, 34 right, 0 wrong (0 known-wrong), 0 context incomplete
+  plan-accept split: 28 cases, 8 right, 0 wrong (0 known-wrong), 20 context incomplete
+already-done: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 22 excluded (excluded.md)
+  already-done ending: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  already-done not-ending: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+  wrong: red-slip-c5c5u1-preload-crash: replayed "crash", right answer one of ["server fault"] (known-wrong)
+slip Run 37 (good red test turned down by the FR182 out-of-task read check): 1 case(s)
+slip c5c5u1 (server-written screen-test preload crash blamed on the test file): 1 case(s)
+slip r61via (jest-dom matcher preload lost after a fresh retry): 1 case(s)
+slip c0sinu (server-installed package blamed on the worker): 1 case(s)
+slip i35hy6 (out-of-project path, import.meta.dir and '..'): 1 case(s)
+slip dv17lz (out-of-project path through a variable): 1 case(s)
+slip vs5mqp (out-of-project relative read among genuine failures): 1 case(s)
+slip smr8pj (labelled reviewer scenario names): 1 case(s)
+slip kx2of4 (labelled reviewer scenario names): 2 case(s)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 180, 135 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 38 of 42, fake turned down 5 of 5, unlabelled accepted 46 of 73, 5 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 206 pass
+ 0 fail
+ 491 expect() calls
+Ran 206 tests across 8 files. [426.00ms]
+exit status: 0
+
+=== G6 ===
+command: bun test src/http/jobsRedGreen.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsRedClimbingPaths.test.ts src/http/jobsRedEndings.test.ts src/http/jobsRedOutOfTaskWarning.test.ts src/http/jobsRedForcedSendBack.test.ts src/http/jobsRedBareName.test.ts src/http/jobsRedInstall.test.ts
+bun test v1.4.0 (1381054db)
+
+ 33 pass
+ 0 fail
+ 251 expect() calls
+Ran 33 tests across 8 files. [136.88s]
+exit status: 0
+
+=== TC ===
+command: bun run typecheck
+$ tsc --noEmit
+exit status: 0
+
+=== STATIC CHECKS ===
+command: git diff --name-only 47ce632c; git status --porcelain (excluding .harness/); git diff -U0 47ce632c -- 'server/src/**/*.test.ts' 'server/scripts/*.test.ts'
+.harness/archive/M63zzzzzb.md
+.harness/evidence/M63zzzzzd-T2-verifier.log
+.harness/evidence/M63zzzzzd-T2-worker-typecheck.log
+.harness/evidence/M63zzzzzd-T2-worker.log
+.harness/evidence/e2e/driver/commands.log
+.harness/evidence/e2e/driver/current-step.json
+.harness/evidence/e2e/driver/driver.log
+.harness/evidence/e2e/driver/outcome.json
+.harness/evidence/e2e/driver/steps/0001-git.log
+.harness/evidence/e2e/driver/steps/0002-build.log
+.harness/evidence/e2e/driver/steps/0003-git.log
+.harness/evidence/e2e/driver/steps/0004-build.log
+.harness/evidence/e2e/dry-run/round-log.md
+.harness/evidence/e2e/round-log.md
+.harness/milestones.md
+.harness/state.json
+.harness/tasks/M63zzzzzd-T1.md
+.harness/tasks/M63zzzzzd-T2.md
+.harness/tasks/_M63zzzzzd-rules.txt
+server/scripts/e2e-runner-disputes.test.ts
+server/scripts/e2e-runner.ts
+server/src/http/jobRoutes.ts
+server/src/http/jobsRedDispute.test.ts
+server/src/jobs/jobs.ts
+server/src/jobs/redRules.ts
+--- untracked/modified outside .harness (status) ---
+ M server/src/http/jobRoutes.ts
+ M server/src/http/jobsRedDispute.test.ts
+ M server/src/jobs/jobs.ts
+ M server/src/jobs/redRules.ts
+?? server/scripts/e2e-runner-package.test.ts
+?? server/src/http/jobsRedDisputeReview.test.ts
+?? server/src/jobs/orkerTurn.ts
+?? server/src/jobs/redDisputeVerdict.test.ts
+--- test-file diff ---
+diff --git a/server/scripts/e2e-runner-disputes.test.ts b/server/scripts/e2e-runner-disputes.test.ts
+new file mode 100644
+index 00000000..77f4380a
+--- /dev/null
++++ b/server/scripts/e2e-runner-disputes.test.ts
+@@ -0,0 +1,116 @@
++import { afterAll, beforeAll, describe, expect, it } from "bun:test";
++import { execFileSync } from "node:child_process";
++import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { runFeature, type FeatureDefinition } from "./e2e-runner";
++
++/**
++ * FR223 (2): the run report lists the red-test disputes of the run's jobs, one line per red_test_dispute_decided event, under
++ * "## Red-test disputes" before "## Jobs"; a run with none keeps today's report. A stand-in server (as in the warnings test) gives a
++ * feature that is done with its approved jobs, and each job's record carries the events under test.
++ */
++
++const base = mkdtempSync(join(tmpdir(), "e2e-runner-disputes-"));
++const fixture = JSON.parse(readFileSync(join(import.meta.dir, "fixtures", "e2e", "shout-feature.json"), "utf8")) as FeatureDefinition;
++const HEADING = "## Red-test disputes";
++
++type Event = { at: string; kind: string; detail: string };
++/** The jobs the stand-in serves, in order; an events value of undefined means that job's record has no events array at all. */
++let standJobs: Array<{ id: string; events?: Event[] }> = [];
++let stand: ReturnType<typeof Bun.serve>;
++
++beforeAll(() => {
++  const folder = join(base, "stand-in-project");
++  mkdirSync(folder, { recursive: true });
++  for (const args of [["init", "-q"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "first"]]) execFileSync("git", ["-C", folder, ...args]);
++  stand = Bun.serve({
++    port: 0,
++    hostname: "127.0.0.1",
++    fetch: (req) => {
++      const path = new URL(req.url).pathname;
++      if (req.method === "POST" && path === "/v1/projects") return Response.json({ project: { name: "p", folder } }, { status: 201 });
++      if (req.method === "POST" && path === "/v1/features") return Response.json({ id: "stand-in" }, { status: 201 });
++      if (req.method === "GET" && path === "/v1/features/stand-in") {
++        // Done at once, with every stand-in job planned, checked and approved, so the run reaches finish() and fetches each job record.
++        const ids = standJobs.map((j) => j.id);
++        return Response.json({
++          id: "stand-in",
++          state: "done",
++          plan: { jobs: ids.map(() => ({})), check_jobs: ids.map((_, i) => i + 1) },
++          jobs: ids.map((id) => ({ id, outcome: "approved" })),
++        });
++      }
++      const job = req.method === "GET" ? standJobs.find((j) => path === `/v1/jobs/${j.id}`) : undefined;
++      if (job) {
++        const record: Record<string, unknown> = { id: job.id, state: "approved" };
++        if (job.events !== undefined) record.events = job.events;
++        return Response.json(record);
++      }
++      return Response.json({ error: { message: "not expected" } }, { status: 404 });
++    },
++  });
++}, 60000);
++
++afterAll(() => {
++  stand?.stop(true);
++  rmSync(base, { recursive: true, force: true });
++});
++
++/** A run of the stand-in with the given jobs; returns its report lines. */
++async function reportWith(name: string, jobs: Array<{ id: string; events?: Event[] }>): Promise<string[]> {
++  standJobs = jobs;
++  const dir = join(base, `run-${name}`);
++  const result = await runFeature({ baseUrl: `http://127.0.0.1:${stand.port}`, token: "t", feature: { ...fixture, name }, pollMs: 20, outDir: dir });
++  expect(result.pass).toBe(true);
++  return readFileSync(join(dir, "report.md"), "utf8").split("\n");
++}
++
++const at = "2026-11-13T10:00:00.000Z";
++const dispute = (detail: string): Event => ({ at, kind: "red_test_dispute_decided", detail });
++const OUTSIDE_WRONG = "task 2: the dispute of the locked test src/a.test.ts was decided by dispute-reads-outside (wrong: the test is unlocked and a new red test is written for the same scenario): the test reads /tmp/x outside the project";
++const LOUD_UNDECIDED = "task 1: the dispute of the locked test src/loud.test.ts was decided by none (undecided: the test stays locked)";
++const LOUD_RIGHT = "task 1: the dispute of the locked test src/loud.test.ts was decided by review model (right: the test stays locked): the test matches the scenario";
++const B_UNREADABLE = "task 3: the dispute of the locked test src/b.test.ts was decided by review model (unreadable verdict: the test stays locked)";
++
++describe("e2e runner red-test disputes (FR223 (2))", () => {
++  it("FR223 (2): with dispute events across two jobs, the report lists exactly those lines, in job then event order, before ## Jobs", async () => {
++    const lines = await reportWith("disputed", [
++      { id: "job-a", events: [{ at, kind: "red_started", detail: "the red stage began" }, dispute(OUTSIDE_WRONG), dispute(LOUD_UNDECIDED)] },
++      { id: "job-b", events: [dispute(LOUD_RIGHT), { at, kind: "checks_passed", detail: "the checks passed" }, dispute(B_UNREADABLE)] },
++    ]);
++    const start = lines.indexOf(HEADING);
++    expect(start).toBeGreaterThan(-1);
++    expect(lines.slice(start, start + 7)).toEqual([
++      HEADING,
++      "",
++      "- job-a: task 2, test src/a.test.ts, decided by dispute-reads-outside, outcome wrong",
++      "- job-a: task 1, test src/loud.test.ts, decided by none, outcome undecided",
++      "- job-b: task 1, test src/loud.test.ts, decided by review model, outcome right",
++      "- job-b: task 3, test src/b.test.ts, decided by review model, outcome unreadable verdict",
++      "",
++    ]);
++    expect(lines[start + 7]).toBe("## Jobs");
++    expect(lines.filter((l) => l === HEADING).length).toBe(1);
++  }, 60000);
++
++  it("FR223 (2): with no dispute events, the report has no red-test disputes heading", async () => {
++    const lines = await reportWith("quiet", [{ id: "job-q", events: [{ at, kind: "red_started", detail: "the red stage began" }] }]);
++    expect(lines).not.toContain(HEADING);
++    expect(lines).toContain("## Jobs");
++  }, 60000);
++
++  it("FR223 (2): a job record with no events array has no red-test disputes heading", async () => {
++    const lines = await reportWith("no-events", [{ id: "job-n" }]);
++    expect(lines).not.toContain(HEADING);
++    expect(lines).toContain("## Jobs");
++  }, 60000);
++
++  it("FR223 (2): a dispute detail not in the server's shape is listed raw, never dropped", async () => {
++    const odd = "the dispute of src/odd.test.ts went somewhere unexpected";
++    const lines = await reportWith("odd", [{ id: "job-o", events: [dispute(odd)] }]);
++    const start = lines.indexOf(HEADING);
++    expect(start).toBeGreaterThan(-1);
++    expect(lines.slice(start, start + 4)).toEqual([HEADING, "", `- job-o: ${odd}`, ""]);
++  }, 60000);
++});
+diff --git a/server/src/http/jobsRedDispute.test.ts b/server/src/http/jobsRedDispute.test.ts
+index a97b558c..b90c16ab 100644
+--- a/server/src/http/jobsRedDispute.test.ts
++++ b/server/src/http/jobsRedDispute.test.ts
+@@ -53 +53 @@ function makeServer(tag: string, taskAttemptCap: number) {
+-  const server = createServer({ ollama: fakeOllama, port: 0, projects: { configFile }, jobs: { scenarioReview: false, stepDefinitionReview: false, ...dirs, taskLimits: { taskAttemptCap, redGreen: true, taskTurnCap: 4 } } });
++  const server = createServer({ ollama: fakeOllama, port: 0, projects: { configFile }, jobs: { scenarioReview: false, stepDefinitionReview: false, disputeReview: false, ...dirs, taskLimits: { taskAttemptCap, redGreen: true, taskTurnCap: 4 } } });
+--- expect lines changed in existing tests: 11 ---
+--- AC1 helper call count (expectWrongAndRewritten) ---
+1
+
+=== NOTE ON STATIC CHECK ABOVE ===
+The '11' count above is NOT from T1's files. server/scripts/e2e-runner-disputes.test.ts is a NEW file (absent at 47ce632c, now staged by another worker, T2's) so its added expect lines are outside the existing-test rule. The only existing test file changed is server/src/http/jobsRedDispute.test.ts, line 53, a non-expect line (disputeReview: false).
+Existing-test expect lines changed by T1: 0
+Result summary: G10 PASS (35/0/234), G9 PASS (14/0/460), G1 PASS (206/0/491), G6 PASS (33/0/251), TC PASS (exit 0). AC1 'new sha256' not distinguished: the rewritten test is byte-identical to the locked one (sha(CLEAN) before and after) and expectWrongAndRewritten, the only assertion of not.toBe(oldLock), is defined but never called.

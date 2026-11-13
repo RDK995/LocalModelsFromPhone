@@ -114,6 +114,31 @@ export function disputeDecidedDetail(taskNumber: number, testFile: string, decis
     : `task ${taskNumber}: the dispute of the locked test ${testFile} was decided by ${decision.rule} (${DISPUTE_WRONG}): ${decision.reason}`;
 }
 
+/** FR223 (second part): the review model's decision on a dispute no fixed rule decided; "unreadable" when its reply could not be read. */
+export type DisputeReviewOutcome = { verdict: "wrong" | "right"; reason: string } | "unreadable";
+
+/** FR223 (second part): event detail for red_test_dispute_decided when the review model decided. taskNumber is 1-based. */
+export function disputeReviewDecidedDetail(taskNumber: number, testFile: string, outcome: DisputeReviewOutcome): string {
+  const head = `task ${taskNumber}: the dispute of the locked test ${testFile} was decided by review model`;
+  if (outcome === "unreadable") return `${head} (unreadable verdict: the test stays locked)`;
+  return outcome.verdict === "wrong" ? `${head} (${DISPUTE_WRONG}): ${outcome.reason}` : `${head} (right: the test stays locked): ${outcome.reason}`;
+}
+
+/** FR223 (second part): reads the review model's reply: JSON {"verdict": "wrong" | "right", "reason": non-empty string}; null when unreadable. */
+export function parseDisputeVerdict(text: string): { verdict: "wrong" | "right"; reason: string } | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(text.trim());
+  } catch {
+    return null;
+  }
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const { verdict, reason } = value as { verdict?: unknown; reason?: unknown };
+  if (verdict !== "wrong" && verdict !== "right") return null;
+  if (typeof reason !== "string" || reason.trim() === "") return null;
+  return { verdict, reason: reason.trim() };
+}
+
 /**
  * FR223: true when the job's events already hold a dispute of task `taskNumber` (1-based) against the locked test `testFile`. Matches the
  * dispute-same-failure row's detail, which starts `task N: green attempts ...against the locked test PATH: `.
@@ -901,6 +926,14 @@ const ROWS = {
     decision: "reject",
     reason: (testFile: string, otherFile: string, expression: string): string =>
       `${testFile} and ${otherFile} both check ${expression} but against different fixed values, so the two tests cannot both pass.`,
+    feedback: disputeFeedback,
+  },
+  // FR223 (second part): when none of the four fixed rules decides, the job's review model judges; a verdict of "wrong" turns the test down.
+  "dispute-review-model": {
+    module: "redDispute",
+    detects: "No fixed dispute rule decided, and the job's review model judged, from the task, the scenario, the test and the failure, that the locked test is wrong.",
+    decision: "reject",
+    reason: (testFile: string, reason: string): string => `${testFile} was judged wrong by the review model: ${reason}`,
     feedback: disputeFeedback,
   },
 } as const satisfies Record<string, Omit<RedRule, "id">>;

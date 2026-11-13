@@ -36,6 +36,8 @@ export interface JobsOptions {
   jobModel?: JobModelConfigResult;
   /** FR78 (A): review every scenario proposal with a fresh job-model call before the owner sees it. On unless set to false (tests that script proposal replies turn it off). */
   scenarioReview?: boolean;
+  /** FR223 (second part): when no fixed dispute rule decides, the review model judges the locked red test. On unless set to false. */
+  disputeReview?: boolean;
   /** FR78 (B): review the new step definitions with a fresh job-model call before the red gate. On unless set to false (tests that script step-definition replies turn it off). */
   stepDefinitionReview?: boolean;
   /** FR100: directory holding one <id>.json record per feature; defaults to a "features" directory beside jobsDir. */
@@ -99,6 +101,7 @@ export function buildJobRoutes(
     jobModel: options.loadJobModel ? models.jobModel : undefined,
     replyInProgress: models.replyInProgress,
     scenarioReview: options.scenarioReview,
+    disputeReview: options.disputeReview,
     stepDefinitionReview: options.stepDefinitionReview,
     checkMenu: options.checkMenu,
     ollamaVersion: models.ollamaVersion,
