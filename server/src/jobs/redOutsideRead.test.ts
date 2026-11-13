@@ -3,7 +3,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { checkRedStage } from "./taskRedGreen";
-import { outsideEnoentReads, outsideReadsReason } from "./redCrash";
+import { outsideEnoentReads } from "./redCrash";
+import { outsideReadsReason } from "./redRules";
 import { TYPESCRIPT_COMMANDS } from "./createProject";
 
 const FIXTURE = join(import.meta.dir, "../../fixtures/red-outputs/2026-11-12T08-02-22-353Z-vs5mqp__78026487__t0-a1.txt");

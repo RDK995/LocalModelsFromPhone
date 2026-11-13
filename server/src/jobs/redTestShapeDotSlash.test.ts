@@ -1,7 +1,8 @@
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "fs";
 import { join } from "path";
-import { outOfTaskDecision, outOfTaskPaths, splitOutOfTaskPaths } from "./redTestShape";
+import { outOfTaskPaths, splitOutOfTaskPaths } from "./redTestShape";
+import { outOfTaskDecision } from "./redRules";
 
 const TASKS = ["src/App.css", "src/App.tsx"];
 const none = () => false;

@@ -1,11 +1,13 @@
 import { describe, it, expect } from "bun:test";
 import {
   crashBeforeTests,
-  crashReason,
   BUN_TEST_NAMES,
   addMissingBunTestImports,
-  importsAddedDetail,
 } from "./redCrash";
+import {
+  crashReason,
+  importsAddedDetail,
+} from "./redRules";
 import { brokenRunnerNameOnly } from "./redCrash";
 
 // Verbatim bun 1.4.0 output from the real run 2026-11-09T02-15-53-178Z-3xz2oe (FR174 (1)).

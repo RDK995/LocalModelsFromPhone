@@ -1,7 +1,7 @@
 import { describe, it, expect } from "bun:test";
 import { readFileSync } from "fs";
 import { join } from "path";
-import { redContentCheck } from "./redContent";
+import { redContentCheck } from "./redRules";
 
 const FIXTURE = join(import.meta.dir, "../../fixtures/red-tests/tests/2026-11-11T08-06-04-160Z-dv17lz__7b19b353__t2-a1.json");
 const TASK = ["index.html", "src/main.tsx", "index.css", "tsconfig.json"];

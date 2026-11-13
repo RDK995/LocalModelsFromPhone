@@ -6,7 +6,7 @@
 import { readFileSync, readdirSync } from "fs";
 import { join } from "path";
 import type { RedTestFixture } from "../../scripts/red-test-collect";
-import { redContentCheck } from "./redContent";
+import { redContentCheck } from "./redRules";
 
 export type { RedTestFixture };
 

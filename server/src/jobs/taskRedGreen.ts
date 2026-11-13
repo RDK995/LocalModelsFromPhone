@@ -10,8 +10,8 @@ import { join } from "path";
 import type { AllowListLanguage } from "./allowList";
 import type { ProjectCommands } from "./projects";
 import { CHECK_TIMEOUT_MS, REFUSED_EXIT_STATUS, run, unitTestArgv, words } from "./taskChecks";
-import { brokenRunnerNameOnly, crashBeforeTests, crashReason, outsideEnoentReads, outsideReadsReason } from "./redCrash";
-import { redContentCheck } from "./redContent";
+import { brokenRunnerNameOnly, crashBeforeTests, outsideEnoentReads } from "./redCrash";
+import { redContentCheck, reject } from "./redRules";
 import { IMPORT_EXTENSIONS } from "./redTestShape";
 import { changedPaths, git, isTestFile } from "./taskGuards";
 import { isConfigOnlyTask, type PlannedTask } from "./taskPlan";
@@ -188,10 +188,10 @@ export async function checkRedStage(input: {
   const shown = failureOutputForModel(r.output, [testFile]);
   runs.push({ command, exit_status: r.code, output: shown });
   const crash = crashBeforeTests(r.output);
-  if (crash !== null) return { ok: false, runs, output: shown, reason: crashReason(testFile, crash), ...added };
+  if (crash !== null) return { ok: false, runs, output: shown, reason: reject("crash-before-tests", testFile, crash), ...added };
   // FR181 (4): a run that fails only because a bun:test name is missing from the runner is a crash too.
   const broken = brokenRunnerNameOnly(r.output);
-  if (broken !== null) return { ok: false, runs, output: shown, reason: crashReason(testFile, broken), ...added };
+  if (broken !== null) return { ok: false, runs, output: shown, reason: reject("broken-runner-name", testFile, broken), ...added };
   // FR189 (4): a run whose only failures are reads of files outside the project can never pass, so it is not a valid red.
   const roots = [worktree];
   try {
@@ -201,6 +201,6 @@ export async function checkRedStage(input: {
   }
   // FR214: any failing test that reads a missing file outside the project (relative paths resolved against the worktree) can never pass.
   const outside = outsideEnoentReads(r.output, roots, worktree);
-  if (outside !== null) return { ok: false, runs, output: shown, reason: outsideReadsReason(testFile, outside), ...added };
+  if (outside !== null) return { ok: false, runs, output: shown, reason: reject("outside-read", testFile, outside), ...added };
   return { ok: true, runs, reason: "", ...added };
 }

@@ -2,8 +2,9 @@ import { describe, it, expect } from "bun:test";
 import { readFileSync } from "fs";
 import { join } from "path";
 import type { RedTestFixture } from "../../scripts/red-test-collect";
-import { redContentCheck } from "./redContent";
-import { outOfTaskDecision, outOfTaskPaths, outOfTaskReason } from "./redTestShape";
+import { redContentCheck } from "./redRules";
+import { outOfTaskPaths } from "./redTestShape";
+import { outOfTaskDecision, outOfTaskReason } from "./redRules";
 
 describe("red-stage path tidy (FR196 (4))", () => {
   it("(a) a task file stored as /src/main.tsx is the same file as src/main.tsx", () => {

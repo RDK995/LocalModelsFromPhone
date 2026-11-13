@@ -1,6 +1,6 @@
 import { describe, it, expect } from "bun:test";
 import { readFileSync } from "node:fs";
-import { redContentCheck } from "./redContent";
+import { redContentCheck } from "./redRules";
 import { importsCorrectedDetail } from "./redMissingImport";
 import { outOfTaskPaths, testUsesTaskFiles } from "./redTestShape";
 

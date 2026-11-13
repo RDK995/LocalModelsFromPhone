@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { redContentCheck } from "./redContent";
+import { redContentCheck } from "./redRules";
 
 const TASK = ["vite.config.ts", "index.html"];
 

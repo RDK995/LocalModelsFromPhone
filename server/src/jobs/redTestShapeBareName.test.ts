@@ -1,5 +1,6 @@
 import { describe, it, expect } from "bun:test";
-import { testUsesTaskFiles, usesNoTaskFileReason } from "./redTestShape";
+import { testUsesTaskFiles } from "./redTestShape";
+import { usesNoTaskFileReason } from "./redRules";
 
 // FR191 (1): a bare file name in a test next to the test file names the task file next to it.
 describe("testUsesTaskFiles bare names next to the test file (FR191 (1), AC190(a))", () => {

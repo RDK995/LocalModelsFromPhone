@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs"
 import { tmpdir } from "os";
 import { dirname, join } from "path";
 import { checkRedStage, usesRedGreen } from "./taskRedGreen";
-import { crashReason } from "./redCrash";
-import { fixedValuesReason, usesNoTaskFileReason } from "./redTestShape";
+import { crashReason } from "./redRules";
+import { fixedValuesReason, usesNoTaskFileReason } from "./redRules";
 import { TYPESCRIPT_COMMANDS } from "./createProject";
 import type { PlannedTask } from "./taskPlan";
 

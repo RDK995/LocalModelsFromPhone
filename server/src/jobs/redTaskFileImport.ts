@@ -8,7 +8,8 @@ import { posix } from "path";
 import { pathKey } from "./projectPath";
 import { occurrences, rewrittenSpecifier } from "./redMissingImport";
 import type { ImportCorrection } from "./redMissingImport";
-import { IMPORT_EXTENSIONS, IMPORTABLE_ENDINGS, importSpecifierLiterals, matchesCandidate, resolveSpecifier, taskCodeFiles, usesNoTaskFileReason } from "./redTestShape";
+import { IMPORT_EXTENSIONS, IMPORTABLE_ENDINGS, importSpecifierLiterals, matchesCandidate, resolveSpecifier, taskCodeFiles } from "./redTestShape";
+import { usesNoTaskFileReason } from "./redRules";
 
 interface Input {
   testFile: string;

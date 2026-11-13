@@ -2,8 +2,9 @@ import { describe, it, expect } from "bun:test";
 import { mkdtempSync, mkdirSync, writeFileSync, existsSync, rmSync } from "fs";
 import { tmpdir } from "os";
 import { dirname, join } from "path";
-import { redContentCheck } from "./redContent";
-import { alwaysThrowsReason, fixedValuesReason, alwaysThrowingTests } from "./redTestShape";
+import { redContentCheck } from "./redRules";
+import { alwaysThrowingTests } from "./redTestShape";
+import { alwaysThrowsReason, fixedValuesReason } from "./redRules";
 
 /** Both views the check is run with: a listed Set of paths, and a real temp directory. */
 function views(present: string[]): { name: string; exists: (p: string) => boolean; done: () => void }[] {

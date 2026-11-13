@@ -10,7 +10,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from "os";
 import { dirname, join } from "path";
 import { replayRedTests, type RedTestFixture } from "./redReplay";
-import { redContentCheck } from "./redContent";
+import { redContentCheck } from "./redRules";
 import { brokenRunnerNameOnly, crashBeforeTests, outsideEnoentReads } from "./redCrash";
 import { testSetupAfterReset } from "./domTestPreload";
 import { alreadyDoneEvidence } from "./featureJobs";

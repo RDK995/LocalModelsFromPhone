@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { addMissingBunTestImports } from "./redCrash";
-import { redContentCheck } from "./redContent";
+import { redContentCheck } from "./redRules";
 import { redEditRepairs } from "./redEditCheck";
 
 /** FR218 (1), (3) and AC217: a test file with no bun:test import gets one new import line. */

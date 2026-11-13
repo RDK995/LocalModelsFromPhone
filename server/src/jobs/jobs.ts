@@ -37,7 +37,7 @@ import { runFailFirst } from "./taskFailFirst";
 import { endingsCorrectedDetail, endingsCorrectedFeedback } from "./redEndings";
 import { importsCorrectedDetail, importsCorrectedFeedback } from "./redMissingImport";
 import { rootRendersWrappedDetail, rootRendersWrappedFeedback } from "./redRootRender";
-import { importsAddedDetail, pathsCorrectedDetail, pathsCorrectedFeedback } from "./redCrash";
+import { ruleFeedback, ruleReason } from "./redRules";
 import { checkRedStage, committedCodeFiles, isKeepsWorkingOnlyTask, packageNameOf, usesRedGreen, type RedResult } from "./taskRedGreen";
 import { redEditRepairs } from "./redEditCheck";
 import { lockRedTest, unlockRedTest } from "./redLock";
@@ -3809,7 +3809,7 @@ export class JobService {
           stage = "green";
           this.recordStage(job, index, ctx, "red", "passed", `${testFile} fails as expected`);
           job.events.push({ at: now(), kind: "red_passed", detail: `task ${index + 1}: ${testFile} fails as expected` });
-          feedback = `The red stage passed: ${testFile} fails because the code is not written yet. It is now protected.\n${greenNote()}${redSetup.feedback ? `\n${redSetup.feedback}` : ""}${red.pathsCorrected?.length ? `\n${pathsCorrectedFeedback(testFile, red.pathsCorrected)}` : ""}${red.endingsCorrected?.length ? `\n${endingsCorrectedFeedback(testFile, red.endingsCorrected)}` : ""}${red.importsCorrected?.length ? `\n${importsCorrectedFeedback(testFile, red.importsCorrected)}` : ""}${red.rootRendersWrapped?.length ? `\n${rootRendersWrappedFeedback()}` : ""}`;
+          feedback = `The red stage passed: ${testFile} fails because the code is not written yet. It is now protected.\n${greenNote()}${redSetup.feedback ? `\n${redSetup.feedback}` : ""}${red.pathsCorrected?.length ? `\n${ruleFeedback("climbing-path-corrected", testFile, red.pathsCorrected)}` : ""}${red.endingsCorrected?.length ? `\n${endingsCorrectedFeedback(testFile, red.endingsCorrected)}` : ""}${red.importsCorrected?.length ? `\n${importsCorrectedFeedback(testFile, red.importsCorrected)}` : ""}${red.rootRendersWrapped?.length ? `\n${rootRendersWrappedFeedback()}` : ""}`;
         }
       } else if (finished) {
         // FR184 (3): the same set-up before the green checks (a reset or an earlier turn-down may have removed it).
@@ -4638,10 +4638,10 @@ export class JobService {
         });
     for (const r of result.runs) job.checks.push({ at: now(), task: taskIndex, check: "red", ...r });
     if (result.importsAdded?.length) {
-      job.events.push({ at: now(), kind: "red_test_imports_added", detail: importsAddedDetail(taskIndex + 1, task.test_file ?? "", result.importsAdded) });
+      job.events.push({ at: now(), kind: "red_test_imports_added", detail: ruleReason("bun-test-imports-added", taskIndex + 1, task.test_file ?? "", result.importsAdded) });
     }
     if (result.pathsCorrected?.length) {
-      job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: pathsCorrectedDetail(taskIndex + 1, task.test_file ?? "", result.pathsCorrected) });
+      job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: ruleReason("climbing-path-corrected", taskIndex + 1, task.test_file ?? "", result.pathsCorrected) });
     }
     if (result.endingsCorrected?.length) {
       job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: endingsCorrectedDetail(taskIndex + 1, task.test_file ?? "", result.endingsCorrected) });

@@ -2,7 +2,7 @@ import { describe, it, expect } from "bun:test";
 import { join } from "path";
 import type { RedTestFixture } from "../../scripts/red-test-collect";
 import { gateWrong, labelOf, loadKnownWrong, loadRedFixtures, loadRedLabels, replayRedTests, type RedCheckFn } from "./redReplay";
-import type { RedContentResult } from "./redContent";
+import type { RedContentResult } from "./redRules";
 
 const DIR = join(import.meta.dir, "../../fixtures/red-tests");
 const fixtures = loadRedFixtures(join(DIR, "tests"));

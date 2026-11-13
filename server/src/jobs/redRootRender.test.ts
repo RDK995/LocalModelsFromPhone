@@ -1,7 +1,7 @@
 import { describe, it, expect } from "bun:test";
 import { readFileSync } from "fs";
 import { join } from "path";
-import { redContentCheck } from "./redContent";
+import { redContentCheck } from "./redRules";
 import { wrapRootRenders, rootRendersWrappedDetail, rootRendersWrappedFeedback, rootRenderReason } from "./redRootRender";
 
 const fixture = JSON.parse(

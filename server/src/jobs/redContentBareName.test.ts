@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { redContentCheck } from "./redContent";
+import { redContentCheck } from "./redRules";
 
 // Run vzcoje's attempt-1 red test for src/index.test.ts, verbatim (FR191 (3), AC190 (b)).
 // Source: .harness/evidence/e2e/2026-11-10T03-49-27-072Z-vzcoje/jobs/85a2fabe-8324-4009-bc12-ce8f227cd54e.json,

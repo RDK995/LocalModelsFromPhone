@@ -1,8 +1,8 @@
 import { describe, it, expect } from "bun:test";
 import { readFileSync } from "fs";
 import { join } from "path";
-import { redContentCheck } from "./redContent";
-import { pathsCorrectedDetail, pathsCorrectedFeedback } from "./redCrash";
+import { redContentCheck } from "./redRules";
+import { pathsCorrectedDetail, pathsCorrectedFeedback } from "./redRules";
 import { endingsCorrectedDetail, endingsCorrectedFeedback } from "./redEndings";
 
 const fixture = JSON.parse(

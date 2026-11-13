@@ -5,7 +5,7 @@
 
 import { posix } from "path";
 import { pathKey } from "./projectPath";
-import { redContentCheck } from "./redContent";
+import { redContentCheck } from "./redRules";
 import { IMPORT_EXTENSIONS, resolveSpecifier, taskCodeFiles } from "./redTestShape";
 
 export type RedEditHandled = {

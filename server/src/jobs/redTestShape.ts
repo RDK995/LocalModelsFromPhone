@@ -3,7 +3,7 @@
  * task's code cannot fail because that code is missing, a test whose checks all compare fixed values
  * can never pass, and a test that reads files the task may not create (FR182 (1)) is not red for this
  * task. A test with no checks at all, or whose test body always throws (FR183 (1)-(2)), can never pass either.
- * Nothing calls these yet.
+ * These are the detectors only (what is found); each rule's decision and its plain reason are rows of redRules.ts (FR222).
  */
 
 import { posix } from "path";
@@ -221,33 +221,11 @@ export function splitOutOfTaskPaths(paths: readonly string[], taskFiles: readonl
 }
 
 /**
- * FR182 (2): the red-stage rejection for out-of-task paths. `owners` maps a path to the 1-based number
- * of the task that owns it; when any path has an owner, the owner task numbers are named.
+ * FR185 (3), FR195 (2): splits flagged out-of-task paths into the ones still flagged (`kept`) and the task's own files the
+ * check wrongly flagged (`dropped`): a task file compared without a leading "./", or a path that, read from the test file's
+ * folder, is a task file. What is found only; the decision and its reason are rows of redRules.ts. Never mutates its inputs.
  */
-export function outOfTaskReason(
-  testFile: string,
-  paths: readonly string[],
-  taskFiles: readonly string[],
-  owners?: ReadonlyMap<string, number>,
-): string {
-  const test = pathKey(testFile);
-  const files = taskFiles.filter((f) => pathKey(f) !== test);
-  const nums = [...new Set(paths.map((p) => owners?.get(p) ?? owners?.get(pathKey(p))).filter((n): n is number => n !== undefined))];
-  const owned = nums.length === 0 ? "" : ` (they belong to task ${nums.join(", task ")})`;
-  return `Red stage: ${testFile} reads ${paths.join(", ")}, which this task may not create${owned}. Test only this task's files: ${files.join(", ")}.`;
-}
-
-/**
- * FR185 (3): the red stage's out-of-task decision. Task files among `flagged` are dropped first, so the rejection
- * names only the remaining paths; `reason` is null (carry on) when nothing is left. `dropped` lists the task files
- * the check wrongly flagged (a checker fault, recorded as an event and never sent to the worker). Never mutates its inputs.
- */
-export function outOfTaskDecision(
-  testFile: string,
-  flagged: readonly string[],
-  taskFiles: readonly string[],
-  owners?: ReadonlyMap<string, number>,
-): { reason: string | null; dropped: string[] } {
+export function outOfTaskFaults(testFile: string, flagged: readonly string[], taskFiles: readonly string[]): { kept: string[]; dropped: string[] } {
   const split = splitOutOfTaskPaths(flagged, taskFiles);
   const tasks = new Set(taskFiles.map((f) => pathKey(f)));
   const kept: string[] = [];
@@ -257,25 +235,25 @@ export function outOfTaskDecision(
     const fromTestFolder = resolveSpecifier(testFile, `./${pathKey(p)}`);
     (fromTestFolder !== null && tasks.has(fromTestFolder) ? dropped : kept).push(p);
   }
-  return { reason: kept.length > 0 ? outOfTaskReason(testFile, kept, taskFiles, owners) : null, dropped };
+  return { kept, dropped };
 }
 
 /**
- * FR197 (1), (2), (5): the certain-only out-of-task verdict. `dropped` is what outOfTaskDecision drops (the task's own
- * files; the checker-fault list). A flagged path is certain (turns the test down) only when it climbs out of the project,
- * is owned by another task (`owners`) or belongs to a later job (`laterJobFiles`). A path in `dropped`, or one that
- * resolves to one of this task's files from the root, from the test file's folder or as a bare name next to the test
- * file, is never certain. Every path that is not certain, `dropped` ones included, is in `warned` (input order, no
- * repeats). Never mutates its inputs.
+ * FR197 (1), (2), (5): sorts flagged out-of-task paths by certainty. `dropped` is what outOfTaskFaults drops (the task's own
+ * files; the checker-fault list). A flagged path is certain only when it climbs out of the project, is owned by another task
+ * (`owners`) or belongs to a later job (`laterJobFiles`; `jobs` lists those job numbers, first appearance, no repeats). A path
+ * in `dropped`, or one that resolves to one of this task's files from the root, from the test file's folder or as a bare name
+ * next to the test file, is never certain. Every path that is not certain, `dropped` ones included, is in `warned` (input
+ * order, no repeats). What is found only; the decisions and the reason are rows of redRules.ts. Never mutates its inputs.
  */
-export function outOfTaskVerdict(
+export function outOfTaskCertainty(
   testFile: string,
   flagged: readonly string[],
   taskFiles: readonly string[],
   owners?: ReadonlyMap<string, number>,
   laterJobFiles?: ReadonlyMap<string, number>,
-): { reason: string | null; dropped: string[]; warned: string[] } {
-  const { dropped } = outOfTaskDecision(testFile, flagged, taskFiles, owners);
+): { certain: string[]; dropped: string[]; warned: string[]; jobs: number[] } {
+  const { dropped } = outOfTaskFaults(testFile, flagged, taskFiles);
   const tasks = new Set(taskFiles.map((f) => pathKey(f)));
   const taskBaseNames = new Set([...tasks].map((t) => posix.basename(t)));
   const base = posix.dirname(pathKey(testFile));
@@ -309,13 +287,7 @@ export function outOfTaskVerdict(
     certain.push(p);
     if (job !== undefined && !jobs.includes(job)) jobs.push(job);
   }
-  if (certain.length === 0) return { reason: null, dropped, warned };
-  const reason = outOfTaskReason(testFile, certain, taskFiles, owners);
-  if (jobs.length === 0) return { reason, dropped, warned };
-  const tail = ". Test only this task's files: ";
-  const at = reason.lastIndexOf(tail);
-  const bracket = ` (they belong to job ${jobs.join(", job ")})`;
-  return { reason: reason.slice(0, at) + bracket + reason.slice(at), dropped, warned };
+  return { certain, dropped, warned, jobs };
 }
 
 const PATH_LAST_SEGMENT = /^[^.\s]+(\.[A-Za-z0-9]+)+$/;
@@ -380,24 +352,6 @@ export function onlyFixedValueChecks(source: string): boolean {
     args.push(arg.trim());
   }
   return args.length > 0 && args.every(isFixedLiteral);
-}
-
-// FR191 (2): extensions of files a test reads rather than imports.
-const NON_IMPORTABLE_EXTENSIONS = [".html", ".htm", ".css", ".scss", ".sass", ".less", ".json", ".md", ".txt", ".svg"];
-
-/** FR181 (1): the red-stage rejection when the test does not use the task's code. `files` are the candidates. */
-export function usesNoTaskFileReason(testFile: string, files: readonly string[]): string {
-  const onlyNonImportable =
-    files.length > 0 && files.every((f) => NON_IMPORTABLE_EXTENSIONS.includes(posix.extname(f).toLowerCase()));
-  const instruction = onlyNonImportable
-    ? `Read ${files.join(", ")} in the test file.`
-    : "Import the code under test in the test file.";
-  return `Red stage: ${testFile} does not use ${files.join(", ")}, so it cannot fail because that code is missing. ${instruction}`;
-}
-
-/** FR181 (2): the red-stage rejection when every check compares fixed values. */
-export function fixedValuesReason(testFile: string): string {
-  return `Red stage: every check in ${testFile} compares fixed values, so it can never pass. Check what the task's code does.`;
 }
 
 // FR183: an `assert(`, `assert.<name>(` or `expectTypeOf(` call, not preceded by `.` or an identifier character.
@@ -608,14 +562,4 @@ export function alwaysThrowingTests(source: string): string[] {
     names.push(literal ? literal[2] : rawFirst);
   }
   return names;
-}
-
-/** FR183 (3): the red-stage rejection when the test has no checks at all. */
-export function noChecksReason(testFile: string): string {
-  return `Red stage: ${testFile} has no checks, so it can never pass. Check what the task's code does with expect(...).`;
-}
-
-/** FR183 (4): the red-stage rejection when the test body always throws. `names` are the always-throwing tests. */
-export function alwaysThrowsReason(testFile: string, names: readonly string[]): string {
-  return `Red stage: ${testFile} always throws in ${names.map((n) => `"${n}"`).join(", ")}, so it can never pass. Check what the task's code does with expect(...).`;
 }

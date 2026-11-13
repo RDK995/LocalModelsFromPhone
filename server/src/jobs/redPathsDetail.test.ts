@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { pathsCorrectedDetail, pathsCorrectedFeedback } from "./redCrash";
+import { pathsCorrectedDetail, pathsCorrectedFeedback } from "./redRules";
 
 const fixes = [
   { before: "resolve(import.meta.dir, '..', 'a.ts')", after: "resolve(import.meta.dir, 'a.ts')" },

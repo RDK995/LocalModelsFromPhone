@@ -65724,8 +65724,18 @@
             "reason_code": "ARCHITECTURE",
             "detail": "designs the one rules table later red rules build on; cross-module decision move with no behaviour change"
           },
-          "attempts": [],
-          "status": "TODO"
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63zzzzza-T1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "notes": "redRules.ts RED_RULES 15 rows (repair 2, accept 1, warn 1, reject 11); redContentCheck moved to redRules.ts, redContent.ts deleted; redCrash/redPaths/redTestShape reduced to detectors; 25 existing test files import-only edits (verifier: git diff -U0 c920baa6 changes only import lines). G1-G8 790 pass 7 fail (known) 4332 expect = baseline; G1 gate lines + replay scores identical; G9 5 pass; typecheck 0. Verifier notes: row missing-import-no-owner labelled module redContent (its decision lived in redContent's composer; detector flaggedImportSpecifiers, reason missingImportReason) - judgement for reviewer; outsideEnoentReason (FR189 (4)) exported from redRules.ts without a row, no production caller at baseline."
         },
         {
           "id": "T2",
@@ -65746,7 +65756,9 @@
       "validation": [],
       "follow_ups": [
         "FR222 split into M63zzzzza and M63zzzzzb (owns FR222) on signals PRODUCTION_FILES_GT_8 and WORKER_TASKS_GT_6. 3 criteria. Entry point: existing job HTTP route tests and the corpus test.",
-        "Pre-existing at baseline c920baa6: 7 tests in server/src/jobs/redTaskFileImport.test.ts fail (redContentCheck now adds the bun:test import line those expectations lack). Not fixed here (pure refactor, no assertion change); needs an owner OK to update the expectations."
+        "Pre-existing at baseline c920baa6: 7 tests in server/src/jobs/redTaskFileImport.test.ts fail (redContentCheck now adds the bun:test import line those expectations lack). Not fixed here (pure refactor, no assertion change); needs an owner OK to update the expectations.",
+        "outsideEnoentOnly/outsideEnoentReason (FR189 (4)) have had no production caller since FR214 (only taskRedGreenClimbing.test.ts uses them); decide whether to retire them or give them a row.",
+        "taskRedGreen.ts still writes its own red reasons inline (only the test file may change, no test change, lint failed, unit command refused/empty, timed out, passed at once); M63zzzzzb names jobs.ts but not taskRedGreen.ts - its planning should include them, plus the out_of_task_checker_fault / red_out_of_task_warning details still inline in jobs.ts (~4655-4659)."
       ],
       "depends_on": [
         "M63zzzzz"

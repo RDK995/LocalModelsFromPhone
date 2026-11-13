@@ -1,7 +1,7 @@
 import { describe, it, expect } from "bun:test";
 import { readFileSync } from "node:fs";
-import { redContentCheck } from "./redContent";
-import { usesNoTaskFileReason } from "./redTestShape";
+import { redContentCheck } from "./redRules";
+import { usesNoTaskFileReason } from "./redRules";
 
 // FR212 (1), (2): an import of the task's own new code file by a wrong path is corrected first, or sent back naming the import.
 const none = () => false;

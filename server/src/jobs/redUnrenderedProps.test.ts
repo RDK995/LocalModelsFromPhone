@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { redContentCheck } from "./redContent";
+import { redContentCheck } from "./redRules";
 
 // FR205 (2): a red test that reads .props from an element of an imported capitalised component that is never rendered is turned down.
 const SENTENCE = "the test reads .props from <App />, which is never rendered: an element only holds the props you passed it, so this check can never pass. Render it (for example with @testing-library/react's render) and look for what is on the page.";

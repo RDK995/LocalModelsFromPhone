@@ -3,7 +3,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { checkRedStage } from "./taskRedGreen";
-import { outsideEnoentOnly, outsideEnoentReason } from "./redCrash";
+import { outsideEnoentOnly } from "./redCrash";
+import { outsideEnoentReason } from "./redRules";
 import { TYPESCRIPT_COMMANDS } from "./createProject";
 
 const BUN_SYNC_ENOENT = `a.test.ts:

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { correctClimbingPaths } from "./redPaths";
+import { correctClimbingPaths } from "./redRules";
 
 const TASK = ["index.html", "src/main.tsx"];
 const none = (): boolean => false;

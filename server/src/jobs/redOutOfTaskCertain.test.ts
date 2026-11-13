@@ -1,6 +1,7 @@
 import { describe, it, expect } from "bun:test";
-import { outOfTaskPaths, outOfTaskReason, outOfTaskVerdict } from "./redTestShape";
-import { redContentCheck } from "./redContent";
+import { outOfTaskPaths } from "./redTestShape";
+import { outOfTaskReason, outOfTaskVerdict } from "./redRules";
+import { redContentCheck } from "./redRules";
 
 // FR197 (1), (2), (5): the certain-only out-of-task rule.
 const TEST = "src/lib/x.test.ts";

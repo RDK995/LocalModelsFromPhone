@@ -2,7 +2,7 @@ import { describe, it, expect } from "bun:test";
 import { readFileSync } from "fs";
 import { join } from "path";
 import type { RedTestFixture } from "../../scripts/red-test-collect";
-import { redContentCheck } from "./redContent";
+import { redContentCheck } from "./redRules";
 
 // Run zuagv3's two red tests for job 49a94db8 (FR205 (2), AC204 (b), AC2 of M63zzzzi). Both read the same task files.
 // t1-a2 reads .props off `const app = <App />` (never rendered) and must be turned down with the unrendered-props reason;

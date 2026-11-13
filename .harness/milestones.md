@@ -3938,6 +3938,7 @@ c920baa6c9503f1e77968a9476821ebac7b96226 on m63zzzzza-red-rules-table
 ### Evidence
 
 - T0 (Cheap, attempt 1, PASS): before results .harness/evidence/M63zzzzza-baseline.log: G1-G8 790 pass, 7 fail, 4332 expect; typecheck exit 0; G1 gate count lines identical to .harness/evidence/M63zzzzz-review2.log.
+- T1 (Top, routed ARCHITECTURE, attempt 4, PASS; verifier PASS .harness/evidence/M63zzzzza-T1-verifier.log): server/src/jobs/redRules.ts RED_RULES, 15 rows (id | module | decision) for redContent, redCrash, redPaths, redTestShape rules; redContentCheck moved into it; redContent.ts deleted; redCrash.ts, redPaths.ts, redTestShape.ts reduced to detectors. Import-path-only edits to 25 existing tests (gateCorpus, redClimbingAlias, redClimbingAliasReplay, redClimbingPaths, redContent, redContentBareName, redCrash, redCrashNoImport, redEndings, redMissingImport, redOutOfTaskCertain, redOutsideRead, redPathsDetail, redReplay, redReplayCertain, redRootRender, redTaskFileImport, redTestShape, redTestShapeBareName, redTestShapeDotSlash, redTestShapeRootSlash, redUnrenderedProps, redUnrenderedPropsReplay, taskRedGreen, taskRedGreenClimbing .test.ts). After: G1-G8 790 pass, 7 fail (the known baseline ones), 4332 expect = baseline; G1 gate count lines and replay scores identical; G9 5 pass; typecheck 0.
 
 ### Validation
 
@@ -3949,6 +3950,8 @@ c920baa6c9503f1e77968a9476821ebac7b96226 on m63zzzzza-red-rules-table
 
 ### Follow-ups
 
+- outsideEnoentOnly/outsideEnoentReason (FR189 (4)) have had no production caller since FR214; decide whether to retire them or give them a row.
+- taskRedGreen.ts red reasons still inline and jobs.ts out-of-task event details (~4655-4659) still inline: M63zzzzzb planning should name taskRedGreen.ts as well as jobs.ts.
 - Pre-existing at baseline c920baa6: 7 tests in server/src/jobs/redTaskFileImport.test.ts fail (redContentCheck now adds the bun:test import line those expectations lack). Not fixed here (pure refactor, no assertion change); needs an owner OK to update the expectations.
 - FR222 split into M63zzzzza and M63zzzzzb (owns FR222) on signals PRODUCTION_FILES_GT_8 and WORKER_TASKS_GT_6. 3 criteria. Entry point: existing job HTTP route tests and the corpus test.
 

@@ -1,13 +1,17 @@
 import { describe, it, expect } from "bun:test";
 import {
-  fixedValuesReason,
   onlyFixedValueChecks,
   taskCodeFiles,
   testUsesTaskFiles,
-  usesNoTaskFileReason,
 } from "./redTestShape";
-import { outOfTaskDecision, outOfTaskPaths, outOfTaskReason, splitOutOfTaskPaths } from "./redTestShape";
-import { alwaysThrowingTests, alwaysThrowsReason, hasNoChecks, noChecksReason } from "./redTestShape";
+import {
+  fixedValuesReason,
+  usesNoTaskFileReason,
+} from "./redRules";
+import { outOfTaskPaths, splitOutOfTaskPaths } from "./redTestShape";
+import { outOfTaskDecision, outOfTaskReason } from "./redRules";
+import { alwaysThrowingTests, hasNoChecks } from "./redTestShape";
+import { alwaysThrowsReason, noChecksReason } from "./redRules";
 import { createHash } from "crypto";
 
 // faso38 red-stage test (diagnosis.md): it imports the bun:test names from 'expect' and never imports the page.

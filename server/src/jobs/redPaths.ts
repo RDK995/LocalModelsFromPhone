@@ -1,7 +1,8 @@
 /**
  * FR189 (1), (2): a red-stage test that builds a path from its own folder (`resolve(import.meta.dir, '..', 'x')`) and climbs
  * above the project's root folder can never pass. This finds such calls and either rewrites them to drop the surplus climb
- * (when the file they name is a task file or exists) or reports a plain reason. Pure: it never touches the file system.
+ * (when the file they name is a task file or exists) or reports the first call it cannot rewrite. Pure: it never touches the
+ * file system. The detector only (what is found); the rules' decisions and the plain reason are rows of redRules.ts (FR222).
  */
 
 import { posix } from "path";
@@ -19,10 +20,16 @@ export interface PathCorrection {
   after: string;
 }
 
-export interface ClimbingPathsResult {
+/** The first climbing call that cannot be rewritten: its text as written, and the in-project form to use instead. */
+export interface UncorrectableClimb {
+  call: string;
+  form: string;
+}
+
+export interface ClimbingPathsFound {
   source: string;
   corrections: PathCorrection[];
-  reason: string | null;
+  uncorrectable: UncorrectableClimb | null;
 }
 
 interface Arg {
@@ -100,12 +107,12 @@ function folderAliases(code: string): Set<string> {
   return aliases;
 }
 
-export function correctClimbingPaths(input: {
+export function findClimbingPaths(input: {
   testFile: string;
   source: string;
   taskFiles?: readonly string[];
   exists: (path: string) => boolean;
-}): ClimbingPathsResult {
+}): ClimbingPathsFound {
   const { testFile, source } = input;
   const code = codeOnly(source);
   const aliases = folderAliases(code);
@@ -113,7 +120,7 @@ export function correctClimbingPaths(input: {
   const dirParts = dir === "." ? [] : dir.split("/").filter((p) => p !== "" && p !== ".");
   const edits: Edit[] = [];
   const corrections: PathCorrection[] = [];
-  let reason: string | null = null;
+  let uncorrectable: UncorrectableClimb | null = null;
 
   PATH_CALL.lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -160,12 +167,12 @@ export function correctClimbingPaths(input: {
       const after = applyEdits(callText, local, callStart);
       edits.push({ start: callStart, end: close + 1, text: after });
       corrections.push({ before: callText, after });
-    } else if (reason === null) {
+    } else if (uncorrectable === null) {
       const name = leftOver === "" ? "." : posix.relative(dir, leftOver);
       const form = `${match[1]}(${source.slice(args[0].start, args[0].end)}, '${name}')`;
-      reason = `Red stage: ${testFile} builds the path ${callText}, which points outside the project (above the project's root folder), so it can never be found. Use ${form} instead, and name only files that are in the project.`;
+      uncorrectable = { call: callText, form };
     }
   }
 
-  return { source: applyEdits(source, edits, 0), corrections, reason };
+  return { source: applyEdits(source, edits, 0), corrections, uncorrectable };
 }

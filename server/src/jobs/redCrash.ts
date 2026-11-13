@@ -3,7 +3,8 @@
  * back instead of accepted, and bun:test names the file calls but does not import
  * are added to its bun:test import. FR181 (3): bun:test names imported from 'expect', 'vitest'
  * or '@jest/globals' are moved into the bun:test import. FR181 (4): a run whose only failures
- * are bun:test names the runner does not provide is recognised. Nothing calls these yet.
+ * are bun:test names the runner does not provide is recognised. These are the detectors and the import repair only (what is
+ * found); each rule's decision, its reason and its event detail are rows of redRules.ts (FR222).
  */
 
 import { resolve } from "path";
@@ -106,11 +107,6 @@ export function crashBeforeTests(output: string): string | null {
   return bunCrashBeforeTests(output) ?? pytestCrashBeforeTests(output);
 }
 
-/** The plain red-stage rejection reason. */
-export function crashReason(testFile: string, errorLine: string): string {
-  return `Red stage: ${testFile} crashed before any test ran (${errorLine}). Fix the test file so its tests run and fail on the missing code.`;
-}
-
 // FR181 (4): the two runner errors that name a bun:test function the runner does not provide. Group 1 or 2 is the name.
 const BROKEN_RUNNER_NAME = /^(?:TypeError: ([$\w]+) is not a function|ReferenceError: ([$\w]+) is not defined)/;
 const BUN_FAIL_LINE = /^\(fail\)/;
@@ -164,11 +160,6 @@ export function outsideEnoentOnly(output: string, roots: readonly string[]): str
   return missing;
 }
 
-/** FR189 (4): the plain rejection reason for a red test whose only failures are reads of files outside the project. */
-export function outsideEnoentReason(testFile: string, missing: readonly string[]): string {
-  return `Red stage: every failure in ${testFile} is a read of a file outside the job's project folder (${missing.join(", ")}), so the test can never pass. Read files from the test's own folder inside the project instead.`;
-}
-
 /**
  * FR214: every ENOENT read in the run that resolves outside all of `roots`, with the name of the test that failed
  * for it (the next "(fail)" line). A relative path is resolved against `cwd` (the folder the run started in). Other
@@ -196,12 +187,6 @@ export function outsideEnoentReads(
     if (!reads.some((read) => read.path === path && read.test === test)) reads.push({ path, test });
   });
   return reads.length === 0 ? null : reads;
-}
-
-/** FR214: the plain rejection reason for a red run in which some test reads a missing file outside the project. */
-export function outsideReadsReason(testFile: string, reads: readonly { path: string; test: string | null }[]): string {
-  const named = reads.map((read) => (read.test === null ? read.path : `${read.path} (test "${read.test}")`)).join("; ");
-  return `Red stage: ${testFile} reads a file outside the job's project folder: ${named}. A read outside the project can never pass. Read files by a path from the project root (such as "package.json") or from import.meta.dir.`;
 }
 
 // FR181 (3): a named import from a runner package that is not bun:test. Group 1 is the braces contents;
@@ -358,19 +343,4 @@ function addCalledBunTestNames(source: string): { source: string; added: string[
     source: source.slice(0, at) + rewritten + source.slice(at + matchText.length),
     added,
   };
-}
-
-/** Event detail for red_test_imports_added. taskNumber is 1-based. */
-export function importsAddedDetail(taskNumber: number, testFile: string, names: string[]): string {
-  return `task ${taskNumber}: ${testFile}: added ${names.join(", ")} to its bun:test import`;
-}
-
-/** Event detail for red_test_paths_corrected (FR189 (3)). taskNumber is 1-based. */
-export function pathsCorrectedDetail(taskNumber: number, testFile: string, corrections: readonly { before: string; after: string }[]): string {
-  return `task ${taskNumber}: ${testFile}: ${corrections.map((c) => `${c.before} -> ${c.after}`).join("; ")} (the path climbed above the project)`;
-}
-
-/** The plain sentence the model is told when the server changed its test's paths (FR189 (3)). */
-export function pathsCorrectedFeedback(testFile: string, corrections: readonly { before: string; after: string }[]): string {
-  return `The server changed ${testFile}: ${corrections.map((c) => `${c.before} now reads ${c.after}`).join("; ")}, because '..' pointed outside the project.`;
 }
