@@ -1,0 +1,12 @@
+commit: 5b6357702e3f4b0dcfa4da5b376cd41201e9fd3e
+cwd: /Users/ryankenny/Projects/CodingHarnessv2/server
+command: bun test src/http/jobsRedDispute.test.ts
+started: 2026-11-13T11:56:22Z
+bun test v1.4.0 (1381054db)
+
+ 11 pass
+ 0 fail
+ 122 expect() calls
+Ran 11 tests across 1 file. [97.46s]
+exit status: 0
+finished: 2026-11-13T11:58:00Z
