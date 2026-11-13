@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzze",
+  "current_milestone": "M63zzzzzf",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -66707,10 +66707,10 @@
         "FR224"
       ],
       "traces": "FR224, AC223, FR221, FR179",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "dfb634b3dcc2618e84d4d98124caf69fcb9ef74c on m63zzzzzf-plan-checks-job-wide",
       "as_built": null,
       "criteria": [
         {
@@ -66732,7 +66732,25 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "packet": ".harness/tasks/M63zzzzzf-T1.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "AMBIGUOUS",
+            "detail": "which plan checks/repairs exist only for per-task ownership is a cross-module judgement with an owner stop rule on test changes"
+          },
+          "attempts": [
+            {
+              "n": 4,
+              "tier": "Top",
+              "result": "RUNNING"
+            }
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
