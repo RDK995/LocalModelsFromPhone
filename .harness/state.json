@@ -65375,8 +65375,66 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "new gate family on existing corpus via existing exported planReplay/acceptPlanReply"
           },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63zzzzz-T1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "notes": "plan-accept: 62 cases (34 plan all accepted from accepted.json; 28 split: 6 accepted from accepted.json, 22 rejected from diagnosis quotes, 20 of them context incomplete), 118 excluded; verifier confirmed collectors byte-stable, labels vs accepted.json 0 violations, 22 quotes substring-checked. Fail demo worker-only (case el70k7 split-1); AC3 per-gate altered-case evidence to be gathered in a final task. Judgement call for reviewer: 7j7v7s split-2 labelled rejected from 'The second split was accepted but is broken' (replays context incomplete, never compared)."
+        },
+        {
+          "id": "T2",
+          "packet": ".harness/tasks/M63zzzzz-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "gate family / coverage work on existing corpus pattern"
+          },
           "attempts": [],
           "status": "IN_PROGRESS"
+        },
+        {
+          "id": "T3",
+          "packet": ".harness/tasks/M63zzzzz-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "gate family / coverage work on existing corpus pattern"
+          },
+          "attempts": [],
+          "status": "TODO"
+        },
+        {
+          "id": "T4",
+          "packet": ".harness/tasks/M63zzzzz-T4.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "gate family / coverage work on existing corpus pattern"
+          },
+          "attempts": [],
+          "status": "TODO"
+        },
+        {
+          "id": "T5",
+          "packet": "(to write) per-gate altered-case fail evidence for AC3, not committed",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical alter/run/restore per gate, oracle is test output"
+          },
+          "attempts": [],
+          "status": "TODO"
         }
       ],
       "reviews": [],
@@ -65385,7 +65443,8 @@
       "follow_ups": [
         "Second part of the FR221 split (see M63zzzzy). 4 criteria. Entry point: the corpus test command.",
         "Size check 2026-11-13: 4 criteria; entry point the corpus test command; one signal WORKER_TASKS_GT_6 (six gate families) - seam check: families grouped into 5 sequential tasks (plan/split acceptance; feature plan+checks+fix-up; scenario proposal+review verdicts; slip-coverage+counts+README; altered-case evidence), no split. Archived M63zzzzx (milestones.md 4771 -> 4724 lines); remaining length is unsettled planned milestones.",
-        "Dirty tree at baseline left uncommitted (not this milestone's work, ownership not clear): .harness/evidence/e2e driver logs, reports/, research_notes/, server/scripts/e2e-runner-package.test.ts, server/src/jobs/orkerTurn.ts, untracked plan-replies/red-tests fixtures (committed only when a corpus case references one)."
+        "Dirty tree at baseline left uncommitted (not this milestone's work, ownership not clear): .harness/evidence/e2e driver logs, reports/, research_notes/, server/scripts/e2e-runner-package.test.ts, server/src/jobs/orkerTurn.ts, untracked plan-replies/red-tests fixtures (committed only when a corpus case references one).",
+        "T1: FR179 saved context lacks project commands, so ~130 plan-reply fixtures replay context incomplete; only diagnosis-labelled ones are cases. cm9zin and rbu9pd splits excluded (diagnosis does not match fixtures one-to-one)."
       ],
       "depends_on": [
         "M63zzzzy"

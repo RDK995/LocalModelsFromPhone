@@ -209,7 +209,7 @@ for (const [run, job, decision] of [
 
 const OUT = join(HERE, "cases");
 mkdirSync(OUT, { recursive: true });
-for (const f of readdirSync(OUT)) if (!f.startsWith("already-done-")) rmSync(join(OUT, f)); // the already-done cases come from collect-already-done.ts
+for (const f of readdirSync(OUT)) if (!f.startsWith("already-done-") && !f.startsWith("plan-accept-")) rmSync(join(OUT, f)); // the already-done and plan-accept cases come from collect-already-done.ts and collect-plan.ts
 const priorExcluded = existsSync(join(HERE, "excluded.md")) ? readFileSync(join(HERE, "excluded.md"), "utf8") : "";
 const alreadyDonePart = priorExcluded.includes("## Already-done decisions left out") ? priorExcluded.slice(priorExcluded.indexOf("## Already-done decisions left out")) : "";
 const ids = new Set<string>();

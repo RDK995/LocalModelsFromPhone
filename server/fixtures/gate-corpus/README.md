@@ -5,7 +5,7 @@ One JSON file per gate decision from the saved e2e runs (`.harness/evidence/e2e/
 
 ## Case format (`cases/<id>.json`)
 
-- `id`, `gate` (`"red"`; a later family adds its own gate name), `kind` (`acceptance` | `rejection` | `repair` | `locking` | `set-up`, see "Locking cases" and "Set-up cases" below),
+- `id`, `gate` (`"red"`, `"already-done"`, `"plan-accept"`), `kind` (`acceptance` | `rejection` | `repair` | `locking` | `set-up`, see "Locking cases" and "Set-up cases" below),
   `run_id`, `job_id`, `task` (0-based, like `task_stages`), `attempt`.
 - `saved`: what the server decided in the run (verdict and reason, or the repair event).
 - `replay`: the adapter in the test that replays it: `content` (red content check through `replayRedTests` / `redContentCheck`,
@@ -46,6 +46,19 @@ job) are run through `alreadyDoneEvidence` (FR220); the replayed outcome is `alr
 `right_answer.outcomes`. `label_source` is the run's `diagnosis` path and a short `quote`. Written by `collect-already-done.ts`, which also writes the
 "Already-done decisions left out" part of `excluded.md` (runs with saved check runs whose diagnosis does not settle the decision, and the first-plan
 base-check refusal, whose `baseGate` is not an exported pure function).
+
+## Plan and split acceptance cases (gate `plan-accept`, kind `plan` or `split`, `cases/plan-accept-*.json`)
+
+One per saved job-plan or task-split reply (FR179) whose right answer is settled. `replay` is `plan_accept`: `input.plan_reply_fixture` (an id in
+`../plan-replies/replies/`, referenced, never copied) goes through `replayAll` of `src/jobs/planReplay.ts` (`contextFor` + `acceptPlanReply`, the call
+FR179 replays); the replayed outcome is `accepted`, `rejected` or `context incomplete`, compared with `right_answer.outcomes`. `saved` is what the run's
+server decided (`ok` or `invalid`), `attempt` the number in the fixture id. `label_source` is either `accepted_json` (the id is on
+`../plan-replies/accepted.json`, FR179's own label, taken as it stands: right answer `accepted`) or the run's `diagnosis` path and a short `quote`
+(only for a reply the diagnosis says was invalid or rejected). A reply on neither is a line in the "Plan and split acceptance decisions left out"
+part of `excluded.md`. A reply that replays `context incomplete` follows the rule above (listed in `context-incomplete.json`, never wrong).
+Written by `collect-plan.ts` (from `server/`: `bun fixtures/gate-corpus/collect-plan.ts`). To add a later run, add its FR179 fixtures (and, for a
+reply off the accepted list, an entry in `PLAN_LABELS` with the diagnosis quote) and run it again; it rewrites only `cases/plan-accept-*.json`, the
+`plan-accept-` entries of `context-incomplete.json` and its own part of `excluded.md`.
 
 ## Labels
 

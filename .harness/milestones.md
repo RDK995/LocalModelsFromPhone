@@ -3874,6 +3874,8 @@ C16
 
 ### Evidence
 
+- T1 plan and split acceptance family: Mid (sonnet) attempt 3 PASS, verifier PASS (.harness/evidence/M63zzzzz-T1-verifier.log). gateCorpus.test.ts 136 pass 0 fail; plan-accept 62 cases (plan 34, split 28), 42 right, 0 wrong, 20 context incomplete, 118 excluded; red 67 and already-done 3 unchanged.
+
 ### Validation
 
 ### Review

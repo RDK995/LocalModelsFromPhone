@@ -11,6 +11,7 @@ import { join } from "node:path";
 const HERE = import.meta.dir;
 const EVIDENCE = join(HERE, "../../../.harness/evidence/e2e");
 const MARKER = "## Already-done decisions left out";
+const PLAN_MARKER = "## Plan and split acceptance decisions left out"; // collect-plan.ts's part, kept as it is
 
 const RUN = "2026-11-12T18-42-25-658Z-7ffwv2";
 const DIAG = `.harness/evidence/e2e/${RUN}/diagnosis.md`;
@@ -46,5 +47,6 @@ rows.push("| (all runs) | first-plan base-check refusal (FR220 2: a planned chec
 const path = join(HERE, "excluded.md");
 const text = readFileSync(path, "utf8");
 const head = text.includes(MARKER) ? text.slice(0, text.indexOf(MARKER)).trimEnd() : text.trimEnd();
-writeFileSync(path, `${head}\n\n${MARKER}\n\nWritten by \`bun fixtures/gate-corpus/collect-already-done.ts\` (from server/). ${rows.length} decisions.\n\n| run | decision | reason |\n|---|---|---|\n${rows.join("\n")}\n`);
+const planPart = text.includes(PLAN_MARKER) ? `\n${text.slice(text.indexOf(PLAN_MARKER)).trimEnd()}\n` : "";
+writeFileSync(path, `${head}\n\n${MARKER}\n\nWritten by \`bun fixtures/gate-corpus/collect-already-done.ts\` (from server/). ${rows.length} decisions.\n\n| run | decision | reason |\n|---|---|---|\n${rows.join("\n")}\n${planPart}`);
 console.log(`${cases.length} cases, ${rows.length} excluded`);

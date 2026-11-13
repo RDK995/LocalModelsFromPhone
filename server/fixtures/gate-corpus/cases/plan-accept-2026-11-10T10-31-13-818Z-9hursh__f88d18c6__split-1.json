@@ -1,0 +1,27 @@
+{
+  "id": "plan-accept-2026-11-10T10-31-13-818Z-9hursh__f88d18c6__split-1",
+  "gate": "plan-accept",
+  "kind": "split",
+  "run_id": "2026-11-10T10-31-13-818Z-9hursh",
+  "job_id": "f88d18c6-0c28-44e5-afc5-f54f56f00ab9",
+  "task": null,
+  "attempt": 1,
+  "saved": {
+    "outcome": "invalid",
+    "at": "2026-11-10T10:42:46.809Z"
+  },
+  "replay": "plan_accept",
+  "input": {
+    "plan_reply_fixture": "2026-11-10T10-31-13-818Z-9hursh__f88d18c6__split-1",
+    "note": "the saved model reply and accept context, referenced from the FR179 fixture, never copied"
+  },
+  "right_answer": {
+    "outcomes": [
+      "rejected"
+    ]
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-10T10-31-13-818Z-9hursh/diagnosis.md",
+    "quote": "the split planner gave no usable split"
+  }
+}

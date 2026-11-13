@@ -205,3 +205,128 @@ Written by `bun fixtures/gate-corpus/collect-already-done.ts` (from server/). 22
 | 2026-11-12T12-36-19-678Z-572c8x | 2 job start(s): alreadyDoneEvidence, 1 check run(s) saved | no job ended already done (outcomes approved/stuck) and its diagnosis.md does not settle whether the check was evaluated and refused; the saved data does not record a refusal |
 | 2026-11-12T20-02-04-832Z-wjb23c | 1 job start(s): alreadyDoneEvidence (a base_check_run is saved), 0 check run(s) saved | no job ended already done (outcomes none) and no diagnosis.md does not settle whether the check was evaluated and refused; the saved data does not record a refusal |
 | (all runs) | first-plan base-check refusal (FR220 2: a planned check that already passes on the project's commit turns the plan down) | baseGate in server/src/jobs/featurePlan.ts is not exported and runs the real feature checks on a worktree; only the reason text (alreadyPassesReason) is a pure function, and server source may not change in M63zzzzy |
+
+## Plan and split acceptance decisions left out
+
+Written by `bun fixtures/gate-corpus/collect-plan.ts` (from server/). 118 decisions.
+
+| run | decision | reason |
+|---|---|---|
+| 2026-11-07T14-58-24-832Z-h0kv01 | job e2738316 plan 1 (saved invalid; replays rejected) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-08T08-00-05-876Z-w2iwb1 | job 92eec110 split 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-08T08-00-05-876Z-w2iwb1 | job 92eec110 split 2 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-08T22-23-29-893Z-eejxrr | job 20ac251e split 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-08T22-23-29-893Z-eejxrr | job 20ac251e split 2 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-08T22-53-22-143Z-webw58 | job 38c43666 split 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-08T22-53-22-143Z-webw58 | job 38c43666 split 2 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-09T00-10-08-343Z-z3fndd | job 8197af01 plan 1 (saved invalid; replays rejected) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-09T02-15-53-178Z-3xz2oe | job 4f8ed6f5 split 1 (saved invalid; replays rejected) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-09T17-29-38-313Z-faso38 | job 3fd82fa7 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-09T17-29-38-313Z-faso38 | job 3fd82fa7 split 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-09T17-29-38-313Z-faso38 | job 3fd82fa7 split 2 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-09T18-33-53-308Z-tbjuyo | job ab1b6ec1 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-09T19-44-39-431Z-rbu9pd | job 30a7f91b plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-09T19-44-39-431Z-rbu9pd | job 30a7f91b split 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-09T19-44-39-431Z-rbu9pd | job 30a7f91b split 2 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-09T20-40-12-856Z-44zbdm | job 4b3f4261 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-09T20-40-12-856Z-44zbdm | job eaf552a4 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-09T21-48-31-247Z-c0sinu | job 93fdfa37 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-09T21-48-31-247Z-c0sinu | job 93fdfa37 split 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-09T21-48-31-247Z-c0sinu | job 93fdfa37 split 2 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-09T23-20-02-277Z-9nwcru | job 6ad305b1 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-09T23-20-02-277Z-9nwcru | job 6ad305b1 split 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-09T23-20-02-277Z-9nwcru | job 6ad305b1 split 2 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-09T23-20-02-277Z-9nwcru | job 89cb680a plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T00-35-31-021Z-82swzo | job 88393fd8 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T00-35-31-021Z-82swzo | job b554f8ee plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T01-21-09-928Z-6n0h3r | job 920d06e4 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T01-21-09-928Z-6n0h3r | job 920d06e4 split 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T01-21-09-928Z-6n0h3r | job 920d06e4 split 2 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T02-21-40-896Z-i35hy6 | job 16812996 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T02-21-40-896Z-i35hy6 | job 16812996 split 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T02-21-40-896Z-i35hy6 | job 16812996 split 2 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T03-08-17-369Z-nclx53 | job 11d616ef plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T03-08-17-369Z-nclx53 | job 11d616ef split 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T03-49-27-072Z-vzcoje | job 85a2fabe plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T07-02-53-766Z-j39xin | job e090e5e9 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T07-02-53-766Z-j39xin | job e090e5e9 split 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T07-02-53-766Z-j39xin | job e090e5e9 split 2 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T07-48-47-032Z-7j7v7s | job 346442f3 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T09-15-42-004Z-3eoj75 | job 253197be plan 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T09-15-42-004Z-3eoj75 | job 253197be plan 2 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T09-15-42-004Z-3eoj75 | job 253197be plan 3 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T09-15-42-004Z-3eoj75 | job a8596e68 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T09-50-36-124Z-q4z53o | job 0005d750 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T09-50-36-124Z-q4z53o | job ffb8f642 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T10-31-13-818Z-9hursh | job f88d18c6 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T21-57-38-393Z-3lrcym | job 0255bb28 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T21-57-38-393Z-3lrcym | job 0255bb28 split 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T21-57-38-393Z-3lrcym | job 0255bb28 split 2 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T21-57-38-393Z-3lrcym | job f128be5b plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T22-54-57-027Z-xpsbb1 | job 920e21e8 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T22-54-57-027Z-xpsbb1 | job 920e21e8 split 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T22-54-57-027Z-xpsbb1 | job 920e21e8 split 2 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T00-26-16-109Z-ipthuz | job 962ab0f9 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T00-26-16-109Z-ipthuz | job 962ab0f9 split 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T00-26-16-109Z-ipthuz | job 962ab0f9 split 2 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T00-26-16-109Z-ipthuz | job 9cac240a plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T03-20-52-773Z-66jqk4 | job f85b01c3 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T03-20-52-773Z-66jqk4 | job f85b01c3 split 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T07-47-25-097Z-c5c5u1 | job a25adaaa plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T08-06-04-160Z-dv17lz | job 7b19b353 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T08-06-04-160Z-dv17lz | job 7b19b353 split 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T08-06-04-160Z-dv17lz | job 7b19b353 split 2 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T08-48-27-072Z-zuagv3 | job 49a94db8 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T08-48-27-072Z-zuagv3 | job 49a94db8 split 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T08-48-27-072Z-zuagv3 | job 9542ee89 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T10-38-00-935Z-t3w504 | job 1c44f603 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T10-38-00-935Z-t3w504 | job 1c44f603 split 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T12-22-07-557Z-r61via | job 1c44f603 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T12-22-07-557Z-r61via | job 1c44f603 split 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T16-45-52-018Z-88akbb | job 2c0c29e2 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T16-45-52-018Z-88akbb | job 2c0c29e2 split 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T19-07-04-960Z-rr9vcm | job 1db307f8 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T19-07-04-960Z-rr9vcm | job 1db307f8 split 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T19-07-04-960Z-rr9vcm | job 7963075c plan 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T19-07-04-960Z-rr9vcm | job 7963075c plan 2 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T19-07-04-960Z-rr9vcm | job 8a7fb6a9 plan 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T19-07-04-960Z-rr9vcm | job 8a7fb6a9 plan 2 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T19-07-04-960Z-rr9vcm | job db6d1baf plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T21-18-17-225Z-ac098s | job 27d00832 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T21-18-17-225Z-ac098s | job 27d00832 split 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T21-18-17-225Z-ac098s | job 27d00832 split 2 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T22-05-13-161Z-v8tuaq | job 37ee6953 plan 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and the run has no diagnosis.md |
+| 2026-11-11T22-05-13-161Z-v8tuaq | job 37ee6953 plan 2 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and the run has no diagnosis.md |
+| 2026-11-11T22-05-13-161Z-v8tuaq | job 37ee6953 split 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and the run has no diagnosis.md |
+| 2026-11-11T22-05-13-161Z-v8tuaq | job 37ee6953 split 2 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and the run has no diagnosis.md |
+| 2026-11-11T22-05-13-161Z-v8tuaq | job 7c22cb48 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and the run has no diagnosis.md |
+| 2026-11-11T22-05-13-161Z-v8tuaq | job cb130003 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and the run has no diagnosis.md |
+| 2026-11-11T22-05-13-161Z-v8tuaq | job eda4c99f plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and the run has no diagnosis.md |
+| 2026-11-11T23-41-14-309Z-7ucvha | job da59b177 plan 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T23-41-14-309Z-7ucvha | job da59b177 plan 2 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T23-41-14-309Z-7ucvha | job eefe21e4 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T23-41-14-309Z-7ucvha | job eefe21e4 split 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-11T23-41-14-309Z-7ucvha | job eefe21e4 split 2 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-12T01-58-38-164Z-twm6jh | job aaba10c9 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-12T01-58-38-164Z-twm6jh | job aaba10c9 split 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-12T01-58-38-164Z-twm6jh | job aaba10c9 split 2 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-12T03-16-36-176Z-cm9zin | job aaba10c9 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-12T03-16-36-176Z-cm9zin | job aaba10c9 split 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-12T03-16-36-176Z-cm9zin | job aaba10c9 split 2 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-12T03-16-36-176Z-cm9zin | job aaba10c9 split 3 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-12T03-16-36-176Z-cm9zin | job aaba10c9 split 4 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-12T08-02-22-353Z-vs5mqp | job 373d08a4 plan 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-12T08-02-22-353Z-vs5mqp | job 373d08a4 plan 2 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-12T08-02-22-353Z-vs5mqp | job 78026487 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-12T12-36-19-678Z-572c8x | job 9b33a055 plan 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-12T12-36-19-678Z-572c8x | job 9b33a055 plan 2 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-12T12-36-19-678Z-572c8x | job 9b33a055 plan 3 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-12T15-25-06-342Z-ihrhde | job 933708ab plan 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-12T15-25-06-342Z-ihrhde | job 933708ab plan 2 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-12T15-25-06-342Z-ihrhde | job 933708ab plan 3 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-12T15-25-06-342Z-ihrhde | job 933708ab split 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-12T18-42-25-658Z-7ffwv2 | job 87718d9f plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-12T18-42-25-658Z-7ffwv2 | job c853b1f7 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-12T20-02-04-832Z-wjb23c | job b0f9f5a3 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and the run has no diagnosis.md |
+| 2026-11-12T20-02-04-832Z-wjb23c | job b0f9f5a3 split 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and the run has no diagnosis.md |
+| 2026-11-12T20-02-04-832Z-wjb23c | job b0f9f5a3 split 2 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and the run has no diagnosis.md |

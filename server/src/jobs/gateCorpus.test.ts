@@ -14,6 +14,7 @@ import { testSetupAfterReset } from "./domTestPreload";
 import { alreadyDoneEvidence } from "./featureJobs";
 import type { Feature } from "./featureStore";
 import { lockRedTest } from "./redLock";
+import { replayAll, type PlanReplyFixture } from "./planReplay";
 
 const ROOT = join(import.meta.dir, "../../..");
 const CORPUS = join(import.meta.dir, "../../fixtures/gate-corpus");
@@ -88,7 +89,14 @@ const lock: Adapter = (c) => {
   return { outcome: mine.length === 1 && kept ? "locked" : "not locked", detail: { locked: mine[0] } };
 };
 
-const ADAPTERS: Record<string, Adapter> = { content, run_output: runOutput, set_up_after_reset: setUpAfterReset, already_done: alreadyDone, lock };
+/** Plan and split acceptance (FR179, FR221): the saved reply (`plan_reply_fixture`, an FR179 fixture, referenced) through contextFor + acceptPlanReply exactly as planReplay's replayAll does. */
+const planAccept: Adapter = (c) => {
+  const f = JSON.parse(readFileSync(join(FIXTURES, "plan-replies/replies", `${c.input.plan_reply_fixture}.json`), "utf8")) as PlanReplyFixture;
+  const [r] = replayAll([f]);
+  return { outcome: r.verdict, detail: { reason: r.reason } };
+};
+
+const ADAPTERS: Record<string, Adapter> = { content, run_output: runOutput, set_up_after_reset: setUpAfterReset, already_done: alreadyDone, lock, plan_accept: planAccept };
 
 const cases: GateCase[] = readdirSync(join(CORPUS, "cases"))
   .filter((f) => f.endsWith(".json"))
@@ -118,9 +126,10 @@ const results = cases.map((c) => {
 
 describe("FR221: gate decision corpus", () => {
   it("prints counts per gate and per decision kind", () => {
-    // excluded.md: the red decisions, then (from its "Already-done" heading) the already-done ones.
-    const [redPart, alreadyDonePart = ""] = excludedText.split("## Already-done decisions left out");
-    const excludedOf = (gate: string) => (gate === "already-done" ? alreadyDonePart : redPart).split("\n").filter((l) => /^\| (2026-|\(all runs\))/.test(l)).length;
+    // excluded.md: the red decisions, then (from its "Already-done" heading) the already-done ones, then (from its "Plan and split" heading) the plan-accept ones.
+    const [redPart, afterRed = ""] = excludedText.split("## Already-done decisions left out");
+    const [alreadyDonePart, planPart = ""] = afterRed.split("## Plan and split acceptance decisions left out");
+    const excludedOf = (gate: string) => (gate === "already-done" ? alreadyDonePart : gate === "plan-accept" ? planPart : redPart).split("\n").filter((l) => /^\| (2026-|\(all runs\))/.test(l)).length;
     for (const gate of [...new Set(cases.map((c) => c.gate))].sort()) {
       const of = results.filter((x) => x.c.gate === gate);
       const line = (rs: typeof of) => {
