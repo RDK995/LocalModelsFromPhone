@@ -73,13 +73,13 @@ async function waitUntil(api: Api, id: string, ok: (job: any) => boolean, what: 
 const DEV = "Vite and React dependencies are declared with a dev script";
 const proposal = JSON.stringify({ feature: "Vite and React project", scenarios: fixture.context.approved_scenarios });
 
-describe("a checked file travels with a moved scenario (M63zzzv)", () => {
+describe("a checked file stays on the task that lists it, no scenario move (M63zzzv)", () => {
   it("setup: a ready TypeScript project", async () => {
     writeFileSync(configFile, JSON.stringify({ projects_root: join(base, "root"), projects: [] }));
     await createProject(configFile, { name: "demo", language: "typescript" });
   }, 240000);
 
-  it("M63zzzv-AC3: run j39xin's plan reply is saved with the dev-script scenario on a task listing package.json", async () => {
+  it("M63zzzv-AC3: run j39xin's plan reply is saved with the dev-script scenario on tasks 1 and 2, task 1 listing package.json", async () => {
     const api = serverWith("j39xin");
     replies.length = 0;
     replies.push(JSON.stringify({ questions: [] }), proposal);
@@ -93,9 +93,10 @@ describe("a checked file travels with a moved scenario (M63zzzv)", () => {
 
     expect(job.plan).not.toBeNull();
     const holders = job.plan.tasks.filter((t: any) => t.scenarios.includes(DEV));
-    expect(holders.length).toBe(1);
+    expect(holders.length).toBe(2);
     expect(holders[0].files).toContain("package.json");
+    expect(job.plan.tasks.indexOf(holders[0]) + 1).toBe(1);
     const added = job.events.filter((e: any) => e.kind === "plan_files_added");
-    expect(added.some((e: any) => String(e.detail).includes("package.json"))).toBe(true);
+    expect(added.some((e: any) => String(e.detail).includes("package.json added to task 2"))).toBe(false);
   }, 240000);
 });

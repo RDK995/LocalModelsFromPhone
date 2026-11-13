@@ -53,6 +53,7 @@ Every one below asserted a refusal, move, strip or add made because a file belon
 - `http/jobsSplitNoScenarios.test.ts:175` (M63zzzzv-T2 FR218 (2)) — one `plan_scenarios_moved` event "moved from task 1 to task 2" → `[]`; `:179` `[[], ["Shout at Ann"]]` → `[["Shout at Ann"], ["Shout at Ann"]]`; `:180-184` "sub-task 1 has no scenario run" (`toEqual([])`) → sub-task 1 (task 0) has a scenarios run (`length > 0`) — FR218 (2) removed sub-task 1's scenario, so it now runs it. Title/comments updated.
 - `http/jobsPlanJobWideChecks.test.ts` — new case only (M63zzzzzf-AC2 split: a parent-only test file is still replaced); no existing assertion changed.
 - `http/jobsSplitNewTest.test.ts:151` (M51zzn-AC1) — NOT edited; passes unchanged through the F2 fix (split job files exclude the failing task's own).
+- `http/jobsPlanCheckedFiles.test.ts:96-100` (M63zzzv-AC3, j39xin) — `holders.length` 1, `added.some(includes "package.json")` true → `holders.length` 2, task 1 is the first holder (index+1 = 1) and lists package.json, `added.some(includes "package.json added to task 2")` false — FR170 shared-scenario move and its file add removed (#3 + #5). Test/describe titles updated.
 
 No test was deleted. No corpus case label changed (FR221 gate corpus passes unchanged). No other assertion changed.
 
