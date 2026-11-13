@@ -4,6 +4,7 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
 import { createProject } from "../jobs/createProject";
+import type { TaskLimits } from "../jobs/jobs";
 
 // M63zzzzze T1 (FR224 first part): a task may change, and read as its own, any file its job may change; a file outside the job
 // is still refused; a task's own red test must still fail first, and the already-done path is kept.
@@ -49,11 +50,13 @@ const configFile = join(base, "projects.json");
 const jobsDir = join(base, "jobs");
 const worktreesDir = join(base, "worktrees");
 setValidToken("t");
+// shared so a test can turn the refactor stage on
+const limits: TaskLimits = { taskAttemptCap: 3, taskTurnCap: 8, redGreen: true };
 const server = createServer({
   ollama: fakeOllama,
   port: 0,
   projects: { configFile },
-  jobs: { scenarioReview: false, stepDefinitionReview: false, jobsDir, worktreesDir, taskLimits: { taskAttemptCap: 3, taskTurnCap: 8, redGreen: true } },
+  jobs: { scenarioReview: false, stepDefinitionReview: false, jobsDir, worktreesDir, taskLimits: limits },
 });
 afterAll(() => server.stop(true));
 const url = (p: string) => `http://127.0.0.1:${server.port}${p}`;
@@ -110,6 +113,9 @@ const BOB_TEST = body("loud bob", "Bob", "HELLO, BOB!");
 const SHOUT_TEST =
   'import { expect, test } from "bun:test";\nimport { shout } from "./b.ts";\nimport { greet } from "./greet.ts";\n\n' +
   'test("shout bob", () => {\n  expect(shout("Bob")).toBe("HELLO, BOB!");\n  expect(greet("Bob")).toBe("Hello, Bob!");\n});\n';
+/** A red test that passes with no new code: it only reads task 1's finished greet. */
+const TRIVIAL_TEST =
+  'import { expect, test } from "bun:test";\nimport { greet } from "./greet.ts";\n\ntest("trivial", () => {\n  expect(greet("Bob")).toBe("Hello, Bob!");\n});\n';
 /** Task 1's red test that also reads task 2's src/b.ts, which does not exist yet. */
 const ANN_AND_SHOUT_TEST =
   'import { expect, test } from "bun:test";\nimport { greet } from "./greet.ts";\nimport { shout } from "./b.ts";\n\n' +
@@ -178,13 +184,29 @@ describe("a task may change and read any file its job may change (FR224)", () =>
     expect(only(job, "task_checked").map((e: any) => e.detail)).toContain("task 1");
   }, 240000);
 
-  it("M63zzzzze-AC2 (a): a red test that passes before any work, with no earlier task listing its files, is still turned down", async () => {
-    // task 1's green stage also writes task 2's src/b.ts (allowed now), so task 2's red test passes at once; no earlier task lists src/b.ts
-    const attempt = [edit(SHOUT_TEST_FILE, SHOUT_TEST), finish];
+  it("M63zzzzze-AC2 (a): a red test that passes because an earlier task changed its file without listing it ends on the already-done path", async () => {
+    // task 1's green stage also writes task 2's src/b.ts (allowed now); no earlier task lists src/b.ts, but task 1's commit changed it
     const id = await approved(
-      [edit(LOUD, ANN_TEST), finish, edit("src/greet.ts", GREET_LOUD), edit("src/b.ts", SHOUT), finish, ...attempt, ...attempt, ...attempt],
+      [edit(LOUD, ANN_TEST), finish, edit("src/greet.ts", GREET_LOUD), edit("src/b.ts", SHOUT), finish, edit(SHOUT_TEST_FILE, SHOUT_TEST), finish],
       planOf(greetTask, shoutTask)
     );
+    const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off" || j.state === "stuck", "ready_for_sign_off");
+    expect(job.state).toBe("ready_for_sign_off");
+    expect(only(job, "task_already_done").map((e: any) => e.detail)).toEqual([
+      "task 2: its checks already pass after an earlier task's commit; nothing to build; the new test is kept",
+    ]);
+    expect(only(job, "check_failed")).toEqual([]);
+    // no green stage for task 2: no green stage record, and only task 2's red turns were asked of the model (red 2 + green 3 + red 2)
+    expect((job.task_stages ?? []).filter((st: any) => st.task === 1 && st.stage === "green")).toEqual([]);
+    expect((job.task_stages ?? []).some((st: any) => st.task === 0 && st.stage === "green")).toBe(true);
+    expect(workerRequests().length).toBe(7);
+    expect(replies.length).toBe(0);
+    await waitUntil(id, settled, "the job to settle");
+  }, 240000);
+
+  it("M63zzzzze-AC2 (c): a red test that passes with no code, when no earlier task changed or lists its files, still has to fail first", async () => {
+    const attempt = [edit(SHOUT_TEST_FILE, TRIVIAL_TEST), finish];
+    const id = await approved([edit(LOUD, ANN_TEST), finish, edit("src/greet.ts", GREET_LOUD), finish, ...attempt, ...attempt, ...attempt], planOf(greetTask, shoutTask));
     const AT_ONCE = "task 2: Red stage: the new test passed before any code was written";
     const job = await waitUntil(id, (j) => j.state === "stuck" || j.state === "ready_for_sign_off" || only(j, "check_failed").some((e: any) => e.detail.startsWith(AT_ONCE)), "the turn-down");
     expect(only(job, "check_failed").some((e: any) => e.detail.startsWith(AT_ONCE))).toBe(true);
@@ -203,5 +225,31 @@ describe("a task may change and read any file its job may change (FR224)", () =>
     ]);
     expect(workerRequests().length).toBe(6);
     expect(replies.length).toBe(0);
+  }, 240000);
+
+  it("M63zzzzze-C1 F2: task 2's refactor prompt lists a file only task 1 lists and says edits go in this job's files", async () => {
+    limits.refactor = true;
+    try {
+      const id = await approved(
+        [edit(LOUD, ANN_TEST), finish, edit("src/greet.ts", GREET_LOUD), finish, finish, edit(SHOUT_TEST_FILE, SHOUT_TEST), finish, edit("src/b.ts", SHOUT), finish, finish],
+        planOf(greetTask, shoutTask)
+      );
+      const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off" || j.state === "stuck", "ready_for_sign_off");
+      expect(job.state).toBe("ready_for_sign_off");
+      expect(only(job, "refactor_unchanged").map((e: any) => e.detail)).toEqual(["task 1", "task 2"]);
+      const isRefactor = (r: any) => r.messages.some((m: any) => m.role === "user" && String(m.content).includes("This is the refactor stage."));
+      const refactors = workerRequests().filter(isRefactor);
+      expect(refactors.length).toBe(2);
+      const task2 = refactors[1];
+      const user = String(task2.messages.find((m: any) => m.role === "user").content);
+      expect(user).toContain("Goal of the task: shout at Bob");
+      const mayChange = user.split("\n").find((l: string) => l.startsWith("Files you may change: ")) ?? "";
+      expect(mayChange.split(": ")[1].split(", ").sort()).toEqual(["src/b.ts", "src/greet.ts"]);
+      const system = String(task2.messages.find((m: any) => m.role === "system").content);
+      expect(system).toContain("in one of this job's files");
+      expect(system).not.toContain("in one of the task's files");
+    } finally {
+      delete limits.refactor;
+    }
   }, 240000);
 });

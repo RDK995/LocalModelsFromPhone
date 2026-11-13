@@ -45,3 +45,14 @@ Return:
 - Test result
 - Any existing-assertion change (expected: none)
 - Unresolved issues
+
+Previous Attempt(s):
+- Attempt 3 (Mid, sonnet): F1-a, F1-b, F1-c done and verified (all focused groups pass, G1 gate lines identical, TC 0, files in the allowed list, no existing assertion changed; verifier .harness/evidence/M63zzzzze-C1-verifier.log). That work is STILL IN THE WORKING TREE, uncommitted — keep it, build on it, do not redo it. FAILED on: (1) F2 only half done — the refactor prompt file list uses jobFiles(job, task) (jobs.ts ~4168, ~4188), but the edit-action sentence in the refactor block at jobs.ts ~4180 still reads "replaces the text `search` in one of the task's files"; (2) nothing tests F2; (3) F1-b's AC2 (a) test does not directly assert that no green stage ran for task 2.
+
+Escalated: tier (Mid attempt 3 falsified by the verifier on F2 wording and missing F2/F1-b assertions)
+
+Remaining for this attempt:
+- jobs.ts refactor block (~4168-4192): every wording that tells the model which files it may edit says the job's files (e.g. "one of this job's files"), consistent with the gate. Leave server/src/jobs/taskRefactor.ts, workerTurn.ts and taskGuards.ts unchanged (outside the allowed files / refusal wording stays as today).
+- Add an assertion (new test() block, in server/src/http/jobsJobWideFiles.test.ts, or in a new test file server/src/http/jobsRefactorJobFiles.test.ts if that is simpler) that the refactor-stage prompt sent to the model for task 2 lists a file only task 1 lists (e.g. by inspecting the fake model's recorded request for the refactor step, following how jobsRefactor.test.ts inspects prompts) and contains "this job's files".
+- In "M63zzzzze-AC2 (a)", assert directly that task 2 had no green stage (e.g. no green-stage event/model call for task 2 — use whatever events/records the job keeps, as jobsRedAlreadyDone.test.ts does).
+- Re-run: jobsJobWideFiles (and the new file if any), G8b, G5b, G1, TC. Same return format.

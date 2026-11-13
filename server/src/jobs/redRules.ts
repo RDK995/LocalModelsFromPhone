@@ -1054,6 +1054,15 @@ export function earlierTaskListsFile(tasks: readonly { files: readonly string[] 
   return index > 0 && tasks.slice(0, index).some((t) => t.files.some((f) => own.has(pathKey(f))));
 }
 
+/**
+ * Row already-done (FR205 (1), widened by FR224): true when a file changed by the job's earlier tasks' commits (`changed`,
+ * paths) is one of the task's own files (compared by pathKey), even when no earlier task lists it.
+ */
+export function earlierTasksChangedFile(changed: readonly string[], ownFiles: readonly string[]): boolean {
+  const own = new Set(ownFiles.map((f) => pathKey(f)));
+  return changed.some((f) => own.has(pathKey(f)));
+}
+
 /** Row isolation-clash (FR201 (1)): the names of the tests run alone that passed alone, in run order; empty when none leaks. */
 export function isolationLeaks(runs: readonly { name: string; ok: boolean }[]): string[] {
   return runs.filter((r) => r.ok).map((r) => r.name);

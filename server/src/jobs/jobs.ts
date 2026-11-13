@@ -34,7 +34,7 @@ import { checkFiles, formatFailures, frozenStepFileChanges, hashChecks, readStep
 import { readFeatureTexts, stepParameterProblems, stepParameterReason } from "./stepParameters";
 import { findStepTraps, stepTrapReason } from "./stepTraps";
 import { runFailFirst } from "./taskFailFirst";
-import { alreadyDoneStageDetail, earlierTaskListsFile, forcedRedSendBack, isolationLeaks, redActionRunsUnit, refusedEditSendBack, reject, ruleFeedback, ruleReason } from "./redRules";
+import { alreadyDoneStageDetail, earlierTaskListsFile, earlierTasksChangedFile, forcedRedSendBack, isolationLeaks, redActionRunsUnit, refusedEditSendBack, reject, ruleFeedback, ruleReason } from "./redRules";
 import { checkRedStage, committedCodeFiles, isKeepsWorkingOnlyTask, packageNameOf, usesRedGreen, type RedResult } from "./taskRedGreen";
 import { redEditRepairs } from "./redEditCheck";
 import { decideDispute, disputeDecidedDetail, disputeOpenedFor, disputeReviewDecidedDetail, parseDisputeVerdict, type DisputeReviewOutcome, lockRedTest, unlockRedTest, type DisputeInput } from "./redRules";
@@ -4165,7 +4165,8 @@ export class JobService {
       outcome("refactor_thrown_away", `task ${n}: ${why.split("\n")[0]}`);
     };
     try {
-      const contents = task.files.map((f) => {
+      const allFiles = jobFiles(job, task);
+      const contents = allFiles.map((f) => {
         const full = join(worktree, f);
         return `--- ${f}\n${existsSync(full) ? readFileSync(full, "utf-8").slice(0, MAX_FILE_CHARS) : "(new file, does not exist yet)"}`;
       });
@@ -4176,7 +4177,7 @@ export class JobService {
             "You change code in a project, one action per turn. Reply with JSON only, exactly one action: " +
             '{"action":"read","path","start_line","end_line"} shows those lines of a file; ' +
             '{"action":"search","query","path"?} finds a text in the project (or only in `path`); ' +
-            '{"action":"edit","path","search","replace"} replaces the text `search` in one of the task\'s files with `replace` ' +
+            '{"action":"edit","path","search","replace"} replaces the text `search` in one of this job\'s files with `replace` ' +
             "(copy `search` from the file; small whitespace differences are forgiven, and it must match one place only); " +
             '{"action":"edit","path","content"} writes the whole new file text, and is the only edit form for a new or short file ' +
             "or one whose search/replace edits failed twice (the first message says which form each file takes). After each edit its file is linted and typechecked and you see the result; " +
@@ -4187,7 +4188,7 @@ export class JobService {
             '(npm for TypeScript, pypi for Python); the job waits for their answer, and you are told whether it was installed or refused; ' +
             '{"action":"finish","summary"} says the task is done; the checks decide whether it is. Paths are relative to the project folder.',
         },
-        { role: "user", content: refactorMessage({ goal: task.goal, files: task.files, testFile, forms: task.files.map((f) => editFormNote(worktree, f, 0)), contents }) },
+        { role: "user", content: refactorMessage({ goal: task.goal, files: allFiles, testFile, forms: allFiles.map((f) => editFormNote(worktree, f, 0)), contents }) },
       ];
       const turnCap = this.limits.refactorTurnCap ?? MAX_REFACTOR_TURNS;
       const failedApplies = new Map<string, number>();
@@ -4804,7 +4805,12 @@ export class JobService {
       ctx.passedAtOnceTurnDowns.add(task);
       // FR205 (1): the test passes at once and an earlier task of this job already lists one of this task's files: if the task's
       // checks pass too, there is nothing to build. This runs before the reset, with the new test file in place.
-      const earlier = earlierTaskListsFile(job.plan!.tasks, taskIndex);
+      // FR224: also when an earlier task's commit in this job changed one of this task's files without listing it (committed changes only).
+      let earlier = earlierTaskListsFile(job.plan!.tasks, taskIndex);
+      if (!earlier && taskIndex > 0 && job.worktree) {
+        const diff = await git(worktree, ["diff", "--name-only", job.worktree.base_commit, "HEAD"]);
+        if (diff.code === 0) earlier = earlierTasksChangedFile(diff.out.split("\n").map((n) => n.trim()).filter(Boolean), task.files);
+      }
       const testFile = task.test_file ?? "";
       if (earlier && testFile !== "" && (await this.checkOnlyTaskPasses(job, taskIndex))) {
         const guarded = await this.guardAndCommit(job, taskIndex, [], testFile);
