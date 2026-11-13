@@ -65528,7 +65528,17 @@
           "notes": "8 gates each failed naming the altered case (exit 1), slip r61via removal failed naming the slip, all files restored sha256-identical; unaltered 161 pass."
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "95ba99d2df0998c44ea2179ca0d0a11415b0bc31..a751bb91",
+          "artifact": ".harness/reviews/M63zzzzz-cycle1.md",
+          "pre_correction": "a751bb917e3d64c2f1df7270c9d8296056bc690e",
+          "correction_diff": "a751bb917e3d64c2f1df7270c9d8296056bc690e..HEAD"
+        }
+      ],
       "findings": [],
       "validation": [
         {

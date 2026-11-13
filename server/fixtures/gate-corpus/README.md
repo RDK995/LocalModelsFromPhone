@@ -59,6 +59,8 @@ part of `excluded.md`. A reply that replays `context incomplete` follows the rul
 Written by `collect-plan.ts` (from `server/`: `bun fixtures/gate-corpus/collect-plan.ts`). To add a later run, add its FR179 fixtures (and, for a
 reply off the accepted list, an entry in `PLAN_LABELS` with the diagnosis quote) and run it again; it rewrites only `cases/plan-accept-*.json`, the
 `plan-accept-` entries of `context-incomplete.json` and its own part of `excluded.md`.
+`collect-plan.ts` also enumerates every saved run's `jobs/*.json` plan and split calls: a call with an FR179 fixture is that fixture's case or excluded line, any other is its own
+excluded line (a carried-over copy of an earlier run's decision, or an unlabelled new one), and it prints a reconciliation line and exits non-zero if a saved call is unaccounted for.
 
 ## Feature plan, checks and checks fix-up cases (gates `feature-plan`, `checks`, `checks-fixup`, `cases/feature-plan-*.json`, `cases/checks-*.json`, `cases/checks-fixup-*.json`)
 

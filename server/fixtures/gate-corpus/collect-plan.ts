@@ -70,7 +70,43 @@ for (const f of fixtures) {
   const r = replayed.get(f.id)!;
   if (r.verdict === "context incomplete") incomplete.push({ id: base.id, reason: `The saved reply's accept context is incomplete (missing: ${(r.missing ?? []).map((m) => `"${m}"`).join(", ")}), so the verdict depends on parts the saved run cannot show and the replay returns context incomplete. Right answer ${right} (diagnosis); it is counted, not compared, until the context can be recovered.` });
 }
+// FR221 (AC1/AC4): walk every saved run's plan and split calls so none drops out silently. A call is matched to the FR179 fixture it is
+// (same run, job, step and call number; already a case or an excluded line above), or is a new excluded line: a carried-over copy of an
+// earlier run's decision (same job, step, time and reply as a fixture of another run), or an unlabelled new decision.
+const byId = new Map(fixtures.map((f) => [f.id, f]));
+const newLines: string[] = [];
+let saved = 0;
+let matched = 0;
+for (const run of readdirSync(EVIDENCE).filter((d) => d.startsWith("2026-") && existsSync(join(EVIDENCE, d, "jobs"))).sort()) {
+  for (const file of readdirSync(join(EVIDENCE, run, "jobs")).sort()) {
+    const job = JSON.parse(readFileSync(join(EVIDENCE, run, "jobs", file), "utf8"));
+    const j8 = String(job.id).slice(0, 8);
+    const counts: Record<string, number> = {};
+    for (const m of (job.model_calls ?? []).filter((x: any) => x.step === "plan" || x.step === "split")) {
+      const n = (counts[m.step] = (counts[m.step] ?? 0) + 1);
+      saved++;
+      const own = byId.get(`${run}__${j8}__${m.step}-${n}`);
+      if (own !== undefined && own.at === m.at && own.reply === m.reply) {
+        matched++;
+        continue;
+      }
+      const decision = `job ${j8} ${m.step} ${n} (saved ${m.outcome === "ok" ? "accepted" : m.outcome}) at ${m.at}`;
+      const copy = fixtures.find((f) => f.run_id !== run && f.job_id === job.id && f.step === m.step && f.at === m.at && f.reply === m.reply);
+      if (copy !== undefined) {
+        newLines.push(`| ${run} | ${decision} | same decision as ${copy.id} (the job file was carried into this resumed run) |`);
+        continue;
+      }
+      if (existsSync(join(EVIDENCE, run, "diagnosis.md"))) throw new Error(`${run} ${decision}: the run has a diagnosis.md but no FR179 fixture; label it, do not guess`);
+      newLines.push(`| ${run} | ${decision} | unlabelled: the run has no diagnosis.md |`);
+    }
+  }
+}
+const fixtureLines = excluded.length;
+excluded.push(...newLines);
 excluded.sort();
+const accounted = cases.length + fixtureLines + newLines.length;
+console.log(`reconciliation: ${saved} saved plan/split calls = ${cases.length} cases + ${fixtureLines} excluded fixture lines + ${newLines.length} new excluded lines (${matched} calls matched to the ${fixtures.length} FR179 fixtures)`);
+const reconciled = saved === accounted && matched === fixtures.length;
 
 // this collector's own family only (plan-accept-*): delete its stale case files, never another family's
 for (const f of readdirSync(join(HERE, "cases"))) if (["plan-accept-"].some((p) => f.startsWith(p))) rmSync(join(HERE, "cases", f));
@@ -88,3 +124,7 @@ const FEATURE_MARKER = "## Feature plan, checks and checks fix-up decisions left
 const featurePart = text.includes(FEATURE_MARKER) ? `\n${text.slice(text.indexOf(FEATURE_MARKER)).trimEnd()}\n` : "";
 writeFileSync(path, `${head}\n\n${MARKER}\n\nWritten by \`bun fixtures/gate-corpus/collect-plan.ts\` (from server/). ${excluded.length} decisions.\n\n| run | decision | reason |\n|---|---|---|\n${excluded.join("\n")}\n${featurePart}`);
 console.log(`${cases.length} cases (${cases.filter((c) => c.kind === "plan").length} plan, ${cases.filter((c) => c.kind === "split").length} split), ${incomplete.length} context incomplete, ${excluded.length} excluded`);
+if (!reconciled) {
+  console.error(`UNACCOUNTED: ${saved} saved calls, ${accounted} accounted for, ${matched} of ${fixtures.length} fixtures matched to a saved call`);
+  process.exit(1);
+}

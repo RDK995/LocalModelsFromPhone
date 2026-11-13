@@ -207,7 +207,7 @@ Written by `bun fixtures/gate-corpus/collect-already-done.ts` (from server/). 22
 
 ## Plan and split acceptance decisions left out
 
-Written by `bun fixtures/gate-corpus/collect-plan.ts` (from server/). 118 decisions.
+Written by `bun fixtures/gate-corpus/collect-plan.ts` (from server/). 131 decisions.
 
 | run | decision | reason |
 |---|---|---|
@@ -258,6 +258,19 @@ Written by `bun fixtures/gate-corpus/collect-plan.ts` (from server/). 118 decisi
 | 2026-11-10T09-50-36-124Z-q4z53o | job 0005d750 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
 | 2026-11-10T09-50-36-124Z-q4z53o | job ffb8f642 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
 | 2026-11-10T10-31-13-818Z-9hursh | job f88d18c6 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
+| 2026-11-10T16-56-56-580Z-6dqbvh | job f88d18c6 plan 1 (saved accepted) at 2026-11-10T10:41:36.627Z | same decision as 2026-11-10T10-31-13-818Z-9hursh__f88d18c6__plan-1 (the job file was carried into this resumed run) |
+| 2026-11-10T16-56-56-580Z-6dqbvh | job f88d18c6 split 1 (saved invalid) at 2026-11-10T10:42:46.809Z | same decision as 2026-11-10T10-31-13-818Z-9hursh__f88d18c6__split-1 (the job file was carried into this resumed run) |
+| 2026-11-10T16-56-56-580Z-6dqbvh | job f88d18c6 split 2 (saved invalid) at 2026-11-10T10:42:50.878Z | same decision as 2026-11-10T10-31-13-818Z-9hursh__f88d18c6__split-2 (the job file was carried into this resumed run) |
+| 2026-11-10T16-56-56-580Z-6dqbvh | job f88d18c6 split 3 (saved invalid) at 2026-11-10T16:56:41.677Z | unlabelled: the run has no diagnosis.md |
+| 2026-11-10T16-56-56-580Z-6dqbvh | job f88d18c6 split 4 (saved invalid) at 2026-11-10T16:56:52.412Z | unlabelled: the run has no diagnosis.md |
+| 2026-11-10T20-36-09-686Z-62e7n2 | job f88d18c6 plan 1 (saved accepted) at 2026-11-10T10:41:36.627Z | same decision as 2026-11-10T10-31-13-818Z-9hursh__f88d18c6__plan-1 (the job file was carried into this resumed run) |
+| 2026-11-10T20-36-09-686Z-62e7n2 | job f88d18c6 split 1 (saved invalid) at 2026-11-10T10:42:46.809Z | same decision as 2026-11-10T10-31-13-818Z-9hursh__f88d18c6__split-1 (the job file was carried into this resumed run) |
+| 2026-11-10T20-36-09-686Z-62e7n2 | job f88d18c6 split 2 (saved invalid) at 2026-11-10T10:42:50.878Z | same decision as 2026-11-10T10-31-13-818Z-9hursh__f88d18c6__split-2 (the job file was carried into this resumed run) |
+| 2026-11-10T20-36-09-686Z-62e7n2 | job f88d18c6 split 3 (saved invalid) at 2026-11-10T20:35:56.420Z | unlabelled: the run has no diagnosis.md |
+| 2026-11-10T20-36-09-686Z-62e7n2 | job f88d18c6 split 4 (saved invalid) at 2026-11-10T20:36:04.768Z | unlabelled: the run has no diagnosis.md |
+| 2026-11-10T21-30-44-813Z-yuiirl | job f88d18c6 plan 1 (saved accepted) at 2026-11-10T10:41:36.627Z | same decision as 2026-11-10T10-31-13-818Z-9hursh__f88d18c6__plan-1 (the job file was carried into this resumed run) |
+| 2026-11-10T21-30-44-813Z-yuiirl | job f88d18c6 split 1 (saved invalid) at 2026-11-10T10:42:46.809Z | same decision as 2026-11-10T10-31-13-818Z-9hursh__f88d18c6__split-1 (the job file was carried into this resumed run) |
+| 2026-11-10T21-30-44-813Z-yuiirl | job f88d18c6 split 2 (saved invalid) at 2026-11-10T10:42:50.878Z | same decision as 2026-11-10T10-31-13-818Z-9hursh__f88d18c6__split-2 (the job file was carried into this resumed run) |
 | 2026-11-10T21-57-38-393Z-3lrcym | job 0255bb28 plan 1 (saved ok; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
 | 2026-11-10T21-57-38-393Z-3lrcym | job 0255bb28 split 1 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
 | 2026-11-10T21-57-38-393Z-3lrcym | job 0255bb28 split 2 (saved invalid; replays context incomplete) | unlabelled: not on plan-replies/accepted.json and its diagnosis.md does not settle it |
