@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from "bun:test";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
-import { failureSignature, sameDisputedFailure } from "./redDispute";
+import { failureSignature, outsideProjectRead, sameDisputedFailure } from "./redDispute";
 import { decideDispute, disputeFeedback, ruleFeedback, redRule, sameFailureReason, type DisputeInput } from "./redRules";
 
 const bunFail = (root: string, line: number, timing: string, expected: number) =>
@@ -29,6 +29,21 @@ describe("failureSignature / sameDisputedFailure (FR223)", () => {
   it("reads a pytest E line", () => {
     const py = "test_a.py:3: in test_a\nE   AssertionError: assert 1 == 2\n";
     expect(failureSignature(py)).toBe("AssertionError: assert 1 == 2");
+  });
+});
+
+describe("outsideProjectRead (FR223 (a))", () => {
+  const root = "/w/project";
+  const file = "src/a.test.ts";
+
+  it("returns null for an outside path the same test writes and then reads back", () => {
+    const content = 'writeFileSync("/tmp/x.txt", "a");\nreadFileSync("/tmp/x.txt");\n';
+    expect(outsideProjectRead(file, content, root)).toBeNull();
+  });
+
+  it("still fires for an outside path the test reads but does not write, even when another outside path is written", () => {
+    const content = 'writeFileSync("/tmp/x.txt", "a");\nreadFileSync("/tmp/y.txt");\n';
+    expect(outsideProjectRead(file, content, root)).not.toBeNull();
   });
 });
 

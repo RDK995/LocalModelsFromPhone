@@ -1,0 +1,13 @@
+commit: 0a2c8b114fbe63b802dfce094ccf0dd16c220735
+command: cd server && bun test src/jobs/redDispute.test.ts
+bun test v1.4.0 (1381054db)
+
+ 15 pass
+ 0 fail
+ 46 expect() calls
+Ran 15 tests across 1 file. [19.00ms]
+EXIT STATUS: 0
+
+command: cd server && bun run typecheck
+$ tsc --noEmit
+EXIT STATUS: 0

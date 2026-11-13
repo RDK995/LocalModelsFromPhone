@@ -94,10 +94,24 @@ const isInside = (path: string, root: string): boolean => {
   return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
 };
 
-/** FR223 (a): the first file the test reads or imports that lies outside the project (absolute, `~/` or climbing above it), else null. */
+// A write call with a literal first argument (the path), and copyFileSync with a literal destination (its second argument).
+const WRITE_CALL = /\b(?:writeFileSync|writeFile|appendFileSync|mkdirSync|Bun\.write)\s*\(\s*(["'])([^"'\n]+)\1/g;
+const COPY_CALL = /\bcopyFileSync\s*\(\s*(["'])[^"'\n]*\1\s*,\s*(["'])([^"'\n]+)\2/g;
+
+/** The literal paths the test itself writes, exactly as written in the source. */
+function writtenLiteralPaths(source: string): Set<string> {
+  const written = new Set<string>();
+  for (const m of source.matchAll(WRITE_CALL)) written.add(m[2]);
+  for (const m of source.matchAll(COPY_CALL)) written.add(m[3]);
+  return written;
+}
+
+/** FR223 (a): the first file the test reads or imports that lies outside the project (absolute, `~/` or climbing above it), else null. A read of a literal path the test also writes is not a read of an outside file. */
 export function outsideProjectRead(testFile: string, testContent: string, projectRoot: string): string | null {
+  const written = writtenLiteralPaths(testContent);
   for (const ref of references(testContent)) {
     if (ref.kind === "import" && isBare(ref.spec)) continue;
+    if (ref.kind === "read" && written.has(ref.spec)) continue;
     const at = located(ref, testFile, projectRoot);
     if (at !== null && !isInside(at, projectRoot)) return ref.spec;
   }
