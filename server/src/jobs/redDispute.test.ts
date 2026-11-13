@@ -80,6 +80,15 @@ describe("decideDispute (FR223)", () => {
     expect(decideDispute(base({ output: bunFail(root, 2, "1ms", 2) }))).toBeNull();
   });
 
+  it("dispute-crash-before-assertion: a crash that also names a missing module a task builds does not fire; with no job files it does", () => {
+    const crashAndModule =
+      "a.test.ts:\n\n# Unhandled error between tests\n-------------------------------\nReferenceError: helper is not defined\n      at /w/a.test.ts:4:1\n-------------------------------\n\n# Unhandled error between tests\n-------------------------------\nerror: Cannot find module './calc' from '/w/a.test.ts'\n-------------------------------\n\n 0 pass\n 1 fail\n 2 error\n";
+    expect(decideDispute(base({ output: crashAndModule }))).toBeNull();
+    const fired = decideDispute(base({ output: crashAndModule, jobFiles: [] }));
+    expect(fired?.rule).toBe("dispute-crash-before-assertion");
+    expect(fired?.reason).toContain("ReferenceError: helper is not defined");
+  });
+
   it("dispute-contradicts-locked-check fires on the same expression with different literals; not on the same literal or another expression", () => {
     const mine = src('test("a", () => { expect(add(1,  2)).toBe(3); });');
     const clash = decideDispute(base({ testContent: mine, otherLockedTests: [{ path: "src/b.test.ts", content: src('test("b", () => { expect(add(1, 2)).toBe(4); });') }] }));

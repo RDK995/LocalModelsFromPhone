@@ -103,6 +103,22 @@ export function sameFailureReason(taskNumber: number, attemptA: number, attemptB
   return `task ${taskNumber}: green attempts ${attemptA} and ${attemptB} failed the same way against the locked test ${testFile}: ${signature}`;
 }
 
+/** FR223: what the dispute's decision did. */
+const DISPUTE_WRONG = "wrong: the test is unlocked and a new red test is written for the same scenario";
+const DISPUTE_UNDECIDED = "undecided: the test stays locked";
+
+/** FR223: event detail for red_test_dispute_decided: the decider (a dispute rule id, or "none") and the outcome. taskNumber is 1-based. */
+export function disputeDecidedDetail(taskNumber: number, testFile: string, decision: { rule: string; reason: string } | null): string {
+  return decision === null
+    ? `task ${taskNumber}: the dispute of the locked test ${testFile} was decided by none (${DISPUTE_UNDECIDED})`
+    : `task ${taskNumber}: the dispute of the locked test ${testFile} was decided by ${decision.rule} (${DISPUTE_WRONG}): ${decision.reason}`;
+}
+
+/** FR223: true when the job's events already hold a dispute of the locked test `testFile` (at most one per task's test, across splits and resumed runs). */
+export function disputeOpenedFor(events: readonly { kind: string; detail?: string }[], testFile: string): boolean {
+  return events.some((e) => e.kind === "red_test_dispute" && (e.detail ?? "").includes(` against the locked test ${testFile}: `));
+}
+
 // FR191 (2): extensions of files a test reads rather than imports.
 const NON_IMPORTABLE_EXTENSIONS = [".html", ".htm", ".css", ".scss", ".sass", ".less", ".json", ".md", ".txt", ".svg"];
 
@@ -1177,12 +1193,15 @@ export interface DisputeInput {
   otherLockedTests: readonly { path: string; content: string }[];
 }
 
+/** FR223: the four fixed dispute rules, in the order decideDispute tries them. */
+export type DisputeRuleId = "dispute-reads-outside" | "dispute-needs-missing-file" | "dispute-crash-before-assertion" | "dispute-contradicts-locked-check";
+
 /**
  * FR223: the first of the four fixed dispute rows that proves the locked test cannot pass (rows dispute-reads-outside,
  * dispute-needs-missing-file, dispute-crash-before-assertion, dispute-contradicts-locked-check, in that order), with its plain
  * reason; null when none decides. May read the filesystem only to check whether a file exists under projectRoot.
  */
-export function decideDispute(input: DisputeInput): { rule: string; reason: string } | null {
+export function decideDispute(input: DisputeInput): { rule: DisputeRuleId; reason: string } | null {
   const { testFile, testContent, projectRoot, jobFiles, output, otherLockedTests } = input;
   const outside = outsideProjectRead(testFile, testContent, projectRoot);
   if (outside !== null) return { rule: "dispute-reads-outside", reason: ruleReason("dispute-reads-outside", testFile, outside) };

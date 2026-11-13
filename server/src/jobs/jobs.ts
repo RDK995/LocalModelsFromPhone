@@ -37,7 +37,8 @@ import { runFailFirst } from "./taskFailFirst";
 import { alreadyDoneStageDetail, earlierTaskListsFile, forcedRedSendBack, isolationLeaks, redActionRunsUnit, refusedEditSendBack, reject, ruleFeedback, ruleReason } from "./redRules";
 import { checkRedStage, committedCodeFiles, isKeepsWorkingOnlyTask, packageNameOf, usesRedGreen, type RedResult } from "./taskRedGreen";
 import { redEditRepairs } from "./redEditCheck";
-import { lockRedTest, unlockRedTest } from "./redRules";
+import { decideDispute, disputeDecidedDetail, disputeOpenedFor, lockRedTest, unlockRedTest, type DisputeInput } from "./redRules";
+import { failureSignature, sameDisputedFailure } from "./redDispute";
 import { discardTidyUp, refactorMessage } from "./taskRefactor";
 import { pathKey } from "./projectPath";
 import { unitFailingFiles } from "./unitFailingFiles";
@@ -532,6 +533,8 @@ interface Ladder {
   /** The 1-based attempt number of `checked`, so the send-back reason can name the attempt it compared with. */
   checkedAttempt: number | null;
   chosen: string | null;
+  /** FR223: the latest attempt's failed green unit check against the locked red test (its lock's sha256), for the dispute's same-failure comparison; unset otherwise. */
+  greenFailure?: { attempt: number; sha256: string; output: string };
 }
 
 /** FR71: one run of the work loop: the job time budget, the ladders by task, and what was tried. */
@@ -3074,6 +3077,12 @@ export class JobService {
           return false;
         }
       }
+      // FR223: the red-test dispute sits here, after the attempt is recorded and before the cap and every rung (fresh retry,
+      // locked-check send-back, forced send-back, split, question), so it follows the 2nd same green failure at once, also on
+      // the attempt that reaches the cap: a test found wrong goes back to red with no attempt used, like the refused-edit
+      // send-back above, which is handled first and so takes precedence. When no dispute qualifies, or no rule decides, nothing
+      // below changes (only the two dispute events are added).
+      if (await this.disputeRedTest(job, index, worktree, ctx, ladder, n, result)) continue;
       if (n >= cap) {
         this.stuckWithView(job, ctx, task, `${label} reached its attempt cap (${n} attempt${n === 1 ? "" : "s"}). The last failure: ${result.reason}`, stuck);
         return false;
@@ -3161,21 +3170,64 @@ export class JobService {
     const unit = output.split("\n").slice(0, 20).join("\n");
     job.events.push({ at: now(), kind: "red_test_send_back", detail: reject("refused-edit-send-back", index + 1, testFile) });
     ctx.redGoBacks.add(task);
+    await this.returnTestToRed(job, worktree, ctx, ladder, task, testFile, ruleFeedback("refused-edit-send-back", testFile, unit), unit);
+  }
+
+  /**
+   * FR201 (3) / FR205 (3) / FR223: the mechanics of a locked test going back to red: its lock is dropped, the worktree returns to
+   * the last commit, the test file is removed and the next run is the red stage again with `reason` as feedback; no attempt is used.
+   */
+  private async returnTestToRed(job: Job, worktree: string, ctx: RunContext, ladder: Ladder, task: PlannedTask, testFile: string, reason: string, output: string): Promise<void> {
     job.protected_tests = unlockRedTest(job.protected_tests, testFile);
     await resetJobWorktree(worktree);
     rmSync(join(worktree, testFile), { force: true });
     ctx.redTests.delete(task);
     ctx.clashMemory.delete(task);
     ladder.attempts -= 1;
-    ladder.failure = {
-      reason: ruleFeedback("refused-edit-send-back", testFile, unit),
-      check: null,
-      scenarios: [],
-      output: unit,
-    };
+    ladder.greenFailure = undefined;
+    ladder.failure = { reason, check: null, scenarios: [], output };
     ladder.chosen = null;
     job.updated_at = now();
     this.save(job);
+  }
+
+  /**
+   * FR223: the red-test dispute, run by the ladder after a failed attempt (the worker cannot open one). It opens when this attempt
+   * and the one just before were both failed green unit checks against the same locked test (same sha256) with the same failure
+   * (sameDisputedFailure), and the job has no dispute of this test yet (keyed on the job's persisted events, so a split sub-task
+   * with the same test or a resumed run opens no second one). The four fixed rules decide: a test found wrong goes back to red for
+   * the same scenario (the new test must fail first and pass the red gate before it is locked again) and true is returned; when no
+   * rule decides the test stays locked and false is returned. The dispute uses neither go-back budget (redGoBacks, scenarioClashes).
+   */
+  private async disputeRedTest(job: Job, index: number, worktree: string, ctx: RunContext, ladder: Ladder, n: number, result: AttemptFailure): Promise<boolean> {
+    const task = job.plan!.tasks[index];
+    const red = ctx.redTests.get(task);
+    const lock = red ? (job.protected_tests ?? []).find((t) => t.path === red.path) : undefined;
+    const before = ladder.greenFailure;
+    ladder.greenFailure = red && lock && result.check === "unit" ? { attempt: n, sha256: lock.sha256, output: result.output } : undefined;
+    const current = ladder.greenFailure;
+    if (!red || !current || !before || before.attempt !== n - 1 || before.sha256 !== current.sha256) return false;
+    const signature = failureSignature(current.output);
+    if (signature === null || !sameDisputedFailure(before.output, current.output) || disputeOpenedFor(job.events, red.path)) return false;
+    job.events.push({ at: now(), kind: "red_test_dispute", detail: ruleReason("dispute-same-failure", index + 1, before.attempt, n, red.path, signature) });
+    const input: DisputeInput = {
+      testFile: red.path,
+      testContent: red.content.toString("utf-8"),
+      projectRoot: worktree,
+      jobFiles: [...new Set(job.plan!.tasks.flatMap((t) => t.files))],
+      output: current.output,
+      otherLockedTests: (job.protected_tests ?? [])
+        .filter((t) => t.path !== red.path && existsSync(join(worktree, t.path)))
+        .map((t) => ({ path: t.path, content: readFileSync(join(worktree, t.path), "utf-8") })),
+    };
+    const decision = decideDispute(input);
+    job.events.push({ at: now(), kind: "red_test_dispute_decided", detail: disputeDecidedDetail(index + 1, red.path, decision) });
+    job.updated_at = now();
+    this.save(job);
+    if (decision === null) return false;
+    const unit = current.output.split("\n").slice(0, 20).join("\n");
+    await this.returnTestToRed(job, worktree, ctx, ladder, task, red.path, ruleFeedback(decision.rule, red.path, decision.rule, decision.reason), unit);
+    return true;
   }
 
   /** FR71: the job becomes stuck with a stuck view: the failing check, its trimmed output, the steps tried. */
