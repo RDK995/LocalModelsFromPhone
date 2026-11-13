@@ -66707,35 +66707,41 @@
         "FR224"
       ],
       "traces": "FR224, AC223, FR221, FR179",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 2,
       "review_override": null,
       "baseline": "dfb634b3dcc2618e84d4d98124caf69fcb9ef74c on m63zzzzzf-plan-checks-job-wide",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M63zzzzzf.md",
+        "result": "RECORDED \u2014 components C4, C9, C16; 20 of 51 files attributed (diff plus pre-existing uncommitted/untracked files); 3 edges; 2 claim mismatches (C9 observed only via the pre-existing untracked server/scripts/e2e-runner-package.test.ts, not this milestone's work; C4 claimed but only five C4 test files under server/src/http/ changed, no C4 production source)"
+      },
       "criteria": [
         {
           "id": "M63zzzzzf-AC1",
           "text": "Tests over the job and feature HTTP routes with a stub model show a plan (or split) whose check or scenario needs another task's file in the same job accepted with no send-back and no check moved to the last task; each per-task-ownership check, repair or send-back removed, relaxed or kept is listed in Evidence with file and reason.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/http/jobsPlanJobWideChecks.test.ts:125,141 (job plan: task 1 scenario checks task 2's file, accepted as written, nothing moved/refused/added), :152 (goal naming another task's file kept), :163 (unit test file listed by task 2 accepted), :175 (split naming another job file accepted, no move); red-first .harness/evidence/M63zzzzzf-T1-red.log (6 fail/3 pass before production change); inventory of every per-task-ownership site removed/relaxed/kept with file and reason: .harness/evidence/M63zzzzzf-T1-inventory.md section A"
+            "server/src/http/jobsPlanJobWideChecks.test.ts:125,141 (job plan: task 1 scenario checks task 2's file, accepted as written, nothing moved/refused/added), :152 (goal naming another task's file kept), :163 (unit test file listed by task 2 accepted), :175 (split naming another job file accepted, no move); red-first .harness/evidence/M63zzzzzf-T1-red.log (6 fail/3 pass before production change); inventory of every per-task-ownership site removed/relaxed/kept with file and reason: .harness/evidence/M63zzzzzf-T1-inventory.md section A",
+            "post-cycle-2 correction review PASS (sonnet), correction diff 749865fc393cf4a8c4b79155a1bb0caf274f2760..345f36ff"
           ]
         },
         {
           "id": "M63zzzzzf-AC2",
           "text": "A plan check that needs a file outside the job is still turned down as today.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/http/jobsPlanJobWideChecks.test.ts:194 (split file outside the job turned down, same message 'Task 2 names the file \"src/elsewhere.ts\", which is not one of the failing task's files.'), :208 (scenario path outside project still refused climbs_out; command on a file no task lists still replaced), :219 (validatePlan unit-test file outside the job refused, in-job accepted)"
+            "server/src/http/jobsPlanJobWideChecks.test.ts:194 (split file outside the job turned down, same message 'Task 2 names the file \"src/elsewhere.ts\", which is not one of the failing task's files.'), :208 (scenario path outside project still refused climbs_out; command on a file no task lists still replaced), :219 (validatePlan unit-test file outside the job refused, in-job accepted)",
+            "post-cycle-2 correction review PASS (sonnet), correction diff 749865fc393cf4a8c4b79155a1bb0caf274f2760..345f36ff"
           ]
         },
         {
           "id": "M63zzzzzf-AC3",
           "text": "Changed existing assertions and relabelled corpus cases are only per-task-ownership ones, each listed in Evidence; the FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; the plan replay keeps every accepted id; server typecheck and the focused tests pass with counts recorded.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "19 changed existing assertions across 8 test files, all per-task ownership, each listed in .harness/evidence/M63zzzzzf-T1-inventory.md section B (verifier checked each); no test deleted, no corpus label changed; gateCorpus.test.ts passes unchanged; planReplay.test.ts gateLost==[] passes ('accepted 40 of 180'); typecheck exit 0; G1 125/0/343, G2 215/0/550 (.harness/evidence/M63zzzzzf-T1-verifier.log)",
-            "Cycle 2: jobsPlanCheckedFiles.test.ts:96-100 (M63zzzv-AC3, j39xin) updated as per-task ownership and listed in inventory B; whole HTTP plan/split sweep (27 src/http files) + gateCorpus + planReplay + 4 unit files: H1 46/0/268, H2 27/0/130, H3 181/0/425, H4 41/0/652, H5 72/0/186, typecheck 0 (.harness/evidence/M63zzzzzf-C2-verifier.log)"
+            "Cycle 2: jobsPlanCheckedFiles.test.ts:96-100 (M63zzzv-AC3, j39xin) updated as per-task ownership and listed in inventory B; whole HTTP plan/split sweep (27 src/http files) + gateCorpus + planReplay + 4 unit files: H1 46/0/268, H2 27/0/130, H3 181/0/425, H4 41/0/652, H5 72/0/186, typecheck 0 (.harness/evidence/M63zzzzzf-C2-verifier.log)",
+            "post-cycle-2 correction review PASS (sonnet), correction diff 749865fc393cf4a8c4b79155a1bb0caf274f2760..345f36ff"
           ]
         }
       ],
@@ -66850,6 +66856,17 @@
             "server/src/http/jobsPlanCheckedFiles.test.ts"
           ],
           "files_outside_findings": []
+        },
+        {
+          "cycle": 3,
+          "verdict": "PASS",
+          "scope": "CORRECTION",
+          "diff_range": "749865fc393cf4a8c4b79155a1bb0caf274f2760..345f36ff",
+          "artifact": null,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_CORRECTION",
+          "detail": "review after fix cycle 2; C2 was Mid-routed and touched only the file F1 named; per-criterion AC1 PASS, AC2 PASS, AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; Review Cycles stays 2"
         }
       ],
       "findings": [
@@ -66858,30 +66875,35 @@
           "severity": "BLOCKER",
           "id": "F1",
           "summary": "five HTTP plan/split tests (jobsPlanSharedScenario :127 :150, jobsPlanScenarioFiles :134, jobsSplitNoScenarios :175, jobsSplitNewTest :151) fail at HEAD, outside recorded validation groups, not updated or listed",
-          "status": "CORRECTED",
-          "corrected_by": "C1 commit 31596a40"
+          "status": "RESOLVED",
+          "corrected_by": "C1 commit 31596a40",
+          "resolved_by": "cycle 2 review (sonnet) confirmed resolved, .harness/reviews/M63zzzzzf-cycle2.md"
         },
         {
           "cycle": 1,
           "severity": "IMPORTANT",
           "id": "F2",
           "summary": "split mode counts the failing task's own files as the job's although the split replaces that task; a parent-only test file no sub-task lists was accepted",
-          "status": "CORRECTED",
-          "corrected_by": "C1 commit 31596a40"
+          "status": "RESOLVED",
+          "corrected_by": "C1 commit 31596a40",
+          "resolved_by": "cycle 2 review (sonnet) confirmed resolved, .harness/reviews/M63zzzzzf-cycle2.md"
         },
         {
           "cycle": 1,
           "severity": "OPTIONAL",
           "id": "F3",
           "summary": "movedDetail unused in planAccept.ts",
-          "status": "CORRECTED",
-          "corrected_by": "C1 commit 31596a40"
+          "status": "RESOLVED",
+          "corrected_by": "C1 commit 31596a40",
+          "resolved_by": "cycle 2 review (sonnet) confirmed resolved, .harness/reviews/M63zzzzzf-cycle2.md"
         },
         {
           "cycle": 2,
           "severity": "IMPORTANT",
           "id": "F1",
-          "summary": "server/src/http/jobsPlanCheckedFiles.test.ts:96 (M63zzzv-AC3, j39xin) expects 1 dev-script holder, gets 2 since the FR170 move is removed; unlisted in inventory B; HTTP counterpart of planAcceptCheckedFilesReplay.test.ts"
+          "summary": "server/src/http/jobsPlanCheckedFiles.test.ts:96 (M63zzzv-AC3, j39xin) expects 1 dev-script holder, gets 2 since the FR170 move is removed; unlisted in inventory B; HTTP counterpart of planAcceptCheckedFilesReplay.test.ts",
+          "status": "RESOLVED",
+          "resolved_by": "final review after fix cycle 2 (sonnet) PASS confirmed resolved, correction diff 749865fc..345f36ff"
         }
       ],
       "validation": [

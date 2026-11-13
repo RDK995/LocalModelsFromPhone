@@ -3913,7 +3913,7 @@ C16, C4
 
 ## M63zzzzzf — Plan checks, repairs and send-backs that exist only to enforce per-task file ownership are removed or relaxed, so a plan whose check needs another task's file in the same job is accepted, while a check needing a file outside the job is still turned down
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3927,11 +3927,13 @@ C16, C4
 
 ### As-Built
 
+.harness/as-built/M63zzzzzf.md — RECORDED — components C4, C9, C16; 20 of 51 files attributed (diff plus pre-existing uncommitted/untracked files); 3 edges; 2 claim mismatches (C9 observed only via the pre-existing untracked server/scripts/e2e-runner-package.test.ts, not this milestone's work; C4 claimed but only five C4 test files under server/src/http/ changed, no C4 production source)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzf-AC1**: Tests over the job and feature HTTP routes with a stub model show a plan (or split) whose check or scenario needs another task's file in the same job accepted with no send-back and no check moved to the last task; each per-task-ownership check, repair or send-back removed, relaxed or kept is listed in Evidence with file and reason.
-- [ ] **M63zzzzzf-AC2**: A plan check that needs a file outside the job is still turned down as today.
-- [ ] **M63zzzzzf-AC3**: Changed existing assertions and relabelled corpus cases are only per-task-ownership ones, each listed in Evidence; the FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; the plan replay keeps every accepted id; server typecheck and the focused tests pass with counts recorded.
+- [x] **M63zzzzzf-AC1**: Tests over the job and feature HTTP routes with a stub model show a plan (or split) whose check or scenario needs another task's file in the same job accepted with no send-back and no check moved to the last task; each per-task-ownership check, repair or send-back removed, relaxed or kept is listed in Evidence with file and reason.
+- [x] **M63zzzzzf-AC2**: A plan check that needs a file outside the job is still turned down as today.
+- [x] **M63zzzzzf-AC3**: Changed existing assertions and relabelled corpus cases are only per-task-ownership ones, each listed in Evidence; the FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; the plan replay keeps every accepted id; server typecheck and the focused tests pass with counts recorded.
 
 ### Baseline
 
@@ -3967,6 +3969,7 @@ dfb634b3dcc2618e84d4d98124caf69fcb9ef74c on m63zzzzzf-plan-checks-job-wide
   - Correction diff `git diff 5695983c 31596a40` — files changed: server/src/jobs/jobs.ts (F2), server/src/jobs/planAccept.ts (F3), server/src/http/jobsPlanJobWideChecks.test.ts (F2 suggested case), server/src/http/jobsPlanSharedScenario.test.ts, server/src/http/jobsPlanScenarioFiles.test.ts, server/src/http/jobsSplitNoScenarios.test.ts (F1); .harness/ records only. No file outside what the findings named.
 - Cycle 2: .harness/reviews/M63zzzzzf-cycle2.md — CHANGES REQUIRED (sonnet, SUBSTANTIVE): F1 IMPORTANT (server/src/http/jobsPlanCheckedFiles.test.ts:96 fails — 2 dev-script holders, expects 1 — and is not in inventory B). Pre-correction: 749865fc393cf4a8c4b79155a1bb0caf274f2760
   - Correction diff `git diff 749865fc 61de340a` — files changed: server/src/http/jobsPlanCheckedFiles.test.ts (F1); .harness/ records only. No file outside what the finding named.
+- Final review after fix cycle 2: PASS (sonnet, Mid tier, MID_ROUTED_CORRECTION), correction diff 749865fc393cf4a8c4b79155a1bb0caf274f2760..345f36ff; per-criterion AC1 PASS, AC2 PASS, AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; no report written; evidence re-run by reviewer (typecheck exit 0; 27-file HTTP plan/split sweep plus gateCorpus and planReplay 56/36/29/174 pass, 0 fail; replay 'accepted 40 of 180', no gate-lost id).
 
 ### Review Cycles
 
