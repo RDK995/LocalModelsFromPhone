@@ -3879,7 +3879,8 @@ C16
 - T3 scenario proposal + review verdict families: Mid (sonnet) attempt 3 PASS, verifier PASS (.harness/evidence/M63zzzzz-T3-verifier.log), commit e1e2ba2b. gateCorpus.test.ts 159 pass 0 fail; scenario-proposal 11 cases 11 right 398 excluded; review-verdict 3 cases 3 right 338 excluded; smr8pj/kx2of4 slip cases present; jobs.ts only `export` on parseVerdict/checkVerdict; 8 existing scenario/review test files 136 pass 0 fail.
 - T4 c0sinu slip, slip coverage, eight gate counts, collector isolation: Mid (sonnet) attempt 3 FAIL (verifier: existing expect line text at gateCorpus.test.ts:249 changed) -> Top (opus) attempt 4 PASS, verifier PASS (.harness/evidence/M63zzzzz-T4-verifier-a4.log), commit 1dd7dbe5. No existing expect line changed (git diff HEAD -U0 '*.test.ts' | grep '^-.*expect' empty). Each collector alone leaves the corpus byte-identical.
 - T5 AC3 fail demonstrations (not committed): Cheap (haiku) attempt 1 PASS; .harness/evidence/M63zzzzz-T5-fail-demo.log: one altered case per gate (feature-plan 66jqk4__plan, checks smr8pj__c2, checks-fixup g48dmq__f2, scenario-proposal smr8pj__9d19c0af-p2, review-verdict kx2of4__1943081d-r1, red faso38__3fd82fa7__t0-a4, plan-accept h0kv01__e2738316__plan-2, already-done 7ffwv2-job1) each exit 1 naming the case; slip r61via removed -> "slip r61via ...: 0 case(s)" fail; all restored sha256-identical.
-- Case counts per gate (AC1/AC3): feature-plan 5 (73 excluded), checks 2 (100), checks-fixup 2 (10), scenario-proposal 11 (398), review-verdict 3 (338), red 68 (169; 1 known-wrong c5c5u1, 2 context incomplete), plan-accept 62 (118; 20 context incomplete), already-done 3 (22).
+- Case counts per gate (AC1/AC3): feature-plan 5 (73 excluded), checks 2 (100), checks-fixup 2 (10), scenario-proposal 11 (398), review-verdict 3 (338), red 68 (169; 1 known-wrong c5c5u1, 2 context incomplete), plan-accept 62 (131 after fix cycle 1, was 118; 20 context incomplete), already-done 3 (22).
+- Fix cycle 1 F1 (AC1/AC4): collect-plan.ts now walks every saved run's jobs/*.json plan/split calls. `bun fixtures/gate-corpus/collect-plan.ts` -> "reconciliation: 193 saved plan/split calls = 62 cases + 118 excluded fixture lines + 13 new excluded lines (180 calls matched to the 180 FR179 fixtures)"; plan-accept 62 cases, 131 excluded (9 'same decision as 9hursh__f88d18c6__plan-1/split-1/split-2 (the job file was carried into this resumed run)' in 6dqbvh/62e7n2/yuiirl; 4 'unlabelled: the run has no diagnosis.md' splits in 6dqbvh/62e7n2, none of the three runs has diagnosis.md). gateCorpus 161/0, planReplay 5/0, redReplay 11/0, typecheck 0; all five collectors twice: corpus tree hash-identical (`.harness/evidence/M63zzzzz-F1-verifier.log`).
 - Slips (AC2): Run 37 red-...c0sinu__93fdfa37__t0-a2; c5c5u1 red-slip-c5c5u1-preload-crash (known-wrong); r61via red-slip-r61via-matcher-preload; c0sinu red-slip-c0sinu-server-install-blamed; i35hy6 red-slip-i35hy6-climbing-path; dv17lz red-slip-dv17lz-climbing-path-variable; vs5mqp red-slip-vs5mqp-relative-outside-read; smr8pj review-verdict-...smr8pj__9d19c0af-r1; kx2of4 review-verdict-...kx2of4__1943081d-r1/-r2.
 
 ### Validation
@@ -3890,10 +3891,13 @@ C16
 ### Review
 
 - Cycle 1: report `.harness/reviews/M63zzzzz-cycle1.md` (CHANGES REQUIRED, scope SUBSTANTIVE: 1 IMPORTANT, 1 OPTIONAL). Pre-correction: a751bb917e3d64c2f1df7270c9d8296056bc690e
+  - Fix cycle 1 complete. Correction F1 (finding 1, IMPORTANT) Mid sonnet attempt 3 PASS, routed Mid ORDINARY_IMPLEMENTATION (a8f1f5f1, `.harness/tasks/M63zzzzz-F1.md`, worker `.harness/evidence/M63zzzzz-F1-worker.log`, verifier `.harness/evidence/M63zzzzz-F1-verifier.log`). Verifier re-ran everything at exit 0 and returned a narrow FAIL only because the collector's exit-1-on-unaccounted path was not exercised (forcing it would alter the tree); accepted by the orchestrator on reading server/fixtures/gate-corpus/collect-plan.ts:76-130: each saved call is matched to its own fixture, written as an excluded line, or throws (run has diagnosis.md but no fixture); exit 1 also if any fixture matches no saved call. Finding 2 (OPTIONAL) not changed; stays a Follow-up.
+  - Correction files (`git diff --name-only a751bb91 HEAD`): .harness/evidence/M63zzzzz-F1-verifier.log, .harness/evidence/M63zzzzz-F1-worker.log, .harness/evidence/M63zzzzz-review.log, .harness/milestones.md, .harness/reviews/M63zzzzz-cycle1.md, .harness/state.json, .harness/tasks/M63zzzzz-F1.md, server/fixtures/gate-corpus/README.md, server/fixtures/gate-corpus/collect-plan.ts, server/fixtures/gate-corpus/excluded.md.
+  - UNNAMED FILE CHANGED: server/fixtures/gate-corpus/README.md (two sentences documenting that collect-plan.ts walks the saved runs and exits 1 on an unaccounted call). No finding named README.md; it is documentation only, but strictly it widens the scope beyond the files the finding named. No server source or test file changed.
 
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 

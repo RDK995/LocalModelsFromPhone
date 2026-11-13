@@ -65334,7 +65334,7 @@
       ],
       "traces": "FR221, AC220, FR179, FR186, FR137",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "95ba99d2df0998c44ea2179ca0d0a11415b0bc31 on m63zzzzz-gate-corpus-all-gates",
       "as_built": null,
@@ -65526,6 +65526,29 @@
           ],
           "status": "ACCEPTED",
           "notes": "8 gates each failed naming the altered case (exit 1), slip r61via removal failed naming the slip, all files restored sha256-identical; unaltered 161 pass."
+        },
+        {
+          "id": "F1",
+          "title": "fix cycle 1 finding 1: collect-plan enumerates saved runs' plan/split calls",
+          "packet": ".harness/tasks/M63zzzzz-F1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "extend existing deterministic collector; oracle is the reconciliation count"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "FAIL (narrow): non-zero-exit clause shown by code reading only; orchestrator accepted on reading collect-plan.ts:76-130 (every saved call is matched, pushed as an excluded line, or throws; exit 1 also if a fixture matches no saved call)",
+              "evidence": ".harness/evidence/M63zzzzz-F1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "a8f1f5f1"
         }
       ],
       "reviews": [
@@ -65536,10 +65559,44 @@
           "diff_range": "95ba99d2df0998c44ea2179ca0d0a11415b0bc31..a751bb91",
           "artifact": ".harness/reviews/M63zzzzz-cycle1.md",
           "pre_correction": "a751bb917e3d64c2f1df7270c9d8296056bc690e",
-          "correction_diff": "a751bb917e3d64c2f1df7270c9d8296056bc690e..HEAD"
+          "correction_diff": "a751bb917e3d64c2f1df7270c9d8296056bc690e..HEAD",
+          "correction_files": [
+            ".harness/evidence/M63zzzzz-F1-verifier.log",
+            ".harness/evidence/M63zzzzz-F1-worker.log",
+            ".harness/evidence/M63zzzzz-review.log",
+            ".harness/milestones.md",
+            ".harness/reviews/M63zzzzz-cycle1.md",
+            ".harness/state.json",
+            ".harness/tasks/M63zzzzz-F1.md",
+            "server/fixtures/gate-corpus/README.md",
+            "server/fixtures/gate-corpus/collect-plan.ts",
+            "server/fixtures/gate-corpus/excluded.md"
+          ],
+          "unnamed_files_changed": [
+            "server/fixtures/gate-corpus/README.md"
+          ],
+          "tier": "Top",
+          "reason_code": "TOP_ROUTED_TASK_IN_DIFF",
+          "tier_note": "inferred by the fix-cycle orchestrator: the dispatch did not state the reviewer tier; T4 was routed Top (opus) so the routing rule gives Top"
         }
       ],
-      "findings": [],
+      "findings": [
+        {
+          "cycle": 1,
+          "id": "F1",
+          "severity": "IMPORTANT",
+          "status": "FIXED",
+          "commit": "a8f1f5f1",
+          "summary": "13 saved plan/split calls with no FR179 fixture were neither a case nor an excluded line"
+        },
+        {
+          "cycle": 1,
+          "id": "F2",
+          "severity": "OPTIONAL",
+          "status": "DEFERRED",
+          "summary": "c0sinu case cannot catch jobs.ts manifestFiles regression; kept as Follow-up (needs pure extraction, out of AC4 scope)"
+        }
+      ],
       "validation": [
         {
           "command": "cd server && bun test src/jobs/gateCorpus.test.ts && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts && bun run typecheck",
