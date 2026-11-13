@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "current_milestone": "M63zzzzzb",
+ "current_milestone": "M63zzzzzc",
  "requirements": {
   "FR9": "M1",
   "FR12": "M1",
@@ -65948,10 +65948,10 @@
    "architecture": "C16, C4",
    "requirements": [],
    "traces": "FR223, AC222, FR221, FR222",
-   "status": "TODO",
+   "status": "IN_PROGRESS",
    "review_cycles": 0,
    "review_override": null,
-   "baseline": null,
+   "baseline": "677416caad15f70074385ecdf97c6fa9c9a6ec78 on m63zzzzzc-red-test-dispute",
    "as_built": null,
    "criteria": [
     {
@@ -65979,7 +65979,45 @@
      "evidence": []
     }
    ],
-   "tasks": [],
+   "tasks": [
+    {
+     "id": "T1",
+     "title": "dispute same-failure comparison and four fixed dispute rules as red-stage table rows (pure, unit-tested)",
+     "packet": ".harness/tasks/M63zzzzzc-T1.md",
+     "routing": {
+      "tier": "Mid",
+      "model": "sonnet",
+      "reason_code": "ORDINARY_IMPLEMENTATION",
+      "detail": "new pure detectors and rows with a stated interface and unit-test oracle; no lifecycle change"
+     },
+     "attempts": [
+      {
+       "attempt": 3,
+       "tier": "Mid",
+       "model": "sonnet",
+       "result": "PASS",
+       "verifier": "PASS: packet tests 22 pass 0 fail 487 expect exit 0; G1 206 pass 0 fail 491 expect, gate and replay lines = BEFORE; typecheck 0; files in allowed list; no test weakened. Note: crash rule jobFiles guard only vacuously exercised; carried into T2",
+       "evidence": ".harness/evidence/M63zzzzzc-T1-verifier.log"
+      }
+     ],
+     "status": "ACCEPTED",
+     "notes": "rows dispute-same-failure (warn), dispute-reads-outside, dispute-needs-missing-file, dispute-crash-before-assertion, dispute-contradicts-locked-check (reject), module redDispute; detectors in server/src/jobs/redDispute.ts; decideDispute, DisputeInput, disputeFeedback, sameFailureReason in redRules.ts"
+    },
+    {
+     "id": "T2",
+     "title": "wire the dispute into climbLadder (open once, rule-decided unlock and red rewrite, undecided stays locked, events) with HTTP tests for AC1-AC4",
+     "packet": ".harness/tasks/M63zzzzzc-T2.md",
+     "routing": {
+      "tier": "Top",
+      "model": "opus",
+      "reason_code": "DIFFICULT_CONCURRENCY",
+      "detail": "a locked red test is unlocked and relocked inside a running task's attempt ladder interleaved with resets, send-backs, split, question and persistence"
+     },
+     "attempts": [],
+     "status": "TODO",
+     "notes": ""
+    }
+   ],
    "reviews": [],
    "findings": [],
    "validation": [],
@@ -65990,8 +66028,7 @@
     "M63zzzzzb"
    ],
    "complexity_signals": [
-    "CONCURRENCY_LIFECYCLE",
-    "SUBSYSTEMS_GT_3"
+    "CONCURRENCY_LIFECYCLE"
    ]
   },
   "M63zzzzzd": {

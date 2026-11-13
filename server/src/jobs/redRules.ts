@@ -24,6 +24,7 @@ import { unrenderedPropsComponent } from "./redUnrenderedProps";
 import { addMissingBunTestImports } from "./redCrash";
 import { findClimbingPaths, type PathCorrection, type UncorrectableClimb } from "./redPaths";
 import { pathKey } from "./projectPath";
+import { contradictsLockedTest, crashBeforeAssertion, missingUncreatableFile, outsideProjectRead } from "./redDispute";
 import {
   alwaysThrowingTests,
   flaggedImportSpecifiers,
@@ -88,6 +89,18 @@ export function pathsCorrectedFeedback(testFile: string, corrections: readonly {
 /** FR189 (2): the plain rejection reason for a climbing path call that cannot be rewritten. */
 export function climbingPathReason(testFile: string, climb: UncorrectableClimb): string {
   return `Red stage: ${testFile} builds the path ${climb.call}, which points outside the project (above the project's root folder), so it can never be found. Use ${climb.form} instead, and name only files that are in the project.`;
+}
+
+// FR223: the plain sentences of the red-test dispute. Rows below; decideDispute (after the table) applies the four fixed rules.
+
+/** FR223: the sentence the red stage is told when it rewrites a locked test that was found wrong. */
+export function disputeFeedback(testFile: string, rule: string, reason: string): string {
+  return `The locked test ${testFile} was found wrong (${rule}): ${reason}. Write a new red test for the same scenario that avoids this.`;
+}
+
+/** FR223: two green attempts failed the same way against the locked test. taskNumber is 1-based. */
+export function sameFailureReason(taskNumber: number, attemptA: number, attemptB: number, testFile: string, signature: string): string {
+  return `task ${taskNumber}: green attempts ${attemptA} and ${attemptB} failed the same way against the locked test ${testFile}: ${signature}`;
 }
 
 // FR191 (2): extensions of files a test reads rather than imports.
@@ -829,6 +842,48 @@ const ROWS = {
     decision: "accept",
     reason: "The scenario fails for the right reason: a Then step's assertion failed before the code existed.",
   },
+  // FR223: the red-test dispute. These run after the green stage: "dispute-same-failure" only opens a dispute (decision "warn": the
+  // test is not turned down yet, a second look decides), the four rules below it each prove the locked test can never pass, so the
+  // test is turned down ("reject") and the red stage writes a new one. decideDispute tries the four in the order listed.
+  "dispute-same-failure": {
+    module: "redDispute",
+    detects: "Two green attempts failed the same way (the same first failing assertion or error) against the locked red test.",
+    decision: "warn",
+    reason: sameFailureReason,
+    feedback: disputeFeedback,
+  },
+  "dispute-reads-outside": {
+    module: "redDispute",
+    detects: "The locked test reads or imports a file outside the project (an absolute path, a ~/ path or a path climbing above the project).",
+    decision: "reject",
+    reason: (testFile: string, path: string): string =>
+      `${testFile} reads ${path}, a file outside the job's project folder, so it can never pass.`,
+    feedback: disputeFeedback,
+  },
+  "dispute-needs-missing-file": {
+    module: "redDispute",
+    detects: "The locked test imports or reads a project file that does not exist and that no task of the job may create.",
+    decision: "reject",
+    reason: (testFile: string, path: string): string =>
+      `${testFile} needs ${path}, which is not in the project and which no task of this job creates, so it can never pass.`,
+    feedback: disputeFeedback,
+  },
+  "dispute-crash-before-assertion": {
+    module: "redDispute",
+    detects: "The locked test fails before any check runs, with an error in the test file's own code (not a module a task builds).",
+    decision: "reject",
+    reason: (testFile: string, errorLine: string): string =>
+      `${testFile} fails before any check runs (${errorLine}), an error in the test's own code, so it can never pass.`,
+    feedback: disputeFeedback,
+  },
+  "dispute-contradicts-locked-check": {
+    module: "redDispute",
+    detects: "The locked test and another locked test check the same value against different fixed values.",
+    decision: "reject",
+    reason: (testFile: string, otherFile: string, expression: string): string =>
+      `${testFile} and ${otherFile} both check ${expression} but against different fixed values, so the two tests cannot both pass.`,
+    feedback: disputeFeedback,
+  },
 } as const satisfies Record<string, Omit<RedRule, "id">>;
 
 type Rows = typeof ROWS;
@@ -1104,4 +1159,40 @@ export function redContentCheck(input: {
   const decision = outOfTaskDecision(testFile, outside, taskFiles, input.fileOwners);
   if (decision.dropped.length > 0) result.outOfTaskCheckerFault = decision.dropped;
   return { ...result, reason: decision.reason };
+}
+
+// ---- the red-test dispute (FR223) ----
+
+export interface DisputeInput {
+  /** The locked test file, project-relative. */
+  testFile: string;
+  testContent: string;
+  /** The job worktree. */
+  projectRoot: string;
+  /** Every file any task of the job may create or change (the union of the plan tasks' files). */
+  jobFiles: readonly string[];
+  /** The latest failing green run's output. */
+  output: string;
+  /** The job's other protected tests. */
+  otherLockedTests: readonly { path: string; content: string }[];
+}
+
+/**
+ * FR223: the first of the four fixed dispute rows that proves the locked test cannot pass (rows dispute-reads-outside,
+ * dispute-needs-missing-file, dispute-crash-before-assertion, dispute-contradicts-locked-check, in that order), with its plain
+ * reason; null when none decides. May read the filesystem only to check whether a file exists under projectRoot.
+ */
+export function decideDispute(input: DisputeInput): { rule: string; reason: string } | null {
+  const { testFile, testContent, projectRoot, jobFiles, output, otherLockedTests } = input;
+  const outside = outsideProjectRead(testFile, testContent, projectRoot);
+  if (outside !== null) return { rule: "dispute-reads-outside", reason: ruleReason("dispute-reads-outside", testFile, outside) };
+  const missing = missingUncreatableFile(testFile, testContent, projectRoot, jobFiles);
+  if (missing !== null) return { rule: "dispute-needs-missing-file", reason: ruleReason("dispute-needs-missing-file", testFile, missing) };
+  const crash = crashBeforeAssertion(output, jobFiles);
+  if (crash !== null) return { rule: "dispute-crash-before-assertion", reason: ruleReason("dispute-crash-before-assertion", testFile, crash) };
+  const clash = contradictsLockedTest(testContent, otherLockedTests);
+  if (clash !== null) {
+    return { rule: "dispute-contradicts-locked-check", reason: ruleReason("dispute-contradicts-locked-check", testFile, clash.path, clash.expression) };
+  }
+  return null;
 }
