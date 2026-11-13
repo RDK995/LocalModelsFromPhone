@@ -66036,10 +66036,115 @@
           ],
           "status": "ACCEPTED",
           "notes": "committed 71b2d158. disputeRedTest in climbLadder after the refused-edit send-back and before the attempt cap and every rung; Ladder.greenFailure tracks previous failed unit attempt (n, lock sha256, output); once per test file via disputeOpenedFor(job.events); go-back budgets not shared; sendRedTestBack mechanics moved to returnTestToRed (shared). Root-slash carried item: no change, red gate cannot lock such a test (worker finding)."
+        },
+        {
+          "id": "T3",
+          "title": "cycle 1 F1+F2: once-per-task dispute keyed on task number and test path; one full stop in dispute feedback",
+          "packet": ".harness/tasks/M63zzzzzc-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "re-key an existing check plus tests; stated oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS: dispute+redRules 24/0/570; jobsRedGreen+SendBack+SplitReset 22/0/146; gateCorpus+redReplay 172/0/379; typecheck 0; files allowed; no test weakened. Same-file HTTP test not written (fallback: two files + unit test); worker's reason not supported by verifier's code reading -> T3b",
+              "evidence": ".harness/evidence/M63zzzzzc-T3-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "notes": "commit 288c4d25. Decision: key = 1-based task number + test path from persisted red_test_dispute events; first split sub-task keeps parent's number and inherits its dispute, later sub-tasks open their own."
+        },
+        {
+          "id": "T4",
+          "title": "cycle 1 F3: dispute-reads-outside skips an outside literal path the test itself writes",
+          "packet": ".harness/tasks/M63zzzzzc-T4.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "small pure function, unit-test oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS: redDispute.test.ts 15/0/46; typecheck 0; files allowed; no test weakened",
+              "evidence": ".harness/evidence/M63zzzzzc-T4-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "notes": "commit 3286575a"
+        },
+        {
+          "id": "T3b",
+          "title": "cycle 1 F1 test: two-task HTTP job sharing one test file, each task opens its own dispute",
+          "packet": ".harness/tasks/M63zzzzzc-T3b.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "Escalated: tier. Continues T3's unmet same-file test criterion; next rung after Mid attempt 3 is Top attempt 4"
+          },
+          "attempts": [],
+          "status": "TODO",
+          "notes": "not yet dispatched; handed off at the turn budget"
         }
       ],
-      "reviews": [],
-      "findings": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "tier": "Top",
+          "reason_code": "TOP_ROUTED_TASK_IN_DIFF",
+          "diff_range": "677416caad15f70074385ecdf97c6fa9c9a6ec78..0a2c8b11",
+          "artifact": ".harness/reviews/M63zzzzzc-cycle1.md",
+          "evidence": ".harness/evidence/M63zzzzzc-review.log",
+          "pre_correction": "0a2c8b114fbe63b802dfce094ccf0dd16c220735",
+          "correction_diff": "0a2c8b114fbe63b802dfce094ccf0dd16c220735..HEAD",
+          "correction_files": [],
+          "note": "tier inferred from the Top-routed T2 in the diff; the report does not state it",
+          "correction_files_so_far": [
+            "server/src/http/jobsRedDispute.test.ts",
+            "server/src/jobs/jobs.ts",
+            "server/src/jobs/redDispute.test.ts",
+            "server/src/jobs/redDispute.ts",
+            "server/src/jobs/redRules.test.ts",
+            "server/src/jobs/redRules.ts"
+          ]
+        }
+      ],
+      "findings": [
+        {
+          "cycle": 1,
+          "severity": "IMPORTANT",
+          "id": "F1",
+          "summary": "once-per-task dispute limit keyed on test path across the whole job, so a later task sharing the test file never gets its own dispute",
+          "status": "FIX_COMMITTED_TEST_PENDING"
+        },
+        {
+          "cycle": 1,
+          "severity": "OPTIONAL",
+          "id": "F2",
+          "summary": "doubled full stop in disputeFeedback",
+          "status": "CORRECTED"
+        },
+        {
+          "cycle": 1,
+          "severity": "OPTIONAL",
+          "id": "F3",
+          "summary": "dispute-reads-outside fires on a scratch file the test itself writes outside the project",
+          "status": "CORRECTED"
+        }
+      ],
       "validation": [
         "Reviewer from server/, each its own foreground call: G1-G7, G8a, G8b, G9, TC in .harness/tasks/_M63zzzzzc-rules.txt, plus `bun test src/http/jobsRedDispute.test.ts src/jobs/redDispute.test.ts` (new); compare with BEFORE .harness/evidence/M63zzzzza-review.log (G1-G8 790 pass, 7 known redTaskFileImport fail, 4332 expect; gate and replay lines verbatim; G9 grows from new blocks only). Test check: `git diff -U0 677416ca -- 'server/src/**/*.test.ts'` (only new files/blocks: redDispute.test.ts, jobsRedDispute.test.ts)."
       ],

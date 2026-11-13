@@ -3902,6 +3902,9 @@ C16, C4
 
 ### Review
 
+- Cycle 1: CHANGES REQUIRED (SUBSTANTIVE) — report .harness/reviews/M63zzzzzc-cycle1.md, evidence .harness/evidence/M63zzzzzc-review.log, diff 677416ca..0a2c8b11; AC1-AC4 PASS; 0 BLOCKER, 1 IMPORTANT (F1 once-per-task key is the test path across the job), 2 OPTIONAL (F2 doubled full stop, F3 reads-outside on a self-written scratch file). Pre-correction: 0a2c8b114fbe63b802dfce094ccf0dd16c220735 (recorded before routing).
+- Cycle 1 fix (in progress, handed off CONTINUE; Review Cycles not incremented): T4 (Cheap, attempt 1, PASS; verifier .harness/evidence/M63zzzzzc-T4-verifier.log: redDispute.test.ts 15/0/46, typecheck 0; commit 3286575a) corrects F3. T3 (Mid ORDINARY_IMPLEMENTATION, attempt 3, PASS; verifier .harness/evidence/M63zzzzzc-T3-verifier.log: jobsRedDispute+redRules 24/0/570, jobsRedGreen+SendBack+SplitReset 22/0/146, gateCorpus+redReplay 172/0/379, typecheck 0; commit 288c4d25) corrects F2 and the F1 key (decision: task number + path from persisted events; first split sub-task inherits the parent's dispute, later sub-tasks open their own). Remaining: T3b (Top, Escalated: tier, packet .harness/tasks/M63zzzzzc-T3b.md) — the review's same-test-file two-task HTTP test; T3 used two files and unit tests, and its reason (task 1's lock blocks task 2) was not supported by the verifier's code reading. Correction files so far (git diff --name-only 0a2c8b11 HEAD -- server): server/src/http/jobsRedDispute.test.ts, server/src/jobs/jobs.ts, server/src/jobs/redDispute.test.ts, server/src/jobs/redDispute.ts, server/src/jobs/redRules.test.ts, server/src/jobs/redRules.ts. File not named by any cycle-1 finding: server/src/jobs/redRules.test.ts (new unit blocks for disputeOpenedFor/disputeFeedback) and server/src/jobs/redDispute.test.ts (new F3 unit blocks; F3 asked for a unit case but did not name the file).
+
 ### Review Cycles
 
 0
