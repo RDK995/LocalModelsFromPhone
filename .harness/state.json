@@ -65949,7 +65949,7 @@
       "requirements": [],
       "traces": "FR223, AC222, FR221, FR222",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "677416caad15f70074385ecdf97c6fa9c9a6ec78 on m63zzzzzc-red-test-dispute",
       "as_built": null,
@@ -66093,9 +66093,18 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "Escalated: tier. Continues T3's unmet same-file test criterion; next rung after Mid attempt 3 is Top attempt 4"
           },
-          "attempts": [],
-          "status": "TODO",
-          "notes": "not yet dispatched; handed off at the turn budget"
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "verifier": "PASS: bun test src/http/jobsRedDispute.test.ts 11 pass 0 fail 122 expect exit 0; only jobsRedDispute.test.ts changed, +15/-0; no test weakened; both tasks use src/loud.test.ts; asserts 2 red_test_dispute opened events prefixed task 1:/task 2: with the same path, task 1 decided by none",
+              "evidence": ".harness/evidence/M63zzzzzc-T3b-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "notes": "commit 792bc82c. Running it showed a shared-file run does happen; T3's reason (task 1 lock blocks task 2) was wrong. New test does not assert task 2's decision (opened events only)."
         }
       ],
       "reviews": [
@@ -66109,16 +66118,19 @@
           "artifact": ".harness/reviews/M63zzzzzc-cycle1.md",
           "evidence": ".harness/evidence/M63zzzzzc-review.log",
           "pre_correction": "0a2c8b114fbe63b802dfce094ccf0dd16c220735",
-          "correction_diff": "0a2c8b114fbe63b802dfce094ccf0dd16c220735..HEAD",
-          "correction_files": [],
-          "note": "tier inferred from the Top-routed T2 in the diff; the report does not state it",
-          "correction_files_so_far": [
+          "correction_diff": "0a2c8b114fbe63b802dfce094ccf0dd16c220735..792bc82c",
+          "correction_files": [
             "server/src/http/jobsRedDispute.test.ts",
             "server/src/jobs/jobs.ts",
             "server/src/jobs/redDispute.test.ts",
             "server/src/jobs/redDispute.ts",
             "server/src/jobs/redRules.test.ts",
             "server/src/jobs/redRules.ts"
+          ],
+          "note": "tier inferred from the Top-routed T2 in the diff; the report does not state it",
+          "files_outside_findings": [
+            "server/src/jobs/redRules.test.ts",
+            "server/src/jobs/redDispute.test.ts"
           ]
         }
       ],
