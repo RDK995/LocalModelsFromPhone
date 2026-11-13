@@ -227,6 +227,37 @@ describe("a task may change and read any file its job may change (FR224)", () =>
     expect(replies.length).toBe(0);
   }, 240000);
 
+  it("M63zzzzze-C2 F3: in a send-back fix round, a red test that passes at once is not already-done because of the PREVIOUS round's commit", async () => {
+    // round 1: task 2's green stage builds src/b.ts
+    const id = await approved(
+      [edit(LOUD, ANN_TEST), finish, edit("src/greet.ts", GREET_LOUD), finish, edit(SHOUT_TEST_FILE, SHOUT_TEST), finish, edit("src/b.ts", SHOUT), finish],
+      planOf(greetTask, shoutTask)
+    );
+    const ready = await waitUntil(id, (j) => j.state === "ready_for_sign_off" || j.state === "stuck", "ready_for_sign_off");
+    expect(ready.state).toBe("ready_for_sign_off");
+    // the fixture would hit the old behaviour: round 1's commits (since the job's starting commit) changed src/b.ts
+    const changed = Bun.spawnSync(["git", "diff", "--name-only", ready.worktree.base_commit, "HEAD"], { cwd: ready.worktree.path, stdout: "pipe", stderr: "pipe", stdin: "ignore" });
+    expect(new TextDecoder().decode(changed.stdout).split("\n")).toContain("src/b.ts");
+    // round 2: task 1 builds a new src/c.ts and does not list or touch src/b.ts; task 2 lists src/b.ts and its test passes at once
+    const C_TEST = 'import { expect, test } from "bun:test";\nimport { c } from "./c.ts";\n\ntest("c", () => {\n  expect(c()).toBe(1);\n});\n';
+    const cTask = { goal: "add c", files: ["src/c.ts"], test_file: "src/c.test.ts", unit_test_command: "bun test src/c.test.ts", scenarios: ["Shout at Ann", "Shout at Bob"] };
+    // passes at once: round 1 already built src/b.ts
+    const B_PASSES = 'import { expect, test } from "bun:test";\nimport { shout } from "./b.ts";\n\ntest("shout bob again", () => {\n  expect(shout("Bob")).toBe("HELLO, BOB!");\n});\n';
+    const B2_TEST_FILE = "src/b2.test.ts";
+    const shout2Task = { ...shoutTask, test_file: B2_TEST_FILE, unit_test_command: `bun test ${B2_TEST_FILE}` };
+    const attempt = [edit(B2_TEST_FILE, B_PASSES), finish];
+    replies.length = 0;
+    replies.push(planOf(cTask, shout2Task), edit("src/c.test.ts", C_TEST), finish, edit("src/c.ts", "export function c(): number {\n  return 1;\n}\n"), finish, ...attempt, ...attempt, ...attempt);
+    requests.length = 0;
+    expect((await post(`/v1/jobs/${id}/send-back`, { note: "add c" })).status).toBe(200);
+    const AT_ONCE = "task 2: Red stage: the new test passed before any code was written";
+    // the job still reads ready_for_sign_off for a moment after the send-back, so wait for round 2's own outcome
+    await waitUntil(id, (j) => j.state === "stuck" || only(j, "task_already_done").length > 0 || only(j, "check_failed").some((e: any) => e.detail.startsWith(AT_ONCE)), "the turn-down");
+    const job = await waitUntil(id, (j) => settled(j) && j.state !== "waiting_for_you", "the job to settle");
+    expect(only(job, "check_failed").some((e: any) => e.detail.startsWith(AT_ONCE))).toBe(true);
+    expect(only(job, "task_already_done")).toEqual([]);
+  }, 240000);
+
   it("M63zzzzze-C1 F2: task 2's refactor prompt lists a file only task 1 lists and says edits go in this job's files", async () => {
     limits.refactor = true;
     try {

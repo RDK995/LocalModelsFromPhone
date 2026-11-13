@@ -4805,10 +4805,10 @@ export class JobService {
       ctx.passedAtOnceTurnDowns.add(task);
       // FR205 (1): the test passes at once and an earlier task of this job already lists one of this task's files: if the task's
       // checks pass too, there is nothing to build. This runs before the reset, with the new test file in place.
-      // FR224: also when an earlier task's commit in this job changed one of this task's files without listing it (committed changes only).
+      // FR224: also when an earlier task's commit in this round changed one of this task's files without listing it (committed changes only).
       let earlier = earlierTaskListsFile(job.plan!.tasks, taskIndex);
       if (!earlier && taskIndex > 0 && job.worktree) {
-        const diff = await git(worktree, ["diff", "--name-only", job.worktree.base_commit, "HEAD"]);
+        const diff = await git(worktree, ["diff", "--name-only", fixRoundBase(job) ?? job.worktree.base_commit, "HEAD"]);
         if (diff.code === 0) earlier = earlierTasksChangedFile(diff.out.split("\n").map((n) => n.trim()).filter(Boolean), task.files);
       }
       const testFile = task.test_file ?? "";
