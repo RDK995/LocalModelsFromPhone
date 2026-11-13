@@ -66707,7 +66707,7 @@
         "FR224"
       ],
       "traces": "FR224, AC223, FR221, FR179",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "dfb634b3dcc2618e84d4d98124caf69fcb9ef74c on m63zzzzzf-plan-checks-job-wide",
@@ -66717,19 +66717,25 @@
           "id": "M63zzzzzf-AC1",
           "text": "Tests over the job and feature HTTP routes with a stub model show a plan (or split) whose check or scenario needs another task's file in the same job accepted with no send-back and no check moved to the last task; each per-task-ownership check, repair or send-back removed, relaxed or kept is listed in Evidence with file and reason.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsPlanJobWideChecks.test.ts:125,141 (job plan: task 1 scenario checks task 2's file, accepted as written, nothing moved/refused/added), :152 (goal naming another task's file kept), :163 (unit test file listed by task 2 accepted), :175 (split naming another job file accepted, no move); red-first .harness/evidence/M63zzzzzf-T1-red.log (6 fail/3 pass before production change); inventory of every per-task-ownership site removed/relaxed/kept with file and reason: .harness/evidence/M63zzzzzf-T1-inventory.md section A"
+          ]
         },
         {
           "id": "M63zzzzzf-AC2",
           "text": "A plan check that needs a file outside the job is still turned down as today.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsPlanJobWideChecks.test.ts:194 (split file outside the job turned down, same message 'Task 2 names the file \"src/elsewhere.ts\", which is not one of the failing task's files.'), :208 (scenario path outside project still refused climbs_out; command on a file no task lists still replaced), :219 (validatePlan unit-test file outside the job refused, in-job accepted)"
+          ]
         },
         {
           "id": "M63zzzzzf-AC3",
           "text": "Changed existing assertions and relabelled corpus cases are only per-task-ownership ones, each listed in Evidence; the FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; the plan replay keeps every accepted id; server typecheck and the focused tests pass with counts recorded.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "19 changed existing assertions across 8 test files, all per-task ownership, each listed in .harness/evidence/M63zzzzzf-T1-inventory.md section B (verifier checked each); no test deleted, no corpus label changed; gateCorpus.test.ts passes unchanged; planReplay.test.ts gateLost==[] passes ('accepted 40 of 180'); typecheck exit 0; G1 125/0/343, G2 215/0/550 (.harness/evidence/M63zzzzzf-T1-verifier.log)"
+          ]
         }
       ],
       "tasks": [
@@ -66746,16 +66752,40 @@
             {
               "n": 4,
               "tier": "Top",
-              "result": "RUNNING"
+              "result": "INTERRUPTED (40-turn limit, no report; partial diff on disk)"
+            },
+            {
+              "n": 4,
+              "tier": "Top",
+              "result": "PASS (continuation from .harness/tasks/M63zzzzzf-T1-handoff.md), verifier PASS, commit 9bd2780e"
             }
           ]
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/http/jobsPlanJobWideChecks.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanSharedScenario.test.ts src/jobs/taskPlanScenarioFiles.test.ts src/jobs/taskPlanDerive.test.ts src/jobs/planAccept.test.ts src/jobs/planAcceptSplitGoalFiles.test.ts src/jobs/planAcceptSplitScenarios.test.ts",
+          "result": "exit 0, 125 pass 0 fail 343 expect"
+        },
+        {
+          "command": "cd server && bun test src/jobs/planAcceptProjectCommand.test.ts src/jobs/planAcceptCheckedFilesReplay.test.ts src/jobs/planAcceptNewScenarioFiles.test.ts src/jobs/taskPlanCheckedFiles.test.ts src/http/jobsPlan.test.ts src/http/jobsPlanTestOnlyTask.test.ts src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts",
+          "result": "exit 0, 215 pass 0 fail 550 expect; gate corpus pass; plan replay accepted 40 of 180, no accepted id lost"
+        },
+        {
+          "command": "cd server && bun run typecheck",
+          "result": "exit 0"
+        }
+      ],
       "follow_ups": [
-        "Second part of the FR224 split (see M63zzzzze). 3 criteria."
+        "Second part of the FR224 split (see M63zzzzze). 3 criteria.",
+        "T1 plan replay (server/src/jobs/planReplay.ts) builds split context from the failing task's files only, so 3 split replies (3xz2oe split-1, el70k7 split-1/2) still read as refused in replay though the real app now accepts them; none were previously accepted, nothing lost.",
+        "Unused-in-acceptance helpers left exported with their own unit tests: gateSharedScenariosLate, carryCheckedFilesWithMovedScenarios, placeSplitScenarios, scenarioMovedDetail \u2014 candidates for removal.",
+        "With the last-task gate gone an earlier task can carry a scenario a later task completes (e.g. ihrhde sub-task 1 carries all three word-count scenarios); relies on M63zzzzze's job-wide edits and the already-done path \u2014 confirm in the next e2e run.",
+        "AC2 plan-mode HTTP coverage is via split route and validatePlan unit call; no plan-mode HTTP case for a goal/check needing a file no task lists (FR177 still adds it to the carrying task, unchanged).",
+        "planAccept.test.ts events-order: toContain('plan_normalised') -> not.toContain for that fixture only; planAccept.ts FR199 keeps-working fold still emits plan_normalised.",
+        ".harness/milestones.md is ~4560 lines with only stubs left for settled milestones (318 archived); archiving cannot bring it under 400 \u2014 the stub format itself is the floor."
       ],
       "depends_on": [
         "M63zzzzze"

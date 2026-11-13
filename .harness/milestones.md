@@ -3913,7 +3913,7 @@ C16, C4
 
 ## M63zzzzzf — Plan checks, repairs and send-backs that exist only to enforce per-task file ownership are removed or relaxed, so a plan whose check needs another task's file in the same job is accepted, while a check needing a file outside the job is still turned down
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3939,7 +3939,17 @@ dfb634b3dcc2618e84d4d98124caf69fcb9ef74c on m63zzzzzf-plan-checks-job-wide
 
 ### Evidence
 
+- **M63zzzzzf-AC1**: server/src/http/jobsPlanJobWideChecks.test.ts:125,141 (job plan: task 1 scenario checks task 2's file, accepted as written, nothing moved/refused/added), :152 (goal naming another task's file kept), :163 (unit test file listed by task 2 accepted), :175 (split naming another job file accepted, no move); red-first .harness/evidence/M63zzzzzf-T1-red.log (6 fail/3 pass before production change); inventory of every per-task-ownership site removed/relaxed/kept with file and reason: .harness/evidence/M63zzzzzf-T1-inventory.md section A
+- **M63zzzzzf-AC2**: server/src/http/jobsPlanJobWideChecks.test.ts:194 (split file outside the job turned down, same message 'Task 2 names the file "src/elsewhere.ts", which is not one of the failing task's files.'), :208 (scenario path outside project still refused climbs_out; command on a file no task lists still replaced), :219 (validatePlan unit-test file outside the job refused, in-job accepted)
+- **M63zzzzzf-AC3**: 19 changed existing assertions across 8 test files, all per-task ownership, each listed in .harness/evidence/M63zzzzzf-T1-inventory.md section B (verifier checked each); no test deleted, no corpus label changed; gateCorpus.test.ts passes unchanged; planReplay.test.ts gateLost==[] passes ('accepted 40 of 180'); typecheck exit 0; G1 125/0/343, G2 215/0/550 (.harness/evidence/M63zzzzzf-T1-verifier.log)
+- Tasks: T1 — Top (AMBIGUOUS), attempt 4 INTERRUPTED at 40-turn limit (partial diff on disk) → fresh Top continuation from .harness/tasks/M63zzzzzf-T1-handoff.md PASS; verifier PASS; commit 9bd2780e.
+
 ### Validation
+
+- `cd server && bun test src/http/jobsPlanJobWideChecks.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanSharedScenario.test.ts src/jobs/taskPlanScenarioFiles.test.ts src/jobs/taskPlanDerive.test.ts src/jobs/planAccept.test.ts src/jobs/planAcceptSplitGoalFiles.test.ts src/jobs/planAcceptSplitScenarios.test.ts` → exit 0, 125/0/343
+- `cd server && bun test src/jobs/planAcceptProjectCommand.test.ts src/jobs/planAcceptCheckedFilesReplay.test.ts src/jobs/planAcceptNewScenarioFiles.test.ts src/jobs/taskPlanCheckedFiles.test.ts src/http/jobsPlan.test.ts src/http/jobsPlanTestOnlyTask.test.ts src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts` → exit 0, 215/0/550 (gate corpus pass; plan replay accepted 40 of 180, gateLost [])
+- `cd server && bun run typecheck` → exit 0
+- Artifacts: .harness/evidence/M63zzzzzf-T1-verifier.log, .harness/evidence/M63zzzzzf-T1-worker.log
 
 ### Review
 
@@ -3950,6 +3960,12 @@ dfb634b3dcc2618e84d4d98124caf69fcb9ef74c on m63zzzzzf-plan-checks-job-wide
 ### Follow-ups
 
 - Second part of the FR224 split (see M63zzzzze). 3 criteria.
+- T1 plan replay (server/src/jobs/planReplay.ts) builds split context from the failing task's files only, so 3 split replies (3xz2oe split-1, el70k7 split-1/2) still read as refused in replay though the real app now accepts them; none were previously accepted, nothing lost.
+- Unused-in-acceptance helpers left exported with their own unit tests: gateSharedScenariosLate, carryCheckedFilesWithMovedScenarios, placeSplitScenarios, scenarioMovedDetail — candidates for removal.
+- With the last-task gate gone an earlier task can carry a scenario a later task completes (e.g. ihrhde sub-task 1 carries all three word-count scenarios); relies on M63zzzzze's job-wide edits and the already-done path — confirm in the next e2e run.
+- AC2 plan-mode HTTP coverage is via split route and validatePlan unit call; no plan-mode HTTP case for a goal/check needing a file no task lists (FR177 still adds it to the carrying task, unchanged).
+- planAccept.test.ts events-order: toContain('plan_normalised') -> not.toContain for that fixture only; planAccept.ts FR199 keeps-working fold still emits plan_normalised.
+- .harness/milestones.md is ~4560 lines with only stubs left for settled milestones (318 archived); archiving cannot bring it under 400 — the stub format itself is the floor.
 
 ## M63zzzzzg — In an e2e run, a job waiting on a task question is answered by a fresh headless Claude stand-in that picks one option with a one-line reason, the runner sends it and the run goes on (at most 3 per run), and the run report lists each helped answer and gives the result FAIL (helped N)
 
