@@ -145,32 +145,11 @@ function peeker(path: string) {
 const LOUD = "src/loud.test.ts";
 const LOUD_CALL = '(greet as (n: string, l?: boolean) => string)("Ann", true)';
 const CLEAN = `import { expect, test } from "bun:test";\nimport { greet } from "./greet.ts";\n\ntest("loud", () => {\n  expect(${LOUD_CALL}).toBe("HELLO, ANN!");\n});\n`;
-const OUTSIDE_FILE = join(base, "shout-word.txt");
-/** Reads a file outside the project (rule dispute-reads-outside). */
-const OUTSIDE = `import { expect, test } from "bun:test";\nimport { readFileSync } from "fs";\nimport { greet } from "./greet.ts";\n\ntest("loud", () => {\n  const word = readFileSync("${OUTSIDE_FILE}", "utf-8").trim();\n  expect(${LOUD_CALL}).toBe(\`\${word}, ANN!\`);\n});\n`;
-/** Reads a project file that does not exist and that no task creates (rule dispute-needs-missing-file). */
-const MISSING = `import { expect, test } from "bun:test";\nimport { readFileSync } from "fs";\nimport { greet } from "./greet.ts";\n\ntest("loud", () => {\n  const word = readFileSync("fixtures/shout-word", "utf-8").trim();\n  expect(${LOUD_CALL}).toBe(\`\${word}, ANN!\`);\n});\n`;
-/** Fails on its assertion before the code exists, then crashes on its own top-level code once the code is written (rule dispute-crash-before-assertion). */
-const CRASHY = `import { expect, test } from "bun:test";\nimport { greet } from "./greet.ts";\n\ndeclare const shoutHelper: () => void;\nif (${LOUD_CALL} === "HELLO, ANN!") shoutHelper();\n\ntest("loud", () => {\n  expect(${LOUD_CALL}).toBe("HELLO, ANN!");\n});\n`;
-/** Passes before the code is written (turned down at red). */
-const PASSES_AT_ONCE = `import { expect, test } from "bun:test";\nimport { greet } from "./greet.ts";\n\ntest("plain", () => {\n  expect(greet("Ann")).toBe("Hello, Ann!");\n});\n`;
-/** Fails but uses none of the task's files (turned down by the red gate). */
-const USES_NO_TASK_FILE = `import { expect, test } from "bun:test";\n\ntest("loud", () => {\n  expect(Math.max(1, 2)).toBe(3);\n});\n`;
-const plain = (word: string) => edit("src/greet.ts", "", `export function greet(name: string): string {\n  return \`${word}, \${name}!\`;\n}\n`);
 const GREEN = edit("src/greet.ts", "", GREET_LOUD);
 const task = { goal: "shout the greeting", files: ["src/greet.ts"], test_file: LOUD, unit_test_command: `bun test ${LOUD}`, scenarios: ["Shout at Ann"] };
-const QUIET = "src/quiet.test.ts";
-/** Checks the same expression as CLEAN against another fixed value (rule dispute-contradicts-locked-check). */
-const QUIET_BAD = `import { expect, test } from "bun:test";\nimport { greet } from "./greet.ts";\n\ntest("hey", () => {\n  expect(${LOUD_CALL}).toBe("HEY, ANN!");\n});\n`;
-const QUIET_GOOD = `import { expect, test } from "bun:test";\nimport { greet } from "./greet.ts";\n\ntest("hey", () => {\n  expect(greet("")).toBe("Hello, friend!");\n});\n`;
-const QUIET_CODE = edit("src/greet.ts", "", 'export function greet(name: string, loud = false): string {\n  const who = name === "" ? "friend" : name;\n  return loud ? `HELLO, ${who.toUpperCase()}!` : `Hello, ${who}!`;\n}\n');
-const quietTask = { goal: "a friendlier greeting", files: ["src/greet.ts"], test_file: QUIET, unit_test_command: `bun test ${QUIET}`, scenarios: [] };
 /** The rewritten red test for the same scenario: different bytes from CLEAN, still fails on the plain greet and passes the red gate. */
 const CLEAN_REWRITTEN = `import { expect, test } from "bun:test";\nimport { greet } from "./greet.ts";\n\ntest("shouts at Ann", () => {\n  const shouted = ${LOUD_CALL};\n  expect(shouted).toBe("HELLO, ANN!");\n});\n`;
-const refused = edit(LOUD, "", CLEAN + "\n// changed\n");
 const WRONG = "wrong: the test is unlocked and a new red test is written for the same scenario";
-/** Attempt 1 ends at the 4-turn cap (red write, red finish, two green finishes); attempt 2 ends on the loop guard (three finishes). */
-const twoSameGreenFailures = (test: string) => [edit(LOUD, "", test), finish, finish, finish, finish, finish, finish];
 
 /** The checks every rule-decided dispute shares: one opened, one decided by `rule` as wrong, the test back to red, a new test locked. */
 function expectWrongAndRewritten(job: any, rule: string, path: string, oldLock: string | undefined, atRed: Seen, newTest: string) {

@@ -3918,6 +3918,8 @@ C16, C4, C9
 
 ### Review
 
+- Cycle 1: report .harness/reviews/M63zzzzzd-cycle1.md (CHANGES REQUIRED: F1 BLOCKER, F2 OPTIONAL, F3 OPTIONAL). Pre-correction: 5a92ec6f25dad3405f18c0fadd7416bc1f890d57
+
 ### Review Cycles
 
 0
@@ -3927,6 +3929,7 @@ C16, C4, C9
 - Runner disputeLines accepts only the four named outcomes; any other outcome word is listed raw (T2 verifier note).
 - The dispute review loads the review model then the job model again: one model swap per undecided dispute on the real server.
 - Second part of the FR223 split (see M63zzzzzc). 4 criteria. Interpretation recorded: unreadable verdict leaves the test locked.
+- Owner decision 2026-11-13 (fix cycle 1, F1, asked in chat, answer "Yes, add the line (Recommended)"): approved one setup line `disputeReview: false` in the createServer jobs options of server/src/http/jobsRedSendBack.test.ts. Covers only that file and that line; no expect/assertion change; a one-off, not a standing rule.
 
 ## M63zzzzze — A task may edit, and read as its own, any file its job may change, a file outside the job is still refused, its own red test must still fail first, and a task whose work an earlier task already did takes the already-done path
 

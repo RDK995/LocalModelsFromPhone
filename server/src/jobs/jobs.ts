@@ -3207,8 +3207,9 @@ export class JobService {
    * opens no second one while a later task sharing the test file can open its own. For split sub-tasks (spliced in at the parent's
    * index, only the first inheriting the parent's ladder, FR175 (2)) the first keeps the parent's number and inherits its dispute;
    * later sub-tasks are their own tasks. The four fixed rules decide: a test found wrong goes back to red for
-   * the same scenario (the new test must fail first and pass the red gate before it is locked again) and true is returned; when no
-   * rule decides the test stays locked and false is returned. The dispute uses neither go-back budget (redGoBacks, scenarioClashes).
+   * the same scenario (the new test must fail first and pass the red gate before it is locked again) and true is returned; when no rule decides,
+   * the review model judges (unless disputeReview is false): wrong goes back to red as above and true is returned; right or
+   * unreadable keeps the test locked and false is returned. The dispute uses neither go-back budget (redGoBacks, scenarioClashes).
    */
   private async disputeRedTest(job: Job, index: number, worktree: string, ctx: RunContext, ladder: Ladder, n: number, result: AttemptFailure): Promise<boolean> {
     const task = job.plan!.tasks[index];

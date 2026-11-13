@@ -52,7 +52,7 @@ setValidToken("t");
 // red/green job rule on; three attempts per task. Server A has the usual turn cap, server B a cap of 4 turns per attempt.
 function makeServer(tag: string, taskTurnCap?: number) {
   const dirs = { jobsDir: join(base, `jobs-${tag}`), worktreesDir: join(base, `worktrees-${tag}`) };
-  const server = createServer({ ollama: fakeOllama, port: 0, projects: { configFile }, jobs: { scenarioReview: false, stepDefinitionReview: false, ...dirs, taskLimits: { taskAttemptCap: 3, redGreen: true, ...(taskTurnCap ? { taskTurnCap } : {}) } } });
+  const server = createServer({ ollama: fakeOllama, port: 0, projects: { configFile }, jobs: { scenarioReview: false, stepDefinitionReview: false, disputeReview: false, ...dirs, taskLimits: { taskAttemptCap: 3, redGreen: true, ...(taskTurnCap ? { taskTurnCap } : {}) } } });
   afterAll(() => server.stop(true));
   return { server, ...dirs };
 }

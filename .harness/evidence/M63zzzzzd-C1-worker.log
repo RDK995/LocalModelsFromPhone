@@ -1,0 +1,14 @@
+bun test v1.4.0 (1381054db)
+
+ 30 pass
+ 0 fail
+ 210 expect() calls
+Ran 30 tests across 8 files. [144.99s]
+=== G7 (exit recorded by this call)
+bun test v1.4.0 (1381054db)
+
+ 36 pass
+ 0 fail
+ 255 expect() calls
+Ran 36 tests across 4 files. [132.22s]
+$ tsc --noEmit
