@@ -66708,7 +66708,7 @@
       ],
       "traces": "FR224, AC223, FR221, FR179",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "dfb634b3dcc2618e84d4d98124caf69fcb9ef74c on m63zzzzzf-plan-checks-job-wide",
       "as_built": null,
@@ -66760,22 +66760,104 @@
               "result": "PASS (continuation from .harness/tasks/M63zzzzzf-T1-handoff.md), verifier PASS, commit 9bd2780e"
             }
           ]
+        },
+        {
+          "id": "C1",
+          "title": "fix cycle 1: F2 split jobFiles = other tasks' files after the splice (jobs.ts splitTask); F1 five HTTP scenario-move assertions updated as per-task ownership, listed in inventory B; new split case parent-only test file still replaced; F3 movedDetail removed",
+          "packet": ".harness/tasks/M63zzzzzf-C1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "one stated argument change at one call site with a fixed oracle (jobsSplitNewTest unchanged) plus listed test updates in the owner-allowed class"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS: G1 126/0/347, G2 215/0/550 (replay accepted 40 of 180, none lost), G3 35/0/179, G4 45/0/668, typecheck 0; files allowed; no test weakened; jobsSplitNewTest unchanged; red run in .harness/evidence/M63zzzzzf-C1-red.log",
+              "evidence": ".harness/evidence/M63zzzzzf-C1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "31596a40"
         }
       ],
-      "reviews": [],
-      "findings": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "dfb634b3dcc2618e84d4d98124caf69fcb9ef74c..5695983c",
+          "artifact": ".harness/reviews/M63zzzzzf-cycle1.md",
+          "evidence": ".harness/evidence/M63zzzzzf-review.log",
+          "pre_correction": "5695983c4fbbc9023bf03e26de18ad1f2f12c687",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "TOP_ROUTED_TASK_IN_DIFF",
+          "detail": "review tier opus stated by the dispatching skill; T1 was Top-routed",
+          "correction_diff": "5695983c4fbbc9023bf03e26de18ad1f2f12c687..31596a40",
+          "correction_files": [
+            "server/src/http/jobsPlanJobWideChecks.test.ts",
+            "server/src/http/jobsPlanScenarioFiles.test.ts",
+            "server/src/http/jobsPlanSharedScenario.test.ts",
+            "server/src/http/jobsSplitNoScenarios.test.ts",
+            "server/src/jobs/jobs.ts",
+            "server/src/jobs/planAccept.ts"
+          ],
+          "files_outside_findings": []
+        }
+      ],
+      "findings": [
+        {
+          "cycle": 1,
+          "severity": "BLOCKER",
+          "id": "F1",
+          "summary": "five HTTP plan/split tests (jobsPlanSharedScenario :127 :150, jobsPlanScenarioFiles :134, jobsSplitNoScenarios :175, jobsSplitNewTest :151) fail at HEAD, outside recorded validation groups, not updated or listed",
+          "status": "CORRECTED",
+          "corrected_by": "C1 commit 31596a40"
+        },
+        {
+          "cycle": 1,
+          "severity": "IMPORTANT",
+          "id": "F2",
+          "summary": "split mode counts the failing task's own files as the job's although the split replaces that task; a parent-only test file no sub-task lists was accepted",
+          "status": "CORRECTED",
+          "corrected_by": "C1 commit 31596a40"
+        },
+        {
+          "cycle": 1,
+          "severity": "OPTIONAL",
+          "id": "F3",
+          "summary": "movedDetail unused in planAccept.ts",
+          "status": "CORRECTED",
+          "corrected_by": "C1 commit 31596a40"
+        }
+      ],
       "validation": [
         {
           "command": "cd server && bun test src/http/jobsPlanJobWideChecks.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanSharedScenario.test.ts src/jobs/taskPlanScenarioFiles.test.ts src/jobs/taskPlanDerive.test.ts src/jobs/planAccept.test.ts src/jobs/planAcceptSplitGoalFiles.test.ts src/jobs/planAcceptSplitScenarios.test.ts",
-          "result": "exit 0, 125 pass 0 fail 343 expect"
+          "result": "exit 0, 126/0/347 (cycle 1; T1 was 125/0/343)"
         },
         {
           "command": "cd server && bun test src/jobs/planAcceptProjectCommand.test.ts src/jobs/planAcceptCheckedFilesReplay.test.ts src/jobs/planAcceptNewScenarioFiles.test.ts src/jobs/taskPlanCheckedFiles.test.ts src/http/jobsPlan.test.ts src/http/jobsPlanTestOnlyTask.test.ts src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts",
-          "result": "exit 0, 215 pass 0 fail 550 expect; gate corpus pass; plan replay accepted 40 of 180, no accepted id lost"
+          "result": "exit 0, 215/0/550 (cycle 1); gate corpus pass; plan replay accepted 40 of 180, gateLost []"
         },
         {
           "command": "cd server && bun run typecheck",
           "result": "exit 0"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsPlanScenarioFiles.test.ts src/http/jobsPlanSharedScenario.test.ts src/http/jobsPlanDerive.test.ts src/http/jobsPlanFillTestFile.test.ts src/http/jobsSplitNewTest.test.ts src/http/jobsSplitNoScenarios.test.ts src/http/jobsSplitReplay04.test.ts src/http/jobsPlanPlaceholderTsconfig.test.ts",
+          "result": "exit 0, 35/0/179 (G3, cycle 1)",
+          "artifact": ".harness/evidence/M63zzzzzf-C1-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsChangedFiles.test.ts src/http/jobsChangedFilesApproved.test.ts src/http/jobsCheckMenuGate.test.ts src/http/jobsDelete.test.ts src/http/jobsLadder.test.ts src/http/jobsPlanProjectCommand.test.ts src/http/jobsPlanRequestFiles.test.ts src/http/jobsProgressFields.test.ts",
+          "result": "exit 0, 45/0/668 (G4, cycle 1)",
+          "artifact": ".harness/evidence/M63zzzzzf-C1-verifier.log"
         }
       ],
       "follow_ups": [

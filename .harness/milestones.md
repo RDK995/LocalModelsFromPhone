@@ -3943,21 +3943,25 @@ dfb634b3dcc2618e84d4d98124caf69fcb9ef74c on m63zzzzzf-plan-checks-job-wide
 - **M63zzzzzf-AC2**: server/src/http/jobsPlanJobWideChecks.test.ts:194 (split file outside the job turned down, same message 'Task 2 names the file "src/elsewhere.ts", which is not one of the failing task's files.'), :208 (scenario path outside project still refused climbs_out; command on a file no task lists still replaced), :219 (validatePlan unit-test file outside the job refused, in-job accepted)
 - **M63zzzzzf-AC3**: 19 changed existing assertions across 8 test files, all per-task ownership, each listed in .harness/evidence/M63zzzzzf-T1-inventory.md section B (verifier checked each); no test deleted, no corpus label changed; gateCorpus.test.ts passes unchanged; planReplay.test.ts gateLost==[] passes ('accepted 40 of 180'); typecheck exit 0; G1 125/0/343, G2 215/0/550 (.harness/evidence/M63zzzzzf-T1-verifier.log)
 - Tasks: T1 — Top (AMBIGUOUS), attempt 4 INTERRUPTED at 40-turn limit (partial diff on disk) → fresh Top continuation from .harness/tasks/M63zzzzzf-T1-handoff.md PASS; verifier PASS; commit 9bd2780e.
+- Cycle 1 corrections: C1 — Mid (ORDINARY_IMPLEMENTATION), attempt 3 PASS; verifier PASS (.harness/evidence/M63zzzzzf-C1-verifier.log); commit 31596a40. F2: split jobFiles is now every other task's files (server/src/jobs/jobs.ts splitTask ~:3544), the failing task's files only in the planAccept listing check; jobsSplitNewTest.test.ts (M51zzn-AC1) passes unedited; new AC2 split case in jobsPlanJobWideChecks.test.ts (parent-only test file no sub-task lists still replaced), red first .harness/evidence/M63zzzzzf-C1-red.log. F1: five HTTP scenario-move assertions updated as per-task ownership and listed in inventory section B (jobsPlanSharedScenario (a)(b), jobsPlanScenarioFiles (a) and (d) — (d) already failing at baseline dfb634b3, now passes — jobsSplitNoScenarios FR218 (2), incl. 'sub-task 1 runs no scenario' -> 'runs at least one', a direct consequence of the removed move). F3: movedDetail removed. Tree: nothing of this milestone left uncommitted outside .harness/ (pre-existing unrelated changes under .harness/evidence/e2e/, server/fixtures/, server/src/jobs/orkerTurn.ts, server/scripts/e2e-runner-package.test.ts untouched).
 
 ### Validation
 
-- `cd server && bun test src/http/jobsPlanJobWideChecks.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanSharedScenario.test.ts src/jobs/taskPlanScenarioFiles.test.ts src/jobs/taskPlanDerive.test.ts src/jobs/planAccept.test.ts src/jobs/planAcceptSplitGoalFiles.test.ts src/jobs/planAcceptSplitScenarios.test.ts` → exit 0, 125/0/343
-- `cd server && bun test src/jobs/planAcceptProjectCommand.test.ts src/jobs/planAcceptCheckedFilesReplay.test.ts src/jobs/planAcceptNewScenarioFiles.test.ts src/jobs/taskPlanCheckedFiles.test.ts src/http/jobsPlan.test.ts src/http/jobsPlanTestOnlyTask.test.ts src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts` → exit 0, 215/0/550 (gate corpus pass; plan replay accepted 40 of 180, gateLost [])
+- G1 `cd server && bun test src/http/jobsPlanJobWideChecks.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanSharedScenario.test.ts src/jobs/taskPlanScenarioFiles.test.ts src/jobs/taskPlanDerive.test.ts src/jobs/planAccept.test.ts src/jobs/planAcceptSplitGoalFiles.test.ts src/jobs/planAcceptSplitScenarios.test.ts` → exit 0, 125/0/343 (T1); cycle 1: 126/0/347
+- `cd server && bun test src/jobs/planAcceptProjectCommand.test.ts src/jobs/planAcceptCheckedFilesReplay.test.ts src/jobs/planAcceptNewScenarioFiles.test.ts src/jobs/taskPlanCheckedFiles.test.ts src/http/jobsPlan.test.ts src/http/jobsPlanTestOnlyTask.test.ts src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts` → exit 0, 215/0/550 (gate corpus pass; plan replay accepted 40 of 180, gateLost []) (G2; T1 and cycle 1 identical)
+- G3 `cd server && bun test src/http/jobsPlanScenarioFiles.test.ts src/http/jobsPlanSharedScenario.test.ts src/http/jobsPlanDerive.test.ts src/http/jobsPlanFillTestFile.test.ts src/http/jobsSplitNewTest.test.ts src/http/jobsSplitNoScenarios.test.ts src/http/jobsSplitReplay04.test.ts src/http/jobsPlanPlaceholderTsconfig.test.ts` → exit 0, 35/0/179 (cycle 1)
+- G4 `cd server && bun test src/http/jobsChangedFiles.test.ts src/http/jobsChangedFilesApproved.test.ts src/http/jobsCheckMenuGate.test.ts src/http/jobsDelete.test.ts src/http/jobsLadder.test.ts src/http/jobsPlanProjectCommand.test.ts src/http/jobsPlanRequestFiles.test.ts src/http/jobsProgressFields.test.ts` → exit 0, 45/0/668 (cycle 1; G3+G4 = every HTTP plan/split test file per the review's grep)
 - `cd server && bun run typecheck` → exit 0
-- Artifacts: .harness/evidence/M63zzzzzf-T1-verifier.log, .harness/evidence/M63zzzzzf-T1-worker.log
+- Artifacts: .harness/evidence/M63zzzzzf-T1-verifier.log, .harness/evidence/M63zzzzzf-T1-worker.log, .harness/evidence/M63zzzzzf-C1-verifier.log, .harness/evidence/M63zzzzzf-C1-G1..G4.log
 
 ### Review
 
 - Cycle 1: .harness/reviews/M63zzzzzf-cycle1.md — CHANGES REQUIRED (opus, SUBSTANTIVE): F1 BLOCKER (5 HTTP plan/split tests fail at HEAD, outside recorded groups), F2 IMPORTANT (split mode counts failing task's own files as the job's after the splice), F3 OPTIONAL (unused movedDetail). Pre-correction: 5695983c4fbbc9023bf03e26de18ad1f2f12c687
+  - Correction diff `git diff 5695983c 31596a40` — files changed: server/src/jobs/jobs.ts (F2), server/src/jobs/planAccept.ts (F3), server/src/http/jobsPlanJobWideChecks.test.ts (F2 suggested case), server/src/http/jobsPlanSharedScenario.test.ts, server/src/http/jobsPlanScenarioFiles.test.ts, server/src/http/jobsSplitNoScenarios.test.ts (F1); .harness/ records only. No file outside what the findings named.
 
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 
@@ -3966,6 +3970,7 @@ dfb634b3dcc2618e84d4d98124caf69fcb9ef74c on m63zzzzzf-plan-checks-job-wide
 - Unused-in-acceptance helpers left exported with their own unit tests: gateSharedScenariosLate, carryCheckedFilesWithMovedScenarios, placeSplitScenarios, scenarioMovedDetail — candidates for removal.
 - With the last-task gate gone an earlier task can carry a scenario a later task completes (e.g. ihrhde sub-task 1 carries all three word-count scenarios); relies on M63zzzzze's job-wide edits and the already-done path — confirm in the next e2e run.
 - AC2 plan-mode HTTP coverage is via split route and validatePlan unit call; no plan-mode HTTP case for a goal/check needing a file no task lists (FR177 still adds it to the carrying task, unchanged).
+- Cycle 1 (owner class rule): 5 more per-task-ownership assertions updated in HTTP tests (jobsPlanSharedScenario.test.ts (a)(b), jobsPlanScenarioFiles.test.ts (a)(d), jobsSplitNoScenarios.test.ts FR218 (2)), each with file:line and old/new expect in .harness/evidence/M63zzzzzf-T1-inventory.md section B; movedDetail now deleted (remaining exported removal candidates above unchanged).
 - planAccept.test.ts events-order: toContain('plan_normalised') -> not.toContain for that fixture only; planAccept.ts FR199 keeps-working fold still emits plan_normalised.
 - .harness/milestones.md is ~4560 lines with only stubs left for settled milestones (318 archived); archiving cannot bring it under 400 — the stub format itself is the floor.
 
