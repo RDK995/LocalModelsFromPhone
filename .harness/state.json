@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzzd",
+  "current_milestone": "M63zzzzze",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -66447,10 +66447,10 @@
       "architecture": "C16, C4",
       "requirements": [],
       "traces": "FR224, AC223, FR216, FR220, FR221",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "2c41649686c0e8d3c4d386806be4a6abce58b676 on m63zzzzze-job-wide-files",
       "as_built": null,
       "criteria": [
         {
@@ -66472,7 +66472,21 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "job-wide file boundary for edits, after-green guard, red reads-as-own and green prompt; red-first and already-done kept; outside-the-job still refused; HTTP test jobsJobWideFiles.test.ts",
+          "packet": ".harness/tasks/M63zzzzze-T1.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "CROSS_CUTTING",
+            "detail": "per-task boundary enforced in edit gate, after-green guard, two red reads-as-own owner maps and prompts; all move to the job boundary with a narrow owner-agreed assertion class"
+          },
+          "attempts": [],
+          "status": "PLANNED"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

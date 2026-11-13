@@ -3938,7 +3938,7 @@ C16, C4, C9
 
 ## M63zzzzze — A task may edit, and read as its own, any file its job may change, a file outside the job is still refused, its own red test must still fail first, and a task whose work an earlier task already did takes the already-done path
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3960,7 +3960,11 @@ C16, C4
 
 ### Baseline
 
+2c41649686c0e8d3c4d386806be4a6abce58b676 on m63zzzzze-job-wide-files
+
 ### Evidence
+
+- Handoff 1 (implementation, no task run yet): T1 planned, packet .harness/tasks/M63zzzzze-T1.md, session rules .harness/tasks/_M63zzzzze-rules.txt (groups G1-G11, R, TC; assertion class defined there). Routing T1: Top (opus), CROSS_CUTTING. Remaining: dispatch T1 worker, verifier, commit, then Validation and REVIEW.
 
 ### Validation
 
