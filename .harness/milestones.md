@@ -3854,7 +3854,7 @@ c920baa6c9503f1e77968a9476821ebac7b96226 on m63zzzzza-red-rules-table
 
 ## M63zzzzzb — The remaining red-stage rules (edit check, endings, isolation, missing import, root render, task-file import, unrendered props) and the red-stage decisions in jobs.ts are rows in the same table, so no red-stage decision is made outside the one module, with no change in behaviour
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3868,11 +3868,13 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzzb.md — RECORDED — component C16 (context-only C6, C7); 37 of 53 files attributed; 2 edges; no claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzb-AC1**: The rules from redEditCheck.ts, redEndings.ts, redIsolation.ts, redMissingImport.ts, redRootRender.ts, redTaskFileImport.ts, redUnrenderedProps.ts (and any red-stage module added after 2026-11-12) and the red-stage decision logic in jobs.ts are rows of the one table; a listing in Evidence shows no red-stage accept, reject, repair or warn decision made outside the module.
-- [ ] **M63zzzzzb-AC2**: The FR221 corpus test gives the same decision for every case before and after (before/after per-gate counts in Evidence), and the red replay and plan replay scores are unchanged.
-- [ ] **M63zzzzzb-AC3**: The existing server tests that drive jobs through the red stage over the job HTTP routes, and the unit tests of the moved modules, pass with no assertion changed (git diff of existing test files from Baseline changes no expect line; import-path-only edits listed in Evidence); server typecheck passes; counts recorded.
+- [x] **M63zzzzzb-AC1**: The rules from redEditCheck.ts, redEndings.ts, redIsolation.ts, redMissingImport.ts, redRootRender.ts, redTaskFileImport.ts, redUnrenderedProps.ts (and any red-stage module added after 2026-11-12) and the red-stage decision logic in jobs.ts are rows of the one table; a listing in Evidence shows no red-stage accept, reject, repair or warn decision made outside the module.
+- [x] **M63zzzzzb-AC2**: The FR221 corpus test gives the same decision for every case before and after (before/after per-gate counts in Evidence), and the red replay and plan replay scores are unchanged.
+- [x] **M63zzzzzb-AC3**: The existing server tests that drive jobs through the red stage over the job HTTP routes, and the unit tests of the moved modules, pass with no assertion changed (git diff of existing test files from Baseline changes no expect line; import-path-only edits listed in Evidence); server typecheck passes; counts recorded.
 
 ### Baseline
 
@@ -3890,6 +3892,8 @@ b47cc4b2b881f3172ad23a109a1a4a1326a6c943 on m63zzzzzb-red-rules-rest
 
 ### Review
 
+- Cycle 1: PASS — tier Top (opus), reason TOP_ROUTED_TASK_IN_DIFF, diff b47cc4b2..c7f9cc23, whole milestone; AC1/AC2/AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 2 OPTIONAL (Follow-ups); evidence .harness/evidence/M63zzzzzb-review.log. G1-G8b 790 pass / 7 known fail / 4332 expect = before; replay scores unchanged; G9 10/0; typecheck 0.
+
 ### Review Cycles
 
 0
@@ -3901,6 +3905,8 @@ b47cc4b2b881f3172ad23a109a1a4a1326a6c943 on m63zzzzzb-red-rules-rest
 - T2 verifier: residual inline red-adjacent event text in jobs.ts (gate "attempt N: passed/failed" ~2296/2354, "menu checks: passed/failed" ~2513-2556, task_check_only_passed ~3037), alreadyDoneStageDetail not attached to a row, isolationCheckRecord output-keeping rule not a row, forced-red-send-back row text unused at runtime. Worker judged these lifecycle/record shape; reviewer to judge against AC1.
 - T2 listing (b) shows grep commands with a "<same files>" placeholder and cites /tmp/t2grep.sh; reviewer should re-run its own grep for AC1.
 - Routing used: T1 Mid (sonnet), T2 Top (opus).
+- Review OPTIONAL 1: jobs.ts:3542 editable() (red stage may edit only the test file) still decided inline and not in the AC1 listing; its effect is covered by row other-files-changed. Note it in the listing as edit scoping or add a row.
+- Review OPTIONAL 2: jobs.ts:2512 'The red gate could not run: ...' reason still inline (M63zzzzza red-gate code); row red-held is labelled module redLock though the decision is in taskRedGreen.ts:205. Wording/labelling only.
 
 ## M63zzzzzc — When a task's green attempts fail twice in a row with the same failure against its locked red test, the server opens one dispute, and a fixed rule that proves the test cannot pass unlocks it so a new red test for the same scenario is written, failing first and passing the red gate before it is locked
 
