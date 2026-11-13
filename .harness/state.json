@@ -65948,35 +65948,46 @@
       "architecture": "C16, C4",
       "requirements": [],
       "traces": "FR223, AC222, FR221, FR222",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 1,
       "review_override": null,
       "baseline": "677416caad15f70074385ecdf97c6fa9c9a6ec78 on m63zzzzzc-red-test-dispute",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzzc.md",
+        "result": "RECORDED \u2014 components C16, C4; 6 of 45 files attributed; 1 edge; 2 claim mismatches (C4 only a test file in its location; C16 defined in Deviations D-M36-1, not Components)"
+      },
       "criteria": [
         {
           "id": "M63zzzzzc-AC1",
           "text": "Tests driving a job over the job HTTP routes with a stub model show a dispute opened after 2 green attempts in a row with the same failing assertion or error against the locked red test, and none opened when the failure differs between the two attempts.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "cycle 2 review PASS (opus), .harness/evidence/M63zzzzzc-cycle2-review.log"
+          ]
         },
         {
           "id": "M63zzzzzc-AC2",
           "text": "For each fixed rule (reads outside the project; needs a file no task of the job may create; crashes before any assertion; contradicts another locked check of the job) a test shows the wrong test unlocked and a new red test for the same scenario written, which must fail first and pass the red-stage gate before it is locked (a new test that passes at once or fails the gate is not locked).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "cycle 2 review PASS (opus), .harness/evidence/M63zzzzzc-cycle2-review.log"
+          ]
         },
         {
           "id": "M63zzzzzc-AC3",
           "text": "A second qualifying failure run on the same task after its dispute opens no second dispute and the task goes stuck or asks as today; the worker cannot open a dispute or change the locked test (its edits to the locked test refused as today); a dispute no rule decides leaves the test locked.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "cycle 2 review PASS (opus), .harness/evidence/M63zzzzzc-cycle2-review.log"
+          ]
         },
         {
           "id": "M63zzzzzc-AC4",
           "text": "Each dispute, its decider (rule name) and outcome are job events readable from GET /v1/jobs/{id}; the FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; existing test assertions unchanged; server typecheck and the focused tests pass with counts recorded.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "cycle 2 review PASS (opus), .harness/evidence/M63zzzzzc-cycle2-review.log"
+          ]
         }
       ],
       "tasks": [
@@ -66132,6 +66143,23 @@
             "server/src/jobs/redRules.test.ts",
             "server/src/jobs/redDispute.test.ts"
           ]
+        },
+        {
+          "cycle": 2,
+          "verdict": "PASS",
+          "scope": "MILESTONE (widened: corrections touched files no cycle-1 finding named)",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "TOP_ROUTED_TASK_IN_DIFF",
+          "diff_range": "677416caad15f70074385ecdf97c6fa9c9a6ec78..ae766e25",
+          "artifact": null,
+          "evidence": ".harness/evidence/M63zzzzzc-cycle2-review.log",
+          "findings": "0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL",
+          "cycle1_findings_resolved": [
+            "F1",
+            "F2",
+            "F3"
+          ]
         }
       ],
       "findings": [
@@ -66140,21 +66168,24 @@
           "severity": "IMPORTANT",
           "id": "F1",
           "summary": "once-per-task dispute limit keyed on test path across the whole job, so a later task sharing the test file never gets its own dispute",
-          "status": "FIX_COMMITTED_TEST_PENDING"
+          "status": "RESOLVED",
+          "resolved_by": "cycle 2 review PASS (opus), .harness/evidence/M63zzzzzc-cycle2-review.log"
         },
         {
           "cycle": 1,
           "severity": "OPTIONAL",
           "id": "F2",
           "summary": "doubled full stop in disputeFeedback",
-          "status": "CORRECTED"
+          "status": "RESOLVED",
+          "resolved_by": "cycle 2 review PASS (opus), .harness/evidence/M63zzzzzc-cycle2-review.log"
         },
         {
           "cycle": 1,
           "severity": "OPTIONAL",
           "id": "F3",
           "summary": "dispute-reads-outside fires on a scratch file the test itself writes outside the project",
-          "status": "CORRECTED"
+          "status": "RESOLVED",
+          "resolved_by": "cycle 2 review PASS (opus), .harness/evidence/M63zzzzzc-cycle2-review.log"
         }
       ],
       "validation": [
