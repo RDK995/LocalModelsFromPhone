@@ -9,7 +9,6 @@ import { pathKey } from "./projectPath";
 import { occurrences, rewrittenSpecifier } from "./redMissingImport";
 import type { ImportCorrection } from "./redMissingImport";
 import { IMPORT_EXTENSIONS, IMPORTABLE_ENDINGS, importSpecifierLiterals, matchesCandidate, resolveSpecifier, taskCodeFiles } from "./redTestShape";
-import { usesNoTaskFileReason } from "./redRules";
 
 interface Input {
   testFile: string;
@@ -91,16 +90,16 @@ export function correctTaskFileImports(input: Input): { source: string; correcti
 }
 
 /**
- * FR212 (2): the reason when the test uses no task file and its first unresolved relative or package-name import could stand
- * for the task's one importable code file; null when this does not apply.
+ * FR212 (2): when the test uses no task file and its first unresolved relative or package-name import could stand for the task's
+ * one importable code file: that specifier, the task file and the import to write (the rule's reason is built in redRules); null
+ * when this does not apply.
  */
-export function taskFileImportReason(input: Input): string | null {
+export function findTaskFileImportMismatch(input: Input): { specifier: string; file: string; right: string } | null {
   const { testFile, source, taskFiles, exists, packageName } = input;
   const files = candidates(testFile, taskFiles);
   if (files.length !== 1) return null;
   const tasks = taskFiles.map((f) => pathKey(f));
   const specifier = importSpecifierLiterals(source).find((s) => considered(s, packageName) && !resolves(testFile, s, tasks, exists));
   if (specifier === undefined) return null;
-  const right = rewrittenSpecifier(testFile, files[0], specifier);
-  return `Red stage: ${testFile} imports "${specifier}", which is not ${files[0]}; import it as "${right}". ${usesNoTaskFileReason(testFile, taskCodeFiles(testFile, taskFiles))}`;
+  return { specifier, file: files[0], right: rewrittenSpecifier(testFile, files[0], specifier) };
 }

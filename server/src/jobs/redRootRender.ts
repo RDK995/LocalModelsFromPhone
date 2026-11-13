@@ -128,18 +128,3 @@ export function wrapRootRenders(source: string): RootRenderResult {
   for (const e of [...edits].sort((x, y) => y.start - x.start)) out = out.slice(0, e.start) + e.text + out.slice(e.end);
   return { source: out, wrapped, uncertain: null };
 }
-
-/** The fixed reason a test is turned down at red when a root render cannot be wrapped with certainty (FR207 (2)). */
-export function rootRenderReason(testFile: string): string {
-  return `Red stage: ${testFile}: \`root.render\` in React 18 is asynchronous; wrap it in \`act(() => ...)\` imported from \`react\`.`;
-}
-
-/** Event detail for red_test_paths_corrected when root renders were wrapped. taskNumber is 1-based. */
-export function rootRendersWrappedDetail(taskNumber: number, testFile: string, wrapped: readonly string[]): string {
-  return `task ${taskNumber}: ${testFile}: wrapped ${wrapped.length} root render(s) in act`;
-}
-
-/** The plain sentence the model is told when the server wrapped root renders in its test. */
-export function rootRendersWrappedFeedback(): string {
-  return "`root.render` in React 18 is asynchronous; it was wrapped in `act(() => ...)` imported from `react`";
-}

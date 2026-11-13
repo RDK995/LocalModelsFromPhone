@@ -2,7 +2,8 @@ import { describe, it, expect } from "bun:test";
 import { readFileSync } from "fs";
 import { join } from "path";
 import { redContentCheck } from "./redRules";
-import { wrapRootRenders, rootRendersWrappedDetail, rootRendersWrappedFeedback, rootRenderReason } from "./redRootRender";
+import { wrapRootRenders } from "./redRootRender";
+import { rootRendersWrappedDetail, rootRendersWrappedFeedback, rootRenderReason } from "./redRules";
 
 const fixture = JSON.parse(
   readFileSync(join(import.meta.dir, "../../fixtures/red-tests/tests/2026-11-11T12-22-07-557Z-r61via__1c44f603__t0-a2-2.json"), "utf8"),

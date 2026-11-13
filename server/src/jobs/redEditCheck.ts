@@ -5,7 +5,7 @@
 
 import { posix } from "path";
 import { pathKey } from "./projectPath";
-import { redContentCheck } from "./redRules";
+import { redContentCheck, ruleReason } from "./redRules";
 import { IMPORT_EXTENSIONS, resolveSpecifier, taskCodeFiles } from "./redTestShape";
 
 export type RedEditHandled = {
@@ -98,13 +98,10 @@ export function filterRedTypecheck(output: string, red: RedEditHandled): { remai
     }
     remaining.push(line);
   }
-  const clauses = [
-    ...(names.length > 0 ? [`the server adds ${red.namesAdded.filter((n) => names.includes(n)).join(", ")} to the bun:test import`] : []),
-    ...(supplied.length > 0 ? [`bun test supplies ${supplied.join(", ")} when it runs the test`] : []),
-    ...rewrites.map((w) => `the server rewrites "${w.before}" to "${w.after}"`),
-    ...kept.map((k) => `"${k.specifier}" is ${k.file}, the code the green stage writes, so keep the import`),
-  ];
-  if (clauses.length === 0) return { remaining, handledLine: null };
-  const lead = remaining.length === 0 ? `The typecheck check of ${red.testFile} found only what the red check handles` : "The red check also handles";
-  return { remaining, handledLine: `${lead}: ${clauses.join("; ")}.` };
+  if (names.length === 0 && supplied.length === 0 && rewrites.length === 0 && kept.length === 0) return { remaining, handledLine: null };
+  const addedNames = red.namesAdded.filter((n) => names.includes(n));
+  return {
+    remaining,
+    handledLine: ruleReason("edit-typecheck-handled", red.testFile, remaining.length === 0, { addedNames, supplied, rewrites, kept }),
+  };
 }

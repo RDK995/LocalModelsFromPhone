@@ -1,7 +1,7 @@
 import { describe, it, expect } from "bun:test";
 import { readFileSync } from "node:fs";
 import { redContentCheck } from "./redRules";
-import { importsCorrectedDetail } from "./redMissingImport";
+import { importsCorrectedDetail } from "./redRules";
 import { outOfTaskPaths, testUsesTaskFiles } from "./redTestShape";
 
 // FR211 (1), (5)(c): an import specifier matches, by stripping its ending, only an importable task file.

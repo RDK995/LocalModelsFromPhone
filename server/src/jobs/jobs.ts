@@ -34,9 +34,6 @@ import { checkFiles, formatFailures, frozenStepFileChanges, hashChecks, readStep
 import { readFeatureTexts, stepParameterProblems, stepParameterReason } from "./stepParameters";
 import { findStepTraps, stepTrapReason } from "./stepTraps";
 import { runFailFirst } from "./taskFailFirst";
-import { endingsCorrectedDetail, endingsCorrectedFeedback } from "./redEndings";
-import { importsCorrectedDetail, importsCorrectedFeedback } from "./redMissingImport";
-import { rootRendersWrappedDetail, rootRendersWrappedFeedback } from "./redRootRender";
 import { ruleFeedback, ruleReason } from "./redRules";
 import { checkRedStage, committedCodeFiles, isKeepsWorkingOnlyTask, packageNameOf, usesRedGreen, type RedResult } from "./taskRedGreen";
 import { redEditRepairs } from "./redEditCheck";
@@ -3809,7 +3806,7 @@ export class JobService {
           stage = "green";
           this.recordStage(job, index, ctx, "red", "passed", `${testFile} fails as expected`);
           job.events.push({ at: now(), kind: "red_passed", detail: `task ${index + 1}: ${testFile} fails as expected` });
-          feedback = `The red stage passed: ${testFile} fails because the code is not written yet. It is now protected.\n${greenNote()}${redSetup.feedback ? `\n${redSetup.feedback}` : ""}${red.pathsCorrected?.length ? `\n${ruleFeedback("climbing-path-corrected", testFile, red.pathsCorrected)}` : ""}${red.endingsCorrected?.length ? `\n${endingsCorrectedFeedback(testFile, red.endingsCorrected)}` : ""}${red.importsCorrected?.length ? `\n${importsCorrectedFeedback(testFile, red.importsCorrected)}` : ""}${red.rootRendersWrapped?.length ? `\n${rootRendersWrappedFeedback()}` : ""}`;
+          feedback = `The red stage passed: ${testFile} fails because the code is not written yet. It is now protected.\n${greenNote()}${redSetup.feedback ? `\n${redSetup.feedback}` : ""}${red.pathsCorrected?.length ? `\n${ruleFeedback("climbing-path-corrected", testFile, red.pathsCorrected)}` : ""}${red.endingsCorrected?.length ? `\n${ruleFeedback("file-endings-corrected", testFile, red.endingsCorrected)}` : ""}${red.importsCorrected?.length ? `\n${ruleFeedback("missing-import-corrected", testFile, red.importsCorrected)}` : ""}${red.rootRendersWrapped?.length ? `\n${ruleFeedback("root-render-wrapped")}` : ""}`;
         }
       } else if (finished) {
         // FR184 (3): the same set-up before the green checks (a reset or an earlier turn-down may have removed it).
@@ -4644,13 +4641,13 @@ export class JobService {
       job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: ruleReason("climbing-path-corrected", taskIndex + 1, task.test_file ?? "", result.pathsCorrected) });
     }
     if (result.endingsCorrected?.length) {
-      job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: endingsCorrectedDetail(taskIndex + 1, task.test_file ?? "", result.endingsCorrected) });
+      job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: ruleReason("file-endings-corrected", taskIndex + 1, task.test_file ?? "", result.endingsCorrected) });
     }
     if (result.importsCorrected?.length) {
-      job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: importsCorrectedDetail(taskIndex + 1, task.test_file ?? "", result.importsCorrected) });
+      job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: ruleReason("missing-import-corrected", taskIndex + 1, task.test_file ?? "", result.importsCorrected) });
     }
     if (result.rootRendersWrapped?.length) {
-      job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: rootRendersWrappedDetail(taskIndex + 1, task.test_file ?? "", result.rootRendersWrapped) });
+      job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: ruleReason("root-render-wrapped", taskIndex + 1, task.test_file ?? "", result.rootRendersWrapped) });
     }
     if (result.outOfTaskCheckerFault?.length) {
       job.events.push({ at: now(), kind: "out_of_task_checker_fault", detail: `task ${taskIndex + 1}: the out-of-task check flagged the task's own files ${result.outOfTaskCheckerFault.join(", ")}; dropped` });

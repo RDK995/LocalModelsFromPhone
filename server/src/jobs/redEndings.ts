@@ -5,7 +5,7 @@
  */
 
 import { posix } from "path";
-import { pathKey, projectPath } from "./projectPath";
+import { projectPath } from "./projectPath";
 
 export interface EndingCorrection {
   before: string;
@@ -15,7 +15,8 @@ export interface EndingCorrection {
 export interface EndingsResult {
   source: string;
   corrections: EndingCorrection[];
-  reason: string | null;
+  /** The first named path that more than one task file could be meant for (the rule's reason is built in redRules); null when none. */
+  ambiguous: { named: string; candidates: string[] } | null;
 }
 
 const FAMILY = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"]);
@@ -76,7 +77,7 @@ export function correctFileEndings(input: {
   const taskKeys = new Set(tasks);
   const edits: Edit[] = [];
   const corrections: EndingCorrection[] = [];
-  let reason: string | null = null;
+  let ambiguous: EndingsResult["ambiguous"] = null;
 
   for (const lit of literals(source)) {
     PATH_PART.lastIndex = 0;
@@ -93,7 +94,7 @@ export function correctFileEndings(input: {
       });
       if (candidates.length === 0) continue;
       if (candidates.length > 1) {
-        reason ??= `Red stage: ${testFile} names ${named}, which is not a task file, and more than one task file could be meant (${candidates.join(" and ")}), so the server cannot tell which. Name the one task file you mean, with its exact file ending.`;
+        ambiguous ??= { named, candidates };
         continue;
       }
       const after = `${prefix}${candidates[0]}`;
@@ -105,19 +106,5 @@ export function correctFileEndings(input: {
 
   let out = source;
   for (const e of [...edits].sort((x, y) => y.start - x.start)) out = out.slice(0, e.start) + e.text + out.slice(e.end);
-  return { source: out, corrections, reason };
-}
-
-const taskFilesOf = (corrections: readonly EndingCorrection[]): string[] => [...new Set(corrections.map((c) => pathKey(c.after)))];
-
-/** Event detail for red_test_paths_corrected when file endings were corrected (FR200 (1)). taskNumber is 1-based. */
-export function endingsCorrectedDetail(taskNumber: number, testFile: string, corrections: readonly EndingCorrection[]): string {
-  const files = taskFilesOf(corrections);
-  return `task ${taskNumber}: ${testFile}: ${corrections.map((c) => `${c.before} -> ${c.after}`).join("; ")} (the file ending did not match the task file${files.length > 1 ? "s" : ""} ${files.join(", ")})`;
-}
-
-/** The plain sentence the model is told when the server changed a file ending in its test (FR200 (1)). */
-export function endingsCorrectedFeedback(testFile: string, corrections: readonly EndingCorrection[]): string {
-  const files = taskFilesOf(corrections);
-  return `The server changed ${testFile}: ${corrections.map((c) => `${c.before} now reads ${c.after}`).join("; ")}, because the task's ${files.length > 1 ? "files are" : "file is"} ${files.join(", ")}.`;
+  return { source: out, corrections, ambiguous };
 }

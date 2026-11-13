@@ -9,16 +9,15 @@
  * reason from the row (`reject(id, ...)`, `ruleReason(id, ...)`, `ruleFeedback(id, ...)`). Rows are listed in the order the
  * red stage applies them; redContentCheck below is that order for the content stage, then come the run-stage rows.
  *
- * Not rows yet (M63zzzzzb): redEndings, redTaskFileImport, redMissingImport, redRootRender, redUnrenderedProps, redEditCheck,
- * redIsolation and the red decisions in jobs.ts; redContentCheck calls those modules directly, in their place in the order.
+ * Not rows yet (M63zzzzzb): the red decisions in jobs.ts.
  */
 
 import { posix } from "path";
-import { correctFileEndings } from "./redEndings";
-import { correctTaskFileImports, taskFileImportReason } from "./redTaskFileImport";
-import { correctMissingImports, missingImportReason } from "./redMissingImport";
-import { rootRenderReason, wrapRootRenders } from "./redRootRender";
-import { unrenderedPropsComponent, unrenderedPropsReason } from "./redUnrenderedProps";
+import { correctFileEndings, type EndingCorrection } from "./redEndings";
+import { correctTaskFileImports, findTaskFileImportMismatch } from "./redTaskFileImport";
+import { correctMissingImports, exportingFiles, importedNames, type ImportCorrection } from "./redMissingImport";
+import { wrapRootRenders } from "./redRootRender";
+import { unrenderedPropsComponent } from "./redUnrenderedProps";
 import { addMissingBunTestImports } from "./redCrash";
 import { findClimbingPaths, type PathCorrection, type UncorrectableClimb } from "./redPaths";
 import { pathKey } from "./projectPath";
@@ -149,6 +148,109 @@ function outOfTaskCertainReason(
   return reason.slice(0, at) + bracket + reason.slice(at);
 }
 
+const endingFilesOf = (corrections: readonly EndingCorrection[]): string[] => [...new Set(corrections.map((c) => pathKey(c.after)))];
+
+/** Event detail for red_test_paths_corrected when file endings were corrected (FR200 (1)). taskNumber is 1-based. */
+export function endingsCorrectedDetail(taskNumber: number, testFile: string, corrections: readonly EndingCorrection[]): string {
+  const files = endingFilesOf(corrections);
+  return `task ${taskNumber}: ${testFile}: ${corrections.map((c) => `${c.before} -> ${c.after}`).join("; ")} (the file ending did not match the task file${files.length > 1 ? "s" : ""} ${files.join(", ")})`;
+}
+
+/** The plain sentence the model is told when the server changed a file ending in its test (FR200 (1)). */
+export function endingsCorrectedFeedback(testFile: string, corrections: readonly EndingCorrection[]): string {
+  const files = endingFilesOf(corrections);
+  return `The server changed ${testFile}: ${corrections.map((c) => `${c.before} now reads ${c.after}`).join("; ")}, because the task's ${files.length > 1 ? "files are" : "file is"} ${files.join(", ")}.`;
+}
+
+/** FR200 (1): the plain rejection reason when a wrong file ending could stand for more than one task file. */
+export function endingsAmbiguousReason(testFile: string, named: string, candidates: readonly string[]): string {
+  return `Red stage: ${testFile} names ${named}, which is not a task file, and more than one task file could be meant (${candidates.join(" and ")}), so the server cannot tell which. Name the one task file you mean, with its exact file ending.`;
+}
+
+/** Event detail for red_test_paths_corrected when an import was corrected (FR211 (2), FR212 (1)). taskNumber is 1-based. */
+export function importsCorrectedDetail(taskNumber: number, testFile: string, corrections: readonly ImportCorrection[]): string {
+  return `task ${taskNumber}: ${testFile}: ${corrections.map((c) => `"${c.before}" -> "${c.after}"`).join("; ")}`;
+}
+
+/** The plain sentence the model is told when the server changed an import in its test (FR211 (2)). */
+export function importsCorrectedFeedback(testFile: string, corrections: readonly ImportCorrection[]): string {
+  return `The server changed ${testFile}: ${corrections.map((c) => `"${c.before}" now reads "${c.after}"`).join("; ")}, because the module it imported does not exist.`;
+}
+
+/**
+ * FR211 (3): the reason for imports of modules that do not exist and that this task may not create: what is imported, then
+ * (when the names are known and existing files export them) where they are exported, then the task's files.
+ */
+export function missingImportReason(input: {
+  testFile: string;
+  source: string;
+  specifiers: readonly string[];
+  taskFiles: readonly string[];
+  existingFiles?: ReadonlyMap<string, string>;
+}): string {
+  const { testFile, source, specifiers, taskFiles, existingFiles } = input;
+  const test = pathKey(testFile);
+  const files = taskFiles.filter((f) => pathKey(f) !== test);
+  const many = specifiers.length > 1;
+  let reason = `Red stage: ${testFile} imports ${specifiers.join(", ")}, which ${many ? "do" : "does"} not exist and which this task may not create.`;
+  for (const specifier of specifiers) {
+    const names = existingFiles === undefined ? null : importedNames(source, specifier);
+    const where = names === null || existingFiles === undefined ? [] : exportingFiles(testFile, names, existingFiles);
+    if (names !== null && where.length > 0) reason += ` ${names.join(", ")} are exported by ${where.join(", ")}; import from there.`;
+  }
+  return `${reason} Test only this task's files: ${files.join(", ")}.`;
+}
+
+/** FR212 (2): the reason when the test uses no task file and an unresolved import could stand for the task's one code file (`file`); `right` is the import to write. */
+export function taskFileImportReason(testFile: string, specifier: string, file: string, right: string, taskFiles: readonly string[]): string {
+  return `Red stage: ${testFile} imports "${specifier}", which is not ${file}; import it as "${right}". ${usesNoTaskFileReason(testFile, taskCodeFiles(testFile, taskFiles))}`;
+}
+
+/** The fixed reason a test is turned down at red when a root render cannot be wrapped with certainty (FR207 (2)). */
+export function rootRenderReason(testFile: string): string {
+  return `Red stage: ${testFile}: \`root.render\` in React 18 is asynchronous; wrap it in \`act(() => ...)\` imported from \`react\`.`;
+}
+
+/** Event detail for red_test_paths_corrected when root renders were wrapped. taskNumber is 1-based. */
+export function rootRendersWrappedDetail(taskNumber: number, testFile: string, wrapped: readonly string[]): string {
+  return `task ${taskNumber}: ${testFile}: wrapped ${wrapped.length} root render(s) in act`;
+}
+
+/** The plain sentence the model is told when the server wrapped root renders in its test. */
+export function rootRendersWrappedFeedback(): string {
+  return "`root.render` in React 18 is asynchronous; it was wrapped in `act(() => ...)` imported from `react`";
+}
+
+/** FR205 (2): the red-stage rejection when the test reads .props from `name`, which is never rendered. */
+export function unrenderedPropsReason(testFile: string, name: string): string {
+  return `Red stage: ${testFile}: the test reads .props from <${name} />, which is never rendered: an element only holds the props you passed it, so this check can never pass. Render it (for example with @testing-library/react's render) and look for what is on the page.`;
+}
+
+/**
+ * FR213 (2): the line that says the red check handles what the typecheck of a test file reports. `onlyHandled` is true when
+ * nothing else in that file's typecheck output remains; the lists are what the red check handles (names it adds to the
+ * bun:test import, globals bun test supplies, specifier rewrites, task code files the green stage writes).
+ */
+export function typecheckHandledLine(
+  testFile: string,
+  onlyHandled: boolean,
+  handled: {
+    addedNames: readonly string[];
+    supplied: readonly string[];
+    rewrites: readonly { before: string; after: string }[];
+    kept: readonly { specifier: string; file: string }[];
+  },
+): string {
+  const clauses = [
+    ...(handled.addedNames.length > 0 ? [`the server adds ${handled.addedNames.join(", ")} to the bun:test import`] : []),
+    ...(handled.supplied.length > 0 ? [`bun test supplies ${handled.supplied.join(", ")} when it runs the test`] : []),
+    ...handled.rewrites.map((w) => `the server rewrites "${w.before}" to "${w.after}"`),
+    ...handled.kept.map((k) => `"${k.specifier}" is ${k.file}, the code the green stage writes, so keep the import`),
+  ];
+  const lead = onlyHandled ? `The typecheck check of ${testFile} found only what the red check handles` : "The red check also handles";
+  return `${lead}: ${clauses.join("; ")}.`;
+}
+
 // ---- red gate reason builders (redGate, redGateTypescript, redGatePython): the exact detail strings of each GateFailure ----
 
 /** The reason sent to the model when an existing scenario using a replaced library step does not pass (FR84). `how` is e.g. `failed: <message>`. */
@@ -245,6 +347,52 @@ const ROWS = {
     decision: "reject",
     reason: climbingPathReason,
   },
+  "file-endings-corrected": {
+    module: "redEndings",
+    detects: "A path in a string literal names a task file with the wrong JavaScript/TypeScript file ending, and exactly one task file in that folder has that base name (FR200 (1)).",
+    decision: "repair",
+    reason: endingsCorrectedDetail,
+    feedback: endingsCorrectedFeedback,
+  },
+  "file-endings-ambiguous": {
+    module: "redEndings",
+    detects: "A path with the wrong JavaScript/TypeScript file ending could stand for more than one task file (FR200 (1)).",
+    decision: "reject",
+    reason: endingsAmbiguousReason,
+  },
+  "task-file-import-corrected": {
+    module: "redTaskFileImport",
+    detects: "An import of the task's own new code file by a wrong path (or as the package root) names exactly one task code file (FR212 (1)); reported with the missing-import corrections.",
+    decision: "repair",
+    reason: importsCorrectedDetail,
+    feedback: importsCorrectedFeedback,
+  },
+  "missing-import-corrected": {
+    module: "redMissingImport",
+    detects: "A relative import of a missing module names exports that exactly one existing project file has (FR211 (2)).",
+    decision: "repair",
+    reason: importsCorrectedDetail,
+    feedback: importsCorrectedFeedback,
+  },
+  "root-render-wrapped": {
+    module: "redRootRender",
+    detects: "A bare React 18 root render (root.render(...), createRoot(div).render(...)) is not inside act (FR207 (2)).",
+    decision: "repair",
+    reason: rootRendersWrappedDetail,
+    feedback: rootRendersWrappedFeedback,
+  },
+  "root-render-uncertain": {
+    module: "redRootRender",
+    detects: "A bare React 18 root render cannot be wrapped in act with certainty (FR207 (2)).",
+    decision: "reject",
+    reason: rootRenderReason,
+  },
+  "task-file-import-named": {
+    module: "redTaskFileImport",
+    detects: "The test uses no task file, and its first unresolved relative or package-name import could stand for the task's one importable code file (FR212 (2)).",
+    decision: "reject",
+    reason: taskFileImportReason,
+  },
   "uses-no-task-file": {
     module: "redTestShape",
     detects: "The test does not use any of the task's code files (FR181 (1), FR191); checked after redTaskFileImport's named-import reason.",
@@ -269,6 +417,12 @@ const ROWS = {
     decision: "reject",
     reason: noChecksReason,
   },
+  "unrendered-props": {
+    module: "redUnrenderedProps",
+    detects: "The test reads .props from an element of an imported capitalised component that it never renders (FR205 (2)).",
+    decision: "reject",
+    reason: unrenderedPropsReason,
+  },
   "out-of-task-checker-fault": {
     module: "redTestShape",
     detects: "The out-of-task check flagged one of the task's own files (FR185 (3), FR195 (2)).",
@@ -291,13 +445,26 @@ const ROWS = {
     module: "redContent",
     detects: "Under outOfTask \"certain_only\" with no certain out-of-task path, the test imports a missing relative module that no task and no later job owns (FR211 (3)).",
     decision: "reject",
-    reason: (input: Parameters<typeof missingImportReason>[0]): string => missingImportReason(input),
+    reason: missingImportReason,
   },
   "out-of-task-read": {
     module: "redTestShape",
     detects: "The test reads project files this task may not create and that do not exist (FR182 (1), (2)).",
     decision: "reject",
     reason: outOfTaskReason,
+  },
+  // Edit-time check (redEditCheck) and isolation (redIsolation): worked out in memory or recorded, not turned down.
+  "edit-typecheck-handled": {
+    module: "redEditCheck",
+    detects: "A typecheck error in a red test file that the red check itself repairs or that bun test supplies: names added to the bun:test import, bun:test globals, rewritten specifiers, task code files the green stage writes (FR213 (1), (2)).",
+    decision: "accept",
+    reason: typecheckHandledLine,
+  },
+  "isolation-alone-record": {
+    module: "redIsolation",
+    detects: "A failing test of a locked red test is run alone: it is recorded as a red check with the run's output when it still fails and with empty output when it passes alone (FR201 (1), (5)).",
+    decision: "accept",
+    reason: "The check record keeps the output of a run that failed alone and drops it for a run that passed alone, so the caller can tell a test that fails only alongside the others.",
   },
   // Run stage (checkRedStage, after the unit run failed).
   "crash-before-tests": {
@@ -601,7 +768,9 @@ export function redContentCheck(input: {
   const endings = correctFileEndings({ testFile, source: climbing.source, taskFiles, exists: input.exists });
   result.source = endings.source;
   if (endings.corrections.length > 0) result.endingsCorrected = endings.corrections;
-  if (endings.reason !== null) return { ...result, reason: endings.reason };
+  if (endings.ambiguous !== null) {
+    return { ...result, reason: reject("file-endings-ambiguous", testFile, endings.ambiguous.named, endings.ambiguous.candidates) };
+  }
 
   // FR212 (1): an import of the task's own new code file by a wrong path is corrected to that file first.
   const own = correctTaskFileImports({ testFile, source: endings.source, taskFiles, exists: input.exists, packageName: input.packageName });
@@ -619,15 +788,21 @@ export function redContentCheck(input: {
 
   // FR207 (2): a bare React root render is wrapped in act, or the test is turned down when that cannot be done with certainty.
   const roots = wrapRootRenders(missing.source);
-  if (roots.uncertain !== null) return { ...result, reason: rootRenderReason(testFile) };
+  if (roots.uncertain !== null) return { ...result, reason: reject("root-render-uncertain", testFile) };
   const source = roots.source;
   result.source = source;
   if (roots.wrapped.length > 0) result.rootRendersWrapped = roots.wrapped;
 
   if (!testUsesTaskFiles(testFile, source, taskFiles)) {
     // FR212 (2): name the import to write when one unresolved import could stand for the task's one code file.
-    const named = taskFileImportReason({ testFile, source, taskFiles, exists, packageName: input.packageName });
-    return { ...result, reason: named ?? reject("uses-no-task-file", testFile, taskCodeFiles(testFile, taskFiles)) };
+    const named = findTaskFileImportMismatch({ testFile, source, taskFiles, exists, packageName: input.packageName });
+    return {
+      ...result,
+      reason:
+        named !== null
+          ? reject("task-file-import-named", testFile, named.specifier, named.file, named.right, taskFiles)
+          : reject("uses-no-task-file", testFile, taskCodeFiles(testFile, taskFiles)),
+    };
   }
   if (onlyFixedValueChecks(source)) return { ...result, reason: reject("fixed-values-only", testFile) };
   // FR183 (3): a test that always throws, or has no checks at all, can never pass.
@@ -636,7 +811,7 @@ export function redContentCheck(input: {
   if (hasNoChecks(source)) return { ...result, reason: reject("no-checks", testFile) };
   // FR205 (2): a test that reads .props from a component it imports but never renders can never pass.
   const unrendered = unrenderedPropsComponent(source);
-  if (unrendered !== null) return { ...result, reason: unrenderedPropsReason(testFile, unrendered) };
+  if (unrendered !== null) return { ...result, reason: reject("unrendered-props", testFile, unrendered) };
   // FR182 (2): a test that reads project files this task may not create, and that do not exist, is turned down.
   const outside = outOfTaskPaths(testFile, source, taskFiles, exists);
   // FR185 (3): a task file is never named as out of task; a list of only task files is a checker fault and red carries on.

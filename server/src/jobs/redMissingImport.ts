@@ -150,37 +150,3 @@ export function correctMissingImports(input: {
   }
   return { source, corrections, corrected };
 }
-
-/**
- * FR211 (3): the reason for imports of modules that do not exist and that this task may not create: what is imported, then
- * (when the names are known and existing files export them) where they are exported, then the task's files.
- */
-export function missingImportReason(input: {
-  testFile: string;
-  source: string;
-  specifiers: readonly string[];
-  taskFiles: readonly string[];
-  existingFiles?: ReadonlyMap<string, string>;
-}): string {
-  const { testFile, source, specifiers, taskFiles, existingFiles } = input;
-  const test = pathKey(testFile);
-  const files = taskFiles.filter((f) => pathKey(f) !== test);
-  const many = specifiers.length > 1;
-  let reason = `Red stage: ${testFile} imports ${specifiers.join(", ")}, which ${many ? "do" : "does"} not exist and which this task may not create.`;
-  for (const specifier of specifiers) {
-    const names = existingFiles === undefined ? null : importedNames(source, specifier);
-    const where = names === null || existingFiles === undefined ? [] : exportingFiles(testFile, names, existingFiles);
-    if (names !== null && where.length > 0) reason += ` ${names.join(", ")} are exported by ${where.join(", ")}; import from there.`;
-  }
-  return `${reason} Test only this task's files: ${files.join(", ")}.`;
-}
-
-/** Event detail for red_test_paths_corrected when an import of a missing module was corrected (FR211 (2)). taskNumber is 1-based. */
-export function importsCorrectedDetail(taskNumber: number, testFile: string, corrections: readonly ImportCorrection[]): string {
-  return `task ${taskNumber}: ${testFile}: ${corrections.map((c) => `"${c.before}" -> "${c.after}"`).join("; ")}`;
-}
-
-/** The plain sentence the model is told when the server changed a missing import in its test (FR211 (2)). */
-export function importsCorrectedFeedback(testFile: string, corrections: readonly ImportCorrection[]): string {
-  return `The server changed ${testFile}: ${corrections.map((c) => `"${c.before}" now reads "${c.after}"`).join("; ")}, because the module it imported does not exist.`;
-}

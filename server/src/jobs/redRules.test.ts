@@ -39,4 +39,14 @@ describe("RED_RULES: the one red-stage rules table (FR222)", () => {
     for (const r of RED_RULES) expect(redRule(r.id)).toBe(r);
     expect(redRule("no-such-rule")).toBeUndefined();
   });
+
+  it("has at least one row for each of redEndings, redTaskFileImport, redMissingImport and redRootRender", () => {
+    const modules = new Set(RED_RULES.map((r) => r.module));
+    for (const m of ["redEndings", "redTaskFileImport", "redMissingImport", "redRootRender"]) expect(modules.has(m)).toBe(true);
+  });
+
+  it("has at least one row for each of redUnrenderedProps, redEditCheck and redIsolation", () => {
+    const modules = new Set(RED_RULES.map((r) => r.module));
+    for (const m of ["redUnrenderedProps", "redEditCheck", "redIsolation"]) expect(modules.has(m)).toBe(true);
+  });
 });

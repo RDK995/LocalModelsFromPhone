@@ -105,8 +105,3 @@ export function unrenderedPropsComponent(source: string): string | null {
   }
   return null;
 }
-
-/** FR205 (2): the red-stage rejection when the test reads .props from `name`, which is never rendered. */
-export function unrenderedPropsReason(testFile: string, name: string): string {
-  return `Red stage: ${testFile}: the test reads .props from <${name} />, which is never rendered: an element only holds the props you passed it, so this check can never pass. Render it (for example with @testing-library/react's render) and look for what is on the page.`;
-}

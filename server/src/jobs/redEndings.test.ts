@@ -3,7 +3,7 @@ import { readFileSync } from "fs";
 import { join } from "path";
 import { redContentCheck } from "./redRules";
 import { pathsCorrectedDetail, pathsCorrectedFeedback } from "./redRules";
-import { endingsCorrectedDetail, endingsCorrectedFeedback } from "./redEndings";
+import { endingsCorrectedDetail, endingsCorrectedFeedback } from "./redRules";
 
 const fixture = JSON.parse(
   readFileSync(join(import.meta.dir, "../../fixtures/red-tests/tests/2026-11-10T22-54-57-027Z-xpsbb1__920e21e8__t0-a1.json"), "utf8"),
