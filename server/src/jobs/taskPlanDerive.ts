@@ -1,8 +1,7 @@
 /**
  * FR180 (2)-(3): the server fills each plan task's test_file and unit_test_command, so the job model names only
  * the goal, files and scenarios (PLAN_FORM_SCHEMA). Pure helpers; nothing calls them yet. Never mutates its input.
- * FR182 (3): a task's goal no longer names a file that belongs only to another task; the path is removed from the goal
- * text and the change recorded. No file is ever moved between tasks.
+ * FR182 (3) is withdrawn by FR224: a goal naming another task's file of the same job is kept as written.
  */
 
 import type { PlanFilesView } from "./planAccept";
@@ -19,11 +18,13 @@ export interface DerivePlanOptions {
   checkUnitCommand: (argv: string[]) => { ok: true } | { ok: false; reason: string };
   /** When given, a test file exists only if its path (no "./") is in this set; see validatePlan. */
   trackedFiles?: ReadonlySet<string>;
+  /** FR224: more of the job's files (split mode: the job's allowed files); every task's files in the reply count as the job's too. */
+  jobFiles?: readonly string[];
 }
 
 const isPlainObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isStringArray = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === "string");
-/** FR182 (3): a derived change: the FR178 fills plus a goal that no longer names other tasks' files. */
+/** A derived change: the FR178 fills; `goal` / `goal_paths_removed` are FR182 (3)'s, withdrawn by FR224 and no longer set. */
 export interface DerivedChange extends TestFileFill {
   goal?: string;
   goal_paths_removed?: string[];
@@ -45,10 +46,10 @@ function existsInProject(path: string, opts: DerivePlanOptions): boolean {
 
 /**
  * FR180 (3) c: a command is usable when it is "" (unless it must run the test file), or the checker allows it and
- * every test file it names is one of the task's files, the task's test file, or an existing file. A red/green source
+ * every test file it names is one of the job's files (FR224), the task's test file, or an existing file. A red/green source
  * task also needs the command to run its test file.
  */
-function commandUsable(command: string, files: string[], testFile: string, opts: DerivePlanOptions, mustRunTestFile: boolean): boolean {
+function commandUsable(command: string, files: readonly string[], testFile: string, opts: DerivePlanOptions, mustRunTestFile: boolean): boolean {
   const argv = wordsOf(command);
   if (argv.length === 0) return !mustRunTestFile;
   if (!opts.checkUnitCommand(argv).ok) return false;
@@ -63,7 +64,7 @@ function commandUsable(command: string, files: string[], testFile: string, opts:
 }
 
 /** FR180 (3) d: a red/green source task, with the FR178 fills first, then a command that does not run the test file replaced. */
-function deriveRedGreenSource(task: Record<string, unknown>, opts: DerivePlanOptions): Record<string, unknown> {
+function deriveRedGreenSource(task: Record<string, unknown>, opts: DerivePlanOptions, jobFiles: readonly string[]): Record<string, unknown> {
   const withCommand = { ...task, unit_test_command: typeof task.unit_test_command === "string" ? task.unit_test_command : "" };
   const filled = fillRedGreenTestFiles([withCommand], { worktreePath: opts.files.root, runner: opts.runner }).tasks[0] as Record<string, unknown>;
   const testFile = filled.test_file;
@@ -71,7 +72,7 @@ function deriveRedGreenSource(task: Record<string, unknown>, opts: DerivePlanOpt
     // no test file could be derived: validatePlan turns the task down for its real reason, so the command shape must not hide it
     return typeof task.unit_test_command === "string" ? task : withCommand;
   }
-  const files = filled.files as string[];
+  const files = [...(filled.files as string[]), ...jobFiles];
   const command = filled.unit_test_command as string;
   const usable = commandUsable(command, files, pathKey(testFile), opts, true);
   return { ...filled, unit_test_command: usable ? command : `${opts.runner} ${testFile}` };
@@ -81,33 +82,16 @@ function deriveRedGreenSource(task: Record<string, unknown>, opts: DerivePlanOpt
  * FR180 (3) e, f: a config-only task in a red/green job gets test_file "" (absent stays absent); any other task keeps
  * its test_file as sent. The command is kept when usable, else "".
  */
-function deriveOther(task: Record<string, unknown>, opts: DerivePlanOptions): Record<string, unknown> {
+function deriveOther(task: Record<string, unknown>, opts: DerivePlanOptions, jobFiles: readonly string[]): Record<string, unknown> {
   const next: Record<string, unknown> = { ...task };
   if (opts.redGreen && task.test_file !== undefined && task.test_file !== "") next.test_file = "";
   const command = typeof task.unit_test_command === "string" ? task.unit_test_command : "";
   const testFile = typeof next.test_file === "string" ? pathKey(next.test_file) : "";
-  next.unit_test_command = commandUsable(command, task.files as string[], testFile, opts, false) ? command : "";
+  next.unit_test_command = commandUsable(command, [...(task.files as string[]), ...jobFiles], testFile, opts, false) ? command : "";
   return next;
 }
 
 const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-/** FR182 (3): the goal's text tidied after paths were removed (empty brackets, stray commas and spaces). */
-function tidyGoal(goal: string): string {
-  let g = goal;
-  for (let prev = ""; prev !== g; ) {
-    prev = g;
-    g = g
-      .replace(/,\s*(?=\s*[,)\]])/g, "")
-      .replace(/([(\[])[\s,]+/g, "$1")
-      .replace(/\s*(\(\s*\)|\[\s*\])/g, "")
-      .replace(/ {2,}/g, " ")
-      .replace(/ +(?=[,.;:)])/g, "")
-      .replace(/^\s*,\s*|\s*,\s*$/g, "")
-      .trim();
-  }
-  return g;
-}
 
 /** FR182 (3): the whole-token pattern for `path` in a goal (not part of a longer path or file name). */
 const wholeTokenPattern = (path: string): RegExp =>
@@ -118,21 +102,6 @@ export function goalNamesPathAt(goal: string, path: string): number {
   return wholeTokenPattern(pathKey(path)).exec(goal)?.index ?? -1;
 }
 
-/** FR182 (3): `goal` without whole-token occurrences of the paths of other tasks' files; the removed paths are in goal order. */
-function removeOtherTaskPaths(goal: string, others: readonly string[]): { goal: string; removed: string[] } {
-  const found: { path: string; at: number }[] = [];
-  let text = goal;
-  for (const p of new Set(others)) {
-    const re = wholeTokenPattern(p);
-    const first = re.exec(goal);
-    if (first === null) continue;
-    found.push({ path: p, at: first.index });
-    text = text.replace(re, "");
-  }
-  if (found.length === 0) return { goal, removed: [] };
-  return { goal: tidyGoal(text), removed: found.sort((x, y) => x.at - y.at).map((f) => f.path) };
-}
-
 /**
  * FR180 (2)-(3): derives test_file and unit_test_command for each plan task that has the fields it derives from.
  * Other tasks, and tasks needing no change, are returned as the same object. One change per task that changed.
@@ -140,27 +109,18 @@ function removeOtherTaskPaths(goal: string, others: readonly string[]): { goal: 
  */
 export function derivePlanFields(tasks: readonly unknown[], opts: DerivePlanOptions): { tasks: unknown[]; changes: DerivedChange[] } {
   const changes: DerivedChange[] = [];
+  // FR224: the job's files, every task's files in the reply plus any the caller gives
+  const jobFiles = [...(opts.jobFiles ?? []), ...tasks.flatMap((o) => (isPlainObject(o) && isStringArray(o.files) ? o.files : []))];
   const out = tasks.map((t, index) => {
     if (!isPlainObject(t) || !isDerivable(t)) return t;
     const next =
-      opts.redGreen && !isConfigOnlyTask(t.files as string[]) ? deriveRedGreenSource(t, opts) : deriveOther(t, opts);
+      opts.redGreen && !isConfigOnlyTask(t.files as string[]) ? deriveRedGreenSource(t, opts, jobFiles) : deriveOther(t, opts, jobFiles);
     const change: DerivedChange = { index };
     if (next.test_file !== t.test_file) change.test_file = next.test_file as string;
     if (next.unit_test_command !== t.unit_test_command) change.unit_test_command = next.unit_test_command as string;
-    const own = new Set((t.files as string[]).map((p) => pathKey(p)));
-    const others = tasks.flatMap((o, j) =>
-      j !== index && isPlainObject(o) && isStringArray(o.files) ? o.files.map((p) => pathKey(p)).filter((p) => !own.has(p)) : []
-    );
-    const stripped = removeOtherTaskPaths(t.goal as string, others);
-    let result = next;
-    if (stripped.removed.length > 0 && stripped.goal !== "") {
-      result = { ...next, goal: stripped.goal };
-      change.goal = stripped.goal;
-      change.goal_paths_removed = stripped.removed;
-    }
-    if (change.test_file === undefined && change.unit_test_command === undefined && change.goal === undefined) return t;
+    if (change.test_file === undefined && change.unit_test_command === undefined) return t;
     changes.push(change);
-    return result;
+    return next;
   });
   return { tasks: out, changes };
 }

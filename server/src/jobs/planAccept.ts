@@ -8,11 +8,10 @@ import { existsSync, readFileSync } from "fs";
 import { join } from "path";
 import { foldKeepsWorkingOnlyTasks } from "./keepsWorkingFold";
 import { gateProjectCommandScenariosLast } from "./planProjectCommand";
-import { gateSharedScenariosLate, validatePlan, type PlannedTask } from "./taskPlan";
+import { validatePlan, type PlannedTask } from "./taskPlan";
 import { derivePlanReply, derivedFieldsDetail, goalNamesPathAt } from "./taskPlanDerive";
 import { pathKey, projectPath } from "./projectPath";
-import { filesAddedDetail, pathsRefusedDetail, placeScenariosWhereTheirFilesAre, scenarioMovedDetail, type FileAdded } from "./taskPlanScenarioFiles";
-import { placeSplitScenarios, splitScenarioMovedDetail } from "./splitScenarioPlace";
+import { filesAddedDetail, pathsRefusedDetail, placeScenariosWhereTheirFilesAre, type FileAdded } from "./taskPlanScenarioFiles";
 import { requestFilePaths } from "./requestPaths";
 import { cutRunTogetherPaths } from "./runTogetherPaths";
 import { checkedFilePaths } from "./settledCommandScenarios";
@@ -52,6 +51,8 @@ export interface PlanAcceptContext {
   files: PlanFilesView;
   /** Split mode only: the failing task's files. */
   parentTaskFiles?: readonly string[];
+  /** Split mode only (FR224): the job's allowed files; a sub-task may list any of them. Absent: the failing task's files only. */
+  jobFiles?: readonly string[];
   /** FR210 (2): the job's request text; plan mode adds the file paths it names that no task lists. Absent or empty: nothing is added. */
   request?: string;
 }
@@ -72,6 +73,7 @@ const movedDetail = (moved: readonly { scenario: string; from: number; to: numbe
 /**
  * FR192 (2): a scenario gateSharedScenariosLate moved off a task that lists a file the scenario checks takes that file along: the
  * file is added (in canonical form) to the task now carrying the scenario (the last task naming it). Never mutates its inputs.
+ * FR224: no longer called from acceptPlanReply (nothing is moved off a task for its files any more).
  */
 export function carryCheckedFilesWithMovedScenarios(
   tasksBeforeGate: readonly PlannedTask[],
@@ -102,8 +104,9 @@ export function carryCheckedFilesWithMovedScenarios(
 }
 
 /**
- * FR204 (2): a scenario labelled "new" has every file it checks listed on the last task carrying it, even when the file exists or
- * an earlier task lists it. A refused path adds nothing; keeps_working scenarios add nothing. Never mutates its inputs.
+ * FR204 (2) as amended by FR224: a scenario labelled "new" has every file it checks that no task of the job lists added to the
+ * last task carrying it, even when the file exists (a file another task lists is already the job's, so it is not added). A refused
+ * path adds nothing; keeps_working scenarios add nothing. Never mutates its inputs.
  */
 export function giveNewScenariosTheirCheckedFiles(
   tasks: readonly PlannedTask[],
@@ -111,6 +114,7 @@ export function giveNewScenariosTheirCheckedFiles(
 ): { tasks: PlannedTask[]; added: FileAdded[] } {
   const files = tasks.map((t) => [...t.files]);
   const added: FileAdded[] = [];
+  const listed = new Set(tasks.flatMap((t) => t.files.map((f) => pathKey(f))));
   for (const scenario of scenarios) {
     if (scenario.label !== "new") continue;
     let carrier = -1;
@@ -122,7 +126,7 @@ export function giveNewScenariosTheirCheckedFiles(
       const p = projectPath(path);
       if (!p.ok) continue;
       const key = pathKey(p.path);
-      if (files[carrier].some((f) => pathKey(f) === key)) continue;
+      if (listed.has(key) || files[carrier].some((f) => pathKey(f) === key)) continue;
       files[carrier].push(p.path);
       added.push({ task: carrier + 1, path: p.path });
     }
@@ -199,6 +203,7 @@ export function acceptPlanReply(modelContent: string, ctx: PlanAcceptContext): P
     files: ctx.files,
     checkUnitCommand: ctx.checkUnitCommand,
     ...(ctx.trackedFiles === undefined ? {} : { trackedFiles: ctx.trackedFiles }),
+    ...(ctx.jobFiles === undefined ? {} : { jobFiles: ctx.jobFiles }),
   });
   const reply = derived.reply;
   if (derived.changes.length > 0) events.push({ kind: "plan_test_file_added", detail: derivedFieldsDetail(derived.changes) });
@@ -208,36 +213,17 @@ export function acceptPlanReply(modelContent: string, ctx: PlanAcceptContext): P
     checkUnitCommand: ctx.checkUnitCommand,
     ...(ctx.trackedFiles === undefined ? {} : { trackedFiles: ctx.trackedFiles }),
     ...(ctx.redGreen ? { redGreen: true } : {}),
+    ...(ctx.jobFiles === undefined ? {} : { jobFiles: ctx.jobFiles }),
   });
   if (!checked.ok) return { ok: false, reasons: checked.reasons };
   let accepted = checked.plan.tasks;
   if (ctx.mode === "split") {
     const reasons: string[] = [];
     if (accepted.length < 2) reasons.push(`The split has ${accepted.length} task; it needs 2 or more.`);
-    const parent = ctx.parentTaskFiles ?? [];
+    // FR224: a sub-task may list any of the job's files; a file outside the job is still turned down with the old wording
+    const job = [...(ctx.parentTaskFiles ?? []), ...(ctx.jobFiles ?? [])];
     accepted.forEach((t, i) => {
-      for (const f of t.files) if (!parent.some((p) => pathKey(p) === pathKey(f))) reasons.push(`Task ${i + 1} names the file "${f}", which is not one of the failing task's files.`);
-    });
-    // FR193 (3): judged on the goal as the model wrote it, since the derive step has already cut other tasks' paths out of `reply`
-    let written: unknown;
-    try {
-      written = (JSON.parse(content) as { tasks?: unknown } | null)?.tasks;
-    } catch {
-      written = undefined;
-    }
-    const goals = accepted.map((t, i) => {
-      const w = Array.isArray(written) && written.length === accepted.length ? (written[i] as { goal?: unknown } | null)?.goal : undefined;
-      return typeof w === "string" ? w : t.goal;
-    });
-    accepted.forEach((t, i) => {
-      const own = new Set(t.files.map((f) => pathKey(f)));
-      const elsewhere = new Set([...parent, ...accepted.flatMap((o, j) => (j === i ? [] : o.files))].map((f) => pathKey(f)));
-      const named = [...elsewhere]
-        .filter((f) => !own.has(f))
-        .map((f) => ({ f, at: goalNamesPathAt(goals[i], f) }))
-        .filter((n) => n.at >= 0)
-        .sort((a, b) => a.at - b.at);
-      for (const { f } of named) reasons.push(`Task ${i + 1}'s goal names the file "${f}", which is not one of task ${i + 1}'s files.`);
+      for (const f of t.files) if (!job.some((p) => pathKey(p) === pathKey(f))) reasons.push(`Task ${i + 1} names the file "${f}", which is not one of the failing task's files.`);
     });
     if (reasons.length > 0) return { ok: false, reasons };
   }
@@ -251,26 +237,16 @@ export function acceptPlanReply(modelContent: string, ctx: PlanAcceptContext): P
     }
     accepted = folded.tasks;
   }
-  const gated = gateSharedScenariosLate(accepted);
-  if (gated.moved.length > 0) events.push({ kind: "plan_normalised", detail: movedDetail(gated.moved) });
-  // FR190 (1): before the placement step, which only moves a scenario to a later task, so a whole-project scenario on the last task stays there.
-  const last = gateProjectCommandScenariosLast(gated.tasks, ctx.approvedScenarios);
+  // FR224: FR170's shared-scenario gate, FR192 (2)'s carry step and FR218 (2)'s split placement only kept a scenario off a task
+  // that could not touch its files; a task may touch any job file now, so they are no longer run here.
+  // FR190 (1): a whole-project scenario waits for the last task.
+  const last = gateProjectCommandScenariosLast(accepted, ctx.approvedScenarios);
   if (last.moved.length > 0) {
     const detail = last.moved.map((m) => `Scenario "${m.scenario}" moved from task ${m.from} to task ${m.to} (it runs a whole-project command)`).join("; ");
     events.push({ kind: "plan_normalised", detail });
   }
-  const carried = carryCheckedFilesWithMovedScenarios(accepted, last.tasks, gated.moved, ctx.approvedScenarios);
-  if (carried.added.length > 0) events.push({ kind: "plan_files_added", detail: filesAddedDetail(carried.added) });
-  // FR218 (2): split mode only, after the shared-scenario gates; run before the on-disk placement because the split resets the
-  // worktree, so a file on disk now does not count. The placement below then finds these scenarios already where their files are.
-  let toPlace = carried.tasks;
-  if (ctx.mode === "split") {
-    const split = placeSplitScenarios(carried.tasks, ctx.approvedScenarios, ctx.parentTaskFiles ?? []);
-    if (split.moved.length > 0) events.push({ kind: "plan_scenarios_moved", detail: splitScenarioMovedDetail(split.moved) });
-    toPlace = split.tasks;
-  }
-  const placed = placeScenariosWhereTheirFilesAre(toPlace, ctx.approvedScenarios, ctx.files.root, ctx.files.exists);
-  if (placed.moved.length > 0) events.push({ kind: "plan_normalised", detail: scenarioMovedDetail(placed.moved) });
+  // FR177 as amended by FR224: moves nothing; adds a checked path no task lists and the worktree lacks, refuses a non-project path.
+  const placed = placeScenariosWhereTheirFilesAre(last.tasks, ctx.approvedScenarios, ctx.files.root, ctx.files.exists);
   if (placed.added.length > 0) events.push({ kind: "plan_files_added", detail: filesAddedDetail(placed.added) });
   if (placed.refused.length > 0) {
     const taskOf = (scenario: string): number => placed.tasks.reduce((n, t, i) => (t.scenarios.includes(scenario) ? i + 1 : n), 0);

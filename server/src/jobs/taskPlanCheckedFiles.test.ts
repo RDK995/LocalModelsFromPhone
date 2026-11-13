@@ -71,15 +71,16 @@ const reply = (tasks: Array<{ files: string[]; scenarios: string[] }>): string =
   JSON.stringify({ tasks: tasks.map((t, i) => ({ goal: `g${i}`, files: t.files, unit_test_command: "bun test src/x.test.ts", scenarios: t.scenarios })) });
 
 describe("FR192 (2): carry the checked file with a moved scenario", () => {
-  it("adds package.json to the carrying task and records it", () => {
+  it("FR224: moves nothing and adds nothing; both tasks keep the shared scenario as written", () => {
     const ctx = mkCtx([devScenario]);
     const r = acceptPlanReply(reply([{ files: ["package.json"], scenarios: [NAME] }, { files: ["tsconfig.json"], scenarios: [NAME] }]), ctx);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.tasks[1].files).toContain("package.json");
+    expect(r.tasks[1].files).not.toContain("package.json");
     expect(r.tasks[1].scenarios).toContain(NAME);
-    expect(r.events.some((e) => e.kind === "plan_normalised" && e.detail.includes(`Scenario "${NAME}" moved from task 1 to task 2`))).toBe(true);
-    expect(r.events.some((e) => e.kind === "plan_files_added" && e.detail === "package.json added to task 2")).toBe(true);
+    expect(r.tasks[0].scenarios).toContain(NAME);
+    expect(r.events.some((e) => e.kind === "plan_normalised" && e.detail.includes(`Scenario "${NAME}" moved from task 1 to task 2`))).toBe(false);
+    expect(r.events.some((e) => e.kind === "plan_files_added" && e.detail === "package.json added to task 2")).toBe(false);
   });
   it("adds nothing when the carrying task already lists the file", () => {
     const r = acceptPlanReply(reply([{ files: ["package.json"], scenarios: [NAME] }, { files: ["tsconfig.json", "./package.json"], scenarios: [NAME] }]), mkCtx([devScenario]));

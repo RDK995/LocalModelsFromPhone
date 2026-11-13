@@ -295,11 +295,11 @@ describe("derivedFieldsDetail (FR180 (2))", () => {
   });
 });
 
-describe("derivePlanFields: another task's file path in a goal (FR182 (3), AC181 (d))", () => {
+describe("derivePlanFields: another task's file path in a goal (FR182 (3), AC181 (d); withdrawn by FR224: kept as written)", () => {
   const task = (goal: string, files: string[]) => ({ goal, files, scenarios: ["s"], unit_test_command: "" });
   const run = (tasks: unknown[]) => derivePlanFields(tasks, opts(worktree()));
 
-  it("M63zzzl-AC3: removes other tasks' files from a goal and records it (the tbjuyo plan)", () => {
+  it("M63zzzl-AC3 / FR224: keeps other tasks' files of the same job in a goal and records no goal change (the tbjuyo plan)", () => {
     const tasks = [
       task("Add React dependencies to package.json and create the entry point files (index.html, vite.config.ts, src/main.tsx) to wire up the React app.", ["package.json", "index.html"]),
       task("Configure vite.", ["vite.config.ts"]),
@@ -309,12 +309,10 @@ describe("derivePlanFields: another task's file path in a goal (FR182 (3), AC181
     const r = run(tasks);
     expect(tasks).toEqual(before);
     const t0 = r.tasks[0] as any;
-    expect(t0.goal).toBe("Add React dependencies to package.json and create the entry point files (index.html) to wire up the React app.");
+    expect(t0.goal).toBe("Add React dependencies to package.json and create the entry point files (index.html, vite.config.ts, src/main.tsx) to wire up the React app.");
     expect(r.tasks.map((t: any) => t.files)).toEqual(before.map((t: any) => t.files));
-    expect(r.changes.find((c) => c.index === 0)).toMatchObject({
-      goal: t0.goal,
-      goal_paths_removed: ["vite.config.ts", "src/main.tsx"],
-    });
+    expect(r.changes.find((c) => c.index === 0)?.goal).toBeUndefined();
+    expect(r.changes.find((c) => c.index === 0)?.goal_paths_removed).toBeUndefined();
   });
 
   it("M63zzzl-AC3: a goal naming only its own files is unchanged and the same object", () => {
@@ -330,9 +328,9 @@ describe("derivePlanFields: another task's file path in a goal (FR182 (3), AC181
     expect(r.tasks[0]).toBe(tasks[0]);
   });
 
-  it("M63zzzl-AC3: removes a ./-prefixed path", () => {
+  it("M63zzzl-AC3 / FR224: keeps a ./-prefixed path of another task", () => {
     const r = run([task("Set up ./vite.config.ts now", ["a.ts"]), task("x", ["vite.config.ts"])]);
-    expect((r.tasks[0] as any).goal).toBe("Set up now");
+    expect((r.tasks[0] as any).goal).toBe("Set up ./vite.config.ts now");
   });
 
   it("M63zzzl-AC3: does not remove a longer file name that starts with the path", () => {
@@ -341,14 +339,14 @@ describe("derivePlanFields: another task's file path in a goal (FR182 (3), AC181
     expect(r.tasks[0]).toBe(tasks[0]);
   });
 
-  it("M63zzzl-AC3: removes a path at a sentence end", () => {
+  it("M63zzzl-AC3 / FR224: keeps another task's path at a sentence end", () => {
     const r = run([task("Edit a.ts and vite.config.ts.", ["a.ts"]), task("x", ["vite.config.ts"])]);
-    expect((r.tasks[0] as any).goal).toBe("Edit a.ts and.");
+    expect((r.tasks[0] as any).goal).toBe("Edit a.ts and vite.config.ts.");
   });
 
-  it("M63zzzl-AC3: removes an empty bracket left behind", () => {
+  it("M63zzzl-AC3 / FR224: keeps another task's path in brackets", () => {
     const r = run([task("Create files (vite.config.ts) for the app", ["a.ts"]), task("x", ["vite.config.ts"])]);
-    expect((r.tasks[0] as any).goal).toBe("Create files for the app");
+    expect((r.tasks[0] as any).goal).toBe("Create files (vite.config.ts) for the app");
   });
 
   it("M63zzzl-AC3: a goal that would become empty is left unchanged", () => {

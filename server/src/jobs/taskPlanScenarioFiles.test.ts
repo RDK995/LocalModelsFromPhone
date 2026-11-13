@@ -40,30 +40,31 @@ const el70kTasks = (): PlannedTask[] => [
 const el70kScenarios = () => [scen(APP, { then: appFileThen }), scen(ENTRY, { then: appFileThen })];
 
 describe("M63zzzg-AC2 placeScenariosWhereTheirFilesAre (el70k7 plan)", () => {
-  it("M63zzzg-AC2 moves both scenarios naming src/App.tsx from task 1 to task 2", () => {
+  it("M63zzzg-AC2 / FR224: keeps both scenarios naming src/App.tsx (task 2's file, so the job's) on task 1", () => {
     const tasks = el70kTasks();
     const scenarios = el70kScenarios();
     const before = structuredClone(tasks);
     const got = placeScenariosWhereTheirFilesAre(tasks, scenarios, emptyWorktree());
-    expect(got.tasks[0].scenarios).toEqual([]);
-    expect(got.tasks[1].scenarios).toEqual([APP, ENTRY]);
-    expect(got.moved).toEqual([
-      { scenario: APP, from: 1, to: 2, path: "src/App.tsx" },
-      { scenario: ENTRY, from: 1, to: 2, path: "src/App.tsx" },
-    ]);
+    expect(got.tasks[0].scenarios).toEqual([APP, ENTRY]);
+    expect(got.tasks[1].scenarios).toEqual([]);
+    expect(got.moved).toEqual([]);
     expect(got.added).toEqual([]);
     expect(tasks).toEqual(before);
   });
-  it("M63zzzg-AC2 reports the moves in the exact detail wording", () => {
-    const got = placeScenariosWhereTheirFilesAre(el70kTasks(), el70kScenarios(), emptyWorktree());
-    expect(scenarioMovedDetail(got.moved)).toBe(
+  it("M63zzzg-AC2 reports the moves in the exact detail wording (FR224: given the moves, since placement makes none)", () => {
+    const moved = [
+      { scenario: APP, from: 1, to: 2, path: "src/App.tsx" },
+      { scenario: ENTRY, from: 1, to: 2, path: "src/App.tsx" },
+    ];
+    expect(scenarioMovedDetail(placeScenariosWhereTheirFilesAre(el70kTasks(), el70kScenarios(), emptyWorktree()).moved)).toBe("");
+    expect(scenarioMovedDetail(moved)).toBe(
       `Scenario "${APP}" moved from task 1 to task 2 (it needs src/App.tsx); Scenario "${ENTRY}" moved from task 1 to task 2 (it needs src/App.tsx)`,
     );
   });
   it("M63zzzg-AC2 leaves a scenario whose name has no matching scenario where it is", () => {
     const got = placeScenariosWhereTheirFilesAre(el70kTasks(), [scen(APP, { then: appFileThen })], emptyWorktree());
-    expect(got.tasks[0].scenarios).toEqual([ENTRY]);
-    expect(got.tasks[1].scenarios).toEqual([APP]);
+    expect(got.tasks[0].scenarios).toEqual([APP, ENTRY]);
+    expect(got.tasks[1].scenarios).toEqual([]);
   });
   it("M63zzzg-AC2 matches a path written with a leading ./ against the files list", () => {
     const tasks = [task(["src/App.tsx"], ["s"]), task([], [])];

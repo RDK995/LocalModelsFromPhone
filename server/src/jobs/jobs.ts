@@ -3541,6 +3541,7 @@ export class JobService {
           ...(trackedFiles === undefined ? {} : { trackedFiles }),
           files: diskFilesView(worktree),
           parentTaskFiles: task.files,
+          jobFiles: jobFiles(job),
         });
         if (checked.ok) {
           reasons = [];

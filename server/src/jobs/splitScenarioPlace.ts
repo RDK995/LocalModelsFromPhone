@@ -3,6 +3,7 @@
  * pass it. (a) A scenario several sub-tasks name stays on the last one naming it. (b) A scenario whose steps name one of the
  * failing task's files that its sub-task and no earlier sub-task lists, while a later sub-task lists it, moves to the last such
  * later sub-task; the file's presence on disk does not matter. Pure; never mutates its input.
+ * FR224: no longer called from acceptPlanReply; a sub-task may touch any of the job's files, so a scenario stays where the split put it.
  */
 
 import type { PlannedTask } from "./taskPlan";

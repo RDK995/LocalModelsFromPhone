@@ -33,10 +33,10 @@ const withGoals = (g1: string, g2?: string): string => {
 };
 
 describe("split sub-task goals name only files the sub-task may edit (FR193 (3))", () => {
-  it("(a) turns down the 7j7v7s reply whose task 1 goal names src/main.tsx", () => {
+  it("(a) FR224: accepts the 7j7v7s reply whose task 1 goal names src/main.tsx (another file of the job)", () => {
     const r = acceptPlanReply(fixture.reply, ctx());
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.reasons).toContain(`Task 1's goal names the file "src/main.tsx", which is not one of task 1's files.`);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.tasks[0].goal).toContain("src/main.tsx");
   });
 
   it("(b) accepts the same split when task 1's goal names only its own files", () => {
@@ -44,19 +44,18 @@ describe("split sub-task goals name only files the sub-task may edit (FR193 (3))
     expect(r.ok).toBe(true);
   });
 
-  it("(c) turns down a goal naming a file only the parent has", () => {
+  it("(c) FR224: accepts a goal naming a file only the parent has (the parent's files are the job's)", () => {
     const parent = [...fixture.context.parent_task.files, "src/extra.ts"];
     const r = acceptPlanReply(withGoals("Add react to package.json and write src/extra.ts."), ctx({ parentTaskFiles: parent }));
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.reasons).toContain(`Task 1's goal names the file "src/extra.ts", which is not one of task 1's files.`);
+    expect(r.ok).toBe(true);
   });
 
-  it("(d) plan mode is not turned down by this rule and still removes the other task's path (FR182 (3))", () => {
+  it("(d) plan mode is not turned down by this rule and FR224 keeps the other task's path (FR182 (3) withdrawn)", () => {
     const r = acceptPlanReply(fixture.reply, ctx({ mode: "plan" }));
     expect(r.ok).toBe(true);
     if (r.ok) {
-      expect(r.tasks[0].goal).not.toContain("src/main.tsx");
-      expect(r.events.some((e) => e.kind === "plan_test_file_added" && e.detail.includes("goal no longer names src/main.tsx"))).toBe(true);
+      expect(r.tasks[0].goal).toContain("src/main.tsx");
+      expect(r.events.some((e) => e.detail.includes("goal no longer names src/main.tsx"))).toBe(false);
     }
   });
 });

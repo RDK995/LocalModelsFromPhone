@@ -155,6 +155,8 @@ export function validatePlan(
     trackedFiles?: ReadonlySet<string>;
     /** FR118: also check each source task's own `test_file` (outside the 2-file cap). Absent or false: the old checks only. */
     redGreen?: boolean;
+    /** FR224: more of the job's files (split mode: the job's allowed files); every task's files in `plan` count as the job's too. */
+    jobFiles?: readonly string[];
   }
 ): { ok: true; plan: TaskPlan } | { ok: false; reasons: string[] } {
   let value = plan;
@@ -171,6 +173,13 @@ export function validatePlan(
   }
   const reasons: string[] = [];
   const covered = new Set<string>();
+  // FR224: the job's files, the union of every task's files here and any the caller gives; a unit test file among them need not exist yet
+  const jobFiles = new Set(
+    [...(opts.jobFiles ?? []), ...tasks.flatMap((t: unknown) => {
+      const files = (t as { files?: unknown } | null)?.files;
+      return isStringArray(files) ? files : [];
+    })].map((f) => pathKey(f))
+  );
   const wellFormed: (PlannedTask | null)[] = [];
   tasks.forEach((t: unknown, i) => {
     const n = i + 1;
@@ -220,8 +229,8 @@ export function validatePlan(
       pathInsideWorktree(f, opts.worktreePath) &&
       (opts.trackedFiles ? opts.trackedFiles.has(pathKey(f)) : existsSync(resolve(opts.worktreePath, f)));
     for (const file of unitTestFilesInCommand(argv)) {
-      const own = task.files.some((f) => pathKey(f) === pathKey(file)) || (rgTestFile !== null && pathKey(rgTestFile) === pathKey(file));
-      if (own) continue;
+      const inJob = jobFiles.has(pathKey(file)) || (rgTestFile !== null && pathKey(rgTestFile) === pathKey(file));
+      if (inJob) continue;
       if (exists(file)) continue;
       reasons.push(
         `Task ${n}'s unit_test_command "${argv.join(" ")}" runs the test file "${file}", which does not exist yet and is not one of task ${n}'s files. A task's unit test file must already exist or be one of that task's files. Add "${file}" to task ${n}'s files, or run a test file that already exists.`
@@ -259,7 +268,7 @@ export function validatePlan(
 
 /**
  * FR170: a scenario named by task i and by a later task j that shares no file with i is removed from i, so an earlier
- * task is never gated on files it may not touch. The last task naming the scenario always keeps it. Never mutates the input.
+ * task is never gated on files it may not touch. FR224: no longer part of plan acceptance (a task may touch any job file). The last task naming the scenario always keeps it. Never mutates the input.
  * `moved` has one entry per removal; `from` and `to` are 1-based task numbers (`to` is the last task naming the scenario).
  */
 export function gateSharedScenariosLate(tasks: PlannedTask[]): {

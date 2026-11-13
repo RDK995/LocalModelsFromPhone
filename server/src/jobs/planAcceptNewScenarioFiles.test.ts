@@ -37,24 +37,24 @@ const scenario = (label: "new" | "keeps_working"): ProposedScenario => ({
 });
 
 describe("FR204 (2): run dv17lz's plan reply through acceptPlanReply", () => {
-  it("gives task 3 package.json with one plan_files_added event naming it", () => {
+  it("FR224: does not add package.json to task 3, since task 1 lists it and so it is the job's", () => {
     if (fixture === undefined || ctx === undefined) throw new Error("fixture missing");
     const r = acceptPlanReply(fixture.reply, ctx);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.tasks[2].files).toContain("package.json");
+    expect(r.tasks[2].files).not.toContain("package.json");
+    expect(r.tasks[0].files).toContain("package.json");
     const events = r.events.filter((e) => e.kind === "plan_files_added" && e.detail.includes("package.json"));
-    expect(events.length).toBe(1);
-    expect(events[0].detail).toContain("package.json added to task 3");
+    expect(events.length).toBe(0);
   });
 });
 
 describe("FR204 (2): giveNewScenariosTheirCheckedFiles", () => {
-  it("adds a file an earlier task lists and that exists", () => {
+  it("FR224: adds nothing for a file an earlier task lists (it is already the job's)", () => {
     const tasks = [task([], ["package.json"]), task(["S"], ["src/a.ts"])];
     const r = giveNewScenariosTheirCheckedFiles(tasks, [scenario("new")]);
-    expect(r.added).toEqual([{ task: 2, path: "package.json" }]);
-    expect(r.tasks[1].files).toEqual(["src/a.ts", "package.json"]);
+    expect(r.added).toEqual([]);
+    expect(r.tasks[1].files).toEqual(["src/a.ts"]);
     expect(tasks[1].files).toEqual(["src/a.ts"]);
   });
 

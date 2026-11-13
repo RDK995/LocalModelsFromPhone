@@ -47,16 +47,16 @@ describe("FR192 (3): run j39xin's plan reply through acceptPlanReply", () => {
     expect(ctx).toBeDefined();
   });
 
-  it("leaves the dev-script scenario on a task that lists package.json, with a plan_files_added event", () => {
+  it("FR224: keeps the dev-script scenario on tasks 1 and 2 as written (task 1 lists package.json), with no plan_files_added event", () => {
     if (fixture === undefined || ctx === undefined) throw new Error("fixture missing");
     const r = acceptPlanReply(fixture.reply, ctx);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     const holders = r.tasks.filter((t) => t.scenarios.includes(DEV));
-    expect(holders.length).toBe(1);
+    expect(holders.length).toBe(2);
     expect(holders[0].files).toContain("package.json");
-    expect(r.tasks.indexOf(holders[0]) + 1).toBe(2);
-    expect(r.events.some((e) => e.kind === "plan_files_added" && e.detail.includes("package.json added to task 2"))).toBe(true);
+    expect(r.tasks.indexOf(holders[0]) + 1).toBe(1);
+    expect(r.events.some((e) => e.kind === "plan_files_added" && e.detail.includes("package.json added to task 2"))).toBe(false);
   });
 
   it("does not mutate the approved scenarios it is given", () => {

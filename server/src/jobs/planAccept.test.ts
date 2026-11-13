@@ -118,7 +118,7 @@ describe("acceptPlanReply on a listed view", () => {
 });
 
 describe("acceptPlanReply events order", () => {
-  it("lists the test-file fill, then the gate move, then the placeholder rename, then tsconfig", () => {
+  it("lists the test-file fill, then the placeholder rename, then tsconfig (FR224: no shared-scenario gate move)", () => {
     const { view, set } = listed(["tsconfig.json"]);
     const withConfig: PlanFilesView = { ...view, readText: (p) => (p === "tsconfig.json" ? "{}" : undefined) };
     const r = acceptPlanReply(
@@ -133,9 +133,8 @@ describe("acceptPlanReply events order", () => {
       const kinds = r.events.map((e) => e.kind);
       expect(kinds[0]).toBe("plan_test_file_added");
       expect(kinds[kinds.length - 1]).toBe("plan_tsconfig_added");
-      expect(kinds).toContain("plan_normalised");
+      expect(kinds).not.toContain("plan_normalised");
       expect(kinds).toContain("plan_test_file_set");
-      expect(kinds.indexOf("plan_normalised")).toBeLessThan(kinds.indexOf("plan_test_file_set"));
       expect(kinds.indexOf("plan_test_file_set")).toBeLessThan(kinds.indexOf("plan_tsconfig_added"));
     }
   });

@@ -37,19 +37,17 @@ const movedEvents = (r: ReturnType<typeof acceptPlanReply>) => (r.ok ? r.events.
 
 describe("split scenarios stay only where they can pass (FR218 (2))", () => {
   for (const present of [false, true]) {
-    it(`replays the ihrhde split: all three scenarios end on sub-task 2 (src/word-count.ts ${present ? "present" : "absent"})`, () => {
+    it(`FR224: replays the ihrhde split: the scenarios stay where the split put them (src/word-count.ts ${present ? "present" : "absent"})`, () => {
       const r = acceptPlanReply(fixture.reply, ctx({}, present ? ["src/word-count.ts"] : []));
       expect(r.ok).toBe(true);
       if (!r.ok) return;
-      expect(r.tasks[0].scenarios).toEqual([]);
+      expect(r.tasks[0].scenarios).toEqual([A, B, C]);
       expect(r.tasks[1].scenarios).toEqual([A, B, C]);
-      const ev = movedEvents(r);
-      expect(ev.length).toBe(1);
-      expect(ev[0].detail).toBe([A, B, C].map((n) => `Scenario "${n}" moved from task 1 to task 2`).join("; "));
+      expect(movedEvents(r)).toEqual([]);
     });
   }
 
-  it("(b) moves a scenario naming a later sub-task's parent file when no scenario is shared", () => {
+  it("(b) FR224: keeps a scenario naming a later sub-task's parent file where the split put it", () => {
     const r = acceptPlanReply(
       reply([
         { files: ["package.json"], scenarios: [A] },
@@ -59,9 +57,9 @@ describe("split scenarios stay only where they can pass (FR218 (2))", () => {
     );
     expect(r.ok ? [] : r.reasons).toEqual([]);
     if (!r.ok) return;
-    expect(r.tasks[0].scenarios).toEqual([]);
-    expect(r.tasks[1].scenarios).toEqual([B, C, A]);
-    expect(movedEvents(r).map((e) => e.detail)).toEqual([`Scenario "${A}" moved from task 1 to task 2`]);
+    expect(r.tasks[0].scenarios).toEqual([A]);
+    expect(r.tasks[1].scenarios).toEqual([B, C]);
+    expect(movedEvents(r)).toEqual([]);
   });
 
   it("a split where nothing is shared or misplaced has no plan_scenarios_moved event", () => {
@@ -84,7 +82,7 @@ describe("split scenarios stay only where they can pass (FR218 (2))", () => {
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(movedEvents(r)).toEqual([]);
-    // baseline (unchanged by FR218): the earlier gates already leave task 1 with none and task 2 with all three
-    expect(r.tasks.map((t) => t.scenarios)).toEqual([[], [A, B, C]]);
+    // FR224: the shared-scenario gate is no longer run, so both tasks keep the scenarios as written
+    expect(r.tasks.map((t) => t.scenarios)).toEqual([[A, B, C], [A, B, C]]);
   });
 });
