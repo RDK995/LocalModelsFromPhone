@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { RED_RULES, redRule, type RedDecision } from "./redRules";
+import { RED_RULES, redRule, disputeOpenedFor, disputeFeedback, sameFailureReason, type RedDecision } from "./redRules";
 
 /** M63zzzzza T1 (FR222, AC221, M63zzzzza-AC1): the one red-stage rules table is well formed and every row can be looked up. */
 
@@ -81,5 +81,31 @@ describe("RED_RULES: the task red stage's decisions in taskRedGreen.ts, jobs.ts 
       expect(typeof redRule(id)?.reason).toBe("function");
     }
     expect(redRule("isolation-alone-record")).toBeUndefined();
+  });
+});
+
+describe("disputeOpenedFor: at most one dispute per task and test path (FR223)", () => {
+  const events = [{ kind: "red_test_dispute", detail: sameFailureReason(1, 1, 2, "src/P.test.ts", "boom") }];
+
+  it("is true for the task and path that opened the dispute", () => {
+    expect(disputeOpenedFor(events, 1, "src/P.test.ts")).toBe(true);
+  });
+
+  it("is false for another task with the same path", () => {
+    expect(disputeOpenedFor(events, 2, "src/P.test.ts")).toBe(false);
+    expect(disputeOpenedFor(events, 11, "src/P.test.ts")).toBe(false);
+  });
+
+  it("is false for the same task with another path or another event kind", () => {
+    expect(disputeOpenedFor(events, 1, "src/Q.test.ts")).toBe(false);
+    expect(disputeOpenedFor([{ kind: "red_test_dispute_decided", detail: events[0].detail }], 1, "src/P.test.ts")).toBe(false);
+  });
+});
+
+describe("disputeFeedback: one full stop (FR223)", () => {
+  it("does not double the full stop of a reason that ends with one", () => {
+    expect(disputeFeedback("a.test.ts", "r", "it can never pass.")).toContain("can never pass. Write a new red test");
+    expect(disputeFeedback("a.test.ts", "r", "it can never pass.")).not.toContain("..");
+    expect(disputeFeedback("a.test.ts", "r", "it can never pass")).toContain("can never pass. Write a new red test");
   });
 });

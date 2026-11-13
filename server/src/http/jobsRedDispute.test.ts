@@ -289,6 +289,21 @@ describe("the red-test dispute (FR223)", () => {
     expect(lockOf(job, LOUD)).toBe(sha(CLEAN));
   }, 240000);
 
+  it("FR223: each task has its own dispute: task 1's does not stop task 2 from opening one", async () => {
+    active = serverA;
+    const id = await approved([
+      planOf(task, quietTask), edit(LOUD, "", CLEAN), finish, finish, finish, finish, finish, finish, GREEN, finish,
+      edit(QUIET, "", QUIET_BAD), finish, finish, finish, finish, finish, finish,
+      edit(QUIET, "", QUIET_GOOD), finish, QUIET_CODE, finish,
+    ]);
+    const job = await waitUntil(id, settled, "settled");
+    expect(job.state).toBe("ready_for_sign_off");
+    expect(opened(job).length).toBe(2);
+    expect(opened(job)[0].detail).toStartWith(`task 1: green attempts 1 and 2 failed the same way against the locked test ${LOUD}: `);
+    expect(opened(job)[1].detail).toStartWith(`task 2: green attempts 1 and 2 failed the same way against the locked test ${QUIET}: `);
+    expect(decided(job).length).toBe(2);
+  }, 240000);
+
   it("AC3: a refused edit to the locked test is sent back as today and opens no dispute", async () => {
     active = serverA;
     const id = await approved([planOf(task), edit(LOUD, "", CLEAN), finish, finish, finish, finish, refused, refused, refused, edit(LOUD, "", CLEAN), finish, GREEN, finish]);

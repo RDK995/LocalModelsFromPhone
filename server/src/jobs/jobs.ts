@@ -3194,8 +3194,11 @@ export class JobService {
   /**
    * FR223: the red-test dispute, run by the ladder after a failed attempt (the worker cannot open one). It opens when this attempt
    * and the one just before were both failed green unit checks against the same locked test (same sha256) with the same failure
-   * (sameDisputedFailure), and the job has no dispute of this test yet (keyed on the job's persisted events, so a split sub-task
-   * with the same test or a resumed run opens no second one). The four fixed rules decide: a test found wrong goes back to red for
+   * (sameDisputedFailure), and the job has no dispute of this task and test yet (FR223: at most one per task). The key is the 1-based task
+   * number plus the test path, matched against the dispute-same-failure row's detail in the job's persisted events, so a resumed run
+   * opens no second one while a later task sharing the test file can open its own. For split sub-tasks (spliced in at the parent's
+   * index, only the first inheriting the parent's ladder, FR175 (2)) the first keeps the parent's number and inherits its dispute;
+   * later sub-tasks are their own tasks. The four fixed rules decide: a test found wrong goes back to red for
    * the same scenario (the new test must fail first and pass the red gate before it is locked again) and true is returned; when no
    * rule decides the test stays locked and false is returned. The dispute uses neither go-back budget (redGoBacks, scenarioClashes).
    */
@@ -3208,7 +3211,7 @@ export class JobService {
     const current = ladder.greenFailure;
     if (!red || !current || !before || before.attempt !== n - 1 || before.sha256 !== current.sha256) return false;
     const signature = failureSignature(current.output);
-    if (signature === null || !sameDisputedFailure(before.output, current.output) || disputeOpenedFor(job.events, red.path)) return false;
+    if (signature === null || !sameDisputedFailure(before.output, current.output) || disputeOpenedFor(job.events, index + 1, red.path)) return false;
     job.events.push({ at: now(), kind: "red_test_dispute", detail: ruleReason("dispute-same-failure", index + 1, before.attempt, n, red.path, signature) });
     const input: DisputeInput = {
       testFile: red.path,

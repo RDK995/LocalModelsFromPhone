@@ -95,7 +95,7 @@ export function climbingPathReason(testFile: string, climb: UncorrectableClimb):
 
 /** FR223: the sentence the red stage is told when it rewrites a locked test that was found wrong. */
 export function disputeFeedback(testFile: string, rule: string, reason: string): string {
-  return `The locked test ${testFile} was found wrong (${rule}): ${reason}. Write a new red test for the same scenario that avoids this.`;
+  return `The locked test ${testFile} was found wrong (${rule}): ${reason.replace(/\.$/, "")}. Write a new red test for the same scenario that avoids this.`;
 }
 
 /** FR223: two green attempts failed the same way against the locked test. taskNumber is 1-based. */
@@ -114,9 +114,12 @@ export function disputeDecidedDetail(taskNumber: number, testFile: string, decis
     : `task ${taskNumber}: the dispute of the locked test ${testFile} was decided by ${decision.rule} (${DISPUTE_WRONG}): ${decision.reason}`;
 }
 
-/** FR223: true when the job's events already hold a dispute of the locked test `testFile` (at most one per task's test, across splits and resumed runs). */
-export function disputeOpenedFor(events: readonly { kind: string; detail?: string }[], testFile: string): boolean {
-  return events.some((e) => e.kind === "red_test_dispute" && (e.detail ?? "").includes(` against the locked test ${testFile}: `));
+/**
+ * FR223: true when the job's events already hold a dispute of task `taskNumber` (1-based) against the locked test `testFile`. Matches the
+ * dispute-same-failure row's detail, which starts `task N: green attempts ...against the locked test PATH: `.
+ */
+export function disputeOpenedFor(events: readonly { kind: string; detail?: string }[], taskNumber: number, testFile: string): boolean {
+  return events.some((e) => e.kind === "red_test_dispute" && (e.detail ?? "").startsWith(`task ${taskNumber}: `) && (e.detail ?? "").includes(` against the locked test ${testFile}: `));
 }
 
 // FR191 (2): extensions of files a test reads rather than imports.
