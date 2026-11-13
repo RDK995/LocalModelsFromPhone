@@ -66569,6 +66569,19 @@
           "files_outside_findings": [
             "server/src/jobs/earlierTasksChanged.test.ts (new unit test for the F1 helper earlierTasksChangedFile; no finding named this file)"
           ]
+        },
+        {
+          "cycle": 2,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "2c41649686c0e8d3c4d386806be4a6abce58b676..27f2cfc8",
+          "artifact": ".harness/reviews/M63zzzzze-cycle2.md",
+          "evidence": ".harness/evidence/M63zzzzze-cycle2-review.log",
+          "pre_correction": "27f2cfc85bcf48752176e4d681a4b206265918a5",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "SCOPE_WIDENED",
+          "detail": "scope widened to the whole milestone because cycle 1's correction changed server/src/jobs/earlierTasksChanged.test.ts, which no finding named"
         }
       ],
       "findings": [
@@ -66587,6 +66600,13 @@
           "summary": "refactor prompt still lists only task.files although the refactor gate accepts job files",
           "status": "CORRECTED",
           "corrected_by": "C1 commit 3452aa42"
+        },
+        {
+          "cycle": 2,
+          "severity": "IMPORTANT",
+          "id": "F3",
+          "summary": "already-done diff measured from job.worktree.base_commit, not the current fix round's start: in a send-back fix round a non-first task whose red test passes at once ends task_already_done instead of the red-first turn-down",
+          "status": "OPEN"
         }
       ],
       "validation": [
