@@ -66708,7 +66708,7 @@
       ],
       "traces": "FR224, AC223, FR221, FR179",
       "status": "REVIEW",
-      "review_cycles": 1,
+      "review_cycles": 2,
       "review_override": null,
       "baseline": "dfb634b3dcc2618e84d4d98124caf69fcb9ef74c on m63zzzzzf-plan-checks-job-wide",
       "as_built": null,
@@ -66734,7 +66734,8 @@
           "text": "Changed existing assertions and relabelled corpus cases are only per-task-ownership ones, each listed in Evidence; the FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; the plan replay keeps every accepted id; server typecheck and the focused tests pass with counts recorded.",
           "status": "PENDING",
           "evidence": [
-            "19 changed existing assertions across 8 test files, all per-task ownership, each listed in .harness/evidence/M63zzzzzf-T1-inventory.md section B (verifier checked each); no test deleted, no corpus label changed; gateCorpus.test.ts passes unchanged; planReplay.test.ts gateLost==[] passes ('accepted 40 of 180'); typecheck exit 0; G1 125/0/343, G2 215/0/550 (.harness/evidence/M63zzzzzf-T1-verifier.log)"
+            "19 changed existing assertions across 8 test files, all per-task ownership, each listed in .harness/evidence/M63zzzzzf-T1-inventory.md section B (verifier checked each); no test deleted, no corpus label changed; gateCorpus.test.ts passes unchanged; planReplay.test.ts gateLost==[] passes ('accepted 40 of 180'); typecheck exit 0; G1 125/0/343, G2 215/0/550 (.harness/evidence/M63zzzzzf-T1-verifier.log)",
+            "Cycle 2: jobsPlanCheckedFiles.test.ts:96-100 (M63zzzv-AC3, j39xin) updated as per-task ownership and listed in inventory B; whole HTTP plan/split sweep (27 src/http files) + gateCorpus + planReplay + 4 unit files: H1 46/0/268, H2 27/0/130, H3 181/0/425, H4 41/0/652, H5 72/0/186, typecheck 0 (.harness/evidence/M63zzzzzf-C2-verifier.log)"
           ]
         }
       ],
@@ -66783,6 +66784,29 @@
           ],
           "status": "ACCEPTED",
           "commit": "31596a40"
+        },
+        {
+          "id": "C2",
+          "title": "fix cycle 2: F1 jobsPlanCheckedFiles.test.ts j39xin HTTP assertions updated as per-task ownership (two holders, task 1 first, no package.json added to task 2), listed in inventory B; 27-file HTTP plan/split sweep green",
+          "packet": ".harness/tasks/M63zzzzzf-C2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "stated test update in the owner-allowed class plus a 27-file sweep whose further failures would need classifying against the owner stop rule; last allowed cycle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS: H1 46/0/268, H2 27/0/130, H3 181/0/425 (planReplay accepted 40 of 180, gateLost assertions pass), H4 41/0/652, H5 72/0/186, typecheck 0; only jobsPlanCheckedFiles.test.ts changed; no test weakened beyond the class",
+              "evidence": ".harness/evidence/M63zzzzzf-C2-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "61de340a"
         }
       ],
       "reviews": [
@@ -66806,6 +66830,24 @@
             "server/src/http/jobsSplitNoScenarios.test.ts",
             "server/src/jobs/jobs.ts",
             "server/src/jobs/planAccept.ts"
+          ],
+          "files_outside_findings": []
+        },
+        {
+          "cycle": 2,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "5695983c..749865fc",
+          "artifact": ".harness/reviews/M63zzzzzf-cycle2.md",
+          "evidence": ".harness/evidence/M63zzzzzf-cycle2-review.log",
+          "pre_correction": "749865fc393cf4a8c4b79155a1bb0caf274f2760",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "SCOPED_REREVIEW",
+          "detail": "review tier sonnet stated by the dispatching skill",
+          "correction_diff": "749865fc393cf4a8c4b79155a1bb0caf274f2760..61de340a",
+          "correction_files": [
+            "server/src/http/jobsPlanCheckedFiles.test.ts"
           ],
           "files_outside_findings": []
         }
@@ -66834,6 +66876,12 @@
           "summary": "movedDetail unused in planAccept.ts",
           "status": "CORRECTED",
           "corrected_by": "C1 commit 31596a40"
+        },
+        {
+          "cycle": 2,
+          "severity": "IMPORTANT",
+          "id": "F1",
+          "summary": "server/src/http/jobsPlanCheckedFiles.test.ts:96 (M63zzzv-AC3, j39xin) expects 1 dev-script holder, gets 2 since the FR170 move is removed; unlisted in inventory B; HTTP counterpart of planAcceptCheckedFilesReplay.test.ts"
         }
       ],
       "validation": [
@@ -66867,7 +66915,8 @@
         "With the last-task gate gone an earlier task can carry a scenario a later task completes (e.g. ihrhde sub-task 1 carries all three word-count scenarios); relies on M63zzzzze's job-wide edits and the already-done path \u2014 confirm in the next e2e run.",
         "AC2 plan-mode HTTP coverage is via split route and validatePlan unit call; no plan-mode HTTP case for a goal/check needing a file no task lists (FR177 still adds it to the carrying task, unchanged).",
         "planAccept.test.ts events-order: toContain('plan_normalised') -> not.toContain for that fixture only; planAccept.ts FR199 keeps-working fold still emits plan_normalised.",
-        ".harness/milestones.md is ~4560 lines with only stubs left for settled milestones (318 archived); archiving cannot bring it under 400 \u2014 the stub format itself is the floor."
+        ".harness/milestones.md is ~4560 lines with only stubs left for settled milestones (318 archived); archiving cannot bring it under 400 \u2014 the stub format itself is the floor.",
+        "Cycle 2 (owner class rule): jobsPlanCheckedFiles.test.ts:96-100 (M63zzzv-AC3, j39xin) holders 1 -> 2 (task 1 first), plan_files_added includes('package.json') true -> includes('package.json added to task 2') false; titles reworded; listed in inventory B."
       ],
       "depends_on": [
         "M63zzzzze"
