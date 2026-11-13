@@ -3978,10 +3978,13 @@ C16, C4
 ### Review
 
 - Cycle 1: report .harness/reviews/M63zzzzze-cycle1.md (CHANGES REQUIRED, scope SUBSTANTIVE: F1 IMPORTANT, F2 OPTIONAL; AC1 PASS, AC2 FAIL, AC3 PASS). Pre-correction: 5e269b9ba1e8f389762c5ac0611201db92c7f62a
+- Cycle 1 corrections: C1 (F1 IMPORTANT + F2 OPTIONAL), routed Mid (sonnet, ORDINARY_IMPLEMENTATION). Mid attempt 3 FAIL (verifier .harness/evidence/M63zzzzze-C1-verifier.log: all groups pass, but F2 wording half done, no F2 test, AC2 (a) no direct no-green assertion) → Top (opus) attempt 4 PASS (verifier .harness/evidence/M63zzzzze-C1-verifier-a4.log), commit 3452aa42. F1: the FR205 (1) already-done trigger also fires when `git diff --name-only <job.worktree.base_commit> HEAD` (earlier tasks' committed changes only) includes one of this task's files (helper earlierTasksChangedFile in redRules.ts; earlierTaskListsFile, checkOnlyTaskPasses, guardAndCommit and the event text unchanged). Interpretation (recorded): FR224's "a task whose work an earlier task already did goes the existing already-done path" covers an earlier task that changed the file without listing it; the reviewer's preferred deterministic correction, no requirement wording changed. F2: refactor prompt lists jobFiles(job, task) and says "in one of this job's files"; refusal wording in workerTurn.ts/taskGuards.ts unchanged.
+- Correction diff 5e269b9b..3452aa42. Files the corrections changed (server/): server/src/http/jobsJobWideFiles.test.ts (F1, F2), server/src/jobs/jobs.ts (F1, F2), server/src/jobs/redRules.ts (F1), server/src/jobs/earlierTasksChanged.test.ts (NEW — a unit test for the F1 helper; NO finding named this file, so it is a file outside the findings). No existing assertion that existed at 2c416496 changed in this cycle (only tests in jobsJobWideFiles.test.ts, added by this milestone, and the new file).
+- Cycle 1 validation (verifier a4): jobsJobWideFiles + earlierTasksChanged 10/0/39; G5a 68/0/2243; G5b 11/0/130; G7 30/0/210; G8b 21/0/96; G11 40/0/212; G1 206/0/491 (gate and replay lines identical to .harness/evidence/M63zzzzza-review.log); TC exit 0. Not re-run this cycle: G2, G3, G4, G6, G8a, G9, G10, R.
 
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 
@@ -3990,6 +3993,7 @@ C16, C4
 - Gate corpus / redReplay recorded red cases with same-job fileOwners still print "(they belong to task N)" when replayed through the unchanged rules; the live server no longer passes same-job owners. Relabelling would be a corpus class change (not done).
 - The after-green changed-file guard's out-of-job refusal wording is not separately asserted by the new test (only the worker edit refusal).
 - Packet named "It must fail first." for AC2-a; that wording is the scenario fail-first check; a passing red unit test is refused with "Red stage: the new test passed before any code was written" (today's), which the test asserts.
+- Refactor user message in server/src/jobs/taskRefactor.ts (refactorMessage) still says "tidy-up of the task's files only" while its file list is the job's files (wording; outside C1's allowed files).
 - .harness/milestones.md is ~4600 lines, far past the 400-line archiving threshold; archiving settled milestones not done this phase.
 
 ## M63zzzzzf — Plan checks, repairs and send-backs that exist only to enforce per-task file ownership are removed or relaxed, so a plan whose check needs another task's file in the same job is accepted, while a check needing a file outside the job is still turned down

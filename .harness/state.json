@@ -66448,7 +66448,7 @@
       "requirements": [],
       "traces": "FR224, AC223, FR216, FR220, FR221",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "2c41649686c0e8d3c4d386806be4a6abce58b676 on m63zzzzze-job-wide-files",
       "as_built": null,
@@ -66466,7 +66466,8 @@
           "text": "A task's own red test still has to fail before its work begins; a task whose work an earlier task already did ends on the existing already-done path (FR216, FR220).",
           "status": "PENDING",
           "evidence": [
-            "server/src/http/jobsJobWideFiles.test.ts 'M63zzzzze-AC2 (a)' (turn-down wording 'Red stage: the new test passed before any code was written', today's) and 'M63zzzzze-AC2 (b)' (task_already_done) (task verifier, .harness/evidence/M63zzzzze-T1-verifier.log)"
+            "server/src/http/jobsJobWideFiles.test.ts 'M63zzzzze-AC2 (a)' (turn-down wording 'Red stage: the new test passed before any code was written', today's) and 'M63zzzzze-AC2 (b)' (task_already_done) (task verifier, .harness/evidence/M63zzzzze-T1-verifier.log)",
+            "fix cycle 1 (C1, 3452aa42): 'M63zzzzze-AC2 (a)' now asserts task_already_done, ready_for_sign_off and no green stage for task 2 when task 1's commit changed task 2's src/b.ts (trigger widened: earlierTasksChangedFile over git diff base_commit..HEAD); new 'M63zzzzze-AC2 (c)' asserts a red test passing with no earlier change still refused 'Red stage: the new test passed before any code was written' (.harness/evidence/M63zzzzze-C1-verifier-a4.log)"
           ]
         },
         {
@@ -66530,9 +66531,19 @@
               "result": "FAIL",
               "verifier": "FAIL: all groups pass (jobsJobWideFiles 6/0/23, earlierTasksChanged 3/0/4, G7 30/0/210, G5a 68/0/2243, G5b 11/0/130, G8b 21/0/96, G1 206/0/491 gate lines identical, TC 0) but F2 half done (jobs.ts ~4180 still 'one of the task's files'), no F2 test, AC2 (a) no direct no-green assertion",
               "evidence": ".harness/evidence/M63zzzzze-C1-verifier.log"
+            },
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "verifier": "PASS: jobsJobWideFiles+earlierTasksChanged 10/0/39, G5a 68/0/2243, G5b 11/0/130, G7 30/0/210, G8b 21/0/96, G11 40/0/212, G1 206/0/491 gate and replay lines identical to M63zzzzza-review.log, TC 0; files in allowed list; no test weakened; jobs.ts ~3707 equals a3cef914",
+              "evidence": ".harness/evidence/M63zzzzze-C1-verifier-a4.log",
+              "escalated": "tier: Mid attempt 3 falsified (F2 wording half done, no F2 test, no direct no-green assertion)"
             }
           ],
-          "status": "IN_PROGRESS"
+          "status": "ACCEPTED",
+          "commit": "3452aa42"
         }
       ],
       "reviews": [
@@ -66547,7 +66558,17 @@
           "tier": "Top",
           "model": "opus",
           "reason_code": "TOP_ROUTED_TASK_IN_DIFF",
-          "detail": "review tier not stated in the report; recorded from the review routing rule (T1 was Top-routed)"
+          "detail": "review tier not stated in the report; recorded from the review routing rule (T1 was Top-routed)",
+          "correction_diff": "5e269b9ba1e8f389762c5ac0611201db92c7f62a..3452aa42",
+          "correction_files": [
+            "server/src/http/jobsJobWideFiles.test.ts",
+            "server/src/jobs/earlierTasksChanged.test.ts",
+            "server/src/jobs/jobs.ts",
+            "server/src/jobs/redRules.ts"
+          ],
+          "files_outside_findings": [
+            "server/src/jobs/earlierTasksChanged.test.ts (new unit test for the F1 helper earlierTasksChangedFile; no finding named this file)"
+          ]
         }
       ],
       "findings": [
@@ -66556,14 +66577,16 @@
           "severity": "IMPORTANT",
           "id": "F1",
           "summary": "already-done trigger still needs an earlier task to LIST one of this task's files; with job-wide edits an earlier task can do the work through a file it does not list, the later task's red test passes at once and the job sticks; AC2 (a) test locks in the stuck outcome",
-          "status": "OPEN"
+          "status": "CORRECTED",
+          "corrected_by": "C1 commit 3452aa42"
         },
         {
           "cycle": 1,
           "severity": "OPTIONAL",
           "id": "F2",
           "summary": "refactor prompt still lists only task.files although the refactor gate accepts job files",
-          "status": "OPEN"
+          "status": "CORRECTED",
+          "corrected_by": "C1 commit 3452aa42"
         }
       ],
       "validation": [
@@ -66576,6 +66599,11 @@
           "command": "groups G1, G3, G4, G5a, G5b, G6, G7, G11, TC per .harness/tasks/_M63zzzzze-rules.txt",
           "result": "all pass except G4 7 known redTaskFileImport failures; G1 gate/replay lines identical to .harness/evidence/M63zzzzza-review.log (verifier)",
           "evidence": ".harness/evidence/M63zzzzze-T1-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsJobWideFiles.test.ts src/jobs/earlierTasksChanged.test.ts; G5a; G5b; G7; G8b; G11; G1; TC (rules file)",
+          "result": "10/0/39; 68/0/2243; 11/0/130; 30/0/210; 21/0/96; 40/0/212; G1 206/0/491 gate lines identical; TC 0 (fix cycle 1 verifier)",
+          "evidence": ".harness/evidence/M63zzzzze-C1-verifier-a4.log"
         }
       ],
       "follow_ups": [
