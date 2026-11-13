@@ -3915,14 +3915,16 @@ C16, C4, C9
 
 - Reviewer to run from server/, each its own foreground call: groups G1-G7, G8a, G8b, G9, G10, R, TC in .harness/tasks/_M63zzzzzd-rules.txt (G10 add src/jobs/redDisputeVerdict.test.ts). FR221 gate corpus: `cd server && bun test src/jobs/gateCorpus.test.ts` (in G1). Compare with .harness/evidence/M63zzzzza-review.log (G1 gate and replay lines identical at task verification; G4 known 7 redTaskFileImport failures). Test-assertion check: `git diff -U0 47ce632c -- 'server/src/**/*.test.ts' 'server/scripts/*.test.ts'` (new files plus the one disputeReview: false setup line only).
 - Task-level verifier results: G10 36/0/255, G9 14/0/460, G1 206/0/491, G6 33/0/251, R 23/0/2211, TC exit 0.
+- Cycle 1 corrections (C1 verifier): G7 30/0/210, G10 36/0/255, TC exit 0. Re-review should re-run G1-G6, G8a, G8b, G9, R as well and confirm G1-G8 back to 790 pass / 7 known redTaskFileImport fails.
 
 ### Review
 
 - Cycle 1: report .harness/reviews/M63zzzzzd-cycle1.md (CHANGES REQUIRED: F1 BLOCKER, F2 OPTIONAL, F3 OPTIONAL). Pre-correction: 5a92ec6f25dad3405f18c0fadd7416bc1f890d57
+- Cycle 1 corrections: C1 (F1+F2+F3) Cheap (haiku, BOUNDED_LOW_RISK), attempt 1 PASS, commit cee37688, verifier .harness/evidence/M63zzzzzd-C1-verifier.log. Correction diff 5a92ec6f..cee37688. Files the corrections changed (git diff --name-only, server/ only): server/src/http/jobsRedDisputeReview.test.ts (F3), server/src/http/jobsRedSendBack.test.ts (F1), server/src/jobs/jobs.ts (F2). No file outside the findings.
 
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 
