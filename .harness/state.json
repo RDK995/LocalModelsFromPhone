@@ -66448,7 +66448,7 @@
       "requirements": [],
       "traces": "FR224, AC223, FR216, FR220, FR221",
       "status": "REVIEW",
-      "review_cycles": 1,
+      "review_cycles": 2,
       "review_override": null,
       "baseline": "2c41649686c0e8d3c4d386806be4a6abce58b676 on m63zzzzze-job-wide-files",
       "as_built": null,
@@ -66467,7 +66467,8 @@
           "status": "PENDING",
           "evidence": [
             "server/src/http/jobsJobWideFiles.test.ts 'M63zzzzze-AC2 (a)' (turn-down wording 'Red stage: the new test passed before any code was written', today's) and 'M63zzzzze-AC2 (b)' (task_already_done) (task verifier, .harness/evidence/M63zzzzze-T1-verifier.log)",
-            "fix cycle 1 (C1, 3452aa42): 'M63zzzzze-AC2 (a)' now asserts task_already_done, ready_for_sign_off and no green stage for task 2 when task 1's commit changed task 2's src/b.ts (trigger widened: earlierTasksChangedFile over git diff base_commit..HEAD); new 'M63zzzzze-AC2 (c)' asserts a red test passing with no earlier change still refused 'Red stage: the new test passed before any code was written' (.harness/evidence/M63zzzzze-C1-verifier-a4.log)"
+            "fix cycle 1 (C1, 3452aa42): 'M63zzzzze-AC2 (a)' now asserts task_already_done, ready_for_sign_off and no green stage for task 2 when task 1's commit changed task 2's src/b.ts (trigger widened: earlierTasksChangedFile over git diff base_commit..HEAD); new 'M63zzzzze-AC2 (c)' asserts a red test passing with no earlier change still refused 'Red stage: the new test passed before any code was written' (.harness/evidence/M63zzzzze-C1-verifier-a4.log)",
+            "fix cycle 2 (C2, 8f38f0b7): already-done earlier-commit diff now from fixRoundBase(job) ?? base_commit; new 'M63zzzzze-C2 F3' test: after a send-back, task 2's red test passing at once against round 1's src/b.ts is turned down 'Red stage: the new test passed before any code was written', no task_already_done; guard asserts src/b.ts in base_commit..HEAD (.harness/evidence/M63zzzzze-C2-verifier.log, red run .harness/evidence/M63zzzzze-C2-red.log)"
           ]
         },
         {
@@ -66544,6 +66545,29 @@
           ],
           "status": "ACCEPTED",
           "commit": "3452aa42"
+        },
+        {
+          "id": "C2",
+          "title": "fix cycle 2: F3 already-done earlier-commit trigger measured from the current fix round's start (fixRoundBase(job) ?? base_commit); HTTP test for a send-back round",
+          "packet": ".harness/tasks/M63zzzzze-C2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "one diff base changed to an existing helper at one call site plus one new HTTP test in a file this milestone added; clear test oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS: jobsJobWideFiles+earlierTasksChanged 11/0/45, G7 30/0/210, G5b 11/0/130, jobsLockedCheckFixRound+jobsStuckExits 10/0/147, G1 206/0/491 gate and replay lines identical to M63zzzzza-review.log, TC 0; files allowed; no test weakened (insertions only); red run before fix in .harness/evidence/M63zzzzze-C2-red.log",
+              "evidence": ".harness/evidence/M63zzzzze-C2-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "8f38f0b7"
         }
       ],
       "reviews": [
@@ -66581,7 +66605,13 @@
           "tier": "Top",
           "model": "opus",
           "reason_code": "SCOPE_WIDENED",
-          "detail": "scope widened to the whole milestone because cycle 1's correction changed server/src/jobs/earlierTasksChanged.test.ts, which no finding named"
+          "detail": "scope widened to the whole milestone because cycle 1's correction changed server/src/jobs/earlierTasksChanged.test.ts, which no finding named",
+          "correction_diff": "27f2cfc85bcf48752176e4d681a4b206265918a5..8f38f0b7",
+          "correction_files": [
+            "server/src/http/jobsJobWideFiles.test.ts",
+            "server/src/jobs/jobs.ts"
+          ],
+          "files_outside_findings": []
         }
       ],
       "findings": [
@@ -66606,7 +66636,8 @@
           "severity": "IMPORTANT",
           "id": "F3",
           "summary": "already-done diff measured from job.worktree.base_commit, not the current fix round's start: in a send-back fix round a non-first task whose red test passes at once ends task_already_done instead of the red-first turn-down",
-          "status": "OPEN"
+          "status": "CORRECTED",
+          "corrected_by": "C2 commit 8f38f0b7"
         }
       ],
       "validation": [
@@ -66624,6 +66655,11 @@
           "command": "cd server && bun test src/http/jobsJobWideFiles.test.ts src/jobs/earlierTasksChanged.test.ts; G5a; G5b; G7; G8b; G11; G1; TC (rules file)",
           "result": "10/0/39; 68/0/2243; 11/0/130; 30/0/210; 21/0/96; 40/0/212; G1 206/0/491 gate lines identical; TC 0 (fix cycle 1 verifier)",
           "evidence": ".harness/evidence/M63zzzzze-C1-verifier-a4.log"
+        },
+        {
+          "command": "cycle 2 verifier: jobsJobWideFiles+earlierTasksChanged, G7, G5b, jobsLockedCheckFixRound+jobsStuckExits, G1, TC per .harness/tasks/_M63zzzzze-rules.txt",
+          "result": "11/0/45, 30/0/210, 11/0/130, 10/0/147, 206/0/491 (gate/replay lines identical to .harness/evidence/M63zzzzza-review.log), TC 0",
+          "evidence": ".harness/evidence/M63zzzzze-C2-verifier.log"
         }
       ],
       "follow_ups": [

@@ -3982,10 +3982,13 @@ C16, C4
 - Correction diff 5e269b9b..3452aa42. Files the corrections changed (server/): server/src/http/jobsJobWideFiles.test.ts (F1, F2), server/src/jobs/jobs.ts (F1, F2), server/src/jobs/redRules.ts (F1), server/src/jobs/earlierTasksChanged.test.ts (NEW — a unit test for the F1 helper; NO finding named this file, so it is a file outside the findings). No existing assertion that existed at 2c416496 changed in this cycle (only tests in jobsJobWideFiles.test.ts, added by this milestone, and the new file).
 - Cycle 1 validation (verifier a4): jobsJobWideFiles + earlierTasksChanged 10/0/39; G5a 68/0/2243; G5b 11/0/130; G7 30/0/210; G8b 21/0/96; G11 40/0/212; G1 206/0/491 (gate and replay lines identical to .harness/evidence/M63zzzzza-review.log); TC exit 0. Not re-run this cycle: G2, G3, G4, G6, G8a, G9, G10, R.
 - Cycle 2: report .harness/reviews/M63zzzzze-cycle2.md (CHANGES REQUIRED, scope SUBSTANTIVE: F3 IMPORTANT; F1, F2 resolved; AC1 PASS, AC2 FAIL, AC3 PASS; validation log .harness/evidence/M63zzzzze-cycle2-review.log). Review tier Top (opus), scope widened to the whole milestone (diff 2c41649686c0e8d3c4d386806be4a6abce58b676..27f2cfc8) because cycle 1's correction changed server/src/jobs/earlierTasksChanged.test.ts, which no finding named. Pre-correction: 27f2cfc85bcf48752176e4d681a4b206265918a5
+- Cycle 2 corrections: C2 (F3 IMPORTANT), routed Mid (sonnet, ORDINARY_IMPLEMENTATION). Mid attempt 3 PASS (red run before fix .harness/evidence/M63zzzzze-C2-red.log; verifier .harness/evidence/M63zzzzze-C2-verifier.log), commit 8f38f0b7. The FR205 (1)/FR224 earlier-commit diff now starts at `fixRoundBase(job) ?? job.worktree.base_commit` (jobs.ts ~4811); new test jobsJobWideFiles.test.ts "M63zzzzze-C2 F3" (send-back round: task 2's red passing at once against round 1's src/b.ts is turned down, no task_already_done; guard asserts src/b.ts in base_commit..HEAD).
+- Correction diff 27f2cfc8..8f38f0b7. Files the corrections changed (server/): server/src/jobs/jobs.ts (F3), server/src/http/jobsJobWideFiles.test.ts (F3; the review named this file for the new test). No correction touched a file no finding named. (.harness/ record files and the cycle-2 review report are also in the range.) No existing assertion changed (test file insertions only).
+- Cycle 2 validation (verifier): jobsJobWideFiles + earlierTasksChanged 11/0/45; G7 30/0/210; G5b 11/0/130; jobsLockedCheckFixRound + jobsStuckExits 10/0/147; G1 206/0/491 (gate and replay lines identical to .harness/evidence/M63zzzzza-review.log); TC exit 0. Not re-run this cycle: G2, G3, G4, G5a, G6, G8a, G8b, G9, G10, G11, R.
 
 ### Review Cycles
 
-1
+2
 
 ### Follow-ups
 
