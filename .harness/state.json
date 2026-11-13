@@ -65665,7 +65665,7 @@
       "architecture": "C16",
       "requirements": [],
       "traces": "FR222, AC221, FR221, FR186",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "c920baa6c9503f1e77968a9476821ebac7b96226 on m63zzzzza-red-rules-table",
@@ -65747,13 +65747,28 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "appends rows following T1's pattern"
           },
-          "attempts": [],
-          "status": "TODO"
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63zzzzza-T2-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "notes": "22 gate rows; gate files detection only; no existing test edited; G1/G2/G3/G5/checkMenu = baseline, G9 6 pass, typecheck 0; two accept rows documentation-only"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && G1..G7, G8a, G8b, G9, TC per .harness/tasks/_M63zzzzza-rules.txt (each its own foreground call)",
+          "result": "T1 verifier: all groups = baseline (790 pass, 7 known fail, 4332 expect), G9 5 pass, TC 0 (.harness/evidence/M63zzzzza-T1-verifier.log); T2 verifier: G1/G2/G3/G5/checkMenu = baseline, G9 6 pass, TC 0 (.harness/evidence/M63zzzzza-T2-verifier.log); full group set to be rerun by reviewer"
+        }
+      ],
       "follow_ups": [
         "FR222 split into M63zzzzza and M63zzzzzb (owns FR222) on signals PRODUCTION_FILES_GT_8 and WORKER_TASKS_GT_6. 3 criteria. Entry point: existing job HTTP route tests and the corpus test.",
         "Pre-existing at baseline c920baa6: 7 tests in server/src/jobs/redTaskFileImport.test.ts fail (redContentCheck now adds the bun:test import line those expectations lack). Not fixed here (pure refactor, no assertion change); needs an owner OK to update the expectations.",
