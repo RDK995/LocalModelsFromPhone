@@ -66447,36 +66447,42 @@
       "architecture": "C16, C4",
       "requirements": [],
       "traces": "FR224, AC223, FR216, FR220, FR221",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 2,
       "review_override": null,
       "baseline": "2c41649686c0e8d3c4d386806be4a6abce58b676 on m63zzzzze-job-wide-files",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M63zzzzze.md",
+        "result": "RECORDED \u2014 components C16, C4; 6 of 6 files attributed; 2 edges; 2 claim mismatches (C4 claimed but only C4 test files under server/src/http/ changed, no C4 production source; C16 defined in Decision D-M36-1, not Components)"
+      },
       "criteria": [
         {
           "id": "M63zzzzze-AC1",
           "text": "Tests driving a job over the job HTTP routes show a later task's edit of a file an earlier task of the same job owns allowed and its read of it treated as its own, and an edit of a file outside the job's allowed files refused as today.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/http/jobsJobWideFiles.test.ts 'M63zzzzze-AC1 (a, b)' and 'M63zzzzze-AC1 (a)' (task verifier, .harness/evidence/M63zzzzze-T1-verifier.log)"
+            "server/src/http/jobsJobWideFiles.test.ts 'M63zzzzze-AC1 (a, b)' and 'M63zzzzze-AC1 (a)' (task verifier, .harness/evidence/M63zzzzze-T1-verifier.log)",
+            "post-cycle-2 correction review PASS (sonnet), correction diff 27f2cfc85bcf48752176e4d681a4b206265918a5..b1eca423"
           ]
         },
         {
           "id": "M63zzzzze-AC2",
           "text": "A task's own red test still has to fail before its work begins; a task whose work an earlier task already did ends on the existing already-done path (FR216, FR220).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsJobWideFiles.test.ts 'M63zzzzze-AC2 (a)' (turn-down wording 'Red stage: the new test passed before any code was written', today's) and 'M63zzzzze-AC2 (b)' (task_already_done) (task verifier, .harness/evidence/M63zzzzze-T1-verifier.log)",
             "fix cycle 1 (C1, 3452aa42): 'M63zzzzze-AC2 (a)' now asserts task_already_done, ready_for_sign_off and no green stage for task 2 when task 1's commit changed task 2's src/b.ts (trigger widened: earlierTasksChangedFile over git diff base_commit..HEAD); new 'M63zzzzze-AC2 (c)' asserts a red test passing with no earlier change still refused 'Red stage: the new test passed before any code was written' (.harness/evidence/M63zzzzze-C1-verifier-a4.log)",
-            "fix cycle 2 (C2, 8f38f0b7): already-done earlier-commit diff now from fixRoundBase(job) ?? base_commit; new 'M63zzzzze-C2 F3' test: after a send-back, task 2's red test passing at once against round 1's src/b.ts is turned down 'Red stage: the new test passed before any code was written', no task_already_done; guard asserts src/b.ts in base_commit..HEAD (.harness/evidence/M63zzzzze-C2-verifier.log, red run .harness/evidence/M63zzzzze-C2-red.log)"
+            "fix cycle 2 (C2, 8f38f0b7): already-done earlier-commit diff now from fixRoundBase(job) ?? base_commit; new 'M63zzzzze-C2 F3' test: after a send-back, task 2's red test passing at once against round 1's src/b.ts is turned down 'Red stage: the new test passed before any code was written', no task_already_done; guard asserts src/b.ts in base_commit..HEAD (.harness/evidence/M63zzzzze-C2-verifier.log, red run .harness/evidence/M63zzzzze-C2-red.log)",
+            "post-cycle-2 correction review PASS (sonnet), correction diff 27f2cfc85bcf48752176e4d681a4b206265918a5..b1eca423"
           ]
         },
         {
           "id": "M63zzzzze-AC3",
           "text": "Changed existing assertions and relabelled corpus cases are only ones that check exactly per-task ownership, each listed in Evidence; the FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; server typecheck and the focused tests pass with counts recorded.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "assertion class changes: (1) jobsRedOutOfTaskWarning.test.ts AC196 (b) ~113-120: old expects check_failed with 'may not create' and ' (they belong to task 2)'; new expects no such detail, red_passed; config/owned.json is listed by task 2 of the same job. (2) jobsRedTestShape.test.ts FR182 ~249-262: old expects 'reads vite.config.ts, src/main.tsx, which this task may not create (they belong to task 2, task 3)', reds [], not protected, no red_passed; new expects no such detail, reds>0, protected, red_passed; files listed by tasks 2 and 3 of the same job. No corpus labels changed. G1 gateCorpus 206/0/491 lines identical to BEFORE; TC 0 (.harness/evidence/M63zzzzze-T1-verifier.log)"
+            "assertion class changes: (1) jobsRedOutOfTaskWarning.test.ts AC196 (b) ~113-120: old expects check_failed with 'may not create' and ' (they belong to task 2)'; new expects no such detail, red_passed; config/owned.json is listed by task 2 of the same job. (2) jobsRedTestShape.test.ts FR182 ~249-262: old expects 'reads vite.config.ts, src/main.tsx, which this task may not create (they belong to task 2, task 3)', reds [], not protected, no red_passed; new expects no such detail, reds>0, protected, red_passed; files listed by tasks 2 and 3 of the same job. No corpus labels changed. G1 gateCorpus 206/0/491 lines identical to BEFORE; TC 0 (.harness/evidence/M63zzzzze-T1-verifier.log)",
+            "post-cycle-2 correction review PASS (sonnet), correction diff 27f2cfc85bcf48752176e4d681a4b206265918a5..b1eca423"
           ]
         }
       ],
@@ -66612,6 +66618,17 @@
             "server/src/jobs/jobs.ts"
           ],
           "files_outside_findings": []
+        },
+        {
+          "cycle": 3,
+          "verdict": "PASS",
+          "scope": "CORRECTION",
+          "diff_range": "27f2cfc85bcf48752176e4d681a4b206265918a5..b1eca423",
+          "artifact": null,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_CORRECTION",
+          "detail": "review after fix cycle 2; C2 was Mid-routed and touched only files F3 named; per-criterion AC1 PASS, AC2 PASS, AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; Review Cycles stays 2"
         }
       ],
       "findings": [
@@ -66620,24 +66637,27 @@
           "severity": "IMPORTANT",
           "id": "F1",
           "summary": "already-done trigger still needs an earlier task to LIST one of this task's files; with job-wide edits an earlier task can do the work through a file it does not list, the later task's red test passes at once and the job sticks; AC2 (a) test locks in the stuck outcome",
-          "status": "CORRECTED",
-          "corrected_by": "C1 commit 3452aa42"
+          "status": "RESOLVED",
+          "corrected_by": "C1 commit 3452aa42",
+          "resolved_by": "cycle 2 review (opus) confirmed resolved, .harness/reviews/M63zzzzze-cycle2.md"
         },
         {
           "cycle": 1,
           "severity": "OPTIONAL",
           "id": "F2",
           "summary": "refactor prompt still lists only task.files although the refactor gate accepts job files",
-          "status": "CORRECTED",
-          "corrected_by": "C1 commit 3452aa42"
+          "status": "RESOLVED",
+          "corrected_by": "C1 commit 3452aa42",
+          "resolved_by": "cycle 2 review (opus) confirmed resolved, .harness/reviews/M63zzzzze-cycle2.md"
         },
         {
           "cycle": 2,
           "severity": "IMPORTANT",
           "id": "F3",
           "summary": "already-done diff measured from job.worktree.base_commit, not the current fix round's start: in a send-back fix round a non-first task whose red test passes at once ends task_already_done instead of the red-first turn-down",
-          "status": "CORRECTED",
-          "corrected_by": "C2 commit 8f38f0b7"
+          "status": "RESOLVED",
+          "corrected_by": "C2 commit 8f38f0b7",
+          "resolved_by": "post-cycle-2 correction review PASS (sonnet), diff 27f2cfc8..b1eca423"
         }
       ],
       "validation": [

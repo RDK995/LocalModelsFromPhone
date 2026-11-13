@@ -3938,7 +3938,7 @@ C16, C4, C9
 
 ## M63zzzzze — A task may edit, and read as its own, any file its job may change, a file outside the job is still refused, its own red test must still fail first, and a task whose work an earlier task already did takes the already-done path
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3952,11 +3952,13 @@ C16, C4
 
 ### As-Built
 
+.harness/as-built/M63zzzzze.md — RECORDED — components C16, C4; 6 of 6 files attributed; 2 edges; 2 claim mismatches (C4 claimed but only C4 test files under server/src/http/ changed, no C4 production source; C16 defined in Decision D-M36-1, not Components)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzze-AC1**: Tests driving a job over the job HTTP routes show a later task's edit of a file an earlier task of the same job owns allowed and its read of it treated as its own, and an edit of a file outside the job's allowed files refused as today.
-- [ ] **M63zzzzze-AC2**: A task's own red test still has to fail before its work begins; a task whose work an earlier task already did ends on the existing already-done path (FR216, FR220).
-- [ ] **M63zzzzze-AC3**: Changed existing assertions and relabelled corpus cases are only ones that check exactly per-task ownership, each listed in Evidence; the FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; server typecheck and the focused tests pass with counts recorded.
+- [x] **M63zzzzze-AC1**: Tests driving a job over the job HTTP routes show a later task's edit of a file an earlier task of the same job owns allowed and its read of it treated as its own, and an edit of a file outside the job's allowed files refused as today.
+- [x] **M63zzzzze-AC2**: A task's own red test still has to fail before its work begins; a task whose work an earlier task already did ends on the existing already-done path (FR216, FR220).
+- [x] **M63zzzzze-AC3**: Changed existing assertions and relabelled corpus cases are only ones that check exactly per-task ownership, each listed in Evidence; the FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; server typecheck and the focused tests pass with counts recorded.
 
 ### Baseline
 
@@ -3985,6 +3987,7 @@ C16, C4
 - Cycle 2 corrections: C2 (F3 IMPORTANT), routed Mid (sonnet, ORDINARY_IMPLEMENTATION). Mid attempt 3 PASS (red run before fix .harness/evidence/M63zzzzze-C2-red.log; verifier .harness/evidence/M63zzzzze-C2-verifier.log), commit 8f38f0b7. The FR205 (1)/FR224 earlier-commit diff now starts at `fixRoundBase(job) ?? job.worktree.base_commit` (jobs.ts ~4811); new test jobsJobWideFiles.test.ts "M63zzzzze-C2 F3" (send-back round: task 2's red passing at once against round 1's src/b.ts is turned down, no task_already_done; guard asserts src/b.ts in base_commit..HEAD).
 - Correction diff 27f2cfc8..8f38f0b7. Files the corrections changed (server/): server/src/jobs/jobs.ts (F3), server/src/http/jobsJobWideFiles.test.ts (F3; the review named this file for the new test). No correction touched a file no finding named. (.harness/ record files and the cycle-2 review report are also in the range.) No existing assertion changed (test file insertions only).
 - Cycle 2 validation (verifier): jobsJobWideFiles + earlierTasksChanged 11/0/45; G7 30/0/210; G5b 11/0/130; jobsLockedCheckFixRound + jobsStuckExits 10/0/147; G1 206/0/491 (gate and replay lines identical to .harness/evidence/M63zzzzza-review.log); TC exit 0. Not re-run this cycle: G2, G3, G4, G5a, G6, G8a, G8b, G9, G10, G11, R.
+- Review after fix cycle 2: PASS. Tier Mid (sonnet), reason MID_ROUTED_CORRECTION (C2 Mid-routed, touched only files F3 named), scope correction diff 27f2cfc85bcf48752176e4d681a4b206265918a5..b1eca423. AC1 PASS, AC2 PASS, AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer ran jobsJobWideFiles 8/0/41, G1 206/0/491 (already-done corpus 3 cases, 3 right), jobsRedGreen+jobsRedAlreadyDone+jobsRedSendBack+jobsWorkerEdits+jobsRedForcedSendBack 32/0, TC exit 0; it did not re-run G2-G11 or R this pass (full set ran at cycle 2 review, .harness/evidence/M63zzzzze-cycle2-review.log). No report file (PASS).
 
 ### Review Cycles
 
