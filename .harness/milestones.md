@@ -3938,7 +3938,7 @@ C16, C4, C9
 
 ## M63zzzzze — A task may edit, and read as its own, any file its job may change, a file outside the job is still refused, its own red test must still fail first, and a task whose work an earlier task already did takes the already-done path
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3965,8 +3965,15 @@ C16, C4
 ### Evidence
 
 - Handoff 1 (implementation, no task run yet): T1 planned, packet .harness/tasks/M63zzzzze-T1.md, session rules .harness/tasks/_M63zzzzze-rules.txt (groups G1-G11, R, TC; assertion class defined there). Routing T1: Top (opus), CROSS_CUTTING. Remaining: dispatch T1 worker, verifier, commit, then Validation and REVIEW.
+- T1 — job-wide file boundary   Top (opus), CROSS_CUTTING, attempt 4: worker CONTINUE at turn limit (handoff .harness/evidence/M63zzzzze-T1-handoff.md) → continuation 1 at Top, PASS; verifier PASS (.harness/evidence/M63zzzzze-T1-verifier.log); commit 3be82609. `jobFiles(job, ownFirst?)` in server/src/jobs/jobs.ts used at the green/single edit gate, refactor gate and guard, after-green guard (guardAndCommit), redEditHandled/checkRed (same-job fileOwners removed), disputeRedTest and the green/single prompts. Red stage still writes only its test file; laterJobFiles and earlierTaskListsFile unchanged; workerTurn.ts and redRules.ts unchanged.
+- AC1: server/src/http/jobsJobWideFiles.test.ts "M63zzzzze-AC1 (a, b)" (task 2 green edit of task 1's src/greet.ts applied on disk, no "Rejected"; src/other.ts refused with today's `Rejected: "src/other.ts" is not one of this task's files`; task 2's red test reading greet.ts not sent back) and "M63zzzzze-AC1 (a)" (read of another same-job task's file not sent back).
+- AC2: same file, "M63zzzzze-AC2 (a)" (red test passing before work still refused: "Red stage: the new test passed before any code was written", today's wording; no task_already_done) and "M63zzzzze-AC2 (b)" (task_already_done "task 2: its checks already pass after an earlier task's commit; nothing to build; the new test is kept", ready_for_sign_off).
+- AC3 assertion changes (per-task-ownership class, verifier confirmed same-job files): (1) server/src/http/jobsRedOutOfTaskWarning.test.ts AC196 (b) ~113-120 — old: check_failed with "may not create" and `" (they belong to task 2)"`; new: no such detail, red_passed and a settled state; replies extended to [edit, finish x4]; `red_out_of_task_warning` absence kept; config/owned.json is listed by task 2 of the same plan. (2) server/src/http/jobsRedTestShape.test.ts FR182 ~249-262 — old: "reads vite.config.ts, src/main.tsx, which this task may not create (they belong to task 2, task 3)", reds [], not protected, no red_passed; new: no such detail, reds > 0, protected, red_passed; files listed by tasks 2 and 3 of the same plan. No gate-corpus labels changed (empty diff under server/fixtures/gate-corpus/ against 2c416496).
 
 ### Validation
+
+- Task verifier (.harness/evidence/M63zzzzze-T1-verifier.log): `cd server && bun test src/http/jobsJobWideFiles.test.ts` 5/0/19; G5a 68/0/2243; G5b 11/0/130; G6 33/0/251; G7 30/0/210; G1 206/0/491 (gate count and replay lines identical to .harness/evidence/M63zzzzza-review.log); G3 109/0/260; G4 174 pass / 7 fail (the known redTaskFileImport seven, same diff) / 273; G11 40/0/212; TC exit 0.
+- Reviewer to run from server/, each its own foreground call: the new file, groups G1-G4, G5a (5 src/jobs files), G5b (3 src/http files), G6, G7, G8a, G8b, G9, G10, G11, R, TC per .harness/tasks/_M63zzzzze-rules.txt. FR221 gate corpus: `cd server && bun test src/jobs/gateCorpus.test.ts` (in G1). Expect G1-G8 at 790 pass + new tests, 7 known redTaskFileImport failures. Assertion check: `git diff -U0 2c416496 -- 'server/src/**/*.test.ts' 'server/scripts/*.test.ts' server/fixtures/gate-corpus/` (new file plus the two listed rewrites only).
 
 ### Review
 
@@ -3977,6 +3984,11 @@ C16, C4
 ### Follow-ups
 
 - FR224 split into M63zzzzze and M63zzzzzf (owns FR224) on signals SUBSYSTEMS_GT_3 and MULTIPLE_OUTCOMES. 3 criteria. Interpretation recorded: per-task-ownership corpus labels are in the same class as the test assertions.
+- refactorMessage prompt still lists only task.files although the refactor gate and guard accept job files (wording only).
+- Gate corpus / redReplay recorded red cases with same-job fileOwners still print "(they belong to task N)" when replayed through the unchanged rules; the live server no longer passes same-job owners. Relabelling would be a corpus class change (not done).
+- The after-green changed-file guard's out-of-job refusal wording is not separately asserted by the new test (only the worker edit refusal).
+- Packet named "It must fail first." for AC2-a; that wording is the scenario fail-first check; a passing red unit test is refused with "Red stage: the new test passed before any code was written" (today's), which the test asserts.
+- .harness/milestones.md is ~4600 lines, far past the 400-line archiving threshold; archiving settled milestones not done this phase.
 
 ## M63zzzzzf — Plan checks, repairs and send-backs that exist only to enforce per-task file ownership are removed or relaxed, so a plan whose check needs another task's file in the same job is accepted, while a check needing a file outside the job is still turned down
 
