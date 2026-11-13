@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzzc",
+  "current_milestone": "M63zzzzzd",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -66213,10 +66213,10 @@
         "FR223"
       ],
       "traces": "FR223, AC222, FR221, FR222, FR82",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "47ce632c045e511b89c14b7f43e60f619c40d6b3 on m63zzzzzd-review-model-dispute",
       "as_built": null,
       "criteria": [
         {
@@ -66244,7 +66244,43 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "review model judges a dispute no fixed rule decides (wrong unlocks for a red rewrite, right/unreadable stay locked, events with decider review model)",
+          "packet": ".harness/tasks/M63zzzzzd-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new async review-model call inside the green ladder dispute path plus an HTTP test with a stubbed reply queue"
+          },
+          "attempts": [],
+          "status": "IN_PROGRESS"
+        },
+        {
+          "id": "T2",
+          "title": "e2e run report lists every red-test dispute (job, task, decider, outcome)",
+          "packet": ".harness/tasks/M63zzzzzd-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "small report section from a stated string format, mirroring the out-of-task warnings section and its test"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS: R 23 pass 0 fail 2211 expect exit 0; typecheck 0; files in allowed list; no test weakened. Note: outcome regex accepts only the four named outcomes, others listed raw",
+              "evidence": ".harness/evidence/M63zzzzzd-T2-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

@@ -1,0 +1,5 @@
+$ tsc --noEmit
+src/jobs/jobs.ts(3239,78): error TS2552: Cannot find name 'disputeReviewDecidedDetail'. Did you mean 'disputeDecidedDetail'?
+src/jobs/jobs.ts(3259,131): error TS2304: Cannot find name 'DisputeReviewOutcome'.
+src/jobs/jobs.ts(3260,18): error TS2304: Cannot find name 'DisputeReviewOutcome'.
+src/jobs/jobs.ts(3265,17): error TS2304: Cannot find name 'parseDisputeVerdict'.

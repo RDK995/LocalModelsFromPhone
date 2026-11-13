@@ -165,6 +165,23 @@ export function everyJobHasCheck(plan: any): boolean {
   return true;
 }
 
+/** The shape the server gives a red_test_dispute_decided detail: the task, the locked test, the decider and the outcome before its first colon. */
+const DISPUTE_DETAIL = /^task (\d+): the dispute of the locked test (.+?) was decided by (.+?) \((wrong|right|undecided|unreadable verdict):/;
+
+/** FR223 (2): one report line per red_test_dispute_decided event of the jobs, in job order then event order; a detail not in that shape is listed raw. */
+export function disputeLines(jobRecords: Iterable<[string, unknown]>): string[] {
+  return [...jobRecords].flatMap(([id, record]) => {
+    const events: unknown = (record as any)?.events;
+    if (!Array.isArray(events)) return [];
+    return events
+      .filter((e) => e?.kind === "red_test_dispute_decided")
+      .map((e) => {
+        const match = DISPUTE_DETAIL.exec(String(e.detail));
+        return match ? `- ${id}: task ${match[1]}, test ${match[2]}, decided by ${match[3]}, outcome ${match[4]}` : `- ${id}: ${e.detail}`;
+      });
+  });
+}
+
 export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
   const requests: RequestLogEntry[] = [];
   const pollMs = opts.pollMs ?? DEFAULT_POLL_MS;
@@ -496,6 +513,7 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
       const events: unknown = (record as any)?.events;
       return Array.isArray(events) ? events.filter((e) => e?.kind === "red_out_of_task_warning").map((e) => `- ${id}: ${e.detail}`) : [];
     });
+    const disputes = disputeLines(jobRecords);
     const report = [
       `# End-to-end run: ${name}`,
       "",
@@ -522,6 +540,7 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
       ...(jobQuestionLog.length > 0 ? jobQuestionLog : ["- none"]),
       "",
       ...(warnings.length > 0 ? ["## Out-of-task warnings", "", ...warnings, ""] : []),
+      ...(disputes.length > 0 ? ["## Red-test disputes", "", ...disputes, ""] : []),
       "## Jobs",
       "",
       ...(jobRecords.size > 0 ? [...jobRecords.keys()].map((id) => `- ${id}`) : ["- none"]),
