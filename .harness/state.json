@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzz",
+  "current_milestone": "M63zzzzza",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -65665,10 +65665,10 @@
       "architecture": "C16",
       "requirements": [],
       "traces": "FR222, AC221, FR221, FR186",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "c920baa6c9503f1e77968a9476821ebac7b96226 on m63zzzzza-red-rules-table",
       "as_built": null,
       "criteria": [
         {
@@ -65690,12 +65690,63 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "title": "baseline (before) test-group results",
+          "packet": ".harness/tasks/M63zzzzza-T0.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run fixed commands, record output; no code change"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "orchestrator cross-check: G1 gate count lines identical to reviewer-run .harness/evidence/M63zzzzz-review2.log at the same source; redTaskFileImport.test.ts 7 failures reproduced in isolation",
+              "evidence": ".harness/evidence/M63zzzzza-baseline.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "notes": "before: G1-G8 790 pass, 7 fail (all pre-existing in src/jobs/redTaskFileImport.test.ts, received source has an added bun:test import line), 4332 expect; typecheck 0"
+        },
+        {
+          "id": "T1",
+          "title": "red rules table + content-stage rows (redContent, redCrash, redPaths, redTestShape)",
+          "packet": ".harness/tasks/M63zzzzza-T1.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "ARCHITECTURE",
+            "detail": "designs the one rules table later red rules build on; cross-module decision move with no behaviour change"
+          },
+          "attempts": [],
+          "status": "TODO"
+        },
+        {
+          "id": "T2",
+          "title": "red gate rows (redGate, redGateTypescript, redGatePython)",
+          "packet": ".harness/tasks/M63zzzzza-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "appends rows following T1's pattern"
+          },
+          "attempts": [],
+          "status": "TODO"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
       "follow_ups": [
-        "FR222 split into M63zzzzza and M63zzzzzb (owns FR222) on signals PRODUCTION_FILES_GT_8 and WORKER_TASKS_GT_6. 3 criteria. Entry point: existing job HTTP route tests and the corpus test."
+        "FR222 split into M63zzzzza and M63zzzzzb (owns FR222) on signals PRODUCTION_FILES_GT_8 and WORKER_TASKS_GT_6. 3 criteria. Entry point: existing job HTTP route tests and the corpus test.",
+        "Pre-existing at baseline c920baa6: 7 tests in server/src/jobs/redTaskFileImport.test.ts fail (redContentCheck now adds the bun:test import line those expectations lack). Not fixed here (pure refactor, no assertion change); needs an owner OK to update the expectations."
       ],
       "depends_on": [
         "M63zzzzz"

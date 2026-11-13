@@ -3911,7 +3911,7 @@ C16
 
 ## M63zzzzza — The first red-stage rules (red gate, TypeScript and Python gates, paths, crash, content, test shape) are rows in one red-stage rules table in one module, each with what it detects, its decision and its plain reason, with no change in behaviour
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -3933,7 +3933,11 @@ C16
 
 ### Baseline
 
+c920baa6c9503f1e77968a9476821ebac7b96226 on m63zzzzza-red-rules-table
+
 ### Evidence
+
+- T0 (Cheap, attempt 1, PASS): before results .harness/evidence/M63zzzzza-baseline.log: G1-G8 790 pass, 7 fail, 4332 expect; typecheck exit 0; G1 gate count lines identical to .harness/evidence/M63zzzzz-review2.log.
 
 ### Validation
 
@@ -3945,6 +3949,7 @@ C16
 
 ### Follow-ups
 
+- Pre-existing at baseline c920baa6: 7 tests in server/src/jobs/redTaskFileImport.test.ts fail (redContentCheck now adds the bun:test import line those expectations lack). Not fixed here (pure refactor, no assertion change); needs an owner OK to update the expectations.
 - FR222 split into M63zzzzza and M63zzzzzb (owns FR222) on signals PRODUCTION_FILES_GT_8 and WORKER_TASKS_GT_6. 3 criteria. Entry point: existing job HTTP route tests and the corpus test.
 
 ## M63zzzzzb — The remaining red-stage rules (edit check, endings, isolation, missing import, root render, task-file import, unrendered props) and the red-stage decisions in jobs.ts are rows in the same table, so no red-stage decision is made outside the one module, with no change in behaviour
