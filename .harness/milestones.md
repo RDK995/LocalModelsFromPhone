@@ -3866,7 +3866,7 @@ b47cc4b2b881f3172ad23a109a1a4a1326a6c943 on m63zzzzzb-red-rules-rest
 
 ## M63zzzzzc — When a task's green attempts fail twice in a row with the same failure against its locked red test, the server opens one dispute, and a fixed rule that proves the test cannot pass unlocks it so a new red test for the same scenario is written, failing first and passing the red gate before it is locked
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3894,9 +3894,11 @@ C16, C4
 ### Evidence
 
 - T1 (Mid, attempt 3, PASS): dispute rows and detectors (server/src/jobs/redDispute.ts, redRules.ts); verifier `.harness/evidence/M63zzzzzc-T1-verifier.log`: redDispute.test.ts + redRules.test.ts 22 pass 0 fail 487 expect; G1 206 pass 0 fail 491 expect with gate/replay lines = BEFORE; typecheck exit 0.
-- Remaining: T2 (Top, DIFFICULT_CONCURRENCY) wiring into climbLadder + HTTP tests for AC1-AC4; packet `.harness/tasks/M63zzzzzc-T2.md` (written, not yet dispatched). Session rules `.harness/tasks/_M63zzzzzc-rules.txt`.
+- T2 (Top DIFFICULT_CONCURRENCY, attempt 4: first worker INTERRUPTED at its turn limit, no rung spent; continuation 1 PASS, commit 71b2d158): dispute wired into climbLadder (jobs.ts disputeRedTest, after the refused-edit send-back, before the attempt cap and every rung; returnTestToRed shared with sendRedTestBack), redRules.ts disputeOpenedFor/disputeDecidedDetail, HTTP tests server/src/http/jobsRedDispute.test.ts (AC1 same/different failure; AC2 one test per rule incl. passes-at-once and gate-failing rewrites not locked; AC3 refused edit, no second dispute then stuck at cap, undecided keeps sha256; AC4 events from GET /v1/jobs/{id}). Verifier `.harness/evidence/M63zzzzzc-T2-verifier.log`: dispute+unit 32 pass 0 fail 600 expect; red HTTP group 41/0/277; gate/replay group 185/0/406; G7 30/0/210; G8b 21/0/96; typecheck 0; no pre-existing test file modified. Worker log `.harness/evidence/M63zzzzzc-T2-worker.log` claims G1-G8 790 pass, 7 known fail, 4332 expect (not re-run by verifier).
 
 ### Validation
+
+- Reviewer to run from server/, each its own foreground call: G1-G7, G8a, G8b, G9, TC in .harness/tasks/_M63zzzzzc-rules.txt, plus `bun test src/http/jobsRedDispute.test.ts src/jobs/redDispute.test.ts`; compare with .harness/evidence/M63zzzzza-review.log (before: G1-G8 790 pass, 7 known redTaskFileImport fail, 4332 expect; gate and replay lines verbatim; G9 grows from new blocks only). Test-assertion check: `git diff -U0 677416ca -- 'server/src/**/*.test.ts'` (new file jobsRedDispute.test.ts and new blocks in redDispute.test.ts only).
 
 ### Review
 
@@ -3909,6 +3911,9 @@ C16, C4
 - Size check 2026-11-13: 4 criteria; entry point the job HTTP routes (AC1, AC4); one remaining signal CONCURRENCY_LIFECYCLE (lock/unlock/relock inside a running task) -> seam check: the planning seam (fixed-rule decider here, review model and run report in M63zzzzzd) holds, no further split. M63zzzzza archived (milestones.md 4672 -> 4628 lines).
 - T1 interpretation (not a deviation): "contradicts another locked check" is detected statically as the same `expect(<expr>)` with a different literal in another protected test; "reads outside the project" by a static source scan (the existing outsideEnoentReads works on run output).
 - FR223 split into M63zzzzzc and M63zzzzzd (owns FR223) on signals CONCURRENCY_LIFECYCLE and SUBSYSTEMS_GT_3. 4 criteria. Entry point: job HTTP routes.
+- T2 interpretation (not a deviation): the dispute runs before the attempt-cap check, so a test a rule finds wrong on the attempt that reaches the cap goes back to red (attempt refunded) instead of the task going stuck, as the refused-edit send-back does. Once-per-task is keyed on the locked test file path (a split sub-task with a different test file can open its own).
+- T2 note: disputeDecidedDetail and disputeOpenedFor are helpers in redRules.ts, not table rows (like T1's sameFailureReason); under a strict FR222 reading the decided-detail wording could become a row.
+- milestones.md is ~4640 lines but nothing is archivable: the only settled unarchived milestone is M63zzzzzb (most recently settled); M64 is BLOCKED; the rest are TODO.
 
 ## M63zzzzzd — When no fixed rule decides a dispute, the job's review model judges whether the locked test is wrong; a "wrong" verdict unlocks it for a rewrite, a "right" verdict keeps it locked, and every dispute shows in the e2e run report
 
