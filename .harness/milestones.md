@@ -3854,7 +3854,7 @@ c920baa6c9503f1e77968a9476821ebac7b96226 on m63zzzzza-red-rules-table
 
 ## M63zzzzzb — The remaining red-stage rules (edit check, endings, isolation, missing import, root render, task-file import, unrendered props) and the red-stage decisions in jobs.ts are rows in the same table, so no red-stage decision is made outside the one module, with no change in behaviour
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3880,7 +3880,13 @@ b47cc4b2b881f3172ad23a109a1a4a1326a6c943 on m63zzzzzb-red-rules-rest
 
 ### Evidence
 
+- T0 (not dispatched): `git diff --stat 99e5eb70 b47cc4b2 -- server` empty, so .harness/evidence/M63zzzzza-review.log is the BEFORE log: G1-G8 790 pass, 7 fail (known redTaskFileImport), 4332 expect; G9 6/0; typecheck 0.
+- T1 (Mid, routed ORDINARY_IMPLEMENTATION, attempt 3, PASS; verifier .harness/evidence/M63zzzzzb-T1-verifier.log, its FAIL judged: G4 exit 1 is the 7 known failures with an identical block, unused isolation row carried into T2): 10 rows for redEndings, redTaskFileImport, redMissingImport, redRootRender, redUnrenderedProps, redEditCheck, redIsolation (37->47); builders moved to redRules.ts; modules keep detection. Import-only edits: redEndings.test.ts, redMissingImport.test.ts, redRootRender.test.ts (each re-pointed to ./redRules). G1 206/0/491 gate and replay lines = BEFORE; G2 118/0; G3 109/0; G4 174/7 known; G9 8/0; TC 0. Commit 9afc0353.
+- T2 (Top, routed CROSS_CUTTING, attempt 4, PASS; verifier PASS .harness/evidence/M63zzzzzb-T2-verifier.log): red-stage decisions in taskRedGreen.ts, jobs.ts, redLock.ts as 16 rows (isolation-alone-record replaced by isolation-clash), 62 rows total; lock/unlock moved to redRules.ts (redLock.ts re-exports). Listing for AC1: .harness/evidence/M63zzzzzb-T2-listing.txt. No existing test edited. G1 206/0/491 lines = BEFORE; G3 109/0; G4 174/7 known, identical block; G5 79/0; G6 33/0; G7 30/0; G9 10/0; TC 0.
+
 ### Validation
+
+- Reviewer to run from server/, each its own foreground call: G1-G7, G8a, G8b, G9, TC in .harness/tasks/_M63zzzzzb-rules.txt; compare with .harness/evidence/M63zzzzza-review.log (before: G1-G8 790 pass, 7 known fail, 4332 expect; G9 6 -> 10 from new blocks only). Test-assertion check: `git diff -U0 b47cc4b2 -- 'server/src/**/*.test.ts'` (3 import-line edits from T1; redRules.test.ts additions only).
 
 ### Review
 
@@ -3892,6 +3898,9 @@ b47cc4b2b881f3172ad23a109a1a4a1326a6c943 on m63zzzzzb-red-rules-rest
 
 - Second part of the FR222 split (see M63zzzzza). 3 criteria.
 - Size check at pickup: 3 criteria; signal PRODUCTION_FILES_GT_8 (7 detector modules + redLock.ts + jobs.ts + taskRedGreen.ts + redRules.ts); seam check: the modules/jobs.ts seam would split AC1, which cannot be split without rewording, so run whole (tasks T1 modules, T2 jobs.ts).
+- T2 verifier: residual inline red-adjacent event text in jobs.ts (gate "attempt N: passed/failed" ~2296/2354, "menu checks: passed/failed" ~2513-2556, task_check_only_passed ~3037), alreadyDoneStageDetail not attached to a row, isolationCheckRecord output-keeping rule not a row, forced-red-send-back row text unused at runtime. Worker judged these lifecycle/record shape; reviewer to judge against AC1.
+- T2 listing (b) shows grep commands with a "<same files>" placeholder and cites /tmp/t2grep.sh; reviewer should re-run its own grep for AC1.
+- Routing used: T1 Mid (sonnet), T2 Top (opus).
 
 ## M63zzzzzc — When a task's green attempts fail twice in a row with the same failure against its locked red test, the server opens one dispute, and a fixed rule that proves the test cannot pass unlocks it so a new red test for the same scenario is written, failing first and passing the red gate before it is locked
 

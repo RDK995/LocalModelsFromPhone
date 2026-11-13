@@ -126,10 +126,10 @@ export async function checkRedStage(input: {
   const changed = await changedPaths(worktree);
   const others = changed.filter((p) => p !== testFile && !(input.serverFiles ?? []).includes(p));
   if (others.length > 0) {
-    return { ok: false, runs, reason: `Red stage: only the test file ${testFile} may change, but ${others.join(", ")} also changed. Those changes were undone. Write only the test in ${testFile}.` };
+    return { ok: false, runs, reason: reject("other-files-changed", testFile, others) };
   }
   if (!changed.includes(testFile)) {
-    return { ok: false, runs, noTestChange: true, reason: `Red stage: there was no test change; ${testFile} is the same as before. Write or extend the test in ${testFile} so it fails until the task's code exists.` };
+    return { ok: false, runs, noTestChange: true, reason: reject("no-test-change", testFile) };
   }
 
   const testPath = join(worktree, testFile);
@@ -160,7 +160,7 @@ export async function checkRedStage(input: {
     const output = r.timedOut ? `The lint of ${testFile} did not finish within ${timeoutMs} ms and was stopped.\n${r.output}` : failureOutputForModel(r.output, [testFile]);
     runs.push({ command, exit_status: r.timedOut ? 1 : failed ? r.code : 0, output: failed ? output : "" });
     if (failed) {
-      return { ok: false, runs, output, lintMode: named ? "file" : "project", ...added, reason: `Red stage: the lint of ${testFile} failed (${command}, exit ${r.code}). Fix the lint errors in the test file.` };
+      return { ok: false, runs, output, lintMode: named ? "file" : "project", ...added, reason: reject("lint-failed", testFile, command, r.code) };
     }
   }
 
@@ -169,21 +169,21 @@ export async function checkRedStage(input: {
   const allowed = argv.length === 0 ? ({ ok: true } as const) : checkCommandInWorktree(worktree, argv, input.commands, input.language);
   if (!allowed.ok) {
     runs.push({ command, exit_status: REFUSED_EXIT_STATUS, output: allowed.reason });
-    return { ok: false, runs, ...added, reason: `Red stage: the unit test command could not run. ${allowed.reason}` };
+    return { ok: false, runs, ...added, reason: reject("unit-command-refused", allowed.reason) };
   }
   if (argv.length === 0) {
     runs.push({ command, exit_status: 127, output: "The unit test command is empty." });
-    return { ok: false, runs, reason: "Red stage: the unit test command is empty, so the test could not be shown to fail.", ...added };
+    return { ok: false, runs, reason: reject("unit-command-empty"), ...added };
   }
   const r = await run(argv, worktree, timeoutMs);
   if (r.timedOut) {
     const output = `The unit tests did not finish within ${timeoutMs} ms and were stopped.\n${r.output}`;
     runs.push({ command, exit_status: 1, output: failureOutputForModel(output, [testFile]) });
-    return { ok: false, runs, ...added, reason: `Red stage: the unit tests (${command}) did not finish within ${timeoutMs} ms, so the test could not be shown to fail.` };
+    return { ok: false, runs, ...added, reason: reject("unit-run-timeout", command, timeoutMs) };
   }
   if (r.code === 0) {
     runs.push({ command, exit_status: 0, output: "" });
-    return { ok: false, runs, ...added, passedAtOnce: true, reason: "Red stage: the new test passed before any code was written, so it does not test the change. Write a test that fails until the task's code exists." };
+    return { ok: false, runs, ...added, passedAtOnce: true, reason: reject("passed-at-once") };
   }
   const shown = failureOutputForModel(r.output, [testFile]);
   runs.push({ command, exit_status: r.code, output: shown });
@@ -202,5 +202,6 @@ export async function checkRedStage(input: {
   // FR214: any failing test that reads a missing file outside the project (relative paths resolved against the worktree) can never pass.
   const outside = outsideEnoentReads(r.output, roots, worktree);
   if (outside !== null) return { ok: false, runs, output: shown, reason: reject("outside-read", testFile, outside), ...added };
+  // Row red-held: none of the rows above turned the test down; the caller locks it.
   return { ok: true, runs, reason: "", ...added };
 }

@@ -50,3 +50,36 @@ describe("RED_RULES: the one red-stage rules table (FR222)", () => {
     for (const m of ["redUnrenderedProps", "redEditCheck", "redIsolation"]) expect(modules.has(m)).toBe(true);
   });
 });
+
+describe("RED_RULES: the task red stage's decisions in taskRedGreen.ts, jobs.ts and redLock.ts are rows (M63zzzzzb T2)", () => {
+  it("has a row with the right decision for each red-stage decision", () => {
+    const want: Record<string, RedDecision> = {
+      "project-missing": "reject",
+      "other-files-changed": "reject",
+      "no-test-change": "reject",
+      "no-test-change-bounce": "reject",
+      "lint-failed": "reject",
+      "unit-command-refused": "reject",
+      "unit-command-empty": "reject",
+      "unit-run-timeout": "reject",
+      "passed-at-once": "reject",
+      "red-held": "accept",
+      "red-unit-failure-wanted": "accept",
+      "already-done": "accept",
+      "scenarios-clash": "reject",
+      "isolation-clash": "reject",
+      "refused-edit-send-back": "reject",
+      "forced-red-send-back": "reject",
+      "out-of-task-checker-fault": "accept",
+      "out-of-task-uncertain": "warn",
+    };
+    for (const [id, decision] of Object.entries(want)) expect(redRule(id)?.decision).toBe(decision);
+  });
+
+  it("builds every event detail of the red stage from a row, not a fixed paraphrase", () => {
+    for (const id of ["red-held", "already-done", "scenarios-clash", "isolation-clash", "refused-edit-send-back", "forced-red-send-back", "no-test-change-bounce", "out-of-task-checker-fault", "out-of-task-uncertain"]) {
+      expect(typeof redRule(id)?.reason).toBe("function");
+    }
+    expect(redRule("isolation-alone-record")).toBeUndefined();
+  });
+});

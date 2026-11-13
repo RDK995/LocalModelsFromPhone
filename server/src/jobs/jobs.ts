@@ -34,10 +34,10 @@ import { checkFiles, formatFailures, frozenStepFileChanges, hashChecks, readStep
 import { readFeatureTexts, stepParameterProblems, stepParameterReason } from "./stepParameters";
 import { findStepTraps, stepTrapReason } from "./stepTraps";
 import { runFailFirst } from "./taskFailFirst";
-import { ruleFeedback, ruleReason } from "./redRules";
+import { alreadyDoneStageDetail, earlierTaskListsFile, forcedRedSendBack, isolationLeaks, redActionRunsUnit, refusedEditSendBack, reject, ruleFeedback, ruleReason } from "./redRules";
 import { checkRedStage, committedCodeFiles, isKeepsWorkingOnlyTask, packageNameOf, usesRedGreen, type RedResult } from "./taskRedGreen";
 import { redEditRepairs } from "./redEditCheck";
-import { lockRedTest, unlockRedTest } from "./redLock";
+import { lockRedTest, unlockRedTest } from "./redRules";
 import { discardTidyUp, refactorMessage } from "./taskRefactor";
 import { pathKey } from "./projectPath";
 import { unitFailingFiles } from "./unitFailingFiles";
@@ -3105,12 +3105,15 @@ export class JobService {
       }
       // FR205 (3): a red test that was forced (the first red attempt passed at once) and is the only failing file goes back to red once before the split or the question.
       if (
-        (!ladder.split || !ladder.asked) &&
-        task.test_file &&
-        ctx.forcedRedTests.has(task) &&
-        !ctx.redGoBacks.has(task) &&
-        result.check === "unit" &&
-        onlyFailingFile(result.output, task.test_file)
+        forcedRedSendBack({
+          ladderOpen: !ladder.split || !ladder.asked,
+          testFile: task.test_file,
+          forced: ctx.forcedRedTests.has(task),
+          wentBack: ctx.redGoBacks.has(task),
+          check: result.check,
+          onlyFailingFile: (testFile) => onlyFailingFile(result.output, testFile),
+        }) &&
+        task.test_file
       ) {
         await this.sendRedTestBack(job, index, worktree, ctx, ladder, task.test_file, result.output);
         continue;
@@ -3156,16 +3159,16 @@ export class JobService {
   private async sendRedTestBack(job: Job, index: number, worktree: string, ctx: RunContext, ladder: Ladder, testFile: string, output: string): Promise<void> {
     const task = job.plan!.tasks[index];
     const unit = output.split("\n").slice(0, 20).join("\n");
-    job.events.push({ at: now(), kind: "red_test_send_back", detail: `task ${index + 1}: ${testFile} could not be passed and the worker asked to change it; the test goes back to red` });
+    job.events.push({ at: now(), kind: "red_test_send_back", detail: reject("refused-edit-send-back", index + 1, testFile) });
     ctx.redGoBacks.add(task);
-    job.protected_tests = (job.protected_tests ?? []).filter((t) => t.path !== testFile);
+    job.protected_tests = unlockRedTest(job.protected_tests, testFile);
     await resetJobWorktree(worktree);
     rmSync(join(worktree, testFile), { force: true });
     ctx.redTests.delete(task);
     ctx.clashMemory.delete(task);
     ladder.attempts -= 1;
     ladder.failure = {
-      reason: `${testFile} could not be passed and the worker asked to change it, so ${testFile} was removed and this is the red stage again.\nThe last unit failure:\n${unit}\nIf this task's goal overturns an assertion of an earlier task, the new test may change that earlier assertion; the frozen scenarios stay as they are. Write a new failing test in ${testFile}.`,
+      reason: ruleFeedback("refused-edit-send-back", testFile, unit),
       check: null,
       scenarios: [],
       output: unit,
@@ -3599,7 +3602,15 @@ export class JobService {
       return true;
     };
     const failed = (reason: string, loopGuard = false): AttemptFailure => ({
-      ...(redTest !== null && stage === "green" && refusedTestEdit && !ctx.redGoBacks.has(task) && !ctx.scenarioClashes.has(task) && (loopGuard || (ctx.ladders.get(task)?.attempts ?? 0) === 3)
+      ...(refusedEditSendBack({
+        redHeld: redTest !== null,
+        green: stage === "green",
+        refusedTestEdit,
+        wentBack: ctx.redGoBacks.has(task),
+        scenariosClash: ctx.scenarioClashes.has(task),
+        loopGuard,
+        attempts: ctx.ladders.get(task)?.attempts ?? 0,
+      })
         ? { sendBack: true as const }
         : {}),
       ...(lastCheck ? { reason, check: lastCheck.check, scenarios: lastCheck.scenarios, output: lastCheck.output } : { reason, check: null, scenarios: [], output: reason }),
@@ -3705,13 +3716,10 @@ export class JobService {
           if (stage === "green" && "check" in parsed.action && parsed.action.check === "unit" && result.ok && !result.failed) lastActionPassedUnit = true;
           if (stage === "red" && result.failed) {
             // M63zza / FR147: tell the worker a failing test is what red wants, and do not count the turn as an error
-            const unit = task.unit_test_command.trim().split(/\s+/).join(" ");
-            const given = "command" in parsed.action ? parsed.action.command.trim().split(/\s+/).join(" ") : "";
-            const runsUnit = "command" in parsed.action ? given === unit || given.startsWith(`${unit} `) : parsed.action.check === "unit";
-            if (runsUnit) {
+            if (redActionRunsUnit(task.unit_test_command, parsed.action)) {
               redUnitFailure = true;
               isError = false;
-              feedback += `\nThis is the red stage: the test failing now is what is wanted. Send {"action":"finish","summary"} to have the red stage checked and move on to the green stage, where you write the code.`;
+              feedback += `\n${ruleFeedback("red-unit-failure-wanted")}`;
             }
           }
           // FR69: every command the worker had run is kept in the job record; a refused one was not run.
@@ -3783,14 +3791,14 @@ export class JobService {
         manifestFiles.push(...redSetup.files);
         const red = await this.checkRed(job, index, worktree, ctx, [...new Set(manifestFiles)], !noTestChangeBounced);
         if (red.alreadyDone) {
-          this.recordStage(job, index, ctx, "red", "passed", `${testFile} passes already; nothing to build`);
+          this.recordStage(job, index, ctx, "red", "passed", alreadyDoneStageDetail(testFile));
           return true;
         }
         if (!red.ok && red.noTestChange && !noTestChangeBounced) {
           // FR208 (2): the first no-test-change finish of an attempt is sent back inside the attempt; no ladder step, no stage or check entry
           noTestChangeBounced = true;
-          job.events.push({ at: now(), kind: "red_no_test_change", detail: `task ${index + 1}: ${testFile} was not written; the worker was told and goes on` });
-          feedback = `${red.reason}\n${testFile} has not been written yet. Send an edit action for ${testFile} with a failing test, then send finish.\nEdit form: ${editFormNote(worktree, testFile, 0)}`;
+          job.events.push({ at: now(), kind: "red_no_test_change", detail: reject("no-test-change-bounce", index + 1, testFile) });
+          feedback = ruleFeedback("no-test-change-bounce", red.reason, testFile, editFormNote(worktree, testFile, 0));
           isError = true;
         } else if (!red.ok) {
           this.recordStage(job, index, ctx, "red", "failed", red.reason);
@@ -3804,9 +3812,9 @@ export class JobService {
           job.protected_tests = lockRedTest(job.protected_tests, testFile, sha256Of(full));
           if (ctx.passedAtOnceTurnDowns.has(task)) ctx.forcedRedTests.add(task);
           stage = "green";
-          this.recordStage(job, index, ctx, "red", "passed", `${testFile} fails as expected`);
-          job.events.push({ at: now(), kind: "red_passed", detail: `task ${index + 1}: ${testFile} fails as expected` });
-          feedback = `The red stage passed: ${testFile} fails because the code is not written yet. It is now protected.\n${greenNote()}${redSetup.feedback ? `\n${redSetup.feedback}` : ""}${red.pathsCorrected?.length ? `\n${ruleFeedback("climbing-path-corrected", testFile, red.pathsCorrected)}` : ""}${red.endingsCorrected?.length ? `\n${ruleFeedback("file-endings-corrected", testFile, red.endingsCorrected)}` : ""}${red.importsCorrected?.length ? `\n${ruleFeedback("missing-import-corrected", testFile, red.importsCorrected)}` : ""}${red.rootRendersWrapped?.length ? `\n${ruleFeedback("root-render-wrapped")}` : ""}`;
+          this.recordStage(job, index, ctx, "red", "passed", ruleReason("red-held", testFile));
+          job.events.push({ at: now(), kind: "red_passed", detail: `task ${index + 1}: ${ruleReason("red-held", testFile)}` });
+          feedback = `${ruleFeedback("red-held", testFile)}\n${greenNote()}${redSetup.feedback ? `\n${redSetup.feedback}` : ""}${red.pathsCorrected?.length ? `\n${ruleFeedback("climbing-path-corrected", testFile, red.pathsCorrected)}` : ""}${red.endingsCorrected?.length ? `\n${ruleFeedback("file-endings-corrected", testFile, red.endingsCorrected)}` : ""}${red.importsCorrected?.length ? `\n${ruleFeedback("missing-import-corrected", testFile, red.importsCorrected)}` : ""}${red.rootRendersWrapped?.length ? `\n${ruleFeedback("root-render-wrapped")}` : ""}`;
         }
       } else if (finished) {
         // FR184 (3): the same set-up before the green checks (a reset or an earlier turn-down may have removed it).
@@ -3829,7 +3837,7 @@ export class JobService {
           // FR200 (2): a protected test and the frozen scenarios that cannot both pass send the test back to red, inside this attempt
           const clash = redTest ? await this.scenariosClash(job, index, ctx, redTest.path, check) : null;
           if (clash) {
-            job.events.push({ at: now(), kind: "red_test_scenarios_clash", detail: `task ${index + 1}: ${testFile} and the approved scenarios ask for different things; the test goes back to red` });
+            job.events.push({ at: now(), kind: "red_test_scenarios_clash", detail: reject("scenarios-clash", index + 1, testFile) });
             job.protected_tests = unlockRedTest(job.protected_tests, testFile);
             await resetJobWorktree(worktree); // red wants only the test file changed: the green edits and the removed test go back to the last commit
             rmSync(join(worktree, testFile), { force: true });
@@ -3837,13 +3845,12 @@ export class JobService {
             ctx.clashMemory.delete(task);
             redTest = null;
             stage = "red";
-            feedback = `${testFile} and the approved scenarios ask for different things, so ${testFile} was removed and this is the red stage again.\nThe unit check: ${clash.unit}\nThe scenarios check: ${clash.scenarios}\nThe test must agree with the frozen scenarios: the approved scenarios are fixed and cannot change. Write a new failing test in ${testFile} that agrees with them. When your test fails because the code is missing, send finish.\nEdit form: ${editFormNote(worktree, testFile, 0)}`;
+            feedback = ruleFeedback("scenarios-clash", testFile, clash.unit, clash.scenarios, editFormNote(worktree, testFile, 0));
           } else {
             // FR201 (1), (2): a test that passes alone but fails after the others leaks state; it goes back to red once
             const leak = redTest ? await this.isolationClash(job, index, ctx, redTest.path, check) : null;
             if (leak) {
-              const quoted = leak.names.map((n) => `"${n}"`).join(", ");
-              job.events.push({ at: now(), kind: "red_test_isolation_clash", detail: `task ${index + 1}: ${testFile}: ${quoted} passes alone but fails after the other tests; the test goes back to red` });
+              job.events.push({ at: now(), kind: "red_test_isolation_clash", detail: reject("isolation-clash", index + 1, testFile, leak.names) });
               job.protected_tests = unlockRedTest(job.protected_tests, testFile);
               await resetJobWorktree(worktree);
               rmSync(join(worktree, testFile), { force: true });
@@ -3851,7 +3858,7 @@ export class JobService {
               ctx.clashMemory.delete(task);
               redTest = null;
               stage = "red";
-              feedback = `${testFile} has tests that share state, so ${testFile} was removed and this is the red stage again.\n${quoted} passes alone but fails after the other tests in the file.\nThe unit check:\n${leak.unit}\nThe tests share state (for example a list of calls that is never cleared). Reset shared mocks and recorded calls in beforeEach so every test starts clean. Write a new failing test in ${testFile}. When your test fails because the code is missing, send finish.\nEdit form: ${editFormNote(worktree, testFile, 0)}`;
+              feedback = ruleFeedback("isolation-clash", testFile, leak.names, leak.unit, editFormNote(worktree, testFile, 0));
             }
           }
         }
@@ -3959,14 +3966,16 @@ export class JobService {
     if (done.has(locked.sha256)) return null;
     done.add(locked.sha256);
     ctx.isolationMemory.set(task, done);
-    const leaking: string[] = [];
+    const ran: { name: string; ok: boolean }[] = [];
     // FR201 (1): only a failing test with another test result before it can have been harmed by shared state
     for (const name of leakCandidates(check.output).slice(0, MAX_ISOLATION_NAMES)) {
       const result = await runIsolated({ worktree: job.worktree!.path, testFile: testPath, name, unitCommand, timeoutMs: CHECK_TIMEOUT_MS });
       job.checks.push(isolationCheckRecord({ task: index, result }));
       this.save(job);
-      if (result.ok) leaking.push(name);
+      ran.push({ name, ok: result.ok });
     }
+    // Row isolation-clash: the tests that passed alone leak state.
+    const leaking = isolationLeaks(ran);
     if (leaking.length === 0) return null;
     ctx.redGoBacks.add(task);
     return { names: leaking, unit: check.output.split("\n").slice(0, 20).join("\n") };
@@ -4617,7 +4626,7 @@ export class JobService {
       }
     });
     const result: RedResult = !commands
-      ? { ok: false, runs: [], reason: `Project "${job.project}" can no longer be found, so the red stage cannot be checked.` }
+      ? { ok: false, runs: [], reason: reject("project-missing", job.project) }
       : await checkRedStage({
           worktree,
           testFile: task.test_file ?? "",
@@ -4650,21 +4659,21 @@ export class JobService {
       job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: ruleReason("root-render-wrapped", taskIndex + 1, task.test_file ?? "", result.rootRendersWrapped) });
     }
     if (result.outOfTaskCheckerFault?.length) {
-      job.events.push({ at: now(), kind: "out_of_task_checker_fault", detail: `task ${taskIndex + 1}: the out-of-task check flagged the task's own files ${result.outOfTaskCheckerFault.join(", ")}; dropped` });
+      job.events.push({ at: now(), kind: "out_of_task_checker_fault", detail: ruleReason("out-of-task-checker-fault", taskIndex + 1, result.outOfTaskCheckerFault) });
     }
     if (result.outOfTaskWarnings?.length) {
-      job.events.push({ at: now(), kind: "red_out_of_task_warning", detail: `task ${taskIndex + 1}: ${task.test_file ?? ""} reads ${result.outOfTaskWarnings.join(", ")}, which no task owns; let through` });
+      job.events.push({ at: now(), kind: "red_out_of_task_warning", detail: ruleReason("out-of-task-uncertain", taskIndex + 1, task.test_file ?? "", result.outOfTaskWarnings) });
     }
     if (!result.ok && result.passedAtOnce) {
       ctx.passedAtOnceTurnDowns.add(task);
       // FR205 (1): the test passes at once and an earlier task of this job already lists one of this task's files: if the task's
       // checks pass too, there is nothing to build. This runs before the reset, with the new test file in place.
-      const earlier = taskIndex > 0 && job.plan!.tasks.slice(0, taskIndex).some((t) => t.files.some((f) => own.has(pathKey(f))));
+      const earlier = earlierTaskListsFile(job.plan!.tasks, taskIndex);
       const testFile = task.test_file ?? "";
       if (earlier && testFile !== "" && (await this.checkOnlyTaskPasses(job, taskIndex))) {
         const guarded = await this.guardAndCommit(job, taskIndex, [], testFile);
         if (guarded.ok) {
-          job.events.push({ at: now(), kind: "task_already_done", detail: `task ${taskIndex + 1}: its checks already pass after an earlier task's commit; nothing to build; the new test is kept` });
+          job.events.push({ at: now(), kind: "task_already_done", detail: ruleReason("already-done", taskIndex + 1) });
           this.save(job);
           return { ...result, alreadyDone: true };
         }

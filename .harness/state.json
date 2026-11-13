@@ -65816,7 +65816,7 @@
     "FR222"
    ],
    "traces": "FR222, AC221, FR221, FR186",
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "review_cycles": 0,
    "review_override": null,
    "baseline": "b47cc4b2b881f3172ad23a109a1a4a1326a6c943 on m63zzzzzb-red-rules-rest",
@@ -65826,31 +65826,34 @@
      "id": "M63zzzzzb-AC1",
      "text": "The rules from redEditCheck.ts, redEndings.ts, redIsolation.ts, redMissingImport.ts, redRootRender.ts, redTaskFileImport.ts, redUnrenderedProps.ts (and any red-stage module added after 2026-11-12) and the red-stage decision logic in jobs.ts are rows of the one table; a listing in Evidence shows no red-stage accept, reject, repair or warn decision made outside the module.",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      ".harness/evidence/M63zzzzzb-T1-verifier.log",
+      ".harness/evidence/M63zzzzzb-T2-verifier.log",
+      ".harness/evidence/M63zzzzzb-T2-listing.txt"
+     ]
     },
     {
      "id": "M63zzzzzb-AC2",
      "text": "The FR221 corpus test gives the same decision for every case before and after (before/after per-gate counts in Evidence), and the red replay and plan replay scores are unchanged.",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      ".harness/evidence/M63zzzzzb-T1-verifier.log",
+      ".harness/evidence/M63zzzzzb-T2-verifier.log",
+      ".harness/evidence/M63zzzzzb-T2-listing.txt"
+     ]
     },
     {
      "id": "M63zzzzzb-AC3",
      "text": "The existing server tests that drive jobs through the red stage over the job HTTP routes, and the unit tests of the moved modules, pass with no assertion changed (git diff of existing test files from Baseline changes no expect line; import-path-only edits listed in Evidence); server typecheck passes; counts recorded.",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      ".harness/evidence/M63zzzzzb-T1-verifier.log",
+      ".harness/evidence/M63zzzzzb-T2-verifier.log",
+      ".harness/evidence/M63zzzzzb-T2-listing.txt"
+     ]
     }
    ],
    "tasks": [
-    {
-     "id": "T0",
-     "title": "baseline (before) results",
-     "packet": null,
-     "routing": null,
-     "attempts": [],
-     "status": "ACCEPTED",
-     "notes": "not dispatched: git diff --stat 99e5eb70 b47cc4b2 -- server is empty, so .harness/evidence/M63zzzzza-review.log (reviewer-run at 99e5eb70) is the before log: G1-G8 790 pass, 7 known fail, 4332 expect; G9 6/0; typecheck 0"
-    },
     {
      "id": "T1",
      "title": "rows for redEditCheck, redEndings, redIsolation, redMissingImport, redRootRender, redTaskFileImport, redUnrenderedProps",
@@ -65884,17 +65887,31 @@
       "reason_code": "CROSS_CUTTING",
       "detail": "decisions interleaved with job lifecycle in 6000-line jobs.ts; separating decision from lifecycle needs judgement"
      },
-     "attempts": [],
-     "status": "PENDING",
-     "notes": ""
+     "attempts": [
+      {
+       "attempt": 4,
+       "tier": "Top",
+       "model": "opus",
+       "result": "PASS",
+       "verifier": "PASS with discrepancies (row count 62 not 64; listing grep commands use a placeholder; residual gate/menu event lines, task_check_only_passed and alreadyDoneStageDetail not rows; predicates are exported functions)",
+       "evidence": ".harness/evidence/M63zzzzzb-T2-verifier.log"
+      }
+     ],
+     "status": "ACCEPTED",
+     "notes": "table 47->62 rows (16 added, isolation-alone-record replaced by isolation-clash); lockRedTest/unlockRedTest/ProtectedTest moved to redRules.ts, redLock.ts re-exports; no existing test edited; listing .harness/evidence/M63zzzzzb-T2-listing.txt; G1 206/0/491 lines = BEFORE; G3 109/0; G4 174/7 known (identical block); G5 79/0; G6 33/0; G7 30/0; G9 10/0; TC 0"
     }
    ],
    "reviews": [],
    "findings": [],
-   "validation": [],
+   "validation": [
+    "Reviewer from server/, each its own foreground call: G1-G7, G8a, G8b, G9, TC in .harness/tasks/_M63zzzzzb-rules.txt; compare with BEFORE .harness/evidence/M63zzzzza-review.log (G1-G8 790 pass, 7 known fail, 4332 expect; G9 grows 6->10 from new blocks). Test check: git diff -U0 b47cc4b2 -- 'server/src/**/*.test.ts'."
+   ],
    "follow_ups": [
     "Second part of the FR222 split (see M63zzzzza). 3 criteria.",
-    "Size check at pickup: 3 criteria; signal PRODUCTION_FILES_GT_8 (7 detector modules + redLock.ts + jobs.ts + taskRedGreen.ts + redRules.ts); seam check: the modules/jobs.ts seam would split AC1, which cannot be split without rewording, so run whole (tasks T1 modules, T2 jobs.ts)."
+    "Size check at pickup: 3 criteria; signal PRODUCTION_FILES_GT_8 (7 detector modules + redLock.ts + jobs.ts + taskRedGreen.ts + redRules.ts); seam check: the modules/jobs.ts seam would split AC1, which cannot be split without rewording, so run whole (tasks T1 modules, T2 jobs.ts).",
+    "T2 verifier: residual inline red-adjacent event text in jobs.ts (gate 'attempt N: passed/failed' ~2296/2354, 'menu checks: passed/failed' ~2513-2556, task_check_only_passed ~3037), alreadyDoneStageDetail not attached to a row, isolationCheckRecord output-keeping rule not a row, forced-red-send-back row text unused at runtime (emitted via refused-edit text). Worker judged these lifecycle/record shape; reviewer to judge against AC1.",
+    "T2 listing (b) shows grep commands with a '<same files>' placeholder and cites /tmp/t2grep.sh; reviewer should re-run its own grep for AC1.",
+    "T0 not dispatched: server/ identical between 99e5eb70 and b47cc4b2, so .harness/evidence/M63zzzzza-review.log is the BEFORE log."
    ],
    "depends_on": [
     "M63zzzzza"

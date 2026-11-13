@@ -9,7 +9,10 @@
  * reason from the row (`reject(id, ...)`, `ruleReason(id, ...)`, `ruleFeedback(id, ...)`). Rows are listed in the order the
  * red stage applies them; redContentCheck below is that order for the content stage, then come the run-stage rows.
  *
- * Not rows yet (M63zzzzzb): the red decisions in jobs.ts.
+ * Not rows (they are not red-stage decisions): the shape of a red check record (taskRedGreen.ts runs, redIsolation.ts
+ * isolationCheckRecord, which records a run's output only when it failed), the job's state transitions around a decision
+ * (resetting the worktree, removing the test file, the ladder, events' timestamps and the generic check_failed event) and the
+ * red gate's own event lines in jobs.ts (its verdicts are the gate rows below).
  */
 
 import { posix } from "path";
@@ -324,9 +327,144 @@ function gateThenNotAssertionDetail(step: string, message: string): string {
   return `Then step "${step}" failed with an error that is not an assertion failure: ${message}`;
 }
 
+// ---- the task red stage's file, run and lifecycle decisions (checkRedStage in taskRedGreen.ts, the red stage in jobs.ts) ----
+
+/** FR118: the plain rejection when files other than the test file changed in the red stage. */
+export function otherFilesChangedReason(testFile: string, others: readonly string[]): string {
+  return `Red stage: only the test file ${testFile} may change, but ${others.join(", ")} also changed. Those changes were undone. Write only the test in ${testFile}.`;
+}
+
+/** FR208 (1): the plain rejection when the test file is unchanged or missing. */
+export function noTestChangeReason(testFile: string): string {
+  return `Red stage: there was no test change; ${testFile} is the same as before. Write or extend the test in ${testFile} so it fails until the task's code exists.`;
+}
+
+/** FR118: the plain rejection when the lint of the test file failed. */
+export function lintFailedReason(testFile: string, command: string, code: number): string {
+  return `Red stage: the lint of ${testFile} failed (${command}, exit ${code}). Fix the lint errors in the test file.`;
+}
+
+/** FR118: the plain rejection when the unit test command was refused. `refusal` is the refusal's own reason. */
+export function unitCommandRefusedReason(refusal: string): string {
+  return `Red stage: the unit test command could not run. ${refusal}`;
+}
+
+/** FR118: the plain rejection when the unit tests did not finish in time. */
+export function unitTimeoutReason(command: string, timeoutMs: number): string {
+  return `Red stage: the unit tests (${command}) did not finish within ${timeoutMs} ms, so the test could not be shown to fail.`;
+}
+
+/** FR118: the plain rejection when the job's project cannot be found, so the red stage cannot be checked. */
+export function projectMissingReason(project: string): string {
+  return `Project "${project}" can no longer be found, so the red stage cannot be checked.`;
+}
+
+/** FR208 (2): event detail for red_no_test_change (the first no-test-change finish bounced inside the attempt). taskNumber is 1-based. */
+export function noTestChangeBounceDetail(taskNumber: number, testFile: string): string {
+  return `task ${taskNumber}: ${testFile} was not written; the worker was told and goes on`;
+}
+
+/** FR208 (2): what the worker is told after a bounced no-test-change finish. `editForm` is the test file's edit-form note. */
+export function noTestChangeBounceFeedback(reason: string, testFile: string, editForm: string): string {
+  return `${reason}\n${testFile} has not been written yet. Send an edit action for ${testFile} with a failing test, then send finish.\nEdit form: ${editForm}`;
+}
+
+/** M63zza / FR147: what the worker is told when its unit run fails in the red stage (appended to the run's own text). */
+export function redUnitFailureFeedback(): string {
+  return `This is the red stage: the test failing now is what is wanted. Send {"action":"finish","summary"} to have the red stage checked and move on to the green stage, where you write the code.`;
+}
+
+/** FR118: the red stage's stage detail (and, after "task N: ", its red_passed event detail) when red held. */
+export function redHeldDetail(testFile: string): string {
+  return `${testFile} fails as expected`;
+}
+
+/** FR118: the first sentence the worker is told when red held and the test is locked. */
+export function redHeldFeedback(testFile: string): string {
+  return `The red stage passed: ${testFile} fails because the code is not written yet. It is now protected.`;
+}
+
+/** FR205 (1): event detail for task_already_done. taskNumber is 1-based. */
+export function alreadyDoneDetail(taskNumber: number): string {
+  return `task ${taskNumber}: its checks already pass after an earlier task's commit; nothing to build; the new test is kept`;
+}
+
+/** FR205 (1): the red stage's stage detail when the task turned out already done. */
+export function alreadyDoneStageDetail(testFile: string): string {
+  return `${testFile} passes already; nothing to build`;
+}
+
+/** FR185 (3): event detail for out_of_task_checker_fault. taskNumber is 1-based. */
+export function outOfTaskCheckerFaultDetail(taskNumber: number, files: readonly string[]): string {
+  return `task ${taskNumber}: the out-of-task check flagged the task's own files ${files.join(", ")}; dropped`;
+}
+
+/** FR197 (2): event detail for red_out_of_task_warning. taskNumber is 1-based. */
+export function outOfTaskWarningDetail(taskNumber: number, testFile: string, paths: readonly string[]): string {
+  return `task ${taskNumber}: ${testFile} reads ${paths.join(", ")}, which no task owns; let through`;
+}
+
+/** FR200 (2): event detail for red_test_scenarios_clash. taskNumber is 1-based. */
+export function scenariosClashDetail(taskNumber: number, testFile: string): string {
+  return `task ${taskNumber}: ${testFile} and the approved scenarios ask for different things; the test goes back to red`;
+}
+
+/** FR200 (2): what the worker is told when its test went back to red for clashing with the frozen scenarios. */
+export function scenariosClashFeedback(testFile: string, unit: string, scenarios: string, editForm: string): string {
+  return `${testFile} and the approved scenarios ask for different things, so ${testFile} was removed and this is the red stage again.\nThe unit check: ${unit}\nThe scenarios check: ${scenarios}\nThe test must agree with the frozen scenarios: the approved scenarios are fixed and cannot change. Write a new failing test in ${testFile} that agrees with them. When your test fails because the code is missing, send finish.\nEdit form: ${editForm}`;
+}
+
+const quotedNames = (names: readonly string[]): string => names.map((n) => `"${n}"`).join(", ");
+
+/** FR201 (2): event detail for red_test_isolation_clash. taskNumber is 1-based; `names` pass alone. */
+export function isolationClashDetail(taskNumber: number, testFile: string, names: readonly string[]): string {
+  return `task ${taskNumber}: ${testFile}: ${quotedNames(names)} passes alone but fails after the other tests; the test goes back to red`;
+}
+
+/** FR201 (2): what the worker is told when its test went back to red for sharing state between tests. */
+export function isolationClashFeedback(testFile: string, names: readonly string[], unit: string, editForm: string): string {
+  return `${testFile} has tests that share state, so ${testFile} was removed and this is the red stage again.\n${quotedNames(names)} passes alone but fails after the other tests in the file.\nThe unit check:\n${unit}\nThe tests share state (for example a list of calls that is never cleared). Reset shared mocks and recorded calls in beforeEach so every test starts clean. Write a new failing test in ${testFile}. When your test fails because the code is missing, send finish.\nEdit form: ${editForm}`;
+}
+
+/** FR201 (3) / FR205 (3): event detail for red_test_send_back. taskNumber is 1-based. */
+export function redSendBackDetail(taskNumber: number, testFile: string): string {
+  return `task ${taskNumber}: ${testFile} could not be passed and the worker asked to change it; the test goes back to red`;
+}
+
+/** FR201 (3) / FR205 (3): the ladder failure reason the next red attempt is given. `unit` is the last unit failure (first 20 lines). */
+export function redSendBackFeedback(testFile: string, unit: string): string {
+  return `${testFile} could not be passed and the worker asked to change it, so ${testFile} was removed and this is the red stage again.\nThe last unit failure:\n${unit}\nIf this task's goal overturns an assertion of an earlier task, the new test may change that earlier assertion; the frozen scenarios stay as they are. Write a new failing test in ${testFile}.`;
+}
+
 // ---- the table ----
 
 const ROWS = {
+  // File checks (checkRedStage, before the content stage).
+  "project-missing": {
+    module: "taskRedGreen",
+    detects: "The job's project can no longer be found, so there are no commands to check the red stage with.",
+    decision: "reject",
+    reason: projectMissingReason,
+  },
+  "other-files-changed": {
+    module: "taskRedGreen",
+    detects: "Files other than the test file (and the server's own set-up files) changed in the red stage (FR118, FR184 (3)).",
+    decision: "reject",
+    reason: otherFilesChangedReason,
+  },
+  "no-test-change": {
+    module: "taskRedGreen",
+    detects: "The test file is unchanged or missing (FR208 (1)).",
+    decision: "reject",
+    reason: noTestChangeReason,
+  },
+  "no-test-change-bounce": {
+    module: "taskRedGreen",
+    detects: "The first no-test-change finish of an attempt: sent back inside the attempt, with no ladder step, stage or check entry (FR208 (2)).",
+    decision: "reject",
+    reason: noTestChangeBounceDetail,
+    feedback: noTestChangeBounceFeedback,
+  },
   // Content stage (redContentCheck), in the order it applies them.
   "bun-test-imports-added": {
     module: "redCrash",
@@ -427,13 +565,13 @@ const ROWS = {
     module: "redTestShape",
     detects: "The out-of-task check flagged one of the task's own files (FR185 (3), FR195 (2)).",
     decision: "accept",
-    reason: "A task file is never out of task: the flagged path is dropped, recorded as a checker fault event and never sent to the worker, and red carries on.",
+    reason: outOfTaskCheckerFaultDetail,
   },
   "out-of-task-uncertain": {
     module: "redTestShape",
     detects: "Under outOfTask \"certain_only\", the test reads a missing project file that does not climb out, is not owned by another task and is not in a later job (FR197 (2)).",
     decision: "warn",
-    reason: "Not certain to be out of task: the path is let through and recorded as a red_out_of_task_warning event.",
+    reason: outOfTaskWarningDetail,
   },
   "out-of-task-certain": {
     module: "redTestShape",
@@ -460,13 +598,37 @@ const ROWS = {
     decision: "accept",
     reason: typecheckHandledLine,
   },
-  "isolation-alone-record": {
-    module: "redIsolation",
-    detects: "A failing test of a locked red test is run alone: it is recorded as a red check with the run's output when it still fails and with empty output when it passes alone (FR201 (1), (5)).",
-    decision: "accept",
-    reason: "The check record keeps the output of a run that failed alone and drops it for a run that passed alone, so the caller can tell a test that fails only alongside the others.",
+  // Run stage (checkRedStage): lint, the unit run, then the rules for a unit run that failed.
+  "lint-failed": {
+    module: "taskRedGreen",
+    detects: "The lint of the test file failed or timed out (with {file}: any failure; without: a failure on a line naming the file).",
+    decision: "reject",
+    reason: lintFailedReason,
   },
-  // Run stage (checkRedStage, after the unit run failed).
+  "unit-command-refused": {
+    module: "taskRedGreen",
+    detects: "The unit test command is not allowed in the worktree.",
+    decision: "reject",
+    reason: unitCommandRefusedReason,
+  },
+  "unit-command-empty": {
+    module: "taskRedGreen",
+    detects: "The unit test command is empty.",
+    decision: "reject",
+    reason: (): string => "Red stage: the unit test command is empty, so the test could not be shown to fail.",
+  },
+  "unit-run-timeout": {
+    module: "taskRedGreen",
+    detects: "The unit tests did not finish within the time limit and were stopped.",
+    decision: "reject",
+    reason: unitTimeoutReason,
+  },
+  "passed-at-once": {
+    module: "taskRedGreen",
+    detects: "The unit tests passed before any code was written (FR205 (1)).",
+    decision: "reject",
+    reason: (): string => "Red stage: the new test passed before any code was written, so it does not test the change. Write a test that fails until the task's code exists.",
+  },
   "crash-before-tests": {
     module: "redCrash",
     detects: "The test file crashed while loading, before any test ran (FR174 (1)).",
@@ -484,6 +646,55 @@ const ROWS = {
     detects: "A failing test reads a missing file outside the job's project folder (FR214).",
     decision: "reject",
     reason: outsideReadsReason,
+  },
+  "red-held": {
+    module: "redLock",
+    detects: "The test file changed alone, lints, and its unit tests fail for none of the reasons above: red held and the test is locked (FR118).",
+    decision: "accept",
+    reason: redHeldDetail,
+    feedback: redHeldFeedback,
+  },
+  // The red stage in jobs.ts: while the worker writes the test, and after red held.
+  "red-unit-failure-wanted": {
+    module: "jobs",
+    detects: "In the red stage, a worker command or check that runs the task's unit test command fails (M63zza, FR147).",
+    decision: "accept",
+    reason: "A failing unit run is what red wants: the turn is not an error, and the worker is told to finish.",
+    feedback: redUnitFailureFeedback,
+  },
+  "already-done": {
+    module: "jobs",
+    detects: "The red test passed at once, an earlier task of the job lists one of this task's files, the task's checks pass and the guard commits (FR205 (1)).",
+    decision: "accept",
+    reason: alreadyDoneDetail,
+  },
+  "scenarios-clash": {
+    module: "jobs",
+    detects: "After a failed green check, the locked red test and the frozen scenarios cannot both pass: each failed while the other passed (FR200 (2)).",
+    decision: "reject",
+    reason: scenariosClashDetail,
+    feedback: scenariosClashFeedback,
+  },
+  "isolation-clash": {
+    module: "redIsolation",
+    detects: "After a failed green unit check under a locked bun test red test, a failing test that had another result before it passes when run alone: the file leaks state (FR201 (1), (2)).",
+    decision: "reject",
+    reason: isolationClashDetail,
+    feedback: isolationClashFeedback,
+  },
+  "refused-edit-send-back": {
+    module: "jobs",
+    detects: "In the green stage the worker's edit of the locked test was refused, the test has not gone back to red and has no scenarios clash, and the attempt is the third or ended in the loop guard (FR201 (3)).",
+    decision: "reject",
+    reason: redSendBackDetail,
+    feedback: redSendBackFeedback,
+  },
+  "forced-red-send-back": {
+    module: "jobs",
+    detects: "The task's accepted red test followed a passed-at-once turn-down, has not gone back to red, and is the only failing file of a failed unit check, before the split or the question (FR205 (3)).",
+    decision: "reject",
+    reason: redSendBackDetail,
+    feedback: redSendBackFeedback,
   },
   // Red gate (redGate, redGateTypescript, redGatePython): the verdict on a scenario run; the kind of each GateFailure stays with the detector.
   "gate-timeout": {
@@ -706,6 +917,64 @@ export function outOfTaskVerdict(
   const { certain, dropped, warned, jobs } = outOfTaskCertainty(testFile, flagged, taskFiles, owners, laterJobFiles);
   if (certain.length === 0) return { reason: null, dropped, warned };
   return { reason: reject("out-of-task-certain", testFile, certain, taskFiles, owners, jobs), dropped, warned };
+}
+
+export interface ProtectedTest {
+  path: string;
+  sha256: string;
+}
+
+/** Row red-held (FR221): the test file is protected from now on, replacing any earlier lock of the same path. Pure. */
+export function lockRedTest(protectedTests: readonly ProtectedTest[] | undefined, path: string, sha256: string): ProtectedTest[] {
+  return [...(protectedTests ?? []).filter((t) => t.path !== path), { path, sha256 }];
+}
+
+/** Rows scenarios-clash, isolation-clash, refused-edit-send-back, forced-red-send-back: the test goes back to red, its lock is dropped, every other lock is kept. Pure. */
+export function unlockRedTest(protectedTests: readonly ProtectedTest[] | undefined, path: string): ProtectedTest[] {
+  return (protectedTests ?? []).filter((t) => t.path !== path);
+}
+
+/** Row red-unit-failure-wanted (M63zza / FR147): true when a failed red-stage action ran the task's unit test command. */
+export function redActionRunsUnit(unitTestCommand: string, action: { command: string } | { check: string }): boolean {
+  const unit = unitTestCommand.trim().split(/\s+/).join(" ");
+  const given = "command" in action ? action.command.trim().split(/\s+/).join(" ") : "";
+  return "command" in action ? given === unit || given.startsWith(`${unit} `) : action.check === "unit";
+}
+
+/** Row already-done (FR205 (1)): true when an earlier task of the plan lists one of task `index`'s files (compared by pathKey). */
+export function earlierTaskListsFile(tasks: readonly { files: readonly string[] }[], index: number): boolean {
+  const own = new Set(tasks[index]!.files.map((f) => pathKey(f)));
+  return index > 0 && tasks.slice(0, index).some((t) => t.files.some((f) => own.has(pathKey(f))));
+}
+
+/** Row isolation-clash (FR201 (1)): the names of the tests run alone that passed alone, in run order; empty when none leaks. */
+export function isolationLeaks(runs: readonly { name: string; ok: boolean }[]): string[] {
+  return runs.filter((r) => r.ok).map((r) => r.name);
+}
+
+/** Row refused-edit-send-back (FR201 (3)): whether a green attempt's failure sends the locked test back to red. */
+export function refusedEditSendBack(input: {
+  redHeld: boolean;
+  green: boolean;
+  refusedTestEdit: boolean;
+  wentBack: boolean;
+  scenariosClash: boolean;
+  loopGuard: boolean;
+  attempts: number;
+}): boolean {
+  return input.redHeld && input.green && input.refusedTestEdit && !input.wentBack && !input.scenariosClash && (input.loopGuard || input.attempts === 3);
+}
+
+/** Row forced-red-send-back (FR205 (3)). `onlyFailingFile` is asked last, only when everything else holds. */
+export function forcedRedSendBack(input: {
+  ladderOpen: boolean;
+  testFile: string | undefined;
+  forced: boolean;
+  wentBack: boolean;
+  check: string | null;
+  onlyFailingFile: (testFile: string) => boolean;
+}): boolean {
+  return input.ladderOpen && !!input.testFile && input.forced && !input.wentBack && input.check === "unit" && input.onlyFailingFile(input.testFile);
 }
 
 // ---- the content stage (FR181 (1), (2); FR182 (2); FR183 (3); FR185 (3); FR186 (3)) ----
