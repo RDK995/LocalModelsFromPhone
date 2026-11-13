@@ -66513,8 +66513,37 @@
           "notes": "jobFiles(job, ownFirst?) in jobs.ts used at workTask editable (green/single), refactorTask applyEdit+guard, guardAndCommit taskFiles, redEditHandled/checkRed (same-job fileOwners removed), disputeRedTest, green/single prompts. Red stage still writes only its test file; laterJobFiles and earlierTaskListsFile unchanged."
         }
       ],
-      "reviews": [],
-      "findings": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "2c41649686c0e8d3c4d386806be4a6abce58b676..5e269b9b",
+          "artifact": ".harness/reviews/M63zzzzze-cycle1.md",
+          "evidence": ".harness/evidence/M63zzzzze-review.log",
+          "pre_correction": "5e269b9ba1e8f389762c5ac0611201db92c7f62a",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "TOP_ROUTED_TASK_IN_DIFF",
+          "detail": "review tier not stated in the report; recorded from the review routing rule (T1 was Top-routed)"
+        }
+      ],
+      "findings": [
+        {
+          "cycle": 1,
+          "severity": "IMPORTANT",
+          "id": "F1",
+          "summary": "already-done trigger still needs an earlier task to LIST one of this task's files; with job-wide edits an earlier task can do the work through a file it does not list, the later task's red test passes at once and the job sticks; AC2 (a) test locks in the stuck outcome",
+          "status": "OPEN"
+        },
+        {
+          "cycle": 1,
+          "severity": "OPTIONAL",
+          "id": "F2",
+          "summary": "refactor prompt still lists only task.files although the refactor gate accepts job files",
+          "status": "OPEN"
+        }
+      ],
       "validation": [
         {
           "command": "cd server && bun test src/http/jobsJobWideFiles.test.ts",
