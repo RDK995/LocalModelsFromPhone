@@ -246,7 +246,7 @@ describe("Entry point files", () => {
 `;
 
 describe("red stage reads of files the task may not create (FR182)", () => {
-  it("a red test reading another task's files is sent back naming the owning tasks and is never protected", async () => {
+  it("FR224: a red test reading files other tasks of the same job list counts them as its own: not sent back, and protected", async () => {
     const plan = planOf(
       { goal: "add the React dependencies and the entry page", files: ["package.json", "index.html"], test_file: "package.test.ts", unit_test_command: "bun test package.test.ts", scenarios: ["Shout at Ann"] },
       { goal: "configure vite", files: ["vite.config.ts"], test_file: "", unit_test_command: "bun test", scenarios: [] },
@@ -254,13 +254,12 @@ describe("red stage reads of files the task may not create (FR182)", () => {
     );
     const write = edit("package.test.ts", "", TBJUYO_PACKAGE_TEST);
     const id = await approved([plan, write, finish, write, finish, write, finish]);
-    const job = await waitUntil(id, (j) => checkFailedEvents(j).some((d) => d.includes("which this task may not create")), "a check_failed event for the out-of-task reads");
-    const detail = checkFailedEvents(job).find((d) => d.includes("which this task may not create")) as string;
-    expect(detail).toContain("reads vite.config.ts, src/main.tsx, which this task may not create (they belong to task 2, task 3)");
-    // the rejected stage ran no lint or unit command, and the test was not locked
-    expect(reds(job)).toEqual([]);
-    expect(job.protected_tests.some((p: any) => p.sha256 === sha(TBJUYO_PACKAGE_TEST))).toBe(false);
-    expect(kinds(job)).not.toContain("red_passed");
+    const job = await waitUntil(id, (j) => kinds(j).includes("red_passed") || j.state === "stuck", "red passed for the reads of the job's files");
+    expect(checkFailedEvents(job).some((d) => d.includes("which this task may not create") || d.includes("(they belong to task 2, task 3)"))).toBe(false);
+    // the red stage ran its checks and the failing test was locked
+    expect(reds(job).length).toBeGreaterThan(0);
+    expect(job.protected_tests.some((p: any) => p.sha256 === sha(TBJUYO_PACKAGE_TEST))).toBe(true);
+    expect(kinds(job)).toContain("red_passed");
   }, 240000);
 });
 

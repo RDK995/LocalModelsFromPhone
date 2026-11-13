@@ -110,12 +110,12 @@ describe("through the job API: out-of-task reads are certain-only (FR197)", () =
     }
   }, 240000);
 
-  it("AC196 (b): a red test reading a file another task owns is still turned down, naming the task", async () => {
+  it("AC196 (b), FR224: a red test reading a file another task of the same job lists counts it as its own: not turned down, no warning", async () => {
     const test = readingTest("config/owned.json");
-    const id = await run({ tasks: [task(), otherTask] }, [edit(LOUD, test), finish, finish]);
-    const job = await waitUntil(id, (j) => j.events.some((e: any) => e.kind === "check_failed" && e.detail.includes("may not create")), "a check_failed for the out-of-task read");
-    const detail = job.events.find((e: any) => e.kind === "check_failed" && e.detail.includes("may not create")).detail as string;
-    expect(detail).toContain(" (they belong to task 2)");
+    const id = await run({ tasks: [task(), otherTask] }, [edit(LOUD, test), finish, finish, finish, finish]);
+    const job = await waitUntil(id, (j) => j.events.some((e: any) => e.kind === "red_passed") && (j.state === "stuck" || j.state === "ready_for_sign_off"), "red passed and an end state");
+    const failed = job.events.filter((e: any) => e.kind === "check_failed").map((e: any) => e.detail as string);
+    expect(failed.some((d: string) => d.includes("may not create") || d.includes("(they belong to task 2)"))).toBe(false);
     expect(job.events.some((e: any) => e.kind === "red_out_of_task_warning")).toBe(false);
   }, 240000);
 });

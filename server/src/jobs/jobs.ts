@@ -252,6 +252,14 @@ function keepsWorkingNames(job: Job): string[] {
   return (job.approved_scenarios?.proposal.scenarios ?? []).filter((s) => s.label === "keeps_working").map((s) => s.name);
 }
 
+/**
+ * FR224 (first part): the job's allowed files, the union of every plan task's files. A task may change, and read as its own,
+ * any of them; `ownFirst` puts that task's own files first so messages still name them first.
+ */
+function jobFiles(job: Job, ownFirst?: { files: readonly string[] }): string[] {
+  return [...new Set([...(ownFirst?.files ?? []), ...job.plan!.tasks.flatMap((t) => t.files)])];
+}
+
 /** FR67 (amended 2026-10-22): why the server sets a settled scenario's label. */
 const SETTLED_LABEL_WHY = "The server set its label to keeps working because it passed before the work.";
 
@@ -3226,7 +3234,7 @@ export class JobService {
       testFile: red.path,
       testContent: red.content.toString("utf-8"),
       projectRoot: worktree,
-      jobFiles: [...new Set(job.plan!.tasks.flatMap((t) => t.files))],
+      jobFiles: jobFiles(job),
       output: current.output,
       otherLockedTests: (job.protected_tests ?? [])
         .filter((t) => t.path !== red.path && existsSync(join(worktree, t.path)))
@@ -3684,9 +3692,11 @@ export class JobService {
       });
     const contents = contentsOf(task.files);
     /** The files the worker's edits may touch in the current stage. */
-    const editable = () => (stage === "red" ? [testFile] : task.files);
+    // FR224: red writes only the task's test file (red first); green and single-stage work may change any of the job's files.
+    const allowed = jobFiles(job, task);
+    const editable = () => (stage === "red" ? [testFile] : allowed);
     const greenNote = (): string =>
-      `This is the green stage. The test file ${testFile} was written in the red stage and is protected: you may not change it. Make the test pass by changing only the task's files.\nFiles you may change: ${task.files.join(", ")}\nEdit form per file:\n${task.files.map((f) => editFormNote(worktree, f, 0)).join("\n")}\n\nThe protected test file (read-only):\n${contentsOf([testFile]).join("\n\n")}\n\nThe task's files:\n${contents.join("\n\n")}`;
+      `This is the green stage. The test file ${testFile} was written in the red stage and is protected: you may not change it. Make the test pass by changing only this job's files.\nFiles you may change (this job's files): ${allowed.join(", ")}\nEdit form per file:\n${allowed.map((f) => editFormNote(worktree, f, 0)).join("\n")}\n\nThe protected test file (read-only):\n${contentsOf([testFile]).join("\n\n")}\n\nThe task's files:\n${contents.join("\n\n")}`;
     const messages: OllamaChatRequest["messages"] = [
       {
         role: "system",
@@ -3712,7 +3722,7 @@ export class JobService {
             ? `This is the red stage. Goal: ${task.goal}\nUnit tests: ${task.unit_test_command}\nScenarios: ${task.scenarios.join("; ")}\nWrite or extend only the task's test file ${testFile}. You may not change any other file in this stage. The test must fail because the code is not written yet; a test that passes now is rejected. When your test fails because the code is missing, send finish.\nEdit form: ${editFormNote(worktree, testFile, 0)}\n\nThe test file:\n${contentsOf([testFile]).join("\n\n")}\n\nThe task's files (read-only now, you change them in the green stage):\n${contents.join("\n\n")}${ladderNotes}`
             : stage === "green"
               ? `Goal: ${task.goal}\nUnit tests: ${task.unit_test_command}\nScenarios: ${task.scenarios.join("; ")}\n${greenNote()}${ladderNotes}`
-              : `Goal: ${task.goal}\nUnit tests: ${task.unit_test_command}\nScenarios: ${task.scenarios.join("; ")}\nFiles you may change: ${task.files.join(", ")}\nEdit form per file:\n${task.files.map((f) => editFormNote(worktree, f, 0)).join("\n")}\n\n${contents.join("\n\n")}${ladderNotes}`,
+              : `Goal: ${task.goal}\nUnit tests: ${task.unit_test_command}\nScenarios: ${task.scenarios.join("; ")}\nFiles you may change (this job's files): ${allowed.join(", ")}\nEdit form per file:\n${allowed.map((f) => editFormNote(worktree, f, 0)).join("\n")}\n\n${contents.join("\n\n")}${ladderNotes}`,
       },
     ];
     const turnCap = this.limits.taskTurnCap ?? MAX_TASK_TURNS;
@@ -4210,7 +4220,7 @@ export class JobService {
             feedback = parsed.error;
           } else if (parsed.action.action === "edit") {
             const manifestBefore = this.manifestTextBefore(job, worktree, parsed.action.path);
-            const result = applyEdit(worktree, task.files, parsed.action, failedApplies);
+            const result = applyEdit(worktree, jobFiles(job, task), parsed.action, failedApplies);
             outcomeOf = result.ok ? "ok" : "invalid";
             if (!result.ok) detail = result.text;
             feedback = result.text;
@@ -4280,7 +4290,7 @@ export class JobService {
       if (!check.ok) return await thrownAway(check.output);
       const guardInput = {
         worktree,
-        taskFiles: [...new Set([...task.files, testFile])],
+        taskFiles: [...new Set([...jobFiles(job, task), testFile])],
         frozen: job.frozen_checks?.files ?? [],
         protectedTests: job.protected_tests ?? [],
       };
@@ -4719,26 +4729,17 @@ export class JobService {
    */
   private async redEditHandled(job: Job, taskIndex: number, worktree: string, testFile: string) {
     const task = job.plan!.tasks[taskIndex];
-    const own = new Set(task.files.map((f) => pathKey(f)));
-    const fileOwners = new Map<string, number>();
-    job.plan!.tasks.forEach((other, j) => {
-      if (j === taskIndex) return;
-      for (const f of other.files) {
-        const path = pathKey(f);
-        if (!own.has(path) && !fileOwners.has(path)) fileOwners.set(path, j + 1);
-      }
-    });
     let source: string;
     try {
       source = readFileSync(join(worktree, testFile), "utf8");
     } catch {
       return undefined;
     }
+    // FR224: the job's files count as the task's own; only later jobs' files stay outside it
     return redEditRepairs({
       testFile,
       source,
-      taskFiles: task.files,
-      fileOwners,
+      taskFiles: jobFiles(job, task),
       outOfTask: "certain_only",
       ...(job.feature && this.models.laterJobRequests
         ? { laterJobFiles: laterJobFileOwners(this.models.laterJobRequests(job.feature.id, job.feature.index), job.feature.index + 1) }
@@ -4760,16 +4761,6 @@ export class JobService {
     const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : project ? TYPESCRIPT_COMMANDS : null);
     const language = project?.language === "python" ? "python" : "typescript";
     const defaults = language === "python" ? PYTHON_FILE_COMMANDS : TYPESCRIPT_FILE_COMMANDS;
-    // FR182 (2): which other planned task owns each file, so a turned-down red test can be told where the file belongs.
-    const own = new Set(task.files.map((f) => pathKey(f)));
-    const fileOwners = new Map<string, number>();
-    job.plan!.tasks.forEach((other, j) => {
-      if (j === taskIndex) return;
-      for (const f of other.files) {
-        const path = pathKey(f);
-        if (!own.has(path) && !fileOwners.has(path)) fileOwners.set(path, j + 1);
-      }
-    });
     const result: RedResult = !commands
       ? { ok: false, runs: [], reason: reject("project-missing", job.project) }
       : await checkRedStage({
@@ -4779,8 +4770,8 @@ export class JobService {
           commands,
           language,
           lintFile: project?.commands?.lint_file ?? defaults.lint_file,
-          taskFiles: task.files,
-          fileOwners,
+          // FR224: every file of the job counts as this task's own (no other task of the job owns a file); later jobs' files stay outside
+          taskFiles: jobFiles(job, task),
           outOfTask: "certain_only",
           ...(job.feature && this.models.laterJobRequests
             ? { laterJobFiles: laterJobFileOwners(this.models.laterJobRequests(job.feature.id, job.feature.index), job.feature.index + 1) }
@@ -4899,7 +4890,7 @@ export class JobService {
     const task = job.plan!.tasks[taskIndex];
     const input = {
       worktree,
-      taskFiles: [...new Set([...task.files, ...manifestFiles, ...(redTestFile ? [redTestFile] : [])])],
+      taskFiles: [...new Set([...jobFiles(job, task), ...manifestFiles, ...(redTestFile ? [redTestFile] : [])])],
       frozen: job.frozen_checks?.files ?? [],
       protectedTests: job.protected_tests ?? [],
     };
