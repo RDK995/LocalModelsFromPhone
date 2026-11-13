@@ -3879,7 +3879,7 @@ C16, C4
 
 ## M63zzzzzd — When no fixed rule decides a dispute, the job's review model judges whether the locked test is wrong; a "wrong" verdict unlocks it for a rewrite, a "right" verdict keeps it locked, and every dispute shows in the e2e run report
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3893,12 +3893,14 @@ C16, C4, C9
 
 ### As-Built
 
+.harness/as-built/M63zzzzzd.md — RECORDED — components C4, C16, NEW-e2e-runner; 11 of 49 files attributed; 5 edges; 3 claim mismatches (C9 claimed but no ops/ file changed; e2e runner observed but not claimed; C16 defined in Deviations D-M36-1, not Components)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzd-AC1**: With no fixed rule deciding, a stub review model's "wrong" verdict unlocks the test and a new red test for the same scenario is written and gated as in M63zzzzzc; the recorded model calls show the judgement went to the job's review model with the task, scenario, test and failure, not to the worker or the job model's green attempt.
-- [ ] **M63zzzzzd-AC2**: A "right" verdict keeps the test locked and the task goes on as today; an unreadable verdict also leaves it locked; both recorded as job events with decider "review model" and the outcome.
-- [ ] **M63zzzzzd-AC3**: Runner tests show each dispute (job, task, decider, outcome) listed in the e2e run report.
-- [ ] **M63zzzzzd-AC4**: The FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; existing test assertions unchanged; server typecheck and the focused tests pass with counts recorded.
+- [x] **M63zzzzzd-AC1**: With no fixed rule deciding, a stub review model's "wrong" verdict unlocks the test and a new red test for the same scenario is written and gated as in M63zzzzzc; the recorded model calls show the judgement went to the job's review model with the task, scenario, test and failure, not to the worker or the job model's green attempt.
+- [x] **M63zzzzzd-AC2**: A "right" verdict keeps the test locked and the task goes on as today; an unreadable verdict also leaves it locked; both recorded as job events with decider "review model" and the outcome.
+- [x] **M63zzzzzd-AC3**: Runner tests show each dispute (job, task, decider, outcome) listed in the e2e run report.
+- [x] **M63zzzzzd-AC4**: The FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; existing test assertions unchanged; server typecheck and the focused tests pass with counts recorded.
 
 ### Baseline
 
@@ -3921,6 +3923,7 @@ C16, C4, C9
 
 - Cycle 1: report .harness/reviews/M63zzzzzd-cycle1.md (CHANGES REQUIRED: F1 BLOCKER, F2 OPTIONAL, F3 OPTIONAL). Pre-correction: 5a92ec6f25dad3405f18c0fadd7416bc1f890d57
 - Cycle 1 corrections: C1 (F1+F2+F3) Cheap (haiku, BOUNDED_LOW_RISK), attempt 1 PASS, commit cee37688, verifier .harness/evidence/M63zzzzzd-C1-verifier.log. Correction diff 5a92ec6f..cee37688. Files the corrections changed (git diff --name-only, server/ only): server/src/http/jobsRedDisputeReview.test.ts (F3), server/src/http/jobsRedSendBack.test.ts (F1), server/src/jobs/jobs.ts (F2). No file outside the findings.
+- Cycle 2: PASS (tier Mid, sonnet, reason CHEAP_CORRECTION_FLOOR; scope the correction diff 5a92ec6f..fb1ae519, all criteria re-graded) — evidence .harness/evidence/M63zzzzzd-review-c2.log; AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; cycle-1 F1, F2, F3 confirmed resolved. Focused groups G1-G10, R and typecheck re-run by the reviewer (G1-G8 790 pass / 7 known redTaskFileImport fails, back to baseline; G7 30/0); full suite not run (owner focused-tests rule).
 
 ### Review Cycles
 
