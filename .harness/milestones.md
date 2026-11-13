@@ -3847,7 +3847,7 @@ C16
 
 ## M63zzzzz — The gate corpus also holds every feature plan, checks, checks fix-up, scenario proposal, scenario review verdict handling and plan or split acceptance decision from the saved runs, with every known slip FR221 names, so one replay covers every gate
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3876,9 +3876,16 @@ C16
 
 - T1 plan and split acceptance family: Mid (sonnet) attempt 3 PASS, verifier PASS (.harness/evidence/M63zzzzz-T1-verifier.log). gateCorpus.test.ts 136 pass 0 fail; plan-accept 62 cases (plan 34, split 28), 42 right, 0 wrong, 20 context incomplete, 118 excluded; red 67 and already-done 3 unchanged.
 - T2 feature plan, checks, checks fix-up families: Mid (sonnet) attempt 3 PASS, verifier PASS (.harness/evidence/M63zzzzz-T2-verifier.log). gateCorpus.test.ts 145 pass 0 fail; feature-plan 5 cases 5 right 73 excluded; checks 2/2 100 excluded; checks-fixup 2/2 10 excluded; other families unchanged.
-- Handoff 2026-11-13 (CONTINUE): remaining T3 (scenario proposal + review verdict, packet written), T4 (c0sinu slip, slip-coverage test, eight gate counts, README; packet written), T5 (Cheap: one altered case per gate for AC3 evidence, not committed; packet to write), then milestone validation record and REVIEW.
+- T3 scenario proposal + review verdict families: Mid (sonnet) attempt 3 PASS, verifier PASS (.harness/evidence/M63zzzzz-T3-verifier.log), commit e1e2ba2b. gateCorpus.test.ts 159 pass 0 fail; scenario-proposal 11 cases 11 right 398 excluded; review-verdict 3 cases 3 right 338 excluded; smr8pj/kx2of4 slip cases present; jobs.ts only `export` on parseVerdict/checkVerdict; 8 existing scenario/review test files 136 pass 0 fail.
+- T4 c0sinu slip, slip coverage, eight gate counts, collector isolation: Mid (sonnet) attempt 3 FAIL (verifier: existing expect line text at gateCorpus.test.ts:249 changed) -> Top (opus) attempt 4 PASS, verifier PASS (.harness/evidence/M63zzzzz-T4-verifier-a4.log), commit 1dd7dbe5. No existing expect line changed (git diff HEAD -U0 '*.test.ts' | grep '^-.*expect' empty). Each collector alone leaves the corpus byte-identical.
+- T5 AC3 fail demonstrations (not committed): Cheap (haiku) attempt 1 PASS; .harness/evidence/M63zzzzz-T5-fail-demo.log: one altered case per gate (feature-plan 66jqk4__plan, checks smr8pj__c2, checks-fixup g48dmq__f2, scenario-proposal smr8pj__9d19c0af-p2, review-verdict kx2of4__1943081d-r1, red faso38__3fd82fa7__t0-a4, plan-accept h0kv01__e2738316__plan-2, already-done 7ffwv2-job1) each exit 1 naming the case; slip r61via removed -> "slip r61via ...: 0 case(s)" fail; all restored sha256-identical.
+- Case counts per gate (AC1/AC3): feature-plan 5 (73 excluded), checks 2 (100), checks-fixup 2 (10), scenario-proposal 11 (398), review-verdict 3 (338), red 68 (169; 1 known-wrong c5c5u1, 2 context incomplete), plan-accept 62 (118; 20 context incomplete), already-done 3 (22).
+- Slips (AC2): Run 37 red-...c0sinu__93fdfa37__t0-a2; c5c5u1 red-slip-c5c5u1-preload-crash (known-wrong); r61via red-slip-r61via-matcher-preload; c0sinu red-slip-c0sinu-server-install-blamed; i35hy6 red-slip-i35hy6-climbing-path; dv17lz red-slip-dv17lz-climbing-path-variable; vs5mqp red-slip-vs5mqp-relative-outside-read; smr8pj review-verdict-...smr8pj__9d19c0af-r1; kx2of4 review-verdict-...kx2of4__1943081d-r1/-r2.
 
 ### Validation
+
+- `cd server && bun test src/jobs/gateCorpus.test.ts && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts && bun run typecheck` -> exit 0: 161 pass 0 fail; 16 pass 0 fail; tsc 0 (.harness/evidence/M63zzzzz-T4-verifier-a4.log).
+- jobs.ts export change: `cd server && bun test src/http/jobsScenarioReview.test.ts src/http/scenarioReviewUnanswerableObjection.test.ts src/http/scenarioReviewProvableRule.test.ts src/jobs/reviewScenarioNames.test.ts src/jobs/scenarios.test.ts src/http/jobsReviewModel.test.ts src/http/jobsReviewReplay03.test.ts src/jobs/failingScenarios.test.ts` -> 136 pass 0 fail (.harness/evidence/M63zzzzz-T3-verifier.log).
 
 ### Review
 
@@ -3887,6 +3894,9 @@ C16
 0
 
 ### Follow-ups
+
+- Not replayed: review handling browser set-aside and untestable removal (inline in jobs.ts); jobs.ts manifestFiles building for the c0sinu slip (not exported). Most proposal/verdict decisions unlabelled (only smr8pj/kx2of4 diagnoses settle them).
+- .harness/milestones.md is ~4700 lines, far past the 400-line archiving threshold; a bulk archive of settled milestones is due.
 
 - Second part of the FR221 split (see M63zzzzy). 4 criteria. Entry point: the corpus test command.
 

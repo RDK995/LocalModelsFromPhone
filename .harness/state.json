@@ -65333,7 +65333,7 @@
         "FR221"
       ],
       "traces": "FR221, AC220, FR179, FR186, FR137",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "95ba99d2df0998c44ea2179ca0d0a11415b0bc31 on m63zzzzz-gate-corpus-all-gates",
@@ -65445,11 +65445,101 @@
           },
           "attempts": [],
           "status": "TODO"
+        },
+        {
+          "id": "T3",
+          "title": "scenario proposal and review verdict families",
+          "packet": ".harness/tasks/M63zzzzz-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "two gate families on existing corpus; export two jobs.ts helpers"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63zzzzz-T3-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "e1e2ba2b",
+          "notes": "scenario-proposal 11 cases (3 accept, 8 reject) 398 excluded; review-verdict 3 cases (set-aside) 338 excluded; slips smr8pj 9d19c0af-r1, kx2of4 1943081d-r1/-r2; jobs.ts diff only export on parseVerdict/checkVerdict; gateCorpus 159 pass 0 fail; scenario/review existing tests 136 pass over 8 files. Verifier found collect.ts alone deletes the 14 new case files; fix routed into T4 addendum. Browser set-aside and untestable removal not replayed (inline in jobs.ts)."
+        },
+        {
+          "id": "T4",
+          "title": "c0sinu slip case, slip coverage test, eight gate counts, collector isolation, README",
+          "packet": ".harness/tasks/M63zzzzz-T4.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "hand-labelled slip case, coverage test and count printing over existing corpus"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "FAIL",
+              "evidence": ".harness/evidence/M63zzzzz-T4-verifier.log",
+              "reason": "existing expect line in gateCorpus.test.ts:249 text changed"
+            },
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "escalated": true,
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63zzzzz-T4-verifier-a4.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "1dd7dbe5",
+          "notes": "gateCorpus 161 pass 0 fail; red 68 (c0sinu package-blame case red-slip-c0sinu-server-install-blamed added, one excluded line it covers removed, 170->169); all nine FR221 slips >=1 case; eight count lines; each collector rewrites only its own family (verifier: corpus byte-identical after each alone and all in reverse order). c0sinu case covers checkRedStage's count, not jobs.ts manifestFiles building (not exported)."
+        },
+        {
+          "id": "T5",
+          "title": "AC3 one altered case per gate, not committed",
+          "packet": ".harness/tasks/M63zzzzz-T5.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "evidence-only alter/run/restore"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "orchestrator check: corpus/src git status unchanged, log lines present",
+              "evidence": ".harness/evidence/M63zzzzz-T5-fail-demo.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "notes": "8 gates each failed naming the altered case (exit 1), slip r61via removal failed naming the slip, all files restored sha256-identical; unaltered 161 pass."
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/jobs/gateCorpus.test.ts && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts && bun run typecheck",
+          "result": "exit 0: gateCorpus 161 pass 0 fail; planReplay+redReplay 16 pass; typecheck 0 (.harness/evidence/M63zzzzz-T4-verifier-a4.log); extra 136 pass 0 fail (.harness/evidence/M63zzzzz-T3-verifier.log)"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsScenarioReview.test.ts src/http/scenarioReviewUnanswerableObjection.test.ts src/http/scenarioReviewProvableRule.test.ts src/jobs/reviewScenarioNames.test.ts src/jobs/scenarios.test.ts src/http/jobsReviewModel.test.ts src/http/jobsReviewReplay03.test.ts src/jobs/failingScenarios.test.ts",
+          "result": "exit 0: 136 pass 0 fail (.harness/evidence/M63zzzzz-T3-verifier.log)"
+        }
+      ],
       "follow_ups": [
         "Second part of the FR221 split (see M63zzzzy). 4 criteria. Entry point: the corpus test command.",
         "Size check 2026-11-13: 4 criteria; entry point the corpus test command; one signal WORKER_TASKS_GT_6 (six gate families) - seam check: families grouped into 5 sequential tasks (plan/split acceptance; feature plan+checks+fix-up; scenario proposal+review verdicts; slip-coverage+counts+README; altered-case evidence), no split. Archived M63zzzzx (milestones.md 4771 -> 4724 lines); remaining length is unsettled planned milestones.",

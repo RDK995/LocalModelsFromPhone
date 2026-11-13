@@ -12,6 +12,7 @@ Relevant Requirements:
 Acceptance Criteria:
 - Before starting, record `git status --porcelain server/fixtures/gate-corpus server/src/jobs/gateCorpus.test.ts` and `shasum` of every file you will alter.
 - For each of the eight gates, in turn: pick one case file under server/fixtures/gate-corpus/cases/ for that gate that is NOT on known-wrong.json; change only its labelled right answer to the opposite/wrong value (read gateCorpus.test.ts and README.md to see which field holds the label); run the test once; record in the log the gate, the case file, the field changed (old -> new), the exact command, the exit status, and the failing output line(s) that name the case; then restore the file exactly (copy a backup made before the edit back over it) and confirm its shasum matches the original.
+- Also, once: remove the `slip` field from one slip case (e.g. cases/red-slip-r61via-matcher-preload.json), run the test, record the failing line naming that slip, restore exactly (shasum match).
 - After all eight, run the test once more unaltered and record its pass/fail count line and exit status 0.
 - Final `git status --porcelain` on the same paths matches the one recorded at the start; shasums all match.
 
