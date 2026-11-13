@@ -11,7 +11,7 @@
  * (from its marker line to the end); other families' cases, parts and entries are left as they are. It decides nothing itself: the replay is
  * src/jobs/gateCorpus.test.ts (validateFeaturePlan, validateFeatureChecks). Output is deterministic.
  */
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { keepValidChecks } from "../../src/jobs/featurePlan";
 import { menuFor } from "../../src/jobs/checkMenu";
@@ -106,6 +106,8 @@ for (const run of readdirSync(EVIDENCE).filter((d) => d.startsWith("2026-") && e
   }
 }
 
+// this collector's own family only (feature-plan-*, checks-*): delete its stale case files, never another family's
+for (const f of readdirSync(join(HERE, "cases"))) if (["feature-plan-", "checks-"].some((p) => f.startsWith(p))) rmSync(join(HERE, "cases", f));
 for (const c of cases) writeFileSync(join(HERE, "cases", `${c.id}.json`), `${JSON.stringify(c, null, 2)}\n`);
 excluded.sort();
 const path = join(HERE, "excluded.md");

@@ -5,7 +5,7 @@
  * (everything from its marker line on); the red part of excluded.md and the red cases are left as they are. It replays nothing;
  * the replay is src/jobs/gateCorpus.test.ts (adapter "already_done", through alreadyDoneEvidence). Output is deterministic.
  */
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const HERE = import.meta.dir;
@@ -28,6 +28,8 @@ const cases = [
   mk(2, "not already done", "approved", "Jobs 1 and 2 were built and approved normally."),
   mk(3, "not already done", "already_done", "a job whose real work was never done was closed as \"done by earlier work\""),
 ];
+// this collector's own family only (already-done-*): delete its stale case files, never another family's
+for (const f of readdirSync(join(HERE, "cases"))) if (["already-done-"].some((p) => f.startsWith(p))) rmSync(join(HERE, "cases", f));
 for (const c of cases) writeFileSync(join(HERE, "cases", `${c.id}.json`), `${JSON.stringify(c, null, 2)}\n`);
 
 const rows: string[] = [];

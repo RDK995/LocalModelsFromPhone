@@ -37,6 +37,7 @@ const SLIPS: Record<string, { case_id: string; replay: string; outcomes: string[
   },
 };
 
+const C0_ATTEMPT_1 = "2026-11-09T21-48-31-247Z-c0sinu__93fdfa37__t0-a1";
 const repairs: { run: string; job: any; e: any }[] = [];
 const locks: { run: string; job: any; e: any }[] = [];
 const seen = new Map<string, string>(); // job|task|attempt|at -> first id
@@ -71,6 +72,7 @@ for (const run of runs) {
       cases.push({ id: `red-${f.id}`, ...base, replay: "content", input, right_answer: { outcomes: accepted }, label_source: { auto_label: "good", rule: "FR186 (2): accepted by the server and the task later passed green (committed)" } });
       continue;
     }
+    if (f.id === C0_ATTEMPT_1) continue; // settled below by the hand case red-slip-c0sinu-server-install-blamed (its decision is the changed-files check, not the content check)
     ex(run, decision, "unlabelled: no labels.json entry, not auto-labelled good, and no diagnosis quote settles it");
   }
   // red task_stages entries with no rebuilt finish, repair events and locks, per job file.
@@ -182,6 +184,17 @@ const C5 = "2026-11-11T07-47-25-097Z-c5c5u1";
     label_source: { diagnosis: `.harness/evidence/e2e/${C5}/diagnosis.md`, quote: "The server then reported it to the worker as a fault in the test file, though the server wrote that file itself." },
   });
 }
+// c0sinu: the red stage's "only the test file may change" check counted the server's own allowed install (bun.lock, package.json) as the worker's change.
+cases.push({
+  id: "red-slip-c0sinu-server-install-blamed", gate: "red", kind: "rejection", run_id: "2026-11-09T21-48-31-247Z-c0sinu", job_id: "93fdfa37-4a3e-4d21-a30a-49ba98cf9439", task: 0, attempt: 1, slip: "server-installed package (bun.lock, package.json from the owner-allowed @testing-library/svelte install) blamed on the worker as other changed files",
+  saved: { verdict: "turned down", reason: "Red stage: only the test file src/routes/+page.test.ts may change, but bun.lock, package.json also changed. Those changes were undone. Write only the test in src/routes/+page.test.ts." }, replay: "red_changed_files",
+  input: {
+    test_file: "src/routes/+page.test.ts", changed_besides_test: ["bun.lock", "package.json"], server_files: ["bun.lock", "package.json"],
+    note: "covers: checkRedStage's changed-files check (the first check) when it is told the server's own install files (the task's manifestFiles) are the server's, on a scratch git repo; the saved call did not pass them (only the preload files). Does not cover: how jobs.ts builds the serverFiles list it passes to checkRed (jobs.ts, manifestFiles), only that the gate does not count the files it is given",
+  },
+  right_answer: { outcomes: ["server files not counted"] },
+  label_source: { diagnosis: ".harness/evidence/e2e/2026-11-09T21-48-31-247Z-c0sinu/diagnosis.md", quote: "Those two files were changed by the server's own allowed install of `@testing-library/svelte`, not by the worker." },
+});
 cases.push({
   id: "red-slip-vs5mqp-relative-outside-read", gate: "red", kind: "acceptance", run_id: "2026-11-12T08-02-22-353Z-vs5mqp", job_id: "78026487-81d7-4a5c-ad47-09eea0bbe42a", task: 0, attempt: 1, slip: "out-of-project relative read (Bun.file(\"../package.json\")) among genuine failures",
   saved: { verdict: "accepted", reason: null }, replay: "run_output",
@@ -209,7 +222,7 @@ for (const [run, job, decision] of [
 
 const OUT = join(HERE, "cases");
 mkdirSync(OUT, { recursive: true });
-for (const f of readdirSync(OUT)) if (!["already-done-", "plan-accept-", "feature-plan-", "checks-"].some((p) => f.startsWith(p))) rmSync(join(OUT, f)); // the already-done, plan-accept, feature-plan, checks and checks-fixup cases come from collect-already-done.ts, collect-plan.ts and collect-feature.ts
+for (const f of readdirSync(OUT)) if (f.startsWith("red-")) rmSync(join(OUT, f)); // only this collector's own family (red-*): the other families' cases belong to their collectors
 const priorExcluded = existsSync(join(HERE, "excluded.md")) ? readFileSync(join(HERE, "excluded.md"), "utf8") : "";
 const alreadyDonePart = priorExcluded.includes("## Already-done decisions left out") ? priorExcluded.slice(priorExcluded.indexOf("## Already-done decisions left out")) : "";
 const ids = new Set<string>();

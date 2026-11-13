@@ -38,3 +38,15 @@ Return:
 - Slip -> case ids table
 - Fail-demonstration command and output line
 - Unresolved issues
+
+Addendum (orchestrator, after T3 verification):
+- The T3 verifier found that running `bun fixtures/gate-corpus/collect.ts` alone (from server/) deletes the 14 scenario-proposal-* and review-verdict-* case files (collect-scenarios.ts restores them). Fix this inside server/fixtures/gate-corpus/** so that every collector deletes and rewrites ONLY its own family's case files and its own part of excluded.md, and running any one collector alone, or all of them in any order, leaves the tree byte-identical. Show it: run each collector alone from a clean committed tree and confirm `git status --porcelain server/fixtures/gate-corpus` is empty after each. The README "Adding a later run" note names every collector and the order to run them in.
+
+Previous Attempt (attempt 3, Mid/sonnet) — FAIL by verifier (.harness/evidence/M63zzzzz-T4-verifier.log):
+- Everything in the working tree from attempt 3 is otherwise verified good and must be KEPT (c0sinu case, red_changed_files adapter, KNOWN_SLIPS and GATES tests, async beforeAll replay, collector isolation, README, excluded.md line removal). Do not redo it.
+- Failure: an existing expect line was changed. HEAD (e1e2ba2b) server/src/jobs/gateCorpus.test.ts:249 reads exactly
+    expect({ case: x.c.id, wrong: x.wrong }).toEqual({ case: x.c.id, wrong: null });
+  attempt 3 changed it (now ~line 312) to
+    expect({ case: c.id, wrong: x === undefined ? "not replayed" : x.wrong }).toEqual({ case: c.id, wrong: null });
+- Fix required: restore that line's text byte-for-byte to the HEAD text, adjusting only the surrounding non-assertion code so it still works and an unreplayed case still fails (e.g. `const x = results.get(c.id) ?? { c, wrong: "not replayed" };` before the unchanged expect line). Then `git diff HEAD -U0 -- server/src/jobs/gateCorpus.test.ts | grep '^-.*expect'` must print nothing.
+Escalated: tier (attempt 4, Top/opus).

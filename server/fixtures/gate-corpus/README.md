@@ -8,7 +8,7 @@ One JSON file per gate decision from the saved e2e runs (`.harness/evidence/e2e/
 - `id`, `gate` (`"red"`, `"already-done"`, `"plan-accept"`, `"feature-plan"`, `"checks"`, `"checks-fixup"`, `"scenario-proposal"`, `"review-verdict"`), `kind` (`acceptance` | `rejection` | `repair` | `locking` | `set-up`, see "Locking cases" and "Set-up cases" below),
   `run_id`, `job_id`, `task` (0-based, like `task_stages`), `attempt`.
 - `saved`: what the server decided in the run (verdict and reason, or the repair event).
-- `replay`: the adapter in the test that replays it: `content` (red content check through `replayRedTests` / `redContentCheck`,
+- `replay`: the adapter in the test that replays it: `red_changed_files` (`checkRedStage`'s changed-files check, on a scratch git repo: `input.test_file`, `changed_besides_test`, `server_files`; outcome `other files counted` or `server files not counted`), `content` (red content check through `replayRedTests` / `redContentCheck`,
   outcome `accepted` | `accepted after repair` | `turned down` | `context incomplete`), `run_output` (`crashBeforeTests`,
   `brokenRunnerNameOnly`, `outsideEnoentReads` in `checkRedStage` order: `crash` | `broken runner name` | `outside read` | `valid red`),
   `set_up_after_reset` (`testSetupAfterReset`, see "Set-up cases" below).
@@ -95,6 +95,19 @@ code still decides wrongly, each with a reason; it only shrinks (the test fails 
 
 ## Adding a later run
 
-Run `bun fixtures/gate-corpus/collect.ts` from `server/` after the run's red fixtures are added (FR186 (5)) and its diagnosis is written.
-It regenerates `cases/` and `excluded.md` deterministically. To label a slip from the new diagnosis, add an entry to `SLIPS` (or a
-hand case at the bottom) with the diagnosis path and a short quote. A new gate family adds its cases plus one adapter in `ADAPTERS`.
+Every collector is run from `server/`, and each one deletes and rewrites only its own family's `cases/` files and its own part of `excluded.md`
+(and, for `collect-plan.ts`, the `plan-accept-` entries of `context-incomplete.json`), so any one can be run alone, or all of them in any order, and the
+tree comes out byte-identical. The collectors and what they own:
+
+| collector | cases it owns | part of `excluded.md` |
+|---|---|---|
+| `collect.ts` (red stage: content check, repairs, locking, set-up, the hand slip cases) | `cases/red-*.json` | the head, up to the "Already-done" heading |
+| `collect-already-done.ts` | `cases/already-done-*.json` | "Already-done decisions left out" |
+| `collect-plan.ts` | `cases/plan-accept-*.json` | "Plan and split acceptance decisions left out" |
+| `collect-feature.ts` | `cases/feature-plan-*.json`, `cases/checks-*.json` (incl. `checks-fixup`) | "Feature plan, checks and checks fix-up decisions left out" |
+| `collect-scenarios.ts` | `cases/scenario-proposal-*.json`, `cases/review-verdict-*.json` | "Scenario proposal and review verdict decisions left out" |
+
+To add a later run, add its fixtures and diagnosis, then run all five, in the order of the table (`bun fixtures/gate-corpus/collect.ts`, then `collect-already-done.ts`,
+`collect-plan.ts`, `collect-feature.ts`, `collect-scenarios.ts`): `excluded.md` is one file of those five parts in that order, and a collector keeps the parts it does not own.
+Red: after the run's red fixtures are added (FR186 (5)); to label a slip from the new diagnosis, add an entry to `SLIPS` (or a hand case at the bottom of `collect.ts`) with the diagnosis path and a short quote.
+A new gate family adds its cases, one adapter in `ADAPTERS` and its gate to `GATES` in the test. A slip FR221 lists needs a case whose `slip` field matches its entry in `KNOWN_SLIPS` in the test.

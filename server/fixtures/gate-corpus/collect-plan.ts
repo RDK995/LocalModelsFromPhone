@@ -9,7 +9,7 @@
  * Labels: an id on plan-replies/accepted.json is "accepted" (FR179's label); otherwise only a PLAN_LABELS entry below (a run's diagnosis.md
  * path and a short quote, checked against the diagnosis text) settles it; anything else is an excluded.md line. Output is deterministic.
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadAcceptedIds, loadPlanReplyFixtures, replayAll } from "../../src/jobs/planReplay";
 
@@ -72,6 +72,8 @@ for (const f of fixtures) {
 }
 excluded.sort();
 
+// this collector's own family only (plan-accept-*): delete its stale case files, never another family's
+for (const f of readdirSync(join(HERE, "cases"))) if (["plan-accept-"].some((p) => f.startsWith(p))) rmSync(join(HERE, "cases", f));
 for (const c of cases) writeFileSync(join(HERE, "cases", `${c.id}.json`), `${JSON.stringify(c, null, 2)}\n`);
 
 const ciPath = join(HERE, "context-incomplete.json");

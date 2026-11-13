@@ -2,7 +2,7 @@
 
 Written by `bun fixtures/gate-corpus/collect.ts` (from server/). Each line is a red-stage decision in the saved runs that is not a case, with the reason. FR221: a decision whose right answer the evidence does not settle is listed here, never guessed.
 
-170 decisions.
+169 decisions.
 
 | run | decision | reason |
 |---|---|---|
@@ -55,7 +55,6 @@ Written by `bun fixtures/gate-corpus/collect.ts` (from server/). Each line is a 
 | 2026-11-09T20-40-12-856Z-44zbdm | job 4b3f4261 task 1 locking (red_passed at 2026-11-09T20:53:40.535Z) | the run's diagnosis.md does not say which test was locked at this red pass |
 | 2026-11-09T20-40-12-856Z-44zbdm | job eaf552a4 task 0 attempt 1 rejection | unlabelled: no labels.json entry, not auto-labelled good, and no diagnosis quote settles it |
 | 2026-11-09T20-40-12-856Z-44zbdm | job eaf552a4 task 0 attempt 3 acceptance | unlabelled: no labels.json entry, not auto-labelled good, and no diagnosis quote settles it |
-| 2026-11-09T21-48-31-247Z-c0sinu | job 93fdfa37 task 0 attempt 1 rejection | unlabelled: no labels.json entry, not auto-labelled good, and no diagnosis quote settles it |
 | 2026-11-09T23-20-02-277Z-9nwcru | job 6ad305b1 task 0 attempt 1 acceptance | unlabelled: no labels.json entry, not auto-labelled good, and no diagnosis quote settles it |
 | 2026-11-09T23-20-02-277Z-9nwcru | job 6ad305b1 task 0 attempt 4 acceptance | unlabelled: no labels.json entry, not auto-labelled good, and no diagnosis quote settles it |
 | 2026-11-09T23-20-02-277Z-9nwcru | job 6ad305b1 task 0 locking (red_passed at 2026-11-09T23:36:46.427Z) | the run's diagnosis.md does not say which test was locked at this red pass |

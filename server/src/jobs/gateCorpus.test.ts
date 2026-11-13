@@ -5,8 +5,10 @@
  * A gate family is one replay adapter below plus its cases; a later family adds an adapter and its cases only.
  */
 import { describe, expect, it } from "bun:test";
-import { readFileSync, readdirSync } from "fs";
-import { join } from "path";
+import { beforeAll } from "bun:test";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "fs";
+import { tmpdir } from "os";
+import { dirname, join } from "path";
 import { replayRedTests, type RedTestFixture } from "./redReplay";
 import { redContentCheck } from "./redContent";
 import { brokenRunnerNameOnly, crashBeforeTests, outsideEnoentReads } from "./redCrash";
@@ -21,6 +23,9 @@ import { putInFeatureChecks } from "./featureJobChecks";
 import { MAX_SCENARIOS, type Proposal } from "./scenarios";
 import { checkVerdict, matchReviewScenarioNames, unanswerableObjections } from "./jobs";
 import { PYTHON_COMMANDS, TYPESCRIPT_COMMANDS } from "./createProject";
+import { checkRedStage } from "./taskRedGreen";
+import { git } from "./taskGuards";
+import type { ProjectCommands } from "./projects";
 
 const ROOT = join(import.meta.dir, "../../..");
 const CORPUS = join(import.meta.dir, "../../fixtures/gate-corpus");
@@ -42,7 +47,7 @@ interface Replayed {
   outcome: string;
   detail?: Record<string, unknown>;
 }
-type Adapter = (c: GateCase) => Replayed;
+type Adapter = (c: GateCase) => Replayed | Promise<Replayed>;
 
 const fixtureOf = (input: Record<string, any>): RedTestFixture =>
   input.red_fixture !== undefined ? (JSON.parse(readFileSync(join(RED_TESTS, `${input.red_fixture}.json`), "utf8")) as RedTestFixture) : (input.fixture as RedTestFixture);
@@ -163,7 +168,34 @@ const reviewVerdict: Adapter = (c) => {
   return { outcome: left.length === 0 ? "all objections set aside" : "sent back", detail: { sent_back: left.map((r) => r.scenario) } };
 };
 
-const ADAPTERS: Record<string, Adapter> = { content, run_output: runOutput, set_up_after_reset: setUpAfterReset, already_done: alreadyDone, lock, plan_accept: planAccept, feature_plan: featurePlan, feature_checks: featureChecks, scenario_proposal: scenarioProposal, review_verdict: reviewVerdict };
+/**
+ * The red stage's "only the test file may change" check (FR184 (3)), the first check of checkRedStage: the saved changed files other than the test
+ * (`changed_besides_test`) and the files the server itself set up or installed that the check is told about (`server_files`) go through checkRedStage
+ * on a scratch git repo in the temp directory (no model, no network, no worktree of the run). The test file is left unchanged there on purpose, so a
+ * check that lets the changes pass stops at the next check ("there was no test change") and nothing is linted or run. Outcome: "other files counted"
+ * (turned down: the reason is the "only the test file ... may change" one) or "server files not counted".
+ */
+const redChangedFiles: Adapter = async (c) => {
+  const dir = mkdtempSync(join(tmpdir(), "gate-corpus-red-"));
+  try {
+    const sh = (...args: string[]) => git(dir, ["-c", "user.name=corpus", "-c", "user.email=corpus@example.invalid", "-c", "commit.gpgsign=false", ...args]);
+    await sh("init", "-q");
+    const put = (path: string, text: string) => {
+      mkdirSync(dirname(join(dir, path)), { recursive: true });
+      writeFileSync(join(dir, path), text);
+    };
+    for (const p of [c.input.test_file, ...c.input.changed_besides_test]) put(p, "before\n");
+    await sh("add", "-A");
+    await sh("commit", "-q", "-m", "base");
+    for (const p of c.input.changed_besides_test) put(p, "after\n");
+    const r = await checkRedStage({ worktree: dir, testFile: c.input.test_file, unitTestCommand: "", commands: {} as ProjectCommands, language: "typescript", lintFile: "", serverFiles: c.input.server_files });
+    return { outcome: r.reason.startsWith(`Red stage: only the test file ${c.input.test_file} may change`) ? "other files counted" : "server files not counted", detail: { reason: r.reason } };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
+
+const ADAPTERS: Record<string, Adapter> = { red_changed_files: redChangedFiles, content, run_output: runOutput, set_up_after_reset: setUpAfterReset, already_done: alreadyDone, lock, plan_accept: planAccept, feature_plan: featurePlan, feature_checks: featureChecks, scenario_proposal: scenarioProposal, review_verdict: reviewVerdict };
 
 const cases: GateCase[] = readdirSync(join(CORPUS, "cases"))
   .filter((f) => f.endsWith(".json"))
@@ -185,11 +217,32 @@ function mismatch(c: GateCase, r: Replayed): string | null {
   return null;
 }
 
-const results = cases.map((c) => {
-  const adapter = ADAPTERS[c.replay];
-  const r: Replayed = adapter === undefined ? { outcome: `no adapter "${c.replay}"` } : adapter(c);
-  return { c, r, wrong: adapter === undefined ? `no replay adapter "${c.replay}"` : mismatch(c, r) };
+/** Every case replayed once (some adapters are async); filled by beforeAll before any test below runs. */
+let results: { c: GateCase; r: Replayed; wrong: string | null }[] = [];
+beforeAll(async () => {
+  results = await Promise.all(
+    cases.map(async (c) => {
+      const adapter = ADAPTERS[c.replay];
+      const r: Replayed = adapter === undefined ? { outcome: `no adapter "${c.replay}"` } : await adapter(c);
+      return { c, r, wrong: adapter === undefined ? `no replay adapter "${c.replay}"` : mismatch(c, r) };
+    }),
+  );
 });
+
+/** The eight gates FR221 names; each must have cases and gets a count line. */
+const GATES = ["feature-plan", "checks", "checks-fixup", "scenario-proposal", "review-verdict", "red", "plan-accept", "already-done"];
+/** The known slips FR221 lists: the slip's name and the text its cases' `slip` field holds. Each must match at least one case. */
+const KNOWN_SLIPS: { name: string; match: string }[] = [
+  { name: "Run 37 (good red test turned down by the FR182 out-of-task read check)", match: "Run 37:" },
+  { name: "c5c5u1 (server-written screen-test preload crash blamed on the test file)", match: "screen-test (jest-dom) preload written by the server crashed" },
+  { name: "r61via (jest-dom matcher preload lost after a fresh retry)", match: "jest-dom matcher preload lost" },
+  { name: "c0sinu (server-installed package blamed on the worker)", match: "server-installed package" },
+  { name: "i35hy6 (out-of-project path, import.meta.dir and '..')", match: "out-of-project path (import.meta.dir" },
+  { name: "dv17lz (out-of-project path through a variable)", match: "out-of-project path through a variable" },
+  { name: "vs5mqp (out-of-project relative read among genuine failures)", match: "out-of-project relative read" },
+  { name: "smr8pj (labelled reviewer scenario names)", match: "smr8pj:" },
+  { name: "kx2of4 (labelled reviewer scenario names)", match: "kx2of4:" },
+];
 
 describe("FR221: gate decision corpus", () => {
   it("prints counts per gate and per decision kind", () => {
@@ -209,7 +262,7 @@ describe("FR221: gate decision corpus", () => {
         : gate === "feature-plan" || gate === "checks" || gate === "checks-fixup"
         ? featureOf(gate)
         : (gate === "already-done" ? alreadyDonePart : gate === "plan-accept" ? planPart : redPart).split("\n").filter((l) => /^\| (2026-|\(all runs\))/.test(l)).length;
-    for (const gate of [...new Set(cases.map((c) => c.gate))].sort()) {
+    for (const gate of GATES) {
       const of = results.filter((x) => x.c.gate === gate);
       const line = (rs: typeof of) => {
         const w = rs.filter((x) => x.wrong !== null);
@@ -219,7 +272,9 @@ describe("FR221: gate decision corpus", () => {
       };
       console.log(`${gate}: ${line(of)}, ${excludedOf(gate)} excluded (excluded.md)`);
       for (const kind of [...new Set(of.map((x) => x.c.kind))].sort()) console.log(`  ${gate} ${kind}: ${line(of.filter((x) => x.c.kind === kind))}`);
+      expect({ gate, cases: of.length > 0 ? "some" : 0 }).toEqual({ gate, cases: "some" });
     }
+    expect([...new Set(cases.map((c) => c.gate))].filter((g) => !GATES.includes(g))).toEqual([]);
     for (const x of results) if (x.wrong !== null) console.log(`  wrong: ${x.c.id}: ${x.wrong}${knownWrong.some((k) => k.id === x.c.id) ? " (known-wrong)" : ""}`);
     expect(cases.length).toBeGreaterThan(0);
   });
@@ -227,6 +282,14 @@ describe("FR221: gate decision corpus", () => {
   it("every case has a label source and a known gate, and ids are unique", () => {
     expect(new Set(cases.map((c) => c.id)).size).toBe(cases.length);
     for (const c of cases) expect({ id: c.id, labelled: Object.keys(c.label_source ?? {}).length > 0, adapter: c.replay in ADAPTERS }).toEqual({ id: c.id, labelled: true, adapter: true });
+  });
+
+  it("every known FR221 slip has at least one case (by the case's slip field)", () => {
+    for (const s of KNOWN_SLIPS) {
+      const ids = cases.filter((c) => typeof (c as any).slip === "string" && (c as any).slip.includes(s.match)).map((c) => c.id);
+      console.log(`slip ${s.name}: ${ids.length} case(s)`);
+      expect({ slip: s.name, cases: ids.length > 0 ? "some" : 0 }).toEqual({ slip: s.name, cases: "some" });
+    }
   });
 
   it("known-wrong.json names only cases that are still wrong (the list only shrinks)", () => {
@@ -243,9 +306,10 @@ describe("FR221: gate decision corpus", () => {
     }
   });
 
-  for (const x of results) {
-    it(`case ${x.c.id} replays to its right answer`, () => {
-      if (knownWrong.some((k) => k.id === x.c.id)) return;
+  for (const c of cases) {
+    it(`case ${c.id} replays to its right answer`, () => {
+      if (knownWrong.some((k) => k.id === c.id)) return;
+      const x: { c: GateCase; wrong: string | null } = results.find((y) => y.c.id === c.id) ?? { c, wrong: "not replayed" };
       expect({ case: x.c.id, wrong: x.wrong }).toEqual({ case: x.c.id, wrong: null });
     });
   }
