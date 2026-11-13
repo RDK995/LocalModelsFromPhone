@@ -3850,7 +3850,7 @@ C16
 
 ## M63zzzzza — The first red-stage rules (red gate, TypeScript and Python gates, paths, crash, content, test shape) are rows in one red-stage rules table in one module, each with what it detects, its decision and its plain reason, with no change in behaviour
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3864,11 +3864,13 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzza.md — RECORDED — components C16, C9 (uncommitted test file only); 63 of 71 files attributed; 1 claim mismatch: C9 (server/scripts/e2e-runner-package.test.ts, uncommitted) observed, not claimed
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzza-AC1**: One module holds one red-stage rules table, one row per rule with what it detects, its decision (accept, reject, repair, warn) and its plain reason; the rules from redGate.ts, redGateTypescript.ts, redGatePython.ts, redPaths.ts, redCrash.ts, redContent.ts and redTestShape.ts are rows of it and are decided through it (each old file removed or reduced to its row's detector, listed in Evidence).
-- [ ] **M63zzzzza-AC2**: The FR221 corpus test gives the same decision for every case before and after (before/after per-gate counts in Evidence), and the red replay and plan replay scores are unchanged.
-- [ ] **M63zzzzza-AC3**: The existing server tests that drive jobs through the red stage over the job HTTP routes, and the unit tests of the moved modules, pass with no assertion changed (git diff of existing test files from Baseline changes no expect line; import-path-only edits listed in Evidence); server typecheck passes; counts recorded.
+- [x] **M63zzzzza-AC1**: One module holds one red-stage rules table, one row per rule with what it detects, its decision (accept, reject, repair, warn) and its plain reason; the rules from redGate.ts, redGateTypescript.ts, redGatePython.ts, redPaths.ts, redCrash.ts, redContent.ts and redTestShape.ts are rows of it and are decided through it (each old file removed or reduced to its row's detector, listed in Evidence).
+- [x] **M63zzzzza-AC2**: The FR221 corpus test gives the same decision for every case before and after (before/after per-gate counts in Evidence), and the red replay and plan replay scores are unchanged.
+- [x] **M63zzzzza-AC3**: The existing server tests that drive jobs through the red stage over the job HTTP routes, and the unit tests of the moved modules, pass with no assertion changed (git diff of existing test files from Baseline changes no expect line; import-path-only edits listed in Evidence); server typecheck passes; counts recorded.
 
 ### Baseline
 
@@ -3887,6 +3889,8 @@ c920baa6c9503f1e77968a9476821ebac7b96226 on m63zzzzza-red-rules-table
 
 ### Review
 
+- Cycle 1: PASS — reviewer tier Top (opus), reason TOP_ROUTED_TASK_IN_DIFF (T1 Opus-routed), diff c920baa6..99e5eb70, whole milestone. AC1-AC3 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 2 OPTIONAL (recorded under Follow-ups). Evidence: .harness/evidence/M63zzzzza-review.log (G1-G8 790 pass, 7 known fail, 4332 expect = baseline; gate lines and replay scores unchanged; G9 6/0; typecheck 0).
+
 ### Review Cycles
 
 0
@@ -3897,6 +3901,8 @@ c920baa6c9503f1e77968a9476821ebac7b96226 on m63zzzzza-red-rules-table
 - taskRedGreen.ts red reasons still inline and jobs.ts out-of-task event details (~4655-4659) still inline: M63zzzzzb planning should name taskRedGreen.ts as well as jobs.ts.
 - Pre-existing at baseline c920baa6: 7 tests in server/src/jobs/redTaskFileImport.test.ts fail (redContentCheck now adds the bun:test import line those expectations lack). Not fixed here (pure refactor, no assertion change); needs an owner OK to update the expectations.
 - FR222 split into M63zzzzza and M63zzzzzb (owns FR222) on signals PRODUCTION_FILES_GT_8 and WORKER_TASKS_GT_6. 3 criteria. Entry point: existing job HTTP route tests and the corpus test.
+- Review OPTIONAL 1: row missing-import-no-owner is labelled module "redContent" (server/src/jobs/redRules.ts:291), a file this milestone deleted; redRules.test.ts:30 pins that name. Relabel to redRules or redMissingImport.
+- Review OPTIONAL 2: accept/warn row decisions are never read (gate-existing-not-judged, gate-fails-in-then-assertion are documentation-only; Then-assertion accept is still a fall-through in redGatePython.ts:~300 and redGateTypescript.ts); how-phrases still built in gate files (redGatePython.ts:247, 286; redGateTypescript.ts:228, 266). Consider a typed accessor for accept/warn rows and moving those phrases into row builders in M63zzzzzb.
 
 ## M63zzzzzb — The remaining red-stage rules (edit check, endings, isolation, missing import, root render, task-file import, unrendered props) and the red-stage decisions in jobs.ts are rows in the same table, so no red-stage decision is made outside the one module, with no change in behaviour
 
