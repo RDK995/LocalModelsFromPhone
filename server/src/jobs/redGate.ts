@@ -62,19 +62,9 @@ export function givenWhenErrorOf(failure: GateFailure): { step: string; error: s
   return { step: failure.step, error };
 }
 
-/** The reason sent to the model when an existing scenario using a replaced library step does not pass (FR84). `how` is e.g. `failed: <message>`. */
-export function existingScenarioDetail(scenario: string, file: string, step: string, how: string): string {
-  return `Existing scenario "${scenario}" (${file}) uses the replaced library step and must still pass, but step "${step}" ${how}. Fix the replacement so the project's existing behaviour still passes.`;
-}
-
 /** True when the step text (keyword stripped) matches one of the replaced patterns; `keyword` is the step's effective given/when/then (Python). */
 export function usesReplacedStep(text: string, keyword: string | undefined, patterns: NonNullable<GateInput["existing"]>["patterns"]): boolean {
   return patterns.some((p) => patternRegex(p.pattern).test(text) && (!p.keyword || p.keyword === "step" || keyword === undefined || p.keyword === keyword));
-}
-
-/** The reason sent to the model when a keeps_working scenario does not pass (M51n). `how` is e.g. `failed: <message>`. */
-export function keepsWorkingDetail(scenario: string, step: string, how: string): string {
-  return `Scenario "${scenario}" is labelled keeps_working, so it must pass now, but step "${step}" ${how}. Fix the step definitions so this existing behaviour passes.`;
 }
 
 export const DEFAULT_GATE_TIMEOUT_MS = 120_000;

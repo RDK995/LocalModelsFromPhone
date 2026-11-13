@@ -4,7 +4,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { delimiter, join } from "path";
 import { KEEPS_WORKING_TAG } from "./scenarios";
-import { DEFAULT_GATE_TIMEOUT_MS, existingScenarioDetail, keepsWorkingDetail, truncateOutput, usesReplacedStep, type GateFailure, type GateInput, type GateResult } from "./redGate";
+import { reject } from "./redRules";
+import { DEFAULT_GATE_TIMEOUT_MS, truncateOutput, usesReplacedStep, type GateFailure, type GateInput, type GateResult } from "./redGate";
 
 interface Run {
   code: number;
@@ -95,7 +96,7 @@ print(json.dumps(missing))
 /** Step texts of @then definitions in the source whose body holds no assertion. */
 export async function lintThenAssertionsPy(source: string, folder: string): Promise<string[]> {
   const r = await run(["uv", "run", "python", "-c", LINT_SCRIPT], folder, DEFAULT_GATE_TIMEOUT_MS, { stdin: source });
-  if (r.code !== 0) throw new Error(`The Python lint could not read the step file (exit ${r.code}).\n${truncateOutput(r.output)}`);
+  if (r.code !== 0) throw new Error(reject("gate-python-lint-failed", r.code, truncateOutput(r.output)));
   const line = r.output.trim().split("\n").pop() ?? "[]";
   return JSON.parse(line) as string[];
 }
@@ -190,14 +191,14 @@ export async function runRedGatePython(input: GateInput): Promise<GateResult> {
   let output = "";
   const fail = (failures: GateFailure[]): GateResult => ({ ok: false, failures, output: truncateOutput(output) });
   const timeout = (stage: string): GateResult =>
-    fail([{ kind: "compile_error", detail: `The ${stage} did not finish within ${timeoutMs} ms and was stopped.` }]);
+    fail([{ kind: "compile_error", detail: reject("gate-timeout", stage, timeoutMs) }]);
 
   // 1. compile (pyright also reports syntax errors)
   const tc = await run(["uv", "run", "pyright"], input.folder, timeoutMs);
   output += tc.output;
   if (tc.timedOut) return timeout("typecheck");
   if (tc.code !== 0) {
-    return fail([{ kind: "compile_error", detail: `The typecheck failed (exit ${tc.code}).\n${truncateOutput(tc.output)}` }]);
+    return fail([{ kind: "compile_error", detail: reject("gate-typecheck-failed", tc.code, truncateOutput(tc.output)) }]);
   }
 
   // 2. lint
@@ -208,7 +209,7 @@ export async function runRedGatePython(input: GateInput): Promise<GateResult> {
       source = readFileSync(join(input.folder, file), "utf8");
     } catch (error) {
       const why = error instanceof Error ? error.message : String(error);
-      return fail([{ kind: "compile_error", file, detail: `Cannot read the step file ${file}: ${why}` }]);
+      return fail([{ kind: "compile_error", file, detail: reject("gate-step-file-unreadable", file, why) }]);
     }
     let missing: string[];
     try {
@@ -218,7 +219,7 @@ export async function runRedGatePython(input: GateInput): Promise<GateResult> {
       return fail([{ kind: "compile_error", file, detail: why }]);
     }
     for (const step of missing) {
-      lint.push({ kind: "no_assertion", file, step, detail: `The Then step "${step}" in ${file} has no assertion.` });
+      lint.push({ kind: "no_assertion", file, step, detail: reject("gate-no-assertion", step, file) });
     }
   }
   if (lint.length > 0) return fail(lint);
@@ -229,10 +230,9 @@ export async function runRedGatePython(input: GateInput): Promise<GateResult> {
   if (dry.run.timedOut) return timeout("dry run");
   if (dry.scenarios.length === 0) {
     // behave raises AmbiguousStep while loading the step files; any other load error is a compile error.
-    const kind = /AmbiguousStep/.test(dry.run.output) ? "ambiguous" : "compile_error";
-    return fail([
-      { kind, detail: `The step files could not be loaded (exit ${dry.run.code}).\n${truncateOutput(dry.run.output)}` },
-    ]);
+    const ambiguous = /AmbiguousStep/.test(dry.run.output);
+    const detail = reject(ambiguous ? "gate-steps-ambiguous" : "gate-steps-not-loaded", dry.run.code, truncateOutput(dry.run.output));
+    return fail([{ kind: ambiguous ? "ambiguous" : "compile_error", detail }]);
   }
   const patterns = input.existing?.patterns ?? [];
   const existing = new Set(existingFiles(input));
@@ -247,8 +247,8 @@ export async function runRedGatePython(input: GateInput): Promise<GateResult> {
         const how = "is undefined or pending";
         dryFailures.push(
           isExisting(s)
-            ? { kind: "existing_scenario_failed", scenario: s.name, file: s.file, step: st.name, detail: existingScenarioDetail(s.name, s.file ?? "", st.name, how) }
-            : { kind: "dry_run", scenario: s.name, step: st.name, detail: `Step "${st.name}" is undefined or pending.` }
+            ? { kind: "existing_scenario_failed", scenario: s.name, file: s.file, step: st.name, detail: reject("gate-existing-scenario-failed", s.name, s.file ?? "", st.name, how) }
+            : { kind: "dry_run", scenario: s.name, step: st.name, detail: reject("gate-dry-run-step-python", st.name) }
         );
       }
     }
@@ -261,7 +261,7 @@ export async function runRedGatePython(input: GateInput): Promise<GateResult> {
   if (real.run.timedOut) return timeout("scenario run");
   if (real.scenarios.length === 0) {
     return fail([
-      { kind: "compile_error", detail: `The scenarios did not run (exit ${real.run.code}).\n${truncateOutput(real.run.output)}` },
+      { kind: "compile_error", detail: reject("gate-scenarios-not-run", real.run.code, truncateOutput(real.run.output)) },
     ]);
   }
   const failures: GateFailure[] = [];
@@ -275,7 +275,7 @@ export async function runRedGatePython(input: GateInput): Promise<GateResult> {
           scenario: s.name,
           file: s.file,
           step: bad.name,
-          detail: existingScenarioDetail(s.name, s.file ?? "", bad.name, how),
+          detail: reject("gate-existing-scenario-failed", s.name, s.file ?? "", bad.name, how),
         });
       }
       continue;
@@ -283,33 +283,33 @@ export async function runRedGatePython(input: GateInput): Promise<GateResult> {
     if ((s.tags ?? []).includes(KEEPS_WORKING_TAG.slice(1))) {
       if (bad) {
         const how = bad.status === "failed" || bad.status === "error" ? `${bad.status}: ${lastLine(bad.error)}` : `ended ${bad.status}`;
-        failures.push({ kind: "keeps_working_failed", scenario: s.name, step: bad.name, detail: keepsWorkingDetail(s.name, bad.name, how) });
+        failures.push({ kind: "keeps_working_failed", scenario: s.name, step: bad.name, detail: reject("gate-keeps-working-failed", s.name, bad.name, how) });
       }
       continue;
     }
     if (!bad) {
-      failures.push({ kind: "passed", scenario: s.name, detail: `Scenario "${s.name}" passed. It must fail first.` });
+      failures.push({ kind: "passed", scenario: s.name, detail: reject("gate-passed", s.name) });
       continue;
     }
     const at = { scenario: s.name, step: bad.name };
     const isThen = bad.step_type === "then";
     if (bad.status === "undefined") {
-      failures.push({ kind: "undefined", ...at, detail: `Step "${bad.name}" is undefined.` });
+      failures.push({ kind: "undefined", ...at, detail: reject("gate-step-undefined-python", bad.name) });
     } else if (bad.status === "pending" || (bad.status === "error" && isPendingError(bad))) {
-      failures.push({ kind: "pending", ...at, detail: `Step "${bad.name}" is pending (NotImplementedError).` });
+      failures.push({ kind: "pending", ...at, detail: reject("gate-step-pending-python", bad.name) });
     } else if (bad.status === "failed" && isThen) {
       // behave reports an AssertionError as "failed": this scenario fails in a Then step, as it should.
     } else if (bad.status === "error" && isThen) {
       failures.push({
         kind: "then_not_assertion",
         ...at,
-        detail: `Then step "${bad.name}" failed with an error that is not an assertion failure: ${lastLine(bad.error)}`,
+        detail: reject("gate-then-not-assertion", bad.name, lastLine(bad.error)),
       });
     } else {
       failures.push({
         kind: "given_when_error",
         ...at,
-        detail: `Step "${bad.name}" ended ${bad.status} before any Then step could fail: ${lastLine(bad.error)}`,
+        detail: reject("gate-given-when-failed-python", bad.name, bad.status, lastLine(bad.error)),
       });
     }
   }

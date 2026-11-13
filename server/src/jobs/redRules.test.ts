@@ -30,6 +30,11 @@ describe("RED_RULES: the one red-stage rules table (FR222)", () => {
     for (const m of ["redContent", "redCrash", "redPaths", "redTestShape"]) expect(modules.has(m)).toBe(true);
   });
 
+  it("has at least one row for each of redGate, redGateTypescript and redGatePython", () => {
+    const modules = new Set(RED_RULES.map((r) => r.module));
+    for (const m of ["redGate", "redGateTypescript", "redGatePython"]) expect(modules.has(m)).toBe(true);
+  });
+
   it("returns each row from a lookup by its id", () => {
     for (const r of RED_RULES) expect(redRule(r.id)).toBe(r);
     expect(redRule("no-such-rule")).toBeUndefined();

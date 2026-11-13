@@ -149,6 +149,79 @@ function outOfTaskCertainReason(
   return reason.slice(0, at) + bracket + reason.slice(at);
 }
 
+// ---- red gate reason builders (redGate, redGateTypescript, redGatePython): the exact detail strings of each GateFailure ----
+
+/** The reason sent to the model when an existing scenario using a replaced library step does not pass (FR84). `how` is e.g. `failed: <message>`. */
+export function existingScenarioDetail(scenario: string, file: string, step: string, how: string): string {
+  return `Existing scenario "${scenario}" (${file}) uses the replaced library step and must still pass, but step "${step}" ${how}. Fix the replacement so the project's existing behaviour still passes.`;
+}
+
+/** The reason sent to the model when a keeps_working scenario does not pass (M51n). `how` is e.g. `failed: <message>`. */
+export function keepsWorkingDetail(scenario: string, step: string, how: string): string {
+  return `Scenario "${scenario}" is labelled keeps_working, so it must pass now, but step "${step}" ${how}. Fix the step definitions so this existing behaviour passes.`;
+}
+
+function gateTimeoutDetail(stage: string, timeoutMs: number): string {
+  return `The ${stage} did not finish within ${timeoutMs} ms and was stopped.`;
+}
+
+function gateTypecheckDetail(code: number, truncatedOutput: string): string {
+  return `The typecheck failed (exit ${code}).\n${truncatedOutput}`;
+}
+
+function gateStepFileUnreadableDetail(file: string, why: string): string {
+  return `Cannot read the step file ${file}: ${why}`;
+}
+
+function gatePythonLintDetail(code: number, truncatedOutput: string): string {
+  return `The Python lint could not read the step file (exit ${code}).\n${truncatedOutput}`;
+}
+
+function gateNoAssertionDetail(step: string, file: string): string {
+  return `The Then step "${step}" in ${file} has no assertion.`;
+}
+
+function gateStepsNotLoadedDetail(code: number, truncatedOutput: string): string {
+  return `The step files could not be loaded (exit ${code}).\n${truncatedOutput}`;
+}
+
+function gateScenariosNotRunDetail(code: number, truncatedOutput: string): string {
+  return `The scenarios did not run (exit ${code}).\n${truncatedOutput}`;
+}
+
+/** `status` is the lower-case runner status of the step (undefined, pending, ambiguous). */
+function gateStepStatusDetail(step: string, status: string): string {
+  return `Step "${step}" is ${status}.`;
+}
+
+function gateStepUndefinedOrPendingDetail(step: string): string {
+  return `Step "${step}" is undefined or pending.`;
+}
+
+function gateStepPendingErrorDetail(step: string): string {
+  return `Step "${step}" is pending (NotImplementedError).`;
+}
+
+function gatePassedDetail(scenario: string): string {
+  return `Scenario "${scenario}" passed. It must fail first.`;
+}
+
+function gateGivenWhenEndedDetail(step: string, status: string): string {
+  return `Step "${step}" ended ${status}.`;
+}
+
+function gateGivenWhenFailedDetail(step: string, message: string): string {
+  return `Step "${step}" failed before any Then step: ${message}`;
+}
+
+function gateGivenWhenEndedBeforeThenDetail(step: string, status: string, error: string): string {
+  return `Step "${step}" ended ${status} before any Then step could fail: ${error}`;
+}
+
+function gateThenNotAssertionDetail(step: string, message: string): string {
+  return `Then step "${step}" failed with an error that is not an assertion failure: ${message}`;
+}
+
 // ---- the table ----
 
 const ROWS = {
@@ -244,6 +317,139 @@ const ROWS = {
     detects: "A failing test reads a missing file outside the job's project folder (FR214).",
     decision: "reject",
     reason: outsideReadsReason,
+  },
+  // Red gate (redGate, redGateTypescript, redGatePython): the verdict on a scenario run; the kind of each GateFailure stays with the detector.
+  "gate-timeout": {
+    module: "redGate",
+    detects: "A gate stage (typecheck, dry run, scenario run) did not finish within the time limit and was stopped.",
+    decision: "reject",
+    reason: gateTimeoutDetail,
+  },
+  "gate-typecheck-failed": {
+    module: "redGate",
+    detects: "The typecheck of the project (tsc / pyright) exits non-zero.",
+    decision: "reject",
+    reason: gateTypecheckDetail,
+  },
+  "gate-step-file-unreadable": {
+    module: "redGate",
+    detects: "A new step file cannot be read for the assertion lint.",
+    decision: "reject",
+    reason: gateStepFileUnreadableDetail,
+  },
+  "gate-python-lint-failed": {
+    module: "redGatePython",
+    detects: "The Python assertion lint script exits non-zero (it cannot read the step file).",
+    decision: "reject",
+    reason: gatePythonLintDetail,
+  },
+  "gate-no-assertion": {
+    module: "redGate",
+    detects: "A Then step definition in a new step file has no assertion (lint).",
+    decision: "reject",
+    reason: gateNoAssertionDetail,
+  },
+  "gate-steps-not-loaded": {
+    module: "redGate",
+    detects: "The strict dry run produced no scenarios: the step files fail to load.",
+    decision: "reject",
+    reason: gateStepsNotLoadedDetail,
+  },
+  "gate-steps-ambiguous": {
+    module: "redGatePython",
+    detects: "Behave raised AmbiguousStep while loading the step files (Python dry run).",
+    decision: "reject",
+    reason: gateStepsNotLoadedDetail,
+  },
+  "gate-scenarios-not-run": {
+    module: "redGate",
+    detects: "The real run produced no scenarios.",
+    decision: "reject",
+    reason: gateScenariosNotRunDetail,
+  },
+  "gate-existing-not-judged": {
+    module: "redGate",
+    detects: "A pre-existing scenario that uses none of the replaced library steps is not judged (FR84).",
+    decision: "accept",
+    reason: "Only existing scenarios that use a replaced library step must still pass; the others are left out of the verdict.",
+  },
+  "gate-existing-scenario-failed": {
+    module: "redGate",
+    detects: "A pre-existing scenario that uses a replaced library step is undefined, pending or no longer passes (FR84).",
+    decision: "reject",
+    reason: existingScenarioDetail,
+  },
+  "gate-dry-run-step": {
+    module: "redGateTypescript",
+    detects: "The strict dry run reports a new scenario's step as undefined, pending or ambiguous (cucumber-js).",
+    decision: "reject",
+    reason: gateStepStatusDetail,
+  },
+  "gate-dry-run-step-python": {
+    module: "redGatePython",
+    detects: "The strict dry run reports a new scenario's step with no result, undefined or pending (behave).",
+    decision: "reject",
+    reason: gateStepUndefinedOrPendingDetail,
+  },
+  "gate-keeps-working-failed": {
+    module: "redGate",
+    detects: "A scenario tagged keeps_working does not pass (M51n).",
+    decision: "reject",
+    reason: keepsWorkingDetail,
+  },
+  "gate-passed": {
+    module: "redGate",
+    detects: "A new scenario passed: it must fail first.",
+    decision: "reject",
+    reason: gatePassedDetail,
+  },
+  "gate-step-not-run": {
+    module: "redGateTypescript",
+    detects: "A new scenario's first non-passing step is undefined, pending or ambiguous (cucumber-js).",
+    decision: "reject",
+    reason: gateStepStatusDetail,
+  },
+  "gate-step-undefined-python": {
+    module: "redGatePython",
+    detects: "A new scenario's first non-passing step is undefined (behave).",
+    decision: "reject",
+    reason: (step: string): string => `Step "${step}" is undefined.`,
+  },
+  "gate-step-pending-python": {
+    module: "redGatePython",
+    detects: "A new scenario's first non-passing step is pending or raises NotImplementedError (behave).",
+    decision: "reject",
+    reason: gateStepPendingErrorDetail,
+  },
+  "gate-given-when-ended": {
+    module: "redGateTypescript",
+    detects: "A new scenario's first non-passing step neither passed nor failed (skipped or the like, cucumber-js).",
+    decision: "reject",
+    reason: gateGivenWhenEndedDetail,
+  },
+  "gate-given-when-failed": {
+    module: "redGateTypescript",
+    detects: "A new scenario's first failing step is a Given or When (cucumber-js).",
+    decision: "reject",
+    reason: gateGivenWhenFailedDetail,
+  },
+  "gate-given-when-failed-python": {
+    module: "redGatePython",
+    detects: "A new scenario's first non-passing step is a Given or When that ended in a failure or error (behave).",
+    decision: "reject",
+    reason: gateGivenWhenEndedBeforeThenDetail,
+  },
+  "gate-then-not-assertion": {
+    module: "redGate",
+    detects: "A Then step failed with an error that is not an assertion failure.",
+    decision: "reject",
+    reason: gateThenNotAssertionDetail,
+  },
+  "gate-fails-in-then-assertion": {
+    module: "redGate",
+    detects: "A new scenario fails in a Then step with an assertion failure, as it should.",
+    decision: "accept",
+    reason: "The scenario fails for the right reason: a Then step's assertion failed before the code existed.",
   },
 } as const satisfies Record<string, Omit<RedRule, "id">>;
 
