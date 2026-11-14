@@ -68126,10 +68126,10 @@
         "FR230"
       ],
       "traces": "FR230, AC229, FR229, FR168, FR228, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "c4869e2c8003f0b7f5c655b57cace9f4f1523a29 on m63zzzzzn-driver-fresh-copy",
       "as_built": null,
       "criteria": [
         {

@@ -435,17 +435,24 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
   const steps: DriverSteps = {
     async run(feature, opts) {
       const resumeFrom = opts?.resumeFrom;
+      const say = (l: string) => (cfg.log ?? ((x) => console.log(`${iso()} ${x}`)))(l);
       beginStep("run", resumeFrom ? { feature, resumeFrom } : { feature });
       const head = await git(["rev-parse", "HEAD"]);
       const codeCommit = head.code === 0 ? head.output.trim() : undefined;
+      if (!resumeFrom && cfg.testJobsDir && cfg.testHome && testServerPaths(cfg.testHome).jobs !== cfg.testJobsDir) {
+        return { finished: false, reason: `the driver's test jobs folder ${cfg.testJobsDir} is not the test server's jobs folder ${testServerPaths(cfg.testHome).jobs}`, codeCommit };
+      }
+      const holders = !resumeFrom && cfg.testJobsDir ? queueHolders(feature) : [];
+      if (!resumeFrom && cfg.testJobsDir) {
+        say(`queue holders in ${cfg.testJobsDir}: ${holders.length === 0 ? "none" : holders.map((h) => `${h.project} (job ${h.id}, ${h.state})`).join(", ")}`);
+      }
       if (resumeFrom) {
         // the runner stops the test server, restores the checkpoint and starts the server itself
-      } else if (leftoverListed(feature) || queueHolders(feature).length > 0) {
-        const holders = queueHolders(feature);
+      } else if (leftoverListed(feature) || holders.length > 0) {
         const own = leftoverListed(feature);
         const again = await restartServer([...(own ? [feature] : []), ...holders.map((h) => h.project)]);
         if (!again.finished) return { finished: false, reason: again.reason, codeCommit };
-        for (const h of holders) (cfg.log ?? ((l) => console.log(`${iso()} ${l}`)))(`moved aside leftover queue holder: ${h.project} (job ${h.id}, ${h.state})`);
+        for (const h of holders) say(`moved aside leftover queue holder: ${h.project} (job ${h.id}, ${h.state})`);
       } else {
         const st = await testServer(["status"]);
         if (st.code !== 0) return { finished: false, reason: `test server status ${exitText(st)}` };
@@ -455,45 +462,62 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
         }
       }
       mkdirSync(cfg.evidenceDir, { recursive: true });
-      const before = new Set(readdirSync(cfg.evidenceDir));
-      const id = newRunId();
-      const args = runnerArgs({
-        evidenceDir: cfg.evidenceDir,
-        featuresPath: cfg.featuresPath,
-        feature,
-        runId: id,
-        testUrl: TEST_URL,
-        tokenFile: join(homedir(), ".phone-models-test", "token"),
-        testHome: cfg.testHome,
-        resumeFrom,
-      });
-      if (cfg.realUrl) args.push("--real-url", cfg.realUrl, "--real-token-file", join(homedir(), ".phone-models", "token"));
-      const r = await plain("run", cfg.runnerCmd, args, cfg.runnerLimitMs ?? RUNNER_LIMIT_MS);
-      if (r.timedOut) return { finished: false, reason: "the runner passed its time limit and was killed", codeCommit };
-      if (r.error || (r.code !== 0 && r.code !== 1)) return { finished: false, reason: `the runner ${exitText(r)}`, codeCommit };
-      const fresh = readdirSync(cfg.evidenceDir).filter((n) => !before.has(n));
-      const runId = fresh.includes(id) ? id : fresh.sort().pop();
-      if (!runId) return { finished: false, reason: "the runner left no run folder", codeCommit };
-      const line = r.output.split("\n").filter((l) => /^(PASS|FAIL)\b/.test(l)).pop();
-      let report = "";
-      try {
-        report = readFileSync(join(cfg.evidenceDir, runId, "report.md"), "utf8");
-      } catch {
-        // no report
-      }
-      // FR225: a report saying FAIL (helped N) is a fail whatever the runner's exit code was
-      const helpedMatch = /^- Result: FAIL \(helped (\d+)\)/m.exec(report);
-      const helped = helpedMatch ? Number(helpedMatch[1]) : 0;
-      return {
-        finished: true,
-        result: r.code === 0 && helped === 0 ? "pass" : "fail",
-        ...(helped > 0 ? { helped } : {}),
-        runId,
-        runnerReason: line?.trim() ?? `runner exit ${r.code}`,
-        codeCommit,
-        realServerBusy: /real server:\s*became busy/i.test(report),
-        ...(resumeFrom ? { resumed: !/^fresh run:/m.test(r.output) } : {}),
+
+      /** One runner call with a new run id; the result as the step returns it, plus the runner's output and report for the not-cleared check. */
+      const runOnce = async () => {
+        const before = new Set(readdirSync(cfg.evidenceDir));
+        const id = newRunId();
+        const args = runnerArgs({
+          evidenceDir: cfg.evidenceDir,
+          featuresPath: cfg.featuresPath,
+          feature,
+          runId: id,
+          testUrl: TEST_URL,
+          tokenFile: join(homedir(), ".phone-models-test", "token"),
+          testHome: cfg.testHome,
+          resumeFrom,
+        });
+        if (cfg.realUrl) args.push("--real-url", cfg.realUrl, "--real-token-file", join(homedir(), ".phone-models", "token"));
+        const r = await plain("run", cfg.runnerCmd, args, cfg.runnerLimitMs ?? RUNNER_LIMIT_MS);
+        if (r.timedOut) return { out: { finished: false as const, reason: "the runner passed its time limit and was killed", codeCommit }, text: "" };
+        if (r.error || (r.code !== 0 && r.code !== 1)) return { out: { finished: false as const, reason: `the runner ${exitText(r)}`, codeCommit }, text: "" };
+        const fresh = readdirSync(cfg.evidenceDir).filter((n) => !before.has(n));
+        const runId = fresh.includes(id) ? id : fresh.sort().pop();
+        if (!runId) return { out: { finished: false as const, reason: "the runner left no run folder", codeCommit }, text: "" };
+        const line = r.output.split("\n").filter((l) => /^(PASS|FAIL)\b/.test(l)).pop();
+        let report = "";
+        try {
+          report = readFileSync(join(cfg.evidenceDir, runId, "report.md"), "utf8");
+        } catch {
+          // no report
+        }
+        // FR225: a report saying FAIL (helped N) is a fail whatever the runner's exit code was
+        const helpedMatch = /^- Result: FAIL \(helped (\d+)\)/m.exec(report);
+        const helped = helpedMatch ? Number(helpedMatch[1]) : 0;
+        return {
+          out: {
+            finished: true as const,
+            result: (r.code === 0 && helped === 0 ? "pass" : "fail") as "pass" | "fail",
+            ...(helped > 0 ? { helped } : {}),
+            runId,
+            runnerReason: line?.trim() ?? `runner exit ${r.code}`,
+            codeCommit,
+            realServerBusy: /real server:\s*became busy/i.test(report),
+            ...(resumeFrom ? { resumed: !/^fresh run:/m.test(r.output) } : {}),
+          },
+          text: `${r.output}\n${report}`,
+        };
       };
+
+      const first = await runOnce();
+      if (resumeFrom || !first.out.finished) return first.out;
+      // FR230 (3): the runner still found another project's job holding the queue: move it aside and run once more
+      const held = /the test server was not cleared: job (\S+) of project (\S+) is/.exec(first.text);
+      if (!held || held[2] === feature) return first.out;
+      say(`queue still held by ${held[2]} (job ${held[1]}) after clean-up; moving it aside and running once more`);
+      const again = await restartServer([held[2]]);
+      if (!again.finished) return { finished: false, reason: again.reason, codeCommit };
+      return (await runOnce()).out;
     },
 
     async diagnose(runId, opts) {

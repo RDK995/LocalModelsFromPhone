@@ -4056,7 +4056,7 @@ C16
 
 ## M63zzzzzn — The fix-loop driver starts a fresh copy of itself when its own code has changed, always logs its queue check, and retries a fresh run once after clearing a queue holder the runner still found, so a built fix is never run on the driver's old in-memory code
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4077,6 +4077,8 @@ C16
 - [ ] **M63zzzzzn-AC3**: Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC229).
 
 ### Baseline
+
+c4869e2c8003f0b7f5c655b57cace9f4f1523a29 on m63zzzzzn-driver-fresh-copy (tree had pre-existing modified/untracked files of unclear ownership; left uncommitted and untouched, nothing committed as a baseline)
 
 ### Evidence
 
