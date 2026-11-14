@@ -3964,7 +3964,7 @@ C9, C16
 
 ## M63zzzzzk — With FR221-FR225 built, one live fresh run of e2e-front-end-screen is made and recorded in the round log before the loop restarts on e2e-word-count
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3978,11 +3978,13 @@ C9, C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzzk.md — RECORDED: C9 observed (uncommitted test file only), 1 edge; 2 claim mismatches (C16 claimed but no change-set file constitutes it; C9 claimed but committed diff has no C9 file)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzk-AC1**: A read-only readiness check, before the run, records that M63zzzzy-M63zzzzzi are DONE, the test server runs the current commit (restarted the way the driver's run step does if not), the driver is not running and the owner's real server is untouched.
-- [ ] **M63zzzzzk-AC2**: One live fresh run of e2e-front-end-screen through the e2e runner completes (pass or fail) with its run folder under .harness/evidence/e2e/, and its result is recorded in the round log.
-- [ ] **M63zzzzzk-AC3**: The round log entry precedes any later e2e-word-count run; a failed run is recorded as an ordinary loop failure with its diagnosis requested, not as a stop.
+- [x] **M63zzzzzk-AC1**: A read-only readiness check, before the run, records that M63zzzzy-M63zzzzzi are DONE, the test server runs the current commit (restarted the way the driver's run step does if not), the driver is not running and the owner's real server is untouched.
+- [x] **M63zzzzzk-AC2**: One live fresh run of e2e-front-end-screen through the e2e runner completes (pass or fail) with its run folder under .harness/evidence/e2e/, and its result is recorded in the round log.
+- [x] **M63zzzzzk-AC3**: The round log entry precedes any later e2e-word-count run; a failed run is recorded as an ordinary loop failure with its diagnosis requested, not as a stop.
 
 ### Baseline
 
@@ -4005,6 +4007,8 @@ Phase 1 (implementation), in progress (handoff 1). Archived settled M63zzzzzi to
 - No server test suite applies (proof only, no code under server/ changed).
 
 ### Review
+
+- Cycle 1: PASS (FULL scope, 232ef1a9..32c0cbcf), tier Mid → sonnet (MID_ROUTED_IMPLEMENTATION). AC1-AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. No report file (PASS).
 
 ### Review Cycles
 
