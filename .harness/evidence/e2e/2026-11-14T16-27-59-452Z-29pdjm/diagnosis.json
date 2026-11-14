@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "other",
+  "phone_update": "The front-end screen test stopped in under a second, before anything was built, because an old word-count job from two days ago was still stuck on the test server and blocking the queue. The usual clean-up that clears such stuck jobs does not run when the loop starts from a saved point and that saved point cannot be used. The planned fix makes that path clear stuck jobs from other projects too, and try once more if one is still found."
+}
