@@ -16,7 +16,7 @@ import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestio
 import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
 import { DEFAULT_WORKTREES_DIR, JobStore, type FeatureJobRequestRecord, type Job, type JobAnswer, type JobProposal, type LibraryStepRequest, type MislabelSendBack, type MislabelSign, type PackageRequest, type TaskQuestion } from "./jobStore";
 import { setTsconfigForReact } from "./reactTsconfig";
-import { interactionDepsArgv, interactionDepsLabel, citesOnlyRuleSeven, isMenuInteractionScenario, listsInteractionDeps, usesInteractionSteps } from "./interactionDeps";
+import { interactionDepsArgv, interactionDepsLabel, citesOnlyRuleSeven, handoffAnswersNameUiFramework, holdsRenderStep, isMenuInteractionScenario, isRenderStepScenario, listsInteractionDeps, usesInteractionSteps } from "./interactionDeps";
 import { DOM_TEST_PRELOAD_FILE, JEST_DOM_PRELOAD_FILE, JEST_DOM_TYPES_FILE, jestDomInstallArgv, jestDomLabel, listsJestDom, setDomTestPreload, setJestDomPreload, setJestDomTypes, setPlaywrightSpecsIgnored, testSetupAfterReset, testSetupPlan, type TestSetupPlan } from "./domTestPreload";
 import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, reactPairPartner, runInstall, validatePackageRequest, type InstallRunner, type PackageRequestInput } from "./packageInstall";
 import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
@@ -5417,7 +5417,23 @@ export class JobService {
               const putIn = job.feature && job.feature_checks?.length && !openUntestableSendBack(job) ? job.feature_checks.length : 0;
               const impossible = impossibleGiven(putIn > 0 ? { ...checked.value, scenarios: checked.value.scenarios.slice(putIn) } : checked.value, job.red_gate_given_errors ?? []);
               if (impossible) detail = `The step "${impossible.step}" failed before the work in the red gate (${impossible.error}). What the job creates cannot be a ${impossible.keyword}; check it in a Then step instead.`;
-              else proposal = checked.value;
+              else {
+                proposal = checked.value;
+                // FR232 (B2): a send-back rewrite of the first screen job's feature checks that drops every render-step check gets the first sent-back one put back.
+                const sentBackChecks = openUntestableSendBack(job) && job.feature && menu ? job.untestable_review_sent_back?.feature_checks ?? [] : [];
+                const sentBackRender = sentBackChecks.find((c) => isRenderStepScenario(c, new Set(menu!.map((e) => e.phrase))));
+                const rewrittenCount = openUntestableSendBack(job) && job.feature && job.feature_checks?.length ? job.feature_checks.length : 0;
+                if (sentBackRender && rewrittenCount > 0 && !holdsRenderStep(proposal.scenarios.slice(0, rewrittenCount)) && this.isFirstRenderJob(job, sentBackChecks)) {
+                  const keep = { ...structuredClone(sentBackRender), label: "new" as const };
+                  const list = [...proposal.scenarios];
+                  const same = list.findIndex((s, i) => i < rewrittenCount && s.name === keep.name);
+                  if (same >= 0) list[same] = keep;
+                  else if (list.length < MAX_SCENARIOS) list.splice(rewrittenCount, 0, keep);
+                  else list[rewrittenCount - 1] = keep;
+                  proposal = { ...proposal, scenarios: list };
+                  if (!job.events.some((e) => e.kind === "render_check_kept")) job.events.push({ at: now(), kind: "render_check_kept", detail: `The feature check "${keep.name}" renders the component, so it was kept in place of a rewrite that left no render step.` });
+                }
+              }
             } else {
               detail =
                 checked.reason === NO_NEW_SCENARIO_REASON && relabelled.length > 0
@@ -5517,6 +5533,25 @@ export class JobService {
                 job.updated_at = asideAt;
                 this.save(job);
                 verdict.reasons = verdict.reasons.filter((r) => !setAside.includes(r));
+                failedReasons = verdict.reasons;
+                failed = failedReasons.length > 0;
+              }
+            }
+            if (failed && menu && job.feature) {
+              // FR232 (B1): in the feature's first screen-building job (a UI framework named in its answers), an objection that a render-step
+              // menu scenario (own or put-in feature check) needs a browser is set aside: the render step runs in a simulated page.
+              const menuPhrases = new Set(menu.map((e) => e.phrase));
+              const renderNames = new Set(proposal.scenarios.filter((s) => isRenderStepScenario(s, menuPhrases)).map((s) => s.name));
+              const renderAside = renderNames.size === 0 ? [] : verdict.reasons.filter((r) => renderNames.has(r.scenario) && (r.untestable === true || citesOnlyRuleSeven(r.reason)));
+              if (renderAside.length > 0 && this.isFirstRenderJob(job, proposal.scenarios)) {
+                const fresh = this.store.load(id);
+                if (!fresh || fresh.state === "thrown_away") return;
+                Object.assign(job, fresh);
+                const asideAt = now();
+                job.events.push({ at: asideAt, kind: "scenario_review_render_objection_set_aside", detail: `The reviewer's objection that a browser is needed was set aside, because the check renders the component in a simulated page and needs no browser: ${renderAside.map((r) => `"${r.scenario}": ${r.reason}`).join("; ")}` });
+                job.updated_at = asideAt;
+                this.save(job);
+                verdict.reasons = verdict.reasons.filter((r) => !renderAside.includes(r));
                 failedReasons = verdict.reasons;
                 failed = failedReasons.length > 0;
               }
@@ -5655,6 +5690,22 @@ export class JobService {
       }
       if (!rewrite) return;
     }
+  }
+
+  /**
+   * FR232 (B1, B2): true for a feature job whose feature's answers name a UI framework and that is the feature's lowest-numbered job whose
+   * checks hold a render step: no other job of the feature with a lower number has a render step in its checks. `own` are this job's checks.
+   */
+  private isFirstRenderJob(job: Job, own: ReadonlyArray<Parameters<typeof holdsRenderStep>[0][number]>): boolean {
+    if (!job.feature || !job.handoff_note || !handoffAnswersNameUiFramework(job.handoff_note) || !holdsRenderStep(own)) return false;
+    const feature = job.feature;
+    return !this.store.list().some(
+      (j) =>
+        j.id !== job.id &&
+        j.feature?.id === feature.id &&
+        j.feature.index < feature.index &&
+        holdsRenderStep([...(j.feature_checks ?? []), ...(j.untestable_review_sent_back?.feature_checks ?? []), ...(j.approved_scenarios?.proposal.scenarios ?? [])])
+    );
   }
 
   /** FR139 (5): every scenario of the proposal was removed as impossible to test: the job is stuck, with a plain reason naming them. */

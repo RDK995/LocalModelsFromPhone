@@ -54,3 +54,28 @@ export function isMenuInteractionScenario(sc: { given: PhraseStep[]; when: Phras
   if (!steps.every((st) => "phrase" in st && menuPhrases.has(st.phrase))) return false;
   return steps.some((st) => "phrase" in st && usesInteractionSteps(`When ${st.phrase.replace(/\{string\}/g, '"x"')}`));
 }
+
+/** FR232 (B1, B2): the menu's render steps (the page is rendered in a simulated page, no real browser). */
+const RENDER_PHRASES: ReadonlySet<string> = new Set(["I render the component in {string}", "I render the component {string} in {string}"]);
+
+/** FR232 (B1, B2): true when every step of the scenario is a menu step and at least one of them renders a component. */
+export function isRenderStepScenario(sc: { given: PhraseStep[]; when: PhraseStep[]; then: PhraseStep[] }, menuPhrases: ReadonlySet<string>): boolean {
+  const steps = [...sc.given, ...sc.when, ...sc.then];
+  if (!steps.every((st) => "phrase" in st && menuPhrases.has(st.phrase))) return false;
+  return steps.some((st) => "phrase" in st && RENDER_PHRASES.has(st.phrase));
+}
+
+/** FR232 (B1, B2): true when any scenario holds a render step (menu or not). */
+export const holdsRenderStep = (scenarios: ReadonlyArray<{ given: PhraseStep[]; when: PhraseStep[]; then: PhraseStep[] }>): boolean =>
+  scenarios.some((sc) => [...sc.given, ...sc.when, ...sc.then].some((st) => "phrase" in st && RENDER_PHRASES.has(st.phrase)));
+
+/** FR232 (B1, B2): true when the text names a UI framework (React, Preact, Vue, Svelte, Solid, Angular) as a whole word, in any case. */
+export function namesUiFramework(text: string): boolean {
+  return /\b(React|Preact|Vue|Svelte|Solid|Angular)\b/i.test(text);
+}
+
+/** FR232 (B1, B2): true when an owner's answer in a feature handoff note (the "A:" lines before the job list) names a UI framework. */
+export function handoffAnswersNameUiFramework(handoffNote: string): boolean {
+  const head = handoffNote.split("\nApproved job list:")[0] ?? "";
+  return head.split(/\r?\n/).some((line) => line.startsWith("A: ") && namesUiFramework(line));
+}

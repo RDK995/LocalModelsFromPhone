@@ -1,0 +1,6 @@
+(fail) FR232 (B1, B2): a render-step check in the first screen job of a feature with a UI framework answer > B1: an untestable objection to the render-step feature check is set aside (one event, no send-back) [40838.70ms]
+(fail) FR232 (B1, B2): a render-step check in the first screen job of a feature with a UI framework answer > B1: a reason citing only rule (7), without the untestable flag, is set aside too [814.36ms]
+(fail) FR232 (B1, B2): a render-step check in the first screen job of a feature with a UI framework answer > B2: a send-back rewrite with no render step gets the first sent-back render check put back (one event) [954.73ms]
+ 10 pass
+ 3 fail
+Ran 13 tests across 1 file. [46.44s]
