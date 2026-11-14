@@ -501,3 +501,32 @@ describe("the clash memory moves to a split's sub-task when its re-locked test h
     expect(afterSplit(job).some((e: any) => e.kind === "task_committed")).toBe(true);
   }, 240000);
 });
+
+// FR232 A3, review cycle 1 finding F1: only the task's own or its split parent's earlier lock hands over memory; an unrelated
+// later task of the same job that locks a same-shape test at the same path starts empty.
+describe("an unrelated later task does not inherit another task's clash memory (FR232 A3, F1)", () => {
+  const first = { ...task, goal: "greet with Hi" };
+  const second = { ...task, goal: "greet with Hey" };
+
+  it("task 2 locks a same-shape test at the same path: the other half alone does not fire", async () => {
+    const id = await approved([
+      planOf(first, second),
+      write(LOUD, SAYS_HI),
+      finish, // task 1: red holds
+      HI_CODE,
+      finish, // green check: unit passes, the scenario fails (task 1's half)
+      HI_BOTH,
+      finish, // task 1 passes and is committed
+      write(LOUD, SAYS_HEY),
+      finish, // task 2: red holds, a same-shape test at the same path
+      command(UNIT_COMMAND), // fails ("Hi" is greeted)
+      command(SCENARIO_COMMAND), // passes on the same tree: only the OTHER half, an ordinary fix-your-code state
+      HEY_BOTH,
+      finish,
+    ]);
+    const job = await waitUntil(id, done, "finished");
+    expect(clashes(job).length).toBe(0);
+    expect(job.events.filter((e: any) => e.kind === "task_committed").length).toBe(2);
+    expect(job.state).toBe("ready_for_sign_off");
+  }, 240000);
+});

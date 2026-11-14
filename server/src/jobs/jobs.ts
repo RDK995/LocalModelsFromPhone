@@ -601,6 +601,8 @@ interface RunContext {
   steps: string[];
   /** FR118: the test file of a red/green task once its red stage passed, as written (restored after a reset; protected for the rest of the job). */
   redTests: Map<PlannedTask, { path: string; content: Buffer }>;
+  /** FR232 A3: the task a split sub-task was made from (sub-task -> original). */
+  splitParents: Map<PlannedTask, PlannedTask>;
   /** FR200 (2), FR232 A1: what the green checks and the worker's own runs showed about the protected red test in force and the frozen scenarios (reset when the test changes). */
   clashMemory: Map<PlannedTask, ClashMemory>;
   /** FR232 A1: the tree-state counter; it moves on with every applied edit, worktree reset and package install/restore, so runs pair only on an unchanged tree. */
@@ -2912,7 +2914,7 @@ export class JobService {
     };
     // FR71: the job time budget runs from here (planning included), owner-wait time excluded.
     // FR67 (amended 2026-10-23): a start-over after a locked-check send-back carries the budget's start and paused time.
-    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), clashMemory: new Map(), tree: 0, scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set(), forcedRedTests: new Set(), restorePackages: false };
+    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), splitParents: new Map(), clashMemory: new Map(), tree: 0, scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set(), forcedRedTests: new Set(), restorePackages: false };
     const plan = from !== undefined && job.plan ? job.plan : await this.planTasks(job, worktree, stuck);
     if (!plan) return;
     // A split (FR71) replaces a task in plan.tasks in place, so the length is read on every pass.
@@ -3227,6 +3229,7 @@ export class JobService {
           // FR175 (2): only the first sub-task inherits the parent's ladder; the others start fresh (split: true, so a sub-task is never split again)
           into.forEach((sub, i) => ctx.ladders.set(sub, i === 0 ? { ...ladder } : { attempts: 0, split: true, asked: false, failure: null, checked: null, checkedAttempt: null, chosen: null }));
           ctx.ladders.delete(task);
+          for (const sub of into) ctx.splitParents.set(sub, task);
           await resetJobWorktree(worktree); // FR162: the first sub-task starts from the last commit, not from files the failed attempt left behind
           ctx.tree++;
           ctx.restorePackages = true;
@@ -4163,19 +4166,21 @@ export class JobService {
   }
 
   /**
-   * FR232 A3: a new red test is locked for `task`. When another task's previously locked test at the same path has the same shape,
-   * that task's clash memory (re-keyed to the new sha256, its learned halves only) and its once-per-task mark move to `task`;
-   * otherwise `task` starts with no memory.
+   * FR232 A3: a new red test is locked for `task`. When the task's own or its split parent's previously locked test at the same path
+   * has the same shape, that clash memory (re-keyed to the new sha256, its learned halves only) and the once-per-task mark move to
+   * `task`; otherwise (and for any other task) `task` starts with no memory.
    */
   private carryClashMemory(ctx: RunContext, task: PlannedTask, locked: { path: string; content: Buffer }, sha256: string, files: readonly string[]): void {
-    const before = [...ctx.redTests].reverse().find(([other, test]) => other !== task && test.path === locked.path);
-    if (!before || !sameTestShape(before[1].content.toString("utf-8"), locked.content.toString("utf-8"), files)) return;
-    const memory = ctx.clashMemory.get(before[0]);
+    const parent = ctx.splitParents.get(task);
+    const source = [task, parent].find((t): t is PlannedTask => !!t && ctx.redTests.get(t)?.path === locked.path);
+    if (!source) return;
+    if (!sameTestShape(ctx.redTests.get(source)!.content.toString("utf-8"), locked.content.toString("utf-8"), files)) return;
+    const memory = ctx.clashMemory.get(source);
     if (memory) {
       ctx.clashMemory.set(task, { sha256, scenariosRun: memory.scenariosRun, unitPassScenariosFail: memory.unitPassScenariosFail, unitFailScenariosPass: memory.unitFailScenariosPass });
-      ctx.clashMemory.delete(before[0]);
+      if (source !== task) ctx.clashMemory.delete(source);
     }
-    if (ctx.scenarioClashes.delete(before[0])) ctx.scenarioClashes.add(task);
+    if (source !== task && ctx.scenarioClashes.delete(source)) ctx.scenarioClashes.add(task);
   }
 
   /** FR200 (2): the task's clash memory under the locked red test at `testPath` (a new entry when the lock changed); null when nothing is locked or the task already had its clash. */
