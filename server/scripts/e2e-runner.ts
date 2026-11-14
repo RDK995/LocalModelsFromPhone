@@ -232,8 +232,8 @@ export function disputeLines(jobRecords: Iterable<[string, unknown]>): string[] 
   });
 }
 
-/** FR228 (3): the same states as holdsQueue in server/src/jobs/jobQueue.ts (the script does not import server internals). */
-const holdsQueue = (j: { state?: string; waiting_for?: string | null }): boolean =>
+/** FR228 (3): the same states as holdsQueue in server/src/jobs/jobQueue.ts (the script does not import server internals). FR229: shared with the driver, which imports it from here; there is no second copy. */
+export const holdsQueue = (j: { state?: string; waiting_for?: string | null }): boolean =>
   j.state === "running" ||
   j.state === "interrupted" ||
   j.state === "stopped" ||

@@ -4045,7 +4045,7 @@ b0c336b4f7fdf73e8773f838a3908c9366cc0d5b on m63zzzzzl-queue-wait-reason
 
 ## M63zzzzzm — Before a fresh e2e run the driver also moves aside other projects whose jobs hold the test server's queue, so a leftover job from an earlier test feature no longer stops every later fresh run at once
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4066,6 +4066,8 @@ C16
 - [ ] **M63zzzzzm-AC3**: Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC228).
 
 ### Baseline
+
+422932a2c9926eae9f6640cd25a9a80142db5370 on m63zzzzzm-queue-holders-moved-aside
 
 ### Evidence
 

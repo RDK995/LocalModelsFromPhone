@@ -62,7 +62,7 @@ import { previewResume } from "./e2e-checkpoint";
 import { decideAndRecordResume, parseFaultStage } from "./e2e-driver-resume";
 import { appendRun, appendStepNote, appendUpdateNote, createRoundLog, endRoundLog, passedFeatures, setLaterFields } from "./e2e-round-log";
 import { writeRunTable } from "./e2e-run-table";
-import { newRunId } from "./e2e-runner";
+import { holdsQueue, newRunId } from "./e2e-runner";
 import { addRunReplies } from "./plan-replay-collect";
 import { addRedTests } from "./red-test-collect";
 import { defaultTestHome, testServerPaths } from "./test-server";
@@ -91,6 +91,8 @@ export interface StepsConfig {
   realUrl?: string;
   /** The test home's projects.json; when it lists the feature's name the run step moves that leftover project aside first (FR168). Absent: never checked. */
   testProjectsFile?: string;
+  /** FR229: the test home's jobs folder, one <id>.json per job; before a fresh run other projects whose jobs hold the queue are moved aside. Absent: never checked. */
+  testJobsDir?: string;
   runnerLimitMs?: number;
   /** Replaces every judgement step's time limit (short limits for tests and practice runs). */
   sessionLimitMs?: number;
@@ -389,17 +391,39 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
     }
   }
 
-  /** Stop the test server, optionally move the feature's project aside, start it again; each stage is checked. */
-  async function restartServer(feature: string, moveAside: boolean, moveAsideRunId?: string): Promise<{ finished: false; reason: string; movedLine?: string } | { finished: true; movedLine?: string }> {
+  /** FR229: other projects (not `feature`) with a job that holds the test server's queue, by project name, with the first holding job's id and state. */
+  function queueHolders(feature: string): Array<{ project: string; id: string; state: string }> {
+    if (!cfg.testJobsDir) return [];
+    let names: string[];
+    try {
+      names = readdirSync(cfg.testJobsDir).filter((n) => n.endsWith(".json")).sort();
+    } catch {
+      return [];
+    }
+    const found = new Map<string, { project: string; id: string; state: string }>();
+    for (const n of names) {
+      try {
+        const j = JSON.parse(readFileSync(join(cfg.testJobsDir, n), "utf8"));
+        if (typeof j?.project !== "string" || j.project === feature || found.has(j.project) || !holdsQueue(j)) continue;
+        found.set(j.project, { project: j.project, id: String(j.id ?? n.replace(/\.json$/, "")), state: String(j.state) });
+      } catch {
+        // unreadable or invalid: skipped
+      }
+    }
+    return [...found.values()].sort((a, b) => (a.project < b.project ? -1 : a.project > b.project ? 1 : 0));
+  }
+
+  /** Stop the test server, move each listed project aside (the first one's line is returned as movedLine), start it again; each stage is checked. */
+  async function restartServer(moveAsideProjects: string[], moveAsideRunId?: string): Promise<{ finished: false; reason: string; movedLine?: string } | { finished: true; movedLine?: string }> {
     const stopped = await testServer(["stop"]);
     if (stopped.code !== 0) return { finished: false, reason: `test server stop ${exitText(stopped)}` };
     const gone = await testServer(["status"]);
     if (gone.code !== 0 || !/^not running/.test(gone.output.trim())) return { finished: false, reason: "the test server is still running after stop" };
     let movedLine: string | undefined;
-    if (moveAside) {
-      const m = await testServer(["move-aside", "--project", feature, ...(moveAsideRunId ? ["--run-id", moveAsideRunId] : [])]);
+    for (const [i, project] of moveAsideProjects.entries()) {
+      const m = await testServer(["move-aside", "--project", project, ...(moveAsideRunId ? ["--run-id", moveAsideRunId] : [])]);
       if (m.code !== 0) return { finished: false, reason: `move-aside ${exitText(m)}` };
-      movedLine = m.output.split("\n").find((l) => l.startsWith("moved: ") || l.startsWith("nothing to move: "))?.trim();
+      if (i === 0) movedLine = m.output.split("\n").find((l) => l.startsWith("moved: ") || l.startsWith("nothing to move: "))?.trim();
     }
     const started = await testServer(["start"]);
     if (started.code !== 0) return { finished: false, reason: `test server start ${exitText(started)}`, movedLine };
@@ -416,9 +440,12 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
       const codeCommit = head.code === 0 ? head.output.trim() : undefined;
       if (resumeFrom) {
         // the runner stops the test server, restores the checkpoint and starts the server itself
-      } else if (leftoverListed(feature)) {
-        const again = await restartServer(feature, true);
+      } else if (leftoverListed(feature) || queueHolders(feature).length > 0) {
+        const holders = queueHolders(feature);
+        const own = leftoverListed(feature);
+        const again = await restartServer([...(own ? [feature] : []), ...holders.map((h) => h.project)]);
         if (!again.finished) return { finished: false, reason: again.reason, codeCommit };
+        for (const h of holders) (cfg.log ?? ((l) => console.log(`${iso()} ${l}`)))(`moved aside leftover queue holder: ${h.project} (job ${h.id}, ${h.state})`);
       } else {
         const st = await testServer(["status"]);
         if (st.code !== 0) return { finished: false, reason: `test server status ${exitText(st)}` };
@@ -511,7 +538,7 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
 
     async restart(feature, moveAside, runId) {
       beginStep("restart", { feature, moveAside });
-      return restartServer(feature, moveAside, runId);
+      return restartServer(moveAside ? [feature] : [], runId);
     },
 
     async decideResume({ runId, milestone, feature, faultStage }) {
@@ -650,7 +677,7 @@ export async function signInCheck(opts: { claudeBin?: string; pluginDir?: string
 
 const VALUE_OPTIONS = [
   "--state-dir", "--round-log", "--features", "--evidence-dir", "--claude-bin", "--runner-cmd", "--test-server-cmd", "--alert-to-file",
-  "--round", "--max-rounds", "--resume-run", "--start-at", "--milestone", "--feature", "--real-url", "--plugin-dir", "--repo-root", "--runner-limit-ms", "--session-limit-ms", "--stop-wait-ms", "--test-projects-file", "--red-tests-dir",
+  "--round", "--max-rounds", "--resume-run", "--start-at", "--milestone", "--feature", "--real-url", "--plugin-dir", "--repo-root", "--runner-limit-ms", "--session-limit-ms", "--stop-wait-ms", "--test-projects-file", "--test-jobs-dir", "--red-tests-dir",
 ];
 
 /** The --resume-run start: the run folder must hold a diagnosis.json; its fault_stage feeds the resume decision (null when unknown). */
@@ -709,6 +736,7 @@ export function paths(argv: string[]) {
     runnerLimitMs: num("--runner-limit-ms"),
     sessionLimitMs: num("--session-limit-ms"),
     testProjectsFile: values.has("--test-projects-file") ? resolve(values.get("--test-projects-file")!) : testServerPaths(defaultTestHome()).projectsFile,
+    testJobsDir: values.has("--test-jobs-dir") ? resolve(values.get("--test-jobs-dir")!) : testServerPaths(defaultTestHome()).jobs,
     planRepliesDir: at("--plan-replies-dir", "server/fixtures/plan-replies"),
     redTestsDir: at("--red-tests-dir", "server/fixtures/red-tests"),
   };

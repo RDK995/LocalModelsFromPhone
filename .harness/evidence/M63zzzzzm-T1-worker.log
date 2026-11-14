@@ -1,0 +1,31 @@
+2026-11-14T15:44:52.456Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-O37WfO/repo/.harness/evidence/e2e/run-table.md'
+2026-11-14T15:44:52.880Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-L99PB2/repo/.harness/evidence/e2e/run-table.md'
+2026-11-14T15:44:53.285Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-edA29i/repo/.harness/evidence/e2e/run-table.md'
+
+ 112 pass
+ 0 fail
+ 387 expect() calls
+Ran 112 tests across 5 files. [49.95s]
+== exit 
+bun test v1.4.0 (1381054db)
+fatal: not a git repository (or any of the parent directories): .git
+
+ 77 pass
+ 0 fail
+ 350 expect() calls
+Ran 77 tests across 5 files. [3.98s]
+== exit 
+$ tsc --noEmit
+== exit 
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+ 5 pass
+ 0 fail
+ 12 expect() calls
+Ran 5 tests across 1 file. [130.00ms]
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 11 pass
+ 0 fail
+ 25 expect() calls
+Ran 11 tests across 1 file. [79.00ms]
