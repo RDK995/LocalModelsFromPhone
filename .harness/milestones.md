@@ -3964,7 +3964,7 @@ C9, C16
 
 ## M63zzzzzk — With FR221-FR225 built, one live fresh run of e2e-front-end-screen is made and recorded in the round log before the loop restarts on e2e-word-count
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3993,9 +3993,16 @@ C9, C16
 Phase 1 (implementation), in progress (handoff 1). Archived settled M63zzzzzi to .harness/archive/M63zzzzzi.md at phase open (milestones.md 4463 -> 4418 lines: 57-line section replaced by a 12-line stub; archive file 56 lines). Size 3 criteria, entry point = e2e runner CLI, no complexity signal beyond the parent's split.
 - T1 — readiness check   Cheap attempt 1, PASS (verifier re-ran items 1-6, all match). Record .harness/evidence/M63zzzzzk/readiness.md (2026-11-14T11:38:25Z): M63zzzzy-M63zzzzzi DONE; no runner/driver, driver status not running (last outcome stop-requested), no driver.pid; test server pid 64031 started 12 Nov 20:02 (before HEAD 11:25:27Z 14 Nov) so restart needed; real server pid 54255 lstart Thu 5 Nov 22:13:12 2026, no HTTP to 7789; feature present. `Readiness: OK to run`. Verifier .harness/evidence/M63zzzzzk-T1-verifier.log. Commit 8164a21b.
 - T2 — restart + one detached fresh run   Mid attempt 3, PASS (routed Mid: NOT_LOW_RISK). Record .harness/evidence/M63zzzzzk/start.md: stop/status/move-aside --project e2e-front-end-screen/start/status all exit 0 (moved-aside entry 2026-11-14T11-40-01-464Z-e2e-front-end-screen, 4 jobs); new test server pid 72170 started 11:40:01; runner started once 2026-11-14T11:40:13Z, run id 2026-11-14T11-40-13-812Z-cmlfh9, pids 72206 (sh) / 72208 (bun), code commit 8164a21b (same code as 232ef1a9; T1 commit is .harness only), args = driver fresh-run args, no --real-url/--resume-from; real server 54255 unchanged. Markers: .harness/evidence/M63zzzzzk/runner-stdout.log, runner-exit (written on finish). Verifier .harness/evidence/M63zzzzzk-T2-verifier.log (run folder is written at run end, e2e-runner.ts ~587-594).
-- Remaining: T3 (Cheap, .harness/tasks/M63zzzzzk-T3.md) once runner-exit exists — append Run 73 to the round log and its note. The harness hooks forbid sleeping/polling, so this phase hands off while the run (about 65 min) is in progress; the continuation checks the marker once and either runs T3 or hands off again.
+- T3 — record Run 73   Cheap attempt 1, PASS (verifier: packet Tests exit 0, round-log diff vs pre-task snapshot append-only 1686a1687,1703, derivation and note text match), 81af5c00. Record .harness/evidence/M63zzzzzk/record.md; verifier .harness/evidence/M63zzzzzk-T3-verifier.log.
+- M63zzzzzk-AC2: run 2026-11-14T11-40-13-812Z-cmlfh9 finished (runner-exit 1; runner-stdout.log last line `FAIL e2e-front-end-screen (feature c2986021-7fd7-47fe-8856-5dcdec40eff9): nothing in the feature's or current job's record changed for 45 minutes`); run folder .harness/evidence/e2e/2026-11-14T11-40-13-812Z-cmlfh9/ (report.md `- Result: FAIL`, helped 0); round-log.md `## Run 73` (Round 6, Result: fail, Code commit 8164a21b), appended with appendRun (printed 73).
+- M63zzzzzk-AC3: `## Run 73` is the last round-log entry (Run 72 e2e-word-count precedes it; no e2e-word-count entry after it); its note reads "M63zzzzzk live fresh run of e2e-front-end-screen after FR221-FR225 (FR226). Failed: an ordinary loop failure, not a stop. Diagnosis requested as the next loop round's diagnose step."
 
 ### Validation
+
+- `grep -n '^## Run 73$' .harness/evidence/e2e/round-log.md && grep -n 'Run id: 2026-11-14T11-40-13-812Z-cmlfh9' .harness/evidence/e2e/round-log.md && test -s .harness/evidence/M63zzzzzk/record.md` — exit 0
+- `grep -n '^## Run\|^- Feature:' .harness/evidence/e2e/round-log.md | tail -4` — Run 73 (e2e-front-end-screen) is last
+- `git diff --name-only 232ef1a9 HEAD -- . ':!.harness'` — empty
+- No server test suite applies (proof only, no code under server/ changed).
 
 ### Review
 
@@ -4007,6 +4014,9 @@ Phase 1 (implementation), in progress (handoff 1). Archived settled M63zzzzzi to
 
 - Second part of the FR226 split (see M63zzzzzi). 3 criteria; proof-only, as M63zt.
 - Pre-existing uncommitted files outside .harness (reports/, research_notes/, server/fixtures/plan-replies|red-tests new files, server/scripts/e2e-runner-package.test.ts, server/src/jobs/orkerTurn.ts) left alone, not committed; owner to classify.
+- Run 73 failed (no record change for 45 minutes); diagnosis requested as the next loop round's diagnose step. Restarting the loop is the owner's call.
+- Run folder 2026-11-14T11-40-13-812Z-cmlfh9 left untracked like earlier run folders; its report.md shows Code commit ee3a56ef (HEAD at report time, .harness-only) while the entry records 8164a21b (the code the test server was restarted on).
+- Round-log lines for Runs 71-72 from the earlier loop were uncommitted at phase open; committed unchanged with T3 (81af5c00).
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
