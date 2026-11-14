@@ -21,6 +21,8 @@ export interface RunResult extends StepResult {
   runnerReason?: string;
   codeCommit?: string;
   realServerBusy?: boolean;
+  /** Number of stand-in (helped) answers in the run (FR225); a run with any is never a pass. */
+  helped?: number;
 }
 export interface DiagnoseResult extends StepResult {
   /** Kind of fix the diagnosis proposes (FR150); "none" exactly when fixProposed is false. */
@@ -49,8 +51,10 @@ export interface RestartResult extends StepResult {
 export interface DriverSteps {
   /** `opts.resumeFrom` (a run id) asks the step to resume that run from its checkpoint instead of a fresh run. */
   run(feature: string, opts?: { resumeFrom: string }): Promise<RunResult>;
-  diagnose(runId: string): Promise<DiagnoseResult>;
-  planFix(runId: string, round: number): Promise<PlanFixResult>;
+  /** `opts.helped` (FR225): the run had that many helped answers; the diagnosis covers every trap in it. */
+  diagnose(runId: string, opts?: { helped?: number }): Promise<DiagnoseResult>;
+  /** `opts.helped` (FR225): the diagnosis covers several traps; all its proposed fixes are planned as this one round. */
+  planFix(runId: string, round: number, opts?: { helped?: number }): Promise<PlanFixResult>;
   build(milestone: string): Promise<MilestoneResult>;
   review(milestone: string): Promise<MilestoneResult>;
   /** `runId` (when given) is the run whose state is being moved aside (FR198 (1)). */
@@ -70,6 +74,8 @@ export interface RoundLogSink {
     codeCommit?: string;
     result?: "pass" | "fail";
     runnerReason?: string;
+    /** Stand-in (helped) answers in the run (FR225); written as "fail (helped N)". */
+    helped?: number;
     /** A pass that came from a resumed run: recorded as "passed from checkpoint" (FR198 (6)). */
     fromCheckpoint?: boolean;
   }): Promise<void>;
@@ -314,6 +320,9 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
         return r.finished && !r.result ? { ...r, finished: false, reason: r.reason ?? "no result" } : r;
       });
       currentRunId = run.runId ?? null;
+      const helped = run.helped && run.helped > 0 ? run.helped : 0;
+      // FR225: a run with any helped answer is never a pass, whatever its result says
+      const isPass = run.result === "pass" && helped === 0;
       await roundLog.addRun({
         round,
         feature,
@@ -321,15 +330,16 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
         codeCommit: run.codeCommit,
         result: run.result,
         runnerReason: run.runnerReason,
-        ...(run.result === "pass" && run.resumed ? { fromCheckpoint: true } : {}),
+        ...(helped > 0 ? { helped, result: "fail" as const } : {}),
+        ...(isPass && run.resumed ? { fromCheckpoint: true } : {}),
       });
-      if (run.result === "pass" && run.resumed) {
+      if (isPass && run.resumed) {
         // passed from checkpoint: it does not count toward the streak, and the next run is a fresh full run of the same feature
         deps.log(`run ${run.runId ?? "?"} passed from checkpoint; it does not count toward the streak, the next run is fresh`);
         forceFresh = { runId: run.runId ?? "" };
         continue;
       }
-      if (run.result === "pass") {
+      if (isPass) {
         // FR138: the passes in a row must all be on the same code commit
         streak = streak > 0 && run.codeCommit !== lastPassCommit ? 1 : streak + 1;
         lastPassCommit = run.codeCommit;
@@ -342,7 +352,7 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
       }
       streak = 0;
       const runId = run.runId ?? "";
-      const diag = await attempt("diagnose", () => steps.diagnose(runId));
+      const diag = await attempt("diagnose", () => (helped > 0 ? steps.diagnose(runId, { helped }) : steps.diagnose(runId)));
       if (diag.diagnosisPath) await roundLog.set(runId, { diagnosis: diag.diagnosisPath });
       await sendUpdate(
         "problem",
@@ -355,7 +365,7 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
       if (diag.realServerBusy) throw new StopSignal("real-server-busy", "the real server is busy", { feature, round });
       if (round >= maxRounds) throw new StopSignal("round-limit", `round limit ${maxRounds} reached`, { feature, round });
       const plan = await attempt("plan-fix", async () => {
-        const r = await steps.planFix(runId, round + 1);
+        const r = helped > 0 ? await steps.planFix(runId, round + 1, { helped }) : await steps.planFix(runId, round + 1);
         // finished without a milestone or a stop counts as not finished
         return r.finished && r.stop === undefined && !r.milestone ? { ...r, finished: false, reason: r.reason ?? "no plan: neither a milestone nor a stop" } : r;
       });

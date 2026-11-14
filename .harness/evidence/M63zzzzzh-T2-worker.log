@@ -1,0 +1,30 @@
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-driver.test.ts:
+251 |     runFolder("run-a");
+252 |     const { steps } = createSteps(config({ claudeBin: fakeClaude(`echo $$ >> ${T}/sleep-pids\nexec sleep 30`), sessionLimitMs: 300 }));
+253 |     const r = await steps.diagnose("run-a");
+254 |     expect(r.finished).toBe(false);
+255 |     expect(r.reason).toContain("time limit");
+256 |     const pid = Number(readFileSync(join(T, "sleep-pids"), "utf8").trim().split("\n")[0]);
+                             ^
+ENOENT: no such file or directory, open '/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/e2e-driver-test-ihkSsJ/sleep-pids'
+    path: "/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/e2e-driver-test-ihkSsJ/sleep-pids",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver.test.ts:256:24)
+(fail) judgement steps > a session past its (short) time limit is killed and not finished [367.24ms]
+
+ 248 pass
+ 1 fail
+ 1157 expect() calls
+Ran 249 tests across 6 files. [35.16s]
+bun test v1.4.0 (1381054db)
+
+ 74 pass
+ 0 fail
+ 274 expect() calls
+Ran 74 tests across 1 file. [33.72s]
+(eval):1: == not found

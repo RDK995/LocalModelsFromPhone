@@ -49,6 +49,7 @@ export interface SessionContext {
   round?: number; // plan-fix (round = the round this fix will be)
   milestone?: string; // build, review
   codePaths?: string[]; // diagnose: paths the diagnosing session may read besides the run folder
+  helped?: number; // diagnose, plan-fix: the run had this many helped (stand-in) answers (FR225)
 }
 
 const MIN = 60 * 1000;
@@ -163,6 +164,13 @@ function diagnosePrompt(ctx: SessionContext): string {
       : "- No code paths were named for you; read only the run folder.",
     "You are not given the round log, earlier diagnoses, the owner's chat or the loop's routine. Do not look for them and read no other file.",
     "",
+    ...(ctx.helped && ctx.helped > 0
+      ? [
+          `This run had ${ctx.helped} helped answers: a stand-in answered ${ctx.helped} task questions for the owner (listed under \`## Helped answers\` in report.md). A helped run is never a pass, and every helped question is a trap to diagnose.`,
+          "diagnosis.md must cover every trap in the run: the failure that ended the run (if any) and each helped answer's question, naming each one, with a proposed fix for each trap under `## Proposed fix`. Set fix_proposed true when any trap has a proposed fix.",
+          "",
+        ]
+      : []),
     "Busy real server: if report.md says the owner's real server became busy during the run, a stall in that run is not an app failure. Then say so and propose no app fix for the stall.",
     "",
     "Outputs (write exactly these two files):",
@@ -195,6 +203,12 @@ function planFixPrompt(ctx: SessionContext): string {
     "The diagnosis's proposed fix is taken as agreed under the owner's standing OK. Do not ask anyone.",
     `A diagnosis whose diagnosis.json fix_kind is "code" or "both" is planned as the code change (any wording change may only accompany it, never replace it); one whose fix_kind is "prompt" quotes the diagnosis's why_not_code in the requirements amendment.`,
     "",
+    ...(ctx.helped && ctx.helped > 0
+      ? [
+          "The diagnosis covers several traps from one helped run: plan every proposed fix in it together as the ONE milestone of this round (do not leave any trap's fix for a later round).",
+          "",
+        ]
+      : []),
     "First: if the fix would need an existing test's assertions changed (what a test checks, not only how it is written), do not plan it.",
     `Write ${rf}fix-plan.json as {"milestone": null, "stop": "<plain reason>"} with a plain-words reason, change nothing else, and stop.`,
     "",

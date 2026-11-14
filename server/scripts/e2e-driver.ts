@@ -167,6 +167,7 @@ export function makeRoundLogSink(
           runFolder: runFolder(entry.runId!),
           codeCommit: entry.codeCommit ?? "-",
           result: entry.result!,
+          ...(entry.helped && entry.helped > 0 ? { helped: entry.helped } : {}),
           reason: entry.fromCheckpoint ? `passed from checkpoint: ${entry.runnerReason ?? "-"}` : (entry.runnerReason ?? "-"),
           date: iso(),
         }),
@@ -433,9 +434,13 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
       } catch {
         // no report
       }
+      // FR225: a report saying FAIL (helped N) is a fail whatever the runner's exit code was
+      const helpedMatch = /^- Result: FAIL \(helped (\d+)\)/m.exec(report);
+      const helped = helpedMatch ? Number(helpedMatch[1]) : 0;
       return {
         finished: true,
-        result: r.code === 0 ? "pass" : "fail",
+        result: r.code === 0 && helped === 0 ? "pass" : "fail",
+        ...(helped > 0 ? { helped } : {}),
         runId,
         runnerReason: line?.trim() ?? `runner exit ${r.code}`,
         codeCommit,
@@ -444,10 +449,10 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
       };
     },
 
-    async diagnose(runId) {
+    async diagnose(runId, opts) {
       beginStep("diagnose", { runId });
       const runFolder = runFolderOf(runId);
-      const ctx = sessionContext("diagnose", { runId, runFolder, codePaths: ["server/src", "server/scripts"] });
+      const ctx = sessionContext("diagnose", { runId, runFolder, codePaths: ["server/src", "server/scripts"], ...(opts?.helped ? { helped: opts.helped } : {}) });
       const why = await session("diagnose", ctx);
       if (why) return { finished: false, reason: why.reason, hardStop: why.hardStop };
       const j = readJson(join(cfg.repoRoot, runFolder, "diagnosis.json"));
@@ -468,10 +473,10 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
       };
     },
 
-    async planFix(runId, round) {
+    async planFix(runId, round, opts) {
       beginStep("plan-fix", { runId, round });
       const runFolder = runFolderOf(runId);
-      const why = await session("plan-fix", sessionContext("plan-fix", { runId, runFolder, round }));
+      const why = await session("plan-fix", sessionContext("plan-fix", { runId, runFolder, round, ...(opts?.helped ? { helped: opts.helped } : {}) }));
       if (why) return { finished: false, reason: why.reason, hardStop: why.hardStop };
       const j = readJson(join(cfg.repoRoot, runFolder, "fix-plan.json"));
       if (j && typeof j.milestone === "string" && j.milestone) return { finished: true, milestone: j.milestone, update: updateOf(j) };
