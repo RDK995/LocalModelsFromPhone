@@ -68126,16 +68126,19 @@
         "FR230"
       ],
       "traces": "FR230, AC229, FR229, FR168, FR228, FR137, FR150",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "c4869e2c8003f0b7f5c655b57cace9f4f1523a29 on m63zzzzzn-driver-fresh-copy",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M63zzzzzn.md",
+        "result": "RECORDED - 5 of 36 files attributed; components C9 (C16 claimed but not observed); 2 edges; 2 claim mismatches (C16 claimed but no C16 file in the diff; C9 observed but not claimed)"
+      },
       "criteria": [
         {
           "id": "M63zzzzzn-AC1",
           "text": "The stale-driver guard: runLoop with a codeChanged hook that turns true before a run step returns outcome kind \"code-changed\" with the feature, round and pending resume point, calls no alert and does not end the round log; with the hook false or absent the loop runs as today; the fingerprint covers e2e-driver.ts and the local files it imports and changes when one of them changes; the fresh copy's argument list keeps every other option and names the same feature, round and (when pending) --resume-from; --resume-from with --feature starts the loop at a resumed run step (AC229, FR230 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/scripts/e2e-driver-code-changed.test.ts",
             "commit d11b10b3",
@@ -68145,7 +68148,7 @@
         {
           "id": "M63zzzzzn-AC2",
           "text": "The logged queue check and last-chance clean-up: a fresh run with testJobsDir logs \"queue holders in <dir>: none\" or the holders found; with testHome set to a home whose jobs folder differs the step fails plainly before the runner; a runner fail with \"the test server was not cleared: job <id> of project <other> is ...\" is followed by stop, status, move-aside --project <other>, start, status and one more runner call whose result is returned; a second such fail is returned as the fail, with no third runner call; the feature's own project and a resumed run are not retried (AC229, FR230 (2), (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/scripts/e2e-driver-queue-retry.test.ts cases (a)-(j)",
             "commit 5da6b900",
@@ -68155,7 +68158,7 @@
         {
           "id": "M63zzzzzn-AC3",
           "text": "Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC229).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zzzzzn-T3-validation.log",
             ".harness/evidence/M63zzzzzn-T4-verifier.log"
@@ -68268,7 +68271,23 @@
           }
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "scope": "full milestone",
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 1
+          },
+          "evidence": "reviewer envelope: groups 116/0 and 93/0, planReplay+redReplay 16/0, typecheck clean, no existing test file changed; OPTIONAL: scripts/e2e-runner-busy.test.ts 2 fails outside this diff (baseline not checked); full suite not completed (shell limit)",
+          "diff_range": "c4869e2c..d63e765e"
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test scripts/e2e-driver-queue-retry.test.ts scripts/e2e-driver-code-changed.test.ts scripts/e2e-driver-queue-holders.test.ts scripts/e2e-driver-leftover.test.ts scripts/e2e-driver.test.ts",
@@ -68283,7 +68302,8 @@
         "Pre-existing failure, not this milestone's: scripts/e2e-driver-practice.test.ts 1 pass / 6 fail at baseline c4869e2c and HEAD (diagnosis.json is not valid); needs its own milestone.",
         "Intermittent test: scripts/e2e-driver.test.ts session-limit (300 ms) test failed once in T3 and once in the T4 verifier, passed otherwise; code under test not in this diff.",
         "Gap (T2): a code-changed stop on a re-check run does not carry the queued re-check list to the fresh copy.",
-        "Gap: run()/start() spawn and pid-file handling covered by code reading only."
+        "Gap: run()/start() spawn and pid-file handling covered by code reading only.",
+        "Review cycle 1 OPTIONAL note: scripts/e2e-runner-busy.test.ts showed 2 failures (\"the feature became paused ... menu jobs pick only listed steps\") when the reviewer ran it, alone too; neither that test nor the runner is in this diff; not checked at baseline. Candidate for its own look."
       ],
       "depends_on": [
         "M63zzzzzm"

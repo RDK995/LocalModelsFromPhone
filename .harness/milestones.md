@@ -4001,7 +4001,7 @@ C16
 
 ## M63zzzzzn — The fix-loop driver starts a fresh copy of itself when its own code has changed, always logs its queue check, and retries a fresh run once after clearing a queue holder the runner still found, so a built fix is never run on the driver's old in-memory code
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4015,11 +4015,13 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzzzn.md` — RECORDED: 5 of 36 files attributed; components C9 (C16 claimed but not observed); 2 edges; 2 claim mismatches (C16 claimed but no C16 file in the diff; C9 observed but not claimed)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzn-AC1**: The stale-driver guard: runLoop with a codeChanged hook that turns true before a run step returns outcome kind "code-changed" with the feature, round and pending resume point, calls no alert and does not end the round log; with the hook false or absent the loop runs as today; the fingerprint covers e2e-driver.ts and the local files it imports and changes when one of them changes; the fresh copy's argument list keeps every other option and names the same feature, round and (when pending) --resume-from; --resume-from with --feature starts the loop at a resumed run step (AC229, FR230 (1)).
-- [ ] **M63zzzzzn-AC2**: The logged queue check and last-chance clean-up: a fresh run with testJobsDir logs "queue holders in <dir>: none" or the holders found; with testHome set to a home whose jobs folder differs the step fails plainly before the runner; a runner fail with "the test server was not cleared: job <id> of project <other> is ..." is followed by stop, status, move-aside --project <other>, start, status and one more runner call whose result is returned; a second such fail is returned as the fail, with no third runner call; the feature's own project and a resumed run are not retried (AC229, FR230 (2), (3)).
-- [ ] **M63zzzzzn-AC3**: Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC229).
+- [x] **M63zzzzzn-AC1**: The stale-driver guard: runLoop with a codeChanged hook that turns true before a run step returns outcome kind "code-changed" with the feature, round and pending resume point, calls no alert and does not end the round log; with the hook false or absent the loop runs as today; the fingerprint covers e2e-driver.ts and the local files it imports and changes when one of them changes; the fresh copy's argument list keeps every other option and names the same feature, round and (when pending) --resume-from; --resume-from with --feature starts the loop at a resumed run step (AC229, FR230 (1)).
+- [x] **M63zzzzzn-AC2**: The logged queue check and last-chance clean-up: a fresh run with testJobsDir logs "queue holders in <dir>: none" or the holders found; with testHome set to a home whose jobs folder differs the step fails plainly before the runner; a runner fail with "the test server was not cleared: job <id> of project <other> is ..." is followed by stop, status, move-aside --project <other>, start, status and one more runner call whose result is returned; a second such fail is returned as the fail, with no third runner call; the feature's own project and a resumed run are not retried (AC229, FR230 (2), (3)).
+- [x] **M63zzzzzn-AC3**: Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC229).
 
 ### Baseline
 
@@ -4043,6 +4045,8 @@ c4869e2c8003f0b7f5c655b57cace9f4f1523a29 on m63zzzzzn-driver-fresh-copy (tree ha
 
 ### Review
 
+- Cycle 1: PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF, diff c4869e2c..d63e765e, full milestone scope; AC1-AC3 PASS; findings 0 BLOCKER / 0 IMPORTANT / 1 OPTIONAL. Reviewer re-ran groups 116/0 and 93/0, planReplay+redReplay 16/0, typecheck clean; no existing test file changed. OPTIONAL: scripts/e2e-runner-busy.test.ts 2 fails outside this diff (see Follow-ups); full suite not completed (shell limit).
+
 ### Review Cycles
 
 0
@@ -4057,6 +4061,7 @@ c4869e2c8003f0b7f5c655b57cace9f4f1523a29 on m63zzzzzn-driver-fresh-copy (tree ha
 - Intermittent test: scripts/e2e-driver.test.ts "a session past its (short) time limit is killed and not finished" (300 ms session limit) failed once in T3 (child still alive) and once in the T4 verifier (ENOENT sleep-pids), passed on other runs; code under test not in this diff. Candidate for a timing fix.
 - Gap noted by T2: if the code-changed stop falls on a re-check run, the queued re-check list is not carried to the fresh copy; the fresh copy starts that feature as an ordinary run.
 - Gap: run()/start() (spawnDriverCopy, pid-file kept on code-changed) are covered by code reading only, not by a test.
+- Review cycle 1 OPTIONAL note: scripts/e2e-runner-busy.test.ts showed 2 failures ("the feature became paused ... menu jobs pick only listed steps") when the reviewer ran it, alone too; neither that test nor the runner is in this diff; not checked at baseline. Candidate for its own look.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
