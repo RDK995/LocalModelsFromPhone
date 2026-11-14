@@ -34,7 +34,8 @@ Constraints:
 - Shell calls over ~180 s get backgrounded by this environment; keep each command short and foreground.
 
 Tests:
-cd /Users/ryankenny/Projects/CodingHarnessv2 && test -s .harness/evidence/M63zzzzzj/planning-time.md && grep -c "vs5mqp" .harness/evidence/M63zzzzzj/planning-time.md && git status --porcelain --untracked-files=all -- . ':!.harness' | (! grep .) && echo T2_OK
+(Note: the tree has pre-existing untracked files outside .harness/ from other sessions, e.g. reports/, server/fixtures/, server/src/jobs/orkerTurn.ts — not yours, do not touch them; the check below compares tracked changes against the baseline instead.)
+cd /Users/ryankenny/Projects/CodingHarnessv2 && test -s .harness/evidence/M63zzzzzj/planning-time.md && grep -c "vs5mqp" .harness/evidence/M63zzzzzj/planning-time.md && git diff --name-only 8add64d0 -- . ':!.harness' | (! grep .) && echo T2_OK
 (plus, if a helper exists, run its regeneration command and confirm it exits 0 and reproduces the vs5mqp totals in the report)
 
 Return:

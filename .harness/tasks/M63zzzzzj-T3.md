@@ -36,7 +36,8 @@ Constraints:
 - Do not run the server test suite. No git add/commit/stash.
 
 Tests:
-cd /Users/ryankenny/Projects/CodingHarnessv2 && test -s .harness/evidence/M63zzzzzj/review-models.md && ls .harness/evidence/M63zzzzzj/replies | grep -c smr8pj && ls .harness/evidence/M63zzzzzj/replies | grep -c kx2of4 && for f in .harness/evidence/M63zzzzzj/replies/*.json; do python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$f" || exit 1; done && git status --porcelain --untracked-files=all -- . ':!.harness' | (! grep .) && echo T3_OK
+(Note: the tree has pre-existing untracked files outside .harness/ from other sessions, e.g. reports/, server/fixtures/, server/src/jobs/orkerTurn.ts — not yours, do not touch them; the check below compares tracked changes against the baseline instead.)
+cd /Users/ryankenny/Projects/CodingHarnessv2 && test -s .harness/evidence/M63zzzzzj/review-models.md && ls .harness/evidence/M63zzzzzj/replies | grep -c smr8pj && ls .harness/evidence/M63zzzzzj/replies | grep -c kx2of4 && for f in .harness/evidence/M63zzzzzj/replies/*.json; do python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$f" || exit 1; done && git diff --name-only 8add64d0 -- . ':!.harness' | (! grep .) && echo T3_OK
 
 Return:
 - Summary (agreement counts)
