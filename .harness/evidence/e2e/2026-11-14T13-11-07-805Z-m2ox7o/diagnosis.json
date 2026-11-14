@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "other",
+  "phone_update": "The front-end screen run got through its questions, its plan and the first job's checks, and the first job was approved. Then that job sat waiting in line to start for 45 minutes and never began, so the run timed out. The most likely cause is that something else on the test server was holding the line, either a job left over from an earlier run or a start-up check that never answered, and the app does not say which. The fix is to make the app name what a waiting job is stuck behind, give the start-up check a time limit, and have the test runner refuse to start when leftover jobs are blocking the line."
+}
