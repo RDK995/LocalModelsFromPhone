@@ -4018,7 +4018,7 @@ c4869e2c8003f0b7f5c655b57cace9f4f1523a29 on m63zzzzzn-driver-fresh-copy (tree ha
 
 ## M63zzzzzo — A test run started from a saved point that cannot be used falls back to a fresh run on a clear queue: the runner's fallback moves aside other projects' queue holders, and the driver's one not-cleared retry also covers that fallback
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4044,6 +4044,13 @@ C16
 
 ### Evidence
 
+- T1 (FR231 (1)) commit 60537960 — routed Mid (sonnet), ORDINARY_IMPLEMENTATION; attempt 3 PASS, verifier PASS (packet Tests 41 pass 0 fail 138 expect across 5 files, typecheck exit 0). Red: the fallback test failed before part (b) with "the test server was not cleared: job other-run-1 of project other-proj is interrupted and holds the queue" (worker's account; not re-established by the verifier). Added exported queueHoldersIn(jobsDir, ownProject) in server/scripts/e2e-runner.ts after holdsQueue; the driver's queueHolders wraps it (no second copy, verifier grep); resumeRun's fallback branch moves aside other projects' holders before start(server). Logs `.harness/evidence/M63zzzzzo-T1-worker.log`, `.harness/evidence/M63zzzzzo-T1-verifier.log`.
+- T2 (FR231 (2)) commit cba677c8 — routed Mid (sonnet), ORDINARY_IMPLEMENTATION; attempt 3 PASS, verifier PASS (packet Tests 56 pass 0 fail 176 expect across 6 files, typecheck exit 0). Red: cases (1) and (2) of the new file failed before the change (worker's account). runOnce takes an optional resumeFrom; the retry passes none; skip only when not finished or (resumeFrom set and resumed === true). Logs `.harness/evidence/M63zzzzzo-T2-worker.log`, `.harness/evidence/M63zzzzzo-T2-verifier.log`.
+- T3 (AC3 evidence) — routed Cheap (haiku), BOUNDED_LOW_RISK; attempt 1 PASS, verifier PASS with identical counts. Server diff 84178c16..HEAD: A e2e-driver-resume-fallback-retry.test.ts, A e2e-runner-resume-holders.test.ts, M e2e-driver.ts, M e2e-runner.ts; no existing test file modified (no setup-only edits); no prompt/schema file. V1 45 pass 0 fail 157 expect (6 files); V2 112 pass 0 fail 532 expect (7 files); R 16 pass 0 fail 37 expect (planReplay "accepted 40 of 180, 135 context incomplete"; redReplay "red tests: good accepted 38 of 42, fake turned down 5 of 5, unlabelled accepted 46 of 73, 5 context incomplete"); typecheck exit 0. Logs `.harness/evidence/M63zzzzzo-T3-validation.log`, `.harness/evidence/M63zzzzzo-T3-verifier.log`.
+- M63zzzzzo-AC1: server/scripts/e2e-runner-resume-holders.test.ts — resumeRun end to end against a temp-home test server on a free port with fake Ollama: fallback with another project's interrupted job moves it aside (job file gone, moved-aside folder present), logs "moved aside leftover queue holder: other-proj (job other-run-1, interrupted)" right after the "fresh run:" line, result pass with no not-cleared reason; a "done" job of another project not moved; really-resumed run moves nothing and logs no such line; queueHoldersIn unit tests (sorted, first holding job per project, own project skipped, unreadable skipped, file-name id fallback). Own project not moved by this step: by unit test of the scan and absence of a holder line (the own project's move is the existing step). One shared scan: queueHoldersIn defined once (e2e-runner.ts), used by resumeRun and the driver (verifier grep).
+- M63zzzzzo-AC2: server/scripts/e2e-driver-resume-fallback-retry.test.ts — (1) resumeFrom, "fresh run:" line, not-cleared for project other: calls runner, stop, status, move-aside, start, status, runner; move-aside --project other; second runner call has --queue-check and no --resume-from; returned runId is the second run's; (2) second not-cleared fail returned as fail, runner called exactly twice; (3) no "fresh run:" line: calls ["runner"] only; (4) own project not retried. Existing queue-retry (c), (j) unchanged and passing.
+- M63zzzzzo-AC3: as T3 above; no existing test file changed, no prompts or schemas changed, typecheck exit 0, V1/V2/R counts recorded.
+
 ### Validation
 
 - `cd server && bun test scripts/e2e-runner-resume-holders.test.ts scripts/e2e-driver-resume-fallback-retry.test.ts scripts/e2e-runner-resume.test.ts scripts/e2e-driver-queue-retry.test.ts scripts/e2e-driver-queue-holders.test.ts scripts/e2e-driver-leftover.test.ts`
@@ -4062,6 +4069,8 @@ C16
 - Existing test assertions: none to change (checked at planning: queue-retry (j) and (c) keep a really-resumed run, since its fake runner prints no "fresh run:" line; resume-loop's resumeFrom run does not fail not-cleared; runner-resume fallback cases hold no other project's job). Any existing expect line changing is a stop for the owner.
 - Interpretation (recorded): both diagnosis fixes taken; the shared scan reads job files (server stopped at that point), not GET /v1/jobs; the retry after a fallback is a plain fresh run, never a second resume attempt. No plan-reply or red-test fixtures from this run: no feature, job or model call was made.
 - Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzn planning.
+- Archiving at implementation open: M63zzzzzm moved to `.harness/archive/M63zzzzzm.md` unchanged (milestones.md 4527 -> 4479 lines). Still far above 400: M64 (BLOCKED) and M63zzzzzn (most recently settled) may not be archived; the rest is existing stubs.
+- Focused groups run were the milestone's Validation groups (V1, V2) plus R; the wider driver files (e2e-driver.test.ts, e2e-driver-practice.test.ts, e2e-driver-sessions.test.ts, helped, recheck, max-rounds) were not run in this phase (owner 2026-10-18: focused tests only); at M63zzzzzn e2e-driver-practice.test.ts had 6 pre-existing failures and e2e-driver.test.ts's session-limit test was intermittent, both on code this milestone does not touch.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

@@ -68320,7 +68320,7 @@
         "FR231"
       ],
       "traces": "FR231, AC230, FR230, FR229, FR228, FR198, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "84178c16f54131199ab46878ae94576d93dee236 on m63zzzzzo-fallback-clear-queue",
@@ -68330,22 +68330,110 @@
           "id": "M63zzzzzo-AC1",
           "text": "The fallback clean-up: resumeRun with a run id whose saved point cannot be restored and a test home holding an interrupted job of another project moves that project aside before the server starts, logs \"moved aside leftover queue holder: <project> (job <id>, <state>)\", and the fresh run's queue check passes; a non-holding job and the feature's own project are not moved by this step; a run that really resumes moves nothing aside; the holder scan is one exported function used by both runner and driver (AC230, FR231 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/scripts/e2e-runner-resume-holders.test.ts",
+            ".harness/evidence/M63zzzzzo-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzo-AC2",
           "text": "The retry on a fallback: a driver run with resumeFrom whose first runner call prints a \"fresh run:\" line and fails with \"the test server was not cleared: job <id> of project <other> is ...\" runs move-aside --project <other> and one more runner call without --resume-from, whose result is returned; a second such fail is returned as the fail; a run with no \"fresh run:\" line (really resumed) is not retried (AC230, FR231 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/scripts/e2e-driver-resume-fallback-retry.test.ts",
+            ".harness/evidence/M63zzzzzo-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzo-AC3",
           "text": "Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC230).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzzo-T3-validation.log",
+            ".harness/evidence/M63zzzzzo-T3-verifier.log"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "FR231 (1): shared queueHoldersIn scan; resume fallback moves aside other projects' queue holders",
+          "packet": ".harness/tasks/M63zzzzzo-T1.md",
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS: packet Tests exit 0 (41/0 across 5 files, 138 expect), typecheck exit 0; files within allowed list; one copy of the scan",
+              "evidence": [
+                ".harness/evidence/M63zzzzzo-T1-worker.log",
+                ".harness/evidence/M63zzzzzo-T1-verifier.log"
+              ]
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "60537960",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "runner fallback change plus driver call-site move and new end-to-end test file"
+          }
+        },
+        {
+          "id": "T2",
+          "title": "FR231 (2): not-cleared retry covers a resume that fell back to fresh; retry without --resume-from",
+          "packet": ".harness/tasks/M63zzzzzo-T2.md",
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS: packet Tests exit 0 (56/0 across 6 files, 176 expect), typecheck exit 0; files within allowed list",
+              "evidence": [
+                ".harness/evidence/M63zzzzzo-T2-worker.log",
+                ".harness/evidence/M63zzzzzo-T2-verifier.log"
+              ]
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "cba677c8",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "driver run-step guard change plus new fake-command test file"
+          }
+        },
+        {
+          "id": "T3",
+          "title": "AC3 evidence: diff checks, focused groups V1/V2/R, typecheck",
+          "packet": ".harness/tasks/M63zzzzzo-T3.md",
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS: V1 45/0, V2 112/0, R 16/0, typecheck exit 0; no existing test or prompt/schema file in diff",
+              "evidence": [
+                ".harness/evidence/M63zzzzzo-T3-validation.log",
+                ".harness/evidence/M63zzzzzo-T3-verifier.log"
+              ]
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": null,
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "commands only, one log file"
+          }
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
@@ -68358,7 +68446,8 @@
         "Existing test assertions: none to change (checked at planning: queue-retry (j) and (c) keep a really-resumed run, since its fake runner prints no \"fresh run:\" line; resume-loop's resumeFrom run does not fail not-cleared; runner-resume fallback cases hold no other project's job). Any existing expect line changing is a stop for the owner.",
         "Interpretation (recorded): both diagnosis fixes taken; the shared scan reads job files (server stopped at that point), not GET /v1/jobs; the retry after a fallback is a plain fresh run, never a second resume attempt. No plan-reply or red-test fixtures from this run: no feature, job or model call was made.",
         "Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzn planning.",
-        "Archiving at implementation open: milestones.md was 4527 lines; M63zzzzzm (59 lines) moved to .harness/archive/M63zzzzzm.md unchanged (4527 - 59 + 12 stub = 4480, one duplicate blank removed: 4479). The file stays far above 400 because M64 (BLOCKED, ~415 lines) and the most recently settled M63zzzzzn may not be archived, and the remainder is existing stubs."
+        "Archiving at implementation open: milestones.md was 4527 lines; M63zzzzzm (59 lines) moved to .harness/archive/M63zzzzzm.md unchanged (4527 - 59 + 12 stub = 4480, one duplicate blank removed: 4479). The file stays far above 400 because M64 (BLOCKED, ~415 lines) and the most recently settled M63zzzzzn may not be archived, and the remainder is existing stubs.",
+        "Focused groups run were the milestone's Validation groups (V1, V2) plus R; wider driver files (e2e-driver.test.ts, e2e-driver-practice.test.ts, e2e-driver-sessions.test.ts, helped, recheck, max-rounds) not run this phase; at M63zzzzzn practice had 6 pre-existing failures and the session-limit test was intermittent, on code this milestone does not touch."
       ],
       "depends_on": [
         "M63zzzzzn"

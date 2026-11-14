@@ -1,0 +1,70 @@
+M63zzzzzo-T3 AC3 validation
+HEAD: cba677c8fcc61bd40d80f73be78041c8effffd00
+Baseline: 84178c16
+
+== Step 1: git diff --name-status 84178c16 HEAD -- server
+A	server/scripts/e2e-driver-resume-fallback-retry.test.ts
+M	server/scripts/e2e-driver.ts
+A	server/scripts/e2e-runner-resume-holders.test.ts
+M	server/scripts/e2e-runner.ts
+
+== Step 2: existing (M) test files in server diff: none. No expect-line diff to check.
+
+== Step 3: git diff --name-only 84178c16 HEAD | grep -iE 'prompt|schema'
+(grep exit=1 ; 1 = no match)
+
+== Step 4 (group V1)
+$ bun test scripts/e2e-runner-resume-holders.test.ts scripts/e2e-driver-resume-fallback-retry.test.ts scripts/e2e-runner-resume.test.ts scripts/e2e-driver-queue-retry.test.ts scripts/e2e-driver-queue-holders.test.ts scripts/e2e-driver-leftover.test.ts
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-driver-leftover.test.ts:
+2026-11-14T16:45:10.857Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-Mn9XV6/repo/.harness/evidence/e2e/run-table.md'
+2026-11-14T16:45:11.260Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-ZXQjpg/repo/.harness/evidence/e2e/run-table.md'
+2026-11-14T16:45:11.651Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-UxYemu/repo/.harness/evidence/e2e/run-table.md'
+
+ 45 pass
+ 0 fail
+ 157 expect() calls
+Ran 45 tests across 6 files. [75.96s]
+exit=0
+
+== Step 5 (group V2)
+$ bun test scripts/e2e-driver-resume-loop.test.ts scripts/e2e-driver-resume-run.test.ts scripts/e2e-driver-resume.test.ts scripts/e2e-driver-code-changed.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-checkpoint.test.ts scripts/e2e-checkpoint-other-project.test.ts
+bun test v1.4.0 (1381054db)
+
+ 112 pass
+ 0 fail
+ 532 expect() calls
+Ran 112 tests across 7 files. [6.66s]
+exit=0
+
+== Step 6 (group R)
+$ bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 180, 135 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 38 of 42, fake turned down 5 of 5, unlabelled accepted 46 of 73, 5 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [194.00ms]
+exit=0
+
+== Step 7 (typecheck)
+$ bun run typecheck
+$ tsc --noEmit
+exit=0
