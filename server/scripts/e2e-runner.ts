@@ -74,6 +74,8 @@ export interface RunnerOptions {
   resume?: { runId: string; featureId: string; point: ResumePoint; kept?: string[] };
   /** FR225: asks a fresh stand-in session for the owner to pick an option of a job's task question. Absent: the runner does not answer task questions. Throws when it gives no usable choice. */
   standIn?: (input: StandInInput) => Promise<{ choice: number; reason: string }>;
+  /** FR228 (3): before the project is made, look at GET /v1/jobs and fail the run at once when any job holds the queue. Default off (the stand-in tests send exact request lists). */
+  queueCheck?: boolean;
 }
 
 /** FR225: one task question the stand-in answered for the owner. */
@@ -230,6 +232,13 @@ export function disputeLines(jobRecords: Iterable<[string, unknown]>): string[] 
   });
 }
 
+/** FR228 (3): the same states as holdsQueue in server/src/jobs/jobQueue.ts (the script does not import server internals). */
+const holdsQueue = (j: { state?: string; waiting_for?: string | null }): boolean =>
+  j.state === "running" ||
+  j.state === "interrupted" ||
+  j.state === "stopped" ||
+  (j.state === "waiting_for_you" && (j.waiting_for === "package" || j.waiting_for === "library_step" || j.waiting_for === "task_question"));
+
 export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
   const requests: RequestLogEntry[] = [];
   const pollMs = opts.pollMs ?? DEFAULT_POLL_MS;
@@ -241,6 +250,8 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
   /** FR136: the last feature and job records the server returned, how long each stage took, and where the run had got to. */
   let featureRecord: unknown;
   const jobRecords = new Map<string, unknown>();
+  /** FR228 (4): the current job's last reply, so a stall can say what a queued job waited behind. */
+  let currentJob: any;
   const stages: Array<{ name: string; ms: number }> = [];
   let stageName = "project";
   let stageStart = startedAt;
@@ -390,6 +401,14 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
       say(`resumed from run ${resume.runId} at job ${resume.point.jobIndex} task ${resume.point.task}`);
       await call("POST", `/v1/jobs/${resume.point.jobId}/resume`, {});
     } else {
+      if (opts.queueCheck) {
+        const listed = await call("GET", "/v1/jobs");
+        const holder = ((listed?.jobs ?? []) as Array<{ id: string; project: string; state: string; waiting_for?: string | null }>).find(holdsQueue);
+        if (holder) {
+          const where = holder.state === "waiting_for_you" && holder.waiting_for ? `${holder.state} (${holder.waiting_for})` : holder.state;
+          throw new RunFailed(`the test server was not cleared: job ${holder.id} of project ${holder.project} is ${where} and holds the queue`);
+        }
+      }
       const made = await call("POST", "/v1/projects", { name: opts.feature.name, language: opts.feature.language });
       const project: string = made.project.name;
       projectFolder = made.project.folder;
@@ -402,7 +421,11 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
 
     for (;;) {
       if (Date.now() > deadline) throw new RunFailed("the run took longer than its time ceiling");
-      if (Date.now() - lastChangeAt > stallMs) throw new RunFailed(`nothing in the feature's or current job's record changed for ${describeDuration(stallMs)}`);
+      if (Date.now() - lastChangeAt > stallMs) {
+        // FR228 (4): a job still queued says what it waits behind.
+        const because = currentJob?.state === "queued" && typeof currentJob.waiting_to_start_because === "string" ? currentJob.waiting_to_start_because.trim() : "";
+        throw new RunFailed(`nothing in the feature's or current job's record changed for ${describeDuration(stallMs)}${because ? `; the job was waiting to start because ${because}` : ""}`);
+      }
       await watchRealServer();
       const feature = await call("GET", `/v1/features/${fid}`);
       const state: string = feature.state;
@@ -464,6 +487,7 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
   /** Looks at one job and does what the owner would: approve its checks, or sign it off. Fails the run when it cannot go on. */
   async function tendJob(id: string): Promise<void> {
     const job = await call("GET", `/v1/jobs/${id}`);
+    currentJob = job;
     const jobFailure = failureFor("job", job);
     if (jobFailure) {
       failedJob = id;
@@ -706,7 +730,7 @@ export async function resumeRun(opts: {
     moveAside({ home: opts.home, realHome: opts.realHome, project: name, ...(live.status === "found" ? { runId: live.runId } : {}) });
   }
   await start(server);
-  const result = await runFeature({ ...opts.runner, baseUrl, token: tokenOf() });
+  const result = await runFeature({ ...opts.runner, baseUrl, token: tokenOf(), queueCheck: true });
   return { ...result, resumed: false, freshLine: prepared.line };
 }
 
@@ -730,7 +754,7 @@ function arg(name: string): string | undefined {
 }
 
 if (import.meta.main) {
-  const usage = "usage: e2e-runner.ts --base-url <url> (--token <t> | --token-file <path>) (--feature <feature.json> | --features <file> --name <name>) [--poll-ms <n>] [--max-ms <n>] [--stall-ms <n>] [--request-log <path>] [--out-dir <folder>] [--real-url <url> --real-token-file <path> [--real-poll-ms <n>]]\n   or: e2e-runner.ts --resume-from <run id> [--home <dir>] [--port <n>] [--evidence-root <dir>] [--real-home <dir>] [--ollama-url <url>] (--feature <feature.json> | --features <file> --name <name>) [same options]";
+  const usage = "usage: e2e-runner.ts --base-url <url> (--token <t> | --token-file <path>) (--feature <feature.json> | --features <file> --name <name>) [--poll-ms <n>] [--max-ms <n>] [--stall-ms <n>] [--request-log <path>] [--out-dir <folder>] [--real-url <url> --real-token-file <path> [--real-poll-ms <n>]] [--queue-check]\n   or: e2e-runner.ts --resume-from <run id> [--home <dir>] [--port <n>] [--evidence-root <dir>] [--real-home <dir>] [--ollama-url <url>] (--feature <feature.json> | --features <file> --name <name>) [same options]";
   let name = "?";
   try {
     const resumeFrom = arg("--resume-from");
@@ -772,7 +796,7 @@ if (import.meta.main) {
         runner: shared,
       });
     } else {
-      result = await runFeature({ baseUrl: baseUrl!, token: token!, ...shared });
+      result = await runFeature({ baseUrl: baseUrl!, token: token!, ...shared, queueCheck: process.argv.includes("--queue-check") });
     }
     const log = arg("--request-log");
     if (log) writeFileSync(log, JSON.stringify(result.requests, null, 2) + "\n");

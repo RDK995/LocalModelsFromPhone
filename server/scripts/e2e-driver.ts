@@ -120,6 +120,14 @@ interface ChildResult {
 
 const iso = () => new Date().toISOString();
 
+/** FR228 (3): the runner's command line for one run; an ordinary fresh run turns the runner's queue check on, a resumed run does not. */
+export function runnerArgs(o: { evidenceDir: string; featuresPath: string; feature: string; runId: string; testUrl: string; tokenFile: string; testHome?: string; resumeFrom?: string }): string[] {
+  const common = ["--features", o.featuresPath, "--name", o.feature, "--out-dir", join(o.evidenceDir, o.runId)];
+  return o.resumeFrom
+    ? ["--resume-from", o.resumeFrom, "--evidence-root", o.evidenceDir, ...(o.testHome ? ["--home", o.testHome] : []), ...common]
+    : ["--base-url", o.testUrl, "--token-file", o.tokenFile, ...common, "--queue-check"];
+}
+
 /** Appends one line to <state-dir>/commands.log: time, pid, label, command line. */
 export function logCommand(stateDir: string, pid: number | undefined, label: string, line: string): void {
   mkdirSync(stateDir, { recursive: true });
@@ -422,22 +430,16 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
       mkdirSync(cfg.evidenceDir, { recursive: true });
       const before = new Set(readdirSync(cfg.evidenceDir));
       const id = newRunId();
-      const args = resumeFrom
-        ? [
-            "--resume-from", resumeFrom,
-            "--evidence-root", cfg.evidenceDir,
-            ...(cfg.testHome ? ["--home", cfg.testHome] : []),
-            "--features", cfg.featuresPath,
-            "--name", feature,
-            "--out-dir", join(cfg.evidenceDir, id),
-          ]
-        : [
-            "--base-url", TEST_URL,
-            "--token-file", join(homedir(), ".phone-models-test", "token"),
-            "--features", cfg.featuresPath,
-            "--name", feature,
-            "--out-dir", join(cfg.evidenceDir, id),
-          ];
+      const args = runnerArgs({
+        evidenceDir: cfg.evidenceDir,
+        featuresPath: cfg.featuresPath,
+        feature,
+        runId: id,
+        testUrl: TEST_URL,
+        tokenFile: join(homedir(), ".phone-models-test", "token"),
+        testHome: cfg.testHome,
+        resumeFrom,
+      });
       if (cfg.realUrl) args.push("--real-url", cfg.realUrl, "--real-token-file", join(homedir(), ".phone-models", "token"));
       const r = await plain("run", cfg.runnerCmd, args, cfg.runnerLimitMs ?? RUNNER_LIMIT_MS);
       if (r.timedOut) return { finished: false, reason: "the runner passed its time limit and was killed", codeCommit };
