@@ -68493,7 +68493,10 @@
           "id": "M63zzzzzp-AC1",
           "text": "Worker runs count and the send-back is inside the attempt: a replay of run 2026-11-14T16-55-37-230Z-1kpuy1 job 2 task 1 (locked red test; worker check runs on one unchanged tree showing the scenario passing and the unit test failing, then the unit test passing and the scenario failing) sends the task back to red before the next model turn with one red_test_scenarios_clash event and the \"scenarios-clash\" feedback quoting both first failure lines, without using up the turn cap; a green-check half plus a worker-run half also fires; two runs with an applied edit between them do not pair; a second clash in the task takes today's path (AC231, FR232 A1, A2).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsRedScenariosClashWorkerRuns.test.ts",
+            ".harness/evidence/M63zzzzzp-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzp-AC2",
@@ -68519,14 +68522,28 @@
           "id": "T1",
           "title": "FR232 A1+A2: clash guard learns from worker check runs on an unchanged tree; send-back inside the attempt",
           "packet": ".harness/tasks/M63zzzzzp-T1.md",
-          "attempts": [],
-          "status": "IN_PROGRESS",
+          "attempts": [
+            {
+              "n": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "verifier": "PASS: G1 split 31+31 pass/0 fail, R 16/0, typecheck 0, extra G2 11+18 pass/0; files within allowed list; no existing test edited",
+              "evidence": [
+                ".harness/evidence/M63zzzzzp-T1-worker.log",
+                ".harness/evidence/M63zzzzzp-T1-verifier.log"
+              ]
+            }
+          ],
+          "status": "ACCEPTED",
           "routing": {
             "tier": "Top",
             "model": "opus",
             "reason_code": "CROSS_CUTTING",
             "detail": "tree-state counter must move at every edit, worktree reset and package install/restore site across the green loop of a 6k-line jobs.ts; shared send-back path"
-          }
+          },
+          "commit": "e1a212d9",
+          "notes": "Interpretations for reviewer: within one half the unit and scenarios runs must share a tree counter, the two halves may come from different trees (replay needs an edit between halves); worker-run feedback quotes the first line of the result text shown to the worker (not the raw bun banner); a scenarios run that ran 0 scenarios is not a pass. New private method sendBackScenariosClash shared by both paths; helpers clashMemoryFor, recordClashRun, clashIfComplete, workerRunClash."
         }
       ],
       "reviews": [],

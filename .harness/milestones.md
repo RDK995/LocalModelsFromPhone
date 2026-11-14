@@ -4053,6 +4053,10 @@ fd27e5ca5c0546e0d55962e6636a15d598b6ec51 on m63zzzzzp-clash-worker-runs
 
 ### Evidence
 
+- Archived M63zzzzzn at phase open (milestones.md 4541 -> 4489 lines; archive 63 lines + separator; stub 11 lines).
+- T1 FR232 A1+A2 - Top (opus), attempt 4, PASS - routed Top: CROSS_CUTTING (tree counter at every edit/reset/install site of the green loop; shared send-back). Commit e1a212d9. Verifier: G1 31+31 pass/0 fail, R 16/0, typecheck 0, extra G2 11+18/0. Evidence `.harness/evidence/M63zzzzzp-T1-verifier.log`. AC1 tests in server/src/http/jobsRedScenariosClashWorkerRuns.test.ts. Interpretations for reviewer: halves may come from different tree counters but each half's unit+scenarios runs share one; worker-run feedback quotes the first line of the result text shown to the worker; a 0-scenario run is not a pass.
+- Remaining: T2 FR232 A3 same-shape re-lock keeps clash memory (Mid, cases in the new test file); T3 FR232 B1+B2 render-step objection set-aside and render check put back (jobs.ts, interactionDeps.ts, new src/http/scenarioReviewRenderStep.test.ts) (Mid); T4 AC4 checks and focused groups G1-G3, R, TC (Cheap). Note G1 runs ~265 s in one call: split it into two calls.
+
 ### Validation
 
 - `cd server && bun test src/http/jobsRedScenariosClashWorkerRuns.test.ts src/http/jobsRedScenariosClash.test.ts src/http/jobsRedSendBack.test.ts src/jobs/redRules.test.ts src/http/jobsRedGreen.test.ts src/http/jobsWorkerActions.test.ts src/http/jobsTurnCapFinish.test.ts`
