@@ -1,0 +1,11 @@
+== group D1
+bun test v1.4.0 (1381054db)
+
+ 158 pass
+ 0 fail
+ 635 expect() calls
+Ran 158 tests across 6 files. [40.73s]
+exit 0
+== typecheck
+$ tsc --noEmit
+exit 0

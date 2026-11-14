@@ -101,11 +101,12 @@ export type StopKind =
   | "signed-out"
   | "out-of-usage"
   | "harness-missing"
-  | "replay-failed";
+  | "replay-failed"
+  | "code-changed";
 /** A build start may name the failed run its milestone fixes (`resumeRun`, with that run's diagnosed fault stage): after the build the
  * loop makes the same resume decision as after a fix it planned itself (FR198 (5)); without it the first run is fresh. */
 export type DriverStart =
-  | { at: "run"; feature?: string }
+  | { at: "run"; feature?: string; resumeFrom?: string }
   | { at: "build"; milestone: string; feature: string; resumeRun?: { runId: string; faultStage: string | null } };
 export interface DriverDeps {
   steps: DriverSteps;
@@ -129,6 +130,8 @@ export interface DriverDeps {
   recheckEvery?: number;
   /** FR226: called with the new fix count every time it changes (so the driver can persist it). */
   onFixCount?(count: number): void | Promise<void>;
+  /** FR230 (1): true when the driver's own code changed since it started; checked before each run step (never sends an alert). */
+  codeChanged?: () => boolean;
 }
 export interface DriverOutcome {
   kind: StopKind;
@@ -136,6 +139,9 @@ export interface DriverOutcome {
   alertText: string;
   round: number;
   streak: number;
+  /** Only for "code-changed": where a fresh copy of the driver carries on. */
+  feature?: string;
+  resumeFrom?: string;
 }
 
 interface AlertDetail {
@@ -197,6 +203,8 @@ export function alertText(kind: StopKind, detail: AlertDetail): string {
       return `The loop stopped because Claude on the Mac is not signed in.${why} Please sign in to Claude again, then tell the driver to start again.`;
     case "replay-failed":
       return "Stopped: the saved plan or red-test replays fail on the new code, so the resumed run would not be trusted.";
+    case "code-changed":
+      return "The loop stopped because its own code changed; a fresh copy carries on from the same place. No action needed.";
     case "harness-missing":
       return "The test loop stopped because Claude could not find the harness it needs to build and review. Nothing was built. Can you check the harness folder and start the loop again?";
     case "out-of-usage":
@@ -330,6 +338,7 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
     const start = deps.start;
     let idx = 0;
     if (start?.at === "run" && start.feature) idx = Math.max(0, features.indexOf(start.feature));
+    if (start?.at === "run" && start.resumeFrom) resumeFrom = start.resumeFrom;
     if (start?.at === "build") {
       idx = Math.max(0, features.indexOf(start.feature));
       currentFeature = start.feature;
@@ -349,6 +358,11 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
         const moved = forceFresh.runId;
         forceFresh = undefined;
         await attempt("restart", () => steps.restart(feature, true, moved || undefined));
+      }
+      if (deps.codeChanged?.()) {
+        // FR230 (1): do not run on old in-memory code; the driver starts a fresh copy. No round-log end, no alert.
+        const reason = "the driver's code changed since it started";
+        return { kind: "code-changed", reason, alertText: alertText("code-changed", {}), round, streak, feature, ...(resumeFrom ? { resumeFrom } : {}) };
       }
       const resumeId = resumeFrom;
       resumeFrom = undefined;

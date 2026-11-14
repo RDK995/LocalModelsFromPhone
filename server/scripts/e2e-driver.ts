@@ -42,9 +42,10 @@
  * {"kind": "driver-error"}, after one plain-words alert and an attempt to end the round log.
  */
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { createHash } from "node:crypto";
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { isAbsolute, join, relative, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { sendAlert } from "./e2e-alert";
 import { alertText, runLoop, type DriverOutcome, type DriverStart, type DriverSteps, type RoundLogSink, type StepResult } from "./e2e-driver-core";
 import {
@@ -701,7 +702,7 @@ export async function signInCheck(opts: { claudeBin?: string; pluginDir?: string
 
 const VALUE_OPTIONS = [
   "--state-dir", "--round-log", "--features", "--evidence-dir", "--claude-bin", "--runner-cmd", "--test-server-cmd", "--alert-to-file",
-  "--round", "--max-rounds", "--resume-run", "--start-at", "--milestone", "--feature", "--real-url", "--plugin-dir", "--repo-root", "--runner-limit-ms", "--session-limit-ms", "--stop-wait-ms", "--test-projects-file", "--test-jobs-dir", "--red-tests-dir",
+  "--round", "--max-rounds", "--resume-run", "--resume-from", "--start-at", "--milestone", "--feature", "--real-url", "--plugin-dir", "--repo-root", "--runner-limit-ms", "--session-limit-ms", "--stop-wait-ms", "--test-projects-file", "--test-jobs-dir", "--red-tests-dir",
 ];
 
 /** The --resume-run start: the run folder must hold a diagnosis.json; its fault_stage feeds the resume decision (null when unknown). */
@@ -711,6 +712,57 @@ export function resumeRunFor(cfg: Pick<StepsConfig, "repoRoot" | "evidenceDir">,
   if (!existsSync(file)) throw new Error(`--resume-run ${runId}: no diagnosis.json at ${file}`);
   const j = JSON.parse(readFileSync(file, "utf8")) as { fault_stage?: unknown };
   return { runId, faultStage: parseFaultStage(j.fault_stage) };
+}
+
+/** FR230 (1): sha256 over the entry file and every local file it reaches through relative imports, only inside root (default server/). */
+export function driverCodeFingerprint(entry: string, root: string = SERVER_DIR): string {
+  const rootAbs = resolve(root);
+  const inside = (f: string) => f.startsWith(rootAbs + "/");
+  const seen = new Set<string>();
+  const queue = [resolve(entry)];
+  for (let file = queue.pop(); file !== undefined; file = queue.pop()) {
+    if (seen.has(file) || !inside(file) || !existsSync(file)) continue;
+    seen.add(file);
+    const text = readFileSync(file, "utf8");
+    for (const m of text.matchAll(/(?:from|import)\s*["'](\.{1,2}\/[^"']*)["']/g)) {
+      const base = resolve(dirname(file), m[1]);
+      for (const cand of [base, `${base}.ts`, join(base, "index.ts")]) {
+        if (cand.endsWith(".ts") && existsSync(cand) && inside(cand)) {
+          queue.push(cand);
+          break;
+        }
+      }
+    }
+  }
+  const hash = createHash("sha256");
+  for (const file of [...seen].sort()) hash.update(`${relative(rootAbs, file)}\n${readFileSync(file, "utf8")}\n`);
+  return hash.digest("hex");
+}
+
+/** FR230 (1): the arguments of the fresh copy: every other option kept, the old position options replaced by the loop's current place. */
+export function freshCopyArgs(originalArgs: string[], o: { feature: string; round: number; resumeFrom?: string }): string[] {
+  const drop = ["--feature", "--round", "--start-at", "--milestone", "--resume-run", "--resume-from"];
+  const out: string[] = [];
+  for (let i = 0; i < originalArgs.length; i++) {
+    if (drop.includes(originalArgs[i])) {
+      i++;
+      continue;
+    }
+    out.push(originalArgs[i]);
+  }
+  out.push("--feature", o.feature, "--round", String(o.round));
+  if (o.resumeFrom) out.push("--resume-from", o.resumeFrom);
+  return out;
+}
+
+/** The run start from the command line: --feature alone, or --feature with --resume-from (a resumed first run). */
+export function runStartFromArgs(values: Map<string, string>): Extract<DriverStart, { at: "run" }> | undefined {
+  const feature = values.get("--feature");
+  const resumeFrom = values.get("--resume-from");
+  if (resumeFrom && !feature) throw new Error("--resume-from needs --feature");
+  if (resumeFrom && values.get("--start-at") === "build") throw new Error("--resume-from cannot be used with --start-at build");
+  if (!feature) return undefined;
+  return { at: "run", feature, ...(resumeFrom ? { resumeFrom } : {}) };
 }
 
 export function parseArgs(argv: string[]): { values: Map<string, string>; noRealUrl: boolean } {
@@ -794,7 +846,18 @@ async function start(argv: string[]): Promise<number> {
     return 1;
   }
   for (const f of ["stop-request", "outcome.json", "current-step.json"]) rmSync(join(p.cfg.stateDir, f), { force: true });
-  const logFd = openSync(join(p.cfg.stateDir, "driver.log"), "a");
+  const pid = spawnDriverCopy(p.cfg.stateDir, p.pidFile, argv);
+  if (pid === undefined) {
+    console.log("driver could not be started");
+    return 1;
+  }
+  console.log(`driver started: pid ${pid}`);
+  return 0;
+}
+
+/** Starts `run` as a detached child writing to <state-dir>/driver.log, writes the pid file with the child's pid and records the command. */
+function spawnDriverCopy(stateDir: string, pidFile: string, argv: string[]): number | undefined {
+  const logFd = openSync(join(stateDir, "driver.log"), "a");
   const child = spawn(process.execPath, ["run", "scripts/e2e-driver.ts", "run", ...argv], {
     cwd: SERVER_DIR,
     detached: true,
@@ -802,14 +865,10 @@ async function start(argv: string[]): Promise<number> {
   });
   child.unref();
   closeSync(logFd);
-  if (child.pid === undefined) {
-    console.log("driver could not be started");
-    return 1;
-  }
-  writeFileSync(p.pidFile, `${child.pid}\n`);
-  logCommand(p.cfg.stateDir, child.pid, "driver", `${process.execPath} run scripts/e2e-driver.ts run ${argv.join(" ")}`);
-  console.log(`driver started: pid ${child.pid}`);
-  return 0;
+  if (child.pid === undefined) return undefined;
+  writeFileSync(pidFile, `${child.pid}\n`);
+  logCommand(stateDir, child.pid, "driver", `${process.execPath} run scripts/e2e-driver.ts run ${argv.join(" ")}`);
+  return child.pid;
 }
 
 async function run(argv: string[]): Promise<number> {
@@ -834,6 +893,7 @@ async function run(argv: string[]): Promise<number> {
     return { ok: r.ok, detail: r.detail };
   };
   let roundLogStarted = false;
+  const startPrint = driverCodeFingerprint(import.meta.path);
   try {
     const caff = spawn("caffeinate", ["-i", "-s", "-w", String(process.pid)], { detached: true, stdio: "ignore" });
     caff.on("error", (e) => log(`caffeinate could not start: ${e.message}`));
@@ -864,8 +924,8 @@ async function run(argv: string[]): Promise<number> {
       start = { at: "build", milestone, feature, ...(resumeRunId ? { resumeRun: resumeRunFor(cfg, resumeRunId) } : {}) };
     } else if (values.has("--resume-run")) {
       throw new Error("--resume-run needs --start-at build");
-    } else if (feature) {
-      start = { at: "run", feature };
+    } else {
+      start = runStartFromArgs(values);
     }
     const maxRoundsText = values.get("--max-rounds");
     const maxRounds = maxRoundsText === undefined ? undefined : Number(maxRoundsText);
@@ -883,10 +943,19 @@ async function run(argv: string[]): Promise<number> {
       passedBefore: passedFeatures(cfg.roundLogPath),
       fixesSinceRecheck: readRecheckCount(cfg.stateDir),
       onFixCount: (n) => writeRecheckCount(cfg.stateDir, n),
+      codeChanged: () => driverCodeFingerprint(import.meta.path) !== startPrint,
       stopRequested: () => stopFlag || existsSync(p.stopFile),
       log,
     });
     writeFileSync(join(cfg.stateDir, "outcome.json"), JSON.stringify(outcome, null, 2) + "\n");
+    if (outcome.kind === "code-changed") {
+      log("the driver's code changed since it started; starting a fresh copy");
+      const freshArgs = freshCopyArgs(argv, { feature: outcome.feature ?? features[0], round: outcome.round, resumeFrom: outcome.resumeFrom });
+      const pid = spawnDriverCopy(cfg.stateDir, p.pidFile, freshArgs);
+      if (pid === undefined) throw new Error("the fresh copy of the driver could not be started");
+      log(`fresh copy started: pid ${pid}`);
+      return 0;
+    }
     log(`loop ended: ${outcome.kind}: ${outcome.reason}`);
     rmSync(p.pidFile, { force: true });
     return 0;
