@@ -4026,7 +4026,7 @@ C16
 
 ## M63zzzzzp — A locked test that fights the frozen scenarios is caught from the worker's own check runs and sent back inside the attempt, keeping what was learned across a same-shape re-lock; the first screen job of a feature with a named UI framework keeps a render-step check
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4056,13 +4056,20 @@ fd27e5ca5c0546e0d55962e6636a15d598b6ec51 on m63zzzzzp-clash-worker-runs
 - Archived M63zzzzzn at phase open (milestones.md 4541 -> 4489 lines; archive 63 lines + separator; stub 11 lines).
 - T1 FR232 A1+A2 - Top (opus), attempt 4, PASS - routed Top: CROSS_CUTTING (tree counter at every edit/reset/install site of the green loop; shared send-back). Commit e1a212d9. Verifier: G1 31+31 pass/0 fail, R 16/0, typecheck 0, extra G2 11+18/0. Evidence `.harness/evidence/M63zzzzzp-T1-verifier.log`. AC1 tests in server/src/http/jobsRedScenariosClashWorkerRuns.test.ts. Interpretations for reviewer: halves may come from different tree counters but each half's unit+scenarios runs share one; worker-run feedback quotes the first line of the result text shown to the worker; a 0-scenario run is not a pass.
 - T2 FR232 A3 - Mid (sonnet), attempt 3, PASS - routed Mid: ORDINARY_IMPLEMENTATION. Commit 6ef15a80. Verifier: WorkerRuns+Clash 14/0, SplitNewTest 5/0, SplitReplay04+SplitReset 6/0, R 16/0, typecheck 0; test diff adds only (0 removed lines). Evidence `.harness/evidence/M63zzzzzp-T2-verifier.log`. AC2 tests: 3 cases at end of server/src/http/jobsRedScenariosClashWorkerRuns.test.ts. Interpretations: imports compared in order (trimmed `import` lines); task-file names = file base names; calls = `name(...)`/`new name(...)` through balanced parens plus `<name` JSX, whitespace removed, in order; old test = latest other task in ctx.redTests at the same path; red evidence only for the same-shape case (different-shape cases are regression guards); verifier could not reproduce red (no revert allowed).
-- Remaining: T3 FR232 B1+B2 render-step objection set-aside and render check put back (jobs.ts, interactionDeps.ts, new src/http/scenarioReviewRenderStep.test.ts) (Mid); T4 AC4 checks and focused groups G1-G3, R, TC (Cheap). Note G1 runs ~265 s in one call: split it into two calls.
+- T3 FR232 B1+B2 - Mid (sonnet), attempt 3, PASS - routed Mid: ORDINARY_IMPLEMENTATION. Commit 968c3ee6. Verifier: G3 54/0, R 16/0, typecheck 0; no leftover red edit in jobs.ts; FR172 (5) block unchanged; no existing test edited. Evidence `.harness/evidence/M63zzzzzp-T3-verifier.log`, red `.harness/evidence/M63zzzzzp-T3-red.log`. AC3 tests in server/src/http/scenarioReviewRenderStep.test.ts. Interpretations for reviewer: framework read from the job's handoff_note `A:` lines (a job cannot read the feature store); first render job = no lower-index job record of the feature holds a render step (read from the job store); B1 and B2 run only when the check menu is on; B2 adds the kept check after the rewritten ones; render_check_kept once per job; the later-job test seeds a fake thrown_away earlier job record.
+- T4 AC4 - Cheap (haiku), attempt 1, PASS - routed Cheap: BOUNDED_LOW_RISK. Verifier re-ran all: no existing *.test.ts modified or deleted since Baseline (only two new test files, 0 removed expect lines); no prompt/schema lines or files changed; G1a 10/0, G1b 36/0, G1c 19/0, G2a 11/0, G2b 18/0, G3 54/0, R 16/0, TC exit 0. Evidence `.harness/evidence/M63zzzzzp-T4-ac4.log`, `.harness/evidence/M63zzzzzp-T4-verifier.log`.
 
 ### Validation
 
-- `cd server && bun test src/http/jobsRedScenariosClashWorkerRuns.test.ts src/http/jobsRedScenariosClash.test.ts src/http/jobsRedSendBack.test.ts src/jobs/redRules.test.ts src/http/jobsRedGreen.test.ts src/http/jobsWorkerActions.test.ts src/http/jobsTurnCapFinish.test.ts`
-- `cd server && bun test src/http/jobsSplitNewTest.test.ts src/http/jobsSplitReplay04.test.ts src/http/jobsSplitReset.test.ts src/http/jobsWorkerEdits.test.ts src/http/jobsLoopGuards.test.ts src/http/jobsAllowList.test.ts`
+Each as its own foreground call (shell limit ~180 s; G1 and G2 split for that reason).
+
+- `cd server && bun test src/http/jobsRedScenariosClashWorkerRuns.test.ts`
+- `cd server && bun test src/http/jobsRedScenariosClash.test.ts src/http/jobsRedSendBack.test.ts src/jobs/redRules.test.ts src/http/jobsRedGreen.test.ts`
+- `cd server && bun test src/http/jobsWorkerActions.test.ts src/http/jobsTurnCapFinish.test.ts`
+- `cd server && bun test src/http/jobsSplitNewTest.test.ts src/http/jobsSplitReplay04.test.ts src/http/jobsSplitReset.test.ts`
+- `cd server && bun test src/http/jobsWorkerEdits.test.ts src/http/jobsLoopGuards.test.ts src/http/jobsAllowList.test.ts`
 - `cd server && bun test src/http/scenarioReviewRenderStep.test.ts src/http/scenarioReviewMenuInteraction.test.ts src/http/scenarioReviewUnanswerableObjection.test.ts src/http/featureCheckReviewSendBack.test.ts src/http/jobsUntestableSendBack.test.ts src/http/featureRetryKeepsChecks.test.ts src/http/jobsPutInImpossibleStep.test.ts`
+- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
 - `cd server && bun run typecheck`
 
 ### Review
