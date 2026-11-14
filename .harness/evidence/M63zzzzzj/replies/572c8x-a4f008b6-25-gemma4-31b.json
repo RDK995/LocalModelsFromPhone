@@ -1,0 +1,34 @@
+{
+  "id": "572c8x-a4f008b6-25",
+  "source": {
+    "run": "2026-11-12T12-36-19-678Z-572c8x",
+    "job_file_prefix": "a4f008b6",
+    "model_call_index": 25,
+    "recorded_at": "2026-11-12T13:25:23.561Z",
+    "original_model": "gemma4:31b",
+    "original_duration_ms": 43903,
+    "original_reply": "{\"verdict\": \"fail\", \"reasons\": [{\"scenario\": \"verify word count test file exists\", \"reason\": \"the scenario tests the test tooling/file structure rather than behaviour\"}, {\"scenario\": \"verify word count tests pass\", \"reason\": \"the scenario tests the test tooling rather than behaviour\"}]}"
+  },
+  "model": "gemma4:31b",
+  "started_at": "2026-11-14T11:10:53.826Z",
+  "http_status": 200,
+  "raw_response": {
+    "model": "gemma4:31b",
+    "created_at": "2026-11-14T11:11:17.2668Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"verdict\": \"fail\", \"reasons\": [{\"scenario\": \"verify word count test file exists\", \"reason\": \"the scenario tests the test tooling/file structure rather than behaviour\"}, {\"scenario\": \"verify word count tests pass\", \"reason\": \"the scenario tests the test tooling rather than behaviour\"}]}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 23439043125,
+    "load_duration": 347360458,
+    "prompt_eval_count": 1946,
+    "prompt_eval_duration": 15454069000,
+    "eval_count": 65,
+    "eval_duration": 7517799000
+  },
+  "status": "ok",
+  "finished_at": "2026-11-14T11:11:17.267Z",
+  "duration_ms": 23441
+}

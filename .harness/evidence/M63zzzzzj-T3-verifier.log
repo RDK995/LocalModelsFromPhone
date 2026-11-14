@@ -1,0 +1,138 @@
+commit: 8f853231b5008ab54b1352192ab30e2e3fcb1440
+command: cd /Users/ryankenny/Projects/CodingHarnessv2 && test -s .harness/evidence/M63zzzzzj/review-models.md && ls .harness/evidence/M63zzzzzj/replies | grep -c smr8pj && ls .harness/evidence/M63zzzzzj/replies | grep -c kx2of4 && for f in .harness/evidence/M63zzzzzj/replies/*.json; do python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$f" || exit 1; done && git diff --name-only 8add64d0 -- . ':!.harness' | (! grep .) && echo T3_OK
+2
+4
+T3_OK
+exit: 0
+
+=== verifier checks (python3 -I over saved files; no replays, no network) ===
+commit: 8f853231b5008ab54b1352192ab30e2e3fcb1440
+--- check (a)(b)
+(a) reply files: 26
+   status counts: {'ok': 26}
+   model counts: {'gemma4:31b': 13, 'qwen3.8:27b-q8_0': 13}
+   raw_response.model counts: {'gemma4:31b': 13, 'qwen3.8:27b-q8_0': 13}
+   distinct scenario ids: 13 all with both models: True
+   http_status: {'200'}
+(b) source pointer checks
+   checked 13 scenario ids against job files; problems: NONE
+--- check (c)
+(c) recomputed verdicts
+   ('572c8x', '9b33a055', 8, 'fail', 'gemma4:31b', 'fail', 'pass', 'disagree', 24, 13, 44, 2, 0, 'fail', 2)
+   ('572c8x', 'a4f008b6', 25, 'fail', 'gemma4:31b', 'fail', 'fail', 'agree', 23, 31, 44, 2, 2, 'fail', 2)
+   ('7ffwv2', '87718d9f', 2, 'fail', 'gemma4:31b', 'fail', 'fail', 'agree', 30, 23, 43, 3, 1, 'fail', 3)
+   ('7ffwv2', 'c853b1f7', 2, 'fail', 'gemma4:31b', 'fail', 'fail', 'agree', 18, 19, 41, 1, 1, 'fail', 1)
+   ('7ffwv2', 'dbdf320e', 2, 'fail', 'gemma4:31b', 'fail', 'fail', 'agree', 26, 41, 50, 3, 3, 'fail', 3)
+   ('7ffwv2', 'dbdf320e', 4, 'fail', 'gemma4:31b', 'fail', 'fail', 'agree', 17, 21, 39, 1, 1, 'fail', 1)
+   ('ihrhde', '933708ab', 2, 'fail', 'gemma4:31b', 'fail', 'pass', 'disagree', 28, 14, 41, 3, 0, 'fail', 3)
+   ('kx2of4', '1943081d', 2, 'fail', 'gemma4:31b', 'fail', 'fail', 'agree', 30, 26, 44, 3, 1, 'fail', 3)
+   ('kx2of4', '1943081d', 5, 'fail', 'gemma4:31b', 'fail', 'fail', 'agree', 18, 18, 53, 3, 1, 'fail', 3)
+   ('smr8pj', '9d19c0af', 3, 'fail', 'gemma4:31b', 'fail', 'pass', 'disagree', 57, 39, 43, 3, 0, 'fail', 3)
+   ('vs5mqp', '373d08a4', 9, 'fail', 'gemma4:31b', 'fail', 'pass', 'disagree', 22, 13, 42, 2, 0, 'fail', 2)
+   ('vs5mqp', '78026487', 10, 'fail', 'gemma4:31b', 'fail', 'fail', 'agree', 18, 20, 37, 1, 1, 'fail', 1)
+   ('wjb23c', 'b0f9f5a3', 2, 'fail', 'gemma4:31b', 'fail', 'fail', 'agree', 21, 28, 35, 2, 2, 'fail', 2)
+  agree 9 disagree 4 gemma==orig 13 of 13 qwen==orig 9 of 13
+  original models: {'gemma4:31b'}
+  disagreements: [('572c8x', '9b33a055', 'fail', 'pass'), ('ihrhde', '933708ab', 'fail', 'pass'), ('smr8pj', '9d19c0af', 'fail', 'pass'), ('vs5mqp', '373d08a4', 'fail', 'pass')]
+  durations gemma range (s): 17 57  qwen: 13 41
+(c) md table rows: 13
+  table mismatches: NONE
+  md: - Replayed reviews compared: 13; both verdicts valid: 13; invalid/timeout/error rows: 0; pending: 0.
+  md: - gemma4 and qwen agree: 9; disagree: 4.
+  md: - gemma4 replay matches the original verdict: 13 of 13; qwen replay matches the original verdict: 9 of 13.
+--- check (e)(d)
+(e) scenario_review coverage per run
+   smr8pj 2026-11-12T14-26-47-866Z-smr8pj scenario_review calls in job files: 1 replayed: 1 not replayed: 0
+      original models: ['gemma4:31b']
+      all calls: [('9d19c0af', 3, 'gemma4:31b')]
+      job files: 1
+   kx2of4 2026-11-12T17-49-02-346Z-kx2of4 scenario_review calls in job files: 2 replayed: 2 not replayed: 0
+      original models: ['gemma4:31b']
+      all calls: [('1943081d', 2, 'gemma4:31b'), ('1943081d', 5, 'gemma4:31b')]
+      job files: 1
+   ihrhde 2026-11-12T15-25-06-342Z-ihrhde scenario_review calls in job files: 1 replayed: 1 not replayed: 0
+      original models: ['gemma4:31b']
+      all calls: [('933708ab', 2, 'gemma4:31b')]
+      job files: 1
+   7ffwv2 2026-11-12T18-42-25-658Z-7ffwv2 scenario_review calls in job files: 4 replayed: 4 not replayed: 0
+      original models: ['gemma4:31b']
+      all calls: [('87718d9f', 2, 'gemma4:31b'), ('c853b1f7', 2, 'gemma4:31b'), ('dbdf320e', 2, 'gemma4:31b'), ('dbdf320e', 4, 'gemma4:31b')]
+      job files: 3
+   wjb23c 2026-11-12T20-02-04-832Z-wjb23c scenario_review calls in job files: 1 replayed: 1 not replayed: 0
+      original models: ['gemma4:31b']
+      all calls: [('b0f9f5a3', 2, 'gemma4:31b')]
+      job files: 1
+   572c8x 2026-11-12T12-36-19-678Z-572c8x scenario_review calls in job files: 16 replayed: 2 not replayed: 14
+      not replayed: ('9b33a055', 2, 'gemma4:31b')
+      not replayed: ('9b33a055', 4, 'gemma4:31b')
+      not replayed: ('9b33a055', 6, 'gemma4:31b')
+      not replayed: ('a4f008b6', 2, 'gemma4:31b')
+      not replayed: ('a4f008b6', 4, 'gemma4:31b')
+      not replayed: ('a4f008b6', 6, 'gemma4:31b')
+      not replayed: ('a4f008b6', 8, 'gemma4:31b')
+      not replayed: ('a4f008b6', 10, 'gemma4:31b')
+      not replayed: ('a4f008b6', 12, 'gemma4:31b')
+      not replayed: ('a4f008b6', 14, 'gemma4:31b')
+      not replayed: ('a4f008b6', 16, 'gemma4:31b')
+      not replayed: ('a4f008b6', 18, 'gemma4:31b')
+      not replayed: ('a4f008b6', 21, 'gemma4:31b')
+      not replayed: ('a4f008b6', 23, 'gemma4:31b')
+      original models: ['gemma4:31b']
+      all calls: [('9b33a055', 2, 'gemma4:31b'), ('9b33a055', 4, 'gemma4:31b'), ('9b33a055', 6, 'gemma4:31b'), ('9b33a055', 8, 'gemma4:31b'), ('a4f008b6', 2, 'gemma4:31b'), ('a4f008b6', 4, 'gemma4:31b'), ('a4f008b6', 6, 'gemma4:31b'), ('a4f008b6', 8, 'gemma4:31b'), ('a4f008b6', 10, 'gemma4:31b'), ('a4f008b6', 12, 'gemma4:31b'), ('a4f008b6', 14, 'gemma4:31b'), ('a4f008b6', 16, 'gemma4:31b'), ('a4f008b6', 18, 'gemma4:31b'), ('a4f008b6', 21, 'gemma4:31b'), ('a4f008b6', 23, 'gemma4:31b'), ('a4f008b6', 25, 'gemma4:31b')]
+      job files: 2
+   vs5mqp 2026-11-12T08-02-22-353Z-vs5mqp scenario_review calls in job files: 8 replayed: 2 not replayed: 6
+      not replayed: ('373d08a4', 2, 'gemma4:31b')
+      not replayed: ('373d08a4', 4, 'gemma4:31b')
+      not replayed: ('373d08a4', 6, 'gemma4:31b')
+      not replayed: ('78026487', 2, 'gemma4:31b')
+      not replayed: ('78026487', 5, 'gemma4:31b')
+      not replayed: ('78026487', 8, 'gemma4:31b')
+      original models: ['gemma4:31b']
+      all calls: [('373d08a4', 2, 'gemma4:31b'), ('373d08a4', 4, 'gemma4:31b'), ('373d08a4', 6, 'gemma4:31b'), ('373d08a4', 9, 'gemma4:31b'), ('78026487', 2, 'gemma4:31b'), ('78026487', 5, 'gemma4:31b'), ('78026487', 8, 'gemma4:31b'), ('78026487', 10, 'gemma4:31b')]
+      job files: 2
+   g48dmq 2026-11-12T11-29-24-017Z-g48dmq scenario_review calls in job files: 0 replayed: 0 not replayed: 0
+      original models: []
+      all calls: []
+      job files: 0
+(d) request checks
+   572c8x-9b33a055-8 req.model= gemma4:31b keys= ['format', 'messages', 'model', 'options', 'think'] stream= None think= False opts= {'num_ctx': 32768, 'num_predict': 2048, 'temperature': 0, 'seed': 78}
+--- git status outside .harness (tracked changes vs HEAD):
+--- untracked outside .harness (pre-existing per packet, not this task):
+?? "reports/M51 series audit.md"
+?? "reports/Model roles and upgrade options.md"
+?? reports/linkedin-graphic-src/
+?? reports/linkedin-self-fixing-loop.gif
+?? reports/linkedin-self-fixing-loop.mp4
+?? reports/linkedin-self-fixing-loop.png
+?? "research_notes/Model roles and upgrade options/"
+?? server/fixtures/plan-replies/replies/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T08-48-27-072Z-zuagv3__9542ee89__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__split-2.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__7c22cb48__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__cb130003__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__eda4c99f__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__da59b177__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__da59b177__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__split-2.json
+?? server/fixtures/plan-replies/replies/2026-11-12T20-02-04-832Z-wjb23c__b0f9f5a3__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-12T20-02-04-832Z-wjb23c__b0f9f5a3__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-12T20-02-04-832Z-wjb23c__b0f9f5a3__split-2.json
+?? server/fixtures/red-tests/tests/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__t0-a2.json
+?? server/fixtures/red-tests/tests/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__t0-a3.json
+?? server/fixtures/red-tests/tests/2026-11-11T08-48-27-072Z-zuagv3__9542ee89__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-12T20-02-04-832Z-wjb23c__b0f9f5a3__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-12T20-02-04-832Z-wjb23c__b0f9f5a3__t0-a4.json
+?? server/scripts/e2e-runner-package.test.ts
+?? server/src/jobs/orkerTurn.ts
+--- untracked under M63zzzzzj:
+?? .harness/evidence/M63zzzzzj/T3-handoff.md
+?? .harness/evidence/M63zzzzzj/replay-reviews.ts
+?? .harness/evidence/M63zzzzzj/replies/
+?? .harness/evidence/M63zzzzzj/review-models.md
+=== end ===
