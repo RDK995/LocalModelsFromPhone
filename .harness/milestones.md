@@ -3934,7 +3934,7 @@ dfb634b3dcc2618e84d4d98124caf69fcb9ef74c on m63zzzzzf-plan-checks-job-wide
 
 ## M63zzzzzg — In an e2e run, a job waiting on a task question is answered by a fresh headless Claude stand-in that picks one option with a one-line reason, the runner sends it and the run goes on (at most 3 per run), and the run report lists each helped answer and gives the result FAIL (helped N)
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3948,12 +3948,14 @@ C9
 
 ### As-Built
 
+.harness/as-built/M63zzzzzg.md — RECORDED: C9; 5 of 6 files attributed; 3 edges; 2 claim mismatches (C9 Location ops/ vs server/scripts/; pre-existing unmapped untracked files)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzg-AC1**: Runner tests (stub server and stub stand-in session) show a task_question's question, options and the job's recent failure given to a fresh stand-in session, its chosen option sent through the existing answer route, and the run going on.
-- [ ] **M63zzzzzg-AC2**: Up to 3 helped answers are given in one run; a 4th task question ends the run as today.
-- [ ] **M63zzzzzg-AC3**: The run report lists each helped answer (job, task, question, options, choice, reason) and gives the run's result as "FAIL (helped N)", never a pass, even when every job is approved.
-- [ ] **M63zzzzzg-AC4**: The real app's task question behaviour is unchanged (the existing server task-question tests pass with no assertion changed and no server/src change from Baseline); the FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; the focused runner tests pass with counts recorded.
+- [x] **M63zzzzzg-AC1**: Runner tests (stub server and stub stand-in session) show a task_question's question, options and the job's recent failure given to a fresh stand-in session, its chosen option sent through the existing answer route, and the run going on.
+- [x] **M63zzzzzg-AC2**: Up to 3 helped answers are given in one run; a 4th task question ends the run as today.
+- [x] **M63zzzzzg-AC3**: The run report lists each helped answer (job, task, question, options, choice, reason) and gives the run's result as "FAIL (helped N)", never a pass, even when every job is approved.
+- [x] **M63zzzzzg-AC4**: The real app's task question behaviour is unchanged (the existing server task-question tests pass with no assertion changed and no server/src change from Baseline); the FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; the focused runner tests pass with counts recorded.
 
 ### Baseline
 
@@ -3974,6 +3976,8 @@ e06a092bb3dc0e9530efe1d92969363b5285ddf9 on m63zzzzzg-stand-in-answers
 - `cd server && bun run typecheck` → exit 0
 
 ### Review
+
+Cycle 1 (full milestone, diff e06a092b..9880ade8): PASS, reviewer tier Mid (sonnet), reason MID_ROUTED_IMPLEMENTATION. AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL.
 
 ### Review Cycles
 
