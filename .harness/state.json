@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzzh",
+  "current_milestone": "M63zzzzzj",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -67190,29 +67190,38 @@
       "architecture": "C9",
       "requirements": [],
       "traces": "FR226, AC225, FR137, FR138, FR225",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "c8a931d9e809646d2150fbe0f09c6fe3984c2b42 on m63zzzzzi-recheck-passed-features",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzzi.md",
+        "result": "RECORDED: C9 observed, 1 edge; 2 claim mismatches (C9 Location ops/ vs server/scripts/; pre-existing uncommitted files outside the milestone)"
+      },
       "criteria": [
         {
           "id": "M63zzzzzi-AC1",
           "text": "Driver tests show, after the 5th built fix since the last re-check, a fresh run of each feature that has passed at least once (helped runs not counted) before the loop goes on, the count restarting after it, and no re-check after fewer than 5.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "cycle-1 review PASS (sonnet), .harness/evidence/M63zzzzzi-review.log"
+          ]
         },
         {
           "id": "M63zzzzzi-AC2",
           "text": "Driver tests show a failing re-check run treated as an ordinary loop failure (diagnose, fix).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "cycle-1 review PASS (sonnet), .harness/evidence/M63zzzzzi-review.log"
+          ]
         },
         {
           "id": "M63zzzzzi-AC3",
           "text": "Round log tests show each re-check run and its result recorded; the FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; the focused driver tests pass with counts recorded.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "cycle-1 review PASS (sonnet), .harness/evidence/M63zzzzzi-review.log"
+          ]
         }
       ],
       "tasks": [
@@ -67267,7 +67276,19 @@
           "status": "ACCEPTED"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "FULL",
+          "diff_range": "c8a931d9e809646d2150fbe0f09c6fe3984c2b42..778d7398",
+          "artifact": null,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_IMPLEMENTATION",
+          "detail": "cycle-1 full-milestone review; highest task tier Mid (T2); AC1-AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; Review Cycles stays 0; log .harness/evidence/M63zzzzzi-review.log"
+        }
+      ],
       "findings": [],
       "validation": [
         {

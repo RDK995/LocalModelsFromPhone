@@ -3936,7 +3936,7 @@ C9
 
 ## M63zzzzzi — The driver counts loop fixes built since the last re-check and, after the 5th, runs fresh each test feature that has passed before, before going on; a failure there is an ordinary loop failure and the round log records the re-check
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3950,11 +3950,13 @@ C9
 
 ### As-Built
 
+.harness/as-built/M63zzzzzi.md — RECORDED: C9 observed, 1 edge; 2 claim mismatches (C9 Location ops/ vs server/scripts/; pre-existing uncommitted files outside the milestone)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzi-AC1**: Driver tests show, after the 5th built fix since the last re-check, a fresh run of each feature that has passed at least once (helped runs not counted) before the loop goes on, the count restarting after it, and no re-check after fewer than 5.
-- [ ] **M63zzzzzi-AC2**: Driver tests show a failing re-check run treated as an ordinary loop failure (diagnose, fix).
-- [ ] **M63zzzzzi-AC3**: Round log tests show each re-check run and its result recorded; the FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; the focused driver tests pass with counts recorded.
+- [x] **M63zzzzzi-AC1**: Driver tests show, after the 5th built fix since the last re-check, a fresh run of each feature that has passed at least once (helped runs not counted) before the loop goes on, the count restarting after it, and no re-check after fewer than 5.
+- [x] **M63zzzzzi-AC2**: Driver tests show a failing re-check run treated as an ordinary loop failure (diagnose, fix).
+- [x] **M63zzzzzi-AC3**: Round log tests show each re-check run and its result recorded; the FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; the focused driver tests pass with counts recorded.
 
 ### Baseline
 
@@ -3975,6 +3977,8 @@ c8a931d9e809646d2150fbe0f09c6fe3984c2b42 on m63zzzzzi-recheck-passed-features
 - Task routing: T1 Cheap (haiku) attempt 1 PASS; T2 Mid (sonnet) attempt 3 PASS
 
 ### Review
+
+- Cycle 1 (full milestone, diff c8a931d9..778d7398): PASS, tier Mid, reviewer sonnet (MID_ROUTED_IMPLEMENTATION). AC1-AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Log .harness/evidence/M63zzzzzi-review.log
 
 ### Review Cycles
 
