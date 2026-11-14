@@ -67542,17 +67542,20 @@
         "FR226"
       ],
       "traces": "FR226, AC225, FR221, FR222, FR223, FR224, FR225, FR137",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "232ef1a906dac09d3f5db9436d985179bef48aa5 on m63zzzzzk-front-end-screen-live-run",
       "as_built": null,
       "criteria": [
         {
           "id": "M63zzzzzk-AC1",
           "text": "A read-only readiness check, before the run, records that M63zzzzy-M63zzzzzi are DONE, the test server runs the current commit (restarted the way the driver's run step does if not), the driver is not running and the owner's real server is untouched.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzzk/readiness.md",
+            ".harness/evidence/M63zzzzzk-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzk-AC2",
@@ -67567,12 +67570,80 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Read-only readiness check",
+          "packet": ".harness/tasks/M63zzzzzk-T1.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "read-only commands with stated outputs"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS: all re-checks match readiness.md",
+              "evidence": [
+                ".harness/evidence/M63zzzzzk/readiness.md",
+                ".harness/evidence/M63zzzzzk-T1-verifier.log"
+              ]
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "8164a21b"
+        },
+        {
+          "id": "T2",
+          "title": "Restart test server the driver's way, start one detached fresh run",
+          "packet": ".harness/tasks/M63zzzzzk-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "NOT_LOW_RISK",
+            "detail": "restarts the test server and starts a real long run; a second start or touching the real server is expensive"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS: one runner 72206/72208 with fresh args, test server pid 72170 started after HEAD, real server 54255 unchanged; run folder written at run end (runner source ~587-594)",
+              "evidence": [
+                ".harness/evidence/M63zzzzzk/start.md",
+                ".harness/evidence/M63zzzzzk-T2-verifier.log"
+              ]
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "M63zzzzzk T2 commit (see git log)"
+        },
+        {
+          "id": "T3",
+          "title": "Record the finished run in the round log",
+          "packet": ".harness/tasks/M63zzzzzk-T3.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "append one entry with existing appendRun and one note with existing CLI"
+          },
+          "attempts": [],
+          "status": "PENDING",
+          "commit": null
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
       "follow_ups": [
-        "Second part of the FR226 split (see M63zzzzzi). 3 criteria; proof-only, as M63zt."
+        "Second part of the FR226 split (see M63zzzzzi). 3 criteria; proof-only, as M63zt.",
+        "Pre-existing uncommitted files outside .harness (reports/, research_notes/, server/fixtures/plan-replies|red-tests new files, server/scripts/e2e-runner-package.test.ts, server/src/jobs/orkerTurn.ts) left alone, not committed; owner to classify."
       ],
       "depends_on": [
         "M63zzzzzj"
