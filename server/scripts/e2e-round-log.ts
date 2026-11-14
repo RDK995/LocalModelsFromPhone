@@ -20,6 +20,9 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 
 const PENDING = "-";
 
+/** The line marking a re-check run (FR226), written last in its entry. */
+const RECHECK_LINE = "- Re-check: yes (FR226: fresh run of a feature that passed before, after 5 loop fixes)";
+
 export interface RunEntry {
   round: number;
   feature: string;
@@ -30,6 +33,8 @@ export interface RunEntry {
   reason: string;
   /** Number of stand-in ("helped") answers in the run (FR225); a positive number makes the result "fail (helped N)". */
   helped?: number;
+  /** A re-check run (FR226): a fresh run of a feature that passed before, made after 5 loop fixes. */
+  recheck?: boolean;
   /** UTC date and time of the run. */
   date: string;
 }
@@ -85,9 +90,39 @@ export function appendRun(path: string, entry: RunEntry): number {
     `- ${LATER_LABELS.answer2}: ${PENDING}`,
     `- ${LATER_LABELS.milestone}: ${PENDING}`,
     `- Date: ${oneLine(entry.date)}`,
+    ...(entry.recheck === true ? [RECHECK_LINE] : []),
   ];
   writeFileSync(path, text + (text.endsWith("\n") ? "" : "\n") + "\n" + lines.join("\n") + "\n");
   return n;
+}
+
+/**
+ * The features with a fresh, unhelped pass in the round log at `path`, in first-seen order without duplicates (FR226). A "## Run <n>"
+ * entry counts when its Result is exactly "pass" and its Runner's reason does not start with "passed from checkpoint" (a resumed pass).
+ * Only lines inside a "## Run" entry count (any other "## " heading ends it); the first occurrence of a field in an entry wins.
+ * Returns [] when there is no log.
+ */
+export function passedFeatures(path: string): string[] {
+  if (!existsSync(path)) return [];
+  const found: string[] = [];
+  let fields: Map<string, string> | null = null;
+  const close = () => {
+    if (fields === null || fields.get("Result") !== "pass") return;
+    if ((fields.get("Runner's reason") ?? "").startsWith("passed from checkpoint")) return;
+    const feature = fields.get("Feature");
+    if (feature !== undefined && !found.includes(feature)) found.push(feature);
+  };
+  for (const line of readFileSync(path, "utf8").split("\n")) {
+    if (line.startsWith("## ")) {
+      close();
+      fields = line.startsWith("## Run ") ? new Map() : null;
+      continue;
+    }
+    const field = /^- ([^:]+): (.*)$/.exec(line);
+    if (fields !== null && field && !fields.has(field[1])) fields.set(field[1], field[2]);
+  }
+  close();
+  return found;
 }
 
 /** Sets the given later fields in the entry whose run id is `runId`. Throws, changing nothing, for a missing log or an unknown run id. */

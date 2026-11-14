@@ -67190,10 +67190,10 @@
       "architecture": "C9",
       "requirements": [],
       "traces": "FR226, AC225, FR137, FR138, FR225",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "c8a931d9e809646d2150fbe0f09c6fe3984c2b42 on m63zzzzzi-recheck-passed-features",
       "as_built": null,
       "criteria": [
         {
@@ -67215,7 +67215,33 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Round log: re-check line in a run entry and passedFeatures parser",
+          "packet": ".harness/tasks/M63zzzzzi-T1.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "small isolated additions to one helper module with stated input/output"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS 36/0, typecheck 0",
+              "evidence": [
+                ".harness/evidence/M63zzzzzi-T1-worker.log",
+                ".harness/evidence/M63zzzzzi-T1-verifier.log"
+              ]
+            }
+          ],
+          "status": "ACCEPTED"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

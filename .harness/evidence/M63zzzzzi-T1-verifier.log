@@ -1,0 +1,12 @@
+commit: c8a931d9e809646d2150fbe0f09c6fe3984c2b42
+command: cd server && bun test scripts/e2e-round-log-recheck.test.ts scripts/e2e-round-log.test.ts scripts/e2e-round-log-standing-ok.test.ts scripts/e2e-run-table.test.ts
+bun test v1.4.0 (1381054db)
+
+ 36 pass
+ 0 fail
+ 155 expect() calls
+Ran 36 tests across 4 files. [106.00ms]
+exit status: 0
+$ tsc --noEmit
+
+--- second command: cd server && bun run typecheck (exit status 0) ---
