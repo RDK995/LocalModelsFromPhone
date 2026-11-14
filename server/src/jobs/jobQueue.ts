@@ -27,6 +27,27 @@ const holdsQueue = (j: Job): boolean =>
   j.state === "stopped" ||
   (j.state === "waiting_for_you" && (j.waiting_for === "package" || j.waiting_for === "library_step" || j.waiting_for === "task_question"));
 
+/** The plain phrase for the state of a job that holds the queue (FR228 (1)). */
+function holdPhrase(j: Job): string {
+  if (j.state === "waiting_for_you") {
+    return j.waiting_for === "package" ? "waiting for a package answer" : j.waiting_for === "library_step" ? "waiting for a library step answer" : "waiting for a task question answer";
+  }
+  return j.state;
+}
+
+/** FR228 (1): what holds the queue: `text` is the plain reason, `running` is true when the holder is a job that is simply running. */
+export interface QueueHold {
+  text: string;
+  running: boolean;
+}
+
+/** FR228 (1): what a start in flight (the start check, or a feature model call) is: its reason and the job being checked, if any. */
+export interface StartHold {
+  text: string;
+  /** The queued job whose start check is in flight (it is not itself "waiting behind" anything); null for a feature call. */
+  gatedJob: string | null;
+}
+
 export class JobScheduler {
   /**
    * Run on my word: set by "Run queue", cleared when the queue is empty. Held in memory only, so it starts
@@ -44,8 +65,55 @@ export class JobScheduler {
      */
     private readonly start: (job: Job) => void,
     /** FR77: true while a job handed to `start` waits for its verdict; it holds the queue like a running job. */
-    private readonly starting: () => boolean = () => false
+    private readonly starting: () => boolean = () => false,
+    /** FR228 (1): why `starting()` is true (the start check for a job, or a feature model call); null when it is not. */
+    private readonly startHold: () => StartHold | null = () => null
   ) {}
+
+  /**
+   * FR228 (1): what holds the queue now, or null. When several hold, a start in flight (the start check, then a feature call) is named
+   * first, as kick() looks at it first; otherwise the first holding job in the store's list.
+   */
+  private hold(jobs: Job[]): QueueHold | null {
+    if (this.starting()) {
+      const start = this.startHold();
+      return { text: start?.text ?? "a job is being started", running: false };
+    }
+    const holder = jobs.find(holdsQueue);
+    return holder ? { text: `job ${holder.id} (${holder.project}) is ${holdPhrase(holder)}`, running: holder.state === "running" } : null;
+  }
+
+  /** The queued job that waits behind a holder: the earliest queued one, not counting the job whose own start check is in flight. */
+  private waiter(jobs: Job[]): Job | null {
+    const gated = this.starting() ? this.startHold()?.gatedJob ?? null : null;
+    return this.queued(jobs).find((j) => j.id !== gated) ?? null;
+  }
+
+  /**
+   * FR228 (1): why queued job `id` has not started, or null (it is not queued, is not the earliest waiter, or nothing holds the
+   * queue). Computed when asked, never stored.
+   */
+  waitingBecause(id: string): string | null {
+    const jobs = this.store.list();
+    const hold = this.hold(jobs);
+    return hold && this.waiter(jobs)?.id === id ? hold.text : null;
+  }
+
+  /**
+   * FR228 (1): kick() found the queue held: records a `waiting_to_start` event with the reason on the earliest waiting job when the
+   * reason differs from that job's last such event. A holder that is a plainly running job records nothing (the reply field shows it).
+   */
+  private noteWaiting(jobs: Job[]): void {
+    const hold = this.hold(jobs);
+    const waiter = this.waiter(jobs);
+    if (!hold || hold.running || !waiter) return;
+    const last = [...waiter.events].reverse().find((e) => e.kind === "waiting_to_start");
+    if (last?.detail === hold.text) return;
+    const at = new Date().toISOString();
+    waiter.events.push({ at, kind: "waiting_to_start", detail: hold.text });
+    // FR228 (1) note: a diagnostic note, not a change of the job's state, so updated_at stays as it was; FR75: a restart keeps every job's record.
+    this.store.save(waiter);
+  }
 
   /**
    * Puts the job at the back of the queue (state "queued", strictly increasing `queued_at`). The caller
@@ -106,9 +174,11 @@ export class JobScheduler {
    * A job waiting for FR77's verdict holds it until it has started or been refused.
    */
   kick(): string | null {
-    if (this.starting()) return null;
     const jobs = this.store.list();
-    if (jobs.some(holdsQueue)) return null;
+    if (this.starting() || jobs.some(holdsQueue)) {
+      this.noteWaiting(jobs);
+      return null;
+    }
     const [next] = this.queued(jobs);
     if (!next) {
       this.runRequested = false;

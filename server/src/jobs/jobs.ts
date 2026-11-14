@@ -897,7 +897,9 @@ export class JobService {
     this.store = new JobStore(jobsDir);
     // FR77: with an unusable job model config no job starts, so there is nothing to check the version for.
     this.versionGate = models.ollamaVersion && models.configRefusal === undefined ? new OllamaVersionGate(models.ollamaVersion, ollama, this.jobModelName, this.jobNumCtx, models.jobModel ? (name) => models.jobModel!.ensureLoaded(name, this.jobNumCtx) : undefined, models.config?.reviewModel) : null;
-    this.scheduler = new JobScheduler(this.store, queueMode, (job) => this.beginJob(job), () => this.gating !== null || this.featureCallsPending > 0);
+    this.scheduler = new JobScheduler(this.store, queueMode, (job) => this.beginJob(job), () => this.gating !== null || this.featureCallsPending > 0,
+      () => (this.gating !== null ? { text: `the start check for job ${this.gating} has not finished`, gatedJob: this.gating } : this.featureCallsPending > 0 ? { text: "a feature model call is in progress", gatedJob: null } : null)
+    );
     this.recover();
   }
 
@@ -1679,6 +1681,11 @@ export class JobService {
       }
     }
     return { deleted: ids.length, ids };
+  }
+
+  /** FR228 (1): why queued job `id` has not started (what holds the queue), or null. Computed now, never stored. */
+  waitingToStartBecause(id: string): string | null {
+    return this.scheduler.waitingBecause(id);
   }
 
   /** The queue mode in force (FR62(a)). */

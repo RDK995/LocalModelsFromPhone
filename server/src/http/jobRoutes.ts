@@ -59,9 +59,6 @@ export interface JobsOptions {
   checkMenu?: boolean;
 }
 
-/** FR127: a job as served: the stored record plus the actions it would accept now and whether its work space exists (never stored). */
-const served = (job: Job) => ({ ...job, actions: jobActionsView(job), work_started: job.worktree !== null });
-
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
 }
@@ -112,6 +109,16 @@ export function buildJobRoutes(
     },
     config: configResult?.ok ? { model: configResult.model, numCtx: configResult.numCtx, reviewModel: configResult.reviewModel } : undefined,
     configRefusal: configResult && !configResult.ok ? configResult.reason : undefined,
+  });
+  /**
+   * FR127: a job as served: the stored record plus the actions it would accept now and whether its work space exists (never stored).
+   * FR228 (1): and, for a queued job, what holds the queue (`waiting_to_start_because`, null otherwise; computed now, never stored).
+   */
+  const served = (job: Job) => ({
+    ...job,
+    actions: jobActionsView(job),
+    work_started: job.worktree !== null,
+    waiting_to_start_because: job.state === "queued" ? service.waitingToStartBecause(job.id) : null,
   });
   /** FR77: 409 job_model_config while the job model config is unusable. */
   const configRefusal = (): Response | null =>

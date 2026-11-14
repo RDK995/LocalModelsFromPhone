@@ -391,6 +391,8 @@ export interface JobView {
   actions?: JobActionsView;
   /** FR127: true once the job has a work space (worktree); false for a job that got stuck before one was made. */
   work_started?: boolean;
+  /** FR228 (1): for a queued job that has not started, what holds the queue (a plain sentence); null otherwise. Computed, never stored. */
+  waiting_to_start_because?: string | null;
   /** FR96: when the job was deleted; absent unless deleted. Deleted jobs are left out of GET /v1/jobs. */
   deleted_at?: string;
   /** FR104: set on a job made by a feature; its worktree starts from the feature branch. */
