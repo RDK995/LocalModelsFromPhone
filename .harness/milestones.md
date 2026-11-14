@@ -3978,7 +3978,7 @@ Phase 1 (implementation), in progress (handoff 1). Archived settled M63zzzzzi to
 
 ## M63zzzzzl — A queued job that cannot start says what it is waiting behind, the start check gives up after a time limit instead of hanging, and a fresh e2e run fails at once when a leftover job holds the test server's queue, so a run never waits 45 minutes on a job that cannot start
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3992,12 +3992,14 @@ C16, C9
 
 ### As-Built
 
+.harness/as-built/M63zzzzzl.md — RECORDED: C4, C9, C16, NEW-e2e-runner, NEW-shared-wire-types observed, 4 edges; 4 claim mismatches (C9 claimed but no ops/ file changed; C4 observed not claimed; NEW-e2e-runner and NEW-shared-wire-types have no agreed component)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzl-AC1**: A queued job's reason: tests show the earliest queued job behind an interrupted job, a stopped job and a job waiting for a package answer of another project, behind an unfinished start check and behind a pending feature call each giving its plain waiting_to_start_because in the job reply and exactly one waiting_to_start event with that reason, a second event only when the reason changes, and a job queued behind a plainly running job showing the field with no new event; a started or non-queued job has the field null (AC227, FR228 (1)).
-- [ ] **M63zzzzzl-AC2**: The start check limit: with the limit shortened for the test, a never-resolving version gate, and separately a never-resolving installed-models listing, make the queued job stuck with a start_refused event whose detail equals its stuck reason and says the start check did not answer in time, and the next queued job then starts; a gate that answers under the limit behaves as today (AC227, FR228 (2)).
-- [ ] **M63zzzzzl-AC3**: The runner: with the queue check on, a stand-in test server whose GET /v1/jobs lists an interrupted job of another project fails the run before any POST /v1/projects with the reason naming the job, its project and its state; an empty or non-holding list goes on as today; with the check off no GET /v1/jobs is made before the project; a stall while the current job is queued with waiting_to_start_because puts that text in the run's reason and report.md (AC227, FR228 (3), (4)).
-- [ ] **M63zzzzzl-AC4**: Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC227).
+- [x] **M63zzzzzl-AC1**: A queued job's reason: tests show the earliest queued job behind an interrupted job, a stopped job and a job waiting for a package answer of another project, behind an unfinished start check and behind a pending feature call each giving its plain waiting_to_start_because in the job reply and exactly one waiting_to_start event with that reason, a second event only when the reason changes, and a job queued behind a plainly running job showing the field with no new event; a started or non-queued job has the field null (AC227, FR228 (1)).
+- [x] **M63zzzzzl-AC2**: The start check limit: with the limit shortened for the test, a never-resolving version gate, and separately a never-resolving installed-models listing, make the queued job stuck with a start_refused event whose detail equals its stuck reason and says the start check did not answer in time, and the next queued job then starts; a gate that answers under the limit behaves as today (AC227, FR228 (2)).
+- [x] **M63zzzzzl-AC3**: The runner: with the queue check on, a stand-in test server whose GET /v1/jobs lists an interrupted job of another project fails the run before any POST /v1/projects with the reason naming the job, its project and its state; an empty or non-holding list goes on as today; with the check off no GET /v1/jobs is made before the project; a stall while the current job is queued with waiting_to_start_because puts that text in the run's reason and report.md (AC227, FR228 (3), (4)).
+- [x] **M63zzzzzl-AC4**: Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC227).
 
 ### Baseline
 
@@ -4021,6 +4023,8 @@ b0c336b4f7fdf73e8773f838a3908c9366cc0d5b on m63zzzzzl-queue-wait-reason
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1: PASS (FULL scope, b0c336b4..ce6187c8), tier Mid → sonnet (MID_ROUTED_IMPLEMENTATION). AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. No report file (PASS). Reviewer log .harness/evidence/M63zzzzzl-review.log. Group c's 2 failures are the pre-existing e2e-runner-busy M63zk-AC4 tests (see Follow-ups).
 
 ### Review Cycles
 
