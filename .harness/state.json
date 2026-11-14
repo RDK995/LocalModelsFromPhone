@@ -67723,10 +67723,10 @@
         "FR228"
       ],
       "traces": "FR228, AC227, FR65, FR77, FR82, FR168, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "b0c336b4f7fdf73e8773f838a3908c9366cc0d5b on m63zzzzzl-queue-wait-reason",
       "as_built": null,
       "criteria": [
         {
