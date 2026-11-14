@@ -1701,3 +1701,23 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Fix milestone: -
 - Note to owner (word for word): M63zzzzzk live fresh run of e2e-front-end-screen after FR221-FR225 (FR226). Failed: an ordinary loop failure, not a stop. Diagnosis requested as the next loop round's diagnose step.
 - Date: 2026-11-14T12:54:00.996Z
+
+## Run 74
+- Round: 1
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-14T13-11-07-805Z-m2ox7o
+- Run folder: .harness/evidence/e2e/2026-11-14T13-11-07-805Z-m2ox7o/
+- Code commit: bba57cea8180e47b2b46bdbade7cbced4d4e98ea
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature 3a45b6f7-b5f6-4b1f-a7f0-a165f311a77c): nothing in the feature's or current job's record changed for 45 minutes
+- Diagnosis: .harness/evidence/e2e/2026-11-14T13-11-07-805Z-m2ox7o/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzzl
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The first job of the front-end screen test was approved and then waited in line for 45 minutes without ever starting, and nothing said why. The fix: a waiting job will say what it is stuck behind, the start-up check will give up after a time limit instead of hanging, and a fresh test run will check the line first and stop at once, naming the job, if something left over is blocking it. This is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-14T14:19:24.865Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The front-end screen run got through its questions, its plan and the first job's checks, and the first job was approved. Then that job sat waiting in line to start for 45 minutes and never began, so the run timed out. The most likely cause is that something else on the test server was holding the line, either a job left over from an earlier run or a start-up check that never answered, and the app does not say which. The fix is to make the app name what a waiting job is stuck behind, give the start-up check a time limit, and have the test runner refuse to start when leftover jobs are blockin...

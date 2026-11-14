@@ -4593,6 +4593,34 @@ FR134–FR138.)
   per model call and retry. (2) The scenario reviews of the recent e2e-word-count runs (including smr8pj and kx2of4) are replayed
   through gemma4:31b (review model since 2026-11-11) and qwen3.8:27b on the test server, and their verdicts compared. The report goes
   under `.harness/evidence/`; the owner decides any model switch or fix afterwards. Nothing switches automatically.
+- [FR228] **A queued job that cannot start says what it is waiting behind, the start check cannot hang, and an e2e fresh run refuses to begin when a leftover job holds the test server's queue** (added
+  2026-11-14, fix loop round 2 (FR137 steps 3 and 4): run 2026-11-14T13-11-07-805Z-m2ox7o, diagnosis
+  `.harness/evidence/e2e/2026-11-14T13-11-07-805Z-m2ox7o/diagnosis.md`, its proposed fixes 1-4 (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR65 (the job queue), FR77 / FR82 (the start check) and FR168 (the runner's leftover check).)
+  In plain words: in run 2026-11-14T13-11-07-805Z-m2ox7o of the test feature (e2e-front-end-screen) the questions, the plan and job 1's
+  checks all worked and job 1 was approved at 13:34:21 ("proposal 1; queued"). It then stayed queued, never started, with no event after
+  "approved", until the runner gave up 45 minutes later. A queued job leaves the queue only through JobScheduler.kick()
+  (server/src/jobs/jobQueue.ts), which silently starts nothing while any job of any project on the server holds the queue (running,
+  interrupted, stopped, or waiting for a package, library-step or task-question answer), while a start check (FR77 / FR82 verdict) has
+  not finished, or while a feature model call is counted as pending. The saved records cannot tell which one it was, and the start check
+  (verdictToStart in server/src/jobs/jobs.ts) has no time limit.
+  (1) **The waiting job names what holds it.** When kick() does not start the earliest queued job, the scheduler gives a plain reason:
+  "job <id> (<project>) is <state>", "the start check for job <id> has not finished" or "a feature model call is in progress". The job
+  reply shows it as `waiting_to_start_because` (null when the job is not queued or nothing holds it). It is also recorded once on the
+  waiting job as a `waiting_to_start` event (the reason as detail), again only when the reason changes, except for the ordinary case
+  where the holder is a job that is simply running, which shows in the reply field only.
+  (2) **The start check has a time limit.** The installed-models listing and the Ollama version verdict are raced against a fixed limit
+  (2 minutes by default, settable for tests). When it runs out, the verdict is a refusal ("The start check did not answer within
+  2 minutes; the job was refused."), the job goes stuck through the existing start_refused path, the gate is always cleared and the next
+  queued job can start.
+  (3) **The e2e fresh run checks the test server's queue first.** In a fresh run, after the test server starts and before the project is
+  created, the runner reads GET /v1/jobs on the test server; if any job of any project holds the queue (same states as (1)), the run fails
+  at once with a plain reason naming the job, its project and its state ("the test server was not cleared: job <id> of project <name> is
+  <state> and holds the queue"), instead of waiting 45 minutes. The check is an option of the runner that the fresh-run path turns on;
+  runs without it are unchanged.
+  (4) **The stall reason names the wait.** When the 45-minute no-change limit is hit while the current job is queued and its reply has
+  `waiting_to_start_because`, that text is added to the run's reason, so report.md's "server's reason" says what the job waited behind.
+  Unchanged: every prompt and schema, the queue's order and holding rules, FR75 / FR73 resume and throw-away, the real server.
+  Existing tests' assertions unchanged.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -6408,6 +6436,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
     run of e2e-front-end-screen after FR221-FR225 is recorded in the round log.
 226. **AC226** - The planning-time and review-model report exists (FR227): under `.harness/evidence/`, with the per-call time breakdown
     for at least run vs5mqp and the side-by-side verdicts of both review models on the recent word-count scenario reviews.
+227. **AC227** - A queued job that cannot start names what holds it, the start check cannot hang, and a fresh e2e run fails at once on a leftover queue holder (FR228):
+    tests show a queued job behind an interrupted, a stopped and a package-waiting job of another project, behind an unfinished start
+    check and behind a pending feature call each giving its plain `waiting_to_start_because` and one `waiting_to_start` event (a second
+    one only when the reason changes), and a job behind a plainly running job showing the field but no event; a never-answering version
+    gate (and installed-models listing) making the job stuck with start_refused after the (test-shortened) limit and the next queued job
+    starting; a runner fresh run against a test server holding an interrupted job of another project failing before the project is created
+    with the reason naming the job, project and state, and an empty queue going on as today; a stall while the job is queued putting its
+    reason into the run's reason; existing tests' assertions unchanged; server typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -8473,6 +8509,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
   diagnoses with unsure cases left out; the stand-in is a headless Claude session; several traps in one run are one round; at most 3
   helped answers per run; a dispute opens after 2 same failures in a row; one dispute per task. Draft kept at
   `.harness/drafts/2026-11-12-loop-fundamentals.md`.
+- **2026-11-14 - A job that cannot leave the queue now says what holds it, the start check gets a time limit, and a fresh test run stops at once when a leftover job blocks the test server's queue (FR228, AC227).** Fix loop round 2 (FR137 steps 3 and 4):
+  run 2026-11-14T13-11-07-805Z-m2ox7o, diagnosis `.harness/evidence/e2e/2026-11-14T13-11-07-805Z-m2ox7o/diagnosis.md`, its proposed fixes 1-4 (fix_kind "code"; no prompt change). In plain
+  words: the front-end screen test's first job was approved and then waited in line for 45 minutes without ever starting, and nothing
+  said why. Now a waiting job says what it is stuck behind, the start-up check gives up after a time limit instead of hanging, and a
+  fresh test run checks the test server's line first and fails at once, naming the job, if a leftover job is holding it.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)").
+  Made by Claude in writing (not shown to the owner): the `waiting_to_start` event is not recorded when the holder is a job that is simply
+  running (the ordinary queue; shown in the reply field only), so existing queue tests keep their last-event assertions; the runner's
+  queue check is an option the fresh-run path turns on (runner tests on stand-in servers are unchanged); the diagnosis's broader
+  alternative (moving aside every project's queue-holding jobs) is not taken; the limit is 2 minutes. Planned as M63zzzzzl, before M64.
 ## Open Questions
 
 None

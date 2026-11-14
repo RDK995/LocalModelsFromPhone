@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M64",
+  "current_milestone": "M63zzzzzl",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -228,7 +228,8 @@
     "FR224": "M63zzzzzf",
     "FR225": "M63zzzzzh",
     "FR227": "M63zzzzzj",
-    "FR226": "M63zzzzzk"
+    "FR226": "M63zzzzzk",
+    "FR228": "M63zzzzzl"
   },
   "milestones": {
     "M1": {
@@ -67711,6 +67712,65 @@
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
+      ]
+    },
+    "M63zzzzzl": {
+      "id": "M63zzzzzl",
+      "title": "A queued job that cannot start says what it is waiting behind, the start check gives up after a time limit instead of hanging, and a fresh e2e run fails at once when a leftover job holds the test server's queue, so a run never waits 45 minutes on a job that cannot start",
+      "outcome": "FR228 (AC227). Fix loop round 2's fix (FR137 steps 3 and 4). Run 2026-11-14T13-11-07-805Z-m2ox7o, diagnosis `.harness/evidence/e2e/2026-11-14T13-11-07-805Z-m2ox7o/diagnosis.md` (commit b55b9631), its proposed fixes 1-4 (fix_kind \"code\"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). FR150's standing rule applies. What failed: feature e2e-front-end-screen (feature 3a45b6f7), 3 jobs planned; job 1 (71a068fb, \"Basic screen layout\") approved 13:34:21 (event approved \"proposal 1; queued\") and then stayed queued with worktree null, no event after approved, until the runner's 45-minute no-change limit (server/scripts/e2e-runner.ts:405) at 14:19:24; real server idle. JobScheduler.kick() (server/src/jobs/jobQueue.ts ~110) returns null silently when starting() is true (JobService gating set by beginJob, server/src/jobs/jobs.ts ~1710, or featureCallsPending > 0, ~900) or any job of any project holdsQueue (running, interrupted, stopped, waiting for package / library_step / task_question); verdictToStart (jobs.ts ~1768) awaits installedModels() and versionGate.verdict() with no limit. Fix (FR228 (1)): the scheduler works out a plain reason when kick() does not start the earliest queued job (\"job <id> (<project>) is <state>\", \"the start check for job <id> has not finished\", \"a feature model call is in progress\"); the job reply gets waiting_to_start_because (computed, null when not queued or nothing holds it; shared api type extended); a waiting_to_start event (reason as detail) is recorded on the waiting job when the reason is new or changed, except when the holder is a plainly running job (reply field only, so jobsQueue.test.ts:181's events.at(-1) approved stays). Fix (FR228 (2)): verdictToStart races installedModels() and versionGate.verdict() against a limit (default 120000 ms, an optional JobService option for tests); on timeout it returns { ok: false, reason: \"The start check did not answer within 2 minutes; the job was refused.\" }, the job goes stuck through the existing start_refused path, gating is cleared in the existing finally and kick() runs. Fix (FR228 (3)): runFeature gets an optional queue check (off by default; turned on by the CLI fresh-run path after start(server), e2e-runner.ts ~707) that, before POST /v1/projects, GETs /v1/jobs on the test server and fails the run at once if any job of any project holds the queue (same states as holdsQueue), reason \"the test server was not cleared: job <id> of project <name> is <state> and holds the queue\". Fix (FR228 (4)): at the stall limit, when the current job is queued and its reply has waiting_to_start_because, the reason gets \"; the job was waiting to start because <text>\" appended. Unchanged: every prompt and schema, the queue's order and holding rules, FR75 / FR73, the real server, runner behaviour without the option. Existing tests' assertions unchanged (checked at planning: jobsQueue.test.ts:181 asserts the last event of a job queued behind a running job, kept by the running-holder exception; the runner stand-in tests answer 404 for /v1/jobs, kept by the option being off; jobsOllamaVersion / jobsModelConfig refusal tests use gates that answer at once, under the limit). Any existing expect line changing is a stop for the owner. Planned tasks: T1 FR228 (1) reason in jobQueue.ts, event and reply field in jobs.ts / jobStore.ts / shared api, new HTTP test src/http/jobsQueueWaitReason.test.ts (Mid); T2 FR228 (2) start check limit in jobs.ts, new HTTP test src/http/jobsStartCheckTimeout.test.ts with a never-resolving version gate and a never-resolving installed-models listing (Mid); T3 FR228 (3) and (4) in e2e-runner.ts, new test scripts/e2e-runner-queue-check.test.ts (Mid); T4 AC checks and focused groups (Cheap). Signals: none. Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). The owner's real server (127.0.0.1:7789) is read-only and the fix-loop driver is not started. No live step; the fix loop runs the same test again once this is DONE.",
+      "architecture": "C16, C9",
+      "requirements": [
+        "FR228"
+      ],
+      "traces": "FR228, AC227, FR65, FR77, FR82, FR168, FR137, FR150",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzl-AC1",
+          "text": "A queued job's reason: tests show the earliest queued job behind an interrupted job, a stopped job and a job waiting for a package answer of another project, behind an unfinished start check and behind a pending feature call each giving its plain waiting_to_start_because in the job reply and exactly one waiting_to_start event with that reason, a second event only when the reason changes, and a job queued behind a plainly running job showing the field with no new event; a started or non-queued job has the field null (AC227, FR228 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzl-AC2",
+          "text": "The start check limit: with the limit shortened for the test, a never-resolving version gate, and separately a never-resolving installed-models listing, make the queued job stuck with a start_refused event whose detail equals its stuck reason and says the start check did not answer in time, and the next queued job then starts; a gate that answers under the limit behaves as today (AC227, FR228 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzl-AC3",
+          "text": "The runner: with the queue check on, a stand-in test server whose GET /v1/jobs lists an interrupted job of another project fails the run before any POST /v1/projects with the reason naming the job, its project and its state; an empty or non-holding list goes on as today; with the check off no GET /v1/jobs is made before the project; a stall while the current job is queued with waiting_to_start_because puts that text in the run's reason and report.md (AC227, FR228 (3), (4)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzl-AC4",
+          "text": "Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC227).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [
+        "cd server && bun test src/http/jobsQueueWaitReason.test.ts src/http/jobsStartCheckTimeout.test.ts src/http/jobsQueue.test.ts src/http/jobsOllamaVersion.test.ts src/http/jobsModelConfig.test.ts",
+        "cd server && bun test src/http/jobsRestart.test.ts src/http/jobsStop.test.ts src/http/jobsPackages.test.ts src/http/featureRecord.test.ts src/http/featureStop.test.ts",
+        "cd server && bun test scripts/e2e-runner-queue-check.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-leftover.test.ts scripts/e2e-runner-failures.test.ts scripts/e2e-runner-busy.test.ts scripts/e2e-runner-resume.test.ts",
+        "cd server && bun run typecheck"
+      ],
+      "follow_ups": [
+        "Planned 2026-11-14 from fix loop round 2 (FR137 steps 3 and 4), run 2026-11-14T13-11-07-805Z-m2ox7o, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome (a run never waits silently on a job that cannot start), so not split.",
+        "Existing test assertions: none to change (checked at planning: jobsQueue.test.ts:181 expects events.at(-1) approved for a job queued behind a running job, so no event is written for a plainly running holder; runner stand-in tests (e2e-runner-leftover, -package-answers, -job-question-text, ...) answer only the paths they expect and some assert exact request lists, so the queue check is an option off by default and turned on only by the CLI fresh-run path; the start check limit defaults to 2 minutes, far above any test gate). Any existing expect line changing is a stop for the owner.",
+        "Interpretation (recorded): diagnosis fixes 1-4 all taken; the event is skipped for a plainly running holder; the broader alternative of moving aside every project's queue-holding jobs at fresh-run clean-up is not taken (follow-up if the queue check fires). No plan-reply or red-test fixtures from this run: job 1 never reached planning or the red stage. Round log entry is Run 74 (its Round field says 1; this plan follows the step's fix loop round 2).",
+        "Pre-existing untracked/modified files left alone and not committed (ownership unclear): reports/, research_notes/, server/fixtures/ plan-replies and red-tests jsons, server/scripts/e2e-runner-package.test.ts, server/src/jobs/orkerTurn.ts, .harness/as-built/M63zzt.md, .harness/drafts/, other evidence logs, and the modified .harness/evidence/e2e/ driver files."
+      ],
+      "depends_on": [
+        "M63zzzzzk"
       ]
     },
     "M64": {
