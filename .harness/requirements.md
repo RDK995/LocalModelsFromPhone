@@ -4644,6 +4644,34 @@ FR134–FR138.)
   (4) **A resumed run is left alone.** A run with a resume point (resumeFrom) does no holder clean-up, because its own job must stay.
   Unchanged: every prompt and schema, the queue rules, the runner, move-aside itself, the real server. Moving aside keeps the files in a
   dated folder, so nothing is lost. Existing tests' assertions unchanged.
+- [FR230] **The fix-loop driver notices when its own code has changed and starts a fresh copy of itself; it always logs its queue check, and retries a fresh run once after clearing a queue holder the runner still found** (added
+  2026-11-14, fix loop round 4 (FR137 steps 3 and 4): run 2026-11-14T15-52-47-112Z-znrbpk, diagnosis
+  `.harness/evidence/e2e/2026-11-14T15-52-47-112Z-znrbpk/diagnosis.md`, its proposed fixes 1-3 (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR168 and FR229 (the driver's fresh-run clean-up) and FR137's driver loop.)
+  In plain words: run 2026-11-14T15-52-47-112Z-znrbpk of the test feature (e2e-front-end-screen) stopped 0.2 seconds in, before the
+  project was made, on the same leftover job (b0f9f5a3 of e2e-word-count, interrupted) that FR229 was built to move aside. The code at the
+  run's commit (ad0a5bd0) does move it aside, but the driver process running the loop was most likely started before FR229 was built: a
+  long-running bun process keeps the code it loaded at start, while the runner and test-server scripts are new processes each time. The
+  driver logs nothing when its queue check finds nothing, so the run gives no trace of whether the check ran at all.
+  (1) **A driver whose code changed starts a fresh copy of itself.** At start the driver takes a fingerprint (a content hash) of its own
+  code: e2e-driver.ts and every local file it reaches through its relative imports (found by reading the import lines, so a new helper
+  file is covered without a list to keep). Before each run step the loop takes the fingerprint again. When it differs, the loop does not
+  run the test on old code: it ends with a new outcome "code-changed" (no owner alert, no question, the round log not ended, one driver log
+  line "the driver's code changed since it started; starting a fresh copy") and the driver starts a fresh copy of itself, detached, with
+  the same options, set to begin at the same run step: the same feature, the same round, and the same resume point when a resume was
+  pending (a new run-start option for a resumed run). The fresh copy takes its own pid file and fingerprint, so it never restarts itself
+  again on the same code. With no fingerprint given (tests), nothing is checked.
+  (2) **The queue check is always logged.** Before a fresh run with a jobs folder set, the driver writes one line naming the folder it read
+  and what it found: "queue holders in <folder>: none" or "queue holders in <folder>: <project> (job <id>, <state>), ...". When the
+  driver also knows the test server's home, it checks that this folder is that home's jobs folder and fails the run step plainly
+  ("the driver's test jobs folder <a> is not the test server's jobs folder <b>") when they differ.
+  (3) **One last-chance clean-up.** When a fresh run fails at once with the runner's FR228 (3) reason "the test server was not cleared:
+  job <id> of project <name> is ..." for a project other than the feature's own, the driver treats it as a setup failure, not an app
+  failure: it logs "queue still held by <name> (job <id>) after clean-up; moving it aside and running once more", moves that project
+  aside through the same stop / move-aside / start / status path (FR229 (2)), and calls the runner once more as a new fresh run. The
+  first run's folder is kept; the step's result is the second run's. The retry happens at most once per run step; a second such failure
+  is returned as the run's fail as today. A resumed run is never retried this way.
+  Unchanged: every prompt and schema, the runner, the queue rules, move-aside, the real server, the round log's layout. Existing tests'
+  assertions unchanged.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -6474,6 +6502,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
     queued) and the feature's own project are not added as holders, and a resumed run does no holder clean-up; with no jobs folder set the
     run step's commands are as today; holdsQueue is one exported function shared by runner and driver; existing tests' assertions unchanged;
     server typecheck and the focused tests pass with counts recorded.
+229. **AC229** - The fix-loop driver restarts itself on changed code, logs its queue check and retries once after a late clean-up (FR230):
+    a loop test whose fingerprint changes before a run step ends with outcome "code-changed" carrying the feature, round and pending
+    resume point, sends no alert and does not end the round log, and an unchanged fingerprint (or none) runs as today; a driver test shows
+    the fresh copy's command line keeping the other options and naming the same feature, round and resume point, and the fingerprint
+    covering e2e-driver.ts and the local files it imports; a fresh run with a jobs folder logs "queue holders in <folder>: none" or the
+    holders found, and fails plainly when the folder is not the known test home's jobs folder; a fresh run whose runner fails with "the test
+    server was not cleared: job <id> of project <other> ..." moves that project aside and runs once more, returning the second run's result,
+    with no second retry and none for a resumed run; existing tests' assertions unchanged; server typecheck and the focused tests pass with
+    counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -8558,6 +8595,18 @@ All proven against the live Mac Studio and Ollama, not mocks.
   Made by Claude in writing (not shown to the owner): the holders are read from the test home's job files, not from GET /v1/jobs (the
   server may be stopped at that point, and existing driver tests make no such request); the jobs folder is a driver setting that is
   absent in existing tests, so their command lists are unchanged; one stop and one start cover all moved projects. Planned as M63zzzzzm, before M64.
+- **2026-11-14 - The test loop now restarts itself when its own code changes, always notes what its clean-up check found, and tries once more after a late clean-up (FR230, AC229).** Fix loop round 4 (FR137 steps 3 and 4):
+  run 2026-11-14T15-52-47-112Z-znrbpk, diagnosis `.harness/evidence/e2e/2026-11-14T15-52-47-112Z-znrbpk/diagnosis.md`, its proposed fixes 1-3 (fix_kind "code"; no prompt change). In plain
+  words: the front-end screen test stopped at once on the same stuck word-count job that the last fix was meant to clear. The clean-up
+  was built, but the loop that runs the tests had been started before it and was still running its old copy of the code. Now the loop
+  checks before each test whether its own code has changed since it started and, if so, starts a fresh copy of itself and carries on
+  from the same point; it writes down what its clean-up check found every time; and if a test still stops at once on a leftover job of
+  another test, it sets that job aside and runs the test once more.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)").
+  Made by Claude in writing (not shown to the owner): the diagnosis's "better still" option (a fresh copy of itself) is taken over
+  stopping and waiting for the owner; the fingerprint is a content hash of the driver's own import graph, not a git commit, so app-only
+  fixes do not restart the driver; the jobs-folder cross-check runs only when the driver knows the test server's home, so existing tests
+  that use a temporary jobs folder are unchanged; the retry is at most once per run step and never for a resumed run. Planned as M63zzzzzn, before M64.
 ## Open Questions
 
 None

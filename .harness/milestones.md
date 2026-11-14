@@ -4054,6 +4054,51 @@ C16
 - Verifier notes (T1, not acted on): holder log lines are written after restartServer returns (after start/status), still before the runner; the fresh-run branch calls queueHolders(feature) twice (reads the jobs folder twice). Test (c) does not assert the log line.
 - Archived M63zzzzzk to `.harness/archive/M63zzzzzk.md` this phase (state file past 400 lines).
 
+## M63zzzzzn — The fix-loop driver starts a fresh copy of itself when its own code has changed, always logs its queue check, and retries a fresh run once after clearing a queue holder the runner still found, so a built fix is never run on the driver's old in-memory code
+
+Status: TODO
+
+### Outcome
+
+FR230 (AC229). Fix loop round 4's fix (FR137 steps 3 and 4). Run 2026-11-14T15-52-47-112Z-znrbpk, diagnosis `.harness/evidence/e2e/2026-11-14T15-52-47-112Z-znrbpk/diagnosis.md` (commit 7144f6ae), its proposed fixes 1-3 (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. What failed: feature e2e-front-end-screen, fresh run, failed 0.2 s in, before POST /v1/projects: the runner's FR228 (3) queue check found job b0f9f5a3-1971-4784-9cd9-76ccd2aaf8e2 of project e2e-word-count interrupted and holding the queue, the same job M63zzzzzm (FR229) moves aside; real server idle. The run's commit ad0a5bd0 has FR229, but the driver process (started 2026-11-14 13:11Z, before M63zzzzzm was built) keeps the code it loaded at start; the runner and test-server scripts are new child processes each time. steps.run (server/scripts/e2e-driver.ts ~435-450) writes no line when queueHolders finds nothing, so the run shows no trace of the check. Fix (FR230 (1)): a fingerprint (sha256 of the contents) of e2e-driver.ts and every local file reached through its relative import lines (a small static scan of `from "./..."` / `from "../..."`, inside server/), taken once at driver start in run(); a new optional DriverDeps hook (e.g. codeChanged(): boolean) that runLoop (server/scripts/e2e-driver-core.ts, the for-loop before the run attempt, after any forceFresh restart) calls before each run step; when true runLoop returns a new StopKind "code-changed" outcome carrying { feature, round, resumeFrom? } without roundLog.end and without deps.alert (alertText gets a plain case for typecheck exhaustiveness, never sent). run() in e2e-driver.ts, on that outcome, logs "the driver's code changed since it started; starting a fresh copy", writes outcome.json, and spawns a detached fresh copy the way start() does (same driver.log, same options with --feature/--round/--start-at/--milestone/--resume-run/--resume-from replaced by --feature <f> --round <r> and --resume-from <id> when a resume was pending), recording it in commands.log; it must not delete the fresh copy's pid file. A new CLI option --resume-from <runId> (with --feature) gives DriverStart { at: "run", feature, resumeFrom } so the first run step of the fresh copy resumes. Absent hook: nothing checked. Fix (FR230 (2)): in the fresh-run branch with cfg.testJobsDir set, one log line through cfg.log / stdout: "queue holders in <dir>: none" or "queue holders in <dir>: <project> (job <id>, <state>), ..."; when cfg.testHome is set and testServerPaths(cfg.testHome).jobs differs from cfg.testJobsDir the step returns { finished: false, reason: "the driver's test jobs folder <a> is not the test server's jobs folder <b>" } before the runner. queueHolders is called once per fresh run (the verifier note on M63zzzzzm). Fix (FR230 (3)): after a fresh run (no resumeFrom) whose runner output or report.md holds "the test server was not cleared: job <id> of project <name> is" with <name> not the feature, the step logs "queue still held by <name> (job <id>) after clean-up; moving it aside and running once more", calls restartServer([name]) (a failure there is the step's not-finished reason), and calls the runner once more with a new run id; the first run folder is kept, the second run's result is returned (plan-reply and red-test collection follow the returned runId as today). At most one such retry per run step; never for a resumed run. Unchanged: every prompt and schema, the runner, the queue rules, move-aside, the real server, the round log layout. Existing tests' assertions unchanged (checked at planning: no existing test passes the new hook or --resume-from; paths() tests check single cfg fields; log assertions in e2e-driver-queue-holders.test.ts use toContain, so the new queue-check line adds no conflict; the cross-check needs cfg.testHome, which e2e-driver-queue-holders.test.ts does not set; no driver test's fake runner prints "the test server was not cleared"). Any existing expect line changing is a stop for the owner. Planned tasks: T1 FR230 (2) and (3) in e2e-driver.ts steps.run, new test scripts/e2e-driver-queue-retry.test.ts (fake test-server and runner commands recording calls; none / holders log lines; folder mismatch with testHome; runner not-cleared fail then pass on retry; second not-cleared fail returned as fail; feature's own project and resumed run not retried) (Mid); T2 FR230 (1) in e2e-driver-core.ts and e2e-driver.ts (fingerprint helper exported for tests, codeChanged hook, code-changed outcome, fresh-copy argv builder exported and tested, --resume-from start), new tests scripts/e2e-driver-code-changed.test.ts (runLoop with a hook flipping to true: outcome kind, feature, round, resumeFrom, no alert, no round-log end; fingerprint covers imports and changes when an imported file changes; argv builder) (Mid); T3 AC checks and focused groups (Cheap). Signals: none (one outcome: a test run always runs on the driver's current code against a clear queue; about 2 production files, 3 worker tasks). Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). The owner's real server (127.0.0.1:7789) is read-only and the fix-loop driver is not started by the build. No live step; the fix loop runs the same test again once this is DONE.
+
+Owns: FR230. Traces to: FR230, AC229, FR229, FR168, FR228, FR137, FR150. Depends on: M63zzzzzm.
+
+### Architecture
+
+C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzzzn-AC1**: The stale-driver guard: runLoop with a codeChanged hook that turns true before a run step returns outcome kind "code-changed" with the feature, round and pending resume point, calls no alert and does not end the round log; with the hook false or absent the loop runs as today; the fingerprint covers e2e-driver.ts and the local files it imports and changes when one of them changes; the fresh copy's argument list keeps every other option and names the same feature, round and (when pending) --resume-from; --resume-from with --feature starts the loop at a resumed run step (AC229, FR230 (1)).
+- [ ] **M63zzzzzn-AC2**: The logged queue check and last-chance clean-up: a fresh run with testJobsDir logs "queue holders in <dir>: none" or the holders found; with testHome set to a home whose jobs folder differs the step fails plainly before the runner; a runner fail with "the test server was not cleared: job <id> of project <other> is ..." is followed by stop, status, move-aside --project <other>, start, status and one more runner call whose result is returned; a second such fail is returned as the fail, with no third runner call; the feature's own project and a resumed run are not retried (AC229, FR230 (2), (3)).
+- [ ] **M63zzzzzn-AC3**: Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC229).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+- `cd server && bun test scripts/e2e-driver-queue-retry.test.ts scripts/e2e-driver-code-changed.test.ts scripts/e2e-driver-queue-holders.test.ts scripts/e2e-driver-leftover.test.ts scripts/e2e-driver.test.ts`
+- `cd server && bun test scripts/e2e-driver-core.test.ts scripts/e2e-driver-helped.test.ts scripts/e2e-driver-resume-loop.test.ts scripts/e2e-driver-resume-run.test.ts scripts/e2e-driver-resume.test.ts scripts/e2e-driver-recheck.test.ts scripts/e2e-driver-max-rounds.test.ts`
+- `cd server && bun run typecheck`
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-14 from fix loop round 4 (FR137 steps 3 and 4), run 2026-11-14T15-52-47-112Z-znrbpk, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 3 criteria; signals none; one outcome (a test run always runs on the driver's current code against a clear queue), so not split.
+- Existing test assertions: none to change (checked at planning: no existing test passes the codeChanged hook or --resume-from; paths() tests check single fields; queue-holders log checks use toContain; the jobs-folder cross-check needs testHome, unset in the queue-holders test; no fake runner prints the not-cleared reason). Any existing expect line changing is a stop for the owner.
+- Interpretation (recorded): diagnosis fixes 1-3 all taken; fix 1 as its "better still" form (a fresh copy of itself) rather than stopping for the owner; the fingerprint is a content hash of the driver's import graph, not a git commit, so app-only fixes do not restart the driver. No plan-reply or red-test fixtures from this run: no feature, job or model call was made.
+- Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzm planning.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED
