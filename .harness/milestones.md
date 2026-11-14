@@ -3951,7 +3951,7 @@ c8a931d9e809646d2150fbe0f09c6fe3984c2b42 on m63zzzzzi-recheck-passed-features
 
 ## M63zzzzzj — A written report under .harness/evidence/ shows where feature planning time goes, per model call and retry, and sets the two review models' verdicts side by side on the recent word-count scenario reviews
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3965,11 +3965,13 @@ C9, C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzzj.md — RECORDED: C9, C16 observed, 0 edges; 2 claim mismatches (C9 Location ops/ vs nothing under ops/ changed; C16 claimed but no committed C16 product code, C16 absent from architecture ## Components)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzj-AC1**: A report under .harness/evidence/ breaks down, per model call and retry, the time from the feature's answers to plan approval for at least run 2026-11-12T08-02-22-353Z-vs5mqp, from its saved requests and model calls.
-- [ ] **M63zzzzzj-AC2**: The report sets side by side the verdicts of gemma4:31b and qwen3.8:27b, replayed on the test server, on the recent e2e-word-count scenario reviews including smr8pj and kx2of4, with the raw replies saved next to it.
-- [ ] **M63zzzzzj-AC3**: No product code, prompt or model setting changes (git diff from Baseline names only .harness/ paths); the report names the decisions left to the owner and switches nothing.
+- [x] **M63zzzzzj-AC1**: A report under .harness/evidence/ breaks down, per model call and retry, the time from the feature's answers to plan approval for at least run 2026-11-12T08-02-22-353Z-vs5mqp, from its saved requests and model calls.
+- [x] **M63zzzzzj-AC2**: The report sets side by side the verdicts of gemma4:31b and qwen3.8:27b, replayed on the test server, on the recent e2e-word-count scenario reviews including smr8pj and kx2of4, with the raw replies saved next to it.
+- [x] **M63zzzzzj-AC3**: No product code, prompt or model setting changes (git diff from Baseline names only .harness/ paths); the report names the decisions left to the owner and switches nothing.
 
 ### Baseline
 
@@ -3993,6 +3995,8 @@ C9, C16
 
 ### Review
 
+- Cycle 1: PASS — tier Mid, model sonnet (reason MID_ROUTED_IMPLEMENTATION; highest task tier Mid, T2/T3); full milestone, diff 8add64d0..718759b7; AC1-AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (recorded under Follow-ups); no report file (PASS)
+
 ### Review Cycles
 
 0
@@ -4001,6 +4005,7 @@ C9, C16
 
 - Planned 2026-11-12. 3 criteria; signals: none counted (report only; the live replay on the test server is the entry point, no implementation), so not split.
 - 2026-11-14: replay used qwen3.8:27b-q8_0 (e2e coder tag); plain qwen3.8:27b also installed, not used — owner decision in report.md. GET 127.0.0.1:7789/v1/jobs returned 401, so whether the owner's server was busy during replays is unknown. Pre-existing untracked files outside .harness/ (reports/, research_notes/, server/fixtures/plan-replies, server/fixtures/red-tests, server/scripts/e2e-runner-package.test.ts, server/src/jobs/orkerTurn.ts; Nov 10-12) are not this milestone's, left uncommitted.
+- Review OPTIONAL (cycle 1): replay-reviews.ts report template line 116 says 'the server sends -1' for keep_alive, but the saved requests carry no keep_alive (as review-models.md/report.md say); re-running --report would restore the stale sentence. Align the template with the saved evidence.
 
 ## M63zzzzzk — With FR221-FR225 built, one live fresh run of e2e-front-end-screen is made and recorded in the round log before the loop restarts on e2e-word-count
 
