@@ -1662,3 +1662,42 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-12T19:16:46.518Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The word-count test run failed at the last of its three jobs. That job was meant to write the code linking the plain-language tests to the word counter. The app closed it as already done without writing anything. Its only check was 'the test command succeeds', which already passed before any work began, so the app was fooled by a check that could never fail.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: The app will only close a job as already done if its checks were once seen failing before, so a check that can never fail can no longer fool it. When a plan is made, its checks will also be tried once before any work starts, and a check that already passes sends the plan back for a better one. This should stop jobs being closed without doing their work, so the word-count test can finish all three jobs properly.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 72
+- Round: 6
+- Feature: e2e-word-count
+- Run id: 2026-11-12T20-02-04-832Z-wjb23c
+- Run folder: .harness/evidence/e2e/2026-11-12T20-02-04-832Z-wjb23c/
+- Code commit: e2b7fdb35d6b9539180c8e89a5dd680dc0e7361c
+- Result: fail
+- Runner's reason: FAIL e2e-word-count (feature 5c9a58a0-6c52-42ee-8010-684a51cbe351): job b0f9f5a3-1971-4784-9cd9-76ccd2aaf8e2 is waiting for task_question, which the runner does not answer
+- Diagnosis: -
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: -
+- Date: 2026-11-12T20:49:14.297Z
+- Loop ended (last entry only): stop requested, 2026-11-12T20:49:14.298Z
+
+## Run 73
+- Round: 6
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-14T11-40-13-812Z-cmlfh9
+- Run folder: .harness/evidence/e2e/2026-11-14T11-40-13-812Z-cmlfh9/
+- Code commit: 8164a21b803f6e441c6f507c98b264ec4b97022f
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature c2986021-7fd7-47fe-8856-5dcdec40eff9): nothing in the feature's or current job's record changed for 45 minutes
+- Diagnosis: -
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: -
+- Note to owner (word for word): M63zzzzzk live fresh run of e2e-front-end-screen after FR221-FR225 (FR226). Failed: an ordinary loop failure, not a stop. Diagnosis requested as the next loop round's diagnose step.
+- Date: 2026-11-14T12:54:00.996Z
