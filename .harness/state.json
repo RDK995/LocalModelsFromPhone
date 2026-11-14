@@ -67190,7 +67190,7 @@
       "architecture": "C9",
       "requirements": [],
       "traces": "FR226, AC225, FR137, FR138, FR225",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "c8a931d9e809646d2150fbe0f09c6fe3984c2b42 on m63zzzzzi-recheck-passed-features",
@@ -67240,13 +67240,62 @@
             }
           ],
           "status": "ACCEPTED"
+        },
+        {
+          "id": "T2",
+          "title": "Driver counts built fixes and re-checks passed features after the 5th; failing re-check is an ordinary failure; recheck.json persists the count",
+          "packet": ".harness/tasks/M63zzzzzi-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "counter and re-check queue in the fix-loop state machine, wired through the driver; stub-step tests are the oracle"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS: 88/0, 118/0, gateCorpus 161/0, typecheck 0",
+              "evidence": [
+                ".harness/evidence/M63zzzzzi-T2-worker.log",
+                ".harness/evidence/M63zzzzzi-T2-verifier.log"
+              ]
+            }
+          ],
+          "status": "ACCEPTED"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test scripts/e2e-driver-recheck.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver-helped.test.ts scripts/e2e-driver-resume-loop.test.ts scripts/e2e-driver-leftover.test.ts scripts/e2e-driver-max-rounds.test.ts",
+          "result": "exit 0, 88 pass 0 fail",
+          "artifact": ".harness/evidence/M63zzzzzi-T2-verifier.log"
+        },
+        {
+          "command": "cd server && bun test scripts/e2e-driver.test.ts scripts/e2e-driver-resume.test.ts scripts/e2e-driver-resume-run.test.ts scripts/e2e-round-log-recheck.test.ts scripts/e2e-round-log.test.ts scripts/e2e-run-table.test.ts",
+          "result": "exit 0, 118 pass 0 fail",
+          "artifact": ".harness/evidence/M63zzzzzi-T2-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/jobs/gateCorpus.test.ts",
+          "result": "exit 0, 161 pass 0 fail",
+          "artifact": ".harness/evidence/M63zzzzzi-T2-verifier.log"
+        },
+        {
+          "command": "cd server && bun run typecheck",
+          "result": "exit 0",
+          "artifact": ".harness/evidence/M63zzzzzi-T2-verifier.log"
+        }
+      ],
       "follow_ups": [
-        "FR226 split into M63zzzzzi (driver) and M63zzzzzk (live run; owns FR226) on signal IMPLEMENTATION_PLUS_LIVE_PROOF. 3 criteria."
+        "FR226 split into M63zzzzzi (driver) and M63zzzzzk (live run; owns FR226) on signal IMPLEMENTATION_PLUS_LIVE_PROOF. 3 criteria.",
+        "Design decisions (orchestrator, within FR226 wording): re-check runs leave the pass streak and the current feature unchanged; a failing re-check drops the rest of the queue and the loop re-runs that feature after its fix; when a re-check is due and the resume decision chose resume, the resume is dropped and the test server restarted so the re-check is fresh; the count persists across driver restarts in <stateDir>/recheck.json; passes resumed from a checkpoint are not counted as passed.",
+        "Verifier-noted weak test spots in server/scripts/e2e-driver-recheck.test.ts (not failures): (b) the in-loop fresh-pass case asserts a prefix of [A, C] rather than exactly [A, C] (the passedBefore [A, C] case is exact); (d) 'rest of the queue dropped' checks only the call after the re-run; (f) uses makeRoundLogSink directly rather than runLoop through the real sink; no test that a checkpoint-resumed pass is excluded from the passed set.",
+        "No existing test assertion changed in this milestone (no 2026-11-08 standing-rule updates used)."
       ],
       "depends_on": [
         "M63zzzzzh"
