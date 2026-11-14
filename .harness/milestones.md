@@ -4026,7 +4026,7 @@ C16
 
 ## M63zzzzzp — A locked test that fights the frozen scenarios is caught from the worker's own check runs and sent back inside the attempt, keeping what was learned across a same-shape re-lock; the first screen job of a feature with a named UI framework keeps a render-step check
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4040,12 +4040,14 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzzzp.md` — RECORDED: 4 of 52 files attributed; C16 changed (C4-C7 context via test imports); 5 edges; 2 claim mismatches (C16 has no entry under Components, only Deviations D-M36-1; untracked empty server/src/jobs/orkerTurn.ts in C16's location, not committed).
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzp-AC1**: Worker runs count and the send-back is inside the attempt: a replay of run 2026-11-14T16-55-37-230Z-1kpuy1 job 2 task 1 (locked red test; worker check runs on one unchanged tree showing the scenario passing and the unit test failing, then the unit test passing and the scenario failing) sends the task back to red before the next model turn with one red_test_scenarios_clash event and the "scenarios-clash" feedback quoting both first failure lines, without using up the turn cap; a green-check half plus a worker-run half also fires; two runs with an applied edit between them do not pair; a second clash in the task takes today's path (AC231, FR232 A1, A2).
-- [ ] **M63zzzzzp-AC2**: Same-shape re-lock: a half learned before a split is kept when the sub-task's new locked test at the same path has the same import lines and task-file calls, so the other half after the split fires the send-back; a re-locked test of a different shape starts with no memory (AC231, FR232 A3).
-- [ ] **M63zzzzzp-AC3**: Render-step check kept: a feature job 1 whose feature answers name React has an untestable or rule-(7)-only objection to its render-step feature check set aside (one scenario_review_render_objection_set_aside event, no checks_sent_back_untestable); a send-back rewrite of that job's feature checks with no render step gets the first sent-back render-step check put back (one render_check_kept event); a single job, a later feature job, and a feature with no framework answer take today's path (AC231, FR232 B1, B2).
-- [ ] **M63zzzzzp-AC4**: Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC231).
+- [x] **M63zzzzzp-AC1**: Worker runs count and the send-back is inside the attempt: a replay of run 2026-11-14T16-55-37-230Z-1kpuy1 job 2 task 1 (locked red test; worker check runs on one unchanged tree showing the scenario passing and the unit test failing, then the unit test passing and the scenario failing) sends the task back to red before the next model turn with one red_test_scenarios_clash event and the "scenarios-clash" feedback quoting both first failure lines, without using up the turn cap; a green-check half plus a worker-run half also fires; two runs with an applied edit between them do not pair; a second clash in the task takes today's path (AC231, FR232 A1, A2).
+- [x] **M63zzzzzp-AC2**: Same-shape re-lock: a half learned before a split is kept when the sub-task's new locked test at the same path has the same import lines and task-file calls, so the other half after the split fires the send-back; a re-locked test of a different shape starts with no memory (AC231, FR232 A3).
+- [x] **M63zzzzzp-AC3**: Render-step check kept: a feature job 1 whose feature answers name React has an untestable or rule-(7)-only objection to its render-step feature check set aside (one scenario_review_render_objection_set_aside event, no checks_sent_back_untestable); a send-back rewrite of that job's feature checks with no render step gets the first sent-back render-step check put back (one render_check_kept event); a single job, a later feature job, and a feature with no framework answer take today's path (AC231, FR232 B1, B2).
+- [x] **M63zzzzzp-AC4**: Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC231).
 
 ### Baseline
 
@@ -4077,6 +4079,7 @@ Each as its own foreground call (shell limit ~180 s; G1 and G2 split for that re
 
 - Cycle 1: report `.harness/reviews/M63zzzzzp-cycle1.md` (CHANGES REQUIRED, SUBSTANTIVE; 0 BLOCKER, 1 IMPORTANT F1, 0 OPTIONAL). Pre-correction: 818ba62d4f41910883ab9c4d854ac90bce0cfb25 on m63zzzzzp-clash-worker-runs.
   - F1 -> C1, commit ef52d2e2. Correction diff `git diff 818ba62d4f41910883ab9c4d854ac90bce0cfb25 ef52d2e2`. Files the corrections changed (code): server/src/jobs/jobs.ts, server/src/http/jobsRedScenariosClashWorkerRuns.test.ts (plus .harness records). File outside what the finding named: YES - server/src/http/jobsRedScenariosClashWorkerRuns.test.ts (F1 named only server/src/jobs/jobs.ts, though its suggested correction asked for a new test; the test file only gained a new case, 0 lines removed).
+- Cycle 2: PASS, tier Top (opus), reason TOP_ROUTED_TASK_IN_DIFF; scope widened to the whole milestone (`git diff fd27e5ca5c0546e0d55962e6636a15d598b6ec51 6fd65790`) because the correction changed a file no cycle-1 finding named. AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; F1 confirmed resolved. Reviewer re-ran: WorkerRuns+RenderStep+Clash 28/0, planReplay 5/0, redReplay 11/0, typecheck 0, split/worker group 31/0, scenario-review group 36/0; full suite not run (owner 2026-10-18 focused tests only). Log `.harness/evidence/M63zzzzzp-cycle2-review.log`.
 
 ### Review Cycles
 
