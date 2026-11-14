@@ -239,6 +239,30 @@ export const holdsQueue = (j: { state?: string; waiting_for?: string | null }): 
   j.state === "stopped" ||
   (j.state === "waiting_for_you" && (j.waiting_for === "package" || j.waiting_for === "library_step" || j.waiting_for === "task_question"));
 
+/**
+ * FR229 / FR231: other projects (not `ownProject`) with a job in `jobsDir` that holds the test server's queue, by project name, with
+ * the first holding job's id and state. Reads the job files, so it works while the test server is stopped. Used by the driver and by resumeRun.
+ */
+export function queueHoldersIn(jobsDir: string, ownProject: string): Array<{ project: string; id: string; state: string }> {
+  let names: string[];
+  try {
+    names = readdirSync(jobsDir).filter((n) => n.endsWith(".json")).sort();
+  } catch {
+    return [];
+  }
+  const found = new Map<string, { project: string; id: string; state: string }>();
+  for (const n of names) {
+    try {
+      const j = JSON.parse(readFileSync(join(jobsDir, n), "utf8"));
+      if (typeof j?.project !== "string" || j.project === ownProject || found.has(j.project) || !holdsQueue(j)) continue;
+      found.set(j.project, { project: j.project, id: String(j.id ?? n.replace(/\.json$/, "")), state: String(j.state) });
+    } catch {
+      // unreadable or invalid: skipped
+    }
+  }
+  return [...found.values()].sort((a, b) => (a.project < b.project ? -1 : a.project > b.project ? 1 : 0));
+}
+
 export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
   const requests: RequestLogEntry[] = [];
   const pollMs = opts.pollMs ?? DEFAULT_POLL_MS;
@@ -728,6 +752,11 @@ export async function resumeRun(opts: {
   if (listed) {
     const live = liveRunId({ home: opts.home, evidenceRoot: opts.evidenceRoot, project: name });
     moveAside({ home: opts.home, realHome: opts.realHome, project: name, ...(live.status === "found" ? { runId: live.runId } : {}) });
+  }
+  // FR231 (1): another project's job that holds the queue would fail the fresh run's queue check; the server is stopped, so the job files are read.
+  for (const h of queueHoldersIn(paths.jobs, name)) {
+    moveAside({ home: opts.home, realHome: opts.realHome, project: h.project });
+    console.log(`moved aside leftover queue holder: ${h.project} (job ${h.id}, ${h.state})`);
   }
   await start(server);
   const result = await runFeature({ ...opts.runner, baseUrl, token: tokenOf(), queueCheck: true });

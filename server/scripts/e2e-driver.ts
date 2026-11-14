@@ -63,7 +63,7 @@ import { previewResume } from "./e2e-checkpoint";
 import { decideAndRecordResume, parseFaultStage } from "./e2e-driver-resume";
 import { appendRun, appendStepNote, appendUpdateNote, createRoundLog, endRoundLog, passedFeatures, setLaterFields } from "./e2e-round-log";
 import { writeRunTable } from "./e2e-run-table";
-import { holdsQueue, newRunId } from "./e2e-runner";
+import { newRunId, queueHoldersIn } from "./e2e-runner";
 import { addRunReplies } from "./plan-replay-collect";
 import { addRedTests } from "./red-test-collect";
 import { defaultTestHome, testServerPaths } from "./test-server";
@@ -392,26 +392,9 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
     }
   }
 
-  /** FR229: other projects (not `feature`) with a job that holds the test server's queue, by project name, with the first holding job's id and state. */
+  /** FR229 / FR231: other projects' queue holders; the scan itself is queueHoldersIn in e2e-runner.ts. */
   function queueHolders(feature: string): Array<{ project: string; id: string; state: string }> {
-    if (!cfg.testJobsDir) return [];
-    let names: string[];
-    try {
-      names = readdirSync(cfg.testJobsDir).filter((n) => n.endsWith(".json")).sort();
-    } catch {
-      return [];
-    }
-    const found = new Map<string, { project: string; id: string; state: string }>();
-    for (const n of names) {
-      try {
-        const j = JSON.parse(readFileSync(join(cfg.testJobsDir, n), "utf8"));
-        if (typeof j?.project !== "string" || j.project === feature || found.has(j.project) || !holdsQueue(j)) continue;
-        found.set(j.project, { project: j.project, id: String(j.id ?? n.replace(/\.json$/, "")), state: String(j.state) });
-      } catch {
-        // unreadable or invalid: skipped
-      }
-    }
-    return [...found.values()].sort((a, b) => (a.project < b.project ? -1 : a.project > b.project ? 1 : 0));
+    return cfg.testJobsDir ? queueHoldersIn(cfg.testJobsDir, feature) : [];
   }
 
   /** Stop the test server, move each listed project aside (the first one's line is returned as movedLine), start it again; each stage is checked. */
