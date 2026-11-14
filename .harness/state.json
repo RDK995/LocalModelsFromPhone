@@ -67061,7 +67061,7 @@
         "FR225"
       ],
       "traces": "FR225, AC224, FR137, FR138",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "71c6ff4e65c390154f79332b39021fac68b74723 on m63zzzzzh-helped-run-fail",
@@ -67071,25 +67071,33 @@
           "id": "M63zzzzzh-AC1",
           "text": "Round log and run table tests record a helped run as \"FAIL (helped N)\".",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/scripts/e2e-round-log.test.ts 'M63zzzzzh-AC1' tests (2) and server/scripts/e2e-run-table.test.ts 'M63zzzzzh-AC1' test; .harness/evidence/M63zzzzzh-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzh-AC2",
           "text": "Driver tests show a helped run with every job approved not counted as a pass toward FR138's end condition.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/scripts/e2e-driver-helped.test.ts 'core: a helped run is never a pass' (every-run-helped never reaches end-condition; mixed sequence resets streak; pass+helped treated as fail) and 'driver run step: helped report' (exit 0 and 1); .harness/evidence/M63zzzzzh-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzh-AC3",
           "text": "Driver tests show the diagnosis step for a helped run given every trap in the run (each helped answer's question included) and its proposed fixes planned as one round.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/scripts/e2e-driver-helped.test.ts 'gives diagnose and plan-fix the helped count and plans exactly once for the run' and 'prompts for a helped run' (diagnose covers every trap incl. each helped question; plan-fix plans all fixes as ONE milestone of the round); .harness/evidence/M63zzzzzh-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzh-AC4",
           "text": "The FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; existing test assertions unchanged; the focused driver tests pass with counts recorded.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "gateCorpus 161/0/354 exit 0; existing test files unchanged vs baseline; focused groups 30/0/147 (T1) and 249/0/1158 (T2); typecheck 0"
+          ]
         }
       ],
       "tasks": [
@@ -67114,14 +67122,42 @@
             }
           ],
           "status": "ACCEPTED",
-          "commit": null
+          "commit": "a5bc8869"
+        },
+        {
+          "id": "T2",
+          "title": "driver: helped run is a fail, never counts toward FR138, round log fail (helped N), diagnose covers every trap, plan-fix plans all fixes as one round",
+          "packet": ".harness/tasks/M63zzzzzh-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "threads a helped count through driver run, round-log, diagnose and plan-fix steps; stub-step driver tests and prompt unit tests as the oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "6-file driver/round-log/run-table group 249/0/1158 exit 0; gateCorpus 161/0/354 exit 0; typecheck 0; 4 files allowed; server/src diff empty; existing test files unchanged",
+              "evidence": ".harness/evidence/M63zzzzzh-T2-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "1e1c80b0"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        "cd server && bun test scripts/e2e-driver-helped.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-driver.test.ts scripts/e2e-round-log.test.ts scripts/e2e-run-table.test.ts",
+        "cd server && bun test scripts/e2e-round-log-standing-ok.test.ts src/jobs/gateCorpus.test.ts",
+        "cd server && bun run typecheck"
+      ],
       "follow_ups": [
-        "Second part of the FR225 split (see M63zzzzzg). 4 criteria."
+        "Second part of the FR225 split (see M63zzzzzg). 4 criteria.",
+        "e2e-driver.test.ts 'a session past its (short) time limit is killed and not finished' (300ms limit) failed once for the T2 worker in a 6-file group and passed on re-run and in the verifier's run; file untouched by this milestone; likely a pre-existing timing flake."
       ],
       "depends_on": [
         "M63zzzzzg"

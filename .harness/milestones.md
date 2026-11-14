@@ -3927,7 +3927,7 @@ Cycle 1 (full milestone, diff e06a092b..9880ade8): PASS, reviewer tier Mid (sonn
 
 ## M63zzzzzh — A helped e2e run is recorded as FAIL (helped N) in the round log and run table and never counts toward the loop's end condition, and its diagnosis covers every trap in the run with its proposed fixes planned as one round
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3955,8 +3955,14 @@ C9
 ### Evidence
 
 - T1 — round log + run table FAIL (helped N)   Mid, attempt 3, PASS — routed Mid: ORDINARY_IMPLEMENTATION. Verifier: `cd server && bun test scripts/e2e-round-log.test.ts scripts/e2e-round-log-standing-ok.test.ts scripts/e2e-run-table.test.ts` exit 0, 30 pass 0 fail 147 expect; `bun run typecheck` exit 0 (`.harness/evidence/M63zzzzzh-T1-verifier.log`). AC1 tests: e2e-round-log.test.ts "M63zzzzzh-AC1: ..." (2), e2e-run-table.test.ts "M63zzzzzh-AC1: ..." (1).
+- T2 — driver helped run handling   Mid, attempt 3, PASS — routed Mid: ORDINARY_IMPLEMENTATION. Verifier: `cd server && bun test scripts/e2e-driver-helped.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-driver.test.ts scripts/e2e-round-log.test.ts scripts/e2e-run-table.test.ts` exit 0, 249 pass 0 fail 1158 expect; `bun test src/jobs/gateCorpus.test.ts` exit 0, 161/0/354; typecheck exit 0; server/src diff empty; existing test files unchanged (`.harness/evidence/M63zzzzzh-T2-verifier.log`). Commits: T1 a5bc8869, T2 1e1c80b0.
+- AC1: e2e-round-log.test.ts and e2e-run-table.test.ts "M63zzzzzh-AC1" tests. AC2: e2e-driver-helped.test.ts "core: a helped run is never a pass" + "driver run step: helped report". AC3: e2e-driver-helped.test.ts "gives diagnose and plan-fix the helped count and plans exactly once for the run" + "prompts for a helped run". AC4: gate corpus 161/0, no existing test file changed, focused counts above.
 
 ### Validation
+
+- `cd server && bun test scripts/e2e-driver-helped.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-driver.test.ts scripts/e2e-round-log.test.ts scripts/e2e-run-table.test.ts`
+- `cd server && bun test scripts/e2e-round-log-standing-ok.test.ts src/jobs/gateCorpus.test.ts`
+- `cd server && bun run typecheck`
 
 ### Review
 
@@ -3967,6 +3973,7 @@ C9
 ### Follow-ups
 
 - Second part of the FR225 split (see M63zzzzzg). 4 criteria.
+- e2e-driver.test.ts "a session past its (short) time limit is killed and not finished" (300ms limit) failed once for the T2 worker in a 6-file group, passed on re-run and in the verifier run; file untouched here; likely a pre-existing timing flake.
 
 ## M63zzzzzi — The driver counts loop fixes built since the last re-check and, after the 5th, runs fresh each test feature that has passed before, before going on; a failure there is an ordinary loop failure and the round log records the re-check
 
