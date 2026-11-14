@@ -4672,6 +4672,28 @@ FR134–FR138.)
   is returned as the run's fail as today. A resumed run is never retried this way.
   Unchanged: every prompt and schema, the runner, the queue rules, move-aside, the real server, the round log's layout. Existing tests'
   assertions unchanged.
+- [FR231] **A run started from a saved point that cannot be used, and so falls back to a fresh run, clears other projects' stuck jobs first, and the driver's one retry after a not-cleared failure also covers that fallback** (added
+  2026-11-14, fix loop round 5 (FR137 steps 3 and 4): run 2026-11-14T16-27-59-452Z-29pdjm, diagnosis
+  `.harness/evidence/e2e/2026-11-14T16-27-59-452Z-29pdjm/diagnosis.md`, its proposed fixes 1-2 (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR229 (4) and FR230 (3) (a resumed run is left alone) and the runner's resume fallback (FR198's fresh-run fallback in resumeRun).)
+  In plain words: run 2026-11-14T16-27-59-452Z-29pdjm of the test feature (e2e-front-end-screen) stopped 0.3 seconds in, before the project was made: the
+  runner's queue check found job b0f9f5a3 of project e2e-word-count interrupted and holding the test server's queue (the same two-day-old
+  job as runs 75 and 76). The plain fresh-run path clears such a job twice over (FR229's clean-up before the run, FR230 (3)'s retry after
+  it). A run started with a resume point (--resume-from: the driver's fresh copy after a code change, or a resumed saved run) has neither:
+  the driver skips both because the runner restores the checkpoint itself, and when the checkpoint cannot be restored the runner falls back
+  to a fresh run that moves aside only its own project, so another project's stuck job stays and the queue check fails at once.
+  (1) **The runner's fresh-run fallback clears other projects' queue holders.** In resumeRun (server/scripts/e2e-runner.ts), on the
+  fallback path (the saved point is not ready) and while the test server is still stopped, the runner reads the test home's job files
+  (`<home>/jobs/*.json`) and, for each other project with a job that holds the queue (holdsQueue), calls moveAside for that project, the
+  same function it already uses for its own project. It writes one line per project moved: "moved aside leftover queue holder: <project>
+  (job <id>, <state>)". The scan that finds them is one shared function (the driver's queueHolders moved next to holdsQueue, taking the
+  jobs folder and the feature's own project), so there is only one copy. The fallback then starts on the same clear queue a plain fresh
+  run gets. A run that really resumes is unchanged: nothing of its own or of others is moved.
+  (2) **The driver's not-cleared retry covers a fallback.** The driver's one retry after "the test server was not cleared: job <id> of
+  project <other> is ..." (FR230 (3)) is skipped only when the run really resumed (the run step's resumed flag is true). When the first run
+  was a fresh fallback (resumed false), the same move-aside-and-run-once-more step runs, and the second run is a plain fresh run with no
+  --resume-from, since the checkpoint already could not be restored. A really resumed run is still never retried this way.
+  Unchanged: every prompt and schema, the queue rules, move-aside itself, the runner's own queue check (still the last guard), the real
+  server, the round log's layout. Existing tests' assertions unchanged.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -6511,6 +6533,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
     server was not cleared: job <id> of project <other> ..." moves that project aside and runs once more, returning the second run's result,
     with no second retry and none for a resumed run; existing tests' assertions unchanged; server typecheck and the focused tests pass with
     counts recorded.
+230. **AC230** - A resume-point run that falls back to fresh starts on a clear queue, and its not-cleared failure is retried once (FR231):
+    a resumeRun test with a run id whose saved point cannot be restored and a test home holding an interrupted job of another project
+    moves that project aside before the server starts, logs "moved aside leftover queue holder: <project> (job <id>, <state>)", and the
+    fresh run's queue check passes; a run that really resumes moves nothing aside; a driver run with resumeFrom whose first runner call
+    reports a fresh fallback ("fresh run: ..." line) that failed with "the test server was not cleared: job <id> of project <other> ..."
+    runs move-aside --project <other> and a second runner call without --resume-from whose result is returned; a really resumed run is still
+    not retried; the holder scan has one copy shared by runner and driver; existing tests' assertions unchanged; server typecheck and the
+    focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -8607,6 +8637,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
   stopping and waiting for the owner; the fingerprint is a content hash of the driver's own import graph, not a git commit, so app-only
   fixes do not restart the driver; the jobs-folder cross-check runs only when the driver knows the test server's home, so existing tests
   that use a temporary jobs folder are unchanged; the retry is at most once per run step and never for a resumed run. Planned as M63zzzzzn, before M64.
+- **2026-11-14 - A test that starts from a saved point which cannot be used now clears other tests' stuck jobs first, and is retried once if one is still found (FR231, AC230).** Fix loop round 5 (FR137 steps 3 and 4):
+  run 2026-11-14T16-27-59-452Z-29pdjm, diagnosis `.harness/evidence/e2e/2026-11-14T16-27-59-452Z-29pdjm/diagnosis.md`, its proposed fixes 1-2 (fix_kind "code"; no prompt change). In plain
+  words: the front-end screen test stopped at once again on the same stuck word-count job. The clean-up that clears such jobs runs before
+  an ordinary fresh test, but not when the loop starts a test from a saved point; and when that saved point cannot be used, the test
+  falls back to a fresh start that only clears its own leftovers. Now that fallback also sets aside stuck jobs from other tests (keeping
+  their files), and if the test still stops at once on one, the loop sets it aside and runs the test once more as a plain fresh run.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)").
+  Made by Claude in writing (not shown to the owner): both diagnosis fixes taken; the shared holder scan reads job files, not GET /v1/jobs
+  (the server is stopped at that point); the retry after a fallback is a plain fresh run, never a second resume attempt; a run that really
+  resumed keeps its no-clean-up, no-retry rule. Planned as M63zzzzzo, before M64.
 ## Open Questions
 
 None

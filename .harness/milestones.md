@@ -4063,6 +4063,51 @@ c4869e2c8003f0b7f5c655b57cace9f4f1523a29 on m63zzzzzn-driver-fresh-copy (tree ha
 - Gap: run()/start() (spawnDriverCopy, pid-file kept on code-changed) are covered by code reading only, not by a test.
 - Review cycle 1 OPTIONAL note: scripts/e2e-runner-busy.test.ts showed 2 failures ("the feature became paused ... menu jobs pick only listed steps") when the reviewer ran it, alone too; neither that test nor the runner is in this diff; not checked at baseline. Candidate for its own look.
 
+## M63zzzzzo — A test run started from a saved point that cannot be used falls back to a fresh run on a clear queue: the runner's fallback moves aside other projects' queue holders, and the driver's one not-cleared retry also covers that fallback
+
+Status: TODO
+
+### Outcome
+
+FR231 (AC230). Fix loop round 5's fix (FR137 steps 3 and 4). Run 2026-11-14T16-27-59-452Z-29pdjm, diagnosis `.harness/evidence/e2e/2026-11-14T16-27-59-452Z-29pdjm/diagnosis.md` (commit 847e9fe0), its proposed fixes 1-2 (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. What failed: feature e2e-front-end-screen failed 0.3 s in, before POST /v1/projects (project stage, feature not started): the runner's FR228 (3) queue check (GET /v1/jobs, server/scripts/e2e-runner.ts ~404-410) found job b0f9f5a3-1971-4784-9cd9-76ccd2aaf8e2 of project e2e-word-count interrupted and holding the queue (holdsQueue, e2e-runner.ts:236); real server idle; no model called. The plain fresh-run path has two guards (FR229 queueHolders clean-up, e2e-driver.ts ~446-455; FR230 (3) retry, ~513-520) but a run with resumeFrom has neither: the driver skips the holder check (the runner restores the checkpoint itself) and the retry (`if (resumeFrom || !first.out.finished) return first.out;`, ~514), and resumeRun's fresh fallback (e2e-runner.ts ~718-734) moves aside only its own project before start(server) and runFeature({ queueCheck: true }). Fix (FR231 (1)): move the driver's queueHolders scan (e2e-driver.ts ~395-412) to an exported function next to holdsQueue in e2e-runner.ts (e.g. queueHoldersIn(jobsDir, ownProject): Array<{ project, id, state }>, same rules: *.json files sorted, skip unreadable, skip own project, first holding job per project); the driver calls it with cfg.testJobsDir (behaviour and log lines unchanged). In resumeRun's fallback branch, after the own-project move-aside and before start(server), call it with testServerPaths(opts.home).jobs and the feature name, moveAside({ home, realHome, project }) for each, and console.log("moved aside leftover queue holder: <project> (job <id>, <state>)") per project. The really-resumed branch is unchanged. Fix (FR231 (2)): in steps.run (e2e-driver.ts ~514), replace the `resumeFrom ||` skip with a skip only when first.out.resumed === true; when resumeFrom was set and resumed is false (a "fresh run:" line), a not-cleared fail for another project goes through the same say / restartServer([name]) / runOnce path, and that second runOnce passes no --resume-from (runOnce gets a parameter, or the retry uses a plain fresh call). At most one retry per run step as today; a really resumed run is never retried. Unchanged: every prompt and schema, the queue rules, move-aside, the runner's queue check, the real server, the round log layout. Existing tests' assertions unchanged (checked at planning: e2e-driver-queue-retry.test.ts (j) runs resumeFrom with a fake runner that prints no "fresh run:" line, so resumed is true and it is still not retried; (c) a resumed run still logs no driver queue check; e2e-driver-resume-loop.test.ts "run with resumeFrom ... does not touch the test server" uses a runner that does not fail not-cleared; e2e-runner-resume.test.ts AC3 (b) fallback cases hold no other project's job, so nothing extra is moved and no extra line is asserted against). Any existing expect line changing is a stop for the owner. Planned tasks: T1 FR231 (1) in e2e-runner.ts and e2e-driver.ts (shared scan, fallback clean-up), new test scripts/e2e-runner-resume-holders.test.ts (fallback with an unrestorable run id and a test home holding another project's interrupted job: moved aside, line logged, queue check passes; a done job and the own project not moved; really-resumed path moves nothing) (Mid); T2 FR231 (2) in e2e-driver.ts steps.run, new cases in a new test file scripts/e2e-driver-resume-fallback-retry.test.ts (fake runner printing "fresh run: ..." then not-cleared on the first call: move-aside --project <other>, second call without --resume-from, its result returned; no "fresh run:" line: no retry) (Mid); T3 AC checks and focused groups (Cheap). Signals: none (one outcome: a fallback fresh run starts on a clear queue; about 2 production files, 3 worker tasks). Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). The owner's real server (127.0.0.1:7789) is read-only and the fix-loop driver is not started by the build. No live step; the fix loop runs the same test again once this is DONE.
+
+Owns: FR231. Traces to: FR231, AC230, FR230, FR229, FR228, FR198, FR137, FR150. Depends on: M63zzzzzn.
+
+### Architecture
+
+C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzzzo-AC1**: The fallback clean-up: resumeRun with a run id whose saved point cannot be restored and a test home holding an interrupted job of another project moves that project aside before the server starts, logs "moved aside leftover queue holder: <project> (job <id>, <state>)", and the fresh run's queue check passes; a non-holding job and the feature's own project are not moved by this step; a run that really resumes moves nothing aside; the holder scan is one exported function used by both runner and driver (AC230, FR231 (1)).
+- [ ] **M63zzzzzo-AC2**: The retry on a fallback: a driver run with resumeFrom whose first runner call prints a "fresh run:" line and fails with "the test server was not cleared: job <id> of project <other> is ..." runs move-aside --project <other> and one more runner call without --resume-from, whose result is returned; a second such fail is returned as the fail; a run with no "fresh run:" line (really resumed) is not retried (AC230, FR231 (2)).
+- [ ] **M63zzzzzo-AC3**: Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC230).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+- `cd server && bun test scripts/e2e-runner-resume-holders.test.ts scripts/e2e-driver-resume-fallback-retry.test.ts scripts/e2e-runner-resume.test.ts scripts/e2e-driver-queue-retry.test.ts scripts/e2e-driver-queue-holders.test.ts scripts/e2e-driver-leftover.test.ts`
+- `cd server && bun test scripts/e2e-driver-resume-loop.test.ts scripts/e2e-driver-resume-run.test.ts scripts/e2e-driver-resume.test.ts scripts/e2e-driver-code-changed.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-checkpoint.test.ts scripts/e2e-checkpoint-other-project.test.ts`
+- `cd server && bun run typecheck`
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-14 from fix loop round 5 (FR137 steps 3 and 4), run 2026-11-14T16-27-59-452Z-29pdjm, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 3 criteria; signals none; one outcome (a fallback fresh run starts on a clear queue), so not split.
+- Existing test assertions: none to change (checked at planning: queue-retry (j) and (c) keep a really-resumed run, since its fake runner prints no "fresh run:" line; resume-loop's resumeFrom run does not fail not-cleared; runner-resume fallback cases hold no other project's job). Any existing expect line changing is a stop for the owner.
+- Interpretation (recorded): both diagnosis fixes taken; the shared scan reads job files (server stopped at that point), not GET /v1/jobs; the retry after a fallback is a plain fresh run, never a second resume attempt. No plan-reply or red-test fixtures from this run: no feature, job or model call was made.
+- Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzn planning.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED

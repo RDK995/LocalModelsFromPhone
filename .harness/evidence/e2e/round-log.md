@@ -1770,3 +1770,28 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-14T15:52:47.451Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The test run stopped straight away, before any work began, because a stuck job left over from the earlier word-count test was still blocking the test server's queue. The clean-up that should move that job out of the way before each run was built today, but it did not run here. Most likely the test loop was started before that change and is still running its old copy of the code. The plan is to make the loop notice when its own code has changed and restart itself, and to always record what its clean-up check found.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: The test loop will now check, before every test, whether its own code has changed since it started, and if so start a fresh copy of itself and carry on from the same point. That stops a fix from being built but never actually used by the running loop, which is what happened here. It will also write down what its clean-up check found every time, and if a test still stops at once on a leftover job from another test, it will set that job aside and run the test once more.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 77
+- Round: 4
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-14T16-27-59-452Z-29pdjm
+- Run folder: .harness/evidence/e2e/2026-11-14T16-27-59-452Z-29pdjm/
+- Code commit: 8b230a5fa3fc15c70a77af362cabe479a10a3f3f
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen: the test server was not cleared: job b0f9f5a3-1971-4784-9cd9-76ccd2aaf8e2 of project e2e-word-count is interrupted and holds the queue
+- Diagnosis: .harness/evidence/e2e/2026-11-14T16-27-59-452Z-29pdjm/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzzo
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The front-end screen test stopped in under a second, before anything was built, on the same stuck word-count job from two days ago. The clean-up that clears such stuck jobs runs before an ordinary fresh test, but not when the loop starts a test from a saved point; when that saved point cannot be used, the test starts fresh but only clears its own leftovers. The fix: in that case the test now also sets aside stuck jobs from other tests first, and if one is still found the loop sets it aside and runs the test once more from scratch. This is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-14T16:27:59.914Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The front-end screen test stopped in under a second, before anything was built, because an old word-count job from two days ago was still stuck on the test server and blocking the queue. The usual clean-up that clears such stuck jobs does not run when the loop starts from a saved point and that saved point cannot be used. The planned fix makes that path clear stuck jobs from other projects too, and try once more if one is still found.
