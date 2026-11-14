@@ -448,7 +448,7 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
       mkdirSync(cfg.evidenceDir, { recursive: true });
 
       /** One runner call with a new run id; the result as the step returns it, plus the runner's output and report for the not-cleared check. */
-      const runOnce = async () => {
+      const runOnce = async (resumeFrom?: string) => {
         const before = new Set(readdirSync(cfg.evidenceDir));
         const id = newRunId();
         const args = runnerArgs({
@@ -493,15 +493,16 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
         };
       };
 
-      const first = await runOnce();
-      if (resumeFrom || !first.out.finished) return first.out;
+      const first = await runOnce(resumeFrom);
+      // a run that really resumed is never retried; a resume that fell back to a fresh run is (FR231 (2))
+      if (!first.out.finished || (resumeFrom && first.out.resumed === true)) return first.out;
       // FR230 (3): the runner still found another project's job holding the queue: move it aside and run once more
       const held = /the test server was not cleared: job (\S+) of project (\S+) is/.exec(first.text);
       if (!held || held[2] === feature) return first.out;
       say(`queue still held by ${held[2]} (job ${held[1]}) after clean-up; moving it aside and running once more`);
       const again = await restartServer([held[2]]);
       if (!again.finished) return { finished: false, reason: again.reason, codeCommit };
-      return (await runOnce()).out;
+      return (await runOnce(undefined)).out;
     },
 
     async diagnose(runId, opts) {
