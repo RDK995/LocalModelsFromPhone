@@ -3927,7 +3927,7 @@ Cycle 1 (full milestone, diff e06a092b..9880ade8): PASS, reviewer tier Mid (sonn
 
 ## M63zzzzzh — A helped e2e run is recorded as FAIL (helped N) in the round log and run table and never counts toward the loop's end condition, and its diagnosis covers every trap in the run with its proposed fixes planned as one round
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -3941,12 +3941,14 @@ C9
 
 ### As-Built
 
+- `.harness/as-built/M63zzzzzh.md` — RECORDED — component C9; 9 of 47 files attributed; 2 edges; 1 claim mismatch (C9 Location ops/ but files under server/scripts/, as in M63zzzzzg)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzh-AC1**: Round log and run table tests record a helped run as "FAIL (helped N)".
-- [ ] **M63zzzzzh-AC2**: Driver tests show a helped run with every job approved not counted as a pass toward FR138's end condition.
-- [ ] **M63zzzzzh-AC3**: Driver tests show the diagnosis step for a helped run given every trap in the run (each helped answer's question included) and its proposed fixes planned as one round.
-- [ ] **M63zzzzzh-AC4**: The FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; existing test assertions unchanged; the focused driver tests pass with counts recorded.
+- [x] **M63zzzzzh-AC1**: Round log and run table tests record a helped run as "FAIL (helped N)".
+- [x] **M63zzzzzh-AC2**: Driver tests show a helped run with every job approved not counted as a pass toward FR138's end condition.
+- [x] **M63zzzzzh-AC3**: Driver tests show the diagnosis step for a helped run given every trap in the run (each helped answer's question included) and its proposed fixes planned as one round.
+- [x] **M63zzzzzh-AC4**: The FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; existing test assertions unchanged; the focused driver tests pass with counts recorded.
 
 ### Baseline
 
@@ -3965,6 +3967,8 @@ C9
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1: PASS — tier Mid, model sonnet, reason MID_ROUTED_IMPLEMENTATION, diff 71c6ff4e..a15788d4, full scope; AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. No report (PASS writes none).
 
 ### Review Cycles
 
