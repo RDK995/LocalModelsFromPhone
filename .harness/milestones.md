@@ -3926,55 +3926,7 @@ FR226 (AC225), second part (first part M63zzzzzi). Proof only. Agreement: owner 
 
 Owns: FR226. Traces to: FR226, AC225, FR221, FR222, FR223, FR224, FR225, FR137. Depends on: M63zzzzzj.
 
-### Architecture
-
-C9, C16
-
-### As-Built
-
-.harness/as-built/M63zzzzzk.md — RECORDED: C9 observed (uncommitted test file only), 1 edge; 2 claim mismatches (C16 claimed but no change-set file constitutes it; C9 claimed but committed diff has no C9 file)
-
-### Acceptance Criteria
-
-- [x] **M63zzzzzk-AC1**: A read-only readiness check, before the run, records that M63zzzzy-M63zzzzzi are DONE, the test server runs the current commit (restarted the way the driver's run step does if not), the driver is not running and the owner's real server is untouched.
-- [x] **M63zzzzzk-AC2**: One live fresh run of e2e-front-end-screen through the e2e runner completes (pass or fail) with its run folder under .harness/evidence/e2e/, and its result is recorded in the round log.
-- [x] **M63zzzzzk-AC3**: The round log entry precedes any later e2e-word-count run; a failed run is recorded as an ordinary loop failure with its diagnosis requested, not as a stop.
-
-### Baseline
-
-232ef1a906dac09d3f5db9436d985179bef48aa5 on m63zzzzzk-front-end-screen-live-run (tree dirty with pre-existing owner/untracked files, left alone and not committed; see Follow-ups)
-
-### Evidence
-
-Phase 1 (implementation), in progress (handoff 1). Archived settled M63zzzzzi to .harness/archive/M63zzzzzi.md at phase open (milestones.md 4463 -> 4418 lines: 57-line section replaced by a 12-line stub; archive file 56 lines). Size 3 criteria, entry point = e2e runner CLI, no complexity signal beyond the parent's split.
-- T1 — readiness check   Cheap attempt 1, PASS (verifier re-ran items 1-6, all match). Record .harness/evidence/M63zzzzzk/readiness.md (2026-11-14T11:38:25Z): M63zzzzy-M63zzzzzi DONE; no runner/driver, driver status not running (last outcome stop-requested), no driver.pid; test server pid 64031 started 12 Nov 20:02 (before HEAD 11:25:27Z 14 Nov) so restart needed; real server pid 54255 lstart Thu 5 Nov 22:13:12 2026, no HTTP to 7789; feature present. `Readiness: OK to run`. Verifier .harness/evidence/M63zzzzzk-T1-verifier.log. Commit 8164a21b.
-- T2 — restart + one detached fresh run   Mid attempt 3, PASS (routed Mid: NOT_LOW_RISK). Record .harness/evidence/M63zzzzzk/start.md: stop/status/move-aside --project e2e-front-end-screen/start/status all exit 0 (moved-aside entry 2026-11-14T11-40-01-464Z-e2e-front-end-screen, 4 jobs); new test server pid 72170 started 11:40:01; runner started once 2026-11-14T11:40:13Z, run id 2026-11-14T11-40-13-812Z-cmlfh9, pids 72206 (sh) / 72208 (bun), code commit 8164a21b (same code as 232ef1a9; T1 commit is .harness only), args = driver fresh-run args, no --real-url/--resume-from; real server 54255 unchanged. Markers: .harness/evidence/M63zzzzzk/runner-stdout.log, runner-exit (written on finish). Verifier .harness/evidence/M63zzzzzk-T2-verifier.log (run folder is written at run end, e2e-runner.ts ~587-594).
-- T3 — record Run 73   Cheap attempt 1, PASS (verifier: packet Tests exit 0, round-log diff vs pre-task snapshot append-only 1686a1687,1703, derivation and note text match), 81af5c00. Record .harness/evidence/M63zzzzzk/record.md; verifier .harness/evidence/M63zzzzzk-T3-verifier.log.
-- M63zzzzzk-AC2: run 2026-11-14T11-40-13-812Z-cmlfh9 finished (runner-exit 1; runner-stdout.log last line `FAIL e2e-front-end-screen (feature c2986021-7fd7-47fe-8856-5dcdec40eff9): nothing in the feature's or current job's record changed for 45 minutes`); run folder .harness/evidence/e2e/2026-11-14T11-40-13-812Z-cmlfh9/ (report.md `- Result: FAIL`, helped 0); round-log.md `## Run 73` (Round 6, Result: fail, Code commit 8164a21b), appended with appendRun (printed 73).
-- M63zzzzzk-AC3: `## Run 73` is the last round-log entry (Run 72 e2e-word-count precedes it; no e2e-word-count entry after it); its note reads "M63zzzzzk live fresh run of e2e-front-end-screen after FR221-FR225 (FR226). Failed: an ordinary loop failure, not a stop. Diagnosis requested as the next loop round's diagnose step."
-
-### Validation
-
-- `grep -n '^## Run 73$' .harness/evidence/e2e/round-log.md && grep -n 'Run id: 2026-11-14T11-40-13-812Z-cmlfh9' .harness/evidence/e2e/round-log.md && test -s .harness/evidence/M63zzzzzk/record.md` — exit 0
-- `grep -n '^## Run\|^- Feature:' .harness/evidence/e2e/round-log.md | tail -4` — Run 73 (e2e-front-end-screen) is last
-- `git diff --name-only 232ef1a9 HEAD -- . ':!.harness'` — empty
-- No server test suite applies (proof only, no code under server/ changed).
-
-### Review
-
-- Cycle 1: PASS (FULL scope, 232ef1a9..32c0cbcf), tier Mid → sonnet (MID_ROUTED_IMPLEMENTATION). AC1-AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. No report file (PASS).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Second part of the FR226 split (see M63zzzzzi). 3 criteria; proof-only, as M63zt.
-- Pre-existing uncommitted files outside .harness (reports/, research_notes/, server/fixtures/plan-replies|red-tests new files, server/scripts/e2e-runner-package.test.ts, server/src/jobs/orkerTurn.ts) left alone, not committed; owner to classify.
-- Run 73 failed (no record change for 45 minutes); diagnosis requested as the next loop round's diagnose step. Restarting the loop is the owner's call.
-- Run folder 2026-11-14T11-40-13-812Z-cmlfh9 left untracked like earlier run folders; its report.md shows Code commit ee3a56ef (HEAD at report time, .harness-only) while the entry records 8164a21b (the code the test server was restarted on).
-- Round-log lines for Runs 71-72 from the earlier loop were uncommitted at phase open; committed unchanged with T3 (81af5c00).
+Detail: `.harness/archive/M63zzzzzk.md`
 
 ## M63zzzzzl — A queued job that cannot start says what it is waiting behind, the start check gives up after a time limit instead of hanging, and a fresh e2e run fails at once when a leftover job holds the test server's queue, so a run never waits 45 minutes on a job that cannot start
 
@@ -4045,7 +3997,7 @@ b0c336b4f7fdf73e8773f838a3908c9366cc0d5b on m63zzzzzl-queue-wait-reason
 
 ## M63zzzzzm — Before a fresh e2e run the driver also moves aside other projects whose jobs hold the test server's queue, so a leftover job from an earlier test feature no longer stops every later fresh run at once
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4071,6 +4023,12 @@ C16
 
 ### Evidence
 
+- T1 (FR229 (1)-(4)) commit 95702374 — routed Mid (sonnet), ORDINARY_IMPLEMENTATION; attempt 3 PASS, verifier PASS. Red: `.harness/evidence/M63zzzzzm-T1-red.log` (new test file failed: holdsQueue not exported). Worker log `.harness/evidence/M63zzzzzm-T1-worker.log`; verifier log `.harness/evidence/M63zzzzzm-T1-verifier.log` (exit 0).
+- M63zzzzzm-AC1: server/scripts/e2e-driver-queue-holders.test.ts (a) interrupted holder: calls stop, status, move-aside --project other, start, status, runner; log "moved aside leftover queue holder: other (job j1, interrupted)"; (b) stopped, same sequence and log; (c) waiting_for package, same sequence; (d) feature listed + holder: one stop/start, move-aside f1 then other.
+- M63zzzzzm-AC2: same file (e) done/queued not holders, (f) feature's own job not a holder, (g) invalid job file skipped, (i) no testJobsDir: status, start, runner as today; (h) resumeFrom: runner only; (j) paths() default testServerPaths(defaultTestHome()).jobs and --test-jobs-dir override; (k) holdsQueue exported from e2e-runner.ts; the driver imports it (single definition in e2e-runner.ts).
+- M63zzzzzm-AC3: `git diff --name-only 422932a2 -- '*.test.ts'` empty (no existing test file changed, no setup-only edits); milestone diff touches only server/scripts/e2e-driver.ts, e2e-runner.ts (export + doc comment), the new test file — no prompt or schema. Verifier run: group 1 112 pass 0 fail (5 files), group 2 77 pass 0 fail (5 files), typecheck no errors, planReplay 5 pass, redReplay 11 pass, exit 0.
+- Planned T2 (AC checks) not dispatched: T1's verifier already ran every validation command and the test-file diff check independently; the reviewer re-runs them.
+
 ### Validation
 
 - `cd server && bun test scripts/e2e-driver-queue-holders.test.ts scripts/e2e-driver-leftover.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-resume-run.test.ts scripts/e2e-driver-resume.test.ts`
@@ -4089,6 +4047,8 @@ C16
 - Existing test assertions: none to change (checked at planning: the new testJobsDir setting is absent in every existing driver test's StepsConfig, so the fresh-run step behaves as today there; paths() tests check single fields). Any existing expect line changing is a stop for the owner.
 - Interpretation (recorded): diagnosis fixes 1-4 all taken; holders read from the test home's job files rather than GET /v1/jobs (works while the server is stopped and adds no request to existing driver tests); one stop / start for all moved projects. No plan-reply or red-test fixtures from this run: no feature, job or model call was made.
 - Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzl planning.
+- Verifier notes (T1, not acted on): holder log lines are written after restartServer returns (after start/status), still before the runner; the fresh-run branch calls queueHolders(feature) twice (reads the jobs folder twice). Test (c) does not assert the log line.
+- Archived M63zzzzzk to `.harness/archive/M63zzzzzk.md` this phase (state file past 400 lines).
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

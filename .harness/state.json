@@ -68010,7 +68010,7 @@
         "FR229"
       ],
       "traces": "FR229, AC228, FR168, FR228, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "422932a2c9926eae9f6640cd25a9a80142db5370 on m63zzzzzm-queue-holders-moved-aside",
@@ -68020,22 +68020,59 @@
           "id": "M63zzzzzm-AC1",
           "text": "The fresh-run clean-up: with testJobsDir set to a folder holding an interrupted job of another project, the run step stops the test server, calls move-aside --project <that project>, starts it again and checks status, logs \"moved aside leftover queue holder: <project> (job <id>, interrupted)\" and then calls the runner; a stopped job and a job waiting for a package answer are moved aside the same way; with the feature's own project also listed, both are moved aside in one stop / start (AC228, FR229 (1), (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/scripts/e2e-driver-queue-holders.test.ts cases (a)-(d)",
+            ".harness/evidence/M63zzzzzm-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzm-AC2",
           "text": "What is left alone: a done or queued job of another project, a job of the feature's own project (handled only by the existing leftover rule), an unreadable job file, a resumed run (resumeFrom) and a run with no testJobsDir each give the run step's commands as today; holdsQueue is exported from e2e-runner.ts and used by both runner and driver, with no second copy (AC228, FR229 (1), (3), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/scripts/e2e-driver-queue-holders.test.ts cases (e)-(k)",
+            ".harness/evidence/M63zzzzzm-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzm-AC3",
           "text": "Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC228).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "git diff --name-only 422932a2 -- *.test.ts empty; groups 112/0 and 77/0, typecheck clean, planReplay 5/0, redReplay 11/0",
+            ".harness/evidence/M63zzzzzm-T1-verifier.log"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "FR229 (1)-(4): driver moves aside other projects' queue holders before a fresh run",
+          "packet": ".harness/tasks/M63zzzzzm-T1.md",
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS: packet Tests exit 0 (112/0, 77/0, typecheck clean, planReplay 5/0, redReplay 11/0); no existing test file changed; files within allowed list",
+              "evidence": [
+                ".harness/evidence/M63zzzzzm-T1-red.log",
+                ".harness/evidence/M63zzzzzm-T1-worker.log",
+                ".harness/evidence/M63zzzzzm-T1-verifier.log"
+              ]
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "95702374",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "driver run-step change, restartServer widening, shared holdsQueue export, new driver test"
+          }
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
@@ -68047,11 +68084,15 @@
         "Planned 2026-11-14 from fix loop round 3 (FR137 steps 3 and 4), run 2026-11-14T15-38-37-064Z-u1rc9c, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 3 criteria; signals none; one outcome (a fresh run starts on a clear test queue), so not split.",
         "Existing test assertions: none to change (checked at planning: the new testJobsDir setting is absent in every existing driver test's StepsConfig, so the fresh-run step behaves as today there; paths() tests check single fields). Any existing expect line changing is a stop for the owner.",
         "Interpretation (recorded): diagnosis fixes 1-4 all taken; holders read from the test home's job files rather than GET /v1/jobs (works while the server is stopped and adds no request to existing driver tests); one stop / start for all moved projects. No plan-reply or red-test fixtures from this run: no feature, job or model call was made.",
-        "Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzl planning."
+        "Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzl planning.",
+        "Verifier notes (T1, not acted on): holder log lines are written after restartServer returns (after start/status), still before the runner; the fresh-run branch calls queueHolders(feature) twice (reads the jobs folder twice). Test (c) does not assert the log line.",
+        "Archived M63zzzzzk to .harness/archive/M63zzzzzk.md this phase (state file past 400 lines).",
+        "Planned T2 (AC checks) not dispatched: T1 verifier ran every validation command and the test-file diff check independently."
       ],
       "depends_on": [
         "M63zzzzzl"
-      ]
+      ],
+      "complexity_signals": []
     },
     "M64": {
       "id": "M64",
