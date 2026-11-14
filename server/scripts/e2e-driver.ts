@@ -32,6 +32,9 @@
  *   skills/implement/SKILL.md, and the check session must see harness:implement, else the loop does not start: stop kind harness-missing)
  *   --stop-wait-ms <n> (how long `stop` waits; default 60000)
  *
+ * FR226: after every 5th loop fix built, the loop re-runs fresh each feature that has passed (the count is kept in <state-dir>/recheck.json,
+ * {"fixes_since_recheck": n}); each re-check run is marked "Re-check: yes" in the round log.
+ *
  * Every child process the driver starts is appended, with its pid and command line (never a token: tokens are passed as token FILES;
  * a claude prompt is shown only by its length), to <state-dir>/commands.log, one tab-separated line: time, pid, label, command.
  * A plan-fix session that writes fix-plan.json {"milestone": null, "stop": <reason>} makes the plan-fix step finish with that stop reason;
@@ -57,7 +60,7 @@ import {
 } from "./e2e-driver-sessions";
 import { previewResume } from "./e2e-checkpoint";
 import { decideAndRecordResume, parseFaultStage } from "./e2e-driver-resume";
-import { appendRun, appendStepNote, appendUpdateNote, createRoundLog, endRoundLog, setLaterFields } from "./e2e-round-log";
+import { appendRun, appendStepNote, appendUpdateNote, createRoundLog, endRoundLog, passedFeatures, setLaterFields } from "./e2e-round-log";
 import { writeRunTable } from "./e2e-run-table";
 import { newRunId } from "./e2e-runner";
 import { addRunReplies } from "./plan-replay-collect";
@@ -143,6 +146,20 @@ function updateOf(j: Record<string, unknown>): string | undefined {
   return typeof j.phone_update === "string" && j.phone_update.trim() !== "" ? j.phone_update.trim() : undefined;
 }
 
+/** FR226: loop fixes built since the last re-check, from <state-dir>/recheck.json; 0 when missing, unreadable or not a non-negative whole number. */
+export function readRecheckCount(stateDir: string): number {
+  try {
+    const n = (JSON.parse(readFileSync(join(stateDir, "recheck.json"), "utf8")) as { fixes_since_recheck?: unknown }).fixes_since_recheck;
+    return typeof n === "number" && Number.isInteger(n) && n >= 0 ? n : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function writeRecheckCount(stateDir: string, n: number): void {
+  writeFileSync(join(stateDir, "recheck.json"), JSON.stringify({ fixes_since_recheck: n }, null, 2) + "\n");
+}
+
 /** The round log as the core's sink. A failing write is logged, never thrown, except that the log's end is always tried. */
 export function makeRoundLogSink(
   path: string,
@@ -168,6 +185,7 @@ export function makeRoundLogSink(
           codeCommit: entry.codeCommit ?? "-",
           result: entry.result!,
           ...(entry.helped && entry.helped > 0 ? { helped: entry.helped } : {}),
+          ...(entry.recheck ? { recheck: true } : {}),
           reason: entry.fromCheckpoint ? `passed from checkpoint: ${entry.runnerReason ?? "-"}` : (entry.runnerReason ?? "-"),
           date: iso(),
         }),
@@ -808,6 +826,9 @@ async function run(argv: string[]): Promise<number> {
       round: values.has("--round") ? Number(values.get("--round")) : undefined,
       maxRounds,
       start,
+      passedBefore: passedFeatures(cfg.roundLogPath),
+      fixesSinceRecheck: readRecheckCount(cfg.stateDir),
+      onFixCount: (n) => writeRecheckCount(cfg.stateDir, n),
       stopRequested: () => stopFlag || existsSync(p.stopFile),
       log,
     });

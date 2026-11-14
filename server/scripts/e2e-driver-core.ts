@@ -78,6 +78,8 @@ export interface RoundLogSink {
     helped?: number;
     /** A pass that came from a resumed run: recorded as "passed from checkpoint" (FR198 (6)). */
     fromCheckpoint?: boolean;
+    /** A re-check run (FR226): a feature that had passed, run fresh after the 5th built fix since the last re-check. */
+    recheck?: boolean;
   }): Promise<void>;
   set(runId: string, fields: { diagnosis?: string; milestone?: string }): Promise<void>;
   /** Notes one information-only phone update and whether it was sent (FR142). */
@@ -119,6 +121,14 @@ export interface DriverDeps {
   stopRequested(): boolean;
   log(line: string): void;
   now?(): Date;
+  /** FR226: features that passed (fresh, unhelped) at least once before this loop started, from the round log. */
+  passedBefore?: string[];
+  /** FR226: loop fixes built since the last re-check, carried over from an earlier driver run (default 0). */
+  fixesSinceRecheck?: number;
+  /** FR226: a re-check runs when this many fixes have been built since the last one (default 5). */
+  recheckEvery?: number;
+  /** FR226: called with the new fix count every time it changes (so the driver can persist it). */
+  onFixCount?(count: number): void | Promise<void>;
 }
 export interface DriverOutcome {
   kind: StopKind;
@@ -215,6 +225,12 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
   let resumeFrom: string | undefined;
   /** After a resumed pass the next run must be a fresh full run on a clean test server (FR198 (6)). */
   let forceFresh: { runId: string } | undefined;
+  /** FR226: loop fixes built since the last re-check, and the features that have passed fresh at least once. */
+  const recheckEvery = deps.recheckEvery ?? 5;
+  let fixes = deps.fixesSinceRecheck ?? 0;
+  const passed = new Set<string>((deps.passedBefore ?? []).filter((f) => features.includes(f)));
+  /** Features still to re-check, fresh, before the loop goes on. */
+  let recheckQueue: string[] = [];
 
   /** One step with the checks before every attempt and one retry of an unfinished attempt. */
   async function attempt<T extends StepResult>(name: StepName, fn: () => Promise<T>): Promise<T> {
@@ -290,6 +306,26 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
     }
   }
 
+  /** FR226: a fix was built; at the 5th since the last re-check the count restarts and the passed features are queued for a fresh run. */
+  async function fixBuilt(feature: string, runId: string): Promise<void> {
+    fixes += 1;
+    await deps.onFixCount?.(fixes);
+    if (fixes < recheckEvery) return;
+    fixes = 0;
+    await deps.onFixCount?.(0);
+    recheckQueue = features.filter((f) => passed.has(f));
+    if (recheckQueue.length === 0) {
+      deps.log(`${recheckEvery} fixes built since the last re-check; no feature has passed yet, nothing to re-check`);
+      return;
+    }
+    deps.log(`${recheckEvery} fixes built since the last re-check; re-checking fresh: ${recheckQueue.join(", ")}`);
+    if (resumeFrom) {
+      deps.log("the re-check needs fresh runs: the resume is dropped and the test server restarted");
+      resumeFrom = undefined;
+      await attempt("restart", () => steps.restart(feature, true, runId || undefined));
+    }
+  }
+
   async function body(): Promise<DriverOutcome> {
     const start = deps.start;
     let idx = 0;
@@ -301,10 +337,12 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
       round += 1;
       if (start.resumeRun) await resumeOrRestart(start.resumeRun.runId, start.milestone, start.feature, start.resumeRun.faultStage);
       else await attempt("restart", () => steps.restart(start.feature, true));
+      await fixBuilt(start.feature, start.resumeRun?.runId ?? "");
     }
 
     for (;;) {
-      const feature = features[idx];
+      const isRecheck = recheckQueue.length > 0;
+      const feature = isRecheck ? recheckQueue.shift()! : features[idx];
       currentFeature = feature;
       currentRunId = null;
       if (forceFresh) {
@@ -332,7 +370,15 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
         runnerReason: run.runnerReason,
         ...(helped > 0 ? { helped, result: "fail" as const } : {}),
         ...(isPass && run.resumed ? { fromCheckpoint: true } : {}),
+        ...(isRecheck ? { recheck: true } : {}),
       });
+      if (isPass && !run.resumed) passed.add(feature);
+      if (isRecheck && isPass) continue;
+      if (isRecheck) {
+        // FR226: a failing re-check is an ordinary loop failure; the rest of the queue is dropped and that feature runs again after the fix
+        recheckQueue = [];
+        idx = features.indexOf(feature);
+      }
       if (isPass && run.resumed) {
         // passed from checkpoint: it does not count toward the streak, and the next run is a fresh full run of the same feature
         deps.log(`run ${run.runId ?? "?"} passed from checkpoint; it does not count toward the streak, the next run is fresh`);
@@ -382,6 +428,7 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
       await buildAndReview(milestone);
       round += 1;
       await resumeOrRestart(runId, milestone, feature, diag.faultStage ?? null);
+      await fixBuilt(feature, runId);
     }
   }
 
