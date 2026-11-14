@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "other",
+  "phone_update": "The front-end screen test stopped right away, before it built anything. An old word-count job from an earlier test was left half-finished on the test server and was blocking the line. The loop's clean-up step only clears leftovers from the feature it is about to test, so it missed this one from a different feature. The planned fix makes the clean-up also set aside any old blocking job from other tests before each fresh run."
+}
