@@ -1795,3 +1795,29 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-14T16:27:59.914Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The front-end screen test stopped in under a second, before anything was built, because an old word-count job from two days ago was still stuck on the test server and blocking the queue. The usual clean-up that clears such stuck jobs does not run when the loop starts from a saved point and that saved point cannot be used. The planned fix makes that path clear stuck jobs from other projects too, and try once more if one is still found.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: When the loop starts a test from a saved point that turns out to be unusable, the test will now set aside stuck jobs left over from other tests before it begins, keeping their files. If a stuck job still blocks it, the loop will set that job aside and run the test once more from scratch. This should stop the old word-count job from halting the front-end screen test in its first second.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 78
+- Round: 5
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-14T16-55-37-230Z-1kpuy1
+- Run folder: .harness/evidence/e2e/2026-11-14T16-55-37-230Z-1kpuy1/
+- Code commit: 87a0fa9f5e1ed7b48790ad1916a0ec7d9071690e
+- Result: fail (helped 1)
+- Runner's reason: FAIL e2e-front-end-screen (feature fa53f858-2903-44f2-b244-c9d312fae9b4): job c7a8f625-d416-4d2e-ba60-db299a516534 became stuck: Task 1 ("Add a text input field with type text below the header in src/App.tsx using Tailwind CSS and ensure the component is correctly exported.") reached its attempt cap (5 attempts). The last failure: Task 1 ("Add a text input field with type text below the header in src/App.tsx using Tailwind CSS and ensure the component is correctly exported.") did not pass its checks within 12 turns.; the feature became paused: Job 2 (Implement text input) is stuck: Task 1 ("Add a text input field with type text below the header in src/App.tsx using Tailwind CSS and ensure the component is correctly exported.") reached its attempt cap (5 attempts). The last failure: Task 1 ("Add a text input field with type text below the header in src/App.tsx using Tailwind CSS and ensure the component is correctly exported.") did not pass its checks within 12 turns.
+- Diagnosis: .harness/evidence/e2e/2026-11-14T16-55-37-230Z-1kpuy1/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzzp
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The test stopped on its second job, adding the text box, after five tries. Its locked test wanted the screen built one way while its page check wanted a React screen, and the model kept switching between the two. The guard that should catch this only looked at the final checks, not the model's own test runs where the clash showed, and it forgot what it had seen when the task was split. The fix makes that guard watch those runs, act at once and remember across a split, and makes the first screen job keep a real page-drawing check. It is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-14T17:45:42.058Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The run stopped on the second job, adding the text box under the header, after five tries. Its locked test wanted the screen built one way, while its page check wanted a React screen. The model kept switching between the two and never satisfied both. The app already has a guard that should have spotted this and let the test be rewritten, but it only looks at the final checks, not the model's own test runs where the conflict showed up.
+- Loop ended (last entry only): round limit 5 reached, 2026-11-14T17:47:24.221Z

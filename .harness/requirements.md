@@ -4703,6 +4703,51 @@ FR134–FR138.)
   --resume-from, since the checkpoint already could not be restored. A really resumed run is still never retried this way.
   Unchanged: every prompt and schema, the queue rules, move-aside itself, the runner's own queue check (still the last guard), the real
   server, the round log's layout. Existing tests' assertions unchanged.
+- [FR232] **The clash guard between a locked test and the frozen scenarios also learns from the worker's own check runs, acts inside the attempt, and keeps what it learned when the same test is locked again after a split; and the first screen-building job of a feature built with a named UI framework keeps a render-step check** (added
+  2026-11-14, fix loop round 5 (FR137 steps 3 and 4): run 2026-11-14T16-55-37-230Z-1kpuy1, diagnosis
+  `.harness/evidence/e2e/2026-11-14T16-55-37-230Z-1kpuy1/diagnosis.md`, both its proposed fixes (fix_kind "code"; no prompt change), as the owner chose in FR137's 2026-11-14 amendment
+  ("Fix, then 5 more runs (Recommended)": plan both, A first). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR200 (2)
+  (the scenarios-clash send-back) and FR172 (5) (the "needs a browser" set-aside) and FR130/FR131 (the feature-check send-back rewrite).)
+  In plain words: run 2026-11-14T16-55-37-230Z-1kpuy1 of the test feature (e2e-front-end-screen) stopped on job 2 ("Implement text input") after 5 attempts.
+  Its locked unit test wanted `new App().render()` to return a string (a plain class carried over from job 1), while its frozen scenario
+  "Text Input Field" uses the menu step `I render the component in "src/App.tsx"`, which needs a default-exported React component. The
+  model switched between the two shapes. The proof of a clash was in the job record (the worker's own runs at 17:40:08-17:40:22: scenario
+  passed, unit test failed; the server's green check at 17:41:23: unit test passed, scenario failed), but the FR200 (2) guard only reads
+  the server's own green checks, and it dropped what it knew when the split at 17:42:32 locked a new red test. Upstream, job 1's only
+  render-step check ("Basic Layout Header") was sent back because the scenario reviewer said it needed a real browser (rule (7)), which
+  the render step does not (it runs in a simulated page); the rewrite made it a file-text check, so nothing made job 1 build a React
+  component.
+  (A1) **Worker check runs count as clash evidence.** In the green stage, where a `worker_command` record is pushed (server/src/jobs/jobs.ts
+  ~3910), when the task has a locked red test, a run whose command is the task's `unit_test_command` or one of the task's scenarios
+  commands (`bun run scenarios --name ^<scenario>$`, or the check action "unit" / "scenarios") is recorded for the task, keyed by the
+  locked test's hash, with the task files' state at that moment (a counter that every applied edit, worktree reset, package install or
+  restore moves on). Two runs pair only when that state did not change between them. A pair where the unit test failed and every task
+  scenario passed sets the FR200 (2) half "unit fails, scenarios pass"; a pair where the unit test passed and a task scenario failed sets
+  "unit passes, scenarios fail". The server's own green checks keep filling the same memory as today. The refactor stage (~4284) is
+  unchanged (it starts from a tree where both already passed).
+  (A2) **The send-back happens inside the attempt.** As soon as both halves are known for the task (from worker runs, from green checks
+  or one of each), the existing FR200 (2) send-back runs before the next model turn, whether or not the worker said it had finished: one
+  `red_test_scenarios_clash` event, the test unlocked, the worktree reset, the test file removed, stage red, the "scenarios-clash" feedback
+  with the two first failure lines (the same texts as today). Still once per task (ctx.scenarioClashes); a second clash takes today's path.
+  The send-back code is one shared function used by both places.
+  (A3) **Memory kept across a same-shape re-lock.** When a split (or any re-lock) gives the task, or a sub-task made from it, a new
+  locked red test at the same path whose import lines and calls of the task files' names are the same as the old locked test's
+  (compared after trimming whitespace), the clash memory and the once-per-task mark move to the new hash and the new task instead of
+  starting empty. A test with a different shape starts empty as today.
+  (B1) **A render-step check is not sent away for "needs a browser" in the first screen-building job.** For a feature job whose feature's
+  answered questions name a UI framework (one of React, Preact, Vue, Svelte, Solid, Angular, as a whole word, any case) and that is the
+  feature's lowest-numbered job whose checks hold a render menu step (`I render the component in {string}` or `I render the component
+  {string} in {string}`), a scenario-review objection that is marked untestable or cites only rule (7) against a scenario made only of
+  menu steps with a render step, own or put-in feature check, is set aside the same way FR172 (5) sets aside the open/type/click case:
+  one event `scenario_review_render_objection_set_aside` naming the scenarios and reasons, the objection dropped, no send-back and no removal.
+  (B2) **A rewrite keeps one render-step check.** In that same job, when the feature checks are rewritten after a send-back (FR130/FR131)
+  and the rewritten checks hold no render-step scenario while the sent-back checks did, code puts the first sent-back render-step check
+  back in place of the rewritten check of the same name (or adds it, within the scenario limit, replacing the last rewritten one if full),
+  with one event `render_check_kept` naming it.
+  Unchanged: every prompt and schema; the FR200 (2) texts and the once-per-task rule; FR201 isolation clash; FR172 (5) for open/type/click;
+  FR217 (1); single (non-feature) jobs and features with no UI framework answer; the menu steps. Existing tests' assertions unchanged
+  (checked at planning: no existing test reviews a render-step scenario, and no existing worker check sequence gives opposite unit and
+  scenario results on an unchanged tree under one locked test).
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -6550,6 +6595,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
     runs move-aside --project <other> and a second runner call without --resume-from whose result is returned; a really resumed run is still
     not retried; the holder scan has one copy shared by runner and driver; existing tests' assertions unchanged; server typecheck and the
     focused tests pass with counts recorded.
+231. **AC231** - The scenarios-clash guard reads the worker's own runs and keeps a render-step check (FR232): a replay test of run
+    2026-11-14T16-55-37-230Z-1kpuy1 (job 2, task 1) with a locked red test where the worker's own runs show the scenario passing and the unit test failing on one
+    unchanged tree, then (worker runs or a green check) the unit test passing and the scenario failing, sends the task back to red inside
+    the attempt with one `red_test_scenarios_clash` event and the "scenarios-clash" feedback, before the turn cap; two runs with an edit
+    between them do not pair; the half learned before a split is kept when the sub-task's new locked test has the same shape, and dropped
+    when it does not; a feature job 1 whose feature answers name React has a rule (7) objection to its render-step feature check set aside
+    (one `scenario_review_render_objection_set_aside` event, no send-back), and a send-back rewrite that drops every render step gets the
+    sent-back render-step check put back (one `render_check_kept` event); a single job's or a no-framework feature's render-step objection
+    takes today's path; existing tests' assertions unchanged; server typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -8656,6 +8710,19 @@ All proven against the live Mac Studio and Ollama, not mocks.
   Made by Claude in writing (not shown to the owner): both diagnosis fixes taken; the shared holder scan reads job files, not GET /v1/jobs
   (the server is stopped at that point); the retry after a fallback is a plain fresh run, never a second resume attempt; a run that really
   resumed keeps its no-clean-up, no-retry rule. Planned as M63zzzzzo, before M64.
+- **2026-11-14 - The guard that spots a locked test fighting the page checks now also watches the model's own test runs, and the first screen job of a React-style feature keeps a real page-drawing check (FR232, AC231).** Fix loop round 5 (FR137 steps 3 and 4):
+  run 2026-11-14T16-55-37-230Z-1kpuy1, diagnosis `.harness/evidence/e2e/2026-11-14T16-55-37-230Z-1kpuy1/diagnosis.md`, both its proposed fixes (fix_kind "code"; no prompt change). In plain words: the front-end screen test
+  stopped on its second job because its locked test wanted the screen built one way and its page check wanted a React screen; the model
+  flipped between the two. The guard that should have let the test be rewritten only looked at the final checks, never at the model's own
+  test runs where the conflict showed, and it forgot what it had seen when the task was split. Now it reads those runs too, acts at once,
+  and keeps its memory when the same test comes back after a split. Upstream, the first job's page-drawing check had been swapped for a
+  plain file-text check after the reviewer wrongly said it needed a real browser; now that objection is set aside for the first screen job
+  of a feature that names a UI framework, and a rewrite keeps one page-drawing check.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Owner's choice of both fixes: FR137 amendment 2026-11-14 ("Fix, then 5 more runs (Recommended)").
+  Made by Claude in writing (not shown to the owner): one milestone, not two (the round's fix plan names one milestone; tasks run A first);
+  runs pair only on an unchanged tree; the refactor stage is left as is; "same shape" means the same import lines and the same calls of the
+  task files' names; the framework list is fixed (React, Preact, Vue, Svelte, Solid, Angular); B applies to the feature's lowest-numbered
+  job whose checks hold a render step; B2 puts the sent-back render check back rather than refusing the rewrite. Planned as M63zzzzzp, before M64.
 ## Open Questions
 
 None
