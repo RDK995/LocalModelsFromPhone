@@ -67803,11 +67803,34 @@
                 ".harness/evidence/M63zzzzzl-T1-worker.log",
                 ".harness/evidence/M63zzzzzl-T1-verifier.log"
               ]
+            },
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "FAIL",
+              "task": "T1b",
+              "verifier": "worker FAIL: jobsRestart still failed on q1 updated_at (+9 ms) from the waiting_to_start save",
+              "evidence": [
+                ".harness/evidence/M63zzzzzl-T1b-restart1.log"
+              ]
+            },
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "task": "T1c",
+              "verifier": "PASS: T1c Tests line exit 0; 7 http files 62 pass 0 fail; typecheck 0; planReplay 5/5; redReplay 11/11; jobsRestart edit limited to owner-approved lines; AC1 cases (a)-(h) named in jobsQueueWaitReason.test.ts; waiting_to_start no longer bumps updated_at",
+              "evidence": [
+                ".harness/evidence/M63zzzzzl-T1c-worker.log",
+                ".harness/evidence/M63zzzzzl-T1-verifier2.log"
+              ]
             }
           ],
-          "status": "BLOCKED",
-          "commit": null,
-          "note": "implementation left uncommitted in the working tree (server/src/jobs/jobQueue.ts, server/src/jobs/jobs.ts, server/src/http/jobRoutes.ts, shared/api.ts, new server/src/http/jobsQueueWaitReason.test.ts); ladder not climbed: the failure is a requirement conflict (FR228 (1) vs FR75's restart guarantee and 'existing assertions unchanged'), not a coding difficulty"
+          "status": "ACCEPTED",
+          "commit": "9a0db3f2",
+          "note": "owner OK 2026-11-14 'Adjust test (Recommended)'; T1b (Cheap haiku attempt 1 FAIL: q1 updated_at moved because the waiting_to_start event bumped it, not covered by the OK) -> T1c (Mid sonnet attempt 3 PASS: event no longer bumps updated_at; list comparison wrapped too). Packets .harness/tasks/M63zzzzzl-T1b.md, -T1c.md"
         },
         {
           "id": "T2",
@@ -67845,11 +67868,34 @@
                 ".harness/evidence/M63zzzzzl-T3-worker.log",
                 ".harness/evidence/M63zzzzzl-T3-verifier.log"
               ]
+            },
+            {
+              "n": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "FAIL",
+              "verifier": "worker FAIL (stopped): turning queueCheck on unconditionally in the plain CLI fresh path breaks e2e-runner.test.ts M63zj-AC1/AC2/AC3 (GET /v1/jobs not in PHONE_ROUTES) and M63zj-AC3 (401 reason); reverted",
+              "evidence": [
+                ".harness/evidence/M63zzzzzl-T3-cli-on.log",
+                ".harness/evidence/M63zzzzzl-T3-worker.log"
+              ]
+            },
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "task": "T3b",
+              "verifier": "PASS on judgement: runner group 32 pass 2 fail, driver groups 95/6 and 184/0; every failure (2 e2e-runner-busy M63zk-AC4, 6 e2e-driver-practice 'diagnosis.json is not valid') reproduced at HEAD fc8024a9 in a temporary worktree; queue-check test 7 pass; typecheck 0; planReplay 5/5; redReplay 11/11; no existing test file changed",
+              "evidence": [
+                ".harness/evidence/M63zzzzzl-T3b-worker.log",
+                ".harness/evidence/M63zzzzzl-T3-verifier2.log"
+              ]
             }
           ],
-          "status": "PENDING_RETRY",
-          "commit": null,
-          "note": "uncommitted in the working tree (server/scripts/e2e-runner.ts, new server/scripts/e2e-runner-queue-check.test.ts); next: attempt 4 Top with the packet corrected to turn the check on in the plain CLI fresh path too, and with the pre-existing busy failures excluded"
+          "status": "ACCEPTED",
+          "commit": "34ae79e6",
+          "note": "re-scoped as T3b (.harness/tasks/M63zzzzzl-T3b.md) after attempt 4: runner flag --queue-check turns the check on in the plain CLI fresh path; the driver's fresh run passes it via exported runnerArgs(); resume command lines do not; resumeRun's fresh fallback keeps queueCheck: true"
         },
         {
           "id": "T4",
