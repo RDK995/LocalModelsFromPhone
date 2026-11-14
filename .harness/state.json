@@ -68320,10 +68320,10 @@
         "FR231"
       ],
       "traces": "FR231, AC230, FR230, FR229, FR228, FR198, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "84178c16f54131199ab46878ae94576d93dee236 on m63zzzzzo-fallback-clear-queue",
       "as_built": null,
       "criteria": [
         {
@@ -68357,7 +68357,8 @@
         "Planned 2026-11-14 from fix loop round 5 (FR137 steps 3 and 4), run 2026-11-14T16-27-59-452Z-29pdjm, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 3 criteria; signals none; one outcome (a fallback fresh run starts on a clear queue), so not split.",
         "Existing test assertions: none to change (checked at planning: queue-retry (j) and (c) keep a really-resumed run, since its fake runner prints no \"fresh run:\" line; resume-loop's resumeFrom run does not fail not-cleared; runner-resume fallback cases hold no other project's job). Any existing expect line changing is a stop for the owner.",
         "Interpretation (recorded): both diagnosis fixes taken; the shared scan reads job files (server stopped at that point), not GET /v1/jobs; the retry after a fallback is a plain fresh run, never a second resume attempt. No plan-reply or red-test fixtures from this run: no feature, job or model call was made.",
-        "Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzn planning."
+        "Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzn planning.",
+        "Archiving at implementation open: milestones.md was 4527 lines; M63zzzzzm (59 lines) moved to .harness/archive/M63zzzzzm.md unchanged (4527 - 59 + 12 stub = 4480, one duplicate blank removed: 4479). The file stays far above 400 because M64 (BLOCKED, ~415 lines) and the most recently settled M63zzzzzn may not be archived, and the remainder is existing stubs."
       ],
       "depends_on": [
         "M63zzzzzn"
