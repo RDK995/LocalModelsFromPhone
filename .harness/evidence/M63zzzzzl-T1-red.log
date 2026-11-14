@@ -1,0 +1,105 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsQueueWaitReason.test.ts:
+161 |     holderJob = c.holder("holder-1", first, "other");
+162 |     holderJob.set("interrupted");
+163 |     const reply = await c.approve(first);
+164 |     expect(reply.state).toBe("queued");
+165 |     const wanted = `job ${holderJob.id} (other) is interrupted`;
+166 |     expect((await c.job(first)).waiting_to_start_because).toBe(wanted);
+                                                                ^
+error: expect(received).toBe(expected)
+
+Expected: "job holder-1 (other) is interrupted"
+Received: undefined
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsQueueWaitReason.test.ts:166:59)
+(fail) a queued job says what it waits behind (FR228 (1)) > AC1: the earliest queued job behind an interrupted job of another project names it, with one event [9.42ms]
+175 |     const second = await c.proposed();
+176 |     queuedLater.push(second);
+177 |     await c.approve(second);
+178 |     const wanted = `job ${holderJob.id} (other) is stopped`;
+179 |     const after = await c.job(first);
+180 |     expect(after.waiting_to_start_because).toBe(wanted);
+                                                 ^
+error: expect(received).toBe(expected)
+
+Expected: "job holder-1 (other) is stopped"
+Received: undefined
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsQueueWaitReason.test.ts:180:44)
+(fail) a queued job says what it waits behind (FR228 (1)) > AC1: the reason changing to a stopped job gives a second event, an unchanged reason gives none [3.06ms]
+192 |     const next = await c.proposed();
+193 |     queuedLater.push(next);
+194 |     await c.approve(next);
+195 |     const wanted = `job ${holderJob.id} (other) is waiting for a package answer`;
+196 |     const after = await c.job(first);
+197 |     expect(after.waiting_to_start_because).toBe(wanted);
+                                                 ^
+error: expect(received).toBe(expected)
+
+Expected: "job holder-1 (other) is waiting for a package answer"
+Received: undefined
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsQueueWaitReason.test.ts:197:44)
+(fail) a queued job says what it waits behind (FR228 (1)) > AC1: behind a job of another project waiting for a package answer [2.97ms]
+203 |     for (const id of [first, ...queuedLater]) expect((await c.post(`/v1/jobs/${id}/cancel`)).status).toBe(200);
+204 |     holderJob.set("thrown_away");
+205 |     for (const id of [first, ...queuedLater]) {
+206 |       const j = await c.job(id);
+207 |       expect(j.state).not.toBe("queued");
+208 |       expect(j.waiting_to_start_because).toBeNull();
+                                               ^
+error: expect(received).toBeNull()
+
+Received: undefined
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsQueueWaitReason.test.ts:208:42)
+(fail) a queued job says what it waits behind (FR228 (1)) > AC1: a non-queued job has the field null [2.07ms]
+218 |     await c.until(async () => counters.featureCalls, (n) => n === 1, "the feature question call");
+219 |     started = await c.proposed();
+220 |     expect((await c.approve(started)).state).toBe("queued");
+221 |     const wanted = "a feature model call is in progress";
+222 |     const waiting = await c.job(started);
+223 |     expect(waiting.waiting_to_start_because).toBe(wanted);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: "a feature model call is in progress"
+Received: undefined
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsQueueWaitReason.test.ts:223:46)
+(fail) a queued job says what it waits behind (FR228 (1)) > AC1: behind a pending feature call: the reason, one event; the job then starts and the field is null [25.97ms]
+231 |   it("AC1: a job queued behind a plainly running job shows the field and gets no event", async () => {
+232 |     const behind = await c.proposed();
+233 |     const reply = await c.approve(behind);
+234 |     expect(reply.state).toBe("queued");
+235 |     const j = await c.job(behind);
+236 |     expect(j.waiting_to_start_because).toBe(`job ${started} (demo) is running`);
+                                             ^
+error: expect(received).toBe(expected)
+
+Expected: "job 14a0baad-957c-4ca6-a425-1108a3be8fef (demo) is running"
+Received: undefined
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsQueueWaitReason.test.ts:236:40)
+(fail) a queued job says what it waits behind (FR228 (1)) > AC1: a job queued behind a plainly running job shows the field and gets no event [3.04ms]
+267 |     const gated = await c.approve(one);
+268 |     expect(gated.state).toBe("queued");
+269 |     expect((await c.approve(two)).state).toBe("queued");
+270 |     const wanted = `the start check for job ${one} has not finished`;
+271 |     const waiting = await c.job(two);
+272 |     expect(waiting.waiting_to_start_because).toBe(wanted);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: "the start check for job a6799d8b-33ea-4595-a2e2-d7a4a505645e has not finished"
+Received: undefined
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsQueueWaitReason.test.ts:272:46)
+(fail) a queued job behind an unfinished start check (FR77, FR228 (1)) > AC1: the job behind the one being checked names the check, once; after the check it names the running job, with no new event [5.72ms]
+
+ 1 pass
+ 7 fail
+ 17 expect() calls
+Ran 8 tests across 1 file. [701.00ms]

@@ -67723,7 +67723,7 @@
         "FR228"
       ],
       "traces": "FR228, AC227, FR65, FR77, FR82, FR168, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "b0c336b4f7fdf73e8773f838a3908c9366cc0d5b on m63zzzzzl-queue-wait-reason",
@@ -67754,7 +67754,118 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "title": "Archive settled M63zzzzzj",
+          "packet": ".harness/tasks/M63zzzzzl-T0.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical byte move of one settled milestone section"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS: archive byte-identical to HEAD section (trailing separator blank omitted, M63zzzzzi convention); stub shape matches; check-state OK",
+              "evidence": [
+                ".harness/evidence/M63zzzzzl-T0-archive.md",
+                ".harness/evidence/M63zzzzzl-T0-verifier.log"
+              ]
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "e52bf36d"
+        },
+        {
+          "id": "T1",
+          "title": "FR228 (1) waiting_to_start_because reply field and waiting_to_start event",
+          "packet": ".harness/tasks/M63zzzzzl-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "scheduler/job service change across jobQueue.ts, jobs.ts, jobRoutes.ts, shared api, new HTTP test"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "FAIL",
+              "verifier": "FAIL: packet group 61 pass 1 fail; jobsRestart.test.ts M42-AC3/AC4 (toEqual of queued job q1's full served body before vs after restart) fails because waiting_to_start_because changes 'job <x> (demo) is running' -> 'is interrupted' and a waiting_to_start event is added after restart; passes at baseline e52bf36d; new test 8/8 pass; typecheck 0; planReplay 5/5, redReplay 11/11; no existing test edited",
+              "evidence": [
+                ".harness/evidence/M63zzzzzl-T1-red.log",
+                ".harness/evidence/M63zzzzzl-T1-worker.log",
+                ".harness/evidence/M63zzzzzl-T1-verifier.log"
+              ]
+            }
+          ],
+          "status": "BLOCKED",
+          "commit": null,
+          "note": "implementation left uncommitted in the working tree (server/src/jobs/jobQueue.ts, server/src/jobs/jobs.ts, server/src/http/jobRoutes.ts, shared/api.ts, new server/src/http/jobsQueueWaitReason.test.ts); ladder not climbed: the failure is a requirement conflict (FR228 (1) vs FR75's restart guarantee and 'existing assertions unchanged'), not a coding difficulty"
+        },
+        {
+          "id": "T2",
+          "title": "FR228 (2) start check time limit",
+          "packet": null,
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "race in verdictToStart with existing start_refused path, new HTTP test"
+          },
+          "attempts": [],
+          "status": "NOT_STARTED",
+          "commit": null
+        },
+        {
+          "id": "T3",
+          "title": "FR228 (3) runner queue check and (4) stall reason",
+          "packet": ".harness/tasks/M63zzzzzl-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "two bounded runner changes plus a stand-in-server test"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "FAIL",
+              "verifier": "FAIL: packet command 30 pass 2 fail; the 2 failures (e2e-runner-busy.test.ts M63zk-AC4 x2, 'checks fix-up ... did not fit the expected form 3 times') fail identically at baseline e52bf36d (run twice); new tests pass; typecheck 0; queueCheck is passed only by the fresh fallback inside resumeRun (e2e-runner.ts:733), not by the plain --base-url CLI path (e2e-runner.ts:799) the driver uses for ordinary fresh runs (packet named the wrong path)",
+              "evidence": [
+                ".harness/evidence/M63zzzzzl-T3-red.log",
+                ".harness/evidence/M63zzzzzl-T3-worker.log",
+                ".harness/evidence/M63zzzzzl-T3-verifier.log"
+              ]
+            }
+          ],
+          "status": "PENDING_RETRY",
+          "commit": null,
+          "note": "uncommitted in the working tree (server/scripts/e2e-runner.ts, new server/scripts/e2e-runner-queue-check.test.ts); next: attempt 4 Top with the packet corrected to turn the check on in the plain CLI fresh path too, and with the pre-existing busy failures excluded"
+        },
+        {
+          "id": "T4",
+          "title": "AC checks and focused groups",
+          "packet": null,
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run stated commands, record counts"
+          },
+          "attempts": [],
+          "status": "NOT_STARTED",
+          "commit": null
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
@@ -67767,11 +67878,15 @@
         "Planned 2026-11-14 from fix loop round 2 (FR137 steps 3 and 4), run 2026-11-14T13-11-07-805Z-m2ox7o, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). 4 criteria; signals none; one outcome (a run never waits silently on a job that cannot start), so not split.",
         "Existing test assertions: none to change (checked at planning: jobsQueue.test.ts:181 expects events.at(-1) approved for a job queued behind a running job, so no event is written for a plainly running holder; runner stand-in tests (e2e-runner-leftover, -package-answers, -job-question-text, ...) answer only the paths they expect and some assert exact request lists, so the queue check is an option off by default and turned on only by the CLI fresh-run path; the start check limit defaults to 2 minutes, far above any test gate). Any existing expect line changing is a stop for the owner.",
         "Interpretation (recorded): diagnosis fixes 1-4 all taken; the event is skipped for a plainly running holder; the broader alternative of moving aside every project's queue-holding jobs at fresh-run clean-up is not taken (follow-up if the queue check fires). No plan-reply or red-test fixtures from this run: job 1 never reached planning or the red stage. Round log entry is Run 74 (its Round field says 1; this plan follows the step's fix loop round 2).",
-        "Pre-existing untracked/modified files left alone and not committed (ownership unclear): reports/, research_notes/, server/fixtures/ plan-replies and red-tests jsons, server/scripts/e2e-runner-package.test.ts, server/src/jobs/orkerTurn.ts, .harness/as-built/M63zzt.md, .harness/drafts/, other evidence logs, and the modified .harness/evidence/e2e/ driver files."
+        "Pre-existing untracked/modified files left alone and not committed (ownership unclear): reports/, research_notes/, server/fixtures/ plan-replies and red-tests jsons, server/scripts/e2e-runner-package.test.ts, server/src/jobs/orkerTurn.ts, .harness/as-built/M63zzt.md, .harness/drafts/, other evidence logs, and the modified .harness/evidence/e2e/ driver files.",
+        "BLOCKED 2026-11-14 (implementation phase). Problem: FR228 (1) and an existing test cannot both hold. server/src/http/jobsRestart.test.ts 'M42-AC3 and M42-AC4: every job keeps its state and record across a restart' (line ~397: `for (const id of kept) expect(await b.get(`/v1/jobs/${id}`)).toEqual(bodiesBefore[id]);`) requires queued job q1's whole served body to be identical before and after a server restart. Before the restart q1 waits behind running job x, so FR228 (1) makes its reply say waiting_to_start_because 'job <x> (demo) is running'; the restart turns x interrupted, so the reply must then say 'job <x> (demo) is interrupted', and because the reason changed and the holder is no longer plainly running, FR228 (1) records a waiting_to_start event on q1. Requirement/milestone affected: FR228 (1) / M63zzzzzl-AC1 and AC4, against FR75 (restart keeps every job's record; listed as Unchanged in FR228) and FR228's 'Existing tests' assertions unchanged'. Attempts made: 1. T1 Mid (sonnet) built FR228 (1); new test jobsQueueWaitReason.test.ts 8/8 pass, typecheck 0; packet group 61 pass 1 fail, the one failure being the jobsRestart test above; the verifier confirmed it passes at baseline e52bf36d and fails only on the new field and event (.harness/evidence/M63zzzzzl-T1-verifier.log). 2. Checked whether a design inside FR228 avoids it: no. The reason must name the holder's state (FR228 (1)), the holder's state really changes at restart (running -> interrupted), and the field must show for a running holder (AC1), so q1's body necessarily differs; making the field null in run-on-my-word mode would not help (Run queue had been pressed before the restart, so the field is non-null then) and would be a dodge. The 2026-11-08 standing rule does not cover it: the test checks FR75's restart guarantee, which FR228 lists as unchanged, not the old behaviour FR228 replaces. Ladder not climbed: more capability does not resolve a requirement conflict. Remaining issue: one existing assertion must change, or FR228 (1) must change. Recommended decision: let the jobsRestart test's queued-job comparison ignore the new computed waiting_to_start_because field and waiting_to_start events (every stored field still compared as before), and add a check there that after the restart q1 says it waits behind the interrupted job x; this keeps FR75's guarantee and makes the restarted state visible, which is what FR228 is for. Alternative: record no waiting_to_start event across a restart and drop only the field from that comparison (still an assertion change). State left: T1's code uncommitted in the working tree (server/src/jobs/jobQueue.ts, server/src/jobs/jobs.ts, server/src/http/jobRoutes.ts, shared/api.ts, new server/src/http/jobsQueueWaitReason.test.ts) and T3's too (server/scripts/e2e-runner.ts, new server/scripts/e2e-runner-queue-check.test.ts); neither accepted nor committed. On resume: owner's answer, then the T1 test edit and re-verify, T3 attempt 4 (Top) with the CLI wiring fix, then T2 and T4.",
+        "Pre-existing failure (not this milestone): server/scripts/e2e-runner-busy.test.ts 'M63zk-AC4: before a run it sends the fake real server GET requests only...' and 'M63zk-AC4: the report says when the real server became busy during the run...' fail at baseline e52bf36d, deterministically on two runs ('The checks fix-up (feature checks for job 1) did not fit the expected form 3 times ... menu jobs pick only listed steps, not a new step'); evidence .harness/evidence/M63zzzzzl-T3-verifier.log. Validation group 3 shows these 2 failures until fixed separately.",
+        "Planning gap found: the plan named the CLI fresh path 'after start(server), e2e-runner.ts ~707', which is the fresh fallback inside resumeRun; the driver's ordinary fresh run (e2e-driver.ts ~434-440, --base-url without --resume-from) goes through the plain path at e2e-runner.ts ~799, so FR228 (3) must be turned on there as well to affect the failure it fixes. T3's retry must check that existing CLI tests (e2e-runner-busy and others) are unchanged with the check on in that path."
       ],
       "depends_on": [
         "M63zzzzzk"
-      ]
+      ],
+      "complexity_signals": []
     },
     "M64": {
       "id": "M64",

@@ -1,0 +1,150 @@
+VERIFIER LOG M63zzzzzl-T3
+Commit (HEAD): e52bf36d7cc42a69de35795718aa558ccb4eaccc
+Working tree: uncommitted (T1 and T3 both present)
+
+=== RUN 1: packet Tests command (main tree, working tree)
+COMMAND: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-runner-queue-check.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-leftover.test.ts scripts/e2e-runner-failures.test.ts scripts/e2e-runner-busy.test.ts scripts/e2e-runner-resume.test.ts && bun run typecheck
+EXIT STATUS: 1 (from bun test; && short-circuited, typecheck NOT run by this chain)
+--- captured output:
+COMMIT: e52bf36d7cc42a69de35795718aa558ccb4eaccc
+COMMAND: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-runner-queue-check.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-leftover.test.ts scripts/e2e-runner-failures.test.ts scripts/e2e-runner-busy.test.ts scripts/e2e-runner-resume.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+fatal: not a git repository (or any of the parent directories): .git
+
+scripts/e2e-runner-busy.test.ts:
+FAIL e2e-busy-wait (feature 8fedae29-2eca-4d53-9082-6a09159c5210): the feature became paused: The checks fix-up (feature checks for job 1) did not fit the expected form 3 times: the feature checks do not fit the scenario form: Scenario "Shout at Ann", Then step: menu jobs pick only listed steps, not a new step. Pick steps only from the check menu list in the request..
+
+209 |     writeFileSync(tokenFile, `${REAL_TOKEN}\n`);
+210 |     const mtime = statSync(tokenFile).mtimeMs;
+211 |     const fakeReal = startFakeReal((n) => n <= 3);
+212 |     try {
+213 |       const { code, out, dir } = await runCli("e2e-busy-wait", fakeReal.url);
+214 |       expect(code).toBe(0);
+                         ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-busy.test.ts:214:20)
+(fail) e2e runner busy check on the owner's real server (FR136, AC133) > M63zk-AC4: before a run it sends the fake real server GET requests only, waits while it is busy and says so, and starts once it is idle [804.79ms]
+FAIL e2e-busy-during (feature f0d9e79b-01ef-406d-b166-b13aa87ac4a3): the feature became paused: The checks fix-up (feature checks for job 1) did not fit the expected form 3 times: the feature checks do not fit the scenario form: Scenario "Shout at Ann", Then step: menu jobs pick only listed steps, not a new step. Pick steps only from the check menu list in the request..
+
+262 |         const text = JSON.stringify(await res.json());
+263 |         return text.includes("e2e-busy-during") ? true : undefined;
+264 |       });
+265 |       busyNow = true;
+266 |       const { code, out, dir } = await running;
+267 |       expect(code).toBe(0);
+                         ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-busy.test.ts:267:20)
+(fail) e2e runner busy check on the owner's real server (FR136, AC133) > M63zk-AC4: the report says when the real server became busy during the run, and the run still passes [372.79ms]
+FAIL e2e-busy-dead: the owner's real server could not be reached (GET /v1/jobs): Unable to connect. Is the computer able to access the url?
+
+
+ 30 pass
+ 2 fail
+ 2326 expect() calls
+Ran 32 tests across 6 files. [54.32s]
+EXIT STATUS: 1
+
+=== SUPPLEMENTARY: typecheck run separately (exit 0)
+COMMAND: cd server && bun run typecheck
+EXIT STATUS: 0
+$ tsc --noEmit
+
+=== BASELINE e52bf36d (temp worktree /tmp/m63l-base3, removed afterwards), busy test, run 1
+COMMAND: bun test scripts/e2e-runner-busy.test.ts
+EXIT STATUS: 1
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-runner-busy.test.ts:
+FAIL e2e-busy-wait (feature 53d52211-de62-4040-b881-51833ada22f7): the feature became paused: The checks fix-up (feature checks for job 1) did not fit the expected form 3 times: the feature checks do not fit the scenario form: Scenario "Shout at Ann", Then step: menu jobs pick only listed steps, not a new step. Pick steps only from the check menu list in the request..
+
+209 |     writeFileSync(tokenFile, `${REAL_TOKEN}\n`);
+210 |     const mtime = statSync(tokenFile).mtimeMs;
+211 |     const fakeReal = startFakeReal((n) => n <= 3);
+212 |     try {
+213 |       const { code, out, dir } = await runCli("e2e-busy-wait", fakeReal.url);
+214 |       expect(code).toBe(0);
+                         ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/private/tmp/m63l-base3/server/scripts/e2e-runner-busy.test.ts:214:20)
+(fail) e2e runner busy check on the owner's real server (FR136, AC133) > M63zk-AC4: before a run it sends the fake real server GET requests only, waits while it is busy and says so, and starts once it is idle [830.83ms]
+FAIL e2e-busy-during (feature fbc63582-f40d-4007-8361-1a4f631a82b5): the feature became paused: The checks fix-up (feature checks for job 1) did not fit the expected form 3 times: the feature checks do not fit the scenario form: Scenario "Shout at Ann", Then step: menu jobs pick only listed steps, not a new step. Pick steps only from the check menu list in the request..
+
+262 |         const text = JSON.stringify(await res.json());
+263 |         return text.includes("e2e-busy-during") ? true : undefined;
+264 |       });
+265 |       busyNow = true;
+266 |       const { code, out, dir } = await running;
+267 |       expect(code).toBe(0);
+                         ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/private/tmp/m63l-base3/server/scripts/e2e-runner-busy.test.ts:267:20)
+(fail) e2e runner busy check on the owner's real server (FR136, AC133) > M63zk-AC4: the report says when the real server became busy during the run, and the run still passes [332.34ms]
+FAIL e2e-busy-dead: the owner's real server could not be reached (GET /v1/jobs): Unable to connect. Is the computer able to access the url?
+
+
+ 2 pass
+ 2 fail
+ 17 expect() calls
+Ran 4 tests across 1 file. [1.95s]
+EXIT 1
+=== BASELINE busy test, run 2
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-runner-busy.test.ts:
+FAIL e2e-busy-wait (feature 0e88fc1d-0ac0-4593-af98-cd30c22beb7e): the feature became paused: The checks fix-up (feature checks for job 1) did not fit the expected form 3 times: the feature checks do not fit the scenario form: Scenario "Shout at Ann", Then step: menu jobs pick only listed steps, not a new step. Pick steps only from the check menu list in the request..
+
+209 |     writeFileSync(tokenFile, `${REAL_TOKEN}\n`);
+210 |     const mtime = statSync(tokenFile).mtimeMs;
+211 |     const fakeReal = startFakeReal((n) => n <= 3);
+212 |     try {
+213 |       const { code, out, dir } = await runCli("e2e-busy-wait", fakeReal.url);
+214 |       expect(code).toBe(0);
+                         ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/private/tmp/m63l-base3/server/scripts/e2e-runner-busy.test.ts:214:20)
+(fail) e2e runner busy check on the owner's real server (FR136, AC133) > M63zk-AC4: before a run it sends the fake real server GET requests only, waits while it is busy and says so, and starts once it is idle [851.95ms]
+FAIL e2e-busy-during (feature 99b51af6-905e-44c8-85c5-6e33a0a07a32): the feature became paused: The checks fix-up (feature checks for job 1) did not fit the expected form 3 times: the feature checks do not fit the scenario form: Scenario "Shout at Ann", Then step: menu jobs pick only listed steps, not a new step. Pick steps only from the check menu list in the request..
+
+262 |         const text = JSON.stringify(await res.json());
+263 |         return text.includes("e2e-busy-during") ? true : undefined;
+264 |       });
+265 |       busyNow = true;
+266 |       const { code, out, dir } = await running;
+267 |       expect(code).toBe(0);
+                         ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/private/tmp/m63l-base3/server/scripts/e2e-runner-busy.test.ts:267:20)
+(fail) e2e runner busy check on the owner's real server (FR136, AC133) > M63zk-AC4: the report says when the real server became busy during the run, and the run still passes [335.28ms]
+FAIL e2e-busy-dead: the owner's real server could not be reached (GET /v1/jobs): Unable to connect. Is the computer able to access the url?
+
+
+ 2 pass
+ 2 fail
+ 17 expect() calls
+Ran 4 tests across 1 file. [1.76s]
+EXIT 1
