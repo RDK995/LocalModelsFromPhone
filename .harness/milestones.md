@@ -4018,7 +4018,7 @@ c4869e2c8003f0b7f5c655b57cace9f4f1523a29 on m63zzzzzn-driver-fresh-copy (tree ha
 
 ## M63zzzzzo — A test run started from a saved point that cannot be used falls back to a fresh run on a clear queue: the runner's fallback moves aside other projects' queue holders, and the driver's one not-cleared retry also covers that fallback
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4032,11 +4032,13 @@ C16
 
 ### As-Built
 
+- `.harness/as-built/M63zzzzzo.md` — RECORDED: 5 of 36 files attributed; components NEW-e2e-driver, NEW-e2e-runner (C16 read as context only); 4 edges; 1 claim mismatch (C16 claimed but no file in the diff implements it; the change set is e2e test-harness scripts under server/scripts/).
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzo-AC1**: The fallback clean-up: resumeRun with a run id whose saved point cannot be restored and a test home holding an interrupted job of another project moves that project aside before the server starts, logs "moved aside leftover queue holder: <project> (job <id>, <state>)", and the fresh run's queue check passes; a non-holding job and the feature's own project are not moved by this step; a run that really resumes moves nothing aside; the holder scan is one exported function used by both runner and driver (AC230, FR231 (1)).
-- [ ] **M63zzzzzo-AC2**: The retry on a fallback: a driver run with resumeFrom whose first runner call prints a "fresh run:" line and fails with "the test server was not cleared: job <id> of project <other> is ..." runs move-aside --project <other> and one more runner call without --resume-from, whose result is returned; a second such fail is returned as the fail; a run with no "fresh run:" line (really resumed) is not retried (AC230, FR231 (2)).
-- [ ] **M63zzzzzo-AC3**: Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC230).
+- [x] **M63zzzzzo-AC1**: The fallback clean-up: resumeRun with a run id whose saved point cannot be restored and a test home holding an interrupted job of another project moves that project aside before the server starts, logs "moved aside leftover queue holder: <project> (job <id>, <state>)", and the fresh run's queue check passes; a non-holding job and the feature's own project are not moved by this step; a run that really resumes moves nothing aside; the holder scan is one exported function used by both runner and driver (AC230, FR231 (1)).
+- [x] **M63zzzzzo-AC2**: The retry on a fallback: a driver run with resumeFrom whose first runner call prints a "fresh run:" line and fails with "the test server was not cleared: job <id> of project <other> is ..." runs move-aside --project <other> and one more runner call without --resume-from, whose result is returned; a second such fail is returned as the fail; a run with no "fresh run:" line (really resumed) is not retried (AC230, FR231 (2)).
+- [x] **M63zzzzzo-AC3**: Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC230).
 
 ### Baseline
 
@@ -4058,6 +4060,8 @@ C16
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1: PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF, diff 84178c16..7700425f, full milestone scope; AC1-AC3 PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL. Reviewer re-ran V1 45/0 (157 expect), V2 112/0 (532 expect), planReplay+redReplay 16/0, typecheck clean; no existing test file changed, no prompt or schema changed. Full suite not run (owner 2026-10-18: focused tests only). Log `.harness/evidence/M63zzzzzo-review.log`.
 
 ### Review Cycles
 
