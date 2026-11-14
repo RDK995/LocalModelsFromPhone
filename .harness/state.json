@@ -67334,10 +67334,10 @@
         "FR227"
       ],
       "traces": "FR227, AC226",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "8add64d0c1c7e644cb155c6987bc5905957afd31 on m63zzzzzj-planning-time-review-models",
       "as_built": null,
       "criteria": [
         {

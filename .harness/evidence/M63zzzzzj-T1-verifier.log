@@ -1,0 +1,5 @@
+commit: 8add64d0c1c7e644cb155c6987bc5905957afd31
+command: cd /Users/ryankenny/Projects/CodingHarnessv2 && python3 /Users/ryankenny/Tools/AgenticCodingHarness/scripts/check-state.py .harness/state.json --milestones .harness/milestones.md --requirements .harness/requirements.md && diff <(git show HEAD:.harness/milestones.md | sed -n '3883,3936p') .harness/archive/M63zzzzzh.md && echo ARCHIVE_OK
+OK: 328 milestone(s), state schema v1
+ARCHIVE_OK
+exit status: 0

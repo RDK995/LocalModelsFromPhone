@@ -3890,49 +3890,7 @@ FR225 (AC224), second part (first part M63zzzzzg). Agreement: owner 2026-11-12 i
 
 Owns: FR225. Traces to: FR225, AC224, FR137, FR138. Depends on: M63zzzzzg.
 
-### Architecture
-
-C9
-
-### As-Built
-
-- `.harness/as-built/M63zzzzzh.md` — RECORDED — component C9; 9 of 47 files attributed; 2 edges; 1 claim mismatch (C9 Location ops/ but files under server/scripts/, as in M63zzzzzg)
-
-### Acceptance Criteria
-
-- [x] **M63zzzzzh-AC1**: Round log and run table tests record a helped run as "FAIL (helped N)".
-- [x] **M63zzzzzh-AC2**: Driver tests show a helped run with every job approved not counted as a pass toward FR138's end condition.
-- [x] **M63zzzzzh-AC3**: Driver tests show the diagnosis step for a helped run given every trap in the run (each helped answer's question included) and its proposed fixes planned as one round.
-- [x] **M63zzzzzh-AC4**: The FR221 gate corpus test (command recorded in M63zzzzy's Validation) passes; existing test assertions unchanged; the focused driver tests pass with counts recorded.
-
-### Baseline
-
-71c6ff4e65c390154f79332b39021fac68b74723 on m63zzzzzh-helped-run-fail
-
-### Evidence
-
-- T1 — round log + run table FAIL (helped N)   Mid, attempt 3, PASS — routed Mid: ORDINARY_IMPLEMENTATION. Verifier: `cd server && bun test scripts/e2e-round-log.test.ts scripts/e2e-round-log-standing-ok.test.ts scripts/e2e-run-table.test.ts` exit 0, 30 pass 0 fail 147 expect; `bun run typecheck` exit 0 (`.harness/evidence/M63zzzzzh-T1-verifier.log`). AC1 tests: e2e-round-log.test.ts "M63zzzzzh-AC1: ..." (2), e2e-run-table.test.ts "M63zzzzzh-AC1: ..." (1).
-- T2 — driver helped run handling   Mid, attempt 3, PASS — routed Mid: ORDINARY_IMPLEMENTATION. Verifier: `cd server && bun test scripts/e2e-driver-helped.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-driver.test.ts scripts/e2e-round-log.test.ts scripts/e2e-run-table.test.ts` exit 0, 249 pass 0 fail 1158 expect; `bun test src/jobs/gateCorpus.test.ts` exit 0, 161/0/354; typecheck exit 0; server/src diff empty; existing test files unchanged (`.harness/evidence/M63zzzzzh-T2-verifier.log`). Commits: T1 a5bc8869, T2 1e1c80b0.
-- AC1: e2e-round-log.test.ts and e2e-run-table.test.ts "M63zzzzzh-AC1" tests. AC2: e2e-driver-helped.test.ts "core: a helped run is never a pass" + "driver run step: helped report". AC3: e2e-driver-helped.test.ts "gives diagnose and plan-fix the helped count and plans exactly once for the run" + "prompts for a helped run". AC4: gate corpus 161/0, no existing test file changed, focused counts above.
-
-### Validation
-
-- `cd server && bun test scripts/e2e-driver-helped.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-driver.test.ts scripts/e2e-round-log.test.ts scripts/e2e-run-table.test.ts`
-- `cd server && bun test scripts/e2e-round-log-standing-ok.test.ts src/jobs/gateCorpus.test.ts`
-- `cd server && bun run typecheck`
-
-### Review
-
-- Cycle 1: PASS — tier Mid, model sonnet, reason MID_ROUTED_IMPLEMENTATION, diff 71c6ff4e..a15788d4, full scope; AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. No report (PASS writes none).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Second part of the FR225 split (see M63zzzzzg). 4 criteria.
-- e2e-driver.test.ts "a session past its (short) time limit is killed and not finished" (300ms limit) failed once for the T2 worker in a 6-file group, passed on re-run and in the verifier run; file untouched here; likely a pre-existing timing flake.
+Detail: `.harness/archive/M63zzzzzh.md`
 
 ## M63zzzzzi — The driver counts loop fixes built since the last re-check and, after the 5th, runs fresh each test feature that has passed before, before going on; a failure there is an ordinary loop failure and the round log records the re-check
 
@@ -3993,7 +3951,7 @@ c8a931d9e809646d2150fbe0f09c6fe3984c2b42 on m63zzzzzi-recheck-passed-features
 
 ## M63zzzzzj — A written report under .harness/evidence/ shows where feature planning time goes, per model call and retry, and sets the two review models' verdicts side by side on the recent word-count scenario reviews
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4014,6 +3972,8 @@ C9, C16
 - [ ] **M63zzzzzj-AC3**: No product code, prompt or model setting changes (git diff from Baseline names only .harness/ paths); the report names the decisions left to the owner and switches nothing.
 
 ### Baseline
+
+8add64d0c1c7e644cb155c6987bc5905957afd31 on m63zzzzzj-planning-time-review-models (tree had pre-existing uncommitted .harness/evidence driver logs and untracked older evidence; not this milestone's work, left uncommitted)
 
 ### Evidence
 
