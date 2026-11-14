@@ -67835,16 +67835,42 @@
         {
           "id": "T2",
           "title": "FR228 (2) start check time limit",
-          "packet": null,
+          "packet": ".harness/tasks/M63zzzzzl-T2.md",
           "routing": {
             "tier": "Mid",
             "model": "sonnet",
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "race in verdictToStart with existing start_refused path, new HTTP test"
           },
-          "attempts": [],
-          "status": "NOT_STARTED",
-          "commit": null
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS (judged incomplete)",
+              "verifier": "PASS: 7 http files 58 pass 0 fail; typecheck 0; planReplay 5/5; redReplay 11/11; no existing test changed; limit option is startCheckLimitMs on TaskLimits (not JobModelOptions; packet said e.g.); but the never-answering tests accepted the second job ending stuck, short of AC2 'the next queued job then starts'",
+              "evidence": [
+                ".harness/evidence/M63zzzzzl-T2-red.log",
+                ".harness/evidence/M63zzzzzl-T2-worker.log",
+                ".harness/evidence/M63zzzzzl-T2-verifier.log"
+              ]
+            },
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "task": "T2b",
+              "verifier": "PASS: one-shot hang in the fake; second job asserted running/waiting_for_you/done, not stuck, refusals []; T2 Tests line 58 pass 0 fail, typecheck 0, planReplay 5/5, redReplay 11/11; git diff of tracked *.test.ts empty",
+              "evidence": [
+                ".harness/evidence/M63zzzzzl-T2b-worker.log",
+                ".harness/evidence/M63zzzzzl-T2-verifier2.log"
+              ]
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": null,
+          "note": "T2b packet .harness/tasks/M63zzzzzl-T2b.md (Cheap, BOUNDED_LOW_RISK: tighten new test from stated assertion) after T2 test accepted a stuck second job"
         },
         {
           "id": "T3",

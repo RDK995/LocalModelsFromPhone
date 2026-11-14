@@ -580,10 +580,15 @@ function onlyFailingFile(output: string, testFile: string): boolean {
   return files.length > 0 && files.every((f) => pathKey(f) === pathKey(testFile));
 }
 
+/** FR228 (2): how long the start check may take before the job is refused. */
+const START_CHECK_LIMIT_MS = 120000;
+
 /** Per-task limits (FR62(c)); the defaults are the Decisions values, tests may shrink them or supply a clock (ms). */
 export interface TaskLimits {
   taskTurnCap?: number;
   taskWallMs?: number;
+  /** FR228 (2): the time limit of the start check (installed-models listing plus version verdict); defaults to START_CHECK_LIMIT_MS. Tests shorten it. */
+  startCheckLimitMs?: number;
   /** FR71: attempts per task before the job is stuck; defaults to MAX_TASK_ATTEMPTS. */
   taskAttemptCap?: number;
   /** FR71: the job time budget, measured from planning on, owner-wait time excluded; defaults to MAX_JOB_MS. */
@@ -1774,13 +1779,28 @@ export class JobService {
    */
   private async verdictToStart(): Promise<StartVerdict> {
     if (this.models.configRefusal !== undefined) return { ok: false, reason: this.models.configRefusal };
+    // FR228 (2): a check that never answers must not hold the queue forever; past the limit the job is refused.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timedOut = new Promise<StartVerdict>((resolve) => {
+      timer = setTimeout(
+        () => resolve({ ok: false, reason: "The start check did not answer within 2 minutes; the job was refused." }),
+        this.limits.startCheckLimitMs ?? START_CHECK_LIMIT_MS
+      );
+    });
+    const check = (async (): Promise<StartVerdict> => {
+      try {
+        const review = await this.reviewModelRefusal();
+        if (review) return { ok: false, reason: review };
+        if (!this.versionGate) return { ok: true };
+        return await this.versionGate.verdict();
+      } catch (error) {
+        return { ok: false, reason: `The Ollama version check failed: ${error instanceof Error ? error.message : String(error)}; jobs are refused.` };
+      }
+    })();
     try {
-      const review = await this.reviewModelRefusal();
-      if (review) return { ok: false, reason: review };
-      if (!this.versionGate) return { ok: true };
-      return await this.versionGate.verdict();
-    } catch (error) {
-      return { ok: false, reason: `The Ollama version check failed: ${error instanceof Error ? error.message : String(error)}; jobs are refused.` };
+      return await Promise.race([check, timedOut]);
+    } finally {
+      clearTimeout(timer);
     }
   }
 
