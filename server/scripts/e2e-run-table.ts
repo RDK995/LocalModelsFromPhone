@@ -128,7 +128,10 @@ function buildRow(evidenceDir: string, runId: string, entries: LogEntry[]): Row 
   const entry = idx >= 0 ? entries[idx] : undefined;
   const prev = idx > 0 ? entries[idx - 1] : undefined;
 
-  const result = reportField(report, "Result").toUpperCase();
+  const rawResult = reportField(report, "Result").toUpperCase();
+  const helped = /^FAIL \(HELPED (\d+)\)$/.exec(rawResult);
+  const result = helped ? "FAIL" : rawResult;
+  const resultCell = helped ? `FAIL (helped ${helped[1]})` : result === "PASS" || result === "FAIL" ? result : "";
   const stage = stopStage(report);
   const featureName = str(feature?.project) || (/^# End-to-end run: (.+)$/m.exec(report)?.[1].trim() ?? "") || (entry?.fields.get("Feature") ?? "");
   const commit = (/^[0-9a-f]{7,40}$/.test(reportField(report, "Code commit")) ? reportField(report, "Code commit") : entry?.fields.get("Code commit") ?? "").slice(0, 8);
@@ -150,7 +153,7 @@ function buildRow(evidenceDir: string, runId: string, entries: LogEntry[]): Row 
     commit,
     fixIds(prev),
     fixIds(entry),
-    result === "PASS" || result === "FAIL" ? result : "",
+    resultCell,
     stage,
     clip(reportField(report, "Where it stopped"), STOP_MAX),
     clip(reportField(report, "The server's reason"), REASON_MAX),

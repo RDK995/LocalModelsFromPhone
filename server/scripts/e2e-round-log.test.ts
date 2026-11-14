@@ -162,3 +162,24 @@ describe("appendUpdateNote (M63zv / FR142)", () => {
     expect(text).not.toContain("- Step: Phone");
   });
 });
+
+describe("helped runs (M63zzzzzh / FR225)", () => {
+  it("M63zzzzzh-AC1: a failed run with helped answers is written as 'fail (helped N)'; without helped it is unchanged", () => {
+    const p = join(base, "helped.md");
+    createRoundLog(p);
+    appendRun(p, entry({ runId: "r-helped", result: "fail", helped: 2 }));
+    appendRun(p, entry({ runId: "r-plain-fail", result: "fail" }));
+    appendRun(p, entry({ runId: "r-zero-fail", result: "fail", helped: 0 }));
+    appendRun(p, entry({ runId: "r-zero-pass", result: "pass", helped: 0 }));
+    appendRun(p, entry({ runId: "r-pass", result: "pass" }));
+    const resultLines = readFileSync(p, "utf8").split("\n").filter((l) => l.startsWith("- Result: "));
+    expect(resultLines).toEqual(["- Result: fail (helped 2)", "- Result: fail", "- Result: fail", "- Result: pass", "- Result: pass"]);
+  });
+
+  it("M63zzzzzh-AC1: a helped run is never written as a pass", () => {
+    const p = join(base, "helped-pass.md");
+    appendRun(p, entry({ result: "pass", helped: 1 }));
+    expect(readFileSync(p, "utf8")).toContain("- Result: fail (helped 1)");
+    expect(readFileSync(p, "utf8")).not.toContain("- Result: pass");
+  });
+});

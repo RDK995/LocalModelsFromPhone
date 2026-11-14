@@ -1,0 +1,12 @@
+commit: 71c6ff4e65c390154f79332b39021fac68b74723
+command: bun test scripts/e2e-round-log.test.ts scripts/e2e-round-log-standing-ok.test.ts scripts/e2e-run-table.test.ts
+bun test v1.4.0 (1381054db)
+
+ 30 pass
+ 0 fail
+ 147 expect() calls
+Ran 30 tests across 3 files. [102.00ms]
+exit: 0
+command: bun run typecheck
+$ tsc --noEmit
+exit: 0

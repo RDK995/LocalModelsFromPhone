@@ -67061,10 +67061,10 @@
         "FR225"
       ],
       "traces": "FR225, AC224, FR137, FR138",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "71c6ff4e65c390154f79332b39021fac68b74723 on m63zzzzzh-helped-run-fail",
       "as_built": null,
       "criteria": [
         {
@@ -67092,7 +67092,31 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "round log and run table record a helped run as FAIL (helped N)",
+          "packet": ".harness/tasks/M63zzzzzh-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "round-log writer and run-table reader change with format compatibility for existing readers; unit tests as the oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "round-log+standing-ok+run-table 30/0/147 exit 0; typecheck 0; 4 files all allowed; tests added only, none weakened",
+              "evidence": ".harness/evidence/M63zzzzzh-T1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": null
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

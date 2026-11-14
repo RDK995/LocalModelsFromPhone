@@ -229,4 +229,17 @@ describe("run table", () => {
     expect(rowOf(R1)[11]).toBe(RESUMED);
     expect(rowOf(R2)[11]).toBe("");
   });
+  // FR225: a run with helped answers reads "FAIL (helped N)" in the Result cell and still counts as a fail.
+  test("M63zzzzzh-AC1: the Result cell shows FAIL (helped N) from the report; PASS and FAIL rows are unchanged", () => {
+    mk(R1, { "report.md": report("PASS", "a".repeat(40), "", ["project"]) });
+    mk(R2, { "report.md": report("FAIL", "b".repeat(40), "boom", ["project"]) });
+    mk(R3, { "report.md": report("FAIL (helped 1)", "c".repeat(40), "boom", ["project"]) });
+    const out = buildRunTable(ev, join(root, "no-log.md"));
+    const rowOf = (id: string) => cellsOf(out.split("\n").find((l) => l.includes(id))!);
+    expect(rowOf(R1)[6]).toBe("PASS");
+    expect(rowOf(R2)[6]).toBe("FAIL");
+    expect(rowOf(R3)[6]).toBe("FAIL (helped 1)");
+    expect(out).toContain("- Passes: 1");
+    expect(out).toContain("- Fails: 2");
+  });
 });

@@ -28,6 +28,8 @@ export interface RunEntry {
   codeCommit: string;
   result: "pass" | "fail";
   reason: string;
+  /** Number of stand-in ("helped") answers in the run (FR225); a positive number makes the result "fail (helped N)". */
+  helped?: number;
   /** UTC date and time of the run. */
   date: string;
 }
@@ -65,6 +67,8 @@ export function appendRun(path: string, entry: RunEntry): number {
   createRoundLog(path);
   const text = readFileSync(path, "utf8");
   const n = (text.match(/^## Run \d+$/gm) ?? []).length + 1;
+  const helped = Number.isInteger(entry.helped) && (entry.helped as number) > 0 ? (entry.helped as number) : 0;
+  const result = helped > 0 ? `fail (helped ${helped})` : entry.result;
   const lines = [
     `## Run ${n}`,
     `- Round: ${entry.round}`,
@@ -72,7 +76,7 @@ export function appendRun(path: string, entry: RunEntry): number {
     `- Run id: ${oneLine(entry.runId)}`,
     `- Run folder: ${oneLine(entry.runFolder)}`,
     `- Code commit: ${oneLine(entry.codeCommit)}`,
-    `- Result: ${entry.result}`,
+    `- Result: ${result}`,
     `- Runner's reason: ${oneLine(entry.reason)}`,
     `- ${LATER_LABELS.diagnosis}: ${PENDING}`,
     `- ${LATER_LABELS.question}: ${PENDING}`,
