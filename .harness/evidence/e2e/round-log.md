@@ -1721,3 +1721,27 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-14T14:19:24.865Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The front-end screen run got through its questions, its plan and the first job's checks, and the first job was approved. Then that job sat waiting in line to start for 45 minutes and never began, so the run timed out. The most likely cause is that something else on the test server was holding the line, either a job left over from an earlier run or a start-up check that never answered, and the app does not say which. The fix is to make the app name what a waiting job is stuck behind, give the start-up check a time limit, and have the test runner refuse to start when leftover jobs are blockin...
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: When a job is approved but cannot start yet, the app will now say what it is waiting behind, and it will no longer stay silent. The start-up check will give up after two minutes instead of hanging forever, so the line moves on. A fresh test run will first look for leftover jobs blocking the line and stop at once, naming the job, instead of waiting 45 minutes. This should end the silent stall that stopped the front-end screen test and show the real cause if it happens again.
+- Step: build attempt 1: finished
+- Loop ended (last entry only): milestone M63zzzzzl is blocked, 2026-11-14T14:42:14.103Z
+
+## Run 75
+- Round: 2
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-14T15-38-37-064Z-u1rc9c
+- Run folder: .harness/evidence/e2e/2026-11-14T15-38-37-064Z-u1rc9c/
+- Code commit: 89b00c675f13b2f60e5b5ca0d0c1db6fa8c20494
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen: the test server was not cleared: job b0f9f5a3-1971-4784-9cd9-76ccd2aaf8e2 of project e2e-word-count is interrupted and holds the queue
+- Diagnosis: .harness/evidence/e2e/2026-11-14T15-38-37-064Z-u1rc9c/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzzm
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The front-end screen test stopped straight away, before it built anything, because a half-finished job left over from an earlier word-count test was still blocking the test server. The clean-up before each fresh test only cleared leftovers of the feature about to be tested, so it missed this one. The fix makes that clean-up also set aside any blocking leftover job from other tests, keeping its files. It is being built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-14T15:38:37.592Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The front-end screen test stopped right away, before it built anything. An old word-count job from an earlier test was left half-finished on the test server and was blocking the line. The loop's clean-up step only clears leftovers from the feature it is about to test, so it missed this one from a different feature. The planned fix makes the clean-up also set aside any old blocking job from other tests before each fresh run.

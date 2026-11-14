@@ -4621,6 +4621,29 @@ FR134–FR138.)
   `waiting_to_start_because`, that text is added to the run's reason, so report.md's "server's reason" says what the job waited behind.
   Unchanged: every prompt and schema, the queue's order and holding rules, FR75 / FR73 resume and throw-away, the real server.
   Existing tests' assertions unchanged.
+- [FR229] **Before a fresh e2e run, the driver also moves aside other projects whose jobs hold the test server's queue** (added
+  2026-11-14, fix loop round 3 (FR137 steps 3 and 4): run 2026-11-14T15-38-37-064Z-u1rc9c, diagnosis
+  `.harness/evidence/e2e/2026-11-14T15-38-37-064Z-u1rc9c/diagnosis.md`, its proposed fixes 1-4 (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR168 (the driver's fresh-run clean-up) and builds on FR228 (3).)
+  In plain words: run 2026-11-14T15-38-37-064Z-u1rc9c of the test feature (e2e-front-end-screen) stopped 0.3 seconds in, before the
+  project was made, because the FR228 (3) queue check found job b0f9f5a3 of another project (e2e-word-count, from an earlier word-count
+  run) left interrupted on the test server, holding the queue. The driver's fresh-run clean-up (steps.run in
+  server/scripts/e2e-driver.ts) moves aside only the project named like the feature it is about to run, so every fresh run of any other
+  feature would fail the same way until that job was gone.
+  (1) **The holders are found.** In a fresh run (no resume point), before the runner is called, the driver reads the job files in the
+  test home's jobs folder (one JSON file per job) and picks every job that holds the queue by the same rule as the runner's holdsQueue
+  (running, interrupted, stopped, or waiting for a package, library-step or task-question answer), exported from the runner and reused,
+  not copied. Unreadable or invalid files are skipped. The jobs folder is a driver setting (default: the default test home's jobs
+  folder); with no setting, nothing is checked and the run step behaves as today.
+  (2) **Their projects are moved aside.** Every such project other than the feature's own is moved aside with the existing
+  `test-server.ts move-aside --project <name>` while the test server is stopped, through the same stop / move-aside / start / status path
+  as the feature's own leftover (restartServer, widened to take a list of projects, one stop and one start for all of them). One driver log
+  line per project: "moved aside leftover queue holder: <project> (job <id>, <state>)". The feature's own leftover is still moved aside
+  as today.
+  (3) **The runner's queue check stays the last guard.** If a holder is still there after the clean-up, the run fails at once with the same
+  plain FR228 (3) reason.
+  (4) **A resumed run is left alone.** A run with a resume point (resumeFrom) does no holder clean-up, because its own job must stay.
+  Unchanged: every prompt and schema, the queue rules, the runner, move-aside itself, the real server. Moving aside keeps the files in a
+  dated folder, so nothing is lost. Existing tests' assertions unchanged.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -6444,6 +6467,13 @@ All proven against the live Mac Studio and Ollama, not mocks.
     starting; a runner fresh run against a test server holding an interrupted job of another project failing before the project is created
     with the reason naming the job, project and state, and an empty queue going on as today; a stall while the job is queued putting its
     reason into the run's reason; existing tests' assertions unchanged; server typecheck and the focused tests pass with counts recorded.
+228. **AC228** - A fresh e2e run first moves aside other projects whose jobs hold the test server's queue (FR229):
+    a driver test whose test-home jobs folder lists an interrupted job of another project shows the fresh run stopping the test server,
+    calling move-aside for that project, starting the server again, logging the "moved aside leftover queue holder" line and then calling
+    the runner; a stopped job and a job waiting for a package answer are moved aside the same way, a job in a non-holding state (done,
+    queued) and the feature's own project are not added as holders, and a resumed run does no holder clean-up; with no jobs folder set the
+    run step's commands are as today; holdsQueue is one exported function shared by runner and driver; existing tests' assertions unchanged;
+    server typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -8519,6 +8549,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   running (the ordinary queue; shown in the reply field only), so existing queue tests keep their last-event assertions; the runner's
   queue check is an option the fresh-run path turns on (runner tests on stand-in servers are unchanged); the diagnosis's broader
   alternative (moving aside every project's queue-holding jobs) is not taken; the limit is 2 minutes. Planned as M63zzzzzl, before M64.
+- **2026-11-14 - Before a fresh test run, leftover jobs of other test features that block the test server's queue are now set aside too (FR229, AC228).** Fix loop round 3 (FR137 steps 3 and 4):
+  run 2026-11-14T15-38-37-064Z-u1rc9c, diagnosis `.harness/evidence/e2e/2026-11-14T15-38-37-064Z-u1rc9c/diagnosis.md`, its proposed fixes 1-4 (fix_kind "code"; no prompt change). In plain
+  words: the front-end screen test stopped at once because a half-finished job from an earlier word-count test was still blocking the test
+  server's line. The loop's clean-up only cleared leftovers of the feature it was about to test. Now it also sets aside any blocking job
+  from other test features before each fresh run; the files are kept, and the start-up check still stops the run if anything is left.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)").
+  Made by Claude in writing (not shown to the owner): the holders are read from the test home's job files, not from GET /v1/jobs (the
+  server may be stopped at that point, and existing driver tests make no such request); the jobs folder is a driver setting that is
+  absent in existing tests, so their command lists are unchanged; one stop and one start cover all moved projects. Planned as M63zzzzzm, before M64.
 ## Open Questions
 
 None
