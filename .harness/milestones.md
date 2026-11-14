@@ -3934,7 +3934,7 @@ dfb634b3dcc2618e84d4d98124caf69fcb9ef74c on m63zzzzzf-plan-checks-job-wide
 
 ## M63zzzzzg — In an e2e run, a job waiting on a task question is answered by a fresh headless Claude stand-in that picks one option with a one-line reason, the runner sends it and the run goes on (at most 3 per run), and the run report lists each helped answer and gives the result FAIL (helped N)
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3961,7 +3961,17 @@ e06a092bb3dc0e9530efe1d92969363b5285ddf9 on m63zzzzzg-stand-in-answers
 
 ### Evidence
 
+- T1 — runner stand-in answers, limit, report: Mid (sonnet), attempt 3, PASS — routed Mid: ORDINARY_IMPLEMENTATION. Verifier confirmed; commit 5da222ae. Packet .harness/tasks/M63zzzzzg-T1.md.
+- AC1-AC3: server/scripts/e2e-runner-stand-in.test.ts (AC1 choice sent to /v1/jobs/{id}/task-question and run reaches sign-off; AC2 3 helped then 4th ends run, stand-in not called a 4th time; AC3 pass false, "- Result: FAIL (helped 1)", "## Helped answers" line with job, task, question, options, choice, reason; unusable reply ends run naming the job); helpers in server/scripts/e2e-driver-sessions.test.ts ("the stand-in helpers (M63zzzzzg, FR225)").
+- AC4: git diff e06a092b -- server/src empty; jobsLadder + gateCorpus 167/0; focused runner groups below.
+- Artifacts: .harness/evidence/M63zzzzzg-T1-verifier.log, .harness/evidence/M63zzzzzg-T1-worker.log
+
 ### Validation
+
+- G1 `cd server && bun test scripts/e2e-runner-stand-in.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-job-questions.test.ts scripts/e2e-runner-package-answers.test.ts scripts/e2e-runner-failures.test.ts scripts/e2e-runner-resume.test.ts` → exit 0, 137/0/2586
+- G2 `cd server && bun test scripts/e2e-runner-busy.test.ts scripts/e2e-runner-disputes.test.ts scripts/e2e-runner-features.test.ts scripts/e2e-runner-job-question-text.test.ts scripts/e2e-runner-leftover.test.ts scripts/e2e-runner-package.test.ts scripts/e2e-runner-warnings.test.ts` → exit 1, 25/2/130; both fails are e2e-runner-busy.test.ts M63zk-AC4 and fail identically at baseline e06a092b (verifier, 2 runs per tree) — pre-existing
+- G3 `cd server && bun test src/http/jobsLadder.test.ts src/jobs/gateCorpus.test.ts` → exit 0, 167/0/470 (real-app task question + FR221 gate corpus)
+- `cd server && bun run typecheck` → exit 0
 
 ### Review
 
@@ -3971,6 +3981,8 @@ e06a092bb3dc0e9530efe1d92969363b5285ddf9 on m63zzzzzg-stand-in-answers
 
 ### Follow-ups
 
+- Pre-existing at baseline: server/scripts/e2e-runner-busy.test.ts two M63zk-AC4 tests fail (the test server pauses the feature at the checks fix-up, "menu jobs pick only listed steps, not a new step"); not caused by this milestone.
+- milestones.md remains ~4540 lines after archiving the only eligible full entry (M63zzzzze); the bulk is ~320 archived stubs, which the archiving rule does not trim.
 - FR225 split into M63zzzzzg and M63zzzzzh (owns FR225) on signals SUBSYSTEMS_GT_3 and MULTIPLE_OUTCOMES. 4 criteria. Entry point: the e2e runner.
 
 ## M63zzzzzh — A helped e2e run is recorded as FAIL (helped N) in the round log and run table and never counts toward the loop's end condition, and its diagnosis covers every trap in the run with its proposed fixes planned as one round

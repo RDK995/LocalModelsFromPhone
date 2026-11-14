@@ -66952,7 +66952,7 @@
       "architecture": "C9",
       "requirements": [],
       "traces": "FR225, AC224, FR135, FR137",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "e06a092bb3dc0e9530efe1d92969363b5285ddf9 on m63zzzzzg-stand-in-answers",
@@ -66994,14 +66994,32 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "new runner branch plus an injectable stand-in session helper and report section, with stub-server tests as the oracle"
           },
-          "attempts": []
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS (worker reported FAIL only for 2 pre-existing e2e-runner-busy failures)",
+              "verifier": "G1 137/0/2586 exit 0; G2 25/2/130 exit 1, both fails in e2e-runner-busy.test.ts M63zk-AC4 and identical on baseline e06a092b (2 runs each tree) so pre-existing; G3 jobsLadder+gateCorpus 167/0/470 exit 0; typecheck 0; server/src diff empty; files allowed; no test weakened",
+              "evidence": ".harness/evidence/M63zzzzzg-T1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "5da222ae"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        "cd server && bun test scripts/e2e-runner-stand-in.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-job-questions.test.ts scripts/e2e-runner-package-answers.test.ts scripts/e2e-runner-failures.test.ts scripts/e2e-runner-resume.test.ts -> exit 0, 137/0/2586",
+        "cd server && bun test scripts/e2e-runner-busy.test.ts scripts/e2e-runner-disputes.test.ts scripts/e2e-runner-features.test.ts scripts/e2e-runner-job-question-text.test.ts scripts/e2e-runner-leftover.test.ts scripts/e2e-runner-package.test.ts scripts/e2e-runner-warnings.test.ts -> exit 1, 25/2/130 (2 pre-existing busy-test fails, identical at baseline)",
+        "cd server && bun test src/http/jobsLadder.test.ts src/jobs/gateCorpus.test.ts -> exit 0, 167/0/470",
+        "cd server && bun run typecheck -> exit 0"
+      ],
       "follow_ups": [
-        "FR225 split into M63zzzzzg and M63zzzzzh (owns FR225) on signals SUBSYSTEMS_GT_3 and MULTIPLE_OUTCOMES. 4 criteria. Entry point: the e2e runner."
+        "FR225 split into M63zzzzzg and M63zzzzzh (owns FR225) on signals SUBSYSTEMS_GT_3 and MULTIPLE_OUTCOMES. 4 criteria. Entry point: the e2e runner.",
+        "Pre-existing (fails identically at baseline e06a092b): server/scripts/e2e-runner-busy.test.ts two M63zk-AC4 tests fail because the real test server pauses the feature at the checks fix-up ('menu jobs pick only listed steps, not a new step'); not caused by M63zzzzzg, outside its scope.",
+        "Archiving: milestones.md stays ~4540 lines after archiving the only eligible full entry (M63zzzzze); the bulk is ~320 archived stubs, which the template does not cover trimming."
       ],
       "depends_on": [
         "M63zzzzzf"
