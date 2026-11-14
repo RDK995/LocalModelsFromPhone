@@ -27,7 +27,10 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { liveRunId, prepareResume, type ResumePoint } from "./e2e-checkpoint";
+import { parseStandInReply, standInCommand, type StandInInput } from "./e2e-driver-sessions";
 import { DEFAULT_TEST_PORT, defaultTestHome, moveAside, REAL_SERVER_PORT, start, stop, testServerPaths } from "./test-server";
+
+export type { StandInInput };
 
 export interface FeatureDefinition {
   /** Used as the new project's name (letters, digits and dashes). */
@@ -69,6 +72,20 @@ export interface RunnerOptions {
   realPollMs?: number;
   /** FR198: resume a restored run instead of starting a new one: no project, feature, questions or plan approval; the rewound job is resumed and the rest driven as usual. */
   resume?: { runId: string; featureId: string; point: ResumePoint; kept?: string[] };
+  /** FR225: asks a fresh stand-in session for the owner to pick an option of a job's task question. Absent: the runner does not answer task questions. Throws when it gives no usable choice. */
+  standIn?: (input: StandInInput) => Promise<{ choice: number; reason: string }>;
+}
+
+/** FR225: one task question the stand-in answered for the owner. */
+export interface HelpedAnswer {
+  job: string;
+  /** The task's number, 1-based. */
+  task: number;
+  question: string;
+  options: string[];
+  choice: number;
+  option: string;
+  reason: string;
 }
 
 export interface RunResult {
@@ -77,6 +94,37 @@ export interface RunResult {
   reason: string;
   featureId?: string;
   requests: RequestLogEntry[];
+  /** FR225: the task questions the stand-in answered; any makes the run a fail. */
+  helped?: HelpedAnswer[];
+}
+
+/** FR225: at most this many task questions are answered by the stand-in in one run. */
+export const MAX_HELPED_ANSWERS = 3;
+const STAND_IN_FAILURE_CHARS = 2000;
+const STAND_IN_TIME_LIMIT_MS = 5 * 60 * 1000;
+
+/** FR225: the job's recent failure for the stand-in: the last failed check of the question's task (else of any task) and its trimmed output, cut to a bounded length. */
+export function recentFailureText(job: any, task: number): string {
+  const failed = ((job?.checks ?? []) as Array<{ task: number | null; check: string; output?: string; exit_status: number }>).filter((c) => c.exit_status !== 0);
+  const found = [...failed].reverse().find((c) => c.task === task) ?? failed[failed.length - 1];
+  if (!found) return "";
+  return `check ${found.check}${found.task === null ? "" : ` (task ${found.task + 1})`} failed: ${found.output ?? ""}`.slice(0, STAND_IN_FAILURE_CHARS);
+}
+
+/** FR225: the default stand-in: one fresh headless claude session (time limited), its reply parsed; throws when there is no usable choice. */
+export async function defaultStandIn(input: StandInInput): Promise<{ choice: number; reason: string }> {
+  const command = standInCommand(input, { repoRoot: REPO_ROOT });
+  const proc = Bun.spawn([command.cmd, ...command.args], { cwd: command.cwd, env: command.env, stdin: "ignore", stdout: "pipe", stderr: "ignore" });
+  const timer = setTimeout(() => proc.kill(), STAND_IN_TIME_LIMIT_MS);
+  try {
+    const output = await new Response(proc.stdout).text();
+    await proc.exited;
+    const reply = parseStandInReply(output, input.options.length);
+    if (!reply) throw new Error("the stand-in gave no usable choice");
+    return reply;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 const REPO_ROOT = resolve(import.meta.dir, "..", "..");
@@ -320,6 +368,9 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
   /** FR161: the job question rounds already answered ("job:number of questions"), and the report lines naming each answer. */
   const answeredJobQuestions = new Set<string>();
   const jobQuestionLog: string[] = [];
+  /** FR225: the task questions the stand-in answered, and the ones already taken ("job:asked at"). */
+  const helped: HelpedAnswer[] = [];
+  const answeredTaskQuestions = new Set<string>();
   const signedOff = new Set<string>();
   let answeredRounds = 0;
   let lastAnsweredRound = 0;
@@ -427,7 +478,11 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
         await answerJobQuestions(id, job);
         return;
       }
-      if (job.waiting_for !== "approval") throw new RunFailed(`job ${id} is waiting for ${job.waiting_for}, which the runner does not answer`);
+      if (job.waiting_for === "task_question" && opts.standIn) {
+        await answerTaskQuestion(id, job, opts.standIn);
+        return;
+      }
+      if (job.waiting_for !== "approval") throw new RunFailed(`job ${id} is waiting for ${job.waiting_for}, which the runner does not answer${job.waiting_for === "task_question" && helped.length >= MAX_HELPED_ANSWERS ? ` (the run already had ${MAX_HELPED_ANSWERS} helped answers)` : ""}`);
       const key = `${id}:${(job.proposals ?? []).length}`;
       if (!approvedProposals.has(key)) {
         approvedProposals.add(key);
@@ -472,6 +527,31 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
     await call("POST", `/v1/jobs/${id}/answers`, { answers });
   }
 
+  /** FR225: asks a fresh stand-in for the owner to pick an option of the job's pending task question, once, and sends the choice; the run is then a fail. */
+  async function answerTaskQuestion(id: string, job: any, standIn: NonNullable<RunnerOptions["standIn"]>): Promise<void> {
+    const pending = job.task_question;
+    if (!pending || pending.decision) return;
+    const key = `${id}:${pending.at}`;
+    if (answeredTaskQuestions.has(key)) return;
+    if (helped.length >= MAX_HELPED_ANSWERS) {
+      failedJob = id;
+      throw new RunFailed(`job ${id} is waiting for task_question, which the runner does not answer (the run already had ${MAX_HELPED_ANSWERS} helped answers)`);
+    }
+    answeredTaskQuestions.add(key);
+    const options: string[] = pending.options ?? [];
+    let reply: { choice: number; reason: string };
+    try {
+      reply = await standIn({ jobId: id, task: pending.task + 1, question: pending.question, options, recentFailure: recentFailureText(job, pending.task) });
+    } catch (error) {
+      failedJob = id;
+      throw new RunFailed(`job ${id} is waiting for task_question and the stand-in gave no usable choice: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    const answer: HelpedAnswer = { job: id, task: pending.task + 1, question: pending.question, options, choice: reply.choice, option: options[reply.choice] ?? "", reason: reply.reason };
+    helped.push(answer);
+    say(`job ${id} asked task question "${answer.question}" (task ${answer.task}); the stand-in chose ${answer.choice} "${answer.option}": ${answer.reason}`);
+    await call("POST", `/v1/jobs/${id}/task-question`, { choice: reply.choice });
+  }
+
   async function finish(feature: any): Promise<RunResult> {
     const planned: number = feature.plan?.jobs?.length ?? 0;
     const jobs = (feature.jobs ?? []) as Array<{ id: string; outcome?: string }>;
@@ -493,6 +573,14 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
     const reason = error instanceof RunFailed ? error.message : `the runner could not reach the server: ${error instanceof Error ? error.message : String(error)}`;
     result = { pass: false, reason, featureId, requests };
     say(`the run failed: ${reason}`);
+  }
+  // FR225: any helped answer makes the run a fail, whatever else happened.
+  if (helped.length > 0) {
+    result.helped = [...helped];
+    if (result.pass) {
+      result.pass = false;
+      result.reason = `the feature reached done with all jobs approved but ${helped.length} task question${helped.length === 1 ? " was" : "s were"} answered by the stand-in`;
+    }
   }
   // Pass or fail, the run folder is written (FR136); a problem writing it is told, never allowed to change the result.
   try {
@@ -520,7 +608,7 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
       `- Feature: ${name}${outcome.featureId ? ` (feature ${outcome.featureId})` : ""}`,
       `- Code commit: ${commit.trim()}`,
       ...(opts.resume ? [`- Resumed from: ${opts.resume.runId} at job ${opts.resume.point.jobIndex} task ${opts.resume.point.task}`] : []),
-      `- Result: ${outcome.pass ? "PASS" : "FAIL"}`,
+      `- Result: ${outcome.pass ? "PASS" : helped.length > 0 ? `FAIL (helped ${helped.length})` : "FAIL"}`,
       `- Where it stopped: ${outcome.pass ? "it did not stop early; the feature reached done" : `${stageName === "jobs" ? "while the jobs were running" : `in the ${stageName} stage`}${failedJob ? `, at job ${failedJob}` : ""}, with the feature in state "${lastState}"`}`,
       `- The server's reason: ${outcome.pass ? "done" : outcome.reason}`,
       `- The owner's real server: ${realStatus}`,
@@ -538,6 +626,10 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
       "## Job questions",
       "",
       ...(jobQuestionLog.length > 0 ? jobQuestionLog : ["- none"]),
+      "",
+      "## Helped answers",
+      "",
+      ...(helped.length > 0 ? helped.map((h) => `- job ${h.job}, task ${h.task}, question "${h.question}", options [${h.options.join(" | ")}]: chose ${h.choice} "${h.option}" — ${h.reason}`) : ["- none"]),
       "",
       ...(warnings.length > 0 ? ["## Out-of-task warnings", "", ...warnings, ""] : []),
       ...(disputes.length > 0 ? ["## Red-test disputes", "", ...disputes, ""] : []),
@@ -664,6 +756,7 @@ if (import.meta.main) {
       outDir: arg("--out-dir"),
       realServer,
       realPollMs: arg("--real-poll-ms") ? Number(arg("--real-poll-ms")) : undefined,
+      standIn: defaultStandIn,
     };
     let result: RunResult;
     if (resumeFrom) {

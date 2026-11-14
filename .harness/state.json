@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzzf",
+  "current_milestone": "M63zzzzzg",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -66952,10 +66952,10 @@
       "architecture": "C9",
       "requirements": [],
       "traces": "FR225, AC224, FR135, FR137",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "e06a092bb3dc0e9530efe1d92969363b5285ddf9 on m63zzzzzg-stand-in-answers",
       "as_built": null,
       "criteria": [
         {
@@ -66983,7 +66983,20 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "runner stand-in answers task questions (max 3), helped answers listed, result FAIL (helped N)",
+          "packet": ".harness/tasks/M63zzzzzg-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new runner branch plus an injectable stand-in session helper and report section, with stub-server tests as the oracle"
+          },
+          "attempts": []
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

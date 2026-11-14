@@ -7,12 +7,16 @@ import {
   DEFAULT_PLUGIN_DIR,
   expectedOutputs,
   harnessSkillFile,
+  parseStandInReply,
   refuseMain,
   SESSION_DENY_RULES,
   SESSION_SIGN_IN_ENV,
   SESSION_TIME_LIMITS_MS,
   sessionCommand,
   sessionPrompt,
+  standInCommand,
+  standInPrompt,
+  type StandInInput,
   type SessionContext,
   type SessionStep,
 } from "./e2e-driver-sessions";
@@ -526,5 +530,51 @@ describe("M63zzzp-T4: red replay in the session prompts (FR186 (5), AC185 (e))",
   });
   it.each(["build", "review"] as const)("M63zzzp-T4: the %s prompt still names the plan replay test", (step) => {
     expect(sessionPrompt(step, CTX[step])).toContain("cd server && bun test src/jobs/planReplay.test.ts");
+  });
+});
+
+describe("the stand-in helpers (M63zzzzzg, FR225)", () => {
+  const input: StandInInput = { jobId: "j9", task: 3, question: "Split the task?", options: ["Split", "Keep"], recentFailure: "scenarios failed: expected 2" };
+
+  it("standInPrompt acts for the owner and gives the question, numbered options, the failure and the reply shape", () => {
+    const prompt = standInPrompt(input);
+    expect(prompt).toContain("acting for the owner");
+    expect(prompt).toContain("Split the task?");
+    expect(prompt).toContain("0: Split");
+    expect(prompt).toContain("1: Keep");
+    expect(prompt).toContain("scenarios failed: expected 2");
+    expect(prompt).toContain('{"choice": <the option number>, "reason": "<one line saying why>"}');
+  });
+
+  it("standInCommand is the headless shape of sessionCommand with one turn and its own name", () => {
+    const { args, env } = standInCommand(input, { claudeBin: "/bin/claude", pluginDir: "/plug" });
+    expect(args[0]).toBe("-p");
+    expect(args).toContain("--output-format");
+    expect(args[args.indexOf("--output-format") + 1]).toBe("json");
+    expect(args[args.indexOf("--max-turns") + 1]).toBe("1");
+    expect(args[args.indexOf("--name") + 1]).toBe("e2e-stand-in-j9");
+    expect(args[args.indexOf("--plugin-dir") + 1]).toBe("/plug");
+    expect(args[args.indexOf("--permission-prompts") + 1]).toBe("none");
+    for (const rule of SESSION_DENY_RULES) expect(args).toContain(rule);
+    expect(JSON.parse(args[args.indexOf("--settings") + 1])).toEqual({ permissions: { deny: [...SESSION_DENY_RULES] } });
+    expect(env.GIT_TERMINAL_PROMPT).toBe("0");
+  });
+
+  it("parseStandInReply reads claude's json output and a bare reply, and collapses the reason to one line", () => {
+    const inner = '{"choice": 1, "reason": "keep\\n going"}';
+    expect(parseStandInReply(JSON.stringify({ type: "result", result: inner }), 2)).toEqual({ choice: 1, reason: "keep going" });
+    expect(parseStandInReply("```json\n" + inner + "\n```", 2)).toEqual({ choice: 1, reason: "keep going" });
+    expect(parseStandInReply(inner, 2)).toEqual({ choice: 1, reason: "keep going" });
+  });
+
+  it("parseStandInReply returns undefined for an unusable reply", () => {
+    expect(parseStandInReply("not json", 2)).toBeUndefined();
+    expect(parseStandInReply('{"choice": 2, "reason": "x"}', 2)).toBeUndefined();
+    expect(parseStandInReply('{"choice": -1, "reason": "x"}', 2)).toBeUndefined();
+    expect(parseStandInReply('{"choice": 0.5, "reason": "x"}', 2)).toBeUndefined();
+    expect(parseStandInReply('{"choice": "0", "reason": "x"}', 2)).toBeUndefined();
+    expect(parseStandInReply('{"choice": 0, "reason": "  "}', 2)).toBeUndefined();
+    expect(parseStandInReply('{"choice": 0}', 2)).toBeUndefined();
+    expect(parseStandInReply(JSON.stringify({ result: "no object here" }), 2)).toBeUndefined();
   });
 });

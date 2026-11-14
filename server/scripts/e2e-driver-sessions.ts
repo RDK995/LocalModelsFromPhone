@@ -296,6 +296,96 @@ export function sessionCommand(
   return { cmd: opts.claudeBin ?? join(homedir(), ".local", "bin", "claude"), args, cwd: ctx.repoRoot, env };
 }
 
+/** FR225: what a fresh stand-in session is given about one task question of a test-server job. */
+export interface StandInInput {
+  jobId: string;
+  /** The task's number, 1-based. */
+  task: number;
+  question: string;
+  options: string[];
+  /** The job's recent failure (the failing check and its trimmed output), already bounded in length. */
+  recentFailure: string;
+}
+
+/** FR225: the prompt for the stand-in session: it acts for the owner, picks one option and gives a one-line reason, as one JSON object. */
+export function standInPrompt(input: StandInInput): string {
+  return [
+    "You are acting for the owner of a coding app during an automated end-to-end test run. A job has stopped and is asking the owner a multiple-choice question about a task that keeps failing. Pick the one option the owner would most likely pick.",
+    "",
+    `Job: ${input.jobId}, task ${input.task}`,
+    `Question: ${input.question}`,
+    "Options:",
+    ...input.options.map((option, n) => `${n}: ${option}`),
+    "",
+    "The job's recent failure:",
+    input.recentFailure === "" ? "(none recorded)" : input.recentFailure,
+    "",
+    'Reply with exactly one JSON object and nothing else: {"choice": <the option number>, "reason": "<one line saying why>"}. Use no tools.',
+  ].join("\n");
+}
+
+/** FR225: the headless claude command for one stand-in answer: the same shape, env, deny rules and plugin folder as sessionCommand, one turn. */
+export function standInCommand(
+  input: StandInInput,
+  opts: { claudeBin?: string; pluginDir?: string; repoRoot?: string } = {},
+): { cmd: string; args: string[]; cwd: string; env: Record<string, string> } {
+  const deny = [...SESSION_DENY_RULES];
+  const args = [
+    "-p",
+    standInPrompt(input),
+    "--output-format",
+    "json",
+    "--permission-mode",
+    "bypassPermissions",
+    "--permission-prompts",
+    "none",
+    "--disallowedTools",
+    ...deny,
+    "--plugin-dir",
+    opts.pluginDir ?? DEFAULT_PLUGIN_DIR,
+    "--settings",
+    JSON.stringify({ permissions: { deny } }),
+    "--name",
+    `e2e-stand-in-${input.jobId}`,
+    "--max-turns",
+    "1",
+  ];
+  const env: Record<string, string> = { GIT_TERMINAL_PROMPT: "0" };
+  if (process.env.PATH !== undefined) env.PATH = process.env.PATH;
+  env.HOME = process.env.HOME ?? homedir();
+  for (const name of SESSION_SIGN_IN_ENV) {
+    if (process.env[name] !== undefined) env[name] = process.env[name];
+  }
+  env.USER ??= userInfo().username;
+  return { cmd: opts.claudeBin ?? join(homedir(), ".local", "bin", "claude"), args, cwd: opts.repoRoot ?? process.cwd(), env };
+}
+
+/**
+ * FR225: the stand-in's choice from claude's `--output-format json` output (or the bare reply). Returns undefined for an unusable
+ * reply: not JSON, no object with a choice and reason, a choice that is not a whole number inside the options, or an empty reason.
+ * The reason is collapsed to one line.
+ */
+export function parseStandInReply(output: string, optionCount: number): { choice: number; reason: string } | undefined {
+  const objectIn = (text: string): any => {
+    const start = text.indexOf("{");
+    const end = text.lastIndexOf("}");
+    if (start < 0 || end < start) return undefined;
+    try {
+      return JSON.parse(text.slice(start, end + 1));
+    } catch {
+      return undefined;
+    }
+  };
+  let reply = objectIn(output);
+  if (reply && typeof reply.result === "string" && reply.choice === undefined) reply = objectIn(reply.result);
+  if (!reply || typeof reply !== "object") return undefined;
+  const { choice, reason } = reply as { choice: unknown; reason: unknown };
+  if (typeof choice !== "number" || !Number.isInteger(choice) || choice < 0 || choice >= optionCount) return undefined;
+  if (typeof reason !== "string") return undefined;
+  const oneLine = reason.replace(/\s+/g, " ").trim();
+  return oneLine === "" ? undefined : { choice, reason: oneLine };
+}
+
 export type SessionAnswer = { kind: "ok" } | { kind: "signed-out" } | { kind: "out-of-usage"; resetAt?: string };
 
 const SIGNED_OUT_PATTERNS = [/not logged in/i, /please run \/login/i, /invalid api key/i, /oauth token has expired/i, /authentication_error/i];
