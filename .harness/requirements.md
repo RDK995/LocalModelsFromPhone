@@ -1665,6 +1665,15 @@ FR134–FR138.)
   in chat, answer word for word: "Fix it, then 10 more runs"): that run's fix is planned and built, then the driver is restarted
   with `--round 0 --max-rounds 10 --start-at build --milestone <fix id> --feature e2e-word-count --test-server-cmd "bash
   /Users/ryankenny/.phone-models-trial/test-server.sh"`, so it may take up to 10 more runs (and their fixes) before the round-limit stop.
+  Amended again 2026-11-14 (owner, after the round-limit stop at 17:47Z following Run 78 / Round 5, run
+  `2026-11-14T16-55-37-230Z-1kpuy1`, diagnosis in that folder (FR200 scenarios-clash guard never fires because it ignores the
+  worker's own check runs and drops its memory on re-lock after a split; upstream, job 1's React render check was swapped for a
+  file-text check), asked in chat after both fixes were explained, answer word for word: "Fix, then 5 more runs (Recommended)"):
+  that run's fix is planned with BOTH proposed fixes (the clash guard reads worker_command runs, acts within the attempt and keeps
+  its memory across a same-shape re-lock; and the first screen-building job of a feature whose answers name a UI framework keeps at
+  least one render-step scenario), built, then the driver is restarted with `--round 0 --max-rounds 5 --start-at build --milestone
+  <fix id> --resume-run 2026-11-14T16-55-37-230Z-1kpuy1 --feature e2e-front-end-screen --test-server-cmd "bash
+  /Users/ryankenny/.phone-models-trial/test-server.sh"`, so it may take up to 5 more runs (and their fixes) before the round-limit stop.
 - [FR138] **Test features and the end condition** (added 2026-11-06, owner chose "Two or three
   different features" and "Auto passes, then 1 phone run (Recommended)"). There are three test
   features, each with its language, fixed request and fixed answers written in one file the
