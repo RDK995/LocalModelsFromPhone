@@ -47,7 +47,7 @@ import { changedPaths, commitPaths, git, restoreAfterRejection, runGuard, sha256
 import { dependencySectionsChanged, frozenCheckArgv, lockFiles, lockfileToCommit, manifestFile, syncArgvs } from "./lockfileSync";
 import { failingScenarios } from "./failingScenarios";
 import { isBunTestRunner, isolationCheckRecord, leakCandidates, MAX_ISOLATION_NAMES, runIsolated } from "./redIsolation";
-import { CHECK_TIMEOUT_MS, run as runCommandOnce, runFinalChecks, runTaskChecks, type CheckName } from "./taskChecks";
+import { CHECK_TIMEOUT_MS, planChecks, run as runCommandOnce, runFinalChecks, runTaskChecks, scenariosExecuted, type CheckName } from "./taskChecks";
 import { commandSettledCandidates, givenFilePaths, type SettledCommandName } from "./settledCommandScenarios";
 import { allowedUnitTestCommands } from "./allowList";
 import { acceptPlanReply, diskFilesView, type PlanAcceptEvent } from "./planAccept";
@@ -545,6 +545,18 @@ interface Ladder {
   greenFailure?: { attempt: number; sha256: string; output: string };
 }
 
+/**
+ * FR200 (2): one task's clash evidence under one locked red test (its sha256): the two halves as first failure lines.
+ * FR232 A1: `runs` holds the unit and scenarios runs seen on tree `tree` (ctx.tree), the only runs that pair into a half.
+ */
+interface ClashMemory {
+  sha256: string;
+  scenariosRun: boolean;
+  unitPassScenariosFail?: string;
+  unitFailScenariosPass?: string;
+  runs?: { tree: number; unit?: { ok: boolean; line: string }; passed: Set<string>; failed?: string };
+}
+
 /** FR71: one run of the work loop: the job time budget, the ladders by task, and what was tried. */
 interface RunContext {
   start: number;
@@ -557,8 +569,10 @@ interface RunContext {
   steps: string[];
   /** FR118: the test file of a red/green task once its red stage passed, as written (restored after a reset; protected for the rest of the job). */
   redTests: Map<PlannedTask, { path: string; content: Buffer }>;
-  /** FR200 (2): what the green checks showed about the protected red test in force and the frozen scenarios (reset when the test changes). */
-  clashMemory: Map<PlannedTask, { sha256: string; scenariosRun: boolean; unitPassScenariosFail?: string; unitFailScenariosPass?: string }>;
+  /** FR200 (2), FR232 A1: what the green checks and the worker's own runs showed about the protected red test in force and the frozen scenarios (reset when the test changes). */
+  clashMemory: Map<PlannedTask, ClashMemory>;
+  /** FR232 A1: the tree-state counter; it moves on with every applied edit, worktree reset and package install/restore, so runs pair only on an unchanged tree. */
+  tree: number;
   /** FR200 (2): the tasks whose red test was already sent back to red once for a clash with the scenarios. */
   scenarioClashes: Set<PlannedTask>;
   /** FR201 (1): the protected-file hashes already isolation-checked in this task (once per hash). */
@@ -2866,7 +2880,7 @@ export class JobService {
     };
     // FR71: the job time budget runs from here (planning included), owner-wait time excluded.
     // FR67 (amended 2026-10-23): a start-over after a locked-check send-back carries the budget's start and paused time.
-    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), clashMemory: new Map(), scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set(), forcedRedTests: new Set(), restorePackages: false };
+    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), clashMemory: new Map(), tree: 0, scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set(), forcedRedTests: new Set(), restorePackages: false };
     const plan = from !== undefined && job.plan ? job.plan : await this.planTasks(job, worktree, stuck);
     if (!plan) return;
     // A split (FR71) replaces a task in plan.tasks in place, so the length is read on every pass.
@@ -3142,6 +3156,7 @@ export class JobService {
       }
       if (n === 2) {
         await resetJobWorktree(worktree);
+        ctx.tree++;
         ctx.restorePackages = true;
         step("task_retry_fresh", "retried from the last commit in a fresh conversation with the failure output");
         continue;
@@ -3181,6 +3196,7 @@ export class JobService {
           into.forEach((sub, i) => ctx.ladders.set(sub, i === 0 ? { ...ladder } : { attempts: 0, split: true, asked: false, failure: null, checked: null, checkedAttempt: null, chosen: null }));
           ctx.ladders.delete(task);
           await resetJobWorktree(worktree); // FR162: the first sub-task starts from the last commit, not from files the failed attempt left behind
+          ctx.tree++;
           ctx.restorePackages = true;
           // FR162: the reset deleted the failed task's uncommitted red test, so only protected tests still intact at the last commit stay protected
           job.protected_tests = (job.protected_tests ?? []).filter((t) => existsSync(join(worktree, t.path)) && sha256Of(join(worktree, t.path)) === t.sha256);
@@ -3223,6 +3239,7 @@ export class JobService {
   private async returnTestToRed(job: Job, worktree: string, ctx: RunContext, ladder: Ladder, task: PlannedTask, testFile: string, reason: string, output: string): Promise<void> {
     job.protected_tests = unlockRedTest(job.protected_tests, testFile);
     await resetJobWorktree(worktree);
+    ctx.tree++;
     rmSync(join(worktree, testFile), { force: true });
     ctx.redTests.delete(task);
     ctx.clashMemory.delete(task);
@@ -3400,6 +3417,7 @@ export class JobService {
       if (!frozen) throw new Error("the job has no frozen checks");
       // Back to the last commit first, so the replaced files are read as frozen.
       await resetJobWorktree(worktree);
+      ctx.tree++;
       // FR67 (amended 2026-10-24): a library file the owner allowed a replacement in (FR84) is re-applied in the reset branch, not rewritten.
       const allowedLibraryFiles = new Set(allowedLibraryRequests(job).map((r) => r.where));
       const replacedFiles = (frozen.commit ? await changedPathsBetween(worktree, base, frozen.commit) : frozen.files.map((f) => f.path)).filter((p) => !p.endsWith(".feature") && !allowedLibraryFiles.has(p));
@@ -3690,6 +3708,8 @@ export class JobService {
       mkdirSync(dirname(join(worktree, redTest.path)), { recursive: true });
       writeFileSync(join(worktree, redTest.path), redTest.content);
     }
+    // FR232 A1: an attempt starts on a tree that may have been reset, restored or had packages put back since the last run
+    ctx.tree++;
     let stage: "single" | "red" | "green" = !redGreen ? "single" : redTest ? "green" : "red";
     /** FR208 (2): set once this attempt has sent a red-stage finish with no test change back to the worker; a second one fails the attempt. */
     let noTestChangeBounced = false;
@@ -3856,6 +3876,7 @@ export class JobService {
           if (!result.ok && stage === "green" && testFile !== "" && parsed.action.path.replace(/^\.\//, "") === testFile.replace(/^\.\//, "")) refusedTestEdit = true;
           feedback = result.text;
           if (result.ok) {
+            ctx.tree++; // FR232 A1: an applied edit moves the tree on
             // FR193 (1): a dependency edit to the manifest re-installs at once, so node_modules and the lockfile follow it
             const resync = manifestBefore ? await this.syncAfterManifestEdit(job, index, worktree, manifestBefore) : null;
             if (resync) {
@@ -3907,7 +3928,16 @@ export class JobService {
             }
           }
           // FR69: every command the worker had run is kept in the job record; a refused one was not run.
-          if ("ran" in result && result.ran) job.checks.push({ at: now(), task: index, check: "worker_command", ...result.ran });
+          if ("ran" in result && result.ran) {
+            job.checks.push({ at: now(), task: index, check: "worker_command", ...result.ran });
+            // FR232 A1, A2: under a locked red test the worker's own unit and scenarios runs feed the FR200 (2) clash guard; a completed clash goes back to red before the next turn
+            const clash = stage === "green" && redTest && commands ? this.workerRunClash(job, index, ctx, redTest.path, commands, parsed.action, result.ran, result.text) : null;
+            if (clash) {
+              feedback = await this.sendBackScenariosClash(job, index, worktree, ctx, testFile, clash);
+              redTest = null;
+              stage = "red";
+            }
+          }
         } else if (parsed.action.action === "add_package") {
           const language = this.resolveProject(job.project)?.language === "python" ? "python" : "typescript";
           const checked = validatePackageRequest(parsed.action, language);
@@ -3934,6 +3964,7 @@ export class JobService {
             const spec = `${answered.package}@${answered.version}`;
             if (answered.decision?.kind === "allow") {
               const installed = await this.installPackage(job, index, worktree, answered);
+              ctx.tree++; // FR232 A1: an install changes the tree
               feedback = installed.text;
               if (installed.ok) manifestFiles.push(...MANIFEST_FILES[answered.registry]);
               else isError = true;
@@ -4021,15 +4052,9 @@ export class JobService {
           // FR200 (2): a protected test and the frozen scenarios that cannot both pass send the test back to red, inside this attempt
           const clash = redTest ? await this.scenariosClash(job, index, ctx, redTest.path, check) : null;
           if (clash) {
-            job.events.push({ at: now(), kind: "red_test_scenarios_clash", detail: reject("scenarios-clash", index + 1, testFile) });
-            job.protected_tests = unlockRedTest(job.protected_tests, testFile);
-            await resetJobWorktree(worktree); // red wants only the test file changed: the green edits and the removed test go back to the last commit
-            rmSync(join(worktree, testFile), { force: true });
-            ctx.redTests.delete(task);
-            ctx.clashMemory.delete(task);
+            feedback = await this.sendBackScenariosClash(job, index, worktree, ctx, testFile, clash);
             redTest = null;
             stage = "red";
-            feedback = ruleFeedback("scenarios-clash", testFile, clash.unit, clash.scenarios, editFormNote(worktree, testFile, 0));
           } else {
             // FR201 (1), (2): a test that passes alone but fails after the others leaks state; it goes back to red once
             const leak = redTest ? await this.isolationClash(job, index, ctx, redTest.path, check) : null;
@@ -4037,6 +4062,7 @@ export class JobService {
               job.events.push({ at: now(), kind: "red_test_isolation_clash", detail: reject("isolation-clash", index + 1, testFile, leak.names) });
               job.protected_tests = unlockRedTest(job.protected_tests, testFile);
               await resetJobWorktree(worktree);
+              ctx.tree++;
               rmSync(join(worktree, testFile), { force: true });
               ctx.redTests.delete(task);
               ctx.clashMemory.delete(task);
@@ -4086,8 +4112,104 @@ export class JobService {
   }
 
   /**
+   * FR200 (2), FR232 A2: the scenarios-clash send-back, shared by the green-check path and the worker-run path. The test's lock
+   * is dropped, the worktree returns to the last commit (red wants only the test file changed: the green edits and the removed
+   * test go back), the test file is removed and its clash memory forgotten. Returns the red-stage feedback; the caller clears its
+   * protected test and moves its stage to red. No attempt is used.
+   */
+  private async sendBackScenariosClash(job: Job, index: number, worktree: string, ctx: RunContext, testFile: string, clash: { unit: string; scenarios: string }): Promise<string> {
+    const task = job.plan!.tasks[index];
+    job.events.push({ at: now(), kind: "red_test_scenarios_clash", detail: reject("scenarios-clash", index + 1, testFile) });
+    job.protected_tests = unlockRedTest(job.protected_tests, testFile);
+    await resetJobWorktree(worktree);
+    ctx.tree++;
+    rmSync(join(worktree, testFile), { force: true });
+    ctx.redTests.delete(task);
+    ctx.clashMemory.delete(task);
+    return ruleFeedback("scenarios-clash", testFile, clash.unit, clash.scenarios, editFormNote(worktree, testFile, 0));
+  }
+
+  /** FR200 (2): the task's clash memory under the locked red test at `testPath` (a new entry when the lock changed); null when nothing is locked or the task already had its clash. */
+  private clashMemoryFor(job: Job, task: PlannedTask, ctx: RunContext, testPath: string): ClashMemory | null {
+    const locked = (job.protected_tests ?? []).find((t) => t.path === testPath);
+    if (!locked || ctx.scenarioClashes.has(task)) return null;
+    const known = ctx.clashMemory.get(task);
+    const memory = known && known.sha256 === locked.sha256 ? known : { sha256: locked.sha256, scenariosRun: false };
+    ctx.clashMemory.set(task, memory);
+    return memory;
+  }
+
+  /**
+   * FR232 A1: records one unit or scenarios run on the current tree (ctx.tree). Runs pair only with runs on the same tree: a
+   * unit failure with every task scenario passing sets unitFailScenariosPass, a unit pass with a scenario failing sets
+   * unitPassScenariosFail (each the first failure line).
+   */
+  private recordClashRun(
+    task: PlannedTask,
+    ctx: RunContext,
+    memory: ClashMemory,
+    run: { check: "unit"; ok: boolean; line: string } | { check: "scenarios"; ok: boolean; line: string; names: readonly string[] }
+  ): void {
+    const runs = memory.runs && memory.runs.tree === ctx.tree ? memory.runs : { tree: ctx.tree, passed: new Set<string>() };
+    memory.runs = runs;
+    if (run.check === "unit") runs.unit = { ok: run.ok, line: run.line };
+    else if (run.ok) for (const name of run.names) runs.passed.add(name);
+    else runs.failed = run.line;
+    if (runs.unit && !runs.unit.ok && task.scenarios.length > 0 && task.scenarios.every((n) => runs.passed.has(n))) memory.unitFailScenariosPass = runs.unit.line;
+    if (runs.unit?.ok && runs.failed !== undefined) memory.unitPassScenariosFail = runs.failed;
+  }
+
+  /** FR200 (2): the two failure lines the first time both halves of a clash are known for the task (marking it), otherwise null. */
+  private clashIfComplete(task: PlannedTask, ctx: RunContext, memory: ClashMemory): { unit: string; scenarios: string } | null {
+    if (memory.unitPassScenariosFail === undefined || memory.unitFailScenariosPass === undefined) return null;
+    ctx.scenarioClashes.add(task);
+    return { unit: memory.unitFailScenariosPass, scenarios: memory.unitPassScenariosFail };
+  }
+
+  /**
+   * FR232 A1: a command the worker ran itself in the green stage, under the locked red test at `testPath`. The task's unit
+   * test command (or check "unit") is a unit run; `<scenarios> --name ^<name>$` for one of the task's scenarios (or the task's
+   * whole scenarios command, or check "scenarios") is a scenarios run; anything else, or a run stopped at its time limit, is
+   * ignored. Returns the two failure lines when this run completes a clash, otherwise null.
+   */
+  private workerRunClash(
+    job: Job,
+    index: number,
+    ctx: RunContext,
+    testPath: string,
+    commands: ProjectCommands,
+    action: { command: string } | { check: string },
+    ran: { command: string; exit_status: number; output: string },
+    text: string
+  ): { unit: string; scenarios: string } | null {
+    const task = job.plan!.tasks[index];
+    if (ran.output.startsWith("did not finish within")) return null;
+    const words = (command: string) => command.trim().split(/\s+/).join(" ");
+    const planned = (t: PlannedTask, check: CheckName) => planChecks(commands, t).find((c) => c.check === check)?.argv.join(" ");
+    const given = "command" in action ? words(action.command) : null;
+    const line = text.split("\n")[0];
+    const ok = ran.exit_status === 0;
+    let run: Parameters<typeof this.recordClashRun>[3] | null = null;
+    if ("check" in action ? action.check === "unit" : given === words(task.unit_test_command) || given === planned(task, "unit")) {
+      run = { check: "unit", ok, line };
+    } else if ("check" in action ? action.check === "scenarios" : task.scenarios.length > 0 && given === planned(task, "scenarios")) {
+      run = { check: "scenarios", ok: ok && scenariosExecuted(ran.output) !== 0, line, names: task.scenarios };
+    } else if (given !== null) {
+      const base = words(commands.scenarios);
+      const name = task.scenarios.find((n) => given === `${base} --name ^${n}$` || given === planned({ ...task, scenarios: [n] }, "scenarios"));
+      if (name !== undefined) run = { check: "scenarios", ok: ok && scenariosExecuted(ran.output) !== 0, line, names: [name] };
+    }
+    if (!run) return null;
+    const memory = this.clashMemoryFor(job, task, ctx, testPath);
+    if (!memory) return null;
+    this.recordClashRun(task, ctx, memory, run);
+    return this.clashIfComplete(task, ctx, memory);
+  }
+
+  /**
    * FR200 (2): after a failed green check, remembers what it showed about the protected red test and the frozen scenarios.
    * The scenarios are run once on the current tree (not a failed check, no event) when a unit failure could complete a clash.
+   * FR232 A1: the check's runs are also recorded on the current tree, so they pair with the worker's own runs on an unchanged tree.
    * Returns the two failure lines the first time both halves of a clash are known for this task, otherwise null.
    */
   private async scenariosClash(
@@ -4098,33 +4220,36 @@ export class JobService {
     check: { ok: false; output: string; check?: CheckName }
   ): Promise<{ unit: string; scenarios: string } | null> {
     const task = job.plan!.tasks[index];
-    const locked = (job.protected_tests ?? []).find((t) => t.path === testPath);
-    if (!locked || ctx.scenarioClashes.has(task)) return null;
-    const known = ctx.clashMemory.get(task);
-    const memory = known && known.sha256 === locked.sha256 ? known : { sha256: locked.sha256, scenariosRun: false };
-    ctx.clashMemory.set(task, memory);
+    const memory = this.clashMemoryFor(job, task, ctx, testPath);
+    if (!memory) return null;
     const firstLine = (text: string) => text.split("\n")[0];
     if (check.check === "scenarios") {
       memory.scenariosRun = true;
       memory.unitPassScenariosFail = firstLine(check.output);
-    } else if (check.check === "unit" && task.scenarios.length > 0 && (memory.unitPassScenariosFail !== undefined || !memory.scenariosRun)) {
-      const project = this.resolveProject(job.project);
-      const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : project ? TYPESCRIPT_COMMANDS : null);
-      if (commands) {
-        const result = await runTaskChecks(
-          { worktree: job.worktree!.path, commands, language: project?.language === "python" ? "python" : "typescript", task, taskIndex: index, only: "scenarios" },
-          (record) => {
-            job.checks.push(record);
-            this.save(job);
+      this.recordClashRun(task, ctx, memory, { check: "unit", ok: true, line: "" });
+      this.recordClashRun(task, ctx, memory, { check: "scenarios", ok: false, line: firstLine(check.output), names: task.scenarios });
+    } else if (check.check === "unit") {
+      this.recordClashRun(task, ctx, memory, { check: "unit", ok: false, line: firstLine(check.output) });
+      if (task.scenarios.length > 0 && (memory.unitPassScenariosFail !== undefined || !memory.scenariosRun)) {
+        const project = this.resolveProject(job.project);
+        const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : project ? TYPESCRIPT_COMMANDS : null);
+        if (commands) {
+          const result = await runTaskChecks(
+            { worktree: job.worktree!.path, commands, language: project?.language === "python" ? "python" : "typescript", task, taskIndex: index, only: "scenarios" },
+            (record) => {
+              job.checks.push(record);
+              this.save(job);
+            }
+          );
+          memory.scenariosRun = true;
+          if (result.ok) {
+            memory.unitFailScenariosPass = firstLine(check.output);
+            this.recordClashRun(task, ctx, memory, { check: "scenarios", ok: true, line: "", names: task.scenarios });
           }
-        );
-        memory.scenariosRun = true;
-        if (result.ok) memory.unitFailScenariosPass = firstLine(check.output);
+        }
       }
     }
-    if (memory.unitPassScenariosFail === undefined || memory.unitFailScenariosPass === undefined) return null;
-    ctx.scenarioClashes.add(task);
-    return { unit: memory.unitFailScenariosPass, scenarios: memory.unitPassScenariosFail };
+    return this.clashIfComplete(task, ctx, memory);
   }
 
   /**
@@ -4857,6 +4982,7 @@ export class JobService {
     }
     if (!result.ok) {
       await resetJobWorktree(worktree);
+      ctx.tree++;
       job.events.push({ at: now(), kind: "check_failed", detail: `task ${taskIndex + 1}: ${result.reason.split("\n")[0]}` });
     }
     this.save(job);

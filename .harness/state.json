@@ -68483,10 +68483,10 @@
         "FR232"
       ],
       "traces": "FR232, AC231, FR200, FR201, FR172, FR217, FR130, FR131, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "fd27e5ca5c0546e0d55962e6636a15d598b6ec51 on m63zzzzzp-clash-worker-runs",
       "as_built": null,
       "criteria": [
         {
@@ -68514,7 +68514,21 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "FR232 A1+A2: clash guard learns from worker check runs on an unchanged tree; send-back inside the attempt",
+          "packet": ".harness/tasks/M63zzzzzp-T1.md",
+          "attempts": [],
+          "status": "IN_PROGRESS",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "CROSS_CUTTING",
+            "detail": "tree-state counter must move at every edit, worktree reset and package install/restore site across the green loop of a 6k-line jobs.ts; shared send-back path"
+          }
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [

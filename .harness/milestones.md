@@ -3962,59 +3962,7 @@ FR230 (AC229). Fix loop round 4's fix (FR137 steps 3 and 4). Run 2026-11-14T15-5
 
 Owns: FR230. Traces to: FR230, AC229, FR229, FR168, FR228, FR137, FR150. Depends on: M63zzzzzm.
 
-### Architecture
-
-C16
-
-### As-Built
-
-`.harness/as-built/M63zzzzzn.md` — RECORDED: 5 of 36 files attributed; components C9 (C16 claimed but not observed); 2 edges; 2 claim mismatches (C16 claimed but no C16 file in the diff; C9 observed but not claimed)
-
-### Acceptance Criteria
-
-- [x] **M63zzzzzn-AC1**: The stale-driver guard: runLoop with a codeChanged hook that turns true before a run step returns outcome kind "code-changed" with the feature, round and pending resume point, calls no alert and does not end the round log; with the hook false or absent the loop runs as today; the fingerprint covers e2e-driver.ts and the local files it imports and changes when one of them changes; the fresh copy's argument list keeps every other option and names the same feature, round and (when pending) --resume-from; --resume-from with --feature starts the loop at a resumed run step (AC229, FR230 (1)).
-- [x] **M63zzzzzn-AC2**: The logged queue check and last-chance clean-up: a fresh run with testJobsDir logs "queue holders in <dir>: none" or the holders found; with testHome set to a home whose jobs folder differs the step fails plainly before the runner; a runner fail with "the test server was not cleared: job <id> of project <other> is ..." is followed by stop, status, move-aside --project <other>, start, status and one more runner call whose result is returned; a second such fail is returned as the fail, with no third runner call; the feature's own project and a resumed run are not retried (AC229, FR230 (2), (3)).
-- [x] **M63zzzzzn-AC3**: Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC229).
-
-### Baseline
-
-c4869e2c8003f0b7f5c655b57cace9f4f1523a29 on m63zzzzzn-driver-fresh-copy (tree had pre-existing modified/untracked files of unclear ownership; left uncommitted and untouched, nothing committed as a baseline)
-
-### Evidence
-
-- T1 (FR230 (2), (3)) commit 5da6b900 — routed Mid (sonnet), ORDINARY_IMPLEMENTATION; attempt 3 PASS, verifier PASS (packet Tests 106 pass 0 fail across 4 files, typecheck exit 0). Red: 6 of 10 new tests failed before the change (worker's account; not re-established by the verifier). Worker log `.harness/evidence/M63zzzzzn-T1-worker.log`; verifier log `.harness/evidence/M63zzzzzn-T1-verifier.log`.
-- T2 (FR230 (1)) commit d11b10b3 — routed Mid (sonnet), ORDINARY_IMPLEMENTATION; attempt 3 PASS, verifier PASS (packet Tests 158 pass 0 fail across 6 files, 635 expect, typecheck exit 0). Red: new test file failed at import (driverCodeFingerprint not exported). Worker log `.harness/evidence/M63zzzzzn-T2-worker.log`; verifier log `.harness/evidence/M63zzzzzn-T2-verifier.log`. Added: driverCodeFingerprint, freshCopyArgs, runStartFromArgs, spawnDriverCopy (start() now shares it), DriverDeps.codeChanged, StopKind "code-changed", DriverStart run resumeFrom, --resume-from.
-- T3 (AC3 evidence) — routed Cheap (haiku), BOUNDED_LOW_RISK; attempt 1 returned FAIL because two groups exited 1: D1 115 pass 1 fail (scripts/e2e-driver.test.ts "a session past its (short) time limit is killed and not finished"), D3 101 pass 6 fail (scripts/e2e-driver-practice.test.ts). D2 93 pass 0 fail 422 expect; R 16 pass 0 fail 37 expect (planReplay "accepted 40 of 180, 135 context incomplete"; redReplay "red tests: good accepted 38 of 42, fake turned down 5 of 5, unlabelled accepted 46 of 73, 5 context incomplete"); typecheck exit 0. Diff checks: no existing test file modified since c4869e2c, no expect line removed/changed, no prompt or schema file in the diff. Log `.harness/evidence/M63zzzzzn-T3-validation.log`.
-- T4 (diagnose T3's failures) — routed Mid (sonnet), ORDINARY_IMPLEMENTATION; attempt 3 PASS (no source change). Practice-script failures (1 pass 6 fail, "diagnosis.json is not valid") are identical at baseline c4869e2c in a separate worktree — pre-existing, confirmed independently by the verifier. The session-limit test is intermittent: passed alone (74/0) and in the D1-pair (174/0) at HEAD and baseline; verifier saw it fail once (ENOENT sleep-pids, a 300 ms limit race) then pass. Neither the diagnose/session-kill code nor that test is in the milestone diff (hunks only in steps.run, run(), start(), new helpers, core loop/types). Logs `.harness/evidence/M63zzzzzn-T4-worker.log`, `.harness/evidence/M63zzzzzn-T4-verifier.log`.
-- M63zzzzzn-AC1: server/scripts/e2e-driver-code-changed.test.ts — hook turning true before a run step: kind "code-changed", feature, round 1, resumeFrom, alerts [], round-log ends []; true at once; hook false/absent: loop as today; alertText case; driverCodeFingerprint changes when an imported file (entry -> ./a -> ../b) changes, not when an unrelated file does; freshCopyArgs keeps other options and replaces feature/round/resume options (with and without --resume-from); DriverStart { at: "run", feature, resumeFrom } resumes the first run step; runStartFromArgs(parseArgs(...)) mapping. Pid file kept on the code-changed path: by code reading only (verifier), no test exercises run()/start().
-- M63zzzzzn-AC2: server/scripts/e2e-driver-queue-retry.test.ts — (a) "queue holders in <dir>: none"; (b) one line listing holders; (d) jobs-folder mismatch with testHome fails with the exact reason before any test-server or runner call; (f) stdout not-cleared: calls status,start,runner,stop,status,move-aside,start,status,runner with move-aside --project other, log line, returned runId is the second run; (g) report.md alone triggers the retry; (h) second not-cleared fail returned as fail, runner called exactly 2 times; (i) feature's own project not retried; (j) resumed run not retried. queueHolders called once per fresh run: by code reading (verifier).
-- M63zzzzzn-AC3: no existing test file modified since baseline (no setup-only edits); no prompt/schema file in the diff; typecheck exit 0; counts as in T3/T4 above. Known non-milestone failures: e2e-driver-practice.test.ts 6 fail (pre-existing at c4869e2c), e2e-driver.test.ts session-limit test intermittent (untouched code).
-
-### Validation
-
-- `cd server && bun test scripts/e2e-driver-queue-retry.test.ts scripts/e2e-driver-code-changed.test.ts scripts/e2e-driver-queue-holders.test.ts scripts/e2e-driver-leftover.test.ts scripts/e2e-driver.test.ts`
-- `cd server && bun test scripts/e2e-driver-core.test.ts scripts/e2e-driver-helped.test.ts scripts/e2e-driver-resume-loop.test.ts scripts/e2e-driver-resume-run.test.ts scripts/e2e-driver-resume.test.ts scripts/e2e-driver-recheck.test.ts scripts/e2e-driver-max-rounds.test.ts`
-- `cd server && bun run typecheck`
-
-### Review
-
-- Cycle 1: PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF, diff c4869e2c..d63e765e, full milestone scope; AC1-AC3 PASS; findings 0 BLOCKER / 0 IMPORTANT / 1 OPTIONAL. Reviewer re-ran groups 116/0 and 93/0, planReplay+redReplay 16/0, typecheck clean; no existing test file changed. OPTIONAL: scripts/e2e-runner-busy.test.ts 2 fails outside this diff (see Follow-ups); full suite not completed (shell limit).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-14 from fix loop round 4 (FR137 steps 3 and 4), run 2026-11-14T15-52-47-112Z-znrbpk, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 3 criteria; signals none; one outcome (a test run always runs on the driver's current code against a clear queue), so not split.
-- Existing test assertions: none to change (checked at planning: no existing test passes the codeChanged hook or --resume-from; paths() tests check single fields; queue-holders log checks use toContain; the jobs-folder cross-check needs testHome, unset in the queue-holders test; no fake runner prints the not-cleared reason). Any existing expect line changing is a stop for the owner.
-- Interpretation (recorded): diagnosis fixes 1-3 all taken; fix 1 as its "better still" form (a fresh copy of itself) rather than stopping for the owner; the fingerprint is a content hash of the driver's import graph, not a git commit, so app-only fixes do not restart the driver. No plan-reply or red-test fixtures from this run: no feature, job or model call was made.
-- Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzm planning.
-- Pre-existing failure, not this milestone's: scripts/e2e-driver-practice.test.ts fails 1 pass / 6 fail at baseline c4869e2c and at HEAD (practice script's fake judgement step rejected: "no result: diagnosis.json is not valid"); needs its own milestone.
-- Intermittent test: scripts/e2e-driver.test.ts "a session past its (short) time limit is killed and not finished" (300 ms session limit) failed once in T3 (child still alive) and once in the T4 verifier (ENOENT sleep-pids), passed on other runs; code under test not in this diff. Candidate for a timing fix.
-- Gap noted by T2: if the code-changed stop falls on a re-check run, the queued re-check list is not carried to the fresh copy; the fresh copy starts that feature as an ordinary run.
-- Gap: run()/start() (spawnDriverCopy, pid-file kept on code-changed) are covered by code reading only, not by a test.
-- Review cycle 1 OPTIONAL note: scripts/e2e-runner-busy.test.ts showed 2 failures ("the feature became paused ... menu jobs pick only listed steps") when the reviewer ran it, alone too; neither that test nor the runner is in this diff; not checked at baseline. Candidate for its own look.
+Detail: `.harness/archive/M63zzzzzn.md`
 
 ## M63zzzzzo — A test run started from a saved point that cannot be used falls back to a fresh run on a clear queue: the runner's fallback moves aside other projects' queue holders, and the driver's one not-cleared retry also covers that fallback
 
@@ -4078,7 +4026,7 @@ C16
 
 ## M63zzzzzp — A locked test that fights the frozen scenarios is caught from the worker's own check runs and sent back inside the attempt, keeping what was learned across a same-shape re-lock; the first screen job of a feature with a named UI framework keeps a render-step check
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4100,6 +4048,8 @@ C16
 - [ ] **M63zzzzzp-AC4**: Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC231).
 
 ### Baseline
+
+fd27e5ca5c0546e0d55962e6636a15d598b6ec51 on m63zzzzzp-clash-worker-runs
 
 ### Evidence
 
