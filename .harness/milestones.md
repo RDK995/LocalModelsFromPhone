@@ -4058,6 +4058,7 @@ fd27e5ca5c0546e0d55962e6636a15d598b6ec51 on m63zzzzzp-clash-worker-runs
 - T2 FR232 A3 - Mid (sonnet), attempt 3, PASS - routed Mid: ORDINARY_IMPLEMENTATION. Commit 6ef15a80. Verifier: WorkerRuns+Clash 14/0, SplitNewTest 5/0, SplitReplay04+SplitReset 6/0, R 16/0, typecheck 0; test diff adds only (0 removed lines). Evidence `.harness/evidence/M63zzzzzp-T2-verifier.log`. AC2 tests: 3 cases at end of server/src/http/jobsRedScenariosClashWorkerRuns.test.ts. Interpretations: imports compared in order (trimmed `import` lines); task-file names = file base names; calls = `name(...)`/`new name(...)` through balanced parens plus `<name` JSX, whitespace removed, in order; old test = latest other task in ctx.redTests at the same path; red evidence only for the same-shape case (different-shape cases are regression guards); verifier could not reproduce red (no revert allowed).
 - T3 FR232 B1+B2 - Mid (sonnet), attempt 3, PASS - routed Mid: ORDINARY_IMPLEMENTATION. Commit 968c3ee6. Verifier: G3 54/0, R 16/0, typecheck 0; no leftover red edit in jobs.ts; FR172 (5) block unchanged; no existing test edited. Evidence `.harness/evidence/M63zzzzzp-T3-verifier.log`, red `.harness/evidence/M63zzzzzp-T3-red.log`. AC3 tests in server/src/http/scenarioReviewRenderStep.test.ts. Interpretations for reviewer: framework read from the job's handoff_note `A:` lines (a job cannot read the feature store); first render job = no lower-index job record of the feature holds a render step (read from the job store); B1 and B2 run only when the check menu is on; B2 adds the kept check after the rewritten ones; render_check_kept once per job; the later-job test seeds a fake thrown_away earlier job record.
 - T4 AC4 - Cheap (haiku), attempt 1, PASS - routed Cheap: BOUNDED_LOW_RISK. Verifier re-ran all: no existing *.test.ts modified or deleted since Baseline (only two new test files, 0 removed expect lines); no prompt/schema lines or files changed; G1a 10/0, G1b 36/0, G1c 19/0, G2a 11/0, G2b 18/0, G3 54/0, R 16/0, TC exit 0. Evidence `.harness/evidence/M63zzzzzp-T4-ac4.log`, `.harness/evidence/M63zzzzzp-T4-verifier.log`.
+- C1 (review cycle 1 F1) - Mid (sonnet), attempt 3, PASS - routed Mid: ORDINARY_IMPLEMENTATION. Commit ef52d2e2. carryClashMemory now carries only from the task's own previous lock or its split parent (new RunContext.splitParents, filled at the split); any other task starts empty. New case at the end of server/src/http/jobsRedScenariosClashWorkerRuns.test.ts (two planned tasks, same-shape test at the same path; task 2's single half does not fire; worker red: Expected 0 Received 1, not re-observed by the verifier). Verifier: WorkerRuns+Clash+SplitNewTest+SplitReplay04+SplitReset 26/0, R 16/0, typecheck 0; test diff 29 added / 0 removed; no existing expect line changed. Evidence `.harness/evidence/M63zzzzzp-C1-verifier.log`. Not asserted by a test: the earlier task keeping its own mark (code-read only). Tree after commit: nothing outside .harness/ left uncommitted by this cycle (pre-existing untracked server/ files, e.g. server/src/jobs/orkerTurn.ts, server/scripts/e2e-runner-package.test.ts, server/fixtures/*, predate the milestone and are left alone).
 
 ### Validation
 
@@ -4074,9 +4075,12 @@ Each as its own foreground call (shell limit ~180 s; G1 and G2 split for that re
 
 ### Review
 
+- Cycle 1: report `.harness/reviews/M63zzzzzp-cycle1.md` (CHANGES REQUIRED, SUBSTANTIVE; 0 BLOCKER, 1 IMPORTANT F1, 0 OPTIONAL). Pre-correction: 818ba62d4f41910883ab9c4d854ac90bce0cfb25 on m63zzzzzp-clash-worker-runs.
+  - F1 -> C1, commit ef52d2e2. Correction diff `git diff 818ba62d4f41910883ab9c4d854ac90bce0cfb25 ef52d2e2`. Files the corrections changed (code): server/src/jobs/jobs.ts, server/src/http/jobsRedScenariosClashWorkerRuns.test.ts (plus .harness records). File outside what the finding named: YES - server/src/http/jobsRedScenariosClashWorkerRuns.test.ts (F1 named only server/src/jobs/jobs.ts, though its suggested correction asked for a new test; the test file only gained a new case, 0 lines removed).
+
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 

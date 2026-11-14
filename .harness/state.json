@@ -68484,7 +68484,7 @@
       ],
       "traces": "FR232, AC231, FR200, FR201, FR172, FR217, FR130, FR131, FR137, FR150",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "fd27e5ca5c0546e0d55962e6636a15d598b6ec51 on m63zzzzzp-clash-worker-runs",
       "as_built": null,
@@ -68635,10 +68635,66 @@
           },
           "commit": "(evidence commit)",
           "notes": "No code change."
+        },
+        {
+          "id": "C1",
+          "title": "Review cycle 1 F1: carry clash memory only from the task's own or its split parent's locked test",
+          "packet": ".harness/tasks/M63zzzzzp-C1.md",
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS: WorkerRuns+Clash+SplitNewTest+SplitReplay04+SplitReset 26/0, R 16/0, typecheck 0; files within allowed list; test diff 29 added 0 removed",
+              "evidence": [
+                ".harness/evidence/M63zzzzzp-C1-verifier.log"
+              ]
+            }
+          ],
+          "status": "ACCEPTED",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "bounded correction in one function plus split bookkeeping; test oracle stated"
+          },
+          "commit": "ef52d2e2"
         }
       ],
-      "reviews": [],
-      "findings": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "fd27e5ca5c0546e0d55962e6636a15d598b6ec51..818ba62d",
+          "artifact": ".harness/reviews/M63zzzzzp-cycle1.md",
+          "evidence": ".harness/evidence/M63zzzzzp-review.log",
+          "pre_correction": "818ba62d4f41910883ab9c4d854ac90bce0cfb25",
+          "correction_diff": "818ba62d4f41910883ab9c4d854ac90bce0cfb25..ef52d2e2",
+          "correction_files": [
+            "server/src/http/jobsRedScenariosClashWorkerRuns.test.ts",
+            "server/src/jobs/jobs.ts"
+          ],
+          "files_outside_findings": [
+            "server/src/http/jobsRedScenariosClashWorkerRuns.test.ts"
+          ],
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "TOP_ROUTED_TASK_IN_DIFF",
+          "detail": "T1 was Top-routed; the review tier was not stated to this fix cycle and the report does not name it, so recorded from the routing rule"
+        }
+      ],
+      "findings": [
+        {
+          "cycle": 1,
+          "severity": "IMPORTANT",
+          "id": "F1",
+          "summary": "carryClashMemory took clash memory and the once-per-task mark from any other task whose locked red test sat at the same path, not only the task or its split parent (FR232 A3)",
+          "status": "CORRECTED",
+          "corrected_by": "C1 commit ef52d2e2"
+        }
+      ],
       "validation": [
         "cd server && bun test src/http/jobsRedScenariosClashWorkerRuns.test.ts",
         "cd server && bun test src/http/jobsRedScenariosClash.test.ts src/http/jobsRedSendBack.test.ts src/jobs/redRules.test.ts src/http/jobsRedGreen.test.ts",
