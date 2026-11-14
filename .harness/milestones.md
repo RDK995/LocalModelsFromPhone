@@ -3997,7 +3997,7 @@ b0c336b4f7fdf73e8773f838a3908c9366cc0d5b on m63zzzzzl-queue-wait-reason
 
 ## M63zzzzzm — Before a fresh e2e run the driver also moves aside other projects whose jobs hold the test server's queue, so a leftover job from an earlier test feature no longer stops every later fresh run at once
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4011,11 +4011,13 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzzzm.md` — RECORDED: 27 of 35 files attributed; components C9 (C16 claimed but not observed); 2 edges; 2 claim mismatches (C16 claimed but no committed file under server/src/jobs/; C9 observed but not claimed)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzm-AC1**: The fresh-run clean-up: with testJobsDir set to a folder holding an interrupted job of another project, the run step stops the test server, calls move-aside --project <that project>, starts it again and checks status, logs "moved aside leftover queue holder: <project> (job <id>, interrupted)" and then calls the runner; a stopped job and a job waiting for a package answer are moved aside the same way; with the feature's own project also listed, both are moved aside in one stop / start (AC228, FR229 (1), (2)).
-- [ ] **M63zzzzzm-AC2**: What is left alone: a done or queued job of another project, a job of the feature's own project (handled only by the existing leftover rule), an unreadable job file, a resumed run (resumeFrom) and a run with no testJobsDir each give the run step's commands as today; holdsQueue is exported from e2e-runner.ts and used by both runner and driver, with no second copy (AC228, FR229 (1), (3), (4)).
-- [ ] **M63zzzzzm-AC3**: Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC228).
+- [x] **M63zzzzzm-AC1**: The fresh-run clean-up: with testJobsDir set to a folder holding an interrupted job of another project, the run step stops the test server, calls move-aside --project <that project>, starts it again and checks status, logs "moved aside leftover queue holder: <project> (job <id>, interrupted)" and then calls the runner; a stopped job and a job waiting for a package answer are moved aside the same way; with the feature's own project also listed, both are moved aside in one stop / start (AC228, FR229 (1), (2)).
+- [x] **M63zzzzzm-AC2**: What is left alone: a done or queued job of another project, a job of the feature's own project (handled only by the existing leftover rule), an unreadable job file, a resumed run (resumeFrom) and a run with no testJobsDir each give the run step's commands as today; holdsQueue is exported from e2e-runner.ts and used by both runner and driver, with no second copy (AC228, FR229 (1), (3), (4)).
+- [x] **M63zzzzzm-AC3**: Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC228).
 
 ### Baseline
 
@@ -4036,6 +4038,8 @@ C16
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1: PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF, diff 422932a2..47097227, full milestone scope; AC1-AC3 PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL. Reviewer re-ran groups 112/0 and 77/0, planReplay 5/0, redReplay 11/0, typecheck clean; no existing test file changed.
 
 ### Review Cycles
 

@@ -68010,37 +68010,43 @@
         "FR229"
       ],
       "traces": "FR229, AC228, FR168, FR228, FR137, FR150",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "422932a2c9926eae9f6640cd25a9a80142db5370 on m63zzzzzm-queue-holders-moved-aside",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M63zzzzzm.md",
+        "result": "RECORDED - 27 of 35 files attributed; components C9 (C16 claimed but not observed); 2 edges; 2 claim mismatches (C16 claimed but no committed file under server/src/jobs/; C9 observed but not claimed)"
+      },
       "criteria": [
         {
           "id": "M63zzzzzm-AC1",
           "text": "The fresh-run clean-up: with testJobsDir set to a folder holding an interrupted job of another project, the run step stops the test server, calls move-aside --project <that project>, starts it again and checks status, logs \"moved aside leftover queue holder: <project> (job <id>, interrupted)\" and then calls the runner; a stopped job and a job waiting for a package answer are moved aside the same way; with the feature's own project also listed, both are moved aside in one stop / start (AC228, FR229 (1), (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/scripts/e2e-driver-queue-holders.test.ts cases (a)-(d)",
-            ".harness/evidence/M63zzzzzm-T1-verifier.log"
+            ".harness/evidence/M63zzzzzm-T1-verifier.log",
+            "reviewer cycle 1 (sonnet) PASS"
           ]
         },
         {
           "id": "M63zzzzzm-AC2",
           "text": "What is left alone: a done or queued job of another project, a job of the feature's own project (handled only by the existing leftover rule), an unreadable job file, a resumed run (resumeFrom) and a run with no testJobsDir each give the run step's commands as today; holdsQueue is exported from e2e-runner.ts and used by both runner and driver, with no second copy (AC228, FR229 (1), (3), (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/scripts/e2e-driver-queue-holders.test.ts cases (e)-(k)",
-            ".harness/evidence/M63zzzzzm-T1-verifier.log"
+            ".harness/evidence/M63zzzzzm-T1-verifier.log",
+            "reviewer cycle 1 (sonnet) PASS"
           ]
         },
         {
           "id": "M63zzzzzm-AC3",
           "text": "Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC228).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "git diff --name-only 422932a2 -- *.test.ts empty; groups 112/0 and 77/0, typecheck clean, planReplay 5/0, redReplay 11/0",
-            ".harness/evidence/M63zzzzzm-T1-verifier.log"
+            ".harness/evidence/M63zzzzzm-T1-verifier.log",
+            "reviewer cycle 1 (sonnet) PASS"
           ]
         }
       ],
@@ -68073,7 +68079,23 @@
           }
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "scope": "full milestone",
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "evidence": "reviewer envelope: groups 112/0 and 77/0, planReplay 5/0, redReplay 11/0, typecheck clean, no existing test file changed",
+          "diff_range": "422932a2..47097227"
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test scripts/e2e-driver-queue-holders.test.ts scripts/e2e-driver-leftover.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-resume-run.test.ts scripts/e2e-driver-resume.test.ts",
