@@ -361,3 +361,143 @@ describe("the scenarios-clash guard learns from the worker's own check runs (FR2
     expectOneAttemptNoCap(job);
   }, 240000);
 });
+
+// FR232 A3 / AC231 (M63zzzzzp-AC2): a half learned before a split is kept when the sub-task's new locked test at the same path has
+// the same shape (the same import lines and the same calls of the task files' names); a different shape starts with no memory.
+describe("the clash memory moves to a split's sub-task when its re-locked test has the same shape (FR232 A3)", () => {
+  // one server per run, each job drained to its end before the next run starts
+  let splitJobs = "";
+  let splitServer: ReturnType<typeof createServer> | null = null;
+  let splitRuns = 0;
+  function startSplitServer(): void {
+    splitJobs = join(base, `jobs-split-${++splitRuns}`);
+    splitServer = createServer({
+      ollama: fakeOllama,
+      port: 0,
+      projects: { configFile },
+      // the default attempt cap (5), so the ladder reaches the split at the third failed attempt
+      jobs: { scenarioReview: false, stepDefinitionReview: false, jobsDir: splitJobs, worktreesDir: join(base, `worktrees-split-${splitRuns}`), taskLimits: { taskTurnCap: TURN_CAP, redGreen: true } },
+    });
+  }
+  afterAll(() => splitServer?.stop(true));
+  const splitUrl = (p: string) => `http://127.0.0.1:${splitServer!.port}${p}`;
+  const splitPost = (path: string) => fetch(splitUrl(path), { method: "POST", headers: auth, body: path.endsWith("/jobs") ? JSON.stringify({ project: "demo", request: "shout at people" }) : undefined });
+  const splitGet = (path: string) => fetch(splitUrl(path), { headers: auth });
+  async function splitWait(id: string, ok: (job: any) => boolean, what: string): Promise<any> {
+    const deadline = Date.now() + 240000;
+    for (;;) {
+      const job = (await (await splitGet(`/v1/jobs/${id}`)).json()) as any;
+      if (ok(job)) return job;
+      if (Date.now() > deadline) throw new Error(`job stayed ${job.state}/${job.stage}, wanted ${what}`);
+      await Bun.sleep(50);
+    }
+  }
+
+  const sub = { ...task, goal: "make greet shout when asked" };
+  const tidy = { goal: "tidy greet", files: ["src/greet.ts"], test_file: "src/tidy.test.ts", unit_test_command: "bun test src/tidy.test.ts", scenarios: [] };
+  /** Same imports and the same `greet("Ann")` call as SAYS_HI; only the expected text differs, so the sha differs. */
+  const SAME_SHAPE = SAYS_HEY;
+  /** Same imports but another call of the task file's name: `greet("Ann", false)`. */
+  const OTHER_CALL = testBody('greet("Ann", false)', "Hey, Ann!");
+  /** The same call but another import line. */
+  const OTHER_IMPORT = SAYS_HEY.replace('import { greet } from "./greet.ts";', 'import { greet } from "./greet";');
+
+  /**
+   * Attempt 1 learns one half (the scenario passes, the unit test fails, on one tree); two more failed attempts reach the split;
+   * the first sub-task then locks `relocked` at the same path and its green stage goes on with `afterRelock`.
+   */
+  async function runSplit(relocked: string, afterRelock: Array<string | (() => string)>, until: (job: any) => boolean): Promise<any> {
+    startSplitServer();
+    replies.length = 0;
+    replies.push(JSON.stringify({ questions: [] }), shout);
+    const created = (await (await splitPost("/v1/jobs")).json()) as any;
+    await splitWait(created.id, (j) => j.state === "waiting_for_you", "waiting_for_you");
+    replies.push(
+      goodSteps,
+      planOf(task),
+      write(LOUD, SAYS_HI),
+      finish, // red holds: SAYS_HI is locked
+      LOUD_CODE,
+      command(SCENARIO_COMMAND), // passes
+      command(UNIT_COMMAND), // fails on the same tree: one half
+      finish, // green check fails, three times: the loop guard ends attempt 1
+      finish,
+      finish,
+      finish, // attempt 2 fails the same way
+      finish,
+      finish,
+      finish, // the red-test dispute (FR223) asks the model once; this reply decides nothing
+      finish, // attempt 3 fails the same way: the split
+      finish,
+      finish,
+      planOf(sub, tidy),
+      write(LOUD, relocked),
+      finish, // red holds: the sub-task locks the new test
+      ...afterRelock
+    );
+    requests.length = 0;
+    currentSplitJobId = created.id;
+    expect((await splitPost(`/v1/jobs/${created.id}/approve`)).status).toBe(200);
+    const job = await splitWait(created.id, (j) => until(j) || done(j), "the sub-task's runs");
+    // nothing is queued any more, so the job runs out of answers and ends or asks the owner; the next run must not share the fake model with it
+    replies.length = 0;
+    await splitWait(created.id, (j) => done(j) || j.state === "waiting_for_you", "the job to end");
+    splitServer?.stop(true);
+    return job;
+  }
+  let currentSplitJobId = "";
+  const afterSplit = (job: any) => job.events.slice(job.events.findIndex((e: any) => e.kind === "task_split") + 1);
+  const clashesAfterSplit = (job: any) => afterSplit(job).filter((e: any) => e.kind === "red_test_scenarios_clash");
+
+  it("same-shape re-lock: the half learned before the split is kept, so the other half after it sends the sub-task back to red", async () => {
+    const seen: Seen[] = [];
+    const job = await runSplit(
+      SAME_SHAPE,
+      [
+        HEY_CODE, // unit passes (greets "Hey"), the scenario fails
+        command(UNIT_COMMAND),
+        command(SCENARIO_COMMAND), // the other half on one tree -> the clash
+        () => {
+          const record = JSON.parse(readFileSync(join(splitJobs, `${currentSplitJobId}.json`), "utf-8"));
+          seen.push({
+            testExists: existsSync(join(record.worktree.path, LOUD)),
+            protectedPaths: (record.protected_tests ?? []).map((t: any) => t.path),
+            feedback: lastUser(requests[requests.length - 1]),
+            clashEvents: clashes(record).length,
+            turnsSoFar: workerRequests().length,
+          });
+          return write(LOUD, LOUD_TEST);
+        },
+      ],
+      () => seen.length > 0
+    );
+    expect(kinds(job)).toContain("task_split");
+    expect(clashesAfterSplit(job).length).toBe(1);
+    expect(clashes(job).length).toBe(1);
+    // the learned half is the failure line of the attempt's last unit check, kept across the split
+    expectSentBackToRed(seen, `The unit check failed (${UNIT_COMMAND}, exit 1).`, WORKER_SCENARIOS_LINE);
+    expect(clashes(job)[0].detail).toBe(CLASH_DETAIL);
+  }, 240000);
+
+  it("different call of the task file's name: the re-locked test starts with no memory, so the other half alone does not fire", async () => {
+    const job = await runSplit(
+      OTHER_CALL,
+      [HEY_CODE, command(UNIT_COMMAND), command(SCENARIO_COMMAND), HEY_BOTH, finish],
+      (j) => afterSplit(j).some((e: any) => e.kind === "task_committed")
+    );
+    expect(kinds(job)).toContain("task_split");
+    expect(clashes(job).length).toBe(0);
+    expect(afterSplit(job).some((e: any) => e.kind === "task_committed")).toBe(true);
+  }, 240000);
+
+  it("different import lines: the re-locked test starts with no memory, so the other half alone does not fire", async () => {
+    const job = await runSplit(
+      OTHER_IMPORT,
+      [HEY_CODE, command(UNIT_COMMAND), command(SCENARIO_COMMAND), HEY_BOTH, finish],
+      (j) => afterSplit(j).some((e: any) => e.kind === "task_committed")
+    );
+    expect(kinds(job)).toContain("task_split");
+    expect(clashes(job).length).toBe(0);
+    expect(afterSplit(job).some((e: any) => e.kind === "task_committed")).toBe(true);
+  }, 240000);
+});

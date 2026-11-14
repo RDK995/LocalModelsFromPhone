@@ -557,6 +557,38 @@ interface ClashMemory {
   runs?: { tree: number; unit?: { ok: boolean; line: string }; passed: Set<string>; failed?: string };
 }
 
+/**
+ * FR232 A3: whether two versions of a test file have the same shape: the same import lines (the lines starting with `import`,
+ * trimmed, in order) and the same calls of the task files' names (for each file's base name: `name(...)`, `new name(...)` and
+ * the opening `<name` of a JSX element, white space removed, in order of appearance).
+ */
+function sameTestShape(before: string, after: string, files: readonly string[]): boolean {
+  const names = [...new Set(files.map((f) => (f.split("/").pop() ?? "").replace(/\.[^.]*$/, "")).filter((n) => /^[A-Za-z_$][\w$]*$/.test(n)))];
+  const shape = (text: string) => {
+    const lines = text.split("\n").map((l) => l.trim());
+    const imports = lines.filter((l) => l.startsWith("import"));
+    const body = lines.filter((l) => !l.startsWith("import")).join("\n");
+    const calls: Array<{ at: number; text: string }> = [];
+    for (const name of names) {
+      for (const m of body.matchAll(new RegExp(`(new\\s+)?(?<![\\w$.])${name.replace(/\$/g, "\\$")}(?![\\w$])`, "g"))) {
+        const start = m.index!;
+        let end = start + m[0].length;
+        let next = end;
+        while (/\s/.test(body[next] ?? "")) next++;
+        if (body[next] === "(") {
+          let depth = 1;
+          for (end = next + 1; end < body.length && depth > 0; end++) depth += body[end] === "(" ? 1 : body[end] === ")" ? -1 : 0;
+        } else if (m[1] !== undefined || body[start - 1] !== "<") continue; // neither a call nor the start of a JSX element
+        calls.push({ at: start, text: body.slice(start, end).replace(/\s+/g, "") });
+      }
+    }
+    return { imports, calls: calls.sort((a, b) => a.at - b.at).map((c) => c.text) };
+  };
+  const a = shape(before);
+  const b = shape(after);
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
 /** FR71: one run of the work loop: the job time budget, the ladders by task, and what was tried. */
 interface RunContext {
   start: number;
@@ -4023,6 +4055,7 @@ export class JobService {
           // red held: the test file is protected from now on, and the worker goes on to green
           const full = join(worktree, testFile);
           redTest = { path: testFile, content: readFileSync(full) };
+          this.carryClashMemory(ctx, task, redTest, sha256Of(full), task.files);
           ctx.redTests.set(task, redTest);
           job.protected_tests = lockRedTest(job.protected_tests, testFile, sha256Of(full));
           if (ctx.passedAtOnceTurnDowns.has(task)) ctx.forcedRedTests.add(task);
@@ -4127,6 +4160,22 @@ export class JobService {
     ctx.redTests.delete(task);
     ctx.clashMemory.delete(task);
     return ruleFeedback("scenarios-clash", testFile, clash.unit, clash.scenarios, editFormNote(worktree, testFile, 0));
+  }
+
+  /**
+   * FR232 A3: a new red test is locked for `task`. When another task's previously locked test at the same path has the same shape,
+   * that task's clash memory (re-keyed to the new sha256, its learned halves only) and its once-per-task mark move to `task`;
+   * otherwise `task` starts with no memory.
+   */
+  private carryClashMemory(ctx: RunContext, task: PlannedTask, locked: { path: string; content: Buffer }, sha256: string, files: readonly string[]): void {
+    const before = [...ctx.redTests].reverse().find(([other, test]) => other !== task && test.path === locked.path);
+    if (!before || !sameTestShape(before[1].content.toString("utf-8"), locked.content.toString("utf-8"), files)) return;
+    const memory = ctx.clashMemory.get(before[0]);
+    if (memory) {
+      ctx.clashMemory.set(task, { sha256, scenariosRun: memory.scenariosRun, unitPassScenariosFail: memory.unitPassScenariosFail, unitFailScenariosPass: memory.unitFailScenariosPass });
+      ctx.clashMemory.delete(before[0]);
+    }
+    if (ctx.scenarioClashes.delete(before[0])) ctx.scenarioClashes.add(task);
   }
 
   /** FR200 (2): the task's clash memory under the locked red test at `testPath` (a new entry when the lock changed); null when nothing is locked or the task already had its clash. */
