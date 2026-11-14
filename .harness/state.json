@@ -67334,7 +67334,7 @@
         "FR227"
       ],
       "traces": "FR227, AC226",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "8add64d0c1c7e644cb155c6987bc5905957afd31 on m63zzzzzj-planning-time-review-models",
@@ -67344,27 +67344,170 @@
           "id": "M63zzzzzj-AC1",
           "text": "A report under .harness/evidence/ breaks down, per model call and retry, the time from the feature's answers to plan approval for at least run 2026-11-12T08-02-22-353Z-vs5mqp, from its saved requests and model calls.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzzj/planning-time.md",
+            ".harness/evidence/M63zzzzzj/planning-time.py",
+            ".harness/evidence/M63zzzzzj-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzj-AC2",
           "text": "The report sets side by side the verdicts of gemma4:31b and qwen3.8:27b, replayed on the test server, on the recent e2e-word-count scenario reviews including smr8pj and kx2of4, with the raw replies saved next to it.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzzj/review-models.md",
+            ".harness/evidence/M63zzzzzj/replies/",
+            ".harness/evidence/M63zzzzzj/replay-reviews.ts",
+            ".harness/evidence/M63zzzzzj-T3-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzj-AC3",
           "text": "No product code, prompt or model setting changes (git diff from Baseline names only .harness/ paths); the report names the decisions left to the owner and switches nothing.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzzj/report.md",
+            ".harness/evidence/M63zzzzzj-T4-verifier.log",
+            "git diff --name-only 8add64d0 HEAD -- . ':!.harness' (empty)"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Archive M63zzzzzh (milestones.md over 400 lines)",
+          "packet": ".harness/tasks/M63zzzzzj-T1.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of one settled milestone, rule stated"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS: check-state OK, archive byte-identical",
+              "evidence": [
+                ".harness/evidence/M63zzzzzj-T1-worker.log",
+                ".harness/evidence/M63zzzzzj-T1-verifier.log"
+              ]
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "12648fc2"
+        },
+        {
+          "id": "T2",
+          "title": "Planning-time breakdown per model call and retry (vs5mqp + other word-count runs)",
+          "packet": ".harness/tasks/M63zzzzzj-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "analysis of large saved logs into a timing report; attribution judgment"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS: report + helper regen exit 0; vs5mqp boundaries, 7 calls, durations, retries recomputed from raw",
+              "evidence": [
+                ".harness/evidence/M63zzzzzj-T2-verifier.log"
+              ]
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "8f853231"
+        },
+        {
+          "id": "T3",
+          "title": "Replay recorded scenario reviews through gemma4:31b and qwen3.8:27b-q8_0; side-by-side verdicts",
+          "packet": ".harness/tasks/M63zzzzzj-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "replay recorded requests with model field changed, tabulate verdicts"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "CONTINUE",
+              "verifier": "n/a: 1 of 26 replies saved; replay batch backgrounded by shell; handoff T3-handoff.md",
+              "evidence": [
+                ".harness/evidence/M63zzzzzj/T3-handoff.md"
+              ]
+            },
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS: 26 replies ok, sources match job files, counts recomputed (agree 9, disagree 4), only model field changed, only 127.0.0.1:11434 contacted",
+              "evidence": [
+                ".harness/evidence/M63zzzzzj-T3-verifier.log"
+              ]
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "f718642f",
+          "continuations": 1
+        },
+        {
+          "id": "T4",
+          "title": "Report index with owner decisions; wording fixes from T2/T3 verification",
+          "packet": ".harness/tasks/M63zzzzzj-T4.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "short index over finished parts plus stated prose fixes"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS: numbers match sources, fixup_jobs path confirmed, diffs prose-only",
+              "evidence": [
+                ".harness/evidence/M63zzzzzj-T4-verifier.log"
+              ]
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "6d0d8b0c"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "python3 -I .harness/evidence/M63zzzzzj/planning-time.py .harness/evidence/e2e",
+          "result": "exit 0; vs5mqp window 3983.2 s = calls 3981.199 s + gaps 1.976 s",
+          "artifact": ".harness/evidence/M63zzzzzj-T2-verifier.log"
+        },
+        {
+          "command": "python3 checks over .harness/evidence/M63zzzzzj/replies/*.json (26 files) vs review-models.md",
+          "result": "26 ok; agree 9 / disagree 4; gemma=orig 13/13; qwen=orig 9/13",
+          "artifact": ".harness/evidence/M63zzzzzj-T3-verifier.log"
+        },
+        {
+          "command": "git diff --name-only 8add64d0 HEAD -- . ':!.harness'",
+          "result": "empty (AC3)",
+          "artifact": ".harness/evidence/M63zzzzzj-T4-verifier.log"
+        }
+      ],
       "follow_ups": [
-        "Planned 2026-11-12. 3 criteria; signals: none counted (report only; the live replay on the test server is the entry point, no implementation), so not split."
+        "Planned 2026-11-12. 3 criteria; signals: none counted (report only; the live replay on the test server is the entry point, no implementation), so not split.",
+        "2026-11-14 replay used qwen3.8:27b-q8_0 (e2e coder tag); plain qwen3.8:27b is also installed and was not used - listed as an owner decision in report.md. GET 127.0.0.1:7789/v1/jobs returned 401, so whether the owner's server was busy during replays is unknown. Pre-existing untracked files outside .harness/ (reports/, research_notes/, server/fixtures/plan-replies, server/fixtures/red-tests, server/scripts/e2e-runner-package.test.ts, server/src/jobs/orkerTurn.ts; mtimes Nov 10-12) are not this milestone's and were left uncommitted."
       ],
       "depends_on": [
         "M63zzzzzi"

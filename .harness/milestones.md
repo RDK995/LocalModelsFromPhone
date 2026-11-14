@@ -3951,7 +3951,7 @@ c8a931d9e809646d2150fbe0f09c6fe3984c2b42 on m63zzzzzi-recheck-passed-features
 
 ## M63zzzzzj — A written report under .harness/evidence/ shows where feature planning time goes, per model call and retry, and sets the two review models' verdicts side by side on the recent word-count scenario reviews
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -3977,7 +3977,19 @@ C9, C16
 
 ### Evidence
 
+- T1 Cheap (haiku), attempt 1, PASS — M63zzzzzh archived (12648fc2); .harness/evidence/M63zzzzzj-T1-verifier.log
+- T2 Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS — planning-time.md + read-only helper (8f853231); verifier recomputed vs5mqp from raw: /enough 08:05:18.289Z to plan/approve 09:11:41.464Z = 3983.2 s, 7 calls (feature_plan 103.1 s, 6 feature_checks 3878.1 s, 5 refused and re-asked = 3383.3 s); .harness/evidence/M63zzzzzj-T2-verifier.log
+- T3 Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3: CONTINUE (1/26 saved, shell backgrounded the batch) → continuation 1 PASS (f718642f); 13 scenario reviews x 2 models, 26 raw replies in .harness/evidence/M63zzzzzj/replies/; agree 9, disagree 4 (all qwen pass vs gemma fail); .harness/evidence/M63zzzzzj-T3-verifier.log
+- T4 Cheap (haiku), attempt 1, PASS — report.md index with owner decisions; wording fixes (6d0d8b0c); .harness/evidence/M63zzzzzj-T4-verifier.log
+- AC1: .harness/evidence/M63zzzzzj/planning-time.md
+- AC2: .harness/evidence/M63zzzzzj/review-models.md, replies/
+- AC3: .harness/evidence/M63zzzzzj/report.md; `git diff --name-only 8add64d0 HEAD -- . ':!.harness'` empty
+
 ### Validation
+
+- `python3 -I .harness/evidence/M63zzzzzj/planning-time.py .harness/evidence/e2e` — exit 0 (regenerates Part 1 tables)
+- `git diff --name-only 8add64d0 HEAD -- . ':!.harness'` — empty
+- No server test suite applies (report only, no code under server/ changed).
 
 ### Review
 
@@ -3988,6 +4000,7 @@ C9, C16
 ### Follow-ups
 
 - Planned 2026-11-12. 3 criteria; signals: none counted (report only; the live replay on the test server is the entry point, no implementation), so not split.
+- 2026-11-14: replay used qwen3.8:27b-q8_0 (e2e coder tag); plain qwen3.8:27b also installed, not used — owner decision in report.md. GET 127.0.0.1:7789/v1/jobs returned 401, so whether the owner's server was busy during replays is unknown. Pre-existing untracked files outside .harness/ (reports/, research_notes/, server/fixtures/plan-replies, server/fixtures/red-tests, server/scripts/e2e-runner-package.test.ts, server/src/jobs/orkerTurn.ts; Nov 10-12) are not this milestone's, left uncommitted.
 
 ## M63zzzzzk — With FR221-FR225 built, one live fresh run of e2e-front-end-screen is made and recorded in the round log before the loop restarts on e2e-word-count
 
