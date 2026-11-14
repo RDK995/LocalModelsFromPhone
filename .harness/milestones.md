@@ -3978,7 +3978,7 @@ Phase 1 (implementation), in progress (handoff 1). Archived settled M63zzzzzi to
 
 ## M63zzzzzl — A queued job that cannot start says what it is waiting behind, the start check gives up after a time limit instead of hanging, and a fresh e2e run fails at once when a leftover job holds the test server's queue, so a run never waits 45 minutes on a job that cannot start
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4010,7 +4010,8 @@ b0c336b4f7fdf73e8773f838a3908c9366cc0d5b on m63zzzzzl-queue-wait-reason
 - T3 FR228 (3)(4) — Mid attempt 3 FAIL (check not on in the plain CLI fresh path) → Top attempt 4 FAIL (stopped: unconditional check in the plain path breaks e2e-runner.test.ts M63zj-AC1/AC2/AC3 and M63zj-AC3; reverted; .harness/evidence/M63zzzzzl-T3-cli-on.log) → re-scoped T3b Mid attempt 3 PASS: runner flag --queue-check on the plain fresh path, driver fresh runs pass it via exported runnerArgs(), resume command lines do not; verifier: queue-check test 7 pass, runner group 32 pass 2 fail, driver 279 pass 6 fail, all 8 failures reproduced at HEAD fc8024a9 in a temporary worktree; typecheck 0; planReplay 5/5; redReplay 11/11; no existing test file changed; commit 34ae79e6; .harness/evidence/M63zzzzzl-T3-verifier2.log
 - Owner-approved expect-line changes (the one AC4 exception, owner OK 2026-11-14), all in server/src/http/jobsRestart.test.ts: :405 (was :397) `for (const id of kept) expect(await b.get(`/v1/jobs/${id}`)).toEqual(bodiesBefore[id]);` -> `for (const id of kept) expect(withoutWaitReason(await b.get(`/v1/jobs/${id}`))).toEqual(withoutWaitReason(bodiesBefore[id]));`; :409 (was :401) `expect(listAfter.filter((j) => j.id !== x)).toEqual(listBefore.filter((j) => j.id !== x));` -> same with `.map(withoutWaitReason)` on both sides; :413 (new) `expect((await b.get(`/v1/jobs/${q1}`)).waiting_to_start_because).toBe(`job ${x} (demo) is interrupted`);`; helper withoutWaitReason :36-39 (new, drops only waiting_to_start_because and kind waiting_to_start events). No other existing test file changed.
 - T2 FR228 (2) — Mid attempt 3 PASS on its tests but judged short of AC2 (the never-answering tests accepted the second job ending stuck) → T2b Cheap attempt 1 PASS (one-shot hang in the fake; second job asserted to start, no start_refused). verdictToStart races the check against START_CHECK_LIMIT_MS = 120000 (optional TaskLimits.startCheckLimitMs for tests), refusal "The start check did not answer within 2 minutes; the job was refused.", timer cleared in finally. Verifier: 7 http files 58 pass 0 fail, typecheck 0, planReplay 5/5, redReplay 11/11, tracked *.test.ts diff empty. Packets .harness/tasks/M63zzzzzl-T2.md, -T2b.md; .harness/evidence/M63zzzzzl-T2-red.log, -T2-worker.log, -T2b-worker.log, -T2-verifier.log, -T2-verifier2.log
-- T4 — not started
+- T4 AC checks — Cheap attempt 1 PASS (verifier PASS): group a 46 pass 0 fail, group b 29/0, group c 32 pass 2 fail (both e2e-runner-busy.test.ts M63zk-AC4, pre-existing, reproduced at fc8024a9 by T3 verifier2), typecheck 0, planReplay 5/5, redReplay 11/11; only existing test file changed since Baseline is server/src/http/jobsRestart.test.ts, owner-approved lines only (listed above); no prompt or schema change. .harness/evidence/M63zzzzzl-T4-checks.md, .harness/evidence/M63zzzzzl-T4-verifier.log
+- Per criterion: AC1 jobsQueueWaitReason.test.ts (T1c, 9a0db3f2); AC2 jobsStartCheckTimeout.test.ts (T2/T2b, df192ce4); AC3 e2e-runner-queue-check.test.ts (T3b, 34ae79e6); AC4 T4 checks above.
 
 ### Validation
 

@@ -67723,7 +67723,7 @@
         "FR228"
       ],
       "traces": "FR228, AC227, FR65, FR77, FR82, FR168, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "b0c336b4f7fdf73e8773f838a3908c9366cc0d5b on m63zzzzzl-queue-wait-reason",
@@ -67733,25 +67733,33 @@
           "id": "M63zzzzzl-AC1",
           "text": "A queued job's reason: tests show the earliest queued job behind an interrupted job, a stopped job and a job waiting for a package answer of another project, behind an unfinished start check and behind a pending feature call each giving its plain waiting_to_start_because in the job reply and exactly one waiting_to_start event with that reason, a second event only when the reason changes, and a job queued behind a plainly running job showing the field with no new event; a started or non-queued job has the field null (AC227, FR228 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsQueueWaitReason.test.ts cases (a)-(h) and updated_at check (T1c, commit 9a0db3f2); group a 46 pass 0 fail - .harness/evidence/M63zzzzzl-T4-checks.md, .harness/evidence/M63zzzzzl-T4-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzl-AC2",
           "text": "The start check limit: with the limit shortened for the test, a never-resolving version gate, and separately a never-resolving installed-models listing, make the queued job stuck with a start_refused event whose detail equals its stuck reason and says the start check did not answer in time, and the next queued job then starts; a gate that answers under the limit behaves as today (AC227, FR228 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsStartCheckTimeout.test.ts: 'a never-answering version gate ...', 'a never-answering installed-models listing ...' (first job stuck, start_refused detail == stuck.reason == 'The start check did not answer within 2 minutes; the job was refused.', second job starts with no start_refused), 'a check that answers under the limit ...' (commit df192ce4); red .harness/evidence/M63zzzzzl-T2-red.log; verifier .harness/evidence/M63zzzzzl-T2-verifier2.log"
+          ]
         },
         {
           "id": "M63zzzzzl-AC3",
           "text": "The runner: with the queue check on, a stand-in test server whose GET /v1/jobs lists an interrupted job of another project fails the run before any POST /v1/projects with the reason naming the job, its project and its state; an empty or non-holding list goes on as today; with the check off no GET /v1/jobs is made before the project; a stall while the current job is queued with waiting_to_start_because puts that text in the run's reason and report.md (AC227, FR228 (3), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/scripts/e2e-runner-queue-check.test.ts 7 pass (T3b, commit 34ae79e6) - .harness/evidence/M63zzzzzl-T3-verifier2.log; group c 32 pass 2 fail, failures pre-existing e2e-runner-busy M63zk-AC4 - .harness/evidence/M63zzzzzl-T4-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzl-AC4",
           "text": "Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC227).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Existing test files changed since b0c336b4: only server/src/http/jobsRestart.test.ts, expect lines ~405/~409 wrapped in withoutWaitReason and new ~413 check, helper ~32-39 (owner OK 2026-11-14 'Adjust test (Recommended)'); no prompt/schema change; typecheck 0; groups a 46/0, b 29/0, c 32/2 (pre-existing), planReplay 5/5, redReplay 11/11 - .harness/evidence/M63zzzzzl-T4-checks.md, .harness/evidence/M63zzzzzl-T4-verifier.log"
+          ]
         }
       ],
       "tasks": [
@@ -67869,7 +67877,7 @@
             }
           ],
           "status": "ACCEPTED",
-          "commit": null,
+          "commit": "df192ce4",
           "note": "T2b packet .harness/tasks/M63zzzzzl-T2b.md (Cheap, BOUNDED_LOW_RISK: tighten new test from stated assertion) after T2 test accepted a stuck second job"
         },
         {
@@ -67926,15 +67934,27 @@
         {
           "id": "T4",
           "title": "AC checks and focused groups",
-          "packet": null,
+          "packet": ".harness/tasks/M63zzzzzl-T4.md",
           "routing": {
             "tier": "Cheap",
             "model": "haiku",
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "run stated commands, record counts"
           },
-          "attempts": [],
-          "status": "NOT_STARTED",
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS: group a 46/0, group b 29/0, group c 32/2 (both e2e-runner-busy M63zk-AC4, pre-existing, reproduced at fc8024a9 by T3 verifier2), typecheck 0, planReplay 5/5, redReplay 11/11; only existing test changed since baseline is jobsRestart.test.ts, owner-approved lines only; no prompt/schema change",
+              "evidence": [
+                ".harness/evidence/M63zzzzzl-T4-checks.md",
+                ".harness/evidence/M63zzzzzl-T4-verifier.log"
+              ]
+            }
+          ],
+          "status": "ACCEPTED",
           "commit": null
         }
       ],
