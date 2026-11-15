@@ -8,7 +8,7 @@ import type { PlanFilesView } from "./planAccept";
 import { isTestFile } from "./taskGuards";
 import { pathKey } from "./projectPath";
 import { isConfigOnlyTask, pathInsideWorktree, unitTestFilesInCommand } from "./taskPlan";
-import { fillRedGreenTestFiles, type TestFileFill } from "./taskPlanFillTestFile";
+import { derivedTestName, fillRedGreenTestFiles, type TestFileFill } from "./taskPlanFillTestFile";
 
 export interface DerivePlanOptions {
   /** A red/green job: every source task needs its own test file (FR118). */
@@ -63,9 +63,29 @@ function commandUsable(command: string, files: readonly string[], testFile: stri
   );
 }
 
+/**
+ * FR238 (1), (3): a red/green source task whose test_file is missing or invalid, and whose files list a test file, has that
+ * test file moved out of files into test_file. It is the test file named for the first non-test file (derivedTestName), else
+ * the only test file when there is exactly one; otherwise the task is returned as it is. Never mutates `task`.
+ */
+function moveOwnTestFileOut(task: Record<string, unknown>, root: string): Record<string, unknown> {
+  const current = task.test_file;
+  if (typeof current === "string" && current.trim() !== "" && pathInsideWorktree(current, root) && isTestFile(current)) return task;
+  const files = task.files as string[];
+  const testFiles = files.filter((f) => isTestFile(pathKey(f)));
+  if (testFiles.length === 0) return task;
+  const first = files.map((f) => pathKey(f)).find((f) => !isTestFile(f));
+  if (first === undefined) return task;
+  const derived = pathKey(derivedTestName(first));
+  const chosen = testFiles.find((f) => pathKey(f) === derived) ?? (testFiles.length === 1 ? testFiles[0] : undefined);
+  if (chosen === undefined || !pathInsideWorktree(chosen, root)) return task;
+  return { ...task, files: files.filter((f) => pathKey(f) !== pathKey(chosen)), test_file: chosen };
+}
+
 /** FR180 (3) d: a red/green source task, with the FR178 fills first, then a command that does not run the test file replaced. */
 function deriveRedGreenSource(task: Record<string, unknown>, opts: DerivePlanOptions, jobFiles: readonly string[]): Record<string, unknown> {
-  const withCommand = { ...task, unit_test_command: typeof task.unit_test_command === "string" ? task.unit_test_command : "" };
+  const moved = moveOwnTestFileOut(task, opts.files.root);
+  const withCommand = { ...moved, unit_test_command: typeof moved.unit_test_command === "string" ? moved.unit_test_command : "" };
   const filled = fillRedGreenTestFiles([withCommand], { worktreePath: opts.files.root, runner: opts.runner }).tasks[0] as Record<string, unknown>;
   const testFile = filled.test_file;
   if (typeof testFile !== "string" || testFile.trim() === "" || !pathInsideWorktree(testFile, opts.files.root) || !isTestFile(testFile)) {

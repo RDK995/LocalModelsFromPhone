@@ -69466,10 +69466,10 @@
         "FR238"
       ],
       "traces": "FR238, AC237, FR180, FR178, FR118, FR112, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "e69dbeefff9d16d281aead5f4b746846815885af on m63zzzzzv-test-file-moved-from-files",
       "as_built": null,
       "criteria": [
         {

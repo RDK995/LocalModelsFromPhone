@@ -1,0 +1,24 @@
+SESSION RULES for every M63zzzzzv task (read first, follow exactly)
+
+Working directory /Users/ryankenny/Projects/CodingHarnessv2, branch m63zzzzzv-test-file-moved-from-files (already checked out). Baseline e69dbeefff9d16d281aead5f4b746846815885af.
+
+- Never commit, push, stash, reset (--hard or otherwise), rebase, restore, clean, `git checkout -- <path>`, or switch branch. Never touch main/master. The orchestrator commits.
+- Leave every pre-existing modified/untracked file alone (e.g. the modified .harness/evidence/e2e/driver/* files, untracked files anywhere, including untracked fixtures under server/fixtures/plan-replies/replies/ and server/fixtures/red-tests/). Do not edit anything under .harness/ except an evidence file your packet names.
+- Never restart the owner's real server com.harness.server (no launchctl). 127.0.0.1:7789 is read-only (GET only; you should not need it). Do not start/stop the test server on 7799. Never start the fix-loop driver.
+- No shell polling loops (no while/until, no sleep-and-check). Long commands run once in the foreground with a timeout. Never background a test run.
+- Never copy tokens into any file, commit, log or message.
+- Focused tests only, never the whole suite (`bun test` with no file list is forbidden). Run from server/, at most about 8 test files per call, each group its own foreground call.
+- Existing tests' assertions (`expect` lines existing at e69dbeef) must stay unchanged. Prefer not editing existing test files at all; add new test files. If a fix needs an existing expect line changed, STOP and return BLOCKED naming the test and line.
+- Prompts and schemas unchanged: do not edit any prompt text, PLAN_FORM_SCHEMA or any schema, validatePlan or its reason texts.
+- Builds may download needed packages from the normal registry (should not be needed).
+- If `bun run typecheck` fails only in a file you did not touch that was already untracked/modified before you started, report it, do not touch it.
+
+TEST GROUPS (cd /Users/ryankenny/Projects/CodingHarnessv2/server first)
+G1: bun test src/jobs/taskPlanDerive.test.ts src/jobs/taskPlanFillTestFile.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanTestOnlyRedGreen.test.ts src/jobs/planAccept.test.ts src/jobs/gateCorpus.test.ts
+G2: bun test src/http/jobsPlanDerive.test.ts src/http/jobsPlanFillTestFile.test.ts src/http/jobsPlanRedGreen.test.ts src/http/jobsPlan.test.ts src/http/jobsPlanThirdAttempt.test.ts src/http/jobsPlanTestFile.test.ts src/http/jobsPlanTestOnlyTask.test.ts
+G3: bun test src/http/jobsSplitNewTest.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsPlanJobWideChecks.test.ts src/http/jobsPlanAllowList.test.ts
+GR: bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+TC: bun run typecheck
+(A new test file you add goes in its own call or appended to the matching group, still at most ~8 files per call.)
+
+Shell note: the shell backgrounds any call running longer than ~180 s, so keep each test call to the groups above, in the foreground, with a timeout; never background a test run.

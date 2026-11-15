@@ -22,7 +22,7 @@ const isPlainObject = (v: unknown): v is Record<string, unknown> => typeof v ===
 const isStringArray = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === "string");
 
 /** A Python source file's test file is tests/test_<base>.py; any other file uses testNameFor. */
-function derivedTestName(file: string): string {
+export function derivedTestName(file: string): string {
   if (!file.endsWith(".py")) return testNameFor(file);
   const base = (file.split("/").pop() ?? file).slice(0, -".py".length);
   return `tests/test_${base}.py`;
