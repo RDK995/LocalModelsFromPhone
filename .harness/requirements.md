@@ -4835,6 +4835,45 @@ FR134–FR138.)
   Unchanged: every prompt except the one menu meaning line, the scenario review, the red and green stages, the loop guard and the FR187
   boolean rule. Existing tests' assertions unchanged (checked at planning: no test asserts the old meaning text, and the existing class test in
   checkMenuPage.test.ts uses one class name, which matches as before). Any existing expect line changing is a stop for the owner.
+- [FR236] **A "needs a browser" objection to a put-in feature check that only uses menu steps that open, type or click is set aside the same way as for the job's own checks; and a check that runs the test runner, then looks in its output for words other than the runner's own totals, is turned down when it is proposed, because a passing test run never prints those words** (added
+  2026-11-15, fix loop round 5 (FR137 steps 3 and 4): run 2026-11-15T10-36-12-123Z-j390un, diagnosis
+  `.harness/evidence/e2e/2026-11-15T10-36-12-123Z-j390un/diagnosis.md`, its proposed fixes 1 and 2 (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR172 (5) and the
+  TypeScript menu's proposal checks (checkMenuProposal).)
+  In plain words: run 2026-11-15T10-36-12-123Z-j390un of the test feature (e2e-front-end-screen) got stuck on job 3 ("Add submit button and success
+  message", job b4c0b34e). The feature plan gave it a good check, "job 3: check submit button success message" (`I open the component in
+  "src/App.tsx"`, `I click the button with the text "Submit"`, `the page contains the text "success message"`). The scenario reviewer said it
+  "requires a browser to be opened and driven", which is wrong: those steps run in a simulated page. FR172 (5)'s set-aside skips put-in feature
+  checks on purpose (`!featureCheckNames.has(s.name)` in server/src/jobs/jobs.ts ~5622), so the objection went to FR130's send-back
+  (`checks_sent_back_untestable` at 11:08:43Z) and the rewrite replaced the good check with `When I run the project command "bun run test"`,
+  `Then the command succeeded`, `And the command output contains "success message"`. bun's test runner prints only totals when every test passes
+  ("4 pass", "0 fail"), so "success message" appears only when that test fails, and then "the command succeeded" fails: the check could never
+  pass. Task 1 built the button and message with a passing unit test (6e1dab7); task 2 failed that frozen step every attempt until the cap.
+  (1) **Browser objections to feature checks.** In the FR172 (5) block of server/src/jobs/jobs.ts, a reason that names a put-in feature check
+  for which `isMenuInteractionScenario(check, menuPhrases)` is true (every step a menu step, at least one open, type or click step), and that is
+  marked untestable or cites only rule (7), is set aside the same way as for the job's own scenarios (same event kind
+  `scenario_review_browser_objection_set_aside`, same detail form), before FR130's untestable send-back. Feature checks without such a step
+  (for example the render-step checks FR232 (B1) covers, or file checks) keep today's path, so a render-step feature check outside the first
+  screen job is still sent back as today.
+  (2) **Test-runner output words.** In the TypeScript menu's proposal checks (server/src/jobs/checkMenu.ts, checkMenuProposal; used for a
+  job's proposals, put-in feature checks and their rewrites), a scenario is turned down when it has `I run the project command {string}` with a
+  test-runner command and a `the command output contains {string}` step whose text is not one of the runner's own total words. A test-runner
+  command is the project's unit command, a command starting with `bun test`, `bun run test`, or `bun run <name>` whose package.json script (when
+  the caller knows the project's scripts) starts with `bun test`. The runner's own total words are a text made only of "pass" or "fail" with an
+  optional count before it (such as "4 pass", "0 fail"), or one that contains "expect() call" or starts with "Ran " and a count of tests. The
+  refusal reason reads, in plain words: `Scenario "<name>": a passing test run does not print test names, so "the command output contains
+  "<text>"" after "<command>" can never pass; check the page or a file instead.` It goes back to the proposer like the other menu refusals.
+  Other commands (typecheck, lint, other scripts) and the Python menu are unchanged.
+  (3) **Tests.** A replay test of job 3's put-in feature check from run 2026-11-15T10-36-12-123Z-j390un, with the reviewer's reason "The scenario requires a
+  browser to be opened and driven to click a button and verify text on a page, which is forbidden." (untestable), gets one set-aside event, no
+  `checks_sent_back_untestable` event, and the check kept. The rewritten scenario (`bun run test`, succeeded, output contains "success message")
+  is turned down by checkMenuProposal with the new reason; the same scenario with "4 pass" or "0 fail" passes; output contains after a lint or
+  typecheck command passes as before.
+  Unchanged: every prompt, the scenario review, FR130/FR131's send-back for other feature-check objections, FR232's render-step rule, FR217's
+  unanswerable set-aside, the red and green stages. Existing tests' assertions unchanged (checked at planning: no existing test sends a browser
+  objection against a put-in feature check that opens, types or clicks; scenarioReviewRenderStep.test.ts's "today's path" checks are
+  render-step only and stay on today's path; no TypeScript proposal test or gate-corpus case pairs a test-runner command with output contains;
+  checkMenuPython tests are the Python menu). Any existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -6714,6 +6753,12 @@ All proven against the live Mac Studio and Ollama, not mocks.
     extra spaces, and fails with one name missing or one name added; a non-class attribute is still matched exactly and yes-or-no attributes
     behave as FR187 says; the menu entry's meaning text mentions any order for "class"; existing tests' assertions unchanged; server typecheck
     and the focused tests pass with counts recorded.
+235. **AC235** - A browser objection to a click-only feature check is set aside, and a test-output check that can never pass is turned down (FR236): a
+    replay test of run 2026-11-15T10-36-12-123Z-j390un's job 3 feature check with the reviewer's "requires a browser" reason (untestable) gets one
+    `scenario_review_browser_objection_set_aside` event, no `checks_sent_back_untestable` event, and keeps the check; a render-step or file-only
+    feature check keeps today's path; checkMenuProposal turns down the run's rewritten scenario (`bun run test`, succeeded, output contains
+    "success message") with the plain reason, and accepts the runner's total words ("4 pass", "0 fail") and output contains after a lint or
+    typecheck command; existing tests' assertions unchanged; server typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -8861,6 +8906,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
   Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)").
   Made by Claude in writing (not shown to the owner): both fixes as one milestone; "same class names" means the same set (repeats ignored),
   so an extra name fails as well as a missing one; only the TypeScript menu has the attribute step, so the Python menu is unchanged. Planned as M63zzzzzs, before M64.
+- **2026-11-15 - A check that clicks a button in the simulated page is no longer thrown out for "needing a browser", and a check that looks for a test's name in the test run's printout is turned down at once (FR236, AC235).** Fix loop round 5 (FR137 steps 3 and 4):
+  run 2026-11-15T10-36-12-123Z-j390un, diagnosis `.harness/evidence/e2e/2026-11-15T10-36-12-123Z-j390un/diagnosis.md`, its proposed fixes 1 and 2 (fix_kind "code"; no prompt change). In plain
+  words: the front-end screen test got stuck on its third job. A good click-the-button check was wrongly thrown out as needing a real browser,
+  and its replacement looked for words that a passing test run never prints, so no version of the code could pass it.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)").
+  Made by Claude in writing (not shown to the owner): both fixes as one milestone; the set-aside covers feature checks with an open, type or
+  click step only (render-step feature checks stay under FR232); the refusal covers the TypeScript menu's bun test runner only, so the Python
+  menu is unchanged. Planned as M63zzzzzt, before M64.
 ## Open Questions
 
 None

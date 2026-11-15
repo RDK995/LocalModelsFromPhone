@@ -1889,3 +1889,28 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-15T10:23:58.648Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The second job, adding the header, got stuck because one of its checks wanted the four page-centering style words in a different order from the code and the other test. The order makes no difference to how the page looks, but the check compared the words exactly, so no single version of the page could pass both and every retry failed. The fix is to make that check accept the same style words in any order.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: The check that looks at a page element's style words will now accept the same words in any order, while a missing or extra word still fails. Before, it wanted them in exactly the order the check was written, even though the order makes no difference to how the page looks. This should stop a job getting stuck when the code and its tests agree but one check lists the same words in a different order.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 82
+- Round: 4
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-15T10-36-12-123Z-j390un
+- Run folder: .harness/evidence/e2e/2026-11-15T10-36-12-123Z-j390un/
+- Code commit: b42facc2c278066310cf77ababcb32be554c4f32
+- Result: fail (helped 1)
+- Runner's reason: FAIL e2e-front-end-screen (feature d3826c1d-50b2-42c5-b355-3336fc537bd9): job b4c0b34e-34b1-43c8-b0a1-72adefc39431 became stuck: Task 2 ("Add the submit button and implement the success message display in the application code.") reached its attempt cap (5 attempts). The last failure: Task 2 ("Add the submit button and implement the success message display in the application code.") did not pass its checks within 12 turns.; the feature became paused: Job 3 (Add submit button and success message) is stuck: Task 2 ("Add the submit button and implement the success message display in the application code.") reached its attempt cap (5 attempts). The last failure: Task 2 ("Add the submit button and implement the success message display in the application code.") did not pass its checks within 12 turns.
+- Diagnosis: .harness/evidence/e2e/2026-11-15T10-36-12-123Z-j390un/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzzt
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The third job got stuck because a good check that clicks the submit button was wrongly thrown out as needing a real browser, and the check that replaced it looked for words a passing test run never prints, so it could never pass. The fix makes the server keep click checks like that one, and turn down any check that looks for those words in the test printout when it is first written. This is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-15T11:28:57.781Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The third job, adding the submit button and success message, got stuck after five tries even though the button and message were already built and their own test passed. The reviewer wrongly said the original click-the-button check needed a real browser, so it was thrown out. Its replacement runs the tests and looks for the words success message, but a passing test run never prints those words, so it could never pass. The fix is in code: stop throwing away click checks for that reason, and refuse checks that can only pass when the tests fail.
