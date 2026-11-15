@@ -1,0 +1,25 @@
+M63zzzzzy-C1b worker log  commit 60763bbd1d9a41c3072e3940da5df2fda4c35348  result BLOCKED (no repo file changed)
+
+1) Red run: cd server && bun test src/http/jobsRedPartlyDone.test.ts -> exit 1; 5 pass, 1 fail
+   (fail) M63zzzzzq-AC2 (b) at line 158: Expected "task 2: Red stage: the new test passed before any code was written, ..." Received: undefined
+
+2) Code read:
+   - gate command: TYPESCRIPT_FILE_COMMANDS.typecheck_file = "bunx tsc --noEmit" (createProject.ts:38) -- no {file}, so whole project,
+     same tsconfig; taskRedGreen.ts checkRedStage turns down only when tc.code != 0 AND an output line names the test file
+     (after filterRedTypecheck / missingTaskExport / runnerUnresolved filters).
+   - already-done check: jobs.ts checkRed -> runOnlyTaskChecks -> runTaskChecks, typecheck = "bun run typecheck" = "tsc --noEmit"
+     (scaffold package.json), same tsconfig (strict, include src/**, features/**, kit-placeholder.test.ts).
+   => identical command, options and file set; the only difference is timing (gate before the unit run, already-done after it).
+
+3) Scratch project (createProject, /tmp, deleted) with the test's set-up files (GREET_PART, SETUP_TEST, shout.steps.ts):
+   original sample:  bunx tsc --noEmit -> exit 2
+     src/loud2.test.ts(5,9): error TS2322: Type 'string' is not assignable to type 'number'.
+     src/loud2.test.ts(6,20): error TS2769: No overload matches this call.
+   bun run typecheck -> exit 2, same two errors.
+   type-correct sample (const out: string = ...): bunx tsc --noEmit exit 0; bun run typecheck exit 0; bun test 0 fail.
+     => already-done typecheck passes, unit passes, scenarios fail only on "Shout at Bob" -> FR233 (1) partly-done path
+        (what AC1 (a) proves), so lines 159 (red_partly_done == []) and 169 (TS2322) cannot hold.
+   planted-file sample (test writes src/planted.ts with `export const n: number = "x";` at run time, then expects "HELLO"):
+     gate bunx tsc --noEmit exit 0; bun test pass; bun run typecheck afterwards exit 2
+     src/planted.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.
+     => only sample-only change found that satisfies every expect line; not applied (see return).

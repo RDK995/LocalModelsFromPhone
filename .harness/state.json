@@ -70189,7 +70189,7 @@
         "FR241"
       ],
       "traces": "FR241, AC240, FR205, FR224, FR70, FR206, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "4280aeb70f9d0d9865f45faf108f5c00e6142288 on m63zzzzzy-already-done-server-files",
@@ -70380,6 +70380,31 @@
             "reason_code": "AMBIGUOUS",
             "detail": "unclear root cause of a pre-existing focused-test failure; fix might be code or show the test checks replaced behaviour"
           }
+        },
+        {
+          "id": "C1b",
+          "title": "cycle 1 F1 under owner decision 2026-11-15 ~22:25Z: make the M63zzzzzq-AC2 (b) TYPE_ERROR_TEST sample type-correct, no expect change",
+          "status": "PENDING",
+          "commit": null,
+          "attempts": [
+            {
+              "tier": "Top",
+              "result": "BLOCKED",
+              "n": 4,
+              "model": "opus",
+              "evidence": [
+                ".harness/evidence/M63zzzzzy-C1b-worker.log"
+              ],
+              "why": "no sample-only change can satisfy the decision: the FR239 red gate (TYPESCRIPT_FILE_COMMANDS.typecheck_file = 'bunx tsc --noEmit', createProject.ts:38, whole project, no {file}) and the already-done check (bun run typecheck = tsc --noEmit) see the same files with the same tsconfig; a type-correct sample passes both and the task goes down FR233 (1) partly-done (expect lines 159, 169 fail); a sample with a TS2322 is turned down by the gate (today's failure). Only working sample plants a broken src/planted.ts at test runtime (not applied: moves the mistake, not removes it). No file changed. Orchestrator checked createProject.ts:38."
+            }
+          ],
+          "packet": ".harness/tasks/M63zzzzzy-C1b.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "AMBIGUOUS",
+            "detail": "owner's 'no TS2322 of its own' vs unchanged expect line 169 toContain('TS2322') needed reconciling"
+          }
         }
       ],
       "reviews": [
@@ -70397,7 +70422,7 @@
           "pre_correction": "3f792b246abc504db44c1e299a96c44d0a9064b8",
           "correction_files": [],
           "files_outside_findings": [],
-          "correction_outcome": "BLOCKED: C1 found the failing test checks behaviour FR239 (1) replaced; no correction committed; Review Cycles not incremented (cycle unfinished)"
+          "correction_outcome": "BLOCKED (again): C1b showed the owner's 'fix the sample' option cannot work with expect lines unchanged (both typechecks see the same project); no correction committed; Review Cycles not incremented (cycle unfinished)"
         }
       ],
       "findings": [],
@@ -70410,6 +70435,7 @@
         "cd server && bun test src/http/jobsRedAlreadyDoneServerFiles.test.ts src/http/jobsRedInstallCarryOver.test.ts"
       ],
       "follow_ups": [
+        "BLOCKED 2026-11-15 (cycle 1, C1b, after owner decision 'Fix the sample'): Problem: a type-correct sample cannot reach FR233 (2)'s turn-down with a TS2322 line, because the red typecheck gate and the already-done check run the same whole-project tsc --noEmit with the same tsconfig. Attempts: C1 Top attempt 4 (diagnosis, case B); C1b Top attempt 4 (scratch-project runs of original, type-correct and planted-file samples, .harness/evidence/M63zzzzzy-C1b-worker.log). Remaining issue: the test's expected results (lines 158-159, 165-169) need either a contrived sample, a set-up change, or an expect-line change. Recommended decision: OK changing the expected results of this one test to the newer type-check turn-down (the original C1 recommendation), or accept the failure and amend AC3 to exclude it.",
         "Planned 2026-11-15 from fix loop round 5 (FR137 steps 3 and 4), run 2026-11-15T20-42-38-436Z-9qym6j, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); both parts of the diagnosis's fix (already-done commit takes the server's files, allowed installs carry over between attempts), with the regression tests and this run's fixtures, as one milestone. 3 criteria; no complexity signals.",
         "Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.",
         "Interpretation (recorded): the carry-over takes the diagnosis's simpler form (allowed installs' files kept on the run context per task, as restorePackages carries packages); it resets with the context on resume, where restoreAllowedPackages already runs.",
