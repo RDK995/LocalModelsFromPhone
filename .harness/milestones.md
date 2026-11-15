@@ -4146,7 +4146,7 @@ Per criterion (for the reviewer to confirm):
 
 ## M63zzzzzx — A plain TypeScript browser job gets "DOM" in its tsconfig.json lib from the server, up front for page-checking or .html jobs and as a safety net when the typecheck fails for missing DOM names
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4160,12 +4160,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzzx.md — RECORDED; no claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzx-AC1**: setTsconfigDom: adds "DOM" to a string lib list without dom and writes plain JSON keeping indentation; dom in any case, lib absent or a non-string entry -> unchanged; missing, commented or non-object file -> not_set with a reason; setTsconfigForReact results unchanged (AC239, FR240 (1), (3)).
-- [ ] **M63zzzzzx-AC2**: Up front: through the route, a .ts + .html job in the TypeScript starter kit whose checks click in a page gets "DOM" in tsconfig.json lib before red_gate with tsconfig_dom_added, and tsconfig.json is in the frozen-checks commit; a plan task listing .html with no interaction steps gets it before its first worker turn as a "ken-code: tsconfig DOM" commit and the stored plan files are unchanged; a job with no browser signal leaves tsconfig.json alone; a commented tsconfig gives tsconfig_not_set and the job goes on (AC239, FR240 (1), (3)).
-- [ ] **M63zzzzzx-AC3**: Safety net: through the route, a green finish whose typecheck fails with a TS2584 line naming 'dom' while lib lacks DOM gets DOM set, tsconfig_dom_added, a server commit and a rerun of the checks with no ladder attempt used, and the rerun passes; a second such failure in the same task keeps today's ladder (AC239, FR240 (2), (3)).
-- [ ] **M63zzzzzx-AC4**: Git diff of existing test files from Baseline changes no expect line; no prompt or schema changed; server typecheck and the focused test groups pass with counts recorded (AC239).
+- [x] **M63zzzzzx-AC1**: setTsconfigDom: adds "DOM" to a string lib list without dom and writes plain JSON keeping indentation; dom in any case, lib absent or a non-string entry -> unchanged; missing, commented or non-object file -> not_set with a reason; setTsconfigForReact results unchanged (AC239, FR240 (1), (3)).
+- [x] **M63zzzzzx-AC2**: Up front: through the route, a .ts + .html job in the TypeScript starter kit whose checks click in a page gets "DOM" in tsconfig.json lib before red_gate with tsconfig_dom_added, and tsconfig.json is in the frozen-checks commit; a plan task listing .html with no interaction steps gets it before its first worker turn as a "ken-code: tsconfig DOM" commit and the stored plan files are unchanged; a job with no browser signal leaves tsconfig.json alone; a commented tsconfig gives tsconfig_not_set and the job goes on (AC239, FR240 (1), (3)).
+- [x] **M63zzzzzx-AC3**: Safety net: through the route, a green finish whose typecheck fails with a TS2584 line naming 'dom' while lib lacks DOM gets DOM set, tsconfig_dom_added, a server commit and a rerun of the checks with no ladder attempt used, and the rerun passes; a second such failure in the same task keeps today's ladder (AC239, FR240 (2), (3)).
+- [x] **M63zzzzzx-AC4**: Git diff of existing test files from Baseline changes no expect line; no prompt or schema changed; server typecheck and the focused test groups pass with counts recorded (AC239).
 
 ### Baseline
 
@@ -4199,6 +4201,8 @@ T4  — AC4 checks                             Cheap, check-only, run by verifie
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1: PASS — tier Mid, reviewer sonnet (reason MID_ROUTED_TASK_IN_DIFF: T2, T3 routed sonnet), diff d6b6c8ec..c44110c5, all AC1-AC4 PASS, findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; evidence .harness/evidence/M63zzzzzx-review.log
 
 ### Review Cycles
 
