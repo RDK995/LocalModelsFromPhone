@@ -5037,6 +5037,40 @@ FR134–FR138.)
   order check_menu_written < interaction_deps_added < red_gate, which the new event after interaction_deps_added keeps; jobsReactTsconfig's
   react-dom jobs have no `.html`-only task and no interaction step; jobsGuards' exact frozen-commit list is a greeting job with no browser
   signal). Any existing expect line changing is a stop for the owner.
+- [FR241] **A task the server finds already done is committed together with the test set-up files and package files the server itself wrote in that red stage, and packages the owner allowed in an earlier attempt of the same task are not held against the next attempt's red stage** (added
+  2026-11-15, fix loop round 5 (FR137 steps 3 and 4): run 2026-11-15T20-42-38-436Z-9qym6j, diagnosis
+  `.harness/evidence/e2e/2026-11-15T20-42-38-436Z-9qym6j/diagnosis.md`, both parts of its proposed fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.
+  Amends FR205 (1) / FR224 (the already-done path) and FR70 / FR206 (2) (allowed installs' manifest files).)
+  In plain words: run 2026-11-15T20-42-38-436Z-9qym6j of the test feature (e2e-front-end-screen) went stuck on job 1 ("Create static UI
+  layout", 621e1707), task 2 ("Implement the React component in src/App.tsx with header, input, and button, and add a test"). The split's
+  set-up task 1 had already written src/App.tsx and its scenario passed (commit 26f8e07). In task 2's attempt 2 the red test imported
+  react-dom, so the server set up the screen preload itself (`dom_test_preload_set`: happy-dom installed, bun.lock and package.json changed,
+  bunfig.toml and test/happydom.ts written). The test passed at once and every check passed (the FR205 already-done path), but the guarded
+  commit in checkRed (server/src/jobs/jobs.ts ~5155, `guardAndCommit(job, taskIndex, [], testFile)`) was given no extra files, so the file
+  guard turned down the server's own bun.lock, bunfig.toml and test/happydom.ts, nothing was committed and the task was turned down as
+  "passed before any code was written". Later, attempt 3's allowed install (@testing-library/react) left bun.lock and package.json changed
+  with no reset before attempt 4 (a `task_retry`, not a fresh one), and attempt 4's red stage was turned down because those files changed:
+  that attempt's manifestFiles starts empty and restoreAllowedPackages runs only after a reset. Attempt 5 ran out of turns; the cap of 5 was used.
+  (1) **Already-done commit takes the server's files.** In checkRed's already-done path the guarded commit is given the same server files
+  the red check was given (`serverFiles`: manifest files of allowed installs and restored packages, and the files of the screen preload /
+  test set-up the server wrote), e.g. `guardAndCommit(job, taskIndex, [...(serverFiles ?? [])], testFile)`. With those files accepted, the
+  task is committed and marked done (`task_already_done`) as FR205 says.
+  (2) **Allowed installs carry over between attempts of one task.** The manifest files (MANIFEST_FILES[registry]) of an install the owner
+  allowed in an attempt of a task, and the files the server set up after it, are kept on the run's context for that task; an attempt of the
+  same task that starts without a reset adds them to its manifestFiles, so its red check and guarded commits accept them. A reset (a fresh
+  retry, a split, a resume) keeps today's restoreAllowedPackages path. A manifest change with no allowed install in the task is still turned
+  down by the file guard.
+  (3) **Tests.** Route test: a set-up task commits src/App.tsx; the next task's red test imports react-dom and passes at once; the server sets
+  the happy-dom preload; expected a `task_already_done` event and a task commit that includes bunfig.toml, test/happydom.ts and bun.lock, with
+  no guard rejection. Route test: an install is allowed in attempt N of a task, attempt N+1 starts with no reset and the worker edits only the
+  test file; expected the red check does not turn it down for bun.lock or package.json. This run's plan-replay and red-test fixtures are
+  committed at planning.
+  Unchanged: every prompt and schema, the file guard's rules for files the server did not write, FR205's rule for when a task counts as
+  already done, the attempt cap. Existing tests' assertions unchanged (checked at planning: jobsRedAlreadyDone, jobsRedPartlyDone and
+  jobsJobWideFiles already-done cases write no server files, so their commits are unchanged; jobsPackages' "a manifest change in a task
+  without an allowed install is still rejected by the file guard" has no allowed install, so it is still rejected). Any existing expect
+  line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -6944,6 +6978,11 @@ All proven against the live Mac Studio and Ollama, not mocks.
     task with no interaction steps gets it before its first turn as a server commit; no browser signal leaves tsconfig.json alone; a commented
     tsconfig is left alone with `tsconfig_not_set`; a green TS2584 'dom' failure triggers the safety net once and the rerun passes with no
     ladder attempt used; existing tests' assertions unchanged; server typecheck and the focused tests pass with counts recorded.
+240. **AC240** - An already-done task is committed with the server's own test set-up and package files, and allowed installs carry over between attempts of one task (FR241): a
+    task whose red test imports react-dom and passes at once over code an earlier task wrote gets the screen preload, a `task_already_done`
+    event and a commit holding bunfig.toml, test/happydom.ts and bun.lock with no guard rejection; an attempt that follows an attempt with an
+    allowed install, with no reset between, is not turned down in red for bun.lock or package.json; a manifest change with no allowed install
+    is still turned down; existing tests' assertions unchanged; server typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -9135,6 +9174,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   Made by Claude in writing (not shown to the owner): both parts as one milestone; the server commits the settings change itself (with the
   frozen checks, or as its own commit before the first `.html` task) instead of adding tsconfig.json to a task's files, so the stored plan
   and existing tests stay as they are; `.tsx` tasks keep their existing rule; the safety net runs once per task. Planned as M63zzzzzx, before M64.
+- **2026-11-15 - When the server finds that a step's work was already done, it now saves that step together with the test helper files it added itself, and packages the owner allowed earlier in the same step are no longer counted against the next try (FR241, AC240).** Fix loop round 5 (FR137 steps 3 and 4):
+  run 2026-11-15T20-42-38-436Z-9qym6j, diagnosis `.harness/evidence/e2e/2026-11-15T20-42-38-436Z-9qym6j/diagnosis.md`, both parts of its proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the front-end screen test went stuck on its first job. The screen was already built by the set-up step and all its checks passed,
+  but the server's own safety check refused the test helper files the server had just added, so nothing was saved; a later try was then
+  refused for package changes the owner had already allowed.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+  Made by Claude in writing (not shown to the owner): both parts as one milestone; the carry-over takes the diagnosis's simpler form (keep the
+  allowed installs' files on the run's context per task, as the package restore carries packages), so a reset keeps today's restore path.
+  Planned as M63zzzzzy, before M64.
 ## Open Questions
 
 None

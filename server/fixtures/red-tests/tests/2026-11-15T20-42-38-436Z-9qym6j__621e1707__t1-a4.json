@@ -1,0 +1,44 @@
+{
+  "id": "2026-11-15T20-42-38-436Z-9qym6j__621e1707__t1-a4",
+  "run_id": "2026-11-15T20-42-38-436Z-9qym6j",
+  "job_id": "621e1707-281f-48fa-b38e-0741c7431847",
+  "task": 1,
+  "attempt": 4,
+  "at": "2026-11-15T21:13:25.258Z",
+  "verdict": "turned down",
+  "reason": "Red stage: only the test file src/App.test.tsx may change, but bun.lock, package.json also changed. Those changes were undone. Write only the test in src/App.test.tsx.",
+  "test_file": "src/App.test.tsx",
+  "text": "import { describe, expect, test } from \"bun:test\";\nimport { render } from \"@testing-library/react\";\nimport App from \"./App.tsx\";\n\ndescribe(\"App\", () => {\n  test(\"renders header, input, and button\", () => {\n    const { getByText, getByRole, getByPlaceholderText } = render(\n      <App />\n    );\n    const header = getByText(\"My Header\");\n    expect(header).not.toBeNull();\n    const input = getByPlaceholderText(\"Type here\");\n    expect(input).not.toBeNull();\n    const button = getByRole(\"button\", { name: \"Submit\" });\n    expect(button).not.toBeNull();\n  });\n});\n",
+  "task_files": [
+    "src/App.tsx",
+    "tsconfig.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "package.json": 1
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-621e1707-281f-48fa-b38e-0741c7431847.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": [
+    "files committed by earlier tasks"
+  ]
+}

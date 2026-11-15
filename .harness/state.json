@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzzx",
+  "current_milestone": "M63zzzzzy",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -241,7 +241,8 @@
     "FR237": "M63zzzzzu",
     "FR238": "M63zzzzzv",
     "FR239": "M63zzzzzw",
-    "FR240": "M63zzzzzx"
+    "FR240": "M63zzzzzx",
+    "FR241": "M63zzzzzy"
   },
   "milestones": {
     "M1": {
@@ -70176,6 +70177,61 @@
       ],
       "depends_on": [
         "M63zzzzzw"
+      ],
+      "complexity_signals": []
+    },
+    "M63zzzzzy": {
+      "id": "M63zzzzzy",
+      "title": "A task the server finds already done is committed with the test set-up and package files the server wrote itself, and allowed installs carry over between attempts of one task",
+      "outcome": "FR241 (AC240). Fix loop round 5's fix (FR137 steps 3 and 4). Run 2026-11-15T20-42-38-436Z-9qym6j, diagnosis `.harness/evidence/e2e/2026-11-15T20-42-38-436Z-9qym6j/diagnosis.md`, both parts of its proposed fix as this one milestone (fix_kind \"code\"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). FR150's standing rule applies. What failed: feature e2e-front-end-screen, job 1 \"Create static UI layout\" (621e1707), task 2 \"Implement the React component in src/App.tsx with header, input, and button, and add a test\". The split's set-up task 1 already wrote src/App.tsx (commit 26f8e07, scenario passed). Attempt 2: the red test imported react-dom, the server set the happy-dom preload (dom_test_preload_set 21:11:21: bun.lock, package.json, bunfig.toml, test/happydom.ts), the test passed at once and all task checks passed (FR205 already-done path), but checkRed's guarded commit (server/src/jobs/jobs.ts ~5155, `guardAndCommit(job, taskIndex, [], testFile)`) got no extra files and the file guard rejected the server's own files (21:11:23); nothing committed, turned down as passed-at-once. Attempt 3 allowed @testing-library/react (21:12:20); attempt 4 was a task_retry with no reset and its red stage was turned down for bun.lock, package.json (21:13:25): the attempt's manifestFiles (jobs.ts ~3867) starts from restored.files + testSetup.files only and restoreAllowedPackages (~4739) runs only after a reset or resume. Attempt 5 ran out of turns; cap 5 used. Fix (FR241 (1)): in checkRed's already-done path pass the red check's serverFiles to the guarded commit (`guardAndCommit(job, taskIndex, [...(serverFiles ?? [])], testFile)`), so the task is committed with them and task_already_done recorded. Fix (FR241 (2)): keep the manifest files (MANIFEST_FILES[registry]) of installs the owner allowed in a task, plus the files set up after them (setUpAfterInstall / domPreloadForTest), on the RunContext per task (e.g. a Map task -> files); an attempt of the same task that starts without a reset (afterReset and restoreOnResume both false) seeds its manifestFiles with them; a reset path keeps restoreAllowedPackages. A manifest change without an allowed install in the task is still rejected. Fix (FR241 (3)) tests: route test (set-up task commits src/App.tsx; next task's red test imports react-dom and passes at once; server sets the happy-dom preload; task_already_done and a task commit containing bunfig.toml, test/happydom.ts and bun.lock, no guard check failure); route test (install allowed in attempt N, attempt N+1 via task_retry with no reset, worker edits only the test file: no red turn-down naming bun.lock or package.json). This run's plan-replay fixtures (server/fixtures/plan-replies/replies/2026-11-15T20-42-38-436Z-9qym6j__621e1707__plan-1, split-1) and red-test fixtures (server/fixtures/red-tests/tests/2026-11-15T20-42-38-436Z-9qym6j__621e1707__t1-a4, t1-a5) committed at planning. Existing test assertions: none to change. Checked at planning: jobsRedAlreadyDone.test.ts, jobsRedPartlyDone.test.ts and jobsJobWideFiles.test.ts already-done cases write no server files, so their commits are unchanged; jobsPackages.test.ts ~307 \"a manifest change in a task without an allowed install is still rejected by the file guard\" has no allowed install, so it stays rejected. Any existing expect line changing is a stop for the owner. Planned tasks: T1 FR241 (1) already-done commit takes serverFiles + route test (Mid); T2 FR241 (2) per-task carry-over of allowed installs' files across no-reset attempts + route test (Mid); T3 AC checks and focused groups (Cheap). Signals: none. Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). The owner's real server (127.0.0.1:7789) is read-only and the fix-loop driver is not started by the build. No live step; the fix loop runs the same test again once this is DONE.",
+      "architecture": "C16",
+      "requirements": [
+        "FR241"
+      ],
+      "traces": "FR241, AC240, FR205, FR224, FR70, FR206, FR137, FR150",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzy-AC1",
+          "text": "Already done with server files: through the route, a set-up task commits src/App.tsx and the next task's red test imports react-dom and passes at once; the server sets the happy-dom preload; the task gets task_already_done and a commit containing bunfig.toml, test/happydom.ts and bun.lock, with no guard check failure (AC240, FR241 (1), (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzy-AC2",
+          "text": "Carry-over: through the route, an install the owner allowed in attempt N of a task, then attempt N+1 with no reset in which the worker edits only the test file: the red check does not turn it down for bun.lock or package.json; a manifest change with no allowed install in the task is still turned down (AC240, FR241 (2), (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzy-AC3",
+          "text": "Git diff of existing test files from Baseline changes no expect line; no prompt or schema changed; server typecheck and the focused test groups pass with counts recorded (AC240).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [
+        "cd server && bun test src/http/jobsRedAlreadyDone.test.ts src/http/jobsRedPartlyDone.test.ts src/http/jobsJobWideFiles.test.ts src/http/jobsDomTestPreload.test.ts",
+        "cd server && bun test src/http/jobsPackages.test.ts src/http/jobsRedInstall.test.ts src/http/jobsResumeRestorePackages.test.ts src/http/jobsLockfileSync.test.ts",
+        "cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsJestDomTypes.test.ts src/http/jobsJestDomMatchers.test.ts src/http/jobsDependencyEditSync.test.ts",
+        "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
+        "cd server && bun run typecheck"
+      ],
+      "follow_ups": [
+        "Planned 2026-11-15 from fix loop round 5 (FR137 steps 3 and 4), run 2026-11-15T20-42-38-436Z-9qym6j, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); both parts of the diagnosis's fix (already-done commit takes the server's files, allowed installs carry over between attempts), with the regression tests and this run's fixtures, as one milestone. 3 criteria; no complexity signals.",
+        "Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.",
+        "Interpretation (recorded): the carry-over takes the diagnosis's simpler form (allowed installs' files kept on the run context per task, as restorePackages carries packages); it resets with the context on resume, where restoreAllowedPackages already runs.",
+        "Fixtures: only this run's plan-replay and red-test fixtures (2026-11-15T20-42-38-436Z-9qym6j__*) committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear), as at M63zzzzzx planning."
+      ],
+      "depends_on": [
+        "M63zzzzzx"
       ],
       "complexity_signals": []
     },
