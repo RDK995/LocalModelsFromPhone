@@ -4091,7 +4091,7 @@ e1b9bad1677d88026f93b139532eed5a8c170328 on m63zzzzzt-feature-check-objection-te
 
 ## M63zzzzzu — A planned job that only writes the harness's own test scenarios or step definitions is dropped from the feature plan in code, and the checks fix-up pauses after its first try when a job's checks can only look in the harness's own folders
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4105,11 +4105,13 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzzzu.md` — RECORDED: 4 of 83 files attributed; C16 observed; 4 edges (all test-only); 1 claim mismatch (C16 has no entry in architecture.md ## Components; location from D-M36-1).
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzu-AC1**: Harness's own work dropped from the plan: validateFeaturePlan on run 2026-11-15T11-47-58-707Z-ij4d9t's job list (fixture from feature.json job_list) keeps jobs 1 and 2 with builds_on [] and [1] and drops jobs 3 and 4 with a `dropped` list and plain reason; a "src/App.test.ts" job is kept; a plan whose every job matches is refused; validateFeatureReplan drops only matching new jobs and keeps kept jobs' numbers; a job naming features/x.feature still gets FR215's refusal; runFeaturePlan records one turned_down entry and makes the checks call for two jobs (AC236, FR237 (1), (2), (4)).
-- [ ] **M63zzzzzu-AC2**: Fix-up stops early: with the check menu on, a fix-up whose first try writes only checks with a harness-folder value (features/screen.feature) for job 3 pauses after one try, pause_step checks_fixup, with the plain reason naming job 3 and the folder; other turn-downs keep three tries; a new_step path under features/steps/ does not count (AC236, FR237 (3), (4)).
-- [ ] **M63zzzzzu-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt or schema changed; server typecheck and the focused test groups pass with counts recorded (AC236).
+- [x] **M63zzzzzu-AC1**: Harness's own work dropped from the plan: validateFeaturePlan on run 2026-11-15T11-47-58-707Z-ij4d9t's job list (fixture from feature.json job_list) keeps jobs 1 and 2 with builds_on [] and [1] and drops jobs 3 and 4 with a `dropped` list and plain reason; a "src/App.test.ts" job is kept; a plan whose every job matches is refused; validateFeatureReplan drops only matching new jobs and keeps kept jobs' numbers; a job naming features/x.feature still gets FR215's refusal; runFeaturePlan records one turned_down entry and makes the checks call for two jobs (AC236, FR237 (1), (2), (4)).
+- [x] **M63zzzzzu-AC2**: Fix-up stops early: with the check menu on, a fix-up whose first try writes only checks with a harness-folder value (features/screen.feature) for job 3 pauses after one try, pause_step checks_fixup, with the plain reason naming job 3 and the folder; other turn-downs keep three tries; a new_step path under features/steps/ does not count (AC236, FR237 (3), (4)).
+- [x] **M63zzzzzu-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt or schema changed; server typecheck and the focused test groups pass with counts recorded (AC236).
 
 ### Baseline
 
@@ -4131,6 +4133,8 @@ C16
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1: PASS, tier Mid (sonnet; T1 Mid-routed, T1b/T2 Cheap under the sonnet floor); scope whole milestone (`git diff 4ba84634a8a5bf9a0b8d4fc71dbb6a11c4a63671 f5eff162`). AC1-AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran: GA 252/0, GB 47/0, GC 21/0, GR (planReplay + redReplay) 16/0, typecheck 0; full suite not run (owner 2026-10-18 focused tests only). Log `.harness/evidence/M63zzzzzu-review.log`.
 
 ### Review Cycles
 
