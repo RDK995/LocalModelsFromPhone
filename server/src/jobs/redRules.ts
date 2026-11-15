@@ -446,6 +446,38 @@ export function alreadyDoneDetail(taskNumber: number): string {
   return `task ${taskNumber}: its checks already pass after an earlier task's commit; nothing to build; the new test is kept`;
 }
 
+/** FR233 (1): event detail for red_partly_done. taskNumber is 1-based; scenarios are the task's frozen scenarios still failing. */
+export function partlyDoneDetail(taskNumber: number, testFile: string, scenarios: readonly string[]): string {
+  return `task ${taskNumber}: ${testFile} passes already after an earlier task's commit, and only this task's scenarios ${scenarios.map((n) => `"${n}"`).join(", ")} still fail; the test is kept and protected, and the task goes to green on those scenarios`;
+}
+
+/** FR233 (1): the first sentence the worker is told when a partly-done red is held; the failing scenario output follows it. */
+export function partlyDoneFeedback(testFile: string, scenarios: readonly string[]): string {
+  return `The red stage passed: ${testFile} passes already because an earlier task wrote part of this task's code. It is now protected. What is still missing: the task's scenarios ${scenarios.map((n) => `"${n}"`).join(", ")} fail. Make them pass. Their failure:`;
+}
+
+/**
+ * FR233 (2): the first failing line of a failed task check run's output (as runTaskChecks returns it, headed by
+ * "The <check> check failed (...)."; the header line itself is skipped), trimmed: the first line marked failed (✖, ✗ or ×);
+ * else, for the scenarios check, the first scenario step line (it starts with Given, When, Then, And or But: the runner lists
+ * the failing step); else the first line saying error or fail; else the first non-empty line. Pure.
+ */
+export function firstFailingLine(output: string, check?: string): string {
+  const lines = output.split("\n").slice(1).map((l) => l.trim()).filter((l) => l !== "");
+  return (
+    lines.find((l) => /[✖✗×]/.test(l)) ??
+    (check === "scenarios" ? lines.find((l) => /^(Given|When|Then|And|But)\s/.test(l)) : undefined) ??
+    lines.find((l) => /error|fail/i.test(l)) ??
+    lines[0] ??
+    output.split("\n")[0].trim()
+  );
+}
+
+/** FR233 (2): the one line added to a passed-at-once turn-down after the already-done check ran and failed. */
+export function alreadyDoneCheckFailedLine(output: string, check?: string): string {
+  return `The task's checks were run because an earlier task already wrote one of its files; the first failing line: ${firstFailingLine(output, check)}`;
+}
+
 /** FR205 (1): the red stage's stage detail when the task turned out already done. */
 export function alreadyDoneStageDetail(testFile: string): string {
   return `${testFile} passes already; nothing to build`;
@@ -724,6 +756,13 @@ const ROWS = {
     detects: "The red test passed at once, an earlier task of the job lists one of this task's files, the task's checks pass and the guard commits (FR205 (1)).",
     decision: "accept",
     reason: alreadyDoneDetail,
+  },
+  "red-partly-done": {
+    module: "jobs",
+    detects: "The red test passed at once, an earlier task of the job lists or committed one of this task's files, and the task's checks fail only at the scenarios check, every failing scenario being one of this task's frozen scenarios: red held, the test is locked and the task goes to green on those scenarios (FR233 (1)).",
+    decision: "accept",
+    reason: partlyDoneDetail,
+    feedback: partlyDoneFeedback,
   },
   "scenarios-clash": {
     module: "jobs",

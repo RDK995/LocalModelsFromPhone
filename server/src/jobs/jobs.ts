@@ -34,7 +34,7 @@ import { checkFiles, formatFailures, frozenStepFileChanges, hashChecks, readStep
 import { readFeatureTexts, stepParameterProblems, stepParameterReason } from "./stepParameters";
 import { findStepTraps, stepTrapReason } from "./stepTraps";
 import { runFailFirst } from "./taskFailFirst";
-import { alreadyDoneStageDetail, earlierTaskListsFile, earlierTasksChangedFile, forcedRedSendBack, isolationLeaks, redActionRunsUnit, refusedEditSendBack, reject, ruleFeedback, ruleReason } from "./redRules";
+import { alreadyDoneCheckFailedLine, alreadyDoneStageDetail, earlierTaskListsFile, earlierTasksChangedFile, forcedRedSendBack, isolationLeaks, redActionRunsUnit, refusedEditSendBack, reject, ruleFeedback, ruleReason } from "./redRules";
 import { checkRedStage, committedCodeFiles, isKeepsWorkingOnlyTask, packageNameOf, usesRedGreen, type RedResult } from "./taskRedGreen";
 import { redEditRepairs } from "./redEditCheck";
 import { decideDispute, disputeDecidedDetail, disputeOpenedFor, disputeReviewDecidedDetail, parseDisputeVerdict, type DisputeReviewOutcome, lockRedTest, unlockRedTest, type DisputeInput } from "./redRules";
@@ -4061,11 +4061,21 @@ export class JobService {
           this.carryClashMemory(ctx, task, redTest, sha256Of(full), task.files);
           ctx.redTests.set(task, redTest);
           job.protected_tests = lockRedTest(job.protected_tests, testFile, sha256Of(full));
-          if (ctx.passedAtOnceTurnDowns.has(task)) ctx.forcedRedTests.add(task);
+          // FR233 (1): a partly-done red is not a passed-at-once turn-down, so no forced red follows it
+          if (!red.partlyDone && ctx.passedAtOnceTurnDowns.has(task)) ctx.forcedRedTests.add(task);
           stage = "green";
-          this.recordStage(job, index, ctx, "red", "passed", ruleReason("red-held", testFile));
-          job.events.push({ at: now(), kind: "red_passed", detail: `task ${index + 1}: ${ruleReason("red-held", testFile)}` });
-          feedback = `${ruleFeedback("red-held", testFile)}\n${greenNote()}${redSetup.feedback ? `\n${redSetup.feedback}` : ""}${red.pathsCorrected?.length ? `\n${ruleFeedback("climbing-path-corrected", testFile, red.pathsCorrected)}` : ""}${red.endingsCorrected?.length ? `\n${ruleFeedback("file-endings-corrected", testFile, red.endingsCorrected)}` : ""}${red.importsCorrected?.length ? `\n${ruleFeedback("missing-import-corrected", testFile, red.importsCorrected)}` : ""}${red.rootRendersWrapped?.length ? `\n${ruleFeedback("root-render-wrapped")}` : ""}`;
+          let held: string;
+          if (red.partlyDone) {
+            const detail = ruleReason("red-partly-done", index + 1, testFile, red.partlyDone.scenarios);
+            this.recordStage(job, index, ctx, "red", "passed", detail);
+            job.events.push({ at: now(), kind: "red_partly_done", detail });
+            held = `${ruleFeedback("red-partly-done", testFile, red.partlyDone.scenarios)}\n${red.partlyDone.output}`;
+          } else {
+            this.recordStage(job, index, ctx, "red", "passed", ruleReason("red-held", testFile));
+            job.events.push({ at: now(), kind: "red_passed", detail: `task ${index + 1}: ${ruleReason("red-held", testFile)}` });
+            held = ruleFeedback("red-held", testFile);
+          }
+          feedback = `${held}\n${greenNote()}${redSetup.feedback ? `\n${redSetup.feedback}` : ""}${red.pathsCorrected?.length ? `\n${ruleFeedback("climbing-path-corrected", testFile, red.pathsCorrected)}` : ""}${red.endingsCorrected?.length ? `\n${ruleFeedback("file-endings-corrected", testFile, red.endingsCorrected)}` : ""}${red.importsCorrected?.length ? `\n${ruleFeedback("missing-import-corrected", testFile, red.importsCorrected)}` : ""}${red.rootRendersWrapped?.length ? `\n${ruleFeedback("root-render-wrapped")}` : ""}`;
         }
       } else if (finished) {
         // FR184 (3): the same set-up before the green checks (a reset or an earlier turn-down may have removed it).
@@ -4964,13 +4974,13 @@ export class JobService {
    * A rejection is recorded as a check_failed event and the worktree goes back to the last commit (nothing else is
    * uncommitted while red is worked), so the next attempt starts clean.
    */
-  private async checkRed(job: Job, taskIndex: number, worktree: string, ctx: RunContext, serverFiles?: readonly string[], noTestChangeBounce?: boolean): Promise<RedResult & { alreadyDone?: true }> {
+  private async checkRed(job: Job, taskIndex: number, worktree: string, ctx: RunContext, serverFiles?: readonly string[], noTestChangeBounce?: boolean): Promise<RedResult & { alreadyDone?: true; partlyDone?: { scenarios: string[]; output: string } }> {
     const task = job.plan!.tasks[taskIndex];
     const project = this.resolveProject(job.project);
     const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : project ? TYPESCRIPT_COMMANDS : null);
     const language = project?.language === "python" ? "python" : "typescript";
     const defaults = language === "python" ? PYTHON_FILE_COMMANDS : TYPESCRIPT_FILE_COMMANDS;
-    const result: RedResult = !commands
+    let result: RedResult = !commands
       ? { ok: false, runs: [], reason: reject("project-missing", job.project) }
       : await checkRedStage({
           worktree,
@@ -5010,7 +5020,6 @@ export class JobService {
       job.events.push({ at: now(), kind: "red_out_of_task_warning", detail: ruleReason("out-of-task-uncertain", taskIndex + 1, task.test_file ?? "", result.outOfTaskWarnings) });
     }
     if (!result.ok && result.passedAtOnce) {
-      ctx.passedAtOnceTurnDowns.add(task);
       // FR205 (1): the test passes at once and an earlier task of this job already lists one of this task's files: if the task's
       // checks pass too, there is nothing to build. This runs before the reset, with the new test file in place.
       // FR224: also when an earlier task's commit in this round changed one of this task's files without listing it (committed changes only).
@@ -5020,14 +5029,25 @@ export class JobService {
         if (diff.code === 0) earlier = earlierTasksChangedFile(diff.out.split("\n").map((n) => n.trim()).filter(Boolean), task.files);
       }
       const testFile = task.test_file ?? "";
-      if (earlier && testFile !== "" && (await this.checkOnlyTaskPasses(job, taskIndex))) {
+      const run = earlier && testFile !== "" ? await this.runOnlyTaskChecks(job, taskIndex) : null;
+      if (run?.ok) {
         const guarded = await this.guardAndCommit(job, taskIndex, [], testFile);
         if (guarded.ok) {
           job.events.push({ at: now(), kind: "task_already_done", detail: ruleReason("already-done", taskIndex + 1) });
           this.save(job);
           return { ...result, alreadyDone: true };
         }
+      } else if (run) {
+        // FR233 (1): the earlier task wrote this task's file part-way and only this task's frozen scenarios still fail: red is held
+        // as is (no reset, no check_failed event) and the task goes to green on those scenarios; it is not a passed-at-once turn-down.
+        if (run.check === "scenarios" && run.failing_scenarios.length > 0 && run.failing_scenarios.every((n) => task.scenarios.includes(n))) {
+          this.save(job);
+          return { ...result, ok: true, partlyDone: { scenarios: run.failing_scenarios, output: run.output } };
+        }
+        // FR233 (2): any other failure of that run keeps today's turn-down, with one more line naming the first failing line
+        result = { ...result, reason: `${result.reason}\n${alreadyDoneCheckFailedLine(run.output, run.check)}` };
       }
+      ctx.passedAtOnceTurnDowns.add(task);
     }
     if (!result.ok && result.noTestChange && noTestChangeBounce) {
       // FR208 (2): a first no-test-change finish is sent back inside the attempt: nothing is reset and no check_failed event is recorded
@@ -5071,17 +5091,24 @@ export class JobService {
    * True when they all pass (nothing to build). A failure is not recorded as a failed check: the task then runs today's single flow.
    */
   private async checkOnlyTaskPasses(job: Job, taskIndex: number): Promise<boolean> {
+    return (await this.runOnlyTaskChecks(job, taskIndex))?.ok === true;
+  }
+
+  /**
+   * FR233 (1): the same single run of the task's checks as checkOnlyTaskPasses, keeping its result (null when the project
+   * cannot be found). A failure is not recorded as a failed check.
+   */
+  private async runOnlyTaskChecks(job: Job, taskIndex: number): Promise<Awaited<ReturnType<typeof runTaskChecks>> | null> {
     const project = this.resolveProject(job.project);
     const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : project ? TYPESCRIPT_COMMANDS : null);
-    if (!commands) return false;
-    const result = await runTaskChecks(
+    if (!commands) return null;
+    return runTaskChecks(
       { worktree: job.worktree!.path, commands, language: project?.language === "python" ? "python" : "typescript", task: job.plan!.tasks[taskIndex], taskIndex },
       (record) => {
         job.checks.push(record);
         this.save(job);
       }
     );
-    return result.ok;
   }
 
   /**

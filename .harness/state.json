@@ -68747,10 +68747,10 @@
         "FR233"
       ],
       "traces": "FR233, AC232, FR205, FR224, FR118, FR200, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "2ce0ff11cddd6979e00ade3a3a2fbae1935b80a2 on m63zzzzzq-partly-done-red",
       "as_built": null,
       "criteria": [
         {
@@ -68772,7 +68772,21 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "FR233 (1)+(2): partly-done red goes to green; turn-down names first failing line; AC1(b) updated",
+          "packet": ".harness/tasks/M63zzzzzq-T1.md",
+          "attempts": [],
+          "status": "IN_PROGRESS",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "ARCHITECTURE",
+            "detail": "changes the red gate's accept/turn-down decision in checkRed; a wrong accept lets an untested task through"
+          }
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [

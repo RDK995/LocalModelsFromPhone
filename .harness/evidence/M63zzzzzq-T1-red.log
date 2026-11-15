@@ -1,0 +1,36 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedPartlyDone.test.ts:
+129 | 
+130 |   it("M63zzzzzq-AC1 (a): the only failing check is the task's frozen scenario, so the red is held and green fixes the scenario", async () => {
+131 |     const id = await approved([...setupTurns, edit(LOUD2, PASSING_TEST), finish, edit("src/greet.ts", GREET_LOUD), finish], planOf(setupTask, bobTask));
+132 |     const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off" || j.state === "stuck", "ready_for_sign_off");
+133 |     const partly = only(job, "red_partly_done");
+134 |     expect(partly.length).toBe(1);
+                                ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedPartlyDone.test.ts:134:27)
+(fail) a red test that passes at once after an earlier task wrote its file part-way (FR233) > M63zzzzzq-AC1 (a): the only failing check is the task's frozen scenario, so the red is held and green fixes the scenario [6312.98ms]
+162 |     const told = workerRequests()
+163 |       .flatMap((r) => r.messages.map((m: any) => String(m.content)))
+164 |       .find((c: string) => c.includes(AT_ONCE_TEXT));
+165 |     expect(told).toBeDefined();
+166 |     const after = (told as string).slice((told as string).indexOf(AT_ONCE_TEXT) + AT_ONCE_TEXT.length);
+167 |     expect(after.startsWith("\n")).toBe(true);
+                                         ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedPartlyDone.test.ts:167:36)
+(fail) a red test that passes at once after an earlier task wrote its file part-way (FR233) > M63zzzzzq-AC2 (b): the already-done check fails at typecheck, so the red is turned down as today with the first failing line added [7948.51ms]
+
+ 2 pass
+ 2 fail
+ 14 expect() calls
+Ran 4 tests across 1 file. [20.48s]

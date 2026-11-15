@@ -4094,7 +4094,7 @@ Each as its own foreground call (shell limit ~180 s; G1 and G2 split for that re
 
 ## M63zzzzzq — A red test that passes at once because an earlier task already wrote this task's file part-way goes straight to green on the task's one failing frozen scenario, and a passed-at-once turn-down names the first failing line
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4115,6 +4115,8 @@ C16
 - [ ] **M63zzzzzq-AC3**: Git diff of existing test files from Baseline changes expect lines only in server/src/http/jobsRedAlreadyDone.test.ts test 'M63zzzzi-AC1 (b)' (owner one-off OK 2026-11-15; old and new expect lines recorded in follow_ups); server/src/http/jobsJobWideFiles.test.ts unchanged; prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC232).
 
 ### Baseline
+
+2ce0ff11cddd6979e00ade3a3a2fbae1935b80a2 on m63zzzzzq-partly-done-red
 
 ### Evidence
 

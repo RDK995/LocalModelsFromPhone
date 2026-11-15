@@ -139,13 +139,17 @@ describe("a red test that passes at once after an earlier task's commit (FR205 (
     expect(gitOut(job.worktree.path, "status", "--porcelain")).toBe("");
   }, 240000);
 
-  it("M63zzzzi-AC1 (b): task 2 has a scenario that still fails, so the red attempt is turned down as today", async () => {
-    const attempt = [edit(LOUD2, BOB_TEST), finish];
-    const id = await approved("HELLO, BOB!!", [edit(LOUD, ANN_TEST), finish, edit("src/greet.ts", GREET_LOUD), finish, ...attempt, ...attempt, ...attempt], planOf(task1, task2));
-    const job = await waitUntil(id, (j) => j.state === "stuck" || j.state === "ready_for_sign_off" || only(j, "check_failed").some((e: any) => e.detail.startsWith(AT_ONCE)), "the turn-down");
-    expect(only(job, "check_failed").some((e: any) => e.detail.startsWith(AT_ONCE))).toBe(true);
+  it("M63zzzzi-AC1 (b): task 2 has a scenario that still fails, so its red is held as partly done and green fixes the scenario (FR233)", async () => {
+    // task 2's red test passes on task 1's code; only its frozen scenario "Shout at Bob" (two marks) still fails, and green adds the mark
+    const bobPartly = body("loud bob", "Bob", "HELLO, BOB!").replace(").toBe(", ").toContain(");
+    const louder = GREET_LOUD.replace("!` :", '!${name === "Bob" ? "!" : ""}` :');
+    const id = await approved("HELLO, BOB!!", [edit(LOUD, ANN_TEST), finish, edit("src/greet.ts", GREET_LOUD), finish, edit(LOUD2, bobPartly), finish, edit("src/greet.ts", louder), finish], planOf(task1, task2));
+    const job = await waitUntil(id, (j) => j.state === "stuck" || j.state === "ready_for_sign_off", "ready_for_sign_off");
+    expect(only(job, "red_partly_done").length).toBe(1);
+    expect(only(job, "red_partly_done")[0].detail).toContain('"Shout at Bob"');
+    expect(only(job, "check_failed").some((e: any) => e.detail.startsWith(AT_ONCE))).toBe(false);
     expect(only(job, "task_already_done")).toEqual([]);
-    await waitUntil(id, (j) => j.state !== "queued" && j.state !== "running", "the job to settle");
+    expect(job.state).toBe("ready_for_sign_off");
   }, 240000);
 
   it("M63zzzzi-AC1 (c): a single-task job whose red test passes at once is turned down as today", async () => {
