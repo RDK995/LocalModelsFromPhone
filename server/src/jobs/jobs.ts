@@ -5152,7 +5152,7 @@ export class JobService {
       const testFile = task.test_file ?? "";
       const run = earlier && testFile !== "" ? await this.runOnlyTaskChecks(job, taskIndex) : null;
       if (run?.ok) {
-        const guarded = await this.guardAndCommit(job, taskIndex, [], testFile);
+        const guarded = await this.guardAndCommit(job, taskIndex, [...(serverFiles ?? [])], testFile);
         if (guarded.ok) {
           job.events.push({ at: now(), kind: "task_already_done", detail: ruleReason("already-done", taskIndex + 1) });
           this.save(job);

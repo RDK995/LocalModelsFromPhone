@@ -1,0 +1,192 @@
+== VERIFY M63zzzzzy-T1 new-file test
+commit: 68447090a4104b724686e4c44d0da929e95b6a95
+date: 2026-11-15T21:29:09Z
+CMD: cd server && bun test src/http/jobsRedAlreadyDoneServerFiles.test.ts
+(eval):1: command not found: timeout
+EXIT: 127
+== RUN 1 (retry; first attempt used 'timeout', not present on this macOS shell)
+commit: 68447090a4104b724686e4c44d0da929e95b6a95
+date: 2026-11-15T21:29:12Z
+CMD: cd server && bun test src/http/jobsRedAlreadyDoneServerFiles.test.ts
+bun test v1.4.0 (1381054db)
+
+ 2 pass
+ 0 fail
+ 11 expect() calls
+Ran 2 tests across 1 file. [8.68s]
+EXIT: 0
+== V1 group
+commit: 68447090a4104b724686e4c44d0da929e95b6a95
+date: 2026-11-15T21:29:24Z
+CMD: cd server && bun test src/http/jobsRedAlreadyDone.test.ts src/http/jobsRedPartlyDone.test.ts src/http/jobsJobWideFiles.test.ts src/http/jobsDomTestPreload.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedPartlyDone.test.ts:
+153 | 
+154 |   it("M63zzzzzq-AC2 (b): the already-done check fails at typecheck, so the red is turned down as today with the first failing line added", async () => {
+155 |     const attempt = [edit(LOUD2, TYPE_ERROR_TEST), finish];
+156 |     const id = await approved([...setupTurns, ...attempt, ...attempt, ...attempt], planOf(setupTask, bobTask));
+157 |     const job = await waitUntil(id, (j) => j.state === "stuck" || j.state === "ready_for_sign_off" || only(j, "check_failed").some((e: any) => String(e.detail).includes("passed before any code was written")), "the turn-down");
+158 |     expect(only(job, "check_failed").filter((e: any) => String(e.detail).includes("passed before any code was written")).map((e: any) => e.detail)[0]).toBe(`task 2: ${AT_ONCE_TEXT}`);
+                                                                                                                                                             ^
+error: expect(received).toBe(expected)
+
+Expected: "task 2: Red stage: the new test passed before any code was written, so it does not test the change. Write a test that fails until the task's code exists."
+Received: undefined
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedPartlyDone.test.ts:158:152)
+(fail) a red test that passes at once after an earlier task wrote its file part-way (FR233) > M63zzzzzq-AC2 (b): the already-done check fails at typecheck, so the red is turned down as today with the first failing line added [8208.72ms]
+
+ 24 pass
+ 1 fail
+ 135 expect() calls
+Ran 25 tests across 4 files. [141.85s]
+EXIT: 1
+== GR group
+commit: 68447090a4104b724686e4c44d0da929e95b6a95
+date: 2026-11-15T21:31:49Z
+CMD: cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 222, 177 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 52 of 56, fake turned down 5 of 5, unlabelled accepted 59 of 86, 5 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [203.00ms]
+EXIT: 0
+== TC
+commit: 68447090a4104b724686e4c44d0da929e95b6a95
+date: 2026-11-15T21:31:51Z
+CMD: cd server && bun run typecheck
+$ tsc --noEmit
+EXIT: 0
+== BASELINE CHECK (detached worktree at 4280aeb7, no jobs.ts change)
+date: 2026-11-15T21:32:00Z
+Preparing worktree (detached HEAD 4280aeb7)
+Updating files:  52% (6088/11628)Updating files:  53% (6163/11628)Updating files:  54% (6280/11628)Updating files:  55% (6396/11628)Updating files:  56% (6512/11628)Updating files:  57% (6628/11628)Updating files:  58% (6745/11628)Updating files:  59% (6861/11628)Updating files:  60% (6977/11628)Updating files:  61% (7094/11628)Updating files:  62% (7210/11628)Updating files:  63% (7326/11628)Updating files:  64% (7442/11628)Updating files:  65% (7559/11628)Updating files:  66% (7675/11628)Updating files:  67% (7791/11628)Updating files:  68% (7908/11628)Updating files:  69% (8024/11628)Updating files:  70% (8140/11628)Updating files:  71% (8256/11628)Updating files:  72% (8373/11628)Updating files:  73% (8489/11628)Updating files:  74% (8605/11628)Updating files:  75% (8721/11628)Updating files:  76% (8838/11628)Updating files:  77% (8954/11628)Updating files:  78% (9070/11628)Updating files:  79% (9187/11628)Updating files:  80% (9303/11628)Updating files:  81% (9419/11628)Updating files:  82% (9535/11628)Updating files:  83% (9652/11628)Updating files:  84% (9768/11628)Updating files:  85% (9884/11628)Updating files:  86% (10001/11628)Updating files:  87% (10117/11628)Updating files:  88% (10233/11628)Updating files:  89% (10349/11628)Updating files:  90% (10466/11628)Updating files:  91% (10582/11628)Updating files:  92% (10698/11628)Updating files:  93% (10815/11628)Updating files:  94% (10931/11628)Updating files:  95% (11047/11628)Updating files:  96% (11163/11628)Updating files:  97% (11280/11628)Updating files:  98% (11396/11628)Updating files:  99% (11512/11628)Updating files: 100% (11628/11628)Updating files: 100% (11628/11628), done.
+HEAD is now at 4280aeb7 M63zzzzzy planned: an already-done task is committed with the server's own test set-up and package files, and allowed installs carry over between attempts of one task (FR241, AC240)
+worktree HEAD: 4280aeb70f9d0d9865f45faf108f5c00e6142288
+jobs.ts line at baseline:
+5155:        const guarded = await this.guardAndCommit(job, taskIndex, [], testFile);
+CMD: cd /tmp/m63y-base/server && bun test src/http/jobsRedPartlyDone.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedPartlyDone.test.ts:
+153 | 
+154 |   it("M63zzzzzq-AC2 (b): the already-done check fails at typecheck, so the red is turned down as today with the first failing line added", async () => {
+155 |     const attempt = [edit(LOUD2, TYPE_ERROR_TEST), finish];
+156 |     const id = await approved([...setupTurns, ...attempt, ...attempt, ...attempt], planOf(setupTask, bobTask));
+157 |     const job = await waitUntil(id, (j) => j.state === "stuck" || j.state === "ready_for_sign_off" || only(j, "check_failed").some((e: any) => String(e.detail).includes("passed before any code was written")), "the turn-down");
+158 |     expect(only(job, "check_failed").filter((e: any) => String(e.detail).includes("passed before any code was written")).map((e: any) => e.detail)[0]).toBe(`task 2: ${AT_ONCE_TEXT}`);
+                                                                                                                                                             ^
+error: expect(received).toBe(expected)
+
+Expected: "task 2: Red stage: the new test passed before any code was written, so it does not test the change. Write a test that fails until the task's code exists."
+Received: undefined
+
+      at <anonymous> (/private/tmp/m63y-base/server/src/http/jobsRedPartlyDone.test.ts:158:152)
+(fail) a red test that passes at once after an earlier task wrote its file part-way (FR233) > M63zzzzzq-AC2 (b): the already-done check fails at typecheck, so the red is turned down as today with the first failing line added [8317.44ms]
+
+ 5 pass
+ 1 fail
+ 26 expect() calls
+Ran 6 tests across 1 file. [23.60s]
+EXIT: 1
+REMOVE EXIT: 0
+/Users/ryankenny/Projects/CodingHarnessv2 68447090 [m63zzzzzy-already-done-server-files]
+== FLAKE CHECK run A of 2 (main repo, with jobs.ts change)
+commit: 68447090a4104b724686e4c44d0da929e95b6a95 + working tree
+date: 2026-11-15T21:32:35Z
+CMD: cd server && bun test src/http/jobsRedPartlyDone.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedPartlyDone.test.ts:
+153 | 
+154 |   it("M63zzzzzq-AC2 (b): the already-done check fails at typecheck, so the red is turned down as today with the first failing line added", async () => {
+155 |     const attempt = [edit(LOUD2, TYPE_ERROR_TEST), finish];
+156 |     const id = await approved([...setupTurns, ...attempt, ...attempt, ...attempt], planOf(setupTask, bobTask));
+157 |     const job = await waitUntil(id, (j) => j.state === "stuck" || j.state === "ready_for_sign_off" || only(j, "check_failed").some((e: any) => String(e.detail).includes("passed before any code was written")), "the turn-down");
+158 |     expect(only(job, "check_failed").filter((e: any) => String(e.detail).includes("passed before any code was written")).map((e: any) => e.detail)[0]).toBe(`task 2: ${AT_ONCE_TEXT}`);
+                                                                                                                                                             ^
+error: expect(received).toBe(expected)
+
+Expected: "task 2: Red stage: the new test passed before any code was written, so it does not test the change. Write a test that fails until the task's code exists."
+Received: undefined
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedPartlyDone.test.ts:158:152)
+(fail) a red test that passes at once after an earlier task wrote its file part-way (FR233) > M63zzzzzq-AC2 (b): the already-done check fails at typecheck, so the red is turned down as today with the first failing line added [8228.06ms]
+
+ 5 pass
+ 1 fail
+ 26 expect() calls
+Ran 6 tests across 1 file. [23.63s]
+EXIT: 1
+== FLAKE CHECK run B of 2 (main repo, with jobs.ts change)
+date: 2026-11-15T21:32:59Z
+CMD: cd server && bun test src/http/jobsRedPartlyDone.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedPartlyDone.test.ts:
+153 | 
+154 |   it("M63zzzzzq-AC2 (b): the already-done check fails at typecheck, so the red is turned down as today with the first failing line added", async () => {
+155 |     const attempt = [edit(LOUD2, TYPE_ERROR_TEST), finish];
+156 |     const id = await approved([...setupTurns, ...attempt, ...attempt, ...attempt], planOf(setupTask, bobTask));
+157 |     const job = await waitUntil(id, (j) => j.state === "stuck" || j.state === "ready_for_sign_off" || only(j, "check_failed").some((e: any) => String(e.detail).includes("passed before any code was written")), "the turn-down");
+158 |     expect(only(job, "check_failed").filter((e: any) => String(e.detail).includes("passed before any code was written")).map((e: any) => e.detail)[0]).toBe(`task 2: ${AT_ONCE_TEXT}`);
+                                                                                                                                                             ^
+error: expect(received).toBe(expected)
+
+Expected: "task 2: Red stage: the new test passed before any code was written, so it does not test the change. Write a test that fails until the task's code exists."
+Received: undefined
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedPartlyDone.test.ts:158:152)
+(fail) a red test that passes at once after an earlier task wrote its file part-way (FR233) > M63zzzzzq-AC2 (b): the already-done check fails at typecheck, so the red is turned down as today with the first failing line added [8258.66ms]
+
+ 5 pass
+ 1 fail
+ 26 expect() calls
+Ran 6 tests across 1 file. [23.30s]
+EXIT: 1
+== DISCRIMINATION CHECK: new test file run at baseline 4280aeb7 (jobs.ts unchanged), in temp worktree /tmp/m63y-base2
+date: 2026-11-15T21:33:26Z
+CMD: cd /tmp/m63y-base2/server && bun test src/http/jobsRedAlreadyDoneServerFiles.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedAlreadyDoneServerFiles.test.ts:
+141 |     const created = (await (await post("/v1/jobs", { project: "demo", request: "shout at people" })).json()) as any;
+142 |     await waitUntil(created.id, (j) => j.state === "waiting_for_you" && j.waiting_for === "approval", "waiting for approval");
+143 |     replies.push(steps, JSON.stringify({ tasks: [task1, task2] }), edit(T1, test1), finish, edit("src/App.ts", APP), finish, edit(T2, test2), finish);
+144 |     expect((await post(`/v1/jobs/${created.id}/approve`)).status).toBe(200);
+145 |     const job = await waitUntil(created.id, (j) => j.state === "ready_for_sign_off" || j.state === "stuck", "an end state");
+146 |     expect(job.state).toBe("ready_for_sign_off");
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: "ready_for_sign_off"
+Received: "stuck"
+
+      at <anonymous> (/private/tmp/m63y-base2/server/src/http/jobsRedAlreadyDoneServerFiles.test.ts:146:23)
+(fail) an already-done task is committed with the server's own set-up files (FR241 (1)) > M63zzzzzy-AC1: a react-dom red test that passes at once is committed with bunfig.toml, test/happydom.ts and bun.lock, and recorded as already done [7458.29ms]
+
+ 1 pass
+ 1 fail
+ 2 expect() calls
+Ran 2 tests across 1 file. [7.96s]
+EXIT: 1
+REMOVE EXIT: 0
+/Users/ryankenny/Projects/CodingHarnessv2 68447090 [m63zzzzzy-already-done-server-files]
