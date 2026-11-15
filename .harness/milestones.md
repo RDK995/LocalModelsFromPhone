@@ -4080,7 +4080,7 @@ Tasks:
 
 ## M63zzzzzt — A browser objection to a feature check that only opens, types or clicks in the simulated page is set aside, and a check that looks for test names in a passing test run's output is turned down when proposed
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4094,11 +4094,13 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzzzt.md` — RECORDED: 4 of 83 files attributed; C16 observed (C4-C7 test-only context); 4 edges; 4 claim mismatches (C4, C5, C6, C7 crossed by a test file but not claimed; context only; C16 claim matches the diff).
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzt-AC1**: Browser objection to a click-only feature check set aside: a replay of run 2026-11-15T10-36-12-123Z-j390un job 3's put-in feature check (open the component, click the button "Submit", page contains "success message") with the reviewer's untestable "requires a browser" reason gets one scenario_review_browser_objection_set_aside event, no checks_sent_back_untestable event, and the check is kept; a file-only feature check with the same reason is still sent back, and render-step feature checks keep FR232's rule (AC235, FR236 (1), (3)).
-- [ ] **M63zzzzzt-AC2**: Test-output check turned down: checkMenuProposal with the TypeScript menu turns down the run's rewritten scenario (`bun run test`, the command succeeded, output contains "success message") and the same with "bun test" or the unit command, with the plain reason naming the scenario, the text and the command; "4 pass", "0 fail" and "Ran 4 tests" are accepted, and output contains after a lint or typecheck command is accepted as before; the Python menu is unchanged (AC235, FR236 (2), (3)).
-- [ ] **M63zzzzzt-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt or schema changed; server typecheck and the focused test groups pass with counts recorded (AC235).
+- [x] **M63zzzzzt-AC1**: Browser objection to a click-only feature check set aside: a replay of run 2026-11-15T10-36-12-123Z-j390un job 3's put-in feature check (open the component, click the button "Submit", page contains "success message") with the reviewer's untestable "requires a browser" reason gets one scenario_review_browser_objection_set_aside event, no checks_sent_back_untestable event, and the check is kept; a file-only feature check with the same reason is still sent back, and render-step feature checks keep FR232's rule (AC235, FR236 (1), (3)).
+- [x] **M63zzzzzt-AC2**: Test-output check turned down: checkMenuProposal with the TypeScript menu turns down the run's rewritten scenario (`bun run test`, the command succeeded, output contains "success message") and the same with "bun test" or the unit command, with the plain reason naming the scenario, the text and the command; "4 pass", "0 fail" and "Ran 4 tests" are accepted, and output contains after a lint or typecheck command is accepted as before; the Python menu is unchanged (AC235, FR236 (2), (3)).
+- [x] **M63zzzzzt-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt or schema changed; server typecheck and the focused test groups pass with counts recorded (AC235).
 
 ### Baseline
 
@@ -4120,6 +4122,8 @@ e1b9bad1677d88026f93b139532eed5a8c170328 on m63zzzzzt-feature-check-objection-te
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1: PASS, tier Mid (sonnet; T1 Mid-routed, T2 Cheap under the sonnet floor); scope whole milestone (`git diff e1b9bad1677d88026f93b139532eed5a8c170328 8dcf3f01`). AC1-AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran: GA 32/0, GB 16/0, GC 240/0, GR (planReplay + redReplay) 16/0, typecheck 0; full suite not run (owner 2026-10-18 focused tests only). Log `.harness/evidence/M63zzzzzt-review.log`.
 
 ### Review Cycles
 

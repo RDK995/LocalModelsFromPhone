@@ -1,0 +1,20 @@
+
+ 32 pass
+ 0 fail
+ 156 expect() calls
+Ran 32 tests across 4 files. [9.51s]
+
+ 16 pass
+ 0 fail
+ 126 expect() calls
+Ran 16 tests across 3 files. [6.67s]
+
+ 240 pass
+ 0 fail
+ 2045 expect() calls
+Ran 240 tests across 6 files. [8.93s]
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [200.00ms]
