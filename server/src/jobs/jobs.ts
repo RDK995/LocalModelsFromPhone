@@ -5056,6 +5056,7 @@ export class JobService {
           commands,
           language,
           lintFile: project?.commands?.lint_file ?? defaults.lint_file,
+          typecheckFile: project?.commands?.typecheck_file ?? defaults.typecheck_file,
           // FR224: every file of the job counts as this task's own (no other task of the job owns a file); later jobs' files stay outside
           taskFiles: jobFiles(job, task),
           outOfTask: "certain_only",

@@ -177,8 +177,16 @@ describe("red stage load crash and missing bun:test imports (FR174)", () => {
   }, 240000);
 
   it("AC173 (b),(e): a red test file that crashes on load is sent back and never protected", async () => {
+    // FR239 (1) setup: CRASH_TEST's undefined call is also a type error of its own, which the red typecheck gate would turn down
+    // before the unit run; this test is about the load crash, so its per-file typecheck is a passing stub for this job only.
+    const projects = readFileSync(configFile, "utf-8");
+    writeFileSync(join(base, "tc-pass.sh"), "exit 0\n");
+    const cfg = JSON.parse(projects);
+    cfg.projects[0].commands.typecheck_file = `sh ${join(base, "tc-pass.sh")}`;
+    writeFileSync(configFile, JSON.stringify(cfg));
     const id = await approved([sourcePlan, edit(LOUD, "", CRASH_TEST), finish, edit(LOUD, "", FAILING_TEST), finish, fix, finish]);
     const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
+    writeFileSync(configFile, projects);
     expect(checkFailedEvents(job).some((d) => d.includes("crashed before any test ran"))).toBe(true);
     expect(lastUser(workerRequests()[2])).toContain("crashed before any test ran");
     // only the later, properly failing test is protected; the crashing file never was

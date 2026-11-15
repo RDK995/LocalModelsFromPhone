@@ -1,0 +1,550 @@
+# VERIFIER LOG M63zzzzzw-T2
+# commit: 125284bd72d714ce24608c8dec8d7209ee13e250
+# date: 2026-11-15T18:13:03Z
+## CMD1: cd server && bun test src/jobs/redTypecheckGate.test.ts src/http/jobsRedTypecheckGate.test.ts
+bun test v1.4.0 (1381054db)
+
+ 11 pass
+ 0 fail
+ 40 expect() calls
+Ran 11 tests across 2 files. [8.83s]
+exit=0
+## CMD2 (U1): bun test src/jobs/redRules.test.ts src/jobs/redContent.test.ts src/jobs/redEditCheck.test.ts src/jobs/redEndings.test.ts src/jobs/redClimbingPaths.test.ts src/jobs/redMissingImport.test.ts src/jobs/redTaskFileImport.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/redTaskFileImport.test.ts:
+19 |   });
+20 | 
+21 | describe("task file import corrected first (FR212 (1))", () => {
+22 |   it.each(["kit-typescript", "@kit-typescript", "../index"])("rewrites %s to ./index", (specifier) => {
+23 |     const result = run(specifier, { packageName: "kit-typescript" });
+24 |     expect(result.source).toBe(source("./index"));
+                               ^
+error: expect(received).toBe(expected)
+
+@@ -1,2 +1,3 @@
+- "import { countWords } from "./index";
++ "import { test, expect } from "bun:test";
++ import { countWords } from "./index";
+  
+
+- Expected  - 1
++ Received  + 2
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redTaskFileImport.test.ts:24:27)
+(fail) task file import corrected first (FR212 (1)) > rewrites kit-typescript to ./index [0.45ms]
+19 |   });
+20 | 
+21 | describe("task file import corrected first (FR212 (1))", () => {
+22 |   it.each(["kit-typescript", "@kit-typescript", "../index"])("rewrites %s to ./index", (specifier) => {
+23 |     const result = run(specifier, { packageName: "kit-typescript" });
+24 |     expect(result.source).toBe(source("./index"));
+                               ^
+error: expect(received).toBe(expected)
+
+@@ -1,2 +1,3 @@
+- "import { countWords } from "./index";
++ "import { test, expect } from "bun:test";
++ import { countWords } from "./index";
+  
+
+- Expected  - 1
++ Received  + 2
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redTaskFileImport.test.ts:24:27)
+(fail) task file import corrected first (FR212 (1)) > rewrites @kit-typescript to ./index [0.17ms]
+19 |   });
+20 | 
+21 | describe("task file import corrected first (FR212 (1))", () => {
+22 |   it.each(["kit-typescript", "@kit-typescript", "../index"])("rewrites %s to ./index", (specifier) => {
+23 |     const result = run(specifier, { packageName: "kit-typescript" });
+24 |     expect(result.source).toBe(source("./index"));
+                               ^
+error: expect(received).toBe(expected)
+
+@@ -1,2 +1,3 @@
+- "import { countWords } from "./index";
++ "import { test, expect } from "bun:test";
++ import { countWords } from "./index";
+  
+
+- Expected  - 1
++ Received  + 2
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redTaskFileImport.test.ts:24:27)
+(fail) task file import corrected first (FR212 (1)) > rewrites ../index to ./index [0.27ms]
+26 |     expect(result.reason).toBeNull();
+27 |   });
+28 | 
+29 |   it("rewrites a deeper relative path to the task file's folder", () => {
+30 |     const result = run("./lib/countWords", { taskFiles: ["src/countWords.ts"] });
+31 |     expect(result.source).toBe(source("./countWords"));
+                               ^
+error: expect(received).toBe(expected)
+
+@@ -1,2 +1,3 @@
+- "import { countWords } from "./countWords";
++ "import { test, expect } from "bun:test";
++ import { countWords } from "./countWords";
+  
+
+- Expected  - 1
++ Received  + 2
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redTaskFileImport.test.ts:31:27)
+(fail) task file import corrected first (FR212 (1)) > rewrites a deeper relative path to the task file's folder [0.22ms]
+56 | 
+57 | describe("no task file rewrite when not certain (FR212 (1))", () => {
+58 |   it("does nothing when two task code files share the base name", () => {
+59 |     const result = run("../index", { taskFiles: ["src/index.ts", "src/lib/index.ts"], packageName: "kit-typescript" });
+60 |     expect(result.importsCorrected).toBeUndefined();
+61 |     expect(result.source).toBe(source("../index"));
+                               ^
+error: expect(received).toBe(expected)
+
+@@ -1,2 +1,3 @@
+- "import { countWords } from "../index";
++ "import { test, expect } from "bun:test";
++ import { countWords } from "../index";
+  
+
+- Expected  - 1
++ Received  + 2
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redTaskFileImport.test.ts:61:27)
+(fail) no task file rewrite when not certain (FR212 (1)) > does nothing when two task code files share the base name [0.42ms]
+62 |   });
+63 | 
+64 |   it("does nothing when the specifier names an existing file", () => {
+65 |     const result = run("../index", { exists: (p) => p === "index.ts" });
+66 |     expect(result.importsCorrected).toBeUndefined();
+67 |     expect(result.source).toBe(source("../index"));
+                               ^
+error: expect(received).toBe(expected)
+
+@@ -1,2 +1,3 @@
+- "import { countWords } from "../index";
++ "import { test, expect } from "bun:test";
++ import { countWords } from "../index";
+  
+
+- Expected  - 1
++ Received  + 2
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redTaskFileImport.test.ts:67:27)
+(fail) no task file rewrite when not certain (FR212 (1)) > does nothing when the specifier names an existing file [0.24ms]
+68 |   });
+69 | 
+70 |   it("does nothing for the package name without the package-name input", () => {
+71 |     const result = run("kit-typescript");
+72 |     expect(result.importsCorrected).toBeUndefined();
+73 |     expect(result.source).toBe(source("kit-typescript"));
+                               ^
+error: expect(received).toBe(expected)
+
+@@ -1,2 +1,3 @@
+- "import { countWords } from "kit-typescript";
++ "import { test, expect } from "bun:test";
++ import { countWords } from "kit-typescript";
+  
+
+- Expected  - 1
++ Received  + 2
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redTaskFileImport.test.ts:73:27)
+(fail) no task file rewrite when not certain (FR212 (1)) > does nothing for the package name without the package-name input [0.13ms]
+
+ 86 pass
+ 7 fail
+ 691 expect() calls
+Ran 93 tests across 7 files. [207.00ms]
+exit=1
+## CMD3 (R1): bun test src/http/jobsRedGreen.test.ts src/http/jobsRedEditCheck.test.ts src/http/jobsRedEndings.test.ts src/http/jobsRedMissingImport.test.ts src/http/jobsRedForcedSendBack.test.ts src/http/jobsRedNoTestChange.test.ts src/http/jobsRedCrash.test.ts
+bun test v1.4.0 (1381054db)
+
+ 30 pass
+ 0 fail
+ 176 expect() calls
+Ran 30 tests across 7 files. [144.17s]
+exit=0
+## CMD4 (R2): bun test src/http/jobsRedGatePython.test.ts src/http/jobsRedAlreadyDone.test.ts src/http/jobsRedClimbingPaths.test.ts src/http/jobsRedBareName.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsRedIsolationClash.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedGatePython.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":4,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":4,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":4,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+ 38 pass
+ 0 fail
+ 255 expect() calls
+Ran 38 tests across 6 files. [144.11s]
+exit=0
+## CMD5 (GR): bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 215, 170 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 50 of 54, fake turned down 5 of 5, unlabelled accepted 55 of 82, 5 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [207.00ms]
+exit=0
+## CMD6 (TC): bun run typecheck
+$ tsc --noEmit
+exit=0
+## CMD7: git diff --name-only 125284bd ; git status --porcelain (excluding .harness)
+.harness/evidence/e2e/driver/commands.log
+.harness/evidence/e2e/driver/current-step.json
+.harness/evidence/e2e/driver/driver.log
+.harness/evidence/e2e/driver/outcome.json
+.harness/evidence/e2e/driver/steps/0001-git.log
+.harness/evidence/e2e/driver/steps/0002-build.log
+.harness/evidence/e2e/driver/steps/0003-git.log
+.harness/evidence/e2e/driver/steps/0004-build.log
+.harness/evidence/e2e/dry-run/round-log.md
+.harness/evidence/e2e/round-log.md
+.harness/tasks/M63zzzzzw-T2.md
+server/src/http/jobsRedCrash.test.ts
+server/src/jobs/jobs.ts
+server/src/jobs/redRules.ts
+server/src/jobs/taskRedGreen.ts
+--- status:
+ M server/src/http/jobsRedCrash.test.ts
+ M server/src/jobs/jobs.ts
+ M server/src/jobs/redRules.ts
+ M server/src/jobs/taskRedGreen.ts
+?? "reports/M51 series audit.md"
+?? "reports/Model roles and upgrade options.md"
+?? reports/linkedin-graphic-src/
+?? reports/linkedin-self-fixing-loop.gif
+?? reports/linkedin-self-fixing-loop.mp4
+?? reports/linkedin-self-fixing-loop.png
+?? "research_notes/Model roles and upgrade options/"
+?? server/scripts/e2e-runner-package.test.ts
+?? server/src/http/jobsRedTypecheckGate.test.ts
+?? server/src/jobs/orkerTurn.ts
+?? server/src/jobs/redTypecheckGate.test.ts
+--- stat
+ server/src/http/jobsRedCrash.test.ts |  8 +++++
+ server/src/jobs/jobs.ts              |  1 +
+ server/src/jobs/redRules.ts          | 11 +++++++
+ server/src/jobs/taskRedGreen.ts      | 61 +++++++++++++++++++++++++++++++++---
+ 4 files changed, 77 insertions(+), 4 deletions(-)
+## CMD8: grep names of U1 failures in redTaskFileImport.test.ts
+29:  it("rewrites a deeper relative path to the task file's folder", () => {
+58:  it("does nothing when two task code files share the base name", () => {
+64:  it("does nothing when the specifier names an existing file", () => {
+70:  it("does nothing for the package name without the package-name input", () => {
+## CMD9: git diff 125284bd -- 'server/**/*.test.ts' (full)
+diff --git a/server/src/http/jobsRedCrash.test.ts b/server/src/http/jobsRedCrash.test.ts
+index dc837cdf..022c1e6e 100644
+--- a/server/src/http/jobsRedCrash.test.ts
++++ b/server/src/http/jobsRedCrash.test.ts
+@@ -177,8 +177,16 @@ describe("red stage load crash and missing bun:test imports (FR174)", () => {
+   }, 240000);
+ 
+   it("AC173 (b),(e): a red test file that crashes on load is sent back and never protected", async () => {
++    // FR239 (1) setup: CRASH_TEST's undefined call is also a type error of its own, which the red typecheck gate would turn down
++    // before the unit run; this test is about the load crash, so its per-file typecheck is a passing stub for this job only.
++    const projects = readFileSync(configFile, "utf-8");
++    writeFileSync(join(base, "tc-pass.sh"), "exit 0\n");
++    const cfg = JSON.parse(projects);
++    cfg.projects[0].commands.typecheck_file = `sh ${join(base, "tc-pass.sh")}`;
++    writeFileSync(configFile, JSON.stringify(cfg));
+     const id = await approved([sourcePlan, edit(LOUD, "", CRASH_TEST), finish, edit(LOUD, "", FAILING_TEST), finish, fix, finish]);
+     const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
++    writeFileSync(configFile, projects);
+     expect(checkFailedEvents(job).some((d) => d.includes("crashed before any test ran"))).toBe(true);
+     expect(lastUser(workerRequests()[2])).toContain("crashed before any test ran");
+     // only the later, properly failing test is protected; the crashing file never was
+## CMD10: added/removed lines containing expect in any test file diff
+(end of expect-line grep)
+## CMD11: count of expect lines in each modified existing test file, at HEAD vs working tree
+server/src/http/jobsRedCrash.test.ts HEAD=21 WT=21
+## CMD12: evidence for U1 7 failures: imports of redTaskFileImport.test.ts, its describe names, and failure detail
+1:import { describe, it, expect } from "bun:test";
+2:import { readFileSync } from "node:fs";
+3:import { redContentCheck } from "./redRules";
+4:import { usesNoTaskFileReason } from "./redRules";
+21:describe("task file import corrected first (FR212 (1))", () => {
+22:  it.each(["kit-typescript", "@kit-typescript", "../index"])("rewrites %s to ./index", (specifier) => {
+23:    const result = run(specifier, { packageName: "kit-typescript" });
+57:describe("no task file rewrite when not certain (FR212 (1))", () => {
+59:    const result = run("../index", { taskFiles: ["src/index.ts", "src/lib/index.ts"], packageName: "kit-typescript" });
+71:    const result = run("kit-typescript");
+73:    expect(result.source).toBe(source("kit-typescript"));
+77:    const result = run("kit-typescript", { taskFiles: ["src/greet.ts"], packageName: "kit-typescript" });
+82:describe("named send-back (FR212 (2))", () => {
+106:describe("importsCorrected order and no second rewrite (FR212 (1))", () => {
+--- failure detail:
+9-24 |     expect(result.source).toBe(source("./index"));
+10-                               ^
+11:error: expect(received).toBe(expected)
+12-
+13-@@ -1,2 +1,3 @@
+14-- "import { countWords } from "./index";
+15-+ "import { test, expect } from "bun:test";
+16-+ import { countWords } from "./index";
+17-  
+--
+29-24 |     expect(result.source).toBe(source("./index"));
+30-                               ^
+31:error: expect(received).toBe(expected)
+32-
+33-@@ -1,2 +1,3 @@
+34-- "import { countWords } from "./index";
+35-+ "import { test, expect } from "bun:test";
+36-+ import { countWords } from "./index";
+37-  
+--
+49-24 |     expect(result.source).toBe(source("./index"));
+50-                               ^
+51:error: expect(received).toBe(expected)
+52-
+53-@@ -1,2 +1,3 @@
+54-- "import { countWords } from "./index";
+55-+ "import { test, expect } from "bun:test";
+56-+ import { countWords } from "./index";
+57-  
+--
+69-31 |     expect(result.source).toBe(source("./countWords"));
+70-                               ^
+71:error: expect(received).toBe(expected)
+72-
+73-@@ -1,2 +1,3 @@
+74-- "import { countWords } from "./countWords";
+75-+ "import { test, expect } from "bun:test";
+76-+ import { countWords } from "./countWords";
+77-  
+--
+89-61 |     expect(result.source).toBe(source("../index"));
+90-                               ^
+91:error: expect(received).toBe(expected)
+92-
+93-@@ -1,2 +1,3 @@
+94-- "import { countWords } from "../index";
+95-+ "import { test, expect } from "bun:test";
+96-+ import { countWords } from "../index";
+97-  
+--
+109-67 |     expect(result.source).toBe(source("../index"));
+110-                               ^
+111:error: expect(received).toBe(expected)
+112-
+113-@@ -1,2 +1,3 @@
+114-- "import { countWords } from "../index";
+115-+ "import { test, expect } from "bun:test";
+116-+ import { countWords } from "../index";
+117-  
+--
+129-73 |     expect(result.source).toBe(source("kit-typescript"));
+130-                               ^
+131:error: expect(received).toBe(expected)
+132-
+133-@@ -1,2 +1,3 @@
+134-- "import { countWords } from "kit-typescript";
+135-+ "import { test, expect } from "bun:test";
+136-+ import { countWords } from "kit-typescript";
+137-  
+--- fail-line file refs:
+3:src/jobs/redTaskFileImport.test.ts:
+22:      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redTaskFileImport.test.ts:24:27)
+42:      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redTaskFileImport.test.ts:24:27)
+62:      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redTaskFileImport.test.ts:24:27)
+82:      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redTaskFileImport.test.ts:31:27)
+102:      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redTaskFileImport.test.ts:61:27)
+122:      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redTaskFileImport.test.ts:67:27)
+142:      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redTaskFileImport.test.ts:73:27)
+## CMD13: typecheck fixture + real tsc presence
+lrwxr-xr-x  1 ryankenny  staff  21 Nov 10 01:55 node_modules/.bin/tsc -> ../typescript/bin/tsc
+task_files ["src/index.html","package.json","index.html"]
+toBe count 5
+toBe("...", msg) count 5
+## CMD14: ensure the file's (a) branch: TYPECHECK path used in test is real tsc (no stub)
+11:const TSC = join(SERVER, "node_modules/.bin/tsc");
+12:const TYPECHECK = `${TSC} --noEmit`;
+## CMD15: git diff of redRules.ts and jobs.ts (vs 125284bd)
+diff --git a/server/src/jobs/jobs.ts b/server/src/jobs/jobs.ts
+index b68e8589..26ddeb0f 100644
+--- a/server/src/jobs/jobs.ts
++++ b/server/src/jobs/jobs.ts
+@@ -5056,6 +5056,7 @@ export class JobService {
+           commands,
+           language,
+           lintFile: project?.commands?.lint_file ?? defaults.lint_file,
++          typecheckFile: project?.commands?.typecheck_file ?? defaults.typecheck_file,
+           // FR224: every file of the job counts as this task's own (no other task of the job owns a file); later jobs' files stay outside
+           taskFiles: jobFiles(job, task),
+           outOfTask: "certain_only",
+diff --git a/server/src/jobs/redRules.ts b/server/src/jobs/redRules.ts
+index bf5845fd..bcca6386 100644
+--- a/server/src/jobs/redRules.ts
++++ b/server/src/jobs/redRules.ts
+@@ -422,6 +422,11 @@ export function lintFailedReason(testFile: string, command: string, code: number
+   return `Red stage: the lint of ${testFile} failed (${command}, exit ${code}). Fix the lint errors in the test file.`;
+ }
+ 
++/** FR239 (1): the plain rejection when the typecheck of the test file reported errors the red check does not handle itself. */
++export function typecheckFailedReason(testFile: string, command: string): string {
++  return `Red stage: the typecheck of ${testFile} failed (${command}). Fix the type errors in the test file ${testFile}.`;
++}
++
+ /** FR118: the plain rejection when the unit test command was refused. `refusal` is the refusal's own reason. */
+ export function unitCommandRefusedReason(refusal: string): string {
+   return `Red stage: the unit test command could not run. ${refusal}`;
+@@ -722,6 +727,12 @@ const ROWS = {
+     decision: "reject",
+     reason: lintFailedReason,
+   },
++  "typecheck-failed": {
++    module: "taskRedGreen",
++    detects: "The one-file typecheck of the test file reported a type error on a line naming the file that the red check does not handle itself (FR239 (1)); a timeout or a checker that names no line of the file never turns the test down.",
++    decision: "reject",
++    reason: typecheckFailedReason,
++  },
+   "unit-command-refused": {
+     module: "taskRedGreen",
+     detects: "The unit test command is not allowed in the worktree.",
+## CMD16: git diff of taskRedGreen.ts hunks headers and any changed line mentioning redContentCheck or bun:test import
+@@ -4,2 +4,3 @@
+@@ -9 +10 @@ import { existsSync, readFileSync, realpathSync, writeFileSync } from "fs";
+@@ -12,0 +14 @@ import { CHECK_TIMEOUT_MS, REFUSED_EXIT_STATUS, run, unitTestArgv, words } from
+@@ -15 +17 @@ import { redContentCheck, reject, type MatcherMessageChange } from "./redRules";
+@@ -101,0 +104,21 @@ export function packageNameOf(worktree: string): string | undefined {
++// FR239 (1): a typecheck line saying the checker cannot resolve the test runner itself (no bun:test types in the worktree).
++const RUNNER_UNRESOLVED = /TS(2307|2792|2688|7016)\b.*['"](bun:test|bun|bun-types)['"]/;
+@@ -109,0 +133,2 @@ export async function checkRedStage(input: {
+@@ -138,0 +164,2 @@ export async function checkRedStage(input: {
+@@ -169,0 +197,26 @@ export async function checkRedStage(input: {
+## CMD17: grep for timeout / did-not-finish coverage in new tests and in the typecheck branch
+(end test grep)
+## SUMMARY (verifier, attempt 4)
+CMD1 new files: 11 pass 0 fail, exit 0
+CMD2 U1: 86 pass 7 fail, exit 1; all 7 fails in server/src/jobs/redTaskFileImport.test.ts (describes "task file import corrected first (FR212 (1))" and "no task file rewrite when not certain (FR212 (1))"); no other file's failure
+CMD3 R1: 30 pass 0 fail, exit 0
+CMD4 R2: 38 pass 0 fail, exit 0
+CMD5 GR: 16 pass 0 fail, exit 0
+CMD6 TC (bun run typecheck = tsc --noEmit): exit 0
+Test diff: only jobsRedCrash.test.ts edited among existing tests; 0 expect lines added/removed; 21 expect lines at HEAD and in working tree
+Goal bullet "timeout -> red run, does not reject": code present at taskRedGreen.ts ~203, no test exercises it (NOTHING FOUND)

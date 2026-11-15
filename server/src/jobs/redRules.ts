@@ -422,6 +422,11 @@ export function lintFailedReason(testFile: string, command: string, code: number
   return `Red stage: the lint of ${testFile} failed (${command}, exit ${code}). Fix the lint errors in the test file.`;
 }
 
+/** FR239 (1): the plain rejection when the typecheck of the test file reported errors the red check does not handle itself. */
+export function typecheckFailedReason(testFile: string, command: string): string {
+  return `Red stage: the typecheck of ${testFile} failed (${command}). Fix the type errors in the test file ${testFile}.`;
+}
+
 /** FR118: the plain rejection when the unit test command was refused. `refusal` is the refusal's own reason. */
 export function unitCommandRefusedReason(refusal: string): string {
   return `Red stage: the unit test command could not run. ${refusal}`;
@@ -721,6 +726,12 @@ const ROWS = {
     detects: "The lint of the test file failed or timed out (with {file}: any failure; without: a failure on a line naming the file).",
     decision: "reject",
     reason: lintFailedReason,
+  },
+  "typecheck-failed": {
+    module: "taskRedGreen",
+    detects: "The one-file typecheck of the test file reported a type error on a line naming the file that the red check does not handle itself (FR239 (1)); a timeout or a checker that names no line of the file never turns the test down.",
+    decision: "reject",
+    reason: typecheckFailedReason,
   },
   "unit-command-refused": {
     module: "taskRedGreen",

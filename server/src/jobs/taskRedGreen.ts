@@ -1,18 +1,20 @@
 /**
  * The red stage of a red/green task (FR118, component C16). Before a source task's code is written, the worker writes
  * only the task's test file. The server then checks that: the test file really changed, nothing else did, the test file
- * lints, and the task's unit tests fail (exit non-zero). A test that passes proves nothing. Typecheck is not a gate here,
- * because the code the test imports is not written yet. Each run is returned as a record for `job.checks` (check "red").
+ * lints, and the task's unit tests fail (exit non-zero). A test that passes proves nothing. FR239 (1): when the caller passes
+ * the one-file typecheck, it is a gate too, but only for type errors of the test's own (not the code the test imports, which is
+ * not written yet). Each run is returned as a record for `job.checks` (check "red").
  */
 
 import { existsSync, readFileSync, realpathSync, writeFileSync } from "fs";
-import { join } from "path";
+import { join, posix } from "path";
 import type { AllowListLanguage } from "./allowList";
 import type { ProjectCommands } from "./projects";
 import { CHECK_TIMEOUT_MS, REFUSED_EXIT_STATUS, run, unitTestArgv, words } from "./taskChecks";
+import { filterRedTypecheck, redEditRepairs } from "./redEditCheck";
 import { brokenRunnerNameOnly, crashBeforeTests, outsideEnoentReads } from "./redCrash";
 import { redContentCheck, reject, type MatcherMessageChange } from "./redRules";
-import { IMPORT_EXTENSIONS } from "./redTestShape";
+import { IMPORT_EXTENSIONS, resolveSpecifier, taskCodeFiles } from "./redTestShape";
 import { changedPaths, git, isTestFile } from "./taskGuards";
 import { isConfigOnlyTask, type PlannedTask } from "./taskPlan";
 import { failureOutputForModel } from "./trimOutput";
@@ -99,6 +101,27 @@ export function packageNameOf(worktree: string): string | undefined {
   }
 }
 
+// FR239 (1): a typecheck line saying the checker cannot resolve the test runner itself (no bun:test types in the worktree).
+const RUNNER_UNRESOLVED = /TS(2307|2792|2688|7016)\b.*['"](bun:test|bun|bun-types)['"]/;
+const runnerUnresolved = (line: string): boolean => RUNNER_UNRESOLVED.test(line);
+
+// FR239 (1): an import of a name a task code file does not export yet ("Module '"./greet.ts"' has no exported member 'shout'").
+const MISSING_EXPORT = /TS(2305|2614|2724)\b.*Module '"([^"]+)"' has no exported member/;
+const withoutCodeEnding = (p: string): string => {
+  const e = posix.extname(p);
+  return IMPORT_EXTENSIONS.includes(e) ? p.slice(0, p.length - e.length) : p;
+};
+
+/** FR239 (1): true when the line is a missing export of one of the task's code files, which the green stage writes. */
+function missingTaskExport(line: string, testFile: string, taskFiles: readonly string[]): boolean {
+  const specifier = MISSING_EXPORT.exec(line)?.[2];
+  if (specifier === undefined || !(specifier.startsWith("./") || specifier.startsWith("../"))) return false;
+  const path = resolveSpecifier(testFile, specifier);
+  if (path === null) return false;
+  const base = withoutCodeEnding(path);
+  return taskCodeFiles(testFile, taskFiles).some((f) => withoutCodeEnding(f.replace(/^\.\//, "")) === base || withoutCodeEnding(f.replace(/^\.\//, "")) === `${base}/index`);
+}
+
 export async function checkRedStage(input: {
   worktree: string;
   testFile: string;
@@ -107,6 +130,8 @@ export async function checkRedStage(input: {
   language: AllowListLanguage;
   /** The project's one-file lint command; `{file}` is replaced by the test file. Without `{file}` the whole command runs and only lines naming the file count. */
   lintFile: string;
+  /** FR239 (1): the project's one-file typecheck command (`{file}` replaced by the test file); absent or empty keeps today's checks. */
+  typecheckFile?: string;
   timeoutMs?: number;
   /** The task's planned files. When given, a JS/TS red test that does not use them, checks only fixed values, has no checks, or always throws, is turned down before lint and unit run (FR181 (1), (2); FR183). */
   taskFiles?: readonly string[];
@@ -136,6 +161,8 @@ export async function checkRedStage(input: {
 
   const testPath = join(worktree, testFile);
   let added: { importsAdded?: string[]; outOfTaskCheckerFault?: string[]; outOfTaskWarnings?: string[]; pathsCorrected?: { before: string; after: string }[]; endingsCorrected?: { before: string; after: string }[]; importsCorrected?: { before: string; after: string }[]; rootRendersWrapped?: string[]; messagesDropped?: MatcherMessageChange[] } = {};
+  // FR239 (1): the test as the model wrote it, before the content stage's corrections; its repairs stay handled by the typecheck gate.
+  const written = existsSync(testPath) ? readFileSync(testPath, "utf8") : "";
   if (existsSync(testPath)) {
     // FR181 (1), (2): the test must use the task's code and check something that can change; no lint or unit run otherwise.
     const content = redContentCheck({ testFile, source: readFileSync(testPath, "utf8"), taskFiles: input.taskFiles, fileOwners: input.fileOwners, outOfTask: input.outOfTask, laterJobFiles: input.laterJobFiles, existingFiles: await committedCodeFiles(worktree, testFile), packageName: packageNameOf(worktree), exists: (p) => existsSync(join(worktree, p)) });
@@ -164,6 +191,32 @@ export async function checkRedStage(input: {
     runs.push({ command, exit_status: r.timedOut ? 1 : failed ? r.code : 0, output: failed ? output : "" });
     if (failed) {
       return { ok: false, runs, output, lintMode: named ? "file" : "project", ...added, reason: reject("lint-failed", testFile, command, r.code) };
+    }
+  }
+
+  // FR239 (1): the typecheck gate. A type error of the test's own (after what the red check repairs or accepts itself) turns it down.
+  const typecheckArgv = words(input.typecheckFile ?? "").map((w) => w.split("{file}").join(testFile));
+  if (typecheckArgv.length > 0 && existsSync(testPath)) {
+    const tc = await run(typecheckArgv, worktree, timeoutMs);
+    const tcCommand = typecheckArgv.join(" ");
+    if (tc.timedOut) {
+      runs.push({ command: tcCommand, exit_status: 1, output: `The typecheck of ${testFile} did not finish within ${timeoutMs} ms and was stopped.\n${tc.output}` });
+    } else if (tc.code !== 0 && tc.output.split("\n").some((l) => l.includes(testFile))) {
+      const repairsOf = async (source: string) => redEditRepairs({ testFile, source, taskFiles: input.taskFiles ?? [], exists: (p) => existsSync(join(worktree, p)), existingFiles: await committedCodeFiles(worktree, testFile), packageName: packageNameOf(worktree), fileOwners: input.fileOwners, laterJobFiles: input.laterJobFiles, outOfTask: input.outOfTask });
+      // Handled = the repairs on the test as written UNION those on the corrected test (a line either set handles does not count).
+      const corrected = filterRedTypecheck(tc.output, await repairsOf(readFileSync(testPath, "utf8"))).remaining;
+      const remaining = filterRedTypecheck(corrected.join("\n"), await repairsOf(written)).remaining
+        .filter((l) => !missingTaskExport(l, testFile, input.taskFiles ?? []))
+        // A checker that cannot judge the test (it cannot resolve the test runner itself) never turns it down for that.
+        .filter((l) => !runnerUnresolved(l));
+      if (remaining.length > 0) {
+        const output = failureOutputForModel(remaining.join("\n"), [testFile]);
+        runs.push({ command: tcCommand, exit_status: tc.code, output });
+        return { ok: false, runs, output, ...added, reason: reject("typecheck-failed", testFile, tcCommand) };
+      }
+      runs.push({ command: tcCommand, exit_status: 0, output: "" });
+    } else {
+      runs.push({ command: tcCommand, exit_status: 0, output: "" });
     }
   }
 

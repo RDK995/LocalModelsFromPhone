@@ -79,3 +79,32 @@ Return:
 - Tests run (each command, pass/fail counts)
 - Test result
 - Unresolved issues
+
+Previous Attempt(s):
+- Attempt 3 (Mid, sonnet): gate implemented in the working tree (taskRedGreen.ts +24, redRules.ts +11, jobs.ts +1 wiring; new files
+  redTypecheckGate.test.ts and jobsRedTypecheckGate.test.ts, 8/8 pass; U1 only the 7 pre-existing redTaskFileImport failures; R2 38/0;
+  GR 16/0; TC 0). That work IS still on disk, uncommitted — start from it, re-read it, do not redo it blindly. Returned BLOCKED (as this
+  packet then required) because R1 had 4 new failures with the wiring on (confirmed by commenting the jobs.ts wiring out):
+    jobsRedEditCheck.test.ts AC4 (attempt-2 draft with no bun:test import), jobsRedEditCheck.test.ts AC5,
+    jobsRedGreen.test.ts "M63p-AC2: ...only a typecheck error from a missing import is accepted as red",
+    jobsRedCrash.test.ts "AC173 (b),(e): a red test file that crashes on load is sent back and never protected".
+  Worker's diagnosis (a claim; verify it): AC173 and M63p-AC2 run the default `bunx tsc --noEmit` in worktrees with no bun:test types, so
+  tsc reports errors on the test file nothing handles; AC4/AC5's stub prints TS2582/TS2593/TS2304 lines for describe/it/expect even after
+  the red check added the bun:test import, and the repairs computed on the corrected source no longer count them as handled.
+
+Escalated: tier (Top, opus; reason: attempt 3 non-PASS)
+
+Amended guidance for this attempt (orchestrator decisions, in scope of FR239 (1)):
+1. Handled lines = repairs computed on the test as the model wrote it UNION the repairs on the corrected source. FR239 (1) lists
+   "bun:test names it adds" as handled, so names the content stage added stay handled even when a checker still reports them.
+2. A checker that cannot judge the test never turns it down (FR239 (1) "a checker that cannot start ... never turns a test down"): if
+   the remaining test-file lines are only the environment failing to resolve the runner itself (e.g. TS2307 "Cannot find module
+   'bun:test'" or its type declarations), the gate passes. Implement this generically in taskRedGreen.ts (not by editing
+   filterRedTypecheck's existing rules) and add a unit case for it in redTypecheckGate.test.ts.
+3. Diagnose each of the four failures from its actual typecheck output first. If after 1 and 2 an existing test still fails only
+   because the gate now — correctly per FR239 — turns down its red test for a genuine type error of the test's own before the later
+   check the test asserts, you MAY edit that test's setup (e.g. its project typecheck_file set to a passing stub, or a tsconfig/stub
+   change) keeping every expect line byte-identical; list each such edit and why under Summary. Never change, remove or add an expect
+   line in an existing test; if that would be needed, return BLOCKED naming it.
+Files Allowed To Change (added for this attempt): server/src/http/jobsRedEditCheck.test.ts, server/src/http/jobsRedGreen.test.ts,
+server/src/http/jobsRedCrash.test.ts — setup only, expect lines unchanged.
