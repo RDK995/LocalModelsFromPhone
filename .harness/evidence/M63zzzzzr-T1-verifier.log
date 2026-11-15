@@ -1,0 +1,68 @@
+VERIFIER LOG M63zzzzzr-T1 (FR234 (1), AC233)
+Commit: 57300bbf877825b93c85258bf5c0c4028960be2d
+Date: 2026-11-15T08:06:22Z
+Working tree: server/src/jobs/jobs.ts (M), server/src/http/jobsResumeRestorePackages.test.ts (new)
+
+################ CMD 1
+bun test v1.4.0 (1381054db)
+
+ 9 pass
+ 0 fail
+ 58 expect() calls
+Ran 9 tests across 2 files. [38.86s]
+
+################ CMD 2
+bun test v1.4.0 (1381054db)
+
+ 26 pass
+ 0 fail
+ 1126 expect() calls
+Ran 26 tests across 3 files. [41.23s]
+
+################ CMD 3
+bun test v1.4.0 (1381054db)
+
+ 6 pass
+ 0 fail
+ 39 expect() calls
+Ran 6 tests across 2 files. [26.93s]
+
+################ CMD 4
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 192, 147 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 41 of 45, fake turned down 5 of 5, unlabelled accepted 52 of 79, 5 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [192.00ms]
+
+################ CMD 5
+$ tsc --noEmit
+
+################ EXIT STATUS SUMMARY (each command run once, foreground, from /Users/ryankenny/Projects/CodingHarnessv2/server)
+CMD 1 exit 0: bun test src/http/jobsResumeRestorePackages.test.ts src/http/jobsPackagesRestore.test.ts
+CMD 2 exit 0: bun test src/http/jobsJobModel.test.ts src/http/jobsStop.test.ts src/http/jobsRestart.test.ts
+CMD 3 exit 0: bun test src/http/jobsLockedCheckResume.test.ts src/http/jobsFreshRetryTestSetup.test.ts
+CMD 4 exit 0: bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+CMD 5 exit 0: bun run typecheck (tsc --noEmit)
+
+################ FILE CHECKS
+git diff --name-only 57300bbf (tracked, outside .harness/): server/src/jobs/jobs.ts
+git status --porcelain (untracked, outside .harness/, server/src/http): server/src/http/jobsResumeRestorePackages.test.ts
+Existing test files changed vs 57300bbf: none.
+Other untracked files outside .harness/ (reports/, research_notes/, server/fixtures/, server/src/jobs/orkerTurn.ts, server/scripts/e2e-runner-package.test.ts) predate this task by mtime (2026-11-07 to 2026-11-15 07:50) and are not in the task footprint.

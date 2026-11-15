@@ -619,6 +619,8 @@ interface RunContext {
   forcedRedTests: Set<PlannedTask>;
   /** FR206 (2): the worktree was just reset for a fresh retry or a split; the next attempt re-installs the packages the owner allowed (then clears this). */
   restorePackages: boolean;
+  /** FR234 (1): this run is a resume (the worktree was reset to its last commit); the first attempt re-installs the allowed packages, without changing the FR207 (1) test set-up decision. */
+  restoreOnResume: boolean;
 }
 const MAX_FILE_CHARS = 8000;
 
@@ -2914,7 +2916,7 @@ export class JobService {
     };
     // FR71: the job time budget runs from here (planning included), owner-wait time excluded.
     // FR67 (amended 2026-10-23): a start-over after a locked-check send-back carries the budget's start and paused time.
-    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), splitParents: new Map(), clashMemory: new Map(), tree: 0, scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set(), forcedRedTests: new Set(), restorePackages: false };
+    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), splitParents: new Map(), clashMemory: new Map(), tree: 0, scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set(), forcedRedTests: new Set(), restorePackages: false, restoreOnResume: from !== undefined };
     const plan = from !== undefined && job.plan ? job.plan : await this.planTasks(job, worktree, stuck);
     if (!plan) return;
     // A split (FR71) replaces a task in plan.tasks in place, so the length is read on every pass.
@@ -3752,8 +3754,10 @@ export class JobService {
     const previous = attempt.failure;
     // FR206 (2): after a reset for a fresh retry or a split, the packages the owner allowed come back before the first prompt is built.
     const afterReset = ctx.restorePackages;
-    const restored = afterReset ? await this.restoreAllowedPackages(job, index, worktree) : { specs: [], files: [] };
+    // FR234 (1): a resume reset the worktree too, so its first attempt restores the same way (the test set-up decision keeps reading `afterReset` alone).
+    const restored = afterReset || ctx.restoreOnResume ? await this.restoreAllowedPackages(job, index, worktree) : { specs: [], files: [] };
     ctx.restorePackages = false;
+    ctx.restoreOnResume = false;
     // FR207 (1): the reset also removed the test set-up the server made for the red test (screen preload, jest-dom matchers and types); it comes back before the first prompt.
     const testSetup = await this.writeTestSetup(
       job,
