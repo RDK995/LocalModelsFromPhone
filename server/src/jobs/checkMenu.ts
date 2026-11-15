@@ -475,7 +475,7 @@ export function menuStepFileContent(language: string): string | undefined {
 // ---------------------------------------------------------------- the menu proposal check (FR163 (2), (3))
 
 /** The project's own commands a menu `command` blank may name. */
-export type MenuCommands = { unit?: string; typecheck?: string; lint?: string; scenarios?: string };
+export type MenuCommands = { unit?: string; typecheck?: string; lint?: string; scenarios?: string; scripts?: Record<string, string> };
 
 const SCRIPT_NAME = /^[A-Za-z0-9:_-]{1,64}$/;
 const TAG_NAME = /^[a-z][a-z0-9-]{0,31}$/;
@@ -686,6 +686,24 @@ const fillBlanks = (phrase: string, args: string[]): string => {
 /** HTML yes-or-no attributes (FR187). Must stay identical to the BOOLEAN_ATTRIBUTES list in server/check-menu/typescript/ken-menu.steps.ts. */
 export const BOOLEAN_ATTRIBUTES: readonly string[] = ["allowfullscreen", "async", "autofocus", "autoplay", "checked", "controls", "default", "defer", "disabled", "formnovalidate", "hidden", "inert", "ismap", "itemscope", "loop", "multiple", "muted", "nomodule", "novalidate", "open", "playsinline", "readonly", "required", "reversed", "selected"];
 const BOOLEAN_ATTR_PHRASE = "the page has an element {string} with the attribute {string} set to {string}";
+const RUN_PHRASE = "I run the project command {string}";
+const OUTPUT_PHRASE = "the command output contains {string}";
+
+/** FR236 (2): a command that runs the project's test runner (bun test), by the unit command, "bun run test", or a "bun run <name>" script that runs it. */
+function isTestRunnerCommand(command: string, commands: MenuCommands): boolean {
+  const cmd = tidy(command);
+  if (commands.unit !== undefined && tidy(commands.unit) !== "" && tidy(commands.unit) === cmd) return true;
+  if (/^bun test(\s|$)/.test(cmd) || cmd === "bun run test") return true;
+  const m = /^bun run (\S+)$/.exec(cmd);
+  if (m === null || commands.scripts === undefined || !Object.prototype.hasOwnProperty.call(commands.scripts, m[1]!)) return false;
+  return /^bun test(\s|$)/.test(tidy(commands.scripts[m[1]!]!));
+}
+
+/** FR236 (2): the words a test runner prints as its own totals ("4 pass", "0 fail", "Ran 4 tests", "expect() calls"); a passing run prints no test names. */
+function isRunnerTotal(text: string): boolean {
+  const t = text.trim();
+  return /^\d*\s*(pass|fail)$/i.test(t) || t.includes("expect() call") || /^Ran \d+ tests?/.test(t);
+}
 
 /** The typed menu proposal and its not_checked list, or the first reason it breaks the menu rules (scenario, step, blank and rule). Never throws. */
 export function checkMenuProposal(
@@ -787,6 +805,19 @@ export function checkMenuProposal(
       }),
     };
     if (boolRefusal !== undefined) return fail(boolRefusal);
+    // FR236 (2), (3): a passing test run prints no test names, so an output check for other words after a test-runner run can never pass; TypeScript menu only.
+    if (opts.menu === TYPESCRIPT_MENU) {
+      for (const sc of proposal.scenarios) {
+        let lastRun: string | undefined;
+        for (const st of [...sc.given, ...sc.when, ...sc.then] as Step[]) {
+          if (!("phrase" in st)) continue;
+          if (st.phrase === RUN_PHRASE) lastRun = st.args[0];
+          else if (st.phrase === OUTPUT_PHRASE && lastRun !== undefined && isTestRunnerCommand(lastRun, opts.commands) && !isRunnerTotal(st.args[0]!)) {
+            return fail(`Scenario "${sc.name}": a passing test run does not print test names, so "the command output contains "${st.args[0]}"" after "${lastRun}" can never pass; check the page or a file instead.`);
+          }
+        }
+      }
+    }
     for (const sc of proposal.scenarios) {
       const at = `Scenario "${sc.name}"`;
       for (const [group, kw] of GROUPS) {

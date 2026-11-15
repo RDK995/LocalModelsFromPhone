@@ -1,0 +1,252 @@
+bun test v1.4.0 (1381054db)
+
+src/jobs/checkMenuTestRunnerOutput.test.ts:
+25 | 
+26 | describe("checkMenuProposal: a test-runner run with a check for words other than its totals is turned down (FR236 (2), (3))", () => {
+27 |   for (const command of ["bun run test", "bun test", "bun test src/App.test.tsx"]) {
+28 |     test(`turns down "${command}" with the plain reason`, () => {
+29 |       const r = checkMenuProposal(proposal(ran(command, "success message")), opts);
+30 |       expect(r).toEqual({ ok: false, reason: turnedDown(command) });
+                     ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "ok": false,
+-   "reason": "Scenario "job 3: check submit button success message": a passing test run does not print test names, so "the command output contains "success message"" after "bun run test" can never pass; check the page or a file instead.",
++   "notChecked": [],
++   "ok": true,
++   "value": {
++     "feature": "Submit",
++     "scenarios": [
++       {
++         "given": [
++           {
++             "args": [],
++             "phrase": "the project folder has a package.json",
++           },
++         ],
++         "label": "new",
++         "name": "job 3: check submit button success message",
++         "then": [
++           {
++             "args": [],
++             "phrase": "the command succeeded",
++           },
++           {
++             "args": [
++               "success message",
++             ],
++             "phrase": "the command output contains {string}",
++           },
++         ],
++         "when": [
++           {
++             "args": [
++               "bun run test",
++             ],
++             "phrase": "I run the project command {string}",
++           },
++         ],
++       },
++     ],
++   },
+  }
+
+- Expected  - 2
++ Received  + 37
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/checkMenuTestRunnerOutput.test.ts:30:17)
+(fail) checkMenuProposal: a test-runner run with a check for words other than its totals is turned down (FR236 (2), (3)) > turns down "bun run test" with the plain reason [2.40ms]
+25 | 
+26 | describe("checkMenuProposal: a test-runner run with a check for words other than its totals is turned down (FR236 (2), (3))", () => {
+27 |   for (const command of ["bun run test", "bun test", "bun test src/App.test.tsx"]) {
+28 |     test(`turns down "${command}" with the plain reason`, () => {
+29 |       const r = checkMenuProposal(proposal(ran(command, "success message")), opts);
+30 |       expect(r).toEqual({ ok: false, reason: turnedDown(command) });
+                     ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "ok": false,
+-   "reason": "Scenario "job 3: check submit button success message": a passing test run does not print test names, so "the command output contains "success message"" after "bun test" can never pass; check the page or a file instead.",
++   "notChecked": [],
++   "ok": true,
++   "value": {
++     "feature": "Submit",
++     "scenarios": [
++       {
++         "given": [
++           {
++             "args": [],
++             "phrase": "the project folder has a package.json",
++           },
++         ],
++         "label": "new",
++         "name": "job 3: check submit button success message",
++         "then": [
++           {
++             "args": [],
++             "phrase": "the command succeeded",
++           },
++           {
++             "args": [
++               "success message",
++             ],
++             "phrase": "the command output contains {string}",
++           },
++         ],
++         "when": [
++           {
++             "args": [
++               "bun test",
++             ],
++             "phrase": "I run the project command {string}",
++           },
++         ],
++       },
++     ],
++   },
+  }
+
+- Expected  - 2
++ Received  + 37
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/checkMenuTestRunnerOutput.test.ts:30:17)
+(fail) checkMenuProposal: a test-runner run with a check for words other than its totals is turned down (FR236 (2), (3)) > turns down "bun test" with the plain reason [0.20ms]
+25 | 
+26 | describe("checkMenuProposal: a test-runner run with a check for words other than its totals is turned down (FR236 (2), (3))", () => {
+27 |   for (const command of ["bun run test", "bun test", "bun test src/App.test.tsx"]) {
+28 |     test(`turns down "${command}" with the plain reason`, () => {
+29 |       const r = checkMenuProposal(proposal(ran(command, "success message")), opts);
+30 |       expect(r).toEqual({ ok: false, reason: turnedDown(command) });
+                     ^
+error: expect(received).toEqual(expected)
+
+@@ -2,3 +2,3 @@
+    "ok": false,
+-   "reason": "Scenario "job 3: check submit button success message": a passing test run does not print test names, so "the command output contains "success message"" after "bun test src/App.test.tsx" can never pass; check the page or a file instead.",
++   "reason": "Scenario "job 3: check submit button success message", step "When I run the project command {string}": "bun test src/App.test.tsx" is not an allowed command; use the project's unit, typecheck or lint command, or "bun run <script>"",
+  }
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/checkMenuTestRunnerOutput.test.ts:30:17)
+(fail) checkMenuProposal: a test-runner run with a check for words other than its totals is turned down (FR236 (2), (3)) > turns down "bun test src/App.test.tsx" with the plain reason [0.35ms]
+34 |   test("turns down the unit command when the step uses exactly it", () => {
+35 |     const r = checkMenuProposal(proposal(ran("bunx vitest run", "success message")), {
+36 |       ...opts,
+37 |       commands: { ...commands, unit: "bunx vitest run" },
+38 |     });
+39 |     expect(r).toEqual({ ok: false, reason: turnedDown("bunx vitest run") });
+                   ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "ok": false,
+-   "reason": "Scenario "job 3: check submit button success message": a passing test run does not print test names, so "the command output contains "success message"" after "bunx vitest run" can never pass; check the page or a file instead.",
++   "notChecked": [],
++   "ok": true,
++   "value": {
++     "feature": "Submit",
++     "scenarios": [
++       {
++         "given": [
++           {
++             "args": [],
++             "phrase": "the project folder has a package.json",
++           },
++         ],
++         "label": "new",
++         "name": "job 3: check submit button success message",
++         "then": [
++           {
++             "args": [],
++             "phrase": "the command succeeded",
++           },
++           {
++             "args": [
++               "success message",
++             ],
++             "phrase": "the command output contains {string}",
++           },
++         ],
++         "when": [
++           {
++             "args": [
++               "bunx vitest run",
++             ],
++             "phrase": "I run the project command {string}",
++           },
++         ],
++       },
++     ],
++   },
+  }
+
+- Expected  - 2
++ Received  + 37
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/checkMenuTestRunnerOutput.test.ts:39:15)
+(fail) checkMenuProposal: a test-runner run with a check for words other than its totals is turned down (FR236 (2), (3)) > turns down the unit command when the step uses exactly it [0.20ms]
+42 |   test('turns down "bun run unit" when commands.scripts maps unit to "bun test"', () => {
+43 |     const r = checkMenuProposal(proposal(ran("bun run unit", "success message")), {
+44 |       ...opts,
+45 |       commands: { ...commands, scripts: { unit: "bun test" } },
+46 |     });
+47 |     expect(r).toEqual({ ok: false, reason: turnedDown("bun run unit") });
+                   ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "ok": false,
+-   "reason": "Scenario "job 3: check submit button success message": a passing test run does not print test names, so "the command output contains "success message"" after "bun run unit" can never pass; check the page or a file instead.",
++   "notChecked": [],
++   "ok": true,
++   "value": {
++     "feature": "Submit",
++     "scenarios": [
++       {
++         "given": [
++           {
++             "args": [],
++             "phrase": "the project folder has a package.json",
++           },
++         ],
++         "label": "new",
++         "name": "job 3: check submit button success message",
++         "then": [
++           {
++             "args": [],
++             "phrase": "the command succeeded",
++           },
++           {
++             "args": [
++               "success message",
++             ],
++             "phrase": "the command output contains {string}",
++           },
++         ],
++         "when": [
++           {
++             "args": [
++               "bun run unit",
++             ],
++             "phrase": "I run the project command {string}",
++           },
++         ],
++       },
++     ],
++   },
+  }
+
+- Expected  - 2
++ Received  + 37
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/checkMenuTestRunnerOutput.test.ts:47:15)
+(fail) checkMenuProposal: a test-runner run with a check for words other than its totals is turned down (FR236 (2), (3)) > turns down "bun run unit" when commands.scripts maps unit to "bun test" [0.16ms]
+
+ 11 pass
+ 5 fail
+ 16 expect() calls
+Ran 16 tests across 1 file. [114.00ms]
