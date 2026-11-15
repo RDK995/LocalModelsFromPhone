@@ -70189,7 +70189,7 @@
         "FR241"
       ],
       "traces": "FR241, AC240, FR205, FR224, FR70, FR206, FR137, FR150",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "4280aeb70f9d0d9865f45faf108f5c00e6142288 on m63zzzzzy-already-done-server-files",
@@ -70359,7 +70359,7 @@
         {
           "id": "C1",
           "title": "cycle 1 F1: jobsRedPartlyDone.test.ts M63zzzzzq-AC2 (b) failing (pre-existing)",
-          "status": "BLOCKED",
+          "status": "PENDING",
           "commit": null,
           "attempts": [
             {
@@ -70418,7 +70418,8 @@
         "Archived M63zzzzzw detail (T0); milestones.md stays over 400 lines because it is almost all stubs.",
         "Verifier observation (T2), for the reviewer: in-attempt red send-backs that call resetJobWorktree (jobs.ts ~4168, ~4182, scenarios-clash ~4242) do not set restorePackages, so carried install files are not cleared there; pre-existing paths, not the no-reset task_retry path FR241 (2) targets. The edit-time resync (~3974) is deliberately not carried (only owner-allowed installs carry).",
         "Leftover non-worktree directory /private/tmp/m63y-bis-ded842ef and /private/tmp/m63y-*.log/.out files remain from the earlier bisect (git worktrees removed and pruned in continuation 1).",
-        "BLOCKED 2026-11-15 cycle 1 fix (C1, Top/opus): jobsRedPartlyDone.test.ts 'M63zzzzzq-AC2 (b)' fails since ded842ef (M63zzzzzw T2, FR239 (1) red typecheck gate): its red test's own TS2322 is turned down as typecheck-failed before the unit run, so FR233 (2)'s passed-at-once turn-down (expect lines 158, 161, 163-169) can no longer happen. FR239's planning check ('checkRedStage's tests call it without a typecheck command') missed this route test. Owner decision needed: update this test's expect lines to the typecheck-failed turn-down, rewrite it with a non-type failure, or accept and amend AC3. Evidence .harness/evidence/M63zzzzzy-C1-worker.log."
+        "BLOCKED 2026-11-15 cycle 1 fix (C1, Top/opus): jobsRedPartlyDone.test.ts 'M63zzzzzq-AC2 (b)' fails since ded842ef (M63zzzzzw T2, FR239 (1) red typecheck gate): its red test's own TS2322 is turned down as typecheck-failed before the unit run, so FR233 (2)'s passed-at-once turn-down (expect lines 158, 161, 163-169) can no longer happen. FR239's planning check ('checkRedStage's tests call it without a typecheck command') missed this route test. Owner decision needed: update this test's expect lines to the typecheck-failed turn-down, rewrite it with a non-type failure, or accept and amend AC3. Evidence .harness/evidence/M63zzzzzy-C1-worker.log.",
+        "Owner decision 2026-11-15 ~22:25Z (asked in the top session after both loops stopped on this BLOCKED; answer word for word: \"Fix the sample (Recommended)\" - \"Remove the typing mistake from the old test's sample, so it again checks what it was written for. None of its expected results change, and we keep both rules tested.\"): one-off OK to change only the TYPE_ERROR_TEST red-test sample in server/src/http/jobsRedPartlyDone.test.ts 'M63zzzzzq-AC2 (b)' so it has no TS2322 of its own (type-correct, still passing at once over code an earlier task wrote), so FR233 (2)'s passed-at-once turn-down is reached again. No expect line changes (lines 158, 161, 163-169 stay as they are); any expect-line change is still a stop. Resume cycle 1 correction C1 (F1) with Pre-correction 3f792b24; then the milestone goes back to review as usual."
       ],
       "depends_on": [
         "M63zzzzzx"

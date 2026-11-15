@@ -4155,7 +4155,7 @@ T4  — AC4 checks                             Cheap, check-only, run by verifie
 
 ## M63zzzzzy — A task the server finds already done is committed with the test set-up and package files the server wrote itself, and allowed installs carry over between attempts of one task
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4213,6 +4213,7 @@ C16
 
 ### Follow-ups
 
+- Owner decision 2026-11-15 ~22:25Z (asked in the top session after both loops stopped on this BLOCKED; answer word for word: "Fix the sample (Recommended)" - "Remove the typing mistake from the old test's sample, so it again checks what it was written for. None of its expected results change, and we keep both rules tested."): one-off OK to change only the TYPE_ERROR_TEST red-test sample in server/src/http/jobsRedPartlyDone.test.ts 'M63zzzzzq-AC2 (b)' so it has no TS2322 of its own (type-correct, still passing at once over code an earlier task wrote), so FR233 (2)'s passed-at-once turn-down is reached again. No expect line changes (lines 158, 161, 163-169 stay as they are); any expect-line change is still a stop. Resume cycle 1 correction C1 (F1) with Pre-correction 3f792b24; then the milestone goes back to review as usual.
 - BLOCKED 2026-11-15, cycle 1 fix (Human Escalation Contract):
   Problem: review F1 (IMPORTANT) requires server/src/http/jobsRedPartlyDone.test.ts "M63zzzzzq-AC2 (b)" to pass for AC3, but it checks behaviour FR239 (1) replaced. Its red test has a type error of its own (TS2322), which since ded842ef (M63zzzzzw T2) is turned down as typecheck-failed before the unit run, so FR233 (2)'s "passed before any code was written" turn-down with the first failing line can no longer happen there. Passing it needs expect lines changed (158, 161, 163-169), which needs the owner. FR239's planning-time check ("checkRedStage's tests call it without a typecheck command") missed this route test, which goes through jobs.ts checkRed with typecheckFile.
   Requirement/milestone affected: M63zzzzzy-AC3 ("the focused test groups pass"); FR233 (2) / M63zzzzzq-AC2 (b) vs FR239 (1), (4). FR241 itself is done (AC1, AC2 PASS in review).
