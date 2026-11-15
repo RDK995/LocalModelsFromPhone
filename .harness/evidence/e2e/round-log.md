@@ -1844,3 +1844,23 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Phone update (problem): sent: The front end screen run got stuck on its first job after five tries. When the work was split in two, the setup half quietly wrote the screen itself, slightly wrong (the text box was missing its type), and that was accepted. The second half then could not write a test that fails, because the screen already existed, and the system kept rejecting its tests instead of letting it fix the one remaining failing check. The fix is to let a half-built task go straight to fixing that failing check, and to stop a setup step from building a later step's file.
 - Step: plan-fix attempt 1: finished
 - Loop ended (last entry only): The proposed fix would change what existing tests check, so it was not planned. Its main part (letting a half-built task go straight to fixing its one failing check) reverses a test that expects exactly that case to be turned down, and its prevention part (stopping an earlier step from writing a later step's file) reverses two tests that expect such a write to be allowed and accepted. The owner needs to agree to changing those tests before this fix can be planned., 2026-11-14T22:41:28.693Z
+
+## Run 80
+- Round: 2
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-15T07-43-52-754Z-dgvikd
+- Run folder: .harness/evidence/e2e/2026-11-15T07-43-52-754Z-dgvikd/
+- Code commit: 79e4a05baf2c3d204ddd351b6a9c8cac87b85fa3
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature 27103739-5883-47cf-81b9-0e674a885090): job a848ec90-5b47-48c1-a55f-f19adaf83e4a became stuck: The menu checks failed the red gate in a way no choice of checks can fix: compile_error: The typecheck failed (exit 2).; the feature became paused: Job 2 (Add submit button and validation) is stuck: The menu checks failed the red gate in a way no choice of checks can fix: compile_error: The typecheck failed (exit 2).
+- Diagnosis: .harness/evidence/e2e/2026-11-15T07-43-52-754Z-dgvikd/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzzr
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The second job stopped at once because a testing library the first job used was never saved in the project list of libraries. You had approved it earlier, but when the run picked up where it left off the list change was thrown away and not put back, and a leftover copy on disk hid the gap. The fix puts approved libraries back after picking up again, and checks before saving each step that every library the code uses is on the list. It is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-15T07:50:37.518Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The second job stopped straight away because a test written in the first job uses a testing library that was never saved in the project's package list. You had approved that library in the earlier run, but when the run picked up where it left off, the reset threw away the record of it and the app did not put it back. The first job still passed only because a leftover copy of the library sat on disk. The fix is for the app to put back already-approved libraries after a resume, and to check before saving that every library the code uses is listed.

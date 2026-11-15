@@ -4781,6 +4781,37 @@ FR134–FR138.)
   goes to green on the failing scenario "Shout at Bob" instead of being turned down; its title may be updated to say so). Checked at
   planning: jobsJobWideFiles.test.ts 'M63zzzzze-AC2 (c)' and 'M63zzzzze-C2 F3' and jobsRedForcedSendBack.test.ts turn down a red where no
   earlier task's file applies, so they are not affected, and they match the turn-down with startsWith.
+- [FR234] **After a resume resets the worktree, the packages the owner already allowed in the job are installed again before the first prompt; and before a task commits, a package the task's code imports that is installed but missing from the package list is put back from an allowed request, or the commit is refused with a plain message naming it** (added
+  2026-11-15, fix loop round 3 (FR137 steps 3 and 4): run 2026-11-15T07-43-52-754Z-dgvikd, diagnosis
+  `.harness/evidence/e2e/2026-11-15T07-43-52-754Z-dgvikd/diagnosis.md`, its proposed fixes 1 and 2 (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR206 (2) and FR75.)
+  In plain words: run 2026-11-15T07-43-52-754Z-dgvikd of the test feature (e2e-front-end-screen) resumed job 1 at task 2 from the earlier
+  run's checkpoint. In that earlier run the owner had allowed `@testing-library/react@16.3.2` and `@vitejs/plugin-react@4.6.0` during task 2;
+  both installed with exit 0 but were never committed. `resume()` (server/src/jobs/jobs.ts ~1456) reset the worktree, which put package.json
+  and bun.lock back without them while the git-ignored node_modules kept them. `runJob` builds its run context with `restorePackages: false`
+  (~2917) and only the in-run fresh retry (~3194) and the split (~3235) set it, so `restoreAllowedPackages` (FR206 (2), ~4677) never ran after
+  the resume. Task 2's checks passed on the leftover node_modules and it committed src/App.test.tsx importing `@testing-library/react` with a
+  package list that lacks it. Job 2's new worktree installed from the committed list, and its red gate failed at once on the typecheck
+  (`TS2307: Cannot find module '@testing-library/react'`), a compile error no choice of checks can fix, so the job became stuck.
+  (1) **Restore on resume.** When `runJob` starts with `from` set (a resumed job, FR75) and the job has a worktree, the first task attempt of
+  that run calls `restoreAllowedPackages` exactly as after a fresh retry or split (latest allowed request per registry and package, exit 0,
+  missing from the manifest at the reset commit; one `packages_restored` event; the "Already installed for this job" prompt line). This uses
+  its own run-context flag, so the FR207 (1) test set-up decision (`testSetupAfterReset`'s afterReset) stays as today on a resume. A resume
+  where every allowed package is already in the manifest, or with no allowed request, installs nothing and records nothing.
+  (2) **Package-list guard before a task commit.** In TypeScript projects with a package.json at the worktree root, just before the task commit
+  (after the fail-first run and before the FR176 (1) lockfile step), each bare import specifier in the task's changed .ts/.tsx/.js/.jsx/.mjs/.cjs
+  files is reduced to its package name (`@scope/name` or `name`). Relative and absolute paths, `node:`/`bun:` specifiers, `bun` itself, Node
+  built-in module names and packages the manifest lists (dependencies, devDependencies, peerDependencies) are skipped. A package left over
+  that is present in node_modules (`node_modules/<name>/package.json` exists) is a manifest gap. For each gap: when the job has an allowed,
+  exit-0 request for it (latest per package), it is installed again by the same install path as `restoreAllowedPackages`, and the manifest
+  and lockfile join the commit; one `packages_restored` event records it (detail "task N: put back in the package list before the commit: ...").
+  With no such request, the commit is refused as a failed check: one `check_failed` event and the attempt's failure reads "The package list
+  does not name <name>, which <file> imports. Ask for it with add_package." A package missing from both the manifest and node_modules is
+  not this guard's business (the typecheck and tests already fail on it). Python projects are unchanged.
+  Unchanged: every prompt and schema; restore after a fresh retry or split; the FR176 lockfile step; the file guard; fail-first; resume's
+  reset and its `resumed` event. Existing tests' assertions unchanged (checked at planning: jobsPackagesRestore.test.ts covers retry and split
+  restores only; no existing resume test has an allowed package outside the manifest, and the guard only acts on a package present in
+  node_modules but not in the list). Any existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -6645,6 +6676,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
     today with that first failure line added after the unchanged first line; a red that passes at once with no earlier task's file is turned
     down exactly as today; jobsRedAlreadyDone.test.ts 'M63zzzzi-AC1 (b)' is the only existing test whose assertions change, and
     jobsJobWideFiles.test.ts is unchanged; server typecheck and the focused tests pass with counts recorded.
+233. **AC233** - Allowed packages come back after a resume, and a commit cannot leave out a package its code uses (FR234): a replay test of run
+    2026-11-15T07-43-52-754Z-dgvikd (job with two tasks; task 2's attempt has an allowed, exit-0 package request whose install wrote the
+    manifest but was not committed; the job is stopped and resumed, so the worktree resets while node_modules keeps the package) records one
+    `packages_restored` event after `resumed` naming the package, the worker's first prompt after the resume holds the "Already installed for
+    this job" line, and the committed package.json lists the package; a resume with no allowed request records no `packages_restored`; a task
+    whose changed test file imports a package present in node_modules but missing from package.json is put back from the job's allowed request
+    before the commit (manifest and lockfile committed with the task), and with no such request the commit is refused with a check_failed
+    naming the package and the file; imports of listed packages, relative paths, `node:`/`bun:` specifiers and built-ins never trip it;
+    existing tests' assertions unchanged; server typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -8775,6 +8815,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   Made by Claude in writing (not shown to the owner): both taken fixes as one milestone; "only this task's frozen scenarios" means the check
   run failed at the scenarios check and every failing scenario it names is one of the task's scenarios; a partly-done red is not counted
   as a passed-at-once turn-down; the extra line goes after the unchanged first line, so event details stay as they are. Planned as M63zzzzzq, before M64.
+- **2026-11-15 - Libraries the owner already approved now come back after a resume, and a step cannot be saved while it uses a library the project's list leaves out (FR234, AC233).** Fix loop round 3 (FR137 steps 3 and 4):
+  run 2026-11-15T07-43-52-754Z-dgvikd, diagnosis `.harness/evidence/e2e/2026-11-15T07-43-52-754Z-dgvikd/diagnosis.md`, its proposed fixes 1 and 2 (fix_kind "code"; no prompt change). In plain
+  words: the front-end screen test stopped on its second job because the first job's test used a testing library that the project's list
+  of libraries did not name. The owner had approved it in the earlier run, but picking up again threw the list change away and the app did
+  not put it back; a leftover copy on disk hid the gap until the next job started clean.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)").
+  Made by Claude in writing (not shown to the owner): both fixes as one milestone; restore on resume uses its own flag so the test set-up
+  step is unchanged on a resume; the guard runs only for TypeScript projects and only flags a package that is on disk in node_modules but
+  missing from the list, so a package missing from both is left to the typecheck and tests. Planned as M63zzzzzr, before M64.
 ## Open Questions
 
 None
