@@ -70189,10 +70189,10 @@
         "FR241"
       ],
       "traces": "FR241, AC240, FR205, FR224, FR70, FR206, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "4280aeb70f9d0d9865f45faf108f5c00e6142288 on m63zzzzzy-already-done-server-files",
       "as_built": null,
       "criteria": [
         {
@@ -70214,7 +70214,110 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "title": "archive M63zzzzzw detail",
+          "status": "ACCEPTED",
+          "commit": "68447090",
+          "attempts": [
+            {
+              "tier": "Cheap",
+              "result": "PASS",
+              "n": 1,
+              "model": "haiku",
+              "verifier": "orchestrator diff IDENTICAL (4686 -> 4618 lines)",
+              "evidence": [
+                ".harness/archive/M63zzzzzw.md"
+              ]
+            }
+          ],
+          "packet": ".harness/tasks/M63zzzzzy-T0.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "move one settled milestone's detail to its archive file unchanged"
+          }
+        },
+        {
+          "id": "T1",
+          "title": "FR241 (1) already-done guarded commit takes serverFiles + route test",
+          "status": "ACCEPTED",
+          "commit": "137e28af",
+          "attempts": [
+            {
+              "tier": "Mid",
+              "result": "PASS",
+              "n": 3,
+              "model": "sonnet",
+              "verifier": "FAIL on V1 only for the pre-existing jobsRedPartlyDone M63zzzzzq-AC2 (b) failure, which reproduces at Baseline; new file 2 pass, fails at Baseline; GR 16 pass; TC 0",
+              "evidence": [
+                ".harness/evidence/M63zzzzzy-T1-worker.log",
+                ".harness/evidence/M63zzzzzy-T1-verifier.log"
+              ],
+              "why": "accepted: the only failing test fails identically at Baseline 4280aeb7"
+            }
+          ],
+          "packet": ".harness/tasks/M63zzzzzy-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "one-argument change in checkRed's already-done path plus a non-trivial route test"
+          }
+        },
+        {
+          "id": "T1b",
+          "title": "already-done route test uses src/App.tsx (criterion wording), assertions unchanged",
+          "status": "ACCEPTED",
+          "commit": "7911586d",
+          "attempts": [
+            {
+              "tier": "Cheap",
+              "result": "PASS",
+              "n": 1,
+              "model": "haiku",
+              "verifier": "PASS",
+              "evidence": [
+                ".harness/evidence/M63zzzzzy-T1b-worker.log",
+                ".harness/evidence/M63zzzzzy-T1b-verifier.log"
+              ]
+            }
+          ],
+          "packet": ".harness/tasks/M63zzzzzy-T1b.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "rename a file in one new test so it matches criterion wording"
+          }
+        },
+        {
+          "id": "T2",
+          "title": "FR241 (2) per-task carry-over of allowed installs' files across no-reset attempts + route test",
+          "status": "OPEN",
+          "commit": null,
+          "attempts": [
+            {
+              "tier": "Mid",
+              "result": "INTERRUPTED",
+              "n": 3,
+              "model": "sonnet",
+              "verifier": "not run",
+              "evidence": [],
+              "why": "background dispatch not collected when the phase returned; uncommitted jobs.ts (+15/-5) and untracked server/src/http/jobsRedInstallCarryOver.test.ts in the tree; no ladder rung spent"
+            }
+          ],
+          "packet": ".harness/tasks/M63zzzzzy-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "per-task carry-over on RunContext across no-reset attempts plus a route test"
+          }
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
@@ -70228,7 +70331,10 @@
         "Planned 2026-11-15 from fix loop round 5 (FR137 steps 3 and 4), run 2026-11-15T20-42-38-436Z-9qym6j, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); both parts of the diagnosis's fix (already-done commit takes the server's files, allowed installs carry over between attempts), with the regression tests and this run's fixtures, as one milestone. 3 criteria; no complexity signals.",
         "Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.",
         "Interpretation (recorded): the carry-over takes the diagnosis's simpler form (allowed installs' files kept on the run context per task, as restorePackages carries packages); it resets with the context on resume, where restoreAllowedPackages already runs.",
-        "Fixtures: only this run's plan-replay and red-test fixtures (2026-11-15T20-42-38-436Z-9qym6j__*) committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear), as at M63zzzzzx planning."
+        "Fixtures: only this run's plan-replay and red-test fixtures (2026-11-15T20-42-38-436Z-9qym6j__*) committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear), as at M63zzzzzx planning.",
+        "Pre-existing failure (verified at Baseline 4280aeb7 in a temp worktree, 3 of 3 runs, not flaky): server/src/http/jobsRedPartlyDone.test.ts \"M63zzzzzq-AC2 (b)\" line 158 expects a check_failed \"task 2: Red stage: the new test passed before any code was written...\" and receives undefined. Not caused by this milestone; likely M63zzzzzw T2 (ded842ef), unconfirmed. Outside FR241; affects AC3's focused groups (V1).",
+        "Archived M63zzzzzw detail (T0); milestones.md stays over 400 lines because it is almost all stubs.",
+        "Continuation: before routing T2 again, inspect the tree (jobs.ts diff from 7911586d, server/src/http/jobsRedInstallCarryOver.test.ts); if complete, verify it; otherwise a fresh Mid worker continues from it. Then T3 (Cheap): AC checks and focused groups. Remove any leftover /tmp/m63y-bis-* worktrees (git worktree remove --force) from an uncollected read-only bisect."
       ],
       "depends_on": [
         "M63zzzzzx"

@@ -4155,7 +4155,7 @@ T4  — AC4 checks                             Cheap, check-only, run by verifie
 
 ## M63zzzzzy — A task the server finds already done is committed with the test set-up and package files the server wrote itself, and allowed installs carry over between attempts of one task
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4177,7 +4177,17 @@ C16
 
 ### Baseline
 
+4280aeb70f9d0d9865f45faf108f5c00e6142288 on m63zzzzzy-already-done-server-files
+
 ### Evidence
+
+- Tasks (2026-11-15, first implementation phase; packets .harness/tasks/M63zzzzzy-*.md, rules _M63zzzzzy-rules.txt):
+- T0 — archive M63zzzzzw detail: Cheap/haiku (BOUNDED_LOW_RISK), attempt 1 PASS; orchestrator diff IDENTICAL, milestones.md 4686 -> 4618 lines, archive 80 lines; commit 68447090.
+- T1 — FR241 (1) already-done guarded commit takes serverFiles (jobs.ts checkRed ~5155) + route test server/src/http/jobsRedAlreadyDoneServerFiles.test.ts: Mid/sonnet (ORDINARY_IMPLEMENTATION), attempt 3 PASS; verifier: new file 2 pass 0 fail (11 expects), new test fails at Baseline (stuck), GR 16 pass, TC exit 0, V1 24 pass 1 fail (pre-existing, see Follow-ups); .harness/evidence/M63zzzzzy-T1-verifier.log; commit 137e28af.
+- T1b — same test uses src/App.tsx (project tsconfig jsx react-jsx set in test setup), assertions unchanged: Cheap/haiku (BOUNDED_LOW_RISK), attempt 1 PASS; verifier 2 pass 0 fail, TC exit 0, expect lines unchanged; .harness/evidence/M63zzzzzy-T1b-verifier.log; commit 7911586d.
+- T2 — FR241 (2) per-task carry-over of allowed installs' files across no-reset attempts + route test server/src/http/jobsRedInstallCarryOver.test.ts: Mid/sonnet (ORDINARY_IMPLEMENTATION), attempt 3 dispatched in the background and NOT COLLECTED when this phase returned (the phase had no way to wait on it and could not stop it) — INTERRUPTED, no ladder rung spent. At return its uncommitted work was in the tree: server/src/jobs/jobs.ts (+15/-5) and untracked server/src/http/jobsRedInstallCarryOver.test.ts; the worker may still have been writing. Unverified, uncommitted.
+- Remaining: T2 (verify the tree state above first: if the worker has finished, dispatch the verifier on `git diff 7911586d -- server` + the new test with packet M63zzzzzy-T2.md; if it fails or is incomplete, a fresh Mid worker continues from the tree, attempt 3 still unspent), then T3 AC checks and focused groups (Cheap; AC3 git diff of existing test expect lines from Baseline).
+- A read-only bisect of the pre-existing jobsRedPartlyDone failure was also dispatched and not collected (temp worktrees /tmp/m63y-bis-*; remove with `git worktree remove --force` if any remain).
 
 ### Validation
 
@@ -4195,6 +4205,8 @@ C16
 
 ### Follow-ups
 
+- Pre-existing failure (verified at Baseline 4280aeb7 by the T1 verifier in a temp worktree, and 3 of 3 runs on the branch, not flaky): server/src/http/jobsRedPartlyDone.test.ts "M63zzzzzq-AC2 (b)" line 158 expects a check_failed "task 2: Red stage: the new test passed before any code was written..." and receives undefined. Not caused by this milestone; likely from M63zzzzzw T2 (ded842ef, red test typechecked before lock), unconfirmed. Outside FR241; affects AC3's "focused groups pass" (V1 group).
+- Archived M63zzzzzw detail to .harness/archive/M63zzzzzw.md (T0); milestones.md remains over 400 lines because it is almost all stubs.
 - Planned 2026-11-15 from fix loop round 5 (FR137 steps 3 and 4), run 2026-11-15T20-42-38-436Z-9qym6j, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"); both parts of the diagnosis's fix (already-done commit takes the server's files, allowed installs carry over between attempts), with the regression tests and this run's fixtures, as one milestone. 3 criteria; no complexity signals.
 - Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
 - Interpretation (recorded): the carry-over takes the diagnosis's simpler form (allowed installs' files kept on the run context per task, as restorePackages carries packages); it resets with the context on resume, where restoreAllowedPackages already runs.
