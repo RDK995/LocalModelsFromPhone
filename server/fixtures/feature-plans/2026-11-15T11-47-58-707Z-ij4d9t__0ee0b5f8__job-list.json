@@ -1,0 +1,32 @@
+{
+  "too_big": false,
+  "title": "Front end screen with submission and E2E tests",
+  "jobs": [
+    {
+      "title": "Create the screen UI",
+      "request": "Create a React component with a header, a text input, and a submit button, styled with Tailwind CSS.",
+      "builds_on": []
+    },
+    {
+      "title": "Implement success message logic",
+      "request": "Add state logic to the component to display a success message on the screen when the submit button is clicked.",
+      "builds_on": [
+        1
+      ]
+    },
+    {
+      "title": "Define E2E test scenario",
+      "request": "Create a cucumber feature file that describes the scenario of entering text and verifying that the success message appears.",
+      "builds_on": [
+        2
+      ]
+    },
+    {
+      "title": "Implement E2E test steps",
+      "request": "Implement the step definitions for the E2E test scenario to verify the screen's functionality.",
+      "builds_on": [
+        3
+      ]
+    }
+  ]
+}

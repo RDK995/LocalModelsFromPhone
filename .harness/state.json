@@ -69298,10 +69298,10 @@
         "FR237"
       ],
       "traces": "FR237, AC236, FR215, FR216, FR112, FR119, FR120, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "4ba84634a8a5bf9a0b8d4fc71dbb6a11c4a63671 on m63zzzzzu-harness-own-work-dropped",
       "as_built": null,
       "criteria": [
         {
@@ -69323,7 +69323,36 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "FR237 (1)+(2)+(4a): harnessOwnWorkReason detector; drop + re-point + renumber in validateFeaturePlan / validateFeatureReplan with optional dropped list; runFeaturePlan turned_down per answer with drops; featurePlanHarnessOwnWork.test.ts + job-list fixture",
+          "packet": ".harness/tasks/M63zzzzzu-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "list-rewrite logic (builds_on re-pointing through dropped jobs, renumbering) in two validators plus a runFeaturePlan integration test with a faked model"
+          },
+          "attempts": [],
+          "status": "PENDING",
+          "commit": null
+        },
+        {
+          "id": "T2",
+          "title": "FR237 (3)+(4b): runFeatureChecksFixUp pauses after a try when every menu check written for a still-missing job has a harness-folder step arg; early-pause test",
+          "packet": ".harness/tasks/M63zzzzzu-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one stated early-pause rule in one function with exact reason text and stated test cases"
+          },
+          "attempts": [],
+          "status": "PENDING",
+          "commit": null
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [

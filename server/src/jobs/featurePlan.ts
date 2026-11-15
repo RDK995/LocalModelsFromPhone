@@ -113,7 +113,7 @@ export function featureReplanSchema(): Schema {
 
 /** FR112: the plan call's good answer: a title and the job list, no checks yet. */
 export type FeatureJobList = { too_big: false; title: string; jobs: FeaturePlanJob[] };
-export type FeaturePlanReply = { ok: true; plan: FeatureJobList | FeatureTooBigPlan } | { ok: false; detail: string };
+export type FeaturePlanReply = { ok: true; plan: FeatureJobList | FeatureTooBigPlan; /** FR237: the jobs dropped for asking for the harness's own work, only when some were. */ dropped?: DroppedJob[] } | { ok: false; detail: string };
 
 export { PY_HARNESS_FOLDERS, TS_HARNESS_FOLDERS };
 
@@ -163,6 +163,53 @@ function testsOnlyRefusal(jobs: FeaturePlanJob[], firstJob: number): string | un
   return undefined;
 }
 
+/** FR237: the words that say a job asks for the harness's own work (feature checks and their step definitions). */
+const HARNESS_OWN_WORK = [/\b(?:cucumber|gherkin)\b/i, /\bfeature files?\b/i, /\bstep definitions?\b/i, /\.feature\b/i];
+
+/** FR237 (1): the plain reason a job is dropped when its title or request asks, in words, for the harness's own work, else undefined. The reason starts at the title; the caller puts "job <N> " before it. */
+export function harnessOwnWorkReason(job: { title: string; request: string }, language?: string): string | undefined {
+  if (!HARNESS_OWN_WORK.some((re) => re.test(job.title) || re.test(job.request))) return undefined;
+  const folders: readonly string[] = language === "python" ? PY_HARNESS_FOLDERS : TS_HARNESS_FOLDERS;
+  const folder = folders.find((f) => f === "features")!;
+  return `("${job.title}") was dropped: the harness writes the feature checks and their step definitions itself, in ${folder}/`;
+}
+
+export type DroppedJob = { job: number; title: string; reason: string };
+
+/**
+ * FR237 (2): drops the jobs that ask for the harness's own work from `jobs` (the first is job `firstJob`). What built on a dropped
+ * job builds on that job's own builds_on instead (through any chain of dropped jobs); the kept new jobs are renumbered from `firstJob`.
+ */
+function dropHarnessOwnWork(jobs: FeaturePlanJob[], firstJob: number, language?: string): { kept: FeaturePlanJob[]; dropped: DroppedJob[] } {
+  const dropped: DroppedJob[] = [];
+  const newNumber = new Map<number, number>();
+  const replaced = new Map<number, number[]>();
+  const kept: FeaturePlanJob[] = [];
+  for (const [i, job] of jobs.entries()) {
+    const own = firstJob + i;
+    const resolved = new Set<number>();
+    let repointed = false;
+    for (const b of job.builds_on) {
+      if (b < firstJob) resolved.add(b);
+      else if (replaced.has(b)) {
+        repointed = true;
+        for (const r of replaced.get(b)!) resolved.add(r);
+      } else if (newNumber.has(b)) resolved.add(newNumber.get(b)!);
+    }
+    // The order a job wrote its builds_on in is kept unless one entry was re-pointed, which makes the list ascending.
+    const deps = repointed ? [...resolved].sort((a, b) => a - b) : [...resolved];
+    const why = harnessOwnWorkReason(job, language);
+    if (why !== undefined) {
+      replaced.set(own, deps);
+      dropped.push({ job: own, title: job.title, reason: `job ${own} ${why}` });
+    } else {
+      newNumber.set(own, firstJob + kept.length);
+      kept.push({ ...job, builds_on: deps });
+    }
+  }
+  return { kept, dropped };
+}
+
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
 const bad = (detail: string): { ok: false; detail: string } => ({ ok: false, detail });
@@ -199,9 +246,11 @@ export function validateFeaturePlan(value: unknown, _library?: string[], languag
     }
     const folderReason = harnessFolderRefusal(jobs, 1, language);
     if (folderReason !== undefined) return bad(folderReason);
-    const testsReason = testsOnlyRefusal(jobs, 1);
+    const { kept, dropped } = dropHarnessOwnWork(jobs, 1, language);
+    if (kept.length === 0) return bad(dropped.map((d) => d.reason).join("; "));
+    const testsReason = testsOnlyRefusal(kept, 1);
     if (testsReason !== undefined) return bad(testsReason);
-    return { ok: true, plan: { too_big: false, title: value.title.trim(), jobs } };
+    return { ok: true, plan: { too_big: false, title: value.title.trim(), jobs: kept }, ...(dropped.length > 0 ? { dropped } : {}) };
   } catch {
     return bad("the answer could not be read");
   }
@@ -327,7 +376,7 @@ export function keepValidChecks(
  * FR106: checks a re-plan reply, `{ jobs: [...] }`: the new list for the jobs from `fromIndex` (1-based) on. 1 to
  * (6 - (fromIndex - 1)) jobs, each building only on kept jobs or earlier new jobs. Never throws.
  */
-export function validateFeatureReplan(value: unknown, fromIndex: number, language?: string): { ok: true; jobs: FeaturePlanJob[] } | { ok: false; detail: string } {
+export function validateFeatureReplan(value: unknown, fromIndex: number, language?: string): { ok: true; jobs: FeaturePlanJob[]; dropped?: DroppedJob[] } | { ok: false; detail: string } {
   try {
     if (!isObject(value)) return bad("the answer was not a JSON object");
     if (!Array.isArray(value.jobs) || value.jobs.length === 0) return bad("the new list has no jobs");
@@ -350,9 +399,11 @@ export function validateFeatureReplan(value: unknown, fromIndex: number, languag
     }
     const folderReason = harnessFolderRefusal(jobs, fromIndex, language);
     if (folderReason !== undefined) return bad(folderReason);
-    const testsReason = testsOnlyRefusal(jobs, fromIndex);
+    const { kept, dropped } = dropHarnessOwnWork(jobs, fromIndex, language);
+    if (kept.length === 0) return bad(dropped.map((d) => d.reason).join("; "));
+    const testsReason = testsOnlyRefusal(kept, fromIndex);
     if (testsReason !== undefined) return bad(testsReason);
-    return { ok: true, jobs };
+    return { ok: true, jobs: kept, ...(dropped.length > 0 ? { dropped } : {}) };
   } catch {
     return bad("the answer could not be read");
   }
@@ -985,6 +1036,7 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string, note
       if (replan) {
         const redone = validateFeatureReplan(parsed, replan.from_index, feature.language);
         if (redone.ok) {
+          if (redone.dropped) recordTurnedDown(store, id, { step: "re_plan", attempt, answer: content, thinking: thought.text(), reason: redone.dropped.map((d) => d.reason).join("; ") });
           const current = stillPlanning();
           if (!current) return; // late reply: the feature has moved on
           // FR112: the checks call for the new jobs; the kept jobs' checks are those of plan.checks whose check_jobs entry is before
@@ -1009,6 +1061,7 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string, note
       }
       const reply = validateFeaturePlan(parsed, undefined, feature.language);
       if (reply.ok) {
+        if (reply.dropped) recordTurnedDown(store, id, { step: "plan", attempt, answer: content, thinking: thought.text(), reason: reply.dropped.map((d) => d.reason).join("; ") });
         if (!stillPlanning()) return; // late reply: the feature has moved on
         if (reply.plan.too_big) {
           store.update(id, { state: "waiting_for_plan_approval", plan: reply.plan });

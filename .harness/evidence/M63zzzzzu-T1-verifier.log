@@ -1,0 +1,127 @@
+VERIFIER LOG M63zzzzzu-T1
+commit: 4ba84634a8a5bf9a0b8d4fc71dbb6a11c4a63671
+baseline: 4ba84634a8a5bf9a0b8d4fc71dbb6a11c4a63671
+date: 2026-11-15T14:13:00Z
+
+=== GA ===
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/featurePlanHarnessOwnWork.test.ts src/jobs/featurePlanHarnessFolders.test.ts src/jobs/featurePlanTestsOnly.test.ts src/jobs/featurePlan.test.ts src/jobs/featureReplan.test.ts src/jobs/featureChecksFixUp.test.ts src/jobs/gateCorpus.test.ts
+(eval):1: command not found: timeout
+EXIT=127
+--- (note: first GA attempt used 'timeout', not installed on this macOS host; exit 127, no tests ran; re-run below without it) ---
+bun test v1.4.0 (1381054db)
+
+src/jobs/gateCorpus.test.ts:
+feature-plan: 5 cases, 5 right, 0 wrong (0 known-wrong), 0 context incomplete, 73 excluded (excluded.md)
+  feature-plan acceptance: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+  feature-plan rejection: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+checks: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete, 100 excluded (excluded.md)
+  checks acceptance: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  checks rejection: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+checks-fixup: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete, 10 excluded (excluded.md)
+  checks-fixup rejection: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+scenario-proposal: 11 cases, 11 right, 0 wrong (0 known-wrong), 0 context incomplete, 398 excluded (excluded.md)
+  scenario-proposal acceptance: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+  scenario-proposal rejection: 8 cases, 8 right, 0 wrong (0 known-wrong), 0 context incomplete
+review-verdict: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 338 excluded (excluded.md)
+  review-verdict set-aside: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+red: 68 cases, 65 right, 1 wrong (1 known-wrong), 2 context incomplete, 169 excluded (excluded.md)
+  red acceptance: 42 cases, 40 right, 0 wrong (0 known-wrong), 2 context incomplete
+  red locking: 16 cases, 16 right, 0 wrong (0 known-wrong), 0 context incomplete
+  red rejection: 9 cases, 8 right, 1 wrong (1 known-wrong), 0 context incomplete
+  red set-up: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+plan-accept: 62 cases, 42 right, 0 wrong (0 known-wrong), 20 context incomplete, 131 excluded (excluded.md)
+  plan-accept plan: 34 cases, 34 right, 0 wrong (0 known-wrong), 0 context incomplete
+  plan-accept split: 28 cases, 8 right, 0 wrong (0 known-wrong), 20 context incomplete
+already-done: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 22 excluded (excluded.md)
+  already-done ending: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  already-done not-ending: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+  wrong: red-slip-c5c5u1-preload-crash: replayed "crash", right answer one of ["server fault"] (known-wrong)
+slip Run 37 (good red test turned down by the FR182 out-of-task read check): 1 case(s)
+slip c5c5u1 (server-written screen-test preload crash blamed on the test file): 1 case(s)
+slip r61via (jest-dom matcher preload lost after a fresh retry): 1 case(s)
+slip c0sinu (server-installed package blamed on the worker): 1 case(s)
+slip i35hy6 (out-of-project path, import.meta.dir and '..'): 1 case(s)
+slip dv17lz (out-of-project path through a variable): 1 case(s)
+slip vs5mqp (out-of-project relative read among genuine failures): 1 case(s)
+slip smr8pj (labelled reviewer scenario names): 1 case(s)
+slip kx2of4 (labelled reviewer scenario names): 2 case(s)
+
+ 250 pass
+ 0 fail
+ 577 expect() calls
+Ran 250 tests across 7 files. [286.00ms]
+EXIT=0
+
+=== GB (featureChecksFixUpHarnessFolder.test.ts and src/http/featurePlanHarnessOwnWork.test.ts do not exist: left out) ===
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/featurePlan.test.ts src/http/featureReplan.test.ts src/http/featureChecksFixUp.test.ts src/http/featureChecksFixUpPause.test.ts src/http/featureChecksFixUpProgress.test.ts src/http/featureTurnedDown.test.ts
+bun test v1.4.0 (1381054db)
+
+ 42 pass
+ 0 fail
+ 450 expect() calls
+Ran 42 tests across 6 files. [73.87s]
+EXIT=0
+
+=== GB re-run with pipefail so EXIT is bun's status (previous GB EXIT line was tee's) ===
+bun test v1.4.0 (1381054db)
+
+ 42 pass
+ 0 fail
+ 450 expect() calls
+Ran 42 tests across 6 files. [76.03s]
+EXIT=0 0
+
+=== GC ===
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/featurePlanChecks.test.ts src/http/featureChecksRoom.test.ts src/http/featureJobListSaved.test.ts src/http/featureReplanChecks.test.ts
+bun test v1.4.0 (1381054db)
+
+ 21 pass
+ 0 fail
+ 221 expect() calls
+Ran 21 tests across 4 files. [58.15s]
+EXIT=0
+
+=== GR ===
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 203, 158 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 47 of 51, fake turned down 5 of 5, unlabelled accepted 54 of 81, 5 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [204.00ms]
+EXIT=0
+
+=== TC ===
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck
+$ tsc --noEmit
+EXIT=0
+
+=== CHECK (read-only probe, not a test): no-drop reply with a duplicated builds_on entry ===
+cd server && bun -e '<import validateFeaturePlan from ./src/jobs/featurePlan; call with job 2 builds_on [1,1], nothing dropped>'
+plan: {"ok":true,"plan":{"too_big":false,"title":"T","jobs":[{"title":"A","request":"Add src/a.ts","builds_on":[]},{"title":"B","request":"Add src/b.ts","builds_on":[1]}]}}
+replan: {"ok":true,"jobs":[{"title":"N","request":"Add src/n.ts","builds_on":[1]}]}
+EXIT=
+
+=== VERIFIER OBSERVATIONS (static checks, no commands beyond those above) ===
+existing test files diff vs 4ba84634 (server/src/**/*.test.ts): 0 lines
+changed under server/ (non-.harness): server/src/jobs/featurePlan.ts (M), server/src/jobs/featurePlanHarnessOwnWork.test.ts (new), server/fixtures/feature-plans/2026-11-15T11-47-58-707Z-ij4d9t__0ee0b5f8__job-list.json (new)
+checkMenu.ts and featureStore.ts: unchanged vs baseline
+fixture == {too_big:false,title,jobs} of feature.json job_list (python compare): True; too_big is False: True
+feature-plans fixtures are only read by name (featurePlanHarnessFolders.test.ts, featurePlanTestsOnly.test.ts); no glob
+discrepancy: no-drop reply with duplicate builds_on entry [1,1] comes back [1] (baseline keeps [1,1]); packet Exact behaviour 3 asks for deep-equal; no test covers duplicates
