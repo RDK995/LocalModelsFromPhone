@@ -4219,6 +4219,7 @@ Per criterion (for the reviewer to confirm):
 ### Review
 
 - Cycle 1 review (2026-11-15, tier Top/opus, reason_code: T2 routed Top in implementation diff; range db1309f2..18fda33d, whole milestone): CHANGES REQUIRED, Scope SUBSTANTIVE; report .harness/reviews/M63zzzzzw-cycle1.md; AC1-AC4 PASS per criterion; findings 0 BLOCKER, 1 IMPORTANT, 1 OPTIONAL. Review log .harness/evidence/M63zzzzzw-review.log. Next: one fix cycle (orchestrator, given the report path).
+- Cycle 1 fix: Pre-correction: 14bb0dd9607dac0012c6e7e5cd24c2ec19d2de23 (taken before routing). Findings: F1 IMPORTANT (MatcherMessageChange line numbers on the corrected source, not as written), F2 OPTIONAL (jobsRedCrash.test.ts AC173 restore not in a finally).
 
 ### Review Cycles
 

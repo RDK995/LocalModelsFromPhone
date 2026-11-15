@@ -69797,8 +69797,37 @@
           }
         }
       ],
-      "reviews": [],
-      "findings": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "db1309f278d0c5ba0aa635bfe850f33ebd5fd30e..18fda33d",
+          "artifact": ".harness/reviews/M63zzzzzw-cycle1.md",
+          "evidence": ".harness/evidence/M63zzzzzw-review.log",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "TOP_ROUTED_TASK_IN_DIFF",
+          "detail": "T2 reached Top (attempt 4) in the implementation diff",
+          "pre_correction": "14bb0dd9607dac0012c6e7e5cd24c2ec19d2de23"
+        }
+      ],
+      "findings": [
+        {
+          "cycle": 1,
+          "severity": "IMPORTANT",
+          "id": "F1",
+          "summary": "MatcherMessageChange line/endLine are numbered on the source after earlier content corrections (e.g. an added bun:test import line), so redEditRepairs/filterRedTypecheck miss the as-written TS2554 line (FR239 (2))",
+          "status": "OPEN"
+        },
+        {
+          "cycle": 1,
+          "severity": "OPTIONAL",
+          "id": "F2",
+          "summary": "jobsRedCrash.test.ts AC173 restores the projects file after waitUntil, not in a finally",
+          "status": "OPEN"
+        }
+      ],
       "validation": [
         "cd server && bun test src/jobs/redRules.test.ts src/jobs/redContent.test.ts src/jobs/redEditCheck.test.ts src/jobs/redEndings.test.ts src/jobs/redClimbingPaths.test.ts src/jobs/redMissingImport.test.ts src/jobs/redTaskFileImport.test.ts",
         "cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsRedEditCheck.test.ts src/http/jobsRedEndings.test.ts src/http/jobsRedMissingImport.test.ts src/http/jobsRedForcedSendBack.test.ts src/http/jobsRedNoTestChange.test.ts src/http/jobsRedCrash.test.ts",
@@ -69824,7 +69853,37 @@
       "depends_on": [
         "M63zzzzzv"
       ],
-      "complexity_signals": []
+      "complexity_signals": [],
+      "corrections": [
+        {
+          "id": "C1",
+          "cycle": 1,
+          "finding": "F1",
+          "packet": ".harness/tasks/M63zzzzzw-C1.md",
+          "status": "IN_PROGRESS",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "line-number mapping through redContentCheck's correction chain, used by redEditRepairs/filterRedTypecheck and event text"
+          },
+          "attempts": []
+        },
+        {
+          "id": "C2",
+          "cycle": 1,
+          "finding": "F2",
+          "packet": ".harness/tasks/M63zzzzzw-C2.md",
+          "status": "IN_PROGRESS",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "setup-only try/finally in one test, expect lines unchanged"
+          },
+          "attempts": []
+        }
+      ]
     },
     "M64": {
       "id": "M64",
