@@ -1,0 +1,108 @@
+# M63zzzzzx-T4 validation log (check-only, verifier run)
+date: 2026-11-15T20:28:06Z
+HEAD: bbcdcb14c971ccb133a0f99130d948324db061ff
+branch: m63zzzzzx-tsconfig-dom
+baseline: d6b6c8ec
+
+## Step 1: git diff --name-status d6b6c8ec HEAD -- server
+A	server/src/http/jobsTsconfigDom.test.ts
+A	server/src/http/jobsTsconfigDomSafetyNet.test.ts
+M	server/src/jobs/jobs.ts
+M	server/src/jobs/reactTsconfig.ts
+A	server/src/jobs/tsconfigDom.test.ts
+
+## Step 1b: existing test files (existed at d6b6c8ec) changed: NONE (all changed test files are A = added)
+## Step 1c: removed expect lines in changed test files: NONE
+
+## Step 2: prompt/schema-named files under server: NONE (grep exit=1)
+## Step 2b: jobs.ts changed lines matching prompt|schema|validatePlan: NONE (grep exit=1)
+## Step 2c: jobs.ts removed lines (verbatim, 5):
+-import { setTsconfigForReact } from "./reactTsconfig";
+-      job.frozen_checks.commit = await this.commitUnlessStopped(id, worktree, [...job.frozen_checks.files.map((f) => f.path), ...(addedDeps ? ["package.json", "bun.lock"].filter((f) => existsSync(join(worktree, f))) : [])], "ken-code: checks frozen");
+-    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), splitParents: new Map(), clashMemory: new Map(), tree: 0, scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set(), forcedRedTests: new Set(), typecheckGoBacks: new Set(), restorePackages: false, restoreOnResume: from !== undefined };
+-        const check = await this.checkTask(job, index);
+-      const check = await this.checkTask(job, index);
+
+## Step 3: test and typecheck runs
+### group 1
+commit: bbcdcb14c971ccb133a0f99130d948324db061ff
+command: cd server && bun test src/jobs/reactTsconfig.test.ts src/jobs/taskPlanPlaceholder.test.ts src/jobs/interactionDeps.test.ts src/jobs/tsconfigDom.test.ts
+bun test v1.4.0 (1381054db)
+
+ 56 pass
+ 0 fail
+ 141 expect() calls
+Ran 56 tests across 4 files. [57.00ms]
+exit=0
+### group 2
+commit: bbcdcb14c971ccb133a0f99130d948324db061ff
+command: cd server && bun test src/http/jobsReactTsconfig.test.ts src/http/jobsInteractionDeps.test.ts src/http/jobsPlanJobWideChecks.test.ts src/http/jobsPlanPlaceholderTsconfig.test.ts src/http/jobsGuards.test.ts
+bun test v1.4.0 (1381054db)
+
+ 28 pass
+ 0 fail
+ 156 expect() calls
+Ran 28 tests across 5 files. [99.12s]
+exit=0
+### group 3
+commit: bbcdcb14c971ccb133a0f99130d948324db061ff
+command: cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsRedGreenLockedTypecheck.test.ts src/http/jobsRedBareName.test.ts src/http/jobsRedTestShape.test.ts src/http/jobsJestDomTypes.test.ts
+bun test v1.4.0 (1381054db)
+
+ 27 pass
+ 0 fail
+ 159 expect() calls
+Ran 27 tests across 5 files. [129.60s]
+exit=0
+### group 4
+commit: bbcdcb14c971ccb133a0f99130d948324db061ff
+command: cd server && bun test src/http/jobsTsconfigDom.test.ts src/http/jobsTsconfigDomSafetyNet.test.ts
+bun test v1.4.0 (1381054db)
+
+ 9 pass
+ 0 fail
+ 66 expect() calls
+Ran 9 tests across 2 files. [25.34s]
+exit=0
+### group 5 (GR)
+commit: bbcdcb14c971ccb133a0f99130d948324db061ff
+command: cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 220, 175 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 52 of 56, fake turned down 5 of 5, unlabelled accepted 57 of 84, 5 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [270.00ms]
+exit=0
+### TC
+commit: bbcdcb14c971ccb133a0f99130d948324db061ff
+command: cd server && bun run typecheck
+$ tsc --noEmit
+exit=0
+
+## Summary
+group 1: 56 pass, 0 fail, 4 files, exit=0
+group 2: 28 pass, 0 fail, 5 files, exit=0
+group 3: 27 pass, 0 fail, 5 files, exit=0
+group 4: 9 pass, 0 fail, 2 files, exit=0
+group 5: 16 pass, 0 fail, 2 files, exit=0
+typecheck: exit=0, no errors
+total: 136 tests, 0 fail, 18 files
+Tests Weakened: NO (no existing test file changed; step 1c empty)
+Files changed by this verifier: /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M63zzzzzx-T4-validation.log only (no code, test, or other .harness file written)
