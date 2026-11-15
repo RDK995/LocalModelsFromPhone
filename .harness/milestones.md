@@ -4075,7 +4075,7 @@ Tasks:
 
 ## M63zzzzzs — A frozen check that a page element's class is set to some class names passes when the element has the same class names in any order
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4089,11 +4089,13 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzzzs.md` — RECORDED: 4 of 71 files attributed (rest untracked/uncommitted pre-existing work); C16 and C9 observed; 0 edges; 1 claim mismatch (uncommitted C9 file server/scripts/e2e-runner-package.test.ts observed but not claimed).
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzs-AC1**: Class names in any order: through cucumber on the TypeScript menu step file, a div with class="flex min-h-screen items-center justify-center" (run 2026-11-15T09-18-52-186Z-se8wof's shape) passes `the page has an element "div" with the attribute "class" set to "min-h-screen flex items-center justify-center"` and the same names with extra spaces, and fails with one class name missing or one added (AC234, FR235 (1), (2)).
-- [ ] **M63zzzzzs-AC2**: Other attributes unchanged: a non-class attribute (e.g. input type) is still matched exactly and yes-or-no attributes behave as FR187 says; the menu entry's meaning text says that for "class" the same class names in any order count, with phrase, blanks and example unchanged; the Python menu is unchanged (AC234, FR235 (1)).
-- [ ] **M63zzzzzs-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt or schema changed except the one menu meaning line; server typecheck and the focused test groups pass with counts recorded (AC234).
+- [x] **M63zzzzzs-AC1**: Class names in any order: through cucumber on the TypeScript menu step file, a div with class="flex min-h-screen items-center justify-center" (run 2026-11-15T09-18-52-186Z-se8wof's shape) passes `the page has an element "div" with the attribute "class" set to "min-h-screen flex items-center justify-center"` and the same names with extra spaces, and fails with one class name missing or one added (AC234, FR235 (1), (2)).
+- [x] **M63zzzzzs-AC2**: Other attributes unchanged: a non-class attribute (e.g. input type) is still matched exactly and yes-or-no attributes behave as FR187 says; the menu entry's meaning text says that for "class" the same class names in any order count, with phrase, blanks and example unchanged; the Python menu is unchanged (AC234, FR235 (1)).
+- [x] **M63zzzzzs-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt or schema changed except the one menu meaning line; server typecheck and the focused test groups pass with counts recorded (AC234).
 
 ### Baseline
 
@@ -4117,6 +4119,8 @@ Tasks:
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1: PASS, tier Mid (sonnet; review floor over the Cheap-routed T1); scope whole milestone (`git diff 151d3e117ca80dcdcbaf1bf3ba8bcbf3fb4e5f31 d2b420aa`). AC1-AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran: G1 29/0, G2 54/0, G3 29/0 (incl. planReplay + redReplay), typecheck 0; full suite not run (owner 2026-10-18 focused tests only).
 
 ### Review Cycles
 
