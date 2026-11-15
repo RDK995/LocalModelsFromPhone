@@ -4080,7 +4080,7 @@ Tasks:
 
 ## M63zzzzzt — A browser objection to a feature check that only opens, types or clicks in the simulated page is set aside, and a check that looks for test names in a passing test run's output is turned down when proposed
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4106,6 +4106,11 @@ e1b9bad1677d88026f93b139532eed5a8c170328 on m63zzzzzt-feature-check-objection-te
 
 ### Evidence
 
+- M63zzzzzt-AC1: scenarioReviewFeatureCheckInteraction.test.ts (a) replay of run j390un job 3 feature check (open src/App.tsx, click "Submit", page contains "success message") with untestable "requires a browser" reason: 1 scenario_review_browser_objection_set_aside, 0 checks_sent_back_untestable, check kept; (b) file-only feature check same reason: 1 checks_sent_back_untestable, 0 set-aside; red before change per worker ((a) failed: sent back, 3 proposal_rejected, stuck); render-step feature checks: scenarioReviewRenderStep.test.ts unchanged and passing; GA 32/0 - .harness/evidence/M63zzzzzt-T1-verifier.log (commit c8786fcc)
+- M63zzzzzt-AC2: checkMenuTestRunnerOutput.test.ts (16 cases): turned down with exact reason for bun run test / bun test / bun test src/App.test.tsx / unit command / bun run unit with scripts.unit=bun test; accepted 4 pass, 0 fail, Ran 4 tests, pass, 3 expect() calls, output contains after lint and typecheck, Python menu case; red 5 fail/11 pass before change - .harness/evidence/M63zzzzzt-T2-red.log; GC 240/0 - .harness/evidence/M63zzzzzt-T2-verifier.log (commit 7f0cccb1)
+- M63zzzzzt-AC3: Both verifiers: git diff of existing test files from baseline empty; no prompt/schema/existing refusal or event detail text changed; GA 32/0, GB 16/0, GC 240/0, GR (planReplay+redReplay) 16/0, typecheck exit 0 - .harness/evidence/M63zzzzzt-T1-verifier.log, .harness/evidence/M63zzzzzt-T2-verifier.log
+- Tasks: T1 FR236 (1) jobs.ts set-aside + replay test — Mid, attempt 3, PASS (routed Mid: ORDINARY_IMPLEMENTATION), commit c8786fcc. T2 FR236 (2) checkMenuProposal refusal + test — Cheap, attempt 1, PASS, commit 7f0cccb1. Planned T3 (AC checks and focused groups) folded into the two verifier runs.
+
 ### Validation
 
 - `cd server && bun test src/http/scenarioReviewFeatureCheckInteraction.test.ts src/http/scenarioReviewMenuInteraction.test.ts src/http/scenarioReviewRenderStep.test.ts src/http/scenarioReviewUnanswerableObjection.test.ts`
@@ -4126,6 +4131,10 @@ e1b9bad1677d88026f93b139532eed5a8c170328 on m63zzzzzt-feature-check-objection-te
 - Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
 - Interpretation (recorded): the diagnosis's "(or isRenderStepScenario)" is left out of fix 1, because widening it to render-step feature checks would change scenarioReviewRenderStep.test.ts's "today's path" expectations; FR232 (B1) already covers the first screen job. Fix 2 covers the TypeScript menu's bun test runner only. No plan-reply or red-test fixtures added: the replay tests take the run's check and reason inline.
 - Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzs planning.
+- milestones.md: archived M63zzzzzr at this phase (moved unchanged to .harness/archive/M63zzzzzr.md; 4602 -> 4543 lines = 4602 - 72 + 13); file still far over 400 lines because of the 330+ archived summaries.
+- T2 verifier note: no test exercises the opts.menu === TYPESCRIPT_MENU gate directly (the Python menu's run-command phrase differs, so the Python case passes either way), and 'first such scenario wins' has no dedicated test. Not required by the criteria; left for the reviewer.
+- MenuCommands.scripts is optional and not filled by any caller yet (packet kept callers unchanged); so 'bun run <name>' is only recognised as a test runner when a caller passes scripts, or via commands.unit / 'bun run test' / 'bun test'.
+- Pre-existing untracked files server/scripts/e2e-runner-package.test.ts and server/src/jobs/orkerTurn.ts (present at baseline) left alone, not committed.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
