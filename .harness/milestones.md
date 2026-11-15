@@ -4155,7 +4155,7 @@ T4  — AC4 checks                             Cheap, check-only, run by verifie
 
 ## M63zzzzzy — A task the server finds already done is committed with the test set-up and package files the server wrote itself, and allowed installs carry over between attempts of one task
 
-Status: REVIEW
+Status: BLOCKED
 
 ### Outcome
 
@@ -4203,6 +4203,9 @@ C16
 
 - Cycle 1 review (2026-11-15, tier Mid/sonnet, reason_code ORDINARY_IMPLEMENTATION; range 4280aeb7..506c02b0, whole milestone): CHANGES REQUIRED, Scope SUBSTANTIVE; report .harness/reviews/M63zzzzzy-cycle1.md (committed 3f792b24); AC1 PASS, AC2 PASS, AC3 FAIL; findings 0 BLOCKER, 1 IMPORTANT, 0 OPTIONAL.
 - Cycle 1 fix: Pre-correction: 3f792b246abc504db44c1e299a96c44d0a9064b8 (taken before routing). Findings: F1 IMPORTANT (jobsRedPartlyDone.test.ts "M63zzzzzq-AC2 (b)" fails in the V1 focused group; pre-existing at Baseline).
+- Cycle 1 correction C1 (F1 IMPORTANT), routed Top (opus, AMBIGUOUS: unclear root cause of a pre-existing failure), attempt 4 BLOCKED (case B; packet .harness/tasks/M63zzzzzy-C1.md, worker log .harness/evidence/M63zzzzzy-C1-worker.log). Diagnosis (orchestrator checked: ded842ef is an ancestor of Baseline 4280aeb7 and post-dates the test's commit cedb64ff; FR239 text at requirements.md ~4955-4996, FR233 (2) at ~4774-4777): ded842ef (M63zzzzzw T2, FR239 (1)) typechecks the red test in checkRedStage after the lint; the test's TYPE_ERROR_TEST has its own TS2322, so it is turned down as typecheck-failed ("the typecheck of src/loud2.test.ts failed ... Fix the type errors in the test file") three times, then stuck, and the FR233 (2) passed-at-once turn-down the test expects (lines 158, 161, 163-169) is never reached. Not a regression to fix in code (FR239 (1) and (4) require exactly this turn-down); no set-up-only fix keeps the scenario. No file changed; nothing committed.
+- Files the corrections changed: none (git diff --name-only 3f792b24..HEAD outside .harness/ is empty). No correction touched a file no cycle-1 finding named.
+- Review Cycles not incremented: the cycle is unfinished (F1 uncorrected, waiting on the owner). Pre-correction 3f792b24 still bounds the correction diff when the cycle resumes.
 
 ### Review Cycles
 
@@ -4210,6 +4213,14 @@ C16
 
 ### Follow-ups
 
+- BLOCKED 2026-11-15, cycle 1 fix (Human Escalation Contract):
+  Problem: review F1 (IMPORTANT) requires server/src/http/jobsRedPartlyDone.test.ts "M63zzzzzq-AC2 (b)" to pass for AC3, but it checks behaviour FR239 (1) replaced. Its red test has a type error of its own (TS2322), which since ded842ef (M63zzzzzw T2) is turned down as typecheck-failed before the unit run, so FR233 (2)'s "passed before any code was written" turn-down with the first failing line can no longer happen there. Passing it needs expect lines changed (158, 161, 163-169), which needs the owner. FR239's planning-time check ("checkRedStage's tests call it without a typecheck command") missed this route test, which goes through jobs.ts checkRed with typecheckFile.
+  Requirement/milestone affected: M63zzzzzy-AC3 ("the focused test groups pass"); FR233 (2) / M63zzzzzq-AC2 (b) vs FR239 (1), (4). FR241 itself is done (AC1, AC2 PASS in review).
+  Attempts made:
+  1. Implementation phase: verified pre-existing at Baseline 4280aeb7 (T1 verifier, temp worktree) and 3 of 3 runs on the branch; recorded under Follow-ups.
+  2. Cycle 1 C1, Top/opus attempt 4: diagnosed with an event dump from a scratch copy (deleted): task 2 gets check_failed "task 2: Red stage: the typecheck of src/loud2.test.ts failed (bunx tsc --noEmit). Fix the type errors in the test file src/loud2.test.ts." x3, task_retry, task_retry_fresh, stuck; no passed-at-once event. Ruled out a code fix (FR239 requires this turn-down) and a set-up-only fix (the expected TS2322 line can only come from the test file, which the gate catches). Orchestrator checked the commit ancestry and both requirement texts.
+  Remaining issue: one existing test's expected results describe a turn-down that the newer agreed type-check rule now pre-empts.
+  Recommended decision: OK updating this one test so it expects the newer type-check turn-down (lines 158, 161, 163-169 of jobsRedPartlyDone.test.ts; same scenario, nothing else changes), as a cycle 1 correction; then the milestone goes back to review. Alternatives: rewrite the test with a failure that is not a type error so FR233 (2)'s message stays covered (a new scenario, more work), or accept the failure and amend AC3 to exclude it.
 - Pre-existing failure (verified at Baseline 4280aeb7 by the T1 verifier in a temp worktree, and 3 of 3 runs on the branch, not flaky): server/src/http/jobsRedPartlyDone.test.ts "M63zzzzzq-AC2 (b)" line 158 expects a check_failed "task 2: Red stage: the new test passed before any code was written..." and receives undefined. Not caused by this milestone; likely from M63zzzzzw T2 (ded842ef, red test typechecked before lock), unconfirmed. Outside FR241; affects AC3's "focused groups pass" (V1 group).
 - Archived M63zzzzzw detail to .harness/archive/M63zzzzzw.md (T0); milestones.md remains over 400 lines because it is almost all stubs.
 - Planned 2026-11-15 from fix loop round 5 (FR137 steps 3 and 4), run 2026-11-15T20-42-38-436Z-9qym6j, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"); both parts of the diagnosis's fix (already-done commit takes the server's files, allowed installs carry over between attempts), with the regression tests and this run's fixtures, as one milestone. 3 criteria; no complexity signals.
