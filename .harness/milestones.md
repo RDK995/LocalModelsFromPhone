@@ -4155,7 +4155,7 @@ T4  — AC4 checks                             Cheap, check-only, run by verifie
 
 ## M63zzzzzy — A task the server finds already done is committed with the test set-up and package files the server wrote itself, and allowed installs carry over between attempts of one task
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4185,9 +4185,10 @@ C16
 - T0 — archive M63zzzzzw detail: Cheap/haiku (BOUNDED_LOW_RISK), attempt 1 PASS; orchestrator diff IDENTICAL, milestones.md 4686 -> 4618 lines, archive 80 lines; commit 68447090.
 - T1 — FR241 (1) already-done guarded commit takes serverFiles (jobs.ts checkRed ~5155) + route test server/src/http/jobsRedAlreadyDoneServerFiles.test.ts: Mid/sonnet (ORDINARY_IMPLEMENTATION), attempt 3 PASS; verifier: new file 2 pass 0 fail (11 expects), new test fails at Baseline (stuck), GR 16 pass, TC exit 0, V1 24 pass 1 fail (pre-existing, see Follow-ups); .harness/evidence/M63zzzzzy-T1-verifier.log; commit 137e28af.
 - T1b — same test uses src/App.tsx (project tsconfig jsx react-jsx set in test setup), assertions unchanged: Cheap/haiku (BOUNDED_LOW_RISK), attempt 1 PASS; verifier 2 pass 0 fail, TC exit 0, expect lines unchanged; .harness/evidence/M63zzzzzy-T1b-verifier.log; commit 7911586d.
-- T2 — FR241 (2) per-task carry-over of allowed installs' files across no-reset attempts + route test server/src/http/jobsRedInstallCarryOver.test.ts: Mid/sonnet (ORDINARY_IMPLEMENTATION), attempt 3 dispatched in the background and NOT COLLECTED when this phase returned (the phase had no way to wait on it and could not stop it) — INTERRUPTED, no ladder rung spent. At return its uncommitted work was in the tree: server/src/jobs/jobs.ts (+15/-5) and untracked server/src/http/jobsRedInstallCarryOver.test.ts; the worker may still have been writing. Unverified, uncommitted.
-- Remaining: T2 (verify the tree state above first: if the worker has finished, dispatch the verifier on `git diff 7911586d -- server` + the new test with packet M63zzzzzy-T2.md; if it fails or is incomplete, a fresh Mid worker continues from the tree, attempt 3 still unspent), then T3 AC checks and focused groups (Cheap; AC3 git diff of existing test expect lines from Baseline).
-- A read-only bisect of the pre-existing jobsRedPartlyDone failure was also dispatched and not collected (temp worktrees /tmp/m63y-bis-*; remove with `git worktree remove --force` if any remain).
+- T2 — FR241 (2) per-task carry-over of allowed installs' files across no-reset attempts (RunContext.allowedInstallFiles, seeded into manifestFiles at attempt start, cleared on reset, filled only on an allowed successful install + its set-up files) + route test server/src/http/jobsRedInstallCarryOver.test.ts: Mid/sonnet (ORDINARY_IMPLEMENTATION), attempt 3 — first phase's background dispatch was not collected (INTERRUPTED, no rung spent); continuation 1 found the work complete in the tree and verified it as attempt 3's output: PASS. Verifier: new file 3 pass 0 fail (12 expects); red-first at 7911586d the AC240 (1) case fails with "task 1: Red stage: only the test file src/loud.test.ts may change, but bun.lock, package.json also changed"; retry path is plain task_retry (task_retry_fresh / task_split absent, asserted); V2 27 pass 0 fail; V1 24 pass 1 fail (only the pre-existing M63zzzzzq-AC2 (b)); GR 16 pass; TC exit 0; tests weakened NO; .harness/evidence/M63zzzzzy-T2-verifier.log; commit e2ad43a2.
+- T3 — AC3 checks and focused groups (evidence only, no code): Cheap/haiku (BOUNDED_LOW_RISK), attempt 1 PASS. Diff Baseline..HEAD outside .harness: A jobsRedAlreadyDoneServerFiles.test.ts, A jobsRedInstallCarryOver.test.ts, M server/src/jobs/jobs.ts (16+/6-); no existing test file changed, so no expect line changed; no prompt/schema/validatePlan line in the diff. Verifier re-ran: new files 5 pass 0 fail; V3 29 pass 0 fail; GR 16 pass 0 fail; TC exit 0. .harness/evidence/M63zzzzzy-T3-validation.log, .harness/evidence/M63zzzzzy-T3-verifier.log.
+- Criteria evidence: AC1 — jobsRedAlreadyDoneServerFiles.test.ts (T1/T1b verifier logs); AC2 — jobsRedInstallCarryOver.test.ts AC240 (1) discriminating, AC240 (2) control (T2 verifier log); AC3 — T3 logs plus T2 verifier's V1/V2 counts. AC3's "focused groups pass" holds except the pre-existing V1 failure recorded under Follow-ups (fails identically at Baseline; assertions not changed).
+- Leftover bisect git worktrees removed and pruned (continuation 1).
 
 ### Validation
 
@@ -4196,6 +4197,7 @@ C16
 - `cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsJestDomTypes.test.ts src/http/jobsJestDomMatchers.test.ts src/http/jobsDependencyEditSync.test.ts`
 - `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
 - `cd server && bun run typecheck`
+- `cd server && bun test src/http/jobsRedAlreadyDoneServerFiles.test.ts src/http/jobsRedInstallCarryOver.test.ts`
 
 ### Review
 
@@ -4211,6 +4213,8 @@ C16
 - Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
 - Interpretation (recorded): the carry-over takes the diagnosis's simpler form (allowed installs' files kept on the run context per task, as restorePackages carries packages); it resets with the context on resume, where restoreAllowedPackages already runs.
 - Fixtures: only this run's plan-replay and red-test fixtures (2026-11-15T20-42-38-436Z-9qym6j__*) committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear), as at M63zzzzzx planning.
+- Verifier observation (T2), for the reviewer: in-attempt red send-backs that call resetJobWorktree (jobs.ts ~4168, ~4182, scenarios-clash ~4242) do not set restorePackages, so carried install files are not cleared there; pre-existing paths, not the no-reset task_retry path FR241 (2) targets. The edit-time resync (~3974) is deliberately not carried (only owner-allowed installs carry).
+- Leftover non-worktree directory /private/tmp/m63y-bis-ded842ef and /private/tmp/m63y-*.log/.out files remain from the earlier bisect.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

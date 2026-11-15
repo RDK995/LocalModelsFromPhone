@@ -70189,7 +70189,7 @@
         "FR241"
       ],
       "traces": "FR241, AC240, FR205, FR224, FR70, FR206, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "4280aeb70f9d0d9865f45faf108f5c00e6142288 on m63zzzzzy-already-done-server-files",
@@ -70199,19 +70199,30 @@
           "id": "M63zzzzzy-AC1",
           "text": "Already done with server files: through the route, a set-up task commits src/App.tsx and the next task's red test imports react-dom and passes at once; the server sets the happy-dom preload; the task gets task_already_done and a commit containing bunfig.toml, test/happydom.ts and bun.lock, with no guard check failure (AC240, FR241 (1), (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsRedAlreadyDoneServerFiles.test.ts (2 pass; fails at Baseline)",
+            ".harness/evidence/M63zzzzzy-T1-verifier.log",
+            ".harness/evidence/M63zzzzzy-T1b-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzy-AC2",
           "text": "Carry-over: through the route, an install the owner allowed in attempt N of a task, then attempt N+1 with no reset in which the worker edits only the test file: the red check does not turn it down for bun.lock or package.json; a manifest change with no allowed install in the task is still turned down (AC240, FR241 (2), (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsRedInstallCarryOver.test.ts AC240 (1) fails at 7911586d, passes at e2ad43a2; AC240 (2) control passes",
+            ".harness/evidence/M63zzzzzy-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzy-AC3",
           "text": "Git diff of existing test files from Baseline changes no expect line; no prompt or schema changed; server typecheck and the focused test groups pass with counts recorded (AC240).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzzy-T3-validation.log",
+            ".harness/evidence/M63zzzzzy-T3-verifier.log",
+            ".harness/evidence/M63zzzzzy-T2-verifier.log (V1 24/1 pre-existing, V2 27/0)"
+          ]
         }
       ],
       "tasks": [
@@ -70296,17 +70307,19 @@
         {
           "id": "T2",
           "title": "FR241 (2) per-task carry-over of allowed installs' files across no-reset attempts + route test",
-          "status": "OPEN",
-          "commit": null,
+          "status": "ACCEPTED",
+          "commit": "e2ad43a2",
           "attempts": [
             {
               "tier": "Mid",
-              "result": "INTERRUPTED",
+              "result": "PASS",
               "n": 3,
               "model": "sonnet",
-              "verifier": "not run",
-              "evidence": [],
-              "why": "background dispatch not collected when the phase returned; uncommitted jobs.ts (+15/-5) and untracked server/src/http/jobsRedInstallCarryOver.test.ts in the tree; no ladder rung spent"
+              "verifier": "PASS: new file 3 pass 0 fail, fails at 7911586d (red-first, bun.lock/package.json turn-down); V2 27 pass 0 fail; V1 24 pass 1 fail (pre-existing M63zzzzzq-AC2 (b) only); GR 16 pass; TC 0; tests weakened NO",
+              "evidence": [
+                ".harness/evidence/M63zzzzzy-T2-verifier.log"
+              ],
+              "why": "background dispatch not collected when the phase returned; uncommitted jobs.ts (+15/-5) and untracked server/src/http/jobsRedInstallCarryOver.test.ts in the tree; no ladder rung spent; continuation 1: worker had finished (file complete); verified as attempt 3 output, no new rung"
             }
           ],
           "packet": ".harness/tasks/M63zzzzzy-T2.md",
@@ -70315,6 +70328,32 @@
             "model": "sonnet",
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "per-task carry-over on RunContext across no-reset attempts plus a route test"
+          }
+        },
+        {
+          "id": "T3",
+          "title": "AC3 checks and focused groups (evidence only)",
+          "status": "ACCEPTED",
+          "commit": "see phase commit",
+          "attempts": [
+            {
+              "tier": "Cheap",
+              "result": "PASS",
+              "n": 1,
+              "model": "haiku",
+              "verifier": "PASS: D 5 pass 0 fail; V3 29 pass 0 fail; GR 16 pass; TC 0; no existing test file changed; no prompt/schema/validatePlan change",
+              "evidence": [
+                ".harness/evidence/M63zzzzzy-T3-validation.log",
+                ".harness/evidence/M63zzzzzy-T3-verifier.log"
+              ]
+            }
+          ],
+          "packet": ".harness/tasks/M63zzzzzy-T3.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run named focused groups and git diff checks into one evidence log"
           }
         }
       ],
@@ -70325,7 +70364,8 @@
         "cd server && bun test src/http/jobsPackages.test.ts src/http/jobsRedInstall.test.ts src/http/jobsResumeRestorePackages.test.ts src/http/jobsLockfileSync.test.ts",
         "cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsJestDomTypes.test.ts src/http/jobsJestDomMatchers.test.ts src/http/jobsDependencyEditSync.test.ts",
         "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
-        "cd server && bun run typecheck"
+        "cd server && bun run typecheck",
+        "cd server && bun test src/http/jobsRedAlreadyDoneServerFiles.test.ts src/http/jobsRedInstallCarryOver.test.ts"
       ],
       "follow_ups": [
         "Planned 2026-11-15 from fix loop round 5 (FR137 steps 3 and 4), run 2026-11-15T20-42-38-436Z-9qym6j, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); both parts of the diagnosis's fix (already-done commit takes the server's files, allowed installs carry over between attempts), with the regression tests and this run's fixtures, as one milestone. 3 criteria; no complexity signals.",
@@ -70334,7 +70374,8 @@
         "Fixtures: only this run's plan-replay and red-test fixtures (2026-11-15T20-42-38-436Z-9qym6j__*) committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear), as at M63zzzzzx planning.",
         "Pre-existing failure (verified at Baseline 4280aeb7 in a temp worktree, 3 of 3 runs, not flaky): server/src/http/jobsRedPartlyDone.test.ts \"M63zzzzzq-AC2 (b)\" line 158 expects a check_failed \"task 2: Red stage: the new test passed before any code was written...\" and receives undefined. Not caused by this milestone; likely M63zzzzzw T2 (ded842ef), unconfirmed. Outside FR241; affects AC3's focused groups (V1).",
         "Archived M63zzzzzw detail (T0); milestones.md stays over 400 lines because it is almost all stubs.",
-        "Continuation: before routing T2 again, inspect the tree (jobs.ts diff from 7911586d, server/src/http/jobsRedInstallCarryOver.test.ts); if complete, verify it; otherwise a fresh Mid worker continues from it. Then T3 (Cheap): AC checks and focused groups. Remove any leftover /tmp/m63y-bis-* worktrees (git worktree remove --force) from an uncollected read-only bisect."
+        "Verifier observation (T2), for the reviewer: in-attempt red send-backs that call resetJobWorktree (jobs.ts ~4168, ~4182, scenarios-clash ~4242) do not set restorePackages, so carried install files are not cleared there; pre-existing paths, not the no-reset task_retry path FR241 (2) targets. The edit-time resync (~3974) is deliberately not carried (only owner-allowed installs carry).",
+        "Leftover non-worktree directory /private/tmp/m63y-bis-ded842ef and /private/tmp/m63y-*.log/.out files remain from the earlier bisect (git worktrees removed and pruned in continuation 1)."
       ],
       "depends_on": [
         "M63zzzzzx"
