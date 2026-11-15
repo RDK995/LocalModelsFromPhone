@@ -109,7 +109,7 @@ const steps = JSON.stringify({
     {
       path: "features/steps/shout.steps.ts",
       content:
-        `${HEAD}const appPath = "../../src/App.ts";\nconst greet = async (name: string): Promise<string> => {\n  const mod = (await import(appPath).catch(() => null)) as { App?: (n: string) => string } | null;\n  return mod?.App ? mod.App(name) : "";\n};\n` +
+        `${HEAD}const appPath = "../../src/App.tsx";\nconst greet = async (name: string): Promise<string> => {\n  const mod = (await import(appPath).catch(() => null)) as { App?: (n: string) => string } | null;\n  return mod?.App ? mod.App(name) : "";\n};\n` +
         `Then("the greeting shouts at Ann", async () => {\n  assert.equal(await greet("Ann"), "HELLO, ANN!");\n});\n` +
         `Then("the greeting shouts at Bob", async () => {\n  assert.equal(await greet("Bob"), "HELLO, BOB!");\n});\n`,
     },
@@ -120,17 +120,23 @@ const edit = (path: string, content: string) => JSON.stringify({ action: "edit",
 const finish = JSON.stringify({ action: "finish", summary: "done" });
 const T1 = "src/app1.test.ts";
 const T2 = "src/app2.test.ts";
-const test1 = `import { expect, test } from "bun:test";\nimport { App } from "./App.ts";\n\ntest("app ann", () => {\n  expect(App("Ann")).toBe("HELLO, ANN!");\n});\n`;
-const test2 = `import { expect, test } from "bun:test";\nimport { createRoot } from "react-dom/client";\nimport { App } from "./App.ts";\n\ntest("app bob", () => {\n  expect(typeof createRoot).toBe("function");\n  expect(App("Bob")).toBe("HELLO, BOB!");\n});\n`;
-const task1 = { goal: "set up the app", files: ["src/App.ts"], test_file: T1, unit_test_command: `bun test ${T1}`, scenarios: ["Shout at Ann"] };
-const task2 = { goal: "draw Bob", files: ["src/App.ts"], test_file: T2, unit_test_command: `bun test ${T2}`, scenarios: ["Shout at Bob"] };
+const test1 = `import { expect, test } from "bun:test";\nimport { App } from "./App.tsx";\n\ntest("app ann", () => {\n  expect(App("Ann")).toBe("HELLO, ANN!");\n});\n`;
+const test2 = `import { expect, test } from "bun:test";\nimport { createRoot } from "react-dom/client";\nimport { App } from "./App.tsx";\n\ntest("app bob", () => {\n  expect(typeof createRoot).toBe("function");\n  expect(App("Bob")).toBe("HELLO, BOB!");\n});\n`;
+const task1 = { goal: "set up the app", files: ["src/App.tsx"], test_file: T1, unit_test_command: `bun test ${T1}`, scenarios: ["Shout at Ann"] };
+const task2 = { goal: "draw Bob", files: ["src/App.tsx"], test_file: T2, unit_test_command: `bun test ${T2}`, scenarios: ["Shout at Bob"] };
 const gitOut = (cwd: string, ...args: string[]) => Bun.spawnSync(["git", ...args], { cwd }).stdout.toString().trim();
 const only = (job: any, kind: string) => job.events.filter((e: any) => e.kind === kind);
 
 describe("an already-done task is committed with the server's own set-up files (FR241 (1))", () => {
   it("setup: a ready TypeScript project", async () => {
     writeFileSync(configFile, JSON.stringify({ projects_root: join(base, "root"), projects: [] }));
-    await createProject(configFile, { name: "demo", language: "typescript" });
+    const { folder } = await createProject(configFile, { name: "demo", language: "typescript" });
+    // The kit tsconfig gets compilerOptions.jsx, as a project that already has React would, so the .tsx file the tasks import type-checks (TS6142).
+    const tsconfigPath = join(folder, "tsconfig.json");
+    const tsconfig = JSON.parse(readFileSync(tsconfigPath, "utf8"));
+    tsconfig.compilerOptions.jsx = "react-jsx";
+    writeFileSync(tsconfigPath, JSON.stringify(tsconfig, null, 2) + "\n");
+    Bun.spawnSync(["git", "-c", "user.name=Ken Code", "-c", "user.email=ken-code@localhost", "commit", "-qam", "Set compilerOptions.jsx for .tsx files"], { cwd: folder });
   }, 240000);
 
   it("M63zzzzzy-AC1: a react-dom red test that passes at once is committed with bunfig.toml, test/happydom.ts and bun.lock, and recorded as already done", async () => {
@@ -140,7 +146,7 @@ describe("an already-done task is committed with the server's own set-up files (
     replies.push(JSON.stringify({ questions: [] }), proposal);
     const created = (await (await post("/v1/jobs", { project: "demo", request: "shout at people" })).json()) as any;
     await waitUntil(created.id, (j) => j.state === "waiting_for_you" && j.waiting_for === "approval", "waiting for approval");
-    replies.push(steps, JSON.stringify({ tasks: [task1, task2] }), edit(T1, test1), finish, edit("src/App.ts", APP), finish, edit(T2, test2), finish);
+    replies.push(steps, JSON.stringify({ tasks: [task1, task2] }), edit(T1, test1), finish, edit("src/App.tsx", APP), finish, edit(T2, test2), finish);
     expect((await post(`/v1/jobs/${created.id}/approve`)).status).toBe(200);
     const job = await waitUntil(created.id, (j) => j.state === "ready_for_sign_off" || j.state === "stuck", "an end state");
     expect(job.state).toBe("ready_for_sign_off");

@@ -1,0 +1,14 @@
+commit: ffb4945c74f2ee20be11fe843c8643bae6ab394d
+command: cd server && bun test src/http/jobsRedAlreadyDoneServerFiles.test.ts
+bun test v1.4.0 (1381054db)
+
+ 2 pass
+ 0 fail
+ 11 expect() calls
+Ran 2 tests across 1 file. [9.43s]
+EXIT_STATUS=0
+
+commit: ffb4945c74f2ee20be11fe843c8643bae6ab394d
+command: cd server && bun run typecheck
+$ tsc --noEmit
+EXIT_STATUS=0
