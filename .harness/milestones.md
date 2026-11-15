@@ -4053,7 +4053,7 @@ C16
 
 ## M63zzzzzr — After a resume, packages the owner already allowed are installed again, and a task cannot commit code that imports an installed package its package list leaves out
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4067,11 +4067,13 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzzzr.md` — RECORDED: 10 of 69 files attributed (rest untracked/uncommitted pre-existing work); C16 and C9 observed (C4 context); 1 edge; 2 claim mismatches: uncommitted C9 working-tree files not claimed by the milestone, C16 has only a Deviations entry (D-M36-1).
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzr-AC1**: Restore on resume: a replay of run 2026-11-15T07-43-52-754Z-dgvikd (task 2's allowed, exit-0 install written to package.json but not committed; job stopped and resumed so the worktree resets while node_modules keeps the package) records one packages_restored event after resumed naming the package, the first worker prompt after the resume holds the "Already installed for this job" line, and the task's commit lists the package in package.json; a resume with no allowed request records no packages_restored (AC233, FR234 (1)).
-- [ ] **M63zzzzzr-AC2**: Commit guard: a task whose changed test file imports a package present in node_modules but missing from package.json is put back from the job's allowed exit-0 request before the commit (manifest and lockfile in the task's commit, one packages_restored event); with no such request nothing is committed and one check_failed names the package and the file; imports of listed packages, relative paths, node:/bun: specifiers, bun and Node built-ins never trip it; Python projects unchanged (AC233, FR234 (2)).
-- [ ] **M63zzzzzr-AC3**: Git diff of existing test files from Baseline changes no expect line; prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC233).
+- [x] **M63zzzzzr-AC1**: Restore on resume: a replay of run 2026-11-15T07-43-52-754Z-dgvikd (task 2's allowed, exit-0 install written to package.json but not committed; job stopped and resumed so the worktree resets while node_modules keeps the package) records one packages_restored event after resumed naming the package, the first worker prompt after the resume holds the "Already installed for this job" line, and the task's commit lists the package in package.json; a resume with no allowed request records no packages_restored (AC233, FR234 (1)).
+- [x] **M63zzzzzr-AC2**: Commit guard: a task whose changed test file imports a package present in node_modules but missing from package.json is put back from the job's allowed exit-0 request before the commit (manifest and lockfile in the task's commit, one packages_restored event); with no such request nothing is committed and one check_failed names the package and the file; imports of listed packages, relative paths, node:/bun: specifiers, bun and Node built-ins never trip it; Python projects unchanged (AC233, FR234 (2)).
+- [x] **M63zzzzzr-AC3**: Git diff of existing test files from Baseline changes no expect line; prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC233).
 
 ### Baseline
 
@@ -4102,6 +4104,8 @@ Tasks:
 
 ### Review
 
+- Cycle 1: PASS, tier Top (opus), reason TOP_ROUTED_TASK_IN_DIFF; scope whole milestone (`git diff be7f75630b81c38e6ca0c74068888b6eca5e6f28 90778f5f`). AC1-AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (see Follow-ups). Reviewer re-ran: G1 19/0, G2 26/0, G3 19/0, G4 20/0, G5 17/0, planReplay+redReplay 16/0, typecheck 0; full suite not run (owner 2026-10-18 focused tests only). Log `.harness/evidence/M63zzzzzr-review.log`.
+
 ### Review Cycles
 
 0
@@ -4116,6 +4120,8 @@ Tasks:
 - Guard interpretation (T2): when re-installing a gap fails, the refusal gains a second line ('The server tried to put ... back ...').
 - Observation (T2 verifier): when some gaps are put back and another is refused in the same commit, the guard returns the refusal without the file guard's restoreAfterRejection, so the restored manifest/lockfile may stay uncommitted in the worktree until the next attempt; no test covers this mixed case.
 - milestones.md is ~4500 lines, far over the archiving threshold; the only settled milestone not yet archived appears to be M63zzzzzq (most recently settled, so not archivable now) - archive on a later phase.
+- Review cycle 1 OPTIONAL: mixed gaps in one commit (one allowed, one with no request) - packageListGuard installs the allowed one before refusing for the other, leaving package.json/bun.lock changes uncommitted and a packages_restored event recorded; next attempt may lose an attempt to the file guard. Fix: classify all gaps first and refuse before installing; add a mixed-case test. Not implemented.
+
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
