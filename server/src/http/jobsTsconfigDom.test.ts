@@ -67,7 +67,7 @@ const installRunner = (cwd: string, _argv: string[], _timeoutMs: number) => adds
 const auth = { Authorization: "Bearer t", "Content-Type": "application/json" };
 const servers: Array<ReturnType<typeof createServer>> = [];
 afterAll(() => servers.forEach((s) => s.stop(true)));
-function serverWith(name: string, menu: boolean) {
+function serverWith(name: string, menu: boolean, turnCap = 1) {
   const server = createServer({
     ollama,
     port: 0,
@@ -78,7 +78,7 @@ function serverWith(name: string, menu: boolean) {
       stepDefinitionReview: false,
       jobsDir: join(base, `jobs-${name}`),
       worktreesDir: join(base, `wt-${name}`),
-      taskLimits: { clock: () => 0, taskTurnCap: 1, taskWallMs: 600_000, installRunner },
+      taskLimits: { clock: () => 0, taskTurnCap: turnCap, taskWallMs: 600_000, installRunner },
     },
   });
   servers.push(server);
@@ -147,6 +147,10 @@ describe("M63zzzzzx-AC2: tsconfig.json lib gets DOM for a plain TypeScript brows
     expect(ofKind(job, "tsconfig_dom_added")).toHaveLength(1);
     expect(kinds(job)).not.toContain("tsconfig_not_set");
     const order = kinds(job);
+    for (const kind of ["check_menu_written", "interaction_deps_added", "tsconfig_dom_added", "red_gate"]) {
+      expect(order.indexOf(kind)).toBeGreaterThanOrEqual(0);
+    }
+    expect(order.indexOf("check_menu_written")).toBeLessThan(order.indexOf("interaction_deps_added"));
     expect(order.indexOf("interaction_deps_added")).toBeLessThan(order.indexOf("tsconfig_dom_added"));
     expect(order.indexOf("tsconfig_dom_added")).toBeLessThan(order.indexOf("red_gate"));
     const names = git(job.worktree.path, "show", "--name-only", "--format=", job.frozen_checks.commit).split("\n").filter(Boolean);
@@ -219,9 +223,10 @@ async function planJob(api: Api, name: string, afterApprove: string[]): Promise<
 describe("M63zzzzzx-AC2: a task that writes an .html page gets DOM before its first worker turn", () => {
   it("(2) html + ts task: its own tsconfig DOM commit, an event naming the task, DOM at the first worker turn, plan files as planned", async () => {
     const name = "plan";
-    const api = serverWith(name, false);
+    // The task needs its three scripted worker turns (edit, edit, finish) in one attempt, so the turn cap is raised for this test only.
+    const api = serverWith(name, false, 8);
     const files = ["src/index.html", "src/index.ts"];
-    const job = await planJob(api, name, [planOf(files), edit("src/index.html", "<html></html>\n"), edit("src/index.ts", "export {};\n"), finish]);
+    const job = await planJob(api, name, [planOf(files), edit("src/index.html", '<html lang="en"></html>\n'), edit("src/index.ts", "export {};\n"), finish]);
     expect(job.plan.tasks[0].files).toEqual(files);
     const added = ofKind(job, "tsconfig_dom_added");
     expect(added).toHaveLength(1);
@@ -242,6 +247,15 @@ describe("M63zzzzzx-AC2: a task that writes an .html page gets DOM before its fi
     for (const l of log.filter((x) => / ken-code: task 1/.test(x))) {
       expect(git(wt, "show", "--name-only", "--format=", l.split(" ")[0])).not.toContain("tsconfig.json");
     }
+    // The task finished: its commit exists, lists no tsconfig.json, and is newer than the DOM commit (git log lists newest first).
+    const taskCommits = log.filter((l) => / ken-code: task 1/.test(l));
+    expect(taskCommits.length).toBeGreaterThan(0);
+    const taskSha = taskCommits[0].split(" ")[0];
+    const taskFiles = git(wt, "show", "--name-only", "--format=", taskSha).split("\n").filter(Boolean);
+    expect(taskFiles).toContain("src/index.html");
+    expect(taskFiles).not.toContain("tsconfig.json");
+    const shas = log.map((l) => l.split(" ")[0]);
+    expect(shas.indexOf(taskSha)).toBeLessThan(shas.indexOf(domCommit.split(" ")[0]));
   }, 400000);
 
   it("(3) no interaction steps and no .html task: tsconfig.json unchanged, no tsconfig event", async () => {
