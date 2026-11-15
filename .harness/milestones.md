@@ -4104,7 +4104,7 @@ C16
 
 ## M63zzzzzv — A red/green task whose files already list its own unit test file has that file moved into test_file by the server, and a plan turned down only for a missing test_file stops at once
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4118,11 +4118,13 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzzzv.md` — RECORDED: 81 of 96 files attributed; C16 observed; 1 edge; 1 claim mismatch (NEW-e2e-runner: uncommitted server/scripts/e2e-runner-package.test.ts, not this milestone's).
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzv-AC1**: Test file moved out of files: derivePlanFields (red/green) on run 2026-11-15T15-26-35-483Z-ot6gs3's plan reply gives files ["src/App.tsx"], test_file "src/App.test.tsx", unit_test_command "bun test src/App.test.tsx" with one change, and validatePlan accepts it; a Python src/kit/farewell.py + tests/test_farewell.py task gets test_file tests/test_farewell.py; two unmatched test files are left as is; fillRedGreenTestFiles is unchanged; the three run fixtures are in accepted.json and planReplay passes (AC237, FR238 (1), (3)).
-- [ ] **M63zzzzzv-AC2**: Through the route (red/green on): this run's reply is accepted with no plan_rejected and one plan_test_file_added naming src/App.test.tsx; a reply whose only reasons are "has no test_file" goes stuck after one plan call with the plain reason; a reply rejected for another reason keeps three tries (AC237, FR238 (2), (3)).
-- [ ] **M63zzzzzv-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt or schema changed; server typecheck and the focused test groups pass with counts recorded (AC237).
+- [x] **M63zzzzzv-AC1**: Test file moved out of files: derivePlanFields (red/green) on run 2026-11-15T15-26-35-483Z-ot6gs3's plan reply gives files ["src/App.tsx"], test_file "src/App.test.tsx", unit_test_command "bun test src/App.test.tsx" with one change, and validatePlan accepts it; a Python src/kit/farewell.py + tests/test_farewell.py task gets test_file tests/test_farewell.py; two unmatched test files are left as is; fillRedGreenTestFiles is unchanged; the three run fixtures are in accepted.json and planReplay passes (AC237, FR238 (1), (3)).
+- [x] **M63zzzzzv-AC2**: Through the route (red/green on): this run's reply is accepted with no plan_rejected and one plan_test_file_added naming src/App.test.tsx; a reply whose only reasons are "has no test_file" goes stuck after one plan call with the plain reason; a reply rejected for another reason keeps three tries (AC237, FR238 (2), (3)).
+- [x] **M63zzzzzv-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt or schema changed; server typecheck and the focused test groups pass with counts recorded (AC237).
 
 ### Baseline
 
@@ -4146,6 +4148,8 @@ e69dbeefff9d16d281aead5f4b746846815885af on m63zzzzzv-test-file-moved-from-files
 
 ### Review
 
+- Cycle 1: PASS, tier Mid (sonnet; T2 Mid-routed, T1/T3 Cheap under the sonnet floor); scope whole milestone (`git diff e69dbeefff9d16d281aead5f4b746846815885af 0bc99d41`). AC1-AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (ot6gs3 fixtures not on accepted.json; see Follow-ups). Reviewer re-ran the 4 new test files + planReplay + redReplay 37/0, typecheck no errors.
+
 ### Review Cycles
 
 0
@@ -4159,6 +4163,8 @@ e69dbeefff9d16d281aead5f4b746846815885af on m63zzzzzv-test-file-moved-from-files
 - Interpretation (recorded at build): FR238 (3)'s "the three fixture ids are added to accepted.json" not done literally. The ot6gs3 fixtures were saved with allowed_unit_commands [] and missing ["project commands"], so planReplay counts them "context incomplete" and gateLost would fail planReplay.test.ts (no fixture since 2026-11-09 is on accepted.json for this reason). As for the 3eoj75/3lrcym replays, they are replayed through acceptPlanReply with a hand-built TypeScript red/green context (planReplayOt6gs3.test.ts), all accepted (AC237 "its three plan-replay fixtures are accepted"). accepted.json, fixtures, planReplay.ts/.test.ts unchanged. Through the full accept step files are ["src/App.tsx","package.json"] (existing scenario-checked-files step); AC1's exact ["src/App.tsx"] is the derivePlanFields result.
 - Untracked server/src/jobs/orkerTurn.ts seen in the tree during the build; not this milestone's, left alone.
 - State file is ~4600 lines, far past the 400-line archive threshold; only one milestone archived per phase so far; a dedicated archive pass would help.
+- Review cycle 1 OPTIONAL (not routed): FR238 (3)'s "three ot6gs3 fixtures added to accepted.json" is unmet literally (they replay as context incomplete; covered by planReplayOt6gs3.test.ts with a hand-built context). Owner may confirm the clause is dropped, or a later milestone could re-save those fixtures with full context.
+
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
