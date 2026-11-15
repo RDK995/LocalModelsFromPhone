@@ -4168,7 +4168,7 @@ e69dbeefff9d16d281aead5f4b746846815885af on m63zzzzzv-test-file-moved-from-files
 
 ## M63zzzzzw — A red test is typechecked before it is locked, a Jest-style message argument to a one-argument check is dropped in code, and a locked test that only fails the green typecheck goes back to red at once
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4190,6 +4190,8 @@ C16
 - [ ] **M63zzzzzw-AC4**: Git diff of existing test files from Baseline changes no expect line; no prompt or schema changed; server typecheck and the focused test groups pass with counts recorded (AC238).
 
 ### Baseline
+
+db1309f278d0c5ba0aa635bfe850f33ebd5fd30e on m63zzzzzw-red-typecheck-gate
 
 ### Evidence
 

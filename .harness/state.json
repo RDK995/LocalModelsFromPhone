@@ -69634,10 +69634,10 @@
         "FR239"
       ],
       "traces": "FR239, AC238, FR118, FR213, FR201, FR205, FR222, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "db1309f278d0c5ba0aa635bfe850f33ebd5fd30e on m63zzzzzw-red-typecheck-gate",
       "as_built": null,
       "criteria": [
         {
