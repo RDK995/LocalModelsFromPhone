@@ -4917,6 +4917,41 @@ FR134–FR138.)
   because it runs first; no other feature-plan, re-plan or gate-corpus feature-plan case has a job with these words except
   g48dmq, which names paths and stays rejected; no fix-up test writes a menu check with a harness-folder value). Any existing expect line
   changing is a stop for the owner.
+- [FR238] **A red/green task whose files already list its own unit test file has that file moved into test_file in code, so the plan is accepted; and a plan turned down only because a task has no test_file, which the model's reply form cannot carry, stops at once instead of asking the model again** (added
+  2026-11-15, fix loop round 2 (FR137 steps 3 and 4): run 2026-11-15T15-26-35-483Z-ot6gs3, diagnosis
+  `.harness/evidence/e2e/2026-11-15T15-26-35-483Z-ot6gs3/diagnosis.md`, its proposed fix and its secondary fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR180 (the
+  server derives test_file) and FR178 (the test-file fill).)
+  In plain words: run 2026-11-15T15-26-35-483Z-ot6gs3 of the test feature (e2e-front-end-screen) stopped on its first job ("Create basic screen
+  layout with header", 2060e02b) while planning its tasks. All three plan replies were one task with `files: ["src/App.tsx","src/App.test.tsx"]`
+  and no test_file, a sensible plan (the screen and its own test together). The reply form (PLAN_FORM_SCHEMA, server/src/jobs/taskPlan.ts) has no
+  test_file field, so the server must derive it (FR180). The derive step (deriveRedGreenSource in server/src/jobs/taskPlanDerive.ts, calling
+  fillRedGreenTestFiles in taskPlanFillTestFile.ts) derives `src/App.test.tsx`, finds it already in the task's files, and leaves the task as it
+  is; validatePlan then turns it down with "Task 1 has no test_file", a field the model cannot send, so every retry repeated the same reply and
+  the job went stuck after three tries.
+  (1) **Test file moved out of files.** In deriveRedGreenSource, before the fill, a red/green source task (not config-only, not all test
+  files) whose test_file is missing, empty or not valid, and whose files hold a test file that is the derived name of its first non-test file
+  (or, failing that, the only test file in its files), has that file taken out of files and set as its test_file; the fill then derives the
+  unit test command as today (`<runner> <test_file>`, or the sent command when it already runs that file). The test file is outside the
+  2-file cap, so this never breaks the file limit. The change is recorded in the existing plan_test_file_added event (its detail names the
+  test file and command as today). fillRedGreenTestFiles itself is unchanged, so its own "derived test name is one of its own files is
+  unchanged" case (M63zzzh-AC2, taskPlanFillTestFile.test.ts:158) still holds. A task with two or more test files and none matching the
+  derived name is left as it is.
+  (2) **No pointless retries.** In the job plan loop (server/src/jobs/jobs.ts, the plan call answered in PLAN_FORM_SCHEMA), when every reason
+  validatePlan gives is a "has no test_file" reason for a red/green job, the job goes stuck at once after that reply, with a plain reason
+  that the server could not work out a test file for task N (naming its files), instead of sending the reason back to the model. Other
+  reasons keep today's three tries and today's texts.
+  (3) **Tests.** A regression test with this run's plan reply (the three replies are saved as plan-replay fixtures,
+  server/fixtures/plan-replies/replies/2026-11-15T15-26-35-483Z-ot6gs3__2060e02b__plan-{1,2,3}.json) gets `files: ["src/App.tsx"]`,
+  `test_file: "src/App.test.tsx"`, `unit_test_command: "bun test src/App.test.tsx"` and passes validatePlan; the three fixture ids are added to
+  accepted.json; a route test gets plan_accepted with no plan_rejected for that reply; a reply whose only reason is "has no test_file" goes
+  stuck after one plan call with the new reason.
+  Unchanged: every prompt and schema, validatePlan and its reason texts, fillRedGreenTestFiles, the 2-file cap. Existing tests' assertions
+  unchanged (checked at planning: taskPlanFillTestFile.test.ts:158 tests fillRedGreenTestFiles directly, which stays as it is; no
+  taskPlanDerive or route test sends a source file and its own test file in files without test_file; taskPlan.test.ts:372's "also listed"
+  case calls validatePlan directly; jobsPlanTestFile.test.ts:115 and jobsPlanTestOnlyTask.test.ts:114 keep a test file in files but run
+  without the red/green rule, so the move does not reach them; route tests that count plan_rejected use other reasons). Any existing expect
+  line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -6808,6 +6843,12 @@ All proven against the live Mac Studio and Ollama, not mocks.
     is unchanged; runFeaturePlan records the drop under turned_down and asks for checks for two jobs; a fix-up try with only harness-folder
     checks for a job pauses after one try with the plain reason; existing tests' assertions unchanged; server typecheck and the focused tests
     pass with counts recorded.
+237. **AC237** - A task that lists its own unit test among its files has it moved into test_file, and a plan turned down only for a missing test_file stops at once (FR238): run
+    2026-11-15T15-26-35-483Z-ot6gs3's plan reply (`files: ["src/App.tsx","src/App.test.tsx"]`) through derivePlanFields becomes `files: ["src/App.tsx"]`,
+    `test_file: "src/App.test.tsx"`, `unit_test_command: "bun test src/App.test.tsx"` and passes validatePlan; its three plan-replay fixtures are
+    accepted; through the route it is accepted with no plan_rejected and one plan_test_file_added; a reply rejected only for "has no test_file"
+    goes stuck after one plan call with the plain reason; existing tests' assertions unchanged; server typecheck and the focused tests pass with
+    counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -8973,6 +9014,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   Made by Claude in writing (not shown to the owner): all three fixes as one milestone (the fix-up early stop fits); the path refusal runs first
   and is unchanged, so only jobs that name no harness-folder path are dropped by words; the `dropped` list is present only when a job was
   dropped; the early stop counts only menu step values, not a new step's file path. Planned as M63zzzzzu, before M64.
+- **2026-11-15 - A task that lists its own test file next to its code now has the test file moved to its proper place by the server, and a plan turned down only for a missing test file stops at once (FR238, AC237).** Fix loop round 2 (FR137 steps 3 and 4):
+  run 2026-11-15T15-26-35-483Z-ot6gs3, diagnosis `.harness/evidence/e2e/2026-11-15T15-26-35-483Z-ot6gs3/diagnosis.md`, its proposed fix and secondary fix (fix_kind "code"; no prompt change). In plain
+  words: the front-end screen test stopped on its first job while splitting it into steps. The model's plan was fine (the screen and its
+  test together), but the server skipped picking out the test file when the model had listed it with the other files, then turned the plan
+  down and asked the model for something its reply form cannot hold, three times.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+  Made by Claude in writing (not shown to the owner): both fixes as one milestone; the move is done in the derive step before the fill, so
+  the fill helper and its own test stay as they are; the early stop applies only when every reason is a missing test file in a red/green
+  job. Planned as M63zzzzzv, before M64.
 ## Open Questions
 
 None

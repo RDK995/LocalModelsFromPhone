@@ -1940,3 +1940,40 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The run stopped while planning, before anything was built. One planned job was only to write the test-script file that the harness already writes for itself, and that file sits in a folder the checks are not allowed to read, so no valid check could ever be written for it. The model tried six times over about forty-five minutes and the feature paused. The planning guard only spots that folder when a job names it exactly, and this job just said it in words, so the guard should also recognise and drop such jobs automatically.
 - Loop ended (last entry only): round limit 5 reached, 2026-11-15T12:51:20.624Z
+
+## Run 84
+- Round: 1
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-15T14-40-22-579Z-mj5fvz
+- Run folder: .harness/evidence/e2e/2026-11-15T14-40-22-579Z-mj5fvz/
+- Code commit: d0b162fd6f94d9aa083766f7874308a2ba4c59c3
+- Result: pass
+- Runner's reason: PASS e2e-front-end-screen (feature 0871614c-0e25-496a-b07b-e7ac2ad201bb): the feature is done with all 2 planned jobs approved
+- Diagnosis: -
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: -
+- Date: 2026-11-15T15:26:34.844Z
+- Re-check: yes (FR226: fresh run of a feature that passed before, after 5 loop fixes)
+
+## Run 85
+- Round: 1
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-15T15-26-35-483Z-ot6gs3
+- Run folder: .harness/evidence/e2e/2026-11-15T15-26-35-483Z-ot6gs3/
+- Code commit: d0b162fd6f94d9aa083766f7874308a2ba4c59c3
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature ac489e2a-2f62-41b2-8cca-6402c74213aa): job 2060e02b-8d9a-4a6f-a5c2-ad664537391e became stuck: The plan was rejected 3 times: Task 1 has no test_file. Give task 1 a test_file: the unit test file for its change, separate from its files.; the feature became paused: Job 1 (Create basic screen layout with header) is stuck: The plan was rejected 3 times: Task 1 has no test_file. Give task 1 a test_file: the unit test file for its change, separate from its files.
+- Diagnosis: .harness/evidence/e2e/2026-11-15T15-26-35-483Z-ot6gs3/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzzv
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The test stopped on its very first job, while splitting the work into steps. The model planned it well, building the screen and its test together, but our server did not pick out the test file when it was listed next to the code, so it kept turning the plan down. The fix makes the server move that test file into its proper place by itself, and stop straight away instead of asking again when it truly cannot. This is being built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-15T15:50:37.850Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The first job got stuck while splitting its work into steps, so the whole feature paused. The model's plan was fine: build the screen and its test together. Our server is meant to pick out the test file itself, but it skips that when the model already listed the test with the other files, then turns the plan down and asks the model for something it is not allowed to send. The fix is for the server to move that test file into its proper place by itself.
