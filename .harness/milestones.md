@@ -4201,6 +4201,9 @@ C16
 
 ### Review
 
+- Cycle 1 review (2026-11-15, tier Mid/sonnet, reason_code ORDINARY_IMPLEMENTATION; range 4280aeb7..506c02b0, whole milestone): CHANGES REQUIRED, Scope SUBSTANTIVE; report .harness/reviews/M63zzzzzy-cycle1.md (committed 3f792b24); AC1 PASS, AC2 PASS, AC3 FAIL; findings 0 BLOCKER, 1 IMPORTANT, 0 OPTIONAL.
+- Cycle 1 fix: Pre-correction: 3f792b246abc504db44c1e299a96c44d0a9064b8 (taken before routing). Findings: F1 IMPORTANT (jobsRedPartlyDone.test.ts "M63zzzzzq-AC2 (b)" fails in the V1 focused group; pre-existing at Baseline).
+
 ### Review Cycles
 
 0
