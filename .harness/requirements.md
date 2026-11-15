@@ -5071,6 +5071,64 @@ FR134–FR138.)
   jobsJobWideFiles already-done cases write no server files, so their commits are unchanged; jobsPackages' "a manifest change in a task
   without an allowed install is still rejected by the file guard" has no allowed install, so it is still rejected). Any existing expect
   line changing is a stop for the owner.
+- [FR242] **Screen work starts from one ready-made React screen kit that the server lays onto the project before the first job, in the real app and in test runs** (added
+  2026-11-15, owner 2026-11-15 in a harness:roast-requirements round after the review of Runs 76-88 (`.harness/evidence/e2e/round-log.md`; 1 pass, Run 84 `2026-11-15T14-40-22-579Z-mj5fvz`); full interpretation agreed: "Yes, write it up"; owner chose "One ready kit (Recommended)" over two kits picked by the framework answer and over a free model choice set up once,
+  and "Real app too (Recommended)" over tests only.)
+  Why: across Runs 78, 80, 87 and 88 the model picked plain TypeScript in one run and React in the next, and each pick needed set-up the project
+  did not have (DOM lib, jsx, happy-dom preload, testing libraries), patched mid-job by FR162 (2), FR240, FR241 and the domTestPreload path.
+  (1) **The kit.** A new kit `kits/typescript-screen/` layered on `kits/typescript/`: react, react-dom and their types, happy-dom and
+  @testing-library/react (with the versions pinned), tsconfig.json with "DOM" in lib and jsx "react-jsx", bunfig.toml with the test preload and
+  test/happydom.ts, a src/App.tsx placeholder with its own passing placeholder test, and a README section saying what is there. Its proof script
+  (as `kits/typescript.proof.sh`) installs it and runs unit, typecheck, lint and scenarios green.
+  (2) **When it is laid on.** A feature needs a screen when a fixed rule says so: the feature request or the job list names a screen, page,
+  form, button, input or similar UI word, or a planned job's files include a `.tsx` or `.html` file. No new model call and no new owner question.
+  The server then lays the kit onto the project once, before the feature's first job starts (new and existing TypeScript projects alike): it
+  adds the kit's files that are missing, merges its dependencies and scripts into package.json, merges tsconfig lib/jsx, installs, and commits
+  this as one server commit ("Screen kit set up by the server"). A project that already has the kit (a marker in package.json) is left alone. A
+  file of the project that the kit would replace is left as it is and named in a feature event, never overwritten. A failed install stops the
+  feature with a plain reason, as project creation does.
+  (3) **Planning knows.** For a screen feature the feature question round never shows a framework/library question (a fixed rule drops it from
+  the model's reply; it is not a prompt change), the answer is recorded as "React (screen kit)", and the job plans and task context carry a fixed
+  line saying the screen kit is set up and which files and libraries it holds. The kit's packages count as allowed: no package question for them.
+  (4) **Fallback.** The existing mid-job set-up paths (FR162 (2) React tsconfig, FR240 DOM lib, the happy-dom preload) stay as a backup and do
+  nothing on a kit project (they see it as already set).
+  (5) Python projects, a second screen kit, and Vue/Angular/plain-page screens are not included. Both screen test features (e2e-front-end-screen,
+  e2e-list-screen) are built with React from now on. Applies to the real app.
+- [FR243] **When everything still failing is a file the task may not change, the server tries its known fixes, then the review model decides once whether that file may be changed or rewritten** (added
+  2026-11-15, owner 2026-11-15 in a harness:roast-requirements round after the review of Runs 76-88 (`.harness/evidence/e2e/round-log.md`; 1 pass, Run 84 `2026-11-15T14-40-22-579Z-mj5fvz`); full interpretation agreed: "Yes, write it up"; owner chose "Fix, then judge (Recommended)" over asking the owner at once and over letting the job change the file.
+  Amends and widens FR223 (locked red test dispute).)
+  Why: Runs 86, 87 and 88 (and 78, 81) used every attempt on a failure only an off-limits file could fix: a locked test that fails the type check,
+  a tsconfig the task may not change, server-written files. FR223 covers only a locked red test and only after the same failure twice.
+  (1) **Off-limits.** A file is off-limits for a task when it is the task's locked red test or another locked check of the job, a file outside the
+  job's allowed files (for example tsconfig.json, package.json, bunfig.toml), or a file the server wrote itself (set-up, preload, kit files).
+  (2) **When.** After any check run of an attempt (red, green, the final checks, the type check), the server maps each failure to the file it
+  points at (file path in the error output, the failing test file). When every failure points at off-limits files and none at a file the task may
+  change, the task is blocked. This is decided by fixed code, at the first such run, not after repeats.
+  (3) **Known fixes first.** The server's fixed repairs for that file run first (the FR240/FR162 settings merges, FR241's server files, the
+  FR223 fixed rules, removing the extra message argument from expect(...) as M63zzzzzw does, and any repair added later). If the checks then
+  pass or a failure points at a changeable file, the task goes on as today with no attempt used.
+  (4) **Then the review model, once.** Otherwise the job's review model (never the worker) is given the task, the scenario, the off-limits
+  file, the failure and the task's diff, and answers allow or keep with one plain reason. Allow: for a locked test, it is unlocked and rewritten
+  through the red gate exactly as FR223 says (it must fail first); for any other file, the next attempt may change that one file, and the change
+  is shown in the task's commit and the job events. Keep: the task goes on as today. At most one such decision per task (it shares FR223's one
+  dispute per task).
+  (5) Every block, repair, decision (decider, file, outcome, reason) is a job event and appears in the e2e run report. The worker cannot open or
+  win one by itself. Applies to the real app.
+- [FR244] **Before each live e2e run, the loop replays Claude-written known-good answers for every step of the test feature through the real test server, and any refusal is fixed before the live run** (added
+  2026-11-15, owner 2026-11-15 in a harness:roast-requirements round after the review of Runs 76-88 (`.harness/evidence/e2e/round-log.md`; 1 pass, Run 84 `2026-11-15T14-40-22-579Z-mj5fvz`); full interpretation agreed: "Yes, write it up"; owner chose "Replay good answers (Recommended)" over Claude playing the model in a live run and over skipping.
+  Extends FR221 (replay corpus).)
+  Why: each wrong refusal by the server's own rules has cost a live run of about 1.5 hours to find (Runs 81, 82, 85, 86, 88).
+  (1) **The answers.** For each test feature in `.harness/e2e/test-features.json`, Claude writes once a correct reply for every model step the
+  server asks for in a full run (feature questions, feature plan, feature checks and rewrite, scenario proposals and reviews, job plans and splits,
+  red tests, worker turns and green code, review verdicts), in the exact formats the server accepts, and saves them under
+  `.harness/e2e/known-good/<feature>/` with a README naming the commit they were written for. Screen features use the FR242 kit.
+  (2) **The replay.** A driver step and a command start the test server with a scripted model that hands back the saved replies by step, and
+  drive the feature with the e2e runner as a live run does. It takes minutes. Pass: the feature ends done with no gate refusing a known-good
+  reply. Every refusal is listed with the gate, the step and the server's reason.
+  (3) **In the loop.** The driver runs the replay before each live run. A refusal is an ordinary loop failure (diagnose, plan fix, build, review)
+  without a live run being spent; the live run starts only when the replay passes. When a saved reply is out of date because a step's format or
+  order changed (not a wrong refusal), the loop fix rewrites that reply and says so in its note. Each replay result is in the round log.
+  (4) Not a milestone gate (FR221's corpus test stays that), and the real app is unchanged.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -6983,6 +7041,21 @@ All proven against the live Mac Studio and Ollama, not mocks.
     event and a commit holding bunfig.toml, test/happydom.ts and bun.lock with no guard rejection; an attempt that follows an attempt with an
     allowed install, with no reset between, is not turned down in red for bun.lock or package.json; a manifest change with no allowed install
     is still turned down; existing tests' assertions unchanged; server typecheck and the focused tests pass with counts recorded.
+241. **AC241** - Screen features start from the ready-made React screen kit (FR242): the kit's proof script passes; a TypeScript project whose
+    feature request names a screen gets one server commit with the kit before its first job, with no framework question shown and no package
+    question for kit packages; a second screen feature leaves the project alone; a project file the kit would replace is kept and named in an
+    event; a non-screen feature (e2e-word-count) gets no kit; the old set-up paths do nothing on a kit project; existing tests' assertions
+    unchanged; server typecheck and the focused tests pass with counts recorded.
+242. **AC242** - A task blocked only by off-limits files gets known fixes, then one review-model decision (FR243): route tests for a locked test that
+    fails only the type check, a tsconfig-only type error and a server-written file each show the block found at the first such run, the known
+    repair tried first with no attempt used when it works, otherwise one review-model allow/keep; allow on a locked test rewrites it through the
+    red gate, allow on another file lets the next attempt change only that file; a second block in the same task goes on as today; all of it in
+    job events and the run report; existing tests' assertions unchanged (FR223 tests changed only where FR243 widens them, each listed in
+    Evidence); server typecheck and the focused tests pass with counts recorded.
+243. **AC243** - Known-good replies replay through the real test server before each live run (FR244): replies saved for all three test features;
+    the replay of each ends done with no refusal on the current code; a planted wrong refusal (a test-only gate change) makes the replay fail and
+    name the gate, step and reason; the driver runs it before a live run and treats a refusal as a loop failure without starting the live run;
+    the result is in the round log; the replay of one feature finishes in under 15 minutes.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -9183,7 +9256,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   Made by Claude in writing (not shown to the owner): both parts as one milestone; the carry-over takes the diagnosis's simpler form (keep the
   allowed installs' files on the run's context per task, as the package restore carries packages), so a reset keeps today's restore path.
   Planned as M63zzzzzy, before M64.
+- **2026-11-15 - Three loop-wide changes after Runs 76-88: one ready React screen kit, one general escape for tasks blocked by files they may not change, and a known-good replay before each live run (FR242-FR244, AC241-AC243).** owner 2026-11-15 in a harness:roast-requirements round after the review of Runs 76-88 (`.harness/evidence/e2e/round-log.md`; 1 pass, Run 84 `2026-11-15T14-40-22-579Z-mj5fvz`); full interpretation agreed: "Yes, write it up".
+  Owner's answers, word for word: screen tools "One ready kit (Recommended)"; where "Real app too (Recommended)"; blocked "Fix, then judge
+  (Recommended)"; catch early "Replay good answers (Recommended)"; loop "Let 89 run, then pause (Recommended)" (Run 89 is round 5 of the current
+  batch, so the driver stops on its round limit; it is not restarted until FR242-FR244 are built).
+  Made by Claude in writing (shown to the owner in plain words and agreed): a screen feature is found by a fixed wording/files rule with no new
+  model call or owner question; the framework question is dropped by a fixed rule, not a prompt change; the old mid-job set-up paths stay as a
+  backup; FR243 shares FR223's one dispute per task; the replay is a driver step, not a milestone gate. Not included: Python screens, a second
+  screen kit, prompt tweaks.
+- **2026-11-08 — Standing rule: a test that checks exactly the old behaviour a milestone replaces may be updated.** Owner's answer 2026-11-08, via question in chat (M63zzv blocked because checkMenu.test.ts:19-20 and jobsCheckMenuGate.test.ts:248-262 assert Python has no menu, which FR167 replaces): "Update both + standing rule (Recommended)". (1) Those two tests are updated to the new behaviour (Python has a menu; a Python job with checkMenu on uses it). (2) From now on, a build session may update an existing test's assertions when they check exactly the old behaviour the milestone's requirement says to replace, without stopping, and records each such test (file:line, old and new expect) in the milestone's follow_ups so the owner is told afterwards. Any other change to an existing test's assertions is still a stop for the owner. Also 2026-11-08: owner "We should allow downloads of new software that is needed" (build sessions may install a needed package from the language's normal registry when not cached). Not yet applied to the e2e driver's own session prompt (server/scripts/e2e-driver-sessions.ts) or FR137's stop list.
 ## Open Questions
 
 None
-- **2026-11-08 — Standing rule: a test that checks exactly the old behaviour a milestone replaces may be updated.** Owner's answer 2026-11-08, via question in chat (M63zzv blocked because checkMenu.test.ts:19-20 and jobsCheckMenuGate.test.ts:248-262 assert Python has no menu, which FR167 replaces): "Update both + standing rule (Recommended)". (1) Those two tests are updated to the new behaviour (Python has a menu; a Python job with checkMenu on uses it). (2) From now on, a build session may update an existing test's assertions when they check exactly the old behaviour the milestone's requirement says to replace, without stopping, and records each such test (file:line, old and new expect) in the milestone's follow_ups so the owner is told afterwards. Any other change to an existing test's assertions is still a stop for the owner. Also 2026-11-08: owner "We should allow downloads of new software that is needed" (build sessions may install a needed package from the language's normal registry when not cached). Not yet applied to the e2e driver's own session prompt (server/scripts/e2e-driver-sessions.ts) or FR137's stop list.
