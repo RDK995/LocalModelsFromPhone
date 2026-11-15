@@ -4,6 +4,7 @@
  * task M38-T3 and plugs into `proposeScenarios`.
  */
 
+import { planNoTestFileStopReason } from "./planNoTestFileStop";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import type { OllamaChatClient } from "../generations/manager";
@@ -3107,6 +3108,12 @@ export class JobService {
         return job.plan;
       }
       job.events.push({ at, kind: "plan_rejected", detail: `attempt ${attempt}: ${detail}` });
+      // FR238 (2): a red/green plan turned down only for a missing test_file is not sent back; the form cannot carry one
+      const noTestFile = outcome === "invalid" && job.task_rule === "red_green" ? planNoTestFileStopReason(reasons, sink.content) : null;
+      if (noTestFile !== null) {
+        stuck(noTestFile);
+        return null;
+      }
       if (attempt === MAX_PLAN_ATTEMPTS) {
         stuck(`The plan was rejected ${MAX_PLAN_ATTEMPTS} times: ${reasons.join(" ")}`);
         return null;
