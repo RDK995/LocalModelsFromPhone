@@ -286,22 +286,27 @@ export function unrenderedPropsReason(testFile: string, name: string): string {
   return `Red stage: ${testFile}: the test reads .props from <${name} />, which is never rendered: an element only holds the props you passed it, so this check can never pass. Render it (for example with @testing-library/react's render) and look for what is on the page.`;
 }
 
-/** FR239 (2): one matcher call whose message argument was dropped. `line`..`endLine` are the original source lines the call spans. */
+/**
+ * FR239 (2): one matcher call whose message argument was dropped. `line`..`endLine` are the lines the call spans in the test
+ * as the model wrote it (what the per-edit typecheck reports against); `correctedLine` is its first line in the corrected file
+ * the model sees next. dropMatcherMessages alone sets all three to the lines of the source it was given.
+ */
 export interface MatcherMessageChange {
   line: number;
   endLine: number;
+  correctedLine: number;
   before: string;
   after: string;
 }
 
 /** Event detail for red_test_paths_corrected when matcher message arguments were dropped (FR239 (2)). taskNumber is 1-based. */
 export function matcherMessageDroppedDetail(taskNumber: number, testFile: string, changes: readonly MatcherMessageChange[]): string {
-  return `task ${taskNumber}: ${testFile}: ${changes.map((c) => `line ${c.line}: ${c.before} -> ${c.after}`).join("; ")} (the message argument was kept as a comment at the end of the line)`;
+  return `task ${taskNumber}: ${testFile}: ${changes.map((c) => `line ${c.correctedLine}: ${c.before} -> ${c.after}`).join("; ")} (the message argument was kept as a comment at the end of the line)`;
 }
 
 /** The plain sentence the model is told when the server dropped message arguments from matcher calls in its test (FR239 (2)). */
 export function matcherMessageDroppedFeedback(testFile: string, changes: readonly MatcherMessageChange[]): string {
-  return `The server changed ${testFile}: ${changes.map((c) => `line ${c.line}: ${c.before} now reads ${c.after}`).join("; ")}, because bun:test matchers take no message argument and the extra argument does not typecheck. Each message is kept as a comment at the end of its line.`;
+  return `The server changed ${testFile}: ${changes.map((c) => `line ${c.correctedLine}: ${c.before} now reads ${c.after}`).join("; ")}, because bun:test matchers take no message argument and the extra argument does not typecheck. Each message is kept as a comment at the end of its line.`;
 }
 
 /**
@@ -1337,6 +1342,7 @@ export function dropMatcherMessages(source: string): { source: string; changes: 
     changes.push({
       line: lineOf(m.index),
       endLine: lineOf(close),
+      correctedLine: lineOf(m.index),
       before: `${name}(${collapse(args[0].text)}, ${collapse(message)})`,
       after: `${name}(${collapse(args[0].text)})`,
     });
@@ -1349,6 +1355,22 @@ export function dropMatcherMessages(source: string): { source: string; changes: 
   let out = source;
   for (const op of ops) out = out.slice(0, op.at) + op.ins + out.slice(op.at + op.del);
   return { source: out, changes };
+}
+
+/**
+ * FR239 (2): the matcher changes found in the corrected source (`roots.source`), with `line`/`endLine` given as the lines of
+ * the test as written. Exact pairing: the as-written source yields the same changes (same count, same `before`/`after`, in
+ * order). When it cannot be paired, the fallback shifts every change up by the number of lines the earlier corrections added
+ * to the whole file (never below line 1).
+ */
+export function asWrittenMessageLines(written: string, correctedSource: string, corrected: readonly MatcherMessageChange[]): MatcherMessageChange[] {
+  const original = dropMatcherMessages(written).changes;
+  const paired = original.length === corrected.length && original.every((o, i) => o.before === corrected[i].before && o.after === corrected[i].after);
+  const added = correctedSource.split("\n").length - written.split("\n").length;
+  return corrected.map((c, i) => {
+    if (paired) return { ...c, line: original[i].line, endLine: original[i].endLine };
+    return { ...c, line: Math.max(1, c.line - added), endLine: Math.max(1, c.endLine - added) };
+  });
 }
 
 /**
@@ -1414,7 +1436,7 @@ export function redContentCheck(input: {
   const source = messages.source;
   result.source = source;
   if (roots.wrapped.length > 0) result.rootRendersWrapped = roots.wrapped;
-  if (messages.changes.length > 0) result.messagesDropped = messages.changes;
+  if (messages.changes.length > 0) result.messagesDropped = asWrittenMessageLines(input.source, roots.source, messages.changes);
 
   if (!testUsesTaskFiles(testFile, source, taskFiles)) {
     // FR212 (2): name the import to write when one unresolved import could stand for the task's one code file.

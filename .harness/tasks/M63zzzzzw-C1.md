@@ -60,3 +60,9 @@ Return:
 - Red evidence (new case failing before the change)
 - Interpretations made
 - Unresolved issues
+
+Previous Attempt (attempt 3, Mid/sonnet): FAIL on Required behaviour 3 only.
+- Built: redRules.ts MatcherMessageChange line/endLine as-written + required correctedLine; exported asWrittenMessageLines pairing dropMatcherMessages(input.source) with corrected-source changes (count, before, after, in order), fallback shifting by total lines added; detail/feedback print correctedLine; redMatcherMessage.test.ts cases (f), (g), (h). These changes are STILL IN THE WORKING TREE (uncommitted); build on them, do not discard them.
+- Verifier (.harness/evidence/M63zzzzzw-C1-verifier.log): all four test commands pass (46/0, 7/0, 16/0, typecheck 0); (f), (g) cover F1. But test (h), named as the fallback case, actually takes the PAIRED branch (probe: paired branch taken: true), and the fallback would give the same line there, so no test exercises the fallback.
+- Escalated: tier Top (opus), attempt 4.
+- Needed now: make (h) (or a new case) genuinely drive the fallback branch -- an input where pairing fails -- and assert a result that differs from what the paired branch would give, or that otherwise proves the fallback ran; verify by temporarily breaking the fallback and seeing the test fail (record that). If the fallback is truly unreachable from redContentCheck, you may instead remove it in favour of a provably exact mapping and say why; either way no untested branch and no mislabelled test. Everything else in the packet still applies; re-run all its Tests.

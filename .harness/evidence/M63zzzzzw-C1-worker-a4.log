@@ -1,0 +1,146 @@
+# M63zzzzzw-C1 attempt 4 worker log; HEAD 62a6d90b995042d51cfa00ad02d20279e04abfcd (+ uncommitted C1 changes)
+
+## RED 1: fallback branch broken (returns the corrected-source change unshifted)
+bun test v1.4.0 (1381054db)
+
+src/jobs/redMatcherMessage.test.ts:
+119 |     const changes = dropMatcherMessages(corrected).changes;
+120 |     expect(changes[0].line).toBe(4);
+121 |     expect(dropMatcherMessages(written).changes[0].before).not.toBe(changes[0].before);
+122 |     const r = asWrittenMessageLines(written, corrected, changes);
+123 |     // Paired, it would be line 2 (the as-written call); the fallback takes off all 3 added lines: 4 - 3 = 1.
+124 |     expect(r[0].line).toBe(1);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 4
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redMatcherMessage.test.ts:124:23)
+(fail) matcher-message-dropped (FR239 (2)) > (h) when the as-written changes cannot be paired, the fallback shifts by every line the corrections added to the file [0.30ms]
+130 |     const written = 'import { a } from "./a";\n\ntest("t", () => {\n  expect(a.paths).toContain("src/a.js", "lists the file");\n});\n';
+131 |     const r = check(written);
+132 |     expect(r.endingsCorrected).toEqual([{ before: "src/a.js", after: "src/a.ts" }]);
+133 |     // The as-written call reads "src/a.js", the corrected one "src/a.ts": the changes cannot be paired.
+134 |     expect(dropMatcherMessages(written).changes[0].before).not.toBe(r.messagesDropped![0].before);
+135 |     expect(r.messagesDropped![0].line).toBe(4);
+                                             ^
+error: expect(received).toBe(expected)
+
+Expected: 4
+Received: 5
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redMatcherMessage.test.ts:135:40)
+(fail) matcher-message-dropped (FR239 (2)) > (i) a file-ending correction inside the matcher call takes the fallback in redContentCheck, still on the as-written line [0.25ms]
+
+ 11 pass
+ 2 fail
+ 45 expect() calls
+Ran 13 tests across 1 file. [27.00ms]
+exit 1
+
+## RED 2: redContentCheck passes messages.changes through (corrected-source lines, pre-fix behaviour)
+bun test v1.4.0 (1381054db)
+
+src/jobs/redMatcherMessage.test.ts:
+93 |   // F1 (cycle 1): the line numbers are the model's own file, even when earlier corrections add lines above the call.
+94 |   const NO_IMPORT = 'import { a } from "./a";\n\ntest("t", () => {\n  expect(a).toBe(1, "msg");\n});\n';
+95 | 
+96 |   it("(f) with no bun:test import, messagesDropped line is the as-written line and a TS2554 there is handled", () => {
+97 |     const red = redEditRepairs({ testFile: TEST, source: NO_IMPORT, taskFiles: ["src/a.ts"], exists: () => false });
+98 |     expect(red.messagesDropped?.[0].line).toBe(4);
+                                               ^
+error: expect(received).toBe(expected)
+
+Expected: 4
+Received: 5
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redMatcherMessage.test.ts:98:43)
+(fail) matcher-message-dropped (FR239 (2)) > (f) with no bun:test import, messagesDropped line is the as-written line and a TS2554 there is handled [0.52ms]
+101 |     expect(r.handledLine).not.toBeNull();
+102 |   });
+103 | 
+104 |   it("(g) the event detail and the model feedback name the line of the corrected file", () => {
+105 |     const r = check(NO_IMPORT);
+106 |     expect(r.messagesDropped?.[0].line).toBe(4);
+                                              ^
+error: expect(received).toBe(expected)
+
+Expected: 4
+Received: 5
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redMatcherMessage.test.ts:106:41)
+(fail) matcher-message-dropped (FR239 (2)) > (g) the event detail and the model feedback name the line of the corrected file [0.19ms]
+130 |     const written = 'import { a } from "./a";\n\ntest("t", () => {\n  expect(a.paths).toContain("src/a.js", "lists the file");\n});\n';
+131 |     const r = check(written);
+132 |     expect(r.endingsCorrected).toEqual([{ before: "src/a.js", after: "src/a.ts" }]);
+133 |     // The as-written call reads "src/a.js", the corrected one "src/a.ts": the changes cannot be paired.
+134 |     expect(dropMatcherMessages(written).changes[0].before).not.toBe(r.messagesDropped![0].before);
+135 |     expect(r.messagesDropped![0].line).toBe(4);
+                                             ^
+error: expect(received).toBe(expected)
+
+Expected: 4
+Received: 5
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redMatcherMessage.test.ts:135:40)
+(fail) matcher-message-dropped (FR239 (2)) > (i) a file-ending correction inside the matcher call takes the fallback in redContentCheck, still on the as-written line [0.25ms]
+
+ 10 pass
+ 3 fail
+ 41 expect() calls
+Ran 13 tests across 1 file. [26.00ms]
+exit 1
+
+## RED 3: same pre-fix state, reviewer's F1 probe through filterRedTypecheck alone
+line 5 remaining ["src/a.test.ts(4,13): error TS2554: Expected 1 arguments, but got 2."] handledLine null
+
+## GREEN (fix restored)
+line 4 remaining [] handledLine The typecheck check of src/a.test.ts found only what the red check handles: the server drops the message argument on line 4 (toBe(1, "msg") becomes toBe(1)) and keeps it as a comment.
+
+## T1
+bun test v1.4.0 (1381054db)
+
+ 47 pass
+ 0 fail
+ 171 expect() calls
+Ran 47 tests across 5 files. [7.49s]
+exit 0
+
+## T2
+bun test v1.4.0 (1381054db)
+
+ 7 pass
+ 0 fail
+ 27 expect() calls
+Ran 7 tests across 3 files. [19.70s]
+exit 0
+
+## GR
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 215, 170 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 50 of 54, fake turned down 5 of 5, unlabelled accepted 55 of 82, 5 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [202.00ms]
+exit 0
+
+## TC
+$ tsc --noEmit
+exit 0

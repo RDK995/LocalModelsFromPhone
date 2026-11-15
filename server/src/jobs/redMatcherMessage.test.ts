@@ -2,7 +2,7 @@ import { describe, it, expect } from "bun:test";
 import { join } from "path";
 import { loadRedFixtures } from "./redReplay";
 import { filterRedTypecheck, redEditRepairs } from "./redEditCheck";
-import { RED_RULES, redContentCheck } from "./redRules";
+import { RED_RULES, redContentCheck, ruleFeedback, ruleReason, asWrittenMessageLines, dropMatcherMessages } from "./redRules";
 
 // FR239 (2), AC238: a Jest-style message argument on a one-argument bun:test matcher is dropped and kept as a comment.
 const DIR = join(import.meta.dir, "../../fixtures/red-tests/tests");
@@ -88,6 +88,59 @@ describe("matcher-message-dropped (FR239 (2))", () => {
     const all = filterRedTypecheck(handled, red);
     expect(all.remaining).toEqual([]);
     expect(all.handledLine).toContain("found only what the red check handles");
+  });
+
+  // F1 (cycle 1): the line numbers are the model's own file, even when earlier corrections add lines above the call.
+  const NO_IMPORT = 'import { a } from "./a";\n\ntest("t", () => {\n  expect(a).toBe(1, "msg");\n});\n';
+
+  it("(f) with no bun:test import, messagesDropped line is the as-written line and a TS2554 there is handled", () => {
+    const red = redEditRepairs({ testFile: TEST, source: NO_IMPORT, taskFiles: ["src/a.ts"], exists: () => false });
+    expect(red.messagesDropped?.[0].line).toBe(4);
+    const r = filterRedTypecheck(`${TEST}(4,13): error TS2554: Expected 1 arguments, but got 2.`, red);
+    expect(r.remaining).toEqual([]);
+    expect(r.handledLine).not.toBeNull();
+  });
+
+  it("(g) the event detail and the model feedback name the line of the corrected file", () => {
+    const r = check(NO_IMPORT);
+    expect(r.messagesDropped?.[0].line).toBe(4);
+    expect(r.source.split("\n")[4]).toContain("expect(a).toBe(1); // msg");
+    const detail = ruleReason("matcher-message-dropped", 1, TEST, r.messagesDropped!);
+    const feedback = ruleFeedback("matcher-message-dropped", TEST, r.messagesDropped!);
+    expect(detail).toContain("line 5: ");
+    expect(feedback).toContain("line 5: ");
+    expect(detail).not.toContain("line 4: ");
+  });
+
+  it("(h) when the as-written changes cannot be paired, the fallback shifts by every line the corrections added to the file", () => {
+    const written = 'test("t", () => {\n  expect(a).toBe(1, "msg");\n});\n';
+    // Two lines added above, one below, and the matcher argument itself rewritten: `before` differs, so no pairing.
+    const corrected = `import { expect } from "bun:test";\nimport { a } from "./a";\n${written.replace("toBe(1,", "toBe(2,")}// end\n`;
+    const changes = dropMatcherMessages(corrected).changes;
+    expect(changes[0].line).toBe(4);
+    expect(dropMatcherMessages(written).changes[0].before).not.toBe(changes[0].before);
+    const r = asWrittenMessageLines(written, corrected, changes);
+    // Paired, it would be line 2 (the as-written call); the fallback takes off all 3 added lines: 4 - 3 = 1.
+    expect(r[0].line).toBe(1);
+    expect(r[0].endLine).toBe(1);
+    expect(r[0].correctedLine).toBe(4);
+  });
+
+  it("(i) a file-ending correction inside the matcher call takes the fallback in redContentCheck, still on the as-written line", () => {
+    const written = 'import { a } from "./a";\n\ntest("t", () => {\n  expect(a.paths).toContain("src/a.js", "lists the file");\n});\n';
+    const r = check(written);
+    expect(r.endingsCorrected).toEqual([{ before: "src/a.js", after: "src/a.ts" }]);
+    // The as-written call reads "src/a.js", the corrected one "src/a.ts": the changes cannot be paired.
+    expect(dropMatcherMessages(written).changes[0].before).not.toBe(r.messagesDropped![0].before);
+    expect(r.messagesDropped![0].line).toBe(4);
+    expect(r.messagesDropped![0].endLine).toBe(4);
+    expect(r.messagesDropped![0].correctedLine).toBe(5);
+    expect(r.source.split("\n")[4]).toBe('  expect(a.paths).toContain("src/a.ts"); // lists the file');
+    expect(ruleReason("matcher-message-dropped", 1, TEST, r.messagesDropped!)).toContain("line 5: ");
+    const red = redEditRepairs({ testFile: TEST, source: written, taskFiles: ["src/a.ts"], exists: () => false });
+    const t = filterRedTypecheck(`${TEST}(4,19): error TS2554: Expected 1 arguments, but got 2.`, red);
+    expect(t.remaining).toEqual([]);
+    expect(t.handledLine).not.toBeNull();
   });
 
   it("(e) the rules table has the row, as a repair", () => {
