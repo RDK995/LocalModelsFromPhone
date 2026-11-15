@@ -312,6 +312,17 @@ Then("the page has an element {string} with the attribute {string} set to {strin
       return;
     }
   }
+  if (name === "class") {
+    // FR235 (1): the class names are compared as a set, so their order, repeats and extra spaces do not matter.
+    const classNames = (value: string): Set<string> => new Set(value.split(/\s+/).filter((n) => n !== ""));
+    const expected = classNames(text);
+    const sets = values.map((v) => (v === undefined ? undefined : classNames(v)));
+    assert.ok(
+      sets.some((s) => s !== undefined && s.size === expected.size && [...expected].every((n) => s.has(n))),
+      `${stepText}: no "${tag}" element has it (found: ${JSON.stringify(values)})`,
+    );
+    return;
+  }
   assert.ok(values.some((v) => v === text), `${stepText}: no "${tag}" element has it (found: ${JSON.stringify(values)})`);
 });
 

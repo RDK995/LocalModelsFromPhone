@@ -162,7 +162,7 @@ export const TYPESCRIPT_MENU: readonly MenuEntry[] = [
   {
     keyword: "Then",
     phrase: "the page has an element {string} with the attribute {string} set to {string}",
-    meaning: 'Some element with this tag has the attribute set to exactly this value. For a yes-or-no (boolean) attribute such as "disabled" or "checked", use "true" to mean some element with this tag has it and "false" to mean none has it.',
+    meaning: 'Some element with this tag has the attribute set to exactly this value. For a yes-or-no (boolean) attribute such as "disabled" or "checked", use "true" to mean some element with this tag has it and "false" to mean none has it. For "class", the same class names in any order count.',
     example: 'the page has an element "input" with the attribute "type" set to "text"',
     blanks: ["tag", "attribute", "text"],
   },
