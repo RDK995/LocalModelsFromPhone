@@ -551,6 +551,16 @@ export function redSendBackFeedback(testFile: string, unit: string): string {
   return `${testFile} could not be passed and the worker asked to change it, so ${testFile} was removed and this is the red stage again.\nThe last unit failure:\n${unit}\nIf this task's goal overturns an assertion of an earlier task, the new test may change that earlier assertion; the frozen scenarios stay as they are. Write a new failing test in ${testFile}.`;
 }
 
+/** FR239 (3): event detail for red_test_send_back when the locked test has type errors of its own. taskNumber is 1-based. */
+export function lockedTypecheckDetail(taskNumber: number, testFile: string): string {
+  return `task ${taskNumber}: the locked test ${testFile} has type errors of its own, which the code cannot fix; the test goes back to red`;
+}
+
+/** FR239 (3): what the worker is told when the locked test has type errors of its own. `typecheck` is the failing typecheck output (first 20 lines). */
+export function lockedTypecheckFeedback(testFile: string, typecheck: string): string {
+  return `${testFile} has type errors of its own that no code change can fix, so ${testFile} was removed and this is the red stage again.\nThe typecheck output:\n${typecheck}\nWrite a new failing test in ${testFile} with no type errors. When your test fails because the code is missing, send finish.`;
+}
+
 // ---- the table ----
 
 const ROWS = {
@@ -830,6 +840,13 @@ const ROWS = {
     decision: "reject",
     reason: redSendBackDetail,
     feedback: redSendBackFeedback,
+  },
+  "locked-typecheck-send-back": {
+    module: "jobs",
+    detects: "In the green stage a finish failed only the typecheck check and every line of its output that names a file names only the locked red test, once per task (FR239 (3)).",
+    decision: "reject",
+    reason: lockedTypecheckDetail,
+    feedback: lockedTypecheckFeedback,
   },
   // Red gate (redGate, redGateTypescript, redGatePython): the verdict on a scenario run; the kind of each GateFailure stays with the detector.
   "gate-timeout": {
@@ -1169,6 +1186,24 @@ export function forcedRedSendBack(input: {
   onlyFailingFile: (testFile: string) => boolean;
 }): boolean {
   return input.ladderOpen && !!input.testFile && input.forced && !input.wentBack && input.check === "unit" && input.onlyFailingFile(input.testFile);
+}
+
+/**
+ * Row locked-typecheck-send-back (FR239 (3)): true when a failed green typecheck names `testFile` and no other file. A line names a file
+ * as `path(line,col): error ...` or `path:line:col - error ...`; lines that name no file are ignored. Pure.
+ */
+export function typecheckNamesOnly(output: string, testFile: string): boolean {
+  const named: string[] = [];
+  for (const raw of output.split(/\r?\n/)) {
+    const m = /^\s*(\S+?\.[A-Za-z0-9]+)(?:\(\d+,\d+\)|:\d+(?::\d+)?)\s*(?::|-)\s*(?:error|warning)\b/.exec(raw);
+    if (m) named.push(m[1]!);
+  }
+  return named.length > 0 && named.every((f) => pathKey(f) === pathKey(testFile));
+}
+
+/** Row locked-typecheck-send-back (FR239 (3)): whether a failed green finish goes back to red at once for the locked test's own type errors. */
+export function lockedTypecheckSendBack(input: { redHeld: boolean; check: string | null; wentBack: boolean; namesOnlyTest: boolean }): boolean {
+  return input.redHeld && input.check === "typecheck" && !input.wentBack && input.namesOnlyTest;
 }
 
 // ---- the content stage (FR181 (1), (2); FR182 (2); FR183 (3); FR185 (3); FR186 (3)) ----

@@ -35,7 +35,7 @@ import { checkFiles, formatFailures, frozenStepFileChanges, hashChecks, readStep
 import { readFeatureTexts, stepParameterProblems, stepParameterReason } from "./stepParameters";
 import { findStepTraps, stepTrapReason } from "./stepTraps";
 import { runFailFirst } from "./taskFailFirst";
-import { alreadyDoneCheckFailedLine, alreadyDoneStageDetail, earlierTaskListsFile, earlierTasksChangedFile, forcedRedSendBack, isolationLeaks, redActionRunsUnit, refusedEditSendBack, reject, ruleFeedback, ruleReason } from "./redRules";
+import { alreadyDoneCheckFailedLine, alreadyDoneStageDetail, earlierTaskListsFile, earlierTasksChangedFile, forcedRedSendBack, isolationLeaks, lockedTypecheckSendBack, redActionRunsUnit, refusedEditSendBack, reject, ruleFeedback, ruleReason, typecheckNamesOnly } from "./redRules";
 import { checkRedStage, committedCodeFiles, isKeepsWorkingOnlyTask, packageNameOf, usesRedGreen, type RedResult } from "./taskRedGreen";
 import { redEditRepairs } from "./redEditCheck";
 import { decideDispute, disputeDecidedDetail, disputeOpenedFor, disputeReviewDecidedDetail, parseDisputeVerdict, type DisputeReviewOutcome, lockRedTest, unlockRedTest, type DisputeInput } from "./redRules";
@@ -621,6 +621,8 @@ interface RunContext {
   forcedRedTests: Set<PlannedTask>;
   /** FR206 (2): the worktree was just reset for a fresh retry or a split; the next attempt re-installs the packages the owner allowed (then clears this). */
   restorePackages: boolean;
+  /** FR239 (3): the tasks whose locked red test already went back to red once for type errors of its own. */
+  typecheckGoBacks: Set<PlannedTask>;
   /** FR234 (1): this run is a resume (the worktree was reset to its last commit); the first attempt re-installs the allowed packages, without changing the FR207 (1) test set-up decision. */
   restoreOnResume: boolean;
 }
@@ -2918,7 +2920,7 @@ export class JobService {
     };
     // FR71: the job time budget runs from here (planning included), owner-wait time excluded.
     // FR67 (amended 2026-10-23): a start-over after a locked-check send-back carries the budget's start and paused time.
-    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), splitParents: new Map(), clashMemory: new Map(), tree: 0, scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set(), forcedRedTests: new Set(), restorePackages: false, restoreOnResume: from !== undefined };
+    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), splitParents: new Map(), clashMemory: new Map(), tree: 0, scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set(), forcedRedTests: new Set(), typecheckGoBacks: new Set(), restorePackages: false, restoreOnResume: from !== undefined };
     const plan = from !== undefined && job.plan ? job.plan : await this.planTasks(job, worktree, stuck);
     if (!plan) return;
     // A split (FR71) replaces a task in plan.tasks in place, so the length is read on every pass.
@@ -4113,6 +4115,20 @@ export class JobService {
             feedback = await this.sendBackScenariosClash(job, index, worktree, ctx, testFile, clash);
             redTest = null;
             stage = "red";
+          } else if (redTest && lockedTypecheckSendBack({ redHeld: true, check: check.check ?? null, wentBack: ctx.typecheckGoBacks.has(task), namesOnlyTest: typecheckNamesOnly(check.output, redTest.path) })) {
+            // FR239 (3): the locked test's own type errors go back to red at once, inside this attempt; no retry, split or question is used
+            const typecheck = check.output.split("\n").slice(0, 20).join("\n");
+            job.events.push({ at: now(), kind: "red_test_send_back", detail: reject("locked-typecheck-send-back", index + 1, testFile) });
+            ctx.typecheckGoBacks.add(task);
+            job.protected_tests = unlockRedTest(job.protected_tests, testFile);
+            await resetJobWorktree(worktree);
+            ctx.tree++;
+            rmSync(join(worktree, testFile), { force: true });
+            ctx.redTests.delete(task);
+            ctx.clashMemory.delete(task);
+            redTest = null;
+            stage = "red";
+            feedback = ruleFeedback("locked-typecheck-send-back", testFile, typecheck);
           } else {
             // FR201 (1), (2): a test that passes alone but fails after the others leaks state; it goes back to red once
             const leak = redTest ? await this.isolationClash(job, index, ctx, redTest.path, check) : null;
