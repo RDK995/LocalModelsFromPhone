@@ -4104,7 +4104,7 @@ C16
 
 ## M63zzzzzv — A red/green task whose files already list its own unit test file has that file moved into test_file by the server, and a plan turned down only for a missing test_file stops at once
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4130,8 +4130,14 @@ e69dbeefff9d16d281aead5f4b746846815885af on m63zzzzzv-test-file-moved-from-files
 
 ### Evidence
 
+- M63zzzzzv-AC1: derivePlanFields on the ot6gs3 reply -> files ["src/App.tsx"], test_file "src/App.test.tsx", unit_test_command "bun test src/App.test.tsx", one change, validatePlan ok; Python farewell case; two unmatched test files left as is; fillRedGreenTestFiles unchanged (server/src/jobs/taskPlanDeriveOwnTestInFiles.test.ts AC237a-e, commit fb855c4e; .harness/evidence/M63zzzzzv-T1-verifier.log). The three ot6gs3 fixtures replayed through acceptPlanReply with a hand-built TypeScript red/green context: all accepted, one task, test_file src/App.test.tsx, files sorted ["package.json","src/App.tsx"] (server/src/jobs/planReplayOt6gs3.test.ts, commit 4deff28d). Not added to accepted.json: they replay "context incomplete" (project commands not recorded); see Follow-ups. planReplay "accepted 40 of 212, 167 context incomplete", pass (.harness/evidence/M63zzzzzv-T3-verifier.log).
+- M63zzzzzv-AC2: server/src/http/jobsPlanOwnTestInFiles.test.ts (A) accepted on first call, no plan_rejected, one plan_test_file_added naming src/App.test.tsx; (B) only-"has no test_file" reply stuck after one plan call with "could not work out a test file for task 1"; (C) another reason keeps three tries; planNoTestFileStop.test.ts unit cases (commit d8a0d4ff; .harness/evidence/M63zzzzzv-T2-verifier.log; re-run in T3 focused group 21/0).
+- M63zzzzzv-AC3: git diff e69dbeef HEAD -- *.test.ts: new files only, 0 expect lines removed, no existing test file modified; taskPlan.ts (PLAN_FORM_SCHEMA, validatePlan) unchanged; no prompt/schema line changed. Focused 4 files 21/0; G1 278/0; G2 39/0; G3 22/0; GR 16/0 (red "good accepted 50 of 54, fake turned down 5 of 5, unlabelled accepted 54 of 81, 5 context incomplete"); typecheck exit 0 (.harness/evidence/M63zzzzzv-T3-checks.log, .harness/evidence/M63zzzzzv-T3-verifier.log).
+- Tasks: T1 FR238 (1) move (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 PASS, fb855c4e. T2 FR238 (2) early stuck (Mid/sonnet, ORDINARY_IMPLEMENTATION: job plan loop + route tests), attempt 3 PASS, d8a0d4ff. T3 fixture replay test + AC checks (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 FAIL (packet over-specified accepted files; corrected) -> attempt 2 PASS, 4deff28d. T1/T2 records reconstructed from their commits and verifier logs after the previous orchestrator was cut off.
+
 ### Validation
 
+- `cd server && bun test src/jobs/planReplayOt6gs3.test.ts src/jobs/taskPlanDeriveOwnTestInFiles.test.ts src/jobs/planNoTestFileStop.test.ts src/http/jobsPlanOwnTestInFiles.test.ts`
 - `cd server && bun test src/jobs/taskPlanDerive.test.ts src/jobs/taskPlanFillTestFile.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanTestOnlyRedGreen.test.ts src/jobs/planAccept.test.ts src/jobs/gateCorpus.test.ts`
 - `cd server && bun test src/http/jobsPlanDerive.test.ts src/http/jobsPlanFillTestFile.test.ts src/http/jobsPlanRedGreen.test.ts src/http/jobsPlan.test.ts src/http/jobsPlanThirdAttempt.test.ts src/http/jobsPlanTestFile.test.ts src/http/jobsPlanTestOnlyTask.test.ts`
 - `cd server && bun test src/http/jobsSplitNewTest.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsPlanJobWideChecks.test.ts src/http/jobsPlanAllowList.test.ts`
@@ -4150,6 +4156,9 @@ e69dbeefff9d16d281aead5f4b746846815885af on m63zzzzzv-test-file-moved-from-files
 - Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
 - Interpretation (recorded): the diagnosis names fillTask as the place; the move is put in deriveRedGreenSource before the fill instead, so fillRedGreenTestFiles and its M63zzzh-AC2 test (taskPlanFillTestFile.test.ts:158) stay as they are; the early stop applies only to red/green plan calls whose every reason is a missing test_file; the split path is unchanged.
 - Plan-replay fixtures: only this run's three (2026-11-15T15-26-35-483Z-ot6gs3__2060e02b__plan-1/2/3.json) committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear), as at M63zzzzzu planning.
+- Interpretation (recorded at build): FR238 (3)'s "the three fixture ids are added to accepted.json" not done literally. The ot6gs3 fixtures were saved with allowed_unit_commands [] and missing ["project commands"], so planReplay counts them "context incomplete" and gateLost would fail planReplay.test.ts (no fixture since 2026-11-09 is on accepted.json for this reason). As for the 3eoj75/3lrcym replays, they are replayed through acceptPlanReply with a hand-built TypeScript red/green context (planReplayOt6gs3.test.ts), all accepted (AC237 "its three plan-replay fixtures are accepted"). accepted.json, fixtures, planReplay.ts/.test.ts unchanged. Through the full accept step files are ["src/App.tsx","package.json"] (existing scenario-checked-files step); AC1's exact ["src/App.tsx"] is the derivePlanFields result.
+- Untracked server/src/jobs/orkerTurn.ts seen in the tree during the build; not this milestone's, left alone.
+- State file is ~4600 lines, far past the 400-line archive threshold; only one milestone archived per phase so far; a dedicated archive pass would help.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
