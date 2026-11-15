@@ -9,7 +9,7 @@ import { featureCallLogger, recordTurnedDown, thinkingCatcher, type Feature, typ
 import { checkProposal, proposalSchema, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, type Proposal } from "./scenarios";
 import { readServerStepLibrary } from "./stepLibrary";
 import { PROVABLE_CHECK_RULE } from "./provableCheckRule";
-import { checkMenuBlock, checkMenuProposal, harnessFolderPaths, PY_HARNESS_FOLDERS, TS_HARNESS_FOLDERS, menuFor, menuProposalSchema, movedStepsDetail, offeredPhrases, type MenuCommands, type MenuEntry, type MenuStepMove } from "./checkMenu";
+import { checkBlank, checkMenuBlock, checkMenuProposal, harnessFolderPaths, PY_HARNESS_FOLDERS, TS_HARNESS_FOLDERS, menuFor, menuProposalSchema, movedStepsDetail, offeredPhrases, type MenuCommands, type MenuEntry, type MenuStepMove } from "./checkMenu";
 import type { FeatureCheckRun } from "@shared/api";
 import { PYTHON_COMMANDS, TYPESCRIPT_COMMANDS } from "./createProject";
 
@@ -662,6 +662,35 @@ async function baseGate(deps: FeatureQuestionDeps, feature: Feature, plan: Featu
   }
 }
 
+/** FR237 (3): the start of checkBlank's refusal for a value in the harness's own folders, the same in TypeScript and Python. */
+const HARNESS_FOLDER_REFUSAL = "is in a folder checks may not look at";
+
+/** FR237 (3): true when a scenario has a menu step one of whose args checkBlank refuses for the harness's own folders. Only menu step args count. */
+const harnessFolderRefused = (scenario: unknown, menu: FeatureMenu): boolean => {
+  if (!isObject(scenario)) return false;
+  return (["given", "when", "then"] as const).some((group) => {
+    const steps = scenario[group];
+    return Array.isArray(steps) && steps.some((st: unknown) => {
+      if (!isObject(st) || typeof st.phrase !== "string" || !Array.isArray(st.args)) return false;
+      const args: unknown[] = st.args;
+      const entry = menu.menu.find((e) => e.phrase === st.phrase);
+      return entry !== undefined && entry.blanks.some((blank, i) => {
+        const arg = args[i];
+        return typeof arg === "string" && checkBlank(blank, arg, menu.commands)?.startsWith(HARNESS_FOLDER_REFUSAL) === true;
+      });
+    });
+  });
+};
+
+/** FR237 (3): a job whose answer has at least one check and where every check looks only in the harness's own folders. */
+const jobLooksOnlyAtHarness = (scenarios: unknown[], job: number, menu: FeatureMenu): boolean => {
+  const own = scenarios.filter((s) => isObject(s) && s.job === job);
+  return own.length > 0 && own.every((s) => harnessFolderRefused(s, menu));
+};
+
+/** FR237 (3): the harness's own checks folder for the language, with a trailing slash ("features/"). */
+const harnessChecksFolder = (python: boolean): string => `${(python ? PY_HARNESS_FOLDERS : TS_HARNESS_FOLDERS).find((d) => d === "features") ?? "features"}/`;
+
 /** FR116: what a failed fix-up's pause adds: the step, the choices the owner has and the one suggested. */
 const FIXUP_PAUSE = { pause_step: "checks_fixup", pause_choices: ["try_again", "carry_on", "stop"], pause_suggested: "try_again" } as const satisfies Partial<Feature>;
 
@@ -782,6 +811,15 @@ export async function runFeatureChecksFixUp(deps: FeatureQuestionDeps, id: strin
         continue;
       }
       store.update(id, { checks_proposals, checks_fixup: { ...current, kept, missing }, job_list });
+      // FR237 (3): with the check menu on, a job still missing whose every check looks only in the harness's own folders cannot be checked; stop after this try.
+      if (menu) {
+        const scenarios: unknown[] = isObject(parsed) && Array.isArray(parsed.scenarios) ? parsed.scenarios : [];
+        const stuck = missing.find((j) => jobLooksOnlyAtHarness(scenarios, j, menu));
+        if (stuck !== undefined) {
+          pause(`The checks fix-up (feature checks for job ${stuck}) stopped after try ${attempt}: every check written for job ${stuck} looks in the harness's own folders (${harnessChecksFolder(feature.language === "python")}), so this job cannot be checked.`, FIXUP_PAUSE);
+          return;
+        }
+      }
     }
     const left = store.get(id)?.checks_fixup?.missing ?? fix.missing;
     pause(`The checks fix-up (feature checks for ${jobsPhrase(left)}) did not fit the expected form ${MAX_FEATURE_PLAN_ATTEMPTS} times: ${detail}.`, FIXUP_PAUSE);
