@@ -69635,7 +69635,7 @@
       ],
       "traces": "FR239, AC238, FR118, FR213, FR201, FR205, FR222, FR137, FR150",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "db1309f278d0c5ba0aa635bfe850f33ebd5fd30e on m63zzzzzw-red-typecheck-gate",
       "as_built": null,
@@ -69809,7 +69809,14 @@
           "model": "opus",
           "reason_code": "TOP_ROUTED_TASK_IN_DIFF",
           "detail": "T2 reached Top (attempt 4) in the implementation diff",
-          "pre_correction": "14bb0dd9607dac0012c6e7e5cd24c2ec19d2de23"
+          "pre_correction": "14bb0dd9607dac0012c6e7e5cd24c2ec19d2de23",
+          "correction_diff": "14bb0dd9607dac0012c6e7e5cd24c2ec19d2de23..644ddcd3",
+          "correction_files": [
+            "server/src/http/jobsRedCrash.test.ts",
+            "server/src/jobs/redMatcherMessage.test.ts",
+            "server/src/jobs/redRules.ts"
+          ],
+          "files_outside_findings": []
         }
       ],
       "findings": [
@@ -69818,14 +69825,16 @@
           "severity": "IMPORTANT",
           "id": "F1",
           "summary": "MatcherMessageChange line/endLine are numbered on the source after earlier content corrections (e.g. an added bun:test import line), so redEditRepairs/filterRedTypecheck miss the as-written TS2554 line (FR239 (2))",
-          "status": "OPEN"
+          "status": "CORRECTED",
+          "corrected_by": "C1 commit 644ddcd3"
         },
         {
           "cycle": 1,
           "severity": "OPTIONAL",
           "id": "F2",
           "summary": "jobsRedCrash.test.ts AC173 restores the projects file after waitUntil, not in a finally",
-          "status": "OPEN"
+          "status": "CORRECTED",
+          "corrected_by": "C2 commit 62a6d90b"
         }
       ],
       "validation": [
@@ -69860,28 +69869,66 @@
           "cycle": 1,
           "finding": "F1",
           "packet": ".harness/tasks/M63zzzzzw-C1.md",
-          "status": "IN_PROGRESS",
+          "status": "ACCEPTED",
           "routing": {
             "tier": "Mid",
             "model": "sonnet",
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "line-number mapping through redContentCheck's correction chain, used by redEditRepairs/filterRedTypecheck and event text"
           },
-          "attempts": []
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "FAIL",
+              "verifier": "PASS on tests, but packet Required behaviour 3 unmet: test (h) named as fallback took the paired branch; fallback untested",
+              "evidence": [
+                ".harness/evidence/M63zzzzzw-C1-worker.log",
+                ".harness/evidence/M63zzzzzw-C1-verifier.log"
+              ]
+            },
+            {
+              "n": 4,
+              "tier": "Top",
+              "model": "opus",
+              "escalated": true,
+              "result": "PASS",
+              "verifier": "PASS",
+              "why": "(h) rewritten to an unpairable input, new (i) drives the fallback through redContentCheck; mutation of the fallback fails both (verifier, throwaway copy)",
+              "evidence": [
+                ".harness/evidence/M63zzzzzw-C1-worker-a4.log",
+                ".harness/evidence/M63zzzzzw-C1-verifier-a4.log"
+              ]
+            }
+          ],
+          "commit": "644ddcd3"
         },
         {
           "id": "C2",
           "cycle": 1,
           "finding": "F2",
           "packet": ".harness/tasks/M63zzzzzw-C2.md",
-          "status": "IN_PROGRESS",
+          "status": "ACCEPTED",
           "routing": {
             "tier": "Cheap",
             "model": "haiku",
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "setup-only try/finally in one test, expect lines unchanged"
           },
-          "attempts": []
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": [
+                ".harness/evidence/M63zzzzzw-C2-verifier.log"
+              ]
+            }
+          ],
+          "commit": "62a6d90b"
         }
       ]
     },
