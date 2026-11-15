@@ -69160,10 +69160,10 @@
         "FR236"
       ],
       "traces": "FR236, AC235, FR172, FR130, FR131, FR217, FR232, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "e1b9bad1677d88026f93b139532eed5a8c170328 on m63zzzzzt-feature-check-objection-test-output",
       "as_built": null,
       "criteria": [
         {
@@ -69199,7 +69199,8 @@
         "Planned 2026-11-15 from fix loop round 5 (FR137 steps 3 and 4), run 2026-11-15T10-36-12-123Z-j390un, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); diagnosis fixes 1 and 2 (with their replay tests) as one milestone. 3 criteria; no complexity signals.",
         "Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.",
         "Interpretation (recorded): the diagnosis's \"(or isRenderStepScenario)\" is left out of fix 1, because widening it to render-step feature checks would change scenarioReviewRenderStep.test.ts's \"today's path\" expectations; FR232 (B1) already covers the first screen job. Fix 2 covers the TypeScript menu's bun test runner only. No plan-reply or red-test fixtures added: the replay tests take the run's check and reason inline.",
-        "Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzs planning."
+        "Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzs planning.",
+        "milestones.md: archived M63zzzzzr at this phase (moved unchanged to .harness/archive/M63zzzzzr.md; 4602 -> 4543 lines = 4602 - 72 + 13); file still far over 400 lines because of the 330+ archived summaries."
       ],
       "depends_on": [
         "M63zzzzzs"
