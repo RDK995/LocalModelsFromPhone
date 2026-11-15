@@ -2,7 +2,7 @@ import { describe, it, expect, afterAll } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
-import { setTsconfigDom, setTsconfigForReact } from "./reactTsconfig";
+import { htmlOnlyTaskFile, setTsconfigDom, setTsconfigForReact } from "./reactTsconfig";
 
 /** FR240 (1) and (3), AC239: a plain TypeScript browser job gets "DOM" in its tsconfig.json lib. */
 
@@ -93,5 +93,13 @@ describe("setTsconfigForReact after the shared-helper refactor (FR240 (3))", () 
     const dir = worktreeWith(JSON.stringify({ compilerOptions: { lib: ["ES2022"] } }));
     expect(setTsconfigForReact(dir)).toEqual({ kind: "set", set: ['compilerOptions.jsx "react-jsx"', 'compilerOptions.lib +"DOM"'] });
     expect(JSON.parse(text(dir)).compilerOptions).toEqual({ lib: ["ES2022", "DOM"], jsx: "react-jsx" });
+  });
+});
+
+describe("htmlOnlyTaskFile (FR240 (1) (b))", () => {
+  it("names the .html file of a task with no .tsx file, else null", () => {
+    expect(htmlOnlyTaskFile(["src/index.html", "src/index.ts"])).toBe("src/index.html");
+    expect(htmlOnlyTaskFile(["src/index.ts"])).toBeNull();
+    expect(htmlOnlyTaskFile(["index.html", "src/App.tsx"])).toBeNull();
   });
 });

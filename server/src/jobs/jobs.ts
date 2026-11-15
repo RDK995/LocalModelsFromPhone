@@ -16,7 +16,7 @@ import { FeatureLiveWords, LiveWords, type FeatureLiveWordsView, type LiveWordsV
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
 import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
 import { DEFAULT_WORKTREES_DIR, JobStore, type FeatureJobRequestRecord, type Job, type JobAnswer, type JobProposal, type LibraryStepRequest, type MislabelSendBack, type MislabelSign, type PackageRequest, type TaskQuestion } from "./jobStore";
-import { setTsconfigForReact } from "./reactTsconfig";
+import { htmlOnlyTaskFile, setTsconfigDom, setTsconfigForReact } from "./reactTsconfig";
 import { interactionDepsArgv, interactionDepsLabel, citesOnlyRuleSeven, handoffAnswersNameUiFramework, holdsRenderStep, isMenuInteractionScenario, isRenderStepScenario, listsInteractionDeps, usesInteractionSteps } from "./interactionDeps";
 import { DOM_TEST_PRELOAD_FILE, JEST_DOM_PRELOAD_FILE, JEST_DOM_TYPES_FILE, jestDomInstallArgv, jestDomLabel, listsJestDom, setDomTestPreload, setJestDomPreload, setJestDomTypes, setPlaywrightSpecsIgnored, testSetupAfterReset, testSetupPlan, type TestSetupPlan } from "./domTestPreload";
 import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, reactPairPartner, runInstall, validatePackageRequest, type InstallRunner, type PackageRequestInput } from "./packageInstall";
@@ -2601,6 +2601,19 @@ export class JobService {
         this.save(job);
       }
     }
+    // FR240 (1) (a): checks that open, type or click run in a simulated page, so tsconfig.json lib gets "DOM" (listed deps or not).
+    let addedTsconfigDom = false;
+    if (language === "typescript" && usesInteractionSteps(featureText)) {
+      const dom = setTsconfigDom(worktree);
+      if (dom.kind === "set") {
+        addedTsconfigDom = true;
+        job.events.push({ at: now(), kind: "tsconfig_dom_added", detail: `Added "DOM" to tsconfig.json lib (the checks open, type or click in a simulated page)` });
+        this.save(job);
+      } else if (dom.kind === "not_set") {
+        job.events.push({ at: now(), kind: "tsconfig_not_set", detail: `tsconfig.json was not given "DOM" for the browser checks: ${dom.reason}` });
+        this.save(job);
+      }
+    }
     let at = now();
     const stepsTried: string[] = [];
     // FR163 (5): one relabel round at most; after it the gate runs once more and any failure is decided without relabelling.
@@ -2660,7 +2673,7 @@ export class JobService {
     job.frozen_checks = hashChecks(worktree, language, at);
     try {
       // Commit the frozen checks first so each later task commit holds only that task's work.
-      job.frozen_checks.commit = await this.commitUnlessStopped(id, worktree, [...job.frozen_checks.files.map((f) => f.path), ...(addedDeps ? ["package.json", "bun.lock"].filter((f) => existsSync(join(worktree, f))) : [])], "ken-code: checks frozen");
+      job.frozen_checks.commit = await this.commitUnlessStopped(id, worktree, [...job.frozen_checks.files.map((f) => f.path), ...(addedDeps ? ["package.json", "bun.lock"].filter((f) => existsSync(join(worktree, f))) : []), ...(addedTsconfigDom && existsSync(join(worktree, "tsconfig.json")) ? ["tsconfig.json"] : [])], "ken-code: checks frozen");
     } catch (error) {
       stuck(`Could not commit the frozen checks: ${error instanceof Error ? error.message : String(error)}`);
       return;
@@ -3146,6 +3159,25 @@ export class JobService {
         job.updated_at = now();
         this.save(job);
         return true;
+      }
+      // FR240 (1) (b): a TypeScript task that writes an .html page (and no .tsx) gets "DOM" in tsconfig.json before its first worker turn,
+      // committed on its own so the task's commit holds only its files.
+      const htmlFile = ladder.attempts === 0 && this.testSetupLanguage(job) === "typescript" ? htmlOnlyTaskFile(task.files) : null;
+      if (htmlFile) {
+        const dom = setTsconfigDom(worktree);
+        if (dom.kind === "set") {
+          job.events.push({ at: now(), kind: "tsconfig_dom_added", detail: `task ${index + 1}: added "DOM" to tsconfig.json lib (the task writes ${htmlFile})` });
+          this.save(job);
+          try {
+            await this.commitUnlessStopped(job.id, worktree, ["tsconfig.json"], "ken-code: tsconfig DOM");
+          } catch (error) {
+            stuck(`Could not commit the tsconfig.json change: ${error instanceof Error ? error.message : String(error)}`);
+            return false;
+          }
+        } else if (dom.kind === "not_set") {
+          job.events.push({ at: now(), kind: "tsconfig_not_set", detail: `task ${index + 1}: tsconfig.json was not given "DOM": ${dom.reason}` });
+          this.save(job);
+        }
       }
       ladder.attempts += 1;
       const n = ladder.attempts;

@@ -92,3 +92,9 @@ export function setTsconfigDom(worktree: string): ReactTsconfigResult {
   writeTsconfig(loaded);
   return { kind: "set", set: ['compilerOptions.lib +"DOM"'] };
 }
+
+/** FR240 (1) (b): the first ".html" path of a task that lists one and no ".tsx" path (a .tsx task keeps the React rule), else null. */
+export function htmlOnlyTaskFile(files: readonly string[]): string | null {
+  if (files.some((f) => f.endsWith(".tsx"))) return null;
+  return files.find((f) => f.endsWith(".html")) ?? null;
+}
