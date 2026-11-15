@@ -69634,7 +69634,7 @@
         "FR239"
       ],
       "traces": "FR239, AC238, FR118, FR213, FR201, FR205, FR222, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "db1309f278d0c5ba0aa635bfe850f33ebd5fd30e on m63zzzzzw-red-typecheck-gate",
@@ -69644,25 +69644,40 @@
           "id": "M63zzzzzw-AC1",
           "text": "Message argument dropped: redContentCheck on run 2026-11-15T16-47-03-452Z-yf1yca's red test (fixture 2026-11-15T16-47-03-452Z-yf1yca__e5d423bb__t0-a2) drops the second string argument of all five toBe calls (kept as a trailing comment) and reports matcher-message-dropped with the five lines; a toHaveProperty(key, value) call and a toBe(x, someVariable) call are left as is; redEditRepairs reports the repair; the event is recorded through the route (AC238, FR239 (2), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/redMatcherMessage.test.ts",
+            "server/src/http/jobsRedMatcherMessage.test.ts",
+            ".harness/evidence/M63zzzzzw-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzw-AC2",
           "text": "Typecheck gate: checkRedStage with a typecheck command, in a TypeScript worktree with a tsconfig, accepts this run's corrected red test; turns down a red test with another type error of its own with `typecheck-failed` (plain reason, remaining lines shown) and it is not protected (route: stage stays red); passes a red test whose only type errors are a missing import of a task code file; a checker whose output names no line of the test file never turns it down; without a typecheck command today's checks are unchanged (AC238, FR239 (1), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/redTypecheckGate.test.ts",
+            "server/src/jobs/redTypecheckGateTimeout.test.ts",
+            "server/src/http/jobsRedTypecheckGate.test.ts",
+            ".harness/evidence/M63zzzzzw-T2-verifier.log",
+            ".harness/evidence/M63zzzzzw-T4-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzw-AC3",
           "text": "Locked test back to red: through the route, a green finish whose only failing typecheck lines name the protected red test sends the test back to red at once with the plain reason, no ladder attempt used and no task_question; a second such failure in the same task keeps today's ladder (AC238, FR239 (3), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsRedGreenLockedTypecheck.test.ts",
+            ".harness/evidence/M63zzzzzw-T3-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzw-AC4",
           "text": "Git diff of existing test files from Baseline changes no expect line; no prompt or schema changed; server typecheck and the focused test groups pass with counts recorded (AC238).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzzw-T4-verifier.log (U1 86/7 pre-existing redTaskFileImport, same 7 at db1309f2; R1 30/0; R2 38/0; new http 8/0; new jobs 18/0 + timeout 1/0; GR 16/0; TC 0; only existing test file changed jobsRedCrash.test.ts, no expect line changed; no prompt/schema file changed)"
+          ]
         }
       ],
       "tasks": [
@@ -69727,6 +69742,59 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "new optional gate, real-tsc test worktree"
           }
+        },
+        {
+          "id": "T3",
+          "title": "FR239 (3) green send-back when only the locked red test fails typecheck (once per task) + route test",
+          "status": "ACCEPTED",
+          "commit": "97f05ad5",
+          "attempts": [
+            {
+              "tier": "Mid",
+              "result": "PASS",
+              "n": 3,
+              "model": "sonnet",
+              "verifier": "PASS",
+              "why": "red step not run first (worker admitted); verifier read that tests (a),(b) cannot pass without the branch; (c) is a regression guard",
+              "evidence": [
+                ".harness/evidence/M63zzzzzw-T3-worker.log",
+                ".harness/evidence/M63zzzzzw-T3-verifier.log"
+              ]
+            }
+          ],
+          "packet": ".harness/tasks/M63zzzzzw-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new trigger for the existing protected-test send-back in the green ladder; route test"
+          }
+        },
+        {
+          "id": "T4",
+          "title": "Typecheck gate timeout-branch test + AC4 checks",
+          "status": "ACCEPTED",
+          "commit": "c9245c02",
+          "attempts": [
+            {
+              "tier": "Cheap",
+              "result": "PASS",
+              "n": 1,
+              "model": "haiku",
+              "verifier": "PASS",
+              "evidence": [
+                ".harness/evidence/M63zzzzzw-T4-worker.log",
+                ".harness/evidence/M63zzzzzw-T4-verifier.log"
+              ]
+            }
+          ],
+          "packet": ".harness/tasks/M63zzzzzw-T4.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one test for an existing branch, assertion stated in packet"
+          }
         }
       ],
       "reviews": [],
@@ -69736,7 +69804,9 @@
         "cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsRedEditCheck.test.ts src/http/jobsRedEndings.test.ts src/http/jobsRedMissingImport.test.ts src/http/jobsRedForcedSendBack.test.ts src/http/jobsRedNoTestChange.test.ts src/http/jobsRedCrash.test.ts",
         "cd server && bun test src/http/jobsRedGatePython.test.ts src/http/jobsRedAlreadyDone.test.ts src/http/jobsRedClimbingPaths.test.ts src/http/jobsRedBareName.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsRedIsolationClash.test.ts",
         "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
-        "cd server && bun run typecheck"
+        "cd server && bun run typecheck",
+        "cd server && bun test src/http/jobsRedGreenLockedTypecheck.test.ts src/http/jobsRedTypecheckGate.test.ts src/http/jobsRedMatcherMessage.test.ts",
+        "cd server && bun test src/jobs/redMatcherMessage.test.ts src/jobs/redTypecheckGate.test.ts src/jobs/redTypecheckGateTimeout.test.ts"
       ],
       "follow_ups": [
         "Planned 2026-11-15 from fix loop round 3 (FR137 steps 3 and 4), run 2026-11-15T16-47-03-452Z-yf1yca, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); the diagnosis's gate, auto-correct and follow-up (send back to red), with the regression tests and this run's fixtures, as one milestone. 4 criteria; no complexity signals.",
@@ -69746,7 +69816,10 @@
         "Pre-existing failure (not this milestone): src/jobs/redTaskFileImport.test.ts fails 7 tests identically at baseline 5a7a8d11 (expects redContentCheck source without the added bun:test import line; FR218 fallout). It is in this milestone's Validation group 1, so that group exits 1 with exactly those 7; fixing it would change existing expect lines (owner decision).",
         "Planning check was wrong: four existing route tests (jobsRedEditCheck AC4/AC5, jobsRedGreen M63p-AC2, jobsRedCrash AC173) failed with the gate wired. Resolved in T2 attempt 4 in code (handled = repairs on as-written UNION corrected source; a checker that cannot resolve bun:test never rejects; TS2305/TS2614/TS2724 on a missing export of a task code file is handled, the reading that keeps M63p-AC2's accepted red), plus a setup-only edit in jobsRedCrash.test.ts AC173 (project typecheck_file stubbed to pass for that job; its red test has a genuine own type error the gate now rejects before the crash check). No expect line changed (verifier: 21 expect lines identical).",
         "Test hygiene: jobsRedCrash.test.ts AC173's projects-file restore runs after waitUntil, not in a finally; a timeout there leaves the stub for the next test in that file.",
-        "Gap to close in T4: the typecheck gate's timeout branch (red run recorded, no reject) has no test yet."
+        "Closed in T4: the typecheck gate's timeout branch is tested (server/src/jobs/redTypecheckGateTimeout.test.ts); it depends on the unit run finishing within 3 s.",
+        "T3 caveats (verifier, from reading): the once-per-task send-back is tracked on the per-run context (same scope as FR205 (3)'s redGoBacks), so it resets on resume/start-over; the branch reads check.output after failureOutputForModel trimming, so very long typecheck output could drop a code-file line and send the test back wrongly (once, then the ladder); typecheckNamesOnly recognises only tsc-style file lines. Not tested.",
+        "T3 was built without seeing its route test fail first; the verifier's reading is that tests (a) and (b) cannot pass without the new branch, and (c) is a regression guard.",
+        "milestones.md is about 4650 lines, far past the 400-line archiving threshold; archiving of settled milestones is overdue and was not done in this phase (bounded context); do it in a dedicated phase."
       ],
       "depends_on": [
         "M63zzzzzv"
