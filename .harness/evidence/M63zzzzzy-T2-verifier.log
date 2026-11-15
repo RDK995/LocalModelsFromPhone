@@ -1,0 +1,112 @@
+=== CALL 1 ===
+commit: 3070f396b8c1700925e8272cb8b07f48288270a1
+command: cd server && bun test src/http/jobsRedInstallCarryOver.test.ts
+bun test v1.4.0 (1381054db)
+
+ 3 pass
+ 0 fail
+ 12 expect() calls
+Ran 3 tests across 1 file. [11.02s]
+exit status: 0
+=== CALL 2 (V2) ===
+commit: 3070f396b8c1700925e8272cb8b07f48288270a1
+command: cd server && bun test src/http/jobsPackages.test.ts src/http/jobsRedInstall.test.ts src/http/jobsResumeRestorePackages.test.ts src/http/jobsLockfileSync.test.ts
+bun test v1.4.0 (1381054db)
+
+ 27 pass
+ 0 fail
+ 184 expect() calls
+Ran 27 tests across 4 files. [131.69s]
+exit status: 0
+=== CALL 3 (V1) ===
+commit: 3070f396b8c1700925e8272cb8b07f48288270a1
+command: cd server && bun test src/http/jobsRedAlreadyDone.test.ts src/http/jobsRedPartlyDone.test.ts src/http/jobsJobWideFiles.test.ts src/http/jobsDomTestPreload.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedPartlyDone.test.ts:
+153 | 
+154 |   it("M63zzzzzq-AC2 (b): the already-done check fails at typecheck, so the red is turned down as today with the first failing line added", async () => {
+155 |     const attempt = [edit(LOUD2, TYPE_ERROR_TEST), finish];
+156 |     const id = await approved([...setupTurns, ...attempt, ...attempt, ...attempt], planOf(setupTask, bobTask));
+157 |     const job = await waitUntil(id, (j) => j.state === "stuck" || j.state === "ready_for_sign_off" || only(j, "check_failed").some((e: any) => String(e.detail).includes("passed before any code was written")), "the turn-down");
+158 |     expect(only(job, "check_failed").filter((e: any) => String(e.detail).includes("passed before any code was written")).map((e: any) => e.detail)[0]).toBe(`task 2: ${AT_ONCE_TEXT}`);
+                                                                                                                                                             ^
+error: expect(received).toBe(expected)
+
+Expected: "task 2: Red stage: the new test passed before any code was written, so it does not test the change. Write a test that fails until the task's code exists."
+Received: undefined
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedPartlyDone.test.ts:158:152)
+(fail) a red test that passes at once after an earlier task wrote its file part-way (FR233) > M63zzzzzq-AC2 (b): the already-done check fails at typecheck, so the red is turned down as today with the first failing line added [8381.87ms]
+
+ 24 pass
+ 1 fail
+ 135 expect() calls
+Ran 25 tests across 4 files. [145.79s]
+exit status: 1
+=== CALL 4 (GR) ===
+commit: 3070f396b8c1700925e8272cb8b07f48288270a1
+command: cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 222, 177 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 52 of 56, fake turned down 5 of 5, unlabelled accepted 59 of 86, 5 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [214.00ms]
+exit status: 0
+=== CALL 5 (TC) ===
+commit: 3070f396b8c1700925e8272cb8b07f48288270a1
+command: cd server && bun run typecheck
+$ tsc --noEmit
+exit status: 0
+=== CALL 6 (red-first, detached worktree at 7911586d, new test file only) ===
+commit: 7911586dbe6e96809ad36ba49f55f558895de5b3
+command: cd server && bun test src/http/jobsRedInstallCarryOver.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedInstallCarryOver.test.ts:
+139 |     // attempt 1 failed on its turns and the retry kept the tree: a plain task_retry, no fresh retry, no split
+140 |     expect(kinds(job)).toContain("task_retry");
+141 |     expect(kinds(job)).not.toContain("task_retry_fresh");
+142 |     expect(kinds(job)).not.toContain("task_split");
+143 |     const turnedDown = job.events.filter((e: any) => e.kind === "check_failed" && (/bun\.lock|package\.json/.test(e.detail ?? "")));
+144 |     expect(turnedDown).toEqual([]);
+                             ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   {
++     "at": "2026-11-15T21:46:01.611Z",
++     "detail": "task 1: Red stage: only the test file src/loud.test.ts may change, but bun.lock, package.json also changed. Those changes were undone. Write only the test in src/loud.test.ts.",
++     "kind": "check_failed",
++   },
++ ]
+
+- Expected  - 1
++ Received  + 7
+
+      at <anonymous> (/private/tmp/m63y-t2-red/server/src/http/jobsRedInstallCarryOver.test.ts:144:24)
+(fail) an allowed install's files carry over to the next attempt of the task when nothing was reset (FR241 (2)) > AC240 (1): attempt 1 allows an install then runs out of turns; attempt 2 (task_retry, no reset) finishes red with only the test file changed and red passes [3886.72ms]
+
+ 2 pass
+ 1 fail
+ 10 expect() calls
+Ran 3 tests across 1 file. [8.75s]
+exit status: 1

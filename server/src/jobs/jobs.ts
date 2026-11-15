@@ -627,6 +627,8 @@ interface RunContext {
   domSafetyNets: Set<PlannedTask>;
   /** FR234 (1): this run is a resume (the worktree was reset to its last commit); the first attempt re-installs the allowed packages, without changing the FR207 (1) test set-up decision. */
   restoreOnResume: boolean;
+  /** FR241 (2): per task, the manifest and set-up files of installs the owner allowed in earlier attempts of it; an attempt that follows with no reset starts with them (a reset's restore supplies them instead). */
+  allowedInstallFiles: Map<PlannedTask, Set<string>>;
 }
 const MAX_FILE_CHARS = 8000;
 
@@ -2935,7 +2937,7 @@ export class JobService {
     };
     // FR71: the job time budget runs from here (planning included), owner-wait time excluded.
     // FR67 (amended 2026-10-23): a start-over after a locked-check send-back carries the budget's start and paused time.
-    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), splitParents: new Map(), clashMemory: new Map(), tree: 0, scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set(), forcedRedTests: new Set(), typecheckGoBacks: new Set(), domSafetyNets: new Set(), restorePackages: false, restoreOnResume: from !== undefined };
+    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), splitParents: new Map(), clashMemory: new Map(), tree: 0, scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set(), forcedRedTests: new Set(), typecheckGoBacks: new Set(), domSafetyNets: new Set(), restorePackages: false, restoreOnResume: from !== undefined, allowedInstallFiles: new Map() };
     const plan = from !== undefined && job.plan ? job.plan : await this.planTasks(job, worktree, stuck);
     if (!plan) return;
     // A split (FR71) replaces a task in plan.tasks in place, so the length is read on every pass.
@@ -3799,7 +3801,8 @@ export class JobService {
     // FR206 (2): after a reset for a fresh retry or a split, the packages the owner allowed come back before the first prompt is built.
     const afterReset = ctx.restorePackages;
     // FR234 (1): a resume reset the worktree too, so its first attempt restores the same way (the test set-up decision keeps reading `afterReset` alone).
-    const restored = afterReset || ctx.restoreOnResume ? await this.restoreAllowedPackages(job, index, worktree) : { specs: [], files: [] };
+    const resetBeforeAttempt = afterReset || ctx.restoreOnResume;
+    const restored = resetBeforeAttempt ? await this.restoreAllowedPackages(job, index, worktree) : { specs: [], files: [] };
     ctx.restorePackages = false;
     ctx.restoreOnResume = false;
     // FR207 (1): the reset also removed the test set-up the server made for the red test (screen preload, jest-dom matchers and types); it comes back before the first prompt.
@@ -3864,7 +3867,11 @@ export class JobService {
     /** FR70: time spent waiting for the owner's package answer does not count against the wall-clock limit. */
     let pausedMs = 0;
     /** FR70: manifest files an allowed, successful install changed; the file guard accepts them for this task only. */
-    const manifestFiles: string[] = [...new Set([...restored.files, ...testSetup.files])];
+    // FR241 (2): with no reset the files of an install the owner allowed in an earlier attempt of this task are still changed; after a reset the restore above supplied them.
+    if (resetBeforeAttempt) ctx.allowedInstallFiles.delete(task);
+    const carriedInstallFiles = ctx.allowedInstallFiles.get(task) ?? new Set<string>();
+    ctx.allowedInstallFiles.set(task, carriedInstallFiles);
+    const manifestFiles: string[] = [...new Set([...restored.files, ...testSetup.files, ...carriedInstallFiles])];
     /** FR193 (1): the attempt's last failed edit-time lockfile sync; the commit-time sync reuses it at most once, for the same manifest text. */
     let failedEditSync: { manifestText: string | null; failure: string } | null = null;
     const failedApplies = new Map<string, number>();
@@ -4049,11 +4056,14 @@ export class JobService {
               const installed = await this.installPackage(job, index, worktree, answered);
               ctx.tree++; // FR232 A1: an install changes the tree
               feedback = installed.text;
-              if (installed.ok) manifestFiles.push(...MANIFEST_FILES[answered.registry]);
-              else isError = true;
+              if (installed.ok) {
+                manifestFiles.push(...MANIFEST_FILES[answered.registry]);
+                for (const f of MANIFEST_FILES[answered.registry]) carriedInstallFiles.add(f);
+              } else isError = true;
               if (installed.ok) {
                 const setUp = await this.setUpAfterInstall(job, index, worktree, answered, language);
                 manifestFiles.push(...setUp.files);
+                for (const f of setUp.files) carriedInstallFiles.add(f);
                 feedback += setUp.feedback;
               }
             } else {
