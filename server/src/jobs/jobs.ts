@@ -16,7 +16,7 @@ import { FeatureLiveWords, LiveWords, type FeatureLiveWordsView, type LiveWordsV
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
 import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
 import { DEFAULT_WORKTREES_DIR, JobStore, type FeatureJobRequestRecord, type Job, type JobAnswer, type JobProposal, type LibraryStepRequest, type MislabelSendBack, type MislabelSign, type PackageRequest, type TaskQuestion } from "./jobStore";
-import { htmlOnlyTaskFile, setTsconfigDom, setTsconfigForReact } from "./reactTsconfig";
+import { htmlOnlyTaskFile, setTsconfigDom, setTsconfigForReact, typecheckAsksForDom } from "./reactTsconfig";
 import { interactionDepsArgv, interactionDepsLabel, citesOnlyRuleSeven, handoffAnswersNameUiFramework, holdsRenderStep, isMenuInteractionScenario, isRenderStepScenario, listsInteractionDeps, usesInteractionSteps } from "./interactionDeps";
 import { DOM_TEST_PRELOAD_FILE, JEST_DOM_PRELOAD_FILE, JEST_DOM_TYPES_FILE, jestDomInstallArgv, jestDomLabel, listsJestDom, setDomTestPreload, setJestDomPreload, setJestDomTypes, setPlaywrightSpecsIgnored, testSetupAfterReset, testSetupPlan, type TestSetupPlan } from "./domTestPreload";
 import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, reactPairPartner, runInstall, validatePackageRequest, type InstallRunner, type PackageRequestInput } from "./packageInstall";
@@ -623,6 +623,8 @@ interface RunContext {
   restorePackages: boolean;
   /** FR239 (3): the tasks whose locked red test already went back to red once for type errors of its own. */
   typecheckGoBacks: Set<PlannedTask>;
+  /** FR240 (2): the tasks whose green typecheck failure for a missing browser type already got its one server-side look at tsconfig.json. */
+  domSafetyNets: Set<PlannedTask>;
   /** FR234 (1): this run is a resume (the worktree was reset to its last commit); the first attempt re-installs the allowed packages, without changing the FR207 (1) test set-up decision. */
   restoreOnResume: boolean;
 }
@@ -2933,7 +2935,7 @@ export class JobService {
     };
     // FR71: the job time budget runs from here (planning included), owner-wait time excluded.
     // FR67 (amended 2026-10-23): a start-over after a locked-check send-back carries the budget's start and paused time.
-    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), splitParents: new Map(), clashMemory: new Map(), tree: 0, scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set(), forcedRedTests: new Set(), typecheckGoBacks: new Set(), restorePackages: false, restoreOnResume: from !== undefined };
+    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), splitParents: new Map(), clashMemory: new Map(), tree: 0, scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set(), forcedRedTests: new Set(), typecheckGoBacks: new Set(), domSafetyNets: new Set(), restorePackages: false, restoreOnResume: from !== undefined };
     const plan = from !== undefined && job.plan ? job.plan : await this.planTasks(job, worktree, stuck);
     if (!plan) return;
     // A split (FR71) replaces a task in plan.tasks in place, so the length is read on every pass.
@@ -4127,7 +4129,7 @@ export class JobService {
         // FR184 (3): the same set-up before the green checks (a reset or an earlier turn-down may have removed it).
         const greenSetup = await this.domPreloadForTest(job, index, worktree, testFile);
         manifestFiles.push(...greenSetup.files);
-        const check = await this.checkTask(job, index);
+        const check = await this.checkTaskWithDomNet(job, index, worktree, ctx);
         if (check.ok) {
           const handedEditSync = failedEditSync;
           failedEditSync = null; // single use: a later finish runs the sync again
@@ -4201,7 +4203,7 @@ export class JobService {
       this.save(job);
       const capSetup = await this.domPreloadForTest(job, index, worktree, testFile);
       manifestFiles.push(...capSetup.files);
-      const check = await this.checkTask(job, index);
+      const check = await this.checkTaskWithDomNet(job, index, worktree, ctx);
       if (check.ok) {
         const handedEditSync = failedEditSync;
         failedEditSync = null;
@@ -5180,6 +5182,29 @@ export class JobService {
     }
     this.save(job);
     return result;
+  }
+
+  /**
+   * FR240 (2): the green finish checks of a task. When the typecheck fails asking for the browser types ("DOM" missing from
+   * tsconfig.json lib), the server adds it once per task, commits tsconfig.json on its own and runs the checks again; the finish
+   * is judged on that rerun. No attempt is used. Any other failure, or a second one in the same task, is returned as it is.
+   */
+  private async checkTaskWithDomNet(job: Job, index: number, worktree: string, ctx: RunContext): Promise<{ ok: true } | { ok: false; output: string; check?: CheckName; failing_scenarios?: string[] }> {
+    const check = await this.checkTask(job, index);
+    const task = job.plan!.tasks[index];
+    if (check.ok || check.check !== "typecheck" || ctx.domSafetyNets.has(task) || !typecheckAsksForDom(check.output)) return check;
+    ctx.domSafetyNets.add(task);
+    const dom = setTsconfigDom(worktree);
+    if (dom.kind !== "set") return check;
+    job.events.push({ at: now(), kind: "tsconfig_dom_added", detail: `task ${index + 1}: added "DOM" to tsconfig.json lib (the typecheck asked for DOM)` });
+    this.save(job);
+    try {
+      await this.commitUnlessStopped(job.id, worktree, ["tsconfig.json"], "ken-code: tsconfig DOM");
+    } catch (error) {
+      if (this.stopped(job.id)) throw error;
+      return { ok: false, output: `Could not commit the tsconfig.json change: ${error instanceof Error ? error.message : String(error)}` };
+    }
+    return this.checkTask(job, index);
   }
 
   /**

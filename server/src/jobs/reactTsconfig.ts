@@ -98,3 +98,8 @@ export function htmlOnlyTaskFile(files: readonly string[]): string | null {
   if (files.some((f) => f.endsWith(".tsx"))) return null;
   return files.find((f) => f.endsWith(".html")) ?? null;
 }
+
+/** FR240 (2): the typecheck output names a missing browser type (TS2584 'dom', or TS2304 for document, window or an HTML element type). */
+export function typecheckAsksForDom(output: string): boolean {
+  return output.split("\n").some((line) => /TS2584\b.*'dom'/i.test(line) || /TS2304\b.*Cannot find name '(document|window|HTML\w*Element)'/.test(line));
+}

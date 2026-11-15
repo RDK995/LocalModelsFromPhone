@@ -1,0 +1,83 @@
+VERIFIER LOG M63zzzzzx-T3
+Commit (HEAD): fb7f564050edd8bd9c781c045827ee13f9a228e9
+Branch: m63zzzzzx-tsconfig-dom
+Started (UTC): Sun Nov 15 20:20:39 UTC 2026
+
+=== RUN 1: new route test (clean re-run for exit status) ===
+Commit: fb7f564050edd8bd9c781c045827ee13f9a228e9
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsTsconfigDomSafetyNet.test.ts
+Exit Status: 0
+bun test v1.4.0 (1381054db)
+
+ 4 pass
+ 0 fail
+ 24 expect() calls
+Ran 4 tests across 1 file. [9.94s]
+
+=== RUN 2: R2 ===
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsRedGreen.test.ts src/http/jobsRedGreenLockedTypecheck.test.ts src/http/jobsRedBareName.test.ts src/http/jobsRedTestShape.test.ts src/http/jobsJestDomTypes.test.ts
+Exit Status: 0
+bun test v1.4.0 (1381054db)
+
+ 27 pass
+ 0 fail
+ 159 expect() calls
+Ran 27 tests across 5 files. [132.31s]
+
+=== RUN 3: R1 ===
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsReactTsconfig.test.ts src/http/jobsInteractionDeps.test.ts src/http/jobsPlanJobWideChecks.test.ts src/http/jobsPlanPlaceholderTsconfig.test.ts src/http/jobsGuards.test.ts
+Exit Status: 0
+bun test v1.4.0 (1381054db)
+
+ 28 pass
+ 0 fail
+ 156 expect() calls
+Ran 28 tests across 5 files. [101.86s]
+
+=== RUN 4: U1 + src/jobs/tsconfigDom.test.ts ===
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/reactTsconfig.test.ts src/jobs/taskPlanPlaceholder.test.ts src/jobs/interactionDeps.test.ts src/jobs/tsconfigDom.test.ts
+Exit Status: 0
+bun test v1.4.0 (1381054db)
+
+ 56 pass
+ 0 fail
+ 141 expect() calls
+Ran 56 tests across 4 files. [63.00ms]
+
+=== RUN 5: GR ===
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+Exit Status: 0
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 220, 175 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 52 of 56, fake turned down 5 of 5, unlabelled accepted 57 of 84, 5 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [254.00ms]
+
+=== RUN 6: TC ===
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck
+Exit Status: 0
+$ tsc --noEmit
+
+=== VERIFIER SUMMARY (M63zzzzzx-T3) ===
+Result: PASS (all six commands exit 0; criteria (1)-(3) each have a named test; no test or expect line removed by this task)
+Commands run (cwd server/, each its own foreground call): new route test (x2: once for output, once clean for exit status), R2, R1, U1+tsconfigDom, GR, TC
+Counts: new file 4 pass; R2 27 pass; R1 28 pass; U1+tsconfigDom 56 pass (worker claimed 54); GR 16 pass; TC tsc --noEmit exit 0
+Discrepancies: commit-failure path in checkTaskWithDomNet falls through as a failed finish (no stuck) unlike T2 block; untested. refactor path (jobs.ts ~4570 checkTask) not wrapped; judged not a green finish. Worker admits impl before test (red-first not verifiable here).
+Verifier ended: Sun Nov 15 20:26:50 UTC 2026

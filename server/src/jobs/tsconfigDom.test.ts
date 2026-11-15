@@ -2,7 +2,7 @@ import { describe, it, expect, afterAll } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
-import { htmlOnlyTaskFile, setTsconfigDom, setTsconfigForReact } from "./reactTsconfig";
+import { htmlOnlyTaskFile, setTsconfigDom, setTsconfigForReact, typecheckAsksForDom } from "./reactTsconfig";
 
 /** FR240 (1) and (3), AC239: a plain TypeScript browser job gets "DOM" in its tsconfig.json lib. */
 
@@ -101,5 +101,19 @@ describe("htmlOnlyTaskFile (FR240 (1) (b))", () => {
     expect(htmlOnlyTaskFile(["src/index.html", "src/index.ts"])).toBe("src/index.html");
     expect(htmlOnlyTaskFile(["src/index.ts"])).toBeNull();
     expect(htmlOnlyTaskFile(["index.html", "src/App.tsx"])).toBeNull();
+  });
+});
+
+describe("typecheckAsksForDom (FR240 (2))", () => {
+  it("matches TS2584 naming 'dom' and TS2304 for document, window or an HTML element type", () => {
+    expect(typecheckAsksForDom("src/a.ts(1,1): error TS2584: Cannot find name 'document'. Try changing the 'lib' compiler option to include 'dom'.")).toBe(true);
+    expect(typecheckAsksForDom("x\nsrc/a.ts(1,1): error TS2304: Cannot find name 'window'.")).toBe(true);
+    expect(typecheckAsksForDom("src/a.ts(1,1): error TS2304: Cannot find name 'document'.")).toBe(true);
+    expect(typecheckAsksForDom("src/a.ts(1,1): error TS2304: Cannot find name 'HTMLInputElement'.")).toBe(true);
+  });
+  it("does not match other errors", () => {
+    expect(typecheckAsksForDom("src/a.ts(2,3): error TS2322: Type 'number' is not assignable to type 'string'.")).toBe(false);
+    expect(typecheckAsksForDom("src/a.ts(1,1): error TS2304: Cannot find name 'foo'.")).toBe(false);
+    expect(typecheckAsksForDom("")).toBe(false);
   });
 });
