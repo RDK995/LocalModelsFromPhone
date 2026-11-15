@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "job_plan",
+  "phone_update": "The run stopped while planning, before anything was built. One planned job was only to write the test-script file that the harness already writes for itself, and that file sits in a folder the checks are not allowed to read, so no valid check could ever be written for it. The model tried six times over about forty-five minutes and the feature paused. The planning guard only spots that folder when a job names it exactly, and this job just said it in words, so the guard should also recognise and drop such jobs automatically."
+}
