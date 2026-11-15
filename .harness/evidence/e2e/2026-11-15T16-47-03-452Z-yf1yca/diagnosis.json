@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "task",
+  "phone_update": "The first job got stuck on its first task, even though the page it built was right and its own tests and checks passed. When the model wrote the test for that task, it added an extra message to each check, which the type checker rejects. The server accepted that test and locked it without type-checking it first, so later attempts were not allowed to fix it and every retry failed the same way. The fix is for the server to type-check the test before locking it, and to strip that extra message automatically."
+}
