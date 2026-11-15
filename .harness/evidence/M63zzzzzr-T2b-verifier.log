@@ -1,0 +1,43 @@
+VERIFIER M63zzzzzr-T2b
+Date: 2026-11-15
+Commit: 0142154f4c9340c183f055cb048e420acfd1d9f8 branch m63zzzzzr-resume-restore-packages (uncommitted working tree on top)
+
+== C1a ==
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsResumeRestorePackages.test.ts src/http/jobsPackagesRestore.test.ts src/jobs/importedPackages.test.ts
+Exit status: 0
+Summary lines:
+ 19 pass
+ 0 fail
+ 95 expect() calls
+Ran 19 tests across 3 files. [66.40s]
+
+== C1b ==
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck
+Exit status: 0
+Output: $ tsc --noEmit  (no errors)
+
+== C2 state of protected files ==
+git diff --stat 0142154f -- server/src/jobs/jobs.ts : server/src/jobs/jobs.ts | 64 +++++++++++++++++++++++++++++++++++++++++++++++++ (1 file changed, 64 insertions(+))
+md5 server/src/jobs/importedPackages.ts = f921c8c4043a90b185df465cc7f870ea (untracked)
+md5 server/src/jobs/importedPackages.test.ts = 647455116d4f2ebff639a981f2a55345 (untracked)
+Baseline note: the T2 verifier log records the jobs.ts stat (64/0) and the file names but no md5 values, so the md5s cannot be compared to a T2 baseline. jobs.ts stat matches the T2 record.
+
+== C3 expect-line checks ==
+git diff 0142154f -- server/src/http/jobsResumeRestorePackages.test.ts | grep '^-.*expect'  -> no output (grep exit 1)
+Removed lines in that file (all non-expect): the import line of fs helpers, the serverWith signature (adds a runner parameter with default installRunner), and the jobs config line (installRunner -> installRunner: runner). File stat: 224 insertions, 3 deletions.
+git diff be7f7563 -- server/src/http/{jobsDomTestPreload,jobsJestDomMatchers,jobsJestDomTypes,jobsFreshRetryTestSetup}.test.ts | grep -E '^[-+].*expect' -> no output (grep exit 1)
+
+== C4 repo state ==
+git status --porcelain (server/src/jobs/jobs.ts, importedPackages.ts, importedPackages.test.ts, jobsResumeRestorePackages.test.ts): M jobs.ts, M jobsResumeRestorePackages.test.ts, ?? importedPackages.test.ts, ?? importedPackages.ts
+/Users/ryankenny/Projects/CodingHarnessv2/.git/info/exclude contains no node_modules line (grep exit 1). The worker's exclude edit in test (f) targets the git common info file of the temp project repo created under the test base dir, not this repo.
+
+== Code reading ==
+Guard: server/src/jobs/jobs.ts packageListGuard (line ~4716) returns early unless language === "typescript" and <worktree>/package.json exists. Its file list is `changed` = result.changed passed from the file guard (line ~5232). runGuard (taskGuards.ts line ~94) takes changed = changedPaths(worktree), which is `git status --porcelain --untracked-files=all` (respects info/exclude). So node_modules/ and package.json are excluded from that list, but server/src/... .ts files the task writes are not.
+
+(f) analysis: project created with language "python" (createProject). Unlisted package left-pad is written to node_modules/left-pad/package.json (writeNodeModule) and absent from package.json (test writes package.json with empty dependencies). The changed file src/kit/pad.ts (a .ts file in pyTask.files) imports "left-pad" via padTs. It is untracked and not excluded, so it is in the changed list. If the language condition were removed, the guard would find gap left-pad (no manifest entry, node_modules present), no allowed request exists, so it refuses with check_failed "The package list does not name left-pad, which src/kit/pad.ts imports..." and the commit would not happen; the test's expect(kinds(job)).toContain("task_committed") would then fail. Assertions: task_committed present, no packages_restored with "put back in the package list", no check_failed with "The package list does not name", installs.length 0.
+
+(e2) analysis: left-pad is requested via add_package and allowed; guardRunner writes node_modules/left-pad/package.json and adds it to package.json (manifestSkips=0). The test asserts package.json lists it and node_modules/left-pad/package.json exists before the commit assertions. The changed padTest imports left-pad. Guard: packageInManifest true, so no gap. Assertions: task_committed, no "put back" packages_restored, no "The package list does not name" check_failed.
+
+== Result ==
+Tests: C1a exit 0, C1b exit 0. New tests (e2) and (f) both pass in C1a.
+Tests weakened: NO (no expect line removed or altered in the protected file or the four existing files).

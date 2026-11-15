@@ -1,0 +1,62 @@
+M63zzzzzr-T2 red evidence (before the change), HEAD 0142154f4c9340c183f055cb048e420acfd1d9f8
+command: cd server && bun test src/http/jobsResumeRestorePackages.test.ts src/jobs/importedPackages.test.ts
+exit 1
+bun test v1.4.0 (1381054db)
+
+src/http/jobsResumeRestorePackages.test.ts:
+294 |     const api = serverWith("putback", 6, guardRunner);
+295 |     manifestSkips = 1;
+296 |     const id = await start(api, oneTask, [addPackage(PAD, "1.3.0"), edit(NEW_TEST, padTest), finish, edit("src/greet.ts", GREET_LOUD), finish]);
+297 |     await answer(api, id, "allow");
+298 |     const job = await waitUntil(api, id, (j) => kinds(j).includes("task_committed") || ended(j), "task 1's commit");
+299 |     expect(job.events.filter((e: any) => e.kind === "packages_restored")).toEqual([
+                                                                                ^
+error: expect(received).toEqual(expected)
+
+- [
+-   ObjectContaining {
+-     "detail": "task 1: put back in the package list before the commit: left-pad@1.3.0",
+-   },
+- ]
++ []
+
+- Expected  - 5
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsResumeRestorePackages.test.ts:299:75)
+(fail) the package-list guard before a task commit (FR234 (2)) > (c) an imported package in node_modules but not in package.json, with an allowed request, is put back and committed with the task [4963.61ms]
+320 |         next = requests[requests.length - 1];
+321 |         return "{}";
+322 |       },
+323 |     ]);
+324 |     const job = await waitUntil(api, id, (j) => j.events.some((e: any) => e.kind === "check_failed" && e.detail.includes("package list")) || ended(j), "the guard's refusal");
+325 |     expect(job.events.filter((e: any) => e.kind === "check_failed" && e.detail.includes("package list"))).toEqual([
+                                                                                                                ^
+error: expect(received).toEqual(expected)
+
+- [
+-   ObjectContaining {
+-     "detail": "task 1: The package list does not name left-pad, which src/shout.test.ts imports. Ask for it with add_package.",
+-   },
+- ]
++ []
+
+- Expected  - 5
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsResumeRestorePackages.test.ts:325:107)
+(fail) the package-list guard before a task commit (FR234 (2)) > (d) the same with no package request refuses the commit with a failed check naming the package and the file [5250.40ms]
+
+src/jobs/importedPackages.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+error: Cannot find module './importedPackages' from '/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/importedPackages.test.ts'
+-------------------------------
+
+
+ 4 pass
+ 3 fail
+ 1 error
+ 28 expect() calls
+Ran 7 tests across 2 files. [31.74s]

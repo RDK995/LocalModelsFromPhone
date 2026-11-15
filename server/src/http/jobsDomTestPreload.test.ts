@@ -58,7 +58,7 @@ const stubTestingLibrary = (cwd: string) =>
 const addsHappyDom = (cwd: string): InstallResult => {
   const file = join(cwd, "package.json");
   const pkg = JSON.parse(readFileSync(file, "utf8"));
-  pkg.devDependencies = { ...pkg.devDependencies, "happy-dom": "20.12.0", "@happy-dom/global-registrator": "20.12.0" };
+  pkg.devDependencies = { ...pkg.devDependencies, "happy-dom": "20.12.0", "@happy-dom/global-registrator": "20.12.0", "@testing-library/react": "16.3.0" };
   writeFileSync(file, JSON.stringify(pkg, null, 2) + "\n");
   writeFileSync(join(cwd, "bun.lock"), "# lock\n");
   stub(cwd, "@happy-dom/global-registrator", "export const GlobalRegistrator = { register() {} };\n", "export declare const GlobalRegistrator: { register(): void };\n");
@@ -167,6 +167,13 @@ describe("the server sets up a simulated page for a test that draws a screen (FR
     writeFileSync(join(folder, "test/happydom.ts"), 'import { GlobalRegistrator } from "@happy-dom/global-registrator";\n\nGlobalRegistrator.register();\n');
     Bun.spawnSync(["git", "add", "-A"], { cwd: folder });
     Bun.spawnSync(["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-m", "preset"], { cwd: folder });
+    // FR234 (2) refuses an installed, unlisted import: this project lists Testing Library, with a lock file to match, as a starting project would
+    await createProject(configFile, { name: "listed", language: "typescript" });
+    const listed = join(base, "root", "listed");
+    const react = Bun.spawnSync(["bun", "add", "--dev", "--exact", "@testing-library/react@16.3.0"], { cwd: listed });
+    if (react.exitCode !== 0) throw new Error(`setup: bun add @testing-library/react failed: ${react.stderr.toString()}`);
+    Bun.spawnSync(["git", "add", "-A"], { cwd: listed });
+    Bun.spawnSync(["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-m", "listed"], { cwd: listed });
   }, 240000);
 
   it("M63zzzn-AC3: a red test importing @testing-library/react gets happy-dom installed and the preload set before red; the task commit holds the set-up files", async () => {
@@ -215,7 +222,7 @@ describe("the server sets up a simulated page for a test that draws a screen (FR
       stubTestingLibrary(cwd);
       return { exit_status: 1, output: "error: network unreachable\nmore", timed_out: false };
     };
-    const job = await runJob("demo", [planOf(task), writeTest(DRAWING_TEST), finish, fix, finish]);
+    const job = await runJob("listed", [planOf(task), writeTest(DRAWING_TEST), finish, fix, finish]);
     const notSet = event(job, "dom_test_preload_not_set");
     expect(notSet.detail).toContain("task 1");
     expect(notSet.detail).toContain("network unreachable");

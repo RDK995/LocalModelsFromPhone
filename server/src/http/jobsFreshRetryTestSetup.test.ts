@@ -54,7 +54,7 @@ const installRunner = async (cwd: string, argv: string[]) => {
   const file = join(cwd, "package.json");
   const pkg = JSON.parse(readFileSync(file, "utf8"));
   if (argv.join(" ") === interactionDepsArgv().join(" ")) {
-    pkg.devDependencies = { ...pkg.devDependencies, "happy-dom": "20.12.0", "@happy-dom/global-registrator": "20.12.0" };
+    pkg.devDependencies = { ...pkg.devDependencies, "happy-dom": "20.12.0", "@happy-dom/global-registrator": "20.12.0", "@testing-library/react": "16.3.0" };
     stub(cwd, "@happy-dom/global-registrator", "export const GlobalRegistrator = { register() {} };\n", "export declare const GlobalRegistrator: { register(): void };\n");
     stub(cwd, "@testing-library/react", "export function render(ui) { return ui; }\n", "export declare function render(ui: unknown): unknown;\n");
   } else {

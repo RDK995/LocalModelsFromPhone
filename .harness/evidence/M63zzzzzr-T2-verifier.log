@@ -1,0 +1,130 @@
+VERIFIER M63zzzzzr-T2
+Date: 2026-11-15T08:49:48Z
+Commit: 0142154f4c9340c183f055cb048e420acfd1d9f8 branch m63zzzzzr-resume-restore-packages
+
+== G1 ==
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsResumeRestorePackages.test.ts src/http/jobsPackagesRestore.test.ts src/jobs/importedPackages.test.ts
+Exit status (G1 command): 0
+--- raw output ---
+bun test v1.4.0 (1381054db)
+
+ 17 pass
+ 0 fail
+ 78 expect() calls
+Ran 17 tests across 3 files. [54.39s]
+
+== G2 ==
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsJobModel.test.ts src/http/jobsStop.test.ts src/http/jobsRestart.test.ts
+Exit status: 0
+--- raw output ---
+bun test v1.4.0 (1381054db)
+
+ 26 pass
+ 0 fail
+ 1119 expect() calls
+Ran 26 tests across 3 files. [41.04s]
+
+NOTE: G2 and G3 were issued as two parallel tool calls by the verifier (not strictly sequential).
+== G3 ==
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsLockedCheckResume.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsWorkerActions.test.ts
+Exit status: 0
+--- raw output ---
+bun test v1.4.0 (1381054db)
+
+ 19 pass
+ 0 fail
+ 106 expect() calls
+Ran 19 tests across 3 files. [79.87s]
+
+== G4 ==
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsDomTestPreload.test.ts src/http/jobsJestDomMatchers.test.ts src/http/jobsJestDomTypes.test.ts src/http/jobsFreshRetryTestSetup.test.ts
+Exit status: 0
+--- raw output ---
+bun test v1.4.0 (1381054db)
+
+ 20 pass
+ 0 fail
+ 125 expect() calls
+Ran 20 tests across 4 files. [89.17s]
+
+== G5 ==
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsPlaywrightSpecs.test.ts src/http/jobsChecks.test.ts src/http/jobsWorktree.test.ts
+Exit status: 0
+--- raw output ---
+bun test v1.4.0 (1381054db)
+
+src/http/jobsWorktree.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":65,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":4,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":36,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":4,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+ 17 pass
+ 0 fail
+ 98 expect() calls
+Ran 17 tests across 3 files. [50.63s]
+
+== R ==
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+Exit status: 0
+--- raw output (filtered to summary lines and the first line of each output block) ---
+bun test v1.4.0 (1381054db)
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [196.00ms]
+
+== TC ==
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck
+Exit status: 0
+--- raw output ---
+$ tsc --noEmit
+
+
+== FILE CHECKS ==
+git rev-parse HEAD: 0142154f4c9340c183f055cb048e420acfd1d9f8 (branch m63zzzzzr-resume-restore-packages); all T2 work uncommitted.
+git diff --name-only 0142154f -- server/ (tracked):
+  server/src/http/jobsDomTestPreload.test.ts            (not in Files Allowed; setup/input edits, see below)
+  server/src/http/jobsFreshRetryTestSetup.test.ts       (not in Files Allowed; setup edit)
+  server/src/http/jobsJestDomMatchers.test.ts           (not in Files Allowed; setup edit)
+  server/src/http/jobsJestDomTypes.test.ts              (not in Files Allowed; setup edit)
+  server/src/http/jobsResumeRestorePackages.test.ts     (allowed)
+  server/src/jobs/jobs.ts                               (allowed)
+git ls-files --others --exclude-standard -- server/ : server/src/jobs/importedPackages.ts (allowed, new), server/src/jobs/importedPackages.test.ts (allowed, new); also pre-existing per coordinator, not attributed: server/fixtures/plan-replies/**, server/fixtures/red-tests/**, server/scripts/e2e-runner-package.test.ts, server/src/jobs/orkerTurn.ts
+Prompt or schema files changed vs be7f7563: NONE (git diff --name-only be7f7563 lists only the six tracked files above)
+expect lines added/removed/changed in the four non-allowed existing test files vs be7f7563: 0 (git diff be7f7563 -- <file> | grep -E '^[-+].*expect' returned no lines for jobsDomTestPreload, jobsJestDomMatchers, jobsJestDomTypes, jobsFreshRetryTestSetup)
+Removed lines (any) in the four files vs be7f7563: only these non-assertion lines
+  jobsDomTestPreload.test.ts ~line 225: - const job = await runJob("demo", [planOf(task), writeTest(DRAWING_TEST), finish, fix, finish]);  +  runJob("listed", ...)  (test "a failed happy-dom install is recorded as not set"; expect lines unchanged)
+  jobsFreshRetryTestSetup.test.ts ~line 57: devDependencies line gains "@testing-library/react": "16.3.0" (fixture)
+  jobsJestDomMatchers.test.ts ~line 56: stubTestingLibrary now also writes devDependencies (fixture)
+  jobsJestDomTypes.test.ts ~line 57 and ~85: stubTestingLibrary same; one test's onInstall changed to listsJestDomInstall (fake installer)
+  No it(/test(/skip/todo/only lines removed.
+server/src/http/jobsResumeRestorePackages.test.ts vs be7f7563: file was created by T1 (0142154f); git diff 0142154f ... | grep '^-.*expect' returned no lines (no T1 expect line removed or changed). T2 added expect lines only.
+server/src/jobs/jobs.ts vs 0142154f: 64 insertions, 0 deletions.
+(f) Python test: grep for "(f)" in jobsResumeRestorePackages.test.ts = 0 matches; no python case in any new test. NOTHING FOUND.
+
+== CRITERIA ==
+(A) helper: importedPackages.test.ts 5 tests (import/export-from/side-effect/import()/require collection; subpath reduction; skip rules incl. builtins and bun:; comments; dedupe) - pass in G1.
+(B) guard placement: jobs.ts diff read in full. Guard call sits after the fail-first block and before the "FR176 (1)" comment. packageListGuard returns early unless language === "typescript" (from project.language, same detection as the surrounding code) AND worktree/package.json exists. Exercised by (c),(d),(e) only; no test for the no-root-package.json case.
+(c) put back: "(c) an imported package in node_modules but not in package.json..." - pass in G1. Asserts packages_restored detail "task 1: put back in the package list before the commit: left-pad@1.3.0", `git show <sha>:package.json` lists left-pad, `git show --stat` lists bun.lock. Red before change: fail (red log).
+(d) refused: "(d) the same with no package request..." - pass in G1. Asserts check_failed detail "task 1: The package list does not name left-pad, which src/loud.test.ts imports. Ask for it with add_package.", no task_committed, feedback in next worker request contains the line. Red before change: fail (red log).
+(e) no trip: "(e) imports of a listed package, relative paths, node:, bun:, bun and built-ins..." - pass in G1 (red also pass, expected). Caveat: the kit's @cucumber/cucumber is a devDependency so it is listed, but the test does not show the listed-skip was what skipped it (absent-from-node_modules also skips).
+(f) Python: NOTHING FOUND (no test, no justification in the worker log).
+Worker G2 expect count claimed 1123; observed 1119 (G2 ran concurrently with G3 in the verifier's session).
+
+== RESULT ==
+FAIL. Every listed command exited 0 and every summary is all-pass, but criterion (f) (Python project: guard not run) has no test and no unit-level justification, so it is NOTHING FOUND. Non-blocking notes are in the return.

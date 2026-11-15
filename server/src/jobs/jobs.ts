@@ -44,6 +44,7 @@ import { pathKey } from "./projectPath";
 import { unitFailingFiles } from "./unitFailingFiles";
 import { laterJobFileOwners } from "./redTestShape";
 import { changedPaths, commitPaths, git, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
+import { importedPackages } from "./importedPackages";
 import { dependencySectionsChanged, frozenCheckArgv, lockFiles, lockfileToCommit, manifestFile, syncArgvs } from "./lockfileSync";
 import { failingScenarios } from "./failingScenarios";
 import { isBunTestRunner, isolationCheckRecord, leakCandidates, MAX_ISOLATION_NAMES, runIsolated } from "./redIsolation";
@@ -4707,6 +4708,61 @@ export class JobService {
   }
 
   /**
+   * FR234 (2): the package-list guard just before a task commit (TypeScript projects with a root package.json only). A package that a
+   * changed code file imports, that the manifest does not list and that node_modules holds, is a gap. A gap with the job's latest
+   * allowed, exit-0 request (the restoreAllowedPackages rule) is installed again the same way, and the changed manifest and lockfile
+   * files are returned for the commit, with one `packages_restored` event; any other gap refuses the commit with one line per gap.
+   */
+  private async packageListGuard(job: Job, index: number, worktree: string, changed: string[], language: "python" | "typescript"): Promise<{ ok: true; files: string[] } | { ok: false; output: string }> {
+    if (language !== "typescript" || !existsSync(join(worktree, "package.json"))) return { ok: true, files: [] };
+    const gaps = new Map<string, string>();
+    for (const file of changed) {
+      if (!/\.(ts|tsx|js|jsx|mjs|cjs)$/.test(file)) continue;
+      let source: string;
+      try {
+        source = readFileSync(join(worktree, file), "utf-8");
+      } catch {
+        continue; // a deleted file imports nothing
+      }
+      for (const name of importedPackages(source)) {
+        if (gaps.has(name) || this.packageInManifest(worktree, "npm", name)) continue;
+        if (existsSync(join(worktree, "node_modules", name, "package.json"))) gaps.set(name, file);
+      }
+    }
+    if (gaps.size === 0) return { ok: true, files: [] };
+    const latest = new Map<string, PackageRequest>();
+    for (const r of job.package_requests) if (r.registry === "npm") latest.set(r.package, r);
+    const specs: string[] = [];
+    const candidates: string[] = [];
+    const refused: string[] = [];
+    for (const [name, file] of gaps) {
+      const r = latest.get(name);
+      const line = `The package list does not name ${name}, which ${file} imports. Ask for it with add_package.`;
+      if (!r || r.decision?.kind !== "allow" || r.install?.exit_status !== 0 || r.install.timed_out) {
+        refused.push(line);
+        continue;
+      }
+      const copy: PackageRequest = { ...r, install: null };
+      const installed = await this.installPackage(job, index, worktree, copy);
+      const spec = `${r.package}@${r.version}`;
+      if (!installed.ok || !this.packageInManifest(worktree, "npm", name)) {
+        refused.push(`${line}\nThe server tried to put ${spec} back from the allowed request, but the install did not add it (exit ${copy.install?.exit_status ?? 1}).`);
+        continue;
+      }
+      specs.push(spec);
+      candidates.push(...MANIFEST_FILES.npm, ...(await this.setUpAfterInstall(job, index, worktree, copy, language)).files);
+    }
+    if (specs.length > 0) {
+      job.events.push({ at: now(), kind: "packages_restored", detail: `task ${index + 1}: put back in the package list before the commit: ${specs.join(", ")}` });
+      job.updated_at = now();
+      this.save(job);
+    }
+    if (refused.length > 0) return { ok: false, output: refused.join("\n") };
+    const nowChanged = new Set(await changedPaths(worktree));
+    return { ok: true, files: [...new Set(candidates)].filter((f) => nowChanged.has(f)) };
+  }
+
+  /**
    * FR70: runs the install the owner allowed, in the worktree, with a time limit. This is the only command
    * a job runs with network access. The result is kept on the request and as a "package_install" check.
    */
@@ -5172,6 +5228,13 @@ export class JobService {
         this.save(job);
         return { ok: false, output };
       }
+      // FR234 (2): a package the task's code imports that is installed but missing from the package list is put back, or the commit is refused
+      const listGuard = await this.packageListGuard(job, taskIndex, worktree, result.changed, language);
+      if (!listGuard.ok) {
+        job.events.push({ at: now(), kind: "check_failed", detail: `task ${taskIndex + 1}: ${listGuard.output.split("\n")[0]}` });
+        this.save(job);
+        return { ok: false, output: listGuard.output };
+      }
       // FR176 (1): a package list changed without its lockfile gets the lockfile brought up to date and committed with it.
       const manifest = manifestFile(language);
       let toCommit = result.changed;
@@ -5191,6 +5254,7 @@ export class JobService {
           toCommit = [...new Set([...result.changed, lockfileToCommit(language)])];
         }
       }
+      if (listGuard.files.length > 0) toCommit = [...new Set([...toCommit, ...listGuard.files])];
       const sha = await this.commitUnlessStopped(job.id, worktree, toCommit, `ken-code: task ${taskIndex + 1}: ${task.goal}`);
       for (const p of ff.newTests) {
         const entry = { path: p, sha256: sha256Of(join(worktree, p)) };

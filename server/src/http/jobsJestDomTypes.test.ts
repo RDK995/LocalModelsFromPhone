@@ -5,7 +5,7 @@ import { dirname, join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
 import { createProject } from "../jobs/createProject";
 import { interactionDepsArgv } from "../jobs/interactionDeps";
-import { JEST_DOM_TYPES_SOURCE } from "../jobs/domTestPreload";
+import { JEST_DOM_PACKAGE, JEST_DOM_TYPES_SOURCE, JEST_DOM_VERSION, jestDomInstallArgv } from "../jobs/domTestPreload";
 
 /**
  * M63zzzr-AC3 (FR188 (3), (4), AC187 (d), (e)): a TypeScript task whose test file imports @testing-library/jest-dom gets
@@ -54,8 +54,14 @@ const stub = (cwd: string, name: string, js: string, dts: string) => {
   writeFileSync(join(dir, "index.js"), js);
   writeFileSync(join(dir, "index.d.ts"), dts);
 };
-const stubTestingLibrary = (cwd: string) =>
+/** Testing Library on disk is also in the package list, as a real install or the starting project leaves it (FR234 (2) refuses an installed, unlisted import). */
+const stubTestingLibrary = (cwd: string) => {
   stub(cwd, "@testing-library/react", "export function render(ui) { return ui; }\n", "export declare function render(ui: unknown): unknown;\n");
+  const file = join(cwd, "package.json");
+  const pkg = JSON.parse(readFileSync(file, "utf8"));
+  pkg.devDependencies = { ...pkg.devDependencies, "@testing-library/react": "16.3.0" };
+  writeFileSync(file, JSON.stringify(pkg, null, 2) + "\n");
+};
 const stubJestDom = (cwd: string) => {
   stub(cwd, "@testing-library/jest-dom", 'import { expect } from "bun:test";\nexpect.extend({ toBeInTheDocument() { return { pass: true, message: () => "" }; } });\n', "export {};\n");
   const dir = join(cwd, "node_modules/@testing-library/jest-dom");
@@ -76,6 +82,16 @@ const addsHappyDom = (cwd: string): InstallResult => {
   return { exit_status: 0, output: "installed", timed_out: false };
 };
 const isHappyDomInstall = (argv: string[]) => argv.join(" ") === interactionDepsArgv().join(" ");
+/** What a real jest-dom install leaves in the package list; any other install changes nothing (FR234 (2) refuses an installed, unlisted import). */
+const listsJestDomInstall = (cwd: string, argv: string[]): InstallResult => {
+  if (argv.join(" ") === jestDomInstallArgv().join(" ")) {
+    const file = join(cwd, "package.json");
+    const pkg = JSON.parse(readFileSync(file, "utf8"));
+    pkg.devDependencies = { ...pkg.devDependencies, [JEST_DOM_PACKAGE]: JEST_DOM_VERSION };
+    writeFileSync(file, JSON.stringify(pkg, null, 2) + "\n");
+  }
+  return { exit_status: 0, output: "", timed_out: false };
+};
 
 const configFile = join(base, "projects.json");
 const jobsDir = join(base, "jobs");
@@ -172,7 +188,7 @@ describe("M63zzzr-AC3: the server sets up the jest-dom matcher types for a test 
   }, 240000);
 
   it("M63zzzr-AC3: a red test importing jest-dom gets src/jest-dom.d.ts, an event, feedback to the model and the task commit holds it", async () => {
-    onInstall = (cwd, argv) => (isHappyDomInstall(argv) ? addsHappyDom(cwd) : { exit_status: 0, output: "", timed_out: false });
+    onInstall = (cwd, argv) => (isHappyDomInstall(argv) ? addsHappyDom(cwd) : listsJestDomInstall(cwd, argv));
     sentMessages.length = 0;
     const job = await runJob("demo", [planOf(task), writeTest(JEST_DOM_TEST), finish, fix, finish]);
     expect(job.state).toBe("ready_for_sign_off");

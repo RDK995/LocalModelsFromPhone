@@ -53,8 +53,14 @@ const stub = (cwd: string, name: string, js: string, dts: string) => {
   writeFileSync(join(dir, "index.js"), js);
   writeFileSync(join(dir, "index.d.ts"), dts);
 };
-const stubTestingLibrary = (cwd: string) =>
+/** Testing Library on disk is also in the package list, as a real install or the starting project leaves it (FR234 (2) refuses an installed, unlisted import). */
+const stubTestingLibrary = (cwd: string) => {
   stub(cwd, "@testing-library/react", "export function render(ui) { return ui; }\n", "export declare function render(ui: unknown): unknown;\n");
+  const file = join(cwd, "package.json");
+  const pkg = JSON.parse(readFileSync(file, "utf8"));
+  pkg.devDependencies = { ...pkg.devDependencies, "@testing-library/react": "16.3.0" };
+  writeFileSync(file, JSON.stringify(pkg, null, 2) + "\n");
+};
 const stubJestDom = (cwd: string) => {
   stub(cwd, "@testing-library/jest-dom", 'import { expect } from "bun:test";\nexpect.extend({ toBeInTheDocument() { return { pass: true, message: () => "" }; } });\n', "export {};\n");
   const dir = join(cwd, "node_modules/@testing-library/jest-dom");
