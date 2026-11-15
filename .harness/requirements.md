@@ -4812,6 +4812,29 @@ FR134–FR138.)
   reset and its `resumed` event. Existing tests' assertions unchanged (checked at planning: jobsPackagesRestore.test.ts covers retry and split
   restores only; no existing resume test has an allowed package outside the manifest, and the guard only acts on a package present in
   node_modules but not in the list). Any existing expect line changing is a stop for the owner.
+- [FR235] **A menu check that an element's "class" attribute is set to a value compares the class names as a set: the same names in any order, with repeats and extra spaces ignored, pass; a missing or an extra name fails; every other attribute keeps its exact match** (added
+  2026-11-15, fix loop round 4 (FR137 steps 3 and 4): run 2026-11-15T09-18-52-186Z-se8wof, diagnosis
+  `.harness/evidence/e2e/2026-11-15T09-18-52-186Z-se8wof/diagnosis.md`, its proposed fixes 1 and 2 (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR187 (1) and the FR165 page step.)
+  In plain words: run 2026-11-15T09-18-52-186Z-se8wof of the test feature (e2e-front-end-screen) finished job 1 and got stuck on job 2
+  ("Add header", job d9ec55c9). Its task 2 used all 5 attempts on one frozen scenario step,
+  `the page has an element "div" with the attribute "class" set to "min-h-screen flex items-center justify-center"`, while the code,
+  the feature plan and the protected unit test src/App.test.tsx (`expect(html).toContain('flex min-h-screen items-center justify-center')`)
+  all use `flex min-h-screen items-center justify-center`. The class attribute is a set of names, so both orders style the page the same,
+  but the step in server/check-menu/typescript/ken-menu.steps.ts (~line 297) compares the value as an exact string, so no div could pass
+  both checks; the scenario is frozen, the unit test protected, and a menu job has no step code to send back.
+  (1) **Class names in any order.** In the TypeScript menu step "the page has an element {string} with the attribute {string} set to {string}",
+  when the attribute name is `class` (case-insensitive), the expected value and each element's actual value are split on whitespace and
+  compared as sets of class names: the step passes when some element with the tag has exactly the same set (order, repeats and extra spaces
+  do not matter); a missing or an added class name fails, with today's failure message form. Every other attribute keeps its exact match, and
+  yes-or-no attributes keep their FR187 handling. The entry's `meaning` text in server/src/jobs/checkMenu.ts says that for "class" the same
+  class names in any order count; phrase and blanks unchanged (menu append-only). The Python menu has no attribute step, so it is unchanged.
+  (2) **Test.** Through cucumber on the step file (as checkMenuPage.test.ts does): a page whose div has
+  `class="flex min-h-screen items-center justify-center"` passes `"min-h-screen flex items-center justify-center"` and the same names with
+  extra spaces; it fails when one class name is missing or one is added; a non-class attribute such as `type` is still an exact match.
+  Unchanged: every prompt except the one menu meaning line, the scenario review, the red and green stages, the loop guard and the FR187
+  boolean rule. Existing tests' assertions unchanged (checked at planning: no test asserts the old meaning text, and the existing class test in
+  checkMenuPage.test.ts uses one class name, which matches as before). Any existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -6685,6 +6708,12 @@ All proven against the live Mac Studio and Ollama, not mocks.
     before the commit (manifest and lockfile committed with the task), and with no such request the commit is refused with a check_failed
     naming the package and the file; imports of listed packages, relative paths, `node:`/`bun:` specifiers and built-ins never trip it;
     existing tests' assertions unchanged; server typecheck and the focused tests pass with counts recorded.
+234. **AC234** - A class check passes on the same class names in any order (FR235): through cucumber on the TypeScript menu step file, a page
+    whose div has `class="flex min-h-screen items-center justify-center"` (run 2026-11-15T09-18-52-186Z-se8wof's shape) passes
+    `the page has an element "div" with the attribute "class" set to "min-h-screen flex items-center justify-center"` and the same names with
+    extra spaces, and fails with one name missing or one name added; a non-class attribute is still matched exactly and yes-or-no attributes
+    behave as FR187 says; the menu entry's meaning text mentions any order for "class"; existing tests' assertions unchanged; server typecheck
+    and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -8824,6 +8853,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
   Made by Claude in writing (not shown to the owner): both fixes as one milestone; restore on resume uses its own flag so the test set-up
   step is unchanged on a resume; the guard runs only for TypeScript projects and only flags a package that is on disk in node_modules but
   missing from the list, so a package missing from both is left to the typecheck and tests. Planned as M63zzzzzr, before M64.
+- **2026-11-15 - A check that a page element has certain style class names now accepts them in any order (FR235, AC234).** Fix loop round 4 (FR137 steps 3 and 4):
+  run 2026-11-15T09-18-52-186Z-se8wof, diagnosis `.harness/evidence/e2e/2026-11-15T09-18-52-186Z-se8wof/diagnosis.md`, its proposed fixes 1 and 2 (fix_kind "code"; no prompt change). In plain
+  words: the front-end screen test got stuck on its second job because one frozen check wanted four style names in a different order from
+  the code and from the protected unit test. The order makes no difference to the page, but the check compared the words exactly, so no
+  version of the page could pass both.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)").
+  Made by Claude in writing (not shown to the owner): both fixes as one milestone; "same class names" means the same set (repeats ignored),
+  so an extra name fails as well as a missing one; only the TypeScript menu has the attribute step, so the Python menu is unchanged. Planned as M63zzzzzs, before M64.
 ## Open Questions
 
 None

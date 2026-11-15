@@ -1864,3 +1864,28 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-15T07:50:37.518Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The second job stopped straight away because a test written in the first job uses a testing library that was never saved in the project's package list. You had approved that library in the earlier run, but when the run picked up where it left off, the reset threw away the record of it and the app did not put it back. The first job still passed only because a leftover copy of the library sat on disk. The fix is for the app to put back already-approved libraries after a resume, and to check before saving that every library the code uses is listed.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: When a run picks up where it left off, the app will now put back the libraries you already approved instead of losing them. Before saving each step, it will also check that every library the code uses is on the project's list, and put it back or stop with a clear message if not. This should stop a later job from failing because an earlier one quietly relied on a library that was never saved.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 81
+- Round: 3
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-15T09-18-52-186Z-se8wof
+- Run folder: .harness/evidence/e2e/2026-11-15T09-18-52-186Z-se8wof/
+- Code commit: b7c24ed2882f906aadca3cc4e115d07d87ff78ae
+- Result: fail (helped 3)
+- Runner's reason: FAIL e2e-front-end-screen (feature 0e798cf4-1917-4a8c-a5a7-3f2ac589d6e2): job d9ec55c9-b9aa-4b37-b16f-9e8c764aa668 became stuck: Task 2 ("Update the App component layout to use the centered Tailwind CSS classes 'flex min-h-screen items-center justify-center'.") reached its attempt cap (5 attempts). The last failure: Task 2 ("Update the App component layout to use the centered Tailwind CSS classes 'flex min-h-screen items-center justify-center'.") did not pass its checks within 12 turns.; the feature became paused: Job 2 (Add header) is stuck: Task 2 ("Update the App component layout to use the centered Tailwind CSS classes 'flex min-h-screen items-center justify-center'.") reached its attempt cap (5 attempts). The last failure: Task 2 ("Update the App component layout to use the centered Tailwind CSS classes 'flex min-h-screen items-center justify-center'.") did not pass its checks within 12 turns.
+- Diagnosis: .harness/evidence/e2e/2026-11-15T09-18-52-186Z-se8wof/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzzs
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The second job, adding the header, got stuck because one of its checks wanted four page-centering style words in a different order from the code and the other test. The order makes no difference to how the page looks, but the check compared the words exactly, so no version of the page could pass both. The fix makes that check accept the same style words in any order, while a missing or extra word still fails. It is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-15T10:23:58.648Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The second job, adding the header, got stuck because one of its checks wanted the four page-centering style words in a different order from the code and the other test. The order makes no difference to how the page looks, but the check compared the words exactly, so no single version of the page could pass both and every retry failed. The fix is to make that check accept the same style words in any order.
