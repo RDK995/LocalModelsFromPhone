@@ -3998,58 +3998,8 @@ FR233 (AC232). Fix loop round 1's fix (FR137 steps 3 and 4). Run 2026-11-14T22-0
 
 Owns: FR233. Traces to: FR233, AC232, FR205, FR224, FR118, FR200, FR137, FR150. Depends on: M63zzzzzp.
 
-### Architecture
 
-C16
-
-### As-Built
-
-`.harness/as-built/M63zzzzzq.md` — RECORDED: 4 of 58 files attributed (54 untracked pre-baseline files unmapped); C16 observed; 3 edges; no claim mismatches.
-
-### Acceptance Criteria
-
-- [x] **M63zzzzzq-AC1**: Partly-done red: a replay of run 2026-11-14T22-01-46-139Z-j98ix8 (split shape: setup task 1 with no scenarios writes task 2's file without the attribute task 2's frozen scenario checks; task 2's red test passes at once; lint, typecheck and unit pass) records one red_partly_done event naming the failing scenario, no "passed before any code was written" check_failed, locks the test, sends the worker a green prompt holding the failing scenario line, and after the worker's fix the task commits and the job reaches ready_for_sign_off; no forced red follows (AC232, FR233 (1)).
-- [x] **M63zzzzzq-AC2**: Turn-down names what is missing: a passed-at-once red with an earlier task's file whose already-done check fails at lint, typecheck or unit (or on a scenario not of the task) is turned down as today, its reason's first line and check_failed detail unchanged and one more line holding the first failing line; a passed-at-once red with no earlier task's file is turned down exactly as today (AC232, FR233 (2)).
-- [x] **M63zzzzzq-AC3**: Git diff of existing test files from Baseline changes expect lines only in server/src/http/jobsRedAlreadyDone.test.ts test 'M63zzzzi-AC1 (b)' (owner one-off OK 2026-11-15; old and new expect lines recorded in follow_ups); server/src/http/jobsJobWideFiles.test.ts unchanged; prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC232).
-
-### Baseline
-
-2ce0ff11cddd6979e00ade3a3a2fbae1935b80a2 on m63zzzzzq-partly-done-red
-
-### Evidence
-
-- T1 — FR233 (1)+(2) partly-done red, turn-down first failing line, AC1 (b) update: Top (opus), attempt 4, PASS — routed Top: ARCHITECTURE (changes the red gate's accept/turn-down decision). Commit cedb64ff. Packet .harness/tasks/M63zzzzzq-T1.md. Verifier: G1 24/0, G2 24/0, R 16/0, typecheck 0; regression G3 21/0, G4 11/0; files within allowed list. Red: .harness/evidence/M63zzzzzq-T1-red.log (AC1 (a), AC2 (b) failing before). Logs: .harness/evidence/M63zzzzzq-T1-worker.log, .harness/evidence/M63zzzzzq-T1-verifier.log. Planned T2 folded into T1 (no commit leaves AC1 (b) failing); planned T3 covered by T1's verifier.
-- M63zzzzzq-AC1: jobsRedPartlyDone.test.ts 'M63zzzzzq-AC1 (a)' and jobsRedAlreadyDone.test.ts 'M63zzzzi-AC1 (b)' pass.
-- M63zzzzzq-AC2: jobsRedPartlyDone.test.ts 'M63zzzzzq-AC2 (b)' (already-done check fails at typecheck; check_failed first line unchanged; reason has one extra line) and 'M63zzzzzq-AC2 (c)' (no earlier task's file: as today) pass.
-- M63zzzzzq-AC3: verifier: jobsJobWideFiles.test.ts unchanged vs 2ce0ff11; only AC1 (b) expect lines changed; no existing redRules row, prompt or schema changed; typecheck and the focused groups pass (counts above).
-- Interpretations (for the reviewer): only red_partly_done is pushed on the partly-done path (no red_passed); the extra turn-down line (helper alreadyDoneCheckFailedLine in redRules.ts) reaches result.reason and the worker's feedback, while check_failed and the red stage detail keep today's first line; firstFailingLine: skip header, first ✖/✗/× line, else (scenarios) first Given/When/Then/And/But step line, else first line with error/fail, else first non-empty; a task enters passedAtOnceTurnDowns only on an actual turn-down; AC2 (b) uses a typecheck failure (a scenario not of the task cannot be produced through the HTTP harness); a guard failure after passing checks keeps today's turn-down with no extra line.
-
-### Validation
-
-- `cd server && bun test src/http/jobsRedPartlyDone.test.ts src/http/jobsRedAlreadyDone.test.ts src/jobs/redRules.test.ts`
-- `cd server && bun test src/http/jobsJobWideFiles.test.ts src/http/jobsRedForcedSendBack.test.ts src/http/jobsRedGreen.test.ts`
-- `cd server && bun test src/http/jobsRedScenariosClash.test.ts src/http/jobsRedScenariosClashWorkerRuns.test.ts src/http/jobsRedSendBack.test.ts`
-- `cd server && bun test src/http/jobsSplitNewTest.test.ts src/http/jobsSplitReplay04.test.ts src/http/jobsSplitReset.test.ts`
-- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
-- `cd server && bun run typecheck`
-
-### Review
-
-- Cycle 1: PASS, tier Top (opus), reason TOP_ROUTED_TASK_IN_DIFF; scope whole milestone (`git diff 2ce0ff11cddd6979e00ade3a3a2fbae1935b80a2 2b91876c`). AC1-AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 2 OPTIONAL (see Follow-ups). Reviewer re-ran: G1 24/0, G2 24/0, G3 21/0, G4 11/0, planReplay+redReplay 16/0, typecheck 0; full suite not run (owner 2026-10-18 focused tests only). Log `.harness/evidence/M63zzzzzq-review.log`.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-15 from fix loop round 1 (FR137 steps 3 and 4), run 2026-11-14T22-01-46-139Z-j98ix8, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"); owner chose "Part 1 only (Recommended)" 2026-11-15 (diagnosis fixes 1 and 2; fix 3 declined). 3 criteria; no complexity signals.
-- Existing test assertions: owner one-off OK 2026-11-15 to change server/src/http/jobsRedAlreadyDone.test.ts 'M63zzzzi-AC1 (b)' only (not a standing rule); the build records its old and new expect lines here. server/src/http/jobsJobWideFiles.test.ts must stay unchanged. Any other existing expect line changing is a stop for the owner.
-- Interpretation (recorded): "only this task's frozen scenarios" = the already-done check run failed at check "scenarios" and every name in failing_scenarios is in task.scenarios; a partly-done red is not a passed-at-once turn-down (no forced red); the extra turn-down line goes after the unchanged first line. No plan-reply or red-test fixtures added: the regression test scripts the worker replies itself.
-- Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzp planning.
-- AC1 (b) expect lines (owner one-off OK 2026-11-15). OLD: `expect(only(job, "check_failed").some((e: any) => e.detail.startsWith(AT_ONCE))).toBe(true);` / `expect(only(job, "task_already_done")).toEqual([]);`. NEW: `expect(only(job, "red_partly_done").length).toBe(1);` / `expect(only(job, "red_partly_done")[0].detail).toContain('"Shout at Bob"');` / `expect(only(job, "check_failed").some((e: any) => e.detail.startsWith(AT_ONCE))).toBe(false);` / `expect(only(job, "task_already_done")).toEqual([]);` / `expect(job.state).toBe("ready_for_sign_off");`. Title now '... so its red is held as partly done and green fixes the scenario (FR233)'. Setup: task-2 scripted red test uses toContain("HELLO, BOB!") (the old toBe could never pass with the frozen scenario expecting "HELLO, BOB!!"); one green fix edit replaces the three repeated attempts; wait condition ready_for_sign_off|stuck.
-- milestones.md is 4500+ lines although older milestones are already archived to stubs; further archiving deferred (M63zzzzzp is the most recently settled and stays).
-- Review cycle 1 OPTIONAL (not implemented): (1) red_partly_done events are not picked up by the red-test collector (server/scripts/red-test-collect.ts:58) or the gate-corpus locking cases, which read only red_passed, so partly-done acceptances never reach the replay sets (same as already-done tasks today; not a regression); (2) no test exercises the !red.partlyDone guard at jobs.ts:4065 (turned down once, then held partly done on a later attempt), nor a failing scenario outside task.scenarios (defensive check).
+Detail: `.harness/archive/M63zzzzzq.md`
 
 ## M63zzzzzr — After a resume, packages the owner already allowed are installed again, and a task cannot commit code that imports an installed package its package list leaves out
 
@@ -4125,7 +4075,7 @@ Tasks:
 
 ## M63zzzzzs — A frozen check that a page element's class is set to some class names passes when the element has the same class names in any order
 
-Status: TODO
+Status: REVIEW
 
 ### Outcome
 
@@ -4147,7 +4097,17 @@ C16
 
 ### Baseline
 
+151d3e117ca80dcdcbaf1bf3ba8bcbf3fb4e5f31 on m63zzzzzs-class-names-any-order
+
 ### Evidence
+
+- M63zzzzzs-AC1: checkMenuClassAttr.test.ts "passes the same class names in any order, with extra spaces" (div class="flex min-h-screen items-center justify-center" passes "min-h-screen flex items-center justify-center" and "  justify-center  flex min-h-screen items-center ", 3 scenarios passed) and "fails a class value with one name missing or one name added" (2 scenarios failed, message `no "div" element has it (found: [...])`); red before the step change (both any-order scenarios failed with found ["flex min-h-screen items-center justify-center"]) - .harness/evidence/M63zzzzzs-T1-worker.log; rerun pass G1 29/0 - .harness/evidence/M63zzzzzs-T1-verifier.log
+- M63zzzzzs-AC2: checkMenuClassAttr.test.ts "keeps the exact match for other attributes" (input type "text " / " text" fail, exact "text" passes; data-mode "a b" vs "b a" fails; button disabled "true" passes per FR187) and the meaning test (old first sentence kept, ` For "class", the same class names in any order count.` appended); git diff on checkMenu.ts:165 shows only the appended sentence, phrase/blanks/example unchanged; server/check-menu/python unchanged - .harness/evidence/M63zzzzzs-T1-verifier.log
+- M63zzzzzs-AC3: `git diff 151d3e11 --stat -- server/src server/check-menu` = ken-menu.steps.ts (+11) and checkMenu.ts (+1/-1) plus the new test file; no existing test file changed; no prompt or schema file changed (only the one menu meaning line); G1 29/0, G2 54/0, G3 29/0 (incl. planReplay + redReplay), typecheck exit 0 - .harness/evidence/M63zzzzzs-T1-verifier.log
+
+Tasks:
+- T1 FR235 (1)+(2) class set-compare step, meaning sentence, checkMenuClassAttr.test.ts: Cheap (BOUNDED_LOW_RISK), attempt 1, PASS, verifier PASS; commit f0af6681
+- T2 (AC checks and focused groups) not run as a separate worker task: the T1 verifier ran every validation group and the AC3 diff checks.
 
 ### Validation
 
@@ -4168,6 +4128,10 @@ C16
 - Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
 - Interpretation (recorded): "same class names" means the same set (repeats ignored), so an extra name fails as well as a missing one; the class rule applies after the FR187 boolean branch (class is not a boolean attribute); only the TypeScript menu has the attribute step. No plan-reply or red-test fixtures added: the new test drives the step file directly.
 - Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzr planning.
+- T1 interpretation: the any-order sentence is appended after the existing meaning; the old first sentence ("...set to exactly this value.") is kept byte-identical as AC2 requires, so for class it reads slightly loosely next to the new sentence.
+- T1 verifier observation: no test for a repeated class name or for an element with no class attribute (code drops empties, uses a Set, and skips undefined values; not required by AC1-AC3).
+- milestones.md: archived M63zzzzzq at this phase (moved unchanged to .harness/archive/M63zzzzzq.md); file still far over 400 lines because of the 330+ archived summaries.
+
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
