@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzzv",
+  "current_milestone": "M63zzzzzw",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -239,7 +239,8 @@
     "FR235": "M63zzzzzs",
     "FR236": "M63zzzzzt",
     "FR237": "M63zzzzzu",
-    "FR238": "M63zzzzzv"
+    "FR238": "M63zzzzzv",
+    "FR239": "M63zzzzzw"
   },
   "milestones": {
     "M1": {
@@ -69621,6 +69622,67 @@
       ],
       "depends_on": [
         "M63zzzzzu"
+      ],
+      "complexity_signals": []
+    },
+    "M63zzzzzw": {
+      "id": "M63zzzzzw",
+      "title": "A red test is typechecked before it is locked, a Jest-style message argument to a one-argument check is dropped in code, and a locked test that only fails the green typecheck goes back to red at once",
+      "outcome": "FR239 (AC238). Fix loop round 3's fix (FR137 steps 3 and 4). Run 2026-11-15T16-47-03-452Z-yf1yca, diagnosis `.harness/evidence/e2e/2026-11-15T16-47-03-452Z-yf1yca/diagnosis.md`, its proposed fix (typecheck gate + auto-correct) and its follow-up (send back to red), all as this one milestone (fix_kind \"code\"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). FR150's standing rule applies. What failed: feature e2e-front-end-screen, job 1 \"Create HTML structure\" (e5d423bb), task 1. The red test src/index.test.ts used `expect(existsSync(htmlPath)).toBe(true, \"src/index.html should exist\")` (a second message argument on five lines); `tsc --noEmit` reports TS2554 \"Expected 1 arguments, but got 2\". The per-edit check (runFileChecks, server/src/jobs/workerActions.ts ~217) showed the model the error but the model finished anyway; checkRedStage (server/src/jobs/taskRedGreen.ts ~100-200) only runs the content checks, the one-file lint and the unit run, so it accepted and protected the test (17:22:37). Every green finish then failed `typecheck` on the protected file (page right, unit 4/4, scenarios 2/2); the ladder (retry, fresh retry, split, task question) used all 5 attempts (MAX_TASK_ATTEMPTS, jobModel.ts:62) and the job went stuck at 17:27:58. Fix (FR239 (1)) typecheck gate: checkRedStage gets a new optional input typecheckFile (the one-file typecheck template); jobs.ts checkRed (~5044) passes `project?.commands?.typecheck_file ?? defaults.typecheck_file` as it does lint_file. After the lint and before the unit run, the command runs on the test file (`{file}` replaced as lint does). It passes when it exits 0 or no output line names the test file (with or without `{file}`, so a checker that cannot start never turns a test down). Otherwise the output goes through filterRedTypecheck (redEditCheck.ts ~69) with redEditRepairs for the test as written after the content corrections; when lines naming the test file remain, the red is rejected by new RED_RULES row `typecheck-failed` (redRules.ts, beside `lint-failed`, module taskRedGreen, decision reject; plain reason naming the test file and command, telling the model to fix the type errors in the test file), output = the remaining lines via failureOutputForModel. The test is not protected; the stage stays red. A timeout is recorded as a red run and does not reject. The run is pushed as a \"red\" check. Fix (FR239 (2)) message argument dropped: in redContentCheck (redRules.ts ~1163), beside the import/path/ending corrections, a call of a one-argument bun:test matcher (toBe, toEqual, toStrictEqual, toContain, toMatch, toHaveLength, toBeGreaterThan, toBeLessThan, toBeGreaterThanOrEqual, toBeLessThanOrEqual, toBeInstanceOf; not toHaveProperty) with a second plain string-literal argument loses it (kept as a trailing `// <message>` comment); new RED_RULES row `matcher-message-dropped` (decision repair); checkRedStage writes the corrected file like the other corrections and returns the changed lines; jobs.ts checkRed records a `red_test_paths_corrected` event with the rule's reason (task, test file, lines), and it is named in the red-held feedback; redEditRepairs reports it so the per-edit typecheck line says the red check will make it (TS2554 lines on corrected lines handled). Other extra arguments are left for the gate. Fix (FR239 (3)) locked test fails green typecheck: in the green finish (jobs.ts green checks ~4100-4140), when the only failing check is typecheck and every failing typecheck line naming a file names only the protected red test file, the existing protected-test send-back (FR201 (3) / FR205 (3), jobs.ts ~3269 / ~4176: test removed, stage red, no ladder attempt) is used at once, once per task, with a plain reason that the locked test has type errors of its own; no retry/split/task question. A second time in the same task keeps today's ladder. Fix (FR239 (4)) tests: this run's red fixture server/fixtures/red-tests/tests/2026-11-15T16-47-03-452Z-yf1yca__e5d423bb__t0-a2.json (committed at planning) is corrected (five toBe calls) and then accepted by checkRedStage with a real `bunx tsc --noEmit` in a TypeScript worktree with tsconfig; a red test with another own type error is rejected with `typecheck-failed` and not protected; a red test whose only type errors are a missing import of a task code file passes red; a route test where the protected test is the only green typecheck failure sends it back to red once with no task_question. This run's plan-replay fixtures (plan-1, split-1, split-2) committed at planning. Existing test assertions: none to change. Checked at planning: checkRedStage's own tests call it without a typecheck command (new optional input, today's checks); route tests use the default `bunx tsc --noEmit` without a tsconfig or a Python `uv run --frozen pyright {file}` and only lines naming the test file can reject; redRules.test.ts checks the table's shape (unique ids, decisions), not its size; redReplay judges content only and the new repair does not turn an accepted fixture down. Any existing expect line changing is a stop for the owner. Planned tasks: T1 FR239 (2) matcher-message repair in redContentCheck + redEditRepairs + rule row + unit tests (Cheap); T2 FR239 (1) typecheck gate in checkRedStage + jobs.ts checkRed wiring + rule row + tests incl. the fixture (Mid); T3 FR239 (3) green send-back on protected-test-only typecheck failure + route test (Mid); T4 AC checks and focused groups (Cheap). Signals: none. Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). The owner's real server (127.0.0.1:7789) is read-only and the fix-loop driver is not started by the build. No live step; the fix loop runs the same test again once this is DONE.",
+      "architecture": "C16",
+      "requirements": [
+        "FR239"
+      ],
+      "traces": "FR239, AC238, FR118, FR213, FR201, FR205, FR222, FR137, FR150",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzw-AC1",
+          "text": "Message argument dropped: redContentCheck on run 2026-11-15T16-47-03-452Z-yf1yca's red test (fixture 2026-11-15T16-47-03-452Z-yf1yca__e5d423bb__t0-a2) drops the second string argument of all five toBe calls (kept as a trailing comment) and reports matcher-message-dropped with the five lines; a toHaveProperty(key, value) call and a toBe(x, someVariable) call are left as is; redEditRepairs reports the repair; the event is recorded through the route (AC238, FR239 (2), (4)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzw-AC2",
+          "text": "Typecheck gate: checkRedStage with a typecheck command, in a TypeScript worktree with a tsconfig, accepts this run's corrected red test; turns down a red test with another type error of its own with `typecheck-failed` (plain reason, remaining lines shown) and it is not protected (route: stage stays red); passes a red test whose only type errors are a missing import of a task code file; a checker whose output names no line of the test file never turns it down; without a typecheck command today's checks are unchanged (AC238, FR239 (1), (4)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzw-AC3",
+          "text": "Locked test back to red: through the route, a green finish whose only failing typecheck lines name the protected red test sends the test back to red at once with the plain reason, no ladder attempt used and no task_question; a second such failure in the same task keeps today's ladder (AC238, FR239 (3), (4)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzw-AC4",
+          "text": "Git diff of existing test files from Baseline changes no expect line; no prompt or schema changed; server typecheck and the focused test groups pass with counts recorded (AC238).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [
+        "cd server && bun test src/jobs/redRules.test.ts src/jobs/redContent.test.ts src/jobs/redEditCheck.test.ts src/jobs/redEndings.test.ts src/jobs/redClimbingPaths.test.ts src/jobs/redMissingImport.test.ts src/jobs/redTaskFileImport.test.ts",
+        "cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsRedEditCheck.test.ts src/http/jobsRedEndings.test.ts src/http/jobsRedMissingImport.test.ts src/http/jobsRedForcedSendBack.test.ts src/http/jobsRedNoTestChange.test.ts src/http/jobsRedCrash.test.ts",
+        "cd server && bun test src/http/jobsRedGatePython.test.ts src/http/jobsRedAlreadyDone.test.ts src/http/jobsRedClimbingPaths.test.ts src/http/jobsRedBareName.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsRedIsolationClash.test.ts",
+        "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
+        "cd server && bun run typecheck"
+      ],
+      "follow_ups": [
+        "Planned 2026-11-15 from fix loop round 3 (FR137 steps 3 and 4), run 2026-11-15T16-47-03-452Z-yf1yca, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); the diagnosis's gate, auto-correct and follow-up (send back to red), with the regression tests and this run's fixtures, as one milestone. 4 criteria; no complexity signals.",
+        "Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.",
+        "Interpretation (recorded): the gate is a new optional input of checkRedStage, so callers and tests that do not pass it keep today's checks; only remaining lines naming the test file reject (also for a `{file}` command), so a checker that cannot start never rejects; a typecheck timeout does not reject; the diagnosis's \"consider, as a follow-up\" send-back to red is built here (this round plans every proposed fix), once per task.",
+        "Fixtures: only this run's red fixture (2026-11-15T16-47-03-452Z-yf1yca__e5d423bb__t0-a2.json) and plan-replay fixtures (2026-11-15T16-47-03-452Z-yf1yca__e5d423bb__plan-1/split-1/split-2.json) committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear), as at M63zzzzzv planning."
+      ],
+      "depends_on": [
+        "M63zzzzzv"
       ],
       "complexity_signals": []
     },

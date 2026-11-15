@@ -1977,3 +1977,28 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-15T15:50:37.850Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The first job got stuck while splitting its work into steps, so the whole feature paused. The model's plan was fine: build the screen and its test together. Our server is meant to pick out the test file itself, but it skips that when the model already listed the test with the other files, then turns the plan down and asks the model for something it is not allowed to send. The fix is for the server to move that test file into its proper place by itself.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: The server will now spot when the model lists a job's test file alongside its code, and move that test file to its proper place by itself, so a sound plan is accepted first time. If the server truly cannot find a test file, the job will stop straight away with a clear reason instead of asking the model three times for something it cannot give. This should get the screen test past its first job, and the same test will run again once the change is built.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 86
+- Round: 2
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-15T16-47-03-452Z-yf1yca
+- Run folder: .harness/evidence/e2e/2026-11-15T16-47-03-452Z-yf1yca/
+- Code commit: 5291aa98164c5ffd6340cc6b87c25e92d0320b1c
+- Result: fail (helped 1)
+- Runner's reason: FAIL e2e-front-end-screen (feature df720aad-0d54-485e-bf05-6ea5b42e09e1): job e5d423bb-7f2a-40b4-8e02-09b3adc0e24f became stuck: Task 1 ("Create src/index.html with required header, input, button, and success message container") reached its attempt cap (5 attempts). The last failure: Task 1 ("Create src/index.html with required header, input, button, and success message container") did not pass its checks within 12 turns.; the feature became paused: Job 1 (Create HTML structure) is stuck: Task 1 ("Create src/index.html with required header, input, button, and success message container") reached its attempt cap (5 attempts). The last failure: Task 1 ("Create src/index.html with required header, input, button, and success message container") did not pass its checks within 12 turns.
+- Diagnosis: .harness/evidence/e2e/2026-11-15T16-47-03-452Z-yf1yca/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzzw
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The test stopped on its first job: the model wrote a test with an extra message on every check, the type checker rejects that, and the server locked the test without type-checking it, so the page was right but every later try failed on a file nobody was allowed to change. The fix: the server type-checks a test before locking it, removes that extra message itself, and sends a locked test that only fails the type check back to be rewritten at once. This is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-15T17:27:59.558Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The first job got stuck on its first task, even though the page it built was right and its own tests and checks passed. When the model wrote the test for that task, it added an extra message to each check, which the type checker rejects. The server accepted that test and locked it without type-checking it first, so later attempts were not allowed to fix it and every retry failed the same way. The fix is for the server to type-check the test before locking it, and to strip that extra message automatically.

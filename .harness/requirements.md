@@ -4952,6 +4952,51 @@ FR134–FR138.)
   case calls validatePlan directly; jobsPlanTestFile.test.ts:115 and jobsPlanTestOnlyTask.test.ts:114 keep a test file in files but run
   without the red/green rule, so the move does not reach them; route tests that count plan_rejected use other reasons). Any existing expect
   line changing is a stop for the owner.
+- [FR239] **A red test is typechecked before it is locked, and a test with type errors of its own is turned down so the model can still fix it; a second message argument the model adds to a one-argument check (Jest style) is dropped in code; and a green stage whose only typecheck failures are in the locked test sends the test back to red at once** (added
+  2026-11-15, fix loop round 3 (FR137 steps 3 and 4): run 2026-11-15T16-47-03-452Z-yf1yca, diagnosis
+  `.harness/evidence/e2e/2026-11-15T16-47-03-452Z-yf1yca/diagnosis.md`, its proposed fix (gate and auto-correct) and its follow-up (send back to red)
+  (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.
+  Amends FR118 (the red stage's checks) and FR213 (typecheck lines the red check handles).)
+  In plain words: run 2026-11-15T16-47-03-452Z-yf1yca of the test feature (e2e-front-end-screen) went stuck on its first job ("Create
+  HTML structure", e5d423bb), task 1. The model wrote the red test `src/index.test.ts` with a Jest-style message as a second argument to every
+  `toBe` (`expect(existsSync(htmlPath)).toBe(true, "src/index.html should exist")`); bun's `toBe` takes one argument, so `tsc --noEmit` gives
+  `TS2554: Expected 1 arguments, but got 2` on five lines. The per-edit check told the model, but it finished anyway. The red check
+  (checkRedStage, server/src/jobs/taskRedGreen.ts) only lints and runs the test, never typechecks it, so it accepted and locked the test. Every
+  green attempt then failed the project typecheck on the locked file nobody may change (page right, unit test 4/4, scenarios 2/2), and the
+  green ladder (retry, fresh retry, split, task question) used all 5 attempts on a failure none of them could fix.
+  (1) **Typecheck gate.** checkRedStage takes the project's one-file typecheck command (typecheck_file, the project's own else the language
+  default, as runFileChecks uses it; a new optional input, so a caller that does not pass it keeps today's checks). After the lint and before
+  the unit run it runs that command on the test file. A run that exits 0, or whose output has no line naming the test file (with or without
+  `{file}` in the command, so a checker that cannot start, e.g. no tsconfig or no pyright in a test worktree, never turns a test down), passes. Otherwise the output goes through filterRedTypecheck with the red check's own repairs (redEditRepairs on the test as
+  written after the content stage's corrections), so the lines it already handles do not count: bun:test names it adds, bun globals, rewritten
+  specifiers, and imports of task code files the green stage will write. If any line naming the test file remains, the red is turned down by a
+  new rule `typecheck-failed` (registered in RED_RULES in server/src/jobs/redRules.ts beside `lint-failed`, decision reject) whose plain reason
+  names the test file and the command and says to fix the type errors in the test file, with the remaining lines as the output shown to the
+  model. The test is not locked; the worker stays in the red stage and may still edit it. A typecheck that does not finish within the time
+  limit is recorded as a red run and does not turn the test down (the green stage's own typecheck still runs). The run is recorded as a "red"
+  check like the lint.
+  (2) **Message argument dropped.** In the red content stage (redContentCheck, next to the import, path and ending corrections), a call of a
+  bun:test matcher that takes one argument (`toBe`, `toEqual`, `toStrictEqual`, `toContain`, `toMatch`, `toHaveLength`, `toBeGreaterThan`,
+  `toBeLessThan`, `toBeGreaterThanOrEqual`, `toBeLessThanOrEqual`, `toBeInstanceOf`, `toHaveProperty` is excluded because it takes two) that has
+  a second argument which is a plain string literal has that argument removed (kept as a trailing `// <message>` comment on the line), and the
+  change is reported as a new repair (rule `matcher-message-dropped`, decision repair) recorded as a `red_test_paths_corrected`-style event
+  naming the task, the test file and each changed line, and named in the red-held feedback. redEditRepairs reports the same repair, so the
+  per-edit typecheck says the red check will make it. Only a second string literal is dropped; any other extra argument is left for the
+  typecheck gate.
+  (3) **Locked test fails the green typecheck: back to red at once.** In the green stage, when a finish fails only on the typecheck check and
+  every failing typecheck line names only the locked (protected) red test file, the task's test goes back to red at once by the existing
+  send-back (FR201 (3) / FR205 (3): the protected test is removed, the stage moves to red, no ladder attempt is used, once per task), with a
+  plain reason that the locked test has type errors of its own; no retry, split or task question is used on it. A second time in the same task
+  keeps today's ladder.
+  (4) **Tests.** This run's red test (fixture server/fixtures/red-tests/tests/2026-11-15T16-47-03-452Z-yf1yca__e5d423bb__t0-a2.json, committed at
+  planning) is auto-corrected (five `toBe` calls lose their message) and then accepted by the red check with a real typecheck; a red test
+  with another type error of its own (e.g. a number passed to a string parameter) is turned down with `typecheck-failed` and is not locked; a
+  red test whose only typecheck errors are a missing import of a task code file still passes red; a route test where the locked test is the only
+  typecheck failure in green sends it back to red once with no task question.
+  Unchanged: every prompt and schema, the lint and unit-run checks and their texts, runFileChecks and filterRedTypecheck's rules, the attempt
+  cap. Existing tests' assertions unchanged (checked at planning: checkRedStage's tests call it without a typecheck command, so they keep
+  today's checks; redRules.test.ts checks the table's shape, not its size; redReplay judges content only and this repair does not turn an
+  accepted fixture down). Any existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -6849,6 +6894,11 @@ All proven against the live Mac Studio and Ollama, not mocks.
     accepted; through the route it is accepted with no plan_rejected and one plan_test_file_added; a reply rejected only for "has no test_file"
     goes stuck after one plan call with the plain reason; existing tests' assertions unchanged; server typecheck and the focused tests pass with
     counts recorded.
+238. **AC238** - A red test is typechecked before it is locked, a Jest-style message argument is dropped, and a locked test that only fails the green typecheck goes back to red (FR239): run
+    2026-11-15T16-47-03-452Z-yf1yca's red test (`toBe(x, "msg")` five times) is corrected and accepted with a real typecheck; a red test with another type
+    error of its own is turned down with the typecheck reason and is not locked; a red test whose only typecheck errors are a missing import of a
+    task code file passes red; a green finish whose only typecheck failures name the locked test sends it back to red once with no task
+    question; existing tests' assertions unchanged; server typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -9023,6 +9073,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   Made by Claude in writing (not shown to the owner): both fixes as one milestone; the move is done in the derive step before the fill, so
   the fill helper and its own test stay as they are; the early stop applies only when every reason is a missing test file in a red/green
   job. Planned as M63zzzzzv, before M64.
+- **2026-11-15 - A test the model writes is now type-checked before it is locked, a stray message the model adds to each check is removed by the server, and a locked test that only fails the type check is sent back to be rewritten at once (FR239, AC238).** Fix loop round 3 (FR137 steps 3 and 4):
+  run 2026-11-15T16-47-03-452Z-yf1yca, diagnosis `.harness/evidence/e2e/2026-11-15T16-47-03-452Z-yf1yca/diagnosis.md`, its proposed fix and its follow-up (fix_kind "code"; no prompt change). In plain
+  words: the front-end screen test went stuck on its first job. The model wrote a test with an extra message on every check, which the type
+  checker rejects; the server locked that test without type-checking it, so the page was right but every later try failed on a file nobody
+  was allowed to change.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+  Made by Claude in writing (not shown to the owner): the gate, the auto-correct and the diagnosis's follow-up as one milestone; the gate is
+  a new optional input of the red check, so callers and tests that do not pass it keep today's checks; a typecheck timeout does not turn a
+  red test down; the send-back to red happens once per task. Planned as M63zzzzzw, before M64.
 ## Open Questions
 
 None

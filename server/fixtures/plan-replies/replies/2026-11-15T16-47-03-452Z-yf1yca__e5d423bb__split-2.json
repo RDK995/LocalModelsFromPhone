@@ -1,0 +1,121 @@
+{
+  "id": "2026-11-15T16-47-03-452Z-yf1yca__e5d423bb__split-2",
+  "run_id": "2026-11-15T16-47-03-452Z-yf1yca",
+  "job_id": "e5d423bb-7f2a-40b4-8e02-09b3adc0e24f",
+  "step": "split",
+  "at": "2026-11-15T17:25:28.544Z",
+  "outcome": "invalid",
+  "detail": "The split has 1 task; it needs 2 or more.",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Create src/index.html with header, input, button, success container, and corresponding test file\",\n      \"files\": [\n        \"src/index.html\",\n        \"src/index.test.ts\"\n      ],\n      \"scenarios\": [\n        \"Verify HTML structure\",\n        \"Verify success message container in HTML\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "Verify HTML structure",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I read the page {string}",
+            "args": [
+              "src/index.html"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string}",
+            "args": [
+              "header"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+            "args": [
+              "input",
+              "type",
+              "text"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string}",
+            "args": [
+              "button"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Verify success message container in HTML",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I read the page {string}",
+            "args": [
+              "src/index.html"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+            "args": [
+              "div",
+              "id",
+              "success-message"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "Verify HTML structure",
+      "Verify success message container in HTML"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "cucumber.json",
+      "features/job-e5d423bb-7f2a-40b4-8e02-09b3adc0e24f.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "tsconfig.json"
+    ],
+    "parent_task": {
+      "goal": "Create src/index.html with required header, input, button, and success message container",
+      "files": [
+        "src/index.html",
+        "package.json",
+        "index.html"
+      ],
+      "scenarios": [
+        "Verify HTML structure",
+        "Verify success message container in HTML"
+      ],
+      "unit_test_command": "bun test src/index.test.ts",
+      "test_file": "src/index.test.ts"
+    }
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}
