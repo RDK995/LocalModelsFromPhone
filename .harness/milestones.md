@@ -4091,7 +4091,7 @@ e1b9bad1677d88026f93b139532eed5a8c170328 on m63zzzzzt-feature-check-objection-te
 
 ## M63zzzzzu — A planned job that only writes the harness's own test scenarios or step definitions is dropped from the feature plan in code, and the checks fix-up pauses after its first try when a job's checks can only look in the harness's own folders
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4117,10 +4117,15 @@ C16
 
 ### Evidence
 
+- M63zzzzzu-AC1: featurePlanHarnessOwnWork.test.ts: (a) fixture server/fixtures/feature-plans/2026-11-15T11-47-58-707Z-ij4d9t__0ee0b5f8__job-list.json (equals feature.json job_list title/jobs, too_big false) -> jobs 1-2 kept builds_on [] and [1], dropped [{job 3 "Define E2E test scenario"},{job 4 "Implement E2E test steps"}] with reason `job N ("<title>") was dropped: the harness writes the feature checks and their step definitions itself, in features/`; (b) src/App.test.ts job kept; (c) chain re-pointing; (d) all-matching refused; (e) re-plan drops only matching new jobs, kept numbers unchanged; (f) features/x.feature still FR215's refusal (harnessFolderRefusal runs first); (g) Python folder; (h) runFeaturePlan: one turned_down step plan, no extra plan call, checks asked for jobs [1,2]; (i) nothing dropped -> jobs as written ([1,1] kept), no dropped key; red 9 fail/3 pass (T1), 2 fail (T1b); GA 252/0 - .harness/evidence/M63zzzzzu-T1-verifier.log, .harness/evidence/M63zzzzzu-T1b-verifier.log (commits 03142027, 816b9307)
+- M63zzzzzu-AC2: featureChecksFixUpHarnessFolder.test.ts (check menu on): (a) first fix-up try writes only the file {string} exists/contains checks on features/screen.feature for job 3 -> one fix-up chat call, paused, pause_step checks_fixup, reason `The checks fix-up (feature checks for job 3) stopped after try 1: every check written for job 3 looks in the harness's own folders (features/), so this job cannot be checked.`; (b) other turn-down -> 3 calls, today's final text; (c) mixed job-3 answer -> 3 calls; (d) new_step under features/steps/ (refused in menu mode) -> 3 calls, no early pause; rule reads only menu step args; red 1 fail ((a)) / 4 pass; GB 47/0 - .harness/evidence/M63zzzzzu-T2-red.log, .harness/evidence/M63zzzzzu-T2-verifier.log (commit 842ee899)
+- M63zzzzzu-AC3: All three verifiers: git diff 4ba84634 of baseline test files empty (only new files featurePlanHarnessOwnWork.test.ts, featureChecksFixUpHarnessFolder.test.ts); no prompt, schema, checkBlank or existing reason/pause text changed; checkMenu.ts and featureStore.ts unchanged; GA 252/0 (7 files), GB 47/0 (7 files), GC 21/0 (4 files), GR planReplay+redReplay 16/0, typecheck exit 0 - .harness/evidence/M63zzzzzu-T2-verifier.log, .harness/evidence/M63zzzzzu-T1b-verifier.log, .harness/evidence/M63zzzzzu-T1-verifier.log
+- Tasks: T1 FR237 (1), (2) detector + drop + runFeaturePlan turned_down + tests — Mid, attempt 3, PASS (routed Mid: ORDINARY_IMPLEMENTATION), commit 03142027. T1b correction (nothing-dropped reply unchanged; record after late-reply check) — Cheap, attempt 1, PASS (verifier FAIL only for a packet-waived test; accepted on code inspection), commit 816b9307. T2 FR237 (3) fix-up early pause + test — Cheap, attempt 1, PASS, commit 842ee899. Planned T3 folded into the verifier runs.
+
 ### Validation
 
 - `cd server && bun test src/jobs/featurePlanHarnessOwnWork.test.ts src/jobs/featurePlanHarnessFolders.test.ts src/jobs/featurePlanTestsOnly.test.ts src/jobs/featurePlan.test.ts src/jobs/featureReplan.test.ts src/jobs/featureChecksFixUp.test.ts src/jobs/gateCorpus.test.ts`
-- `cd server && bun test src/http/featurePlan.test.ts src/http/featureReplan.test.ts src/http/featureChecksFixUp.test.ts src/http/featureChecksFixUpPause.test.ts src/http/featureChecksFixUpProgress.test.ts src/http/featureTurnedDown.test.ts`
+- `cd server && bun test src/http/featurePlan.test.ts src/http/featureReplan.test.ts src/http/featureChecksFixUp.test.ts src/http/featureChecksFixUpPause.test.ts src/http/featureChecksFixUpProgress.test.ts src/http/featureTurnedDown.test.ts src/http/featureChecksFixUpHarnessFolder.test.ts`
 - `cd server && bun test src/http/featurePlanChecks.test.ts src/http/featureChecksRoom.test.ts src/http/featureJobListSaved.test.ts src/http/featureReplanChecks.test.ts`
 - `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
 - `cd server && bun run typecheck`
@@ -4137,6 +4142,10 @@ C16
 - Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
 - Interpretation (recorded): FR215's path refusal stays first and unchanged, so the word detector only drops jobs that name no harness-folder path; the reply's `dropped` list is optional so replies with nothing dropped are unchanged; the fix-up early stop counts only menu step args (not new_step paths) and only with the check menu on. The feature-plans fixture is added by the build. No plan-reply or red-test fixtures added.
 - Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzt planning.
+- Interpretation (build): re-pointed builds_on lists are deduped and ascending only when an entry was re-pointed through a dropped job; other lists keep their written order (featurePlanTestsOnly.test.ts:54 expects [2,1] kept); a reply with nothing dropped is returned exactly as written.
+- Interpretation (build): in menu mode new_step is refused outright, so AC2's new_step case is a turned-down answer that keeps three tries; the early-stop rule never reads new_step.
+- Follow-up (optional): the early-stop rule matches checkBlank's harness-folder refusal by its text prefix ("is in a folder checks may not look at") as a literal in featurePlan.ts; a shared exported constant in checkMenu.ts would keep the two in step.
+- Planned T3 (AC checks and focused groups) folded into the three verifier runs, as at M63zzzzzt.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

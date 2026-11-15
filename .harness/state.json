@@ -69298,7 +69298,7 @@
         "FR237"
       ],
       "traces": "FR237, AC236, FR215, FR216, FR112, FR119, FR120, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "4ba84634a8a5bf9a0b8d4fc71dbb6a11c4a63671 on m63zzzzzu-harness-own-work-dropped",
@@ -69308,19 +69308,25 @@
           "id": "M63zzzzzu-AC1",
           "text": "Harness's own work dropped from the plan: validateFeaturePlan on run 2026-11-15T11-47-58-707Z-ij4d9t's job list (fixture from feature.json job_list) keeps jobs 1 and 2 with builds_on [] and [1] and drops jobs 3 and 4 with a `dropped` list and plain reason; a \"src/App.test.ts\" job is kept; a plan whose every job matches is refused; validateFeatureReplan drops only matching new jobs and keeps kept jobs' numbers; a job naming features/x.feature still gets FR215's refusal; runFeaturePlan records one turned_down entry and makes the checks call for two jobs (AC236, FR237 (1), (2), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "featurePlanHarnessOwnWork.test.ts: (a) fixture server/fixtures/feature-plans/2026-11-15T11-47-58-707Z-ij4d9t__0ee0b5f8__job-list.json (equals feature.json job_list title/jobs, too_big false) -> jobs 1-2 kept builds_on [] and [1], dropped [{job 3 \"Define E2E test scenario\"},{job 4 \"Implement E2E test steps\"}] with reason `job N (\"<title>\") was dropped: the harness writes the feature checks and their step definitions itself, in features/`; (b) src/App.test.ts job kept; (c) chain re-pointing; (d) all-matching refused; (e) re-plan drops only matching new jobs, kept numbers unchanged; (f) features/x.feature still FR215's refusal (harnessFolderRefusal runs first); (g) Python folder; (h) runFeaturePlan: one turned_down step plan, no extra plan call, checks asked for jobs [1,2]; (i) nothing dropped -> jobs as written ([1,1] kept), no dropped key; red 9 fail/3 pass (T1), 2 fail (T1b); GA 252/0 - .harness/evidence/M63zzzzzu-T1-verifier.log, .harness/evidence/M63zzzzzu-T1b-verifier.log (commits 03142027, 816b9307)"
+          ]
         },
         {
           "id": "M63zzzzzu-AC2",
           "text": "Fix-up stops early: with the check menu on, a fix-up whose first try writes only checks with a harness-folder value (features/screen.feature) for job 3 pauses after one try, pause_step checks_fixup, with the plain reason naming job 3 and the folder; other turn-downs keep three tries; a new_step path under features/steps/ does not count (AC236, FR237 (3), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "featureChecksFixUpHarnessFolder.test.ts (check menu on): (a) first fix-up try writes only the file {string} exists/contains checks on features/screen.feature for job 3 -> one fix-up chat call, paused, pause_step checks_fixup, reason `The checks fix-up (feature checks for job 3) stopped after try 1: every check written for job 3 looks in the harness's own folders (features/), so this job cannot be checked.`; (b) other turn-down -> 3 calls, today's final text; (c) mixed job-3 answer -> 3 calls; (d) new_step under features/steps/ (refused in menu mode) -> 3 calls, no early pause; rule reads only menu step args; red 1 fail ((a)) / 4 pass; GB 47/0 - .harness/evidence/M63zzzzzu-T2-red.log, .harness/evidence/M63zzzzzu-T2-verifier.log (commit 842ee899)"
+          ]
         },
         {
           "id": "M63zzzzzu-AC3",
           "text": "Git diff of existing test files from Baseline changes no expect line; no prompt or schema changed; server typecheck and the focused test groups pass with counts recorded (AC236).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "All three verifiers: git diff 4ba84634 of baseline test files empty (only new files featurePlanHarnessOwnWork.test.ts, featureChecksFixUpHarnessFolder.test.ts); no prompt, schema, checkBlank or existing reason/pause text changed; checkMenu.ts and featureStore.ts unchanged; GA 252/0 (7 files), GB 47/0 (7 files), GC 21/0 (4 files), GR planReplay+redReplay 16/0, typecheck exit 0 - .harness/evidence/M63zzzzzu-T2-verifier.log, .harness/evidence/M63zzzzzu-T1b-verifier.log, .harness/evidence/M63zzzzzu-T1-verifier.log"
+          ]
         }
       ],
       "tasks": [
@@ -69334,9 +69340,50 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "list-rewrite logic (builds_on re-pointing through dropped jobs, renumbering) in two validators plus a runFeaturePlan integration test with a faked model"
           },
-          "attempts": [],
-          "status": "PENDING",
-          "commit": null
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS: GA 250/0 (7 files), GB 42/0 (6 files), GC 21/0, GR 16/0, typecheck exit 0; files within allowed list; no baseline test file changed. Noted: nothing-dropped builds_on deduped ([1,1] -> [1]) and drop recorded before late-reply check -> corrected in T1b",
+              "evidence": [
+                ".harness/evidence/M63zzzzzu-T1-red.log",
+                ".harness/evidence/M63zzzzzu-T1-worker.log",
+                ".harness/evidence/M63zzzzzu-T1-verifier.log"
+              ]
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "03142027"
+        },
+        {
+          "id": "T1b",
+          "title": "FR237 (2) correction: a reply with nothing dropped comes back exactly as written (builds_on [1,1] kept); drop recorded only after the late-reply check",
+          "packet": ".harness/tasks/M63zzzzzu-T1b.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "two stated edits in one function plus two stated test cases, from T1's verifier discrepancies"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "FAIL on one point only: late-reply placement has no test (packet waived one); placement confirmed by code reading; GA 252/0, GB 42/0, typecheck 0. Orchestrator accepted on inspection: the packet stated no test for item 2",
+              "evidence": [
+                ".harness/evidence/M63zzzzzu-T1b-red.log",
+                ".harness/evidence/M63zzzzzu-T1b-worker.log",
+                ".harness/evidence/M63zzzzzu-T1b-worker-GB.log",
+                ".harness/evidence/M63zzzzzu-T1b-verifier.log"
+              ]
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "816b9307"
         },
         {
           "id": "T2",
@@ -69348,16 +69395,29 @@
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "one stated early-pause rule in one function with exact reason text and stated test cases"
           },
-          "attempts": [],
-          "status": "PENDING",
-          "commit": null
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS: GB 47/0 (7 files), GC 21/0, GA 252/0, GR 16/0, typecheck 0; red log 4 pass/1 fail (only (a), old 3-tries text; worker misreported as 1 pass/4 fail); files within allowed list; no baseline test file changed",
+              "evidence": [
+                ".harness/evidence/M63zzzzzu-T2-red.log",
+                ".harness/evidence/M63zzzzzu-T2-worker.log",
+                ".harness/evidence/M63zzzzzu-T2-verifier.log"
+              ]
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "842ee899"
         }
       ],
       "reviews": [],
       "findings": [],
       "validation": [
         "cd server && bun test src/jobs/featurePlanHarnessOwnWork.test.ts src/jobs/featurePlanHarnessFolders.test.ts src/jobs/featurePlanTestsOnly.test.ts src/jobs/featurePlan.test.ts src/jobs/featureReplan.test.ts src/jobs/featureChecksFixUp.test.ts src/jobs/gateCorpus.test.ts",
-        "cd server && bun test src/http/featurePlan.test.ts src/http/featureReplan.test.ts src/http/featureChecksFixUp.test.ts src/http/featureChecksFixUpPause.test.ts src/http/featureChecksFixUpProgress.test.ts src/http/featureTurnedDown.test.ts",
+        "cd server && bun test src/http/featurePlan.test.ts src/http/featureReplan.test.ts src/http/featureChecksFixUp.test.ts src/http/featureChecksFixUpPause.test.ts src/http/featureChecksFixUpProgress.test.ts src/http/featureTurnedDown.test.ts src/http/featureChecksFixUpHarnessFolder.test.ts",
         "cd server && bun test src/http/featurePlanChecks.test.ts src/http/featureChecksRoom.test.ts src/http/featureJobListSaved.test.ts src/http/featureReplanChecks.test.ts",
         "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
         "cd server && bun run typecheck"
@@ -69366,7 +69426,11 @@
         "Planned 2026-11-15 from fix loop round 5 (FR137 steps 3 and 4), run 2026-11-15T11-47-58-707Z-ij4d9t, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); owner choice \"Fix and loop for 5 more\" (2026-11-15); diagnosis fixes 1, 2 and 3 (with the regression test) as one milestone. 3 criteria; no complexity signals.",
         "Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.",
         "Interpretation (recorded): FR215's path refusal stays first and unchanged, so the word detector only drops jobs that name no harness-folder path; the reply's `dropped` list is optional so replies with nothing dropped are unchanged; the fix-up early stop counts only menu step args (not new_step paths) and only with the check menu on. The feature-plans fixture is added by the build. No plan-reply or red-test fixtures added.",
-        "Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzt planning."
+        "Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzt planning.",
+        "Interpretation (build): re-pointed builds_on lists are deduped and ascending only when an entry was re-pointed through a dropped job; other lists keep their written order (featurePlanTestsOnly.test.ts:54 expects [2,1] kept); a reply with nothing dropped is returned exactly as written.",
+        "Interpretation (build): in menu mode new_step is refused outright, so AC2's new_step case is a turned-down answer that keeps three tries; the early-stop rule never reads new_step.",
+        "Follow-up (optional): the early-stop rule matches checkBlank's harness-folder refusal by its text prefix (\"is in a folder checks may not look at\") as a literal in featurePlan.ts; a shared exported constant in checkMenu.ts would keep the two in step.",
+        "Planned T3 (AC checks and focused groups) folded into the three verifier runs, as at M63zzzzzt."
       ],
       "depends_on": [
         "M63zzzzzt"
