@@ -3974,55 +3974,7 @@ FR231 (AC230). Fix loop round 5's fix (FR137 steps 3 and 4). Run 2026-11-14T16-2
 
 Owns: FR231. Traces to: FR231, AC230, FR230, FR229, FR228, FR198, FR137, FR150. Depends on: M63zzzzzn.
 
-### Architecture
-
-C16
-
-### As-Built
-
-- `.harness/as-built/M63zzzzzo.md` — RECORDED: 5 of 36 files attributed; components NEW-e2e-driver, NEW-e2e-runner (C16 read as context only); 4 edges; 1 claim mismatch (C16 claimed but no file in the diff implements it; the change set is e2e test-harness scripts under server/scripts/).
-
-### Acceptance Criteria
-
-- [x] **M63zzzzzo-AC1**: The fallback clean-up: resumeRun with a run id whose saved point cannot be restored and a test home holding an interrupted job of another project moves that project aside before the server starts, logs "moved aside leftover queue holder: <project> (job <id>, <state>)", and the fresh run's queue check passes; a non-holding job and the feature's own project are not moved by this step; a run that really resumes moves nothing aside; the holder scan is one exported function used by both runner and driver (AC230, FR231 (1)).
-- [x] **M63zzzzzo-AC2**: The retry on a fallback: a driver run with resumeFrom whose first runner call prints a "fresh run:" line and fails with "the test server was not cleared: job <id> of project <other> is ..." runs move-aside --project <other> and one more runner call without --resume-from, whose result is returned; a second such fail is returned as the fail; a run with no "fresh run:" line (really resumed) is not retried (AC230, FR231 (2)).
-- [x] **M63zzzzzo-AC3**: Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC230).
-
-### Baseline
-
-84178c16f54131199ab46878ae94576d93dee236 on m63zzzzzo-fallback-clear-queue (branched from m63zzzzzn-driver-fresh-copy; tree had pre-existing modified/untracked files of unclear ownership, left uncommitted and untouched, nothing committed as a baseline)
-
-### Evidence
-
-- T1 (FR231 (1)) commit 60537960 — routed Mid (sonnet), ORDINARY_IMPLEMENTATION; attempt 3 PASS, verifier PASS (packet Tests 41 pass 0 fail 138 expect across 5 files, typecheck exit 0). Red: the fallback test failed before part (b) with "the test server was not cleared: job other-run-1 of project other-proj is interrupted and holds the queue" (worker's account; not re-established by the verifier). Added exported queueHoldersIn(jobsDir, ownProject) in server/scripts/e2e-runner.ts after holdsQueue; the driver's queueHolders wraps it (no second copy, verifier grep); resumeRun's fallback branch moves aside other projects' holders before start(server). Logs `.harness/evidence/M63zzzzzo-T1-worker.log`, `.harness/evidence/M63zzzzzo-T1-verifier.log`.
-- T2 (FR231 (2)) commit cba677c8 — routed Mid (sonnet), ORDINARY_IMPLEMENTATION; attempt 3 PASS, verifier PASS (packet Tests 56 pass 0 fail 176 expect across 6 files, typecheck exit 0). Red: cases (1) and (2) of the new file failed before the change (worker's account). runOnce takes an optional resumeFrom; the retry passes none; skip only when not finished or (resumeFrom set and resumed === true). Logs `.harness/evidence/M63zzzzzo-T2-worker.log`, `.harness/evidence/M63zzzzzo-T2-verifier.log`.
-- T3 (AC3 evidence) — routed Cheap (haiku), BOUNDED_LOW_RISK; attempt 1 PASS, verifier PASS with identical counts. Server diff 84178c16..HEAD: A e2e-driver-resume-fallback-retry.test.ts, A e2e-runner-resume-holders.test.ts, M e2e-driver.ts, M e2e-runner.ts; no existing test file modified (no setup-only edits); no prompt/schema file. V1 45 pass 0 fail 157 expect (6 files); V2 112 pass 0 fail 532 expect (7 files); R 16 pass 0 fail 37 expect (planReplay "accepted 40 of 180, 135 context incomplete"; redReplay "red tests: good accepted 38 of 42, fake turned down 5 of 5, unlabelled accepted 46 of 73, 5 context incomplete"); typecheck exit 0. Logs `.harness/evidence/M63zzzzzo-T3-validation.log`, `.harness/evidence/M63zzzzzo-T3-verifier.log`.
-- M63zzzzzo-AC1: server/scripts/e2e-runner-resume-holders.test.ts — resumeRun end to end against a temp-home test server on a free port with fake Ollama: fallback with another project's interrupted job moves it aside (job file gone, moved-aside folder present), logs "moved aside leftover queue holder: other-proj (job other-run-1, interrupted)" right after the "fresh run:" line, result pass with no not-cleared reason; a "done" job of another project not moved; really-resumed run moves nothing and logs no such line; queueHoldersIn unit tests (sorted, first holding job per project, own project skipped, unreadable skipped, file-name id fallback). Own project not moved by this step: by unit test of the scan and absence of a holder line (the own project's move is the existing step). One shared scan: queueHoldersIn defined once (e2e-runner.ts), used by resumeRun and the driver (verifier grep).
-- M63zzzzzo-AC2: server/scripts/e2e-driver-resume-fallback-retry.test.ts — (1) resumeFrom, "fresh run:" line, not-cleared for project other: calls runner, stop, status, move-aside, start, status, runner; move-aside --project other; second runner call has --queue-check and no --resume-from; returned runId is the second run's; (2) second not-cleared fail returned as fail, runner called exactly twice; (3) no "fresh run:" line: calls ["runner"] only; (4) own project not retried. Existing queue-retry (c), (j) unchanged and passing.
-- M63zzzzzo-AC3: as T3 above; no existing test file changed, no prompts or schemas changed, typecheck exit 0, V1/V2/R counts recorded.
-
-### Validation
-
-- `cd server && bun test scripts/e2e-runner-resume-holders.test.ts scripts/e2e-driver-resume-fallback-retry.test.ts scripts/e2e-runner-resume.test.ts scripts/e2e-driver-queue-retry.test.ts scripts/e2e-driver-queue-holders.test.ts scripts/e2e-driver-leftover.test.ts`
-- `cd server && bun test scripts/e2e-driver-resume-loop.test.ts scripts/e2e-driver-resume-run.test.ts scripts/e2e-driver-resume.test.ts scripts/e2e-driver-code-changed.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-checkpoint.test.ts scripts/e2e-checkpoint-other-project.test.ts`
-- `cd server && bun run typecheck`
-
-### Review
-
-- Cycle 1: PASS — tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF, diff 84178c16..7700425f, full milestone scope; AC1-AC3 PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL. Reviewer re-ran V1 45/0 (157 expect), V2 112/0 (532 expect), planReplay+redReplay 16/0, typecheck clean; no existing test file changed, no prompt or schema changed. Full suite not run (owner 2026-10-18: focused tests only). Log `.harness/evidence/M63zzzzzo-review.log`.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-14 from fix loop round 5 (FR137 steps 3 and 4), run 2026-11-14T16-27-59-452Z-29pdjm, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). 3 criteria; signals none; one outcome (a fallback fresh run starts on a clear queue), so not split.
-- Existing test assertions: none to change (checked at planning: queue-retry (j) and (c) keep a really-resumed run, since its fake runner prints no "fresh run:" line; resume-loop's resumeFrom run does not fail not-cleared; runner-resume fallback cases hold no other project's job). Any existing expect line changing is a stop for the owner.
-- Interpretation (recorded): both diagnosis fixes taken; the shared scan reads job files (server stopped at that point), not GET /v1/jobs; the retry after a fallback is a plain fresh run, never a second resume attempt. No plan-reply or red-test fixtures from this run: no feature, job or model call was made.
-- Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzn planning.
-- Archiving at implementation open: M63zzzzzm moved to `.harness/archive/M63zzzzzm.md` unchanged (milestones.md 4527 -> 4479 lines). Still far above 400: M64 (BLOCKED) and M63zzzzzn (most recently settled) may not be archived; the rest is existing stubs.
-- Focused groups run were the milestone's Validation groups (V1, V2) plus R; the wider driver files (e2e-driver.test.ts, e2e-driver-practice.test.ts, e2e-driver-sessions.test.ts, helped, recheck, max-rounds) were not run in this phase (owner 2026-10-18: focused tests only); at M63zzzzzn e2e-driver-practice.test.ts had 6 pre-existing failures and e2e-driver.test.ts's session-limit test was intermittent, both on code this milestone does not touch.
+Detail: `.harness/archive/M63zzzzzo.md`
 
 ## M63zzzzzp — A locked test that fights the frozen scenarios is caught from the worker's own check runs and sent back inside the attempt, keeping what was learned across a same-shape re-lock; the first screen job of a feature with a named UI framework keeps a render-step check
 
@@ -4034,63 +3986,7 @@ FR232 (AC231). Fix loop round 5's fix (FR137 steps 3 and 4). Run 2026-11-14T16-5
 
 Owns: FR232. Traces to: FR232, AC231, FR200, FR201, FR172, FR217, FR130, FR131, FR137, FR150. Depends on: M63zzzzzo.
 
-### Architecture
-
-C16
-
-### As-Built
-
-`.harness/as-built/M63zzzzzp.md` — RECORDED: 4 of 52 files attributed; C16 changed (C4-C7 context via test imports); 5 edges; 2 claim mismatches (C16 has no entry under Components, only Deviations D-M36-1; untracked empty server/src/jobs/orkerTurn.ts in C16's location, not committed).
-
-### Acceptance Criteria
-
-- [x] **M63zzzzzp-AC1**: Worker runs count and the send-back is inside the attempt: a replay of run 2026-11-14T16-55-37-230Z-1kpuy1 job 2 task 1 (locked red test; worker check runs on one unchanged tree showing the scenario passing and the unit test failing, then the unit test passing and the scenario failing) sends the task back to red before the next model turn with one red_test_scenarios_clash event and the "scenarios-clash" feedback quoting both first failure lines, without using up the turn cap; a green-check half plus a worker-run half also fires; two runs with an applied edit between them do not pair; a second clash in the task takes today's path (AC231, FR232 A1, A2).
-- [x] **M63zzzzzp-AC2**: Same-shape re-lock: a half learned before a split is kept when the sub-task's new locked test at the same path has the same import lines and task-file calls, so the other half after the split fires the send-back; a re-locked test of a different shape starts with no memory (AC231, FR232 A3).
-- [x] **M63zzzzzp-AC3**: Render-step check kept: a feature job 1 whose feature answers name React has an untestable or rule-(7)-only objection to its render-step feature check set aside (one scenario_review_render_objection_set_aside event, no checks_sent_back_untestable); a send-back rewrite of that job's feature checks with no render step gets the first sent-back render-step check put back (one render_check_kept event); a single job, a later feature job, and a feature with no framework answer take today's path (AC231, FR232 B1, B2).
-- [x] **M63zzzzzp-AC4**: Git diff of existing test files from Baseline changes no expect line (any change is a stop for the owner; setup-only edits listed in Evidence); prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC231).
-
-### Baseline
-
-fd27e5ca5c0546e0d55962e6636a15d598b6ec51 on m63zzzzzp-clash-worker-runs
-
-### Evidence
-
-- Archived M63zzzzzn at phase open (milestones.md 4541 -> 4489 lines; archive 63 lines + separator; stub 11 lines).
-- T1 FR232 A1+A2 - Top (opus), attempt 4, PASS - routed Top: CROSS_CUTTING (tree counter at every edit/reset/install site of the green loop; shared send-back). Commit e1a212d9. Verifier: G1 31+31 pass/0 fail, R 16/0, typecheck 0, extra G2 11+18/0. Evidence `.harness/evidence/M63zzzzzp-T1-verifier.log`. AC1 tests in server/src/http/jobsRedScenariosClashWorkerRuns.test.ts. Interpretations for reviewer: halves may come from different tree counters but each half's unit+scenarios runs share one; worker-run feedback quotes the first line of the result text shown to the worker; a 0-scenario run is not a pass.
-- T2 FR232 A3 - Mid (sonnet), attempt 3, PASS - routed Mid: ORDINARY_IMPLEMENTATION. Commit 6ef15a80. Verifier: WorkerRuns+Clash 14/0, SplitNewTest 5/0, SplitReplay04+SplitReset 6/0, R 16/0, typecheck 0; test diff adds only (0 removed lines). Evidence `.harness/evidence/M63zzzzzp-T2-verifier.log`. AC2 tests: 3 cases at end of server/src/http/jobsRedScenariosClashWorkerRuns.test.ts. Interpretations: imports compared in order (trimmed `import` lines); task-file names = file base names; calls = `name(...)`/`new name(...)` through balanced parens plus `<name` JSX, whitespace removed, in order; old test = latest other task in ctx.redTests at the same path; red evidence only for the same-shape case (different-shape cases are regression guards); verifier could not reproduce red (no revert allowed).
-- T3 FR232 B1+B2 - Mid (sonnet), attempt 3, PASS - routed Mid: ORDINARY_IMPLEMENTATION. Commit 968c3ee6. Verifier: G3 54/0, R 16/0, typecheck 0; no leftover red edit in jobs.ts; FR172 (5) block unchanged; no existing test edited. Evidence `.harness/evidence/M63zzzzzp-T3-verifier.log`, red `.harness/evidence/M63zzzzzp-T3-red.log`. AC3 tests in server/src/http/scenarioReviewRenderStep.test.ts. Interpretations for reviewer: framework read from the job's handoff_note `A:` lines (a job cannot read the feature store); first render job = no lower-index job record of the feature holds a render step (read from the job store); B1 and B2 run only when the check menu is on; B2 adds the kept check after the rewritten ones; render_check_kept once per job; the later-job test seeds a fake thrown_away earlier job record.
-- T4 AC4 - Cheap (haiku), attempt 1, PASS - routed Cheap: BOUNDED_LOW_RISK. Verifier re-ran all: no existing *.test.ts modified or deleted since Baseline (only two new test files, 0 removed expect lines); no prompt/schema lines or files changed; G1a 10/0, G1b 36/0, G1c 19/0, G2a 11/0, G2b 18/0, G3 54/0, R 16/0, TC exit 0. Evidence `.harness/evidence/M63zzzzzp-T4-ac4.log`, `.harness/evidence/M63zzzzzp-T4-verifier.log`.
-- C1 (review cycle 1 F1) - Mid (sonnet), attempt 3, PASS - routed Mid: ORDINARY_IMPLEMENTATION. Commit ef52d2e2. carryClashMemory now carries only from the task's own previous lock or its split parent (new RunContext.splitParents, filled at the split); any other task starts empty. New case at the end of server/src/http/jobsRedScenariosClashWorkerRuns.test.ts (two planned tasks, same-shape test at the same path; task 2's single half does not fire; worker red: Expected 0 Received 1, not re-observed by the verifier). Verifier: WorkerRuns+Clash+SplitNewTest+SplitReplay04+SplitReset 26/0, R 16/0, typecheck 0; test diff 29 added / 0 removed; no existing expect line changed. Evidence `.harness/evidence/M63zzzzzp-C1-verifier.log`. Not asserted by a test: the earlier task keeping its own mark (code-read only). Tree after commit: nothing outside .harness/ left uncommitted by this cycle (pre-existing untracked server/ files, e.g. server/src/jobs/orkerTurn.ts, server/scripts/e2e-runner-package.test.ts, server/fixtures/*, predate the milestone and are left alone).
-
-### Validation
-
-Each as its own foreground call (shell limit ~180 s; G1 and G2 split for that reason).
-
-- `cd server && bun test src/http/jobsRedScenariosClashWorkerRuns.test.ts`
-- `cd server && bun test src/http/jobsRedScenariosClash.test.ts src/http/jobsRedSendBack.test.ts src/jobs/redRules.test.ts src/http/jobsRedGreen.test.ts`
-- `cd server && bun test src/http/jobsWorkerActions.test.ts src/http/jobsTurnCapFinish.test.ts`
-- `cd server && bun test src/http/jobsSplitNewTest.test.ts src/http/jobsSplitReplay04.test.ts src/http/jobsSplitReset.test.ts`
-- `cd server && bun test src/http/jobsWorkerEdits.test.ts src/http/jobsLoopGuards.test.ts src/http/jobsAllowList.test.ts`
-- `cd server && bun test src/http/scenarioReviewRenderStep.test.ts src/http/scenarioReviewMenuInteraction.test.ts src/http/scenarioReviewUnanswerableObjection.test.ts src/http/featureCheckReviewSendBack.test.ts src/http/jobsUntestableSendBack.test.ts src/http/featureRetryKeepsChecks.test.ts src/http/jobsPutInImpossibleStep.test.ts`
-- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
-- `cd server && bun run typecheck`
-
-### Review
-
-- Cycle 1: report `.harness/reviews/M63zzzzzp-cycle1.md` (CHANGES REQUIRED, SUBSTANTIVE; 0 BLOCKER, 1 IMPORTANT F1, 0 OPTIONAL). Pre-correction: 818ba62d4f41910883ab9c4d854ac90bce0cfb25 on m63zzzzzp-clash-worker-runs.
-  - F1 -> C1, commit ef52d2e2. Correction diff `git diff 818ba62d4f41910883ab9c4d854ac90bce0cfb25 ef52d2e2`. Files the corrections changed (code): server/src/jobs/jobs.ts, server/src/http/jobsRedScenariosClashWorkerRuns.test.ts (plus .harness records). File outside what the finding named: YES - server/src/http/jobsRedScenariosClashWorkerRuns.test.ts (F1 named only server/src/jobs/jobs.ts, though its suggested correction asked for a new test; the test file only gained a new case, 0 lines removed).
-- Cycle 2: PASS, tier Top (opus), reason TOP_ROUTED_TASK_IN_DIFF; scope widened to the whole milestone (`git diff fd27e5ca5c0546e0d55962e6636a15d598b6ec51 6fd65790`) because the correction changed a file no cycle-1 finding named. AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; F1 confirmed resolved. Reviewer re-ran: WorkerRuns+RenderStep+Clash 28/0, planReplay 5/0, redReplay 11/0, typecheck 0, split/worker group 31/0, scenario-review group 36/0; full suite not run (owner 2026-10-18 focused tests only). Log `.harness/evidence/M63zzzzzp-cycle2-review.log`.
-
-### Review Cycles
-
-1
-
-### Follow-ups
-
-- Planned 2026-11-14 from fix loop round 5 (FR137 steps 3 and 4), run 2026-11-14T16-55-37-230Z-1kpuy1, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"); owner chose both fixes (FR137 amendment 2026-11-14, "Fix, then 5 more runs (Recommended)"). 4 criteria; signals MULTIPLE_OUTCOMES (one); kept as one milestone, A first.
-- Existing test assertions: none to change (checked at planning: no existing test reviews a render-step scenario; scenarioReviewMenuInteraction (4) uses a file-look step in a single job; jobsWorkerActions' unit and scenarios checks both fail before the fix; jobsRedScenariosClash uses only green checks). Any existing expect line changing is a stop for the owner.
-- Interpretation (recorded): runs pair only on an unchanged tree (tree-state counter); refactor stage left as is; same shape = same import lines and calls of the task files' names; fixed framework list React, Preact, Vue, Svelte, Solid, Angular; B applies to the feature's lowest-numbered job whose checks hold a render step; B2 puts the sent-back render check back rather than refusing the rewrite. No plan-reply or red-test fixtures added: the regression test scripts the worker replies itself.
-- Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzo planning.
+Detail: `.harness/archive/M63zzzzzp.md`
 
 ## M63zzzzzq — A red test that passes at once because an earlier task already wrote this task's file part-way goes straight to green on the task's one failing frozen scenario, and a passed-at-once turn-down names the first failing line
 
@@ -4157,7 +4053,7 @@ C16
 
 ## M63zzzzzr — After a resume, packages the owner already allowed are installed again, and a task cannot commit code that imports an installed package its package list leaves out
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4178,6 +4074,8 @@ C16
 - [ ] **M63zzzzzr-AC3**: Git diff of existing test files from Baseline changes no expect line; prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC233).
 
 ### Baseline
+
+be7f75630b81c38e6ca0c74068888b6eca5e6f28 on m63zzzzzr-resume-restore-packages
 
 ### Evidence
 

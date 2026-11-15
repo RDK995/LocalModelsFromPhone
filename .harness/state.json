@@ -68866,10 +68866,10 @@
         "FR234"
       ],
       "traces": "FR234, AC233, FR206, FR75, FR176, FR70, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "be7f75630b81c38e6ca0c74068888b6eca5e6f28 on m63zzzzzr-resume-restore-packages",
       "as_built": null,
       "criteria": [
         {
