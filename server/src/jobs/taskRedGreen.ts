@@ -11,7 +11,7 @@ import type { AllowListLanguage } from "./allowList";
 import type { ProjectCommands } from "./projects";
 import { CHECK_TIMEOUT_MS, REFUSED_EXIT_STATUS, run, unitTestArgv, words } from "./taskChecks";
 import { brokenRunnerNameOnly, crashBeforeTests, outsideEnoentReads } from "./redCrash";
-import { redContentCheck, reject } from "./redRules";
+import { redContentCheck, reject, type MatcherMessageChange } from "./redRules";
 import { IMPORT_EXTENSIONS } from "./redTestShape";
 import { changedPaths, git, isTestFile } from "./taskGuards";
 import { isConfigOnlyTask, type PlannedTask } from "./taskPlan";
@@ -60,6 +60,8 @@ export interface RedResult {
   endingsCorrected?: { before: string; after: string }[];
   /** FR211 (2): relative imports of a missing module the server rewrote to the one existing file exporting the names; absent when none. */
   importsCorrected?: { before: string; after: string }[];
+  /** FR239 (2): matcher calls whose string message argument the server dropped (kept as a comment); absent when none. */
+  messagesDropped?: MatcherMessageChange[];
   /** FR207 (2): React root renders the server wrapped in act in the test; absent when none. */
   rootRendersWrapped?: string[];
   /** FR197 (2): out-of-task paths let through under outOfTask "certain_only"; recorded as an event, never sent to the worker. */
@@ -133,17 +135,18 @@ export async function checkRedStage(input: {
   }
 
   const testPath = join(worktree, testFile);
-  let added: { importsAdded?: string[]; outOfTaskCheckerFault?: string[]; outOfTaskWarnings?: string[]; pathsCorrected?: { before: string; after: string }[]; endingsCorrected?: { before: string; after: string }[]; importsCorrected?: { before: string; after: string }[]; rootRendersWrapped?: string[] } = {};
+  let added: { importsAdded?: string[]; outOfTaskCheckerFault?: string[]; outOfTaskWarnings?: string[]; pathsCorrected?: { before: string; after: string }[]; endingsCorrected?: { before: string; after: string }[]; importsCorrected?: { before: string; after: string }[]; rootRendersWrapped?: string[]; messagesDropped?: MatcherMessageChange[] } = {};
   if (existsSync(testPath)) {
     // FR181 (1), (2): the test must use the task's code and check something that can change; no lint or unit run otherwise.
     const content = redContentCheck({ testFile, source: readFileSync(testPath, "utf8"), taskFiles: input.taskFiles, fileOwners: input.fileOwners, outOfTask: input.outOfTask, laterJobFiles: input.laterJobFiles, existingFiles: await committedCodeFiles(worktree, testFile), packageName: packageNameOf(worktree), exists: (p) => existsSync(join(worktree, p)) });
-    if (content.importsAdded.length > 0 || content.pathsCorrected !== undefined || content.endingsCorrected !== undefined || content.importsCorrected !== undefined || content.rootRendersWrapped !== undefined) {
+    if (content.importsAdded.length > 0 || content.pathsCorrected !== undefined || content.endingsCorrected !== undefined || content.importsCorrected !== undefined || content.rootRendersWrapped !== undefined || content.messagesDropped !== undefined) {
       writeFileSync(testPath, content.source);
       if (content.importsAdded.length > 0) added = { importsAdded: content.importsAdded };
       if (content.pathsCorrected !== undefined) added = { ...added, pathsCorrected: content.pathsCorrected };
       if (content.endingsCorrected !== undefined) added = { ...added, endingsCorrected: content.endingsCorrected };
       if (content.importsCorrected !== undefined) added = { ...added, importsCorrected: content.importsCorrected };
       if (content.rootRendersWrapped !== undefined) added = { ...added, rootRendersWrapped: content.rootRendersWrapped };
+      if (content.messagesDropped !== undefined) added = { ...added, messagesDropped: content.messagesDropped };
     }
     if (content.outOfTaskCheckerFault !== undefined) added = { ...added, outOfTaskCheckerFault: content.outOfTaskCheckerFault };
     if (content.outOfTaskWarnings !== undefined) added = { ...added, outOfTaskWarnings: content.outOfTaskWarnings };

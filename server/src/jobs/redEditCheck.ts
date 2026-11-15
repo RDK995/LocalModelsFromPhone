@@ -5,7 +5,7 @@
 
 import { posix } from "path";
 import { pathKey } from "./projectPath";
-import { redContentCheck, ruleReason } from "./redRules";
+import { redContentCheck, ruleReason, type MatcherMessageChange } from "./redRules";
 import { IMPORT_EXTENSIONS, resolveSpecifier, taskCodeFiles } from "./redTestShape";
 
 export type RedEditHandled = {
@@ -19,6 +19,8 @@ export type RedEditHandled = {
   globalsSupplied: string[];
   /** Every specifier or path rewrite the red check would make, as it reports it. */
   rewrites: { before: string; after: string }[];
+  /** FR239 (2): matcher calls whose message argument the red check drops (original line numbers). */
+  messagesDropped?: MatcherMessageChange[];
   /** For a relative specifier: the task code file it names that does not exist yet, else null. */
   taskCodeFileFor: (specifier: string) => string | null;
 };
@@ -52,6 +54,7 @@ export function redEditRepairs(input: {
     namesAdded: r.importsAdded,
     globalsSupplied: r.importsAdded.length > 0 || BUN_TEST_IMPORT.test(input.source) ? [] : BUN_TEST_GLOBALS,
     rewrites: [...(r.pathsCorrected ?? []), ...(r.endingsCorrected ?? []), ...(r.importsCorrected ?? [])],
+    ...(r.messagesDropped !== undefined ? { messagesDropped: r.messagesDropped } : {}),
     taskCodeFileFor: (specifier) => {
       if (!specifier.startsWith("./") && !specifier.startsWith("../")) return null;
       const path = resolveSpecifier(input.testFile, specifier);
@@ -65,6 +68,7 @@ export function redEditRepairs(input: {
 const NAME_CODES = /TS(2304|2582|2593)/;
 const NAME = /Cannot find name '([^']+)'/;
 const MODULE = /Cannot find module '([^']+)'/;
+const TOO_MANY_ARGS = /\((\d+),\d+\).*TS2554.*Expected 1 arguments, but got 2/;
 
 export function filterRedTypecheck(output: string, red: RedEditHandled): { remaining: string[]; handledLine: string | null } {
   const remaining: string[] = [];
@@ -72,6 +76,7 @@ export function filterRedTypecheck(output: string, red: RedEditHandled): { remai
   const supplied: string[] = [];
   const rewrites: { before: string; after: string }[] = [];
   const kept: { specifier: string; file: string }[] = [];
+  const messages: MatcherMessageChange[] = [];
   for (const line of output.split("\n")) {
     if (!line.includes(red.testFile)) continue;
     const name = NAME_CODES.test(line) ? NAME.exec(line)?.[1] : undefined;
@@ -81,6 +86,13 @@ export function filterRedTypecheck(output: string, red: RedEditHandled): { remai
     }
     if (name !== undefined && red.globalsSupplied.includes(name)) {
       if (!supplied.includes(name)) supplied.push(name);
+      continue;
+    }
+    // FR239 (2): an extra argument on a line of a call whose message argument the red check drops.
+    const at = TOO_MANY_ARGS.exec(line);
+    const dropped = at === null ? undefined : (red.messagesDropped ?? []).find((c) => Number(at[1]) >= c.line && Number(at[1]) <= c.endLine);
+    if (dropped !== undefined) {
+      if (!messages.includes(dropped)) messages.push(dropped);
       continue;
     }
     const specifier = line.includes("TS2307") ? MODULE.exec(line)?.[1] : undefined;
@@ -98,10 +110,10 @@ export function filterRedTypecheck(output: string, red: RedEditHandled): { remai
     }
     remaining.push(line);
   }
-  if (names.length === 0 && supplied.length === 0 && rewrites.length === 0 && kept.length === 0) return { remaining, handledLine: null };
+  if (names.length === 0 && supplied.length === 0 && rewrites.length === 0 && kept.length === 0 && messages.length === 0) return { remaining, handledLine: null };
   const addedNames = red.namesAdded.filter((n) => names.includes(n));
   return {
     remaining,
-    handledLine: ruleReason("edit-typecheck-handled", red.testFile, remaining.length === 0, { addedNames, supplied, rewrites, kept }),
+    handledLine: ruleReason("edit-typecheck-handled", red.testFile, remaining.length === 0, { addedNames, supplied, rewrites, kept, messages }),
   };
 }

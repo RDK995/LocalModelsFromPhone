@@ -286,6 +286,24 @@ export function unrenderedPropsReason(testFile: string, name: string): string {
   return `Red stage: ${testFile}: the test reads .props from <${name} />, which is never rendered: an element only holds the props you passed it, so this check can never pass. Render it (for example with @testing-library/react's render) and look for what is on the page.`;
 }
 
+/** FR239 (2): one matcher call whose message argument was dropped. `line`..`endLine` are the original source lines the call spans. */
+export interface MatcherMessageChange {
+  line: number;
+  endLine: number;
+  before: string;
+  after: string;
+}
+
+/** Event detail for red_test_paths_corrected when matcher message arguments were dropped (FR239 (2)). taskNumber is 1-based. */
+export function matcherMessageDroppedDetail(taskNumber: number, testFile: string, changes: readonly MatcherMessageChange[]): string {
+  return `task ${taskNumber}: ${testFile}: ${changes.map((c) => `line ${c.line}: ${c.before} -> ${c.after}`).join("; ")} (the message argument was kept as a comment at the end of the line)`;
+}
+
+/** The plain sentence the model is told when the server dropped message arguments from matcher calls in its test (FR239 (2)). */
+export function matcherMessageDroppedFeedback(testFile: string, changes: readonly MatcherMessageChange[]): string {
+  return `The server changed ${testFile}: ${changes.map((c) => `line ${c.line}: ${c.before} now reads ${c.after}`).join("; ")}, because bun:test matchers take no message argument and the extra argument does not typecheck. Each message is kept as a comment at the end of its line.`;
+}
+
 /**
  * FR213 (2): the line that says the red check handles what the typecheck of a test file reports. `onlyHandled` is true when
  * nothing else in that file's typecheck output remains; the lists are what the red check handles (names it adds to the
@@ -299,6 +317,8 @@ export function typecheckHandledLine(
     supplied: readonly string[];
     rewrites: readonly { before: string; after: string }[];
     kept: readonly { specifier: string; file: string }[];
+    /** FR239 (2): matcher calls whose message argument the red check drops. */
+    messages?: readonly MatcherMessageChange[];
   },
 ): string {
   const clauses = [
@@ -306,6 +326,7 @@ export function typecheckHandledLine(
     ...(handled.supplied.length > 0 ? [`bun test supplies ${handled.supplied.join(", ")} when it runs the test`] : []),
     ...handled.rewrites.map((w) => `the server rewrites "${w.before}" to "${w.after}"`),
     ...handled.kept.map((k) => `"${k.specifier}" is ${k.file}, the code the green stage writes, so keep the import`),
+    ...(handled.messages ?? []).map((m) => `the server drops the message argument on line ${m.line} (${m.before} becomes ${m.after}) and keeps it as a comment`),
   ];
   const lead = onlyHandled ? `The typecheck check of ${testFile} found only what the red check handles` : "The red check also handles";
   return `${lead}: ${clauses.join("; ")}.`;
@@ -607,6 +628,13 @@ const ROWS = {
     decision: "repair",
     reason: rootRendersWrappedDetail,
     feedback: rootRendersWrappedFeedback,
+  },
+  "matcher-message-dropped": {
+    module: "redRules",
+    detects: "A one-argument bun:test matcher (toBe, toEqual, toStrictEqual, toContain, toMatch, toHaveLength, toBeGreaterThan, toBeLessThan, toBeGreaterThanOrEqual, toBeLessThanOrEqual, toBeInstanceOf) has a plain string literal as a second argument; the argument is dropped and kept as a trailing comment (FR239 (2)).",
+    decision: "repair",
+    reason: matcherMessageDroppedDetail,
+    feedback: matcherMessageDroppedFeedback,
   },
   "root-render-uncertain": {
     module: "redRootRender",
@@ -1153,6 +1181,128 @@ export interface RedContentResult {
   importsCorrected?: { before: string; after: string }[];
   /** FR197 (2): out-of-task paths that are only warnings under outOfTask "certain_only"; absent when none. */
   outOfTaskWarnings?: string[];
+  /** FR239 (2): matcher calls whose string message argument was dropped (kept as a comment); absent when none. */
+  messagesDropped?: MatcherMessageChange[];
+}
+
+// ---- FR239 (2): the message argument of a one-argument matcher ----
+
+const ONE_ARG_MATCHERS =
+  "toBe|toEqual|toStrictEqual|toContain|toMatch|toHaveLength|toBeGreaterThan|toBeLessThan|toBeGreaterThanOrEqual|toBeLessThanOrEqual|toBeInstanceOf";
+const STRING_LITERAL = /^(?:'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\$]|\\.|\$(?!\{))*`)$/;
+const MATCHER_CALL = new RegExp(String.raw`\.\s*(${ONE_ARG_MATCHERS})\s*\(`, "g");
+
+/** For each character: true when it is code (not inside a comment, string or template literal). */
+function codeMaskOf(source: string): boolean[] {
+  const mask: boolean[] = new Array<boolean>(source.length).fill(true);
+  let i = 0;
+  for (; i < source.length; ) {
+    const c = source[i];
+    let end = i + 1;
+    if (c === "/" && source[i + 1] === "/") {
+      const nl = source.indexOf("\n", i);
+      end = nl === -1 ? source.length : nl;
+    } else if (c === "/" && source[i + 1] === "*") {
+      const close = source.indexOf("*/", i + 2);
+      end = close === -1 ? source.length : close + 2;
+    } else if (c === "'" || c === '"' || c === "`") {
+      let k = i + 1;
+      while (k < source.length && source[k] !== c) {
+        if (source[k] === "\\") k++;
+        else if (source[k] === "\n" && c !== "`") break;
+        k++;
+      }
+      end = Math.min(k + 1, source.length);
+    } else if (c === "/" && /(?:^|[(,=:[!&|?{};]|\breturn|\bcase)\s*$/.test(source.slice(Math.max(0, i - 12), i))) {
+      // a regex literal: its quotes are not strings
+      let k = i + 1;
+      let inClass = false;
+      for (; k < source.length && source[k] !== "\n"; k++) {
+        if (source[k] === "\\") k++;
+        else if (source[k] === "[") inClass = true;
+        else if (source[k] === "]") inClass = false;
+        else if (source[k] === "/" && !inClass) break;
+      }
+      if (source[k] !== "/") {
+        i++;
+        continue;
+      }
+      end = k + 1;
+    } else {
+      i++;
+      continue;
+    }
+    mask.fill(false, i, end);
+    i = end;
+  }
+  return mask;
+}
+
+/**
+ * FR239 (2): in a one-argument matcher call with a second argument that is a plain string literal (no `${}`), remove that
+ * argument and keep its text as a `// message` comment at the end of the line holding the call's closing paren. Any other
+ * extra argument is left alone. Pure: returns the new source and the changes (original line numbers).
+ */
+export function dropMatcherMessages(source: string): { source: string; changes: MatcherMessageChange[] } {
+  const unchanged = { source, changes: [] as MatcherMessageChange[] };
+  const found = [...source.matchAll(MATCHER_CALL)];
+  if (found.length === 0) return unchanged;
+  const mask = codeMaskOf(source);
+  const lineOf = (pos: number): number => source.slice(0, pos).split("\n").length;
+  const collapse = (text: string): string => text.replace(/\s+/g, " ").trim();
+  const cuts: { start: number; end: number }[] = [];
+  const comments = new Map<number, string[]>();
+  const changes: MatcherMessageChange[] = [];
+  for (const m of found) {
+    if (!mask[m.index]) continue;
+    const open = m.index + m[0].length - 1;
+    // The top-level argument boundaries of this call.
+    const commas: number[] = [];
+    let depth = 0;
+    let close = -1;
+    for (let i = open; i < source.length; i++) {
+      if (!mask[i]) continue;
+      const c = source[i];
+      if (c === "(" || c === "[" || c === "{") depth++;
+      else if (c === ")" || c === "]" || c === "}") {
+        if (--depth === 0) {
+          close = i;
+          break;
+        }
+      } else if (c === "," && depth === 1) commas.push(i);
+    }
+    if (close === -1 || source[close] !== ")") continue;
+    const starts = [open + 1, ...commas.map((c) => c + 1)];
+    const stops = [...commas, close];
+    const args = starts.map((start, k) => ({ start, text: source.slice(start, stops[k]) }));
+    if (args.length > 1 && args[args.length - 1].text.trim() === "") args.pop(); // a trailing comma
+    if (args.length !== 2 || args[0].text.trim() === "") continue;
+    const message = args[1].text.trim();
+    if (!STRING_LITERAL.test(message)) continue;
+    const firstEnd = args[0].start + args[0].text.trimEnd().length;
+    const messageEnd = args[1].start + args[1].text.trimEnd().length;
+    const trailing = source.slice(messageEnd, close);
+    cuts.push({ start: firstEnd, end: trailing.trim() === "," ? messageEnd + trailing.indexOf(",") + 1 : messageEnd });
+    let lineEnd = source.indexOf("\n", close);
+    if (lineEnd === -1) lineEnd = source.length;
+    else if (source[lineEnd - 1] === "\r") lineEnd--;
+    comments.set(lineEnd, [...(comments.get(lineEnd) ?? []), collapse(message.slice(1, -1))]);
+    const name = m[1];
+    changes.push({
+      line: lineOf(m.index),
+      endLine: lineOf(close),
+      before: `${name}(${collapse(args[0].text)}, ${collapse(message)})`,
+      after: `${name}(${collapse(args[0].text)})`,
+    });
+  }
+  if (changes.length === 0) return unchanged;
+  const ops: { at: number; del: number; ins: string }[] = [
+    ...cuts.map((c) => ({ at: c.start, del: c.end - c.start, ins: "" })),
+    ...[...comments].map(([at, texts]) => ({ at, del: 0, ins: ` // ${texts.join(" // ")}` })),
+  ].sort((x, y) => y.at - x.at);
+  let out = source;
+  for (const op of ops) out = out.slice(0, op.at) + op.ins + out.slice(op.at + op.del);
+  return { source: out, changes };
 }
 
 /**
@@ -1213,9 +1363,12 @@ export function redContentCheck(input: {
   // FR207 (2): a bare React root render is wrapped in act, or the test is turned down when that cannot be done with certainty.
   const roots = wrapRootRenders(missing.source);
   if (roots.uncertain !== null) return { ...result, reason: reject("root-render-uncertain", testFile) };
-  const source = roots.source;
+  // FR239 (2): the string message argument of a one-argument matcher is dropped and kept as a comment.
+  const messages = dropMatcherMessages(roots.source);
+  const source = messages.source;
   result.source = source;
   if (roots.wrapped.length > 0) result.rootRendersWrapped = roots.wrapped;
+  if (messages.changes.length > 0) result.messagesDropped = messages.changes;
 
   if (!testUsesTaskFiles(testFile, source, taskFiles)) {
     // FR212 (2): name the import to write when one unresolved import could stand for the task's one code file.

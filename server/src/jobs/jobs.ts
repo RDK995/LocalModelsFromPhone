@@ -4087,7 +4087,7 @@ export class JobService {
             job.events.push({ at: now(), kind: "red_passed", detail: `task ${index + 1}: ${ruleReason("red-held", testFile)}` });
             held = ruleFeedback("red-held", testFile);
           }
-          feedback = `${held}\n${greenNote()}${redSetup.feedback ? `\n${redSetup.feedback}` : ""}${red.pathsCorrected?.length ? `\n${ruleFeedback("climbing-path-corrected", testFile, red.pathsCorrected)}` : ""}${red.endingsCorrected?.length ? `\n${ruleFeedback("file-endings-corrected", testFile, red.endingsCorrected)}` : ""}${red.importsCorrected?.length ? `\n${ruleFeedback("missing-import-corrected", testFile, red.importsCorrected)}` : ""}${red.rootRendersWrapped?.length ? `\n${ruleFeedback("root-render-wrapped")}` : ""}`;
+          feedback = `${held}\n${greenNote()}${redSetup.feedback ? `\n${redSetup.feedback}` : ""}${red.pathsCorrected?.length ? `\n${ruleFeedback("climbing-path-corrected", testFile, red.pathsCorrected)}` : ""}${red.endingsCorrected?.length ? `\n${ruleFeedback("file-endings-corrected", testFile, red.endingsCorrected)}` : ""}${red.importsCorrected?.length ? `\n${ruleFeedback("missing-import-corrected", testFile, red.importsCorrected)}` : ""}${red.rootRendersWrapped?.length ? `\n${ruleFeedback("root-render-wrapped")}` : ""}${red.messagesDropped?.length ? `\n${ruleFeedback("matcher-message-dropped", testFile, red.messagesDropped)}` : ""}`;
         }
       } else if (finished) {
         // FR184 (3): the same set-up before the green checks (a reset or an earlier turn-down may have removed it).
@@ -5079,6 +5079,9 @@ export class JobService {
     }
     if (result.rootRendersWrapped?.length) {
       job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: ruleReason("root-render-wrapped", taskIndex + 1, task.test_file ?? "", result.rootRendersWrapped) });
+    }
+    if (result.messagesDropped?.length) {
+      job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: ruleReason("matcher-message-dropped", taskIndex + 1, task.test_file ?? "", result.messagesDropped) });
     }
     if (result.outOfTaskCheckerFault?.length) {
       job.events.push({ at: now(), kind: "out_of_task_checker_fault", detail: ruleReason("out-of-task-checker-fault", taskIndex + 1, result.outOfTaskCheckerFault) });
