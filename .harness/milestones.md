@@ -4094,7 +4094,7 @@ Each as its own foreground call (shell limit ~180 s; G1 and G2 split for that re
 
 ## M63zzzzzq — A red test that passes at once because an earlier task already wrote this task's file part-way goes straight to green on the task's one failing frozen scenario, and a passed-at-once turn-down names the first failing line
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4120,6 +4120,12 @@ C16
 
 ### Evidence
 
+- T1 — FR233 (1)+(2) partly-done red, turn-down first failing line, AC1 (b) update: Top (opus), attempt 4, PASS — routed Top: ARCHITECTURE (changes the red gate's accept/turn-down decision). Commit cedb64ff. Packet .harness/tasks/M63zzzzzq-T1.md. Verifier: G1 24/0, G2 24/0, R 16/0, typecheck 0; regression G3 21/0, G4 11/0; files within allowed list. Red: .harness/evidence/M63zzzzzq-T1-red.log (AC1 (a), AC2 (b) failing before). Logs: .harness/evidence/M63zzzzzq-T1-worker.log, .harness/evidence/M63zzzzzq-T1-verifier.log. Planned T2 folded into T1 (no commit leaves AC1 (b) failing); planned T3 covered by T1's verifier.
+- M63zzzzzq-AC1: jobsRedPartlyDone.test.ts 'M63zzzzzq-AC1 (a)' and jobsRedAlreadyDone.test.ts 'M63zzzzi-AC1 (b)' pass.
+- M63zzzzzq-AC2: jobsRedPartlyDone.test.ts 'M63zzzzzq-AC2 (b)' (already-done check fails at typecheck; check_failed first line unchanged; reason has one extra line) and 'M63zzzzzq-AC2 (c)' (no earlier task's file: as today) pass.
+- M63zzzzzq-AC3: verifier: jobsJobWideFiles.test.ts unchanged vs 2ce0ff11; only AC1 (b) expect lines changed; no existing redRules row, prompt or schema changed; typecheck and the focused groups pass (counts above).
+- Interpretations (for the reviewer): only red_partly_done is pushed on the partly-done path (no red_passed); the extra turn-down line (helper alreadyDoneCheckFailedLine in redRules.ts) reaches result.reason and the worker's feedback, while check_failed and the red stage detail keep today's first line; firstFailingLine: skip header, first ✖/✗/× line, else (scenarios) first Given/When/Then/And/But step line, else first line with error/fail, else first non-empty; a task enters passedAtOnceTurnDowns only on an actual turn-down; AC2 (b) uses a typecheck failure (a scenario not of the task cannot be produced through the HTTP harness); a guard failure after passing checks keeps today's turn-down with no extra line.
+
 ### Validation
 
 - `cd server && bun test src/http/jobsRedPartlyDone.test.ts src/http/jobsRedAlreadyDone.test.ts src/jobs/redRules.test.ts`
@@ -4141,6 +4147,8 @@ C16
 - Existing test assertions: owner one-off OK 2026-11-15 to change server/src/http/jobsRedAlreadyDone.test.ts 'M63zzzzi-AC1 (b)' only (not a standing rule); the build records its old and new expect lines here. server/src/http/jobsJobWideFiles.test.ts must stay unchanged. Any other existing expect line changing is a stop for the owner.
 - Interpretation (recorded): "only this task's frozen scenarios" = the already-done check run failed at check "scenarios" and every name in failing_scenarios is in task.scenarios; a partly-done red is not a passed-at-once turn-down (no forced red); the extra turn-down line goes after the unchanged first line. No plan-reply or red-test fixtures added: the regression test scripts the worker replies itself.
 - Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzp planning.
+- AC1 (b) expect lines (owner one-off OK 2026-11-15). OLD: `expect(only(job, "check_failed").some((e: any) => e.detail.startsWith(AT_ONCE))).toBe(true);` / `expect(only(job, "task_already_done")).toEqual([]);`. NEW: `expect(only(job, "red_partly_done").length).toBe(1);` / `expect(only(job, "red_partly_done")[0].detail).toContain('"Shout at Bob"');` / `expect(only(job, "check_failed").some((e: any) => e.detail.startsWith(AT_ONCE))).toBe(false);` / `expect(only(job, "task_already_done")).toEqual([]);` / `expect(job.state).toBe("ready_for_sign_off");`. Title now '... so its red is held as partly done and green fixes the scenario (FR233)'. Setup: task-2 scripted red test uses toContain("HELLO, BOB!") (the old toBe could never pass with the frozen scenario expecting "HELLO, BOB!!"); one green fix edit replaces the three repeated attempts; wait condition ready_for_sign_off|stuck.
+- milestones.md is 4500+ lines although older milestones are already archived to stubs; further archiving deferred (M63zzzzzp is the most recently settled and stays).
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

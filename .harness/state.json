@@ -68747,7 +68747,7 @@
         "FR233"
       ],
       "traces": "FR233, AC232, FR205, FR224, FR118, FR200, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "2ce0ff11cddd6979e00ade3a3a2fbae1935b80a2 on m63zzzzzq-partly-done-red",
@@ -68777,14 +68777,29 @@
           "id": "T1",
           "title": "FR233 (1)+(2): partly-done red goes to green; turn-down names first failing line; AC1(b) updated",
           "packet": ".harness/tasks/M63zzzzzq-T1.md",
-          "attempts": [],
-          "status": "IN_PROGRESS",
+          "attempts": [
+            {
+              "n": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "verifier": "PASS: G1 24/0, G2 24/0, R 16/0, typecheck 0; extra G3 21/0, G4 11/0; files within allowed list; jobsJobWideFiles.test.ts unchanged; only AC1 (b) expect lines changed (owner OK)",
+              "evidence": [
+                ".harness/evidence/M63zzzzzq-T1-red.log",
+                ".harness/evidence/M63zzzzzq-T1-worker.log",
+                ".harness/evidence/M63zzzzzq-T1-verifier.log"
+              ]
+            }
+          ],
+          "status": "ACCEPTED",
           "routing": {
             "tier": "Top",
             "model": "opus",
             "reason_code": "ARCHITECTURE",
             "detail": "changes the red gate's accept/turn-down decision in checkRed; a wrong accept lets an untested task through"
-          }
+          },
+          "commit": "cedb64ff",
+          "notes": "Planned T2 (AC1 (b) update) folded into T1 so no commit leaves AC1 (b) failing; planned T3 (AC checks/groups) covered by T1's verifier (G1-G4, R, TC, diff checks). Interpretations: only red_partly_done pushed (no red_passed) on the partly-done path; extra turn-down line comes from helper alreadyDoneCheckFailedLine in redRules.ts and reaches result.reason (worker feedback), while the check_failed detail and red stage detail keep today's first line; firstFailingLine skips the header, then picks first ✖/✗/× line, then (scenarios) first Given/When/Then/And/But step line, then first line with error/fail, else first non-empty; a task enters passedAtOnceTurnDowns only on an actual turn-down; AC2 (b) is exercised with a typecheck failure (a scenario not of the task cannot be produced through the HTTP harness since the scenarios run filters to the task's names); guard failure after passing checks keeps today's turn-down with no extra line."
         }
       ],
       "reviews": [],
@@ -68801,12 +68816,19 @@
         "Planned 2026-11-15 from fix loop round 1 (FR137 steps 3 and 4), run 2026-11-14T22-01-46-139Z-j98ix8, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); owner chose \"Part 1 only (Recommended)\" 2026-11-15 (diagnosis fixes 1 and 2; fix 3 declined). 3 criteria; no complexity signals.",
         "Existing test assertions: owner one-off OK 2026-11-15 to change server/src/http/jobsRedAlreadyDone.test.ts 'M63zzzzi-AC1 (b)' only (not a standing rule); the build records its old and new expect lines here. server/src/http/jobsJobWideFiles.test.ts must stay unchanged. Any other existing expect line changing is a stop for the owner.",
         "Interpretation (recorded): \"only this task's frozen scenarios\" = the already-done check run failed at check \"scenarios\" and every name in failing_scenarios is in task.scenarios; a partly-done red is not a passed-at-once turn-down (no forced red); the extra turn-down line goes after the unchanged first line. No plan-reply or red-test fixtures added: the regression test scripts the worker replies itself.",
-        "Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzp planning."
+        "Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzp planning.",
+        "AC1 (b) expect lines (owner one-off OK 2026-11-15). OLD: `expect(only(job, \"check_failed\").some((e: any) => e.detail.startsWith(AT_ONCE))).toBe(true);` / `expect(only(job, \"task_already_done\")).toEqual([]);`. NEW: `expect(only(job, \"red_partly_done\").length).toBe(1);` / `expect(only(job, \"red_partly_done\")[0].detail).toContain('\"Shout at Bob\"');` / `expect(only(job, \"check_failed\").some((e: any) => e.detail.startsWith(AT_ONCE))).toBe(false);` / `expect(only(job, \"task_already_done\")).toEqual([]);` / `expect(job.state).toBe(\"ready_for_sign_off\");`. Title changed to '... so its red is held as partly done and green fixes the scenario (FR233)'. Setup: task-2 scripted red test uses toContain(\"HELLO, BOB!\") (old toBe could never pass with the frozen scenario expecting \"HELLO, BOB!!\"), one green fix edit replaces the three repeated attempts, wait condition ready_for_sign_off|stuck.",
+        "milestones.md is 4500+ lines though older milestones are already archived to stubs (330 archive files); further archiving deferred, M63zzzzzp is the most recently settled and stays."
       ],
       "depends_on": [
         "M63zzzzzp"
       ],
-      "complexity_signals": []
+      "complexity_signals": [],
+      "evidence": [
+        "M63zzzzzq-AC1: jobsRedPartlyDone.test.ts 'M63zzzzzq-AC1 (a)' and jobsRedAlreadyDone.test.ts 'M63zzzzi-AC1 (b)' pass (G1 24/0) - .harness/evidence/M63zzzzzq-T1-verifier.log",
+        "M63zzzzzq-AC2: jobsRedPartlyDone.test.ts 'M63zzzzzq-AC2 (b)' (typecheck failure, first line unchanged, extra line) and 'M63zzzzzq-AC2 (c)' (no earlier file, as today) pass - .harness/evidence/M63zzzzzq-T1-verifier.log",
+        "M63zzzzzq-AC3: verifier: jobsJobWideFiles.test.ts git diff empty vs 2ce0ff11; only jobsRedAlreadyDone.test.ts AC1 (b) expect lines changed; no existing redRules row, prompt or schema changed; typecheck 0; G1 24/0, G2 24/0, G3 21/0, G4 11/0, R 16/0 - .harness/evidence/M63zzzzzq-T1-verifier.log"
+      ]
     },
     "M64": {
       "id": "M64",
