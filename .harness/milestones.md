@@ -4195,6 +4195,11 @@ db1309f278d0c5ba0aa635bfe850f33ebd5fd30e on m63zzzzzw-red-typecheck-gate
 
 ### Evidence
 
+Tasks (entered tier / rungs):
+- T1 — FR239 (2) matcher-message repair: Mid (ORDINARY_IMPLEMENTATION), attempt 3 PASS; commit 454e946b; verifier .harness/evidence/M63zzzzzw-T1-verifier.log (new files 11/0, R1 30/0, GR 16/0, TC 0; U1 86/7 with only the 7 pre-existing redTaskFileImport failures, identical at baseline).
+- T2 — FR239 (1) typecheck gate: Mid attempt 3 BLOCKED (4 existing R1 route tests failed with the gate wired; packet required a stop) -> Top attempt 4 PASS; verifier .harness/evidence/M63zzzzzw-T2-verifier.log (new files 11/0, R1 30/0, R2 38/0, GR 16/0, TC 0; U1 only the 7 pre-existing).
+Remaining: T3 FR239 (3) green send-back (packet .harness/tasks/M63zzzzzw-T3.md, Mid); T4 timeout-branch test for the gate + AC4 checks (expect-line diff from Baseline, focused groups with counts).
+
 ### Validation
 
 - `cd server && bun test src/jobs/redRules.test.ts src/jobs/redContent.test.ts src/jobs/redEditCheck.test.ts src/jobs/redEndings.test.ts src/jobs/redClimbingPaths.test.ts src/jobs/redMissingImport.test.ts src/jobs/redTaskFileImport.test.ts`
@@ -4215,6 +4220,10 @@ db1309f278d0c5ba0aa635bfe850f33ebd5fd30e on m63zzzzzw-red-typecheck-gate
 - Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
 - Interpretation (recorded): the gate is a new optional input of checkRedStage, so callers and tests that do not pass it keep today's checks; only remaining lines naming the test file reject (also for a `{file}` command), so a checker that cannot start never rejects; a typecheck timeout does not reject; the diagnosis's "consider, as a follow-up" send-back to red is built here (this round plans every proposed fix), once per task.
 - Fixtures: only this run's red fixture (2026-11-15T16-47-03-452Z-yf1yca__e5d423bb__t0-a2.json) and plan-replay fixtures (2026-11-15T16-47-03-452Z-yf1yca__e5d423bb__plan-1/split-1/split-2.json) committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear), as at M63zzzzzv planning.
+- Pre-existing failure (not this milestone): src/jobs/redTaskFileImport.test.ts fails 7 tests identically at baseline 5a7a8d11 (expects redContentCheck source without the added bun:test import line; FR218 fallout). It is in this milestone's Validation group 1, so that group exits 1 with exactly those 7; fixing it would change existing expect lines (owner decision).
+- Planning check was wrong: four existing route tests (jobsRedEditCheck AC4/AC5, jobsRedGreen M63p-AC2, jobsRedCrash AC173) failed with the gate wired. Resolved in T2 attempt 4 in code (handled = repairs on as-written UNION corrected source; a checker that cannot resolve bun:test never rejects; TS2305/TS2614/TS2724 on a missing export of a task code file is handled, the reading that keeps M63p-AC2's accepted red), plus a setup-only edit in jobsRedCrash.test.ts AC173 (project typecheck_file stubbed to pass for that job; its red test has a genuine own type error the gate now rejects before the crash check). No expect line changed (verifier: 21 expect lines identical).
+- Test hygiene: jobsRedCrash.test.ts AC173's projects-file restore runs after waitUntil, not in a finally; a timeout there leaves the stub for the next test in that file.
+- Gap to close in T4: the typecheck gate's timeout branch (red run recorded, no reject) has no test yet.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

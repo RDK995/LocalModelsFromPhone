@@ -69665,7 +69665,55 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "FR239 (2) matcher-message repair (redContentCheck, redEditRepairs, rule row, event + feedback)",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "detail": "multi-line source transform wired through checkRedStage, redEditRepairs and jobs.ts event/feedback",
+          "status": "ACCEPTED",
+          "commit": "454e946b",
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS"
+            }
+          ],
+          "evidence": [
+            ".harness/evidence/M63zzzzzw-T1-verifier.log"
+          ]
+        },
+        {
+          "id": "T2",
+          "title": "FR239 (1) typecheck gate in checkRedStage + jobs.ts checkRed wiring + typecheck-failed row",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "detail": "new optional gate, real-tsc test worktree",
+          "status": "ACCEPTED",
+          "commit": "see git log M63zzzzzw T2",
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "BLOCKED",
+              "why": "4 existing R1 route tests failed with the default typecheck wired; packet then required a stop"
+            },
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "result": "PASS",
+              "why": "handled = repairs on as-written UNION corrected source; runner-unresolvable lines dropped; missing export of a task code file handled (keeps M63p-AC2); jobsRedCrash AC173 setup stub, expect lines unchanged"
+            }
+          ],
+          "evidence": [
+            ".harness/evidence/M63zzzzzw-T2-verifier.log"
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
@@ -69679,7 +69727,11 @@
         "Planned 2026-11-15 from fix loop round 3 (FR137 steps 3 and 4), run 2026-11-15T16-47-03-452Z-yf1yca, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); the diagnosis's gate, auto-correct and follow-up (send back to red), with the regression tests and this run's fixtures, as one milestone. 4 criteria; no complexity signals.",
         "Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.",
         "Interpretation (recorded): the gate is a new optional input of checkRedStage, so callers and tests that do not pass it keep today's checks; only remaining lines naming the test file reject (also for a `{file}` command), so a checker that cannot start never rejects; a typecheck timeout does not reject; the diagnosis's \"consider, as a follow-up\" send-back to red is built here (this round plans every proposed fix), once per task.",
-        "Fixtures: only this run's red fixture (2026-11-15T16-47-03-452Z-yf1yca__e5d423bb__t0-a2.json) and plan-replay fixtures (2026-11-15T16-47-03-452Z-yf1yca__e5d423bb__plan-1/split-1/split-2.json) committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear), as at M63zzzzzv planning."
+        "Fixtures: only this run's red fixture (2026-11-15T16-47-03-452Z-yf1yca__e5d423bb__t0-a2.json) and plan-replay fixtures (2026-11-15T16-47-03-452Z-yf1yca__e5d423bb__plan-1/split-1/split-2.json) committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear), as at M63zzzzzv planning.",
+        "Pre-existing failure (not this milestone): src/jobs/redTaskFileImport.test.ts fails 7 tests identically at baseline 5a7a8d11 (expects redContentCheck source without the added bun:test import line; FR218 fallout). It is in this milestone's Validation group 1, so that group exits 1 with exactly those 7; fixing it would change existing expect lines (owner decision).",
+        "Planning check was wrong: four existing route tests (jobsRedEditCheck AC4/AC5, jobsRedGreen M63p-AC2, jobsRedCrash AC173) failed with the gate wired. Resolved in T2 attempt 4 in code (handled = repairs on as-written UNION corrected source; a checker that cannot resolve bun:test never rejects; TS2305/TS2614/TS2724 on a missing export of a task code file is handled, the reading that keeps M63p-AC2's accepted red), plus a setup-only edit in jobsRedCrash.test.ts AC173 (project typecheck_file stubbed to pass for that job; its red test has a genuine own type error the gate now rejects before the crash check). No expect line changed (verifier: 21 expect lines identical).",
+        "Test hygiene: jobsRedCrash.test.ts AC173's projects-file restore runs after waitUntil, not in a finally; a timeout there leaves the stub for the next test in that file.",
+        "Gap to close in T4: the typecheck gate's timeout branch (red run recorded, no reject) has no test yet."
       ],
       "depends_on": [
         "M63zzzzzv"
