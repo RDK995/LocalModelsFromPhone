@@ -4053,7 +4053,7 @@ C16
 
 ## M63zzzzzr — After a resume, packages the owner already allowed are installed again, and a task cannot commit code that imports an installed package its package list leaves out
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4079,6 +4079,17 @@ be7f75630b81c38e6ca0c74068888b6eca5e6f28 on m63zzzzzr-resume-restore-packages
 
 ### Evidence
 
+- M63zzzzzr-AC1: jobsResumeRestorePackages.test.ts T1 cases (a) resume restores allowed package (one packages_restored after resumed, prompt line, committed package.json lists it) and (b) no request -> none; pass - .harness/evidence/M63zzzzzr-T1-verifier.log; rerun pass in G1 17/0 - .harness/evidence/M63zzzzzr-T2-verifier.log
+- M63zzzzzr-AC2: jobsResumeRestorePackages.test.ts (c) put back before commit (packages_restored 'put back in the package list before the commit: left-pad@1.3.0', package.json and bun.lock in the commit), (d) refused (check_failed 'The package list does not name left-pad, which src/loud.test.ts imports. Ask for it with add_package.', no task_committed), (e) relative/node:/bun:/bun/path/fs/promises no trip - .harness/evidence/M63zzzzzr-T2-verifier.log
+- M63zzzzzr-AC2: (e2) listed and installed never trips; (f) Python project guard not run, task commits; importedPackages.test.ts 5 unit tests; G1 19/0 - .harness/evidence/M63zzzzzr-T2b-verifier.log
+- M63zzzzzr-AC3: 0 expect lines added/removed in the 4 existing test files vs be7f7563 and none removed in jobsResumeRestorePackages.test.ts vs 0142154f; no prompt or schema file changed; typecheck 0; G1 17/0, G2 26/0, G3 19/0, G4 20/0, G5 17/0, R 16/0 - .harness/evidence/M63zzzzzr-T2-verifier.log; G1 19/0 after T2b - .harness/evidence/M63zzzzzr-T2b-verifier.log
+
+Tasks:
+- T1 FR234 (1) restore on resume: Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS, verifier PASS; commit 0142154f
+- T2 FR234 (2) commit guard: Top (CROSS_CUTTING), attempt 4 (two worker continuations), worker PASS; verifier FAIL on test coverage only (case (f) Python missing, (e) listed skip unproven), all groups green
+  -> T2b test-only gap closure: Mid (NOT_CLEARLY_SPECIFIED), attempt 3, PASS, verifier PASS; T2+T2b committed together 4de72a06
+- T3 AC checks and focused groups: Cheap; covered by the T2/T2b verifiers, no separate dispatch
+
 ### Validation
 
 - `cd server && bun test src/http/jobsResumeRestorePackages.test.ts src/http/jobsPackagesRestore.test.ts src/jobs/importedPackages.test.ts`
@@ -4101,6 +4112,10 @@ be7f75630b81c38e6ca0c74068888b6eca5e6f28 on m63zzzzzr-resume-restore-packages
 - Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
 - Interpretation (recorded): restore on resume uses its own run-context flag so the FR207 (1) test set-up step is unchanged on a resume; the guard is TypeScript-only and flags only a package present in node_modules but missing from the list; the new pure helper file is server/src/jobs/importedPackages.ts (name may differ if a fitting module exists). No plan-reply or red-test fixtures added: the regression test scripts the worker replies itself.
 - Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzq planning.
+- T2 made setup-only edits to 4 existing test files (jobsDomTestPreload, jobsJestDomMatchers, jobsJestDomTypes, jobsFreshRetryTestSetup): fixture package lists now name packages their fake installs leave in node_modules, as a real install does; one jobsDomTestPreload test runs on a separately created project with a real bun add of @testing-library/react@16.3.0. No expect line changed.
+- Guard interpretation (T2): when re-installing a gap fails, the refusal gains a second line ('The server tried to put ... back ...').
+- Observation (T2 verifier): when some gaps are put back and another is refused in the same commit, the guard returns the refusal without the file guard's restoreAfterRejection, so the restored manifest/lockfile may stay uncommitted in the worktree until the next attempt; no test covers this mixed case.
+- milestones.md is ~4500 lines, far over the archiving threshold; the only settled milestone not yet archived appears to be M63zzzzzq (most recently settled, so not archivable now) - archive on a later phase.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

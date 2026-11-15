@@ -68866,7 +68866,7 @@
         "FR234"
       ],
       "traces": "FR234, AC233, FR206, FR75, FR176, FR70, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "be7f75630b81c38e6ca0c74068888b6eca5e6f28 on m63zzzzzr-resume-restore-packages",
@@ -68876,22 +68876,124 @@
           "id": "M63zzzzzr-AC1",
           "text": "Restore on resume: a replay of run 2026-11-15T07-43-52-754Z-dgvikd (task 2's allowed, exit-0 install written to package.json but not committed; job stopped and resumed so the worktree resets while node_modules keeps the package) records one packages_restored event after resumed naming the package, the first worker prompt after the resume holds the \"Already installed for this job\" line, and the task's commit lists the package in package.json; a resume with no allowed request records no packages_restored (AC233, FR234 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "jobsResumeRestorePackages.test.ts T1 cases (a) resume restores allowed package (one packages_restored after resumed, prompt line, committed package.json lists it) and (b) no request -> none; pass - .harness/evidence/M63zzzzzr-T1-verifier.log; rerun pass in G1 17/0 - .harness/evidence/M63zzzzzr-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzr-AC2",
           "text": "Commit guard: a task whose changed test file imports a package present in node_modules but missing from package.json is put back from the job's allowed exit-0 request before the commit (manifest and lockfile in the task's commit, one packages_restored event); with no such request nothing is committed and one check_failed names the package and the file; imports of listed packages, relative paths, node:/bun: specifiers, bun and Node built-ins never trip it; Python projects unchanged (AC233, FR234 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "jobsResumeRestorePackages.test.ts (c) put back before commit (packages_restored 'put back in the package list before the commit: left-pad@1.3.0', package.json and bun.lock in the commit), (d) refused (check_failed 'The package list does not name left-pad, which src/loud.test.ts imports. Ask for it with add_package.', no task_committed), (e) relative/node:/bun:/bun/path/fs/promises no trip - .harness/evidence/M63zzzzzr-T2-verifier.log",
+            "(e2) listed and installed never trips; (f) Python project guard not run, task commits; importedPackages.test.ts 5 unit tests; G1 19/0 - .harness/evidence/M63zzzzzr-T2b-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzr-AC3",
           "text": "Git diff of existing test files from Baseline changes no expect line; prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC233).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "0 expect lines added/removed in the 4 existing test files vs be7f7563 and none removed in jobsResumeRestorePackages.test.ts vs 0142154f; no prompt or schema file changed; typecheck 0; G1 17/0, G2 26/0, G3 19/0, G4 20/0, G5 17/0, R 16/0 - .harness/evidence/M63zzzzzr-T2-verifier.log; G1 19/0 after T2b - .harness/evidence/M63zzzzzr-T2b-verifier.log"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "FR234 (1): restore allowed packages on resume (restoreOnResume flag) + jobsResumeRestorePackages.test.ts (a)/(b)",
+          "packet": ".harness/tasks/M63zzzzzr-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "one run-context flag reusing the existing FR206 (2) restore path on a resume"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS: 5 commands exit 0; files within allowed list; no existing test file changed",
+              "evidence": [
+                ".harness/evidence/M63zzzzzr-T1-red.log",
+                ".harness/evidence/M63zzzzzr-T1-worker.log",
+                ".harness/evidence/M63zzzzzr-T1-verifier.log"
+              ]
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "0142154f"
+        },
+        {
+          "id": "T2",
+          "title": "FR234 (2): commit guard for installed, unlisted imports + importedPackages.ts helper and tests",
+          "packet": ".harness/tasks/M63zzzzzr-T2.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "CROSS_CUTTING",
+            "detail": "changes the task commit path every TypeScript task goes through"
+          },
+          "attempts": [
+            {
+              "n": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS (after 2 worker continuations: handoff-1, handoff-2)",
+              "verifier": "FAIL on coverage only: all 7 groups exit 0 (G1 17/0, G2 26/0, G3 19/0, G4 20/0, G5 17/0, R 16/0, TC 0), 0 expect lines changed, no prompt/schema change; packet case (f) Python had no test and case (e) did not prove the listed-package skip",
+              "evidence": [
+                ".harness/evidence/M63zzzzzr-T2-red.log",
+                ".harness/evidence/M63zzzzzr-T2-worker.log",
+                ".harness/evidence/M63zzzzzr-T2-verifier.log"
+              ]
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "4de72a06",
+          "notes": "Accepted together with T2b (test-only gap closure), committed once both verified. Setup-only edits to 4 existing test files outside the packet's allowed list (fixture package.json lists @testing-library/react / jest-dom as a real install would; one test runs on a separately created 'listed' project); 0 expect lines changed vs be7f7563 (invoker-stated rule: setup-only edits keeping assertions allowed)."
+        },
+        {
+          "id": "T2b",
+          "title": "Close T2 test gaps: (e2) listed+installed never trips; (f) Python project guard not run",
+          "packet": ".harness/tasks/M63zzzzzr-T2b.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "NOT_CLEARLY_SPECIFIED",
+            "detail": "test-only; Python-project setup in the harness had to be discovered"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS: G1 19/0 (95 expect), typecheck 0; only the test file changed after T2 verification (mtimes); no expect line removed",
+              "evidence": [
+                ".harness/evidence/M63zzzzzr-T2b-worker.log",
+                ".harness/evidence/M63zzzzzr-T2b-verifier.log"
+              ]
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "4de72a06"
+        },
+        {
+          "id": "T3",
+          "title": "AC checks and focused groups",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "checks only"
+          },
+          "attempts": [],
+          "status": "ACCEPTED",
+          "notes": "Covered by the T2 and T2b verifiers (all 7 Validation groups, expect-line diffs, prompt/schema check); no separate worker dispatched; the reviewer reruns the groups."
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
@@ -68907,7 +69009,11 @@
         "Planned 2026-11-15 from fix loop round 3 (FR137 steps 3 and 4), run 2026-11-15T07-43-52-754Z-dgvikd, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); diagnosis fixes 1 and 2 as one milestone. 3 criteria; no complexity signals.",
         "Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.",
         "Interpretation (recorded): restore on resume uses its own run-context flag so the FR207 (1) test set-up step is unchanged on a resume; the guard is TypeScript-only and flags only a package present in node_modules but missing from the list; the new pure helper file is server/src/jobs/importedPackages.ts (name may differ if a fitting module exists). No plan-reply or red-test fixtures added: the regression test scripts the worker replies itself.",
-        "Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzq planning."
+        "Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzq planning.",
+        "T2 made setup-only edits to 4 existing test files (jobsDomTestPreload, jobsJestDomMatchers, jobsJestDomTypes, jobsFreshRetryTestSetup): fixture package lists now name packages their fake installs leave in node_modules, as a real install does; one jobsDomTestPreload test runs on a separately created project with a real bun add of @testing-library/react@16.3.0. No expect line changed.",
+        "Guard interpretation (T2): when re-installing a gap fails, the refusal gains a second line ('The server tried to put ... back ...').",
+        "Observation (T2 verifier): when some gaps are put back and another is refused in the same commit, the guard returns the refusal without the file guard's restoreAfterRejection, so the restored manifest/lockfile may stay uncommitted in the worktree until the next attempt; no test covers this mixed case.",
+        "milestones.md is ~4500 lines, far over the archiving threshold; the only settled milestone not yet archived appears to be M63zzzzzq (most recently settled, so not archivable now) - archive on a later phase."
       ],
       "depends_on": [
         "M63zzzzzq"
