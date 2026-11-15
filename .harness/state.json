@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzzt",
+  "current_milestone": "M63zzzzzu",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -237,7 +237,8 @@
     "FR233": "M63zzzzzq",
     "FR234": "M63zzzzzr",
     "FR235": "M63zzzzzs",
-    "FR236": "M63zzzzzt"
+    "FR236": "M63zzzzzt",
+    "FR237": "M63zzzzzu"
   },
   "milestones": {
     "M1": {
@@ -69285,6 +69286,61 @@
       ],
       "depends_on": [
         "M63zzzzzs"
+      ],
+      "complexity_signals": []
+    },
+    "M63zzzzzu": {
+      "id": "M63zzzzzu",
+      "title": "A planned job that only writes the harness's own test scenarios or step definitions is dropped from the feature plan in code, and the checks fix-up pauses after its first try when a job's checks can only look in the harness's own folders",
+      "outcome": "FR237 (AC236). Fix loop round 5's fix (FR137 steps 3 and 4). Run 2026-11-15T11-47-58-707Z-ij4d9t, diagnosis `.harness/evidence/e2e/2026-11-15T11-47-58-707Z-ij4d9t/diagnosis.md`, its proposed fixes 1, 2 and 3 (fix_kind \"code\"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). Owner choice 2026-11-15 (top session, word for word \"Fix and loop for 5 more\", after Run 83 ended the 5-round loop at its round limit). FR150's standing rule applies. What failed: feature e2e-front-end-screen (0ee0b5f8) paused at pause_step \"checks_fixup\" before any job was built. The job list had job 3 \"Define E2E test scenario\" (\"Create a cucumber feature file that describes the scenario of entering text and verifying that the success message appears.\", builds_on [2]) and job 4 \"Implement E2E test steps\" (\"Implement the step definitions for the E2E test scenario to verify the screen's functionality.\", builds_on [3]). Every check for job 3 was turned down: `the file {string} exists/contains` on features/screen.feature (checkBlank, server/src/jobs/checkMenu.ts ~518, TS_HARNESS_FOLDERS) in tries 1, 3 and fix-up 1, 3, and FR236's test-output refusal in try 2 and fix-up 2; about 45 minutes. FR215's harnessFolderRefusal (server/src/jobs/featurePlan.ts ~121) only matches a path in the request; these requests named none. Fix (FR237 (1)): an exported detector in featurePlan.ts (e.g. harnessOwnWorkReason(job, language)) matching title or request by /\\b(cucumber|gherkin)\\b/i, /\\bfeature files?\\b/i, /\\bstep definitions?\\b/i, /\\.feature\\b/i; its reason names the language's checks folder from the same TS_HARNESS_FOLDERS / PY_HARNESS_FOLDERS lists. harnessFolderRefusal runs first and is unchanged (featurePlanHarnessFolders.test.ts AC1/AC2/AC4 must still see FR215's refusal). Fix (FR237 (2)): validateFeaturePlan drops matching jobs, re-points every builds_on that named a dropped job to that job's own builds_on (followed through dropped jobs, deduped, ascending), renumbers, then runs testsOnlyRefusal on the shortened list; the ok reply gains an optional `dropped: Array<{ job: number; title: string; reason: string }>` present only when something was dropped. validateFeatureReplan does the same for new jobs only (numbers below fromIndex are kept jobs and unchanged). When every job (every new job) matches, refuse with the reason. runFeaturePlan (plan and re-plan branches, ~986 and ~1010) records one recordTurnedDown entry per answer with drops (step \"plan\" / \"re_plan\", attempt, answer, thinking, reason e.g. `job 3 (\"Define E2E test scenario\") was dropped: the harness writes the feature checks and their step definitions itself, in features/`) and goes straight on with the shortened list (no extra plan call). Fix (FR237 (3)): in runFeatureChecksFixUp, menu on only, after a turned-down try, if some job still missing had at least one check written and every check for it has a menu step arg that checkBlank turns down with the harness-folder reason (\"is in a folder checks may not look at\"), pause at once (FIXUP_PAUSE) with e.g. `The checks fix-up (feature checks for job 3) stopped after try 1: every check written for job 3 looks in the harness's own folders (features/), so this job cannot be checked.` Only step args count, never a new_step path (featureChecksRoom/featureTurnedDown/stepQuoting/provableCheckRule tests use new_step paths under features/steps/ and must stay as they are). Fix (FR237 (4)): new tests: src/jobs/featurePlanHarnessOwnWork.test.ts (fixture server/fixtures/feature-plans/2026-11-15T11-47-58-707Z-ij4d9t__0ee0b5f8__job-list.json built from the run's feature.json job_list {too_big:false,title,jobs}: jobs 3 and 4 dropped, jobs 1-2 kept with builds_on [] and [1], dropped list names both; \"src/App.test.ts\" job kept; all-matching plan refused; re-plan drops only matching new jobs; FR215 path case still refused with today's reason; runFeaturePlan records one turned_down entry and asks for checks for 2 jobs) and a fix-up early-pause test (first fix-up try writes only features/screen.feature checks for job 3: one chat call, paused, pause_step checks_fixup, new reason). Existing test assertions: none to change. Checked at planning: featurePlanHarnessFolders.test.ts features/ cases name paths (FR215 runs first); no other feature-plan / re-plan test has a job with these words; gate-corpus feature-plan cases: only g48dmq has such words, and it names features/ paths, so it stays rejected with the same reason; no fix-up test writes a menu check with a harness-folder value. Any existing expect line changing is a stop for the owner. Planned tasks: T1 FR237 (1), (2) detector + drop in validateFeaturePlan / validateFeatureReplan + runFeaturePlan turned_down + tests (Mid); T2 FR237 (3) fix-up early pause + test (Cheap); T3 AC checks and focused groups (Cheap). Signals: none (one production file, featurePlan.ts). Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). The owner's real server (127.0.0.1:7789) is read-only and the fix-loop driver is not started by the build. No live step; the fix loop runs the same test again once this is DONE.",
+      "architecture": "C16",
+      "requirements": [
+        "FR237"
+      ],
+      "traces": "FR237, AC236, FR215, FR216, FR112, FR119, FR120, FR137, FR150",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzu-AC1",
+          "text": "Harness's own work dropped from the plan: validateFeaturePlan on run 2026-11-15T11-47-58-707Z-ij4d9t's job list (fixture from feature.json job_list) keeps jobs 1 and 2 with builds_on [] and [1] and drops jobs 3 and 4 with a `dropped` list and plain reason; a \"src/App.test.ts\" job is kept; a plan whose every job matches is refused; validateFeatureReplan drops only matching new jobs and keeps kept jobs' numbers; a job naming features/x.feature still gets FR215's refusal; runFeaturePlan records one turned_down entry and makes the checks call for two jobs (AC236, FR237 (1), (2), (4)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzu-AC2",
+          "text": "Fix-up stops early: with the check menu on, a fix-up whose first try writes only checks with a harness-folder value (features/screen.feature) for job 3 pauses after one try, pause_step checks_fixup, with the plain reason naming job 3 and the folder; other turn-downs keep three tries; a new_step path under features/steps/ does not count (AC236, FR237 (3), (4)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzu-AC3",
+          "text": "Git diff of existing test files from Baseline changes no expect line; no prompt or schema changed; server typecheck and the focused test groups pass with counts recorded (AC236).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [
+        "cd server && bun test src/jobs/featurePlanHarnessOwnWork.test.ts src/jobs/featurePlanHarnessFolders.test.ts src/jobs/featurePlanTestsOnly.test.ts src/jobs/featurePlan.test.ts src/jobs/featureReplan.test.ts src/jobs/featureChecksFixUp.test.ts src/jobs/gateCorpus.test.ts",
+        "cd server && bun test src/http/featurePlan.test.ts src/http/featureReplan.test.ts src/http/featureChecksFixUp.test.ts src/http/featureChecksFixUpPause.test.ts src/http/featureChecksFixUpProgress.test.ts src/http/featureTurnedDown.test.ts",
+        "cd server && bun test src/http/featurePlanChecks.test.ts src/http/featureChecksRoom.test.ts src/http/featureJobListSaved.test.ts src/http/featureReplanChecks.test.ts",
+        "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
+        "cd server && bun run typecheck"
+      ],
+      "follow_ups": [
+        "Planned 2026-11-15 from fix loop round 5 (FR137 steps 3 and 4), run 2026-11-15T11-47-58-707Z-ij4d9t, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); owner choice \"Fix and loop for 5 more\" (2026-11-15); diagnosis fixes 1, 2 and 3 (with the regression test) as one milestone. 3 criteria; no complexity signals.",
+        "Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.",
+        "Interpretation (recorded): FR215's path refusal stays first and unchanged, so the word detector only drops jobs that name no harness-folder path; the reply's `dropped` list is optional so replies with nothing dropped are unchanged; the fix-up early stop counts only menu step args (not new_step paths) and only with the check menu on. The feature-plans fixture is added by the build. No plan-reply or red-test fixtures added.",
+        "Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzt planning."
+      ],
+      "depends_on": [
+        "M63zzzzzt"
       ],
       "complexity_signals": []
     },

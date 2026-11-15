@@ -4874,6 +4874,49 @@ FR134–FR138.)
   objection against a put-in feature check that opens, types or clicks; scenarioReviewRenderStep.test.ts's "today's path" checks are
   render-step only and stay on today's path; no TypeScript proposal test or gate-corpus case pairs a test-runner command with output contains;
   checkMenuPython tests are the Python menu). Any existing expect line changing is a stop for the owner.
+- [FR237] **A planned job that only asks to write test scenarios, feature files or step definitions in words, which is the harness's own work, is dropped from the feature plan in code (the jobs after it are renumbered and what built on it builds on what it built on); the plan is refused only when every job is such a job; and the checks fix-up pauses after its first try when every check written for a job looks only in the harness's own folders** (added
+  2026-11-15, fix loop round 5 (FR137 steps 3 and 4): run 2026-11-15T11-47-58-707Z-ij4d9t, diagnosis
+  `.harness/evidence/e2e/2026-11-15T11-47-58-707Z-ij4d9t/diagnosis.md`, its proposed fixes 1, 2 and 3 (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Owner choice 2026-11-15 (top session, word for word
+  "Fix and loop for 5 more", after Run 83 ended the 5-round loop at its round limit). FR150's standing rule applies. Amends FR215 (the plan
+  check), FR112 (the plan and re-plan replies) and FR119 (the checks fix-up).)
+  In plain words: run 2026-11-15T11-47-58-707Z-ij4d9t of the test feature (e2e-front-end-screen) paused before any job was built. Its job list had job 3
+  "Define E2E test scenario" ("Create a cucumber feature file that describes the scenario of entering text and verifying that the success
+  message appears.") and job 4 "Implement E2E test steps" ("Implement the step definitions for the E2E test scenario to verify the screen's
+  functionality."). A feature file can only live in features/, which checks may not look at (checkBlank, TS_HARNESS_FOLDERS), and it has no
+  visible result, so every check for job 3 was turned down: three checks tries and three fix-up tries, about 45 minutes. FR215's
+  harnessFolderRefusal (server/src/jobs/featurePlan.ts) only matches a path written in the request, and these requests named none. Writing the
+  scenarios and their step definitions is the harness's own work: its feature checks are those scenarios.
+  (1) **Harness's own work, by words.** A job is the harness's own work when its title or request matches, case-insensitively, the words
+  cucumber or gherkin, "feature file(s)", "step definition(s)", or a `.feature` file name (`/\b(cucumber|gherkin)\b/i`, `/\bfeature files?\b/i`,
+  `/\bstep definitions?\b/i`, `/\.feature\b/i`). The check is a single exported function used by validateFeaturePlan and validateFeatureReplan,
+  and the reason names the language's own checks folder from the same folder lists FR215 uses (TS_HARNESS_FOLDERS / PY_HARNESS_FOLDERS).
+  FR215's path refusal runs first and is unchanged, so a job that names a harness-folder path is still turned down with today's reason and the
+  model re-plans; only jobs that pass it are looked at by words.
+  (2) **Dropped in code.** In validateFeaturePlan, matching jobs are removed from the list; every `builds_on` that named a removed job names that
+  job's own `builds_on` instead (followed through removed jobs, duplicates removed, in order), and the jobs are renumbered. In
+  validateFeatureReplan only new jobs are looked at; numbers below the re-plan's first new job are kept jobs and stay as they are. A good reply
+  then carries a `dropped` list (job number as first written, title, plain reason), present only when some job was dropped, so replies with
+  nothing dropped are unchanged. runFeaturePlan records each answer that had jobs dropped under `turned_down` (step "plan" or "re_plan", the
+  attempt, the answer) with the plain reason, for example `job 3 ("Define E2E test scenario") was dropped: the harness writes the feature
+  checks and their step definitions itself, in features/`, and goes on with the shortened list at once (no extra plan call). FR216's tests-only
+  check runs on the shortened list. When every job (every new job, for a re-plan) matches, the reply is refused with that reason, so the plan
+  call is asked again as today.
+  (3) **Fix-up pauses early.** In runFeatureChecksFixUp, with the check menu on, when a try leaves a job without a check and every check written
+  for that job (at least one) has a step value that checkBlank turns down as being in a folder checks may not look at, the fix-up pauses after
+  that try instead of using all three: pause step "checks_fixup" as today, reason in plain words, for example `The checks fix-up (feature checks
+  for job 3) stopped after try 1: every check written for job 3 looks in the harness's own folders (features/), so this job cannot be checked.`
+  Only step values (menu step args) count, never a new step's own file path. Other turn-downs keep today's three tries.
+  (4) **Tests.** A regression test with this run's job list (feature.json `job_list.jobs`, saved as a fixture under server/fixtures/feature-plans/)
+  gets jobs 3 and 4 dropped, jobs 1 and 2 kept with `builds_on` [] and [1], and a `dropped` list naming both; a job asking for
+  "src/App.test.ts" is kept; a plan whose every job matches is refused; a re-plan drops only matching new jobs and keeps the kept jobs'
+  numbers; runFeaturePlan with this run's plan reply records one turned_down entry and makes the checks call for two jobs; a fix-up whose
+  first try writes only `features/screen.feature` checks for job 3 pauses after one try with the new reason.
+  Unchanged: every prompt and schema, FR215's path refusal and its reason, FR216's tests-only refusal, the checks calls, checkBlank. Existing
+  tests' assertions unchanged (checked at planning: featurePlanHarnessFolders.test.ts's features/ cases name paths and keep FR215's refusal
+  because it runs first; no other feature-plan, re-plan or gate-corpus feature-plan case has a job with these words except
+  g48dmq, which names paths and stays rejected; no fix-up test writes a menu check with a harness-folder value). Any existing expect line
+  changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -6759,6 +6802,12 @@ All proven against the live Mac Studio and Ollama, not mocks.
     feature check keeps today's path; checkMenuProposal turns down the run's rewritten scenario (`bun run test`, succeeded, output contains
     "success message") with the plain reason, and accepts the runner's total words ("4 pass", "0 fail") and output contains after a lint or
     typecheck command; existing tests' assertions unchanged; server typecheck and the focused tests pass with counts recorded.
+236. **AC236** - A job that only writes the harness's own test scenarios or step definitions is dropped from the plan, and a fix-up that can only look in the harness's folders stops early (FR237): run
+    2026-11-15T11-47-58-707Z-ij4d9t's job list through validateFeaturePlan keeps jobs 1 and 2 (`builds_on` [] and [1]) and drops jobs 3 and 4 with
+    a plain reason; a "src/App.test.ts" job is kept; an all-matching plan is refused; a re-plan drops only matching new jobs; FR215's path refusal
+    is unchanged; runFeaturePlan records the drop under turned_down and asks for checks for two jobs; a fix-up try with only harness-folder
+    checks for a job pauses after one try with the plain reason; existing tests' assertions unchanged; server typecheck and the focused tests
+    pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -8914,6 +8963,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
   Made by Claude in writing (not shown to the owner): both fixes as one milestone; the set-aside covers feature checks with an open, type or
   click step only (render-step feature checks stay under FR232); the refusal covers the TypeScript menu's bun test runner only, so the Python
   menu is unchanged. Planned as M63zzzzzt, before M64.
+- **2026-11-15 - A planned job that only writes the test scenarios the app already writes for itself is now dropped from the plan automatically, and the checks fix-up stops early when a job's checks can only look in the app's own folders (FR237, AC236).** Fix loop round 5 (FR137 steps 3 and 4):
+  run 2026-11-15T11-47-58-707Z-ij4d9t, diagnosis `.harness/evidence/e2e/2026-11-15T11-47-58-707Z-ij4d9t/diagnosis.md`, its proposed fixes 1, 2 and 3 (fix_kind "code"; no prompt change). In plain
+  words: the front-end screen test stopped while planning, before anything was built. Two planned jobs were only to write the test scenario
+  file and its step code, which the app writes for itself in a folder checks may not read, so no check could ever be written for them; the
+  model tried six times over about forty-five minutes. The plan guard only spotted that folder when a job named it exactly.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+  Owner choice 2026-11-15 (top session, word for word): "Fix and loop for 5 more".
+  Made by Claude in writing (not shown to the owner): all three fixes as one milestone (the fix-up early stop fits); the path refusal runs first
+  and is unchanged, so only jobs that name no harness-folder path are dropped by words; the `dropped` list is present only when a job was
+  dropped; the early stop counts only menu step values, not a new step's file path. Planned as M63zzzzzu, before M64.
 ## Open Questions
 
 None

@@ -1914,3 +1914,29 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-15T11:28:57.781Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The third job, adding the submit button and success message, got stuck after five tries even though the button and message were already built and their own test passed. The reviewer wrongly said the original click-the-button check needed a real browser, so it was thrown out. Its replacement runs the tests and looks for the words success message, but a passing test run never prints those words, so it could never pass. The fix is in code: stop throwing away click checks for that reason, and refuse checks that can only pass when the tests fail.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: A check that clicks a button and reads the page will no longer be thrown out for needing a real browser, because those steps already run in a pretend page. A check that looks for a test's name in the test printout will be turned down as soon as it is written, since a passing test run never prints those names. Together this should stop the third job getting stuck on a check that no code could ever pass.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Run 83
+- Round: 5
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-15T11-47-58-707Z-ij4d9t
+- Run folder: .harness/evidence/e2e/2026-11-15T11-47-58-707Z-ij4d9t/
+- Code commit: 6693c29eab338235baf7b8378cd665168693e2fd
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature 0ee0b5f8-e9b0-4d87-b859-1cf196fece66): the feature became paused: The checks fix-up (feature checks for job 3) did not fit the expected form 3 times: the feature checks do not fit the scenario form: Scenario "Verify E2E scenario definition", step "Then the file {string} exists": "features/screen.feature" is in a folder checks may not look at; use a path outside features/, node_modules/ and .git/, such as "src/App.tsx".
+- Diagnosis: .harness/evidence/e2e/2026-11-15T11-47-58-707Z-ij4d9t/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzzu
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The run stopped while planning, before anything was built: two planned jobs were only to write the test scenario file and its step code, which the app already writes for itself in a folder that checks may not read, so no check could ever be written for them. The fix makes the planner spot such jobs by their wording and drop them on its own, keeping the rest of the plan, and makes the check-writing step stop after one try when a job can only be checked in that folder. This is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-15T12:49:44.402Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The run stopped while planning, before anything was built. One planned job was only to write the test-script file that the harness already writes for itself, and that file sits in a folder the checks are not allowed to read, so no valid check could ever be written for it. The model tried six times over about forty-five minutes and the feature paused. The planning guard only spots that folder when a job names it exactly, and this job just said it in words, so the guard should also recognise and drop such jobs automatically.
+- Loop ended (last entry only): round limit 5 reached, 2026-11-15T12:51:20.624Z
