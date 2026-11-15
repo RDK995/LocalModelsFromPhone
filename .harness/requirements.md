@@ -4748,6 +4748,39 @@ FR134–FR138.)
   FR217 (1); single (non-feature) jobs and features with no UI framework answer; the menu steps. Existing tests' assertions unchanged
   (checked at planning: no existing test reviews a render-step scenario, and no existing worker check sequence gives opposite unit and
   scenario results on an unchanged tree under one locked test).
+- [FR233] **A red test that passes at once because an earlier task of the job already wrote this task's file part-way is accepted when the only checks still failing are this task's frozen scenarios, and the task goes straight to green on that failing scenario; when such a red test is still turned down, the reason names the first failing line** (added
+  2026-11-15, fix loop round 1 (FR137 steps 3 and 4): run 2026-11-14T22-01-46-139Z-j98ix8, diagnosis
+  `.harness/evidence/e2e/2026-11-14T22-01-46-139Z-j98ix8/diagnosis.md`, its proposed fixes 1 and 2 (fix_kind "code"; no prompt change). Fix 3 (keeping a split's setup sub-task out of a later
+  sub-task's file) is NOT taken: the owner declined it, and server/src/http/jobsJobWideFiles.test.ts stays unchanged. Owner's choice (2026-11-15, Run 79 round-log entry, word for word): "Part 1 only (Recommended)",
+  with a one-off OK to change the assertions of server/src/http/jobsRedAlreadyDone.test.ts test 'M63zzzzi-AC1 (b): task 2 has a scenario that still fails, so the red attempt is turned down as today'
+  and only that test (not a standing rule). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Amends FR205 (1) and FR224 (the already-done path).)
+  In plain words: run 2026-11-14T22-01-46-139Z-j98ix8 of the test feature (e2e-front-end-screen) stopped on job 1 ("Create basic screen structure") after task 2
+  reached its 5-attempt cap. After a split, setup task 1 (files package.json, tsconfig.json, no scenarios) also wrote the whole of
+  src/App.tsx, with the text input missing `type="text"`, and was committed (ca9b1e4). Task 2 ("Implement the App component") then wrote a red
+  test that passed at once. The already-done check (`checkRed`, server/src/jobs/jobs.ts ~5011-5030) saw the earlier commit had changed
+  src/App.tsx and ran the task's checks: lint, typecheck and unit passed, but the frozen scenario "Verify basic screen structure" failed with
+  `the page has an element "input" with the attribute "type" set to "text": no "input" element has it (found: [null])`. Because not every
+  check passed, the run fell through to the plain "passed before any code was written" turn-down, which does not say what is missing; every
+  attempt got the same turn-down until the cap.
+  (1) **Partly-done red.** In `checkRed`'s passed-at-once branch, when an earlier task of the job lists or committed one of this task's files
+  (the FR205 (1) / FR224 test, unchanged) and the task has a test file, the already-done check run is kept (not only its pass/fail). When
+  it failed at the scenarios check, and every failing scenario it names is one of this task's frozen scenarios (lint, typecheck and unit
+  passed), the red stage is accepted as held: nothing is reset, the test is locked as for a held red (FR118), the task goes to green, one new
+  event `red_partly_done` is recorded from a new row `red-partly-done` in server/src/jobs/redRules.ts (detail naming the task number, the test
+  file and the failing scenario names), and the worker's green feedback carries the failing scenario output as the failure to fix (with the
+  usual green note). Such a red does not count as a passed-at-once turn-down (it is not added to the turn-down set, so no forced red follows).
+  When the check run failed on anything else (lint, typecheck, unit, a scenario not of this task, or a scenario run with no named failing
+  scenario), today's turn-down stays.
+  (2) **The turn-down names what is missing.** When the passed-at-once turn-down happens after that already-done check run ran and failed,
+  the reason the worker sees gets one more line after today's text: the first failing scenario step line of that run (or, when the failure
+  was not at the scenarios check, the first failure line of the failing check). The first line of the reason, and so the check_failed event
+  detail, is unchanged. A turn-down where the already-done check did not run (no earlier task's file) is unchanged.
+  Unchanged: every prompt and schema; the already-done path when all checks pass; the passed-at-once turn-down text's first line; FR224's
+  job-wide files (a task may still change any file of its job); the file guard; single-task jobs; tasks with no earlier task's file.
+  Existing tests' assertions unchanged except the one test the owner OK'd: jobsRedAlreadyDone.test.ts 'M63zzzzi-AC1 (b)' (its task 2 now
+  goes to green on the failing scenario "Shout at Bob" instead of being turned down; its title may be updated to say so). Checked at
+  planning: jobsJobWideFiles.test.ts 'M63zzzzze-AC2 (c)' and 'M63zzzzze-C2 F3' and jobsRedForcedSendBack.test.ts turn down a red where no
+  earlier task's file applies, so they are not affected, and they match the turn-down with startsWith.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -6604,6 +6637,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
     (one `scenario_review_render_objection_set_aside` event, no send-back), and a send-back rewrite that drops every render step gets the
     sent-back render-step check put back (one `render_check_kept` event); a single job's or a no-framework feature's render-step objection
     takes today's path; existing tests' assertions unchanged; server typecheck and the focused tests pass with counts recorded.
+232. **AC232** - A partly-done red goes to green on the failing scenario, and a turn-down names what is missing (FR233): a replay test of run
+    2026-11-14T22-01-46-139Z-j98ix8 (job 1 after a split: setup task 1 with no scenarios writes task 2's file without the attribute task 2's
+    frozen scenario checks; task 2's red test passes at once) records one `red_partly_done` event, no "passed before any code was written"
+    turn-down, locks the test, gives the worker green feedback holding the failing scenario line, and after the worker adds the attribute the
+    task commits and the job reaches sign-off; a partly-done case whose already-done check fails at lint, typecheck or unit is turned down as
+    today with that first failure line added after the unchanged first line; a red that passes at once with no earlier task's file is turned
+    down exactly as today; jobsRedAlreadyDone.test.ts 'M63zzzzi-AC1 (b)' is the only existing test whose assertions change, and
+    jobsJobWideFiles.test.ts is unchanged; server typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -8723,6 +8764,17 @@ All proven against the live Mac Studio and Ollama, not mocks.
   runs pair only on an unchanged tree; the refactor stage is left as is; "same shape" means the same import lines and the same calls of the
   task files' names; the framework list is fixed (React, Preact, Vue, Svelte, Solid, Angular); B applies to the feature's lowest-numbered
   job whose checks hold a render step; B2 puts the sent-back render check back rather than refusing the rewrite. Planned as M63zzzzzp, before M64.
+- **2026-11-15 - A task whose work an earlier step already half built now goes straight to fixing the one page check still failing, and a turned-down test is told what is missing (FR233, AC232).** Fix loop round 1 (FR137 steps 3 and 4):
+  run 2026-11-14T22-01-46-139Z-j98ix8, diagnosis `.harness/evidence/e2e/2026-11-14T22-01-46-139Z-j98ix8/diagnosis.md`, its proposed fixes 1 and 2 (fix_kind "code"; no prompt change). In plain
+  words: the front-end screen test got stuck on its first job. After the job was split, its setup half also built the screen, slightly
+  wrong (the text box had no type), so the second half's new test passed at once and was rejected again and again, never told which check
+  was still failing. Now, when an earlier step already wrote the task's file and only the task's own page checks still fail, the test is
+  accepted and the model goes straight to fixing that check; when a test is still rejected, it is told the first failing line.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). Owner's choice 2026-11-15: "Part 1 only (Recommended)" (one-off OK to change
+  the assertions of jobsRedAlreadyDone.test.ts 'M63zzzzi-AC1 (b)' only; diagnosis fix 3, stopping a setup step from writing a later step's file, declined).
+  Made by Claude in writing (not shown to the owner): both taken fixes as one milestone; "only this task's frozen scenarios" means the check
+  run failed at the scenarios check and every failing scenario it names is one of the task's scenarios; a partly-done red is not counted
+  as a passed-at-once turn-down; the extra line goes after the unchanged first line, so event details stay as they are. Planned as M63zzzzzq, before M64.
 ## Open Questions
 
 None

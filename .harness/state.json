@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzzp",
+  "current_milestone": "M63zzzzzq",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -233,7 +233,8 @@
     "FR229": "M63zzzzzm",
     "FR230": "M63zzzzzn",
     "FR231": "M63zzzzzo",
-    "FR232": "M63zzzzzp"
+    "FR232": "M63zzzzzp",
+    "FR233": "M63zzzzzq"
   },
   "milestones": {
     "M1": {
@@ -68736,6 +68737,62 @@
       "complexity_signals": [
         "MULTIPLE_OUTCOMES"
       ]
+    },
+    "M63zzzzzq": {
+      "id": "M63zzzzzq",
+      "title": "A red test that passes at once because an earlier task already wrote this task's file part-way goes straight to green on the task's one failing frozen scenario, and a passed-at-once turn-down names the first failing line",
+      "outcome": "FR233 (AC232). Fix loop round 1's fix (FR137 steps 3 and 4). Run 2026-11-14T22-01-46-139Z-j98ix8, diagnosis `.harness/evidence/e2e/2026-11-14T22-01-46-139Z-j98ix8/diagnosis.md`, its proposed fixes 1 and 2 (fix_kind \"code\"; no prompt change). Fix 3 (keep a split's setup sub-task out of a later sub-task's file) is NOT planned: owner declined it; server/src/http/jobsJobWideFiles.test.ts stays unchanged. Owner's choice 2026-11-15 (Run 79 round-log entry, word for word): \"Part 1 only (Recommended)\", with a one-off OK to change the assertions of server/src/http/jobsRedAlreadyDone.test.ts test 'M63zzzzi-AC1 (b): task 2 has a scenario that still fails, so the red attempt is turned down as today' and ONLY that test. Agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). FR150's standing rule applies. What failed: feature e2e-front-end-screen, job 1 60e498ea (\"Create basic screen structure\"); after the split at 22:33:27, setup task 1 (files package.json, tsconfig.json, no scenarios) wrote src/App.tsx with `<input value={text} onChange=... />` and no `type=\"text\"`, committed ca9b1e4 (allowed by FR224 jobFiles). Task 2 (file src/App.tsx, scenario \"Verify basic screen structure\", test src/App.test.tsx) red test passed at once; the already-done check at 22:36:48 passed lint, typecheck and unit and failed the frozen scenario (`the page has an element \"input\" with the attribute \"type\" set to \"text\": no \"input\" element has it (found: [null])`); checkOnlyTaskPasses returned only false, so the passed-at-once turn-down (\"Red stage: the new test passed before any code was written...\") ran, attempts 1-5, cap reached. Fix (FR233 (1)): in checkRed's passed-at-once branch (server/src/jobs/jobs.ts ~5011-5030), keep the already-done check run's result (checkOnlyTaskPasses ~5073 returns the runTaskChecks result, or a sibling returns it; the boolean callers unchanged in behaviour). When `earlier` is true, test_file is set, and the run failed with check \"scenarios\" and a non-empty failing_scenarios all within task.scenarios, return a partly-done red (ok as held, no reset, carrying the scenario output); the caller (~4043-4068) takes the red-held path (lock via lockRedTest, stage green, recordStage red passed) and records one `red_partly_done` event from a new redRules.ts row `red-partly-done` (module jobs, decision accept; detail \"task N: ...\" naming the test file and failing scenario names), with green feedback = the red-partly-done feedback + the failing scenario output + greenNote(). A partly-done red is not added to ctx.passedAtOnceTurnDowns (so no forcedRedTests). Any other failure keeps today's turn-down. Fix (FR233 (2)): when the turn-down happens after the already-done check ran and failed, append one line to result.reason after today's text: the first failing scenario step line of that run (or the first failure line of the failing check when not scenarios). The reason's first line (check_failed event detail) is unchanged. Existing test assertions: only jobsRedAlreadyDone.test.ts 'M63zzzzi-AC1 (b)' changes (owner one-off OK): its task 2 (scenario \"Shout at Bob\" expecting \"HELLO, BOB!!\") now gets red_partly_done and goes to green instead of the AT_ONCE turn-down; its title may be updated to match; old and new expect lines recorded in follow_ups. Checked at planning: jobsJobWideFiles.test.ts M63zzzzze-AC2 (c) and C2 F3 and jobsRedForcedSendBack.test.ts turn down reds with no earlier task's file and match with startsWith, so unaffected. Any other existing expect line changing is a stop for the owner. Planned tasks: T1 FR233 (1)+(2) in jobs.ts and redRules.ts (red-partly-done row), new test src/http/jobsRedPartlyDone.test.ts replaying run 2026-11-14T22-01-46-139Z-j98ix8's shape (scripted worker: plan of two tasks after the shape of the split, task 1 with no scenarios writes task 2's file missing what task 2's frozen scenario checks; task 2's red test passes at once; expect one red_partly_done event, no AT_ONCE check_failed, test locked, green prompt holding the failing scenario line, worker fix then commit and ready_for_sign_off; a case failing at unit gets the turn-down with the extra line and an unchanged first line; a no-earlier-file case is turned down as today) (Expensive: changes the red gate); T2 update jobsRedAlreadyDone.test.ts 'M63zzzzi-AC1 (b)' only, to the new behaviour (Mid); T3 AC checks and focused groups (Cheap). Signals: none (one outcome, about 2 production files). Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). The owner's real server (127.0.0.1:7789) is read-only and the fix-loop driver is not started by the build. No live step; the fix loop runs the same test again once this is DONE.",
+      "architecture": "C16",
+      "requirements": [
+        "FR233"
+      ],
+      "traces": "FR233, AC232, FR205, FR224, FR118, FR200, FR137, FR150",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzq-AC1",
+          "text": "Partly-done red: a replay of run 2026-11-14T22-01-46-139Z-j98ix8 (split shape: setup task 1 with no scenarios writes task 2's file without the attribute task 2's frozen scenario checks; task 2's red test passes at once; lint, typecheck and unit pass) records one red_partly_done event naming the failing scenario, no \"passed before any code was written\" check_failed, locks the test, sends the worker a green prompt holding the failing scenario line, and after the worker's fix the task commits and the job reaches ready_for_sign_off; no forced red follows (AC232, FR233 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzq-AC2",
+          "text": "Turn-down names what is missing: a passed-at-once red with an earlier task's file whose already-done check fails at lint, typecheck or unit (or on a scenario not of the task) is turned down as today, its reason's first line and check_failed detail unchanged and one more line holding the first failing line; a passed-at-once red with no earlier task's file is turned down exactly as today (AC232, FR233 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzq-AC3",
+          "text": "Git diff of existing test files from Baseline changes expect lines only in server/src/http/jobsRedAlreadyDone.test.ts test 'M63zzzzi-AC1 (b)' (owner one-off OK 2026-11-15; old and new expect lines recorded in follow_ups); server/src/http/jobsJobWideFiles.test.ts unchanged; prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC232).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [
+        "cd server && bun test src/http/jobsRedPartlyDone.test.ts src/http/jobsRedAlreadyDone.test.ts src/jobs/redRules.test.ts",
+        "cd server && bun test src/http/jobsJobWideFiles.test.ts src/http/jobsRedForcedSendBack.test.ts src/http/jobsRedGreen.test.ts",
+        "cd server && bun test src/http/jobsRedScenariosClash.test.ts src/http/jobsRedScenariosClashWorkerRuns.test.ts src/http/jobsRedSendBack.test.ts",
+        "cd server && bun test src/http/jobsSplitNewTest.test.ts src/http/jobsSplitReplay04.test.ts src/http/jobsSplitReset.test.ts",
+        "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
+        "cd server && bun run typecheck"
+      ],
+      "follow_ups": [
+        "Planned 2026-11-15 from fix loop round 1 (FR137 steps 3 and 4), run 2026-11-14T22-01-46-139Z-j98ix8, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); owner chose \"Part 1 only (Recommended)\" 2026-11-15 (diagnosis fixes 1 and 2; fix 3 declined). 3 criteria; no complexity signals.",
+        "Existing test assertions: owner one-off OK 2026-11-15 to change server/src/http/jobsRedAlreadyDone.test.ts 'M63zzzzi-AC1 (b)' only (not a standing rule); the build records its old and new expect lines here. server/src/http/jobsJobWideFiles.test.ts must stay unchanged. Any other existing expect line changing is a stop for the owner.",
+        "Interpretation (recorded): \"only this task's frozen scenarios\" = the already-done check run failed at check \"scenarios\" and every name in failing_scenarios is in task.scenarios; a partly-done red is not a passed-at-once turn-down (no forced red); the extra turn-down line goes after the unchanged first line. No plan-reply or red-test fixtures added: the regression test scripts the worker replies itself.",
+        "Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzp planning."
+      ],
+      "depends_on": [
+        "M63zzzzzp"
+      ],
+      "complexity_signals": []
     },
     "M64": {
       "id": "M64",
