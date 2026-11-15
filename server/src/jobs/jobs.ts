@@ -5621,8 +5621,9 @@ export class JobService {
             let failed = !verdict.passed;
             if (failed && menu) {
               // FR172 (5): a "needs a browser" objection (untestable, or rule (7) alone) to one of the job's own menu-only scenarios that opens, types or clicks is set aside.
+              // FR236 (1) extends it to a put-in feature check of the same kind.
               const menuPhrases = new Set(menu.map((e) => e.phrase));
-              const asideNames = new Set(proposal.scenarios.filter((s) => !featureCheckNames.has(s.name) && isMenuInteractionScenario(s, menuPhrases)).map((s) => s.name));
+              const asideNames = new Set(proposal.scenarios.filter((s) => isMenuInteractionScenario(s, menuPhrases)).map((s) => s.name));
               const setAside = verdict.reasons.filter((r) => asideNames.has(r.scenario) && (r.untestable === true || citesOnlyRuleSeven(r.reason)));
               if (setAside.length > 0) {
                 const fresh = this.store.load(id);
