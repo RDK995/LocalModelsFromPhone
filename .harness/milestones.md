@@ -4074,75 +4074,7 @@ FR239 (AC238). Fix loop round 3's fix (FR137 steps 3 and 4). Run 2026-11-15T16-4
 
 Owns: FR239. Traces to: FR239, AC238, FR118, FR213, FR201, FR205, FR222, FR137, FR150. Depends on: M63zzzzzv.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzzzzw.md — RECORDED; 1 claim mismatch: C9 observed in an uncommitted test file under server/scripts/ (not this milestone's work)
-
-### Acceptance Criteria
-
-- [x] **M63zzzzzw-AC1**: Message argument dropped: redContentCheck on run 2026-11-15T16-47-03-452Z-yf1yca's red test (fixture 2026-11-15T16-47-03-452Z-yf1yca__e5d423bb__t0-a2) drops the second string argument of all five toBe calls (kept as a trailing comment) and reports matcher-message-dropped with the five lines; a toHaveProperty(key, value) call and a toBe(x, someVariable) call are left as is; redEditRepairs reports the repair; the event is recorded through the route (AC238, FR239 (2), (4)).
-- [x] **M63zzzzzw-AC2**: Typecheck gate: checkRedStage with a typecheck command, in a TypeScript worktree with a tsconfig, accepts this run's corrected red test; turns down a red test with another type error of its own with `typecheck-failed` (plain reason, remaining lines shown) and it is not protected (route: stage stays red); passes a red test whose only type errors are a missing import of a task code file; a checker whose output names no line of the test file never turns it down; without a typecheck command today's checks are unchanged (AC238, FR239 (1), (4)).
-- [x] **M63zzzzzw-AC3**: Locked test back to red: through the route, a green finish whose only failing typecheck lines name the protected red test sends the test back to red at once with the plain reason, no ladder attempt used and no task_question; a second such failure in the same task keeps today's ladder (AC238, FR239 (3), (4)).
-- [x] **M63zzzzzw-AC4**: Git diff of existing test files from Baseline changes no expect line; no prompt or schema changed; server typecheck and the focused test groups pass with counts recorded (AC238).
-
-### Baseline
-
-db1309f278d0c5ba0aa635bfe850f33ebd5fd30e on m63zzzzzw-red-typecheck-gate
-
-### Evidence
-
-Tasks (entered tier / rungs):
-- T1 — FR239 (2) matcher-message repair: Mid (ORDINARY_IMPLEMENTATION), attempt 3 PASS; commit 454e946b; verifier .harness/evidence/M63zzzzzw-T1-verifier.log (new files 11/0, R1 30/0, GR 16/0, TC 0; U1 86/7 with only the 7 pre-existing redTaskFileImport failures, identical at baseline).
-- T2 — FR239 (1) typecheck gate: Mid attempt 3 BLOCKED (4 existing R1 route tests failed with the gate wired; packet required a stop) -> Top attempt 4 PASS; verifier .harness/evidence/M63zzzzzw-T2-verifier.log (new files 11/0, R1 30/0, R2 38/0, GR 16/0, TC 0; U1 only the 7 pre-existing).
-- T3 — FR239 (3) locked test back to red on a typecheck-only green failure: Mid (ORDINARY_IMPLEMENTATION), attempt 3 PASS; commit 97f05ad5; verifier .harness/evidence/M63zzzzzw-T3-verifier.log (new route file 4/0, gate+matcher route 4/0, R1 30/0, R2 38/0, GR 16/0, TC 0; U1 86/7 pre-existing only). Red step not seen first; verifier's reading: tests (a), (b) cannot pass without the branch, (c) is a regression guard.
-- T4 — typecheck gate timeout-branch test + AC4 checks: Cheap (BOUNDED_LOW_RISK), attempt 1 PASS; commit c9245c02; verifier .harness/evidence/M63zzzzzw-T4-verifier.log (timeout test 1/0 with two mutation checks failing as expected; GR 16/0; TC 0).
-Per criterion (for the reviewer to confirm):
-- AC1: server/src/jobs/redMatcherMessage.test.ts, server/src/http/jobsRedMatcherMessage.test.ts.
-- AC2: server/src/jobs/redTypecheckGate.test.ts, server/src/jobs/redTypecheckGateTimeout.test.ts, server/src/http/jobsRedTypecheckGate.test.ts.
-- AC3: server/src/http/jobsRedGreenLockedTypecheck.test.ts.
-- AC4: T4 verifier log: U1 86/7 (the 7 in redTaskFileImport.test.ts fail identically at db1309f2), R1 30/0, R2 38/0, new route files 8/0, new job files 18/0, GR 16/0, TC exit 0; the only existing test file changed since Baseline is jobsRedCrash.test.ts (setup only, no expect line changed); changed production files jobs.ts, redEditCheck.ts, redRules.ts, taskRedGreen.ts, none a prompt/schema/validatePlan file.
-
-### Validation
-
-- `cd server && bun test src/jobs/redRules.test.ts src/jobs/redContent.test.ts src/jobs/redEditCheck.test.ts src/jobs/redEndings.test.ts src/jobs/redClimbingPaths.test.ts src/jobs/redMissingImport.test.ts src/jobs/redTaskFileImport.test.ts`
-- `cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsRedEditCheck.test.ts src/http/jobsRedEndings.test.ts src/http/jobsRedMissingImport.test.ts src/http/jobsRedForcedSendBack.test.ts src/http/jobsRedNoTestChange.test.ts src/http/jobsRedCrash.test.ts`
-- `cd server && bun test src/http/jobsRedGatePython.test.ts src/http/jobsRedAlreadyDone.test.ts src/http/jobsRedClimbingPaths.test.ts src/http/jobsRedBareName.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsRedIsolationClash.test.ts`
-- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
-- `cd server && bun run typecheck`
-- `cd server && bun test src/http/jobsRedGreenLockedTypecheck.test.ts src/http/jobsRedTypecheckGate.test.ts src/http/jobsRedMatcherMessage.test.ts`
-- `cd server && bun test src/jobs/redMatcherMessage.test.ts src/jobs/redTypecheckGate.test.ts src/jobs/redTypecheckGateTimeout.test.ts`
-
-### Review
-
-- Cycle 1 review (2026-11-15, tier Top/opus, reason_code: T2 routed Top in implementation diff; range db1309f2..18fda33d, whole milestone): CHANGES REQUIRED, Scope SUBSTANTIVE; report .harness/reviews/M63zzzzzw-cycle1.md; AC1-AC4 PASS per criterion; findings 0 BLOCKER, 1 IMPORTANT, 1 OPTIONAL. Review log .harness/evidence/M63zzzzzw-review.log. Next: one fix cycle (orchestrator, given the report path).
-- Cycle 1 fix: Pre-correction: 14bb0dd9607dac0012c6e7e5cd24c2ec19d2de23 (taken before routing). Findings: F1 IMPORTANT (MatcherMessageChange line numbers on the corrected source, not as written), F2 OPTIONAL (jobsRedCrash.test.ts AC173 restore not in a finally).
-- Cycle 1 corrections: C1 (F1 IMPORTANT), routed Mid (sonnet, ORDINARY_IMPLEMENTATION). Mid attempt 3 FAIL (verifier .harness/evidence/M63zzzzzw-C1-verifier.log: tests pass, but the fallback branch was untested and test (h), named as the fallback case, took the paired branch) -> Top (opus) attempt 4 PASS (verifier .harness/evidence/M63zzzzzw-C1-verifier-a4.log; mutation of the fallback fails (h) and (i)), commit 644ddcd3. F1: MatcherMessageChange line/endLine are now the as-written lines (asWrittenMessageLines in redRules.ts pairs dropMatcherMessages(input.source) one-to-one with the corrected-source changes; fallback shifts by the lines earlier corrections added); new field correctedLine (line in the corrected file) is what the event detail and model feedback print; filterRedTypecheck/redEditCheck.ts, taskRedGreen.ts and jobs.ts unchanged. Tests redMatcherMessage.test.ts (f) reviewer's no-import probe (line 4, remaining [], handledLine set), (g) event/feedback name corrected line 5, (h) direct fallback, (i) fallback through redContentCheck (file-ending correction inside a toContain call). C2 (F2 OPTIONAL), routed Cheap (haiku, BOUNDED_LOW_RISK), attempt 1 PASS (verifier .harness/evidence/M63zzzzzw-C2-verifier.log), commit 62a6d90b: AC173's projects-file restore in a finally, expect lines unchanged.
-- Correction diff 14bb0dd9607dac0012c6e7e5cd24c2ec19d2de23..644ddcd3. Files the corrections changed: server/src/jobs/redRules.ts (F1), server/src/jobs/redMatcherMessage.test.ts (F1; the finding's suggested correction names this file), server/src/http/jobsRedCrash.test.ts (F2). No correction touched a file no cycle-1 finding named. (.harness/ record and evidence files are also in the range.) No expect line existing at db1309f2 changed (verifiers).
-- Cycle 1 validation (verifiers): redMatcherMessage+redTypecheckGate+redTypecheckGateTimeout+redEditCheck+redContent 47/0; jobsRedMatcherMessage+jobsRedTypecheckGate+jobsRedEditCheck 7/0; planReplay+redReplay 16/0; jobsRedCrash 3/0; TC exit 0. Not re-run this cycle: rest of U1, R1, R2, jobsRedGreenLockedTypecheck.
-- Cycle 2 review (2026-11-15, tier Top/opus, reason_code: C1 routed Top in correction diff; range 14bb0dd9..66873133, correction diff, AC1-AC4 all graded): PASS; per criterion AC1-AC4 PASS; findings 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (recorded under Follow-ups). Reviewer validation: TC exit 0; new job files 23/0; new route files 8/0; planReplay+redReplay 16/0; U1 86/7 (the 7 pre-existing redTaskFileImport); R1 30/0; R2 38/0. Review log .harness/evidence/M63zzzzzw-review.log.
-
-### Review Cycles
-
-1
-
-### Follow-ups
-
-- Planned 2026-11-15 from fix loop round 3 (FR137 steps 3 and 4), run 2026-11-15T16-47-03-452Z-yf1yca, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"); the diagnosis's gate, auto-correct and follow-up (send back to red), with the regression tests and this run's fixtures, as one milestone. 4 criteria; no complexity signals.
-- Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
-- Interpretation (recorded): the gate is a new optional input of checkRedStage, so callers and tests that do not pass it keep today's checks; only remaining lines naming the test file reject (also for a `{file}` command), so a checker that cannot start never rejects; a typecheck timeout does not reject; the diagnosis's "consider, as a follow-up" send-back to red is built here (this round plans every proposed fix), once per task.
-- Fixtures: only this run's red fixture (2026-11-15T16-47-03-452Z-yf1yca__e5d423bb__t0-a2.json) and plan-replay fixtures (2026-11-15T16-47-03-452Z-yf1yca__e5d423bb__plan-1/split-1/split-2.json) committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear), as at M63zzzzzv planning.
-- Pre-existing failure (not this milestone): src/jobs/redTaskFileImport.test.ts fails 7 tests identically at baseline 5a7a8d11 (expects redContentCheck source without the added bun:test import line; FR218 fallout). It is in this milestone's Validation group 1, so that group exits 1 with exactly those 7; fixing it would change existing expect lines (owner decision).
-- Planning check was wrong: four existing route tests (jobsRedEditCheck AC4/AC5, jobsRedGreen M63p-AC2, jobsRedCrash AC173) failed with the gate wired. Resolved in T2 attempt 4 in code (handled = repairs on as-written UNION corrected source; a checker that cannot resolve bun:test never rejects; TS2305/TS2614/TS2724 on a missing export of a task code file is handled, the reading that keeps M63p-AC2's accepted red), plus a setup-only edit in jobsRedCrash.test.ts AC173 (project typecheck_file stubbed to pass for that job; its red test has a genuine own type error the gate now rejects before the crash check). No expect line changed (verifier: 21 expect lines identical).
-- Test hygiene: jobsRedCrash.test.ts AC173's projects-file restore runs after waitUntil, not in a finally; a timeout there leaves the stub for the next test in that file. (Fixed in cycle 1 C2, 62a6d90b.)
-- Cycle 1 C1 note: when as-written and corrected matcher calls cannot be paired (a correction rewrote text inside the call), the fallback shifts by every line the earlier corrections added, which is exact only when all added lines sit above the call (true for the bun:test and act imports); pairing by order when counts match is a possible later refinement. The per-edit handled line names the as-written line (right for the per-edit check on the file as written).
-- Closed in T4: the typecheck gate's timeout branch is tested (server/src/jobs/redTypecheckGateTimeout.test.ts); it depends on the unit run finishing within 3 s.
-- T3 caveats (verifier, from reading): the once-per-task send-back is tracked on the per-run context (same scope as FR205 (3)'s redGoBacks), so it resets on resume/start-over; the branch reads check.output after failureOutputForModel trimming, so very long typecheck output could drop a code-file line and send the test back wrongly (once, then the ladder); typecheckNamesOnly recognises only tsc-style file lines. Not tested.
-- milestones.md is about 4650 lines, far past the 400-line archiving threshold; archiving of settled milestones is overdue and was not done in this phase (bounded context); do it in a dedicated phase.
-- Cycle 2 review OPTIONAL (not fixed): asWrittenMessageLines fallback (redRules.ts ~1366) shifts by every line earlier corrections added, including lines below the call; test (h) locks result 1 where the call is on line 2. Fix would count only lines added above the call (would change test (h)'s expect). Rare: needs a correction that rewrites text inside the call and adds lines below it.
+Detail: `.harness/archive/M63zzzzzw.md`
 
 ## M63zzzzzx — A plain TypeScript browser job gets "DOM" in its tsconfig.json lib from the server, up front for page-checking or .html jobs and as a safety net when the typecheck fails for missing DOM names
 
