@@ -4997,6 +4997,46 @@ FR134–FR138.)
   cap. Existing tests' assertions unchanged (checked at planning: checkRedStage's tests call it without a typecheck command, so they keep
   today's checks; redRules.test.ts checks the table's shape, not its size; redReplay judges content only and this repair does not turn an
   accepted fixture down). Any existing expect line changing is a stop for the owner.
+- [FR240] **A plain TypeScript browser job gets "DOM" in its tsconfig.json lib from the server: set up front when the job's checks open, type or click in a page or a task writes a .html file, and as a safety net when a task's typecheck fails only because the DOM names are missing** (added
+  2026-11-15, fix loop round 4 (FR137 steps 3 and 4): run 2026-11-15T19-21-56-320Z-7hzfx9, diagnosis
+  `.harness/evidence/e2e/2026-11-15T19-21-56-320Z-7hzfx9/diagnosis.md`, both parts of its proposed fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.
+  Amends FR162 (2) (the React tsconfig set-up) and FR166 (2) (happy-dom added for interaction steps).)
+  In plain words: run 2026-11-15T19-21-56-320Z-7hzfx9 of the test feature (e2e-front-end-screen) went stuck on job 2
+  ("Implement submit logic", eb66e694), task 1 ("Create src/index.ts with submit button wiring logic"). The unit test and lint passed, but
+  every green finish failed `tsc --noEmit` with `TS2584: Cannot find name 'document' ... include 'dom'` and `TS2304: Cannot find name
+  'HTMLButtonElement'` / `'HTMLDivElement'`: the starter kit's tsconfig.json has `"lib": ["ES2022"]` and the task could not list tsconfig.json.
+  The model tried eight times to add "DOM" (all edits invalid, outside the task's files), then asked for type packages that do not exist or
+  do not help, and used all 5 attempts. Neither existing rule fired: addTsconfigForTsx (taskPlanPlaceholder.ts) looks only at `.tsx` tasks,
+  and setTsconfigForReact (reactTsconfig.ts) runs only after a react-dom install. The server already knew the job was browser code (it added
+  happy-dom, `interaction_deps_added`, because the checks open and click in a page).
+  (1) **DOM set up front.** The lib part of setTsconfigForReact becomes its own export (e.g. setTsconfigDom(worktree): adds "DOM" to
+  `compilerOptions.lib` when lib is a list of strings without dom; nothing else changes; same plain-JSON rules and results set / unchanged /
+  not_set; setTsconfigForReact keeps its own behaviour and results). (a) In a TypeScript project, right after the interaction-deps step and
+  before the red gate, when the job's feature uses the interaction steps (usesInteractionSteps, the same test that adds happy-dom), the server
+  runs it; on "set" it records a new event `tsconfig_dom_added` (plain detail: "DOM" added to tsconfig.json lib because the checks open, type
+  or click in a page) and tsconfig.json is committed with the frozen checks (added to that commit's paths beside package.json and bun.lock).
+  (b) When the accepted plan has a task listing a `.html` file and no `.tsx` file (a `.tsx` task keeps addTsconfigForTsx's rule), the server
+  runs it before that task's first worker turn; on "set" it records `tsconfig_dom_added` naming the task and commits tsconfig.json as its own
+  server commit ("ken-code: tsconfig DOM"), so the task's own commit still holds only its files. The stored plan's task files are not changed.
+  On "not_set" either way a `tsconfig_not_set` event gives the reason and the job goes on; "unchanged" records nothing.
+  (2) **Safety net.** When a green finish fails the typecheck check and its output has a TS2584 line naming 'dom' or a TS2304 line for
+  `document`, `window` or an `HTML...Element` name, and setTsconfigDom then returns "set", the server records `tsconfig_dom_added` (detail
+  naming the task and that the typecheck asked for DOM), commits tsconfig.json as in (1)(b), and runs the task's checks again before the
+  finish is judged; no ladder attempt is used. Once per task; a second such failure keeps today's ladder. If it returns "unchanged" or
+  "not_set", today's handling applies unchanged.
+  (3) **Tests.** A vanilla `.ts` + `.html` job in the TypeScript starter kit (`"lib": ["ES2022"]`) whose checks click in a page gets "DOM"
+  added before the red gate, the event, and tsconfig.json in the frozen-checks commit; a plan task listing `.html` with no interaction steps
+  gets it before its first turn as its own commit; a job with no browser signal leaves tsconfig.json alone; a tsconfig with comments is left
+  alone with `tsconfig_not_set`; a green typecheck failure with TS2584 'dom' triggers the safety net once and the rerun passes; setTsconfigDom
+  unit tests (set, already has dom case-insensitive, lib absent, non-string entries, comments). This run's plan-replay and red-test fixtures
+  are committed at planning.
+  Unchanged: every prompt and schema, addTsconfigForTsx and its tests, setTsconfigForReact's results, the attempt cap, the plan's stored task
+  files. Existing tests' assertions unchanged (checked at planning: jobsPlanJobWideChecks asserts an `.html` task's stored files exactly, so
+  the plan is not changed and the commit is made by the server; jobsInteractionDeps checks the frozen commit's names with toContain and event
+  order check_menu_written < interaction_deps_added < red_gate, which the new event after interaction_deps_added keeps; jobsReactTsconfig's
+  react-dom jobs have no `.html`-only task and no interaction step; jobsGuards' exact frozen-commit list is a greeting job with no browser
+  signal). Any existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -6899,6 +6939,11 @@ All proven against the live Mac Studio and Ollama, not mocks.
     error of its own is turned down with the typecheck reason and is not locked; a red test whose only typecheck errors are a missing import of a
     task code file passes red; a green finish whose only typecheck failures name the locked test sends it back to red once with no task
     question; existing tests' assertions unchanged; server typecheck and the focused tests pass with counts recorded.
+239. **AC239** - A plain TypeScript browser job gets "DOM" in tsconfig.json lib from the server (FR240): a `.ts` + `.html` job in the starter kit whose
+    checks click in a page gets "DOM" before the red gate with `tsconfig_dom_added` and tsconfig.json in the frozen-checks commit; an `.html`
+    task with no interaction steps gets it before its first turn as a server commit; no browser signal leaves tsconfig.json alone; a commented
+    tsconfig is left alone with `tsconfig_not_set`; a green TS2584 'dom' failure triggers the safety net once and the rerun passes with no
+    ladder attempt used; existing tests' assertions unchanged; server typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -9082,6 +9127,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
   Made by Claude in writing (not shown to the owner): the gate, the auto-correct and the diagnosis's follow-up as one milestone; the gate is
   a new optional input of the red check, so callers and tests that do not pass it keep today's checks; a typecheck timeout does not turn a
   red test down; the send-back to red happens once per task. Planned as M63zzzzzw, before M64.
+- **2026-11-15 - The server now switches on web page support in a TypeScript project's settings by itself for screen jobs, and does it as a safety net when a type check fails for that reason (FR240, AC239).** Fix loop round 4 (FR137 steps 3 and 4):
+  run 2026-11-15T19-21-56-320Z-7hzfx9, diagnosis `.harness/evidence/e2e/2026-11-15T19-21-56-320Z-7hzfx9/diagnosis.md`, both parts of its proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the front-end screen test went stuck on its second job. The code and its test were right, but the type check could not know about
+  the web page because the project's settings left it out, and the task was not allowed to change those settings.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+  Made by Claude in writing (not shown to the owner): both parts as one milestone; the server commits the settings change itself (with the
+  frozen checks, or as its own commit before the first `.html` task) instead of adding tsconfig.json to a task's files, so the stored plan
+  and existing tests stay as they are; `.tsx` tasks keep their existing rule; the safety net runs once per task. Planned as M63zzzzzx, before M64.
 ## Open Questions
 
 None

@@ -2002,3 +2002,29 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-15T17:27:59.558Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The first job got stuck on its first task, even though the page it built was right and its own tests and checks passed. When the model wrote the test for that task, it added an extra message to each check, which the type checker rejects. The server accepted that test and locked it without type-checking it first, so later attempts were not allowed to fix it and every retry failed the same way. The fix is for the server to type-check the test before locking it, and to strip that extra message automatically.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: The server will now type-check a test the model writes before it locks that test, and send it back for fixing if it has mistakes of its own. It will also remove the extra message the model kept adding to each check, so that common slip no longer causes trouble. And if a locked test is the only thing failing the type check later on, it goes straight back to be rewritten instead of wasting every remaining try. This should stop a job getting stuck on a test nobody is allowed to change.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: review attempt 1: finished
+- Step: review attempt 1: finished
+
+## Run 87
+- Round: 3
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-15T19-21-56-320Z-7hzfx9
+- Run folder: .harness/evidence/e2e/2026-11-15T19-21-56-320Z-7hzfx9/
+- Code commit: 3bb50daf208de116a915343cb43edba877af72a5
+- Result: fail (helped 1)
+- Runner's reason: FAIL e2e-front-end-screen (feature df720aad-0d54-485e-bf05-6ea5b42e09e1): job eb66e694-e8ad-46b2-8356-82f3d82b3875 became stuck: Task 1 ("Create src/index.ts with submit button wiring logic") reached its attempt cap (5 attempts). The last failure: Task 1 ("Create src/index.ts with submit button wiring logic") did not pass its checks within 12 turns.; the feature became paused: Job 2 (Implement submit logic) is stuck: Task 1 ("Create src/index.ts with submit button wiring logic") reached its attempt cap (5 attempts). The last failure: Task 1 ("Create src/index.ts with submit button wiring logic") did not pass its checks within 12 turns.
+- Diagnosis: .harness/evidence/e2e/2026-11-15T19-21-56-320Z-7hzfx9/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzzx
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The front-end screen test got stuck on the step that wires up the submit button: the code and its test were fine, but the type check failed because the project settings did not include web page support, and that step was not allowed to change those settings. The fix makes the server switch on web page support by itself for screen work, and also do it when a type check fails for exactly that reason. This is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-15T19:31:23.879Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The front-end screen run got stuck on the step that adds the code for the submit button. The code worked and its test passed, but the type check kept failing because the project's settings file didn't include web page support. The model saw this and tried eight times to change that settings file, but the step wasn't allowed to touch it, so it never could pass. The fix is for the server to switch on web page support by itself for screen jobs, as it already does for one other kind of screen code.
