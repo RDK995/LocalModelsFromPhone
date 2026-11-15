@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "job_plan",
+  "phone_update": "The front-end screen run got stuck on the step that adds the code for the submit button. The code worked and its test passed, but the type check kept failing because the project's settings file didn't include web page support. The model saw this and tried eight times to change that settings file, but the step wasn't allowed to touch it, so it never could pass. The fix is for the server to switch on web page support by itself for screen jobs, as it already does for one other kind of screen code."
+}
