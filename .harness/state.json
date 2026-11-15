@@ -69669,49 +69669,64 @@
         {
           "id": "T1",
           "title": "FR239 (2) matcher-message repair (redContentCheck, redEditRepairs, rule row, event + feedback)",
-          "tier": "Mid",
-          "model": "sonnet",
-          "reason_code": "ORDINARY_IMPLEMENTATION",
-          "detail": "multi-line source transform wired through checkRedStage, redEditRepairs and jobs.ts event/feedback",
           "status": "ACCEPTED",
           "commit": "454e946b",
           "attempts": [
             {
-              "attempt": 3,
               "tier": "Mid",
-              "result": "PASS"
+              "result": "PASS",
+              "n": 3,
+              "model": "sonnet",
+              "verifier": "PASS",
+              "evidence": [
+                ".harness/evidence/M63zzzzzw-T1-verifier.log"
+              ]
             }
           ],
-          "evidence": [
-            ".harness/evidence/M63zzzzzw-T1-verifier.log"
-          ]
+          "packet": ".harness/tasks/M63zzzzzw-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "multi-line source transform wired through checkRedStage, redEditRepairs and jobs.ts event/feedback"
+          }
         },
         {
           "id": "T2",
           "title": "FR239 (1) typecheck gate in checkRedStage + jobs.ts checkRed wiring + typecheck-failed row",
-          "tier": "Mid",
-          "model": "sonnet",
-          "reason_code": "ORDINARY_IMPLEMENTATION",
-          "detail": "new optional gate, real-tsc test worktree",
           "status": "ACCEPTED",
-          "commit": "see git log M63zzzzzw T2",
+          "commit": "ded842ef",
           "attempts": [
             {
-              "attempt": 3,
               "tier": "Mid",
               "result": "BLOCKED",
-              "why": "4 existing R1 route tests failed with the default typecheck wired; packet then required a stop"
+              "why": "4 existing R1 route tests failed with the default typecheck wired; packet then required a stop",
+              "n": 3,
+              "model": "sonnet",
+              "verifier": "not run (worker BLOCKED)",
+              "evidence": [
+                ".harness/evidence/M63zzzzzw-T2-worker.log"
+              ]
             },
             {
-              "attempt": 4,
               "tier": "Top",
               "result": "PASS",
-              "why": "handled = repairs on as-written UNION corrected source; runner-unresolvable lines dropped; missing export of a task code file handled (keeps M63p-AC2); jobsRedCrash AC173 setup stub, expect lines unchanged"
+              "why": "handled = repairs on as-written UNION corrected source; runner-unresolvable lines dropped; missing export of a task code file handled (keeps M63p-AC2); jobsRedCrash AC173 setup stub, expect lines unchanged",
+              "n": 4,
+              "model": "opus",
+              "verifier": "PASS",
+              "evidence": [
+                ".harness/evidence/M63zzzzzw-T2-verifier.log"
+              ]
             }
           ],
-          "evidence": [
-            ".harness/evidence/M63zzzzzw-T2-verifier.log"
-          ]
+          "packet": ".harness/tasks/M63zzzzzw-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new optional gate, real-tsc test worktree"
+          }
         }
       ],
       "reviews": [],
