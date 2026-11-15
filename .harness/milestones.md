@@ -4094,7 +4094,7 @@ Each as its own foreground call (shell limit ~180 s; G1 and G2 split for that re
 
 ## M63zzzzzq — A red test that passes at once because an earlier task already wrote this task's file part-way goes straight to green on the task's one failing frozen scenario, and a passed-at-once turn-down names the first failing line
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4108,11 +4108,13 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzzzq.md` — RECORDED: 4 of 58 files attributed (54 untracked pre-baseline files unmapped); C16 observed; 3 edges; no claim mismatches.
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzq-AC1**: Partly-done red: a replay of run 2026-11-14T22-01-46-139Z-j98ix8 (split shape: setup task 1 with no scenarios writes task 2's file without the attribute task 2's frozen scenario checks; task 2's red test passes at once; lint, typecheck and unit pass) records one red_partly_done event naming the failing scenario, no "passed before any code was written" check_failed, locks the test, sends the worker a green prompt holding the failing scenario line, and after the worker's fix the task commits and the job reaches ready_for_sign_off; no forced red follows (AC232, FR233 (1)).
-- [ ] **M63zzzzzq-AC2**: Turn-down names what is missing: a passed-at-once red with an earlier task's file whose already-done check fails at lint, typecheck or unit (or on a scenario not of the task) is turned down as today, its reason's first line and check_failed detail unchanged and one more line holding the first failing line; a passed-at-once red with no earlier task's file is turned down exactly as today (AC232, FR233 (2)).
-- [ ] **M63zzzzzq-AC3**: Git diff of existing test files from Baseline changes expect lines only in server/src/http/jobsRedAlreadyDone.test.ts test 'M63zzzzi-AC1 (b)' (owner one-off OK 2026-11-15; old and new expect lines recorded in follow_ups); server/src/http/jobsJobWideFiles.test.ts unchanged; prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC232).
+- [x] **M63zzzzzq-AC1**: Partly-done red: a replay of run 2026-11-14T22-01-46-139Z-j98ix8 (split shape: setup task 1 with no scenarios writes task 2's file without the attribute task 2's frozen scenario checks; task 2's red test passes at once; lint, typecheck and unit pass) records one red_partly_done event naming the failing scenario, no "passed before any code was written" check_failed, locks the test, sends the worker a green prompt holding the failing scenario line, and after the worker's fix the task commits and the job reaches ready_for_sign_off; no forced red follows (AC232, FR233 (1)).
+- [x] **M63zzzzzq-AC2**: Turn-down names what is missing: a passed-at-once red with an earlier task's file whose already-done check fails at lint, typecheck or unit (or on a scenario not of the task) is turned down as today, its reason's first line and check_failed detail unchanged and one more line holding the first failing line; a passed-at-once red with no earlier task's file is turned down exactly as today (AC232, FR233 (2)).
+- [x] **M63zzzzzq-AC3**: Git diff of existing test files from Baseline changes expect lines only in server/src/http/jobsRedAlreadyDone.test.ts test 'M63zzzzi-AC1 (b)' (owner one-off OK 2026-11-15; old and new expect lines recorded in follow_ups); server/src/http/jobsJobWideFiles.test.ts unchanged; prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC232).
 
 ### Baseline
 
@@ -4137,6 +4139,8 @@ C16
 
 ### Review
 
+- Cycle 1: PASS, tier Top (opus), reason TOP_ROUTED_TASK_IN_DIFF; scope whole milestone (`git diff 2ce0ff11cddd6979e00ade3a3a2fbae1935b80a2 2b91876c`). AC1-AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 2 OPTIONAL (see Follow-ups). Reviewer re-ran: G1 24/0, G2 24/0, G3 21/0, G4 11/0, planReplay+redReplay 16/0, typecheck 0; full suite not run (owner 2026-10-18 focused tests only). Log `.harness/evidence/M63zzzzzq-review.log`.
+
 ### Review Cycles
 
 0
@@ -4149,6 +4153,7 @@ C16
 - Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzp planning.
 - AC1 (b) expect lines (owner one-off OK 2026-11-15). OLD: `expect(only(job, "check_failed").some((e: any) => e.detail.startsWith(AT_ONCE))).toBe(true);` / `expect(only(job, "task_already_done")).toEqual([]);`. NEW: `expect(only(job, "red_partly_done").length).toBe(1);` / `expect(only(job, "red_partly_done")[0].detail).toContain('"Shout at Bob"');` / `expect(only(job, "check_failed").some((e: any) => e.detail.startsWith(AT_ONCE))).toBe(false);` / `expect(only(job, "task_already_done")).toEqual([]);` / `expect(job.state).toBe("ready_for_sign_off");`. Title now '... so its red is held as partly done and green fixes the scenario (FR233)'. Setup: task-2 scripted red test uses toContain("HELLO, BOB!") (the old toBe could never pass with the frozen scenario expecting "HELLO, BOB!!"); one green fix edit replaces the three repeated attempts; wait condition ready_for_sign_off|stuck.
 - milestones.md is 4500+ lines although older milestones are already archived to stubs; further archiving deferred (M63zzzzzp is the most recently settled and stays).
+- Review cycle 1 OPTIONAL (not implemented): (1) red_partly_done events are not picked up by the red-test collector (server/scripts/red-test-collect.ts:58) or the gate-corpus locking cases, which read only red_passed, so partly-done acceptances never reach the replay sets (same as already-done tasks today; not a regression); (2) no test exercises the !red.partlyDone guard at jobs.ts:4065 (turned down once, then held partly done on a later attempt), nor a failing scenario outside task.scenarios (defensive check).
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

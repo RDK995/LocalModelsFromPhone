@@ -68747,29 +68747,38 @@
         "FR233"
       ],
       "traces": "FR233, AC232, FR205, FR224, FR118, FR200, FR137, FR150",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "2ce0ff11cddd6979e00ade3a3a2fbae1935b80a2 on m63zzzzzq-partly-done-red",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M63zzzzzq.md",
+        "result": "RECORDED - 4 of 58 files attributed (54 untracked pre-baseline files unmapped); C16 observed; 3 edges; no claim mismatches"
+      },
       "criteria": [
         {
           "id": "M63zzzzzq-AC1",
           "text": "Partly-done red: a replay of run 2026-11-14T22-01-46-139Z-j98ix8 (split shape: setup task 1 with no scenarios writes task 2's file without the attribute task 2's frozen scenario checks; task 2's red test passes at once; lint, typecheck and unit pass) records one red_partly_done event naming the failing scenario, no \"passed before any code was written\" check_failed, locks the test, sends the worker a green prompt holding the failing scenario line, and after the worker's fix the task commits and the job reaches ready_for_sign_off; no forced red follows (AC232, FR233 (1)).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            ".harness/evidence/M63zzzzzq-review.log"
+          ]
         },
         {
           "id": "M63zzzzzq-AC2",
           "text": "Turn-down names what is missing: a passed-at-once red with an earlier task's file whose already-done check fails at lint, typecheck or unit (or on a scenario not of the task) is turned down as today, its reason's first line and check_failed detail unchanged and one more line holding the first failing line; a passed-at-once red with no earlier task's file is turned down exactly as today (AC232, FR233 (2)).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            ".harness/evidence/M63zzzzzq-review.log"
+          ]
         },
         {
           "id": "M63zzzzzq-AC3",
           "text": "Git diff of existing test files from Baseline changes expect lines only in server/src/http/jobsRedAlreadyDone.test.ts test 'M63zzzzi-AC1 (b)' (owner one-off OK 2026-11-15; old and new expect lines recorded in follow_ups); server/src/http/jobsJobWideFiles.test.ts unchanged; prompts and schemas unchanged; server typecheck and the focused test groups pass with counts recorded (AC232).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            ".harness/evidence/M63zzzzzq-review.log"
+          ]
         }
       ],
       "tasks": [
@@ -68802,7 +68811,23 @@
           "notes": "Planned T2 (AC1 (b) update) folded into T1 so no commit leaves AC1 (b) failing; planned T3 (AC checks/groups) covered by T1's verifier (G1-G4, R, TC, diff checks). Interpretations: only red_partly_done pushed (no red_passed) on the partly-done path; extra turn-down line comes from helper alreadyDoneCheckFailedLine in redRules.ts and reaches result.reason (worker feedback), while the check_failed detail and red stage detail keep today's first line; firstFailingLine skips the header, then picks first ✖/✗/× line, then (scenarios) first Given/When/Then/And/But step line, then first line with error/fail, else first non-empty; a task enters passedAtOnceTurnDowns only on an actual turn-down; AC2 (b) is exercised with a typecheck failure (a scenario not of the task cannot be produced through the HTTP harness since the scenarios run filters to the task's names); guard failure after passing checks keeps today's turn-down with no extra line."
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "TOP_ROUTED_TASK_IN_DIFF",
+          "scope": "full milestone",
+          "diff_range": "2ce0ff11cddd6979e00ade3a3a2fbae1935b80a2..2b91876c",
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 2
+          },
+          "evidence": "reviewer envelope: AC1-AC3 PASS; G1 24/0, G2 24/0, G3 21/0, G4 11/0, planReplay+redReplay 16/0, typecheck 0; full suite not run (owner 2026-10-18 focused tests only); log .harness/evidence/M63zzzzzq-review.log"
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/http/jobsRedPartlyDone.test.ts src/http/jobsRedAlreadyDone.test.ts src/jobs/redRules.test.ts",
@@ -68818,7 +68843,8 @@
         "Interpretation (recorded): \"only this task's frozen scenarios\" = the already-done check run failed at check \"scenarios\" and every name in failing_scenarios is in task.scenarios; a partly-done red is not a passed-at-once turn-down (no forced red); the extra turn-down line goes after the unchanged first line. No plan-reply or red-test fixtures added: the regression test scripts the worker replies itself.",
         "Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzp planning.",
         "AC1 (b) expect lines (owner one-off OK 2026-11-15). OLD: `expect(only(job, \"check_failed\").some((e: any) => e.detail.startsWith(AT_ONCE))).toBe(true);` / `expect(only(job, \"task_already_done\")).toEqual([]);`. NEW: `expect(only(job, \"red_partly_done\").length).toBe(1);` / `expect(only(job, \"red_partly_done\")[0].detail).toContain('\"Shout at Bob\"');` / `expect(only(job, \"check_failed\").some((e: any) => e.detail.startsWith(AT_ONCE))).toBe(false);` / `expect(only(job, \"task_already_done\")).toEqual([]);` / `expect(job.state).toBe(\"ready_for_sign_off\");`. Title changed to '... so its red is held as partly done and green fixes the scenario (FR233)'. Setup: task-2 scripted red test uses toContain(\"HELLO, BOB!\") (old toBe could never pass with the frozen scenario expecting \"HELLO, BOB!!\"), one green fix edit replaces the three repeated attempts, wait condition ready_for_sign_off|stuck.",
-        "milestones.md is 4500+ lines though older milestones are already archived to stubs (330 archive files); further archiving deferred, M63zzzzzp is the most recently settled and stays."
+        "milestones.md is 4500+ lines though older milestones are already archived to stubs (330 archive files); further archiving deferred, M63zzzzzp is the most recently settled and stays.",
+        "Review cycle 1 OPTIONAL (not implemented): (1) red_partly_done events are not picked up by the red-test collector (server/scripts/red-test-collect.ts:58) or the gate-corpus locking cases, which only read red_passed, so partly-done acceptances never reach the replay sets (same as already-done tasks today; not a regression); (2) no test exercises the !red.partlyDone guard at jobs.ts:4065 (turned down once, then held partly done on a later attempt), nor a failing scenario outside task.scenarios (defensive check)."
       ],
       "depends_on": [
         "M63zzzzzp"
