@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fault_stage": "scenarios",
+  "fix_kind": "code",
+  "phone_update": "The second job, adding the header, got stuck because one of its checks wanted the four page-centering style words in a different order from the code and the other test. The order makes no difference to how the page looks, but the check compared the words exactly, so no single version of the page could pass both and every retry failed. The fix is to make that check accept the same style words in any order."
+}
