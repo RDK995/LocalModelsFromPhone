@@ -207,6 +207,8 @@ function dropHarnessOwnWork(jobs: FeaturePlanJob[], firstJob: number, language?:
       kept.push({ ...job, builds_on: deps });
     }
   }
+  // FR237 (2): with nothing dropped, the jobs come back exactly as written (duplicate builds_on entries included).
+  if (dropped.length === 0) return { kept: jobs, dropped };
   return { kept, dropped };
 }
 
@@ -1036,9 +1038,9 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string, note
       if (replan) {
         const redone = validateFeatureReplan(parsed, replan.from_index, feature.language);
         if (redone.ok) {
-          if (redone.dropped) recordTurnedDown(store, id, { step: "re_plan", attempt, answer: content, thinking: thought.text(), reason: redone.dropped.map((d) => d.reason).join("; ") });
           const current = stillPlanning();
           if (!current) return; // late reply: the feature has moved on
+          if (redone.dropped) recordTurnedDown(store, id, { step: "re_plan", attempt, answer: content, thinking: thought.text(), reason: redone.dropped.map((d) => d.reason).join("; ") });
           // FR112: the checks call for the new jobs; the kept jobs' checks are those of plan.checks whose check_jobs entry is before
           // the paused job. A plan made before FR112 has no check_jobs: all its checks are kept, attributed to no job.
           const plan = current.plan && !current.plan.too_big ? current.plan : undefined;
@@ -1061,8 +1063,8 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string, note
       }
       const reply = validateFeaturePlan(parsed, undefined, feature.language);
       if (reply.ok) {
-        if (reply.dropped) recordTurnedDown(store, id, { step: "plan", attempt, answer: content, thinking: thought.text(), reason: reply.dropped.map((d) => d.reason).join("; ") });
         if (!stillPlanning()) return; // late reply: the feature has moved on
+        if (reply.dropped) recordTurnedDown(store, id, { step: "plan", attempt, answer: content, thinking: thought.text(), reason: reply.dropped.map((d) => d.reason).join("; ") });
         if (reply.plan.too_big) {
           store.update(id, { state: "waiting_for_plan_approval", plan: reply.plan });
           return;

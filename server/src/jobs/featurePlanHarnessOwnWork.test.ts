@@ -157,3 +157,23 @@ describe("(h) runFeaturePlan goes on at once with the shortened list", () => {
     expect(f.plan && !f.plan.too_big ? f.plan.check_jobs : undefined).toEqual([1, 2]);
   });
 });
+
+/** M63zzzzzu-T1b (FR237 (2)): with nothing dropped, the jobs come back exactly as written, duplicate builds_on entries included. */
+describe("(i) nothing dropped: builds_on comes back as written", () => {
+  it("validateFeaturePlan keeps [1, 1] and has no dropped field", () => {
+    const jobs = [job("A", "Add src/a.ts"), job("B", "Add src/b.ts", [1, 1])];
+    const r = validateFeaturePlan(plan(...jobs));
+    expect(r.ok).toBe(true);
+    if (!r.ok || r.plan.too_big) throw new Error("not ok");
+    expect(r.plan.jobs).toEqual(jobs);
+    expect("dropped" in r).toBe(false);
+  });
+  it("validateFeatureReplan keeps [k, k] and has no dropped field", () => {
+    const jobs = [job("New A", "Add src/a.ts", [2]), job("New B", "Add src/b.ts", [2, 2])];
+    const r = validateFeatureReplan({ jobs }, 3);
+    expect(r.ok).toBe(true);
+    if (!r.ok) throw new Error("not ok");
+    expect(r.jobs).toEqual(jobs);
+    expect("dropped" in r).toBe(false);
+  });
+});
