@@ -4050,57 +4050,7 @@ FR237 (AC236). Fix loop round 5's fix (FR137 steps 3 and 4). Run 2026-11-15T11-4
 
 Owns: FR237. Traces to: FR237, AC236, FR215, FR216, FR112, FR119, FR120, FR137, FR150. Depends on: M63zzzzzt.
 
-### Architecture
-
-C16
-
-### As-Built
-
-`.harness/as-built/M63zzzzzu.md` — RECORDED: 4 of 83 files attributed; C16 observed; 4 edges (all test-only); 1 claim mismatch (C16 has no entry in architecture.md ## Components; location from D-M36-1).
-
-### Acceptance Criteria
-
-- [x] **M63zzzzzu-AC1**: Harness's own work dropped from the plan: validateFeaturePlan on run 2026-11-15T11-47-58-707Z-ij4d9t's job list (fixture from feature.json job_list) keeps jobs 1 and 2 with builds_on [] and [1] and drops jobs 3 and 4 with a `dropped` list and plain reason; a "src/App.test.ts" job is kept; a plan whose every job matches is refused; validateFeatureReplan drops only matching new jobs and keeps kept jobs' numbers; a job naming features/x.feature still gets FR215's refusal; runFeaturePlan records one turned_down entry and makes the checks call for two jobs (AC236, FR237 (1), (2), (4)).
-- [x] **M63zzzzzu-AC2**: Fix-up stops early: with the check menu on, a fix-up whose first try writes only checks with a harness-folder value (features/screen.feature) for job 3 pauses after one try, pause_step checks_fixup, with the plain reason naming job 3 and the folder; other turn-downs keep three tries; a new_step path under features/steps/ does not count (AC236, FR237 (3), (4)).
-- [x] **M63zzzzzu-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt or schema changed; server typecheck and the focused test groups pass with counts recorded (AC236).
-
-### Baseline
-
-4ba84634a8a5bf9a0b8d4fc71dbb6a11c4a63671 on m63zzzzzu-harness-own-work-dropped
-
-### Evidence
-
-- M63zzzzzu-AC1: featurePlanHarnessOwnWork.test.ts: (a) fixture server/fixtures/feature-plans/2026-11-15T11-47-58-707Z-ij4d9t__0ee0b5f8__job-list.json (equals feature.json job_list title/jobs, too_big false) -> jobs 1-2 kept builds_on [] and [1], dropped [{job 3 "Define E2E test scenario"},{job 4 "Implement E2E test steps"}] with reason `job N ("<title>") was dropped: the harness writes the feature checks and their step definitions itself, in features/`; (b) src/App.test.ts job kept; (c) chain re-pointing; (d) all-matching refused; (e) re-plan drops only matching new jobs, kept numbers unchanged; (f) features/x.feature still FR215's refusal (harnessFolderRefusal runs first); (g) Python folder; (h) runFeaturePlan: one turned_down step plan, no extra plan call, checks asked for jobs [1,2]; (i) nothing dropped -> jobs as written ([1,1] kept), no dropped key; red 9 fail/3 pass (T1), 2 fail (T1b); GA 252/0 - .harness/evidence/M63zzzzzu-T1-verifier.log, .harness/evidence/M63zzzzzu-T1b-verifier.log (commits 03142027, 816b9307)
-- M63zzzzzu-AC2: featureChecksFixUpHarnessFolder.test.ts (check menu on): (a) first fix-up try writes only the file {string} exists/contains checks on features/screen.feature for job 3 -> one fix-up chat call, paused, pause_step checks_fixup, reason `The checks fix-up (feature checks for job 3) stopped after try 1: every check written for job 3 looks in the harness's own folders (features/), so this job cannot be checked.`; (b) other turn-down -> 3 calls, today's final text; (c) mixed job-3 answer -> 3 calls; (d) new_step under features/steps/ (refused in menu mode) -> 3 calls, no early pause; rule reads only menu step args; red 1 fail ((a)) / 4 pass; GB 47/0 - .harness/evidence/M63zzzzzu-T2-red.log, .harness/evidence/M63zzzzzu-T2-verifier.log (commit 842ee899)
-- M63zzzzzu-AC3: All three verifiers: git diff 4ba84634 of baseline test files empty (only new files featurePlanHarnessOwnWork.test.ts, featureChecksFixUpHarnessFolder.test.ts); no prompt, schema, checkBlank or existing reason/pause text changed; checkMenu.ts and featureStore.ts unchanged; GA 252/0 (7 files), GB 47/0 (7 files), GC 21/0 (4 files), GR planReplay+redReplay 16/0, typecheck exit 0 - .harness/evidence/M63zzzzzu-T2-verifier.log, .harness/evidence/M63zzzzzu-T1b-verifier.log, .harness/evidence/M63zzzzzu-T1-verifier.log
-- Tasks: T1 FR237 (1), (2) detector + drop + runFeaturePlan turned_down + tests — Mid, attempt 3, PASS (routed Mid: ORDINARY_IMPLEMENTATION), commit 03142027. T1b correction (nothing-dropped reply unchanged; record after late-reply check) — Cheap, attempt 1, PASS (verifier FAIL only for a packet-waived test; accepted on code inspection), commit 816b9307. T2 FR237 (3) fix-up early pause + test — Cheap, attempt 1, PASS, commit 842ee899. Planned T3 folded into the verifier runs.
-
-### Validation
-
-- `cd server && bun test src/jobs/featurePlanHarnessOwnWork.test.ts src/jobs/featurePlanHarnessFolders.test.ts src/jobs/featurePlanTestsOnly.test.ts src/jobs/featurePlan.test.ts src/jobs/featureReplan.test.ts src/jobs/featureChecksFixUp.test.ts src/jobs/gateCorpus.test.ts`
-- `cd server && bun test src/http/featurePlan.test.ts src/http/featureReplan.test.ts src/http/featureChecksFixUp.test.ts src/http/featureChecksFixUpPause.test.ts src/http/featureChecksFixUpProgress.test.ts src/http/featureTurnedDown.test.ts src/http/featureChecksFixUpHarnessFolder.test.ts`
-- `cd server && bun test src/http/featurePlanChecks.test.ts src/http/featureChecksRoom.test.ts src/http/featureJobListSaved.test.ts src/http/featureReplanChecks.test.ts`
-- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
-- `cd server && bun run typecheck`
-
-### Review
-
-- Cycle 1: PASS, tier Mid (sonnet; T1 Mid-routed, T1b/T2 Cheap under the sonnet floor); scope whole milestone (`git diff 4ba84634a8a5bf9a0b8d4fc71dbb6a11c4a63671 f5eff162`). AC1-AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran: GA 252/0, GB 47/0, GC 21/0, GR (planReplay + redReplay) 16/0, typecheck 0; full suite not run (owner 2026-10-18 focused tests only). Log `.harness/evidence/M63zzzzzu-review.log`.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-15 from fix loop round 5 (FR137 steps 3 and 4), run 2026-11-15T11-47-58-707Z-ij4d9t, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"); owner choice "Fix and loop for 5 more" (2026-11-15); diagnosis fixes 1, 2 and 3 (with the regression test) as one milestone. 3 criteria; no complexity signals.
-- Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
-- Interpretation (recorded): FR215's path refusal stays first and unchanged, so the word detector only drops jobs that name no harness-folder path; the reply's `dropped` list is optional so replies with nothing dropped are unchanged; the fix-up early stop counts only menu step args (not new_step paths) and only with the check menu on. The feature-plans fixture is added by the build. No plan-reply or red-test fixtures added.
-- Pre-existing untracked/modified files left alone and not committed (ownership unclear), as at M63zzzzzt planning.
-- Interpretation (build): re-pointed builds_on lists are deduped and ascending only when an entry was re-pointed through a dropped job; other lists keep their written order (featurePlanTestsOnly.test.ts:54 expects [2,1] kept); a reply with nothing dropped is returned exactly as written.
-- Interpretation (build): in menu mode new_step is refused outright, so AC2's new_step case is a turned-down answer that keeps three tries; the early-stop rule never reads new_step.
-- Follow-up (optional): the early-stop rule matches checkBlank's harness-folder refusal by its text prefix ("is in a folder checks may not look at") as a literal in featurePlan.ts; a shared exported constant in checkMenu.ts would keep the two in step.
-- Planned T3 (AC checks and focused groups) folded into the three verifier runs, as at M63zzzzzt.
+Detail: `.harness/archive/M63zzzzzu.md`
 
 ## M63zzzzzv — A red/green task whose files already list its own unit test file has that file moved into test_file by the server, and a plan turned down only for a missing test_file stops at once
 
@@ -4112,59 +4062,7 @@ FR238 (AC237). Fix loop round 2's fix (FR137 steps 3 and 4). Run 2026-11-15T15-2
 
 Owns: FR238. Traces to: FR238, AC237, FR180, FR178, FR118, FR112, FR137, FR150. Depends on: M63zzzzzu.
 
-### Architecture
-
-C16
-
-### As-Built
-
-`.harness/as-built/M63zzzzzv.md` — RECORDED: 81 of 96 files attributed; C16 observed; 1 edge; 1 claim mismatch (NEW-e2e-runner: uncommitted server/scripts/e2e-runner-package.test.ts, not this milestone's).
-
-### Acceptance Criteria
-
-- [x] **M63zzzzzv-AC1**: Test file moved out of files: derivePlanFields (red/green) on run 2026-11-15T15-26-35-483Z-ot6gs3's plan reply gives files ["src/App.tsx"], test_file "src/App.test.tsx", unit_test_command "bun test src/App.test.tsx" with one change, and validatePlan accepts it; a Python src/kit/farewell.py + tests/test_farewell.py task gets test_file tests/test_farewell.py; two unmatched test files are left as is; fillRedGreenTestFiles is unchanged; the three run fixtures are in accepted.json and planReplay passes (AC237, FR238 (1), (3)).
-- [x] **M63zzzzzv-AC2**: Through the route (red/green on): this run's reply is accepted with no plan_rejected and one plan_test_file_added naming src/App.test.tsx; a reply whose only reasons are "has no test_file" goes stuck after one plan call with the plain reason; a reply rejected for another reason keeps three tries (AC237, FR238 (2), (3)).
-- [x] **M63zzzzzv-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt or schema changed; server typecheck and the focused test groups pass with counts recorded (AC237).
-
-### Baseline
-
-e69dbeefff9d16d281aead5f4b746846815885af on m63zzzzzv-test-file-moved-from-files
-
-### Evidence
-
-- M63zzzzzv-AC1: derivePlanFields on the ot6gs3 reply -> files ["src/App.tsx"], test_file "src/App.test.tsx", unit_test_command "bun test src/App.test.tsx", one change, validatePlan ok; Python farewell case; two unmatched test files left as is; fillRedGreenTestFiles unchanged (server/src/jobs/taskPlanDeriveOwnTestInFiles.test.ts AC237a-e, commit fb855c4e; .harness/evidence/M63zzzzzv-T1-verifier.log). The three ot6gs3 fixtures replayed through acceptPlanReply with a hand-built TypeScript red/green context: all accepted, one task, test_file src/App.test.tsx, files sorted ["package.json","src/App.tsx"] (server/src/jobs/planReplayOt6gs3.test.ts, commit 4deff28d). Not added to accepted.json: they replay "context incomplete" (project commands not recorded); see Follow-ups. planReplay "accepted 40 of 212, 167 context incomplete", pass (.harness/evidence/M63zzzzzv-T3-verifier.log).
-- M63zzzzzv-AC2: server/src/http/jobsPlanOwnTestInFiles.test.ts (A) accepted on first call, no plan_rejected, one plan_test_file_added naming src/App.test.tsx; (B) only-"has no test_file" reply stuck after one plan call with "could not work out a test file for task 1"; (C) another reason keeps three tries; planNoTestFileStop.test.ts unit cases (commit d8a0d4ff; .harness/evidence/M63zzzzzv-T2-verifier.log; re-run in T3 focused group 21/0).
-- M63zzzzzv-AC3: git diff e69dbeef HEAD -- *.test.ts: new files only, 0 expect lines removed, no existing test file modified; taskPlan.ts (PLAN_FORM_SCHEMA, validatePlan) unchanged; no prompt/schema line changed. Focused 4 files 21/0; G1 278/0; G2 39/0; G3 22/0; GR 16/0 (red "good accepted 50 of 54, fake turned down 5 of 5, unlabelled accepted 54 of 81, 5 context incomplete"); typecheck exit 0 (.harness/evidence/M63zzzzzv-T3-checks.log, .harness/evidence/M63zzzzzv-T3-verifier.log).
-- Tasks: T1 FR238 (1) move (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 PASS, fb855c4e. T2 FR238 (2) early stuck (Mid/sonnet, ORDINARY_IMPLEMENTATION: job plan loop + route tests), attempt 3 PASS, d8a0d4ff. T3 fixture replay test + AC checks (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 FAIL (packet over-specified accepted files; corrected) -> attempt 2 PASS, 4deff28d. T1/T2 records reconstructed from their commits and verifier logs after the previous orchestrator was cut off.
-
-### Validation
-
-- `cd server && bun test src/jobs/planReplayOt6gs3.test.ts src/jobs/taskPlanDeriveOwnTestInFiles.test.ts src/jobs/planNoTestFileStop.test.ts src/http/jobsPlanOwnTestInFiles.test.ts`
-- `cd server && bun test src/jobs/taskPlanDerive.test.ts src/jobs/taskPlanFillTestFile.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanTestOnlyRedGreen.test.ts src/jobs/planAccept.test.ts src/jobs/gateCorpus.test.ts`
-- `cd server && bun test src/http/jobsPlanDerive.test.ts src/http/jobsPlanFillTestFile.test.ts src/http/jobsPlanRedGreen.test.ts src/http/jobsPlan.test.ts src/http/jobsPlanThirdAttempt.test.ts src/http/jobsPlanTestFile.test.ts src/http/jobsPlanTestOnlyTask.test.ts`
-- `cd server && bun test src/http/jobsSplitNewTest.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsPlanJobWideChecks.test.ts src/http/jobsPlanAllowList.test.ts`
-- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
-- `cd server && bun run typecheck`
-
-### Review
-
-- Cycle 1: PASS, tier Mid (sonnet; T2 Mid-routed, T1/T3 Cheap under the sonnet floor); scope whole milestone (`git diff e69dbeefff9d16d281aead5f4b746846815885af 0bc99d41`). AC1-AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (ot6gs3 fixtures not on accepted.json; see Follow-ups). Reviewer re-ran the 4 new test files + planReplay + redReplay 37/0, typecheck no errors.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-15 from fix loop round 2 (FR137 steps 3 and 4), run 2026-11-15T15-26-35-483Z-ot6gs3, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"); the diagnosis's proposed fix and its secondary fix (with the regression test and replay fixtures) as one milestone. 3 criteria; no complexity signals.
-- Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
-- Interpretation (recorded): the diagnosis names fillTask as the place; the move is put in deriveRedGreenSource before the fill instead, so fillRedGreenTestFiles and its M63zzzh-AC2 test (taskPlanFillTestFile.test.ts:158) stay as they are; the early stop applies only to red/green plan calls whose every reason is a missing test_file; the split path is unchanged.
-- Plan-replay fixtures: only this run's three (2026-11-15T15-26-35-483Z-ot6gs3__2060e02b__plan-1/2/3.json) committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear), as at M63zzzzzu planning.
-- Interpretation (recorded at build): FR238 (3)'s "the three fixture ids are added to accepted.json" not done literally. The ot6gs3 fixtures were saved with allowed_unit_commands [] and missing ["project commands"], so planReplay counts them "context incomplete" and gateLost would fail planReplay.test.ts (no fixture since 2026-11-09 is on accepted.json for this reason). As for the 3eoj75/3lrcym replays, they are replayed through acceptPlanReply with a hand-built TypeScript red/green context (planReplayOt6gs3.test.ts), all accepted (AC237 "its three plan-replay fixtures are accepted"). accepted.json, fixtures, planReplay.ts/.test.ts unchanged. Through the full accept step files are ["src/App.tsx","package.json"] (existing scenario-checked-files step); AC1's exact ["src/App.tsx"] is the derivePlanFields result.
-- Untracked server/src/jobs/orkerTurn.ts seen in the tree during the build; not this milestone's, left alone.
-- State file is ~4600 lines, far past the 400-line archive threshold; only one milestone archived per phase so far; a dedicated archive pass would help.
-- Review cycle 1 OPTIONAL (not routed): FR238 (3)'s "three ot6gs3 fixtures added to accepted.json" is unmet literally (they replay as context incomplete; covered by planReplayOt6gs3.test.ts with a hand-built context). Owner may confirm the clause is dropped, or a later milestone could re-save those fixtures with full context.
-
+Detail: `.harness/archive/M63zzzzzv.md`
 
 ## M63zzzzzw — A red test is typechecked before it is locked, a Jest-style message argument to a one-argument check is dropped in code, and a locked test that only fails the green typecheck goes back to red at once
 

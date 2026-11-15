@@ -1,0 +1,18 @@
+== M63zzzzzx-T1 worker log ==
+d6b6c8ec1dd6b08adc545b76b155d24b71d3023a
+== bun test tsconfigDom ==
+bun test v1.4.0 (1381054db)
+
+ 11 pass
+ 0 fail
+ 23 expect() calls
+Ran 11 tests across 1 file. [36.00ms]
+== bun test reactTsconfig ==
+bun test v1.4.0 (1381054db)
+
+ 10 pass
+ 0 fail
+ 24 expect() calls
+Ran 10 tests across 1 file. [29.00ms]
+== bun run typecheck ==
+$ tsc --noEmit
