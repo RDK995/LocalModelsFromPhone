@@ -70189,8 +70189,8 @@
         "FR241"
       ],
       "traces": "FR241, AC240, FR205, FR224, FR70, FR206, FR137, FR150",
-      "status": "IN_PROGRESS",
-      "review_cycles": 0,
+      "status": "REVIEW",
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "4280aeb70f9d0d9865f45faf108f5c00e6142288 on m63zzzzzy-already-done-server-files",
       "as_built": null,
@@ -70405,6 +70405,31 @@
             "reason_code": "AMBIGUOUS",
             "detail": "owner's 'no TS2322 of its own' vs unchanged expect line 169 toContain('TS2322') needed reconciling"
           }
+        },
+        {
+          "id": "C2",
+          "title": "cycle 1 F1 under owner decision 2026-11-16 'Expect the new refusal': M63zzzzzq-AC2 (b) expect lines changed to the FR239 (1) red typecheck turn-down",
+          "status": "ACCEPTED",
+          "commit": "c30322a9ba8f7d1926b06703620ad0a4c56e3f6c",
+          "attempts": [
+            {
+              "tier": "Mid",
+              "result": "PASS",
+              "n": 3,
+              "model": "sonnet",
+              "evidence": [
+                ".harness/evidence/M63zzzzzy-C2-verifier.log"
+              ],
+              "why": "verifier: jobsRedPartlyDone 6 pass 0 fail; V1 25 pass 0 fail; jobsRedTypecheckGate+MatcherMessage+EditCheck 7 pass 0 fail; GR 16 pass 0 fail; TC exit 0; HEAD f926e122 version fails 1 (line 158, Received undefined) in scratch copy; diff only import line + that it() body; tests weakened NO"
+            }
+          ],
+          "packet": ".harness/tasks/M63zzzzzy-C2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "test-only expect change; new exact expected values read off real behaviour"
+          }
         }
       ],
       "reviews": [
@@ -70420,9 +70445,11 @@
           "detail": "no Top-routed task in the implementation diff",
           "findings": "0 BLOCKER, 1 IMPORTANT, 0 OPTIONAL",
           "pre_correction": "3f792b246abc504db44c1e299a96c44d0a9064b8",
-          "correction_files": [],
+          "correction_files": [
+            "server/src/http/jobsRedPartlyDone.test.ts"
+          ],
           "files_outside_findings": [],
-          "correction_outcome": "BLOCKED (again): C1b showed the owner's 'fix the sample' option cannot work with expect lines unchanged (both typechecks see the same project); no correction committed; Review Cycles not incremented (cycle unfinished)"
+          "correction_outcome": "CORRECTED: C2 (Mid/sonnet attempt 3 PASS, commit c30322a9) under owner decision 2026-11-16; correction diff 3f792b24..HEAD outside .harness = server/src/http/jobsRedPartlyDone.test.ts (named by F1)"
         }
       ],
       "findings": [],

@@ -4155,7 +4155,7 @@ T4  — AC4 checks                             Cheap, check-only, run by verifie
 
 ## M63zzzzzy — A task the server finds already done is committed with the test set-up and package files the server wrote itself, and allowed installs carry over between attempts of one task
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4189,6 +4189,17 @@ C16
 - T3 — AC3 checks and focused groups (evidence only, no code): Cheap/haiku (BOUNDED_LOW_RISK), attempt 1 PASS. Diff Baseline..HEAD outside .harness: A jobsRedAlreadyDoneServerFiles.test.ts, A jobsRedInstallCarryOver.test.ts, M server/src/jobs/jobs.ts (16+/6-); no existing test file changed, so no expect line changed; no prompt/schema/validatePlan line in the diff. Verifier re-ran: new files 5 pass 0 fail; V3 29 pass 0 fail; GR 16 pass 0 fail; TC exit 0. .harness/evidence/M63zzzzzy-T3-validation.log, .harness/evidence/M63zzzzzy-T3-verifier.log.
 - Criteria evidence: AC1 — jobsRedAlreadyDoneServerFiles.test.ts (T1/T1b verifier logs); AC2 — jobsRedInstallCarryOver.test.ts AC240 (1) discriminating, AC240 (2) control (T2 verifier log); AC3 — T3 logs plus T2 verifier's V1/V2 counts. AC3's "focused groups pass" holds except the pre-existing V1 failure recorded under Follow-ups (fails identically at Baseline; assertions not changed).
 - Leftover bisect git worktrees removed and pruned (continuation 1).
+- C2 (cycle 1 F1, owner OK 2026-11-16 "Expect the new refusal"): Mid/sonnet (ORDINARY_IMPLEMENTATION), attempt 3 PASS; packet .harness/tasks/M63zzzzzy-C2.md; verifier .harness/evidence/M63zzzzzy-C2-verifier.log: jobsRedPartlyDone 6 pass 0 fail; V1 25 pass 0 fail; jobsRedTypecheckGate+jobsRedMatcherMessage+jobsRedEditCheck 7 pass 0 fail; GR 16 pass 0 fail; TC exit 0; the f926e122 version fails 1 (line 158, Received undefined) in a scratch copy; diff only the redRules import line and the 'M63zzzzzq-AC2 (b)' it() body; TYPE_ERROR_TEST, set-up turns, waitUntil predicate, title unchanged; tests weakened NO; commit c30322a9.
+- C2 changed lines in server/src/http/jobsRedPartlyDone.test.ts (old -> new, verbatim):
+  - 7: `import { firstFailingLine } from "../jobs/redRules";` -> `import { firstFailingLine, typecheckFailedReason } from "../jobs/redRules";`
+  - 158: `expect(only(job, "check_failed").filter((e: any) => String(e.detail).includes("passed before any code was written")).map((e: any) => e.detail)[0]).toBe(\`task 2: ${AT_ONCE_TEXT}\`);` -> `const TYPECHECK_TEXT = typecheckFailedReason(LOUD2, "bunx tsc --noEmit");` + `expect(only(job, "check_failed").map((e: any) => e.detail)[0]).toBe(\`task 2: ${TYPECHECK_TEXT}\`);` + `expect(only(job, "check_failed").some((e: any) => String(e.detail).includes("passed before any code was written"))).toBe(false);`
+  - 161: `expect((done.task_stages ?? []).find((st: any) => st.task === 1 && st.stage === "red")?.detail).toBe(AT_ONCE_TEXT);` -> `expect(only(done, "check_failed").some((e: any) => String(e.detail).includes("passed before any code was written"))).toBe(false);` + `expect((done.task_stages ?? []).find((st: any) => st.task === 1 && st.stage === "red")?.detail).toBe(TYPECHECK_TEXT);`
+  - 162 (comment): `// the worker's next attempt is told today's reason plus one line naming the first failing line` -> `// the worker's next attempt is told the typecheck reason`
+  - 165: `.find((c: string) => c.includes(AT_ONCE_TEXT));` -> `.find((c: string) => c.includes(TYPECHECK_TEXT));`
+  - 167: `const after = (told as string).slice((told as string).indexOf(AT_ONCE_TEXT) + AT_ONCE_TEXT.length);` -> `const after = (told as string).slice((told as string).indexOf(TYPECHECK_TEXT) + TYPECHECK_TEXT.length);`
+  - 169: `expect(after.split("\n")[1]).toContain("TS2322");` -> `expect(after.split("\n")[1]).toBe("src/loud2.test.ts(5,9): error TS2322: Type 'string' is not assignable to type 'number'.");`
+  - Unchanged: `expect(only(job, "red_partly_done")).toEqual([]);`, `expect(told).toBeDefined();`, `expect(after.startsWith("\n")).toBe(true);`.
+- AC3 note: the only existing-test expect lines changed since Baseline are the C2 lines above, under the owner's one-off OK (Follow-ups); V1 now passes in full.
 
 ### Validation
 
@@ -4207,13 +4218,16 @@ C16
 - Files the corrections changed: none (git diff --name-only 3f792b24..HEAD outside .harness/ is empty). No correction touched a file no cycle-1 finding named.
 - Cycle 1 correction C1b (F1, under the owner's 2026-11-15 ~22:25Z "Fix the sample" decision), routed Top (opus, AMBIGUOUS: the decision's "no TS2322 of its own" vs unchanged expect line 169 `toContain("TS2322")`), attempt 4 BLOCKED (packet .harness/tasks/M63zzzzzy-C1b.md, worker log .harness/evidence/M63zzzzzy-C1b-worker.log). The red typecheck gate's command is TYPESCRIPT_FILE_COMMANDS.typecheck_file = "bunx tsc --noEmit" (server/src/jobs/createProject.ts:38, whole project, no {file}; orchestrator checked) and the already-done check runs `bun run typecheck` (tsc --noEmit): same files, same tsconfig. Scratch-project runs: original sample fails both (TS2322 in the test file, gate turns it down, today's failure); type-correct sample (`const out: string = ...`) passes both, unit run passes, and the task goes down FR233 (1) partly-done on its own scenario, so lines 159 and 169 cannot hold; only a sample that plants a broken src/planted.ts at test runtime meets every expect line (not applied: it moves the typing mistake rather than removing it). No file changed; nothing committed.
 - Review Cycles not incremented: the cycle is unfinished (F1 uncorrected, waiting on the owner). Pre-correction 3f792b24 still bounds the correction diff when the cycle resumes.
+- Cycle 1 correction C2 (F1, under the owner's 2026-11-16 "Expect the new refusal" decision), routed Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3 PASS, commit c30322a9 (see Evidence). F1 corrected.
+- Cycle 1 complete. Correction diff: git diff 3f792b246abc504db44c1e299a96c44d0a9064b8 HEAD. Files the corrections changed (outside .harness/): server/src/http/jobsRedPartlyDone.test.ts (named by F1). No correction touched a file no finding named.
 
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 
+- After C2, the title of jobsRedPartlyDone.test.ts 'M63zzzzzq-AC2 (b)' ("the already-done check fails at typecheck, so the red is turned down as today with the first failing line added") and TYPE_ERROR_TEST's doc comment (line 102) still describe the old FR233 (2) path; the owner's OK covered expect lines only, so they were left. A later tidy-up could reword them (no assertion change).
 - Owner decision 2026-11-16 ~06:45Z (asked in the top session after the second BLOCKED; answer word for word: "Expect the new refusal (Recommended)" - "Keep the same test, but have it expect what really happens now: the mistake is caught at the first check. The older rule is still covered by other tests in the same file."): replaces the 2026-11-15 ~22:25Z "Fix the sample" decision, which C1b showed cannot be carried out. One-off OK to change only the expect lines of server/src/http/jobsRedPartlyDone.test.ts 'M63zzzzzq-AC2 (b)' (lines 158-159, 161, 163-169 as C1/C1b named) so it expects the FR239 (1) red typecheck turn-down of the sample's own TS2322 ("the typecheck of src/loud2.test.ts failed ... Fix the type errors in the test file"); the sample and the scenario stay as they are; no other test changes; each changed line (old and new expect) listed in Evidence. Resume cycle 1 correction (F1) from Pre-correction 3f792b24; then the milestone goes back to review as usual.
 - BLOCKED 2026-11-15, cycle 1 fix, second stop (Human Escalation Contract):
   Problem: the owner's 2026-11-15 ~22:25Z decision ("Fix the sample") cannot be carried out with every expect line unchanged. The test needs a red test that passes the first type check (FR239 red gate) but fails the second (already-done check) on a TS2322; both run the same whole-project `tsc --noEmit` with the same tsconfig, so a type-correct sample passes both and a sample with a mistake fails both.
