@@ -4313,6 +4313,9 @@ ed7d075178589a49baa61640315288f4b4b9fe65 on m63zzzzzzd-off-limits-review-decisio
 
 ### Review
 
+- Cycle 1: CHANGES REQUIRED, scope SUBSTANTIVE, diff ed7d0751..418683a4; report .harness/reviews/M63zzzzzzd-cycle1.md; AC1 FAIL, AC2-AC5 PASS; findings 1 BLOCKER (F1), 2 IMPORTANT (F2, F3), 1 OPTIONAL (F4).
+- Cycle 1 corrections: Pre-correction: 418683a4d7599711f0998dfe99745002dd5d0ea2 (taken before routing); correction diff 418683a4..HEAD; files changed: (pending).
+
 ### Review Cycles
 
 0

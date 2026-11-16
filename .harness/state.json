@@ -71779,7 +71779,27 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "ed7d075178589a49baa61640315288f4b4b9fe65..418683a4",
+          "artifact": ".harness/reviews/M63zzzzzzd-cycle1.md",
+          "pre_correction": "418683a4d7599711f0998dfe99745002dd5d0ea2",
+          "correction_diff": "418683a4d7599711f0998dfe99745002dd5d0ea2..HEAD",
+          "correction_files": [],
+          "unnamed_files_touched": null,
+          "findings_counts": "1 BLOCKER, 2 IMPORTANT, 1 OPTIONAL",
+          "per_criterion": {
+            "M63zzzzzzd-AC1": "FAIL",
+            "M63zzzzzzd-AC2": "PASS",
+            "M63zzzzzzd-AC3": "PASS",
+            "M63zzzzzzd-AC4": "PASS",
+            "M63zzzzzzd-AC5": "PASS"
+          }
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/http/jobsOffLimitsDecision.test.ts src/http/jobsOffLimitsBlock.test.ts src/jobs/offLimits.test.ts src/jobs/redDispute.test.ts src/jobs/redDisputeVerdict.test.ts src/http/jobsRedDispute.test.ts src/http/jobsRedDisputeReview.test.ts",
