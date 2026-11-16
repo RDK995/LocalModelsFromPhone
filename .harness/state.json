@@ -70646,7 +70646,7 @@
       "architecture": "C16, C4",
       "requirements": [],
       "traces": "FR242, AC241, FR64, FR70, FR241, FR162, FR240",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "e168c1f2997c341935cd2f460cddee7f3a25cbeb on m63zzzzzza-screen-kit-lay-on",
@@ -70656,28 +70656,160 @@
           "id": "M63zzzzzza-AC1",
           "text": "Screen rule: unit tests show needsScreen true for the e2e-front-end-screen and e2e-list-screen requests, for a job list naming a button or form, and for a planned job file ending .tsx or .html; false for the e2e-word-count request (\"no screen\") and for every saved e2e-word-count feature plan's job list under .harness/evidence/e2e/ (count listed in Evidence); no model call is made (AC241, FR242 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 0da24c94: server/src/jobs/screenKit.ts needsScreen + screenKit.test.ts (18 tests): true for e2e-front-end-screen and e2e-list-screen requests, button/form job lists, .tsx/.html planned files; false for e2e-word-count request and all 15 saved e2e-word-count feature plans; pure function, no model call — .harness/evidence/M63zzzzzza-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzza-AC2",
           "text": "Lay-on: a route test (feature HTTP routes, stub model) on a TypeScript project whose feature request names a screen shows, before its first job starts, exactly one server commit \"Screen kit set up by the server\" with the kit files, package.json merged (kit packages and marker added, project's own entries kept), tsconfig merged (DOM in lib, jsx react-jsx, other options kept) and the lockfile, and a feature event naming it; shown for a freshly created project and for an existing project with its own commits (AC241, FR242 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 d1115a7e layScreenKit + T3 aa9a2307 route wiring; server/src/http/featureScreenKit.test.ts fresh-project (real bun install) and existing-project tests: one commit 'Screen kit set up by the server' with kit files, package.json (kit packages+marker, own entries kept), tsconfig (DOM, react-jsx, other options kept), lockfile, screen_kit_set event, job 1 created after it on the branch; own src/App.tsx byte-for-byte + screen_kit_file_kept — .harness/evidence/M63zzzzzza-T3-verifier.log (Attempt 4)"
+          ]
         },
         {
           "id": "M63zzzzzza-AC3",
           "text": "Left alone: a second screen feature on the same project makes no commit and no install; a project file the kit would replace is kept byte-for-byte and named in a feature event; a failing install stops the feature with a plain reason and no job starts; a non-screen feature (the e2e-word-count request) gets no kit commit (AC241, FR242 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "featureScreenKit.test.ts: second screen feature no commit, screen_kit_present, installer not called; failing install 409 screen_kit_failed, stopped with stopped_reason, no job, tip==base; word-count request no kit commit/event/installer — .harness/evidence/M63zzzzzza-T3-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzza-AC4",
           "text": "Existing test assertions unchanged (git diff of existing test files from Baseline changes no expect line, or each standing-rule update listed in Follow-ups); no prompt or schema changed; server typecheck and the focused groups pass with counts recorded (AC241).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T4 93496005: git diff e168c1f2 HEAD of *.test.ts only 3 new files, no removed expect; no prompt/schema/kits change; typecheck 0; groups 45/0, 25/0, 177/0; 46 other featureJobs route test files in 6 groups 39/44/44/39/45/44, 0 fail — .harness/evidence/M63zzzzzza-T4-checks.log, M63zzzzzza-T4-verifier.log"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "needsScreen fixed screen rule + unit tests",
+          "status": "ACCEPTED",
+          "commit": "0da24c94",
+          "packet": ".harness/tasks/M63zzzzzza-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "pure function whose word list must fit 15 saved real job lists"
+          },
+          "attempts": [
+            {
+              "tier": "Mid",
+              "model": "sonnet",
+              "n": 3,
+              "result": "PASS",
+              "verifier": "PASS: screenKit.test.ts 18 pass 0 fail (15 saved word-count plans checked); typecheck 0",
+              "evidence": [
+                ".harness/evidence/M63zzzzzza-T1-verifier.log",
+                ".harness/evidence/M63zzzzzza-T1-worker.log"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "T2",
+          "title": "layScreenKit merge, keep, install, one commit + unit tests",
+          "status": "ACCEPTED",
+          "commit": "d1115a7e",
+          "packet": ".harness/tasks/M63zzzzzza-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "file merge, temp worktree commit and install against real git"
+          },
+          "attempts": [
+            {
+              "tier": "Mid",
+              "model": "sonnet",
+              "n": 3,
+              "result": "PASS",
+              "verifier": "PASS: screenKitLay+greetingKitsFixture+screenKitLayer 20 pass 0 fail; typecheck 0; kits/ unchanged",
+              "evidence": [
+                ".harness/evidence/M63zzzzzza-T2-verifier.log",
+                ".harness/evidence/M63zzzzzza-T2-worker.log"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "T3",
+          "title": "lay the kit once before a screen feature's first job + route tests",
+          "status": "ACCEPTED",
+          "commit": "aa9a2307",
+          "packet": ".harness/tasks/M63zzzzzza-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "wiring two tested functions into one route step plus route tests"
+          },
+          "attempts": [
+            {
+              "tier": "Mid",
+              "model": "sonnet",
+              "n": 3,
+              "result": "INTERRUPTED",
+              "verifier": "none: earlier invocation cut off, left uncommitted partial wiring + test; kept as starting point, no rung spent",
+              "evidence": []
+            },
+            {
+              "tier": "Mid",
+              "model": "sonnet",
+              "n": 3,
+              "result": "FAIL",
+              "verifier": "FAIL: Tests all exit 0, red 5/7 fail on d1115a7e, but no assertion for job 1 base including kit commit, tsconfig other options kept, kit-before-job ordering; App.tsx compare trimmed",
+              "evidence": [
+                ".harness/evidence/M63zzzzzza-T3-verifier.log",
+                ".harness/evidence/M63zzzzzza-T3-worker.log"
+              ]
+            },
+            {
+              "tier": "Top",
+              "model": "opus",
+              "n": 4,
+              "result": "PASS",
+              "verifier": "PASS: group1 45/0, group2 25/0, group3 177/0, typecheck 0; red 2 pass 5 fail on d1115a7e; gaps (a)-(d) asserted (job base via branch tip proxy, job never starts in setup)",
+              "evidence": [
+                ".harness/evidence/M63zzzzzza-T3-verifier.log",
+                ".harness/evidence/M63zzzzzza-T3-worker.log"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "T4",
+          "title": "AC4 checks and focused groups",
+          "status": "ACCEPTED",
+          "commit": "93496005",
+          "packet": ".harness/tasks/M63zzzzzza-T4.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run fixed commands, record output, no edits"
+          },
+          "attempts": [
+            {
+              "tier": "Cheap",
+              "model": "haiku",
+              "n": 1,
+              "result": "PASS",
+              "verifier": "PASS: packet Tests 45/0; no removed expect line, 3 changed test files all new; no prompt/schema/kits change; typecheck 0",
+              "evidence": [
+                ".harness/evidence/M63zzzzzza-T4-checks.log",
+                ".harness/evidence/M63zzzzzza-T4-verifier.log"
+              ]
+            }
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
@@ -70691,7 +70823,11 @@
         "Interpretation (recorded): FR242 (2)'s word rule ignores negated mentions (\"no screen\", \"without a screen/UI\") because AC241 says e2e-word-count, whose request is \"A small word-count tool with no screen\", gets no kit; the rule is checked against that feature's saved job lists so a UI word such as \"input\" in a word-count job list does not lay the kit. If the saved job lists cannot all be kept non-screen by a fixed rule, that is a stop for the owner, not a guess.",
         "Interpretation (recorded): the rule runs when the kit is laid (after feature plan approval, before the first job), using the request plus the approved job list and planned files; the feature question round (before any job list exists) uses the request alone (M63zzzzzzb).",
         "Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.",
-        "Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear)."
+        "Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear).",
+        "T3 note: the lay-on also runs when the owner's make_job pause choice calls branchAndFirstJob with no branch yet (branch creation had failed); accepted as still the first-job hand-off, runs at most once (no branch, no kit before).",
+        "T3 note: 'job 1 base includes the kit commit' is asserted via the job's branch tip (job.worktree.base_commit is empty because job 1 never starts in the route test setup) plus job created_at >= screen_kit_set time.",
+        "T3 note: Feature record gains optional stopped_reason and events (server/src/jobs/featureStore.ts); JobsOptions gains optional screenKitInstall test seam (server/src/http/jobRoutes.ts). Not a model prompt or reply schema.",
+        "T4 note: one 8-file sweep group (5.4) was moved to the background by the shell at ~170 s and waited on; it completed exit 0 (output in T4-checks.log). Not deliberate; recorded against the never-background rule."
       ],
       "depends_on": [
         "M63zzzzzz"
