@@ -4110,56 +4110,7 @@ First part of FR242 (AC241), split at planning from FR242 on signals SUBSYSTEMS_
 
 Owns: none (traces only). Traces to: FR242, AC241, FR64, FR114, FR162, FR240. Depends on: M63zzzzzy.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzzzzz.md — RECORDED (claim mismatches: NONE; components C16; 81 uncommitted pre-existing paths left unmapped)
-
-### Acceptance Criteria
-
-- [x] **M63zzzzzz-AC1**: Kit contents: kits/typescript-screen/ holds package.json (base kit's entries kept; react, react-dom, their types, happy-dom registrator and @testing-library/react at exact pinned versions; the kit marker), tsconfig.json ("DOM" in lib, jsx "react-jsx"), bunfig.toml with the test preload, test/happydom.ts, src/App.tsx with its own placeholder test, and a README section naming what is there and the marker (AC241, FR242 (1)).
-- [x] **M63zzzzzz-AC2**: Proof: `bash kits/typescript-screen.proof.sh` installs the base kit plus the screen layer in a temp dir and runs unit, typecheck, lint and scenarios, each exit 0 (output in Evidence); `bash kits/typescript.proof.sh` still passes and kits/typescript/ is unchanged from Baseline (AC241, FR242 (1)).
-- [x] **M63zzzzzz-AC3**: A server test (e.g. server/src/jobs/screenKitLayer.test.ts) asserts the layer keeps every base-kit dependency and script, pins every version exactly, has DOM in lib and jsx react-jsx and the marker; existing test assertions unchanged (git diff of existing test files from Baseline changes no expect line); no server/src source change outside the new test; server typecheck and the focused groups pass with counts recorded (AC241).
-
-### Baseline
-
-eddc6c97417d8648afe7601d73ef89ac8f98cbbb on m63zzzzzz-screen-kit
-
-### Evidence
-
-- Tasks (2026-11-16, first implementation phase; packets .harness/tasks/M63zzzzzz-*.md, rules _M63zzzzzz-rules.txt):
-- T0 — archive M63zzzzzx detail: orchestrator state record-keeping (.harness/ only); milestones.md 5060 -> 4995 lines (77-line section -> 12-line stub), archive .harness/archive/M63zzzzzx.md 76 lines; commit e9e8958d.
-- T1 — kit layer files, README, proof script: Mid/sonnet (ORDINARY_IMPLEMENTATION), attempt 3 PASS; verifier re-ran all three Tests commands exit 0; commit 86806b50. Evidence .harness/evidence/M63zzzzzz-T1-verifier.log.
-- T2 — server layer test: Cheap/haiku (BOUNDED_LOW_RISK), attempt 1 PASS; verifier 21 pass 0 fail (4 files), typecheck exit 0, red copy against base kit 3 pass 6 fail; commit b29bd132. Evidence .harness/evidence/M63zzzzzz-T2-verifier.log.
-- M63zzzzzz-AC1: kits/typescript-screen/{package.json (base scripts/devDeps kept; react 19.2.3, react-dom 19.2.3, @types/react 19.2.18, @types/react-dom 19.2.7, @happy-dom/global-registrator 20.12.0, @testing-library/react 16.3.3, @testing-library/dom 10.4.2, all exact; "kenCodeKit": "typescript-screen"), tsconfig.json (lib ES2022+DOM, jsx react-jsx), bunfig.toml (preload ./test/happydom.ts), test/happydom.ts (byte-identical to DOM_TEST_PRELOAD_SOURCE), src/App.tsx, src/App.test.tsx, README.md (base README + "## Screen kit (React)" naming files and marker)} — T1 verifier log.
-- M63zzzzzz-AC2: `bash kits/typescript-screen.proof.sh` exit 0 (1 pass, 0 fail; typecheck 0; lint 0; 0 scenarios; PROOF OK); `bash kits/typescript.proof.sh` exit 0; `git diff --exit-code eddc6c97 -- kits/typescript kits/typescript.proof.sh` exit 0 — T1 verifier log.
-- M63zzzzzz-AC3: server/src/jobs/screenKitLayer.test.ts (9 tests); focused group screenKitLayer + greetingKitsFixture + projectsCreate + projectsCreateEmpty 21 pass 0 fail 127 expects; `bun run typecheck` exit 0; `git diff --name-only eddc6c97 HEAD` outside .harness/ is only the 8 new kit files and the new test (no existing test file, no server/src source changed) — T2 verifier log.
-
-### Validation
-
-- `bash kits/typescript-screen.proof.sh`
-- `bash kits/typescript.proof.sh`
-- `cd server && bun test src/jobs/screenKitLayer.test.ts src/jobs/greetingKitsFixture.test.ts src/http/projectsCreate.test.ts src/http/projectsCreateEmpty.test.ts`
-- `cd server && bun run typecheck`
-
-### Review
-
-- Cycle 1 review (2026-11-16, tier Mid/sonnet, reason_code ORDINARY_IMPLEMENTATION; range eddc6c97..91783133, whole milestone): PASS; AC1 PASS, AC2 PASS, AC3 PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran both kit proofs (PROOF OK), screenKitLayer + domTestPreload tests (46 pass, 0 fail) and server typecheck (clean).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-16 from FR242-FR244 (requirements commit b28620aa). FR242 split into M63zzzzzz (kit), M63zzzzzza (lay-on before the first job) and M63zzzzzzb (planning knows the kit, fallback paths quiet; owns FR242) on signals SUBSYSTEMS_GT_3 and MULTIPLE_OUTCOMES. 3 criteria. Entry point: the proof script.
-- Interpretation (recorded): "layered on kits/typescript/" means kits/typescript-screen/ holds only the screen layer and is always used on top of the base kit (proof copies base then layer; the lay-on in M63zzzzzza adds and merges it onto a project); its package.json and tsconfig.json are complete files that include the base kit's entries, kept in step by the layer test.
-- Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.
-- T1 added @testing-library/dom 10.4.2 (exact pin; required peer of @testing-library/react 16; matches server/package.json) beyond the six FR242 (1) packages, as the packet allowed. Proof script is mode 644 like kits/typescript.proof.sh.
-- Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear).
+Detail: `.harness/archive/M63zzzzzz.md`
 
 ## M63zzzzzza — Before a screen feature's first job, the server lays the screen kit onto the TypeScript project once as one server commit, the feature being found a screen feature by a fixed wording and files rule
 
@@ -4238,15 +4189,15 @@ e168c1f2997c341935cd2f460cddee7f3a25cbeb on m63zzzzzza-screen-kit-lay-on
 - Pre-existing whole-suite failures (cycle 1 F3, C3 + review log), identical at Baseline e168c1f2 in isolation, not caused by this milestone: scripts/e2e-runner-busy.test.ts (2, M63zk-AC4); src/http/jobsRedScenariosClash.test.ts (3, FR200 (2)); src/http/jobsRedOutOfTaskWarning.test.ts (1, FR197 (5), TypeError ctx.tree at src/jobs/jobs.ts:5190); src/http/jobsRedScenariosClashWorkerRuns.test.ts (1 timeout FR232 A3 + unhandled error :449); scripts/e2e-driver-practice.test.ts (6); src/jobs/redTaskFileImport.test.ts (7, FR212 (1)). Owner decides whether to fix them (candidate follow-up milestone). Evidence .harness/evidence/M63zzzzzza-review.log, .harness/evidence/M63zzzzzza-C3-baseline.log.
 - Cycle 2 review OPTIONAL (not routed): mergeTsconfig in server/src/jobs/screenKitLay.ts can still rewrite tsconfig.json while reporting it kept - (a) lib not a string list and no jsx (jsx added), (b) own jsx differs, DOM already listed, file not 2-space JSON (reformatted). Suggested: skip the write when kept, or compare parsed settings; unit test per case.
 
-## M63zzzzzzb — For a screen feature the framework question is dropped by a fixed rule and recorded as "React (screen kit)", job plans and task context say the kit is set up, its packages count as allowed, and the old mid-job set-up paths do nothing on a kit project
+## M63zzzzzzba — For a screen feature the framework question is dropped by a fixed rule and recorded as "React (screen kit)", and job plans and task context say the screen kit is set up
 
 Status: TODO
 
 ### Outcome
 
-Last part of FR242 (AC241), owns FR242; split from FR242 at M63zzzzzz (signals recorded there). Agreement: owner 2026-11-15 in a harness:roast-requirements round after the review of Runs 76-88 (requirements commit b28620aa, Decisions entry "2026-11-15 - Three loop-wide changes after Runs 76-88"; full interpretation agreed: "Yes, write it up"). FR242 (3): when needsScreen(request) (M63zzzzzza) is true, the feature question round (server/src/jobs/featureQuestions.ts) drops, by a fixed rule in code applied to the model's parsed reply, any question asking which framework or library to build the screen with (fixed word list over the question and its options, e.g. framework, library, React, Vue, Angular, plain TypeScript/HTML/DOM); the owner never sees it; the feature records the answer "React (screen kit)" with the other answers so later planning sees it. This is not a prompt change: every prompt and schema text is unchanged. The job plans and the task context of a screen feature's jobs carry one fixed line saying the screen kit is set up and which files and libraries it holds (from the kit: src/App.tsx, test/happydom.ts, bunfig.toml, tsconfig DOM/react-jsx; react, react-dom, @testing-library/react, happy-dom), as FR242 (3) requires; it is a fixed server-written context line, not a prompt tweak. The kit's packages count as allowed: on a kit project (marker present) a task importing them gets no package question (server/src/jobs/importedPackages.ts / packageInstall.ts); a package outside the kit still asks as today. FR242 (4) fallback: the existing mid-job set-up paths stay and do nothing on a kit project: the FR162 (2) React tsconfig repair (server/src/jobs/reactTsconfig.ts), the FR240 DOM lib path (jobsTsconfigDom / safety net) and the happy-dom preload (server/src/jobs/domTestPreload.ts) see the kit's settings as already set: no edit, no commit, no install; on a non-kit project they act as today. Both screen test features (e2e-front-end-screen, e2e-list-screen) are built with React from now on through this path. Planned tasks: T1 framework-question drop + recorded answer + route tests (Mid); T2 fixed kit line in job plans and task context + captured-request tests (Mid); T3 kit packages allowed + fallback paths quiet on a kit project + route tests (Mid); T4 AC checks and focused groups (Cheap). Deterministic code, no prompt tweak (owner 2026-11-07; the 2026-11-15 decision: no prompt tweaks). Existing test assertions unchanged, except an assertion that checks exactly the behaviour this requirement replaces (standing rule 2026-11-08: update it and record file:line, old and new expect in Follow-ups); any other existing expect line changing is a stop for the owner. Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). Builds may download needed packages from the normal registry (owner 2026-11-08). The owner's real server (127.0.0.1:7789) is read-only and the e2e fix-loop driver is not started by the build. No live step.
+Split 2026-11-16 at pick-up by the orchestrator from M63zzzzzzb (5 criteria) into M63zzzzzzba (original AC1-AC2) and M63zzzzzzbb (original AC3-AC5), criteria unchanged in wording, on operational-complexity signals SUBSYSTEMS_GT_3 (feature question round in featureQuestions.ts/featureRoutes.ts; job plan prompts in featurePlan.ts; worker task context in jobs.ts; package requests in jobs.ts/packageInstall.ts/importedPackages.ts; mid-job set-up paths in reactTsconfig.ts, domTestPreload.ts and the FR240 sites in jobs.ts) and MULTIPLE_OUTCOMES (planning knows the kit, demonstrable on its own by question-round and captured-request route tests; a kit project is left alone by package questions and set-up paths, demonstrable on its own by job route tests); PRODUCTION_FILES_GT_8 borderline (about 9-10 files). Third part of FR242 (AC241); FR242 first split at M63zzzzzz (signals recorded there). Agreement: owner 2026-11-15 in a harness:roast-requirements round after the review of Runs 76-88 (requirements commit b28620aa, Decisions entry "2026-11-15 - Three loop-wide changes after Runs 76-88"; full interpretation agreed: "Yes, write it up"). FR242 (3): when needsScreen(request) (M63zzzzzza) is true, the feature question round (server/src/jobs/featureQuestions.ts) drops, by a fixed rule in code applied to the model's parsed reply, any question asking which framework or library to build the screen with (fixed word list over the question and its options, e.g. framework, library, React, Vue, Angular, plain TypeScript/HTML/DOM); the owner never sees it; the feature records the answer "React (screen kit)" with the other answers so later planning sees it. This is not a prompt change: every prompt and schema text is unchanged. The job plans and the task context of a screen feature's jobs carry one fixed line saying the screen kit is set up and which files and libraries it holds (from the kit: src/App.tsx, test/happydom.ts, bunfig.toml, tsconfig DOM/react-jsx; react, react-dom, @testing-library/react, happy-dom), as FR242 (3) requires; it is a fixed server-written context line, not a prompt tweak. Planned tasks: T1 framework-question drop + recorded answer + route tests (Mid); T2 fixed kit line in job plans and task context + captured-request tests (Mid); T3 AC checks and focused groups (Cheap). Deterministic code, no prompt tweak (owner 2026-11-07; the 2026-11-15 decision: no prompt tweaks). Existing test assertions unchanged, except an assertion that checks exactly the behaviour this requirement replaces (standing rule 2026-11-08: update it and record file:line, old and new expect in Follow-ups); any other existing expect line changing is a stop for the owner. Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). Builds may download needed packages from the normal registry (owner 2026-11-08). The owner's real server (127.0.0.1:7789) is read-only and the e2e fix-loop driver is not started by the build. No live step.
 
-Owns: FR242. Traces to: FR242, AC241, FR162, FR240, FR150, FR70, FR205. Depends on: M63zzzzzza.
+Owns: none (traces only). Traces to: FR242, AC241, FR162, FR240, FR150, FR70, FR205. Depends on: M63zzzzzza.
 
 ### Architecture
 
@@ -4256,11 +4207,8 @@ C16, C4
 
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzb-AC1**: Question round: a route test whose stub model reply for a screen feature holds a framework question and one other question shows the owner only the other question and the feature recording "React (screen kit)" as the framework answer; a non-screen feature's framework question is still shown; git diff from Baseline changes no prompt or schema text (AC241, FR242 (3)).
-- [ ] **M63zzzzzzb-AC2**: Plans know: captured model requests show the fixed screen-kit line (files and libraries) in the job plan and task context of a screen feature's job, and not in a non-screen feature's (AC241, FR242 (3)).
-- [ ] **M63zzzzzzb-AC3**: Packages: on a kit project a task importing react, react-dom, @testing-library/react or happy-dom gets no package question; a package outside the kit still asks as today (AC241, FR242 (3)).
-- [ ] **M63zzzzzzb-AC4**: Fallback: on a kit project the React tsconfig repair, the DOM lib path and the happy-dom preload make no edit, no commit and no install (route tests); on a non-kit project they act as today, their existing tests passing unchanged (AC241, FR242 (4)).
-- [ ] **M63zzzzzzb-AC5**: Existing test assertions unchanged (git diff of existing test files from Baseline changes no expect line, or each standing-rule update - only ones checking exactly a framework question shown for a screen feature - listed file:line old/new in Follow-ups); FR221 gate corpus and plan replay pass; server typecheck and the focused groups pass with counts recorded (AC241).
+- [ ] **M63zzzzzzba-AC1**: Question round: a route test whose stub model reply for a screen feature holds a framework question and one other question shows the owner only the other question and the feature recording "React (screen kit)" as the framework answer; a non-screen feature's framework question is still shown; git diff from Baseline changes no prompt or schema text (AC241, FR242 (3)).
+- [ ] **M63zzzzzzba-AC2**: Plans know: captured model requests show the fixed screen-kit line (files and libraries) in the job plan and task context of a screen feature's job, and not in a non-screen feature's (AC241, FR242 (3)).
 
 ### Baseline
 
@@ -4268,7 +4216,52 @@ C16, C4
 
 ### Validation
 
-- `cd server && bun test src/http/featureQuestions.test.ts src/http/featureQuestionRounds.test.ts src/jobs/featureQuestions.test.ts src/jobs/featureQuestionRounds.test.ts src/http/featureScreenKitPlanning.test.ts`
+- `cd server && bun test src/http/featureQuestions.test.ts src/http/featureQuestionRounds.test.ts src/jobs/featureQuestions.test.ts src/jobs/featureQuestionRounds.test.ts src/http/featureScreenKitPlanning.test.ts src/http/featurePlan.test.ts`
+- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/gateCorpus.test.ts`
+- `cd server && bun run typecheck`
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Split 2026-11-16 at pick-up from M63zzzzzzb (see Outcome); original planning note: Planned 2026-11-16 from FR242 (requirements commit b28620aa); last of three FR242 milestones, owns FR242. 5 criteria; no new signals.
+- Interpretation (recorded): the fixed kit line in job plans and task context is required wording from FR242 (3) written by server code, not a prompt tweak; the model prompt templates and schemas are otherwise unchanged.
+- Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.
+- Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear).
+- Original M63zzzzzzb-AC1/AC2 are this part's AC1/AC2, wording unchanged.
+
+## M63zzzzzzbb — On a screen kit project the kit's packages count as allowed and the old mid-job set-up paths do nothing
+
+Status: TODO
+
+### Outcome
+
+Last part of FR242 (AC241), owns FR242; split 2026-11-16 from M63zzzzzzb with M63zzzzzzba (signals recorded there). Agreement: owner 2026-11-15 in a harness:roast-requirements round after the review of Runs 76-88 (requirements commit b28620aa, Decisions entry "2026-11-15 - Three loop-wide changes after Runs 76-88"; full interpretation agreed: "Yes, write it up"). The kit's packages count as allowed: on a kit project (marker present) a task importing them gets no package question (server/src/jobs/importedPackages.ts / packageInstall.ts); a package outside the kit still asks as today. FR242 (4) fallback: the existing mid-job set-up paths stay and do nothing on a kit project: the FR162 (2) React tsconfig repair (server/src/jobs/reactTsconfig.ts), the FR240 DOM lib path (jobsTsconfigDom / safety net) and the happy-dom preload (server/src/jobs/domTestPreload.ts) see the kit's settings as already set: no edit, no commit, no install; on a non-kit project they act as today. Both screen test features (e2e-front-end-screen, e2e-list-screen) are built with React from now on through this path (with M63zzzzzzba). Planned tasks: T1 kit packages allowed + route tests (Mid); T2 fallback paths quiet on a kit project + route tests (Mid); T3 AC checks and focused groups (Cheap). Deterministic code, no prompt tweak (owner 2026-11-07; the 2026-11-15 decision: no prompt tweaks). Existing test assertions unchanged, except an assertion that checks exactly the behaviour this requirement replaces (standing rule 2026-11-08: update it and record file:line, old and new expect in Follow-ups); any other existing expect line changing is a stop for the owner. Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). Builds may download needed packages from the normal registry (owner 2026-11-08). The owner's real server (127.0.0.1:7789) is read-only and the e2e fix-loop driver is not started by the build. No live step.
+
+Owns: FR242. Traces to: FR242, AC241, FR162, FR240, FR150, FR70, FR205. Depends on: M63zzzzzzba.
+
+### Architecture
+
+C16, C4
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzzzzbb-AC1**: Packages: on a kit project a task importing react, react-dom, @testing-library/react or happy-dom gets no package question; a package outside the kit still asks as today (AC241, FR242 (3)).
+- [ ] **M63zzzzzzbb-AC2**: Fallback: on a kit project the React tsconfig repair, the DOM lib path and the happy-dom preload make no edit, no commit and no install (route tests); on a non-kit project they act as today, their existing tests passing unchanged (AC241, FR242 (4)).
+- [ ] **M63zzzzzzbb-AC3**: Existing test assertions unchanged (git diff of existing test files from Baseline changes no expect line, or each standing-rule update - only ones checking exactly a framework question shown for a screen feature - listed file:line old/new in Follow-ups); FR221 gate corpus and plan replay pass; server typecheck and the focused groups pass with counts recorded (AC241).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
 - `cd server && bun test src/http/jobsReactTsconfig.test.ts src/http/jobsTsconfigDom.test.ts src/http/jobsTsconfigDomSafetyNet.test.ts src/http/jobsDomTestPreload.test.ts src/jobs/reactTsconfig.test.ts src/jobs/domTestPreload.test.ts`
 - `cd server && bun test src/http/jobsPackages.test.ts src/http/jobsReactPairInstall.test.ts src/jobs/importedPackages.test.ts src/jobs/packageInstall.test.ts src/http/featureScreenKit.test.ts src/jobs/screenKit.test.ts`
 - `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/gateCorpus.test.ts src/http/featurePlan.test.ts`
@@ -4282,8 +4275,7 @@ C16, C4
 
 ### Follow-ups
 
-- Planned 2026-11-16 from FR242 (requirements commit b28620aa); last of three FR242 milestones, owns FR242. 5 criteria; no new signals.
-- Interpretation (recorded): the fixed kit line in job plans and task context is required wording from FR242 (3) written by server code, not a prompt tweak; the model prompt templates and schemas are otherwise unchanged.
+- Split 2026-11-16 at pick-up from M63zzzzzzb (signals in M63zzzzzzba's Outcome). Original M63zzzzzzb-AC3/AC4/AC5 are this part's AC1/AC2/AC3, wording unchanged; AC3's Baseline is this part's Baseline.
 - Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.
 - Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear).
 
@@ -4295,7 +4287,7 @@ Status: TODO
 
 First part of FR243 (AC242), which amends and widens FR223 (server/src/jobs/redDispute.ts); split at planning on signals CONCURRENCY_LIFECYCLE (the task attempt lifecycle: a repair that uses no attempt; a later attempt allowed one more file) and MULTIPLE_OUTCOMES (block found and repaired; review-model decision with its allow paths and run report); seam: block detection and known fixes here, the one review-model decision in M63zzzzzzd (owns FR243). Agreement: owner 2026-11-15 in a harness:roast-requirements round after the review of Runs 76-88 (requirements commit b28620aa, Decisions entry "2026-11-15 - Three loop-wide changes after Runs 76-88"; full interpretation agreed: "Yes, write it up"). FR243 (1): a new module (e.g. server/src/jobs/offLimits.ts) gives a task's off-limits files: its locked red test and the job's other locked checks, every file outside the job's allowed files (e.g. tsconfig.json, package.json, bunfig.toml), and every file the server wrote itself (set-up, preload, kit files, FR241 serverFiles). FR243 (2): after any check run of an attempt (red, green, the final checks, the type check; in server/src/jobs/jobs.ts / taskRedGreen.ts) fixed code maps each failure to the file it points at (file path in the error output, e.g. tsc `path(line,col)`, the failing test file, lint paths); when every failure points at an off-limits file and none at a file the task may change, the task is blocked, decided at the first such run, not after repeats; a failure that points at no file does not make a block. FR243 (3): the server's fixed repairs for that file then run first, from one ordered list of named repairs (the FR240/FR162 settings merges in reactTsconfig.ts and the DOM lib path, FR241's server files commit, the FR223 fixed rules in redDispute.ts, the M63zzzzzw removal of the extra message argument from expect(...) (redMatcherMessage), and any repair added later by appending to the list); the checks are run again and, if they pass or a failure now points at a changeable file, the task goes on as today with no attempt used. When no repair clears it, the task goes on exactly as today in this milestone (the review-model decision is M63zzzzzzd). FR243 (5) here: each block and each repair tried (file, repair, outcome) is a job event; the worker cannot open one. Planned tasks: T1 off-limits set + failure-to-file mapping + blocked decision, unit tests (Mid); T2 hook after each check run + repair list + no attempt used, route tests for the three AC242 cases (Top: attempt lifecycle); T3 AC checks and focused groups (Cheap). Deterministic code, no prompt tweak (owner 2026-11-07; the 2026-11-15 decision: no prompt tweaks). Existing test assertions unchanged, except an assertion that checks exactly the behaviour this requirement replaces (standing rule 2026-11-08: update it and record file:line, old and new expect in Follow-ups); any other existing expect line changing is a stop for the owner. Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). Builds may download needed packages from the normal registry (owner 2026-11-08). The owner's real server (127.0.0.1:7789) is read-only and the e2e fix-loop driver is not started by the build. No live step.
 
-Owns: none (traces only). Traces to: FR243, AC242, FR223, FR239, FR240, FR241, FR162, FR221. Depends on: M63zzzzzzb.
+Owns: none (traces only). Traces to: FR243, AC242, FR223, FR239, FR240, FR241, FR162, FR221. Depends on: M63zzzzzzbb.
 
 ### Architecture
 
