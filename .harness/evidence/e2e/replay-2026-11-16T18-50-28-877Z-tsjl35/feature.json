@@ -1,0 +1,418 @@
+{
+  "id": "e989fad4-ed39-4665-896e-4b1ac7b9f175",
+  "project": "e2e-word-count",
+  "language": "typescript",
+  "description": "A small word-count tool with no screen: it counts the words in a text given to it, with tests",
+  "title": "Word count",
+  "state": "done",
+  "created_at": "2026-11-16T18:50:29.212Z",
+  "updated_at": "2026-11-16T18:50:36.205Z",
+  "model_calls": [
+    {
+      "at": "2026-11-16T18:50:29.221Z",
+      "line": {
+        "step": "feature_question",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 1,
+        "load_duration": 0,
+        "prompt_eval_count": 434,
+        "prompt_eval_duration": 434000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-16T18:50:29.270Z",
+      "line": {
+        "step": "feature_question",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 0,
+        "load_duration": 0,
+        "prompt_eval_count": 112,
+        "prompt_eval_duration": 112000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-16T18:50:29.273Z",
+      "line": {
+        "step": "feature_plan",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 1,
+        "load_duration": 0,
+        "prompt_eval_count": 597,
+        "prompt_eval_duration": 597000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-16T18:50:29.278Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 1,
+        "load_duration": 0,
+        "prompt_eval_count": 4452,
+        "prompt_eval_duration": 4452000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-16T18:50:30.251Z",
+      "line": {
+        "step": "feature_rewrite",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 1,
+        "load_duration": 0,
+        "prompt_eval_count": 477,
+        "prompt_eval_duration": 477000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "question": "What counts as a word?",
+      "options": [
+        {
+          "label": "Any run of characters between spaces or line breaks",
+          "suggested": true
+        },
+        {
+          "label": "Only runs of letters and digits; punctuation splits words",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Any run of characters between spaces or line breaks"
+    }
+  ],
+  "question_rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-16T18:50:29.221Z",
+      "call": {
+        "step": "feature_question",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 1,
+        "load_duration": 0,
+        "prompt_eval_count": 434,
+        "prompt_eval_duration": 434000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      },
+      "answered_at": "2026-11-16T18:50:29.266Z"
+    }
+  ],
+  "questions_ended": {
+    "at": "2026-11-16T18:50:29.270Z",
+    "by": "model",
+    "round": 1
+  },
+  "job_list": {
+    "at": "2026-11-16T18:50:29.274Z",
+    "title": "Word count",
+    "jobs": [
+      {
+        "title": "Count the words in a text",
+        "request": "Add src/wordCount.ts exporting countWords(text: string): number, which returns how many words the text has. A word is any run of characters that are not spaces, tabs or line breaks; an empty or blank text has 0 words. Add unit tests for it in src/wordCount.test.ts.",
+        "builds_on": []
+      }
+    ],
+    "checks": [
+      {
+        "scenario": {
+          "name": "Count the words in a short sentence",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I call the function {string} in {string} with {string}",
+              "args": [
+                "countWords",
+                "src/wordCount.ts",
+                "the quick brown fox"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the result is {string}",
+              "args": [
+                "4"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "Count words split by several spaces",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I call the function {string} in {string} with {string}",
+              "args": [
+                "countWords",
+                "src/wordCount.ts",
+                "  one   two   three  "
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the result is {string}",
+              "args": [
+                "3"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      }
+    ],
+    "feature_title": "Word count"
+  },
+  "plan": {
+    "too_big": false,
+    "title": "Word count",
+    "jobs": [
+      {
+        "title": "Count the words in a text",
+        "request": "Add src/wordCount.ts exporting countWords(text: string): number, which returns how many words the text has. A word is any run of characters that are not spaces, tabs or line breaks; an empty or blank text has 0 words. Add unit tests for it in src/wordCount.test.ts.",
+        "builds_on": []
+      }
+    ],
+    "checks": {
+      "feature": "Word count",
+      "scenarios": [
+        {
+          "name": "Count the words in a short sentence",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I call the function {string} in {string} with {string}",
+              "args": [
+                "countWords",
+                "src/wordCount.ts",
+                "the quick brown fox"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the result is {string}",
+              "args": [
+                "4"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Count words split by several spaces",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I call the function {string} in {string} with {string}",
+              "args": [
+                "countWords",
+                "src/wordCount.ts",
+                "  one   two   three  "
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the result is {string}",
+              "args": [
+                "3"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "checks_feature": "Feature: Word count\n\n  Scenario: Count the words in a short sentence\n    Given the project folder has a package.json\n    When I call the function \"countWords\" in \"src/wordCount.ts\" with \"the quick brown fox\"\n    Then the result is \"4\"\n\n  Scenario: Count words split by several spaces\n    Given the project folder has a package.json\n    When I call the function \"countWords\" in \"src/wordCount.ts\" with \" one two three \"\n    Then the result is \"3\"\n",
+    "checks_text": "Feature: Word count\n\nScenario: Count the words in a short sentence (new)\n  Given the project folder has a package.json\n  When I call the function \"countWords\" in \"src/wordCount.ts\" with \"the quick brown fox\"\n  Then the result is \"4\"\n\nScenario: Count words split by several spaces (new)\n  Given the project folder has a package.json\n  When I call the function \"countWords\" in \"src/wordCount.ts\" with \" one two three \"\n  Then the result is \"3\"\n",
+    "check_jobs": [
+      1,
+      1
+    ]
+  },
+  "checks_proposals": [
+    {
+      "at": "2026-11-16T18:50:29.280Z",
+      "attempt": 1,
+      "jobs": [
+        {
+          "title": "Count the words in a text",
+          "request": "Add src/wordCount.ts exporting countWords(text: string): number, which returns how many words the text has. A word is any run of characters that are not spaces, tabs or line breaks; an empty or blank text has 0 words. Add unit tests for it in src/wordCount.test.ts.",
+          "builds_on": []
+        }
+      ],
+      "answer": {
+        "feature": "Word count",
+        "scenarios": [
+          {
+            "name": "Count the words in a short sentence",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I call the function {string} in {string} with {string}",
+                "args": [
+                  "countWords",
+                  "src/wordCount.ts",
+                  "the quick brown fox"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the result is {string}",
+                "args": [
+                  "4"
+                ]
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "Count words split by several spaces",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I call the function {string} in {string} with {string}",
+                "args": [
+                  "countWords",
+                  "src/wordCount.ts",
+                  "  one   two   three  "
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the result is {string}",
+                "args": [
+                  "3"
+                ]
+              }
+            ],
+            "job": 1
+          }
+        ]
+      },
+      "accepted": true
+    }
+  ],
+  "base_check_run": {
+    "at": "2026-11-16T18:50:29.935Z",
+    "after_job": 0,
+    "commit": "e3fe357d69c760a55d891790d3c8e745cda5df48",
+    "results": [
+      {
+        "name": "Count the words in a short sentence",
+        "result": "not_yet_runnable",
+        "detail": "UUU\n\nUndefined scenarios:\n  1) Count the words in a short sentence # features/feature-checks-3ac7315b.feature:3\n       Given the project folder has a package.json\n       When I call the function \"countWords\" in \"src/wordCount.ts\" with \"the quick brown fox\"\n       Then the result is \"4\"\n\n1 scenario (1 undefined)\n3 steps (3 undefined)\n0m 0.002s (0m 0.000s executing your code)\n\nYou can implement missing steps with the snippets below:\n\nGiven('the project folder has a package.json', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I call the function {string} in {string} with {string}', function (string, string2, string3) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the result is {string}', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\n$ bun --bun cucumber-js \"features/feature-checks-3ac7315b.feature\" --name \"^Count the words in a short sentence\\$\"\nerror: \"cucumber-js\" exited with code 1\nerror: script \"scenarios\" exited with code 1"
+      },
+      {
+        "name": "Count words split by several spaces",
+        "result": "not_yet_runnable",
+        "detail": "UUU\n\nUndefined scenarios:\n  1) Count words split by several spaces # features/feature-checks-3ac7315b.feature:8\n       Given the project folder has a package.json\n       When I call the function \"countWords\" in \"src/wordCount.ts\" with \" one two three \"\n       Then the result is \"3\"\n\n1 scenario (1 undefined)\n3 steps (3 undefined)\n0m 0.002s (0m 0.000s executing your code)\n\nYou can implement missing steps with the snippets below:\n\nGiven('the project folder has a package.json', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I call the function {string} in {string} with {string}', function (string, string2, string3) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the result is {string}', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\n$ bun --bun cucumber-js \"features/feature-checks-3ac7315b.feature\" --name \"^Count words split by several spaces\\$\"\nerror: \"cucumber-js\" exited with code 1\nerror: script \"scenarios\" exited with code 1"
+      }
+    ],
+    "passed": 0,
+    "total": 2,
+    "summary": "0 of 2 feature checks pass"
+  },
+  "branch": "ken-code/feature-e989fad4-ed39-4665-896e-4b1ac7b9f175",
+  "base_commit": "e3fe357d69c760a55d891790d3c8e745cda5df48",
+  "plan_approved_at": "2026-11-16T18:50:30.180Z",
+  "progress": "job 1 of 1",
+  "current_job": 1,
+  "jobs": [
+    {
+      "id": "f81df1f1-17c4-4681-a1af-60505804ed19",
+      "title": "Count the words in a text",
+      "outcome": "approved",
+      "ended_at": "2026-11-16T18:50:36.125Z"
+    }
+  ],
+  "job_requests": [
+    {
+      "index": 1,
+      "job_id": "f81df1f1-17c4-4681-a1af-60505804ed19",
+      "planned_request": "Add src/wordCount.ts exporting countWords(text: string): number, which returns how many words the text has. A word is any run of characters that are not spaces, tabs or line breaks; an empty or blank text has 0 words. Add unit tests for it in src/wordCount.test.ts.",
+      "request_rewrite": {
+        "outcome": "rewritten"
+      },
+      "handoff_note": "Feature description:\nA small word-count tool with no screen: it counts the words in a text given to it, with tests\n\nQ: What counts as a word?\nA: Any run of characters between spaces or line breaks\n\nApproved job list:\n1. Count the words in a text - next\n\nThis is the feature's first job.",
+      "rewritten_request": "Add src/wordCount.ts exporting countWords(text: string): number, which returns how many words the text has. A word is any run of characters that are not spaces, tabs or line breaks; an empty or blank text has 0 words. Add unit tests for it in src/wordCount.test.ts.",
+      "at": "2026-11-16T18:50:30.252Z"
+    }
+  ],
+  "done_at": "2026-11-16T18:50:36.205Z"
+}

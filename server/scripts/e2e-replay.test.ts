@@ -112,3 +112,14 @@ describe("CLI", () => {
     expect(existsSync(join(out, "replay.json"))).toBe(false);
   }, 20000);
 });
+
+describe("untilFirstFailure (M63zzzzzze T3)", () => {
+  const { untilFirstFailure } = require("./e2e-replay") as typeof import("./e2e-replay");
+  test("the run's own result when no failure comes", async () => {
+    expect(await untilFirstFailure(Promise.resolve(7), new Promise(() => {}))).toEqual({ run: 7 });
+  });
+  test("stops at once with the first failure while the run is still going", async () => {
+    const failure = { kind: "exhausted" as const, step: "plan", keys: "tasks", detail: "exhausted step \"plan\"" };
+    expect(await untilFirstFailure(new Promise(() => {}), Promise.resolve(failure))).toEqual({ failure });
+  });
+});

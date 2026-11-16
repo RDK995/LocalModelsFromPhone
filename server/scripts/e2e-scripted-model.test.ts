@@ -118,3 +118,24 @@ describe("scripted model", () => {
     expect(() => loadKnownGood(emptyNotFlagged)).toThrow(/never/);
   });
 });
+
+describe("scripted model: messages log and failure callback (M63zzzzzze T3)", () => {
+  test("(g) messagesLog records step, keys, format and the request's messages; onFailure is called per failure", async () => {
+    const log = join(folder({ feature: "x", steps: [] }, {}), "messages.jsonl");
+    const seen: string[] = [];
+    const m = startScriptedModel(basic(), { messagesLog: log, messagesMaxChars: 5, onFailure: (f) => seen.push(`${f.kind}:${f.keys}`) });
+    running.push(m);
+    expect(await content(await chat(m.url, ["tasks"], "plan this please"))).toBe("PLAN-1");
+    expect((await chat(m.url, ["nope"])).status).toBe(500);
+    const lines = readFileSync(log, "utf8").trim().split("\n").map((l) => JSON.parse(l));
+    expect(lines.length).toBe(2);
+    expect(lines[0].step).toBe("plan");
+    expect(lines[0].keys).toBe("tasks");
+    expect(Object.keys(lines[0].format.properties)).toEqual(["tasks"]);
+    expect(lines[0].messages[0].role).toBe("user");
+    expect(lines[0].messages[0].content.startsWith("plan ")).toBe(true);
+    expect(lines[0].messages[0].content).toContain("[cut 11 chars]");
+    expect(lines[1].step).toBe(null);
+    expect(seen).toEqual(["unexpected:nope"]);
+  });
+});

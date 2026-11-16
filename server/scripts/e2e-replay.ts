@@ -146,6 +146,39 @@ export function writeReplayResult(outDir: string, result: ReplayResult): void {
   writeFileSync(join(outDir, "replay.md"), md);
 }
 
+/**
+ * Stop at once on the first scripted-model failure: resolves with the run's own result, or with { failure } as soon as `failed`
+ * settles first (the run is then left to fail on its own when the test server stops).
+ */
+export async function untilFirstFailure<T>(run: Promise<T>, failed: Promise<ReplayFailure>): Promise<{ run: T } | { failure: ReplayFailure }> {
+  return Promise.race([run.then((r) => ({ run: r })), failed.then((failure) => ({ failure }))]);
+}
+
+/** Job records and feature records straight from the test server (used when the run stops early and wrote no run folder). */
+async function serverRecords(baseUrl: string, token: string): Promise<{ records: Array<[string, unknown]>; feature: any }> {
+  const get = async (path: string): Promise<any> => {
+    try {
+      const res = await fetch(`${baseUrl}${path}`, { headers: { authorization: `Bearer ${token}` } });
+      return res.ok ? await res.json() : undefined;
+    } catch {
+      return undefined;
+    }
+  };
+  const records: Array<[string, unknown]> = [];
+  const listed = await get("/v1/jobs");
+  for (const j of (listed?.jobs ?? []) as Array<{ id: string }>) {
+    const job = await get(`/v1/jobs/${j.id}`);
+    if (job) records.push([j.id, job]);
+  }
+  let feature: any;
+  const features = await get("/v1/features");
+  for (const f of (features?.features ?? []) as Array<{ id: string }>) {
+    feature = (await get(`/v1/features/${f.id}`)) ?? feature;
+    if (feature) records.push([`feature ${f.id}`, feature]);
+  }
+  return { records, feature };
+}
+
 async function probePort(): Promise<number> {
   const probe = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: () => new Response("x") });
   const port = probe.port as number;
@@ -214,7 +247,13 @@ async function main(): Promise<number> {
   mkdirSync(realHome, { recursive: true });
   writeFileSync(join(realHome, "job-model.json"), JSON.stringify({ model: STUB_JOB_MODEL, num_ctx: 32768, review_model: FAKE_REVIEW_MODEL }));
   writeFileSync(join(realHome, "coding-models.json"), JSON.stringify({ models: [STUB_JOB_MODEL], suggested: STUB_JOB_MODEL }));
-  const model = startScriptedModel(knownGood, { requestLog: join(outDir, "model-requests.jsonl") });
+  let firstFailure: (f: ReplayFailure) => void = () => {};
+  const failed = new Promise<ReplayFailure>((res) => (firstFailure = res));
+  const model = startScriptedModel(knownGood, {
+    requestLog: join(outDir, "model-requests.jsonl"),
+    messagesLog: join(outDir, "model-messages.jsonl"),
+    onFailure: (f) => firstFailure(f),
+  });
   const port = await replayPort();
   const opts: TestServerOptions = { home: testHome, port, realHome, ollamaUrl: model.url };
   const startedAt = Date.now();
@@ -224,8 +263,10 @@ async function main(): Promise<number> {
     await start(opts);
     started = true;
     const token = readFileSync(testServerPaths(testHome).token, "utf8").trim();
-    const run = await runFeature({ baseUrl: `http://127.0.0.1:${port}`, token, feature, pollMs: 50, maxMs, outDir });
-    const { records, feature: featureRecord } = readRecords(outDir);
+    const baseUrl = `http://127.0.0.1:${port}`;
+    const raced = await untilFirstFailure(runFeature({ baseUrl, token, feature, pollMs: 50, maxMs, outDir }), failed);
+    const run = "run" in raced ? raced.run : { pass: false, reason: `stopped at the first scripted-model failure: ${raced.failure.detail}`, featureId: undefined };
+    const { records, feature: featureRecord } = "run" in raced ? readRecords(outDir) : await serverRecords(baseUrl, token);
     const refusals = refusalsFrom(records, model.requests());
     const modelFailures = model.failures();
     const runner = { pass: run.pass, reason: run.reason, featureId: run.featureId };

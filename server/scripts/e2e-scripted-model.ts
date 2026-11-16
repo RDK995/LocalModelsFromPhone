@@ -111,7 +111,20 @@ export interface ScriptedModel {
   stop(): void;
 }
 
-export function startScriptedModel(dir: string, opts: { requestLog?: string } = {}): ScriptedModel {
+export interface ScriptedModelOptions {
+  /** JSON lines file: one ScriptedRequest per request. */
+  requestLog?: string;
+  /**
+   * JSON lines file: per request the step, keys, the reply-schema (`format`) and the request's messages, so the replies can be
+   * written against what the server really asks. Each message's content is cut to `messagesMaxChars` (default 20000) characters.
+   */
+  messagesLog?: string;
+  messagesMaxChars?: number;
+  /** Called once per failure (unexpected or exhausted step), as it happens. */
+  onFailure?: (failure: ReplayFailure) => void;
+}
+
+export function startScriptedModel(dir: string, opts: ScriptedModelOptions = {}): ScriptedModel {
   const known = loadKnownGood(dir);
   const used: Record<string, number> = {};
   for (const s of known.steps) used[s.step] = 0;
@@ -122,23 +135,37 @@ export function startScriptedModel(dir: string, opts: { requestLog?: string } = 
     log.push(entry);
     if (opts.requestLog) appendFileSync(opts.requestLog, JSON.stringify(entry) + "\n");
   };
+  const max = opts.messagesMaxChars ?? 20000;
+  const recordMessages = (req: any, c: Classification) => {
+    if (!opts.messagesLog) return;
+    const messages = (Array.isArray(req?.messages) ? req.messages : []).map((m: any) => {
+      const text = typeof m?.content === "string" ? m.content : JSON.stringify(m?.content ?? "");
+      return { role: m?.role, content: text.length > max ? `${text.slice(0, max)}...[cut ${text.length - max} chars]` : text };
+    });
+    appendFileSync(opts.messagesLog, JSON.stringify({ at: new Date().toISOString(), step: c.step, keys: c.keys, model: req?.model, format: req?.format ?? null, messages }) + "\n");
+  };
+  const fail = (f: ReplayFailure) => {
+    fails.push(f);
+    opts.onFailure?.(f);
+  };
 
   const fake = startFakeOllama({
     installed: [STUB_JOB_MODEL],
     chatReply: (req) => {
       const c = classifyStep(known, req);
+      recordMessages(req, c);
       if (c.step === null) {
         const detail = c.detail ?? `unexpected step: keys "${c.keys}"`;
-        fails.push({ kind: "unexpected", keys: c.keys, detail });
         record({ step: null, keys: c.keys, reply: null, failure: detail });
+        fail({ kind: "unexpected", keys: c.keys, detail });
         return { __status: 500 };
       }
       const step = known.steps.find((s) => s.step === c.step)!;
       const next = used[step.step]!;
       if (next >= step.replies.length) {
         const detail = `exhausted step "${step.step}": all ${step.replies.length} saved repl${step.replies.length === 1 ? "y is" : "ies are"} used`;
-        fails.push({ kind: "exhausted", step: step.step, keys: c.keys, detail });
         record({ step: step.step, keys: c.keys, reply: null, failure: detail });
+        fail({ kind: "exhausted", step: step.step, keys: c.keys, detail });
         return { __status: 500 };
       }
       used[step.step] = next + 1;
