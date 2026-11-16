@@ -1,0 +1,18 @@
+{
+  "enough": false,
+  "questions": [
+    {
+      "question": "Should the list still be there after the page is reloaded?",
+      "options": [
+        {
+          "label": "No, the list only lasts while the screen is open",
+          "suggested": true
+        },
+        {
+          "label": "Yes, save the list in the browser so it comes back",
+          "suggested": false
+        }
+      ]
+    }
+  ]
+}

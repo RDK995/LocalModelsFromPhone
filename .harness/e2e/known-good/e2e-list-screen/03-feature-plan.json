@@ -1,0 +1,11 @@
+{
+  "too_big": false,
+  "title": "List screen",
+  "jobs": [
+    {
+      "title": "Add and remove items on the list screen",
+      "request": "Make the screen in src/App.tsx (the App component, exported by name and as the default) a list screen: a text field labelled \"New item\" (id \"new-item\") with an \"Add\" submit button adds the typed item (spaces trimmed; a blank item is not added) to a list of li elements, each showing its text in a span and a \"Remove\" button that takes that item out of the list; when the list is empty the screen shows \"No items yet\". The list only lasts while the screen is open. Replace the placeholder test in src/App.test.tsx with unit tests for it using @testing-library/react.",
+      "builds_on": []
+    }
+  ]
+}

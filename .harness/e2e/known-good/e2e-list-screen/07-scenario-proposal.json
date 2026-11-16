@@ -1,0 +1,93 @@
+{
+  "feature": "List screen",
+  "scenarios": [
+    {
+      "name": "Add an item to the list",
+      "label": "new",
+      "given": [
+        {
+          "phrase": "the project folder has a package.json",
+          "args": []
+        }
+      ],
+      "when": [
+        {
+          "phrase": "I open the component {string} in {string}",
+          "args": [
+            "App",
+            "src/App.tsx"
+          ]
+        },
+        {
+          "phrase": "I type {string} into {string}",
+          "args": [
+            "Milk",
+            "input#new-item"
+          ]
+        },
+        {
+          "phrase": "I click the button with the text {string}",
+          "args": [
+            "Add"
+          ]
+        }
+      ],
+      "then": [
+        {
+          "phrase": "the element {string} has the text {string}",
+          "args": [
+            "li span",
+            "Milk"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Remove an item from the list",
+      "label": "new",
+      "given": [
+        {
+          "phrase": "the project folder has a package.json",
+          "args": []
+        }
+      ],
+      "when": [
+        {
+          "phrase": "I open the component {string} in {string}",
+          "args": [
+            "App",
+            "src/App.tsx"
+          ]
+        },
+        {
+          "phrase": "I type {string} into {string}",
+          "args": [
+            "Milk",
+            "input#new-item"
+          ]
+        },
+        {
+          "phrase": "I click the button with the text {string}",
+          "args": [
+            "Add"
+          ]
+        },
+        {
+          "phrase": "I click the button with the text {string}",
+          "args": [
+            "Remove"
+          ]
+        }
+      ],
+      "then": [
+        {
+          "phrase": "the page contains the text {string}",
+          "args": [
+            "No items yet"
+          ]
+        }
+      ]
+    }
+  ],
+  "not_checked": []
+}

@@ -1,0 +1,21 @@
+VERIFIER M63zzzzzzf-T2 (e2e-list-screen known-good replay)
+commit: 24ff7359bef23c4f71ab5506e3b285021d04eca3
+date: 2026-11-16T19:20:31Z
+
+## 1. Replay
+command: cd server && bun scripts/e2e-replay.ts --feature e2e-list-screen
+exit status: 0
+stdout:
+PASS e2e-list-screen: the feature reached done with no refusal and no scripted-model failure
+run folder: .harness/evidence/e2e/replay-2026-11-16T19-19-31-279Z-vbxlkq
+replay.json: pass=true durationMs=10821 refusals=[] modelFailures=[] remaining all 0
+
+## 2. Focused tests
+command: cd server && bun test scripts/e2e-scripted-model.test.ts scripts/e2e-replay.test.ts
+exit status: 0
+bun test v1.4.0 (1381054db)
+
+ 18 pass
+ 0 fail
+ 73 expect() calls
+Ran 18 tests across 2 files. [62.00ms]
