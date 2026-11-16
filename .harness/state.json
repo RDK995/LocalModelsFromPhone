@@ -70189,16 +70189,19 @@
         "FR241"
       ],
       "traces": "FR241, AC240, FR205, FR224, FR70, FR206, FR137, FR150",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 1,
       "review_override": null,
       "baseline": "4280aeb70f9d0d9865f45faf108f5c00e6142288 on m63zzzzzy-already-done-server-files",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzzy.md",
+        "result": "RECORDED (claim mismatches: 2 - C16 has no ### C16 entry under ## Components (defined only by D-M36-1); 81 untracked paths in the working tree incl. empty server/src/jobs/orkerTurn.ts)"
+      },
       "criteria": [
         {
           "id": "M63zzzzzy-AC1",
           "text": "Already done with server files: through the route, a set-up task commits src/App.tsx and the next task's red test imports react-dom and passes at once; the server sets the happy-dom preload; the task gets task_already_done and a commit containing bunfig.toml, test/happydom.ts and bun.lock, with no guard check failure (AC240, FR241 (1), (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsRedAlreadyDoneServerFiles.test.ts (2 pass; fails at Baseline)",
             ".harness/evidence/M63zzzzzy-T1-verifier.log",
@@ -70208,7 +70211,7 @@
         {
           "id": "M63zzzzzy-AC2",
           "text": "Carry-over: through the route, an install the owner allowed in attempt N of a task, then attempt N+1 with no reset in which the worker edits only the test file: the red check does not turn it down for bun.lock or package.json; a manifest change with no allowed install in the task is still turned down (AC240, FR241 (2), (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsRedInstallCarryOver.test.ts AC240 (1) fails at 7911586d, passes at e2ad43a2; AC240 (2) control passes",
             ".harness/evidence/M63zzzzzy-T2-verifier.log"
@@ -70217,7 +70220,7 @@
         {
           "id": "M63zzzzzy-AC3",
           "text": "Git diff of existing test files from Baseline changes no expect line; no prompt or schema changed; server typecheck and the focused test groups pass with counts recorded (AC240).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zzzzzy-T3-validation.log",
             ".harness/evidence/M63zzzzzy-T3-verifier.log",
@@ -70450,6 +70453,23 @@
           ],
           "files_outside_findings": [],
           "correction_outcome": "CORRECTED: C2 (Mid/sonnet attempt 3 PASS, commit c30322a9) under owner decision 2026-11-16; correction diff 3f792b24..HEAD outside .harness = server/src/http/jobsRedPartlyDone.test.ts (named by F1)"
+        },
+        {
+          "cycle": 2,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "3f792b246abc504db44c1e299a96c44d0a9064b8..606f7e90",
+          "artifact": null,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "detail": "correction diff contains only C2 (Mid/sonnet)",
+          "findings": "0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL",
+          "per_criterion": {
+            "M63zzzzzy-AC1": "PASS",
+            "M63zzzzzy-AC2": "PASS",
+            "M63zzzzzy-AC3": "PASS"
+          }
         }
       ],
       "findings": [],

@@ -4155,7 +4155,7 @@ T4  — AC4 checks                             Cheap, check-only, run by verifie
 
 ## M63zzzzzy — A task the server finds already done is committed with the test set-up and package files the server wrote itself, and allowed installs carry over between attempts of one task
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4169,11 +4169,13 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzzy.md — RECORDED (2 claim mismatches: C16 has no ### C16 entry under ## Components, defined only by D-M36-1; 81 untracked working-tree paths incl. empty server/src/jobs/orkerTurn.ts)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzy-AC1**: Already done with server files: through the route, a set-up task commits src/App.tsx and the next task's red test imports react-dom and passes at once; the server sets the happy-dom preload; the task gets task_already_done and a commit containing bunfig.toml, test/happydom.ts and bun.lock, with no guard check failure (AC240, FR241 (1), (3)).
-- [ ] **M63zzzzzy-AC2**: Carry-over: through the route, an install the owner allowed in attempt N of a task, then attempt N+1 with no reset in which the worker edits only the test file: the red check does not turn it down for bun.lock or package.json; a manifest change with no allowed install in the task is still turned down (AC240, FR241 (2), (3)).
-- [ ] **M63zzzzzy-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt or schema changed; server typecheck and the focused test groups pass with counts recorded (AC240).
+- [x] **M63zzzzzy-AC1**: Already done with server files: through the route, a set-up task commits src/App.tsx and the next task's red test imports react-dom and passes at once; the server sets the happy-dom preload; the task gets task_already_done and a commit containing bunfig.toml, test/happydom.ts and bun.lock, with no guard check failure (AC240, FR241 (1), (3)).
+- [x] **M63zzzzzy-AC2**: Carry-over: through the route, an install the owner allowed in attempt N of a task, then attempt N+1 with no reset in which the worker edits only the test file: the red check does not turn it down for bun.lock or package.json; a manifest change with no allowed install in the task is still turned down (AC240, FR241 (2), (3)).
+- [x] **M63zzzzzy-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt or schema changed; server typecheck and the focused test groups pass with counts recorded (AC240).
 
 ### Baseline
 
@@ -4220,6 +4222,7 @@ C16
 - Review Cycles not incremented: the cycle is unfinished (F1 uncorrected, waiting on the owner). Pre-correction 3f792b24 still bounds the correction diff when the cycle resumes.
 - Cycle 1 correction C2 (F1, under the owner's 2026-11-16 "Expect the new refusal" decision), routed Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3 PASS, commit c30322a9 (see Evidence). F1 corrected.
 - Cycle 1 complete. Correction diff: git diff 3f792b246abc504db44c1e299a96c44d0a9064b8 HEAD. Files the corrections changed (outside .harness/): server/src/http/jobsRedPartlyDone.test.ts (named by F1). No correction touched a file no finding named.
+- Cycle 2 review (2026-11-16, tier Mid/sonnet, reason_code ORDINARY_IMPLEMENTATION: correction diff contains only C2 Mid; range 3f792b24..606f7e90, correction diff, all criteria graded): PASS, no report written; AC1 PASS, AC2 PASS, AC3 PASS (expect-line change covered by the owner decision 2026-11-16); findings 0/0/0. Focused groups: 25, 27, 29, 16, 5 pass, 0 fail; typecheck exit 0.
 
 ### Review Cycles
 
