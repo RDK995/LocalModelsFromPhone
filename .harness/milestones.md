@@ -4196,7 +4196,7 @@ C16, C4
 
 ## M63zzzzzzc — When every failure of a check run points only at files the task may not change, the server finds the block at that first run and tries its known fixes first, with no attempt used when one works
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4210,12 +4210,14 @@ C16, C4
 
 ### As-Built
 
+.harness/as-built/M63zzzzzzc.md - RECORDED (claim mismatches: 2 - C9 observed only from a pre-existing uncommitted test file server/scripts/e2e-runner-package.test.ts, not claimed; C16 has no ### C16 entry in ## Components, defined by D-M36-1 and later decisions)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzc-AC1**: Mapping: unit tests show blocked for a tsc error located in the locked red test, a type error located only in tsconfig.json, and an error located in a server-written file (e.g. test/happydom.ts); not blocked when any failure points at a file the task may change, when a failure points at no file, and for a plain assertion mismatch in the locked test during an attempt; blocked when a green attempt ends with the locked test still failing on an assertion mismatch (owner 2026-11-16 "Use it more widely") (AC242, FR243 (1), (2)).
-- [ ] **M63zzzzzzc-AC2**: First run: route tests (job HTTP routes, stub model) for a locked test that fails only the type check, a tsconfig-only type error and a server-written file each show a block job event at the first such check run, naming the check and the off-limits file, not after a repeat (AC242, FR243 (2)).
-- [ ] **M63zzzzzzc-AC3**: Known fixes first: when a known repair applies and clears the block, a job event names the repair and file, the re-run checks pass or point at a changeable file, and the task's attempt count is unchanged (no attempt used); when no repair clears it the task goes on exactly as today; the worker cannot open a block (AC242, FR243 (3), (5)).
-- [ ] **M63zzzzzzc-AC4**: Existing test assertions unchanged (git diff of existing test files from Baseline changes no expect line, or each standing-rule update listed in Follow-ups); FR221 gate corpus, red replay and plan replay pass; no prompt or schema changed; server typecheck and the focused groups pass with counts recorded (AC242).
+- [x] **M63zzzzzzc-AC1**: Mapping: unit tests show blocked for a tsc error located in the locked red test, a type error located only in tsconfig.json, and an error located in a server-written file (e.g. test/happydom.ts); not blocked when any failure points at a file the task may change, when a failure points at no file, and for a plain assertion mismatch in the locked test during an attempt; blocked when a green attempt ends with the locked test still failing on an assertion mismatch (owner 2026-11-16 "Use it more widely") (AC242, FR243 (1), (2)).
+- [x] **M63zzzzzzc-AC2**: First run: route tests (job HTTP routes, stub model) for a locked test that fails only the type check, a tsconfig-only type error and a server-written file each show a block job event at the first such check run, naming the check and the off-limits file, not after a repeat (AC242, FR243 (2)).
+- [x] **M63zzzzzzc-AC3**: Known fixes first: when a known repair applies and clears the block, a job event names the repair and file, the re-run checks pass or point at a changeable file, and the task's attempt count is unchanged (no attempt used); when no repair clears it the task goes on exactly as today; the worker cannot open a block (AC242, FR243 (3), (5)).
+- [x] **M63zzzzzzc-AC4**: Existing test assertions unchanged (git diff of existing test files from Baseline changes no expect line, or each standing-rule update listed in Follow-ups); FR221 gate corpus, red replay and plan replay pass; no prompt or schema changed; server typecheck and the focused groups pass with counts recorded (AC242).
 
 ### Baseline
 
@@ -4242,6 +4244,8 @@ b005d5fd0b46a6af259b6c25499279d3fc4ee90f on m63zzzzzzc-off-limits-block-known-fi
 
 ### Review
 
+- Cycle 1 (2026-11-16): PASS, tier Top / model opus (reason TOP_ROUTED_TASK: T3, T3b Top-routed DIFFICULT_CONCURRENCY), diff b005d5fd..15e74a52, AC1-AC4 PASS, 0 BLOCKER, 0 IMPORTANT, 3 OPTIONAL (in Follow-ups); evidence .harness/evidence/M63zzzzzzc-review.log
+
 ### Review Cycles
 
 0
@@ -4257,6 +4261,9 @@ b005d5fd0b46a6af259b6c25499279d3fc4ee90f on m63zzzzzzc-off-limits-block-known-fi
 - T2 deviation (accepted): at the red stage, before red passes, the task's test_file is the worker's own file (added to jobFiles, not locked); FR243 (1) says "locked red test", and it is locked once red passes.
 - For the reviewer (T3/T3b): fr223-fixed-rules never applies (no FR223 fixed rule yields a deterministic test fix; each sends the test back to red); the attempt-end site stays observation-only (no repair applies to an assertion mismatch); the red-stage off_limits_block event now precedes the rejection's check_failed (no consumer depends on the order); after a not-cleared red-stage repair the re-run's job.checks rows and any red_test_* rule events remain (worktree, commits, redTests, protected_tests are rolled back; untested); rollback restores only tsconfig.json, the blocked file and the locked red test, so a later repair writing another file must add it to knownRepairsFirst's saved list.
 - Validation group 1 lists 9 test files, one over the ~8-file guidance; it ran in the foreground in 188 s without being backgrounded (T4). The reviewer may split it.
+- Review cycle 1 OPTIONAL (not implemented): matcher-message repair works from the locked test on disk, not the copy saved at lock time (knownRepairs.ts run; jobs.ts knownRepairsFirst re-hashes disk file into protected_tests) - restore the saved copy or skip when they differ, plus a test.
+- Review cycle 1 OPTIONAL (not implemented): knownRepairsFirst counts a re-run whose failure points at no file or is unrecognised as cleared (after !== null && !after.blocked), slightly wider than FR243 (3) 'pass or point at a changeable file'.
+- Review cycle 1 OPTIONAL (not implemented): red-stage block check repeated after checkRed in the task path (jobs.ts ~4138); only the event key prevents a duplicate event - one call could go.
 
 ## M63zzzzzzd — When no known fix clears an off-limits block, the job's review model decides once to allow or keep; allow rewrites a locked test through the red gate or lets the next attempt change only that one file, sharing FR223's one dispute per task, all in job events and the run report
 

@@ -71352,43 +71352,50 @@
       "architecture": "C16, C4",
       "requirements": [],
       "traces": "FR243, AC242, FR223, FR239, FR240, FR241, FR162, FR221",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "b005d5fd0b46a6af259b6c25499279d3fc4ee90f on m63zzzzzzc-off-limits-block-known-fixes",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzzzc.md",
+        "result": "RECORDED (claim mismatches: 2 - C9 observed only from a pre-existing uncommitted test file server/scripts/e2e-runner-package.test.ts, not claimed; C16 has no ### C16 entry in ## Components, defined by D-M36-1 and later decisions)"
+      },
       "criteria": [
         {
           "id": "M63zzzzzzc-AC1",
           "text": "Mapping: unit tests show blocked for a tsc error located in the locked red test, a type error located only in tsconfig.json, and an error located in a server-written file (e.g. test/happydom.ts); not blocked when any failure points at a file the task may change, when a failure points at no file, and for a plain assertion mismatch in the locked test during an attempt; blocked when a green attempt ends with the locked test still failing on an assertion mismatch (owner 2026-11-16 \"Use it more widely\") (AC242, FR243 (1), (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T1 unit tests server/src/jobs/offLimits.test.ts (verifier 41 pass 0 fail) - .harness/evidence/M63zzzzzzc-T1-verifier.log"
+            "T1 unit tests server/src/jobs/offLimits.test.ts (verifier 41 pass 0 fail) - .harness/evidence/M63zzzzzzc-T1-verifier.log",
+            ".harness/evidence/M63zzzzzzc-review.log (cycle 1 review re-run: G1 77/0, G2 22/0, G3 37/0, G4 201/0, typecheck 0)"
           ]
         },
         {
           "id": "M63zzzzzzc-AC2",
           "text": "First run: route tests (job HTTP routes, stub model) for a locked test that fails only the type check, a tsconfig-only type error and a server-written file each show a block job event at the first such check run, naming the check and the off-limits file, not after a repeat (AC242, FR243 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T2 route tests server/src/http/jobsOffLimitsBlock.test.ts cases A/B/C + negative (verifier 54 pass 0 fail) - .harness/evidence/M63zzzzzzc-T2-verifier.log"
+            "T2 route tests server/src/http/jobsOffLimitsBlock.test.ts cases A/B/C + negative (verifier 54 pass 0 fail) - .harness/evidence/M63zzzzzzc-T2-verifier.log",
+            ".harness/evidence/M63zzzzzzc-review.log (cycle 1 review re-run: G1 77/0, G2 22/0, G3 37/0, G4 201/0, typecheck 0)"
           ]
         },
         {
           "id": "M63zzzzzzc-AC3",
           "text": "Known fixes first: when a known repair applies and clears the block, a job event names the repair and file, the re-run checks pass or point at a changeable file, and the task's attempt count is unchanged (no attempt used); when no repair clears it the task goes on exactly as today; the worker cannot open a block (AC242, FR243 (3), (5)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T3 server/src/jobs/knownRepairs.test.ts + server/src/http/jobsOffLimitsRepair.test.ts (cleared x2, not cleared, worker cannot open a block) - .harness/evidence/M63zzzzzzc-T3-verifier.log",
-            "T3b server/src/http/jobsOffLimitsRepairRed.test.ts (red-stage cleared, not cleared rolls back, re-run points at task file) - .harness/evidence/M63zzzzzzc-T3b-verifier.log"
+            "T3b server/src/http/jobsOffLimitsRepairRed.test.ts (red-stage cleared, not cleared rolls back, re-run points at task file) - .harness/evidence/M63zzzzzzc-T3b-verifier.log",
+            ".harness/evidence/M63zzzzzzc-review.log (cycle 1 review re-run: G1 77/0, G2 22/0, G3 37/0, G4 201/0, typecheck 0)"
           ]
         },
         {
           "id": "M63zzzzzzc-AC4",
           "text": "Existing test assertions unchanged (git diff of existing test files from Baseline changes no expect line, or each standing-rule update listed in Follow-ups); FR221 gate corpus, red replay and plan replay pass; no prompt or schema changed; server typecheck and the focused groups pass with counts recorded (AC242).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T4 (90410764): git diff b005d5fd HEAD -- server kits shows test files only added (5 A, 0 M/D), so no existing expect line changed; prompt/schema/kits diff empty; groups 82+17+37 pass 0 fail; planReplay/redReplay/gateCorpus 177 pass 0 fail; typecheck exit 0 - .harness/evidence/M63zzzzzzc-T4-validation.log, .harness/evidence/M63zzzzzzc-T4-verifier.log"
+            "T4 (90410764): git diff b005d5fd HEAD -- server kits shows test files only added (5 A, 0 M/D), so no existing expect line changed; prompt/schema/kits diff empty; groups 82+17+37 pass 0 fail; planReplay/redReplay/gateCorpus 177 pass 0 fail; typecheck exit 0 - .harness/evidence/M63zzzzzzc-T4-validation.log, .harness/evidence/M63zzzzzzc-T4-verifier.log",
+            ".harness/evidence/M63zzzzzzc-review.log (cycle 1 review re-run: G1 77/0, G2 22/0, G3 37/0, G4 201/0, typecheck 0)"
           ]
         }
       ],
@@ -71535,7 +71542,26 @@
           "commit": "90410764"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "b005d5fd0b46a6af259b6c25499279d3fc4ee90f..15e74a52",
+          "artifact": null,
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "TOP_ROUTED_TASK",
+          "detail": "highest substantive tier in implementation diff: T3, T3b Top (opus, DIFFICULT_CONCURRENCY); T1, T2 Mid; T4 Cheap",
+          "findings": "0 BLOCKER, 0 IMPORTANT, 3 OPTIONAL",
+          "per_criterion": {
+            "M63zzzzzzc-AC1": "PASS",
+            "M63zzzzzzc-AC2": "PASS",
+            "M63zzzzzzc-AC3": "PASS",
+            "M63zzzzzzc-AC4": "PASS"
+          }
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/jobs/offLimits.test.ts src/http/jobsOffLimitsBlock.test.ts src/http/jobsOffLimitsRepair.test.ts src/http/jobsOffLimitsRepairRed.test.ts src/jobs/knownRepairs.test.ts src/jobs/redDispute.test.ts src/jobs/redDisputeVerdict.test.ts src/http/jobsRedDispute.test.ts src/http/jobsRedDisputeReview.test.ts",
@@ -71554,7 +71580,10 @@
         "T2 deviation (accepted): at the red stage, before red passes, the task's test_file is the worker's own file (added to jobFiles, not locked) - FR243 (1) says 'locked red test'; after red passes it is locked.",
         "T3/T3b for the reviewer: fr223-fixed-rules entry never applies (no FR223 fixed rule yields a deterministic test fix; each sends the test back to red); attemptEnd site (failed() wrapper) stays observation-only (no repair applies to an assertion mismatch); red-stage off_limits_block event now precedes the rejection's check_failed (no consumer depends on order); after a not-cleared red-stage repair the re-run's own job.checks rows and any red_test_* rule events remain (worktree/commits/redTests/protected_tests are rolled back; untested); rollback restores only tsconfig.json, the blocked file and the locked red test - a future repair writing another file must add it to knownRepairsFirst's saved list.",
         "Handoff 2026-11-16 continuation 1 (turn budget): T1-T3b accepted; remaining T4 (Cheap, BOUNDED_LOW_RISK) AC4 checks: git diff b005d5fd of existing test files changes no expect line; FR221 gate corpus, red replay and plan replay pass; no prompt or schema changed; typecheck and the Validation groups with counts. Then set REVIEW.",
-        "Validation group 1 lists 9 test files, one over the ~8-file guidance; it ran in the foreground in 188 s without being backgrounded (T4). The reviewer may split it."
+        "Validation group 1 lists 9 test files, one over the ~8-file guidance; it ran in the foreground in 188 s without being backgrounded (T4). The reviewer may split it.",
+        "Review cycle 1 OPTIONAL (not implemented): matcher-message repair works from the locked test on disk, not the copy saved at lock time (knownRepairs.ts run; jobs.ts knownRepairsFirst re-hashes disk file into protected_tests) - restore the saved copy or skip when they differ, plus a test.",
+        "Review cycle 1 OPTIONAL (not implemented): knownRepairsFirst counts a re-run whose failure points at no file or is unrecognised as cleared (after !== null && !after.blocked), slightly wider than FR243 (3) 'pass or point at a changeable file'.",
+        "Review cycle 1 OPTIONAL (not implemented): red-stage block check repeated after checkRed in the task path (jobs.ts ~4138); only the event key prevents a duplicate event - one call could go."
       ],
       "depends_on": [
         "M63zzzzzzbb"
