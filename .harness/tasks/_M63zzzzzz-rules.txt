@@ -1,0 +1,19 @@
+SESSION RULES for every M63zzzzzz task (read first, follow exactly)
+
+Working directory /Users/ryankenny/Projects/CodingHarnessv2, branch m63zzzzzz-screen-kit (already checked out). Baseline eddc6c97417d8648afe7601d73ef89ac8f98cbbb.
+
+- Unattended run: nobody can be asked anything. If something needs the owner, return BLOCKED and say why.
+- Never commit, push, stash, reset (--hard or otherwise), rebase, restore, clean, `git checkout -- <path>`, or switch branch. Never touch main/master. The orchestrator commits.
+- Leave every pre-existing modified/untracked file alone (modified .harness/evidence/e2e/** files, untracked files anywhere incl. untracked fixtures under server/fixtures/plan-replies/replies/ and server/fixtures/red-tests/, untracked server/src/jobs/orkerTurn.ts, server/scripts/e2e-runner-package.test.ts, reports/, research_notes/, .harness/drafts/). Do not edit anything under .harness/ except a file your packet names.
+- Never restart the owner's real server com.harness.server (no launchctl). 127.0.0.1:7789 is read-only; you should not need it. Do not start/stop the test server on 7799. Never start the e2e fix-loop driver.
+- No shell polling loops (no while/until, no sleep-and-check). Long commands run once in the foreground with a timeout. Never background a test run.
+- Focused tests only, never the whole server suite (`bun test` with no file list in server/ is forbidden). Run from server/, at most about 8 test files per call, each group its own foreground call.
+- Existing tests' assertions (`expect` lines existing at the Baseline) must stay unchanged. Do not edit existing test files; add new ones. If something needs an existing expect line changed, STOP and return BLOCKED naming the test and line.
+- No server/src source change in this milestone (only a new test file in T2). No prompt text, no schema change.
+- kits/typescript/ and kits/typescript.proof.sh must stay byte-for-byte unchanged.
+- Builds may download needed packages from the normal registry.
+- If `bun run typecheck` fails only in a file you did not touch that was already untracked before you started (e.g. server/src/jobs/orkerTurn.ts), report it, do not touch it.
+
+Shell note: the shell backgrounds any call running longer than ~180 s, so keep each call in the foreground with a timeout; never background a test run.
+
+Requirement text: .harness/requirements.md lines 5074-5096 (FR242; this milestone is part (1) only), 7044-7048 (AC241). Milestone: .harness/milestones.md section "## M63zzzzzz".

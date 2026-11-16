@@ -70510,10 +70510,10 @@
       "architecture": "C16",
       "requirements": [],
       "traces": "FR242, AC241, FR64, FR114, FR162, FR240",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "eddc6c97417d8648afe7601d73ef89ac8f98cbbb on m63zzzzzz-screen-kit",
       "as_built": null,
       "criteria": [
         {
