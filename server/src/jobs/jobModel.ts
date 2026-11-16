@@ -67,7 +67,7 @@ export const MAX_SETUP_MS = 30 * 60 * 1000;
 
 /** FR41: one job model request (one attempt of one step). Same fields as deep research's log line. */
 export interface JobCallLog {
-  step: "plan" | "worker" | "proposal" | "scenario_review" | "step_definitions" | "step_definition_review" | "feature_question" | "feature_plan" | "feature_checks" | "red_test_dispute_review";
+  step: "plan" | "worker" | "proposal" | "scenario_review" | "step_definitions" | "step_definition_review" | "feature_question" | "feature_plan" | "feature_checks" | "red_test_dispute_review" | "off_limits_decision";
   /** FR82: the model that answered (the review model for FR78's two reviews, the job model for every other call). */
   model: string;
   think: boolean | undefined;

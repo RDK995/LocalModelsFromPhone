@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { offLimitsDecisionDetail, offLimitsDecisionOpenedFor, parseOffLimitsVerdict } from "./offLimitsDecision";
+import { offLimitsAllowedFile, offLimitsDecisionDetail, offLimitsDecisionOpenedFor, parseOffLimitsVerdict } from "./offLimitsDecision";
 
 // FR243 (4): the review model's allow/keep decision for an off-limits block the known repairs did not clear.
 
@@ -53,5 +53,22 @@ describe("offLimitsDecisionOpenedFor", () => {
     expect(offLimitsDecisionOpenedFor([{ kind: "off_limits_block", detail: "task 2: x" }], 2)).toBe(false);
     expect(offLimitsDecisionOpenedFor([{ kind: "off_limits_decision", detail: "task 12: x" }], 2)).toBe(false);
     expect(offLimitsDecisionOpenedFor([], 1)).toBe(false);
+  });
+});
+
+describe("offLimitsAllowedFile (FR243 (4))", () => {
+  const allow = (n: number, file: string, reason = "the option is wrong") => ({ kind: "off_limits_decision", detail: offLimitsDecisionDetail(n, file, "green", { verdict: "allow", reason }) });
+  it("is the file of the task's allow decision", () => {
+    expect(offLimitsAllowedFile([allow(1, "tsconfig.json")], 1)).toBe("tsconfig.json");
+    expect(offLimitsAllowedFile([{ kind: "task_retry", detail: "task 2: x" }, allow(2, "config/my app.json", "it (green check): allow: says so")], 2)).toBe("config/my app.json");
+  });
+  it("is null for the locked red test, a keep, an unreadable answer, another task, another kind and no events", () => {
+    expect(offLimitsAllowedFile([allow(1, "src/loud.test.ts")], 1, "src/loud.test.ts")).toBeNull();
+    expect(offLimitsAllowedFile([{ kind: "off_limits_decision", detail: offLimitsDecisionDetail(1, "tsconfig.json", "green", { verdict: "keep", reason: "r" }) }], 1)).toBeNull();
+    expect(offLimitsAllowedFile([{ kind: "off_limits_decision", detail: offLimitsDecisionDetail(1, "tsconfig.json", "green", "unreadable") }], 1)).toBeNull();
+    expect(offLimitsAllowedFile([allow(1, "tsconfig.json")], 2)).toBeNull();
+    expect(offLimitsAllowedFile([allow(12, "tsconfig.json")], 1)).toBeNull();
+    expect(offLimitsAllowedFile([{ kind: "off_limits_block", detail: "task 1: decided by the review model on tsconfig.json (green check): allow: r" }], 1)).toBeNull();
+    expect(offLimitsAllowedFile([], 1)).toBeNull();
   });
 });

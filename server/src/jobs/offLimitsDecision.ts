@@ -36,3 +36,18 @@ export function offLimitsDecisionDetail(taskNumber: number, file: string, check:
 export function offLimitsDecisionOpenedFor(events: readonly { kind: string; detail?: string }[], taskNumber: number): boolean {
   return events.some((e) => (e.kind === "off_limits_decision" || e.kind === "red_test_dispute") && (e.detail ?? "").startsWith(`task ${taskNumber}: `));
 }
+
+/**
+ * FR243 (4): the one off-limits file task `taskNumber` (1-based) may change, read from its off_limits_decision event (so it survives a
+ * resume): the file of an allow decision, or null for keep, an unreadable answer, no decision, or an allow on `lockedRedTest` (that
+ * test goes back to red instead, FR223's path). The detail format is offLimitsDecisionDetail's.
+ */
+export function offLimitsAllowedFile(events: readonly { kind: string; detail?: string }[], taskNumber: number, lockedRedTest?: string): string | null {
+  const head = `task ${taskNumber}: decided by the review model on `;
+  for (const e of events) {
+    if (e.kind !== "off_limits_decision" || !(e.detail ?? "").startsWith(head)) continue;
+    const m = /^(.+?) \([^()]+ check\): allow: /.exec((e.detail ?? "").slice(head.length));
+    return m && m[1] !== lockedRedTest ? m[1] : null;
+  }
+  return null;
+}

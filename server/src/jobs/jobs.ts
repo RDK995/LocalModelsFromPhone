@@ -37,7 +37,7 @@ import { findStepTraps, stepTrapReason } from "./stepTraps";
 import { runFailFirst } from "./taskFailFirst";
 import { blockDecision, type BlockDecision } from "./offLimits";
 import { KNOWN_REPAIRS } from "./knownRepairs";
-import { offLimitsDecisionDetail, offLimitsDecisionOpenedFor, parseOffLimitsVerdict, type OffLimitsVerdict } from "./offLimitsDecision";
+import { offLimitsAllowedFile, offLimitsDecisionDetail, offLimitsDecisionOpenedFor, parseOffLimitsVerdict, type OffLimitsVerdict } from "./offLimitsDecision";
 import { alreadyDoneCheckFailedLine, alreadyDoneStageDetail, earlierTaskListsFile, earlierTasksChangedFile, forcedRedSendBack, isolationLeaks, lockedTypecheckSendBack, redActionRunsUnit, refusedEditSendBack, reject, ruleFeedback, ruleReason, typecheckNamesOnly } from "./redRules";
 import { checkRedStage, committedCodeFiles, isKeepsWorkingOnlyTask, packageNameOf, usesRedGreen, type RedResult } from "./taskRedGreen";
 import { redEditRepairs } from "./redEditCheck";
@@ -3246,8 +3246,15 @@ export class JobService {
       // the attempt that reaches the cap: a test found wrong goes back to red with no attempt used, like the refused-edit
       // send-back above, which is handled first and so takes precedence. When no dispute qualifies, or no rule decides, nothing
       // below changes (only the two dispute events are added).
-      // FR243 (4): an uncleared green block gets one review-model decision first (shared once-per-task budget with the dispute); allow acts like keep here.
-      await this.decideOffLimits(job, index, worktree, ctx);
+      // FR243 (4): an uncleared green block gets one review-model decision first (shared once-per-task budget with the dispute). Allow on
+      // the locked red test is FR223's "wrong" path (back to red, the rewrite must fail first and pass the red gate; no attempt used);
+      // allow on another file makes it this task's from the next attempt on (taskFiles reads it from the event); keep and unreadable change nothing.
+      const offLimits = await this.decideOffLimits(job, index, worktree, ctx);
+      if (offLimits?.redTest && offLimits.outcome !== "unreadable" && offLimits.outcome.verdict === "allow") {
+        const unit = offLimits.output.split("\n").slice(0, 20).join("\n");
+        await this.returnTestToRed(job, worktree, ctx, ladder, task, offLimits.file, ruleFeedback("dispute-review-model", offLimits.file, "review model", offLimits.outcome.reason), unit);
+        continue;
+      }
       if (await this.disputeRedTest(job, index, worktree, ctx, ladder, n, result)) continue;
       if (n >= cap) {
         this.stuckWithView(job, ctx, task, `${label} reached its attempt cap (${n} attempt${n === 1 ? "" : "s"}). The last failure: ${result.reason}`, stuck);
@@ -3487,6 +3494,22 @@ export class JobService {
     };
   }
 
+  /**
+   * FR243 (4): the files `task` may change: the job's files (jobFiles, own first) plus the one off-limits file the review model allowed
+   * for this task (from its off_limits_decision event, so a resume keeps it), or none. Other tasks are unaffected.
+   */
+  private taskFiles(job: Job, task: PlannedTask): string[] {
+    const files = jobFiles(job, task);
+    const allowed = this.offLimitsAllowedFor(job, task);
+    return allowed === null || files.includes(allowed) ? files : [...files, allowed];
+  }
+
+  /** FR243 (4): the off-limits file the review model allowed `task` to change, or null (never its own red test). */
+  private offLimitsAllowedFor(job: Job, task: PlannedTask): string | null {
+    const index = job.plan?.tasks.indexOf(task) ?? -1;
+    return index < 0 ? null : offLimitsAllowedFile(job.events, index + 1, task.test_file);
+  }
+
   /** FR243 (4): remembers a blocked, uncleared green-stage check run of `task` (the latest wins); nothing for an unblocked run. */
   private rememberUnclearedBlock(ctx: RunContext, task: PlannedTask, decision: BlockDecision | null, check: string, output: string): void {
     if (decision?.blocked) ctx.unclearedBlocks.set(task, { decision, check, output });
@@ -3495,17 +3518,18 @@ export class JobService {
   /**
    * FR243 (4): the server (never the worker) asks the job's review model once whether the off-limits file of the task's uncleared green
    * block should be changed. Takes the remembered block (read and delete). No decision when the task already has one or an FR223 dispute
-   * (once per task), or when disputeReview is off. The decision is recorded as an off_limits_decision event and a model call; allow, keep
-   * and an unreadable answer all leave the task going on as today (the allow actions are a later step). A stop of the job propagates.
+   * (once per task), or when disputeReview is off. The decision is recorded as an off_limits_decision event and a model call and returned
+   * (null when none was made) with the file decided on, whether that file is the task's locked red test, and the blocked run's output;
+   * the caller acts on allow (FR243 (4)). A stop of the job propagates.
    */
-  private async decideOffLimits(job: Job, index: number, worktree: string, ctx: RunContext): Promise<void> {
+  private async decideOffLimits(job: Job, index: number, worktree: string, ctx: RunContext): Promise<{ outcome: OffLimitsVerdict | "unreadable"; file: string; redTest: boolean; output: string } | null> {
     const task = job.plan!.tasks[index];
     const block = ctx.unclearedBlocks.get(task);
     ctx.unclearedBlocks.delete(task);
-    if (!block || this.models.disputeReview === false || offLimitsDecisionOpenedFor(job.events, index + 1)) return;
+    if (!block || this.models.disputeReview === false || offLimitsDecisionOpenedFor(job.events, index + 1)) return null;
     const locked = ctx.redTests.get(task)?.path;
     const file = locked !== undefined && block.decision.files.includes(locked) ? locked : block.decision.files[0];
-    if (file === undefined) return;
+    if (file === undefined) return null;
     let outcome: OffLimitsVerdict | "unreadable" = "unreadable";
     let why = "the reply is not a readable verdict";
     const startedAt = Date.now();
@@ -3515,8 +3539,7 @@ export class JobService {
     try {
       await this.ensureReviewModel(job.id);
       const request = await this.offLimitsDecisionRequest(job, task, worktree, file, block.output);
-      const content = await this.chatLogged(request, "off_limits_decision" as unknown as JobCallLog["step"], 1, // jobModel.ts is outside this task: JobCallLog["step"] gains "off_limits_decision" there
-         this.signalFor(job.id), sink, { jobId: job.id });
+      const content = await this.chatLogged(request, "off_limits_decision", 1, this.signalFor(job.id), sink, { jobId: job.id });
       const verdict = parseOffLimitsVerdict(content);
       if (verdict !== null) outcome = verdict;
       callOutcome = verdict === null ? "invalid" : "ok";
@@ -3540,6 +3563,7 @@ export class JobService {
     job.events.push({ at: now(), kind: "off_limits_decision", detail: offLimitsDecisionDetail(index + 1, file, block.check, outcome, why) });
     job.updated_at = now();
     this.save(job);
+    return { outcome, file, redTest: file === locked, output: block.output };
   }
 
   /** FR243 (4): a new messages array: the decider's system prompt and one user message (task, scenario, file, failure, the task's diff so far). */
@@ -3959,7 +3983,7 @@ export class JobService {
     const contents = contentsOf(task.files);
     /** The files the worker's edits may touch in the current stage. */
     // FR224: red writes only the task's test file (red first); green and single-stage work may change any of the job's files.
-    const allowed = jobFiles(job, task);
+    const allowed = this.taskFiles(job, task);
     const editable = () => (stage === "red" ? [testFile] : allowed);
     const greenNote = (): string =>
       `This is the green stage. The test file ${testFile} was written in the red stage and is protected: you may not change it. Make the test pass by changing only this job's files.\nFiles you may change (this job's files): ${allowed.join(", ")}\nEdit form per file:\n${allowed.map((f) => editFormNote(worktree, f, 0)).join("\n")}\n\nThe protected test file (read-only):\n${contentsOf([testFile]).join("\n\n")}\n\nThe task's files:\n${contents.join("\n\n")}`;
@@ -4635,7 +4659,7 @@ export class JobService {
       outcome("refactor_thrown_away", `task ${n}: ${why.split("\n")[0]}`);
     };
     try {
-      const allFiles = jobFiles(job, task);
+      const allFiles = this.taskFiles(job, task);
       const contents = allFiles.map((f) => {
         const full = join(worktree, f);
         return `--- ${f}\n${existsSync(full) ? readFileSync(full, "utf-8").slice(0, MAX_FILE_CHARS) : "(new file, does not exist yet)"}`;
@@ -4691,7 +4715,7 @@ export class JobService {
             feedback = parsed.error;
           } else if (parsed.action.action === "edit") {
             const manifestBefore = this.manifestTextBefore(job, worktree, parsed.action.path);
-            const result = applyEdit(worktree, jobFiles(job, task), parsed.action, failedApplies);
+            const result = applyEdit(worktree, this.taskFiles(job, task), parsed.action, failedApplies);
             outcomeOf = result.ok ? "ok" : "invalid";
             if (!result.ok) detail = result.text;
             feedback = result.text;
@@ -4761,7 +4785,7 @@ export class JobService {
       if (!check.ok) return await thrownAway(check.output);
       const guardInput = {
         worktree,
-        taskFiles: [...new Set([...jobFiles(job, task), testFile])],
+        taskFiles: [...new Set([...this.taskFiles(job, task), testFile])],
         frozen: job.frozen_checks?.files ?? [],
         protectedTests: job.protected_tests ?? [],
       };
@@ -5268,7 +5292,7 @@ export class JobService {
     return redEditRepairs({
       testFile,
       source,
-      taskFiles: jobFiles(job, task),
+      taskFiles: this.taskFiles(job, task),
       outOfTask: "certain_only",
       ...(job.feature && this.models.laterJobRequests
         ? { laterJobFiles: laterJobFileOwners(this.models.laterJobRequests(job.feature.id, job.feature.index), job.feature.index + 1) }
@@ -5304,7 +5328,7 @@ export class JobService {
         ctx: {
           lockedRedTest: locked,
           lockedChecks,
-          jobFiles: [...jobFiles(job), ...own],
+          jobFiles: [...(task ? this.taskFiles(job, task) : jobFiles(job)), ...own], // FR243 (4): a file the review model allowed is the task's own
           serverFiles: [...new Set(["bunfig.toml", DOM_TEST_PRELOAD_FILE, JEST_DOM_PRELOAD_FILE, JEST_DOM_TYPES_FILE, ...(opts.serverFiles ?? [])])],
         },
         attemptEnd: opts.attemptEnd === true,
@@ -5381,7 +5405,7 @@ export class JobService {
         if (ctx.repairsTried.has(key)) continue;
         const status = await git(worktree, ["status", "--porcelain", "--untracked-files=all"]);
         const changedFiles = status.code === 0 ? status.out.split("\n").filter((l) => l.length > 3).map((l) => l.slice(3).trim()) : [];
-        const rctx = { worktree, output: currentOutput, lockedRedTest: opts.lockedRedTest, serverFiles, changedFiles, taskFiles: task ? jobFiles(job, task) : [], screenKit: hasScreenKit(worktree) };
+        const rctx = { worktree, output: currentOutput, lockedRedTest: opts.lockedRedTest, serverFiles, changedFiles, taskFiles: task ? this.taskFiles(job, task) : [], screenKit: hasScreenKit(worktree) };
         if (!repair.applies(file, current, rctx)) continue;
         ctx.repairsTried.add(key);
         const event = (outcome: string) => {
@@ -5449,7 +5473,7 @@ export class JobService {
           lintFile: project?.commands?.lint_file ?? defaults.lint_file,
           typecheckFile: project?.commands?.typecheck_file ?? defaults.typecheck_file,
           // FR224: every file of the job counts as this task's own (no other task of the job owns a file); later jobs' files stay outside
-          taskFiles: jobFiles(job, task),
+          taskFiles: this.taskFiles(job, task),
           outOfTask: "certain_only",
           ...(job.feature && this.models.laterJobRequests
             ? { laterJobFiles: laterJobFileOwners(this.models.laterJobRequests(job.feature.id, job.feature.index), job.feature.index + 1) }
@@ -5638,7 +5662,7 @@ export class JobService {
     const task = job.plan!.tasks[taskIndex];
     const input = {
       worktree,
-      taskFiles: [...new Set([...jobFiles(job, task), ...manifestFiles, ...(redTestFile ? [redTestFile] : [])])],
+      taskFiles: [...new Set([...this.taskFiles(job, task), ...manifestFiles, ...(redTestFile ? [redTestFile] : [])])],
       frozen: job.frozen_checks?.files ?? [],
       protectedTests: job.protected_tests ?? [],
     };
@@ -5707,6 +5731,11 @@ export class JobService {
         job.protected_tests = [...(job.protected_tests ?? []).filter((t) => t.path !== p), entry];
       }
       record(0, "");
+      // FR243 (4): the off-limits file the review model allowed this task is shown when its commit includes it
+      const allowedFile = this.offLimitsAllowedFor(job, task);
+      if (allowedFile !== null && toCommit.some((f) => f === allowedFile)) {
+        job.events.push({ at: now(), kind: "off_limits_file_changed", detail: `task ${taskIndex + 1}: changed ${allowedFile}, allowed by the review model's decision` });
+      }
       job.events.push({ at: now(), kind: "task_committed", detail: `task ${taskIndex + 1}: ${sha.slice(0, 7)}` });
       this.save(job);
       return { ok: true, sha };
