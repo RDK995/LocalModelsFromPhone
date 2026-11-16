@@ -4146,53 +4146,7 @@ Last part of FR242 (AC241), owns FR242; split 2026-11-16 from M63zzzzzzb with M6
 
 Owns: FR242. Traces to: FR242, AC241, FR162, FR240, FR150, FR70, FR205. Depends on: M63zzzzzzba.
 
-### Architecture
-
-C16, C4
-
-### As-Built
-
-.harness/as-built/M63zzzzzzbb.md — RECORDED (claim mismatches: 3 — C4 claimed but only two test files under its location changed, no C4 production file; C9 observed only from a pre-existing uncommitted test file not part of this milestone, not claimed; C16 has no ### C16 entry in ## Components, defined by D-M36-1 and later decisions)
-
-### Acceptance Criteria
-
-- [x] **M63zzzzzzbb-AC1**: Packages: on a kit project a task importing react, react-dom, @testing-library/react or happy-dom gets no package question; a package outside the kit still asks as today (AC241, FR242 (3)).
-- [x] **M63zzzzzzbb-AC2**: Fallback: on a kit project the React tsconfig repair, the DOM lib path and the happy-dom preload make no edit, no commit and no install (route tests); on a non-kit project they act as today, their existing tests passing unchanged (AC241, FR242 (4)).
-- [x] **M63zzzzzzbb-AC3**: Existing test assertions unchanged (git diff of existing test files from Baseline changes no expect line, or each standing-rule update - only ones checking exactly a framework question shown for a screen feature - listed file:line old/new in Follow-ups); FR221 gate corpus and plan replay pass; server typecheck and the focused groups pass with counts recorded (AC241).
-
-### Baseline
-
-7d5b890dc0736137a3bd360f382df61af46595d7 on m63zzzzzzbb-screen-kit-packages-fallback
-
-### Evidence
-
-- T1 (781bdc82) kit packages allowed: Mid/sonnet (ORDINARY_IMPLEMENTATION), attempt 3 PASS; verifier: 7 files 44 pass 0 fail 267 expect, typecheck 0 (.harness/evidence/M63zzzzzzbb-T1-verifier.log). AC1.
-- T2 (dddffbf8) fallback paths quiet on a kit project (hasScreenKit guards in jobs.ts): Mid/sonnet (ORDINARY_IMPLEMENTATION), attempt 3 PASS; verifier: 7 files 73 pass 0 fail 313 expect, typecheck 0 (.harness/evidence/M63zzzzzzbb-T2-verifier.log). AC2.
-- T2b (829aeb23) route cases (c)/(e) prove their trigger was reached: Cheap/haiku (BOUNDED_LOW_RISK), attempt 1 PASS; verifier: 6 pass 0 fail 83 expect (.harness/evidence/M63zzzzzzbb-T2b-verifier.log). AC2.
-- T3 AC checks: Cheap/haiku (BOUNDED_LOW_RISK), attempt 1 PASS; verifier re-ran all: test files changed since Baseline are only A (jobsScreenKitFallback, jobsScreenKitPackages, screenKitPackages) - no existing test file modified, no expect line changed; fallback group 7 files 73 pass 0 fail 315 expect; package/kit group 8 files 61 pass 0 fail 376 expect; planReplay/redReplay/gateCorpus/featurePlan 4 files 184 pass 0 fail 450 expect (gate corpus red: 1 known-wrong, labelled); typecheck exit 0; kits/ diff empty (.harness/evidence/M63zzzzzzbb-T3-validation.log, .harness/evidence/M63zzzzzzbb-T3-verifier.log). AC1-AC3.
-- Note: T1/T2 attempt history before the continuation-1 handoff is reconstructed from commits and logs only (previous orchestrator cut off at its turn cap without recording); no failed attempt is evidenced in the repository.
-
-### Validation
-
-- `cd server && bun test src/http/jobsScreenKitFallback.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsTsconfigDom.test.ts src/http/jobsTsconfigDomSafetyNet.test.ts src/http/jobsDomTestPreload.test.ts src/jobs/reactTsconfig.test.ts src/jobs/domTestPreload.test.ts` (73 pass 0 fail)
-- `cd server && bun test src/http/jobsScreenKitPackages.test.ts src/jobs/screenKitPackages.test.ts src/http/jobsPackages.test.ts src/http/jobsReactPairInstall.test.ts src/jobs/importedPackages.test.ts src/jobs/packageInstall.test.ts src/http/featureScreenKit.test.ts src/jobs/screenKit.test.ts` (61 pass 0 fail)
-- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/gateCorpus.test.ts src/http/featurePlan.test.ts` (184 pass 0 fail)
-- `cd server && bun run typecheck` (exit 0)
-
-### Review
-
-- Cycle 1: PASS — tier Mid, model sonnet (reason MID_ROUTED_TASK: T1, T2 Mid; T2b, T3 Cheap), diff 7d5b890d..93b9c597, scope SUBSTANTIVE; AC1 PASS, AC2 PASS, AC3 PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; no report file.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Split 2026-11-16 at pick-up from M63zzzzzzb (signals in M63zzzzzzba's Outcome). Original M63zzzzzzb-AC3/AC4/AC5 are this part's AC1/AC2/AC3, wording unchanged; AC3's Baseline is this part's Baseline.
-- Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.
-- Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear).
-- Pick-up size check 2026-11-16: 3 criteria; shape OK (route tests); one signal MULTIPLE_OUTCOMES (kit packages allowed vs. old set-up paths quiet) - seam check: both are FR242's 'the kit counts as already set up' outcome and AC3 is shared, so not split further.
+Detail: `.harness/archive/M63zzzzzzbb.md`
 
 ## M63zzzzzzc — When every failure of a check run points only at files the task may not change, the server finds the block at that first run and tries its known fixes first, with no attempt used when one works
 
@@ -4302,6 +4256,8 @@ ed7d075178589a49baa61640315288f4b4b9fe65 on m63zzzzzzd-off-limits-review-decisio
 - T5 (AC3 gaps) — Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS; new server/src/http/jobsOffLimitsDecisionOnce.test.ts: (g) dispute first then tsconfig block in the same task opens no decision, (h) worker's allow-shaped replies cannot win (decision stays keep, edit refused); verifier: 3 files 21 pass 0 fail, typecheck 0 (.harness/evidence/M63zzzzzzd-T5-verifier.log).
 - Cycle 1 C1 (F2, F3, F4(b)) — Top (CROSS_CUTTING), attempt 4, PASS; red 3 pass 3 fail (new tests), green; verifier 22/0, 17/0, 26/0, typecheck 0, no existing test file changed, tests weakened NO (.harness/evidence/M63zzzzzzd-C1-worker.log, M63zzzzzzd-C1-verifier.log; verifier strict FAIL on F4(b) having no distinguishing test, judged accepted by orchestrator, see Follow-ups); commit 355c0b84.
 - Cycle 1 C2 (F1) — Top (CROSS_CUTTING), attempt 4, INTERRUPTED (worker turn limit); partial edits uncommitted and unverified in the tree, copy .harness/evidence/M63zzzzzzd-C2-partial.diff.
+- Cycle 1 C2a (F1 code + AC242 expect lines) — Top (CROSS_CUTTING), resumed interrupted attempt 4, PASS; red B 3 fail (jobsRedDisputeReview :191/:227/:246); verifier A 24/0, B 25/0, C 11/0, D 24/0, E 12/0, typecheck 0; changed existing expect lines listed in .harness/evidence/M63zzzzzzd-C2-expects.md (jobsRedDispute.test.ts :204/:229-230/:288/:302-303/:317-318; jobsRedDisputeReview.test.ts :158-161/:170/:193/:198/:202/:216/:229-230/:248-249; jobsOffLimitsDecision.test.ts :274-275) (.harness/evidence/M63zzzzzzd-C2a-verifier.log); commit e7861601.
+- Cycle 1 C2b (F1 route tests, new jobsOffLimitsAttemptEnd.test.ts) — Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS; red at 1318b41e 2 pass 2 fail; green 4/0, typecheck 0 (.harness/evidence/M63zzzzzzd-C2b-verifier.log); commit a828b15d.
 - Criterion map: AC1 jobsOffLimitsDecision.test.ts (a), jobsOffLimitsAllow.test.ts (1)/(1b), gate-fail rewrite via returnTestToRed in jobsRedDispute.test.ts AC2; AC2 jobsOffLimitsAllow.test.ts (2)-(4)/(5), jobsOffLimitsDecision.test.ts (b)/(c); AC3 jobsOffLimitsDecision.test.ts (d)/(e)/(f), jobsOffLimitsDecisionOnce.test.ts (g)/(h); AC4 jobsOffLimitsBlock/Repair/RepairRed + Decision route tests on GET /v1/jobs/{id}, scripts/e2e-runner-offlimits.test.ts; AC5 as T4.
 
 ### Validation
@@ -4316,12 +4272,12 @@ ed7d075178589a49baa61640315288f4b4b9fe65 on m63zzzzzzd-off-limits-review-decisio
 ### Review
 
 - Cycle 1: CHANGES REQUIRED, scope SUBSTANTIVE, diff ed7d0751..418683a4; report .harness/reviews/M63zzzzzzd-cycle1.md; AC1 FAIL, AC2-AC5 PASS; findings 1 BLOCKER (F1), 2 IMPORTANT (F2, F3), 1 OPTIONAL (F4).
-- Cycle 1 corrections: Pre-correction: 418683a4d7599711f0998dfe99745002dd5d0ea2 (taken before routing); correction diff 418683a4..HEAD. IN PROGRESS (CONTINUE 2026-11-16): C1 F2/F3/F4(b) accepted 355c0b84; C2 F1 interrupted, partial uncommitted edits in tree (.harness/evidence/M63zzzzzzd-C2-partial.diff); F4(a) not routed (OPTIONAL).
-- Cycle 1 files changed so far (committed): server/src/jobs/jobs.ts, server/src/http/jobsOffLimitsStale.test.ts (new), server/src/http/jobsOffLimitsDecisionRed.test.ts (new). Files no finding named: none (jobs.ts is named by F1-F4; the two new test files were asked for by F2/F3). Not final until C2 lands.
-
+- Cycle 1 corrections: Pre-correction: 418683a4d7599711f0998dfe99745002dd5d0ea2 (taken before routing); correction diff 418683a4..HEAD. COMPLETE 2026-11-16: C1 F2/F3/F4(b) 355c0b84; C2 F1 as C2a e7861601 + C2b a828b15d; F4(a) not routed (OPTIONAL, Follow-ups).
+- Cycle 1 files changed (git diff --name-only 418683a4 HEAD, outside .harness): server/src/jobs/jobs.ts, server/src/jobs/offLimitsDecision.ts, server/src/http/jobsOffLimitsAttemptEnd.test.ts (new), server/src/http/jobsOffLimitsDecision.test.ts, server/src/http/jobsOffLimitsDecisionOnce.test.ts, server/src/http/jobsOffLimitsDecisionRed.test.ts (new), server/src/http/jobsOffLimitsStale.test.ts (new), server/src/http/jobsRedDispute.test.ts, server/src/http/jobsRedDisputeReview.test.ts.
+- Files no finding named: YES - the findings name only server/src/jobs/jobs.ts; the corrections also touched offLimitsDecision.ts (new helper) and existing test files jobsRedDispute.test.ts, jobsRedDisputeReview.test.ts, jobsOffLimitsDecision.test.ts (existing expect lines changed under AC242) and jobsOffLimitsDecisionOnce.test.ts (stub scaffolding only), plus three new test files. The next review should widen to the whole milestone.
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 
