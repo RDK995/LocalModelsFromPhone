@@ -179,6 +179,10 @@ export interface Feature {
   done_at?: string;
   /** FR106 / FR108: when the owner stopped the feature (ISO time). */
   stopped_at?: string;
+  /** FR242 (2): in plain words, why the server stopped the feature itself (for example the screen kit could not be set up). */
+  stopped_reason?: string;
+  /** FR242 (2): what the server did on its own for the feature, oldest first (the screen kit lay-on), in plain words. */
+  events?: { at: string; kind: "screen_kit_set" | "screen_kit_present" | "screen_kit_file_kept" | "screen_kit_failed"; detail: string; commit?: string; files?: string[] }[];
   /** FR107: every run of the feature's checks, oldest first (one after each approved job). */
   check_runs?: FeatureCheckRun[];
   /** FR220 (2): the planned checks run once on the project's commit when the plan's checks were accepted (after_job 0); kept apart from check_runs. */

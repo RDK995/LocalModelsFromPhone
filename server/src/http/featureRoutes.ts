@@ -10,6 +10,8 @@ import { legacyChecksFixUp, planFromChecks, runFeaturePlan } from "../jobs/featu
 import { legacyPauseStep } from "../jobs/featureLegacyPause";
 import { renderFeature, renderPlainText, type ProposedScenario } from "../jobs/scenarios";
 import { createFeatureBranch } from "../jobs/worktree";
+import { needsScreen } from "../jobs/screenKit";
+import { layScreenKit } from "../jobs/screenKitLay";
 import { alreadyDoneEvidence, type CarriedChecks, currentJobId, latestEntriesByIndex, makeJobOf, moveOnFromApprovedJob, onFeatureJobAlreadyDone, onFeatureJobApproved, onFeatureJobEnded, replaceFeatureChecksOfJob, retryFeatureJob, skipFeatureJob, startFeatureJob, type FeatureMoveResult } from "../jobs/featureJobs";
 import { featureCommentary } from "../jobs/featureCommentary";
 import { buildHandoffNote } from "../jobs/featureHandoff";
@@ -200,6 +202,29 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
     if (built) store.update(feature.id, { checks_fixup: built });
     return built;
   };
+  /** FR242 (2): lays the screen kit on the feature's branch; null to carry on, or the 409 response when the feature is stopped. */
+  const layKitOrStop = async (feature: Feature, folder: string, branch: string): Promise<Response | null> => {
+    const at = () => new Date().toISOString();
+    const kept = (paths: string[]) => paths.map((path) => ({ at: at(), kind: "screen_kit_file_kept" as const, detail: `The project's own ${path} was kept as it is and not overwritten by the screen kit.` }));
+    let outcome: Awaited<ReturnType<typeof layScreenKit>>;
+    try {
+      outcome = await layScreenKit({ projectFolder: folder, branch, install: options.screenKitInstall });
+    } catch (error) {
+      outcome = { result: "failed", reason: `Setting up the screen kit failed: ${error instanceof Error ? error.message : String(error)}`, kept: [] };
+    }
+    const add = (events: NonNullable<Feature["events"]>, patch: Partial<Feature> = {}) =>
+      store.update(feature.id, { events: [...(store.get(feature.id)?.events ?? []), ...events], ...patch });
+    if (outcome.result === "present") {
+      add([{ at: at(), kind: "screen_kit_present", detail: "The screen kit was already in the project, so nothing was added." }]);
+      return null;
+    }
+    if (outcome.result === "set") {
+      add([{ at: at(), kind: "screen_kit_set", detail: "The screen kit was set up on the feature's branch before the first job.", commit: outcome.commit, files: outcome.files }, ...kept(outcome.kept)]);
+      return null;
+    }
+    add([{ at: at(), kind: "screen_kit_failed", detail: outcome.reason }, ...kept(outcome.kept)], { state: "stopped", stopped_at: at(), stopped_reason: outcome.reason, waiting_for_mac: false });
+    return fail("screen_kit_failed", outcome.reason, 409);
+  };
   /**
    * FR103 / FR104 / FR116: the feature's branch and, with `featureJobs`, its first job; a failure pauses at "make_job". FR128: `note`,
    * the owner's try-again note, goes to the first job's rewrite and the job's own calls only.
@@ -207,9 +232,10 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
   const branchAndFirstJob = async (feature: Feature & { plan: FeaturePlan }, note?: string): Promise<Response> => {
   const folder = projectFolder(feature.project);
   let running: ReturnType<FeatureStore["update"]>;
+  let made: Awaited<ReturnType<typeof createFeatureBranch>>;
   try {
     if (folder === null) throw new Error(`The project "${feature.project}" can no longer be found.`);
-    const made = await createFeatureBranch(folder, feature.id);
+    made = await createFeatureBranch(folder, feature.id);
     running = store.update(feature.id, { state: "running", ...CLEAR_PAUSE, branch: made.branch, base_commit: made.base_commit, plan_approved_at: new Date().toISOString() });
   } catch (error) {
     const reason = `The feature's branch could not be made: ${error instanceof Error ? error.message : String(error)}`;
@@ -218,6 +244,11 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
   }
   // FR104: right after the branch, the feature's first job (only with `featureJobs`; without it, as in M55).
   if (!options.featureJobs) return json(running);
+  // FR242 (2): a TypeScript feature that names a screen gets the screen kit laid on its branch, once, before its first job is made.
+  if (feature.language === "typescript" && needsScreen(feature.description, feature.plan.jobs)) {
+    const stopped = await layKitOrStop(feature, folder!, made.branch);
+    if (stopped) return stopped;
+  }
   if (rewriteJobs && running) {
     // FR105: answer at once; job 1 is made in the background after its request is rewritten.
     const total = feature.plan.jobs.length;

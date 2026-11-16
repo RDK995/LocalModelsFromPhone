@@ -48,6 +48,8 @@ export interface JobsOptions {
   featurePlanning?: boolean;
   /** FR104: approving a feature's plan makes the feature's first job (on the feature branch). Off unless true; off, plan approval only makes the branch. */
   featureJobs?: boolean;
+  /** FR242 (2): test seam for the screen kit lay-on's package install; absent, the lay-on runs the real `bun install`. */
+  screenKitInstall?: (dir: string) => Promise<{ ok: true } | { ok: false; detail: string }>;
   /** FR105: before each feature job is made, the feature model rewrites the planned request (with a handoff note). Off unless true; needs `featureJobs` and a feature model. */
   featureRewrite?: boolean;
   /** FR107: after each approved feature job, the feature's checks run against the feature branch in the background. Off unless true; needs `featureJobs`. */
