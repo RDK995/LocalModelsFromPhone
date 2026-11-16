@@ -4265,6 +4265,9 @@ d7dcd0687ad98ceb3b46775e375ed0d2dd51295c on m63zzzzzze-replay-known-good
 
 ### Evidence
 
+- T1 — scripted model (AC2)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit 0442289a; verifier: `cd server && bun test scripts/e2e-scripted-model.test.ts scripts/e2e-dry-run.test.ts` exit 0, 8 pass 0 fail; `bun run typecheck` exit 0; files in allowed list; tests weakened NO (`.harness/evidence/M63zzzzzze-T1-verifier.log`). Interface: server/scripts/e2e-scripted-model.ts exports loadKnownGood(dir), classifyStep(manifest, req), startScriptedModel(dir, {requestLog?}) -> {url, requests(), failures(), remaining(), stop()}; manifest `{feature, steps:[{step, match:{keys, text?}, replies:[file...], not_asked?}]}`, keys = comma-joined format.properties keys ("" for no format); failures reply HTTP 500.
+- Handoff (turn budget) after T1. Remaining: T2 replay command server/scripts/e2e-replay.ts --feature <name> (own test server on a free port != 7789/7799 in a temp home, --ollama-url to the scripted model, drive via e2e-runner runFeature, result file + refusal listing (gate, step, reason from job/feature events) in the run folder, + tests; Mid); T3 write .harness/e2e/known-good/e2e-word-count/ replies + manifest + README naming the commit, iterate replay to done (Top: every step format); T4 planted refusal via a test-only hook inert unless a test env var is set, timing, AC checks, focused groups (Mid). Session rules: .harness/tasks/_M63zzzzzze-rules.txt.
+
 ### Validation
 
 - `cd server && bun test scripts/e2e-scripted-model.test.ts scripts/e2e-replay.test.ts scripts/e2e-dry-run.test.ts scripts/test-server.test.ts`
