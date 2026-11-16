@@ -4237,7 +4237,7 @@ ed7d075178589a49baa61640315288f4b4b9fe65 on m63zzzzzzd-off-limits-review-decisio
 
 ## M63zzzzzzda — The off-limits gate recognises a task's own files when the job worktree path reaches it through a symlink (macOS /tmp -> /private/tmp), so a correct red test is not refused
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4253,10 +4253,10 @@ C9
 
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzda-AC1**: Unit tests (server/src/jobs/offLimits.test.ts, new cases) with a real temp directory reached through a symlink (and the macOS /tmp vs /private/tmp case where present): a task's own file reported under the resolved path is not off limits, an off-limits file (e.g. tsconfig.json, a locked test) is off limits under both the literal and the resolved path; each new test seen failing before the fix (red log in Evidence) (AC242, FR243).
-- [ ] **M63zzzzzzda-AC2**: Gate level: the off-limits block decision (blockDecision / failurePointers path used by off_limits_block) for a red-test failure printed under the resolved worktree path, the file being the task's own test, does not block; a test shows it (AC242, FR243).
-- [ ] **M63zzzzzzda-AC3**: Existing test assertions unchanged; focused groups pass with counts recorded: offLimits.test.ts, offLimitsDecision.test.ts, gateCorpus.test.ts and the job route tests that cover off_limits_block; server typecheck passes (AC242, FR243).
-- [ ] **M63zzzzzzda-AC4**: Check, not a gate on this milestone's code: `cd server && bun scripts/e2e-replay.ts --feature e2e-word-count` with the default TMPDIR, using the uncommitted M63zzzzzze replies as they are, no longer lists off_limits_block; exit and run folder recorded in Evidence (if it fails for any other reason, record it and do not fix it here).
+- [x] **M63zzzzzzda-AC1**: Unit tests (server/src/jobs/offLimits.test.ts, new cases) with a real temp directory reached through a symlink (and the macOS /tmp vs /private/tmp case where present): a task's own file reported under the resolved path is not off limits, an off-limits file (e.g. tsconfig.json, a locked test) is off limits under both the literal and the resolved path; each new test seen failing before the fix (red log in Evidence) (AC242, FR243).
+- [x] **M63zzzzzzda-AC2**: Gate level: the off-limits block decision (blockDecision / failurePointers path used by off_limits_block) for a red-test failure printed under the resolved worktree path, the file being the task's own test, does not block; a test shows it (AC242, FR243).
+- [x] **M63zzzzzzda-AC3**: Existing test assertions unchanged; focused groups pass with counts recorded: offLimits.test.ts, offLimitsDecision.test.ts, gateCorpus.test.ts and the job route tests that cover off_limits_block; server typecheck passes (AC242, FR243).
+- [x] **M63zzzzzzda-AC4**: Check, not a gate on this milestone's code: `cd server && bun scripts/e2e-replay.ts --feature e2e-word-count` with the default TMPDIR, using the uncommitted M63zzzzzze replies as they are, no longer lists off_limits_block; exit and run folder recorded in Evidence (if it fails for any other reason, record it and do not fix it here).
 
 ### Baseline
 
@@ -4264,9 +4264,18 @@ C9
 
 ### Evidence
 
+- M63zzzzzzda-AC1: 13556c49: 2 new tests in server/src/jobs/offLimits.test.ts describe 'a project root reached through a symlink' (mkdtempSync + symlinkSync; darwin /tmp -> /private/tmp case ran, not skipped): job file under resolved path not off limits; tsconfig.json and lockedChecks entry off limits under both names. Red: .harness/evidence/M63zzzzzzda-T1-red.log (26 pass, 5 fail - all 5 new tests). Green: verifier .harness/evidence/M63zzzzzzda-T1-verifier.log.
+- M63zzzzzzda-AC2: 13556c49: blockDecision tests 'bun import failure in the task's own test, printed under the resolved path, is not blocked' and 'assertion mismatch in the locked test printed under the resolved path: not blocked during an attempt, blocked when it has ended' (plus server-file crash still blocked); red in .harness/evidence/M63zzzzzzda-T1-red.log, green in .harness/evidence/M63zzzzzzda-T1-verifier.log.
+- M63zzzzzzda-AC3: Verifier .harness/evidence/M63zzzzzzda-T1-verifier.log at 13556c49 content: group 1 offLimits/offLimitsDecision/gateCorpus 202 pass 0 fail exit 0; group 2 seven src/http/jobsOffLimits*.test.ts 34 pass 0 fail exit 0; bun run typecheck exit 0. Existing expect lines: 0 removed (36 at baseline, 54 now).
+- M63zzzzzzda-AC4: bun scripts/e2e-replay.ts --feature e2e-word-count, default TMPDIR, uncommitted M63zzzzzze replies: exit 0, 'PASS e2e-word-count: the feature reached done with no refusal'; worker run .harness/evidence/e2e/replay-2026-11-16T18-35-50-352Z-1zwxdc, verifier run .harness/evidence/e2e/replay-2026-11-16T18-38-38-483Z-g1y5za; no off_limits_block in replay.json/replay.md.
+- Tasks: T1 - symlink-resolved root in off-limits path matching: Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS; verifier PASS; commit 13556c49.
+
 ### Validation
 
+Recorded runs (verifier, .harness/evidence/M63zzzzzzda-T1-verifier.log): group 1 exit 0 (202 pass); `cd server && bun test src/http/jobsOffLimitsBlock.test.ts src/http/jobsOffLimitsDecisionRed.test.ts src/http/jobsOffLimitsDecisionOnce.test.ts src/http/jobsOffLimitsStale.test.ts src/http/jobsOffLimitsDecision.test.ts src/http/jobsOffLimitsRepairRed.test.ts src/http/jobsOffLimitsRepair.test.ts` exit 0 (34 pass, ~96 s); typecheck exit 0; replay exit 0.
+
 - `cd server && bun test src/jobs/offLimits.test.ts src/jobs/offLimitsDecision.test.ts src/jobs/gateCorpus.test.ts`
+- `cd server && bun test src/http/jobsOffLimitsBlock.test.ts src/http/jobsOffLimitsDecisionRed.test.ts src/http/jobsOffLimitsDecisionOnce.test.ts src/http/jobsOffLimitsStale.test.ts src/http/jobsOffLimitsDecision.test.ts src/http/jobsOffLimitsRepairRed.test.ts src/http/jobsOffLimitsRepair.test.ts`
 - `cd server && bun run typecheck`
 - `cd server && bun scripts/e2e-replay.ts --feature e2e-word-count`
 
@@ -4280,6 +4289,9 @@ C9
 
 - Planned 2026-11-16 in the top session from the owner's decision on M63zzzzzze BLOCKED (option (a)). 4 criteria; single subsystem (off-limits path matching), no split signals.
 - The replay check (AC4) takes over the shell's ~180 s foreground limit at worst (7.4 s seen); it is a script run, not a bun test group; run it as one command and read its result file.
+- Branch: built on m63zzzzzze-replay-known-good with no new branch, as this milestone's Outcome directs (M63zzzzzze resumes on it); baseline 09e8916e.
+- Not in scope, left as is: the reverse case (path under the literal root when only the resolved root is passed as projectRoot); realpathSync is not cached (a few syscalls per normalisePath call).
+- Untracked server/src/jobs/orkerTurn.ts, server/scripts/e2e-runner-package.test.ts and server/fixtures/** were in the tree before this milestone; not touched, not committed.
 
 ## M63zzzzzze — A replay command starts the test server with a scripted model that hands back saved known-good replies by step and drives a feature through the e2e runner, listing every refusal with its gate, step and reason; known-good replies for e2e-word-count
 
