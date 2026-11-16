@@ -70646,42 +70646,49 @@
       "architecture": "C16, C4",
       "requirements": [],
       "traces": "FR242, AC241, FR64, FR70, FR241, FR162, FR240",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 1,
       "review_override": null,
       "baseline": "e168c1f2997c341935cd2f460cddee7f3a25cbeb on m63zzzzzza-screen-kit-lay-on",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzzza.md",
+        "result": "RECORDED (claim mismatches: NONE; components C4, C16; 81 uncommitted pre-existing paths left unmapped)"
+      },
       "criteria": [
         {
           "id": "M63zzzzzza-AC1",
           "text": "Screen rule: unit tests show needsScreen true for the e2e-front-end-screen and e2e-list-screen requests, for a job list naming a button or form, and for a planned job file ending .tsx or .html; false for the e2e-word-count request (\"no screen\") and for every saved e2e-word-count feature plan's job list under .harness/evidence/e2e/ (count listed in Evidence); no model call is made (AC241, FR242 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T1 0da24c94: server/src/jobs/screenKit.ts needsScreen + screenKit.test.ts (18 tests): true for e2e-front-end-screen and e2e-list-screen requests, button/form job lists, .tsx/.html planned files; false for e2e-word-count request and all 15 saved e2e-word-count feature plans; pure function, no model call — .harness/evidence/M63zzzzzza-T1-verifier.log"
+            "T1 0da24c94: server/src/jobs/screenKit.ts needsScreen + screenKit.test.ts (18 tests): true for e2e-front-end-screen and e2e-list-screen requests, button/form job lists, .tsx/.html planned files; false for e2e-word-count request and all 15 saved e2e-word-count feature plans; pure function, no model call — .harness/evidence/M63zzzzzza-T1-verifier.log",
+            "Cycle 2 review PASS (opus) 2026-11-16 at 9dfdba18; .harness/evidence/M63zzzzzza-cycle2-review.log"
           ]
         },
         {
           "id": "M63zzzzzza-AC2",
           "text": "Lay-on: a route test (feature HTTP routes, stub model) on a TypeScript project whose feature request names a screen shows, before its first job starts, exactly one server commit \"Screen kit set up by the server\" with the kit files, package.json merged (kit packages and marker added, project's own entries kept), tsconfig merged (DOM in lib, jsx react-jsx, other options kept) and the lockfile, and a feature event naming it; shown for a freshly created project and for an existing project with its own commits (AC241, FR242 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T2 d1115a7e layScreenKit + T3 aa9a2307 route wiring; server/src/http/featureScreenKit.test.ts fresh-project (real bun install) and existing-project tests: one commit 'Screen kit set up by the server' with kit files, package.json (kit packages+marker, own entries kept), tsconfig (DOM, react-jsx, other options kept), lockfile, screen_kit_set event, job 1 created after it on the branch; own src/App.tsx byte-for-byte + screen_kit_file_kept — .harness/evidence/M63zzzzzza-T3-verifier.log (Attempt 4)"
+            "T2 d1115a7e layScreenKit + T3 aa9a2307 route wiring; server/src/http/featureScreenKit.test.ts fresh-project (real bun install) and existing-project tests: one commit 'Screen kit set up by the server' with kit files, package.json (kit packages+marker, own entries kept), tsconfig (DOM, react-jsx, other options kept), lockfile, screen_kit_set event, job 1 created after it on the branch; own src/App.tsx byte-for-byte + screen_kit_file_kept — .harness/evidence/M63zzzzzza-T3-verifier.log (Attempt 4)",
+            "Cycle 2 review PASS (opus) 2026-11-16 at 9dfdba18; .harness/evidence/M63zzzzzza-cycle2-review.log"
           ]
         },
         {
           "id": "M63zzzzzza-AC3",
           "text": "Left alone: a second screen feature on the same project makes no commit and no install; a project file the kit would replace is kept byte-for-byte and named in a feature event; a failing install stops the feature with a plain reason and no job starts; a non-screen feature (the e2e-word-count request) gets no kit commit (AC241, FR242 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "featureScreenKit.test.ts: second screen feature no commit, screen_kit_present, installer not called; failing install 409 screen_kit_failed, stopped with stopped_reason, no job, tip==base; word-count request no kit commit/event/installer — .harness/evidence/M63zzzzzza-T3-verifier.log"
+            "featureScreenKit.test.ts: second screen feature no commit, screen_kit_present, installer not called; failing install 409 screen_kit_failed, stopped with stopped_reason, no job, tip==base; word-count request no kit commit/event/installer — .harness/evidence/M63zzzzzza-T3-verifier.log",
+            "Cycle 2 review PASS (opus) 2026-11-16 at 9dfdba18; .harness/evidence/M63zzzzzza-cycle2-review.log"
           ]
         },
         {
           "id": "M63zzzzzza-AC4",
           "text": "Existing test assertions unchanged (git diff of existing test files from Baseline changes no expect line, or each standing-rule update listed in Follow-ups); no prompt or schema changed; server typecheck and the focused groups pass with counts recorded (AC241).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T4 93496005: git diff e168c1f2 HEAD of *.test.ts only 3 new files, no removed expect; no prompt/schema/kits change; typecheck 0; groups 45/0, 25/0, 177/0; 46 other featureJobs route test files in 6 groups 39/44/44/39/45/44, 0 fail — .harness/evidence/M63zzzzzza-T4-checks.log, M63zzzzzza-T4-verifier.log"
+            "T4 93496005: git diff e168c1f2 HEAD of *.test.ts only 3 new files, no removed expect; no prompt/schema/kits change; typecheck 0; groups 45/0, 25/0, 177/0; 46 other featureJobs route test files in 6 groups 39/44/44/39/45/44, 0 fail — .harness/evidence/M63zzzzzza-T4-checks.log, M63zzzzzza-T4-verifier.log",
+            "Cycle 2 review PASS (opus) 2026-11-16 at 9dfdba18; .harness/evidence/M63zzzzzza-cycle2-review.log"
           ]
         }
       ],
@@ -70910,31 +70917,52 @@
             "M63zzzzzza-AC3": "PASS",
             "M63zzzzzza-AC4": "PASS"
           }
+        },
+        {
+          "cycle": 2,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "a0130cac6712f0f1d74f99e2ac23ad9fb5df8985..9dfdba18",
+          "artifact": null,
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "TOP_ROUTED_TASK",
+          "detail": "correction diff contains C1, routed Top (opus); C2/C3 Cheap",
+          "findings": "0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL",
+          "per_criterion": {
+            "M63zzzzzza-AC1": "PASS",
+            "M63zzzzzza-AC2": "PASS",
+            "M63zzzzzza-AC3": "PASS",
+            "M63zzzzzza-AC4": "PASS"
+          }
         }
       ],
       "findings": [
         {
           "id": "M63zzzzzza-cycle1-F1",
           "severity": "OPTIONAL",
-          "status": "CORRECTED",
+          "status": "RESOLVED",
           "correction_task": "C2",
-          "report": ".harness/reviews/M63zzzzzza-cycle1.md"
+          "report": ".harness/reviews/M63zzzzzza-cycle1.md",
+          "resolved_by": "cycle 2 review PASS (opus) 2026-11-16 at 9dfdba18"
         },
         {
           "id": "M63zzzzzza-cycle1-F2",
           "severity": "IMPORTANT",
-          "status": "CORRECTED",
+          "status": "RESOLVED",
           "correction_task": "C1",
           "report": ".harness/reviews/M63zzzzzza-cycle1.md",
-          "resolution": "diagnosed pre-existing timing flake (HEAD 5/10 fail, Baseline e168c1f2 9/10 fail); recorded in Follow-ups; no code change"
+          "resolution": "diagnosed pre-existing timing flake (HEAD 5/10 fail, Baseline e168c1f2 9/10 fail); recorded in Follow-ups; no code change",
+          "resolved_by": "cycle 2 review PASS (opus) 2026-11-16 at 9dfdba18"
         },
         {
           "id": "M63zzzzzza-cycle1-F3",
           "severity": "IMPORTANT",
-          "status": "CORRECTED",
+          "status": "RESOLVED",
           "correction_task": "C3",
           "report": ".harness/reviews/M63zzzzzza-cycle1.md",
-          "resolution": "every failing whole-suite file reproduced identically at Baseline in isolation; recorded in Follow-ups for the owner"
+          "resolution": "every failing whole-suite file reproduced identically at Baseline in isolation; recorded in Follow-ups for the owner",
+          "resolved_by": "cycle 2 review PASS (opus) 2026-11-16 at 9dfdba18"
         }
       ],
       "validation": [
@@ -70954,7 +70982,8 @@
         "T3 note: Feature record gains optional stopped_reason and events (server/src/jobs/featureStore.ts); JobsOptions gains optional screenKitInstall test seam (server/src/http/jobRoutes.ts). Not a model prompt or reply schema.",
         "T4 note: one 8-file sweep group (5.4) was moved to the background by the shell at ~170 s and waited on; it completed exit 0 (output in T4-checks.log). Not deliberate; recorded against the never-background rule.",
         "Pre-existing flake (cycle 1 F2, C1): server/src/http/jobsDelete.test.ts M51zzzi-AC4 (line 280) fails intermittently at HEAD (5/10) and at Baseline e168c1f2 (9/10): deleteDead kicks the queue, noteWaiting (server/src/jobs/jobQueue.ts:82, 106-117, 176-179) writes a waiting_to_start note onto a queued 'rest' job depending on which holder store.list() returns first among same-millisecond created_at ties (server/src/jobs/jobStore.ts:404-413); note-writing from M63zzzzzl T1 9a0db3f2, test predates it. Fix needs an owner OK (expect change) or a deterministic queue-order change outside this milestone. Evidence .harness/evidence/M63zzzzzza-C1-diagnosis.log.",
-        "Pre-existing whole-suite failures (cycle 1 F3, C3 + review log), identical at Baseline e168c1f2 in isolation, not caused by this milestone: scripts/e2e-runner-busy.test.ts (2, M63zk-AC4); src/http/jobsRedScenariosClash.test.ts (3, FR200 (2)); src/http/jobsRedOutOfTaskWarning.test.ts (1, FR197 (5), TypeError ctx.tree at src/jobs/jobs.ts:5190); src/http/jobsRedScenariosClashWorkerRuns.test.ts (1 timeout FR232 A3 + unhandled error :449); scripts/e2e-driver-practice.test.ts (6); src/jobs/redTaskFileImport.test.ts (7, FR212 (1)). Owner decides whether to fix them (candidate follow-up milestone). Evidence .harness/evidence/M63zzzzzza-review.log, .harness/evidence/M63zzzzzza-C3-baseline.log."
+        "Pre-existing whole-suite failures (cycle 1 F3, C3 + review log), identical at Baseline e168c1f2 in isolation, not caused by this milestone: scripts/e2e-runner-busy.test.ts (2, M63zk-AC4); src/http/jobsRedScenariosClash.test.ts (3, FR200 (2)); src/http/jobsRedOutOfTaskWarning.test.ts (1, FR197 (5), TypeError ctx.tree at src/jobs/jobs.ts:5190); src/http/jobsRedScenariosClashWorkerRuns.test.ts (1 timeout FR232 A3 + unhandled error :449); scripts/e2e-driver-practice.test.ts (6); src/jobs/redTaskFileImport.test.ts (7, FR212 (1)). Owner decides whether to fix them (candidate follow-up milestone). Evidence .harness/evidence/M63zzzzzza-review.log, .harness/evidence/M63zzzzzza-C3-baseline.log.",
+        "Cycle 2 review OPTIONAL (not routed): mergeTsconfig in server/src/jobs/screenKitLay.ts can still rewrite tsconfig.json while reporting it kept - (a) lib not a string list and no jsx (jsx added), (b) own jsx differs, DOM already listed, file not 2-space JSON (reformatted). Suggested: skip the write when kept, or compare parsed settings; unit test per case."
       ],
       "depends_on": [
         "M63zzzzzz"

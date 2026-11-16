@@ -4163,7 +4163,7 @@ eddc6c97417d8648afe7601d73ef89ac8f98cbbb on m63zzzzzz-screen-kit
 
 ## M63zzzzzza — Before a screen feature's first job, the server lays the screen kit onto the TypeScript project once as one server commit, the feature being found a screen feature by a fixed wording and files rule
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4176,6 +4176,8 @@ Owns: none (traces only). Traces to: FR242, AC241, FR64, FR70, FR241, FR162, FR2
 C16, C4
 
 ### As-Built
+
+.harness/as-built/M63zzzzzza.md - RECORDED (claim mismatches: NONE; components C4, C16; 81 uncommitted pre-existing paths left unmapped)
 
 ### Acceptance Criteria
 
@@ -4215,6 +4217,7 @@ e168c1f2997c341935cd2f460cddee7f3a25cbeb on m63zzzzzza-screen-kit-lay-on
 - Cycle 1 correction C3 (F3 IMPORTANT), routed Cheap (haiku, BOUNDED_LOW_RISK), attempt 1 PASS, evidence commit 69269fc5 (packet .harness/tasks/M63zzzzzza-C3.md). The two in-suite failures the reviewer had not baseline-checked fail identically in isolation at HEAD and at Baseline: scripts/e2e-driver-practice.test.ts 1/6 (same six names), src/jobs/redTaskFileImport.test.ts 8/7 (same seven names); also jobsRedScenariosClash.test.ts 1/3 at both. Every other failing file (e2e-runner-busy, jobsRedOutOfTaskWarning, jobsRedScenariosClashWorkerRuns, jobsDelete) was baseline-checked in the review log. Verifier (.harness/evidence/M63zzzzzza-C3-verifier.log): Result FAIL only on the expected pre-existing red of the Tests command; HEAD names re-confirmed; accepted on the criteria. Recorded in Follow-ups for the owner. No source change.
 - Cycle 1 correction C2 (F1 OPTIONAL), routed Cheap (haiku, BOUNDED_LOW_RISK): attempt 1 FAIL (verifier: the new featureRoutes.ts detail wording asserted by no test) -> Cheap attempt 2 PASS, commit 46e18a23 (packet .harness/tasks/M63zzzzzza-C2.md). mergeTsconfig returns { kept, partial? }; layScreenKit's set result gains partial[]; layKitOrStop emits screen_kit_file_kept with "The project's own tsconfig.json was merged, not left as it is: DOM added to lib; your own jsx setting \"preserve\" was kept." for the partial case; other cases unchanged. Verifier (.harness/evidence/M63zzzzzza-C2-verifier-a2.log): 5-file group 37 pass 0 fail, typecheck exit 0, no existing test file changed, new route test red against 69269fc5 versions in a scratch copy.
 - Cycle 1 complete. Correction diff: git diff a0130cac6712f0f1d74f99e2ac23ad9fb5df8985 HEAD. Files the corrections changed (outside .harness/): server/src/http/featureRoutes.ts, server/src/jobs/screenKitLay.ts (both named by F1), server/src/jobs/screenKitLayTsconfig.test.ts and server/src/http/featureScreenKitTsconfig.test.ts (new test files, the unit test F1's suggested correction asks for plus its route-level wording check). No correction touched a file no finding named. Next review's tier: highest correction tier Cheap (C2) / Top (C1, evidence-only, no source change) -> substantive source change is Cheap-routed only. No existing test file or expect line changed; no prompt, schema or kits change.
+- Cycle 2 review (2026-11-16; correction diff a0130cac..9dfdba18, all four criteria graded): PASS, tier Top (opus; reason TOP_ROUTED_TASK: correction C1 was routed Top). AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (recorded in Follow-ups); no report file. Log .harness/evidence/M63zzzzzza-cycle2-review.log.
 
 ### Review Cycles
 
@@ -4233,6 +4236,7 @@ e168c1f2997c341935cd2f460cddee7f3a25cbeb on m63zzzzzza-screen-kit-lay-on
 - T4 note: one 8-file sweep group (5.4) was moved to the background by the shell at ~170 s and waited on; it completed exit 0 (output in T4-checks.log). Not deliberate; recorded against the never-background rule.
 - Pre-existing flake (cycle 1 F2, C1): server/src/http/jobsDelete.test.ts M51zzzi-AC4 (line 280) fails intermittently at HEAD (5/10) and at Baseline e168c1f2 (9/10): deleteDead kicks the queue, noteWaiting (server/src/jobs/jobQueue.ts:82, 106-117, 176-179) writes a waiting_to_start note onto a queued 'rest' job depending on which holder store.list() returns first among same-millisecond created_at ties (server/src/jobs/jobStore.ts:404-413); note-writing from M63zzzzzl T1 9a0db3f2, test predates it. Fix needs an owner OK (expect change) or a deterministic queue-order change outside this milestone. Evidence .harness/evidence/M63zzzzzza-C1-diagnosis.log.
 - Pre-existing whole-suite failures (cycle 1 F3, C3 + review log), identical at Baseline e168c1f2 in isolation, not caused by this milestone: scripts/e2e-runner-busy.test.ts (2, M63zk-AC4); src/http/jobsRedScenariosClash.test.ts (3, FR200 (2)); src/http/jobsRedOutOfTaskWarning.test.ts (1, FR197 (5), TypeError ctx.tree at src/jobs/jobs.ts:5190); src/http/jobsRedScenariosClashWorkerRuns.test.ts (1 timeout FR232 A3 + unhandled error :449); scripts/e2e-driver-practice.test.ts (6); src/jobs/redTaskFileImport.test.ts (7, FR212 (1)). Owner decides whether to fix them (candidate follow-up milestone). Evidence .harness/evidence/M63zzzzzza-review.log, .harness/evidence/M63zzzzzza-C3-baseline.log.
+- Cycle 2 review OPTIONAL (not routed): mergeTsconfig in server/src/jobs/screenKitLay.ts can still rewrite tsconfig.json while reporting it kept - (a) lib not a string list and no jsx (jsx added), (b) own jsx differs, DOM already listed, file not 2-space JSON (reformatted). Suggested: skip the write when kept, or compare parsed settings; unit test per case.
 
 ## M63zzzzzzb — For a screen feature the framework question is dropped by a fixed rule and recorded as "React (screen kit)", job plans and task context say the kit is set up, its packages count as allowed, and the old mid-job set-up paths do nothing on a kit project
 
