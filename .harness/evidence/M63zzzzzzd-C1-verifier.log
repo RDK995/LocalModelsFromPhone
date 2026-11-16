@@ -1,0 +1,33 @@
+=== M63zzzzzzd-C1 verifier run, HEAD 27ba182f9e6219f7c1197d9ab44dc228d6908949 ===
+cmd (line 1): cd server && bun test src/http/jobsOffLimitsStale.test.ts src/http/jobsOffLimitsDecisionRed.test.ts src/http/jobsOffLimitsDecision.test.ts src/http/jobsOffLimitsDecisionOnce.test.ts src/http/jobsOffLimitsAllow.test.ts
+bun test v1.4.0 (1381054db)
+
+ 22 pass
+ 0 fail
+ 181 expect() calls
+Ran 22 tests across 5 files. [61.39s]
+exit=0
+cmd (line 2a): cd server && bun test src/http/jobsOffLimitsBlock.test.ts src/http/jobsOffLimitsRepair.test.ts src/http/jobsOffLimitsRepairRed.test.ts
+bun test v1.4.0 (1381054db)
+
+ 17 pass
+ 0 fail
+ 120 expect() calls
+Ran 17 tests across 3 files. [49.24s]
+exit=0
+cmd (line 2b): cd server && bun test src/http/jobsRedDispute.test.ts src/http/jobsRedDisputeReview.test.ts src/jobs/offLimitsDecision.test.ts
+bun test v1.4.0 (1381054db)
+
+ 26 pass
+ 0 fail
+ 217 expect() calls
+Ran 26 tests across 3 files. [149.83s]
+exit=0
+cmd (line 3): cd server && bun run typecheck
+$ tsc --noEmit
+exit=0
+=== static checks ===
+git diff HEAD -- '*.test.ts' | wc -l ->        0
+git diff HEAD -U0 -- '*.test.ts' | grep '^-' | grep -c expect -> 0
+git diff --name-only HEAD -> server/src/jobs/jobs.ts 
+untracked outside .harness: ?? server/scripts/e2e-runner-package.test.ts ?? server/src/http/jobsOffLimitsDecisionRed.test.ts ?? server/src/http/jobsOffLimitsStale.test.ts ?? server/src/jobs/orkerTurn.ts 

@@ -2990,6 +2990,7 @@ export class JobService {
     let final = await runFinal();
     if (!final.ok) {
       // FR243 (3): known repairs first; a cleared block goes on with the re-run's result
+      // FR243 (4): the job's final checks have no task, so an uncleared block here opens no review-model decision (that decision is per task)
       const repaired = await this.knownRepairsFirst(job, ctx, null, "final", this.offLimitsBlock(job, ctx, null, "final", final.output), final.output, {}, runFinal);
       if (repaired) final = repaired.result;
     }
@@ -3210,6 +3211,7 @@ export class JobService {
       }
       ladder.attempts += 1;
       const n = ladder.attempts;
+      ctx.unclearedBlocks.delete(task); // FR243 (4): only this attempt's check runs count for its decision
       const result = await this.workTask(job, index, worktree, ctx, { failure: ladder.failure, chosen: ladder.chosen });
       if (result === true) return true;
       if (result === "budget") {
@@ -3397,7 +3399,7 @@ export class JobService {
       testFile: red.path,
       testContent: red.content.toString("utf-8"),
       projectRoot: worktree,
-      jobFiles: jobFiles(job),
+      jobFiles: this.taskFiles(job, task),
       output: current.output,
       otherLockedTests: (job.protected_tests ?? [])
         .filter((t) => t.path !== red.path && existsSync(join(worktree, t.path)))
@@ -3510,9 +3512,14 @@ export class JobService {
     return index < 0 ? null : offLimitsAllowedFile(job.events, index + 1, task.test_file);
   }
 
-  /** FR243 (4): remembers a blocked, uncleared green-stage check run of `task` (the latest wins); nothing for an unblocked run. */
+  /**
+   * FR243 (4): remembers the latest check run of `task` in this attempt (red or green stage): a blocked, uncleared run is kept for the
+   * attempt-end decision; any run that is not blocked (it passed, a known fix cleared it, or a failure points at a changeable file;
+   * pass null) forgets an earlier one, so only the attempt's latest check run counts.
+   */
   private rememberUnclearedBlock(ctx: RunContext, task: PlannedTask, decision: BlockDecision | null, check: string, output: string): void {
     if (decision?.blocked) ctx.unclearedBlocks.set(task, { decision, check, output });
+    else ctx.unclearedBlocks.delete(task);
   }
 
   /**
@@ -3984,7 +3991,9 @@ export class JobService {
     /** The files the worker's edits may touch in the current stage. */
     // FR224: red writes only the task's test file (red first); green and single-stage work may change any of the job's files.
     const allowed = this.taskFiles(job, task);
-    const editable = () => (stage === "red" ? [testFile] : allowed);
+    // FR243 (4): an off-limits file the review model allowed this task is changeable in the red stage too (a red-stage block it caused can be fixed)
+    const allowedOffLimits = this.offLimitsAllowedFor(job, task);
+    const editable = () => (stage === "red" ? (allowedOffLimits !== null && allowedOffLimits !== testFile ? [testFile, allowedOffLimits] : [testFile]) : allowed);
     const greenNote = (): string =>
       `This is the green stage. The test file ${testFile} was written in the red stage and is protected: you may not change it. Make the test pass by changing only this job's files.\nFiles you may change (this job's files): ${allowed.join(", ")}\nEdit form per file:\n${allowed.map((f) => editFormNote(worktree, f, 0)).join("\n")}\n\nThe protected test file (read-only):\n${contentsOf([testFile]).join("\n\n")}\n\nThe task's files:\n${contents.join("\n\n")}`;
     // FR242 (3): the task context says the screen kit is set up, once, when the worktree holds it.
@@ -4278,7 +4287,11 @@ export class JobService {
         {
           // FR243 (5): a red-stage run whose every failure is in a file the task may not change; the red test itself is still the worker's to fix here
           const failing = [...red.runs].reverse().find((r) => r.exit_status !== 0);
-          if (failing) this.offLimitsBlock(job, ctx, index, /error TS\d+/.test(failing.output) ? "typecheck" : "red", failing.output, { serverFiles: manifestFiles, redStage: true });
+          const redCheck = failing && /error TS\d+/.test(failing.output) ? "typecheck" : "red";
+          const block = failing ? this.offLimitsBlock(job, ctx, index, redCheck, failing.output, { serverFiles: manifestFiles, redStage: true }) : null;
+          // FR243 (2), (4): checkRed already ran the known fixes, so a block still here is uncleared: it is remembered for the decision at
+          // the end of this red attempt (the same once-per-task decision as at green); a red that held or a run not blocked forgets it
+          this.rememberUnclearedBlock(ctx, task, red.ok ? null : block, redCheck, failing?.output ?? "");
         }
         if (red.alreadyDone) {
           this.recordStage(job, index, ctx, "red", "passed", alreadyDoneStageDetail(testFile));
@@ -4327,12 +4340,13 @@ export class JobService {
           const blockOpts = { lockedRedTest: redTest?.path, serverFiles: manifestFiles };
           const block = this.offLimitsBlock(job, ctx, index, "green", check.output, blockOpts);
           const repaired = await this.knownRepairsFirst(job, ctx, index, "green", block, check.output, blockOpts, () => this.checkTaskWithDomNet(job, index, worktree, ctx));
-          if (!repaired) this.rememberUnclearedBlock(ctx, task, block, "green", check.output); // FR243 (4)
+          // FR243 (4): an uncleared block is remembered; a repaired run (cleared) is not blocked, so it forgets an earlier one
+          this.rememberUnclearedBlock(ctx, task, repaired ? null : block, "green", check.output);
           if (repaired) {
             check = repaired.result;
             if (redTest && repaired.lockedTestContent !== undefined) redTest.content = Buffer.from(repaired.lockedTestContent);
           }
-        }
+        } else this.rememberUnclearedBlock(ctx, task, null, "green", ""); // FR243 (4): a passing run is not blocked
         if (check.ok) {
           const handedEditSync = failedEditSync;
           failedEditSync = null; // single use: a later finish runs the sync again
@@ -4412,12 +4426,13 @@ export class JobService {
         const blockOpts = { lockedRedTest: redTest.path, serverFiles: manifestFiles };
         const block = this.offLimitsBlock(job, ctx, index, "green", check.output, blockOpts);
         const repaired = await this.knownRepairsFirst(job, ctx, index, "green", block, check.output, blockOpts, () => this.checkTaskWithDomNet(job, index, worktree, ctx));
-        if (!repaired) this.rememberUnclearedBlock(ctx, task, block, "green", check.output); // FR243 (4)
+        // FR243 (4): as at a finish, only the latest check run counts
+        this.rememberUnclearedBlock(ctx, task, repaired ? null : block, "green", check.output);
         if (repaired) {
           check = repaired.result;
           if (repaired.lockedTestContent !== undefined) redTest.content = Buffer.from(repaired.lockedTestContent);
         }
-      }
+      } else this.rememberUnclearedBlock(ctx, task, null, "green", "");
       if (check.ok) {
         const handedEditSync = failedEditSync;
         failedEditSync = null;
@@ -5463,6 +5478,9 @@ export class JobService {
     const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : project ? TYPESCRIPT_COMMANDS : null);
     const language = project?.language === "python" ? "python" : "typescript";
     const defaults = language === "python" ? PYTHON_FILE_COMMANDS : TYPESCRIPT_FILE_COMMANDS;
+    // FR243 (4): an off-limits file the review model allowed this task may change alongside the red test (not an "other file changed")
+    const allowedOffLimits = this.offLimitsAllowedFor(job, task);
+    const redServerFiles = [...(serverFiles ?? []), ...(allowedOffLimits !== null && allowedOffLimits !== task.test_file ? [allowedOffLimits] : [])];
     const redRun = (commands: ProjectCommands) =>
       checkRedStage({
           worktree,
@@ -5478,7 +5496,7 @@ export class JobService {
           ...(job.feature && this.models.laterJobRequests
             ? { laterJobFiles: laterJobFileOwners(this.models.laterJobRequests(job.feature.id, job.feature.index), job.feature.index + 1) }
             : {}),
-          ...(serverFiles && serverFiles.length > 0 ? { serverFiles } : {}),
+          ...(redServerFiles.length > 0 ? { serverFiles: redServerFiles } : {}),
         });
     let result: RedResult = !commands ? { ok: false, runs: [], reason: reject("project-missing", job.project) } : await redRun(commands);
     const recordRed = (result: RedResult): void => {
