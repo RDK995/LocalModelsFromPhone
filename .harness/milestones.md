@@ -4196,7 +4196,7 @@ C16, C4
 
 ## M63zzzzzzc — When every failure of a check run points only at files the task may not change, the server finds the block at that first run and tries its known fixes first, with no attempt used when one works
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4229,6 +4229,8 @@ b005d5fd0b46a6af259b6c25499279d3fc4ee90f on m63zzzzzzc-off-limits-block-known-fi
 - T3 (61b41afe) server/src/jobs/knownRepairs.ts ordered KNOWN_REPAIRS (react-tsconfig-settings, tsconfig-dom-lib, server-files-commit, fr223-fixed-rules, matcher-message-dropped) + jobs.ts `knownRepairsFirst` at green finish, turn-cap finish and final checks; cleared block uses no attempt; `off_limits_repair` events: Top/opus (DIFFICULT_CONCURRENCY), attempt 4 INTERRUPTED (40-turn limit, no report) -> attempt 4 continuation 1 PASS. Verifier: two groups exit 0, 47 + 46 pass 0 fail; typecheck exit 0 (.harness/evidence/M63zzzzzzc-T3-verifier.log). Verifier FAIL-narrow on two gaps (red stage not repaired; a non-clearing repair persisted), judged and routed to T3b.
 - T3b (561b95f1) known repairs at the red stage inside checkRed before the rejection reset; a repair that does not clear the block is rolled back in the job worktree (git reset --soft to pre-repair commit, files, redTests, protected_tests): Top/opus (DIFFICULT_CONCURRENCY), attempt 4, PASS. Verifier: four commands exit 0, 46 + 15 + 27 pass 0 fail, typecheck exit 0 (.harness/evidence/M63zzzzzzc-T3b-verifier.log). Verifier FAIL-narrow ("worker cannot open a block" untested in T3b) judged a misattribution: not in T3b's packet, covered by T3's jobsOffLimitsRepair.test.ts. Covers AC3 with T3.
 - Handoff 2026-11-16 continuation 1 (turn budget): remaining T4 (Cheap/haiku, BOUNDED_LOW_RISK) AC4 checks - git diff b005d5fd of existing test files changes no expect line; FR221 gate corpus, red replay, plan replay pass; no prompt or schema changed; typecheck and the Validation groups with counts. Then REVIEW.
+- T4 (90410764) AC4 checks: Cheap/haiku (BOUNDED_LOW_RISK), attempt 1, PASS. Verifier: `git diff --name-status b005d5fd HEAD -- server kits` shows 5 test files added, 0 existing test files modified or deleted (no expect line changed); prompt/schema/kits diff empty; groups 1-3 exit 0, 82 + 17 + 37 pass 0 fail; planReplay/redReplay/gateCorpus exit 0, 177 pass 0 fail; `bun run typecheck` exit 0; counts match the worker exactly (.harness/evidence/M63zzzzzzc-T4-validation.log, .harness/evidence/M63zzzzzzc-T4-verifier.log). Covers AC4.
+- Routing summary: T1 Mid attempt 3 PASS; T2 Mid attempt 3 PASS; T3 Top attempt 4 INTERRUPTED -> continuation 1 PASS (DIFFICULT_CONCURRENCY); T3b Top attempt 4 PASS (DIFFICULT_CONCURRENCY); T4 Cheap attempt 1 PASS.
 
 ### Validation
 
@@ -4254,6 +4256,7 @@ b005d5fd0b46a6af259b6c25499279d3fc4ee90f on m63zzzzzzc-off-limits-block-known-fi
 - Pick-up check 2026-11-16 (orchestrator): 4 criteria (run); shape OK (AC2/AC3 through job HTTP routes); one signal left in this part, CONCURRENCY_LIFECYCLE (no attempt used by a repair), seam already cut at planning (review-model decision in M63zzzzzzd) - run it. Planned task T2 split in two at pick-up: T2 block hook + events (AC2), T3 repair list + no attempt used (AC3); T4 AC checks. Archived M63zzzzzzba detail to .harness/archive/M63zzzzzzba.md (file was 4909 lines).
 - T2 deviation (accepted): at the red stage, before red passes, the task's test_file is the worker's own file (added to jobFiles, not locked); FR243 (1) says "locked red test", and it is locked once red passes.
 - For the reviewer (T3/T3b): fr223-fixed-rules never applies (no FR223 fixed rule yields a deterministic test fix; each sends the test back to red); the attempt-end site stays observation-only (no repair applies to an assertion mismatch); the red-stage off_limits_block event now precedes the rejection's check_failed (no consumer depends on the order); after a not-cleared red-stage repair the re-run's job.checks rows and any red_test_* rule events remain (worktree, commits, redTests, protected_tests are rolled back; untested); rollback restores only tsconfig.json, the blocked file and the locked red test, so a later repair writing another file must add it to knownRepairsFirst's saved list.
+- Validation group 1 lists 9 test files, one over the ~8-file guidance; it ran in the foreground in 188 s without being backgrounded (T4). The reviewer may split it.
 
 ## M63zzzzzzd — When no known fix clears an off-limits block, the job's review model decides once to allow or keep; allow rewrites a locked test through the red gate or lets the next attempt change only that one file, sharing FR223's one dispute per task, all in job events and the run report
 

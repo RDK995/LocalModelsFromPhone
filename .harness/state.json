@@ -71352,7 +71352,7 @@
       "architecture": "C16, C4",
       "requirements": [],
       "traces": "FR243, AC242, FR223, FR239, FR240, FR241, FR162, FR221",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "b005d5fd0b46a6af259b6c25499279d3fc4ee90f on m63zzzzzzc-off-limits-block-known-fixes",
@@ -71387,7 +71387,9 @@
           "id": "M63zzzzzzc-AC4",
           "text": "Existing test assertions unchanged (git diff of existing test files from Baseline changes no expect line, or each standing-rule update listed in Follow-ups); FR221 gate corpus, red replay and plan replay pass; no prompt or schema changed; server typecheck and the focused groups pass with counts recorded (AC242).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T4 (90410764): git diff b005d5fd HEAD -- server kits shows test files only added (5 A, 0 M/D), so no existing expect line changed; prompt/schema/kits diff empty; groups 82+17+37 pass 0 fail; planReplay/redReplay/gateCorpus 177 pass 0 fail; typecheck exit 0 - .harness/evidence/M63zzzzzzc-T4-validation.log, .harness/evidence/M63zzzzzzc-T4-verifier.log"
+          ]
         }
       ],
       "tasks": [
@@ -71509,15 +71511,28 @@
         {
           "id": "T4",
           "title": "AC4 checks and focused groups",
-          "status": "PLANNED",
-          "packet": null,
+          "status": "ACCEPTED",
+          "packet": ".harness/tasks/M63zzzzzzc-T4.md",
           "routing": {
             "tier": "Cheap",
             "model": "haiku",
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "run stated commands, diff expect lines"
           },
-          "attempts": []
+          "attempts": [
+            {
+              "tier": "Cheap",
+              "model": "haiku",
+              "n": 1,
+              "result": "PASS",
+              "verifier": "PASS: counts match worker exactly (82/0 9 files, 17/0 5, 37/0 6, 177/0 3), typecheck 0, no M/D test file since Baseline, prompt/schema/kits diff empty",
+              "evidence": [
+                ".harness/evidence/M63zzzzzzc-T4-validation.log",
+                ".harness/evidence/M63zzzzzzc-T4-verifier.log"
+              ]
+            }
+          ],
+          "commit": "90410764"
         }
       ],
       "reviews": [],
@@ -71538,7 +71553,8 @@
         "Pick-up check 2026-11-16 (orchestrator): 4 criteria (run); shape OK (AC2/AC3 through job HTTP routes); one signal left in this part, CONCURRENCY_LIFECYCLE (no attempt used by a repair), seam already cut at planning (review-model decision in M63zzzzzzd) - run it. Planned task T2 split in two at pick-up: T2 block hook + events (AC2), T3 repair list + no attempt used (AC3); T4 AC checks. Archived M63zzzzzzba detail to .harness/archive/M63zzzzzzba.md (file was 4909 lines).",
         "T2 deviation (accepted): at the red stage, before red passes, the task's test_file is the worker's own file (added to jobFiles, not locked) - FR243 (1) says 'locked red test'; after red passes it is locked.",
         "T3/T3b for the reviewer: fr223-fixed-rules entry never applies (no FR223 fixed rule yields a deterministic test fix; each sends the test back to red); attemptEnd site (failed() wrapper) stays observation-only (no repair applies to an assertion mismatch); red-stage off_limits_block event now precedes the rejection's check_failed (no consumer depends on order); after a not-cleared red-stage repair the re-run's own job.checks rows and any red_test_* rule events remain (worktree/commits/redTests/protected_tests are rolled back; untested); rollback restores only tsconfig.json, the blocked file and the locked red test - a future repair writing another file must add it to knownRepairsFirst's saved list.",
-        "Handoff 2026-11-16 continuation 1 (turn budget): T1-T3b accepted; remaining T4 (Cheap, BOUNDED_LOW_RISK) AC4 checks: git diff b005d5fd of existing test files changes no expect line; FR221 gate corpus, red replay and plan replay pass; no prompt or schema changed; typecheck and the Validation groups with counts. Then set REVIEW."
+        "Handoff 2026-11-16 continuation 1 (turn budget): T1-T3b accepted; remaining T4 (Cheap, BOUNDED_LOW_RISK) AC4 checks: git diff b005d5fd of existing test files changes no expect line; FR221 gate corpus, red replay and plan replay pass; no prompt or schema changed; typecheck and the Validation groups with counts. Then set REVIEW.",
+        "Validation group 1 lists 9 test files, one over the ~8-file guidance; it ran in the foreground in 188 s without being backgrounded (T4). The reviewer may split it."
       ],
       "depends_on": [
         "M63zzzzzzbb"
