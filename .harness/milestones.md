@@ -4279,7 +4279,7 @@ Recommended decision:
 
 ## M63zzzzzzf — Known-good replies for the two screen test features, built with React on the screen kit, are saved and each replays through the real test server to done with no refusal
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4293,12 +4293,14 @@ C9
 
 ### As-Built
 
+.harness/as-built/M63zzzzzzf.md — RECORDED: C9 observed; 0 edges; 2/89 files attributed; claim mismatches 1 (C9 location server/scripts vs ops/, covered by D-M63zi-1/D-M63zs-1)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzf-AC1**: Replies: `.harness/e2e/known-good/e2e-front-end-screen/` and `.harness/e2e/known-good/e2e-list-screen/` each hold a reply for every model step a full run asks for, React on the screen kit, with a README naming the commit (AC243, FR244 (1)).
-- [ ] **M63zzzzzzf-AC2**: The e2e-front-end-screen replay ends done with no refusal on the current code in under 15 minutes, the run showing the kit commit before job 1 and no framework question (time and result file in Evidence) (AC243, FR244 (2), FR242).
-- [ ] **M63zzzzzzf-AC3**: The e2e-list-screen replay ends done with no refusal on the current code in under 15 minutes (time and result file in Evidence) (AC243, FR244 (2)).
-- [ ] **M63zzzzzzf-AC4**: A test (e.g. server/scripts/e2e-known-good.test.ts) checks one known-good folder per feature in test-features.json, each with a README naming a commit and replies that parse in their step's format; no server/src change from Baseline; existing test assertions unchanged; server typecheck and the focused groups pass with counts recorded (AC243, FR244 (4)).
+- [x] **M63zzzzzzf-AC1**: Replies: `.harness/e2e/known-good/e2e-front-end-screen/` and `.harness/e2e/known-good/e2e-list-screen/` each hold a reply for every model step a full run asks for, React on the screen kit, with a README naming the commit (AC243, FR244 (1)).
+- [x] **M63zzzzzzf-AC2**: The e2e-front-end-screen replay ends done with no refusal on the current code in under 15 minutes, the run showing the kit commit before job 1 and no framework question (time and result file in Evidence) (AC243, FR244 (2), FR242).
+- [x] **M63zzzzzzf-AC3**: The e2e-list-screen replay ends done with no refusal on the current code in under 15 minutes (time and result file in Evidence) (AC243, FR244 (2)).
+- [x] **M63zzzzzzf-AC4**: A test (e.g. server/scripts/e2e-known-good.test.ts) checks one known-good folder per feature in test-features.json, each with a README naming a commit and replies that parse in their step's format; no server/src change from Baseline; existing test assertions unchanged; server typecheck and the focused groups pass with counts recorded (AC243, FR244 (4)).
 
 ### Baseline
 
@@ -4321,6 +4323,8 @@ C9
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1: PASS, scope SUBSTANTIVE whole milestone (24ff7359..36371af7), tier Top (opus: T1, T2 routed Top); AC1-AC4 PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran: focused groups 28 pass, front-end-screen replay 2ya279 exit 0 10185 ms (kit before job 1, no framework question), list-screen replay oxj5wq exit 0 10202 ms, typecheck 0; log .harness/evidence/M63zzzzzzf-review.log.
 
 ### Review Cycles
 
