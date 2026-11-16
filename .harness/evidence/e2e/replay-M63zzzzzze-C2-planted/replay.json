@@ -1,0 +1,62 @@
+{
+  "feature": "e2e-word-count",
+  "pass": false,
+  "reason": "a gate refused a saved reply: gate check_failed, step worker turns, reason task 1: The unit check failed (bun test src/wordCount.test.ts, exit 1). (and 1 more)",
+  "durationMs": 8313,
+  "port": 54580,
+  "refusals": [
+    {
+      "gate": "check_failed",
+      "step": "worker turns",
+      "reason": "task 1: The unit check failed (bun test src/wordCount.test.ts, exit 1).",
+      "job": "fa40e579-4b00-48b5-baf9-4788f60d39ed",
+      "task": 1,
+      "at": "2026-11-16T19:03:47.045Z"
+    },
+    {
+      "gate": "check_failed",
+      "step": "worker turns",
+      "reason": "task 1: The unit check failed (bun test src/wordCount.test.ts, exit 1).",
+      "job": "fa40e579-4b00-48b5-baf9-4788f60d39ed",
+      "task": 1,
+      "at": "2026-11-16T19:03:47.817Z"
+    }
+  ],
+  "modelFailures": [
+    {
+      "kind": "exhausted",
+      "step": "worker turns",
+      "keys": "action,path,start_line,end_line,query,search,replace,content,check,command,summary,registry,package,version,reason",
+      "detail": "exhausted step \"worker turns\": all 5 saved replies are used"
+    },
+    {
+      "kind": "exhausted",
+      "step": "worker turns",
+      "keys": "action,path,start_line,end_line,query,search,replace,content,check,command,summary,registry,package,version,reason",
+      "detail": "exhausted step \"worker turns\": all 5 saved replies are used"
+    }
+  ],
+  "remaining": {
+    "feature questions": 0,
+    "feature plan": 0,
+    "feature checks": 0,
+    "feature checks rewrite": 0,
+    "feature re-plan": 0,
+    "job request rewrite": 0,
+    "job questions": 0,
+    "scenario proposal": 0,
+    "scenario review": 0,
+    "step definitions": 0,
+    "step definition review": 0,
+    "job plan": 0,
+    "task split": 0,
+    "worker turns": 0,
+    "task question": 0,
+    "locked test dispute review": 0,
+    "off-limits review decision": 0
+  },
+  "runner": {
+    "pass": false,
+    "reason": "stopped at the first scripted-model failure: exhausted step \"worker turns\": all 5 saved replies are used"
+  }
+}

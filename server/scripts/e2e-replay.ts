@@ -103,13 +103,13 @@ export interface VerdictInput {
 
 /** PASS only when the runner passed, the feature ended done, no gate refused a reply and the scripted model had no failures. */
 export function replayVerdict(input: VerdictInput): { pass: boolean; reason: string } {
-  if (!input.runner.pass) return { pass: false, reason: `the runner did not pass: ${input.runner.reason}` };
-  if (input.featureState !== "done") return { pass: false, reason: `the feature did not end done (state ${input.featureState ?? "unknown"})` };
   if (input.refusals.length > 0) {
     const r = input.refusals[0]!;
     const more = input.refusals.length > 1 ? ` (and ${input.refusals.length - 1} more)` : "";
     return { pass: false, reason: `a gate refused a saved reply: gate ${r.gate}, step ${r.step}, reason ${r.reason.split("\n")[0]}${more}` };
   }
+  if (!input.runner.pass) return { pass: false, reason: `the runner did not pass: ${input.runner.reason}` };
+  if (input.featureState !== "done") return { pass: false, reason: `the feature did not end done (state ${input.featureState ?? "unknown"})` };
   if (input.modelFailures.length > 0) {
     const f = input.modelFailures[0]!;
     const more = input.modelFailures.length > 1 ? ` (and ${input.modelFailures.length - 1} more)` : "";
