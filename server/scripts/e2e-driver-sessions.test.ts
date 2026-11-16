@@ -578,3 +578,71 @@ describe("the stand-in helpers (M63zzzzzg, FR225)", () => {
     expect(parseStandInReply(JSON.stringify({ result: "no object here" }), 2)).toBeUndefined();
   });
 });
+
+describe("M63zzzzzzg-AC2, AC3: a refused known-good replay in the diagnose and plan-fix prompts (FR244 (3))", () => {
+  const REPLAY: NonNullable<SessionContext["replay"]> = {
+    refusals: [
+      { gate: "off-limits", step: "job plan", reason: "wrote into server/src/a.ts\nand server/src/b.ts" },
+      { gate: "red", step: "task", reason: "test changed" },
+    ],
+    reason: "replay refused at the job plan step",
+  };
+  const REPLAY_NO_REFUSAL: NonNullable<SessionContext["replay"]> = { refusals: [], reason: "replay ended with no answer" };
+  const replayDiagnose: SessionContext = { ...CTX.diagnose, replay: REPLAY };
+  const replayDiagnoseEmpty: SessionContext = { ...CTX.diagnose, replay: REPLAY_NO_REFUSAL };
+  const replayPlanFix: SessionContext = { ...CTX["plan-fix"], replay: REPLAY };
+
+  it("the diagnose prompt with a replay says it is a known-good replay, spends no live run, and names the replay files", () => {
+    const p = sessionPrompt("diagnose", replayDiagnose);
+    expect(p).toMatch(/known-good replay \(FR244\), not a live run/);
+    expect(p).toMatch(/no live run was spent/i);
+    for (const f of ["replay.json", "replay.md", "model-requests.jsonl", "model-messages.jsonl"]) expect(p).toContain(f);
+    expect(p).toMatch(/read no other file/i);
+  });
+  it("the diagnose prompt with a replay lists each refusal as gate | step | reason, with newlines joined by ' / '", () => {
+    const p = sessionPrompt("diagnose", replayDiagnose);
+    expect(p).toContain("- gate off-limits | step job plan | reason wrote into server/src/a.ts / and server/src/b.ts");
+    expect(p).toContain("- gate red | step task | reason test changed");
+    expect(p).toContain(REPLAY.reason);
+  });
+  it("the diagnose prompt with a replay asks whether each refusal is a wrong refusal or an out-of-date saved reply", () => {
+    const p = sessionPrompt("diagnose", replayDiagnose);
+    expect(p).toMatch(/wrong refusal/i);
+    expect(p).toMatch(/out-of-date saved reply/i);
+    expect(p).toMatch(/format or order changed/i);
+    expect(p).toContain(".harness/e2e/known-good/<feature>/");
+  });
+  it("the diagnose prompt with a replay and no refusals still says it is a replay failure and gives the reason", () => {
+    const p = sessionPrompt("diagnose", replayDiagnoseEmpty);
+    expect(p).toMatch(/known-good replay/i);
+    expect(p).toMatch(/replay failure/i);
+    expect(p).toContain(REPLAY_NO_REFUSAL.reason);
+    expect(p).not.toMatch(/^- gate /m);
+  });
+  it("the diagnose prompt without a replay does not mention known-good replays or refusals", () => {
+    const p = sessionPrompt("diagnose", CTX.diagnose);
+    expect(p).not.toMatch(/known-good/i);
+    expect(p).not.toMatch(/refus/i);
+    expect(p).not.toMatch(/replay/i);
+  });
+  it("the plan-fix prompt, with or without a replay, has the out-of-date reply rewrite rule and the note names it", () => {
+    for (const ctx of [CTX["plan-fix"], replayPlanFix]) {
+      const p = sessionPrompt("plan-fix", ctx);
+      expect(p).toMatch(/Known-good replies \(FR244\)/);
+      expect(p).toMatch(/out of date because a step's format or order changed \(not a wrong refusal\)/);
+      expect(p).toMatch(/the fix rewrites that reply, and the note in step 4 says which reply was rewritten and why/);
+      expect(p).toContain("any rewritten files under .harness/e2e/known-good/");
+    }
+  });
+  it("the plan-fix prompt with a replay says refused known-good replay, not failed run, and that no live run was spent", () => {
+    const p = sessionPrompt("plan-fix", replayPlanFix);
+    expect(p.split("\n")[0]).toContain(`refused known-good replay ${RUN_ID}`);
+    expect(p.split("\n")[0]).not.toContain(`failed run ${RUN_ID}`);
+    expect(p).toMatch(/no live run was spent/i);
+  });
+  it("the plan-fix prompt without a replay keeps the failed run first line", () => {
+    const p = sessionPrompt("plan-fix", CTX["plan-fix"]);
+    expect(p.split("\n")[0]).toContain(`failed run ${RUN_ID}`);
+    expect(p).not.toMatch(/refused known-good replay/);
+  });
+});

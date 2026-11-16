@@ -1,0 +1,11 @@
+== bun test scripts/e2e-driver-sessions.test.ts
+bun test v1.4.0 (1381054db)
+
+ 108 pass
+ 0 fail
+ 516 expect() calls
+Ran 108 tests across 1 file. [16.00ms]
+EXIT=0
+== bun run typecheck
+$ tsc --noEmit
+EXIT=0

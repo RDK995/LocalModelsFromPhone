@@ -50,6 +50,7 @@ export interface SessionContext {
   milestone?: string; // build, review
   codePaths?: string[]; // diagnose: paths the diagnosing session may read besides the run folder
   helped?: number; // diagnose, plan-fix: the run had this many helped (stand-in) answers (FR225)
+  replay?: { refusals: Array<{ gate: string; step: string; reason: string }>; reason: string }; // diagnose, plan-fix: the loop failure was a refused known-good replay (FR244 (3)), not a live run
 }
 
 const MIN = 60 * 1000;
@@ -152,13 +153,16 @@ function commonRules(ctx: SessionContext, ownBranch = false): string {
 function diagnosePrompt(ctx: SessionContext): string {
   const rf = folder(need("diagnose", ctx, "runFolder"));
   const code = ctx.codePaths ?? [];
+  const replay = ctx.replay;
   return [
     "Step: diagnose one failed end-to-end test run (fix loop, FR137 step 2).",
     "",
     commonRules(ctx),
     "",
     "Your inputs, and nothing else:",
-    `- The run folder ${rf} : report.md, feature.json, jobs/, requests.jsonl, git-log.txt, runner.log and real-server.jsonl.`,
+    replay
+      ? `- The run folder ${rf} : replay.json, replay.md, model-requests.jsonl and model-messages.jsonl (from the replay, not a live run).`
+      : `- The run folder ${rf} : report.md, feature.json, jobs/, requests.jsonl, git-log.txt, runner.log and real-server.jsonl.`,
     code.length
       ? `- These code paths, which you may read: ${code.map((c) => `\`${c}\``).join(", ")}.`
       : "- No code paths were named for you; read only the run folder.",
@@ -168,6 +172,25 @@ function diagnosePrompt(ctx: SessionContext): string {
       ? [
           `This run had ${ctx.helped} helped answers: a stand-in answered ${ctx.helped} task questions for the owner (listed under \`## Helped answers\` in report.md). A helped run is never a pass, and every helped question is a trap to diagnose.`,
           "diagnosis.md must cover every trap in the run: the failure that ended the run (if any) and each helped answer's question, naming each one, with a proposed fix for each trap under `## Proposed fix`. Set fix_proposed true when any trap has a proposed fix.",
+          "",
+        ]
+      : []),
+    ...(replay
+      ? [
+          "This failure is a known-good replay (FR244), not a live run: no live run was spent. The run folder holds the replay's files named above instead of report.md.",
+          ...(replay.refusals.length
+            ? [
+                "The replay refused these steps (one line each):",
+                ...replay.refusals.map(
+                  (r) => `- gate ${r.gate} | step ${r.step} | reason ${r.reason.replace(/\r?\n/g, " / ")}`,
+                ),
+                `The replay's reason: ${replay.reason}`,
+                "Decide, for each refusal, whether it is a wrong refusal by the server's own rules (a fix in the server code), or an out-of-date saved reply because a step's format or order changed (the fix rewrites that reply under .harness/e2e/known-good/<feature>/).",
+              ]
+            : [
+                "The replay recorded no refusal, so this is a replay failure. The replay's reason: " + replay.reason,
+                "Decide from that reason and the replay's files what made the replay fail, and whether the fault is a server code fault or an out-of-date saved reply (which the fix rewrites under .harness/e2e/known-good/<feature>/).",
+              ]),
           "",
         ]
       : []),
@@ -194,14 +217,17 @@ function planFixPrompt(ctx: SessionContext): string {
   const round = need("plan-fix", ctx, "round");
   const feature = ctx.feature ?? "(see the run folder's report.md)";
   const helper = `cd server && bun run scripts/e2e-round-log.ts set --log ${abs(ctx.repoRoot, ctx.roundLogPath)} --run ${runId}`;
+  const failed = ctx.replay ? `refused known-good replay ${runId}` : `failed run ${runId}`;
   return [
-    `Step: write and plan the fix for failed run ${runId} of test feature ${feature} (fix loop round ${round}, FR137 steps 3 and 4).`,
+    `Step: write and plan the fix for ${failed} of test feature ${feature} (fix loop round ${round}, FR137 steps 3 and 4).`,
+    ...(ctx.replay ? ["This was a replay (FR244), not a live run: no live run was spent."] : []),
     "",
     commonRules(ctx),
     "",
     "Inputs: the diagnosis " + `${rf}diagnosis.md` + " and its run folder, `.harness/requirements.md`, `.harness/milestones.md`, `.harness/state.json`, and the code the fix touches.",
     "The diagnosis's proposed fix is taken as agreed under the owner's standing OK. Do not ask anyone.",
     `A diagnosis whose diagnosis.json fix_kind is "code" or "both" is planned as the code change (any wording change may only accompany it, never replace it); one whose fix_kind is "prompt" quotes the diagnosis's why_not_code in the requirements amendment.`,
+    "Known-good replies (FR244): when the diagnosis says a saved reply under `.harness/e2e/known-good/<feature>/` is out of date because a step's format or order changed (not a wrong refusal), the fix rewrites that reply, and the note in step 4 says which reply was rewritten and why.",
     "",
     ...(ctx.helped && ctx.helped > 0
       ? [
@@ -219,7 +245,7 @@ function planFixPrompt(ctx: SessionContext): string {
     "4. Record on the round log entry of this run, from the repository root:",
     `   ${helper} --milestone <id> --agreement '${STANDING_OK}' --note '<note>'`,
     "   The note is for the owner, in plain words: what failed, the fix being made, that it is built as its own piece of work, and that the same test runs again once it is done. No file names, identifiers or acronyms in the note. It asks nothing.",
-    "5. Commit your changes (requirements, milestones, state, round log, and any new files under server/fixtures/plan-replies/ and server/fixtures/red-tests/) on the current branch.",
+    "5. Commit your changes (requirements, milestones, state, round log, any new files under server/fixtures/plan-replies/ and server/fixtures/red-tests/, and any rewritten files under .harness/e2e/known-good/) on the current branch.",
     `6. Write ${rf}fix-plan.json as {"milestone": "<id>"} with the new milestone's id, plus a phone update: {"milestone": "<id>", "phone_update": "<two to four plain sentences: what will change and what it should solve>"}. The phone_update is for the owner's phone: two to four plain sentences, no file names, identifiers or acronyms, and no questions (it asks nothing).`,
   ].join("\n");
 }
