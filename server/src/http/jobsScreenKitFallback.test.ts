@@ -219,6 +219,8 @@ describe("M63zzzzzzbb-AC2: on a screen kit project the old mid-job set-up paths 
     const task = { goal: "add the page", files, unit_test_command: "bun test", scenarios: ["Shout at Ann"] };
     const job = await loudJob(api, "kitc", [planOf(task), edit("src/index.html", '<html lang="en"></html>\n'), edit("src/index.ts", "export {};\n"), finish], (j) => ended(j) || ofKind(j, "task_committed").length > 0 || ofKind(j, "task_question").length > 0);
     expect(job.plan.tasks[0].files).toEqual(files);
+    // the guarded code ran before task 1's first worker turn: task 1's checks ran after its worker turns (the finish), so a task-1 check entry proves a turn was reached
+    expect(job.checks.some((c: any) => c.task === 0)).toBe(true);
     expectNothingDone(job, folder, before);
   }, 400000);
 
@@ -262,6 +264,8 @@ describe("M63zzzzzzbb-AC2: on a screen kit project the old mid-job set-up paths 
     const before = readFileSync(join(folder, "tsconfig.json"), "utf8");
     const api = serverWith("e", { redGreen: true });
     const job = await loudJob(api, "kite", [planOf(loudTask), edit(LOUD, DRAWING_TEST), finish, fix, finish], (j) => ended(j) || ofKind(j, "red_passed").length > 0);
+    // the red gate was reached: the red test was held, so the test-set-up preload decision ran on this path
+    expect(ofKind(job, "red_passed").length).toBeGreaterThan(0);
     expectNothingDone(job, folder, before);
   }, 400000);
 });
