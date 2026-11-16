@@ -5,6 +5,7 @@
  */
 
 import { planNoTestFileStopReason } from "./planNoTestFileStop";
+import { meansStop } from "./meansStop";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import type { OllamaChatClient } from "../generations/manager";
@@ -3330,8 +3331,8 @@ export class JobService {
         ladder.asked = true;
         const asked = await this.askTaskQuestion(job, index, result, ctx);
         ctx.steps.push(`${label}: asked the owner "${asked.question}"; they chose "${asked.option}"`);
-        if (asked.option === STOP_OPTION) {
-          this.stuckWithView(job, ctx, task, `The owner chose "${STOP_OPTION}" for ${label}.`, stuck);
+        if (asked.option === STOP_OPTION || meansStop(asked.option)) {
+          this.stuckWithView(job, ctx, task, `The owner chose "${asked.option}" for ${label}.`, stuck);
           return false;
         }
         ladder.chosen = asked.option;
@@ -3944,7 +3945,9 @@ export class JobService {
           typeof q === "string" && q.trim() !== "" &&
           Array.isArray(o) && o.length >= 2 && o.length <= 4 && o.every((x) => typeof x === "string" && x.trim() !== "")
         ) {
-          asked = { question: q.trim(), options: (o as string[]).map((x) => x.trim()) };
+          // FR245 (3): no model-written stop option is stored; at most three model options, then "Stop the job" last. When none is left, the fixed options are used.
+          const kept = (o as string[]).map((x) => x.trim()).filter((x) => !meansStop(x)).slice(0, 3);
+          asked = { question: q.trim(), options: kept.length > 0 ? [...kept, STOP_OPTION] : [...FALLBACK_TASK_OPTIONS] };
           outcome = "ok";
         } else {
           outcome = "invalid";
