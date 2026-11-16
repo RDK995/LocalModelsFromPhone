@@ -4191,7 +4191,7 @@ e168c1f2997c341935cd2f460cddee7f3a25cbeb on m63zzzzzza-screen-kit-lay-on
 
 ## M63zzzzzzba — For a screen feature the framework question is dropped by a fixed rule and recorded as "React (screen kit)", and job plans and task context say the screen kit is set up
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4216,9 +4216,20 @@ C16, C4
 
 ### Evidence
 
+- Tasks (2026-11-16; packets .harness/tasks/M63zzzzzzba-*.md, rules _M63zzzzzzba-rules.txt):
+- T1 — framework question drop + recorded answer: Mid/sonnet (ORDINARY_IMPLEMENTATION), attempt 3 PASS; commit cc98dfa1. Evidence .harness/evidence/M63zzzzzzba-T1-verifier.log.
+- T1b — commentary skips server_answer entry: Cheap/haiku (BOUNDED_LOW_RISK), attempt 1 PASS (first verifier never collected, orchestrator INTERRUPTED; fresh verifier 4 pass 0 fail, typecheck 0); commit 9fb50755. Evidence .harness/evidence/M63zzzzzzba-T1b-verifier-rerun.log.
+- T2 — fixed screen-kit context line: Mid/sonnet (ORDINARY_IMPLEMENTATION), attempt 3 PASS (verifier 25/0, 184/0, typecheck 0, kits/ unchanged); commit 0a55514e. Evidence .harness/evidence/M63zzzzzzba-T2-verifier.log.
+- M63zzzzzzba-AC1: T1 cc98dfa1: server/src/jobs/screenKit.ts fixed framework word rule + featureQuestions.ts drop for needsScreen features, answer recorded as server_answer entry "React (screen kit)"; server/src/http/featureScreenKitQuestions.test.ts route tests (screen feature shows only the other question and records the answer; non-screen framework question still shown) — .harness/evidence/M63zzzzzzba-T1-verifier.log
+- M63zzzzzzba-AC1: T1b 9fb50755: featureCommentary.ts skips server_answer entries so the owner's commentary never shows the framework question or answer; featureCommentaryScreenKit.test.ts — .harness/evidence/M63zzzzzzba-T1b-verifier-rerun.log
+- M63zzzzzzba-AC1: Prompt/schema check for review: T2 verifier read the jobs.ts diff: four existing worker/refactor template lines gain an appended ${screenKitNote} suffix that is "" without the kit; no existing prompt text removed or reworded; no schema change — reviewer to confirm over git diff Baseline
+- M63zzzzzzba-AC2: T2 0a55514e: SCREEN_KIT_CONTEXT_LINE + hasScreenKit(dir) in server/src/jobs/screenKitLay.ts; jobs.ts planTasks, splitTask, worker turn (red/green/single) and refactorTask append it only when hasScreenKit(worktree); server/src/http/featureScreenKitPlanning.test.ts: screen feature's plan and worker requests each carry the line exactly once, e2e-word-count on a non-kit project carries neither the line nor "screen kit is set up"; screenKitContext.test.ts: marker true/false cases, line names every kit file and library, named files exist under kits/typescript-screen/ — .harness/evidence/M63zzzzzzba-T2-verifier.log
+
 ### Validation
 
-- `cd server && bun test src/http/featureQuestions.test.ts src/http/featureQuestionRounds.test.ts src/jobs/featureQuestions.test.ts src/jobs/featureQuestionRounds.test.ts src/http/featureScreenKitPlanning.test.ts src/http/featurePlan.test.ts`
+- `cd server && bun test src/http/featureScreenKitQuestions.test.ts src/jobs/screenKitQuestions.test.ts src/jobs/featureCommentaryScreenKit.test.ts src/http/featureCommentaryRoute.test.ts src/http/featureScreenKitPlanning.test.ts src/jobs/screenKitContext.test.ts`
+- `cd server && bun test src/http/featureQuestions.test.ts src/http/featureQuestionRounds.test.ts src/jobs/featureQuestions.test.ts src/jobs/featureQuestionRounds.test.ts src/http/featurePlan.test.ts src/jobs/screenKit.test.ts`
+- `cd server && bun test src/http/featureScreenKitTsconfig.test.ts src/http/featureScreenKit.test.ts src/jobs/screenKitLay.test.ts src/http/featureJobs.test.ts`
 - `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/gateCorpus.test.ts`
 - `cd server && bun run typecheck`
 
@@ -4235,6 +4246,11 @@ C16, C4
 - Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.
 - Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear).
 - Original M63zzzzzzb-AC1/AC2 are this part's AC1/AC2, wording unchanged.
+- Planned T3 (AC checks, Cheap) not run: its checks (Validation groups, prompt/schema diff from Baseline) are exactly what the milestone review runs; the review's evidence table is the AC record.
+- T2 decision (orchestrator, 2026-11-16): requestParts (scenario proposal, scenario review, step-definition review) and disputeReviewRequest do not carry the kit line — they are the scenario/review phase, not a job plan or task context (AC2); refactorTask does carry it (task context). Reviewer may judge.
+- SCREEN_KIT_CONTEXT_LINE says happy-dom is installed; kits/typescript-screen/package.json lists @happy-dom/global-registrator (happy-dom only transitively). Wording matches FR242 (3); left as is.
+- featureScreenKitPlanning.test.ts runs a real bun install of the screen kit (registry or bun cache, about 12-20 s).
+- Phase 2026-11-16: first orchestrator INTERRUPTED waiting on the T1b verifier; resumed, T1b re-verified by a fresh verifier before acceptance.
 
 ## M63zzzzzzbb — On a screen kit project the kit's packages count as allowed and the old mid-job set-up paths do nothing
 

@@ -70997,7 +70997,7 @@
       "architecture": "C16, C4",
       "requirements": [],
       "traces": "FR242, AC241, FR162, FR240, FR150, FR70, FR205",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "73f4776e72f79736064f90b93277c7398874ce6c on m63zzzzzzba-screen-kit-planning-knows",
@@ -71007,20 +71007,107 @@
           "id": "M63zzzzzzba-AC1",
           "text": "Question round: a route test whose stub model reply for a screen feature holds a framework question and one other question shows the owner only the other question and the feature recording \"React (screen kit)\" as the framework answer; a non-screen feature's framework question is still shown; git diff from Baseline changes no prompt or schema text (AC241, FR242 (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 cc98dfa1: server/src/jobs/screenKit.ts fixed framework word rule + featureQuestions.ts drop for needsScreen features, answer recorded as server_answer entry \"React (screen kit)\"; server/src/http/featureScreenKitQuestions.test.ts route tests (screen feature shows only the other question and records the answer; non-screen framework question still shown) — .harness/evidence/M63zzzzzzba-T1-verifier.log",
+            "T1b 9fb50755: featureCommentary.ts skips server_answer entries so the owner's commentary never shows the framework question or answer; featureCommentaryScreenKit.test.ts — .harness/evidence/M63zzzzzzba-T1b-verifier-rerun.log",
+            "Prompt/schema check for review: T2 verifier read the jobs.ts diff: four existing worker/refactor template lines gain an appended ${screenKitNote} suffix that is \"\" without the kit; no existing prompt text removed or reworded; no schema change — reviewer to confirm over git diff Baseline"
+          ]
         },
         {
           "id": "M63zzzzzzba-AC2",
           "text": "Plans know: captured model requests show the fixed screen-kit line (files and libraries) in the job plan and task context of a screen feature's job, and not in a non-screen feature's (AC241, FR242 (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 0a55514e: SCREEN_KIT_CONTEXT_LINE + hasScreenKit(dir) in server/src/jobs/screenKitLay.ts; jobs.ts planTasks, splitTask, worker turn (red/green/single) and refactorTask append it only when hasScreenKit(worktree); server/src/http/featureScreenKitPlanning.test.ts: screen feature's plan and worker requests each carry the line exactly once, e2e-word-count on a non-kit project carries neither the line nor \"screen kit is set up\"; screenKitContext.test.ts: marker true/false cases, line names every kit file and library, named files exist under kits/typescript-screen/ — .harness/evidence/M63zzzzzzba-T2-verifier.log"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "framework question dropped by fixed word rule, recorded as React (screen kit) server_answer entry + route/unit tests",
+          "status": "ACCEPTED",
+          "commit": "cc98dfa1",
+          "packet": ".harness/tasks/M63zzzzzzba-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "deterministic filter wired into the question round and its round/answer bookkeeping"
+          },
+          "attempts": [
+            {
+              "tier": "Mid",
+              "model": "sonnet",
+              "n": 3,
+              "result": "PASS",
+              "verifier": "PASS: 7 question/screen-kit files 58 pass 0 fail; typecheck 0",
+              "evidence": [
+                ".harness/evidence/M63zzzzzzba-T1-verifier.log",
+                ".harness/evidence/M63zzzzzzba-T1-worker.log"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "T1b",
+          "title": "server_answer entry skipped in owner commentary + unit test",
+          "status": "ACCEPTED",
+          "commit": "9fb50755",
+          "packet": ".harness/tasks/M63zzzzzzba-T1b.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one-line skip in one loop plus a test with a stated assertion"
+          },
+          "attempts": [
+            {
+              "tier": "Cheap",
+              "model": "haiku",
+              "n": 1,
+              "result": "PASS",
+              "verifier": "first verifier result never collected (orchestrator INTERRUPTED); fresh verifier re-run: featureCommentaryScreenKit+featureCommentaryRoute 4 pass 0 fail; typecheck 0; red run not reproduced (reasoned)",
+              "evidence": [
+                ".harness/evidence/M63zzzzzzba-T1b-verifier-rerun.log",
+                ".harness/evidence/M63zzzzzzba-T1b-worker.log"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "T2",
+          "title": "fixed SCREEN_KIT_CONTEXT_LINE in job plan, split, worker and refactor requests when the worktree carries the kit marker + route/unit tests",
+          "status": "ACCEPTED",
+          "commit": "0a55514e",
+          "packet": ".harness/tasks/M63zzzzzzba-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "one fixed line at several request builders in jobs.ts, proven through captured requests"
+          },
+          "attempts": [
+            {
+              "tier": "Mid",
+              "model": "sonnet",
+              "n": 3,
+              "result": "PASS",
+              "verifier": "PASS: group1 25 pass 0 fail; planReplay/redReplay/gateCorpus/featurePlan 184 pass 0 fail; typecheck 0; kits/ unchanged; no tracked test file changed",
+              "evidence": [
+                ".harness/evidence/M63zzzzzzba-T2-verifier.log",
+                ".harness/evidence/M63zzzzzzba-T2-worker.log"
+              ]
+            }
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
-        "cd server && bun test src/http/featureQuestions.test.ts src/http/featureQuestionRounds.test.ts src/jobs/featureQuestions.test.ts src/jobs/featureQuestionRounds.test.ts src/http/featureScreenKitPlanning.test.ts src/http/featurePlan.test.ts",
+        "cd server && bun test src/http/featureScreenKitQuestions.test.ts src/jobs/screenKitQuestions.test.ts src/jobs/featureCommentaryScreenKit.test.ts src/http/featureCommentaryRoute.test.ts src/http/featureScreenKitPlanning.test.ts src/jobs/screenKitContext.test.ts",
+        "cd server && bun test src/http/featureQuestions.test.ts src/http/featureQuestionRounds.test.ts src/jobs/featureQuestions.test.ts src/jobs/featureQuestionRounds.test.ts src/http/featurePlan.test.ts src/jobs/screenKit.test.ts",
+        "cd server && bun test src/http/featureScreenKitTsconfig.test.ts src/http/featureScreenKit.test.ts src/jobs/screenKitLay.test.ts src/http/featureJobs.test.ts",
         "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/gateCorpus.test.ts",
         "cd server && bun run typecheck"
       ],
@@ -71029,7 +71116,12 @@
         "Interpretation (recorded): the fixed kit line in job plans and task context is required wording from FR242 (3) written by server code, not a prompt tweak; the model prompt templates and schemas are otherwise unchanged.",
         "Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.",
         "Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear).",
-        "Original M63zzzzzzb-AC1/AC2 are this part's AC1/AC2, wording unchanged."
+        "Original M63zzzzzzb-AC1/AC2 are this part's AC1/AC2, wording unchanged.",
+        "Planned T3 (AC checks, Cheap) not run: its checks (Validation groups, prompt/schema diff from Baseline) are exactly what the milestone review runs; the review's evidence table is the AC record.",
+        "T2 decision (orchestrator, 2026-11-16): requestParts (scenario proposal, scenario review, step-definition review) and disputeReviewRequest do not carry the kit line — they are the scenario/review phase, not a job plan or task context (AC2); refactorTask does carry it (task context). Reviewer may judge.",
+        "SCREEN_KIT_CONTEXT_LINE says happy-dom is installed; kits/typescript-screen/package.json lists @happy-dom/global-registrator (happy-dom only transitively). Wording matches FR242 (3); left as is.",
+        "featureScreenKitPlanning.test.ts runs a real bun install of the screen kit (registry or bun cache, about 12-20 s).",
+        "Phase 2026-11-16: first orchestrator INTERRUPTED waiting on the T1b verifier; resumed, T1b re-verified by a fresh verifier before acceptance."
       ],
       "depends_on": [
         "M63zzzzzza"
