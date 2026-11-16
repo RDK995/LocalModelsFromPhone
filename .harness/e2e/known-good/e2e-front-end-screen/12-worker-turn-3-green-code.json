@@ -1,0 +1,5 @@
+{
+  "action": "edit",
+  "path": "src/App.tsx",
+  "content": "import { type FormEvent, useState } from \"react\";\n\nexport function App() {\n  const [text, setText] = useState(\"\");\n\n  function handleSubmit(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault();\n  }\n\n  return (\n    <>\n      <header>\n        <h1>Front end screen</h1>\n      </header>\n      <form onSubmit={handleSubmit}>\n        <label>\n          Your text\n          <input type=\"text\" value={text} onChange={(event) => setText(event.target.value)} />\n        </label>\n        <button type=\"submit\">Submit</button>\n      </form>\n    </>\n  );\n}\n\nexport default App;\n"
+}

@@ -1,0 +1,84 @@
+{
+  "feature": "Front end screen",
+  "scenarios": [
+    {
+      "name": "The screen shows a header, a text field and a submit button",
+      "label": "new",
+      "given": [
+        {
+          "phrase": "the project folder has a package.json",
+          "args": []
+        }
+      ],
+      "when": [
+        {
+          "phrase": "I render the component in {string}",
+          "args": [
+            "src/App.tsx"
+          ]
+        }
+      ],
+      "then": [
+        {
+          "phrase": "the page has an element {string} with the text {string}",
+          "args": [
+            "header",
+            "Front end screen"
+          ]
+        },
+        {
+          "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+          "args": [
+            "input",
+            "type",
+            "text"
+          ]
+        },
+        {
+          "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+          "args": [
+            "button",
+            "type",
+            "submit"
+          ]
+        }
+      ],
+      "job": 1
+    },
+    {
+      "name": "Typing into the text field shows the typed text",
+      "label": "new",
+      "given": [
+        {
+          "phrase": "the project folder has a package.json",
+          "args": []
+        }
+      ],
+      "when": [
+        {
+          "phrase": "I open the component in {string}",
+          "args": [
+            "src/App.tsx"
+          ]
+        },
+        {
+          "phrase": "I type {string} into {string}",
+          "args": [
+            "Hello",
+            "input[type=text]"
+          ]
+        }
+      ],
+      "then": [
+        {
+          "phrase": "the field {string} has the value {string}",
+          "args": [
+            "input[type=text]",
+            "Hello"
+          ]
+        }
+      ],
+      "job": 1
+    }
+  ]
+}

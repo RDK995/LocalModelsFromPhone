@@ -1,0 +1,5 @@
+{
+  "action": "edit",
+  "path": "src/App.test.tsx",
+  "content": "import { afterEach, expect, test } from \"bun:test\";\nimport { cleanup, fireEvent, render } from \"@testing-library/react\";\nimport { App } from \"./App\";\n\nafterEach(cleanup);\n\ntest(\"App shows a header with the title\", () => {\n  const { container } = render(<App />);\n  expect(container.querySelector(\"header\")?.textContent).toBe(\"Front end screen\");\n});\n\ntest(\"App shows a text input field with a label\", () => {\n  const { getByLabelText } = render(<App />);\n  const input = getByLabelText(\"Your text\") as HTMLInputElement;\n  expect(input.type).toBe(\"text\");\n});\n\ntest(\"App shows a submit button\", () => {\n  const { getByText } = render(<App />);\n  const button = getByText(\"Submit\") as HTMLButtonElement;\n  expect(button.type).toBe(\"submit\");\n});\n\ntest(\"typing into the field keeps the typed text\", () => {\n  const { getByLabelText } = render(<App />);\n  const input = getByLabelText(\"Your text\") as HTMLInputElement;\n  fireEvent.change(input, { target: { value: \"Hello\" } });\n  expect(input.value).toBe(\"Hello\");\n});\n"
+}
