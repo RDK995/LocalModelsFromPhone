@@ -1,0 +1,29 @@
+commit 61b41afe98ab9228d49def5651a901038ef657e8 (+ uncommitted T3b diff)
+RED run (before implementation): 6 tests, 2 pass, 4 fail (red-stage cleared: repairs [] expected [cleared]; 3 later cases timed out queued behind it)
+== group 1
+bun test v1.4.0 (1381054db)
+
+ 46 pass
+ 0 fail
+ 180 expect() calls
+Ran 46 tests across 5 files. [49.74s]
+exit 0
+== group 2
+bun test v1.4.0 (1381054db)
+
+ 15 pass
+ 0 fail
+ 92 expect() calls
+Ran 15 tests across 5 files. [50.85s]
+exit 0
+== group 3
+bun test v1.4.0 (1381054db)
+
+ 27 pass
+ 0 fail
+ 235 expect() calls
+Ran 27 tests across 3 files. [181.28s]
+exit 0
+== typecheck
+$ tsc --noEmit
+exit 0

@@ -1,0 +1,61 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsOffLimitsRepairRed.test.ts:
+176 |   it("red-stage cleared: a red typecheck blocked only by tsconfig.json lacking the React settings: react-tsconfig-settings clears it, red passes, no attempt used", async () => {
+177 |     const id = await run([planOf(task), edit(LOUD, `${LOUD_TEST}// JSXNEED\n`), finish, greetLoud(""), finish, ...IDLE, ...IDLE]);
+178 |     const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off" || j.state === "stuck" || hasLadderMove(j), "ready_for_sign_off");
+179 |     expect(blocks(job).length).toBe(1);
+180 |     expect(blocks(job)[0].detail).toBe("task 1: the typecheck check is blocked: every failure is in tsconfig.json, which the task may not change");
+181 |     expect(repairs(job).map((e: any) => e.detail)).toEqual(["task 1: repair react-tsconfig-settings on tsconfig.json (typecheck check): cleared"]);
+                                                         ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "task 1: repair react-tsconfig-settings on tsconfig.json (typecheck check): cleared",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsRepairRed.test.ts:181:52)
+(fail) known fixes first at the red stage, and a repair that does not clear the block leaves nothing behind (FR243 (2), (3)) > red-stage cleared: a red typecheck blocked only by tsconfig.json lacking the React settings: react-tsconfig-settings clears it, red passes, no attempt used [2974.29ms]
+49 | async function waitUntil(id: string, ok: (job: any) => boolean, what: string): Promise<any> {
+50 |   const deadline = Date.now() + 40000;
+51 |   for (;;) {
+52 |     const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+53 |     if (ok(job)) return job;
+54 |     if (Date.now() > deadline) throw new Error(`job stayed ${job.state}/${job.stage}, wanted ${what}; ${JSON.stringify(job.events.map((e: any) => e.kind + ": " + String(e.detail ?? "").slice(0, 200)))}`);
+                                              ^
+error: job stayed queued/null, wanted a ladder step; ["created: ","no_questions: ","proposed: proposal 1","approved: proposal 1; queued"]
+      at waitUntil (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsRepairRed.test.ts:54:42)
+(fail) known fixes first at the red stage, and a repair that does not clear the block leaves nothing behind (FR243 (2), (3)) > baseline for not cleared: a red typecheck blocked by an invalid tsconfig option no repair applies to goes on as today [40147.86ms]
+49 | async function waitUntil(id: string, ok: (job: any) => boolean, what: string): Promise<any> {
+50 |   const deadline = Date.now() + 40000;
+51 |   for (;;) {
+52 |     const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+53 |     if (ok(job)) return job;
+54 |     if (Date.now() > deadline) throw new Error(`job stayed ${job.state}/${job.stage}, wanted ${what}; ${JSON.stringify(job.events.map((e: any) => e.kind + ": " + String(e.detail ?? "").slice(0, 200)))}`);
+                                              ^
+error: job stayed queued/null, wanted a ladder step; ["created: ","no_questions: ","proposed: proposal 1","approved: proposal 1; queued"]
+      at waitUntil (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsRepairRed.test.ts:54:42)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsRepairRed.test.ts:210:25)
+      at async withTsconfig (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsRepairRed.test.ts:130:11)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsRepairRed.test.ts:207:11)
+(fail) known fixes first at the red stage, and a repair that does not clear the block leaves nothing behind (FR243 (2), (3)) > not cleared rolls back: the React-settings merge changes tsconfig.json but an invalid option still blocks: no repair commit and tsconfig.json as before [40174.88ms]
+49 | async function waitUntil(id: string, ok: (job: any) => boolean, what: string): Promise<any> {
+50 |   const deadline = Date.now() + 40000;
+51 |   for (;;) {
+52 |     const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+53 |     if (ok(job)) return job;
+54 |     if (Date.now() > deadline) throw new Error(`job stayed ${job.state}/${job.stage}, wanted ${what}; ${JSON.stringify(job.events.map((e: any) => e.kind + ": " + String(e.detail ?? "").slice(0, 200)))}`);
+                                              ^
+error: job stayed queued/null, wanted a ladder step; ["created: ","no_questions: ","proposed: proposal 1","approved: proposal 1; queued"]
+      at waitUntil (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsRepairRed.test.ts:54:42)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsRepairRed.test.ts:225:23)
+(fail) known fixes first at the red stage, and a repair that does not clear the block leaves nothing behind (FR243 (2), (3)) > re-run points at a changeable file: after the repair the red typecheck fails in a task file: cleared, the ordinary red rejection, one attempt [40061.66ms]
+
+ 2 pass
+ 4 fail
+ 13 expect() calls
+Ran 6 tests across 1 file. [127.61s]

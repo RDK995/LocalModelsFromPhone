@@ -3917,6 +3917,7 @@ export class JobService {
     };
     const failed = (reason: string, loopGuard = false): AttemptFailure => {
       // FR243 (2): a green attempt ends with the task still failing: a mismatch in the locked red test now counts as off limits
+      // Observation only: no known repair fixes an assertion mismatch, so there is nothing to run before the attempt ends
       if (stage === "green" && lastCheck && lastCheck.check !== "red") this.offLimitsBlock(job, ctx, index, "green", lastCheck.output, { lockedRedTest: redTest?.path, serverFiles: manifestFiles, attemptEnd: true });
       return failedBase(reason, loopGuard);
     };
@@ -5217,7 +5218,7 @@ export class JobService {
     check: string,
     decision: BlockDecision | null,
     output: string,
-    opts: { lockedRedTest?: string; serverFiles?: readonly string[] },
+    opts: { lockedRedTest?: string; serverFiles?: readonly string[]; redStage?: boolean },
     rerun: () => Promise<R>
   ): Promise<{ result: R; lockedTestContent?: string } | null> {
     if (!decision?.blocked || !job.plan || !job.worktree) return null;
@@ -5228,6 +5229,32 @@ export class JobService {
     let current = decision;
     let currentOutput = output;
     let lockedTestContent: string | undefined;
+    // FR243 (3): a repair is kept only when the block clears; otherwise everything a repair touched goes back (rollBack)
+    const head = await git(worktree, ["rev-parse", "HEAD"]);
+    const preHead = head.code === 0 ? head.out.trim() : null;
+    const snapshots = new Map<string, Buffer | null>();
+    const stored = task ? ctx.redTests.get(task) : undefined;
+    const storedBefore = stored?.content;
+    const protectedBefore = job.protected_tests;
+    let touched = false;
+    const rollBack = async (): Promise<null> => {
+      if (!touched) return null;
+      if (preHead) {
+        const at = await git(worktree, ["rev-parse", "HEAD"]);
+        if (at.code === 0 && at.out.trim() !== preHead) await git(worktree, ["reset", "-q", "--soft", preHead]);
+      }
+      for (const [path, content] of snapshots) {
+        const full = join(worktree, path);
+        if (content === null) rmSync(full, { force: true });
+        else writeFileSync(full, content);
+      }
+      // the index entries of those files go back to the pre-repair commit (one path at a time: an unknown path fails on its own)
+      if (preHead) for (const path of snapshots.keys()) await git(worktree, ["reset", "-q", preHead, "--", path]);
+      if (stored && storedBefore !== undefined) stored.content = storedBefore;
+      job.protected_tests = protectedBefore;
+      this.save(job);
+      return null;
+    };
     for (const repair of KNOWN_REPAIRS) {
       for (const file of current.files) {
         const key = `${taskIndex ?? "job"}|${file}|${repair.name}`;
@@ -5241,6 +5268,11 @@ export class JobService {
           job.events.push({ at: now(), kind: "off_limits_repair", detail: `${who}: repair ${repair.name} on ${file} (${check} check): ${outcome}` });
           this.save(job);
         };
+        // a repair writes tsconfig.json, the blocked file or the locked red test: their content before the first repair is kept
+        for (const path of new Set(["tsconfig.json", file, ...(opts.lockedRedTest ? [opts.lockedRedTest] : [])])) {
+          if (!snapshots.has(path)) snapshots.set(path, existsSync(join(worktree, path)) ? readFileSync(join(worktree, path)) : null);
+        }
+        touched = true;
         const ran = await repair.run(file, current, rctx);
         if (ran.outcome === "unchanged") {
           event("changed nothing");
@@ -5252,12 +5284,11 @@ export class JobService {
           } catch (error) {
             if (this.stopped(job.id)) throw error;
             event(`not cleared (the commit failed: ${error instanceof Error ? error.message : String(error)})`);
-            return null;
+            return rollBack();
           }
         }
         if (ran.lockedTestContent !== undefined && opts.lockedRedTest && task) {
           lockedTestContent = ran.lockedTestContent;
-          const stored = ctx.redTests.get(task);
           if (stored) stored.content = Buffer.from(ran.lockedTestContent);
           job.protected_tests = lockRedTest(job.protected_tests, opts.lockedRedTest, sha256Of(join(worktree, opts.lockedRedTest)));
         }
@@ -5274,7 +5305,7 @@ export class JobService {
         }
       }
     }
-    return null;
+    return rollBack();
   }
 
   /**
@@ -5288,9 +5319,8 @@ export class JobService {
     const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : project ? TYPESCRIPT_COMMANDS : null);
     const language = project?.language === "python" ? "python" : "typescript";
     const defaults = language === "python" ? PYTHON_FILE_COMMANDS : TYPESCRIPT_FILE_COMMANDS;
-    let result: RedResult = !commands
-      ? { ok: false, runs: [], reason: reject("project-missing", job.project) }
-      : await checkRedStage({
+    const redRun = (commands: ProjectCommands) =>
+      checkRedStage({
           worktree,
           testFile: task.test_file ?? "",
           unitTestCommand: task.unit_test_command,
@@ -5306,30 +5336,50 @@ export class JobService {
             : {}),
           ...(serverFiles && serverFiles.length > 0 ? { serverFiles } : {}),
         });
-    for (const r of result.runs) job.checks.push({ at: now(), task: taskIndex, check: "red", ...r });
-    if (result.importsAdded?.length) {
-      job.events.push({ at: now(), kind: "red_test_imports_added", detail: ruleReason("bun-test-imports-added", taskIndex + 1, task.test_file ?? "", result.importsAdded) });
-    }
-    if (result.pathsCorrected?.length) {
-      job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: ruleReason("climbing-path-corrected", taskIndex + 1, task.test_file ?? "", result.pathsCorrected) });
-    }
-    if (result.endingsCorrected?.length) {
-      job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: ruleReason("file-endings-corrected", taskIndex + 1, task.test_file ?? "", result.endingsCorrected) });
-    }
-    if (result.importsCorrected?.length) {
-      job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: ruleReason("missing-import-corrected", taskIndex + 1, task.test_file ?? "", result.importsCorrected) });
-    }
-    if (result.rootRendersWrapped?.length) {
-      job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: ruleReason("root-render-wrapped", taskIndex + 1, task.test_file ?? "", result.rootRendersWrapped) });
-    }
-    if (result.messagesDropped?.length) {
-      job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: ruleReason("matcher-message-dropped", taskIndex + 1, task.test_file ?? "", result.messagesDropped) });
-    }
-    if (result.outOfTaskCheckerFault?.length) {
-      job.events.push({ at: now(), kind: "out_of_task_checker_fault", detail: ruleReason("out-of-task-checker-fault", taskIndex + 1, result.outOfTaskCheckerFault) });
-    }
-    if (result.outOfTaskWarnings?.length) {
-      job.events.push({ at: now(), kind: "red_out_of_task_warning", detail: ruleReason("out-of-task-uncertain", taskIndex + 1, task.test_file ?? "", result.outOfTaskWarnings) });
+    let result: RedResult = !commands ? { ok: false, runs: [], reason: reject("project-missing", job.project) } : await redRun(commands);
+    const recordRed = (result: RedResult): void => {
+      for (const r of result.runs) job.checks.push({ at: now(), task: taskIndex, check: "red", ...r });
+      if (result.importsAdded?.length) {
+        job.events.push({ at: now(), kind: "red_test_imports_added", detail: ruleReason("bun-test-imports-added", taskIndex + 1, task.test_file ?? "", result.importsAdded) });
+      }
+      if (result.pathsCorrected?.length) {
+        job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: ruleReason("climbing-path-corrected", taskIndex + 1, task.test_file ?? "", result.pathsCorrected) });
+      }
+      if (result.endingsCorrected?.length) {
+        job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: ruleReason("file-endings-corrected", taskIndex + 1, task.test_file ?? "", result.endingsCorrected) });
+      }
+      if (result.importsCorrected?.length) {
+        job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: ruleReason("missing-import-corrected", taskIndex + 1, task.test_file ?? "", result.importsCorrected) });
+      }
+      if (result.rootRendersWrapped?.length) {
+        job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: ruleReason("root-render-wrapped", taskIndex + 1, task.test_file ?? "", result.rootRendersWrapped) });
+      }
+      if (result.messagesDropped?.length) {
+        job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: ruleReason("matcher-message-dropped", taskIndex + 1, task.test_file ?? "", result.messagesDropped) });
+      }
+      if (result.outOfTaskCheckerFault?.length) {
+        job.events.push({ at: now(), kind: "out_of_task_checker_fault", detail: ruleReason("out-of-task-checker-fault", taskIndex + 1, result.outOfTaskCheckerFault) });
+      }
+      if (result.outOfTaskWarnings?.length) {
+        job.events.push({ at: now(), kind: "red_out_of_task_warning", detail: ruleReason("out-of-task-uncertain", taskIndex + 1, task.test_file ?? "", result.outOfTaskWarnings) });
+      }
+    };
+    recordRed(result);
+    if (commands && !result.ok && !result.noTestChange) {
+      // FR243 (2), (3): a red-stage run blocked only by off-limits files gets the known repairs first, before the rejection's reset;
+      // a cleared block goes on with the re-run's result (red held, or today's rejection of a changeable-file failure), no attempt used
+      const failing = (r: RedResult) => [...r.runs].reverse().find((x) => x.exit_status !== 0);
+      const first = failing(result);
+      if (first) {
+        const check = /error TS\d+/.test(first.output) ? "typecheck" : "red";
+        const blockOpts = { serverFiles: serverFiles ?? [], redStage: true };
+        const repaired = await this.knownRepairsFirst(job, ctx, taskIndex, check, this.offLimitsBlock(job, ctx, taskIndex, check, first.output, blockOpts), first.output, blockOpts, async () => {
+          const red = await redRun(commands);
+          recordRed(red);
+          return { ok: red.ok, output: failing(red)?.output ?? "", red };
+        });
+        if (repaired) result = repaired.result.red;
+      }
     }
     if (!result.ok && result.passedAtOnce) {
       // FR205 (1): the test passes at once and an earlier task of this job already lists one of this task's files: if the task's
