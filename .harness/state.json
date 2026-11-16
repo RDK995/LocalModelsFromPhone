@@ -72483,7 +72483,7 @@
     "FR244"
    ],
    "traces": "FR244, AC243, FR137, FR138, FR226, FR230, FR225",
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "review_cycles": 0,
    "review_override": null,
    "baseline": "048fd9192a340b2ee3b9ab390d3072e01ccbe5e9 on m63zzzzzzg-replay-before-run",
@@ -72493,28 +72493,138 @@
      "id": "M63zzzzzzg-AC1",
      "text": "Before each run: driver tests (stub steps) show the replay step run before each live run step for the same feature, re-check runs included, and the live run started only when the replay passes (AC243, FR244 (3)).",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "e2e-driver-replay.test.ts (a) fresh/resumed/re-check: replay then run for the same feature; core runs steps.replay before the single run attempt (T1 82dcf292, .harness/evidence/M63zzzzzzg-T1-verifier.log); real step wired in createSteps.replay (T3 5a45667c)"
+     ]
     },
     {
      "id": "M63zzzzzzg-AC2",
      "text": "Refusal: a replay refusal starts diagnose, plan fix, build and review with the refusal list (gate, step, reason) in the diagnosis input, no live run started; it counts toward the round limit and never as a pass for FR138's end condition; a replay that does not finish follows the existing failed-twice rule (AC243, FR244 (3)).",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "e2e-driver-replay.test.ts (b) refusal: no run, diagnose(replay id, opts.replay.refusals) then plan-fix/build/review/restart(feature,true); (c) round-limit; (d) streak reset, never a pass; (e) failed-twice on replay (T1); diagnose session lists gate|step|reason (T2 aca9ccc3); driver forwards opts.replay to the session prompt (T3 5a45667c, .harness/evidence/M63zzzzzzg-T3-verifier.log)"
+     ]
     },
     {
      "id": "M63zzzzzzg-AC3",
      "text": "Record: each replay result (feature, pass or refusals, duration) is a round log entry; the loop fix session's instructions say an out-of-date reply (step format or order changed, not a wrong refusal) is rewritten and named in its note (AC243, FR244 (3)).",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "e2e-round-log.test.ts appendReplay ## Replay entry (feature, result/refusals, duration), sink addReplay (T3 5a45667c); plan-fix prompt out-of-date reply rewrite rule named in note (T2 aca9ccc3, .harness/evidence/M63zzzzzzg-T2-verifier.log)"
+     ]
     },
     {
      "id": "M63zzzzzzg-AC4",
      "text": "No server/src change from Baseline; existing test assertions unchanged; server typecheck and the focused driver groups pass with counts recorded (AC243, FR244 (4)).",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "git diff --stat 048fd919 -- server/src empty; no expect line removed in any test file; typecheck 0; focused groups: driver group 146 pass 0 fail, round-log/sessions group 157 pass 0 fail (.harness/evidence/M63zzzzzzg-T3-verifier.log); third group (e2e-replay, e2e-known-good, e2e-driver-code-changed) for the reviewer"
+     ]
     }
    ],
-   "tasks": [],
+   "tasks": [
+    {
+     "id": "T0",
+     "title": "baseline + archive settled M63zzzzzze",
+     "status": "ACCEPTED",
+     "packet": ".harness/tasks/M63zzzzzzg-T0.md",
+     "routing": {
+      "tier": "Cheap",
+      "model": "haiku",
+      "reason_code": "BOUNDED_LOW_RISK",
+      "detail": "verbatim move of one settled milestone"
+     },
+     "attempts": [
+      {
+       "tier": "Cheap",
+       "model": "haiku",
+       "n": 1,
+       "result": "PASS",
+       "verifier": "orchestrator check: check-state OK 352 milestones; 93 lines archived, 10-line stub, wc 4809->4726",
+       "evidence": []
+      }
+     ],
+     "commit": "fe497c1d"
+    },
+    {
+     "id": "T1",
+     "title": "driver core: replay before every run step; refusal is a loop failure with no run (AC1, AC2)",
+     "status": "ACCEPTED",
+     "packet": ".harness/tasks/M63zzzzzzg-T1.md",
+     "routing": {
+      "tier": "Mid",
+      "model": "sonnet",
+      "reason_code": "ORDINARY_IMPLEMENTATION",
+      "detail": "loop state-machine change in the driver core"
+     },
+     "attempts": [
+      {
+       "tier": "Mid",
+       "model": "sonnet",
+       "n": 3,
+       "result": "PASS",
+       "verifier": "PASS: 6 files 97 pass 0 fail, typecheck 0; (a)-(g) each tested; no existing expect changed",
+       "evidence": [
+        ".harness/evidence/M63zzzzzzg-T1-worker.log",
+        ".harness/evidence/M63zzzzzzg-T1-verifier.log"
+       ]
+      }
+     ],
+     "commit": "82dcf292"
+    },
+    {
+     "id": "T2",
+     "title": "diagnose lists replay refusals; loop fix session rewrites out-of-date replies (AC2, AC3)",
+     "status": "ACCEPTED",
+     "packet": ".harness/tasks/M63zzzzzzg-T2.md",
+     "routing": {
+      "tier": "Cheap",
+      "model": "haiku",
+      "reason_code": "BOUNDED_LOW_RISK",
+      "detail": "instruction text + optional context field + tests"
+     },
+     "attempts": [
+      {
+       "tier": "Cheap",
+       "model": "haiku",
+       "n": 1,
+       "result": "PASS",
+       "verifier": "PASS: sessions 108 pass 0 fail (8 new), typecheck 0; test diff additions only",
+       "evidence": [
+        ".harness/evidence/M63zzzzzzg-T2-worker.log",
+        ".harness/evidence/M63zzzzzzg-T2-verifier.log"
+       ]
+      }
+     ],
+     "commit": "aca9ccc3"
+    },
+    {
+     "id": "T3",
+     "title": "real driver replay step + round log Replay entries (AC1, AC2, AC3)",
+     "status": "ACCEPTED",
+     "packet": ".harness/tasks/M63zzzzzzg-T3.md",
+     "routing": {
+      "tier": "Mid",
+      "model": "sonnet",
+      "reason_code": "ORDINARY_IMPLEMENTATION",
+      "detail": "child command, result file and round log wiring"
+     },
+     "attempts": [
+      {
+       "tier": "Mid",
+       "model": "sonnet",
+       "n": 3,
+       "result": "PASS",
+       "verifier": "PASS: group1 146 pass 0 fail, group2 157 pass 0 fail, typecheck 0; no server/src diff from 048fd919; no expect removed",
+       "evidence": [
+        ".harness/evidence/M63zzzzzzg-T3-worker.log",
+        ".harness/evidence/M63zzzzzzg-T3-verifier.log"
+       ]
+      }
+     ],
+     "commit": "5a45667c"
+    }
+   ],
    "reviews": [],
    "findings": [],
    "validation": [
@@ -72527,7 +72637,12 @@
     "Planned 2026-11-16 from FR244 (requirements commit b28620aa); last of three FR244 milestones, owns FR244. 4 criteria; no new signals.",
     "The driver is not started by the build; after this milestone is DONE the owner decides when the e2e loop restarts (2026-11-15 decision: not restarted until FR242-FR244 are built).",
     "Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.",
-    "Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear)."
+    "Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear).",
+    "Worker-added rule (T3, accepted, Material: no): with the default replay command a feature with no .harness/e2e/known-good/<feature>/ folder gets a replay \"pass\" with reason \"no known-good replies for <feature>; nothing to replay\" and nothing is run (needed so existing e2e-driver.test.ts main tests with fake features stay unchanged); all three real test features have folders, so it never applies to them. Its round log entry points at a replay folder that is not created.",
+    "Not tested: the replay step timeout branch (30 min) and the default command value; the skip test checks result and reason, not that no command ran.",
+    "Fixed in passing (T3): the createSteps diagnose wrapper dropped opts, so helped counts never reached the diagnose session; it now forwards opts.",
+    "A refused replay uses the replay folder (.harness/evidence/e2e/replay-<id>/) as the run folder for diagnosis.json/fix-plan.json; any replay verdict short of pass (gate refusals or scripted-model failures) is a loop failure, a crash/no replay.json/timeout is not finished (failed-twice rule).",
+    "No existing expect line changed in this milestone (replaced-behaviour rule not used)."
    ],
    "depends_on": [
     "M63zzzzzzf"

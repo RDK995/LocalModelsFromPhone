@@ -4261,7 +4261,7 @@ C9
 
 ## M63zzzzzzg — The e2e driver runs the known-good replay before each live run; a refusal is an ordinary loop failure with no live run spent, the live run starts only on a pass, out-of-date replies are rewritten by the loop fix, and each replay result is in the round log
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4288,6 +4288,15 @@ C9
 
 ### Evidence
 
+- T0 Cheap/haiku attempt 1 PASS (fe497c1d): baseline recorded; M63zzzzzze archived (93 lines verbatim), check-state OK
+- T1 Mid/sonnet attempt 3 PASS (82dcf292): driver core replay step; verifier 97 pass 0 fail, typecheck 0 (.harness/evidence/M63zzzzzzg-T1-verifier.log)
+- T2 Cheap/haiku attempt 1 PASS (aca9ccc3): diagnose refusal list + loop fix rewrite rule; verifier 108 pass 0 fail, typecheck 0 (.harness/evidence/M63zzzzzzg-T2-verifier.log)
+- T3 Mid/sonnet attempt 3 PASS (5a45667c): real replay step + round log Replay entries; verifier 146 + 157 pass 0 fail, typecheck 0, no server/src diff (.harness/evidence/M63zzzzzzg-T3-verifier.log)
+- M63zzzzzzg-AC1: e2e-driver-replay.test.ts (a) fresh/resumed/re-check: replay then run for the same feature; core runs steps.replay before the single run attempt (T1 82dcf292, .harness/evidence/M63zzzzzzg-T1-verifier.log); real step wired in createSteps.replay (T3 5a45667c)
+- M63zzzzzzg-AC2: e2e-driver-replay.test.ts (b) refusal: no run, diagnose(replay id, opts.replay.refusals) then plan-fix/build/review/restart(feature,true); (c) round-limit; (d) streak reset, never a pass; (e) failed-twice on replay (T1); diagnose session lists gate|step|reason (T2 aca9ccc3); driver forwards opts.replay to the session prompt (T3 5a45667c, .harness/evidence/M63zzzzzzg-T3-verifier.log)
+- M63zzzzzzg-AC3: e2e-round-log.test.ts appendReplay ## Replay entry (feature, result/refusals, duration), sink addReplay (T3 5a45667c); plan-fix prompt out-of-date reply rewrite rule named in note (T2 aca9ccc3, .harness/evidence/M63zzzzzzg-T2-verifier.log)
+- M63zzzzzzg-AC4: git diff --stat 048fd919 -- server/src empty; no expect line removed in any test file; typecheck 0; focused groups: driver group 146 pass 0 fail, round-log/sessions group 157 pass 0 fail (.harness/evidence/M63zzzzzzg-T3-verifier.log); third group (e2e-replay, e2e-known-good, e2e-driver-code-changed) for the reviewer
+
 ### Validation
 
 - `cd server && bun test scripts/e2e-driver-replay.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver-max-rounds.test.ts scripts/e2e-driver-recheck.test.ts`
@@ -4307,6 +4316,11 @@ C9
 - The driver is not started by the build; after this milestone is DONE the owner decides when the e2e loop restarts (2026-11-15 decision: not restarted until FR242-FR244 are built).
 - Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.
 - Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear).
+- Worker-added rule (T3, accepted, Material: no): with the default replay command a feature with no .harness/e2e/known-good/<feature>/ folder gets a replay "pass" with reason "no known-good replies for <feature>; nothing to replay" and nothing is run (needed so existing e2e-driver.test.ts main tests with fake features stay unchanged); all three real test features have folders, so it never applies to them. Its round log entry points at a replay folder that is not created.
+- Not tested: the replay step timeout branch (30 min) and the default command value; the skip test checks result and reason, not that no command ran.
+- Fixed in passing (T3): the createSteps diagnose wrapper dropped opts, so helped counts never reached the diagnose session; it now forwards opts.
+- A refused replay uses the replay folder (.harness/evidence/e2e/replay-<id>/) as the run folder for diagnosis.json/fix-plan.json; any replay verdict short of pass (gate refusals or scripted-model failures) is a loop failure, a crash/no replay.json/timeout is not finished (failed-twice rule).
+- No existing expect line changed in this milestone (replaced-behaviour rule not used).
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
