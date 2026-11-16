@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzzy",
+  "current_milestone": "M63zzzzzz",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -242,7 +242,10 @@
     "FR238": "M63zzzzzv",
     "FR239": "M63zzzzzw",
     "FR240": "M63zzzzzx",
-    "FR241": "M63zzzzzy"
+    "FR241": "M63zzzzzy",
+    "FR242": "M63zzzzzzb",
+    "FR243": "M63zzzzzzd",
+    "FR244": "M63zzzzzzg"
   },
   "milestones": {
     "M1": {
@@ -70497,6 +70500,503 @@
       ],
       "depends_on": [
         "M63zzzzzx"
+      ],
+      "complexity_signals": []
+    },
+    "M63zzzzzz": {
+      "id": "M63zzzzzz",
+      "title": "The ready-made React screen kit exists as kits/typescript-screen/ on top of the TypeScript kit, and its proof script installs it and runs unit, typecheck, lint and scenarios green",
+      "outcome": "First part of FR242 (AC241), split at planning from FR242 on signals SUBSYSTEMS_GT_3 (kits/, project set-up before the first job, feature question round, job plans and task context, package allowance, the old mid-job set-up paths) and MULTIPLE_OUTCOMES (a kit that proves itself; the kit laid onto a project; planning that knows the kit); seam: the kit itself here, the lay-on in M63zzzzzza, planning and the fallback in M63zzzzzzb (owns FR242). Agreement: owner 2026-11-15 in a harness:roast-requirements round after the review of Runs 76-88 (requirements commit b28620aa, Decisions entry \"2026-11-15 - Three loop-wide changes after Runs 76-88\"; full interpretation agreed: \"Yes, write it up\"). FR242 (1): a new kit folder `kits/typescript-screen/` layered on `kits/typescript/`: it holds only the screen layer: package.json (a complete file that keeps every dependency, devDependency and script of kits/typescript/package.json and adds react, react-dom, @types/react, @types/react-dom, @happy-dom/global-registrator (happy-dom) and @testing-library/react at exact pinned versions, no ^ or ~, plus a kit marker field naming the kit, e.g. \"kenCodeKit\": \"typescript-screen\", the exact name recorded in the kit README), tsconfig.json (the base kit's options plus \"DOM\" in lib and jsx \"react-jsx\"), bunfig.toml with the test preload, test/happydom.ts (the preload), a src/App.tsx placeholder and its own passing placeholder test (e.g. src/App.test.tsx rendering it with @testing-library/react), and a README section saying what is there. Versions should match those the server already uses where it installs the same packages (server/package.json devDependencies, server/src/jobs/domTestPreload.ts) unless the proof needs otherwise (recorded). Proof script `kits/typescript-screen.proof.sh`, as kits/typescript.proof.sh: copies kits/typescript/ then kits/typescript-screen/ over it into a temp dir, bun install, and runs unit, typecheck, lint and scenarios, each must exit 0. A server unit test (e.g. server/src/jobs/screenKitLayer.test.ts) checks the layer stays in step with the base kit (superset package.json, pinned versions, DOM lib and react-jsx, marker, every listed file present). No server behaviour changes in this milestone (the kit is not laid on anything yet). kits/typescript/ and kits/typescript.proof.sh are unchanged. Planned tasks: T1 the kit files and README (Mid); T2 the proof script and the layer test (Mid); T3 AC checks and focused groups (Cheap). Deterministic code, no prompt tweak (owner 2026-11-07; the 2026-11-15 decision: no prompt tweaks). Existing test assertions unchanged, except an assertion that checks exactly the behaviour this requirement replaces (standing rule 2026-11-08: update it and record file:line, old and new expect in Follow-ups); any other existing expect line changing is a stop for the owner. Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). Builds may download needed packages from the normal registry (owner 2026-11-08). The owner's real server (127.0.0.1:7789) is read-only and the e2e fix-loop driver is not started by the build. No live step.",
+      "architecture": "C16",
+      "requirements": [],
+      "traces": "FR242, AC241, FR64, FR114, FR162, FR240",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzz-AC1",
+          "text": "Kit contents: kits/typescript-screen/ holds package.json (base kit's entries kept; react, react-dom, their types, happy-dom registrator and @testing-library/react at exact pinned versions; the kit marker), tsconfig.json (\"DOM\" in lib, jsx \"react-jsx\"), bunfig.toml with the test preload, test/happydom.ts, src/App.tsx with its own placeholder test, and a README section naming what is there and the marker (AC241, FR242 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzz-AC2",
+          "text": "Proof: `bash kits/typescript-screen.proof.sh` installs the base kit plus the screen layer in a temp dir and runs unit, typecheck, lint and scenarios, each exit 0 (output in Evidence); `bash kits/typescript.proof.sh` still passes and kits/typescript/ is unchanged from Baseline (AC241, FR242 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzz-AC3",
+          "text": "A server test (e.g. server/src/jobs/screenKitLayer.test.ts) asserts the layer keeps every base-kit dependency and script, pins every version exactly, has DOM in lib and jsx react-jsx and the marker; existing test assertions unchanged (git diff of existing test files from Baseline changes no expect line); no server/src source change outside the new test; server typecheck and the focused groups pass with counts recorded (AC241).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [
+        "bash kits/typescript-screen.proof.sh",
+        "bash kits/typescript.proof.sh",
+        "cd server && bun test src/jobs/screenKitLayer.test.ts src/jobs/greetingKitsFixture.test.ts src/http/projectsCreate.test.ts src/http/projectsCreateEmpty.test.ts",
+        "cd server && bun run typecheck"
+      ],
+      "follow_ups": [
+        "Planned 2026-11-16 from FR242-FR244 (requirements commit b28620aa). FR242 split into M63zzzzzz (kit), M63zzzzzza (lay-on before the first job) and M63zzzzzzb (planning knows the kit, fallback paths quiet; owns FR242) on signals SUBSYSTEMS_GT_3 and MULTIPLE_OUTCOMES. 3 criteria. Entry point: the proof script.",
+        "Interpretation (recorded): \"layered on kits/typescript/\" means kits/typescript-screen/ holds only the screen layer and is always used on top of the base kit (proof copies base then layer; the lay-on in M63zzzzzza adds and merges it onto a project); its package.json and tsconfig.json are complete files that include the base kit's entries, kept in step by the layer test.",
+        "Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.",
+        "Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear)."
+      ],
+      "depends_on": [
+        "M63zzzzzy"
+      ],
+      "complexity_signals": [
+        "SUBSYSTEMS_GT_3",
+        "MULTIPLE_OUTCOMES"
+      ]
+    },
+    "M63zzzzzza": {
+      "id": "M63zzzzzza",
+      "title": "Before a screen feature's first job, the server lays the screen kit onto the TypeScript project once as one server commit, the feature being found a screen feature by a fixed wording and files rule",
+      "outcome": "Second part of FR242 (AC241); split from FR242 at M63zzzzzz (signals recorded there). Agreement: owner 2026-11-15 in a harness:roast-requirements round after the review of Runs 76-88 (requirements commit b28620aa, Decisions entry \"2026-11-15 - Three loop-wide changes after Runs 76-88\"; full interpretation agreed: \"Yes, write it up\"). FR242 (2), real app and test runs alike. A new module (e.g. server/src/jobs/screenKit.ts) holds: (a) the fixed screen rule `needsScreen(request, jobList?)`: true when the feature request or the job list (job titles/descriptions) names a screen, page, form, button, input or a similar UI word from a fixed word list in code, or a planned job's files include a `.tsx` or `.html` file; no model call and no owner question; a negated mention such as \"no screen\" or \"without a screen\" does not count (e2e-word-count's request is \"A small word-count tool with no screen: ...\" and must get no kit, AC241); (b) `layScreenKit(projectRoot)`: when the project's package.json already has the kit marker it does nothing; otherwise it copies the kit files the project is missing, merges the kit's dependencies, devDependencies and scripts into package.json (the project's own entries kept), merges tsconfig compilerOptions lib (adds DOM) and jsx (react-jsx), installs (bun install, as project creation does in server/src/jobs/createProject.ts), and commits all of it as one server commit \"Screen kit set up by the server\"; a project file the kit would replace (e.g. an existing src/App.tsx, bunfig.toml, test/happydom.ts) is left byte-for-byte and named in a feature event, never overwritten; a failed install stops the feature with a plain reason, as project creation does, and no job starts. The kit folder is found through kitsDir() (server/src/jobs/createProject.ts, KEN_CODE_KITS_DIR test override), so tests may add a small fixture layer under server/fixtures/greeting-kits/typescript-screen/. It is called once per feature, after the feature plan is approved and before the feature's first job starts (feature job hand-off, e.g. server/src/jobs/featureJobs.ts / featureHandoff.ts; exact place found in reconnaissance), for TypeScript projects only, new and existing alike; Python projects are untouched (FR242 (5)). Feature events (names chosen in build, e.g. screen_kit_set with the commit and files, screen_kit_present, screen_kit_file_kept, screen_kit_failed). The question round, plans and package questions are unchanged in this milestone (M63zzzzzzb). Planned tasks: T1 needsScreen rule + unit tests over the three test features' requests and the saved e2e-word-count job lists in .harness/evidence/e2e/ (Mid); T2 layScreenKit merge, keep, install and commit + unit tests (Mid); T3 call before the first job + route tests (Mid); T4 AC checks and focused groups (Cheap). Deterministic code, no prompt tweak (owner 2026-11-07; the 2026-11-15 decision: no prompt tweaks). Existing test assertions unchanged, except an assertion that checks exactly the behaviour this requirement replaces (standing rule 2026-11-08: update it and record file:line, old and new expect in Follow-ups); any other existing expect line changing is a stop for the owner. Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). Builds may download needed packages from the normal registry (owner 2026-11-08). The owner's real server (127.0.0.1:7789) is read-only and the e2e fix-loop driver is not started by the build. No live step.",
+      "architecture": "C16, C4",
+      "requirements": [],
+      "traces": "FR242, AC241, FR64, FR70, FR241, FR162, FR240",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzza-AC1",
+          "text": "Screen rule: unit tests show needsScreen true for the e2e-front-end-screen and e2e-list-screen requests, for a job list naming a button or form, and for a planned job file ending .tsx or .html; false for the e2e-word-count request (\"no screen\") and for every saved e2e-word-count feature plan's job list under .harness/evidence/e2e/ (count listed in Evidence); no model call is made (AC241, FR242 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzza-AC2",
+          "text": "Lay-on: a route test (feature HTTP routes, stub model) on a TypeScript project whose feature request names a screen shows, before its first job starts, exactly one server commit \"Screen kit set up by the server\" with the kit files, package.json merged (kit packages and marker added, project's own entries kept), tsconfig merged (DOM in lib, jsx react-jsx, other options kept) and the lockfile, and a feature event naming it; shown for a freshly created project and for an existing project with its own commits (AC241, FR242 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzza-AC3",
+          "text": "Left alone: a second screen feature on the same project makes no commit and no install; a project file the kit would replace is kept byte-for-byte and named in a feature event; a failing install stops the feature with a plain reason and no job starts; a non-screen feature (the e2e-word-count request) gets no kit commit (AC241, FR242 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzza-AC4",
+          "text": "Existing test assertions unchanged (git diff of existing test files from Baseline changes no expect line, or each standing-rule update listed in Follow-ups); no prompt or schema changed; server typecheck and the focused groups pass with counts recorded (AC241).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [
+        "cd server && bun test src/jobs/screenKit.test.ts src/jobs/screenKitLayer.test.ts src/http/featureScreenKit.test.ts src/jobs/greetingKitsFixture.test.ts",
+        "cd server && bun test src/http/featureJobs.test.ts src/http/featureJobsFullRun.test.ts src/http/featureJobsApprove.test.ts src/jobs/featureHandoff.test.ts src/http/projectsCreate.test.ts src/http/projectsCreatePython.test.ts",
+        "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/gateCorpus.test.ts",
+        "cd server && bun run typecheck"
+      ],
+      "follow_ups": [
+        "Planned 2026-11-16 from FR242 (requirements commit b28620aa); second of three FR242 milestones. 4 criteria; no new signals.",
+        "Interpretation (recorded): FR242 (2)'s word rule ignores negated mentions (\"no screen\", \"without a screen/UI\") because AC241 says e2e-word-count, whose request is \"A small word-count tool with no screen\", gets no kit; the rule is checked against that feature's saved job lists so a UI word such as \"input\" in a word-count job list does not lay the kit. If the saved job lists cannot all be kept non-screen by a fixed rule, that is a stop for the owner, not a guess.",
+        "Interpretation (recorded): the rule runs when the kit is laid (after feature plan approval, before the first job), using the request plus the approved job list and planned files; the feature question round (before any job list exists) uses the request alone (M63zzzzzzb).",
+        "Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.",
+        "Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear)."
+      ],
+      "depends_on": [
+        "M63zzzzzz"
+      ],
+      "complexity_signals": []
+    },
+    "M63zzzzzzb": {
+      "id": "M63zzzzzzb",
+      "title": "For a screen feature the framework question is dropped by a fixed rule and recorded as \"React (screen kit)\", job plans and task context say the kit is set up, its packages count as allowed, and the old mid-job set-up paths do nothing on a kit project",
+      "outcome": "Last part of FR242 (AC241), owns FR242; split from FR242 at M63zzzzzz (signals recorded there). Agreement: owner 2026-11-15 in a harness:roast-requirements round after the review of Runs 76-88 (requirements commit b28620aa, Decisions entry \"2026-11-15 - Three loop-wide changes after Runs 76-88\"; full interpretation agreed: \"Yes, write it up\"). FR242 (3): when needsScreen(request) (M63zzzzzza) is true, the feature question round (server/src/jobs/featureQuestions.ts) drops, by a fixed rule in code applied to the model's parsed reply, any question asking which framework or library to build the screen with (fixed word list over the question and its options, e.g. framework, library, React, Vue, Angular, plain TypeScript/HTML/DOM); the owner never sees it; the feature records the answer \"React (screen kit)\" with the other answers so later planning sees it. This is not a prompt change: every prompt and schema text is unchanged. The job plans and the task context of a screen feature's jobs carry one fixed line saying the screen kit is set up and which files and libraries it holds (from the kit: src/App.tsx, test/happydom.ts, bunfig.toml, tsconfig DOM/react-jsx; react, react-dom, @testing-library/react, happy-dom), as FR242 (3) requires; it is a fixed server-written context line, not a prompt tweak. The kit's packages count as allowed: on a kit project (marker present) a task importing them gets no package question (server/src/jobs/importedPackages.ts / packageInstall.ts); a package outside the kit still asks as today. FR242 (4) fallback: the existing mid-job set-up paths stay and do nothing on a kit project: the FR162 (2) React tsconfig repair (server/src/jobs/reactTsconfig.ts), the FR240 DOM lib path (jobsTsconfigDom / safety net) and the happy-dom preload (server/src/jobs/domTestPreload.ts) see the kit's settings as already set: no edit, no commit, no install; on a non-kit project they act as today. Both screen test features (e2e-front-end-screen, e2e-list-screen) are built with React from now on through this path. Planned tasks: T1 framework-question drop + recorded answer + route tests (Mid); T2 fixed kit line in job plans and task context + captured-request tests (Mid); T3 kit packages allowed + fallback paths quiet on a kit project + route tests (Mid); T4 AC checks and focused groups (Cheap). Deterministic code, no prompt tweak (owner 2026-11-07; the 2026-11-15 decision: no prompt tweaks). Existing test assertions unchanged, except an assertion that checks exactly the behaviour this requirement replaces (standing rule 2026-11-08: update it and record file:line, old and new expect in Follow-ups); any other existing expect line changing is a stop for the owner. Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). Builds may download needed packages from the normal registry (owner 2026-11-08). The owner's real server (127.0.0.1:7789) is read-only and the e2e fix-loop driver is not started by the build. No live step.",
+      "architecture": "C16, C4",
+      "requirements": [
+        "FR242"
+      ],
+      "traces": "FR242, AC241, FR162, FR240, FR150, FR70, FR205",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzzb-AC1",
+          "text": "Question round: a route test whose stub model reply for a screen feature holds a framework question and one other question shows the owner only the other question and the feature recording \"React (screen kit)\" as the framework answer; a non-screen feature's framework question is still shown; git diff from Baseline changes no prompt or schema text (AC241, FR242 (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzb-AC2",
+          "text": "Plans know: captured model requests show the fixed screen-kit line (files and libraries) in the job plan and task context of a screen feature's job, and not in a non-screen feature's (AC241, FR242 (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzb-AC3",
+          "text": "Packages: on a kit project a task importing react, react-dom, @testing-library/react or happy-dom gets no package question; a package outside the kit still asks as today (AC241, FR242 (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzb-AC4",
+          "text": "Fallback: on a kit project the React tsconfig repair, the DOM lib path and the happy-dom preload make no edit, no commit and no install (route tests); on a non-kit project they act as today, their existing tests passing unchanged (AC241, FR242 (4)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzb-AC5",
+          "text": "Existing test assertions unchanged (git diff of existing test files from Baseline changes no expect line, or each standing-rule update - only ones checking exactly a framework question shown for a screen feature - listed file:line old/new in Follow-ups); FR221 gate corpus and plan replay pass; server typecheck and the focused groups pass with counts recorded (AC241).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [
+        "cd server && bun test src/http/featureQuestions.test.ts src/http/featureQuestionRounds.test.ts src/jobs/featureQuestions.test.ts src/jobs/featureQuestionRounds.test.ts src/http/featureScreenKitPlanning.test.ts",
+        "cd server && bun test src/http/jobsReactTsconfig.test.ts src/http/jobsTsconfigDom.test.ts src/http/jobsTsconfigDomSafetyNet.test.ts src/http/jobsDomTestPreload.test.ts src/jobs/reactTsconfig.test.ts src/jobs/domTestPreload.test.ts",
+        "cd server && bun test src/http/jobsPackages.test.ts src/http/jobsReactPairInstall.test.ts src/jobs/importedPackages.test.ts src/jobs/packageInstall.test.ts src/http/featureScreenKit.test.ts src/jobs/screenKit.test.ts",
+        "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/gateCorpus.test.ts src/http/featurePlan.test.ts",
+        "cd server && bun run typecheck"
+      ],
+      "follow_ups": [
+        "Planned 2026-11-16 from FR242 (requirements commit b28620aa); last of three FR242 milestones, owns FR242. 5 criteria; no new signals.",
+        "Interpretation (recorded): the fixed kit line in job plans and task context is required wording from FR242 (3) written by server code, not a prompt tweak; the model prompt templates and schemas are otherwise unchanged.",
+        "Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.",
+        "Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear)."
+      ],
+      "depends_on": [
+        "M63zzzzzza"
+      ],
+      "complexity_signals": []
+    },
+    "M63zzzzzzc": {
+      "id": "M63zzzzzzc",
+      "title": "When every failure of a check run points only at files the task may not change, the server finds the block at that first run and tries its known fixes first, with no attempt used when one works",
+      "outcome": "First part of FR243 (AC242), which amends and widens FR223 (server/src/jobs/redDispute.ts); split at planning on signals CONCURRENCY_LIFECYCLE (the task attempt lifecycle: a repair that uses no attempt; a later attempt allowed one more file) and MULTIPLE_OUTCOMES (block found and repaired; review-model decision with its allow paths and run report); seam: block detection and known fixes here, the one review-model decision in M63zzzzzzd (owns FR243). Agreement: owner 2026-11-15 in a harness:roast-requirements round after the review of Runs 76-88 (requirements commit b28620aa, Decisions entry \"2026-11-15 - Three loop-wide changes after Runs 76-88\"; full interpretation agreed: \"Yes, write it up\"). FR243 (1): a new module (e.g. server/src/jobs/offLimits.ts) gives a task's off-limits files: its locked red test and the job's other locked checks, every file outside the job's allowed files (e.g. tsconfig.json, package.json, bunfig.toml), and every file the server wrote itself (set-up, preload, kit files, FR241 serverFiles). FR243 (2): after any check run of an attempt (red, green, the final checks, the type check; in server/src/jobs/jobs.ts / taskRedGreen.ts) fixed code maps each failure to the file it points at (file path in the error output, e.g. tsc `path(line,col)`, the failing test file, lint paths); when every failure points at an off-limits file and none at a file the task may change, the task is blocked, decided at the first such run, not after repeats; a failure that points at no file does not make a block. FR243 (3): the server's fixed repairs for that file then run first, from one ordered list of named repairs (the FR240/FR162 settings merges in reactTsconfig.ts and the DOM lib path, FR241's server files commit, the FR223 fixed rules in redDispute.ts, the M63zzzzzw removal of the extra message argument from expect(...) (redMatcherMessage), and any repair added later by appending to the list); the checks are run again and, if they pass or a failure now points at a changeable file, the task goes on as today with no attempt used. When no repair clears it, the task goes on exactly as today in this milestone (the review-model decision is M63zzzzzzd). FR243 (5) here: each block and each repair tried (file, repair, outcome) is a job event; the worker cannot open one. Planned tasks: T1 off-limits set + failure-to-file mapping + blocked decision, unit tests (Mid); T2 hook after each check run + repair list + no attempt used, route tests for the three AC242 cases (Top: attempt lifecycle); T3 AC checks and focused groups (Cheap). Deterministic code, no prompt tweak (owner 2026-11-07; the 2026-11-15 decision: no prompt tweaks). Existing test assertions unchanged, except an assertion that checks exactly the behaviour this requirement replaces (standing rule 2026-11-08: update it and record file:line, old and new expect in Follow-ups); any other existing expect line changing is a stop for the owner. Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). Builds may download needed packages from the normal registry (owner 2026-11-08). The owner's real server (127.0.0.1:7789) is read-only and the e2e fix-loop driver is not started by the build. No live step.",
+      "architecture": "C16, C4",
+      "requirements": [],
+      "traces": "FR243, AC242, FR223, FR239, FR240, FR241, FR162, FR221",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzzc-AC1",
+          "text": "Mapping: unit tests show blocked for a tsc error located in the locked red test, a type error located only in tsconfig.json, and an error located in a server-written file (e.g. test/happydom.ts); not blocked when any failure points at a file the task may change, when a failure points at no file, and for a plain assertion mismatch in the locked test (which points at the code under test) (AC242, FR243 (1), (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzc-AC2",
+          "text": "First run: route tests (job HTTP routes, stub model) for a locked test that fails only the type check, a tsconfig-only type error and a server-written file each show a block job event at the first such check run, naming the check and the off-limits file, not after a repeat (AC242, FR243 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzc-AC3",
+          "text": "Known fixes first: when a known repair applies and clears the block, a job event names the repair and file, the re-run checks pass or point at a changeable file, and the task's attempt count is unchanged (no attempt used); when no repair clears it the task goes on exactly as today; the worker cannot open a block (AC242, FR243 (3), (5)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzc-AC4",
+          "text": "Existing test assertions unchanged (git diff of existing test files from Baseline changes no expect line, or each standing-rule update listed in Follow-ups); FR221 gate corpus, red replay and plan replay pass; no prompt or schema changed; server typecheck and the focused groups pass with counts recorded (AC242).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [
+        "cd server && bun test src/jobs/offLimits.test.ts src/http/jobsOffLimitsBlock.test.ts src/jobs/redDispute.test.ts src/jobs/redDisputeVerdict.test.ts src/http/jobsRedDispute.test.ts src/http/jobsRedDisputeReview.test.ts",
+        "cd server && bun test src/http/jobsRedGreenLockedTypecheck.test.ts src/http/jobsRedMatcherMessage.test.ts src/http/jobsRedTypecheckGate.test.ts src/http/jobsRedAlreadyDoneServerFiles.test.ts src/http/jobsDomTestPreload.test.ts",
+        "cd server && bun test src/http/jobsReactTsconfig.test.ts src/http/jobsTsconfigDom.test.ts src/http/jobsTsconfigDomSafetyNet.test.ts src/http/jobsRedGreen.test.ts src/http/jobsGuards.test.ts src/http/jobsLoopGuards.test.ts",
+        "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/gateCorpus.test.ts",
+        "cd server && bun run typecheck"
+      ],
+      "follow_ups": [
+        "Planned 2026-11-16 from FR243 (requirements commit b28620aa). FR243 split into M63zzzzzzc (block found at the first run, known fixes first) and M63zzzzzzd (one review-model decision, allow paths, run report; owns FR243) on signals CONCURRENCY_LIFECYCLE and MULTIPLE_OUTCOMES. 4 criteria. Entry point: the off-limits mapping module.",
+        "Interpretation (recorded, flag for owner): FR243 (2)'s \"the failing test file\" is read so that ordinary red-green is unchanged: a plain assertion mismatch (expected vs received) in the task's locked red test points at the code under test, a changeable file, so it is not a block and FR223's same-failure-twice dispute still covers it; only failures the error output locates in an off-limits file (type, syntax, import or load errors, a crash in a server-written or settings file, an error in a file outside the job) count as pointing at it. This matches AC242's three cases and the Runs 78/81/86-88 failures; a literal reading would turn every failing green attempt into a block.",
+        "Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.",
+        "Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear)."
+      ],
+      "depends_on": [
+        "M63zzzzzzb"
+      ],
+      "complexity_signals": [
+        "CONCURRENCY_LIFECYCLE",
+        "MULTIPLE_OUTCOMES"
+      ]
+    },
+    "M63zzzzzzd": {
+      "id": "M63zzzzzzd",
+      "title": "When no known fix clears an off-limits block, the job's review model decides once to allow or keep; allow rewrites a locked test through the red gate or lets the next attempt change only that one file, sharing FR223's one dispute per task, all in job events and the run report",
+      "outcome": "Last part of FR243 (AC242), owns FR243; split at M63zzzzzzc (signals recorded there). Agreement: owner 2026-11-15 in a harness:roast-requirements round after the review of Runs 76-88 (requirements commit b28620aa, Decisions entry \"2026-11-15 - Three loop-wide changes after Runs 76-88\"; full interpretation agreed: \"Yes, write it up\"). FR243 (4): when a block from M63zzzzzzc is not cleared by the known fixes, the job's review model (never the worker, never the job model's green attempt) is given the task, the scenario, the off-limits file, the failure and the task's diff, and answers allow or keep with one plain reason (fixed reply shape parsed in code; an unreadable answer is keep). Allow on a locked test: it is unlocked and rewritten through the red gate exactly as FR223 says (must fail first; a rewrite that passes at once or fails the gate is not locked) - reuse redDispute.ts's unlock and rewrite path. Allow on any other file: the next attempt may change that one file (the file guard lets exactly it through for that task; any other off-limits file is still refused) and the change is shown in the task's commit and the job events. Keep: the task goes on as today. At most one such decision per task, shared with FR223's one dispute per task (an FR223 dispute after an FR243 decision, or the reverse, or a second block, goes on as today). FR243 (5): every block, repair and decision (decider, file, outcome, reason) is a job event readable from GET /v1/jobs/{id} and appears in the e2e run report (server/scripts/e2e-runner.ts, as FR223's disputes do in e2e-runner-disputes.test.ts). The worker cannot open or win one by itself. FR223 tests may change only where FR243 widens them (AC242), each listed file:line old/new in Follow-ups and Evidence. Planned tasks: T1 review-model decision call + reply parsing + one-per-task budget shared with FR223 (Mid); T2 allow paths (locked test via the red gate; one other file through the guard) + route tests (Top: file guard and attempt lifecycle); T3 run report listing + runner tests (Cheap); T4 AC checks and focused groups (Cheap). Deterministic code, no prompt tweak (owner 2026-11-07; the 2026-11-15 decision: no prompt tweaks). Existing test assertions unchanged, except an assertion that checks exactly the behaviour this requirement replaces (standing rule 2026-11-08: update it and record file:line, old and new expect in Follow-ups); any other existing expect line changing is a stop for the owner. Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). Builds may download needed packages from the normal registry (owner 2026-11-08). The owner's real server (127.0.0.1:7789) is read-only and the e2e fix-loop driver is not started by the build. No live step.",
+      "architecture": "C16, C4, C9",
+      "requirements": [
+        "FR243"
+      ],
+      "traces": "FR243, AC242, FR223, FR82, FR221, FR137",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzzd-AC1",
+          "text": "Decision call: with no known fix clearing a block, captured model requests show one call to the job's review model with the task, scenario, off-limits file, failure and task diff, not to the worker or the green attempt; a stub \"allow\" on a locked test unlocks it and a new red test for the same scenario is written through the red gate (fails first; one that passes at once or fails the gate is not locked) (AC242, FR243 (4)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzd-AC2",
+          "text": "Allow on another file: a stub \"allow\" for tsconfig.json lets the next attempt change only that file, the change shown in the task's commit and job events, while a change to any other off-limits file is still refused; \"keep\" and an unreadable answer leave the task going on as today (AC242, FR243 (4)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzd-AC3",
+          "text": "Once per task: a second block in the same task, and an FR223 dispute after an FR243 decision (and the reverse), open no second decision and the task goes on as today; the worker cannot open or win a decision (AC242, FR243 (4), (5)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzd-AC4",
+          "text": "Report: each block, repair and decision (decider, file, outcome, reason) is a job event from GET /v1/jobs/{id}, and runner tests show them listed in the e2e run report (AC242, FR243 (5)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzd-AC5",
+          "text": "Existing test assertions unchanged except FR223 tests changed only where FR243 widens them, each listed file:line old/new in Follow-ups and Evidence; FR221 gate corpus, red replay and plan replay pass; server typecheck and the focused groups pass with counts recorded (AC242).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [
+        "cd server && bun test src/http/jobsOffLimitsDecision.test.ts src/http/jobsOffLimitsBlock.test.ts src/jobs/offLimits.test.ts src/jobs/redDispute.test.ts src/jobs/redDisputeVerdict.test.ts src/http/jobsRedDispute.test.ts src/http/jobsRedDisputeReview.test.ts",
+        "cd server && bun test src/http/jobsGuards.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedGreenLockedTypecheck.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsTsconfigDom.test.ts",
+        "cd server && bun test scripts/e2e-runner-disputes.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts",
+        "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/gateCorpus.test.ts",
+        "cd server && bun run typecheck"
+      ],
+      "follow_ups": [
+        "Planned 2026-11-16 from FR243 (requirements commit b28620aa); last of two FR243 milestones, owns FR243. 5 criteria; no new signals.",
+        "FR223 tests: AC242 allows changes only where FR243 widens FR223 (e.g. a test asserting no dispute before the second same failure, where FR243 now acts at the first off-limits run); each such change listed file:line old/new here. Any other expect-line change is a stop for the owner.",
+        "Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.",
+        "Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear)."
+      ],
+      "depends_on": [
+        "M63zzzzzzc"
+      ],
+      "complexity_signals": []
+    },
+    "M63zzzzzze": {
+      "id": "M63zzzzzze",
+      "title": "A replay command starts the test server with a scripted model that hands back saved known-good replies by step and drives a feature through the e2e runner, listing every refusal with its gate, step and reason; known-good replies for e2e-word-count",
+      "outcome": "First part of FR244 (AC243), which extends FR221's replay corpus; split at planning on signals SUBSYSTEMS_GT_3 (scripted model, test server, e2e runner, saved replies, driver, round log) and MULTIPLE_OUTCOMES (a replay that works on one feature; replies for the two screen features; the driver step); seam: the replay machinery plus the non-screen feature here, the screen features in M63zzzzzzf, the driver step in M63zzzzzzg (owns FR244). Agreement: owner 2026-11-15 in a harness:roast-requirements round after the review of Runs 76-88 (requirements commit b28620aa, Decisions entry \"2026-11-15 - Three loop-wide changes after Runs 76-88\"; full interpretation agreed: \"Yes, write it up\"). FR244 (1): Claude (the build session) writes once a correct reply for every model step the server asks for in a full e2e-word-count run (feature questions, feature plan, feature checks and rewrite, scenario proposals and reviews, job plans and splits, red tests, worker turns and green code, review verdicts; a step the feature never asks for is noted as not asked), in the exact formats the server accepts, saved under `.harness/e2e/known-good/e2e-word-count/` (one file per step plus an order/manifest file) with a README naming the commit they were written for. FR244 (2): a scripted model (e.g. server/scripts/e2e-scripted-model.ts, built on server/scripts/fake-ollama.ts as server/scripts/e2e-stub-model.ts is) tells the step from the server's request (fixed markers in the request, e.g. the reply schema or system text), hands back the saved reply for that step in order, records every request, and reports an unexpected or exhausted step as a replay failure naming it; a replay command (e.g. server/scripts/e2e-replay.ts --feature <name>) starts its own test server (server/scripts/test-server.ts) on the scripted model and drives the feature with the e2e runner (server/scripts/e2e-runner.ts) as a live run does, then writes a result (pass, or every refusal with the gate, the step and the server's reason, read from job/feature events) to a run folder under .harness/evidence/e2e/. Pass: the feature ends done with no gate refusing a known-good reply. It takes minutes (AC243: under 15 minutes per feature). A planted wrong refusal is a test-only gate change (a test hook or test-only rule, never shipped in the real app) that makes the replay fail naming the gate, step and reason. FR244 (4): the real app is unchanged (no server/src behaviour change) and the replay is not a milestone gate (FR221's corpus test stays that). Planned tasks: T1 scripted model + unit tests (Mid); T2 replay command over the test server and runner, result file, refusal listing + tests (Mid); T3 write the e2e-word-count known-good replies and README (Top: every step format); T4 run the replay, planted refusal, timing, AC checks and focused groups (Mid). Deterministic code, no prompt tweak (owner 2026-11-07; the 2026-11-15 decision: no prompt tweaks). Existing test assertions unchanged, except an assertion that checks exactly the behaviour this requirement replaces (standing rule 2026-11-08: update it and record file:line, old and new expect in Follow-ups); any other existing expect line changing is a stop for the owner. Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). Builds may download needed packages from the normal registry (owner 2026-11-08). The owner's real server (127.0.0.1:7789) is read-only and the e2e fix-loop driver is not started by the build. No live step.",
+      "architecture": "C9, C16",
+      "requirements": [],
+      "traces": "FR244, AC243, FR221, FR137, FR135, FR186, FR179",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzze-AC1",
+          "text": "Replies: `.harness/e2e/known-good/e2e-word-count/` holds a reply for every model step a full e2e-word-count run asks for (each step named; a step not asked noted), in the formats the server accepts, and a README naming the commit they were written for (AC243, FR244 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzze-AC2",
+          "text": "Scripted model: unit tests show it serving the saved replies by step in order, recording requests, and failing a replay that asks an unexpected or exhausted step, naming the step (AC243, FR244 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzze-AC3",
+          "text": "Replay passes: the replay command (exact command recorded) starts its own test server on the scripted model, drives e2e-word-count through the e2e runner and ends done with no refusal on the current code, in under 15 minutes (time in Evidence); no request reaches the owner's server 127.0.0.1:7789 (AC243, FR244 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzze-AC4",
+          "text": "Planted refusal: a test-only gate change makes the replay fail and list the gate, the step and the server's reason; a test of the refusal listing passes (AC243, FR244 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzze-AC5",
+          "text": "No server/src behaviour change from Baseline (test hooks only); existing test assertions unchanged; FR221 gate corpus passes; server typecheck and the focused groups pass with counts recorded (AC243, FR244 (4)).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [
+        "cd server && bun test scripts/e2e-scripted-model.test.ts scripts/e2e-replay.test.ts scripts/e2e-dry-run.test.ts scripts/test-server.test.ts",
+        "cd server && bun test scripts/e2e-runner.test.ts scripts/e2e-runner-features.test.ts scripts/e2e-runner-failures.test.ts src/jobs/gateCorpus.test.ts",
+        "cd server && bun scripts/e2e-replay.ts --feature e2e-word-count",
+        "cd server && bun run typecheck"
+      ],
+      "follow_ups": [
+        "Planned 2026-11-16 from FR244 (requirements commit b28620aa). FR244 split into M63zzzzzze (scripted model, replay command, e2e-word-count replies), M63zzzzzzf (replies for the two screen features) and M63zzzzzzg (driver step and round log; owns FR244) on signals SUBSYSTEMS_GT_3 and MULTIPLE_OUTCOMES. 5 criteria. Entry point: the replay command.",
+        "The replay takes minutes, over the shell's ~180 s foreground limit; it is a script run, not a bun test group, so the build runs it as one command whose exit it is told of (writing its result file in the run folder) and reads the result when it ends; the never-backgrounded rule for bun test groups is unchanged.",
+        "If the current code refuses a known-good reply that is in the step's accepted format, that is a wrong refusal by a server gate: the build records gate, step and reason and stops for the owner (fix it here or as its own milestone) rather than changing a gate unasked or bending the reply to fit.",
+        "Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.",
+        "Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear)."
+      ],
+      "depends_on": [
+        "M63zzzzzzd"
+      ],
+      "complexity_signals": [
+        "SUBSYSTEMS_GT_3",
+        "MULTIPLE_OUTCOMES"
+      ]
+    },
+    "M63zzzzzzf": {
+      "id": "M63zzzzzzf",
+      "title": "Known-good replies for the two screen test features, built with React on the screen kit, are saved and each replays through the real test server to done with no refusal",
+      "outcome": "Second part of FR244 (AC243); split at M63zzzzzze (signals recorded there). Agreement: owner 2026-11-15 in a harness:roast-requirements round after the review of Runs 76-88 (requirements commit b28620aa, Decisions entry \"2026-11-15 - Three loop-wide changes after Runs 76-88\"; full interpretation agreed: \"Yes, write it up\"). FR244 (1) for e2e-front-end-screen and e2e-list-screen (.harness/e2e/test-features.json): Claude writes a correct reply for every model step of a full run of each, in the formats the server accepts, built with React on the FR242 screen kit (the server lays the kit before job 1 and asks no framework question, M63zzzzzza / M63zzzzzzb), saved under `.harness/e2e/known-good/<feature>/` with a README naming the commit. Each replays with the M63zzzzzze command to done with no refusal in under 15 minutes. A test checks the known-good folder matches the test features list (one folder per feature, README naming a commit, each reply parses in its step's format). Real app unchanged. Planned tasks: T1 e2e-front-end-screen replies (Top: every step format, React on the kit); T2 e2e-list-screen replies (Top); T3 known-good folder test (Cheap); T4 both replays, timings, AC checks and focused groups (Mid). Deterministic code, no prompt tweak (owner 2026-11-07; the 2026-11-15 decision: no prompt tweaks). Existing test assertions unchanged, except an assertion that checks exactly the behaviour this requirement replaces (standing rule 2026-11-08: update it and record file:line, old and new expect in Follow-ups); any other existing expect line changing is a stop for the owner. Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). Builds may download needed packages from the normal registry (owner 2026-11-08). The owner's real server (127.0.0.1:7789) is read-only and the e2e fix-loop driver is not started by the build. No live step.",
+      "architecture": "C9",
+      "requirements": [],
+      "traces": "FR244, AC243, FR242, FR221",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzzf-AC1",
+          "text": "Replies: `.harness/e2e/known-good/e2e-front-end-screen/` and `.harness/e2e/known-good/e2e-list-screen/` each hold a reply for every model step a full run asks for, React on the screen kit, with a README naming the commit (AC243, FR244 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzf-AC2",
+          "text": "The e2e-front-end-screen replay ends done with no refusal on the current code in under 15 minutes, the run showing the kit commit before job 1 and no framework question (time and result file in Evidence) (AC243, FR244 (2), FR242).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzf-AC3",
+          "text": "The e2e-list-screen replay ends done with no refusal on the current code in under 15 minutes (time and result file in Evidence) (AC243, FR244 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzf-AC4",
+          "text": "A test (e.g. server/scripts/e2e-known-good.test.ts) checks one known-good folder per feature in test-features.json, each with a README naming a commit and replies that parse in their step's format; no server/src change from Baseline; existing test assertions unchanged; server typecheck and the focused groups pass with counts recorded (AC243, FR244 (4)).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [
+        "cd server && bun test scripts/e2e-known-good.test.ts scripts/e2e-scripted-model.test.ts scripts/e2e-replay.test.ts",
+        "cd server && bun scripts/e2e-replay.ts --feature e2e-front-end-screen",
+        "cd server && bun scripts/e2e-replay.ts --feature e2e-list-screen",
+        "cd server && bun run typecheck"
+      ],
+      "follow_ups": [
+        "Planned 2026-11-16 from FR244 (requirements commit b28620aa); second of three FR244 milestones. 4 criteria; no new signals.",
+        "The replay takes minutes, over the shell's ~180 s foreground limit; it is a script run, not a bun test group, so the build runs it as one command whose exit it is told of (writing its result file in the run folder) and reads the result when it ends; the never-backgrounded rule for bun test groups is unchanged.",
+        "If the current code refuses a known-good reply that is in the step's accepted format, that is a wrong refusal by a server gate: the build records gate, step and reason and stops for the owner (fix it here or as its own milestone) rather than changing a gate unasked or bending the reply to fit.",
+        "Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.",
+        "Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear)."
+      ],
+      "depends_on": [
+        "M63zzzzzze"
+      ],
+      "complexity_signals": []
+    },
+    "M63zzzzzzg": {
+      "id": "M63zzzzzzg",
+      "title": "The e2e driver runs the known-good replay before each live run; a refusal is an ordinary loop failure with no live run spent, the live run starts only on a pass, out-of-date replies are rewritten by the loop fix, and each replay result is in the round log",
+      "outcome": "Last part of FR244 (AC243), owns FR244; split at M63zzzzzze (signals recorded there). Agreement: owner 2026-11-15 in a harness:roast-requirements round after the review of Runs 76-88 (requirements commit b28620aa, Decisions entry \"2026-11-15 - Three loop-wide changes after Runs 76-88\"; full interpretation agreed: \"Yes, write it up\"). FR244 (3): the e2e driver (server/scripts/e2e-driver.ts, e2e-driver-core.ts; StepName gains a replay step) runs the M63zzzzzze replay for the feature before each live run (including FR226 re-check runs). Pass: the live run starts. Refusal: an ordinary loop failure (diagnose, plan fix, build, review) with the refusal list (gate, step, reason) given to the diagnosis, and no live run spent; it counts as a failed round for the round limit and never as a pass toward FR138's end condition. A replay step that does not finish (not a refusal) follows the driver's existing failed-twice rule. When a saved reply is out of date because a step's format or order changed (not a wrong refusal), the loop fix rewrites that reply and says so in its note: the loop fix session's instructions (server/scripts/e2e-driver-sessions.ts) say so (driver session instructions, not a model prompt). Each replay result (feature, pass or refusals, duration) is in the round log (server/scripts/e2e-round-log.ts). The real app is unchanged and the replay is not a milestone gate (FR244 (4)). Planned tasks: T1 replay step before each run in the driver core + driver tests with stub steps (Mid); T2 refusal as loop failure, diagnosis input, round counting + tests (Mid); T3 round log entry and loop-fix session wording + tests (Cheap); T4 AC checks and focused groups (Cheap). Deterministic code, no prompt tweak (owner 2026-11-07; the 2026-11-15 decision: no prompt tweaks). Existing test assertions unchanged, except an assertion that checks exactly the behaviour this requirement replaces (standing rule 2026-11-08: update it and record file:line, old and new expect in Follow-ups); any other existing expect line changing is a stop for the owner. Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). Builds may download needed packages from the normal registry (owner 2026-11-08). The owner's real server (127.0.0.1:7789) is read-only and the e2e fix-loop driver is not started by the build. No live step.",
+      "architecture": "C9",
+      "requirements": [
+        "FR244"
+      ],
+      "traces": "FR244, AC243, FR137, FR138, FR226, FR230, FR225",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzzg-AC1",
+          "text": "Before each run: driver tests (stub steps) show the replay step run before each live run step for the same feature, re-check runs included, and the live run started only when the replay passes (AC243, FR244 (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzg-AC2",
+          "text": "Refusal: a replay refusal starts diagnose, plan fix, build and review with the refusal list (gate, step, reason) in the diagnosis input, no live run started; it counts toward the round limit and never as a pass for FR138's end condition; a replay that does not finish follows the existing failed-twice rule (AC243, FR244 (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzg-AC3",
+          "text": "Record: each replay result (feature, pass or refusals, duration) is a round log entry; the loop fix session's instructions say an out-of-date reply (step format or order changed, not a wrong refusal) is rewritten and named in its note (AC243, FR244 (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzg-AC4",
+          "text": "No server/src change from Baseline; existing test assertions unchanged; server typecheck and the focused driver groups pass with counts recorded (AC243, FR244 (4)).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [
+        "cd server && bun test scripts/e2e-driver-replay.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver-max-rounds.test.ts scripts/e2e-driver-recheck.test.ts",
+        "cd server && bun test scripts/e2e-round-log.test.ts scripts/e2e-round-log-recheck.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-run-table.test.ts scripts/e2e-driver-helped.test.ts",
+        "cd server && bun test scripts/e2e-replay.test.ts scripts/e2e-known-good.test.ts scripts/e2e-driver-code-changed.test.ts",
+        "cd server && bun run typecheck"
+      ],
+      "follow_ups": [
+        "Planned 2026-11-16 from FR244 (requirements commit b28620aa); last of three FR244 milestones, owns FR244. 4 criteria; no new signals.",
+        "The driver is not started by the build; after this milestone is DONE the owner decides when the e2e loop restarts (2026-11-15 decision: not restarted until FR242-FR244 are built).",
+        "Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.",
+        "Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear)."
+      ],
+      "depends_on": [
+        "M63zzzzzzf"
       ],
       "complexity_signals": []
     },
