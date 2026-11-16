@@ -4209,6 +4209,9 @@ e168c1f2997c341935cd2f460cddee7f3a25cbeb on m63zzzzzza-screen-kit-lay-on
 
 ### Review
 
+- Cycle 1 review (2026-11-16; range e168c1f2..cba2dfc3, whole milestone): CHANGES REQUIRED, Scope SUBSTANTIVE; report .harness/reviews/M63zzzzzza-cycle1.md (committed a0130cac with .harness/evidence/M63zzzzzza-review.log); AC1-AC4 PASS; findings 0 BLOCKER, 2 IMPORTANT, 1 OPTIONAL (F1 OPTIONAL tsconfig "kept" event misstates a DOM-only merge; F2 IMPORTANT jobsDelete.test.ts M51zzzi-AC4 fails at HEAD, passed isolated at Baseline; F3 IMPORTANT pre-existing whole-suite failures to record).
+- Cycle 1 fix: Pre-correction: a0130cac6712f0f1d74f99e2ac23ad9fb5df8985 (taken before routing; HEAD cba2dfc3 plus the committed review report/log only).
+
 ### Review Cycles
 
 0
