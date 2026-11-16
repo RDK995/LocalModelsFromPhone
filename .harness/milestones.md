@@ -4279,7 +4279,7 @@ Recommended decision:
 
 ## M63zzzzzzf — Known-good replies for the two screen test features, built with React on the screen kit, are saved and each replays through the real test server to done with no refusal
 
-Status: TODO
+Status: REVIEW
 
 ### Outcome
 
@@ -4302,7 +4302,16 @@ C9
 
 ### Baseline
 
+24ff7359 on m63zzzzzzf-screen-known-good
+
 ### Evidence
+
+- M63zzzzzzf-AC1: T1 ad3957cd .harness/e2e/known-good/e2e-front-end-screen/ (manifest 17 steps, 14 replies, 8 not_asked; src/App.tsx + src/App.test.tsx with @testing-library/react; README names 24ff7359) - .harness/evidence/M63zzzzzzf-T1-verifier.log
+- M63zzzzzzf-AC1: T2 e1c4b48f .harness/e2e/known-good/e2e-list-screen/ (manifest 17 steps, 14 replies, 8 not_asked; React list in src/App.tsx, 5 unit tests; README names 24ff7359) - .harness/evidence/M63zzzzzzf-T2-verifier.log
+- M63zzzzzzf-AC2: cd server && bun scripts/e2e-replay.ts --feature e2e-front-end-screen: exit 0 PASS, durationMs 10789, refusals 0, model failures 0, unused 0; screen_kit_set 19:22:03.985Z before job 1 created 19:22:04.047Z; framework 0 in model-messages - .harness/evidence/e2e/replay-2026-11-16T19-22-01-330Z-3b3fdb/replay.json, .harness/evidence/M63zzzzzzf-T4-validation.log (also verifier run sj0xe9 10419 ms)
+- M63zzzzzzf-AC3: cd server && bun scripts/e2e-replay.ts --feature e2e-list-screen: exit 0 PASS, durationMs 10101, refusals 0, model failures 0, unused 0 - .harness/evidence/e2e/replay-2026-11-16T19-22-14-304Z-cnin3s/replay.json, .harness/evidence/M63zzzzzzf-T4-validation.log (also verifier run vbxlkq 10821 ms)
+- M63zzzzzzf-AC4: T3 712557e4 server/scripts/e2e-known-good.test.ts 5 pass; 6-file focused group (e2e-known-good, e2e-scripted-model, e2e-replay, e2e-replay-verdict, e2e-replay-planted, e2e-scripted-model-notasked) 28 pass 0 fail 98 expects; typecheck exit 0; git diff 24ff7359 HEAD -- server/src kits empty; no removed expect( lines; only server file changed is the new test - .harness/evidence/M63zzzzzzf-T4-validation.log
+- Tasks: T1 Top (opus), CROSS_CUTTING, attempt 4 PASS, ad3957cd; T2 Top (opus), CROSS_CUTTING, attempt 4 PASS, e1c4b48f; T3 Cheap (haiku), attempt 1 PASS, 712557e4; T4 Cheap (haiku), attempt 1 PASS (validation only, no code), 20cdc47b. Packets .harness/tasks/M63zzzzzzf-T1..T4.md.
 
 ### Validation
 
@@ -4324,6 +4333,10 @@ C9
 - If the current code refuses a known-good reply that is in the step's accepted format, that is a wrong refusal by a server gate: the build records gate, step and reason and stops for the owner (fix it here or as its own milestone) rather than changing a gate unasked or bending the reply to fit.
 - Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.
 - Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear).
+- Archived settled M63zzzzzzda to .harness/archive/M63zzzzzzda.md at phase open (milestones.md 4840 -> 4790 lines; archive 61 lines = 62-line section less trailing blank; stub 12 lines). The file stays far over 400 lines because the remaining unarchived entries are the most recently settled, active, TODO and BLOCKED milestones.
+- Size/shape check at pick-up: 4 criteria; AC2/AC3 exercised through the replay CLI; complexity signals none.
+- Observed (not a failure): the runner recorded the replies' suggested option as the feature-question answer rather than "Keep it simple" in both screen replays; the replays pass regardless.
+- No wrong refusal by any server gate came up; no existing expect line changed.
 
 ## M63zzzzzzg — The e2e driver runs the known-good replay before each live run; a refusal is an ordinary loop failure with no live run spent, the live run starts only on a pass, out-of-date replies are rewritten by the loop fix, and each replay result is in the round log
 

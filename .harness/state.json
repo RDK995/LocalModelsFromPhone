@@ -72278,38 +72278,151 @@
    "architecture": "C9",
    "requirements": [],
    "traces": "FR244, AC243, FR242, FR221",
-   "status": "TODO",
+   "status": "REVIEW",
    "review_cycles": 0,
    "review_override": null,
-   "baseline": null,
+   "baseline": "24ff7359 on m63zzzzzzf-screen-known-good",
    "as_built": null,
    "criteria": [
     {
      "id": "M63zzzzzzf-AC1",
      "text": "Replies: `.harness/e2e/known-good/e2e-front-end-screen/` and `.harness/e2e/known-good/e2e-list-screen/` each hold a reply for every model step a full run asks for, React on the screen kit, with a README naming the commit (AC243, FR244 (1)).",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "T1 ad3957cd .harness/e2e/known-good/e2e-front-end-screen/ (manifest 17 steps, 14 replies, 8 not_asked; src/App.tsx + src/App.test.tsx with @testing-library/react; README names 24ff7359) - .harness/evidence/M63zzzzzzf-T1-verifier.log",
+      "T2 e1c4b48f .harness/e2e/known-good/e2e-list-screen/ (manifest 17 steps, 14 replies, 8 not_asked; React list in src/App.tsx, 5 unit tests; README names 24ff7359) - .harness/evidence/M63zzzzzzf-T2-verifier.log"
+     ]
     },
     {
      "id": "M63zzzzzzf-AC2",
      "text": "The e2e-front-end-screen replay ends done with no refusal on the current code in under 15 minutes, the run showing the kit commit before job 1 and no framework question (time and result file in Evidence) (AC243, FR244 (2), FR242).",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "cd server && bun scripts/e2e-replay.ts --feature e2e-front-end-screen: exit 0 PASS, durationMs 10789, refusals 0, model failures 0, unused 0; screen_kit_set 19:22:03.985Z before job 1 created 19:22:04.047Z; framework 0 in model-messages - .harness/evidence/e2e/replay-2026-11-16T19-22-01-330Z-3b3fdb/replay.json, .harness/evidence/M63zzzzzzf-T4-validation.log (also verifier run sj0xe9 10419 ms)"
+     ]
     },
     {
      "id": "M63zzzzzzf-AC3",
      "text": "The e2e-list-screen replay ends done with no refusal on the current code in under 15 minutes (time and result file in Evidence) (AC243, FR244 (2)).",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "cd server && bun scripts/e2e-replay.ts --feature e2e-list-screen: exit 0 PASS, durationMs 10101, refusals 0, model failures 0, unused 0 - .harness/evidence/e2e/replay-2026-11-16T19-22-14-304Z-cnin3s/replay.json, .harness/evidence/M63zzzzzzf-T4-validation.log (also verifier run vbxlkq 10821 ms)"
+     ]
     },
     {
      "id": "M63zzzzzzf-AC4",
      "text": "A test (e.g. server/scripts/e2e-known-good.test.ts) checks one known-good folder per feature in test-features.json, each with a README naming a commit and replies that parse in their step's format; no server/src change from Baseline; existing test assertions unchanged; server typecheck and the focused groups pass with counts recorded (AC243, FR244 (4)).",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "T3 712557e4 server/scripts/e2e-known-good.test.ts 5 pass; 6-file focused group (e2e-known-good, e2e-scripted-model, e2e-replay, e2e-replay-verdict, e2e-replay-planted, e2e-scripted-model-notasked) 28 pass 0 fail 98 expects; typecheck exit 0; git diff 24ff7359 HEAD -- server/src kits empty; no removed expect( lines; only server file changed is the new test - .harness/evidence/M63zzzzzzf-T4-validation.log"
+     ]
     }
    ],
-   "tasks": [],
+   "tasks": [
+    {
+     "id": "T1",
+     "title": "known-good e2e-front-end-screen replies (React on the screen kit) replaying to done with no refusal (AC1, AC2)",
+     "status": "ACCEPTED",
+     "packet": ".harness/tasks/M63zzzzzzf-T1.md",
+     "routing": {
+      "tier": "Top",
+      "model": "opus",
+      "reason_code": "CROSS_CUTTING",
+      "detail": "replies must satisfy every server gate across the whole screen-feature pipeline on the kit-laid React project"
+     },
+     "attempts": [
+      {
+       "tier": "Top",
+       "model": "opus",
+       "n": 4,
+       "result": "PASS",
+       "verifier": "PASS: replay sj0xe9 exit 0, durationMs 10419, refusals 0, model failures 0, remaining 0; screen_kit_set before job 1; framework 0; 14 replies all listed, keys within match.keys; focused 18 pass; no server/src/scripts/kits diff",
+       "evidence": [
+        ".harness/evidence/M63zzzzzzf-T1-worker.log",
+        ".harness/evidence/M63zzzzzzf-T1-verifier.log"
+       ]
+      }
+     ],
+     "commit": "ad3957cd"
+    },
+    {
+     "id": "T2",
+     "title": "known-good e2e-list-screen replies (React on the screen kit) replaying to done with no refusal (AC1, AC3)",
+     "status": "ACCEPTED",
+     "packet": ".harness/tasks/M63zzzzzzf-T2.md",
+     "routing": {
+      "tier": "Top",
+      "model": "opus",
+      "reason_code": "CROSS_CUTTING",
+      "detail": "replies must satisfy every server gate across the whole screen-feature pipeline on the kit-laid React project"
+     },
+     "attempts": [
+      {
+       "tier": "Top",
+       "model": "opus",
+       "n": 4,
+       "result": "PASS",
+       "verifier": "PASS: replay vbxlkq exit 0, durationMs 10821, refusals 0, model failures 0, remaining 0; screen_kit_set before job 1; one non-framework question; 14 replies, 8 not_asked (worker said 7; README right); focused 18 pass; no server/src/scripts/kits diff",
+       "evidence": [
+        ".harness/evidence/M63zzzzzzf-T2-worker.log",
+        ".harness/evidence/M63zzzzzzf-T2-verifier.log"
+       ]
+      }
+     ],
+     "commit": "e1c4b48f"
+    },
+    {
+     "id": "T3",
+     "title": "server/scripts/e2e-known-good.test.ts: one known-good folder per test feature, README commit, manifest load, no orphan replies, reply keys within step format (AC4)",
+     "status": "ACCEPTED",
+     "packet": ".harness/tasks/M63zzzzzzf-T3.md",
+     "routing": {
+      "tier": "Cheap",
+      "model": "haiku",
+      "reason_code": "BOUNDED_LOW_RISK",
+      "detail": "one new test file whose assertions the packet states"
+     },
+     "attempts": [
+      {
+       "tier": "Cheap",
+       "model": "haiku",
+       "n": 1,
+       "result": "PASS",
+       "verifier": "PASS: e2e-known-good.test.ts 5 pass 0 fail 6 expects; each packet criterion asserted; broken-copy test non-vacuous; typecheck 0; only the new file under server/",
+       "evidence": [
+        ".harness/evidence/M63zzzzzzf-T3-worker.log",
+        ".harness/evidence/M63zzzzzzf-T3-verifier.log"
+       ]
+      }
+     ],
+     "commit": "712557e4"
+    },
+    {
+     "id": "T4",
+     "title": "milestone validation run: both replays, 6-file focused group, typecheck, AC4 diff checks (AC2-AC4)",
+     "status": "ACCEPTED",
+     "packet": ".harness/tasks/M63zzzzzzf-T4.md",
+     "routing": {
+      "tier": "Cheap",
+      "model": "haiku",
+      "reason_code": "BOUNDED_LOW_RISK",
+      "detail": "runs stated commands and records output; no code change"
+     },
+     "attempts": [
+      {
+       "tier": "Cheap",
+       "model": "haiku",
+       "n": 1,
+       "result": "PASS",
+       "verifier": "no separate verifier: no code changed; orchestrator read both replay.json files (pass true, 10789/10101 ms, 0 refusals, 0 model failures, 0 remaining), corroborated by T1/T2 verifier replays",
+       "evidence": [
+        ".harness/evidence/M63zzzzzzf-T4-validation.log"
+       ]
+      }
+     ],
+     "commit": "20cdc47b"
+    }
+   ],
    "reviews": [],
    "findings": [],
    "validation": [
@@ -72323,7 +72436,11 @@
     "The replay takes minutes, over the shell's ~180 s foreground limit; it is a script run, not a bun test group, so the build runs it as one command whose exit it is told of (writing its result file in the run folder) and reads the result when it ends; the never-backgrounded rule for bun test groups is unchanged.",
     "If the current code refuses a known-good reply that is in the step's accepted format, that is a wrong refusal by a server gate: the build records gate, step and reason and stops for the owner (fix it here or as its own milestone) rather than changing a gate unasked or bending the reply to fit.",
     "Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.",
-    "Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear)."
+    "Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear).",
+    "Archived settled M63zzzzzzda to .harness/archive/M63zzzzzzda.md at phase open (milestones.md 4840 -> 4790 lines; archive 61 lines = 62-line section less trailing blank; stub 12 lines). The file stays far over 400 lines because the remaining unarchived entries are the most recently settled, active, TODO and BLOCKED milestones.",
+    "Size/shape check at pick-up: 4 criteria; AC2/AC3 exercised through the replay CLI; complexity signals none.",
+    "Observed (not a failure): the runner recorded the replies' suggested option as the feature-question answer rather than \"Keep it simple\" in both screen replays; the replays pass regardless.",
+    "No wrong refusal by any server gate came up; no existing expect line changed."
    ],
    "depends_on": [
     "M63zzzzzze"
