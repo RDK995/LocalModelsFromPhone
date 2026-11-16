@@ -4300,6 +4300,8 @@ ed7d075178589a49baa61640315288f4b4b9fe65 on m63zzzzzzd-off-limits-review-decisio
 - T3 (e2e run report section "## Off-limits blocks and decisions" via offLimitsLines) — Cheap (BOUNDED_LOW_RISK), attempt 1, PASS; red: missing export; verifier: 5 files 31 pass 0 fail, typecheck 0, e2e-runner.ts additions only (.harness/evidence/M63zzzzzzd-T3-verifier.log).
 - T4 (AC checks) — Cheap (BOUNDED_LOW_RISK), attempt 1, PASS; verifier re-run: a 74/0, b 28/0, c 32/0, d 28/0, e (gateCorpus+redReplay+planReplay) 177/0, typecheck 0; no existing *.test.ts changed since ed7d0751 so no FR223 expect line was widened (none to list); kits/ unchanged; only existing-line change in production model code is the JobCallLog step union gaining "off_limits_decision" (.harness/evidence/M63zzzzzzd-T4-checks.log, M63zzzzzzd-T4-verifier.log).
 - T5 (AC3 gaps) — Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS; new server/src/http/jobsOffLimitsDecisionOnce.test.ts: (g) dispute first then tsconfig block in the same task opens no decision, (h) worker's allow-shaped replies cannot win (decision stays keep, edit refused); verifier: 3 files 21 pass 0 fail, typecheck 0 (.harness/evidence/M63zzzzzzd-T5-verifier.log).
+- Cycle 1 C1 (F2, F3, F4(b)) — Top (CROSS_CUTTING), attempt 4, PASS; red 3 pass 3 fail (new tests), green; verifier 22/0, 17/0, 26/0, typecheck 0, no existing test file changed, tests weakened NO (.harness/evidence/M63zzzzzzd-C1-worker.log, M63zzzzzzd-C1-verifier.log; verifier strict FAIL on F4(b) having no distinguishing test, judged accepted by orchestrator, see Follow-ups); commit 355c0b84.
+- Cycle 1 C2 (F1) — Top (CROSS_CUTTING), attempt 4, INTERRUPTED (worker turn limit); partial edits uncommitted and unverified in the tree, copy .harness/evidence/M63zzzzzzd-C2-partial.diff.
 - Criterion map: AC1 jobsOffLimitsDecision.test.ts (a), jobsOffLimitsAllow.test.ts (1)/(1b), gate-fail rewrite via returnTestToRed in jobsRedDispute.test.ts AC2; AC2 jobsOffLimitsAllow.test.ts (2)-(4)/(5), jobsOffLimitsDecision.test.ts (b)/(c); AC3 jobsOffLimitsDecision.test.ts (d)/(e)/(f), jobsOffLimitsDecisionOnce.test.ts (g)/(h); AC4 jobsOffLimitsBlock/Repair/RepairRed + Decision route tests on GET /v1/jobs/{id}, scripts/e2e-runner-offlimits.test.ts; AC5 as T4.
 
 ### Validation
@@ -4314,7 +4316,8 @@ ed7d075178589a49baa61640315288f4b4b9fe65 on m63zzzzzzd-off-limits-review-decisio
 ### Review
 
 - Cycle 1: CHANGES REQUIRED, scope SUBSTANTIVE, diff ed7d0751..418683a4; report .harness/reviews/M63zzzzzzd-cycle1.md; AC1 FAIL, AC2-AC5 PASS; findings 1 BLOCKER (F1), 2 IMPORTANT (F2, F3), 1 OPTIONAL (F4).
-- Cycle 1 corrections: Pre-correction: 418683a4d7599711f0998dfe99745002dd5d0ea2 (taken before routing); correction diff 418683a4..HEAD; files changed: (pending).
+- Cycle 1 corrections: Pre-correction: 418683a4d7599711f0998dfe99745002dd5d0ea2 (taken before routing); correction diff 418683a4..HEAD. IN PROGRESS (CONTINUE 2026-11-16): C1 F2/F3/F4(b) accepted 355c0b84; C2 F1 interrupted, partial uncommitted edits in tree (.harness/evidence/M63zzzzzzd-C2-partial.diff); F4(a) not routed (OPTIONAL).
+- Cycle 1 files changed so far (committed): server/src/jobs/jobs.ts, server/src/http/jobsOffLimitsStale.test.ts (new), server/src/http/jobsOffLimitsDecisionRed.test.ts (new). Files no finding named: none (jobs.ts is named by F1-F4; the two new test files were asked for by F2/F3). Not final until C2 lands.
 
 ### Review Cycles
 

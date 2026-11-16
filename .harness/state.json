@@ -71788,8 +71788,12 @@
           "artifact": ".harness/reviews/M63zzzzzzd-cycle1.md",
           "pre_correction": "418683a4d7599711f0998dfe99745002dd5d0ea2",
           "correction_diff": "418683a4d7599711f0998dfe99745002dd5d0ea2..HEAD",
-          "correction_files": [],
-          "unnamed_files_touched": null,
+          "correction_files": [
+            "server/src/jobs/jobs.ts",
+            "server/src/http/jobsOffLimitsStale.test.ts",
+            "server/src/http/jobsOffLimitsDecisionRed.test.ts"
+          ],
+          "unnamed_files_touched": false,
           "findings_counts": "1 BLOCKER, 2 IMPORTANT, 1 OPTIONAL",
           "per_criterion": {
             "M63zzzzzzd-AC1": "FAIL",
@@ -71797,7 +71801,12 @@
             "M63zzzzzzd-AC3": "PASS",
             "M63zzzzzzd-AC4": "PASS",
             "M63zzzzzzd-AC5": "PASS"
-          }
+          },
+          "progress": "CONTINUE 2026-11-16: C1 (F2, F3, F4(b)) accepted 355c0b84; C2 (F1) attempt 4 Top INTERRUPTED at worker turn limit, partial uncommitted edits in tree (saved .harness/evidence/M63zzzzzzd-C2-partial.diff); F4(a) not routed (OPTIONAL, follow-up)",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "TOP_ROUTED_TASK",
+          "detail": "derived by the review-tier rule at fix time, not recorded at review time: implementation diff contains T2, routed Top (opus, CROSS_CUTTING)"
         }
       ],
       "findings": [],
@@ -71817,7 +71826,10 @@
         "Size/shape check at pickup 2026-11-16: 5 criteria; real entry point GET /v1/jobs/{id} + e2e runner report; one signal CONCURRENCY_LIFECYCLE (attempt lifecycle / file guard in T2), seam check: the seam was already cut at M63zzzzzzc (parts 1-3 there, part 4-5 here); no split.",
         "Scope decision 2026-11-16 (orchestrator): the FR243 (4) decision is opened for green-stage blocks of a task only; red-stage blocks (task's own unlocked test) and the job's final checks (no task) open no decision in this milestone.",
         "T1 decision 2026-11-16: the attempt-end observation (jobs.ts ~:3921) does not open an FR243 decision; remembering it made an ordinary locked-test assertion mismatch consume the shared budget and broke 3 jobsRedDisputeReview expects (AC1 :191, AC2 :227, :246). Blocks are remembered at the green check sites only, so plain assertion mismatches in the locked red test stay FR223's dispute. FR243 (4) reverse direction (dispute then block) covered by a unit test of offLimitsDecisionOpenedFor, not a route test.",
-        "T2 verifier observation 2026-11-16: an allow on a server-written file (e.g. bunfig.toml) would be added to taskFiles with no check against serverFiles, so applyEdit/guardAndCommit would let the worker edit it (locked checks are still caught by the frozen-check guard); untested. disputeRedTest (~jobs.ts:3400) still passes jobFiles(job) without the task's allowed file. For the reviewer to judge."
+        "T2 verifier observation 2026-11-16: an allow on a server-written file (e.g. bunfig.toml) would be added to taskFiles with no check against serverFiles, so applyEdit/guardAndCommit would let the worker edit it (locked checks are still caught by the frozen-check guard); untested. disputeRedTest (~jobs.ts:3400) still passes jobFiles(job) without the task's allowed file. For the reviewer to judge.",
+        "Cycle 1 fix C1 2026-11-16 - Top (CROSS_CUTTING), attempt 4, PASS (commit 355c0b84). F2: rememberUnclearedBlock deletes on an unblocked run, called on every green check run, cleared at each attempt start; F3: red-stage blocks of a task remembered after checkRed and decided at the attempt end, allowed file editable in the next red attempt and counted as a server file by checkRed (two red-stage edits beyond the named sites, needed for allow to act); final checks open no decision (no task; code comment) - this exclusion is the reviewer's suggested reading of FR243 (4) 'once per task', not an owner decision; F4(b): disputeRedTest passes this.taskFiles. Verifier: 22/0, 17/0, 26/0, typecheck 0, no existing test file changed, tests weakened NO; verifier said FAIL strictly because no test distinguishes F4(b) - orchestrator judged it accepted: the packet's F4(b) done-condition was 'existing tests still pass', the one-line change was read in the diff, F4 is OPTIONAL (.harness/evidence/M63zzzzzzd-C1-verifier.log).",
+        "Cycle 1 fix C2 (F1) 2026-11-16 - Top (CROSS_CUTTING), attempt 4, INTERRUPTED (worker hit its 40-turn limit mid-edit, no terminal fields). Partial UNCOMMITTED, UNVERIFIED edits left in the tree: server/src/jobs/jobs.ts, server/src/jobs/offLimitsDecision.ts, server/src/http/jobsRedDispute.test.ts (32 lines), and server/src/http/jobsOffLimitsDecision.test.ts + jobsOffLimitsDecisionOnce.test.ts (outside the C2 packet's Files Allowed). Copy saved at .harness/evidence/M63zzzzzzd-C2-partial.diff. The continuation must route C2 to a fresh Top worker with the packet .harness/tasks/M63zzzzzzd-C2.md and this partial diff as the handoff; every changed existing expect line must be listed file:line old/new (AC242) or the change backed out by hand edit (no git checkout/stash/reset).",
+        "F4(a) (OPTIONAL): an allow on a non-test file reached on the attempt that hits the cap is recorded but the task goes stuck at once; not corrected in cycle 1 (would change attempt-cap behaviour); left for the owner/reviewer."
       ],
       "depends_on": [
         "M63zzzzzzc"
