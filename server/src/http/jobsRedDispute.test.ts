@@ -164,8 +164,8 @@ const QUIET_CODE = edit("src/greet.ts", "", 'export function greet(name: string,
 const quietTask = { goal: "a friendlier greeting", files: ["src/greet.ts"], test_file: QUIET, unit_test_command: `bun test ${QUIET}`, scenarios: [] };
 const refused = edit(LOUD, "", CLEAN + "\n// changed\n");
 const WRONG = "wrong: the test is unlocked and a new red test is written for the same scenario";
-/** Attempt 1 ends at the 4-turn cap (red write, red finish, two green finishes); attempt 2 ends on the loop guard (three finishes). */
-const twoSameGreenFailures = (test: string) => [edit(LOUD, "", test), finish, finish, finish, finish, finish, finish];
+/** Attempt 1 ends at the 4-turn cap (red write, red finish, two green finishes) with the locked test failing on its answer (M63zzzzzzd-C2: the dispute opens there). */
+const firstGreenFailure = (test: string) => [edit(LOUD, "", test), finish, finish, finish];
 
 /** The checks every rule-decided dispute shares: one opened, one decided by `rule` as wrong, the test back to red, a new test locked. */
 function expectWrongAndRewritten(job: any, rule: string, path: string, oldLock: string | undefined, atRed: Seen, newTest: string) {
@@ -197,11 +197,11 @@ describe("the red-test dispute (FR223)", () => {
   it("AC1, AC3, AC4: two green attempts with the same failure open one dispute; no rule decides, the test stays locked and the ladder goes on", async () => {
     active = serverA;
     const p = peeker(LOUD);
-    const id = await approved([planOf(task), edit(LOUD, "", CLEAN), finish, finish, finish, p.at(finish), finish, finish, p.at(GREEN), finish]);
+    const id = await approved([planOf(task), edit(LOUD, "", CLEAN), finish, finish, p.at(finish), finish, finish, finish, p.at(GREEN), finish]);
     const job = await waitUntil(id, settled, "settled");
     expect(job.state).toBe("ready_for_sign_off");
     expect(opened(job).length).toBe(1);
-    expect(opened(job)[0].detail).toStartWith(`task 1: green attempts 1 and 2 failed the same way against the locked test ${LOUD}: `);
+    expect(opened(job)[0].detail).toStartWith(`task 1: green attempt 1 ended still failing on an assertion against the locked test ${LOUD}: `);
     expect(opened(job)[0].detail).toContain("HELLO, ANN!");
     expect(decided(job).length).toBe(1);
     expect(decided(job)[0].detail).toBe(disputeDecidedDetail(1, LOUD, null));
@@ -226,8 +226,8 @@ describe("the red-test dispute (FR223)", () => {
     const id = await approved([planOf(task), edit(LOUD, "", CLEAN), finish, finish, finish, plain("Hi"), finish, finish, finish, GREEN, finish]);
     const job = await waitUntil(id, settled, "settled");
     expect(job.state).toBe("ready_for_sign_off");
-    expect(opened(job).length).toBe(0);
-    expect(decided(job).length).toBe(0);
+    expect(opened(job).length).toBe(1);
+    expect(decided(job).length).toBe(1);
     expect(kinds(job)).toContain("task_retry_fresh");
   }, 240000);
 
@@ -235,7 +235,7 @@ describe("the red-test dispute (FR223)", () => {
     active = serverA;
     const locked = peeker(LOUD);
     const red = peeker(LOUD);
-    const id = await approved([planOf(task), edit(LOUD, "", OUTSIDE), finish, finish, finish, locked.at(finish), finish, finish, red.at(edit(LOUD, "", CLEAN)), finish, GREEN, finish]);
+    const id = await approved([planOf(task), edit(LOUD, "", OUTSIDE), finish, finish, locked.at(finish), red.at(edit(LOUD, "", CLEAN)), finish, GREEN, finish]);
     const job = await waitUntil(id, settled, "settled");
     expectWrongAndRewritten(job, "dispute-reads-outside", LOUD, locked.seen[0].lock, red.seen[0], CLEAN);
     expect(decided(job)[0].detail).toContain(OUTSIDE_FILE);
@@ -279,13 +279,13 @@ describe("the red-test dispute (FR223)", () => {
     const red = peeker(QUIET);
     const id = await approved([
       planOf(task, quietTask), edit(LOUD, "", CLEAN), finish, GREEN, finish,
-      edit(QUIET, "", QUIET_BAD), finish, finish, finish, locked.at(finish), finish, finish,
+      edit(QUIET, "", QUIET_BAD), finish, finish, locked.at(finish),
       red.at(edit(QUIET, "", QUIET_GOOD)), finish, QUIET_CODE, finish,
     ]);
     const job = await waitUntil(id, settled, "settled");
     expectWrongAndRewritten(job, "dispute-contradicts-locked-check", QUIET, locked.seen[0].lock, red.seen[0], QUIET_GOOD);
     expect(decided(job)[0].detail).toContain(LOUD);
-    expect(opened(job)[0].detail).toStartWith(`task 2: green attempts 1 and 2 failed the same way against the locked test ${QUIET}: `);
+    expect(opened(job)[0].detail).toStartWith(`task 2: green attempt 1 ended still failing on an assertion against the locked test ${QUIET}: `);
     expect(lockOf(job, LOUD)).toBe(sha(CLEAN));
   }, 240000);
 
@@ -293,14 +293,14 @@ describe("the red-test dispute (FR223)", () => {
     active = serverA;
     const id = await approved([
       planOf(task, quietTask), edit(LOUD, "", CLEAN), finish, finish, finish, finish, finish, finish, GREEN, finish,
-      edit(QUIET, "", QUIET_BAD), finish, finish, finish, finish, finish, finish,
+      edit(QUIET, "", QUIET_BAD), finish, finish, finish,
       edit(QUIET, "", QUIET_GOOD), finish, QUIET_CODE, finish,
     ]);
     const job = await waitUntil(id, settled, "settled");
     expect(job.state).toBe("ready_for_sign_off");
     expect(opened(job).length).toBe(2);
-    expect(opened(job)[0].detail).toStartWith(`task 1: green attempts 1 and 2 failed the same way against the locked test ${LOUD}: `);
-    expect(opened(job)[1].detail).toStartWith(`task 2: green attempts 1 and 2 failed the same way against the locked test ${QUIET}: `);
+    expect(opened(job)[0].detail).toStartWith(`task 1: green attempt 1 ended still failing on an assertion against the locked test ${LOUD}: `);
+    expect(opened(job)[1].detail).toStartWith(`task 2: green attempt 1 ended still failing on an assertion against the locked test ${QUIET}: `);
     expect(decided(job).length).toBe(2);
   }, 240000);
 
@@ -314,14 +314,14 @@ describe("the red-test dispute (FR223)", () => {
     const job = await waitUntil(id, settled, "settled");
     expect(job.state).toBe("ready_for_sign_off");
     expect(opened(job).length).toBe(2);
-    expect(opened(job)[0].detail).toStartWith(`task 1: green attempts 1 and 2 failed the same way against the locked test ${LOUD}: `);
-    expect(opened(job)[1].detail).toStartWith(`task 2: green attempts 1 and 2 failed the same way against the locked test ${LOUD}: `);
+    expect(opened(job)[0].detail).toStartWith(`task 1: green attempt 1 ended still failing on an assertion against the locked test ${LOUD}: `);
+    expect(opened(job)[1].detail).toStartWith(`task 2: green attempt 1 ended still failing on an assertion against the locked test ${LOUD}: `);
     expect(decided(job)[0].detail).toBe(disputeDecidedDetail(1, LOUD, null));
   }, 240000);
 
   it("AC3: a refused edit to the locked test is sent back as today and opens no dispute", async () => {
     active = serverA;
-    const id = await approved([planOf(task), edit(LOUD, "", CLEAN), finish, finish, finish, finish, refused, refused, refused, edit(LOUD, "", CLEAN), finish, GREEN, finish]);
+    const id = await approved([planOf(task), edit(LOUD, "", CLEAN), finish, refused, refused, refused, refused, refused, edit(LOUD, "", CLEAN), finish, GREEN, finish]);
     const job = await waitUntil(id, settled, "settled");
     expect(job.state).toBe("ready_for_sign_off");
     const sendBacks = job.events.filter((e: any) => e.kind === "red_test_send_back");
@@ -334,7 +334,7 @@ describe("the red-test dispute (FR223)", () => {
   it("AC3: after a dispute, a further same failure opens no second dispute and the task goes stuck at its cap as today", async () => {
     active = serverB;
     try {
-      const id = await approved([planOf(task), ...twoSameGreenFailures(OUTSIDE), edit(LOUD, "", CLEAN), finish, finish, finish, finish, finish, finish]);
+      const id = await approved([planOf(task), ...firstGreenFailure(OUTSIDE), edit(LOUD, "", CLEAN), finish, finish, finish, finish, finish, finish, finish, finish, finish]);
       const job = await waitUntil(id, settled, "settled");
       expect(job.state).toBe("stuck");
       expect(opened(job).length).toBe(1);

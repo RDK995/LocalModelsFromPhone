@@ -37,7 +37,7 @@ import { findStepTraps, stepTrapReason } from "./stepTraps";
 import { runFailFirst } from "./taskFailFirst";
 import { blockDecision, type BlockDecision } from "./offLimits";
 import { KNOWN_REPAIRS } from "./knownRepairs";
-import { offLimitsAllowedFile, offLimitsDecisionDetail, offLimitsDecisionOpenedFor, parseOffLimitsVerdict, type OffLimitsVerdict } from "./offLimitsDecision";
+import { attemptEndDisputeDetail, offLimitsAllowedFile, offLimitsDecisionDetail, offLimitsDecisionOpenedFor, parseOffLimitsVerdict, type OffLimitsVerdict } from "./offLimitsDecision";
 import { alreadyDoneCheckFailedLine, alreadyDoneStageDetail, earlierTaskListsFile, earlierTasksChangedFile, forcedRedSendBack, isolationLeaks, lockedTypecheckSendBack, redActionRunsUnit, refusedEditSendBack, reject, ruleFeedback, ruleReason, typecheckNamesOnly } from "./redRules";
 import { checkRedStage, committedCodeFiles, isKeepsWorkingOnlyTask, packageNameOf, usesRedGreen, type RedResult } from "./taskRedGreen";
 import { redEditRepairs } from "./redEditCheck";
@@ -3251,6 +3251,8 @@ export class JobService {
       // FR243 (4): an uncleared green block gets one review-model decision first (shared once-per-task budget with the dispute). Allow on
       // the locked red test is FR223's "wrong" path (back to red, the rewrite must fail first and pass the red gate; no attempt used);
       // allow on another file makes it this task's from the next attempt on (taskFiles reads it from the event); keep and unreadable change nothing.
+      // An attempt that ended with the locked red test failing on its answer tries FR223's fixed rules first (attemptEndFixedRules).
+      if (await this.attemptEndFixedRules(job, index, worktree, ctx, ladder, n)) continue;
       const offLimits = await this.decideOffLimits(job, index, worktree, ctx);
       if (offLimits?.redTest && offLimits.outcome !== "unreadable" && offLimits.outcome.verdict === "allow") {
         const unit = offLimits.output.split("\n").slice(0, 20).join("\n");
@@ -3371,7 +3373,47 @@ export class JobService {
   }
 
   /**
-   * FR223: the red-test dispute, run by the ladder after a failed attempt (the worker cannot open one). It opens when this attempt
+   * FR243 (2), (3), (4) / FR223, owner decision 2026-11-16: when green attempt `n` ENDED with the locked red test still failing on an
+   * assertion mismatch (the remembered attempt-end block holds an assertion pointer at the locked test) and the task has no decision or
+   * dispute yet, FR223's fixed rules (decideDispute) run first, as a known fix. A rule that decides opens and decides the dispute as
+   * today (red_test_dispute + red_test_dispute_decided; wrong goes back to red, the rewrite must fail first; no attempt used) and true is
+   * returned. When no rule decides, false is returned with the block still remembered, so decideOffLimits opens the one review-model
+   * decision; with disputeReview off the dispute is recorded as decided by none and the block dropped (the test stays locked).
+   */
+  private async attemptEndFixedRules(job: Job, index: number, worktree: string, ctx: RunContext, ladder: Ladder, n: number): Promise<boolean> {
+    const task = job.plan!.tasks[index];
+    const block = ctx.unclearedBlocks.get(task);
+    const red = ctx.redTests.get(task);
+    if (!block || !red || !block.decision.files.includes(red.path)) return false;
+    if (!block.decision.pointers.some((p) => p.kind === "assertion" && p.file === red.path)) return false;
+    if (!(job.protected_tests ?? []).some((t) => t.path === red.path) || offLimitsDecisionOpenedFor(job.events, index + 1)) return false;
+    const decision = decideDispute({
+      testFile: red.path,
+      testContent: red.content.toString("utf-8"),
+      projectRoot: worktree,
+      jobFiles: this.taskFiles(job, task),
+      output: block.output,
+      otherLockedTests: (job.protected_tests ?? [])
+        .filter((t) => t.path !== red.path && existsSync(join(worktree, t.path)))
+        .map((t) => ({ path: t.path, content: readFileSync(join(worktree, t.path), "utf-8") })),
+    });
+    if (decision === null && this.models.disputeReview !== false) return false;
+    ctx.unclearedBlocks.delete(task);
+    job.events.push({ at: now(), kind: "red_test_dispute", detail: attemptEndDisputeDetail(index + 1, n, red.path, failureSignature(block.output)) });
+    job.events.push({ at: now(), kind: "red_test_dispute_decided", detail: disputeDecidedDetail(index + 1, red.path, decision) });
+    job.updated_at = now();
+    this.save(job);
+    if (decision === null) return false;
+    const unit = block.output.split("\n").slice(0, 20).join("\n");
+    await this.returnTestToRed(job, worktree, ctx, ladder, task, red.path, ruleFeedback(decision.rule, red.path, decision.rule, decision.reason), unit);
+    return true;
+  }
+
+  /**
+   * FR223: the red-test dispute, run by the ladder after a failed attempt (the worker cannot open one). Since the owner decision of
+   * 2026-11-16 a locked-test assertion mismatch at an attempt's end is handled at that first attempt end (attemptEndFixedRules, then
+   * decideOffLimits), which uses the task's one decision, so this two-in-a-row path no longer fires for it; it stays for the same
+   * failures that are not such a block (a failure that also points at a file the task may change or at no file). It opens when this attempt
    * and the one just before were both failed green unit checks against the same locked test (same sha256) with the same failure
    * (sameDisputedFailure), and the job has no dispute of this task and test yet (FR223: at most one per task). The key is the 1-based task
    * number plus the test path, matched against the dispute-same-failure row's detail in the job's persisted events, so a resumed run
@@ -4063,10 +4105,13 @@ export class JobService {
     };
     const failed = (reason: string, loopGuard = false): AttemptFailure => {
       // FR243 (2): a green attempt ends with the task still failing: a mismatch in the locked red test now counts as off limits
-      // Observation only: no known repair fixes an assertion mismatch, so there is nothing to run before the attempt ends
+      // No known repair fixes an assertion mismatch, so there is nothing to run before the attempt ends
       if (stage === "green" && lastCheck && lastCheck.check !== "red") {
-        // Observation only. Not remembered for the FR243 (4) decision: an attempt-end assertion mismatch in the locked red test counts as blocked, so a decision would open on every ordinary locked-test failure and, with the once-per-task budget, keep FR223's dispute (and its existing tests) from ever opening. Needs an owner/orchestrator call.
-        this.offLimitsBlock(job, ctx, index, "green", lastCheck.output, { lockedRedTest: redTest?.path, serverFiles: manifestFiles, attemptEnd: true });
+        // FR243 (4), owner decision 2026-11-16 ("Use it more widely"): the block is remembered, so the attempt-end decision opens at the
+        // FIRST attempt that ends this way (FR223's fixed rules first, then the one review-model decision); this replaces FR223's
+        // "same failure 2 attempts in a row" trigger. Within the attempt a mismatch stayed ordinary red-green (not blocked).
+        const block = this.offLimitsBlock(job, ctx, index, "green", lastCheck.output, { lockedRedTest: redTest?.path, serverFiles: manifestFiles, attemptEnd: true });
+        if (block?.blocked) this.rememberUnclearedBlock(ctx, task, block, "green", lastCheck.output);
       }
       return failedBase(reason, loopGuard);
     };

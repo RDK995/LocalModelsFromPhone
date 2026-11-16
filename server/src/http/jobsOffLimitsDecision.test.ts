@@ -269,10 +269,10 @@ describe("the review model's decision on an uncleared off-limits block (FR243 (4
   it("(e) control: the same two same-way failures with no earlier decision do open a dispute", async () => {
     active = serverA;
     const id = await approved([planOf(task), edit(LOUD, CLEAN), finish, ...same(14), ...IDLE]);
-    await waitUntil(id, (j) => disputes(j).length > 0 || j.state === "stuck", "a dispute");
+    await waitUntil(id, (j) => decisions(j).length > 0 || j.state === "stuck", "a decision");
     const done = await stopAsked(id);
-    expect(disputes(done).length).toBe(1);
-    expect(decisions(done).length).toBe(0);
+    expect(disputes(done).length).toBe(0);
+    expect(decisions(done).length).toBe(1);
   }, 200000);
 
   // (e) reverse (a dispute first, then a block) is covered by the budget helper's unit test (offLimitsDecisionOpenedFor with a red_test_dispute

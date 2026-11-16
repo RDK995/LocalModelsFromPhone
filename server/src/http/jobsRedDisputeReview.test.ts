@@ -124,6 +124,8 @@ const sha = (text: string) => createHash("sha256").update(text).digest("hex");
 const lockOf = (job: any, path: string): string | undefined => (job.protected_tests ?? []).find((t: any) => t.path === path)?.sha256;
 const opened = (job: any) => job.events.filter((e: any) => e.kind === "red_test_dispute");
 const decided = (job: any) => job.events.filter((e: any) => e.kind === "red_test_dispute_decided");
+// M63zzzzzzd-C2 (owner 2026-11-16): the attempt-end locked-test assertion mismatch opens the one FR243 (4) decision at attempt 1's end
+const decisions = (job: any) => job.events.filter((e: any) => e.kind === "off_limits_decision");
 
 /** What the server held when the worker was asked for its next reply. */
 interface Seen {
@@ -153,10 +155,10 @@ const WRONG = "wrong: the test is unlocked and a new red test is written for the
 
 /** The checks every rule-decided dispute shares: one opened, one decided by `rule` as wrong, the test back to red, a new test locked. */
 function expectWrongAndRewritten(job: any, rule: string, path: string, oldLock: string | undefined, atRed: Seen, newTest: string) {
-  expect(opened(job).length).toBe(1);
-  expect(decided(job).length).toBe(1);
-  expect(decided(job)[0].detail).toContain(`decided by ${rule}`);
-  expect(decided(job)[0].detail).toContain(WRONG);
+  expect(decisions(job).length).toBe(1);
+  expect(opened(job).length).toBe(0);
+  expect(decisions(job)[0].detail).toContain(`decided by the ${rule}`);
+  expect(decisions(job)[0].detail).toContain(`(green check): allow: `);
   expect(oldLock).toBeDefined();
   // back at red: the test file was removed and unlocked, the feedback is the rule's row feedback
   expect(atRed.testExists).toBe(false);
@@ -165,7 +167,7 @@ function expectWrongAndRewritten(job: any, rule: string, path: string, oldLock: 
   expect(atRed.feedback).toContain("Write a new red test for the same scenario");
   // the new test failed first, passed the red gate and is locked with its new sha256
   const k = kinds(job);
-  expect(k.lastIndexOf("red_passed")).toBeGreaterThan(k.indexOf("red_test_dispute_decided"));
+  expect(k.lastIndexOf("red_passed")).toBeGreaterThan(k.indexOf("off_limits_decision"));
   expect(lockOf(job, path)).toBe(sha(newTest));
   expect(lockOf(job, path)).not.toBe(oldLock);
   expect(job.state).toBe("ready_for_sign_off");
@@ -185,19 +187,19 @@ describe("the red-test dispute decided by the review model (FR223, second part)"
     const locked = peeker(LOUD);
     const red = peeker(LOUD);
     const reason = "the test asks for upper-case output the scenario never states";
-    const id = await approved([planOf(task), edit(LOUD, "", CLEAN), finish, finish, finish, locked.at(finish), finish, finish, verdict("wrong", reason), red.at(edit(LOUD, "", CLEAN_REWRITTEN)), finish, GREEN, finish]);
+    const id = await approved([planOf(task), edit(LOUD, "", CLEAN), finish, finish, locked.at(finish), verdict("allow", reason), red.at(edit(LOUD, "", CLEAN_REWRITTEN)), finish, GREEN, finish]);
     const job = await waitUntil(id, settled, "settled");
     expect(CLEAN_REWRITTEN).not.toBe(CLEAN);
-    expect(decided(job)[0].detail).toBe(`task 1: the dispute of the locked test ${LOUD} was decided by review model (${WRONG}): ${reason}`);
+    expect(decisions(job)[0].detail).toBe(`task 1: decided by the review model on ${LOUD} (green check): allow: ${reason}`);
     expect(locked.seen[0].lock).toBe(sha(CLEAN));
     // one opened, one decided wrong by the review model, the test back to red, the rewritten test locked with its new sha256
     expectWrongAndRewritten(job, "review model", LOUD, locked.seen[0].lock, red.seen[0], CLEAN_REWRITTEN);
     // the recorded model calls: one dispute review, on the review model, none on the job model
-    const reviewCalls = job.model_calls.filter((c: any) => c.step === "red_test_dispute_review");
+    const reviewCalls = job.model_calls.filter((c: any) => c.step === "off_limits_decision");
     expect(reviewCalls.length).toBe(1);
     expect(reviewCalls[0].model).toBe(REVIEW);
     expect(reviewCalls[0].outcome).toBe("ok");
-    expect(job.model_calls.filter((c: any) => c.step === "red_test_dispute_review" && c.model === JOB).length).toBe(0);
+    expect(job.model_calls.filter((c: any) => c.step === "off_limits_decision" && c.model === JOB).length).toBe(0);
     // the one judge request: the review model, a fresh two-message array, the task, the scenario, the test and the failure
     const judged = judgeRequests();
     expect(judged.length).toBe(1);
@@ -211,7 +213,7 @@ describe("the red-test dispute decided by the review model (FR223, second part)"
     expect(user).toContain("Shout at Ann");
     expect(user).toContain("Given the name");
     expect(user).toContain(CLEAN);
-    expect(user).toContain("The failure of the green attempts");
+    expect(user).toContain("The failure of the task's check");
     expect(user).toContain("Expected");
     expect(judged[0].format.required).toEqual(["verdict", "reason"]);
     expect(requests.filter((r) => r.model === JOB).length).toBeGreaterThan(0);
@@ -221,11 +223,11 @@ describe("the red-test dispute decided by the review model (FR223, second part)"
     active = serverA;
     const p = peeker(LOUD);
     const reason = "a correct greet could pass it";
-    const id = await approved([planOf(task), edit(LOUD, "", CLEAN), finish, finish, finish, p.at(finish), finish, finish, verdict("right", reason), finish, finish, p.at(GREEN), finish]);
+    const id = await approved([planOf(task), edit(LOUD, "", CLEAN), finish, finish, finish, verdict("keep", reason), p.at(finish), finish, finish, finish, finish, p.at(GREEN), finish]);
     const job = await waitUntil(id, settled, "settled");
     expect(job.state).toBe("ready_for_sign_off");
-    expect(decided(job).length).toBe(1);
-    expect(decided(job)[0].detail).toBe(`task 1: the dispute of the locked test ${LOUD} was decided by review model (right: the test stays locked): ${reason}`);
+    expect(decisions(job).length).toBe(1);
+    expect(decisions(job)[0].detail).toBe(`task 1: decided by the review model on ${LOUD} (green check): keep: ${reason}`);
     expect(p.seen.length).toBe(2);
     expect(p.seen[0].lock).toBe(sha(CLEAN));
     expect(p.seen[1].lock).toBe(sha(CLEAN));
@@ -240,11 +242,11 @@ describe("the red-test dispute decided by the review model (FR223, second part)"
   it("AC2: an unreadable verdict does the same, with the unreadable detail", async () => {
     active = serverA;
     const p = peeker(LOUD);
-    const id = await approved([planOf(task), edit(LOUD, "", CLEAN), finish, finish, finish, p.at(finish), finish, finish, "not json", finish, finish, p.at(GREEN), finish]);
+    const id = await approved([planOf(task), edit(LOUD, "", CLEAN), finish, finish, finish, "not json", p.at(finish), finish, finish, finish, finish, p.at(GREEN), finish]);
     const job = await waitUntil(id, settled, "settled");
     expect(job.state).toBe("ready_for_sign_off");
-    expect(decided(job).length).toBe(1);
-    expect(decided(job)[0].detail).toBe(`task 1: the dispute of the locked test ${LOUD} was decided by review model (unreadable verdict: the test stays locked)`);
+    expect(decisions(job).length).toBe(1);
+    expect(decisions(job)[0].detail).toBe(`task 1: decided by the review model on ${LOUD} (green check): keep (unreadable answer): the reply is not a readable verdict`);
     expect(p.seen[0].lock).toBe(sha(CLEAN));
     expect(p.seen[1].lock).toBe(sha(CLEAN));
     expect(kinds(job)).not.toContain("red_test_send_back");

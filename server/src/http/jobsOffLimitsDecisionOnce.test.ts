@@ -183,6 +183,9 @@ describe("an off-limits decision is once per task and never the worker's (FR243 
     active = serverA;
     {
       const fix = edit("tsconfig.json", goodTsconfig());
+      // M63zzzzzzd-C2: a locked-test assertion mismatch now opens the one decision at the first attempt end (owner 2026-11-16), so the
+      // dispute here comes from FR223's two-in-a-row path on a same failure that is not an off-limits block: an error thrown in the task's own file
+      const greetThrows = edit("src/greet.ts", 'export function greet(name: string, loud = false): string {\n  throw new TypeError("no loud greeting yet");\n}\n');
       // the project is sound at first (so the dispute opens on the unit failures); the worktree's tsconfig.json goes bad when the dispute is decided
       const breakTsconfig = (): string => {
         const file = join(readJob().worktree.path, "tsconfig.json");
@@ -190,7 +193,7 @@ describe("an off-limits decision is once per task and never the worker's (FR243 
         return greetLoud;
       };
       const id = await approved(
-        [planOf(task), edit(LOUD, LOUD_TEST), finish, ...phased((j) => decidedDisputes(j).length > 0, Array.from({ length: 30 }, () => finish), [breakTsconfig, finish, fix, finish, fix, finish, fix, finish, fix, finish]), ...IDLE],
+        [planOf(task), edit(LOUD, LOUD_TEST), finish, ...phased((j) => decidedDisputes(j).length > 0, [greetThrows, ...Array.from({ length: 29 }, () => finish)], [breakTsconfig, finish, fix, finish, fix, finish, fix, finish, fix, finish]), ...IDLE],
         [verdict("right", "a correct greet could pass it")],
       );
       currentJobId = id;

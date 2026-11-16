@@ -51,3 +51,13 @@ export function offLimitsAllowedFile(events: readonly { kind: string; detail?: s
   }
   return null;
 }
+
+/**
+ * FR243 (2), (4) / FR223 (owner decision 2026-11-16): the red_test_dispute detail when a green attempt ENDS with the locked red test
+ * still failing on an assertion mismatch (the trigger that replaces FR223's "same failure 2 attempts in a row"). taskNumber is 1-based.
+ * Like the dispute-same-failure detail it starts `task N: ` and holds ` against the locked test PATH: `, so disputeOpenedFor and
+ * offLimitsDecisionOpenedFor (the once-per-task budget) read it the same way.
+ */
+export function attemptEndDisputeDetail(taskNumber: number, attempt: number, testFile: string, signature: string | null): string {
+  return `task ${taskNumber}: green attempt ${attempt} ended still failing on an assertion against the locked test ${testFile}: ${signature ?? "an assertion mismatch"}`;
+}
