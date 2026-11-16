@@ -71370,13 +71370,18 @@
           "id": "M63zzzzzzc-AC2",
           "text": "First run: route tests (job HTTP routes, stub model) for a locked test that fails only the type check, a tsconfig-only type error and a server-written file each show a block job event at the first such check run, naming the check and the off-limits file, not after a repeat (AC242, FR243 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 route tests server/src/http/jobsOffLimitsBlock.test.ts cases A/B/C + negative (verifier 54 pass 0 fail) - .harness/evidence/M63zzzzzzc-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzzc-AC3",
           "text": "Known fixes first: when a known repair applies and clears the block, a job event names the repair and file, the re-run checks pass or point at a changeable file, and the task's attempt count is unchanged (no attempt used); when no repair clears it the task goes on exactly as today; the worker cannot open a block (AC242, FR243 (3), (5)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T3 server/src/jobs/knownRepairs.test.ts + server/src/http/jobsOffLimitsRepair.test.ts (cleared x2, not cleared, worker cannot open a block) - .harness/evidence/M63zzzzzzc-T3-verifier.log",
+            "T3b server/src/http/jobsOffLimitsRepairRed.test.ts (red-stage cleared, not cleared rolls back, re-run points at task file) - .harness/evidence/M63zzzzzzc-T3b-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzzc-AC4",
@@ -71415,28 +71420,91 @@
         {
           "id": "T2",
           "title": "block hook after each check run + off_limits_block event + route tests (AC2)",
-          "status": "PLANNED",
-          "packet": null,
+          "status": "ACCEPTED",
+          "packet": ".harness/tasks/M63zzzzzzc-T2.md",
           "routing": {
             "tier": "Mid",
             "model": "sonnet",
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "event-only hook in jobs.ts at existing check runs; no lifecycle change"
           },
-          "attempts": []
+          "attempts": [
+            {
+              "tier": "Mid",
+              "model": "sonnet",
+              "n": 3,
+              "result": "PASS",
+              "verifier": "PASS: 5 files 54 pass 0 fail; typecheck 0",
+              "evidence": [
+                ".harness/evidence/M63zzzzzzc-T2-verifier.log",
+                ".harness/evidence/M63zzzzzzc-T2-worker.log"
+              ]
+            }
+          ],
+          "commit": "7c4a600f"
         },
         {
           "id": "T3",
           "title": "ordered repair list run first, re-run checks, no attempt used, repair events (AC3)",
-          "status": "PLANNED",
-          "packet": null,
+          "status": "ACCEPTED",
+          "packet": ".harness/tasks/M63zzzzzzc-T3.md",
           "routing": {
             "tier": "Top",
             "model": "opus",
             "reason_code": "DIFFICULT_CONCURRENCY",
             "detail": "task attempt lifecycle: a repair that uses no attempt, interacting with existing inline repairs"
           },
-          "attempts": []
+          "attempts": [
+            {
+              "tier": "Top",
+              "model": "opus",
+              "n": 4,
+              "result": "INTERRUPTED",
+              "verifier": null,
+              "evidence": [],
+              "note": "40-turn limit, no report; left knownRepairs.ts, knownRepairs.test.ts, jobsOffLimitsRepair.test.ts untracked; jobs.ts untouched"
+            },
+            {
+              "tier": "Top",
+              "model": "opus",
+              "n": 4,
+              "continuation": 1,
+              "result": "PASS",
+              "verifier": "FAIL-narrow judged accept: 47+46 pass 0 fail, typecheck 0; gaps (red stage not repaired; non-clearing repair persisted) routed to T3b",
+              "evidence": [
+                ".harness/evidence/M63zzzzzzc-T3-verifier.log",
+                ".harness/evidence/M63zzzzzzc-T3-worker.log"
+              ]
+            }
+          ],
+          "commit": "61b41afe"
+        },
+        {
+          "id": "T3b",
+          "title": "known repairs at the red stage + roll back a repair that does not clear the block (AC3 gaps from T3 verifier)",
+          "status": "ACCEPTED",
+          "commit": "561b95f1",
+          "packet": ".harness/tasks/M63zzzzzzc-T3b.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "DIFFICULT_CONCURRENCY",
+            "detail": "checkRed rejection flow + repair rollback in the job worktree"
+          },
+          "attempts": [
+            {
+              "tier": "Top",
+              "model": "opus",
+              "n": 4,
+              "result": "PASS",
+              "verifier": "FAIL-narrow judged misattribution, accepted: 46+15+27 pass 0 fail, typecheck 0; 'worker cannot open a block' is covered by T3's jobsOffLimitsRepair.test.ts, not in T3b's packet",
+              "evidence": [
+                ".harness/evidence/M63zzzzzzc-T3b-verifier.log",
+                ".harness/evidence/M63zzzzzzc-T3b-worker.log",
+                ".harness/evidence/M63zzzzzzc-T3b-red.log"
+              ]
+            }
+          ]
         },
         {
           "id": "T4",
@@ -71455,7 +71523,7 @@
       "reviews": [],
       "findings": [],
       "validation": [
-        "cd server && bun test src/jobs/offLimits.test.ts src/http/jobsOffLimitsBlock.test.ts src/jobs/redDispute.test.ts src/jobs/redDisputeVerdict.test.ts src/http/jobsRedDispute.test.ts src/http/jobsRedDisputeReview.test.ts",
+        "cd server && bun test src/jobs/offLimits.test.ts src/http/jobsOffLimitsBlock.test.ts src/http/jobsOffLimitsRepair.test.ts src/http/jobsOffLimitsRepairRed.test.ts src/jobs/knownRepairs.test.ts src/jobs/redDispute.test.ts src/jobs/redDisputeVerdict.test.ts src/http/jobsRedDispute.test.ts src/http/jobsRedDisputeReview.test.ts",
         "cd server && bun test src/http/jobsRedGreenLockedTypecheck.test.ts src/http/jobsRedMatcherMessage.test.ts src/http/jobsRedTypecheckGate.test.ts src/http/jobsRedAlreadyDoneServerFiles.test.ts src/http/jobsDomTestPreload.test.ts",
         "cd server && bun test src/http/jobsReactTsconfig.test.ts src/http/jobsTsconfigDom.test.ts src/http/jobsTsconfigDomSafetyNet.test.ts src/http/jobsRedGreen.test.ts src/http/jobsGuards.test.ts src/http/jobsLoopGuards.test.ts",
         "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/gateCorpus.test.ts",
@@ -71467,7 +71535,10 @@
         "Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.",
         "Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear).",
         "Owner decision 2026-11-16 ~07:20Z (asked in the top session about the planner's narrowing; question in plain words: a literal reading counts every failing locked test as blocked; the planner kept a wrong-answer failure as ordinary red-green; answer word for word: \"Use it more widely\" - \"Also step in when a locked test keeps failing on its answer. Catches more bad tests, but the review model gets asked far more often and could let wrong code through by loosening tests.\"). Supersedes the planner's recorded narrowing. Interpretation (Claude, recorded): within an attempt, an assertion mismatch in the locked red test is ordinary red-green (the worker keeps its turns); when a green attempt ENDS with the locked red test still failing on an assertion mismatch (expected vs received), the task counts as blocked at that first attempt (not after two in a row): known fixes first, then the one review-model decision of M63zzzzzzd, which for a locked test may only allow a rewrite through the red gate (the new test must fail first) - never accept code with the old test still failing. This replaces FR223's \"same failure 2 attempts in a row\" trigger; FR223's one dispute per task cap and its fixed rules stay. Type/syntax/import/crash errors in off-limits files are blocked at the first check run, as planned.",
-        "Pick-up check 2026-11-16 (orchestrator): 4 criteria (run); shape OK (AC2/AC3 through job HTTP routes); one signal left in this part, CONCURRENCY_LIFECYCLE (no attempt used by a repair), seam already cut at planning (review-model decision in M63zzzzzzd) - run it. Planned task T2 split in two at pick-up: T2 block hook + events (AC2), T3 repair list + no attempt used (AC3); T4 AC checks. Archived M63zzzzzzba detail to .harness/archive/M63zzzzzzba.md (file was 4909 lines)."
+        "Pick-up check 2026-11-16 (orchestrator): 4 criteria (run); shape OK (AC2/AC3 through job HTTP routes); one signal left in this part, CONCURRENCY_LIFECYCLE (no attempt used by a repair), seam already cut at planning (review-model decision in M63zzzzzzd) - run it. Planned task T2 split in two at pick-up: T2 block hook + events (AC2), T3 repair list + no attempt used (AC3); T4 AC checks. Archived M63zzzzzzba detail to .harness/archive/M63zzzzzzba.md (file was 4909 lines).",
+        "T2 deviation (accepted): at the red stage, before red passes, the task's test_file is the worker's own file (added to jobFiles, not locked) - FR243 (1) says 'locked red test'; after red passes it is locked.",
+        "T3/T3b for the reviewer: fr223-fixed-rules entry never applies (no FR223 fixed rule yields a deterministic test fix; each sends the test back to red); attemptEnd site (failed() wrapper) stays observation-only (no repair applies to an assertion mismatch); red-stage off_limits_block event now precedes the rejection's check_failed (no consumer depends on order); after a not-cleared red-stage repair the re-run's own job.checks rows and any red_test_* rule events remain (worktree/commits/redTests/protected_tests are rolled back; untested); rollback restores only tsconfig.json, the blocked file and the locked red test - a future repair writing another file must add it to knownRepairsFirst's saved list.",
+        "Handoff 2026-11-16 continuation 1 (turn budget): T1-T3b accepted; remaining T4 (Cheap, BOUNDED_LOW_RISK) AC4 checks: git diff b005d5fd of existing test files changes no expect line; FR221 gate corpus, red replay and plan replay pass; no prompt or schema changed; typecheck and the Validation groups with counts. Then set REVIEW."
       ],
       "depends_on": [
         "M63zzzzzzbb"
