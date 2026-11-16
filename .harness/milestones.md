@@ -4193,7 +4193,7 @@ C16, C4
 
 ## M63zzzzzzbb — On a screen kit project the kit's packages count as allowed and the old mid-job set-up paths do nothing
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4207,11 +4207,13 @@ C16, C4
 
 ### As-Built
 
+.harness/as-built/M63zzzzzzbb.md — RECORDED (claim mismatches: 3 — C4 claimed but only two test files under its location changed, no C4 production file; C9 observed only from a pre-existing uncommitted test file not part of this milestone, not claimed; C16 has no ### C16 entry in ## Components, defined by D-M36-1 and later decisions)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzbb-AC1**: Packages: on a kit project a task importing react, react-dom, @testing-library/react or happy-dom gets no package question; a package outside the kit still asks as today (AC241, FR242 (3)).
-- [ ] **M63zzzzzzbb-AC2**: Fallback: on a kit project the React tsconfig repair, the DOM lib path and the happy-dom preload make no edit, no commit and no install (route tests); on a non-kit project they act as today, their existing tests passing unchanged (AC241, FR242 (4)).
-- [ ] **M63zzzzzzbb-AC3**: Existing test assertions unchanged (git diff of existing test files from Baseline changes no expect line, or each standing-rule update - only ones checking exactly a framework question shown for a screen feature - listed file:line old/new in Follow-ups); FR221 gate corpus and plan replay pass; server typecheck and the focused groups pass with counts recorded (AC241).
+- [x] **M63zzzzzzbb-AC1**: Packages: on a kit project a task importing react, react-dom, @testing-library/react or happy-dom gets no package question; a package outside the kit still asks as today (AC241, FR242 (3)).
+- [x] **M63zzzzzzbb-AC2**: Fallback: on a kit project the React tsconfig repair, the DOM lib path and the happy-dom preload make no edit, no commit and no install (route tests); on a non-kit project they act as today, their existing tests passing unchanged (AC241, FR242 (4)).
+- [x] **M63zzzzzzbb-AC3**: Existing test assertions unchanged (git diff of existing test files from Baseline changes no expect line, or each standing-rule update - only ones checking exactly a framework question shown for a screen feature - listed file:line old/new in Follow-ups); FR221 gate corpus and plan replay pass; server typecheck and the focused groups pass with counts recorded (AC241).
 
 ### Baseline
 
@@ -4233,6 +4235,8 @@ C16, C4
 - `cd server && bun run typecheck` (exit 0)
 
 ### Review
+
+- Cycle 1: PASS — tier Mid, model sonnet (reason MID_ROUTED_TASK: T1, T2 Mid; T2b, T3 Cheap), diff 7d5b890d..93b9c597, scope SUBSTANTIVE; AC1 PASS, AC2 PASS, AC3 PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; no report file.
 
 ### Review Cycles
 

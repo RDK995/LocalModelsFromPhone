@@ -71160,16 +71160,19 @@
         "FR242"
       ],
       "traces": "FR242, AC241, FR162, FR240, FR150, FR70, FR205",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "7d5b890dc0736137a3bd360f382df61af46595d7 on m63zzzzzzbb-screen-kit-packages-fallback",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzzzbb.md",
+        "result": "RECORDED (claim mismatches: 3 — C4 claimed but only two test files under its location changed, no C4 production file; C9 observed only from a pre-existing uncommitted test file not part of this milestone, not claimed; C16 has no ### C16 entry in ## Components, defined by D-M36-1 and later decisions)"
+      },
       "criteria": [
         {
           "id": "M63zzzzzzbb-AC1",
           "text": "Packages: on a kit project a task importing react, react-dom, @testing-library/react or happy-dom gets no package question; a package outside the kit still asks as today (AC241, FR242 (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zzzzzzbb-T1-verifier.log",
             ".harness/evidence/M63zzzzzzbb-T3-verifier.log",
@@ -71179,7 +71182,7 @@
         {
           "id": "M63zzzzzzbb-AC2",
           "text": "Fallback: on a kit project the React tsconfig repair, the DOM lib path and the happy-dom preload make no edit, no commit and no install (route tests); on a non-kit project they act as today, their existing tests passing unchanged (AC241, FR242 (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zzzzzzbb-T2-verifier.log",
             ".harness/evidence/M63zzzzzzbb-T2b-verifier.log",
@@ -71190,7 +71193,7 @@
         {
           "id": "M63zzzzzzbb-AC3",
           "text": "Existing test assertions unchanged (git diff of existing test files from Baseline changes no expect line, or each standing-rule update - only ones checking exactly a framework question shown for a screen feature - listed file:line old/new in Follow-ups); FR221 gate corpus and plan replay pass; server typecheck and the focused groups pass with counts recorded (AC241).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zzzzzzbb-T3-verifier.log",
             ".harness/evidence/M63zzzzzzbb-T3-validation.log"
@@ -71303,7 +71306,25 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "7d5b890dc0736137a3bd360f382df61af46595d7..93b9c597",
+          "artifact": null,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK",
+          "detail": "highest substantive tier in implementation diff: T1, T2 Mid (sonnet); T2b, T3 Cheap",
+          "findings": "0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL",
+          "per_criterion": {
+            "M63zzzzzzbb-AC1": "PASS",
+            "M63zzzzzzbb-AC2": "PASS",
+            "M63zzzzzzbb-AC3": "PASS"
+          }
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/http/jobsScreenKitFallback.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsTsconfigDom.test.ts src/http/jobsTsconfigDomSafetyNet.test.ts src/http/jobsDomTestPreload.test.ts src/jobs/reactTsconfig.test.ts src/jobs/domTestPreload.test.ts",
