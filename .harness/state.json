@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzzz",
+  "current_milestone": "M63zzzzzza",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -70646,10 +70646,10 @@
       "architecture": "C16, C4",
       "requirements": [],
       "traces": "FR242, AC241, FR64, FR70, FR241, FR162, FR240",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "e168c1f2997c341935cd2f460cddee7f3a25cbeb on m63zzzzzza-screen-kit-lay-on",
       "as_built": null,
       "criteria": [
         {
@@ -70681,7 +70681,7 @@
       "reviews": [],
       "findings": [],
       "validation": [
-        "cd server && bun test src/jobs/screenKit.test.ts src/jobs/screenKitLayer.test.ts src/http/featureScreenKit.test.ts src/jobs/greetingKitsFixture.test.ts",
+        "cd server && bun test src/jobs/screenKit.test.ts src/jobs/screenKitLay.test.ts src/jobs/screenKitLayer.test.ts src/http/featureScreenKit.test.ts src/jobs/greetingKitsFixture.test.ts",
         "cd server && bun test src/http/featureJobs.test.ts src/http/featureJobsFullRun.test.ts src/http/featureJobsApprove.test.ts src/jobs/featureHandoff.test.ts src/http/projectsCreate.test.ts src/http/projectsCreatePython.test.ts",
         "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/gateCorpus.test.ts",
         "cd server && bun run typecheck"
