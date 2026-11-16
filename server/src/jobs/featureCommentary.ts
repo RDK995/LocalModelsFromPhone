@@ -49,6 +49,7 @@ export function featureCommentary(feature: Feature): string[] {
 
   const rounds = feature.question_rounds ?? [];
   (feature.questions ?? []).forEach((q, i) => {
+    if (q.server_answer === true) return; // FR242 (3): recorded by the server, never asked of the owner
     const round = rounds.find((r) => r.round === (q.round ?? i + 1));
     add(round?.at, `The feature model asked: "${q.question}"`);
     if (q.answer !== undefined) add(round?.answered_at ?? round?.at, `You answered "${q.answer}".`);

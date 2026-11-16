@@ -1,0 +1,13 @@
+commit: cc98dfa1da1fcb91d6568613c9eb0ed97fd6a321
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/featureCommentaryScreenKit.test.ts src/http/featureCommentaryRoute.test.ts
+bun test v1.4.0 (1381054db)
+
+ 4 pass
+ 0 fail
+ 18 expect() calls
+Ran 4 tests across 2 files. [849.00ms]
+exit: 0
+commit: cc98dfa1da1fcb91d6568613c9eb0ed97fd6a321
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck
+$ tsc --noEmit
+exit: 0
