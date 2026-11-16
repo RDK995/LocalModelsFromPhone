@@ -1,0 +1,49 @@
+M63zzzzzzbb-T3 verifier re-run (independent of worker)
+Baseline: 7d5b890dc0736137a3bd360f382df61af46595d7
+Commit at run time: 829aeb232f42702c6f428b08a90b82d045c43cd2
+Run: foreground, each command once, no source or test edits.
+
+=== Command 1 ===
+$ git diff --name-status 7d5b890dc0736137a3bd360f382df61af46595d7 HEAD -- 'server/**/*.test.ts' 'server/**/*.test.tsx'
+A	server/src/http/jobsScreenKitFallback.test.ts
+A	server/src/http/jobsScreenKitPackages.test.ts
+A	server/src/jobs/screenKitPackages.test.ts
+exit=0
+M files: NONE (no expect-line grep needed)
+
+=== Command 2 ===
+$ cd server && bun test src/http/jobsScreenKitFallback.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsTsconfigDom.test.ts src/http/jobsTsconfigDomSafetyNet.test.ts src/http/jobsDomTestPreload.test.ts src/jobs/reactTsconfig.test.ts src/jobs/domTestPreload.test.ts
+ 73 pass
+ 0 fail
+ 315 expect() calls
+Ran 73 tests across 7 files. [99.86s]
+exit=0
+
+=== Command 3 ===
+$ cd server && bun test src/http/jobsScreenKitPackages.test.ts src/jobs/screenKitPackages.test.ts src/http/jobsPackages.test.ts src/http/jobsReactPairInstall.test.ts src/jobs/importedPackages.test.ts src/jobs/packageInstall.test.ts src/http/featureScreenKit.test.ts src/jobs/screenKit.test.ts
+ 61 pass
+ 0 fail
+ 376 expect() calls
+Ran 61 tests across 8 files. [61.26s]
+exit=0
+
+=== Command 4 ===
+$ cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/gateCorpus.test.ts src/http/featurePlan.test.ts
+ 184 pass
+ 0 fail
+ 450 expect() calls
+Ran 184 tests across 4 files. [1.74s]
+exit=0
+
+=== Command 5 ===
+$ cd server && bun run typecheck
+$ tsc --noEmit
+exit=0
+
+=== Command 6 ===
+$ git diff --stat 7d5b890dc0736137a3bd360f382df61af46595d7 HEAD -- kits/
+(empty output)
+exit=0
+
+=== Tracked files differing from HEAD (excluding .harness) ===
+(empty)

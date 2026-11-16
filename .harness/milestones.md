@@ -4193,7 +4193,7 @@ C16, C4
 
 ## M63zzzzzzbb — On a screen kit project the kit's packages count as allowed and the old mid-job set-up paths do nothing
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4219,12 +4219,18 @@ C16, C4
 
 ### Evidence
 
+- T1 (781bdc82) kit packages allowed: Mid/sonnet (ORDINARY_IMPLEMENTATION), attempt 3 PASS; verifier: 7 files 44 pass 0 fail 267 expect, typecheck 0 (.harness/evidence/M63zzzzzzbb-T1-verifier.log). AC1.
+- T2 (dddffbf8) fallback paths quiet on a kit project (hasScreenKit guards in jobs.ts): Mid/sonnet (ORDINARY_IMPLEMENTATION), attempt 3 PASS; verifier: 7 files 73 pass 0 fail 313 expect, typecheck 0 (.harness/evidence/M63zzzzzzbb-T2-verifier.log). AC2.
+- T2b (829aeb23) route cases (c)/(e) prove their trigger was reached: Cheap/haiku (BOUNDED_LOW_RISK), attempt 1 PASS; verifier: 6 pass 0 fail 83 expect (.harness/evidence/M63zzzzzzbb-T2b-verifier.log). AC2.
+- T3 AC checks: Cheap/haiku (BOUNDED_LOW_RISK), attempt 1 PASS; verifier re-ran all: test files changed since Baseline are only A (jobsScreenKitFallback, jobsScreenKitPackages, screenKitPackages) - no existing test file modified, no expect line changed; fallback group 7 files 73 pass 0 fail 315 expect; package/kit group 8 files 61 pass 0 fail 376 expect; planReplay/redReplay/gateCorpus/featurePlan 4 files 184 pass 0 fail 450 expect (gate corpus red: 1 known-wrong, labelled); typecheck exit 0; kits/ diff empty (.harness/evidence/M63zzzzzzbb-T3-validation.log, .harness/evidence/M63zzzzzzbb-T3-verifier.log). AC1-AC3.
+- Note: T1/T2 attempt history before the continuation-1 handoff is reconstructed from commits and logs only (previous orchestrator cut off at its turn cap without recording); no failed attempt is evidenced in the repository.
+
 ### Validation
 
-- `cd server && bun test src/http/jobsReactTsconfig.test.ts src/http/jobsTsconfigDom.test.ts src/http/jobsTsconfigDomSafetyNet.test.ts src/http/jobsDomTestPreload.test.ts src/jobs/reactTsconfig.test.ts src/jobs/domTestPreload.test.ts`
-- `cd server && bun test src/http/jobsPackages.test.ts src/http/jobsReactPairInstall.test.ts src/jobs/importedPackages.test.ts src/jobs/packageInstall.test.ts src/http/featureScreenKit.test.ts src/jobs/screenKit.test.ts`
-- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/gateCorpus.test.ts src/http/featurePlan.test.ts`
-- `cd server && bun run typecheck`
+- `cd server && bun test src/http/jobsScreenKitFallback.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsTsconfigDom.test.ts src/http/jobsTsconfigDomSafetyNet.test.ts src/http/jobsDomTestPreload.test.ts src/jobs/reactTsconfig.test.ts src/jobs/domTestPreload.test.ts` (73 pass 0 fail)
+- `cd server && bun test src/http/jobsScreenKitPackages.test.ts src/jobs/screenKitPackages.test.ts src/http/jobsPackages.test.ts src/http/jobsReactPairInstall.test.ts src/jobs/importedPackages.test.ts src/jobs/packageInstall.test.ts src/http/featureScreenKit.test.ts src/jobs/screenKit.test.ts` (61 pass 0 fail)
+- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/gateCorpus.test.ts src/http/featurePlan.test.ts` (184 pass 0 fail)
+- `cd server && bun run typecheck` (exit 0)
 
 ### Review
 

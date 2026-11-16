@@ -71160,7 +71160,7 @@
         "FR242"
       ],
       "traces": "FR242, AC241, FR162, FR240, FR150, FR70, FR205",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "7d5b890dc0736137a3bd360f382df61af46595d7 on m63zzzzzzbb-screen-kit-packages-fallback",
@@ -71170,27 +71170,144 @@
           "id": "M63zzzzzzbb-AC1",
           "text": "Packages: on a kit project a task importing react, react-dom, @testing-library/react or happy-dom gets no package question; a package outside the kit still asks as today (AC241, FR242 (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzzzbb-T1-verifier.log",
+            ".harness/evidence/M63zzzzzzbb-T3-verifier.log",
+            ".harness/evidence/M63zzzzzzbb-T3-validation.log"
+          ]
         },
         {
           "id": "M63zzzzzzbb-AC2",
           "text": "Fallback: on a kit project the React tsconfig repair, the DOM lib path and the happy-dom preload make no edit, no commit and no install (route tests); on a non-kit project they act as today, their existing tests passing unchanged (AC241, FR242 (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzzzbb-T2-verifier.log",
+            ".harness/evidence/M63zzzzzzbb-T2b-verifier.log",
+            ".harness/evidence/M63zzzzzzbb-T3-verifier.log",
+            ".harness/evidence/M63zzzzzzbb-T3-validation.log"
+          ]
         },
         {
           "id": "M63zzzzzzbb-AC3",
           "text": "Existing test assertions unchanged (git diff of existing test files from Baseline changes no expect line, or each standing-rule update - only ones checking exactly a framework question shown for a screen feature - listed file:line old/new in Follow-ups); FR221 gate corpus and plan replay pass; server typecheck and the focused groups pass with counts recorded (AC241).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzzzbb-T3-verifier.log",
+            ".harness/evidence/M63zzzzzzbb-T3-validation.log"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "kit packages answered at once on a kit project (no package question, no install, not package-list gaps); outside packages still ask + route/unit tests",
+          "status": "ACCEPTED",
+          "commit": "781bdc82",
+          "packet": ".harness/tasks/M63zzzzzzbb-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "guard at two existing package paths in jobs.ts plus route test driving add_package"
+          },
+          "attempts": [
+            {
+              "tier": "Mid",
+              "model": "sonnet",
+              "n": 3,
+              "result": "PASS",
+              "verifier": "PASS: 7 files 44 pass 0 fail; typecheck 0",
+              "evidence": [
+                ".harness/evidence/M63zzzzzzbb-T1-verifier.log",
+                ".harness/evidence/M63zzzzzzbb-T1-worker.log"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "T2",
+          "title": "hasScreenKit guards: React tsconfig repair, DOM lib paths, happy-dom preload/install do nothing on a kit project + route tests",
+          "status": "ACCEPTED",
+          "commit": "dddffbf8",
+          "packet": ".harness/tasks/M63zzzzzzbb-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "guards at five existing call sites in jobs.ts and route tests driving each path"
+          },
+          "attempts": [
+            {
+              "tier": "Mid",
+              "model": "sonnet",
+              "n": 3,
+              "result": "PASS",
+              "verifier": "PASS: 7 files 73 pass 0 fail; typecheck 0",
+              "evidence": [
+                ".harness/evidence/M63zzzzzzbb-T2-verifier.log",
+                ".harness/evidence/M63zzzzzzbb-T2-worker.log"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "T2b",
+          "title": "route cases (c)/(e) prove their trigger was reached",
+          "status": "ACCEPTED",
+          "commit": "829aeb23",
+          "packet": ".harness/tasks/M63zzzzzzbb-T2b.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "stated assertions added to one new test file"
+          },
+          "attempts": [
+            {
+              "tier": "Cheap",
+              "model": "haiku",
+              "n": 1,
+              "result": "PASS",
+              "verifier": "PASS: 6 pass 0 fail 83 expect",
+              "evidence": [
+                ".harness/evidence/M63zzzzzzbb-T2b-verifier.log",
+                ".harness/evidence/M63zzzzzzbb-T2b-worker.log"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "T3",
+          "title": "AC checks: expect-line diff, gate corpus + plan replay, typecheck, focused groups",
+          "status": "ACCEPTED",
+          "commit": null,
+          "packet": ".harness/tasks/M63zzzzzzbb-T3.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run stated commands, record output; no code change"
+          },
+          "attempts": [
+            {
+              "tier": "Cheap",
+              "model": "haiku",
+              "n": 1,
+              "result": "PASS",
+              "verifier": "PASS: no existing test file modified; 73/61/184 pass 0 fail; typecheck 0; kits unchanged",
+              "evidence": [
+                ".harness/evidence/M63zzzzzzbb-T3-verifier.log",
+                ".harness/evidence/M63zzzzzzbb-T3-validation.log"
+              ]
+            }
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
-        "cd server && bun test src/http/jobsReactTsconfig.test.ts src/http/jobsTsconfigDom.test.ts src/http/jobsTsconfigDomSafetyNet.test.ts src/http/jobsDomTestPreload.test.ts src/jobs/reactTsconfig.test.ts src/jobs/domTestPreload.test.ts",
-        "cd server && bun test src/http/jobsPackages.test.ts src/http/jobsReactPairInstall.test.ts src/jobs/importedPackages.test.ts src/jobs/packageInstall.test.ts src/http/featureScreenKit.test.ts src/jobs/screenKit.test.ts",
+        "cd server && bun test src/http/jobsScreenKitFallback.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsTsconfigDom.test.ts src/http/jobsTsconfigDomSafetyNet.test.ts src/http/jobsDomTestPreload.test.ts src/jobs/reactTsconfig.test.ts src/jobs/domTestPreload.test.ts",
+        "cd server && bun test src/http/jobsScreenKitPackages.test.ts src/jobs/screenKitPackages.test.ts src/http/jobsPackages.test.ts src/http/jobsReactPairInstall.test.ts src/jobs/importedPackages.test.ts src/jobs/packageInstall.test.ts src/http/featureScreenKit.test.ts src/jobs/screenKit.test.ts",
         "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/gateCorpus.test.ts src/http/featurePlan.test.ts",
         "cd server && bun run typecheck"
       ],
