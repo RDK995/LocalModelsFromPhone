@@ -206,6 +206,8 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
   const layKitOrStop = async (feature: Feature, folder: string, branch: string): Promise<Response | null> => {
     const at = () => new Date().toISOString();
     const kept = (paths: string[]) => paths.map((path) => ({ at: at(), kind: "screen_kit_file_kept" as const, detail: `The project's own ${path} was kept as it is and not overwritten by the screen kit.` }));
+    const partial = (merges: { path: string; note: string }[]) =>
+      merges.map(({ path, note }) => ({ at: at(), kind: "screen_kit_file_kept" as const, detail: `The project's own ${path} was merged, not left as it is: ${note}.` }));
     let outcome: Awaited<ReturnType<typeof layScreenKit>>;
     try {
       outcome = await layScreenKit({ projectFolder: folder, branch, install: options.screenKitInstall });
@@ -219,7 +221,7 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
       return null;
     }
     if (outcome.result === "set") {
-      add([{ at: at(), kind: "screen_kit_set", detail: "The screen kit was set up on the feature's branch before the first job.", commit: outcome.commit, files: outcome.files }, ...kept(outcome.kept)]);
+      add([{ at: at(), kind: "screen_kit_set", detail: "The screen kit was set up on the feature's branch before the first job.", commit: outcome.commit, files: outcome.files }, ...kept(outcome.kept), ...partial(outcome.partial)]);
       return null;
     }
     add([{ at: at(), kind: "screen_kit_failed", detail: outcome.reason }, ...kept(outcome.kept)], { state: "stopped", stopped_at: at(), stopped_reason: outcome.reason, waiting_for_mac: false });

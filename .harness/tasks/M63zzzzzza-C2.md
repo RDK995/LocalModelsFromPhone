@@ -23,13 +23,14 @@ Files Allowed To Change:
 - server/src/jobs/screenKitLay.ts
 - server/src/http/featureRoutes.ts
 - server/src/jobs/screenKitLayTsconfig.test.ts (new)
+- server/src/http/featureScreenKitTsconfig.test.ts (new; attempt 2)
 
 Constraints:
 - Follow existing repository patterns. Do not change unrelated behaviour. No new dependencies. Do not weaken tests; do not edit existing test files.
 - No prompt or schema change; kits/ unchanged.
 
 Tests:
-cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/screenKitLayTsconfig.test.ts src/jobs/screenKitLay.test.ts src/http/featureScreenKit.test.ts src/jobs/screenKit.test.ts
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/screenKitLayTsconfig.test.ts src/jobs/screenKitLay.test.ts src/http/featureScreenKit.test.ts src/jobs/screenKit.test.ts src/http/featureScreenKitTsconfig.test.ts
 
 Return:
 - Summary
@@ -37,3 +38,7 @@ Return:
 - Tests run
 - Test result
 - Unresolved issues
+
+Previous Attempt(s):
+- Attempt 1 (Cheap/haiku): changed mergeTsconfig to return { kept, partial? }, layScreenKit `set` result gained partial: {path, note}[], layKitOrStop emits screen_kit_file_kept per partial with detail `The project's own ${path} was merged, not left as it is: ${note}.`; added server/src/jobs/screenKitLayTsconfig.test.ts (3 cases). Tests 36/0, typecheck 0. FAILED verification on criterion 2: no test asserts the new featureRoutes.ts detail string (only the `note` substring is asserted by the unit test; no route test file added). That code is STILL IN THE WORKING TREE (uncommitted) — start from it, do not redo it.
+  Attempt 2 must: add a NEW route test file server/src/http/featureScreenKitTsconfig.test.ts (follow the setup in server/src/http/featureScreenKit.test.ts — read it, do not edit it) where an existing TypeScript project's tsconfig.json has jsx "preserve" and lib ["ES2022"], a screen feature is approved, and the test asserts the feature's screen_kit_file_kept event detail equals the full new wording for tsconfig.json, the kit commit's tsconfig.json has DOM in lib and jsx "preserve". Also add that new file to the Tests command run. Allowed files for attempt 2 add: server/src/http/featureScreenKitTsconfig.test.ts (new).

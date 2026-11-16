@@ -1,0 +1,15 @@
+== HEAD 69269fc599c9203b422d540326b82689d653657a ==
+== TESTS ==
+bun test v1.4.0 (1381054db)
+
+src/jobs/screenKit.test.ts:
+saved e2e-word-count feature plans checked: 15
+
+ 37 pass
+ 0 fail
+ 238 expect() calls
+Ran 37 tests across 5 files. [8.93s]
+EXIT=0
+== TYPECHECK ==
+$ tsc --noEmit
+EXIT=0

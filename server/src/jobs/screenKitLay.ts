@@ -13,7 +13,7 @@ import { git } from "./taskGuards";
 
 export type ScreenKitResult =
   | { result: "present" }
-  | { result: "set"; commit: string; files: string[]; kept: string[] }
+  | { result: "set"; commit: string; files: string[]; kept: string[]; partial: { path: string; note: string }[] }
   | { result: "failed"; reason: string; kept: string[] };
 
 export const SCREEN_KIT_COMMIT_MESSAGE = "Screen kit set up by the server";
@@ -84,12 +84,16 @@ function mergePackageJson(dir: string, kitPkg: Obj): boolean {
   return true;
 }
 
-/** Adds DOM to lib and react-jsx to jsx. Returns true when the file had to be kept (not plain JSON, or its own jsx differs). */
-function mergeTsconfig(dir: string, kitText: string): boolean {
+/**
+ * Adds DOM to lib and react-jsx to jsx. `kept` is true when the file had to be kept as it is (not plain JSON, or its own
+ * lib/jsx differs). `partial` is set when DOM was added to lib but the project's own jsx differs, so the file was merged
+ * and only its jsx was kept: `note` says so for the feature event.
+ */
+function mergeTsconfig(dir: string, kitText: string): { kept: boolean; partial?: string } {
   const path = join(dir, "tsconfig.json");
   if (!existsSync(path)) {
     writeFileSync(path, kitText);
-    return false;
+    return { kept: false };
   }
   const kit = JSON.parse(kitText) as { compilerOptions?: Obj };
   const kitOptions = kit.compilerOptions ?? {};
@@ -97,16 +101,21 @@ function mergeTsconfig(dir: string, kitText: string): boolean {
   try {
     parsed = JSON.parse(readFileSync(path, "utf-8"));
   } catch {
-    return true;
+    return { kept: true };
   }
-  if (!isObject(parsed) || (parsed.compilerOptions !== undefined && !isObject(parsed.compilerOptions))) return true;
+  if (!isObject(parsed) || (parsed.compilerOptions !== undefined && !isObject(parsed.compilerOptions))) return { kept: true };
   const options: Obj = isObject(parsed.compilerOptions) ? parsed.compilerOptions : {};
   let kept = false;
+  let domAdded = false;
   const lib = options.lib;
   if (lib === undefined) {
     options.lib = kitOptions.lib ?? ["ES2022", "DOM"];
+    domAdded = Array.isArray(options.lib) && options.lib.some((e) => typeof e === "string" && e.toLowerCase() === "dom");
   } else if (Array.isArray(lib) && lib.every((e) => typeof e === "string")) {
-    if (!lib.some((e) => (e as string).toLowerCase() === "dom")) lib.push("DOM");
+    if (!lib.some((e) => (e as string).toLowerCase() === "dom")) {
+      lib.push("DOM");
+      domAdded = true;
+    }
   } else {
     kept = true;
   }
@@ -116,7 +125,8 @@ function mergeTsconfig(dir: string, kitText: string): boolean {
   const before = readFileSync(path, "utf-8");
   const text = JSON.stringify(parsed, null, 2) + "\n";
   if (text !== before) writeFileSync(path, text);
-  return kept;
+  if (kept && domAdded) return { kept: false, partial: `DOM added to lib; your own jsx setting ${JSON.stringify(options.jsx)} was kept` };
+  return { kept };
 }
 
 export async function layScreenKit(opts: { projectFolder: string; branch: string; kitDir?: string; install?: Install }): Promise<ScreenKitResult> {
@@ -139,6 +149,7 @@ export async function layScreenKit(opts: { projectFolder: string; branch: string
       if (readMarker(dir) === SCREEN_KIT_MARKER) return { result: "present" };
 
       const written: string[] = [];
+      const partial: { path: string; note: string }[] = [];
       for (const rel of listFiles(kitDir)) {
         const kitFile = join(kitDir, rel);
         const target = join(dir, rel);
@@ -146,8 +157,9 @@ export async function layScreenKit(opts: { projectFolder: string; branch: string
           if (mergePackageJson(dir, JSON.parse(readFileSync(kitFile, "utf-8")) as Obj)) written.push(rel);
           else kept.push(rel);
         } else if (rel === "tsconfig.json") {
-          const keptIt = mergeTsconfig(dir, readFileSync(kitFile, "utf-8"));
-          if (keptIt) kept.push(rel);
+          const merged = mergeTsconfig(dir, readFileSync(kitFile, "utf-8"));
+          if (merged.partial !== undefined) partial.push({ path: rel, note: merged.partial });
+          else if (merged.kept) kept.push(rel);
           written.push(rel);
         } else if (!existsSync(target)) {
           mkdirSync(dirname(target), { recursive: true });
@@ -172,7 +184,7 @@ export async function layScreenKit(opts: { projectFolder: string; branch: string
       const files = (await git(dir, ["diff", "--name-only", old, sha])).out.split("\n").filter(Boolean).sort();
       const moved = await git(projectFolder, ["update-ref", ref, sha, old]);
       if (moved.code !== 0) return fail(`Setting up the screen kit failed: the branch ${branch} has moved on`);
-      return { result: "set", commit: sha, files, kept };
+      return { result: "set", commit: sha, files, kept, partial };
     } finally {
       await git(projectFolder, ["worktree", "remove", "--force", dir]).catch(() => {});
     }

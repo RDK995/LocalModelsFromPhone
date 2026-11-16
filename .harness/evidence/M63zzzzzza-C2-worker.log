@@ -1,0 +1,65 @@
+=== RED (before change): bun test src/jobs/screenKitLayTsconfig.test.ts ===
+bun test v1.4.0 (1381054db)
+
+src/jobs/screenKitLayTsconfig.test.ts:
+54 |     const a = await setupWithTsconfig(formatted({ compilerOptions: { jsx: "preserve", lib: ["ES2022"] } }));
+55 |     const r = await layScreenKit({ projectFolder: a.folder, branch: a.branch, kitDir: KIT, install: okInstall });
+56 |     if (r.result !== "set") throw new Error(`expected set, got ${JSON.stringify(r)}`);
+57 |     const ts = JSON.parse(show(a.folder, a.branch, "tsconfig.json"));
+58 |     expect(ts.compilerOptions.lib).toEqual(["ES2022", "DOM"]);
+59 |     expect(ts.compilerOptions.jsx).toBe("preserve");
+                                   ^
+error: expect(received).not.toContain(expected)
+
+Expected to not contain: "tsconfig.json"
+Received: [ "tsconfig.json" ]
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/screenKitLayTsconfig.test.ts:59:31)
+(fail) layScreenKit tsconfig merge outcome (FR242 (2), M63zzzzzza cycle 1 F1) > M63zzzzzza-AC2: own jsx preserve + lib without DOM → DOM added, own jsx kept, reported as a partial merge rather than kept [258.13ms]
+65 |     const text = formatted({ compilerOptions: { jsx: "preserve", lib: ["DOM"] } });
+66 |     const b = await setupWithTsconfig(text);
+67 |     const r = await layScreenKit({ projectFolder: b.folder, branch: b.branch, kitDir: KIT, install: okInstall });
+68 |     if (r.result !== "set") throw new Error(`expected set, got ${JSON.stringify(r)}`);
+69 |     expect(r.kept).toContain("tsconfig.json");
+70 |     expect(r.partial).toEqual([]);
+                           ^
+error: expect(received).toEqual(expected)
+
+Expected: []
+Received: undefined
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/screenKitLayTsconfig.test.ts:70:23)
+(fail) layScreenKit tsconfig merge outcome (FR242 (2), M63zzzzzza cycle 1 F1) > M63zzzzzza-AC3: own jsx preserve with DOM already in lib → truly kept, byte for byte, not reported as partial [253.43ms]
+74 |   it("M63zzzzzza-AC2: no own jsx and lib without DOM → full merge, neither kept nor partial", async () => {
+75 |     const c = await setupWithTsconfig(formatted({ compilerOptions: { lib: ["ES2022"] } }));
+76 |     const r = await layScreenKit({ projectFolder: c.folder, branch: c.branch, kitDir: KIT, install: okInstall });
+77 |     if (r.result !== "set") throw new Error(`expected set, got ${JSON.stringify(r)}`);
+78 |     expect(r.kept).not.toContain("tsconfig.json");
+79 |     expect(r.partial).toEqual([]);
+                           ^
+error: expect(received).toEqual(expected)
+
+Expected: []
+Received: undefined
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/screenKitLayTsconfig.test.ts:79:23)
+(fail) layScreenKit tsconfig merge outcome (FR242 (2), M63zzzzzza cycle 1 F1) > M63zzzzzza-AC2: no own jsx and lib without DOM → full merge, neither kept nor partial [247.93ms]
+
+ 0 pass
+ 3 fail
+ 7 expect() calls
+Ran 3 tests across 1 file. [785.00ms]
+
+=== TYPECHECK: cd server && bun run typecheck ===
+$ tsc --noEmit
+
+=== GREEN: focused tests ===
+bun test v1.4.0 (1381054db)
+
+src/jobs/screenKit.test.ts:
+saved e2e-word-count feature plans checked: 15
+
+ 36 pass
+ 0 fail
+ 232 expect() calls
+Ran 36 tests across 4 files. [8.91s]
