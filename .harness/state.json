@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzzzda",
+  "current_milestone": "M63zzzzzze",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -71892,16 +71892,19 @@
       "architecture": "C9",
       "requirements": [],
       "traces": "FR243, AC242, FR244",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "09e8916edbd87be8b679ae8369f6d98095e04fe6 on m63zzzzzze-replay-known-good",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzzzda.md",
+        "result": "RECORDED: C16 observed (not claimed); C9 claimed, nothing in diff; 0 edges; 2/2 committed files attributed; claim mismatches 2"
+      },
       "criteria": [
         {
           "id": "M63zzzzzzda-AC1",
           "text": "Unit tests (server/src/jobs/offLimits.test.ts, new cases) with a real temp directory reached through a symlink (and the macOS /tmp vs /private/tmp case where present): a task's own file reported under the resolved path is not off limits, an off-limits file (e.g. tsconfig.json, a locked test) is off limits under both the literal and the resolved path; each new test seen failing before the fix (red log in Evidence) (AC242, FR243).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "13556c49: 2 new tests in server/src/jobs/offLimits.test.ts describe 'a project root reached through a symlink' (mkdtempSync + symlinkSync; darwin /tmp -> /private/tmp case ran, not skipped): job file under resolved path not off limits; tsconfig.json and lockedChecks entry off limits under both names. Red: .harness/evidence/M63zzzzzzda-T1-red.log (26 pass, 5 fail - all 5 new tests). Green: verifier .harness/evidence/M63zzzzzzda-T1-verifier.log."
           ]
@@ -71909,7 +71912,7 @@
         {
           "id": "M63zzzzzzda-AC2",
           "text": "Gate level: the off-limits block decision (blockDecision / failurePointers path used by off_limits_block) for a red-test failure printed under the resolved worktree path, the file being the task's own test, does not block; a test shows it (AC242, FR243).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "13556c49: blockDecision tests 'bun import failure in the task's own test, printed under the resolved path, is not blocked' and 'assertion mismatch in the locked test printed under the resolved path: not blocked during an attempt, blocked when it has ended' (plus server-file crash still blocked); red in .harness/evidence/M63zzzzzzda-T1-red.log, green in .harness/evidence/M63zzzzzzda-T1-verifier.log."
           ]
@@ -71917,7 +71920,7 @@
         {
           "id": "M63zzzzzzda-AC3",
           "text": "Existing test assertions unchanged; focused groups pass with counts recorded: offLimits.test.ts, offLimitsDecision.test.ts, gateCorpus.test.ts and the job route tests that cover off_limits_block; server typecheck passes (AC242, FR243).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "Verifier .harness/evidence/M63zzzzzzda-T1-verifier.log at 13556c49 content: group 1 offLimits/offLimitsDecision/gateCorpus 202 pass 0 fail exit 0; group 2 seven src/http/jobsOffLimits*.test.ts 34 pass 0 fail exit 0; bun run typecheck exit 0. Existing expect lines: 0 removed (36 at baseline, 54 now)."
           ]
@@ -71925,7 +71928,7 @@
         {
           "id": "M63zzzzzzda-AC4",
           "text": "Check, not a gate on this milestone's code: `cd server && bun scripts/e2e-replay.ts --feature e2e-word-count` with the default TMPDIR, using the uncommitted M63zzzzzze replies as they are, no longer lists off_limits_block; exit and run folder recorded in Evidence (if it fails for any other reason, record it and do not fix it here).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "bun scripts/e2e-replay.ts --feature e2e-word-count, default TMPDIR, uncommitted M63zzzzzze replies: exit 0, 'PASS e2e-word-count: the feature reached done with no refusal'; worker run .harness/evidence/e2e/replay-2026-11-16T18-35-50-352Z-1zwxdc, verifier run .harness/evidence/e2e/replay-2026-11-16T18-38-38-483Z-g1y5za; no off_limits_block in replay.json/replay.md."
           ]
@@ -71955,7 +71958,27 @@
           "commit": "13556c491610d18d2ee0069ee171c09c32320c60"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "09e8916edbd87be8b679ae8369f6d98095e04fe6..f8df81fd",
+          "artifact": null,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "REVIEW_FLOOR",
+          "detail": "implementation diff contains only T1 routed Cheap (haiku); sonnet review floor",
+          "findings": "0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL",
+          "per_criterion": {
+            "M63zzzzzzda-AC1": "PASS",
+            "M63zzzzzzda-AC2": "PASS",
+            "M63zzzzzzda-AC3": "PASS",
+            "M63zzzzzzda-AC4": "PASS"
+          },
+          "note": "reviewer did not re-run the seven src/http/jobsOffLimits*.test.ts route files (ran jobsOffLimitsDecision.test.ts as a sample); relied on verifier log for those 34 passes"
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/jobs/offLimits.test.ts src/jobs/offLimitsDecision.test.ts src/jobs/gateCorpus.test.ts",

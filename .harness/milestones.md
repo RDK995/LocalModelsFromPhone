@@ -4237,7 +4237,7 @@ ed7d075178589a49baa61640315288f4b4b9fe65 on m63zzzzzzd-off-limits-review-decisio
 
 ## M63zzzzzzda — The off-limits gate recognises a task's own files when the job worktree path reaches it through a symlink (macOS /tmp -> /private/tmp), so a correct red test is not refused
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4250,6 +4250,8 @@ Owns: none (traces only). Traces to: FR243, AC242, FR244. Depends on: M63zzzzzzd
 C9
 
 ### As-Built
+
+.harness/as-built/M63zzzzzzda.md — RECORDED: C16 observed (not claimed); C9 claimed, nothing in diff; 0 edges; 2/2 committed files attributed; claim mismatches 2
 
 ### Acceptance Criteria
 
@@ -4280,6 +4282,8 @@ Recorded runs (verifier, .harness/evidence/M63zzzzzzda-T1-verifier.log): group 1
 - `cd server && bun scripts/e2e-replay.ts --feature e2e-word-count`
 
 ### Review
+
+- Cycle 1: PASS, scope SUBSTANTIVE, diff 09e8916e..f8df81fd, tier Mid (sonnet, review floor: only T1, Cheap/haiku); AC1-AC4 PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran offLimits/offLimitsDecision/gateCorpus/knownRepairs + jobsOffLimitsDecision (213 pass), offLimits.test.ts (31 pass), typecheck, replay (exit 0, no refusal); the other six jobsOffLimits* route files credited from the verifier log.
 
 ### Review Cycles
 
