@@ -4221,7 +4221,7 @@ b005d5fd0b46a6af259b6c25499279d3fc4ee90f on m63zzzzzzc-off-limits-block-known-fi
 
 ## M63zzzzzzd — When no known fix clears an off-limits block, the job's review model decides once to allow or keep; allow rewrites a locked test through the red gate or lets the next attempt change only that one file, sharing FR223's one dispute per task, all in job events and the run report
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4235,13 +4235,15 @@ C16, C4, C9
 
 ### As-Built
 
+.harness/as-built/M63zzzzzzd.md — RECORDED: C16, C4, C9; 3 edges; 14/14 committed files attributed; claim mismatches NONE
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzd-AC1**: Decision call: with no known fix clearing a block, captured model requests show one call to the job's review model with the task, scenario, off-limits file, failure and task diff, not to the worker or the green attempt; a stub "allow" on a locked test unlocks it and a new red test for the same scenario is written through the red gate (fails first; one that passes at once or fails the gate is not locked) (AC242, FR243 (4)).
-- [ ] **M63zzzzzzd-AC2**: Allow on another file: a stub "allow" for tsconfig.json lets the next attempt change only that file, the change shown in the task's commit and job events, while a change to any other off-limits file is still refused; "keep" and an unreadable answer leave the task going on as today (AC242, FR243 (4)).
-- [ ] **M63zzzzzzd-AC3**: Once per task: a second block in the same task, and an FR223 dispute after an FR243 decision (and the reverse), open no second decision and the task goes on as today; the worker cannot open or win a decision (AC242, FR243 (4), (5)).
-- [ ] **M63zzzzzzd-AC4**: Report: each block, repair and decision (decider, file, outcome, reason) is a job event from GET /v1/jobs/{id}, and runner tests show them listed in the e2e run report (AC242, FR243 (5)).
-- [ ] **M63zzzzzzd-AC5**: Existing test assertions unchanged except FR223 tests changed only where FR243 widens them, each listed file:line old/new in Follow-ups and Evidence; FR221 gate corpus, red replay and plan replay pass; server typecheck and the focused groups pass with counts recorded (AC242).
+- [x] **M63zzzzzzd-AC1**: Decision call: with no known fix clearing a block, captured model requests show one call to the job's review model with the task, scenario, off-limits file, failure and task diff, not to the worker or the green attempt; a stub "allow" on a locked test unlocks it and a new red test for the same scenario is written through the red gate (fails first; one that passes at once or fails the gate is not locked) (AC242, FR243 (4)).
+- [x] **M63zzzzzzd-AC2**: Allow on another file: a stub "allow" for tsconfig.json lets the next attempt change only that file, the change shown in the task's commit and job events, while a change to any other off-limits file is still refused; "keep" and an unreadable answer leave the task going on as today (AC242, FR243 (4)).
+- [x] **M63zzzzzzd-AC3**: Once per task: a second block in the same task, and an FR223 dispute after an FR243 decision (and the reverse), open no second decision and the task goes on as today; the worker cannot open or win a decision (AC242, FR243 (4), (5)).
+- [x] **M63zzzzzzd-AC4**: Report: each block, repair and decision (decider, file, outcome, reason) is a job event from GET /v1/jobs/{id}, and runner tests show them listed in the e2e run report (AC242, FR243 (5)).
+- [x] **M63zzzzzzd-AC5**: Existing test assertions unchanged except FR223 tests changed only where FR243 widens them, each listed file:line old/new in Follow-ups and Evidence; FR221 gate corpus, red replay and plan replay pass; server typecheck and the focused groups pass with counts recorded (AC242).
 
 ### Baseline
 
@@ -4275,6 +4277,7 @@ ed7d075178589a49baa61640315288f4b4b9fe65 on m63zzzzzzd-off-limits-review-decisio
 - Cycle 1 corrections: Pre-correction: 418683a4d7599711f0998dfe99745002dd5d0ea2 (taken before routing); correction diff 418683a4..HEAD. COMPLETE 2026-11-16: C1 F2/F3/F4(b) 355c0b84; C2 F1 as C2a e7861601 + C2b a828b15d; F4(a) not routed (OPTIONAL, Follow-ups).
 - Cycle 1 files changed (git diff --name-only 418683a4 HEAD, outside .harness): server/src/jobs/jobs.ts, server/src/jobs/offLimitsDecision.ts, server/src/http/jobsOffLimitsAttemptEnd.test.ts (new), server/src/http/jobsOffLimitsDecision.test.ts, server/src/http/jobsOffLimitsDecisionOnce.test.ts, server/src/http/jobsOffLimitsDecisionRed.test.ts (new), server/src/http/jobsOffLimitsStale.test.ts (new), server/src/http/jobsRedDispute.test.ts, server/src/http/jobsRedDisputeReview.test.ts.
 - Files no finding named: YES - the findings name only server/src/jobs/jobs.ts; the corrections also touched offLimitsDecision.ts (new helper) and existing test files jobsRedDispute.test.ts, jobsRedDisputeReview.test.ts, jobsOffLimitsDecision.test.ts (existing expect lines changed under AC242) and jobsOffLimitsDecisionOnce.test.ts (stub scaffolding only), plus three new test files. The next review should widen to the whole milestone.
+- Cycle 2: PASS (review tier Top/opus, reason TOP_ROUTED_TASK: correction diff contains C1 and C2a routed Top), scope widened to the whole milestone (corrections touched files no cycle-1 finding named), diff ed7d0751..6c0f5654, correction diff 418683a4..6c0f5654; AC1-AC5 PASS; findings 0 BLOCKER, 0 IMPORTANT, 3 OPTIONAL (O1-O3 in Follow-ups); validation re-run .harness/evidence/M63zzzzzzd-cycle2-review.log.
 ### Review Cycles
 
 1
@@ -4288,6 +4291,8 @@ ed7d075178589a49baa61640315288f4b4b9fe65 on m63zzzzzzd-off-limits-review-decisio
 - Size/shape check at pickup 2026-11-16: 5 criteria; real entry point GET /v1/jobs/{id} + e2e runner report; one signal CONCURRENCY_LIFECYCLE (attempt lifecycle / file guard in T2), seam check: the seam was already cut at M63zzzzzzc (parts 1-3 there, 4-5 here); no split.
 - Scope decision 2026-11-16 (orchestrator): the FR243 (4) decision is opened for green-stage blocks of a task only; red-stage blocks (task's own unlocked test) and the job's final checks (no task) open no decision in this milestone.
 - T2 verifier observation 2026-11-16: an allow on a server-written file (e.g. bunfig.toml) would be added to taskFiles with no check against serverFiles, so applyEdit/guardAndCommit would let the worker edit it (locked checks are still caught by the frozen-check guard); untested. disputeRedTest (~jobs.ts:3400) still passes jobFiles(job) without the task's allowed file. For the reviewer to judge.
+- Cycle 2 review OPTIONAL (2026-11-16): O1 disputeRedTest (jobs.ts ~3410-3440) keeps FR223's two-in-a-row trigger for repeated non-off-limits failures; reviewer reads "This replaces" (requirements.md:9268) as covering only the attempt-end blocked case - defensible, should be recorded as a Decisions entry. O2 (was F4(a)) an allow on a non-test file landing on the capped attempt is wasted: the task goes stuck at once (jobs.ts ~3259-3262). O3 two test titles contradict their widened expects (jobsRedDispute.test.ts "AC1: no dispute when the failure differs...", jobsOffLimitsDecision.test.ts "(e) control ... do open a dispute").
+
 
 ## M63zzzzzze — A replay command starts the test server with a scripted model that hands back saved known-good replies by step and drives a feature through the e2e runner, listing every refusal with its gate, step and reason; known-good replies for e2e-word-count
 

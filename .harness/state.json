@@ -71602,50 +71602,58 @@
         "FR243"
       ],
       "traces": "FR243, AC242, FR223, FR82, FR221, FR137",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 1,
       "review_override": null,
       "baseline": "ed7d075178589a49baa61640315288f4b4b9fe65 on m63zzzzzzd-off-limits-review-decision",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzzzd.md",
+        "result": "RECORDED: C16, C4, C9; 3 edges; 14/14 committed files attributed; claim mismatches NONE"
+      },
       "criteria": [
         {
           "id": "M63zzzzzzd-AC1",
           "text": "Decision call: with no known fix clearing a block, captured model requests show one call to the job's review model with the task, scenario, off-limits file, failure and task diff, not to the worker or the green attempt; a stub \"allow\" on a locked test unlocks it and a new red test for the same scenario is written through the red gate (fails first; one that passes at once or fails the gate is not locked) (AC242, FR243 (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "jobsOffLimitsDecision.test.ts (a); jobsOffLimitsAllow.test.ts (1), (1b); rewrite failing the gate via returnTestToRed covered by jobsRedDispute.test.ts AC2 (dispute-crash-before-assertion)"
+            "jobsOffLimitsDecision.test.ts (a); jobsOffLimitsAllow.test.ts (1), (1b); rewrite failing the gate via returnTestToRed covered by jobsRedDispute.test.ts AC2 (dispute-crash-before-assertion)",
+            ".harness/evidence/M63zzzzzzd-cycle2-review.log (cycle 2 review re-run at 6c0f5654: G1 75/0, G2+new 40/0, G3 32/0, G4 28/0, replays 177/0, typecheck 0)"
           ]
         },
         {
           "id": "M63zzzzzzd-AC2",
           "text": "Allow on another file: a stub \"allow\" for tsconfig.json lets the next attempt change only that file, the change shown in the task's commit and job events, while a change to any other off-limits file is still refused; \"keep\" and an unreadable answer leave the task going on as today (AC242, FR243 (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "jobsOffLimitsAllow.test.ts (2)-(4), (5); jobsOffLimitsDecision.test.ts (b), (c)"
+            "jobsOffLimitsAllow.test.ts (2)-(4), (5); jobsOffLimitsDecision.test.ts (b), (c)",
+            ".harness/evidence/M63zzzzzzd-cycle2-review.log (cycle 2 review re-run at 6c0f5654: G1 75/0, G2+new 40/0, G3 32/0, G4 28/0, replays 177/0, typecheck 0)"
           ]
         },
         {
           "id": "M63zzzzzzd-AC3",
           "text": "Once per task: a second block in the same task, and an FR223 dispute after an FR243 decision (and the reverse), open no second decision and the task goes on as today; the worker cannot open or win a decision (AC242, FR243 (4), (5)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "jobsOffLimitsDecision.test.ts (d), (e), (f); jobsOffLimitsDecisionOnce.test.ts (g) reverse, (h) worker cannot win; offLimitsDecision.test.ts unit"
+            "jobsOffLimitsDecision.test.ts (d), (e), (f); jobsOffLimitsDecisionOnce.test.ts (g) reverse, (h) worker cannot win; offLimitsDecision.test.ts unit",
+            ".harness/evidence/M63zzzzzzd-cycle2-review.log (cycle 2 review re-run at 6c0f5654: G1 75/0, G2+new 40/0, G3 32/0, G4 28/0, replays 177/0, typecheck 0)"
           ]
         },
         {
           "id": "M63zzzzzzd-AC4",
           "text": "Report: each block, repair and decision (decider, file, outcome, reason) is a job event from GET /v1/jobs/{id}, and runner tests show them listed in the e2e run report (AC242, FR243 (5)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "jobsOffLimitsBlock/Repair/RepairRed.test.ts events on GET /v1/jobs/{id}; jobsOffLimitsDecision.test.ts (a); scripts/e2e-runner-offlimits.test.ts report section"
+            "jobsOffLimitsBlock/Repair/RepairRed.test.ts events on GET /v1/jobs/{id}; jobsOffLimitsDecision.test.ts (a); scripts/e2e-runner-offlimits.test.ts report section",
+            ".harness/evidence/M63zzzzzzd-cycle2-review.log (cycle 2 review re-run at 6c0f5654: G1 75/0, G2+new 40/0, G3 32/0, G4 28/0, replays 177/0, typecheck 0)"
           ]
         },
         {
           "id": "M63zzzzzzd-AC5",
           "text": "Existing test assertions unchanged except FR223 tests changed only where FR243 widens them, each listed file:line old/new in Follow-ups and Evidence; FR221 gate corpus, red replay and plan replay pass; server typecheck and the focused groups pass with counts recorded (AC242).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "no existing test file changed since ed7d0751 (no FR223 expect widened); gateCorpus+redReplay+planReplay 177/0; groups a 74/0 b 28/0 c 32/0 d 28/0; typecheck 0 (.harness/evidence/M63zzzzzzd-T4-verifier.log)"
+            "no existing test file changed since ed7d0751 (no FR223 expect widened); gateCorpus+redReplay+planReplay 177/0; groups a 74/0 b 28/0 c 32/0 d 28/0; typecheck 0 (.harness/evidence/M63zzzzzzd-T4-verifier.log)",
+            ".harness/evidence/M63zzzzzzd-cycle2-review.log (cycle 2 review re-run at 6c0f5654: G1 75/0, G2+new 40/0, G3 32/0, G4 28/0, replays 177/0, typecheck 0)"
           ]
         }
       ],
@@ -71821,6 +71829,26 @@
             "server/src/http/jobsOffLimitsDecisionOnce.test.ts (stub scaffolding only)",
             "server/src/http/jobsOffLimitsStale.test.ts, jobsOffLimitsDecisionRed.test.ts, jobsOffLimitsAttemptEnd.test.ts (new tests for F2, F3, F1)"
           ]
+        },
+        {
+          "cycle": 2,
+          "verdict": "PASS",
+          "scope": "WIDENED_WHOLE_MILESTONE",
+          "diff_range": "ed7d075178589a49baa61640315288f4b4b9fe65..6c0f5654",
+          "correction_diff": "418683a4d7599711f0998dfe99745002dd5d0ea2..6c0f5654",
+          "artifact": null,
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "TOP_ROUTED_TASK",
+          "detail": "correction diff contains C1 and C2a routed Top (opus); scope widened because corrections touched files no cycle-1 finding named",
+          "findings": "0 BLOCKER, 0 IMPORTANT, 3 OPTIONAL",
+          "per_criterion": {
+            "M63zzzzzzd-AC1": "PASS",
+            "M63zzzzzzd-AC2": "PASS",
+            "M63zzzzzzd-AC3": "PASS",
+            "M63zzzzzzd-AC4": "PASS",
+            "M63zzzzzzd-AC5": "PASS"
+          }
         }
       ],
       "findings": [],
@@ -71847,7 +71875,8 @@
         "Cycle 1 fix C2 finished 2026-11-16 in two narrowed parts. C2a - Top (CROSS_CUTTING), resumed INTERRUPTED attempt 4 from the tree, PASS: kept the partial code (attempt-end block remembered; attemptEndFixedRules runs FR223 fixed rules first; else decideOffLimits opens the one review-model decision at the first attempt end); disputeRedTest two-in-a-row path kept for repeated failures that are not off-limits blocks (e.g. an error in the task's own file). Verifier A 24/0, B 25/0 (red 3 fail at jobsRedDisputeReview :191/:227/:246), C 11/0, D 24/0, E 12/0, typecheck 0; every changed expect line on the list and in the AC242 class; verifier FAIL only on the untracked C2b draft test file left by the interrupted attempt, judged a misattribution (not C2a's change; committed separately under C2b). Commit e7861601. Evidence .harness/evidence/M63zzzzzzd-C2-worker.log, M63zzzzzzd-C2a-verifier.log, M63zzzzzzd-C2-expects.md.",
         "Cycle 1 fix C2b - Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS: new server/src/http/jobsOffLimitsAttemptEnd.test.ts (draft from the interrupted attempt kept); red at 1318b41e 2 pass 2 fail ((i), (ii) fail: decisions expected 1 received 0), re-run by verifier; green 4/0, typecheck 0. Commit a828b15d. Evidence .harness/evidence/M63zzzzzzd-C2b-worker.log, M63zzzzzzd-C2b-verifier.log. Two points implicit, not asserted: the allow rewrite failing first is inferred from red_passed (the red gate), and (iii)'s in-attempt mismatch is made by the scripted replies, not asserted.",
         "Test titles out of date after the AC242 expect changes (titles left as they were; not expect lines): jobsRedDispute.test.ts 'AC1: no dispute when the failure differs between the two attempts' (now expects one dispute at attempt 1's end), 'AC1, AC3, AC4: two green attempts with the same failure open one dispute...'; jobsOffLimitsDecision.test.ts '(e) control: the same two same-way failures ... do open a dispute' (now expects a decision, no dispute). No expect now checks the old differing-failure case.",
-        "With disputeReview off, an attempt-end locked-test mismatch records an FR223 dispute decided by none and opens no FR243 decision (decideOffLimits is gated on the same switch) - matches the existing gate; for the reviewer to confirm."
+        "With disputeReview off, an attempt-end locked-test mismatch records an FR223 dispute decided by none and opens no FR243 decision (decideOffLimits is gated on the same switch) - matches the existing gate; for the reviewer to confirm.",
+        "Cycle 2 review OPTIONAL (2026-11-16): O1 disputeRedTest (jobs.ts ~3410-3440) keeps FR223's two-in-a-row trigger for repeated non-off-limits failures; reviewer reads the owner's 'This replaces' (requirements.md:9268) as covering only the attempt-end blocked case - defensible, but should be recorded as a Decisions entry. O2 (was F4(a)) an allow on a non-test file landing on the capped attempt is wasted: the task goes stuck at once (jobs.ts ~3259-3262). O3 two test titles contradict their widened expects: jobsRedDispute.test.ts 'AC1: no dispute when the failure differs...' (now expects 1 dispute), jobsOffLimitsDecision.test.ts '(e) control ... do open a dispute' (now expects 0)."
       ],
       "depends_on": [
         "M63zzzzzzc"
