@@ -4195,7 +4195,7 @@ C16
 
 ## M63zzzzzz — The ready-made React screen kit exists as kits/typescript-screen/ on top of the TypeScript kit, and its proof script installs it and runs unit, typecheck, lint and scenarios green
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4221,6 +4221,14 @@ eddc6c97417d8648afe7601d73ef89ac8f98cbbb on m63zzzzzz-screen-kit
 
 ### Evidence
 
+- Tasks (2026-11-16, first implementation phase; packets .harness/tasks/M63zzzzzz-*.md, rules _M63zzzzzz-rules.txt):
+- T0 — archive M63zzzzzx detail: orchestrator state record-keeping (.harness/ only); milestones.md 5060 -> 4995 lines (77-line section -> 12-line stub), archive .harness/archive/M63zzzzzx.md 76 lines; commit e9e8958d.
+- T1 — kit layer files, README, proof script: Mid/sonnet (ORDINARY_IMPLEMENTATION), attempt 3 PASS; verifier re-ran all three Tests commands exit 0; commit 86806b50. Evidence .harness/evidence/M63zzzzzz-T1-verifier.log.
+- T2 — server layer test: Cheap/haiku (BOUNDED_LOW_RISK), attempt 1 PASS; verifier 21 pass 0 fail (4 files), typecheck exit 0, red copy against base kit 3 pass 6 fail; commit b29bd132. Evidence .harness/evidence/M63zzzzzz-T2-verifier.log.
+- M63zzzzzz-AC1: kits/typescript-screen/{package.json (base scripts/devDeps kept; react 19.2.3, react-dom 19.2.3, @types/react 19.2.18, @types/react-dom 19.2.7, @happy-dom/global-registrator 20.12.0, @testing-library/react 16.3.3, @testing-library/dom 10.4.2, all exact; "kenCodeKit": "typescript-screen"), tsconfig.json (lib ES2022+DOM, jsx react-jsx), bunfig.toml (preload ./test/happydom.ts), test/happydom.ts (byte-identical to DOM_TEST_PRELOAD_SOURCE), src/App.tsx, src/App.test.tsx, README.md (base README + "## Screen kit (React)" naming files and marker)} — T1 verifier log.
+- M63zzzzzz-AC2: `bash kits/typescript-screen.proof.sh` exit 0 (1 pass, 0 fail; typecheck 0; lint 0; 0 scenarios; PROOF OK); `bash kits/typescript.proof.sh` exit 0; `git diff --exit-code eddc6c97 -- kits/typescript kits/typescript.proof.sh` exit 0 — T1 verifier log.
+- M63zzzzzz-AC3: server/src/jobs/screenKitLayer.test.ts (9 tests); focused group screenKitLayer + greetingKitsFixture + projectsCreate + projectsCreateEmpty 21 pass 0 fail 127 expects; `bun run typecheck` exit 0; `git diff --name-only eddc6c97 HEAD` outside .harness/ is only the 8 new kit files and the new test (no existing test file, no server/src source changed) — T2 verifier log.
+
 ### Validation
 
 - `bash kits/typescript-screen.proof.sh`
@@ -4239,6 +4247,7 @@ eddc6c97417d8648afe7601d73ef89ac8f98cbbb on m63zzzzzz-screen-kit
 - Planned 2026-11-16 from FR242-FR244 (requirements commit b28620aa). FR242 split into M63zzzzzz (kit), M63zzzzzza (lay-on before the first job) and M63zzzzzzb (planning knows the kit, fallback paths quiet; owns FR242) on signals SUBSYSTEMS_GT_3 and MULTIPLE_OUTCOMES. 3 criteria. Entry point: the proof script.
 - Interpretation (recorded): "layered on kits/typescript/" means kits/typescript-screen/ holds only the screen layer and is always used on top of the base kit (proof copies base then layer; the lay-on in M63zzzzzza adds and merges it onto a project); its package.json and tsconfig.json are complete files that include the base kit's entries, kept in step by the layer test.
 - Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.
+- T1 added @testing-library/dom 10.4.2 (exact pin; required peer of @testing-library/react 16; matches server/package.json) beyond the six FR242 (1) packages, as the packet allowed. Proof script is mode 644 like kits/typescript.proof.sh.
 - Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear).
 
 ## M63zzzzzza — Before a screen feature's first job, the server lays the screen kit onto the TypeScript project once as one server commit, the feature being found a screen feature by a fixed wording and files rule
