@@ -4236,7 +4236,7 @@ Recorded runs (verifier, .harness/evidence/M63zzzzzzda-T1-verifier.log): group 1
 
 ## M63zzzzzze — A replay command starts the test server with a scripted model that hands back saved known-good replies by step and drives a feature through the e2e runner, listing every refusal with its gate, step and reason; known-good replies for e2e-word-count
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4250,13 +4250,15 @@ C9, C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzzze.md — RECORDED: C9, C16 observed; 3 edges; 10/90 files attributed; claim mismatches 3 (C16 files are M63zzzzzzda's 13556c49; uncommitted e2e-runner-package.test.ts; C9 location server/scripts vs ops/, covered by D-M63zi-1/D-M63zs-1)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzze-AC1**: Replies: `.harness/e2e/known-good/e2e-word-count/` holds a reply for every model step a full e2e-word-count run asks for (each step named; a step not asked noted), in the formats the server accepts, and a README naming the commit they were written for (AC243, FR244 (1)).
-- [ ] **M63zzzzzze-AC2**: Scripted model: unit tests show it serving the saved replies by step in order, recording requests, and failing a replay that asks an unexpected or exhausted step, naming the step (AC243, FR244 (2)).
-- [ ] **M63zzzzzze-AC3**: Replay passes: the replay command (exact command recorded) starts its own test server on the scripted model, drives e2e-word-count through the e2e runner and ends done with no refusal on the current code, in under 15 minutes (time in Evidence); no request reaches the owner's server 127.0.0.1:7789 (AC243, FR244 (2)).
-- [ ] **M63zzzzzze-AC4**: Planted refusal: a test-only gate change makes the replay fail and list the gate, the step and the server's reason; a test of the refusal listing passes (AC243, FR244 (2)).
-- [ ] **M63zzzzzze-AC5**: No server/src behaviour change from Baseline (test hooks only); existing test assertions unchanged; FR221 gate corpus passes; server typecheck and the focused groups pass with counts recorded (AC243, FR244 (4)).
+- [x] **M63zzzzzze-AC1**: Replies: `.harness/e2e/known-good/e2e-word-count/` holds a reply for every model step a full e2e-word-count run asks for (each step named; a step not asked noted), in the formats the server accepts, and a README naming the commit they were written for (AC243, FR244 (1)).
+- [x] **M63zzzzzze-AC2**: Scripted model: unit tests show it serving the saved replies by step in order, recording requests, and failing a replay that asks an unexpected or exhausted step, naming the step (AC243, FR244 (2)).
+- [x] **M63zzzzzze-AC3**: Replay passes: the replay command (exact command recorded) starts its own test server on the scripted model, drives e2e-word-count through the e2e runner and ends done with no refusal on the current code, in under 15 minutes (time in Evidence); no request reaches the owner's server 127.0.0.1:7789 (AC243, FR244 (2)).
+- [x] **M63zzzzzze-AC4**: Planted refusal: a test-only gate change makes the replay fail and list the gate, the step and the server's reason; a test of the refusal listing passes (AC243, FR244 (2)).
+- [x] **M63zzzzzze-AC5**: No server/src behaviour change from Baseline (test hooks only); existing test assertions unchanged; FR221 gate corpus passes; server typecheck and the focused groups pass with counts recorded (AC243, FR244 (4)).
 
 ### Baseline
 
@@ -4286,6 +4288,8 @@ d7dcd0687ad98ceb3b46775e375ed0d2dd51295c on m63zzzzzze-replay-known-good
   - C1 (IMPORTANT, classifyStep) — Cheap (BOUNDED_LOW_RISK), attempt 1, PASS — commit e586cb58; verifier: `cd server && bun test scripts/e2e-scripted-model-notasked.test.ts scripts/e2e-scripted-model.test.ts` exit 0, 9 pass 0 fail; typecheck exit 0; `bun scripts/e2e-replay.ts --feature e2e-word-count --out-dir .harness/evidence/e2e/replay-M63zzzzzze-C1-verifier` exit 0 PASS, refusals [], modelFailures []; red (worker log only) 7 pass 2 fail; tests weakened NO (`.harness/evidence/M63zzzzzze-C1-verifier.log`).
   - C2 (OPTIONAL, replayVerdict order) — Cheap (BOUNDED_LOW_RISK), attempt 1, PASS — commit edbc9778; verifier: `cd server && bun test scripts/e2e-replay-verdict.test.ts scripts/e2e-replay.test.ts scripts/e2e-replay-planted.test.ts` exit 0, 14 pass 0 fail; typecheck exit 0; planted replay exit 1, first line `FAIL e2e-word-count: a gate refused a saved reply: gate check_failed, step worker turns, reason task 1: The unit check failed (bun test src/wordCount.test.ts, exit 1). (and 1 more)`; red (worker log only) 0 pass 1 fail; tests weakened NO (`.harness/evidence/M63zzzzzze-C2-verifier.log`).
   - Files changed by the corrections (`git diff --name-only 6cd506b9 HEAD`): server/scripts/e2e-scripted-model.ts, server/scripts/e2e-scripted-model-notasked.test.ts (new), server/scripts/e2e-replay.ts, server/scripts/e2e-replay-verdict.test.ts (new), plus .harness task packets, worker/verifier logs and replay run folders. Files no finding named: the two NEW test files (the findings suggested adding the tests to e2e-scripted-model.test.ts / the verdict tests; the session rule forbids editing existing test files, so they are new files carrying exactly the suggested tests). No existing file outside those the findings named was touched.
+
+- Cycle 2: PASS, scope SUBSTANTIVE widened to whole milestone (d7dcd068..23343d99; correction diff 6cd506b9..23343d99 read closely; two new test files no finding named), tier Mid (sonnet, review floor: C1, C2 Cheap/haiku); AC1-AC5 PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer ran focused groups (33 pass; 212 pass incl. gateCorpus), default replay exit 0 PASS, planted replay lists gate check_failed / step worker turns / reason, typecheck clean.
 
 ### Review Cycles
 
