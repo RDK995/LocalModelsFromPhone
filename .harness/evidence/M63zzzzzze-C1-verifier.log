@@ -1,0 +1,66 @@
+# M63zzzzzze-C1 verifier log
+commit: 6cd506b94f4ff1708d39ea7b690c7a4974e89baa
+date: 2026-11-16T19:04:30Z
+
+## Command 1
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-scripted-model-notasked.test.ts scripts/e2e-scripted-model.test.ts
+bun test v1.4.0 (1381054db)
+
+ 9 pass
+ 0 fail
+ 53 expect() calls
+Ran 9 tests across 2 files. [26.00ms]
+exit status: 0
+
+## Command 2
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck
+$ tsc --noEmit
+exit status: 0
+
+## Command 3
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun scripts/e2e-replay.ts --feature e2e-word-count --out-dir /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/e2e/replay-M63zzzzzze-C1-verifier
+PASS e2e-word-count: the feature reached done with no refusal and no scripted-model failure
+exit status: 0
+--- replay.json
+{
+  "feature": "e2e-word-count",
+  "pass": true,
+  "reason": "the feature reached done with no refusal and no scripted-model failure",
+  "durationMs": 7385,
+  "port": 54779,
+  "refusals": [],
+  "modelFailures": [],
+  "remaining": {
+    "feature questions": 0,
+    "feature plan": 0,
+    "feature checks": 0,
+    "feature checks rewrite": 0,
+    "feature re-plan": 0,
+    "job request rewrite": 0,
+    "job questions": 0,
+    "scenario proposal": 0,
+    "scenario review": 0,
+    "step definitions": 0,
+    "step definition review": 0,
+    "job plan": 0,
+    "task split": 0,
+    "worker turns": 0,
+    "task question": 0,
+    "locked test dispute review": 0,
+    "off-limits review decision": 0
+  },
+  "runner": {
+    "pass": true,
+    "reason": "the feature is done with all 1 planned jobs approved",
+    "featureId": "5f5f38ed-3ba4-410d-9c5a-0deb4f9df80d"
+  }
+}
+
+
+## Verifier checks (non-command)
+- git diff HEAD -- server/scripts/e2e-scripted-model.test.ts: empty (existing test file unchanged)
+- git status -- .harness/e2e/known-good: empty (unchanged)
+- git diff HEAD -- server/src: empty; untracked server/src/jobs/orkerTurn.ts mtime Nov 10 2026 (predates this task, not attributed)
+- server/scripts/e2e-replay.ts modified: C2 file, not counted
+- Red run NOT reproduced by verifier; worker log lines 1-37 record 7 pass 2 fail with the two texted tests failing.
+- Replay: replay.json pass true, refusals [], modelFailures []; model-requests.jsonl 14 requests, 0 failures.

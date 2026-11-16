@@ -70,20 +70,22 @@ export interface Classification {
   detail?: string;
 }
 
-/** Which manifest step a chat request is for: keys equal, text (when given) contained; a step with a text match wins. */
+/**
+ * Which manifest step a chat request is for: keys equal, text (when given) contained. A step with a text match wins over
+ * the same-keys steps without one; that precedence applies before not_asked is considered, so a texted not_asked step that
+ * matches is unexpected rather than served by its untexted asked sibling.
+ */
 export function classifyStep(manifest: KnownGoodManifest, req: any): Classification {
   const keys = Object.keys(req?.format?.properties ?? {}).join(",");
   const text = (req?.messages ?? []).map((m: any) => m?.content ?? "").join("\n");
   const keyMatches = manifest.steps.filter((s) => s.match.keys === keys && (s.match.text === undefined || text.includes(s.match.text)));
-  const asked = keyMatches.filter((s) => !s.not_asked);
-  if (asked.length === 0) {
-    const never = keyMatches.map((s) => s.step);
-    return { step: null, keys, detail: never.length ? `unexpected step: keys "${keys}" match only not_asked step(s) ${never.join(", ")}` : `unexpected step: no step matches keys "${keys}"` };
-  }
-  const withText = asked.filter((s) => s.match.text !== undefined);
-  const pool = withText.length ? withText : asked;
-  if (pool.length > 1) return { step: null, keys, detail: `unexpected step: keys "${keys}" are ambiguous between ${pool.map((s) => s.step).join(", ")}` };
-  return { step: pool[0]!.step, keys };
+  if (keyMatches.length === 0) return { step: null, keys, detail: `unexpected step: no step matches keys "${keys}"` };
+  const texted = keyMatches.filter((s) => s.match.text !== undefined);
+  const pool = texted.length ? texted : keyMatches;
+  const asked = pool.filter((s) => !s.not_asked);
+  if (asked.length === 0) return { step: null, keys, detail: `unexpected step: keys "${keys}" match only not_asked step(s) ${pool.map((s) => s.step).join(", ")}` };
+  if (asked.length > 1) return { step: null, keys, detail: `unexpected step: keys "${keys}" are ambiguous between ${asked.map((s) => s.step).join(", ")}` };
+  return { step: asked[0]!.step, keys };
 }
 
 export interface ScriptedRequest {
