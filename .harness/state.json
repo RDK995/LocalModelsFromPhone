@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "current_milestone": "M63zzzzzzg",
+ "current_milestone": "M64",
  "requirements": {
   "FR9": "M1",
   "FR12": "M1",
@@ -72483,16 +72483,19 @@
     "FR244"
    ],
    "traces": "FR244, AC243, FR137, FR138, FR226, FR230, FR225",
-   "status": "REVIEW",
+   "status": "DONE",
    "review_cycles": 0,
    "review_override": null,
    "baseline": "048fd9192a340b2ee3b9ab390d3072e01ccbe5e9 on m63zzzzzzg-replay-before-run",
-   "as_built": null,
+   "as_built": {
+    "path": ".harness/as-built/M63zzzzzzg.md",
+    "result": "RECORDED: C9 observed; 0 cross-component edges; 8/95 files attributed; claim mismatches 2 (C9 location server/scripts vs ops/, covered by D-M63zs-1; C9's ops responsibilities not in this change set)"
+   },
    "criteria": [
     {
      "id": "M63zzzzzzg-AC1",
      "text": "Before each run: driver tests (stub steps) show the replay step run before each live run step for the same feature, re-check runs included, and the live run started only when the replay passes (AC243, FR244 (3)).",
-     "status": "PENDING",
+     "status": "PASS",
      "evidence": [
       "e2e-driver-replay.test.ts (a) fresh/resumed/re-check: replay then run for the same feature; core runs steps.replay before the single run attempt (T1 82dcf292, .harness/evidence/M63zzzzzzg-T1-verifier.log); real step wired in createSteps.replay (T3 5a45667c)"
      ]
@@ -72500,7 +72503,7 @@
     {
      "id": "M63zzzzzzg-AC2",
      "text": "Refusal: a replay refusal starts diagnose, plan fix, build and review with the refusal list (gate, step, reason) in the diagnosis input, no live run started; it counts toward the round limit and never as a pass for FR138's end condition; a replay that does not finish follows the existing failed-twice rule (AC243, FR244 (3)).",
-     "status": "PENDING",
+     "status": "PASS",
      "evidence": [
       "e2e-driver-replay.test.ts (b) refusal: no run, diagnose(replay id, opts.replay.refusals) then plan-fix/build/review/restart(feature,true); (c) round-limit; (d) streak reset, never a pass; (e) failed-twice on replay (T1); diagnose session lists gate|step|reason (T2 aca9ccc3); driver forwards opts.replay to the session prompt (T3 5a45667c, .harness/evidence/M63zzzzzzg-T3-verifier.log)"
      ]
@@ -72508,7 +72511,7 @@
     {
      "id": "M63zzzzzzg-AC3",
      "text": "Record: each replay result (feature, pass or refusals, duration) is a round log entry; the loop fix session's instructions say an out-of-date reply (step format or order changed, not a wrong refusal) is rewritten and named in its note (AC243, FR244 (3)).",
-     "status": "PENDING",
+     "status": "PASS",
      "evidence": [
       "e2e-round-log.test.ts appendReplay ## Replay entry (feature, result/refusals, duration), sink addReplay (T3 5a45667c); plan-fix prompt out-of-date reply rewrite rule named in note (T2 aca9ccc3, .harness/evidence/M63zzzzzzg-T2-verifier.log)"
      ]
@@ -72516,7 +72519,7 @@
     {
      "id": "M63zzzzzzg-AC4",
      "text": "No server/src change from Baseline; existing test assertions unchanged; server typecheck and the focused driver groups pass with counts recorded (AC243, FR244 (4)).",
-     "status": "PENDING",
+     "status": "PASS",
      "evidence": [
       "git diff --stat 048fd919 -- server/src empty; no expect line removed in any test file; typecheck 0; focused groups: driver group 146 pass 0 fail, round-log/sessions group 157 pass 0 fail (.harness/evidence/M63zzzzzzg-T3-verifier.log); third group (e2e-replay, e2e-known-good, e2e-driver-code-changed) for the reviewer"
      ]
@@ -72625,7 +72628,27 @@
      "commit": "5a45667c"
     }
    ],
-   "reviews": [],
+   "reviews": [
+    {
+     "cycle": 1,
+     "verdict": "PASS",
+     "scope": "SUBSTANTIVE",
+     "diff_range": "048fd919..34d5b53b",
+     "artifact": null,
+     "tier": "Mid",
+     "model": "sonnet",
+     "reason_code": "MID_TASK_IN_DIFF",
+     "detail": "T1, T3 routed Mid (sonnet); T0, T2 Cheap (haiku)",
+     "findings": "0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL",
+     "per_criterion": {
+      "M63zzzzzzg-AC1": "PASS",
+      "M63zzzzzzg-AC2": "PASS",
+      "M63zzzzzzg-AC3": "PASS",
+      "M63zzzzzzg-AC4": "PASS"
+     },
+     "note": "reviewer re-ran validation: driver group 146 pass 0 fail (5 files), round-log/sessions group 149 pass 0 fail (5 files; T3 record cites 157, gap not reconciled by reviewer, no effect on verdict), replay/known-good/code-changed group 27 pass 0 fail (3 files), typecheck clean; no server/src diff; only existing test line changed is an import in e2e-round-log.test.ts (no assertion changed)"
+    }
+   ],
    "findings": [],
    "validation": [
     "cd server && bun test scripts/e2e-driver-replay.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver-max-rounds.test.ts scripts/e2e-driver-recheck.test.ts",

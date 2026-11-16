@@ -4261,7 +4261,7 @@ C9
 
 ## M63zzzzzzg — The e2e driver runs the known-good replay before each live run; a refusal is an ordinary loop failure with no live run spent, the live run starts only on a pass, out-of-date replies are rewritten by the loop fix, and each replay result is in the round log
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4275,12 +4275,14 @@ C9
 
 ### As-Built
 
+.harness/as-built/M63zzzzzzg.md — RECORDED: C9 observed; 0 cross-component edges; 8/95 files attributed; claim mismatches 2 (C9 location server/scripts vs ops/, covered by D-M63zs-1; C9's ops responsibilities not in this change set)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzg-AC1**: Before each run: driver tests (stub steps) show the replay step run before each live run step for the same feature, re-check runs included, and the live run started only when the replay passes (AC243, FR244 (3)).
-- [ ] **M63zzzzzzg-AC2**: Refusal: a replay refusal starts diagnose, plan fix, build and review with the refusal list (gate, step, reason) in the diagnosis input, no live run started; it counts toward the round limit and never as a pass for FR138's end condition; a replay that does not finish follows the existing failed-twice rule (AC243, FR244 (3)).
-- [ ] **M63zzzzzzg-AC3**: Record: each replay result (feature, pass or refusals, duration) is a round log entry; the loop fix session's instructions say an out-of-date reply (step format or order changed, not a wrong refusal) is rewritten and named in its note (AC243, FR244 (3)).
-- [ ] **M63zzzzzzg-AC4**: No server/src change from Baseline; existing test assertions unchanged; server typecheck and the focused driver groups pass with counts recorded (AC243, FR244 (4)).
+- [x] **M63zzzzzzg-AC1**: Before each run: driver tests (stub steps) show the replay step run before each live run step for the same feature, re-check runs included, and the live run started only when the replay passes (AC243, FR244 (3)).
+- [x] **M63zzzzzzg-AC2**: Refusal: a replay refusal starts diagnose, plan fix, build and review with the refusal list (gate, step, reason) in the diagnosis input, no live run started; it counts toward the round limit and never as a pass for FR138's end condition; a replay that does not finish follows the existing failed-twice rule (AC243, FR244 (3)).
+- [x] **M63zzzzzzg-AC3**: Record: each replay result (feature, pass or refusals, duration) is a round log entry; the loop fix session's instructions say an out-of-date reply (step format or order changed, not a wrong refusal) is rewritten and named in its note (AC243, FR244 (3)).
+- [x] **M63zzzzzzg-AC4**: No server/src change from Baseline; existing test assertions unchanged; server typecheck and the focused driver groups pass with counts recorded (AC243, FR244 (4)).
 
 ### Baseline
 
@@ -4305,6 +4307,8 @@ C9
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1: PASS, scope SUBSTANTIVE whole milestone (048fd919..34d5b53b), tier Mid (sonnet: T1, T3 routed Mid; T0, T2 Cheap); AC1-AC4 PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran validation: driver group 146 pass 0 fail (5 files), round-log/sessions group 149 pass 0 fail (5 files; T3 record cites 157, gap not reconciled by reviewer, no effect on verdict), replay/known-good/code-changed group 27 pass 0 fail (3 files), typecheck clean; no server/src diff; only existing test line changed is an import in e2e-round-log.test.ts (no assertion changed).
 
 ### Review Cycles
 
