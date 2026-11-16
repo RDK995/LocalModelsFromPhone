@@ -1,5 +1,3 @@
-# Diagnosis: run 2026-11-16T21-14-38-295Z-6mfefd (e2e-list-screen)
-
 The owner's real server stayed idle for the whole run, so a busy server played no part in this failure.
 
 The run had two traps:
