@@ -1,0 +1,43 @@
++ bun install
+bun install v1.4.0 (1381054db)
+Resolving dependencies
+Resolved, downloaded and extracted [88]
+Saved lockfile
+
++ @biomejs/biome@2.5.15
++ @cucumber/cucumber@13.3.0
++ @happy-dom/global-registrator@20.12.0
++ @testing-library/dom@10.4.2
++ @testing-library/react@16.3.3
++ @types/bun@1.4.2
++ @types/react@19.2.18
++ @types/react-dom@19.2.7
++ typescript@5.9.3
++ react@19.2.3
++ react-dom@19.2.3
+
+117 packages installed [542.00ms]
++ bun test
+bun test v1.4.0 (1381054db)
+
+ 1 pass
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 2 files. [180.00ms]
+exit status: 0
++ bun run typecheck
+$ tsc --noEmit
+exit status: 0
++ bun run lint
+$ biome lint --no-errors-on-unmatched src features
+Checked 2 files in 13ms. No fixes applied.
+exit status: 0
++ bun run scenarios
+$ bun --bun cucumber-js
+
+
+0 scenarios
+0 steps
+0m 0.000s (0m 0.000s executing your code)
+exit status: 0
+PROOF OK: 4 commands exit 0 on the base kit with the screen layer, the App placeholder test passed and no scenarios ran
