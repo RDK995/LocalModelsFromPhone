@@ -1,0 +1,54 @@
+M63zzzzzzc-T3 worker validation; HEAD 7c4a600f9608521463d4c1295cc6d37fa25c5a0f + uncommitted T3 changes
+RED run (before jobs.ts wiring; previous attempt's fixtures):
+(fail) known fixes first for an off-limits block (FR243 (3)) > baseline: the same task with no block finishes ready for sign-off in one attempt [3401.71ms]
+(fail) known fixes first for an off-limits block (FR243 (3)) > cleared case 1: a locked test with a matcher message argument that fails only the typecheck: matcher-message-dropped clears it, no attempt used [2949.99ms]
+(fail) known fixes first for an off-limits block (FR243 (3)) > cleared case 2: a tsconfig.json missing the React settings: react-tsconfig-settings clears it and commits tsconfig.json, no attempt used [40045.18ms]
+(fail) known fixes first for an off-limits block (FR243 (3)) > not cleared: an invalid tsconfig option no repair fixes: no repair applies and the task goes on as today (T2 case B) [40188.15ms]
+(fail) known fixes first for an off-limits block (FR243 (3)) > the worker cannot open a block: a reply claiming one on an ordinary task-file failure records no block and no repair [40056.73ms]
+ 4 pass
+ 5 fail
+Ran 9 tests across 2 files. [127.26s]
+
+GREEN group A: bun test src/jobs/knownRepairs.test.ts src/http/jobsOffLimitsRepair.test.ts src/http/jobsOffLimitsBlock.test.ts src/jobs/offLimits.test.ts
+bun test v1.4.0 (1381054db)
+
+ 40 pass
+ 0 fail
+ 137 expect() calls
+Ran 40 tests across 4 files. [31.21s]
+exit 0
+GREEN group B: bun test src/http/jobsRedMatcherMessage.test.ts src/http/jobsTsconfigDom.test.ts src/http/jobsReactTsconfig.test.ts
+bun test v1.4.0 (1381054db)
+
+ 11 pass
+ 0 fail
+ 74 expect() calls
+Ran 11 tests across 3 files. [38.25s]
+exit 0
+GREEN group C: bun test src/http/jobsRedDispute.test.ts src/http/jobsRedGreenLockedTypecheck.test.ts src/jobs/redDispute.test.ts
+bun test v1.4.0 (1381054db)
+
+ 30 pass
+ 0 fail
+ 193 expect() calls
+Ran 30 tests across 3 files. [113.53s]
+exit 0
+GREEN group D: bun test src/http/jobsRedGreen.test.ts
+bun test v1.4.0 (1381054db)
+
+ 12 pass
+ 0 fail
+ 88 expect() calls
+Ran 12 tests across 1 file. [68.06s]
+exit 0
+typecheck: bun run typecheck
+$ tsc --noEmit
+exit 0
+RE-RUN after commit-failure hardening: bun test src/http/jobsOffLimitsRepair.test.ts src/jobs/knownRepairs.test.ts
+bun test v1.4.0 (1381054db)
+
+ 9 pass
+ 0 fail
+ 61 expect() calls
+Ran 9 tests across 2 files. [18.52s]
+exit 0

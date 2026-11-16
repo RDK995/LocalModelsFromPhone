@@ -36,6 +36,7 @@ import { readFeatureTexts, stepParameterProblems, stepParameterReason } from "./
 import { findStepTraps, stepTrapReason } from "./stepTraps";
 import { runFailFirst } from "./taskFailFirst";
 import { blockDecision, type BlockDecision } from "./offLimits";
+import { KNOWN_REPAIRS } from "./knownRepairs";
 import { alreadyDoneCheckFailedLine, alreadyDoneStageDetail, earlierTaskListsFile, earlierTasksChangedFile, forcedRedSendBack, isolationLeaks, lockedTypecheckSendBack, redActionRunsUnit, refusedEditSendBack, reject, ruleFeedback, ruleReason, typecheckNamesOnly } from "./redRules";
 import { checkRedStage, committedCodeFiles, isKeepsWorkingOnlyTask, packageNameOf, usesRedGreen, type RedResult } from "./taskRedGreen";
 import { redEditRepairs } from "./redEditCheck";
@@ -625,6 +626,8 @@ interface RunContext {
   restorePackages: boolean;
   /** FR243 (5): the off-limits block events already recorded (task, check, files), so each shows once, at its first run. */
   offLimitsSeen: Set<string>;
+  /** FR243 (3): the known repairs already tried (task, file, repair), so each runs at most once per task per file. */
+  repairsTried: Set<string>;
   /** FR239 (3): the tasks whose locked red test already went back to red once for type errors of its own. */
   typecheckGoBacks: Set<PlannedTask>;
   /** FR240 (2): the tasks whose green typecheck failure for a missing browser type already got its one server-side look at tsconfig.json. */
@@ -2941,7 +2944,7 @@ export class JobService {
     };
     // FR71: the job time budget runs from here (planning included), owner-wait time excluded.
     // FR67 (amended 2026-10-23): a start-over after a locked-check send-back carries the budget's start and paused time.
-    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), offLimitsSeen: new Set(), splitParents: new Map(), clashMemory: new Map(), tree: 0, scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set(), forcedRedTests: new Set(), typecheckGoBacks: new Set(), domSafetyNets: new Set(), restorePackages: false, restoreOnResume: from !== undefined, allowedInstallFiles: new Map() };
+    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), offLimitsSeen: new Set(), repairsTried: new Set(), splitParents: new Map(), clashMemory: new Map(), tree: 0, scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set(), forcedRedTests: new Set(), typecheckGoBacks: new Set(), domSafetyNets: new Set(), restorePackages: false, restoreOnResume: from !== undefined, allowedInstallFiles: new Map() };
     const plan = from !== undefined && job.plan ? job.plan : await this.planTasks(job, worktree, stuck);
     if (!plan) return;
     // A split (FR71) replaces a task in plan.tasks in place, so the length is read on every pass.
@@ -2970,12 +2973,18 @@ export class JobService {
       stuck(`Project "${job.project}" can no longer be found, so the final checks cannot run.`);
       return;
     }
-    const final = await runFinalChecks({ worktree, commands }, (record) => {
-      job.checks.push(record);
-      this.save(job);
-    });
+    const runFinal = () =>
+      runFinalChecks({ worktree, commands }, (record) => {
+        job.checks.push(record);
+        this.save(job);
+      });
+    let final = await runFinal();
     if (!final.ok) {
-      this.offLimitsBlock(job, ctx, null, "final", final.output);
+      // FR243 (3): known repairs first; a cleared block goes on with the re-run's result
+      const repaired = await this.knownRepairsFirst(job, ctx, null, "final", this.offLimitsBlock(job, ctx, null, "final", final.output), final.output, {}, runFinal);
+      if (repaired) final = repaired.result;
+    }
+    if (!final.ok) {
       stuck(final.output);
       return;
     }
@@ -4171,7 +4180,16 @@ export class JobService {
         // FR184 (3): the same set-up before the green checks (a reset or an earlier turn-down may have removed it).
         const greenSetup = await this.domPreloadForTest(job, index, worktree, testFile);
         manifestFiles.push(...greenSetup.files);
-        const check = await this.checkTaskWithDomNet(job, index, worktree, ctx);
+        let check = await this.checkTaskWithDomNet(job, index, worktree, ctx);
+        if (!check.ok) {
+          // FR243 (3): a blocked run gets the server's known repairs first; a cleared block takes the re-run's ordinary path, no attempt used
+          const blockOpts = { lockedRedTest: redTest?.path, serverFiles: manifestFiles };
+          const repaired = await this.knownRepairsFirst(job, ctx, index, "green", this.offLimitsBlock(job, ctx, index, "green", check.output, blockOpts), check.output, blockOpts, () => this.checkTaskWithDomNet(job, index, worktree, ctx));
+          if (repaired) {
+            check = repaired.result;
+            if (redTest && repaired.lockedTestContent !== undefined) redTest.content = Buffer.from(repaired.lockedTestContent);
+          }
+        }
         if (check.ok) {
           const handedEditSync = failedEditSync;
           failedEditSync = null; // single use: a later finish runs the sync again
@@ -4183,7 +4201,6 @@ export class JobService {
           lastCheck = { check: guarded.output.startsWith("Fail-first") ? "fail_first" : "guard", scenarios: [], output: guarded.output };
         } else {
           if (redTest) this.recordStage(job, index, ctx, "green", "failed", check.output);
-          this.offLimitsBlock(job, ctx, index, "green", check.output, { lockedRedTest: redTest?.path, serverFiles: manifestFiles });
           feedback = check.output + (greenSetup.feedback ? `\n${greenSetup.feedback}` : "");
           lastCheck = check.check ? { check: check.check, scenarios: check.failing_scenarios ?? [], output: check.output } : null;
           // FR200 (2): a protected test and the frozen scenarios that cannot both pass send the test back to red, inside this attempt
@@ -4246,7 +4263,16 @@ export class JobService {
       this.save(job);
       const capSetup = await this.domPreloadForTest(job, index, worktree, testFile);
       manifestFiles.push(...capSetup.files);
-      const check = await this.checkTaskWithDomNet(job, index, worktree, ctx);
+      let check = await this.checkTaskWithDomNet(job, index, worktree, ctx);
+      if (!check.ok) {
+        // FR243 (3): known repairs first, as at a finish
+        const blockOpts = { lockedRedTest: redTest.path, serverFiles: manifestFiles };
+        const repaired = await this.knownRepairsFirst(job, ctx, index, "green", this.offLimitsBlock(job, ctx, index, "green", check.output, blockOpts), check.output, blockOpts, () => this.checkTaskWithDomNet(job, index, worktree, ctx));
+        if (repaired) {
+          check = repaired.result;
+          if (repaired.lockedTestContent !== undefined) redTest.content = Buffer.from(repaired.lockedTestContent);
+        }
+      }
       if (check.ok) {
         const handedEditSync = failedEditSync;
         failedEditSync = null;
@@ -4256,7 +4282,6 @@ export class JobService {
         lastCheck = { check: guarded.output.startsWith("Fail-first") ? "fail_first" : "guard", scenarios: [], output: guarded.output };
       } else {
         this.recordStage(job, index, ctx, "green", "failed", check.output);
-        this.offLimitsBlock(job, ctx, index, "green", check.output, { lockedRedTest: redTest.path, serverFiles: manifestFiles });
         lastCheck = check.check ? { check: check.check, scenarios: check.failing_scenarios ?? [], output: check.output } : null;
       }
     }
@@ -5175,6 +5200,81 @@ export class JobService {
     } catch {
       return null;
     }
+  }
+
+  /**
+   * FR243 (3), (5): known fixes first. For a blocked check run, each KNOWN_REPAIRS entry (in list order) that applies to a blocked
+   * file runs, at most once per task, file and repair. A changed file is committed the way the server commits its own changes and a
+   * rewritten locked red test is kept in step (ctx.redTests, protected_tests); then the same check runs again (`rerun`). The block
+   * is cleared when the re-run passes or a failure in it points at a file the task may change; the re-run's result is returned
+   * for the caller's ordinary path. Otherwise null: the caller uses the original result exactly as today. Every repair tried is
+   * one off_limits_repair event. Only the server calls this; nothing here touches ladder.attempts, so no attempt is used.
+   */
+  private async knownRepairsFirst<R extends { ok: boolean; output?: string }>(
+    job: Job,
+    ctx: RunContext,
+    taskIndex: number | null,
+    check: string,
+    decision: BlockDecision | null,
+    output: string,
+    opts: { lockedRedTest?: string; serverFiles?: readonly string[] },
+    rerun: () => Promise<R>
+  ): Promise<{ result: R; lockedTestContent?: string } | null> {
+    if (!decision?.blocked || !job.plan || !job.worktree) return null;
+    const worktree = job.worktree.path;
+    const task = taskIndex === null ? undefined : job.plan.tasks[taskIndex];
+    const who = taskIndex === null ? "the job" : `task ${taskIndex + 1}`;
+    const serverFiles = [...new Set(["bunfig.toml", DOM_TEST_PRELOAD_FILE, JEST_DOM_PRELOAD_FILE, JEST_DOM_TYPES_FILE, ...(opts.serverFiles ?? [])])];
+    let current = decision;
+    let currentOutput = output;
+    let lockedTestContent: string | undefined;
+    for (const repair of KNOWN_REPAIRS) {
+      for (const file of current.files) {
+        const key = `${taskIndex ?? "job"}|${file}|${repair.name}`;
+        if (ctx.repairsTried.has(key)) continue;
+        const status = await git(worktree, ["status", "--porcelain", "--untracked-files=all"]);
+        const changedFiles = status.code === 0 ? status.out.split("\n").filter((l) => l.length > 3).map((l) => l.slice(3).trim()) : [];
+        const rctx = { worktree, output: currentOutput, lockedRedTest: opts.lockedRedTest, serverFiles, changedFiles, taskFiles: task ? jobFiles(job, task) : [], screenKit: hasScreenKit(worktree) };
+        if (!repair.applies(file, current, rctx)) continue;
+        ctx.repairsTried.add(key);
+        const event = (outcome: string) => {
+          job.events.push({ at: now(), kind: "off_limits_repair", detail: `${who}: repair ${repair.name} on ${file} (${check} check): ${outcome}` });
+          this.save(job);
+        };
+        const ran = await repair.run(file, current, rctx);
+        if (ran.outcome === "unchanged") {
+          event("changed nothing");
+          continue;
+        }
+        if (ran.commit?.length) {
+          try {
+            await this.commitUnlessStopped(job.id, worktree, ran.commit, `ken-code: known repair ${repair.name}`);
+          } catch (error) {
+            if (this.stopped(job.id)) throw error;
+            event(`not cleared (the commit failed: ${error instanceof Error ? error.message : String(error)})`);
+            return null;
+          }
+        }
+        if (ran.lockedTestContent !== undefined && opts.lockedRedTest && task) {
+          lockedTestContent = ran.lockedTestContent;
+          const stored = ctx.redTests.get(task);
+          if (stored) stored.content = Buffer.from(ran.lockedTestContent);
+          job.protected_tests = lockRedTest(job.protected_tests, opts.lockedRedTest, sha256Of(join(worktree, opts.lockedRedTest)));
+        }
+        const result = await rerun();
+        const after = result.ok ? null : this.offLimitsBlock(job, ctx, taskIndex, check, result.output ?? "", opts);
+        if (result.ok || (after !== null && !after.blocked)) {
+          event("cleared");
+          return { result, ...(lockedTestContent === undefined ? {} : { lockedTestContent }) };
+        }
+        event("not cleared");
+        if (after?.blocked) {
+          current = after;
+          currentOutput = result.output ?? "";
+        }
+      }
+    }
+    return null;
   }
 
   /**
