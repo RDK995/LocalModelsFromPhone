@@ -4328,7 +4328,7 @@ C9
 
 ## M63zzzzzzh — A page opened twice in one scenario keeps its saved browser data like a refresh, and a task-question answer that means stop always stops the job
 
-Status: TODO
+Status: REVIEW
 
 ### Outcome
 
@@ -4350,10 +4350,20 @@ C16
 
 ### Baseline
 
+e1bc41b809052e76240725b7ffec9806551906e6 on m63zzzzzzh-stop-and-refresh
+
 ### Evidence
+
+- T1 Mid/sonnet attempt 3 FAIL (verifier: empty-start checks vacuous) -> Top/opus attempt 4 PASS (bb2075c8): scenario-kept saved browser data in ken-menu.steps.ts + three meanings + checkMenuStorage.test.ts; verifier 67 pass 0 fail, typecheck 0, replay 16/0 (.harness/evidence/M63zzzzzzh-T1-verifier-a4.log)
+- T2 Mid/sonnet attempt 3 PASS (84515598): meansStop + askTaskQuestion options + ladder stop; verifier 35 pass 0 fail, typecheck 0, replay 16/0 (.harness/evidence/M63zzzzzzh-T2-verifier.log)
+- T3 Cheap/haiku attempt 1 PASS: AC3 checks and focused groups; verifier 11 pass 0 fail, typecheck 0, checks re-run (.harness/evidence/M63zzzzzzh-T3-checks.log, .harness/evidence/M63zzzzzzh-T3-verifier.log)
+- M63zzzzzzh-AC1: checkMenuStorage.test.ts (real TypeScript step file via cucumber in a temp project): component reopen keeps "Persistent item"/"Saved items: 1", next scenario "No saved items"; page reopen "First visit" -> "Seen before", next scenario "First visit"; three meanings contain the new sentence, phrases toEqual unchanged; red .harness/evidence/M63zzzzzzh-T1-red.log, leak check (Before clear removed -> 3 fail) .harness/evidence/M63zzzzzzh-T1-leak-check.log; verifier 67 pass 0 fail (T1 bb2075c8, .harness/evidence/M63zzzzzzh-T1-verifier-a4.log)
+- M63zzzzzzh-AC2: meansStop.test.ts (both ways) and jobsStopAnswer.test.ts route tests (four options stored as first three + "Stop the job"; Stop stops at once with no further worker request; saved "Cancel the task for now" stops; other option reaches worker as "The owner chose: ..."); verifier 35 pass 0 fail (T2 84515598, .harness/evidence/M63zzzzzzh-T2-verifier.log)
+- M63zzzzzzh-AC3: e1bc41b8..HEAD: only new test files (A), no existing expect line changed; no prompt/schema hit in server/src diff; no phrase: line changed; 10 fixtures for run 6mfefd tracked; groups 67/0, 40/0, 45/0, typecheck 0, planReplay+redReplay 16/0 (T3, .harness/evidence/M63zzzzzzh-T3-checks.log, .harness/evidence/M63zzzzzzh-T3-verifier.log)
 
 ### Validation
 
+- `cd server && bun test src/jobs/checkMenuStorage.test.ts src/jobs/meansStop.test.ts src/http/jobsStopAnswer.test.ts`
 - `cd server && bun test src/jobs/checkMenuInteraction.test.ts src/jobs/checkMenuPage.test.ts src/jobs/checkMenuPlainPage.test.ts src/jobs/checkMenuPlainPageMenu.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuProposal.test.ts`
 - `cd server && bun test src/http/jobsLadder.test.ts src/http/jobsThinkingOff.test.ts src/http/jobsModelReplies.test.ts src/http/featureStop.test.ts src/http/featurePause.test.ts src/http/jobsCheckMenu.test.ts`
 - `cd server && bun test src/http/jobsLockedCheckSendBack.test.ts src/http/jobsRedForcedSendBack.test.ts src/http/jobsRedGreenLockedTypecheck.test.ts src/http/jobsOffLimitsBlock.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
@@ -4371,6 +4381,11 @@ C16
 - Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
 - Interpretation (recorded): saved data is also kept for "I open the page" (same simulated page); stop-meaning options found by a fixed starting-word rule; the diagnosis's "whole option list built in code", "any other choice is a plain retry" and optional menu red-gate self-check are not taken (an existing assertion needs the chosen option passed as advice; the new menu test covers the self-check). No known-good reply is out of date (the diagnosis names none).
 - Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).
+- sessionStorage restore in ken-menu.steps.ts is not proven by a test: the page script sets sessionStorage before reading it (verifier T1 note); AC1 names local storage only. OPTIONAL.
+- The three open entries' meaning text (model-facing menu) gained the FR245 sentence, as AC1 requires; phrases unchanged.
+- .harness/milestones.md is 4790+ lines; archiving settled milestones is due (not done this phase).
+- Untracked server/src/jobs/orkerTurn.ts (0 bytes, 2026-11-10) and server/scripts/e2e-runner-package.test.ts are not this milestone's; left alone.
+
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
