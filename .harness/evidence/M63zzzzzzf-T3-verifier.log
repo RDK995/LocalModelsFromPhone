@@ -1,0 +1,13 @@
+commit: e1c4b48fde46f13b7db7f0be43595ef54d222e45
+date: 2026-11-16T19:21:26Z
+=== command 1: cd server && bun test scripts/e2e-known-good.test.ts
+bun test v1.4.0 (1381054db)
+
+ 5 pass
+ 0 fail
+ 6 expect() calls
+Ran 5 tests across 1 file. [22.00ms]
+exit status: 0
+=== command 2: cd server && bun run typecheck
+$ tsc --noEmit
+exit status: 0
