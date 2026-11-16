@@ -1,0 +1,10 @@
+bun test v1.4.0 (1381054db)
+
+src/jobs/screenKit.test.ts:
+saved e2e-word-count feature plans checked: 15
+
+ 58 pass
+ 0 fail
+ 339 expect() calls
+Ran 58 tests across 7 files. [4.18s]
+$ tsc --noEmit

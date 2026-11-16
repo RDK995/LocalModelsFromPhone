@@ -67,3 +67,35 @@ export function needsScreen(request: string, jobs: ScreenRuleJob[] = []): boolea
 	}
 	return false;
 }
+
+/**
+ * FR242 (3): the fixed word list that marks a question as "which framework or library to build the screen with".
+ * Matched as whole words, case-insensitive, in the question text or any option label. Words only, no model call.
+ */
+export const FRAMEWORK_QUESTION_WORDS = [
+	"framework",
+	"library",
+	"libraries",
+	"React",
+	"Vue",
+	"Angular",
+	"Svelte",
+	"plain TypeScript",
+	"plain HTML",
+	"plain JavaScript",
+	"vanilla",
+	"DOM",
+] as const;
+
+const FRAMEWORK_WORD = new RegExp(`\\b(?:${FRAMEWORK_QUESTION_WORDS.map((w) => w.replace(/ /g, "\\s+")).join("|")})\\b`, "i");
+
+/** FR242 (3): true when the question (text or any option label) asks about the framework or library; pure and deterministic. */
+export function isFrameworkQuestion(q: { question: string; options: { label: string }[] }): boolean {
+	return FRAMEWORK_WORD.test(q.question) || q.options.some((o) => FRAMEWORK_WORD.test(o.label));
+}
+
+/** FR242 (3): the answer recorded for a screen feature in place of the dropped framework question. */
+export const SCREEN_KIT_FRAMEWORK_ANSWER = "React (screen kit)";
+
+/** FR242 (3): the question text of the recorded, already-answered entry. */
+export const SCREEN_KIT_FRAMEWORK_QUESTION = "Which framework or library should the screen be built with?";

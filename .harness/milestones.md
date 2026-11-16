@@ -4191,7 +4191,7 @@ e168c1f2997c341935cd2f460cddee7f3a25cbeb on m63zzzzzza-screen-kit-lay-on
 
 ## M63zzzzzzba — For a screen feature the framework question is dropped by a fixed rule and recorded as "React (screen kit)", and job plans and task context say the screen kit is set up
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4211,6 +4211,8 @@ C16, C4
 - [ ] **M63zzzzzzba-AC2**: Plans know: captured model requests show the fixed screen-kit line (files and libraries) in the job plan and task context of a screen feature's job, and not in a non-screen feature's (AC241, FR242 (3)).
 
 ### Baseline
+
+73f4776e72f79736064f90b93277c7398874ce6c on m63zzzzzzba-screen-kit-planning-knows
 
 ### Evidence
 

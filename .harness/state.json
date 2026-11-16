@@ -70997,10 +70997,10 @@
       "architecture": "C16, C4",
       "requirements": [],
       "traces": "FR242, AC241, FR162, FR240, FR150, FR70, FR205",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "73f4776e72f79736064f90b93277c7398874ce6c on m63zzzzzzba-screen-kit-planning-knows",
       "as_built": null,
       "criteria": [
         {

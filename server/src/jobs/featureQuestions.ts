@@ -9,6 +9,7 @@ import type { FeatureCheckRun } from "@shared/api";
 import { readServerStepLibrary } from "./stepLibrary";
 import { readStepLibrary } from "./scenarios";
 import type { MenuCommands } from "./checkMenu";
+import { isFrameworkQuestion, needsScreen, SCREEN_KIT_FRAMEWORK_ANSWER, SCREEN_KIT_FRAMEWORK_QUESTION } from "./screenKit";
 
 /** FR115: at most this many rounds of questions are asked; after the last round's answers the feature goes to planning. */
 export const MAX_FEATURE_QUESTION_ROUNDS = 3;
@@ -113,6 +114,7 @@ export const FEATURE_QUESTION_INSTRUCTION =
 export function featureQuestionRounds(feature: Feature): { round: number; questions: FeatureQuestion[]; indexes: number[] }[] {
   const groups: { round: number; questions: FeatureQuestion[]; indexes: number[]; tag: number | undefined }[] = [];
   for (const [i, q] of (feature.questions ?? []).entries()) {
+    if (q.server_answer) continue; // FR242 (3): a recorded entry is never part of a round the owner answers
     const last = groups[groups.length - 1];
     if (last && q.round !== undefined && last.tag === q.round) {
       last.questions.push(q);
@@ -195,8 +197,13 @@ export async function buildFeatureQuestionPrompt(feature: Feature, folder: strin
   const askedRounds = featureQuestionRounds(feature)
     .map((g) => ({ round: g.round, questions: g.questions.filter((q) => q.answer !== undefined) }))
     .filter((g) => g.questions.length > 0);
+  // FR242 (3): the recorded screen-kit entry is shown in its round (or in a round of its own when the whole round was dropped).
+  const recorded = (feature.questions ?? []).filter((q) => q.server_answer && q.answer !== undefined);
+  const shown = askedRounds.map((g) => ({ round: g.round, questions: [...recorded.filter((r) => r.round === g.round), ...g.questions] }));
+  for (const r of recorded) if (!shown.some((g) => g.round === r.round)) shown.push({ round: r.round ?? shown.length + 1, questions: [r] });
+  shown.sort((a, b) => a.round - b.round);
   let n = 0;
-  const earlier = askedRounds.map(
+  const earlier = shown.map(
     (g) =>
       `Round ${g.round}:\n` +
       g.questions.map((q) => `${++n}. ${q.question}\nOptions: ${q.options.map((o) => o.label).join(" | ")}\nAnswer: ${q.answer}`).join("\n")
@@ -260,14 +267,29 @@ export async function runFeatureQuestion(deps: FeatureQuestionDeps, id: string, 
         const current = stillAsking();
         if (!current) return; // late reply: the feature has moved on
         const at = new Date().toISOString();
-        if (reply.enough) {
-          store.update(id, { state: "planning", questions_ended: { at, by: "model", round: featureQuestionRounds(current).length } });
+        // FR242 (3): a screen feature's framework question is dropped by a fixed rule; the answer is recorded once instead.
+        let kept = reply.enough ? [] : reply.questions;
+        const screen = current.language === "typescript" && needsScreen(current.description);
+        let recordedEntry: FeatureQuestion[] = [];
+        if (screen && !reply.enough) {
+          kept = reply.questions.filter((q) => !isFrameworkQuestion(q));
+          if (kept.length < reply.questions.length && !(current.questions ?? []).some((q) => q.server_answer)) {
+            recordedEntry = [{ question: SCREEN_KIT_FRAMEWORK_QUESTION, options: [{ label: SCREEN_KIT_FRAMEWORK_ANSWER, suggested: true }], answer: SCREEN_KIT_FRAMEWORK_ANSWER, round: roundNumber, server_answer: true }];
+          }
+        }
+        if (reply.enough || kept.length === 0) {
+          // Nothing left to ask: as if the model had said "enough".
+          store.update(id, {
+            state: "planning",
+            ...(recordedEntry.length > 0 ? { questions: [...(current.questions ?? []), ...recordedEntry] } : {}),
+            questions_ended: { at, by: "model", round: featureQuestionRounds(current).length },
+          });
           deps.onPlanning?.(id);
         } else {
-          const asked: FeatureQuestion[] = reply.questions.map((q) => ({ ...q, round: roundNumber }));
+          const asked: FeatureQuestion[] = kept.map((q) => ({ ...q, round: roundNumber }));
           store.update(id, {
             state: "waiting_for_you",
-            questions: [...(current.questions ?? []), ...asked],
+            questions: [...(current.questions ?? []), ...recordedEntry, ...asked],
             question_rounds: [...(current.question_rounds ?? []), { round: roundNumber, at, call }],
           });
         }

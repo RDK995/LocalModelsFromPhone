@@ -22,6 +22,8 @@ export interface FeatureQuestion {
   answer?: string;
   /** FR115: the 1-based round it was asked in; absent on records from before FR115 (each such question counts as its own round). */
   round?: number;
+  /** FR242 (3): set on the entry the server recorded already answered (the screen kit framework); never a question for the owner, skipped when rounds are grouped. */
+  server_answer?: true;
 }
 
 /** FR103: a plan the feature model made: jobs in order, and the feature checks (FR66 form) with their rendered text. */
