@@ -1,0 +1,216 @@
+# M63zzzzzzd-T4 checks
+Recorded HEAD: f44eed345513daa8a2fdeb12bbdee3432692bbdd
+Baseline: ed7d075178589a49baa61640315288f4b4b9fe65
+
+## Step 1: diff stat and name-status (baseline to HEAD, excluding .harness)
+$ git -C /Users/ryankenny/Projects/CodingHarnessv2 diff --stat ed7d0751 HEAD -- . ":!.harness"
+ server/scripts/e2e-runner-offlimits.test.ts   | 158 +++++++++++++
+ server/scripts/e2e-runner.ts                  |  17 ++
+ server/src/http/jobsOffLimitsAllow.test.ts    | 315 ++++++++++++++++++++++++++
+ server/src/http/jobsOffLimitsDecision.test.ts | 291 ++++++++++++++++++++++++
+ server/src/jobs/jobModel.ts                   |   2 +-
+ server/src/jobs/jobs.ts                       | 175 ++++++++++++--
+ server/src/jobs/offLimitsDecision.test.ts     |  74 ++++++
+ server/src/jobs/offLimitsDecision.ts          |  53 +++++
+ 8 files changed, 1071 insertions(+), 14 deletions(-)
+exit=0
+
+$ git diff --name-status ed7d0751 HEAD -- . ":!.harness"
+A	server/scripts/e2e-runner-offlimits.test.ts
+M	server/scripts/e2e-runner.ts
+A	server/src/http/jobsOffLimitsAllow.test.ts
+A	server/src/http/jobsOffLimitsDecision.test.ts
+M	server/src/jobs/jobModel.ts
+M	server/src/jobs/jobs.ts
+A	server/src/jobs/offLimitsDecision.test.ts
+A	server/src/jobs/offLimitsDecision.ts
+exit=0
+
+## Step 2: existing test files
+$ git cat-file -e ed7d0751:server/src/jobs/offLimitsDecision.test.ts
+fatal: path 'server/src/jobs/offLimitsDecision.test.ts' exists on disk, but not in 'ed7d0751'
+not at baseline (exit 128): new in this milestone
+
+$ git diff --name-status ed7d0751 HEAD -- "*.test.ts"
+A	server/scripts/e2e-runner-offlimits.test.ts
+A	server/src/http/jobsOffLimitsAllow.test.ts
+A	server/src/http/jobsOffLimitsDecision.test.ts
+A	server/src/jobs/offLimitsDecision.test.ts
+
+Result: every changed *.test.ts is status A (added). No M or D test file, so no existing test file is edited and no existing expect( line is removed or altered.
+$ git diff -U0 ed7d0751 HEAD -- "*.test.ts" | grep "^-" | grep -v "^---" | grep -c "expect("
+0
+exit=1 (grep count, 0 lines matched)
+
+## Step 3: prompt, schema and kit changes
+$ git diff ed7d0751 HEAD -- kits/ | wc -l
+       0
+
+$ git diff -U0 ed7d0751 HEAD -- server/src server/scripts (removed lines, non-test) 
+-  step: "plan" | "worker" | "proposal" | "scenario_review" | "step_definitions" | "step_definition_review" | "feature_question" | "feature_plan" | "feature_checks" | "red_test_dispute_review";
+-    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), offLimitsSeen: new Set(), repairsTried: new Set(), splitParents: new Map(), clashMemory: new Map(), tree: 0, scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set(), forcedRedTests: new Set(), typecheckGoBacks: new Set(), domSafetyNets: new Set(), restorePackages: false, restoreOnResume: from !== undefined, allowedInstallFiles: new Map() };
+-    const allowed = jobFiles(job, task);
+-      if (stage === "green" && lastCheck && lastCheck.check !== "red") this.offLimitsBlock(job, ctx, index, "green", lastCheck.output, { lockedRedTest: redTest?.path, serverFiles: manifestFiles, attemptEnd: true });
+-          const repaired = await this.knownRepairsFirst(job, ctx, index, "green", this.offLimitsBlock(job, ctx, index, "green", check.output, blockOpts), check.output, blockOpts, () => this.checkTaskWithDomNet(job, index, worktree, ctx));
+-        const repaired = await this.knownRepairsFirst(job, ctx, index, "green", this.offLimitsBlock(job, ctx, index, "green", check.output, blockOpts), check.output, blockOpts, () => this.checkTaskWithDomNet(job, index, worktree, ctx));
+-      const allFiles = jobFiles(job, task);
+-            const result = applyEdit(worktree, jobFiles(job, task), parsed.action, failedApplies);
+-        taskFiles: [...new Set([...jobFiles(job, task), testFile])],
+-      taskFiles: jobFiles(job, task),
+-          jobFiles: [...jobFiles(job), ...own],
+-        const rctx = { worktree, output: currentOutput, lockedRedTest: opts.lockedRedTest, serverFiles, changedFiles, taskFiles: task ? jobFiles(job, task) : [], screenKit: hasScreenKit(worktree) };
+-          taskFiles: jobFiles(job, task),
+-      taskFiles: [...new Set([...jobFiles(job, task), ...manifestFiles, ...(redTestFile ? [redTestFile] : [])])],
+
+$ removed or added lines containing "You are" in server diff (non-test)
+grep-exit=1 (1 = no match)
+
+Reading: the only removed lines in non-test files are (a) the RunContext literal and call sites in jobs.ts that now pass the FR243 arguments (offLimitsBlock, knownRepairsFirst, jobFiles), (b) the step union in jobModel.ts, which gains "off_limits_decision" (its + line is shown below). No existing prompt string and no existing reply schema is removed or changed. The new OFF_LIMITS_DECISION_SCHEMA and the new decider system prompt are additions.
+$ git diff -U0 ed7d0751 HEAD -- server/src/jobs/jobModel.ts | grep "^+"
++  step: "plan" | "worker" | "proposal" | "scenario_review" | "step_definitions" | "step_definition_review" | "feature_question" | "feature_plan" | "feature_checks" | "red_test_dispute_review" | "off_limits_decision";
+
+## Step 4: focused groups (each run from server/)
+## 4a
+$ bun test src/http/jobsOffLimitsDecision.test.ts src/http/jobsOffLimitsAllow.test.ts src/http/jobsOffLimitsBlock.test.ts src/jobs/offLimits.test.ts src/jobs/offLimitsDecision.test.ts src/jobs/redDispute.test.ts src/jobs/redDisputeVerdict.test.ts
+exit=0
+bun test v1.4.0 (1381054db)
+
+ 74 pass
+ 0 fail
+ 282 expect() calls
+Ran 74 tests across 7 files. [53.63s]
+
+## 4b
+$ bun test src/http/jobsRedDispute.test.ts src/http/jobsRedDisputeReview.test.ts src/http/jobsOffLimitsRepair.test.ts src/http/jobsOffLimitsRepairRed.test.ts
+exit=0
+bun test v1.4.0 (1381054db)
+
+ 28 pass
+ 0 fail
+ 273 expect() calls
+Ran 28 tests across 4 files. [180.96s]
+
+## 4c
+$ bun test src/http/jobsGuards.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedGreenLockedTypecheck.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsTsconfigDom.test.ts
+exit=0
+bun test v1.4.0 (1381054db)
+
+ 32 pass
+ 0 fail
+ 225 expect() calls
+Ran 32 tests across 5 files. [147.30s]
+
+## 4d
+$ bun test scripts/e2e-runner-offlimits.test.ts scripts/e2e-runner-disputes.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts
+exit=0
+bun test v1.4.0 (1381054db)
+
+ 28 pass
+ 0 fail
+ 2071 expect() calls
+Ran 28 tests across 4 files. [15.51s]
+
+## 4e
+$ bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/gateCorpus.test.ts
+exit=0
+bun test v1.4.0 (1381054db)
+
+src/jobs/gateCorpus.test.ts:
+feature-plan: 5 cases, 5 right, 0 wrong (0 known-wrong), 0 context incomplete, 73 excluded (excluded.md)
+  feature-plan acceptance: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+  feature-plan rejection: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+checks: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete, 100 excluded (excluded.md)
+  checks acceptance: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  checks rejection: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+checks-fixup: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete, 10 excluded (excluded.md)
+  checks-fixup rejection: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+scenario-proposal: 11 cases, 11 right, 0 wrong (0 known-wrong), 0 context incomplete, 398 excluded (excluded.md)
+  scenario-proposal acceptance: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+  scenario-proposal rejection: 8 cases, 8 right, 0 wrong (0 known-wrong), 0 context incomplete
+review-verdict: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 338 excluded (excluded.md)
+  review-verdict set-aside: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+red: 68 cases, 65 right, 1 wrong (1 known-wrong), 2 context incomplete, 169 excluded (excluded.md)
+  red acceptance: 42 cases, 40 right, 0 wrong (0 known-wrong), 2 context incomplete
+  red locking: 16 cases, 16 right, 0 wrong (0 known-wrong), 0 context incomplete
+  red rejection: 9 cases, 8 right, 1 wrong (1 known-wrong), 0 context incomplete
+  red set-up: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+plan-accept: 62 cases, 42 right, 0 wrong (0 known-wrong), 20 context incomplete, 131 excluded (excluded.md)
+  plan-accept plan: 34 cases, 34 right, 0 wrong (0 known-wrong), 0 context incomplete
+  plan-accept split: 28 cases, 8 right, 0 wrong (0 known-wrong), 20 context incomplete
+already-done: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 22 excluded (excluded.md)
+  already-done ending: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  already-done not-ending: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+  wrong: red-slip-c5c5u1-preload-crash: replayed "crash", right answer one of ["server fault"] (known-wrong)
+slip Run 37 (good red test turned down by the FR182 out-of-task read check): 1 case(s)
+slip c5c5u1 (server-written screen-test preload crash blamed on the test file): 1 case(s)
+slip r61via (jest-dom matcher preload lost after a fresh retry): 1 case(s)
+slip c0sinu (server-installed package blamed on the worker): 1 case(s)
+slip i35hy6 (out-of-project path, import.meta.dir and '..'): 1 case(s)
+slip dv17lz (out-of-project path through a variable): 1 case(s)
+slip vs5mqp (out-of-project relative read among genuine failures): 1 case(s)
+slip smr8pj (labelled reviewer scenario names): 1 case(s)
+slip kx2of4 (labelled reviewer scenario names): 2 case(s)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 222, 177 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 52 of 56, fake turned down 5 of 5, unlabelled accepted 59 of 86, 5 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 177 pass
+ 0 fail
+ 391 expect() calls
+Ran 177 tests across 3 files. [405.00ms]
+
+## 4f
+$ bun run typecheck
+exit=0
+$ tsc --noEmit
+
+
+## Step 5: criterion-to-test map (titles quoted verbatim from the test files)
+Method: grep of it()/describe() titles in the new test files, plus grep of event-kind assertions. Test bodies were checked for the cited asserts where noted; other mappings are by title only.
+
+M63zzzzzzd-AC1 (one review-model call, unlocks a locked red test, new red test through the gate):
+- server/src/http/jobsOffLimitsDecision.test.ts: "(a) a tsconfig-only block no repair clears: one review-model request with the task, scenario, file, failure and diff; one event; one model call" (asserts model_calls with step "off_limits_decision")
+- server/src/http/jobsOffLimitsAllow.test.ts: "(1) allow on the locked red test: it is unlocked, a new red test for the same scenario fails first, passes the gate and is locked"
+- server/src/http/jobsOffLimitsAllow.test.ts: "(1b) allow on the locked red test: a rewrite that passes at once is not locked; the next one that fails first is"
+- Partial: the "not to the worker or the green attempt" clause is covered by the title of (a) only; the body was not separately verified in this check.
+
+M63zzzzzzd-AC2 (allow on tsconfig.json; keep and unreadable go on as today):
+- server/src/http/jobsOffLimitsAllow.test.ts: "(2)-(4) allow on tsconfig.json: only that file becomes task 1's from its next attempt; package.json and task 2 are still refused"
+- server/src/http/jobsOffLimitsAllow.test.ts: "(5) keep on tsconfig.json: the next attempt's tsconfig.json edit is still refused"
+- server/src/http/jobsOffLimitsDecision.test.ts: "(b) a keep verdict: the task goes on as with the dispute review switched off"
+- server/src/http/jobsOffLimitsDecision.test.ts: "(c) an unreadable reply is a keep: the detail says so and the task goes on as today"
+- Change shown in task commit and job events: jobsOffLimitsAllow.test.ts helper taskCommitFiles (task_committed event) and changedEvents (off_limits_file_changed), used in the (2)-(4) case.
+
+M63zzzzzzd-AC3 (once per task; worker cannot open or win a decision):
+- server/src/http/jobsOffLimitsDecision.test.ts: "(d) the block repeats on the next attempt: still exactly one decision"
+- server/src/http/jobsOffLimitsDecision.test.ts: "(e) forward: a decision first, then two same-way unit failures: no red_test_dispute (shared budget)"
+- server/src/http/jobsOffLimitsDecision.test.ts: "(e) control: the same two same-way failures with no earlier decision do open a dispute"
+- server/src/jobs/offLimitsDecision.test.ts: "is true for a red_test_dispute of the task (shared budget)" and "is false for other tasks, other kinds and no events" (the dispute-then-block reverse is covered by this unit test only; no end-to-end test for the reverse was found)
+- server/src/http/jobsOffLimitsDecision.test.ts: "(f) the worker cannot open one: a reply claiming a decision, on a run with no block, records none and makes no request"
+- server/src/http/jobsOffLimitsRepair.test.ts: "the worker cannot open a block: a reply claiming one on an ordinary task-file failure records no block and no repair"
+- PARTIAL / NOT FOUND: "the worker cannot ... win a decision" has no test that a worker-supplied verdict is ignored when a real block is open. Reported as a gap, not guessed.
+
+M63zzzzzzd-AC4 (each block, repair, decision is a job event from GET /v1/jobs/{id}; report lists them):
+- Block events: server/src/http/jobsOffLimitsBlock.test.ts, case A, case B, case C titles ("case A: a locked red test that fails only the typecheck: a block naming the green check and the test file, before the send-back, once"; "case B: a type error only in tsconfig.json: a block naming tsconfig.json at the first such run"; "case C: an error in a file the server writes: a block naming that file at the first such run"); asserted with job.events kinds off_limits_block.
+- Repair events: server/src/http/jobsOffLimitsRepair.test.ts: "cleared case 1: a locked test with a matcher message argument that fails only the typecheck: matcher-message-dropped clears it, no attempt used"; "cleared case 2: a tsconfig.json missing the React settings: react-tsconfig-settings clears it and commits tsconfig.json, no attempt used"; server/src/http/jobsOffLimitsRepairRed.test.ts: "red-stage cleared: a red typecheck blocked only by tsconfig.json lacking the React settings: react-tsconfig-settings clears it, red passes, no attempt used"
+- Decision events (decider, file, outcome, reason in detail): server/src/http/jobsOffLimitsAllow.test.ts "(1) allow on the locked red test: ..." asserts the decision detail text "decided by the review model on ... : allow: <reason>"; server/src/http/jobsOffLimitsDecision.test.ts "(a) ..." 
+- Run report: server/scripts/e2e-runner-offlimits.test.ts: "FR243 (5): block, repair, decision (allow and keep) and file-changed events across two jobs list exactly those lines, in job then event order"; "FR243 (5): a decision line carries the decider, the file, the outcome and the reason"; "FR243 (5): with such events across two jobs, the report lists exactly those lines after ## Red-test disputes and before ## Jobs"
+
+M63zzzzzzd-AC5 (existing assertions unchanged except FR223 widening; FR221 gate corpus, red replay, plan replay pass; typecheck and focused groups pass with counts):
+- Existing assertions unchanged: steps 2 and 3 above (no M or D test file; no removed expect( line; no kits/ change; no prompt or schema text removed).
+- FR223 tests: no FR223 test file changed (jobsRedDispute.test.ts, jobsRedDisputeReview.test.ts, redDispute.test.ts, redDisputeVerdict.test.ts are absent from the diff), so no widened FR223 expect was needed.
+- Gate corpus, red replay, plan replay: step 4e (src/jobs/planReplay.test.ts, src/jobs/redReplay.test.ts, src/jobs/gateCorpus.test.ts) → 177 pass, 0 fail, exit 0.
+- Typecheck and focused groups: step 4a 74/0, 4b 28/0, 4c 32/0, 4d 28/0, 4e 177/0, 4f typecheck exit 0.
