@@ -70647,7 +70647,7 @@
       "requirements": [],
       "traces": "FR242, AC241, FR64, FR70, FR241, FR162, FR240",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "e168c1f2997c341935cd2f460cddee7f3a25cbeb on m63zzzzzza-screen-kit-lay-on",
       "as_built": null,
@@ -70808,12 +70808,137 @@
               ]
             }
           ]
+        },
+        {
+          "id": "C1",
+          "scope": "F2 jobsDelete M51zzzi-AC4 regression vs flake",
+          "findings": [
+            "cycle1-F2"
+          ],
+          "paths": [
+            ".harness/evidence/M63zzzzzza-C1-diagnosis.log"
+          ],
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "AMBIGUOUS",
+            "detail": "unclear bug: regression vs timing flake unknown"
+          },
+          "attempts": [
+            "Top attempt 4 PASS (verdict B, pre-existing flake); verifier FAIL only on the Tests command's expected intermittent red (2/3 runs exit 1, the phenomenon diagnosed); static checks pass; accepted by orchestrator on the acceptance criteria"
+          ],
+          "commit": "69269fc5",
+          "packet": ".harness/tasks/M63zzzzzza-C1.md",
+          "artifact": ".harness/evidence/M63zzzzzza-C1-verifier.log",
+          "result": "PASS"
+        },
+        {
+          "id": "C3",
+          "scope": "F3 baseline-check remaining in-suite failures",
+          "findings": [
+            "cycle1-F3"
+          ],
+          "paths": [
+            ".harness/evidence/M63zzzzzza-C3-baseline.log"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run fixed commands at two refs, record output"
+          },
+          "attempts": [
+            "Cheap attempt 1 PASS; verifier FAIL only on the Tests command's expected pre-existing red (same names as Baseline); accepted by orchestrator on the acceptance criteria"
+          ],
+          "commit": "69269fc5",
+          "packet": ".harness/tasks/M63zzzzzza-C3.md",
+          "artifact": ".harness/evidence/M63zzzzzza-C3-verifier.log",
+          "result": "PASS"
+        },
+        {
+          "id": "C2",
+          "scope": "F1 tsconfig partial merge reported as merged, not kept",
+          "findings": [
+            "cycle1-F1"
+          ],
+          "paths": [
+            "server/src/http/featureRoutes.ts",
+            "server/src/http/featureScreenKitTsconfig.test.ts",
+            "server/src/jobs/screenKitLay.ts",
+            "server/src/jobs/screenKitLayTsconfig.test.ts"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "small isolated change with stated input/output and unit test"
+          },
+          "attempts": [
+            "Cheap attempt 1 FAIL (verifier: new featureRoutes detail wording asserted by no test)",
+            "Cheap attempt 2 PASS (new route test; verifier 37/0, typecheck 0, red at 69269fc5 shown in scratch copy)"
+          ],
+          "commit": "46e18a23",
+          "packet": ".harness/tasks/M63zzzzzza-C2.md",
+          "artifact": ".harness/evidence/M63zzzzzza-C2-verifier-a2.log",
+          "result": "PASS"
         }
       ],
-      "reviews": [],
-      "findings": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "e168c1f2997c341935cd2f460cddee7f3a25cbeb..cba2dfc3",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "TOP_ROUTED_TASK",
+          "detail": "derived by the review-tier rule, not recorded at review time: highest substantive tier in the implementation diff was T3 (Mid attempt 3 FAIL -> Top attempt 4 PASS, aa9a2307)",
+          "artifact": ".harness/reviews/M63zzzzzza-cycle1.md",
+          "pre_correction": "a0130cac6712f0f1d74f99e2ac23ad9fb5df8985",
+          "correction_diff": "a0130cac6712f0f1d74f99e2ac23ad9fb5df8985..HEAD",
+          "correction_files": [
+            "server/src/http/featureRoutes.ts",
+            "server/src/http/featureScreenKitTsconfig.test.ts",
+            "server/src/jobs/screenKitLay.ts",
+            "server/src/jobs/screenKitLayTsconfig.test.ts"
+          ],
+          "unnamed_files_touched": false,
+          "findings_counts": "0 BLOCKER, 2 IMPORTANT, 1 OPTIONAL",
+          "per_criterion": {
+            "M63zzzzzza-AC1": "PASS",
+            "M63zzzzzza-AC2": "PASS",
+            "M63zzzzzza-AC3": "PASS",
+            "M63zzzzzza-AC4": "PASS"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "id": "M63zzzzzza-cycle1-F1",
+          "severity": "OPTIONAL",
+          "status": "CORRECTED",
+          "correction_task": "C2",
+          "report": ".harness/reviews/M63zzzzzza-cycle1.md"
+        },
+        {
+          "id": "M63zzzzzza-cycle1-F2",
+          "severity": "IMPORTANT",
+          "status": "CORRECTED",
+          "correction_task": "C1",
+          "report": ".harness/reviews/M63zzzzzza-cycle1.md",
+          "resolution": "diagnosed pre-existing timing flake (HEAD 5/10 fail, Baseline e168c1f2 9/10 fail); recorded in Follow-ups; no code change"
+        },
+        {
+          "id": "M63zzzzzza-cycle1-F3",
+          "severity": "IMPORTANT",
+          "status": "CORRECTED",
+          "correction_task": "C3",
+          "report": ".harness/reviews/M63zzzzzza-cycle1.md",
+          "resolution": "every failing whole-suite file reproduced identically at Baseline in isolation; recorded in Follow-ups for the owner"
+        }
+      ],
       "validation": [
-        "cd server && bun test src/jobs/screenKit.test.ts src/jobs/screenKitLay.test.ts src/jobs/screenKitLayer.test.ts src/http/featureScreenKit.test.ts src/jobs/greetingKitsFixture.test.ts",
+        "cd server && bun test src/jobs/screenKit.test.ts src/jobs/screenKitLay.test.ts src/jobs/screenKitLayer.test.ts src/http/featureScreenKit.test.ts src/jobs/greetingKitsFixture.test.ts src/jobs/screenKitLayTsconfig.test.ts src/http/featureScreenKitTsconfig.test.ts",
         "cd server && bun test src/http/featureJobs.test.ts src/http/featureJobsFullRun.test.ts src/http/featureJobsApprove.test.ts src/jobs/featureHandoff.test.ts src/http/projectsCreate.test.ts src/http/projectsCreatePython.test.ts",
         "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/gateCorpus.test.ts",
         "cd server && bun run typecheck"
@@ -70827,7 +70952,9 @@
         "T3 note: the lay-on also runs when the owner's make_job pause choice calls branchAndFirstJob with no branch yet (branch creation had failed); accepted as still the first-job hand-off, runs at most once (no branch, no kit before).",
         "T3 note: 'job 1 base includes the kit commit' is asserted via the job's branch tip (job.worktree.base_commit is empty because job 1 never starts in the route test setup) plus job created_at >= screen_kit_set time.",
         "T3 note: Feature record gains optional stopped_reason and events (server/src/jobs/featureStore.ts); JobsOptions gains optional screenKitInstall test seam (server/src/http/jobRoutes.ts). Not a model prompt or reply schema.",
-        "T4 note: one 8-file sweep group (5.4) was moved to the background by the shell at ~170 s and waited on; it completed exit 0 (output in T4-checks.log). Not deliberate; recorded against the never-background rule."
+        "T4 note: one 8-file sweep group (5.4) was moved to the background by the shell at ~170 s and waited on; it completed exit 0 (output in T4-checks.log). Not deliberate; recorded against the never-background rule.",
+        "Pre-existing flake (cycle 1 F2, C1): server/src/http/jobsDelete.test.ts M51zzzi-AC4 (line 280) fails intermittently at HEAD (5/10) and at Baseline e168c1f2 (9/10): deleteDead kicks the queue, noteWaiting (server/src/jobs/jobQueue.ts:82, 106-117, 176-179) writes a waiting_to_start note onto a queued 'rest' job depending on which holder store.list() returns first among same-millisecond created_at ties (server/src/jobs/jobStore.ts:404-413); note-writing from M63zzzzzl T1 9a0db3f2, test predates it. Fix needs an owner OK (expect change) or a deterministic queue-order change outside this milestone. Evidence .harness/evidence/M63zzzzzza-C1-diagnosis.log.",
+        "Pre-existing whole-suite failures (cycle 1 F3, C3 + review log), identical at Baseline e168c1f2 in isolation, not caused by this milestone: scripts/e2e-runner-busy.test.ts (2, M63zk-AC4); src/http/jobsRedScenariosClash.test.ts (3, FR200 (2)); src/http/jobsRedOutOfTaskWarning.test.ts (1, FR197 (5), TypeError ctx.tree at src/jobs/jobs.ts:5190); src/http/jobsRedScenariosClashWorkerRuns.test.ts (1 timeout FR232 A3 + unhandled error :449); scripts/e2e-driver-practice.test.ts (6); src/jobs/redTaskFileImport.test.ts (7, FR212 (1)). Owner decides whether to fix them (candidate follow-up milestone). Evidence .harness/evidence/M63zzzzzza-review.log, .harness/evidence/M63zzzzzza-C3-baseline.log."
       ],
       "depends_on": [
         "M63zzzzzz"
