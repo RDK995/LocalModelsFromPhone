@@ -72006,7 +72006,7 @@
       "requirements": [],
       "traces": "FR244, AC243, FR221, FR137, FR135, FR186, FR179",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "d7dcd0687ad98ceb3b46775e375ed0d2dd51295c on m63zzzzzze-replay-known-good",
       "as_built": null,
@@ -72180,7 +72180,38 @@
           "commit": "7d28b6e5"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "d7dcd0687ad98ceb3b46775e375ed0d2dd51295c..6cd506b9",
+          "artifact": ".harness/reviews/M63zzzzzze-cycle1.md",
+          "pre_correction": "6cd506b94f4ff1708d39ea7b690c7a4974e89baa",
+          "correction_diff": "6cd506b94f4ff1708d39ea7b690c7a4974e89baa..HEAD",
+          "correction_files": [
+            "server/scripts/e2e-scripted-model.ts",
+            "server/scripts/e2e-scripted-model-notasked.test.ts",
+            "server/scripts/e2e-replay.ts",
+            "server/scripts/e2e-replay-verdict.test.ts"
+          ],
+          "unnamed_files_touched": true,
+          "unnamed_files_note": "two NEW test files (e2e-scripted-model-notasked.test.ts, e2e-replay-verdict.test.ts) carry the tests the findings suggested; session rule forbids editing existing test files",
+          "findings": "0 BLOCKER, 1 IMPORTANT, 1 OPTIONAL",
+          "per_criterion": {
+            "M63zzzzzze-AC1": "PASS",
+            "M63zzzzzze-AC2": "PASS",
+            "M63zzzzzze-AC3": "PASS",
+            "M63zzzzzze-AC4": "PASS",
+            "M63zzzzzze-AC5": "PASS"
+          },
+          "progress": "COMPLETE 2026-11-16: C1 (IMPORTANT classifyStep) Cheap/haiku attempt 1 PASS e586cb58; C2 (OPTIONAL replayVerdict order) Cheap/haiku attempt 1 PASS edbc9778",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "TOP_ROUTED_TASK",
+          "detail": "implementation diff contains T3, routed Top (opus, NO_TEST_ORACLE)"
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test scripts/e2e-scripted-model.test.ts scripts/e2e-replay.test.ts scripts/e2e-replay-planted.test.ts scripts/e2e-dry-run.test.ts scripts/test-server.test.ts",

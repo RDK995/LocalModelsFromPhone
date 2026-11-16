@@ -4282,9 +4282,14 @@ d7dcd0687ad98ceb3b46775e375ed0d2dd51295c on m63zzzzzze-replay-known-good
 
 ### Review
 
+- Cycle 1: report `.harness/reviews/M63zzzzzze-cycle1.md` (CHANGES REQUIRED: 1 IMPORTANT classifyStep not_asked text precedence; 1 OPTIONAL replayVerdict refusal-first order). Pre-correction: 6cd506b94f4ff1708d39ea7b690c7a4974e89baa
+  - C1 (IMPORTANT, classifyStep) — Cheap (BOUNDED_LOW_RISK), attempt 1, PASS — commit e586cb58; verifier: `cd server && bun test scripts/e2e-scripted-model-notasked.test.ts scripts/e2e-scripted-model.test.ts` exit 0, 9 pass 0 fail; typecheck exit 0; `bun scripts/e2e-replay.ts --feature e2e-word-count --out-dir .harness/evidence/e2e/replay-M63zzzzzze-C1-verifier` exit 0 PASS, refusals [], modelFailures []; red (worker log only) 7 pass 2 fail; tests weakened NO (`.harness/evidence/M63zzzzzze-C1-verifier.log`).
+  - C2 (OPTIONAL, replayVerdict order) — Cheap (BOUNDED_LOW_RISK), attempt 1, PASS — commit edbc9778; verifier: `cd server && bun test scripts/e2e-replay-verdict.test.ts scripts/e2e-replay.test.ts scripts/e2e-replay-planted.test.ts` exit 0, 14 pass 0 fail; typecheck exit 0; planted replay exit 1, first line `FAIL e2e-word-count: a gate refused a saved reply: gate check_failed, step worker turns, reason task 1: The unit check failed (bun test src/wordCount.test.ts, exit 1). (and 1 more)`; red (worker log only) 0 pass 1 fail; tests weakened NO (`.harness/evidence/M63zzzzzze-C2-verifier.log`).
+  - Files changed by the corrections (`git diff --name-only 6cd506b9 HEAD`): server/scripts/e2e-scripted-model.ts, server/scripts/e2e-scripted-model-notasked.test.ts (new), server/scripts/e2e-replay.ts, server/scripts/e2e-replay-verdict.test.ts (new), plus .harness task packets, worker/verifier logs and replay run folders. Files no finding named: the two NEW test files (the findings suggested adding the tests to e2e-scripted-model.test.ts / the verdict tests; the session rule forbids editing existing test files, so they are new files carrying exactly the suggested tests). No existing file outside those the findings named was touched.
+
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 
