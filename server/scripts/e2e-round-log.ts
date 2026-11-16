@@ -39,6 +39,22 @@ export interface RunEntry {
   date: string;
 }
 
+/** One known-good replay result (FR244). A replay is never a run: it has its own "## Replay <n>" heading and numbering. */
+export interface ReplayEntry {
+  round: number;
+  feature: string;
+  runId: string;
+  runFolder: string;
+  codeCommit: string;
+  result: "pass" | "refused";
+  refusals: Array<{ gate: string; step: string; reason: string }>;
+  reason: string;
+  durationMs: number;
+  recheck?: boolean;
+  /** UTC date and time of the replay. */
+  date: string;
+}
+
 export interface LaterFields {
   diagnosis?: string;
   question?: string;
@@ -88,6 +104,32 @@ export function appendRun(path: string, entry: RunEntry): number {
     `- ${LATER_LABELS.answer}: ${PENDING}`,
     `- ${LATER_LABELS.question2}: ${PENDING}`,
     `- ${LATER_LABELS.answer2}: ${PENDING}`,
+    `- ${LATER_LABELS.milestone}: ${PENDING}`,
+    `- Date: ${oneLine(entry.date)}`,
+    ...(entry.recheck === true ? [RECHECK_LINE] : []),
+  ];
+  writeFileSync(path, text + (text.endsWith("\n") ? "" : "\n") + "\n" + lines.join("\n") + "\n");
+  return n;
+}
+
+/** Adds the next "## Replay <n>" entry (creating the log if missing). Returns its replay number; "## Run" numbering is untouched. */
+export function appendReplay(path: string, entry: ReplayEntry): number {
+  createRoundLog(path);
+  const text = readFileSync(path, "utf8");
+  const n = (text.match(/^## Replay \d+$/gm) ?? []).length + 1;
+  const result = entry.result === "pass" ? "pass" : `refused (${entry.refusals.length} refusals)`;
+  const lines = [
+    `## Replay ${n}`,
+    `- Round: ${entry.round}`,
+    `- Feature: ${oneLine(entry.feature)}`,
+    `- Run id: ${oneLine(entry.runId)}`,
+    `- Run folder: ${oneLine(entry.runFolder)}`,
+    `- Code commit: ${oneLine(entry.codeCommit)}`,
+    `- Result: ${result}`,
+    `- Duration: ${(entry.durationMs / 1000).toFixed(1)} s`,
+    ...entry.refusals.map((r) => `- Refusal: gate ${oneLine(r.gate)} | step ${oneLine(r.step)} | reason ${oneLine(r.reason)}`),
+    `- Replay's reason: ${oneLine(entry.reason)}`,
+    `- ${LATER_LABELS.diagnosis}: ${PENDING}`,
     `- ${LATER_LABELS.milestone}: ${PENDING}`,
     `- Date: ${oneLine(entry.date)}`,
     ...(entry.recheck === true ? [RECHECK_LINE] : []),

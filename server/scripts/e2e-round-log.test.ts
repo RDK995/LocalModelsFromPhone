@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { appendRun, appendUpdateNote, createRoundLog, ROUND_LOG_HEADER, setLaterFields, type RunEntry } from "./e2e-round-log";
+import { appendReplay, appendRun, appendStepNote, appendUpdateNote, createRoundLog, passedFeatures, ROUND_LOG_HEADER, setLaterFields, setStandingOkFields, type ReplayEntry, type RunEntry } from "./e2e-round-log";
 
 /**
  * M63zl-T3 / FR137: the round-log helper. The format is the routine's (.harness/e2e/routine.md, "Round log format"):
@@ -181,5 +181,68 @@ describe("helped runs (M63zzzzzh / FR225)", () => {
     appendRun(p, entry({ result: "pass", helped: 1 }));
     expect(readFileSync(p, "utf8")).toContain("- Result: fail (helped 1)");
     expect(readFileSync(p, "utf8")).not.toContain("- Result: pass");
+  });
+});
+
+// ---- M63zzzzzzg T3 / FR244: replay entries
+
+describe("replay entries (FR244)", () => {
+  const replayEntry = (over: Partial<ReplayEntry> = {}): ReplayEntry => ({
+    round: 1,
+    feature: "e2e-list-screen",
+    runId: "replay-2026-11-16T10-00-00-000Z-abc123",
+    runFolder: ".harness/evidence/e2e/replay-2026-11-16T10-00-00-000Z-abc123/",
+    codeCommit: "deadbeef",
+    result: "refused",
+    refusals: [
+      { gate: "off-limits", step: "build-1", reason: "writes\noutside the project" },
+      { gate: "typecheck", step: "red-2", reason: "bad type" },
+    ],
+    reason: "2 steps refused",
+    durationMs: 12345,
+    date: "2026-11-16T10:00:00.000Z",
+    ...over,
+  });
+  const fresh = (name: string) => join(base, `replay-${name}.md`);
+
+  it("writes the entry format, numbering replays apart from runs", () => {
+    const path = fresh("format");
+    appendRun(path, entry());
+    expect(appendReplay(path, replayEntry())).toBe(1);
+    expect(appendReplay(path, replayEntry({ result: "pass", refusals: [], reason: "all fine", recheck: true }))).toBe(2);
+    expect(appendRun(path, entry({ runId: "r2" }))).toBe(2);
+    const text = readFileSync(path, "utf8");
+    expect(text).toContain("\n\n## Replay 1\n- Round: 1\n- Feature: e2e-list-screen\n- Run id: replay-2026-11-16T10-00-00-000Z-abc123\n");
+    expect(text).toContain("- Result: refused (2 refusals)\n- Duration: 12.3 s\n");
+    expect(text).toContain("- Refusal: gate off-limits | step build-1 | reason writes outside the project\n");
+    expect(text).toContain("- Refusal: gate typecheck | step red-2 | reason bad type\n");
+    expect(text).toContain("- Replay's reason: 2 steps refused\n- Diagnosis: -\n- Fix milestone: -\n- Date: 2026-11-16T10:00:00.000Z\n");
+    const second = text.slice(text.indexOf("## Replay 2"));
+    expect(second).toContain("- Result: pass\n");
+    expect(second).not.toContain("- Refusal:");
+    expect(second).toContain("- Re-check: yes (");
+  });
+
+  it("setLaterFields, appendStepNote, appendUpdateNote and setStandingOkFields work on it", () => {
+    const path = fresh("fields");
+    appendReplay(path, replayEntry());
+    const id = replayEntry().runId;
+    setLaterFields(path, id, { diagnosis: "d.md", milestone: "M9" });
+    expect(appendStepNote(path, id, "diagnose", 1, "ok")).toBe(true);
+    expect(appendUpdateNote(path, id, "fix", "sent")).toBe(true);
+    setStandingOkFields(path, id, { agreement: "yes", note: "hello" });
+    const text = readFileSync(path, "utf8");
+    expect(text).toContain("- Diagnosis: d.md\n");
+    expect(text).toContain("- Fix milestone: M9\n- Agreement: yes\n- Note to owner (word for word): hello\n");
+    expect(text).toContain("- Step: diagnose attempt 1: ok");
+    expect(text).toContain("- Phone update (fix): sent");
+  });
+
+  it("passedFeatures ignores a replay pass", () => {
+    const path = fresh("passed");
+    appendReplay(path, replayEntry({ result: "pass", refusals: [], reason: "ok" }));
+    expect(passedFeatures(path)).toEqual([]);
+    appendRun(path, entry({ result: "pass" }));
+    expect(passedFeatures(path)).toEqual(["e2e-front-end-screen"]);
   });
 });

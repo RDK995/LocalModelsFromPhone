@@ -61,7 +61,7 @@ import {
 } from "./e2e-driver-sessions";
 import { previewResume } from "./e2e-checkpoint";
 import { decideAndRecordResume, parseFaultStage } from "./e2e-driver-resume";
-import { appendRun, appendStepNote, appendUpdateNote, createRoundLog, endRoundLog, passedFeatures, setLaterFields } from "./e2e-round-log";
+import { appendReplay, appendRun, appendStepNote, appendUpdateNote, createRoundLog, endRoundLog, passedFeatures, setLaterFields } from "./e2e-round-log";
 import { writeRunTable } from "./e2e-run-table";
 import { newRunId, queueHoldersIn } from "./e2e-runner";
 import { addRunReplies } from "./plan-replay-collect";
@@ -110,6 +110,8 @@ export interface StepsConfig {
   testHome?: string;
   /** The replay gate command, run from serverDir; absent: bun test of the plan and red-test replay tests (FR198 (5)). */
   replayCmd?: string[];
+  /** The known-good replay command, run from serverDir (FR244); absent: ["bun", "scripts/e2e-replay.ts"]. */
+  knownGoodReplayCmd?: string[];
 }
 
 interface ChildResult {
@@ -198,6 +200,24 @@ export function makeRoundLogSink(
           ...(entry.helped && entry.helped > 0 ? { helped: entry.helped } : {}),
           ...(entry.recheck ? { recheck: true } : {}),
           reason: entry.fromCheckpoint ? `passed from checkpoint: ${entry.runnerReason ?? "-"}` : (entry.runnerReason ?? "-"),
+          date: iso(),
+        }),
+      );
+    },
+    async addReplay(entry) {
+      if (!entry.runId) return;
+      await guard("addReplay", () =>
+        appendReplay(path, {
+          round: entry.round,
+          feature: entry.feature,
+          runId: entry.runId!,
+          runFolder: runFolder(entry.runId!),
+          codeCommit: entry.codeCommit ?? "-",
+          result: entry.result,
+          refusals: entry.refusals,
+          reason: entry.reason ?? "-",
+          durationMs: entry.durationMs ?? 0,
+          ...(entry.recheck ? { recheck: true } : {}),
           date: iso(),
         }),
       );
@@ -417,6 +437,33 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
   }
 
   const steps: DriverSteps = {
+    async replay(feature) {
+      beginStep("replay", { feature });
+      const runId = `replay-${newRunId()}`;
+      const outDir = join(cfg.evidenceDir, runId);
+      const head = await git(["rev-parse", "HEAD"]);
+      const codeCommit = head.code === 0 ? head.output.trim() : undefined;
+      // the default command only runs for a feature that has saved good answers; there is nothing to replay for any other
+      if (!cfg.knownGoodReplayCmd && !existsSync(join(cfg.repoRoot, ".harness", "e2e", "known-good", feature))) {
+        return { finished: true as const, result: "pass" as const, runId, refusals: [], reason: `no known-good replies for ${feature}; nothing to replay`, durationMs: 0, codeCommit };
+      }
+      mkdirSync(cfg.evidenceDir, { recursive: true });
+      const r = await plain("replay", cfg.knownGoodReplayCmd ?? ["bun", "scripts/e2e-replay.ts"], ["--feature", feature, "--out-dir", outDir], 30 * 60 * 1000);
+      const notDone = (reason: string) => ({ finished: false as const, reason, runId, codeCommit });
+      if (r.timedOut) return notDone("the replay passed its time limit and was killed");
+      if (r.error) return notDone(`the replay ${exitText(r)}`);
+      const j = readJson(join(outDir, "replay.json"));
+      if (!j) return notDone(`the replay left no readable replay.json (it ${exitText(r)})`);
+      const reason = typeof j.reason === "string" ? j.reason : "";
+      if (reason.startsWith("the replay stopped:")) return notDone(reason);
+      const durationMs = typeof j.durationMs === "number" ? j.durationMs : undefined;
+      if (j.pass === true) return { finished: true as const, result: "pass" as const, runId, refusals: [], reason, durationMs, codeCommit };
+      const refusals = Array.isArray(j.refusals)
+        ? (j.refusals as Array<Record<string, unknown> | null>).map((x) => ({ gate: String(x?.gate ?? ""), step: String(x?.step ?? ""), reason: String(x?.reason ?? "") }))
+        : [];
+      return { finished: true as const, result: "refused" as const, runId, refusals, reason, durationMs, codeCommit };
+    },
+
     async run(feature, opts) {
       const resumeFrom = opts?.resumeFrom;
       const say = (l: string) => (cfg.log ?? ((x) => console.log(`${iso()} ${x}`)))(l);
@@ -508,7 +555,7 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
     async diagnose(runId, opts) {
       beginStep("diagnose", { runId });
       const runFolder = runFolderOf(runId);
-      const ctx = sessionContext("diagnose", { runId, runFolder, codePaths: ["server/src", "server/scripts"], ...(opts?.helped ? { helped: opts.helped } : {}) });
+      const ctx = sessionContext("diagnose", { runId, runFolder, codePaths: ["server/src", "server/scripts"], ...(opts?.helped ? { helped: opts.helped } : {}), ...(opts?.replay ? { replay: opts.replay } : {}) });
       const why = await session("diagnose", ctx);
       if (why) return { finished: false, reason: why.reason, hardStop: why.hardStop };
       const j = readJson(join(cfg.repoRoot, runFolder, "diagnosis.json"));
@@ -595,9 +642,9 @@ export function createSteps(cfg: StepsConfig): { steps: DriverSteps; terminateCu
       refreshRunTable();
     }
   };
-  steps.diagnose = async (runId) => {
+  steps.diagnose = async (runId, opts) => {
     try {
-      return await diagnoseOnly(runId);
+      return await diagnoseOnly(runId, opts);
     } finally {
       refreshRunTable();
     }

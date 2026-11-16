@@ -1,4 +1,8 @@
-import { describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { createSteps, makeRoundLogSink, type StepsConfig } from "./e2e-driver";
 import { runLoop, type DriverDeps, type DriverSteps, type ReplayRefusal, type ReplayStepResult, type RunResult } from "./e2e-driver-core";
 
 /** M63zzzzzzg T1 / FR244 (3): a replay step runs before every run step; a refusal is an ordinary loop failure with no run. */
@@ -169,5 +173,179 @@ describe("replay before every run step (FR244 (3))", () => {
     expect(h.calls.some((c) => c.startsWith("replay:"))).toBe(false);
     expect(h.calls[0]).toBe("run:A");
     expect(h.addReplays.length).toBe(0);
+  });
+});
+
+// ---- M63zzzzzzg T3: the real driver's replay step (fake replay command)
+
+describe("createSteps replay step (FR244)", () => {
+  const SERVER_DIR = resolve(import.meta.dir, "..");
+  let T: string;
+  let repo: string;
+
+  const exe = (name: string, body: string): string => {
+    const p = join(T, name);
+    writeFileSync(p, `#!/bin/sh\n${body}\n`);
+    chmodSync(p, 0o755);
+    return p;
+  };
+
+  /** A fake replay command: records its arguments, then writes `json` (when given) to <out-dir>/replay.json. */
+  const fakeReplay = (json: string | null, code = 0): string =>
+    exe(
+      "replay-cmd",
+      `printf '%s\\n' "$@" > "${T}/replay-args"
+prev=""
+out=""
+for a in "$@"; do
+  if [ "$prev" = "--out-dir" ]; then out="$a"; fi
+  prev="$a"
+done
+mkdir -p "$out"
+${json === null ? "" : `cat > "$out/replay.json" <<'JSON'\n${json}\nJSON`}
+exit ${code}`,
+    );
+
+  const config = (replayCmd: string): StepsConfig =>
+    ({
+      repoRoot: repo,
+      serverDir: SERVER_DIR,
+      stateDir: join(T, "state"),
+      evidenceDir: join(repo, ".harness", "evidence", "e2e"),
+      roundLogPath: join(repo, ".harness", "evidence", "e2e", "round-log.md"),
+      featuresPath: join(repo, "features.json"),
+      claudeBin: exe("claude", `printf '%s\\n' "$@" > "${T}/claude-args"\nexit 0`),
+      runnerCmd: ["true"],
+      testServerCmd: ["true"],
+      pluginDir: join(T, "plugin"),
+      knownGoodReplayCmd: [replayCmd],
+    }) as StepsConfig;
+
+  beforeEach(() => {
+    T = mkdtempSync(join(tmpdir(), "e2e-replay-step-"));
+    repo = join(T, "repo");
+    mkdirSync(join(repo, ".harness"), { recursive: true });
+    const g = (...a: string[]) => Bun.spawnSync(["git", "-c", "user.email=t@t", "-c", "user.name=t", ...a], { cwd: repo });
+    g("init", "-q", "-b", "work");
+    g("commit", "-q", "--allow-empty", "-m", "first");
+  });
+  afterEach(() => rmSync(T, { recursive: true, force: true }));
+
+  it("a passing replay gives result pass and gets --feature and --out-dir under the evidence folder", async () => {
+    const cfg = config(fakeReplay(JSON.stringify({ feature: "f1", pass: true, reason: "replay passed", durationMs: 4200, refusals: [] })));
+    const r = await createSteps(cfg).steps.replay!("f1");
+    expect(r.finished).toBe(true);
+    expect(r.result).toBe("pass");
+    expect(r.refusals).toEqual([]);
+    expect(r.reason).toBe("replay passed");
+    expect(r.durationMs).toBe(4200);
+    expect(r.runId?.startsWith("replay-")).toBe(true);
+    expect(r.codeCommit).toMatch(/^[0-9a-f]{40}$/);
+    const args = readFileSync(join(T, "replay-args"), "utf8").split("\n");
+    expect(args.slice(0, 2)).toEqual(["--feature", "f1"]);
+    expect(args[args.indexOf("--out-dir") + 1]).toBe(join(cfg.evidenceDir, r.runId!));
+  });
+
+  it("refusals give result refused with gate, step and reason only", async () => {
+    const json = JSON.stringify({
+      feature: "f1",
+      pass: false,
+      reason: "1 step refused",
+      durationMs: 900,
+      refusals: [{ gate: "off-limits", step: "build-1", reason: "writes outside", extra: 1 }],
+    });
+    const r = await createSteps(config(fakeReplay(json, 1))).steps.replay!("f1");
+    expect(r.finished).toBe(true);
+    expect(r.result).toBe("refused");
+    expect(r.refusals).toEqual([{ gate: "off-limits", step: "build-1", reason: "writes outside" }]);
+    expect(r.reason).toBe("1 step refused");
+  });
+
+  it("a scripted-model failure with no gate refusal is refused too", async () => {
+    const json = JSON.stringify({ feature: "f1", pass: false, reason: "a saved reply no longer fits", durationMs: 5, refusals: [] });
+    const r = await createSteps(config(fakeReplay(json, 1))).steps.replay!("f1");
+    expect(r.finished).toBe(true);
+    expect(r.result).toBe("refused");
+    expect(r.refusals).toEqual([]);
+  });
+
+  it("no replay.json gives not finished", async () => {
+    const r = await createSteps(config(fakeReplay(null, 1))).steps.replay!("f1");
+    expect(r.finished).toBe(false);
+    expect(r.reason).toContain("replay.json");
+    expect(r.runId?.startsWith("replay-")).toBe(true);
+  });
+
+  it("a reason starting 'the replay stopped:' gives not finished", async () => {
+    const json = JSON.stringify({ feature: "f1", pass: false, reason: "the replay stopped: boom", durationMs: 5, refusals: [] });
+    const r = await createSteps(config(fakeReplay(json, 1))).steps.replay!("f1");
+    expect(r.finished).toBe(false);
+    expect(r.reason).toContain("the replay stopped: boom");
+  });
+
+  it("a command that cannot start gives not finished", async () => {
+    const r = await createSteps(config(join(T, "does-not-exist"))).steps.replay!("f1");
+    expect(r.finished).toBe(false);
+  });
+
+  it("diagnose passes opts.replay to the session prompt, with each refusal line", async () => {
+    const { steps } = createSteps(config(fakeReplay(null)));
+    await steps.diagnose("replay-x", { replay: { refusals: [{ gate: "off-limits", step: "build-1", reason: "writes outside" }], reason: "1 step refused" } });
+    const prompt = readFileSync(join(T, "claude-args"), "utf8");
+    expect(prompt).toContain("known-good replay");
+    expect(prompt).toContain("off-limits");
+    expect(prompt).toContain("build-1");
+    expect(prompt).toContain("writes outside");
+  });
+
+  it("the sink's addReplay writes one replay entry", async () => {
+    const path = join(T, "round-log.md");
+    const lines: string[] = [];
+    const sink = makeRoundLogSink(path, (l) => lines.push(l), (id) => `folder/${id}/`);
+    await sink.addReplay!({
+      round: 2,
+      feature: "f1",
+      runId: "replay-1",
+      codeCommit: "abc",
+      result: "refused",
+      refusals: [{ gate: "g", step: "s", reason: "r" }],
+      reason: "why",
+      durationMs: 1500,
+    });
+    await sink.addReplay!({ round: 2, feature: "f1", result: "pass", refusals: [] });
+    const text = readFileSync(path, "utf8");
+    expect(text.match(/^## Replay \d+$/gm)).toEqual(["## Replay 1"]);
+    expect(text).toContain("- Run folder: folder/replay-1/");
+    expect(text).toContain("- Result: refused (1 refusals)");
+    expect(text).toContain("- Duration: 1.5 s");
+    expect(text).toContain("- Refusal: gate g | step s | reason r");
+    expect(lines).toEqual([]);
+  });
+});
+
+describe("createSteps replay step without known-good replies", () => {
+  it("the default command is not run for a feature with no known-good folder; the step passes with a plain reason", async () => {
+    const T = mkdtempSync(join(tmpdir(), "e2e-replay-none-"));
+    try {
+      const repo = join(T, "repo");
+      mkdirSync(join(repo, ".harness"), { recursive: true });
+      const cfg = {
+        repoRoot: repo,
+        serverDir: resolve(import.meta.dir, ".."),
+        stateDir: join(T, "state"),
+        evidenceDir: join(repo, ".harness", "evidence", "e2e"),
+        roundLogPath: join(repo, "round-log.md"),
+        featuresPath: join(repo, "features.json"),
+        claudeBin: "true",
+        runnerCmd: ["true"],
+        testServerCmd: ["true"],
+      } as StepsConfig;
+      const r = await createSteps(cfg).steps.replay!("no-such-feature");
+      expect(r.finished).toBe(true);
+      expect(r.result).toBe("pass");
+      expect(r.reason).toContain("no known-good replies");
+    } finally {
+      rmSync(T, { recursive: true, force: true });
+    }
   });
 });
