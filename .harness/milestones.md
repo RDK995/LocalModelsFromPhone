@@ -4155,7 +4155,7 @@ T4  — AC4 checks                             Cheap, check-only, run by verifie
 
 ## M63zzzzzy — A task the server finds already done is committed with the test set-up and package files the server wrote itself, and allowed installs carry over between attempts of one task
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4214,6 +4214,7 @@ C16
 
 ### Follow-ups
 
+- Owner decision 2026-11-16 ~06:45Z (asked in the top session after the second BLOCKED; answer word for word: "Expect the new refusal (Recommended)" - "Keep the same test, but have it expect what really happens now: the mistake is caught at the first check. The older rule is still covered by other tests in the same file."): replaces the 2026-11-15 ~22:25Z "Fix the sample" decision, which C1b showed cannot be carried out. One-off OK to change only the expect lines of server/src/http/jobsRedPartlyDone.test.ts 'M63zzzzzq-AC2 (b)' (lines 158-159, 161, 163-169 as C1/C1b named) so it expects the FR239 (1) red typecheck turn-down of the sample's own TS2322 ("the typecheck of src/loud2.test.ts failed ... Fix the type errors in the test file"); the sample and the scenario stay as they are; no other test changes; each changed line (old and new expect) listed in Evidence. Resume cycle 1 correction (F1) from Pre-correction 3f792b24; then the milestone goes back to review as usual.
 - BLOCKED 2026-11-15, cycle 1 fix, second stop (Human Escalation Contract):
   Problem: the owner's 2026-11-15 ~22:25Z decision ("Fix the sample") cannot be carried out with every expect line unchanged. The test needs a red test that passes the first type check (FR239 red gate) but fails the second (already-done check) on a TS2322; both run the same whole-project `tsc --noEmit` with the same tsconfig, so a type-correct sample passes both and a sample with a mistake fails both.
   Requirement/milestone affected: M63zzzzzy-AC3 ("the focused test groups pass"); jobsRedPartlyDone.test.ts "M63zzzzzq-AC2 (b)" (FR233 (2)) vs FR239 (1), (4). FR241 itself done (AC1, AC2 PASS in review).
