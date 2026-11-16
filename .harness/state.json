@@ -71390,7 +71390,7 @@
           "id": "T1",
           "title": "off-limits set + failure-to-file mapping + blockDecision, unit tests",
           "status": "ACCEPTED",
-          "commit": null,
+          "commit": "ffc44cff",
           "packet": ".harness/tasks/M63zzzzzzc-T1.md",
           "routing": {
             "tier": "Mid",
