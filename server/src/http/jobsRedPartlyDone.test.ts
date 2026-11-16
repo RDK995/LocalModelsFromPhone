@@ -4,7 +4,7 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
 import { createProject } from "../jobs/createProject";
-import { firstFailingLine } from "../jobs/redRules";
+import { firstFailingLine, typecheckFailedReason } from "../jobs/redRules";
 
 /**
  * M63zzzzzq T1 (FR233, AC232): a red test that passes at once because an earlier task already wrote this task's file part-way,
@@ -155,18 +155,21 @@ describe("a red test that passes at once after an earlier task wrote its file pa
     const attempt = [edit(LOUD2, TYPE_ERROR_TEST), finish];
     const id = await approved([...setupTurns, ...attempt, ...attempt, ...attempt], planOf(setupTask, bobTask));
     const job = await waitUntil(id, (j) => j.state === "stuck" || j.state === "ready_for_sign_off" || only(j, "check_failed").some((e: any) => String(e.detail).includes("passed before any code was written")), "the turn-down");
-    expect(only(job, "check_failed").filter((e: any) => String(e.detail).includes("passed before any code was written")).map((e: any) => e.detail)[0]).toBe(`task 2: ${AT_ONCE_TEXT}`);
+    const TYPECHECK_TEXT = typecheckFailedReason(LOUD2, "bunx tsc --noEmit");
+    expect(only(job, "check_failed").map((e: any) => e.detail)[0]).toBe(`task 2: ${TYPECHECK_TEXT}`);
+    expect(only(job, "check_failed").some((e: any) => String(e.detail).includes("passed before any code was written"))).toBe(false);
     expect(only(job, "red_partly_done")).toEqual([]);
     const done = await waitUntil(id, settled, "the job to settle");
-    expect((done.task_stages ?? []).find((st: any) => st.task === 1 && st.stage === "red")?.detail).toBe(AT_ONCE_TEXT);
-    // the worker's next attempt is told today's reason plus one line naming the first failing line
+    expect(only(done, "check_failed").some((e: any) => String(e.detail).includes("passed before any code was written"))).toBe(false);
+    expect((done.task_stages ?? []).find((st: any) => st.task === 1 && st.stage === "red")?.detail).toBe(TYPECHECK_TEXT);
+    // the worker's next attempt is told the typecheck reason
     const told = workerRequests()
       .flatMap((r) => r.messages.map((m: any) => String(m.content)))
-      .find((c: string) => c.includes(AT_ONCE_TEXT));
+      .find((c: string) => c.includes(TYPECHECK_TEXT));
     expect(told).toBeDefined();
-    const after = (told as string).slice((told as string).indexOf(AT_ONCE_TEXT) + AT_ONCE_TEXT.length);
+    const after = (told as string).slice((told as string).indexOf(TYPECHECK_TEXT) + TYPECHECK_TEXT.length);
     expect(after.startsWith("\n")).toBe(true);
-    expect(after.split("\n")[1]).toContain("TS2322");
+    expect(after.split("\n")[1]).toBe("src/loud2.test.ts(5,9): error TS2322: Type 'string' is not assignable to type 'number'.");
   }, 240000);
 
   it("M63zzzzzq-AC2 (c): a red that passes at once with no earlier task's file is turned down exactly as today", async () => {
