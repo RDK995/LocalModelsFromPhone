@@ -4328,7 +4328,7 @@ C9
 
 ## M63zzzzzzh — A page opened twice in one scenario keeps its saved browser data like a refresh, and a task-question answer that means stop always stops the job
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4342,11 +4342,13 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzzzh.md — RECORDED: C16, C4 (test file only) observed; 1 edge; 7/99 files attributed; claim mismatches 2 (C4 touched by a test file but not claimed; check-menu step file outside C16's listed location, attributed via checkMenu.ts)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzh-AC1**: Storage kept per scenario: with the real TypeScript menu step file, a tiny React component that saves its list to local storage and restores it on start passes open, type, click "Add", open again, then the page contains the added text; a second scenario in the same run starts with empty storage; the same holds through "I open the page"; the three open entries' meanings in checkMenu.ts say saved data is kept within a scenario, phrases unchanged (AC244, FR245 (1), (3)).
-- [ ] **M63zzzzzzh-AC2**: Stop answer always stops: the stop rule matches "Cancel the task for now", "Give up", "Abort the job", "Stop the job" and not "Stop using the test file"; through the route, a task-question reply offering this run's four options is stored as the first three plus "Stop the job" last; choosing "Stop the job" makes the job stuck at once with no further worker request; a chosen "Cancel the task for now" from a saved question also stops; another chosen option still reaches the next attempt as "The owner chose: ..." (AC244, FR245 (2), (3)).
-- [ ] **M63zzzzzzh-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt or reply schema changed and no menu phrase changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC244).
+- [x] **M63zzzzzzh-AC1**: Storage kept per scenario: with the real TypeScript menu step file, a tiny React component that saves its list to local storage and restores it on start passes open, type, click "Add", open again, then the page contains the added text; a second scenario in the same run starts with empty storage; the same holds through "I open the page"; the three open entries' meanings in checkMenu.ts say saved data is kept within a scenario, phrases unchanged (AC244, FR245 (1), (3)).
+- [x] **M63zzzzzzh-AC2**: Stop answer always stops: the stop rule matches "Cancel the task for now", "Give up", "Abort the job", "Stop the job" and not "Stop using the test file"; through the route, a task-question reply offering this run's four options is stored as the first three plus "Stop the job" last; choosing "Stop the job" makes the job stuck at once with no further worker request; a chosen "Cancel the task for now" from a saved question also stops; another chosen option still reaches the next attempt as "The owner chose: ..." (AC244, FR245 (2), (3)).
+- [x] **M63zzzzzzh-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt or reply schema changed and no menu phrase changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC244).
 
 ### Baseline
 
@@ -4370,6 +4372,8 @@ e1bc41b809052e76240725b7ffec9806551906e6 on m63zzzzzzh-stop-and-refresh
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1: PASS, scope SUBSTANTIVE whole milestone (e1bc41b8..6c0b7a03), tier Top (opus: T1 accepted on attempt 4 routed Top; T2 Mid; T3 Cheap); AC1-AC3 PASS; findings 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (sessionStorage restore unproven by test, already in Follow-ups). Reviewer re-ran validation: group 1 11 pass 0 fail, group 2 63 pass 0 fail, group 3 33 pass 0 fail, group 4 (incl. planReplay, redReplay) 45 pass 0 fail, typecheck 0; all test files in diff new; no prompt, reply schema or menu phrase change; this run's 10 fixtures committed at e1bc41b8. Log .harness/evidence/M63zzzzzzh-review.log.
 
 ### Review Cycles
 
