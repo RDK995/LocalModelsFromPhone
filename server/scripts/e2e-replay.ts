@@ -5,11 +5,13 @@
  * and writes replay.json / replay.md.
  *
  * Usage (from server/):
- *   bun scripts/e2e-replay.ts --feature <name> [--known-good <dir>] [--out-dir <folder>] [--max-ms <n>]
+ *   bun scripts/e2e-replay.ts --feature <name> [--known-good <dir>] [--out-dir <folder>] [--max-ms <n>] [--plant-refusal]
+ * --plant-refusal (or env E2E_REPLAY_PLANT_REFUSAL=1) is test-only: it puts a `bun` shim first on the test server's PATH that refuses
+ * every `bun test` run in a folder that already holds non-test source under src/ (the green check), so the replay must fail and list it.
  * Defaults: known-good <repo>/.harness/e2e/known-good/<name>/; out <repo>/.harness/evidence/e2e/replay-<run id>/; max 15 minutes.
  * Prints one final line "PASS <feature>: <reason>" or "FAIL <feature>: <reason>"; exit 0 on pass, 1 on fail.
  */
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { featureFromFile, newRunId, runFeature } from "./e2e-runner";
@@ -195,6 +197,27 @@ export async function replayPort(probe: () => Promise<number> = probePort): Prom
   throw new Error("could not find a free port other than 7789 and 7799");
 }
 
+/** What the planted shim prints on stderr (kept in the job's check output; the refusal's own reason is the server's "The unit check failed" line). */
+export const PLANTED_REFUSAL_REASON = "planted test refusal: bun test refused by the replay's test-only shim";
+
+/** Writes a `bun` shim into `binDir`: refuses `bun test` where src/ holds a non-test file (the green check), else runs the real bun. */
+export function writePlantedBunShim(binDir: string, realBun: string = process.execPath): string {
+  mkdirSync(binDir, { recursive: true });
+  const file = join(binDir, "bun");
+  writeFileSync(
+    file,
+    `#!/bin/sh
+if [ "$1" = "test" ] && [ -d src ] && ls src | grep -v '\\.test\\.' | grep -q .; then
+  echo "${PLANTED_REFUSAL_REASON}" >&2
+  exit 1
+fi
+exec "${realBun}" "$@"
+`,
+  );
+  chmodSync(file, 0o755);
+  return file;
+}
+
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(name);
   return i >= 0 ? process.argv[i + 1] : undefined;
@@ -254,6 +277,12 @@ async function main(): Promise<number> {
     messagesLog: join(outDir, "model-messages.jsonl"),
     onFailure: (f) => firstFailure(f),
   });
+  const plant = process.argv.includes("--plant-refusal") || process.env.E2E_REPLAY_PLANT_REFUSAL === "1";
+  const originalPath = process.env.PATH;
+  if (plant) {
+    writePlantedBunShim(join(base, "plant-bin"));
+    process.env.PATH = `${join(base, "plant-bin")}:${originalPath ?? ""}`;
+  }
   const port = await replayPort();
   const opts: TestServerOptions = { home: testHome, port, realHome, ollamaUrl: model.url };
   const startedAt = Date.now();
@@ -284,6 +313,7 @@ async function main(): Promise<number> {
       }
     }
     model.stop();
+    if (plant) process.env.PATH = originalPath;
     rmSync(base, { recursive: true, force: true });
   }
   writeReplayResult(outDir, result);
