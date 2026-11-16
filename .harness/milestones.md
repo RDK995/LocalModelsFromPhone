@@ -4195,7 +4195,7 @@ C16
 
 ## M63zzzzzz — The ready-made React screen kit exists as kits/typescript-screen/ on top of the TypeScript kit, and its proof script installs it and runs unit, typecheck, lint and scenarios green
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4209,11 +4209,13 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzzz.md — RECORDED (claim mismatches: NONE; components C16; 81 uncommitted pre-existing paths left unmapped)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzz-AC1**: Kit contents: kits/typescript-screen/ holds package.json (base kit's entries kept; react, react-dom, their types, happy-dom registrator and @testing-library/react at exact pinned versions; the kit marker), tsconfig.json ("DOM" in lib, jsx "react-jsx"), bunfig.toml with the test preload, test/happydom.ts, src/App.tsx with its own placeholder test, and a README section naming what is there and the marker (AC241, FR242 (1)).
-- [ ] **M63zzzzzz-AC2**: Proof: `bash kits/typescript-screen.proof.sh` installs the base kit plus the screen layer in a temp dir and runs unit, typecheck, lint and scenarios, each exit 0 (output in Evidence); `bash kits/typescript.proof.sh` still passes and kits/typescript/ is unchanged from Baseline (AC241, FR242 (1)).
-- [ ] **M63zzzzzz-AC3**: A server test (e.g. server/src/jobs/screenKitLayer.test.ts) asserts the layer keeps every base-kit dependency and script, pins every version exactly, has DOM in lib and jsx react-jsx and the marker; existing test assertions unchanged (git diff of existing test files from Baseline changes no expect line); no server/src source change outside the new test; server typecheck and the focused groups pass with counts recorded (AC241).
+- [x] **M63zzzzzz-AC1**: Kit contents: kits/typescript-screen/ holds package.json (base kit's entries kept; react, react-dom, their types, happy-dom registrator and @testing-library/react at exact pinned versions; the kit marker), tsconfig.json ("DOM" in lib, jsx "react-jsx"), bunfig.toml with the test preload, test/happydom.ts, src/App.tsx with its own placeholder test, and a README section naming what is there and the marker (AC241, FR242 (1)).
+- [x] **M63zzzzzz-AC2**: Proof: `bash kits/typescript-screen.proof.sh` installs the base kit plus the screen layer in a temp dir and runs unit, typecheck, lint and scenarios, each exit 0 (output in Evidence); `bash kits/typescript.proof.sh` still passes and kits/typescript/ is unchanged from Baseline (AC241, FR242 (1)).
+- [x] **M63zzzzzz-AC3**: A server test (e.g. server/src/jobs/screenKitLayer.test.ts) asserts the layer keeps every base-kit dependency and script, pins every version exactly, has DOM in lib and jsx react-jsx and the marker; existing test assertions unchanged (git diff of existing test files from Baseline changes no expect line); no server/src source change outside the new test; server typecheck and the focused groups pass with counts recorded (AC241).
 
 ### Baseline
 
@@ -4237,6 +4239,8 @@ eddc6c97417d8648afe7601d73ef89ac8f98cbbb on m63zzzzzz-screen-kit
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1 review (2026-11-16, tier Mid/sonnet, reason_code ORDINARY_IMPLEMENTATION; range eddc6c97..91783133, whole milestone): PASS; AC1 PASS, AC2 PASS, AC3 PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran both kit proofs (PROOF OK), screenKitLayer + domTestPreload tests (46 pass, 0 fail) and server typecheck (clean).
 
 ### Review Cycles
 
