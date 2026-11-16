@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzzzbb",
+  "current_milestone": "M63zzzzzzc",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -71352,17 +71352,19 @@
       "architecture": "C16, C4",
       "requirements": [],
       "traces": "FR243, AC242, FR223, FR239, FR240, FR241, FR162, FR221",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "b005d5fd0b46a6af259b6c25499279d3fc4ee90f on m63zzzzzzc-off-limits-block-known-fixes",
       "as_built": null,
       "criteria": [
         {
           "id": "M63zzzzzzc-AC1",
           "text": "Mapping: unit tests show blocked for a tsc error located in the locked red test, a type error located only in tsconfig.json, and an error located in a server-written file (e.g. test/happydom.ts); not blocked when any failure points at a file the task may change, when a failure points at no file, and for a plain assertion mismatch in the locked test during an attempt; blocked when a green attempt ends with the locked test still failing on an assertion mismatch (owner 2026-11-16 \"Use it more widely\") (AC242, FR243 (1), (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 unit tests server/src/jobs/offLimits.test.ts (verifier 41 pass 0 fail) - .harness/evidence/M63zzzzzzc-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzzc-AC2",
@@ -71383,7 +71385,73 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "off-limits set + failure-to-file mapping + blockDecision, unit tests",
+          "status": "ACCEPTED",
+          "commit": null,
+          "packet": ".harness/tasks/M63zzzzzzc-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new pure module with unit-test oracle; no lifecycle wiring"
+          },
+          "attempts": [
+            {
+              "tier": "Mid",
+              "model": "sonnet",
+              "n": 3,
+              "result": "PASS",
+              "verifier": "PASS: 2 files 41 pass 0 fail; typecheck 0",
+              "evidence": [
+                ".harness/evidence/M63zzzzzzc-T1-verifier.log",
+                ".harness/evidence/M63zzzzzzc-T1-worker.log"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "T2",
+          "title": "block hook after each check run + off_limits_block event + route tests (AC2)",
+          "status": "PLANNED",
+          "packet": null,
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "event-only hook in jobs.ts at existing check runs; no lifecycle change"
+          },
+          "attempts": []
+        },
+        {
+          "id": "T3",
+          "title": "ordered repair list run first, re-run checks, no attempt used, repair events (AC3)",
+          "status": "PLANNED",
+          "packet": null,
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "DIFFICULT_CONCURRENCY",
+            "detail": "task attempt lifecycle: a repair that uses no attempt, interacting with existing inline repairs"
+          },
+          "attempts": []
+        },
+        {
+          "id": "T4",
+          "title": "AC4 checks and focused groups",
+          "status": "PLANNED",
+          "packet": null,
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run stated commands, diff expect lines"
+          },
+          "attempts": []
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
@@ -71398,7 +71466,8 @@
         "Interpretation (recorded, flag for owner): FR243 (2)'s \"the failing test file\" is read so that ordinary red-green is unchanged: a plain assertion mismatch (expected vs received) in the task's locked red test points at the code under test, a changeable file, so it is not a block and FR223's same-failure-twice dispute still covers it; only failures the error output locates in an off-limits file (type, syntax, import or load errors, a crash in a server-written or settings file, an error in a file outside the job) count as pointing at it. This matches AC242's three cases and the Runs 78/81/86-88 failures; a literal reading would turn every failing green attempt into a block.",
         "Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.",
         "Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear).",
-        "Owner decision 2026-11-16 ~07:20Z (asked in the top session about the planner's narrowing; question in plain words: a literal reading counts every failing locked test as blocked; the planner kept a wrong-answer failure as ordinary red-green; answer word for word: \"Use it more widely\" - \"Also step in when a locked test keeps failing on its answer. Catches more bad tests, but the review model gets asked far more often and could let wrong code through by loosening tests.\"). Supersedes the planner's recorded narrowing. Interpretation (Claude, recorded): within an attempt, an assertion mismatch in the locked red test is ordinary red-green (the worker keeps its turns); when a green attempt ENDS with the locked red test still failing on an assertion mismatch (expected vs received), the task counts as blocked at that first attempt (not after two in a row): known fixes first, then the one review-model decision of M63zzzzzzd, which for a locked test may only allow a rewrite through the red gate (the new test must fail first) - never accept code with the old test still failing. This replaces FR223's \"same failure 2 attempts in a row\" trigger; FR223's one dispute per task cap and its fixed rules stay. Type/syntax/import/crash errors in off-limits files are blocked at the first check run, as planned."
+        "Owner decision 2026-11-16 ~07:20Z (asked in the top session about the planner's narrowing; question in plain words: a literal reading counts every failing locked test as blocked; the planner kept a wrong-answer failure as ordinary red-green; answer word for word: \"Use it more widely\" - \"Also step in when a locked test keeps failing on its answer. Catches more bad tests, but the review model gets asked far more often and could let wrong code through by loosening tests.\"). Supersedes the planner's recorded narrowing. Interpretation (Claude, recorded): within an attempt, an assertion mismatch in the locked red test is ordinary red-green (the worker keeps its turns); when a green attempt ENDS with the locked red test still failing on an assertion mismatch (expected vs received), the task counts as blocked at that first attempt (not after two in a row): known fixes first, then the one review-model decision of M63zzzzzzd, which for a locked test may only allow a rewrite through the red gate (the new test must fail first) - never accept code with the old test still failing. This replaces FR223's \"same failure 2 attempts in a row\" trigger; FR223's one dispute per task cap and its fixed rules stay. Type/syntax/import/crash errors in off-limits files are blocked at the first check run, as planned.",
+        "Pick-up check 2026-11-16 (orchestrator): 4 criteria (run); shape OK (AC2/AC3 through job HTTP routes); one signal left in this part, CONCURRENCY_LIFECYCLE (no attempt used by a repair), seam already cut at planning (review-model decision in M63zzzzzzd) - run it. Planned task T2 split in two at pick-up: T2 block hook + events (AC2), T3 repair list + no attempt used (AC3); T4 AC checks. Archived M63zzzzzzba detail to .harness/archive/M63zzzzzzba.md (file was 4909 lines)."
       ],
       "depends_on": [
         "M63zzzzzzbb"

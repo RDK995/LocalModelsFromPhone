@@ -1,0 +1,12 @@
+commit: b005d5fd0b46a6af259b6c25499279d3fc4ee90f
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/offLimits.test.ts src/jobs/redDispute.test.ts
+bun test v1.4.0 (1381054db)
+
+ 41 pass
+ 0 fail
+ 87 expect() calls
+Ran 41 tests across 2 files. [27.00ms]
+exit: 0
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck
+$ tsc --noEmit
+exit: 0
