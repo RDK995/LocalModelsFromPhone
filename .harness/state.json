@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzzzd",
+  "current_milestone": "M63zzzzzze",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -71892,10 +71892,10 @@
       "architecture": "C9, C16",
       "requirements": [],
       "traces": "FR244, AC243, FR221, FR137, FR135, FR186, FR179",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "d7dcd0687ad98ceb3b46775e375ed0d2dd51295c on m63zzzzzze-replay-known-good",
       "as_built": null,
       "criteria": [
         {
@@ -71929,7 +71929,34 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "scripted model: manifest loader, classifyStep, startScriptedModel serving saved replies by step in order, request log, unexpected/exhausted failures + unit tests (AC2)",
+          "status": "ACCEPTED",
+          "packet": ".harness/tasks/M63zzzzzze-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new script module over fake-ollama with a unit-test oracle"
+          },
+          "attempts": [
+            {
+              "tier": "Mid",
+              "model": "sonnet",
+              "n": 3,
+              "result": "PASS",
+              "verifier": "PASS: e2e-scripted-model.test.ts + e2e-dry-run.test.ts 8 pass 0 fail (new file 5 pass, 32 expects); typecheck 0; files in allowed list; tests weakened NO; note loose regexes in (f)",
+              "evidence": [
+                ".harness/evidence/M63zzzzzze-T1-worker.log",
+                ".harness/evidence/M63zzzzzze-T1-verifier.log"
+              ]
+            }
+          ],
+          "commit": "PENDING"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [

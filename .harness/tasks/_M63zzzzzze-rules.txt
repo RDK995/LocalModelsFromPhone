@@ -1,0 +1,18 @@
+SESSION RULES for every M63zzzzzze task (read first, follow exactly)
+
+Working directory /Users/ryankenny/Projects/CodingHarnessv2, branch m63zzzzzze-replay-known-good (already checked out). Baseline d7dcd0687ad98ceb3b46775e375ed0d2dd51295c.
+
+- Unattended run: nobody can be asked anything. If something needs the owner, return BLOCKED and say why.
+- Never commit, push, stash, reset (--hard or otherwise), rebase, restore, clean, `git checkout -- <path>`, or switch branch in THIS repository. Never touch main/master. The orchestrator commits. (Tests may run git inside temp project folders they create.)
+- Leave every pre-existing modified/untracked file alone (modified .harness/evidence/e2e/** files, untracked files anywhere incl. untracked fixtures under server/fixtures/plan-replies/replies/, reports/, research_notes/, .harness/drafts/). Do not edit anything under .harness/ except a file your packet names. Reading .harness/ files is fine.
+- Never restart the owner's real server com.harness.server (no launchctl). 127.0.0.1:7789 is read-only; you should not need it. Do not start/stop the test server on 7799. Never start the e2e fix-loop driver.
+- No shell polling loops (no while/until, no sleep-and-check). Long commands run once in the foreground with a timeout. Never background a test run.
+- Focused tests only, never the whole server suite (`bun test` with no file list in server/ is forbidden). Run from server/, at most about 8 test files per call, each group its own foreground call (the shell backgrounds any call over ~180 s).
+- Existing tests' assertions (`expect` lines existing at the Baseline) must stay unchanged. Do not edit existing test files; add new ones. If something needs an existing expect line changed, STOP and return BLOCKED naming the test file, line and the old/new expect.
+- kits/ and their proof scripts stay byte-for-byte unchanged.
+- Builds may download needed packages from the normal registry.
+
+- No server/src BEHAVIOUR change (FR244 (4)): the real app is unchanged. Only a test hook that is inert unless a test-only env var is set is allowed in server/src, and only where a packet names it. No prompt text or reply schema changes.
+- Exception to "do not start the test server on 7799": the replay command (and only it, when a packet says to run it) starts its OWN test server, on a port other than 7789 and preferably not 7799 (pick a free one, e.g. 7811), in its own temp home, and stops it when done.
+
+Requirement text: .harness/requirements.md lines 5117-5130 (FR244; this milestone is parts (1) and (2) for e2e-word-count only), 7055-7058 (AC243). Milestone: .harness/milestones.md section "## M63zzzzzze". Existing pieces to build on: server/scripts/fake-ollama.ts (startFakeOllama, FakeScript), server/scripts/e2e-stub-model.ts (startStubModel: tells steps apart by Object.keys(req.format?.properties).join(",")), server/scripts/test-server.ts (start/stop, --ollama-url -> PHONE_MODELS_OLLAMA_URL, --port, --home), server/scripts/e2e-runner.ts (runFeature(opts), featureFromFile, writeRunFolder -> report.md under .harness/evidence/e2e/<run id>), server/scripts/e2e-dry-run.ts (an existing script that drives the runner against the stub model end to end; read it as the model for wiring).
