@@ -1,0 +1,62 @@
+{
+  "feature": "Word count",
+  "scenarios": [
+    {
+      "name": "Count the words in a short sentence",
+      "label": "new",
+      "given": [
+        {
+          "phrase": "the project folder has a package.json",
+          "args": []
+        }
+      ],
+      "when": [
+        {
+          "phrase": "I call the function {string} in {string} with {string}",
+          "args": [
+            "countWords",
+            "src/wordCount.ts",
+            "the quick brown fox"
+          ]
+        }
+      ],
+      "then": [
+        {
+          "phrase": "the result is {string}",
+          "args": [
+            "4"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Count words split by several spaces",
+      "label": "new",
+      "given": [
+        {
+          "phrase": "the project folder has a package.json",
+          "args": []
+        }
+      ],
+      "when": [
+        {
+          "phrase": "I call the function {string} in {string} with {string}",
+          "args": [
+            "countWords",
+            "src/wordCount.ts",
+            "  one   two   three  "
+          ]
+        }
+      ],
+      "then": [
+        {
+          "phrase": "the result is {string}",
+          "args": [
+            "3"
+          ]
+        }
+      ]
+    }
+  ],
+  "not_checked": []
+}

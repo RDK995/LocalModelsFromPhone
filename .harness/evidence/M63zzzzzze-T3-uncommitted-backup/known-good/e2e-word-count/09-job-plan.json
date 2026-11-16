@@ -1,0 +1,16 @@
+{
+  "tasks": [
+    {
+      "goal": "Count the words in a text with countWords in src/wordCount.ts",
+      "files": [
+        "src/wordCount.ts"
+      ],
+      "test_file": "src/wordCount.test.ts",
+      "unit_test_command": "bun test src/wordCount.test.ts",
+      "scenarios": [
+        "Count the words in a short sentence",
+        "Count words split by several spaces"
+      ]
+    }
+  ]
+}

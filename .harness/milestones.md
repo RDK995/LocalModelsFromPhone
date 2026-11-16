@@ -4235,15 +4235,59 @@ ed7d075178589a49baa61640315288f4b4b9fe65 on m63zzzzzzd-off-limits-review-decisio
 - Cycle 2 review OPTIONAL (2026-11-16): O1 disputeRedTest (jobs.ts ~3410-3440) keeps FR223's two-in-a-row trigger for repeated non-off-limits failures; reviewer reads "This replaces" (requirements.md:9268) as covering only the attempt-end blocked case - defensible, should be recorded as a Decisions entry. O2 (was F4(a)) an allow on a non-test file landing on the capped attempt is wasted: the task goes stuck at once (jobs.ts ~3259-3262). O3 two test titles contradict their widened expects (jobsRedDispute.test.ts "AC1: no dispute when the failure differs...", jobsOffLimitsDecision.test.ts "(e) control ... do open a dispute").
 
 
+## M63zzzzzzda — The off-limits gate recognises a task's own files when the job worktree path reaches it through a symlink (macOS /tmp -> /private/tmp), so a correct red test is not refused
+
+Status: TODO
+
+### Outcome
+
+Bug fix under FR243 (AC242) found by the M63zzzzzze replay; owner decision 2026-11-16 (answer word for word: "Fix the checker first (Recommended)" - "Add a small extra piece of work that makes the checker understand both folder names, with a test. Then this piece carries on unchanged."). Problem (M63zzzzzze Follow-ups): the off-limits gate (off_limits_block, server/src/jobs/jobs.ts ~5402) refuses the task's own red test src/wordCount.test.ts whenever the job worktree path goes through a symlink: normalisePath (server/src/jobs/offLimits.ts:24-32) strips only the literal projectRoot prefix, bun prints the resolved path (/private/tmp/... for /tmp/..., /private/var/folders/... for /var/folders/...), so the file stays absolute and counts as off limits. Evidence: replay run .harness/evidence/e2e/replay-2026-11-16T18-24-54-321Z-iyl7wq fails with only this refusal; identical replies pass with TMPDIR=/private/tmp (replay-2026-11-16T18-25-37-882Z-5fam8q). Fix: a path under either the literal project root or its symlink-resolved real path (fs.realpathSync, guarded for a root that does not exist) is made project-relative before the off-limits and job-files comparison; the same for job-file entries. Off-limits files stay off limits under either name. Smallest change in server/src/jobs/offLimits.ts (and only where its callers pass the root, if needed); no other gate behaviour change. Deterministic code, no prompt tweak (owner 2026-11-07). Existing test assertions unchanged (standing rule 2026-11-08: only an assertion that checks exactly the behaviour replaced may change, recorded file:line old/new in Follow-ups; any other expect change is a stop for the owner). Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). Builds may download needed packages from the normal registry (owner 2026-11-08). The owner's real server (127.0.0.1:7789) is read-only and the e2e fix-loop driver is not started by the build. No live step. Built on the current branch m63zzzzzze-replay-known-good (no new branch), because M63zzzzzze resumes on it straight after. Leave the uncommitted M63zzzzzze T3 output alone (server/scripts/e2e-replay*.ts, server/scripts/e2e-scripted-model*.ts, .harness/e2e/known-good/): do not stage, commit, revert or edit it; it belongs to M63zzzzzze.
+
+Owns: none (traces only). Traces to: FR243, AC242, FR244. Depends on: M63zzzzzzd.
+
+### Architecture
+
+C9
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzzzzda-AC1**: Unit tests (server/src/jobs/offLimits.test.ts, new cases) with a real temp directory reached through a symlink (and the macOS /tmp vs /private/tmp case where present): a task's own file reported under the resolved path is not off limits, an off-limits file (e.g. tsconfig.json, a locked test) is off limits under both the literal and the resolved path; each new test seen failing before the fix (red log in Evidence) (AC242, FR243).
+- [ ] **M63zzzzzzda-AC2**: Gate level: the off-limits block decision (blockDecision / failurePointers path used by off_limits_block) for a red-test failure printed under the resolved worktree path, the file being the task's own test, does not block; a test shows it (AC242, FR243).
+- [ ] **M63zzzzzzda-AC3**: Existing test assertions unchanged; focused groups pass with counts recorded: offLimits.test.ts, offLimitsDecision.test.ts, gateCorpus.test.ts and the job route tests that cover off_limits_block; server typecheck passes (AC242, FR243).
+- [ ] **M63zzzzzzda-AC4**: Check, not a gate on this milestone's code: `cd server && bun scripts/e2e-replay.ts --feature e2e-word-count` with the default TMPDIR, using the uncommitted M63zzzzzze replies as they are, no longer lists off_limits_block; exit and run folder recorded in Evidence (if it fails for any other reason, record it and do not fix it here).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+- `cd server && bun test src/jobs/offLimits.test.ts src/jobs/offLimitsDecision.test.ts src/jobs/gateCorpus.test.ts`
+- `cd server && bun run typecheck`
+- `cd server && bun scripts/e2e-replay.ts --feature e2e-word-count`
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-16 in the top session from the owner's decision on M63zzzzzze BLOCKED (option (a)). 4 criteria; single subsystem (off-limits path matching), no split signals.
+- The replay check (AC4) takes over the shell's ~180 s foreground limit at worst (7.4 s seen); it is a script run, not a bun test group; run it as one command and read its result file.
+
 ## M63zzzzzze — A replay command starts the test server with a scripted model that hands back saved known-good replies by step and drives a feature through the e2e runner, listing every refusal with its gate, step and reason; known-good replies for e2e-word-count
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
 First part of FR244 (AC243), which extends FR221's replay corpus; split at planning on signals SUBSYSTEMS_GT_3 (scripted model, test server, e2e runner, saved replies, driver, round log) and MULTIPLE_OUTCOMES (a replay that works on one feature; replies for the two screen features; the driver step); seam: the replay machinery plus the non-screen feature here, the screen features in M63zzzzzzf, the driver step in M63zzzzzzg (owns FR244). Agreement: owner 2026-11-15 in a harness:roast-requirements round after the review of Runs 76-88 (requirements commit b28620aa, Decisions entry "2026-11-15 - Three loop-wide changes after Runs 76-88"; full interpretation agreed: "Yes, write it up"). FR244 (1): Claude (the build session) writes once a correct reply for every model step the server asks for in a full e2e-word-count run (feature questions, feature plan, feature checks and rewrite, scenario proposals and reviews, job plans and splits, red tests, worker turns and green code, review verdicts; a step the feature never asks for is noted as not asked), in the exact formats the server accepts, saved under `.harness/e2e/known-good/e2e-word-count/` (one file per step plus an order/manifest file) with a README naming the commit they were written for. FR244 (2): a scripted model (e.g. server/scripts/e2e-scripted-model.ts, built on server/scripts/fake-ollama.ts as server/scripts/e2e-stub-model.ts is) tells the step from the server's request (fixed markers in the request, e.g. the reply schema or system text), hands back the saved reply for that step in order, records every request, and reports an unexpected or exhausted step as a replay failure naming it; a replay command (e.g. server/scripts/e2e-replay.ts --feature <name>) starts its own test server (server/scripts/test-server.ts) on the scripted model and drives the feature with the e2e runner (server/scripts/e2e-runner.ts) as a live run does, then writes a result (pass, or every refusal with the gate, the step and the server's reason, read from job/feature events) to a run folder under .harness/evidence/e2e/. Pass: the feature ends done with no gate refusing a known-good reply. It takes minutes (AC243: under 15 minutes per feature). A planted wrong refusal is a test-only gate change (a test hook or test-only rule, never shipped in the real app) that makes the replay fail naming the gate, step and reason. FR244 (4): the real app is unchanged (no server/src behaviour change) and the replay is not a milestone gate (FR221's corpus test stays that). Planned tasks: T1 scripted model + unit tests (Mid); T2 replay command over the test server and runner, result file, refusal listing + tests (Mid); T3 write the e2e-word-count known-good replies and README (Top: every step format); T4 run the replay, planted refusal, timing, AC checks and focused groups (Mid). Deterministic code, no prompt tweak (owner 2026-11-07; the 2026-11-15 decision: no prompt tweaks). Existing test assertions unchanged, except an assertion that checks exactly the behaviour this requirement replaces (standing rule 2026-11-08: update it and record file:line, old and new expect in Follow-ups); any other existing expect line changing is a stop for the owner. Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). Builds may download needed packages from the normal registry (owner 2026-11-08). The owner's real server (127.0.0.1:7789) is read-only and the e2e fix-loop driver is not started by the build. No live step.
 
-Owns: none (traces only). Traces to: FR244, AC243, FR221, FR137, FR135, FR186, FR179. Depends on: M63zzzzzzd.
+Owns: none (traces only). Traces to: FR244, AC243, FR221, FR137, FR135, FR186, FR179. Depends on: M63zzzzzzd, M63zzzzzzda.
 
 ### Architecture
 
@@ -4285,6 +4329,8 @@ d7dcd0687ad98ceb3b46775e375ed0d2dd51295c on m63zzzzzze-replay-known-good
 0
 
 ### Follow-ups
+
+- Owner decision 2026-11-16 (asked in the top session after the ntfy alert; answer word for word: "Fix the checker first (Recommended)" - "Add a small extra piece of work that makes the checker understand both folder names, with a test. Then this piece carries on unchanged."): recommended option (a) taken. The off-limits path fix is built first as its own milestone M63zzzzzzda; M63zzzzzze then resumes unchanged (T3 accept from the uncommitted output, then T4), its scope and criteria as written (no server/src change in M63zzzzzze; no replay-side realpath workaround). BLOCKED RESOLVED; Status BLOCKED -> IN_PROGRESS; Depends on: M63zzzzzzd, M63zzzzzzda. T3 uncommitted output backed up at .harness/evidence/M63zzzzzze-T3-uncommitted-backup/ (scripts.diff + known-good/).
 
 Problem:
 The saved e2e-word-count replies replay to done, but the off-limits gate (off_limits_block, server/src/jobs/jobs.ts:5402) refuses the correct red test whenever the job worktree path goes through a symlink (macOS /tmp -> /private/tmp): normalisePath (server/src/jobs/offLimits.ts:24-32) strips only the literal project root, bun prints the resolved path, so the task's own src/wordCount.test.ts counts as off limits.

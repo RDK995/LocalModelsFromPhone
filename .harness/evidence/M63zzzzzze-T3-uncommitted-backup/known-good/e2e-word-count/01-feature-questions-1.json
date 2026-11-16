@@ -1,0 +1,18 @@
+{
+  "enough": false,
+  "questions": [
+    {
+      "question": "What counts as a word?",
+      "options": [
+        {
+          "label": "Any run of characters between spaces or line breaks",
+          "suggested": true
+        },
+        {
+          "label": "Only runs of letters and digits; punctuation splits words",
+          "suggested": false
+        }
+      ]
+    }
+  ]
+}
