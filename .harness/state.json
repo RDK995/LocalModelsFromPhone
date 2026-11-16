@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzzzba",
+  "current_milestone": "M63zzzzzzbb",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -71160,10 +71160,10 @@
         "FR242"
       ],
       "traces": "FR242, AC241, FR162, FR240, FR150, FR70, FR205",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "7d5b890dc0736137a3bd360f382df61af46595d7 on m63zzzzzzbb-screen-kit-packages-fallback",
       "as_built": null,
       "criteria": [
         {
@@ -71197,12 +71197,15 @@
       "follow_ups": [
         "Split 2026-11-16 at pick-up from M63zzzzzzb (signals in M63zzzzzzba's Outcome). Original M63zzzzzzb-AC3/AC4/AC5 are this part's AC1/AC2/AC3, wording unchanged; AC3's Baseline is this part's Baseline.",
         "Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.",
-        "Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear)."
+        "Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear).",
+        "Pick-up size check 2026-11-16: 3 criteria; shape OK (route tests); one signal MULTIPLE_OUTCOMES (kit packages allowed vs. old set-up paths quiet) - seam check: both are FR242's 'the kit counts as already set up' outcome and AC3 is shared, so not split further."
       ],
       "depends_on": [
         "M63zzzzzzba"
       ],
-      "complexity_signals": []
+      "complexity_signals": [
+        "MULTIPLE_OUTCOMES"
+      ]
     },
     "M63zzzzzzc": {
       "id": "M63zzzzzzc",

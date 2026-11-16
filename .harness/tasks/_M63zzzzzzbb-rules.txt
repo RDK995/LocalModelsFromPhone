@@ -1,0 +1,19 @@
+SESSION RULES for every M63zzzzzzbb task (read first, follow exactly)
+
+Working directory /Users/ryankenny/Projects/CodingHarnessv2, branch m63zzzzzzbb-screen-kit-packages-fallback (already checked out). Baseline 7d5b890dc0736137a3bd360f382df61af46595d7.
+
+- Unattended run: nobody can be asked anything. If something needs the owner, return BLOCKED and say why.
+- Never commit, push, stash, reset (--hard or otherwise), rebase, restore, clean, `git checkout -- <path>`, or switch branch in THIS repository. Never touch main/master. The orchestrator commits. (Tests may of course run git inside temp project folders they create.)
+- Leave every pre-existing modified/untracked file alone (modified .harness/evidence/e2e/** files, untracked files anywhere incl. untracked fixtures under server/fixtures/plan-replies/replies/ and server/fixtures/red-tests/, untracked server/src/jobs/orkerTurn.ts, server/scripts/e2e-runner-package.test.ts, reports/, research_notes/, .harness/drafts/). Do not edit anything under .harness/ except a file your packet names. Reading .harness/ files is fine.
+- Never restart the owner's real server com.harness.server (no launchctl). 127.0.0.1:7789 is read-only; you should not need it. Do not start/stop the test server on 7799. Never start the e2e fix-loop driver.
+- No shell polling loops (no while/until, no sleep-and-check). Long commands run once in the foreground with a timeout. Never background a test run.
+- Focused tests only, never the whole server suite (`bun test` with no file list in server/ is forbidden). Run from server/, at most about 8 test files per call, each group its own foreground call.
+- Existing tests' assertions (`expect` lines existing at the Baseline) must stay unchanged. Do not edit existing test files; add new ones. If something needs an existing expect line changed, STOP and return BLOCKED naming the test file, line and the old/new expect.
+- No prompt text change and no model reply schema change (deterministic code only; no model call added).
+- kits/typescript/, kits/typescript-screen/ and their proof scripts must stay byte-for-byte unchanged.
+- Builds may download needed packages from the normal registry.
+- If `bun run typecheck` fails only in a file you did not touch that was already untracked before you started (e.g. server/src/jobs/orkerTurn.ts), report it, do not touch it.
+
+Shell note: the shell backgrounds any call running longer than ~180 s, so keep each call in the foreground with a timeout; never background a test run.
+
+Requirement text: .harness/requirements.md lines 5074-5096 (FR242; this milestone is parts (3) "the kit's packages count as allowed" and (4) fallback only), 7044-7048 (AC241). Kit marker check: hasScreenKit(dir) and SCREEN_KIT_MARKER in server/src/jobs/screenKitLay.ts (:20, :61). The kit: kits/typescript-screen/ (read only). Milestone: .harness/milestones.md section "## M63zzzzzzbb" (starts line 4194).

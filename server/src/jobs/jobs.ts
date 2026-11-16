@@ -41,7 +41,7 @@ import { redEditRepairs } from "./redEditCheck";
 import { decideDispute, disputeDecidedDetail, disputeOpenedFor, disputeReviewDecidedDetail, parseDisputeVerdict, type DisputeReviewOutcome, lockRedTest, unlockRedTest, type DisputeInput } from "./redRules";
 import { failureSignature, sameDisputedFailure } from "./redDispute";
 import { discardTidyUp, refactorMessage } from "./taskRefactor";
-import { hasScreenKit, SCREEN_KIT_CONTEXT_LINE } from "./screenKitLay";
+import { hasScreenKit, isScreenKitPackage, SCREEN_KIT_CONTEXT_LINE, screenKitPackageVersion } from "./screenKitLay";
 import { pathKey } from "./projectPath";
 import { unitFailingFiles } from "./unitFailingFiles";
 import { laterJobFileOwners } from "./redTestShape";
@@ -4043,6 +4043,17 @@ export class JobService {
             outcome = "invalid";
             detail = checked.error;
             feedback = checked.error;
+          } else if (checked.request.registry === "npm" && isScreenKitPackage(checked.request.package) && hasScreenKit(worktree)) {
+            // FR242 (3): on a screen kit project the kit's packages count as allowed: answered at once, no question, no install; the first such answer per package costs no turn.
+            const name = checked.request.package;
+            const kitVersion = screenKitPackageVersion(name);
+            outcome = "ok";
+            feedback = `${name} is part of the screen kit and already installed${kitVersion ? ` (version ${kitVersion})` : name === "happy-dom" ? " (it comes with @happy-dom/global-registrator)" : ""}; use it as it is.`;
+            const spec = `${checked.request.registry}:${name}`;
+            if (!freeRepeats.has(spec)) {
+              freeRepeats.add(spec);
+              turn--;
+            }
           } else if (this.alreadyInstalled(job, worktree, checked.request)) {
             // FR206 (2): the owner already allowed this exact package and it is in the manifest, so the answer is at once; the first such repeat per package costs no turn.
             outcome = "ok";
@@ -4789,6 +4800,7 @@ export class JobService {
    */
   private async packageListGuard(job: Job, index: number, worktree: string, changed: string[], language: "python" | "typescript"): Promise<{ ok: true; files: string[] } | { ok: false; output: string }> {
     if (language !== "typescript" || !existsSync(join(worktree, "package.json"))) return { ok: true, files: [] };
+    const kit = hasScreenKit(worktree);
     const gaps = new Map<string, string>();
     for (const file of changed) {
       if (!/\.(ts|tsx|js|jsx|mjs|cjs)$/.test(file)) continue;
@@ -4800,6 +4812,7 @@ export class JobService {
       }
       for (const name of importedPackages(source)) {
         if (gaps.has(name) || this.packageInManifest(worktree, "npm", name)) continue;
+        if (kit && isScreenKitPackage(name)) continue; // FR242 (3): the kit's packages count as allowed
         if (existsSync(join(worktree, "node_modules", name, "package.json"))) gaps.set(name, file);
       }
     }

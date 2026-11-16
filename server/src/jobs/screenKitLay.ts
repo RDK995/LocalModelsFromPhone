@@ -62,6 +62,38 @@ export function hasScreenKit(dir: string): boolean {
   return readMarker(dir) === SCREEN_KIT_MARKER;
 }
 
+/**
+ * FR242 (3): the names of the kit's packages: every key of "dependencies" and "devDependencies" in the kit's package.json, plus
+ * "happy-dom" (installed under @happy-dom/global-registrator). Never throws: when the kit's file cannot be read the set is just the
+ * names every screen kit has (the fixed list below), so the answer never depends on a readable file.
+ */
+const KIT_BASE_PACKAGES = ["react", "react-dom", "@testing-library/react", "happy-dom", "@happy-dom/global-registrator"];
+export function screenKitPackages(): ReadonlySet<string> {
+  const names = new Set<string>(KIT_BASE_PACKAGES);
+  try {
+    const pkg = JSON.parse(readFileSync(join(kitsDir(), "typescript-screen", "package.json"), "utf-8")) as Obj;
+    for (const section of ["dependencies", "devDependencies"]) {
+      const listed = pkg[section];
+      if (isObject(listed)) for (const name of Object.keys(listed)) names.add(name);
+    }
+  } catch {}
+  return names;
+}
+
+export const isScreenKitPackage = (name: string): boolean => screenKitPackages().has(name);
+
+/** FR242 (3): the kit's own listed version of a package, or null when the kit does not list it. Never throws. */
+export function screenKitPackageVersion(name: string): string | null {
+  try {
+    const pkg = JSON.parse(readFileSync(join(kitsDir(), "typescript-screen", "package.json"), "utf-8")) as Obj;
+    for (const section of ["dependencies", "devDependencies"]) {
+      const listed = pkg[section];
+      if (isObject(listed) && typeof listed[name] === "string") return listed[name] as string;
+    }
+  } catch {}
+  return null;
+}
+
 /** FR242 (3): the one fixed line job plans and task context carry when the screen kit is set up. */
 export const SCREEN_KIT_CONTEXT_LINE =
   'The screen kit is set up in this project: src/App.tsx (with src/App.test.tsx), test/happydom.ts loaded by bunfig.toml as the test preload, and tsconfig.json with "DOM" in lib and jsx "react-jsx"; the libraries react, react-dom, @testing-library/react and happy-dom are installed.';

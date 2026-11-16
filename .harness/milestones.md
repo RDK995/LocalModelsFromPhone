@@ -4122,72 +4122,7 @@ Second part of FR242 (AC241); split from FR242 at M63zzzzzz (signals recorded th
 
 Owns: none (traces only). Traces to: FR242, AC241, FR64, FR70, FR241, FR162, FR240. Depends on: M63zzzzzz.
 
-### Architecture
-
-C16, C4
-
-### As-Built
-
-.harness/as-built/M63zzzzzza.md - RECORDED (claim mismatches: NONE; components C4, C16; 81 uncommitted pre-existing paths left unmapped)
-
-### Acceptance Criteria
-
-- [x] **M63zzzzzza-AC1**: Screen rule: unit tests show needsScreen true for the e2e-front-end-screen and e2e-list-screen requests, for a job list naming a button or form, and for a planned job file ending .tsx or .html; false for the e2e-word-count request ("no screen") and for every saved e2e-word-count feature plan's job list under .harness/evidence/e2e/ (count listed in Evidence); no model call is made (AC241, FR242 (2)).
-- [x] **M63zzzzzza-AC2**: Lay-on: a route test (feature HTTP routes, stub model) on a TypeScript project whose feature request names a screen shows, before its first job starts, exactly one server commit "Screen kit set up by the server" with the kit files, package.json merged (kit packages and marker added, project's own entries kept), tsconfig merged (DOM in lib, jsx react-jsx, other options kept) and the lockfile, and a feature event naming it; shown for a freshly created project and for an existing project with its own commits (AC241, FR242 (2)).
-- [x] **M63zzzzzza-AC3**: Left alone: a second screen feature on the same project makes no commit and no install; a project file the kit would replace is kept byte-for-byte and named in a feature event; a failing install stops the feature with a plain reason and no job starts; a non-screen feature (the e2e-word-count request) gets no kit commit (AC241, FR242 (2)).
-- [x] **M63zzzzzza-AC4**: Existing test assertions unchanged (git diff of existing test files from Baseline changes no expect line, or each standing-rule update listed in Follow-ups); no prompt or schema changed; server typecheck and the focused groups pass with counts recorded (AC241).
-
-### Baseline
-
-e168c1f2997c341935cd2f460cddee7f3a25cbeb on m63zzzzzza-screen-kit-lay-on
-
-### Evidence
-
-- Tasks (2026-11-16; packets .harness/tasks/M63zzzzzza-*.md, rules _M63zzzzzza-rules.txt):
-- T1 — needsScreen rule: Mid/sonnet (ORDINARY_IMPLEMENTATION), attempt 3 PASS; commit 0da24c94. Evidence .harness/evidence/M63zzzzzza-T1-verifier.log.
-- T2 — layScreenKit: Mid/sonnet (ORDINARY_IMPLEMENTATION), attempt 3 PASS; commit d1115a7e. Evidence .harness/evidence/M63zzzzzza-T2-verifier.log.
-- T3 — route wiring + route tests: Mid/sonnet (ORDINARY_IMPLEMENTATION); one Mid invocation INTERRUPTED (left uncommitted partial wiring in featureRoutes.ts/jobRoutes.ts/featureStore.ts and an untracked featureScreenKit.test.ts; kept as the starting point, verified like any attempt) → Mid attempt 3 FAIL (verifier: no assertion for job 1 base including the kit commit, tsconfig other options kept, kit-before-job ordering; App.tsx compare trimmed) → Top/opus attempt 4 (Escalated: tier) PASS; verifier groups 45/0, 25/0, 177/0, typecheck 0, red copy on d1115a7e 2 pass 5 fail; commit aa9a2307. Evidence .harness/evidence/M63zzzzzza-T3-verifier.log.
-- T4 — AC4 checks and focused groups: Cheap/haiku (BOUNDED_LOW_RISK), attempt 1 PASS; commit 93496005. Evidence .harness/evidence/M63zzzzzza-T4-checks.log, M63zzzzzza-T4-verifier.log.
-- M63zzzzzza-AC1: server/src/jobs/screenKit.ts needsScreen; screenKit.test.ts 18 pass 0 fail: true for e2e-front-end-screen and e2e-list-screen requests, button/form job lists, .tsx/.html planned files; false for the e2e-word-count request and all 15 saved e2e-word-count feature plans (count printed by the test); pure function, no model call — T1 verifier log.
-- M63zzzzzza-AC2: server/src/http/featureScreenKit.test.ts fresh-project test (real bun install) and existing-project test (owner commits kept, project checkout HEAD/branch/status unchanged): exactly one commit "Screen kit set up by the server" with kit files, package.json (kit packages and marker added, own entries kept), tsconfig.json (DOM in lib, jsx react-jsx, every other compilerOption and lib entry kept), lockfile; screen_kit_set event naming the commit; job 1 on the branch, created after the event, kit commit an ancestor of its branch tip — T3 verifier log (Attempt 4).
-- M63zzzzzza-AC3: featureScreenKit.test.ts: second screen feature makes no commit, screen_kit_present, injected installer not called; own src/App.tsx (odd bytes) byte-for-byte at base, branch and project folder, screen_kit_file_kept naming it; failing install → 409 screen_kit_failed with plain reason, feature stopped with stopped_reason, no job, branch tip == base_commit; e2e-word-count request → no kit commit, no event, installer not called; Python project untouched — T3 verifier log.
-- M63zzzzzza-AC4: git diff e168c1f2 HEAD over *.test.ts is only 3 new files (no removed expect line); no prompt, schema or kits change; typecheck exit 0; Validation groups 45/0, 25/0, 177/0; the 46 other featureJobs-enabled route test files in 6 groups 39/44/44/39/45/44 pass, 0 fail — T4 checks log and verifier log.
-
-### Validation
-
-- `cd server && bun test src/jobs/screenKit.test.ts src/jobs/screenKitLay.test.ts src/jobs/screenKitLayer.test.ts src/http/featureScreenKit.test.ts src/jobs/greetingKitsFixture.test.ts src/jobs/screenKitLayTsconfig.test.ts src/http/featureScreenKitTsconfig.test.ts`
-- `cd server && bun test src/http/featureJobs.test.ts src/http/featureJobsFullRun.test.ts src/http/featureJobsApprove.test.ts src/jobs/featureHandoff.test.ts src/http/projectsCreate.test.ts src/http/projectsCreatePython.test.ts`
-- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/gateCorpus.test.ts`
-- `cd server && bun run typecheck`
-
-### Review
-
-- Cycle 1 review (2026-11-16; range e168c1f2..cba2dfc3, whole milestone): CHANGES REQUIRED, Scope SUBSTANTIVE, tier Top (opus; derived by the review-tier rule from T3's Top attempt, not recorded at review time); report .harness/reviews/M63zzzzzza-cycle1.md (committed a0130cac with .harness/evidence/M63zzzzzza-review.log); AC1-AC4 PASS; findings 0 BLOCKER, 2 IMPORTANT, 1 OPTIONAL (F1 OPTIONAL tsconfig "kept" event misstates a DOM-only merge; F2 IMPORTANT jobsDelete.test.ts M51zzzi-AC4 fails at HEAD, passed isolated at Baseline; F3 IMPORTANT pre-existing whole-suite failures to record).
-- Cycle 1 fix: Pre-correction: a0130cac6712f0f1d74f99e2ac23ad9fb5df8985 (taken before routing; HEAD cba2dfc3 plus the committed review report/log only).
-- Cycle 1 correction C1 (F2 IMPORTANT), routed Top (opus, AMBIGUOUS: unclear bug, regression vs flake unknown), attempt 4 PASS, evidence commit 69269fc5 (packet .harness/tasks/M63zzzzzza-C1.md). Verdict B, pre-existing timing flake: `bun test src/http/jobsDelete.test.ts` 10 runs HEAD 5 pass/5 fail, Baseline e168c1f2 (temp worktree, removed) 1 pass/9 fail; reviewer's 8-file group exit 1 53/1 at both; test file identical at both; milestone diff touches none of jobs.ts/jobQueue.ts/jobStore.ts and the test does not enable featureJobs. Verifier (.harness/evidence/M63zzzzzza-C1-verifier.log): Result FAIL only because the Tests command is the intermittent red being diagnosed (3 HEAD runs: exit 1, 1, 0); allowed file only, no test weakened, no leftover worktree, cited file:lines checked. Orchestrator judgement: accepted on the packet's acceptance criteria (verdict B with counts); verifier note recorded that the waiter comes from queued() (queued_at order, jobQueue.ts:133-136) while the holder comes from store.list() order (jobQueue.ts:82) — the variation is in the holder. Diagnosis .harness/evidence/M63zzzzzza-C1-diagnosis.log. No source change.
-- Cycle 1 correction C3 (F3 IMPORTANT), routed Cheap (haiku, BOUNDED_LOW_RISK), attempt 1 PASS, evidence commit 69269fc5 (packet .harness/tasks/M63zzzzzza-C3.md). The two in-suite failures the reviewer had not baseline-checked fail identically in isolation at HEAD and at Baseline: scripts/e2e-driver-practice.test.ts 1/6 (same six names), src/jobs/redTaskFileImport.test.ts 8/7 (same seven names); also jobsRedScenariosClash.test.ts 1/3 at both. Every other failing file (e2e-runner-busy, jobsRedOutOfTaskWarning, jobsRedScenariosClashWorkerRuns, jobsDelete) was baseline-checked in the review log. Verifier (.harness/evidence/M63zzzzzza-C3-verifier.log): Result FAIL only on the expected pre-existing red of the Tests command; HEAD names re-confirmed; accepted on the criteria. Recorded in Follow-ups for the owner. No source change.
-- Cycle 1 correction C2 (F1 OPTIONAL), routed Cheap (haiku, BOUNDED_LOW_RISK): attempt 1 FAIL (verifier: the new featureRoutes.ts detail wording asserted by no test) -> Cheap attempt 2 PASS, commit 46e18a23 (packet .harness/tasks/M63zzzzzza-C2.md). mergeTsconfig returns { kept, partial? }; layScreenKit's set result gains partial[]; layKitOrStop emits screen_kit_file_kept with "The project's own tsconfig.json was merged, not left as it is: DOM added to lib; your own jsx setting \"preserve\" was kept." for the partial case; other cases unchanged. Verifier (.harness/evidence/M63zzzzzza-C2-verifier-a2.log): 5-file group 37 pass 0 fail, typecheck exit 0, no existing test file changed, new route test red against 69269fc5 versions in a scratch copy.
-- Cycle 1 complete. Correction diff: git diff a0130cac6712f0f1d74f99e2ac23ad9fb5df8985 HEAD. Files the corrections changed (outside .harness/): server/src/http/featureRoutes.ts, server/src/jobs/screenKitLay.ts (both named by F1), server/src/jobs/screenKitLayTsconfig.test.ts and server/src/http/featureScreenKitTsconfig.test.ts (new test files, the unit test F1's suggested correction asks for plus its route-level wording check). No correction touched a file no finding named. Next review's tier: highest correction tier Cheap (C2) / Top (C1, evidence-only, no source change) -> substantive source change is Cheap-routed only. No existing test file or expect line changed; no prompt, schema or kits change.
-- Cycle 2 review (2026-11-16; correction diff a0130cac..9dfdba18, all four criteria graded): PASS, tier Top (opus; reason TOP_ROUTED_TASK: correction C1 was routed Top). AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (recorded in Follow-ups); no report file. Log .harness/evidence/M63zzzzzza-cycle2-review.log.
-
-### Review Cycles
-
-1
-
-### Follow-ups
-
-- Planned 2026-11-16 from FR242 (requirements commit b28620aa); second of three FR242 milestones. 4 criteria; no new signals.
-- Interpretation (recorded): FR242 (2)'s word rule ignores negated mentions ("no screen", "without a screen/UI") because AC241 says e2e-word-count, whose request is "A small word-count tool with no screen", gets no kit; the rule is checked against that feature's saved job lists so a UI word such as "input" in a word-count job list does not lay the kit. If the saved job lists cannot all be kept non-screen by a fixed rule, that is a stop for the owner, not a guess.
-- Interpretation (recorded): the rule runs when the kit is laid (after feature plan approval, before the first job), using the request plus the approved job list and planned files; the feature question round (before any job list exists) uses the request alone (M63zzzzzzb).
-- Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.
-- Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear).
-- T3 note: the lay-on also runs when the owner's make_job pause choice calls branchAndFirstJob with no branch yet (branch creation had failed); accepted as still the first-job hand-off — it runs at most once.
-- T3 note: "job 1's base includes the kit commit" is asserted via the job's branch tip (job.worktree.base_commit is empty because job 1 never starts in the route-test setup) plus job created_at >= screen_kit_set time.
-- T3 note: the Feature record gains optional stopped_reason and events (server/src/jobs/featureStore.ts); JobsOptions gains an optional screenKitInstall test seam (server/src/http/jobRoutes.ts). Neither is a model prompt or reply schema.
-- T4 note: one 8-file sweep group (5.4) was moved to the background by the shell at ~170 s and waited on; it completed exit 0 (output in T4-checks.log). Not deliberate; recorded against the never-background rule.
-- Pre-existing flake (cycle 1 F2, C1): server/src/http/jobsDelete.test.ts M51zzzi-AC4 (line 280) fails intermittently at HEAD (5/10) and at Baseline e168c1f2 (9/10): deleteDead kicks the queue, noteWaiting (server/src/jobs/jobQueue.ts:82, 106-117, 176-179) writes a waiting_to_start note onto a queued 'rest' job depending on which holder store.list() returns first among same-millisecond created_at ties (server/src/jobs/jobStore.ts:404-413); note-writing from M63zzzzzl T1 9a0db3f2, test predates it. Fix needs an owner OK (expect change) or a deterministic queue-order change outside this milestone. Evidence .harness/evidence/M63zzzzzza-C1-diagnosis.log.
-- Pre-existing whole-suite failures (cycle 1 F3, C3 + review log), identical at Baseline e168c1f2 in isolation, not caused by this milestone: scripts/e2e-runner-busy.test.ts (2, M63zk-AC4); src/http/jobsRedScenariosClash.test.ts (3, FR200 (2)); src/http/jobsRedOutOfTaskWarning.test.ts (1, FR197 (5), TypeError ctx.tree at src/jobs/jobs.ts:5190); src/http/jobsRedScenariosClashWorkerRuns.test.ts (1 timeout FR232 A3 + unhandled error :449); scripts/e2e-driver-practice.test.ts (6); src/jobs/redTaskFileImport.test.ts (7, FR212 (1)). Owner decides whether to fix them (candidate follow-up milestone). Evidence .harness/evidence/M63zzzzzza-review.log, .harness/evidence/M63zzzzzza-C3-baseline.log.
-- Cycle 2 review OPTIONAL (not routed): mergeTsconfig in server/src/jobs/screenKitLay.ts can still rewrite tsconfig.json while reporting it kept - (a) lib not a string list and no jsx (jsx added), (b) own jsx differs, DOM already listed, file not 2-space JSON (reformatted). Suggested: skip the write when kept, or compare parsed settings; unit test per case.
+Detail: `.harness/archive/M63zzzzzza.md`
 
 ## M63zzzzzzba — For a screen feature the framework question is dropped by a fixed rule and recorded as "React (screen kit)", and job plans and task context say the screen kit is set up
 
@@ -4258,7 +4193,7 @@ C16, C4
 
 ## M63zzzzzzbb — On a screen kit project the kit's packages count as allowed and the old mid-job set-up paths do nothing
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4280,6 +4215,8 @@ C16, C4
 
 ### Baseline
 
+7d5b890dc0736137a3bd360f382df61af46595d7 on m63zzzzzzbb-screen-kit-packages-fallback
+
 ### Evidence
 
 ### Validation
@@ -4300,6 +4237,7 @@ C16, C4
 - Split 2026-11-16 at pick-up from M63zzzzzzb (signals in M63zzzzzzba's Outcome). Original M63zzzzzzb-AC3/AC4/AC5 are this part's AC1/AC2/AC3, wording unchanged; AC3's Baseline is this part's Baseline.
 - Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.
 - Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear).
+- Pick-up size check 2026-11-16: 3 criteria; shape OK (route tests); one signal MULTIPLE_OUTCOMES (kit packages allowed vs. old set-up paths quiet) - seam check: both are FR242's 'the kit counts as already set up' outcome and AC3 is shared, so not split further.
 
 ## M63zzzzzzc — When every failure of a check run points only at files the task may not change, the server finds the block at that first run and tries its known fixes first, with no attempt used when one works
 
