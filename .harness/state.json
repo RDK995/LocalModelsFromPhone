@@ -72483,10 +72483,10 @@
     "FR244"
    ],
    "traces": "FR244, AC243, FR137, FR138, FR226, FR230, FR225",
-   "status": "TODO",
+   "status": "IN_PROGRESS",
    "review_cycles": 0,
    "review_override": null,
-   "baseline": null,
+   "baseline": "048fd9192a340b2ee3b9ab390d3072e01ccbe5e9 on m63zzzzzzg-replay-before-run",
    "as_built": null,
    "criteria": [
     {

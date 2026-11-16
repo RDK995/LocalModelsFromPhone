@@ -1,0 +1,9 @@
+Standing constraints for every M63zzzzzzg task (owner rules; breaking one is a failed attempt):
+- Work from /Users/ryankenny/Projects/CodingHarnessv2 on branch m63zzzzzzg-replay-before-run. Do not commit; the orchestrator commits.
+- Red, Green, Refactor: write the new test first, see it fail, then make it pass.
+- Focused tests only, run from server/ (`cd server && bun test <files>`), each run in the FOREGROUND, never backgrounded, at most about 8 files per run. Never run the whole suite.
+- Existing test assertions (expect lines) are unchanged. Editing an existing test so it still compiles (e.g. a fake gaining an optional method) is fine if no expect line changes. If you believe an existing expect line must change, STOP and return BLOCKED naming file:line, old and new expect.
+- No change anywhere under server/src/. No prompt or model-schema tweaks to the app. Deterministic code only.
+- The owner's real server 127.0.0.1:7789 is read-only (GET only, never restart it, never launchctl). Never start the e2e fix-loop driver (server/scripts/e2e-driver.ts main) for real. No live e2e run.
+- Never git stash, reset --hard, checkout -- <path>, restore, clean. Leave other untracked/modified files in the tree alone.
+- `cd server && bun run typecheck` must exit 0 when you finish.
