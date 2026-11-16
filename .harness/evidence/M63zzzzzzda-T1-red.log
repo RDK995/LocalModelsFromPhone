@@ -1,0 +1,92 @@
+bun test v1.4.0 (1381054db)
+
+src/jobs/offLimits.test.ts:
+170 | 
+171 |   test("a job file under the resolved path is not off limits; off-limits files stay off limits under both paths", () => {
+172 |     const { base, literal, resolved } = setUp();
+173 |     try {
+174 |       expect(resolved).not.toBe(literal);
+175 |       expect(isOffLimits(`${resolved}/src/wordCount.ts`, scoped, literal)).toBe(false);
+                                                                                 ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/offLimits.test.ts:175:76)
+(fail) a project root reached through a symlink > a job file under the resolved path is not off limits; off-limits files stay off limits under both paths [0.74ms]
+189 |     () => {
+190 |       const dir = mkdtempSync("/tmp/offlimits-tmp-");
+191 |       try {
+192 |         const resolved = realpathSync(dir);
+193 |         expect(resolved.startsWith("/private/tmp/")).toBe(true);
+194 |         expect(isOffLimits(`${resolved}/src/wordCount.ts`, scoped, dir)).toBe(false);
+                                                                               ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/offLimits.test.ts:194:74)
+(fail) a project root reached through a symlink > /tmp is a link to /private/tmp: a job file under /private/tmp is not off limits [0.27ms]
+204 |     const { base, literal, resolved } = setUp();
+205 |     try {
+206 |       const taskCtx: OffLimitsContext = { lockedChecks: [], jobFiles: ["src/wordCount.ts", "src/wordCount.test.ts"], serverFiles: [] };
+207 |       const output = `${resolved}/src/wordCount.test.ts:\n1 | import { countWords } from "./wordCount";\nerror: Cannot find module './wordCount' from '${resolved}/src/wordCount.test.ts'\n\n      at ${resolved}/src/wordCount.test.ts:1:1`;
+208 |       const d = blockDecision({ output, ctx: taskCtx, projectRoot: literal });
+209 |       expect(d.pointers).toEqual([{ file: "src/wordCount.test.ts", kind: "import", text: expect.stringContaining("Cannot find module") }]);
+                               ^
+error: expect(received).toEqual(expected)
+
+@@ -2,5 +2,5 @@
+    {
+-     "file": "src/wordCount.test.ts",
++     "file": "/private/tmp/offlimits-link-VffgO3/real/src/wordCount.test.ts",
+      "kind": "import",
+-     "text": StringContaining "Cannot find module",
++     "text": "Cannot find module './wordCount' from '/private/tmp/offlimits-link-VffgO3/real/src/wordCount.test.ts'",
+    },
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/offLimits.test.ts:209:26)
+(fail) a project root reached through a symlink > bun import failure in the task's own test, printed under the resolved path, is not blocked [0.96ms]
+216 |   test("assertion mismatch in the locked test printed under the resolved path: not blocked during an attempt, blocked when it has ended", () => {
+217 |     const { base, literal, resolved } = setUp();
+218 |     try {
+219 |       const output = `${resolved}/src/wordCount.test.ts:\n12 |   expect(countWords("a b")).toBe(3);\nerror: expect(received).toBe(expected)\n\nExpected: 3\nReceived: 2\n\n      at <anonymous> (${resolved}/src/wordCount.test.ts:12:23)\n(fail) counts > words [0.45ms]\n\n 0 pass\n 1 fail`;
+220 |       const during = blockDecision({ output, ctx: scoped, projectRoot: literal });
+221 |       expect(during.blocked).toBe(false);
+                                   ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/offLimits.test.ts:221:30)
+(fail) a project root reached through a symlink > assertion mismatch in the locked test printed under the resolved path: not blocked during an attempt, blocked when it has ended [0.39ms]
+232 |     try {
+233 |       const taskCtx: OffLimitsContext = { lockedChecks: [], jobFiles: ["src/wordCount.ts"], serverFiles: ["test/happydom.ts"] };
+234 |       const output = `error: Cannot find module 'happy-dom' from '${resolved}/test/happydom.ts'\n\n      at ${resolved}/test/happydom.ts:1:1\n      at ${resolved}/node_modules/foo/index.js:3:3`;
+235 |       const d = blockDecision({ output, ctx: taskCtx, projectRoot: literal });
+236 |       expect(d.blocked).toBe(true);
+237 |       expect(d.files).toEqual(["test/happydom.ts"]);
+                            ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "test/happydom.ts",
++   "/private/tmp/offlimits-link-hjtdcS/real/test/happydom.ts",
+  ]
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/offLimits.test.ts:237:23)
+(fail) a project root reached through a symlink > a crash in a server-written file printed under the resolved path is blocked on the project-relative name [0.43ms]
+
+ 26 pass
+ 5 fail
+ 49 expect() calls
+Ran 31 tests across 1 file. [17.00ms]

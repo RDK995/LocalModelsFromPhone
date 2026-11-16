@@ -1,4 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync } from "fs";
+import { tmpdir } from "os";
+import { join } from "path";
 import { blockDecision, failurePointers, isOffLimits, type OffLimitsContext } from "./offLimits";
 
 // FR243 (1), (2): which files a failure points at, and whether a task is blocked on files it may not change.
@@ -144,5 +147,96 @@ describe("blockDecision", () => {
     const ended = blockDecision({ output: BUN_ASSERT, ctx, attemptEnd: true, projectRoot: "/work/proj" });
     expect(ended.blocked).toBe(true);
     expect(ended.files).toEqual(["src/App.test.tsx"]);
+  });
+});
+
+// AC242 (FR243): a project root reached through a symlink. The worktree is the literal (symlink) path, but bun prints the
+// resolved (real) path, so the same file must resolve to the same project-relative name under either path.
+describe("a project root reached through a symlink", () => {
+  const setUp = (): { base: string; literal: string; resolved: string } => {
+    const base = mkdtempSync(join(tmpdir(), "offlimits-link-"));
+    const real = join(base, "real");
+    mkdirSync(real);
+    const literal = join(base, "link");
+    symlinkSync(real, literal);
+    return { base, literal, resolved: realpathSync(literal) };
+  };
+  const scoped: OffLimitsContext = {
+    lockedRedTest: "src/wordCount.test.ts",
+    lockedChecks: ["src/other.test.ts"],
+    jobFiles: ["src/wordCount.ts", "src/wordCount.test.ts"],
+    serverFiles: [],
+  };
+
+  test("a job file under the resolved path is not off limits; off-limits files stay off limits under both paths", () => {
+    const { base, literal, resolved } = setUp();
+    try {
+      expect(resolved).not.toBe(literal);
+      expect(isOffLimits(`${resolved}/src/wordCount.ts`, scoped, literal)).toBe(false);
+      expect(isOffLimits(`${literal}/src/wordCount.ts`, scoped, literal)).toBe(false);
+      expect(isOffLimits(`${resolved}/src/wordCount.test.ts`, scoped, literal)).toBe(true);
+      for (const root of [literal, resolved]) {
+        expect(isOffLimits(`${root}/tsconfig.json`, scoped, literal)).toBe(true);
+        expect(isOffLimits(`${root}/src/other.test.ts`, scoped, literal)).toBe(true);
+      }
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
+  });
+
+  test.skipIf(!(process.platform === "darwin" && realpathSync("/tmp") !== "/tmp"))(
+    "/tmp is a link to /private/tmp: a job file under /private/tmp is not off limits",
+    () => {
+      const dir = mkdtempSync("/tmp/offlimits-tmp-");
+      try {
+        const resolved = realpathSync(dir);
+        expect(resolved.startsWith("/private/tmp/")).toBe(true);
+        expect(isOffLimits(`${resolved}/src/wordCount.ts`, scoped, dir)).toBe(false);
+        expect(isOffLimits(`${resolved}/tsconfig.json`, scoped, dir)).toBe(true);
+        expect(isOffLimits(`${dir}/tsconfig.json`, scoped, dir)).toBe(true);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    },
+  );
+
+  test("bun import failure in the task's own test, printed under the resolved path, is not blocked", () => {
+    const { base, literal, resolved } = setUp();
+    try {
+      const taskCtx: OffLimitsContext = { lockedChecks: [], jobFiles: ["src/wordCount.ts", "src/wordCount.test.ts"], serverFiles: [] };
+      const output = `${resolved}/src/wordCount.test.ts:\n1 | import { countWords } from "./wordCount";\nerror: Cannot find module './wordCount' from '${resolved}/src/wordCount.test.ts'\n\n      at ${resolved}/src/wordCount.test.ts:1:1`;
+      const d = blockDecision({ output, ctx: taskCtx, projectRoot: literal });
+      expect(d.pointers).toEqual([{ file: "src/wordCount.test.ts", kind: "import", text: expect.stringContaining("Cannot find module") }]);
+      expect(d.blocked).toBe(false);
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
+  });
+
+  test("assertion mismatch in the locked test printed under the resolved path: not blocked during an attempt, blocked when it has ended", () => {
+    const { base, literal, resolved } = setUp();
+    try {
+      const output = `${resolved}/src/wordCount.test.ts:\n12 |   expect(countWords("a b")).toBe(3);\nerror: expect(received).toBe(expected)\n\nExpected: 3\nReceived: 2\n\n      at <anonymous> (${resolved}/src/wordCount.test.ts:12:23)\n(fail) counts > words [0.45ms]\n\n 0 pass\n 1 fail`;
+      const during = blockDecision({ output, ctx: scoped, projectRoot: literal });
+      expect(during.blocked).toBe(false);
+      const ended = blockDecision({ output, ctx: scoped, attemptEnd: true, projectRoot: literal });
+      expect(ended.blocked).toBe(true);
+      expect(ended.files).toEqual(["src/wordCount.test.ts"]);
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
+  });
+
+  test("a crash in a server-written file printed under the resolved path is blocked on the project-relative name", () => {
+    const { base, literal, resolved } = setUp();
+    try {
+      const taskCtx: OffLimitsContext = { lockedChecks: [], jobFiles: ["src/wordCount.ts"], serverFiles: ["test/happydom.ts"] };
+      const output = `error: Cannot find module 'happy-dom' from '${resolved}/test/happydom.ts'\n\n      at ${resolved}/test/happydom.ts:1:1\n      at ${resolved}/node_modules/foo/index.js:3:3`;
+      const d = blockDecision({ output, ctx: taskCtx, projectRoot: literal });
+      expect(d.blocked).toBe(true);
+      expect(d.files).toEqual(["test/happydom.ts"]);
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
   });
 });

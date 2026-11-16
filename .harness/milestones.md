@@ -4237,7 +4237,7 @@ ed7d075178589a49baa61640315288f4b4b9fe65 on m63zzzzzzd-off-limits-review-decisio
 
 ## M63zzzzzzda — The off-limits gate recognises a task's own files when the job worktree path reaches it through a symlink (macOS /tmp -> /private/tmp), so a correct red test is not refused
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4259,6 +4259,8 @@ C9
 - [ ] **M63zzzzzzda-AC4**: Check, not a gate on this milestone's code: `cd server && bun scripts/e2e-replay.ts --feature e2e-word-count` with the default TMPDIR, using the uncommitted M63zzzzzze replies as they are, no longer lists off_limits_block; exit and run folder recorded in Evidence (if it fails for any other reason, record it and do not fix it here).
 
 ### Baseline
+
+09e8916edbd87be8b679ae8369f6d98095e04fe6 on m63zzzzzze-replay-known-good (no new branch, per this milestone's Outcome: M63zzzzzze resumes on this branch straight after)
 
 ### Evidence
 

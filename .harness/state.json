@@ -71892,10 +71892,10 @@
       "architecture": "C9",
       "requirements": [],
       "traces": "FR243, AC242, FR244",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "09e8916edbd87be8b679ae8369f6d98095e04fe6 on m63zzzzzze-replay-known-good",
       "as_built": null,
       "criteria": [
         {

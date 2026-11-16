@@ -1,5 +1,7 @@
 // FR243 (1), (2): which files a task may not change, which file each failure in a check's output points at, and whether
 // the task is BLOCKED (every failure points at an off-limits file). Pure; never throws.
+// The only I/O is realpathSync on the project root, to recognise paths printed under the root's resolved (symlink-free) name.
+import { realpathSync } from "fs";
 
 export interface OffLimitsContext {
   /** The locked red test (project-relative), when the task has one. */
@@ -21,11 +23,29 @@ export interface FailurePointer {
 
 const ANSI = /\u001b\[[0-9;]*m/g;
 
+const forwardSlashes = (path: string): string => path.replace(/\\/g, "/").replace(/\/+$/, "");
+
+/** The literal root, plus the symlink-resolved real path of it when that differs (a root that cannot be resolved has none). */
+function rootNames(projectRoot: string): string[] {
+  const names = [forwardSlashes(projectRoot)];
+  try {
+    const resolved = forwardSlashes(realpathSync(projectRoot));
+    if (resolved !== names[0]) names.push(resolved);
+  } catch {
+    // The root does not exist (or cannot be read): only the literal name applies.
+  }
+  return names;
+}
+
 function normalisePath(path: string, projectRoot?: string): string {
   let p = path.trim().replace(/\\/g, "/");
   if (projectRoot !== undefined && projectRoot !== "") {
-    const root = projectRoot.replace(/\\/g, "/").replace(/\/+$/, "");
-    if (p.startsWith(`${root}/`)) p = p.slice(root.length + 1);
+    for (const root of rootNames(projectRoot)) {
+      if (p.startsWith(`${root}/`)) {
+        p = p.slice(root.length + 1);
+        break;
+      }
+    }
   }
   while (p.startsWith("./")) p = p.slice(2);
   return p;

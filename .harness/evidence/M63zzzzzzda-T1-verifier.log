@@ -1,0 +1,99 @@
+=== GROUP 1 ===
+commit: 09e8916edbd87be8b679ae8369f6d98095e04fe6 (uncommitted task files on top)
+cwd: /Users/ryankenny/Projects/CodingHarnessv2/server
+command: bun test src/jobs/offLimits.test.ts src/jobs/offLimitsDecision.test.ts src/jobs/gateCorpus.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/gateCorpus.test.ts:
+feature-plan: 5 cases, 5 right, 0 wrong (0 known-wrong), 0 context incomplete, 73 excluded (excluded.md)
+  feature-plan acceptance: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+  feature-plan rejection: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+checks: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete, 100 excluded (excluded.md)
+  checks acceptance: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  checks rejection: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+checks-fixup: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete, 10 excluded (excluded.md)
+  checks-fixup rejection: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+scenario-proposal: 11 cases, 11 right, 0 wrong (0 known-wrong), 0 context incomplete, 398 excluded (excluded.md)
+  scenario-proposal acceptance: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+  scenario-proposal rejection: 8 cases, 8 right, 0 wrong (0 known-wrong), 0 context incomplete
+review-verdict: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 338 excluded (excluded.md)
+  review-verdict set-aside: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+red: 68 cases, 65 right, 1 wrong (1 known-wrong), 2 context incomplete, 169 excluded (excluded.md)
+  red acceptance: 42 cases, 40 right, 0 wrong (0 known-wrong), 2 context incomplete
+  red locking: 16 cases, 16 right, 0 wrong (0 known-wrong), 0 context incomplete
+  red rejection: 9 cases, 8 right, 1 wrong (1 known-wrong), 0 context incomplete
+  red set-up: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+plan-accept: 62 cases, 42 right, 0 wrong (0 known-wrong), 20 context incomplete, 131 excluded (excluded.md)
+  plan-accept plan: 34 cases, 34 right, 0 wrong (0 known-wrong), 0 context incomplete
+  plan-accept split: 28 cases, 8 right, 0 wrong (0 known-wrong), 20 context incomplete
+already-done: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 22 excluded (excluded.md)
+  already-done ending: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  already-done not-ending: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+  wrong: red-slip-c5c5u1-preload-crash: replayed "crash", right answer one of ["server fault"] (known-wrong)
+slip Run 37 (good red test turned down by the FR182 out-of-task read check): 1 case(s)
+slip c5c5u1 (server-written screen-test preload crash blamed on the test file): 1 case(s)
+slip r61via (jest-dom matcher preload lost after a fresh retry): 1 case(s)
+slip c0sinu (server-installed package blamed on the worker): 1 case(s)
+slip i35hy6 (out-of-project path, import.meta.dir and '..'): 1 case(s)
+slip dv17lz (out-of-project path through a variable): 1 case(s)
+slip vs5mqp (out-of-project relative read among genuine failures): 1 case(s)
+slip smr8pj (labelled reviewer scenario names): 1 case(s)
+slip kx2of4 (labelled reviewer scenario names): 2 case(s)
+
+ 202 pass
+ 0 fail
+ 443 expect() calls
+Ran 202 tests across 3 files. [278.00ms]
+exit status: 0
+=== GROUP 2 ===
+commit: 09e8916edbd87be8b679ae8369f6d98095e04fe6 (uncommitted task files on top)
+cwd: /Users/ryankenny/Projects/CodingHarnessv2/server
+command: bun test src/http/jobsOffLimitsBlock.test.ts src/http/jobsOffLimitsDecisionRed.test.ts src/http/jobsOffLimitsDecisionOnce.test.ts src/http/jobsOffLimitsStale.test.ts src/http/jobsOffLimitsDecision.test.ts src/http/jobsOffLimitsRepairRed.test.ts src/http/jobsOffLimitsRepair.test.ts
+bun test v1.4.0 (1381054db)
+
+ 34 pass
+ 0 fail
+ 257 expect() calls
+Ran 34 tests across 7 files. [96.21s]
+exit status: 0
+=== GROUP 3 ===
+commit: 09e8916edbd87be8b679ae8369f6d98095e04fe6 (uncommitted task files on top)
+cwd: /Users/ryankenny/Projects/CodingHarnessv2/server
+command: bun run typecheck
+$ tsc --noEmit
+exit status: 0
+=== GROUP 4 ===
+commit: 09e8916edbd87be8b679ae8369f6d98095e04fe6 (uncommitted task files on top)
+cwd: /Users/ryankenny/Projects/CodingHarnessv2/server
+newest replay folder before run: /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/e2e/replay-2026-11-16T18-35-50-352Z-1zwxdc
+command: bun scripts/e2e-replay.ts --feature e2e-word-count
+PASS e2e-word-count: the feature reached done with no refusal and no scripted-model failure
+exit status: 0
+newest replay folder after run: /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/e2e/replay-2026-11-16T18-38-38-483Z-g1y5za
+=== GROUP 4 CHECKS ===
+folder listing:
+total 1456
+drwxr-xr-x   12 ryankenny  staff     384 Nov 16 18:38 .
+drwxr-xr-x  113 ryankenny  staff    3616 Nov 16 18:38 ..
+-rw-r--r--    1 ryankenny  staff   15384 Nov 16 18:38 feature.json
+-rw-r--r--    1 ryankenny  staff     177 Nov 16 18:38 git-log.txt
+drwxr-xr-x    3 ryankenny  staff      96 Nov 16 18:38 jobs
+-rw-r--r--    1 ryankenny  staff   82213 Nov 16 18:38 model-messages.jsonl
+-rw-r--r--    1 ryankenny  staff    2200 Nov 16 18:38 model-requests.jsonl
+-rw-r--r--    1 ryankenny  staff     864 Nov 16 18:38 replay.json
+-rw-r--r--    1 ryankenny  staff     182 Nov 16 18:38 replay.md
+-rw-r--r--    1 ryankenny  staff     653 Nov 16 18:38 report.md
+-rw-r--r--    1 ryankenny  staff  566576 Nov 16 18:38 requests.jsonl
+-rw-r--r--    1 ryankenny  staff       0 Nov 16 18:38 runner.log
+--- grep off_limits_block in replay.json / replay.md:
+grep exit: 1
+--- /tmp link check:
+lrwxr-xr-x@ 1 root  wheel  11 Aug  2 00:15 /tmp -> private/tmp
+/private/tmp
+--- removed lines containing expect( in offLimits.test.ts vs 09e8916e:
+0
+--- removed lines overall in offLimits.test.ts:
+(end)
+--- baseline expect lines count vs now:
+36
+54
