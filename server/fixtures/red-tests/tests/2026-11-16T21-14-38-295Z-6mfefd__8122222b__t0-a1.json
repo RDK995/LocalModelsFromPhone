@@ -1,0 +1,42 @@
+{
+  "id": "2026-11-16T21-14-38-295Z-6mfefd__8122222b__t0-a1",
+  "run_id": "2026-11-16T21-14-38-295Z-6mfefd",
+  "job_id": "8122222b-60dc-42a2-ba68-b8473bb79be6",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-16T21:47:23.483Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { expect, test } from \"bun:test\";\nimport { fireEvent, render, screen } from \"@testing-library/react\";\nimport { App } from \"./App\";\n\ntest(\"App shows its heading\", () => {\n  const { getByText } = render(<App />);\n  expect(getByText(\"Hello from the screen kit\")).toBeTruthy();\n});\n\ntest(\"App has a text input\", () => {\n  render(<App />);\n  const input = screen.getByRole(\"textbox\");\n  expect(input).toBeTruthy();\n});\n\ntest(\"App has an Add button\", () => {\n  render(<App />);\n  const button = screen.getByRole(\"button\", { name: /add/i });\n  expect(button).toBeTruthy();\n});\n\ntest(\"App adds the input text to a list on clicking Add\", () => {\n  render(<App />);\n  const input = screen.getByRole(\"textbox\");\n  const button = screen.getByRole(\"button\", { name: /add/i });\n  fireEvent.change(input, { target: { value: \"First item\" } });\n  fireEvent.click(button);\n  expect(screen.getByText(\"First item\")).toBeTruthy();\n});\n\ntest(\"App renders a Delete button next to each added item\", () => {\n  render(<App />);\n  const input = screen.getByRole(\"textbox\");\n  const addButton = screen.getByRole(\"button\", { name: /add/i });\n\n  fireEvent.change(input, { target: { value: \"Item A\" } });\n  fireEvent.click(addButton);\n  fireEvent.change(input, { target: { value: \"Item B\" } });\n  fireEvent.click(addButton);\n\n  const deleteButtons = screen.getAllByRole(\"button\", { name: /delete/i });\n  expect(deleteButtons).toHaveLength(2);\n});\n\ntest(\"App removes the correct item when its Delete button is clicked\", () => {\n  render(<App />);\n  const input = screen.getByRole(\"textbox\");\n  const addButton = screen.getByRole(\"button\", { name: /add/i });\n\n  fireEvent.change(input, { target: { value: \"One\" } });\n  fireEvent.click(addButton);\n  fireEvent.change(input, { target: { value: \"Two\" } });\n  fireEvent.click(addButton);\n  fireEvent.change(input, { target: { value: \"Three\" } });\n  fireEvent.click(addButton);\n\n  expect(screen.getByText(\"One\")).toBeTruthy();\n  expect(screen.getByText(\"Two\")).toBeTruthy();\n  expect(screen.getByText(\"Three\")).toBeTruthy();\n\n  const deleteButtons = screen.getAllByRole(\"button\", { name: /delete/i });\n  // Click the Delete button for the second item (\"Two\")\n  fireEvent.click(deleteButtons[1]);\n\n  expect(screen.getByText(\"One\")).toBeTruthy();\n  expect(screen.queryByText(\"Two\")).toBeNull();\n  expect(screen.getByText(\"Three\")).toBeTruthy();\n\n  // Only two delete buttons remain\n  const remainingDeleteButtons = screen.getAllByRole(\"button\", { name: /delete/i });\n  expect(remainingDeleteButtons).toHaveLength(2);\n});\n",
+  "task_files": [
+    "src/App.tsx",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-677426a0-c3de-4db6-81bc-e9165c9f7a2d.feature",
+    "features/job-8122222b-60dc-42a2-ba68-b8473bb79be6.feature",
+    "features/job-c96e743e-2feb-40c7-a173-98230c05ed22.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

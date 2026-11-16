@@ -5129,6 +5129,52 @@ FR134–FR138.)
   without a live run being spent; the live run starts only when the replay passes. When a saved reply is out of date because a step's format or
   order changed (not a wrong refusal), the loop fix rewrites that reply and says so in its note. Each replay result is in the round log.
   (4) Not a milestone gate (FR221's corpus test stays that), and the real app is unchanged.
+- [FR245] **Saved browser data survives a second open of the page in the same scenario, and a task-question answer that means "stop" always stops the job** (added
+  2026-11-16, fix loop round 1 (FR137 steps 3 and 4): run 2026-11-16T21-14-38-295Z-6mfefd, diagnosis
+  `.harness/evidence/e2e/2026-11-16T21-14-38-295Z-6mfefd/diagnosis.md`, the proposed fix for both of its traps (fix_kind "code"; no prompt-only
+  change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.
+  Amends FR163 / FR166 (the TypeScript check menu's open steps) and FR71 (the task question).)
+  In plain words: run 2026-11-16T21-14-38-295Z-6mfefd of the test feature (e2e-list-screen) got jobs 1-3 approved, then went stuck on job 4
+  "Add Local Storage persistence" (c43466dd), task 1, on the attempt cap of 5. Its approved scenario acts out "refresh the page" by opening the
+  component a second time (open, type "Persistent item", click "Add", open again, then the page contains "Persistent item"). Every attempt
+  failed only that last step: the reopened page was the empty starting screen. The app's own save/restore worked (unit tests 9/9, lint and
+  typecheck passed). Cause (code): each "I open the component in ..." closes the simulated page and registers a fresh happy-dom window
+  (server/check-menu/typescript/ken-menu.steps.ts openComponent / registerSimulatedPage / closeSimulatedPage), so local storage starts empty
+  on every open and no menu step could express "refresh and keep what was saved". Second trap: after attempt 4 the task question's options were
+  the model's own free text ("Restart with simpler test expectations", "Skip the test file and only modify App.tsx", "Manually review the
+  current code first", "Cancel the task for now"); the stand-in chose "Cancel the task for now", but the job stops only on the exact text
+  "Stop the job" (STOP_OPTION, server/src/jobs/jobs.ts:174, checked ~3333), so the answer went to the worker as advice and attempt 5 ran for
+  nothing.
+  (1) **Saved browser data kept for the whole scenario.** In the TypeScript menu step file, the simulated page's local storage and session
+  storage are kept for the whole scenario: when a page is closed its saved entries are copied out, and when the next page of the same
+  scenario is opened ("I open the component in ...", "I open the component ... in ...", "I open the page ...") they are put back before the
+  component or the page's scripts run. The copy is cleared once in the scenario's Before hook, so every scenario starts with no saved data.
+  A second open in one scenario then works as a page refresh. The three entries' meanings in server/src/jobs/checkMenu.ts gain one plain
+  sentence saying so (e.g. "Saved browser data from an earlier open in the same scenario is kept, so opening again works like refreshing the
+  page; each scenario starts with none."). The phrases themselves are unchanged (the menu stays append-only; the old meaning never promised
+  that saved data is cleared on each open).
+  (2) **A stop answer always stops.** When the task question is built (askTaskQuestion), every option that means stopping (a plain fixed rule:
+  the option starts with stop, cancel, abort, quit, halt, abandon, give up or end, followed only by the job / the task / it / the work and a
+  closing word such as "for now" or "here"; e.g. "Cancel the task for now", "Give up", "Abort the job"; not "Stop using the test file") is
+  removed from the model's options, at most three model options are kept, and the fixed option "Stop the job" is always added last. The
+  fallback options stay ["Try once more", "Stop the job"]. When an answer is taken, an option that is "Stop the job" or means stopping by the
+  same rule (for example from a question saved before this change) makes the job stuck at once, as "Stop the job" does today, with no
+  further attempt. Other chosen options keep today's path (passed to the next attempt as the owner's choice).
+  (3) **Tests.** A menu test with the real step file: a tiny React component that saves its list to local storage and restores it on start;
+  open, type, click "Add", open again, then the page contains the added text (passes); a second scenario in the same run starts with empty
+  storage. A unit test of the stop rule (the examples above both ways). A route test: the model's question reply offers this run's four
+  options; the stored options are the first three plus "Stop the job" (no "Cancel the task for now"); choosing "Stop the job" makes the job
+  stuck at once with no further worker request. A route or unit test that a saved question whose chosen option is "Cancel the task for now"
+  stops the job. This run's plan-replay and red-test fixtures are committed at planning.
+  Unchanged: every phrase of the menu, every prompt and schema (the question's reply schema still takes 2 to 4 options), the attempt cap, the
+  ladder order, the stand-in. Not taken from the diagnosis (recorded): its "better still" form (the whole option list built in code) and
+  treating every other free-text choice as a plain retry, because jobsLadder.test.ts asserts a model option ("Rewrite greet from scratch")
+  is passed to the next attempt as "The owner chose: ..." (changing that would change an existing test's assertion); and its optional red-gate
+  self-check of the menu, because the new menu test runs the real step file in the server's own tests and catches the same fault before any
+  job uses it. Existing tests' assertions unchanged (checked at planning: jobsLadder's model options ["Rewrite greet from scratch", "Stop the
+  job"] and fallback options stay exactly as asserted; tests that answer the question find the option starting with "Stop"; no test reads
+  local or session storage or opens a page twice in one scenario; menu tests check other entries' meanings or read meanings from the menu).
+  Any existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -7056,6 +7102,12 @@ All proven against the live Mac Studio and Ollama, not mocks.
     the replay of each ends done with no refusal on the current code; a planted wrong refusal (a test-only gate change) makes the replay fail and
     name the gate, step and reason; the driver runs it before a live run and treats a refusal as a loop failure without starting the live run;
     the result is in the round log; the replay of one feature finishes in under 15 minutes.
+244. **AC244** - Saved browser data survives a reopen in one scenario, and a stop-meaning answer always stops (FR245): with the real TypeScript
+    menu step file, a component that saves to and restores from local storage passes open, type, click "Add", open again, page contains the
+    added text, and the next scenario starts with empty storage; the three open entries' meanings say so; a task question whose model reply
+    offers "Cancel the task for now" is stored without it and with "Stop the job" last, and choosing "Stop the job" makes the job stuck with no
+    further worker request; a saved chosen "Cancel the task for now" also stops; existing tests' assertions unchanged; server typecheck and the
+    focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -9266,6 +9318,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
   screen kit, prompt tweaks.
 - **2026-11-08 — Standing rule: a test that checks exactly the old behaviour a milestone replaces may be updated.** Owner's answer 2026-11-08, via question in chat (M63zzv blocked because checkMenu.test.ts:19-20 and jobsCheckMenuGate.test.ts:248-262 assert Python has no menu, which FR167 replaces): "Update both + standing rule (Recommended)". (1) Those two tests are updated to the new behaviour (Python has a menu; a Python job with checkMenu on uses it). (2) From now on, a build session may update an existing test's assertions when they check exactly the old behaviour the milestone's requirement says to replace, without stopping, and records each such test (file:line, old and new expect) in the milestone's follow_ups so the owner is told afterwards. Any other change to an existing test's assertions is still a stop for the owner. Also 2026-11-08: owner "We should allow downloads of new software that is needed" (build sessions may install a needed package from the language's normal registry when not cached). Not yet applied to the e2e driver's own session prompt (server/scripts/e2e-driver-sessions.ts) or FR137's stop list.
 - **2026-11-16 - FR243 widened: a locked test still failing on its answer at the end of an attempt also counts as blocked (FR243, AC242).** Owner decision 2026-11-16 ~07:20Z (asked in the top session about the planner's narrowing; question in plain words: a literal reading counts every failing locked test as blocked; the planner kept a wrong-answer failure as ordinary red-green; answer word for word: "Use it more widely" - "Also step in when a locked test keeps failing on its answer. Catches more bad tests, but the review model gets asked far more often and could let wrong code through by loosening tests."). Supersedes the planner's recorded narrowing. Interpretation (Claude, recorded): within an attempt, an assertion mismatch in the locked red test is ordinary red-green (the worker keeps its turns); when a green attempt ENDS with the locked red test still failing on an assertion mismatch (expected vs received), the task counts as blocked at that first attempt (not after two in a row): known fixes first, then the one review-model decision of M63zzzzzzd, which for a locked test may only allow a rewrite through the red gate (the new test must fail first) - never accept code with the old test still failing. This replaces FR223's "same failure 2 attempts in a row" trigger; FR223's one dispute per task cap and its fixed rules stay. Type/syntax/import/crash errors in off-limits files are blocked at the first check run, as planned.
+- **2026-11-16 - A page opened twice in one check now keeps what the app saved, like a refresh, and a "stop"-like answer to a job's question now always stops it (FR245, AC244).** Fix loop round 1 (FR137 steps 3 and 4):
+  run 2026-11-16T21-14-38-295Z-6mfefd, diagnosis `.harness/evidence/e2e/2026-11-16T21-14-38-295Z-6mfefd/diagnosis.md`, both traps' proposed fixes (fix_kind "code"; no prompt-only change). In plain
+  words: the list screen test got through adding and removing items, then went stuck on remembering the list after a refresh: the check acts
+  out a refresh by opening the screen again, and that second open always started with nothing saved, so it could never pass. When the job
+  asked for help, "Cancel the task for now" was chosen, but only the exact words "Stop the job" stop a job, so one more try was wasted.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+  Made by Claude in writing (not shown to the owner): both traps as one milestone; saved data kept for the open-page step too, as it shares the
+  simulated page; stop-meaning options found by a fixed starting-word rule, removed and replaced by the fixed "Stop the job"; the diagnosis's
+  "whole option list built in code", "any other choice is a plain retry" and optional menu self-check are not taken (see FR245). Planned as
+  M63zzzzzzh, before M64.
 ## Open Questions
 
 None

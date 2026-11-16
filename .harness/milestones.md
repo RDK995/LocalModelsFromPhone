@@ -4326,6 +4326,52 @@ C9
 - A refused replay uses the replay folder (.harness/evidence/e2e/replay-<id>/) as the run folder for diagnosis.json/fix-plan.json; any replay verdict short of pass (gate refusals or scripted-model failures) is a loop failure, a crash/no replay.json/timeout is not finished (failed-twice rule).
 - No existing expect line changed in this milestone (replaced-behaviour rule not used).
 
+## M63zzzzzzh — A page opened twice in one scenario keeps its saved browser data like a refresh, and a task-question answer that means stop always stops the job
+
+Status: TODO
+
+### Outcome
+
+FR245 (AC244). Fix loop round 1's fix (FR137 steps 3 and 4). Run 2026-11-16T21-14-38-295Z-6mfefd, diagnosis `.harness/evidence/e2e/2026-11-16T21-14-38-295Z-6mfefd/diagnosis.md`, the proposed fix for both of its traps as this one milestone (fix_kind "code"; no prompt-only change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. What failed: feature e2e-list-screen, job 4 "Add Local Storage persistence" (c43466dd), task 1, attempt cap 5. Its approved scenario reopens the component to act out a refresh (open src/App.tsx, type "Persistent item" into input[type=text], click "Add", open src/App.tsx again, then the page contains "Persistent item"); every attempt failed only the last step (page text "Hello from the screen kit Add", the empty list) while unit 9/9, lint and typecheck passed. Cause: openComponent / openPage in server/check-menu/typescript/ken-menu.steps.ts call closeSimulatedPage (GlobalRegistrator.unregister) and registerSimulatedPage (a fresh happy-dom window), so local storage is empty on every open. Second trap: after attempt 4 askTaskQuestion (server/src/jobs/jobs.ts ~3909) stored the model's four free-text options; the stand-in chose "Cancel the task for now"; the ladder (~3333) stops only on `asked.option === STOP_OPTION` ("Stop the job", jobs.ts:174), so the choice became worker advice and attempt 5 ran. Fix (FR245 (1)) storage kept per scenario: in ken-menu.steps.ts add a scenario-level copy of saved browser data (local and session storage entries); closeSimulatedPage copies the open window's localStorage/sessionStorage entries out before unregister; registerSimulatedPage puts the copy back right after register(), before React loads the component or the page's module scripts run (both openComponent and openPage go through it); the Before hook clears the copy once per scenario. checkMenu.ts: the meanings of "I open the component in {string}", "I open the component {string} in {string}" and "I open the page {string}" gain one sentence: saved browser data from an earlier open in the same scenario is kept, so opening again works like refreshing the page; each scenario starts with none. Phrases unchanged (append-only menu). Fix (FR245 (2)) stop answer always stops: a pure helper (e.g. meansStop(option) in jobs.ts or a small module) with a fixed rule: the trimmed option starts with stop/cancel/abort/quit/halt/abandon/give up/end, followed only by optional the/this + job/task/it/work/attempt and an optional closing word (for now, here, now, entirely), optional final punctuation; "Cancel the task for now", "Give up", "Abort the job", "Stop the job" match; "Stop using the test file", "End the loop guard early by rewriting" do not. In askTaskQuestion, a valid model reply's options lose every option meansStop matches, keep at most the first three, and get STOP_OPTION appended; the reply schema and its 2-4 validity check are unchanged; FALLBACK_TASK_OPTIONS unchanged. In the ladder, `asked.option === STOP_OPTION || meansStop(asked.option)` makes the job stuck (stuckWithView, as today). Other chosen options keep ladder.chosen (worker sees "The owner chose: ..."). Fix (FR245 (3)) tests: menu test running the real step file with cucumber in a temp project (as the existing checkMenuInteraction tests do): tiny React component saving its list to localStorage and restoring on start; scenario open/type/click Add/open again/page contains passes; a second scenario opening the same component shows the empty list. Unit test of meansStop both ways. Route test: task-question reply ["Restart with simpler test expectations", "Skip the test file and only modify App.tsx", "Manually review the current code first", "Cancel the task for now"] is stored as the first three plus "Stop the job"; choosing "Stop the job" makes the job stuck at once with no further worker request. A test that a chosen "Cancel the task for now" (a question saved before this change) stops the job. This run's plan-replay fixtures (server/fixtures/plan-replies/replies/2026-11-16T21-14-38-295Z-6mfefd__{677426a0,8122222b,c43466dd,c96e743e}__plan-1, c43466dd__split-1) and red-test fixtures (server/fixtures/red-tests/tests/2026-11-16T21-14-38-295Z-6mfefd__{677426a0,8122222b,c43466dd,c96e743e}__t0-a1, c43466dd__t0-a4) committed at planning. Existing test assertions: none to change. Checked at planning: jobsLadder.test.ts:157 asserts model options ["Rewrite greet from scratch", "Stop the job"] (unchanged: Stop removed then appended last) and :253 the fallback ["Try once more", "Stop the job"]; :226 asserts the chosen model option reaches the worker as "The owner chose: Rewrite greet from scratch" (kept: other choices keep today's path, so the diagnosis's "build the whole list in code" / "any other choice is a plain retry" is not taken); tests that answer with stop use findIndex(o => o.startsWith("Stop")); no test reads local/session storage or opens twice in one scenario; menu tests read meanings from the menu or check other entries. Any existing expect line changing is a stop for the owner. Planned tasks: T1 FR245 (1) storage kept per scenario in ken-menu.steps.ts + meanings in checkMenu.ts + real-step-file menu test (Mid); T2 FR245 (2) meansStop + askTaskQuestion options + ladder stop check + unit and route tests (Mid); T3 AC checks and focused groups (Cheap). Signals: none. Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). The owner's real server (127.0.0.1:7789) is read-only and the fix-loop driver is not started by the build. No live step; the fix loop runs the same test again once this is DONE.
+
+Owns: FR245. Traces to: FR245, AC244, FR163, FR166, FR71, FR137, FR150. Depends on: M63zzzzzzg.
+
+### Architecture
+
+C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzzzzh-AC1**: Storage kept per scenario: with the real TypeScript menu step file, a tiny React component that saves its list to local storage and restores it on start passes open, type, click "Add", open again, then the page contains the added text; a second scenario in the same run starts with empty storage; the same holds through "I open the page"; the three open entries' meanings in checkMenu.ts say saved data is kept within a scenario, phrases unchanged (AC244, FR245 (1), (3)).
+- [ ] **M63zzzzzzh-AC2**: Stop answer always stops: the stop rule matches "Cancel the task for now", "Give up", "Abort the job", "Stop the job" and not "Stop using the test file"; through the route, a task-question reply offering this run's four options is stored as the first three plus "Stop the job" last; choosing "Stop the job" makes the job stuck at once with no further worker request; a chosen "Cancel the task for now" from a saved question also stops; another chosen option still reaches the next attempt as "The owner chose: ..." (AC244, FR245 (2), (3)).
+- [ ] **M63zzzzzzh-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt or reply schema changed and no menu phrase changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC244).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+- `cd server && bun test src/jobs/checkMenuInteraction.test.ts src/jobs/checkMenuPage.test.ts src/jobs/checkMenuPlainPage.test.ts src/jobs/checkMenuPlainPageMenu.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuProposal.test.ts`
+- `cd server && bun test src/http/jobsLadder.test.ts src/http/jobsThinkingOff.test.ts src/http/jobsModelReplies.test.ts src/http/featureStop.test.ts src/http/featurePause.test.ts src/http/jobsCheckMenu.test.ts`
+- `cd server && bun test src/http/jobsLockedCheckSendBack.test.ts src/http/jobsRedForcedSendBack.test.ts src/http/jobsRedGreenLockedTypecheck.test.ts src/http/jobsOffLimitsBlock.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
+- `cd server && bun run typecheck`
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-16 from fix loop round 1 (FR137 steps 3 and 4), run 2026-11-16T21-14-38-295Z-6mfefd, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"); both traps' fixes (scenario check storage, task-question stop) with the regression tests and this run's fixtures, as one milestone. 3 criteria; no complexity signals.
+- Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
+- Interpretation (recorded): saved data is also kept for "I open the page" (same simulated page); stop-meaning options found by a fixed starting-word rule; the diagnosis's "whole option list built in code", "any other choice is a plain retry" and optional menu red-gate self-check are not taken (an existing assertion needs the chosen option passed as advice; the new menu test covers the self-check). No known-good reply is out of date (the diagnosis names none).
+- Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED
