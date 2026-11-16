@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "scenarios",
+  "phone_update": "The list screen test got through adding and removing items, then got stuck on remembering the list after a refresh. The app code was working, but the check acts out a refresh by opening the screen a second time, and that second open seems to start with nothing saved, so it could never pass. When the job asked for help, the stand-in picked cancel, but the system only knows one exact wording for stop, so it wasted one more try before giving up."
+}
