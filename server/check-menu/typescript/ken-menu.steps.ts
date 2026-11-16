@@ -32,9 +32,12 @@ let ran: CommandRun | undefined;
 let page: Recorded<string> | undefined;
 let call: CallRecord | undefined;
 let sim: SimulatedPage | undefined;
+/** FR245: the saved browser data (localStorage and sessionStorage entries) of the scenario, kept across closing and opening the simulated page. */
+let savedData: { local: [string, string][]; session: [string, string][] } = { local: [], session: [] };
 
 Before(async () => {
   await closeSimulatedPage(); // the previous scenario's simulated page (FR166), if any, is removed before this one starts
+  savedData = { local: [], session: [] }; // every scenario starts with no saved browser data
   page = undefined;
   call = undefined;
   manifest = undefined;
@@ -439,11 +442,34 @@ Then("the call failed with a message containing {string}", step, (text: string) 
 
 const nameOf = (stepText: string, error: unknown): string => `${stepText}: ${messageOf(error)}`;
 
+/** Copies the open window's saved browser data into the scenario's copy (FR245), so a page opened again later starts with it. Never throws. */
+function keepSavedData(): void {
+  try {
+    const window = windowNow() as unknown as { localStorage: Storage; sessionStorage: Storage };
+    const entries = (storage: Storage): [string, string][] => Array.from({ length: storage.length }, (_, i) => storage.key(i)).flatMap((key) => (key === null ? [] : [[key, storage.getItem(key) ?? ""] as [string, string]]));
+    savedData = { local: entries(window.localStorage), session: entries(window.sessionStorage) };
+  } catch {
+    // no window or no storage to read; the earlier copy stays
+  }
+}
+
+/** Puts the scenario's saved browser data into the freshly registered window (FR245), before any component or page script runs. Never throws. */
+function restoreSavedData(): void {
+  try {
+    const window = windowNow() as unknown as { localStorage: Storage; sessionStorage: Storage };
+    for (const [key, value] of savedData.local) window.localStorage.setItem(key, value);
+    for (const [key, value] of savedData.session) window.sessionStorage.setItem(key, value);
+  } catch {
+    // the page has no storage to fill; it opens empty
+  }
+}
+
 /** Takes the simulated page down after a scenario (or before a new one opens): unmounts the root inside act, then removes the globals. */
 async function closeSimulatedPage(): Promise<void> {
   const open = sim;
   sim = undefined;
   if (open === undefined) return;
+  keepSavedData();
   try {
     const root = open.root;
     if (root !== undefined) await open.act(() => root.unmount());
@@ -484,6 +510,7 @@ async function registerSimulatedPage(stepText: string): Promise<Recorded<Simulat
   const globalRegistrator = registered;
   // the page must exist before react-dom loads: it looks for a browser when it starts
   globalRegistrator.register();
+  restoreSavedData();
   sim = { act: async (callback) => callback() as unknown as void, root: undefined, unregister: () => globalRegistrator.unregister() };
   return { value: sim };
 }
