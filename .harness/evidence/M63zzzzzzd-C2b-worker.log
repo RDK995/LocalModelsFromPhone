@@ -1,0 +1,35 @@
+== GREEN (real tree)
+bun test v1.4.0 (1381054db)
+
+ 4 pass
+ 0 fail
+ 37 expect() calls
+Ran 4 tests across 1 file. [23.04s]
+== RED (1318b41e)
+== RED (1318b41e): setup pass, (i) FAIL, (ii) FAIL, (iii) pass
+11:error: expect(received).toBe(expected)
+12-
+13-Expected: 1
+14-Received: 0
+15-
+--
+17:(fail) an attempt that ends with the locked red test failing on its answer opens the one review-model decision (M63zzzzzzd-C2) > (i) the decision opens at the end of attempt 1, made by the review model; allow sends the test back through the red gate [7247.23ms]
+18-179 |     const p = peeker(LOUD);
+19-180 |     // attempt 1 ends on the turn cap, attempt 2 on the loop guard (the same mismatch again), attempt 3 (fresh) passes
+20-181 |     const id = await approved([planOf(task), edit(LOUD, CLEAN), finish, finish, finish, p.at(finish), finish, finish, GREEN, finish], [verdict("keep", "a correct greet could pass it"), verdict("allow", "never asked")]);
+21-182 |     const job = await waitUntil(id, settled, "settled");
+--
+25:error: expect(received).toBe(expected)
+26-
+27-Expected: 1
+28-Received: 0
+29-
+--
+31:(fail) an attempt that ends with the locked red test failing on its answer opens the one review-model decision (M63zzzzzzd-C2) > (ii) keep: attempt 2 runs as today with the same lock and no second decision or dispute opens in the task [8235.51ms]
+32-
+33: 2 pass
+34: 2 fail
+35- 13 expect() calls
+36-Ran 4 tests across 1 file. [22.41s]
+== TYPECHECK
+$ tsc --noEmit
