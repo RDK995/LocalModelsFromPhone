@@ -72005,7 +72005,7 @@
       "architecture": "C9, C16",
       "requirements": [],
       "traces": "FR244, AC243, FR221, FR137, FR135, FR186, FR179",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "d7dcd0687ad98ceb3b46775e375ed0d2dd51295c on m63zzzzzze-replay-known-good",
@@ -72015,31 +72015,41 @@
           "id": "M63zzzzzze-AC1",
           "text": "Replies: `.harness/e2e/known-good/e2e-word-count/` holds a reply for every model step a full e2e-word-count run asks for (each step named; a step not asked noted), in the formats the server accepts, and a README naming the commit they were written for (AC243, FR244 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T3 commit 4a805573: .harness/e2e/known-good/e2e-word-count/ (manifest.json 17 steps, 14 replies, 8 not_asked; README names 349adc5d and 62abb120) - .harness/evidence/M63zzzzzze-T3-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzze-AC2",
           "text": "Scripted model: unit tests show it serving the saved replies by step in order, recording requests, and failing a replay that asks an unexpected or exhausted step, naming the step (AC243, FR244 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 commit 0442289a: server/scripts/e2e-scripted-model.test.ts (verifier 8 pass with dry-run) - .harness/evidence/M63zzzzzze-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzze-AC3",
           "text": "Replay passes: the replay command (exact command recorded) starts its own test server on the scripted model, drives e2e-word-count through the e2e runner and ends done with no refusal on the current code, in under 15 minutes (time in Evidence); no request reaches the owner's server 127.0.0.1:7789 (AC243, FR244 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "`cd server && bun scripts/e2e-replay.ts --feature e2e-word-count` exit 0 PASS durationMs 7421, refusals [], no 7789 - .harness/evidence/e2e/replay-2026-11-16T18-50-28-877Z-tsjl35, .harness/evidence/M63zzzzzze-T3-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzze-AC4",
           "text": "Planted refusal: a test-only gate change makes the replay fail and list the gate, the step and the server's reason; a test of the refusal listing passes (AC243, FR244 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "`cd server && bun scripts/e2e-replay.ts --feature e2e-word-count --plant-refusal --out-dir ...` exit 1, refusal check_failed / worker turns / server reason; server/scripts/e2e-replay-planted.test.ts passes - .harness/evidence/M63zzzzzze-T4-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzze-AC5",
           "text": "No server/src behaviour change from Baseline (test hooks only); existing test assertions unchanged; FR221 gate corpus passes; server typecheck and the focused groups pass with counts recorded (AC243, FR244 (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "task-level only: git diff HEAD -- server/src empty after T3 and T4; test files additions only; typecheck 0. Gate corpus and focused groups are run by the reviewer (Validation)."
+          ]
         }
       ],
       "tasks": [
@@ -72094,14 +72104,89 @@
             }
           ],
           "commit": "349adc5d"
+        },
+        {
+          "id": "T3",
+          "title": "known-good replies for e2e-word-count: manifest.json (17 steps: 9 with 14 replies, 8 not_asked), reply files, README naming commits 349adc5d (written) and 62abb120 (final replay); additive request-message log and fail-fast replay (AC1, AC3)",
+          "status": "ACCEPTED",
+          "packet": ".harness/tasks/M63zzzzzze-T3.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "NO_TEST_ORACLE",
+            "detail": "every model step's reply must be authored against the server's exact formats; the only oracle is the whole replay"
+          },
+          "attempts": [
+            {
+              "tier": "Top",
+              "model": "opus",
+              "n": 4,
+              "result": "INTERRUPTED",
+              "verifier": "not run: turn limit mid-README; handoff .harness/tasks/M63zzzzzze-T3-handoff.md",
+              "evidence": []
+            },
+            {
+              "tier": "Top",
+              "model": "opus",
+              "n": 4,
+              "continuation": 1,
+              "result": "BLOCKED",
+              "verifier": "not run: wrong refusal off_limits_block on /tmp vs /private/tmp path (server/src/jobs/offLimits.ts normalisePath); owner chose fix first as M63zzzzzzda",
+              "evidence": [
+                ".harness/evidence/e2e/replay-2026-11-16T18-24-54-321Z-iyl7wq",
+                ".harness/evidence/e2e/replay-2026-11-16T18-25-37-882Z-5fam8q"
+              ]
+            },
+            {
+              "tier": "Top",
+              "model": "opus",
+              "n": 4,
+              "continuation": 2,
+              "result": "PASS",
+              "verifier": "PASS: e2e-scripted-model.test.ts + e2e-replay.test.ts + e2e-dry-run.test.ts 21 pass 0 fail; typecheck 0; default replay exit 0 PASS durationMs 7421 refusals [] modelFailures [] remaining 0 (run replay-2026-11-16T18-50-28-877Z-tsjl35); no 7789 in run folder; test files 0 removed lines; script files 3 removed lines each = signature widened to ScriptedModelOptions and fails.push folded into fail() for the allowed fail-fast option (orchestrator read the diff: behaviour-preserving); worker step count said 11, manifest has 9 with replies + 8 not_asked",
+              "evidence": [
+                ".harness/evidence/M63zzzzzze-T3-worker.log",
+                ".harness/evidence/M63zzzzzze-T3-verifier.log"
+              ]
+            }
+          ],
+          "commit": "4a805573"
+        },
+        {
+          "id": "T4",
+          "title": "planted refusal: --plant-refusal / E2E_REPLAY_PLANT_REFUSAL=1 puts a test-only bun shim first on the replay test server's PATH that fails the green check; replay lists check_failed / worker turns / server reason; new e2e-replay-planted test (AC4)",
+          "status": "ACCEPTED",
+          "packet": ".harness/tasks/M63zzzzzze-T4.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "test-only seam plus a test over the existing replay and refusal listing"
+          },
+          "attempts": [
+            {
+              "tier": "Mid",
+              "model": "sonnet",
+              "n": 3,
+              "result": "PASS",
+              "verifier": "PASS: e2e-replay-planted + e2e-replay + e2e-scripted-model + test-server tests 26 pass 0 fail; typecheck 0; unplanted replay exit 0 PASS 7344 ms; planted replay exit 1 refusal {gate check_failed, step worker turns, reason 'task 1: The unit check failed (bun test src/wordCount.test.ts, exit 1).'}; git diff HEAD -- server/src empty; known-good unchanged; tests weakened NO; shim text not in the server reason (server keeps first line only) - AC4 asks for the server's reason, met",
+              "evidence": [
+                ".harness/evidence/M63zzzzzze-T4-worker.log",
+                ".harness/evidence/M63zzzzzze-T4-verifier.log",
+                ".harness/evidence/e2e/replay-M63zzzzzze-T4-verifier-planted"
+              ]
+            }
+          ],
+          "commit": "7d28b6e5"
         }
       ],
       "reviews": [],
       "findings": [],
       "validation": [
-        "cd server && bun test scripts/e2e-scripted-model.test.ts scripts/e2e-replay.test.ts scripts/e2e-dry-run.test.ts scripts/test-server.test.ts",
+        "cd server && bun test scripts/e2e-scripted-model.test.ts scripts/e2e-replay.test.ts scripts/e2e-replay-planted.test.ts scripts/e2e-dry-run.test.ts scripts/test-server.test.ts",
         "cd server && bun test scripts/e2e-runner.test.ts scripts/e2e-runner-features.test.ts scripts/e2e-runner-failures.test.ts src/jobs/gateCorpus.test.ts",
         "cd server && bun scripts/e2e-replay.ts --feature e2e-word-count",
+        "cd server && bun scripts/e2e-replay.ts --feature e2e-word-count --plant-refusal",
         "cd server && bun run typecheck"
       ],
       "follow_ups": [
@@ -72111,7 +72196,12 @@
         "Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.",
         "Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear).",
         "BLOCKED 2026-11-16 (T3, wrong refusal rule). Problem: the replay of the saved e2e-word-count replies is refused by the off-limits gate (event off_limits_block, server/src/jobs/jobs.ts:5402 offLimitsBlock, reached from the red stage at jobs.ts:4336) for a correct red test: normalisePath in server/src/jobs/offLimits.ts:24-32 strips the project root only when a failure path starts with the literal job.worktree.path; bun prints the resolved path (/private/tmp/... for a /tmp worktree), so the task's own test_file src/wordCount.test.ts stays absolute, matches nothing in jobFiles and counts as off limits. Reason verbatim: 'task 1: the red check is blocked: every failure is in /private/tmp/e2e-replay-qT7cCM/test-home/worktrees/7f1039cc-282b-4c19-8907-45e32e1b5e91/src/wordCount.test.ts, which the task may not change'. Step: worker turns, reply 10-worker-turn-1-red-test.json. Attempts: (1) T3 Top attempt 4 (opus) wrote 14 replies + manifest (17 steps, 7 not_asked) + additive script changes, cut off at its turn limit (INTERRUPTED); (2) T3 Top continuation 1 finished README, confirmed no reply file changed between failing run replay-2026-11-16T18-22-50-290Z-gyz1jl and passing run replay-2026-11-16T18-22-58-041Z-e2m31w; default run replay-2026-11-16T18-24-54-321Z-iyl7wq exit 1 (only refusal off_limits_block, 0 model failures, 0 unused replies, runner pass, 7.3 s); same replies with TMPDIR=/private/tmp (no link in path) replay-2026-11-16T18-25-37-882Z-5fam8q exit 0 PASS 7.4 s. Orchestrator confirmed normalisePath compares the literal root (offLimits.ts:24-32). Remaining: AC3 needs the default replay to pass; the milestone forbids server/src behaviour change (FR244 (4)) and the Follow-ups rule says a wrong refusal stops for the owner. T3 work is left uncommitted in the tree (known-good folder, 4 additive script diffs, run folders); T4 not started. Recommended decision: (a) fix the gate as its own small milestone (normalisePath also strips the realpath of the project root; new test with a symlinked worktree), then resume M63zzzzzze unchanged so the replay proves it; or (b) allow e2e-replay.ts to use realpathSync(tmpdir()) for its temp home, which passes now but hides the gate bug. Recommend (a).",
-        "Owner decision 2026-11-16 (asked in the top session after the ntfy alert; answer word for word: \"Fix the checker first (Recommended)\" - \"Add a small extra piece of work that makes the checker understand both folder names, with a test. Then this piece carries on unchanged.\"): recommended option (a) taken. The off-limits path fix is built first as its own milestone M63zzzzzzda; M63zzzzzze then resumes unchanged (T3 accept from the uncommitted output, then T4), its scope and criteria as written (no server/src change in M63zzzzzze; no replay-side realpath workaround). BLOCKED RESOLVED; Status BLOCKED -> IN_PROGRESS; Depends on: M63zzzzzzd, M63zzzzzzda. T3 uncommitted output backed up at .harness/evidence/M63zzzzzze-T3-uncommitted-backup/ (scripts.diff + known-good/)."
+        "Owner decision 2026-11-16 (asked in the top session after the ntfy alert; answer word for word: \"Fix the checker first (Recommended)\" - \"Add a small extra piece of work that makes the checker understand both folder names, with a test. Then this piece carries on unchanged.\"): recommended option (a) taken. The off-limits path fix is built first as its own milestone M63zzzzzzda; M63zzzzzze then resumes unchanged (T3 accept from the uncommitted output, then T4), its scope and criteria as written (no server/src change in M63zzzzzze; no replay-side realpath workaround). BLOCKED RESOLVED; Status BLOCKED -> IN_PROGRESS; Depends on: M63zzzzzzd, M63zzzzzzda. T3 uncommitted output backed up at .harness/evidence/M63zzzzzze-T3-uncommitted-backup/ (scripts.diff + known-good/).",
+        "Diff scope for review: `git diff <Baseline d7dcd068> HEAD -- server/src` includes M63zzzzzzda's own commits 13556c49 (server/src/jobs/offLimits.ts symlink-root fix + test) between 09e8916e and 62abb120, inserted on this branch by owner decision 2026-11-16; they belong to M63zzzzzzda (DONE, reviewed) and are not M63zzzzzze work. M63zzzzzze's own commits (0442289a, 349adc5d, 4a805573, 7d28b6e5) change no server/src file.",
+        "T3 script changes were described as additive; each of e2e-scripted-model.ts and e2e-replay.ts has 3 removed lines (startScriptedModel opts type widened to ScriptedModelOptions; fails.push folded into fail() which also calls onFailure; runFeature call raced with the first scripted-model failure). Behaviour-preserving restructuring for the fail-fast option Goal 3 allowed; no test line removed.",
+        "T4 planted refusal seam: a test-only bun shim on the replay test server's PATH (server/scripts/e2e-replay.ts, inert unless --plant-refusal or E2E_REPLAY_PLANT_REFUSAL=1) makes the real check_failed gate refuse; the shim's own 'planted test refusal' text is not in the listed reason because the server keeps only the first line of check output - the listing shows the server's reason, as AC4 asks.",
+        "Each refusal appears twice in replay.json (once from the job record, once from the feature record) - pre-existing in T2's refusalsFrom; not in scope.",
+        "Archived M63zzzzzzd to .harness/archive/M63zzzzzzd.md at the open of this phase (milestones.md 4887 -> 4824 lines, archive 73 lines = 75-line section less 2 trailing blanks). milestones.md stays ~4800 lines because the remaining length is archived-milestone stubs (heading, Status, Outcome) plus M64 (BLOCKED, 417 lines); nothing else is archivable."
       ],
       "depends_on": [
         "M63zzzzzzd",

@@ -4236,7 +4236,7 @@ Recorded runs (verifier, .harness/evidence/M63zzzzzzda-T1-verifier.log): group 1
 
 ## M63zzzzzze — A replay command starts the test server with a scripted model that hands back saved known-good replies by step and drives a feature through the e2e runner, listing every refusal with its gate, step and reason; known-good replies for e2e-word-count
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4269,12 +4269,15 @@ d7dcd0687ad98ceb3b46775e375ed0d2dd51295c on m63zzzzzze-replay-known-good
 - T2 commit 349adc5d.
 - T3 — known-good replies (AC1, AC3)   Top (NO_TEST_ORACLE), attempt 4 INTERRUPTED (turn limit, mid-README) → continuation 1 (fresh opus, handoff `.harness/tasks/M63zzzzzze-T3-handoff.md`) BLOCKED on a wrong refusal; worker log `.harness/evidence/M63zzzzzze-T3-worker.log`; worker reports `bun test scripts/e2e-scripted-model.test.ts scripts/e2e-replay.test.ts scripts/e2e-dry-run.test.ts` 21 pass 0 fail, typecheck 0 (not verified — task not accepted, nothing committed). Default replay `cd server && bun scripts/e2e-replay.ts --feature e2e-word-count` exit 1 (run folder .harness/evidence/e2e/replay-2026-11-16T18-24-54-321Z-iyl7wq); with TMPDIR=/private/tmp exit 0 PASS 7.4 s (replay-2026-11-16T18-25-37-882Z-5fam8q).
 - Handoff (turn budget) after T1. Remaining: T2 replay command server/scripts/e2e-replay.ts --feature <name> (own test server on a free port != 7789/7799 in a temp home, --ollama-url to the scripted model, drive via e2e-runner runFeature, result file + refusal listing (gate, step, reason from job/feature events) in the run folder, + tests; Mid); T3 write .harness/e2e/known-good/e2e-word-count/ replies + manifest + README naming the commit, iterate replay to done (Top: every step format); T4 planted refusal via a test-only hook inert unless a test env var is set, timing, AC checks, focused groups (Mid). Session rules: .harness/tasks/_M63zzzzzze-rules.txt.
+- T3 — known-good replies (AC1, AC3)   Top (NO_TEST_ORACLE): attempt 4 INTERRUPTED (turn limit) → continuation 1 BLOCKED (wrong refusal, fixed by M63zzzzzzda) → continuation 2 (fresh opus, handoff update) PASS — commit 4a805573; verifier: `cd server && bun test scripts/e2e-scripted-model.test.ts scripts/e2e-replay.test.ts scripts/e2e-dry-run.test.ts` exit 0, 21 pass 0 fail; `bun run typecheck` exit 0; `cd server && bun scripts/e2e-replay.ts --feature e2e-word-count` exit 0 PASS, durationMs 7421, refusals [], modelFailures [], remaining 0, no "7789" in run folder (.harness/evidence/e2e/replay-2026-11-16T18-50-28-877Z-tsjl35); manifest 17 steps (9 with 14 replies, 8 not_asked); README names 349adc5d (written) and 62abb120 (final replay); test files 0 removed lines; tests weakened NO (`.harness/evidence/M63zzzzzze-T3-verifier.log`).
+- T4 — planted refusal (AC4)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit 7d28b6e5; verifier: `cd server && bun test scripts/e2e-replay-planted.test.ts scripts/e2e-replay.test.ts scripts/e2e-scripted-model.test.ts scripts/test-server.test.ts` exit 0, 26 pass 0 fail; typecheck exit 0; unplanted replay exit 0 PASS 7344 ms; `cd server && bun scripts/e2e-replay.ts --feature e2e-word-count --plant-refusal --out-dir <folder>` exit 1, refusal `{gate: check_failed, step: worker turns, reason: "task 1: The unit check failed (bun test src/wordCount.test.ts, exit 1)."}` (.harness/evidence/e2e/replay-M63zzzzzze-T4-verifier-planted); `git diff HEAD -- server/src` empty; known-good unchanged; tests weakened NO (`.harness/evidence/M63zzzzzze-T4-verifier.log`).
 
 ### Validation
 
-- `cd server && bun test scripts/e2e-scripted-model.test.ts scripts/e2e-replay.test.ts scripts/e2e-dry-run.test.ts scripts/test-server.test.ts`
+- `cd server && bun test scripts/e2e-scripted-model.test.ts scripts/e2e-replay.test.ts scripts/e2e-replay-planted.test.ts scripts/e2e-dry-run.test.ts scripts/test-server.test.ts`
 - `cd server && bun test scripts/e2e-runner.test.ts scripts/e2e-runner-features.test.ts scripts/e2e-runner-failures.test.ts src/jobs/gateCorpus.test.ts`
 - `cd server && bun scripts/e2e-replay.ts --feature e2e-word-count`
+- `cd server && bun scripts/e2e-replay.ts --feature e2e-word-count --plant-refusal`
 - `cd server && bun run typecheck`
 
 ### Review
@@ -4309,6 +4312,11 @@ Recommended decision:
 - If the current code refuses a known-good reply that is in the step's accepted format, that is a wrong refusal by a server gate: the build records gate, step and reason and stops for the owner (fix it here or as its own milestone) rather than changing a gate unasked or bending the reply to fit.
 - Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.
 - Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear).
+- Diff scope for review: `git diff d7dcd068 HEAD -- server/src` includes M63zzzzzzda's own commit 13556c49 (server/src/jobs/offLimits.ts symlink-root fix and its test), inserted on this branch by the owner's 2026-11-16 decision; it belongs to M63zzzzzzda (DONE, reviewed), not to M63zzzzzze. M63zzzzzze's own commits (0442289a, 349adc5d, 4a805573, 7d28b6e5) change no server/src file.
+- T3 script changes: each of e2e-scripted-model.ts and e2e-replay.ts has 3 removed lines (opts type widened to ScriptedModelOptions; fails.push folded into fail(), which also calls onFailure; runFeature raced with the first scripted-model failure) - behaviour-preserving restructuring for the fail-fast option Goal 3 allowed; no test line removed.
+- T4 seam: a test-only bun shim on the replay test server's PATH (server/scripts/e2e-replay.ts, inert unless --plant-refusal or E2E_REPLAY_PLANT_REFUSAL=1) makes the real check_failed gate refuse; the shim's own text is not in the listed reason because the server keeps the first line of check output - the listing shows the server's reason, as AC4 asks.
+- Each refusal appears twice in replay.json (job record and feature record) - pre-existing in T2's refusalsFrom; out of scope.
+- Archived M63zzzzzzd at the open of this phase (milestones.md 4887 -> 4824 lines; archive 73 lines = 75-line section less 2 trailing blanks). The file stays ~4800 lines: the rest is archived stubs plus M64 (BLOCKED); nothing else is archivable.
 
 ## M63zzzzzzf — Known-good replies for the two screen test features, built with React on the screen kit, are saved and each replays through the real test server to done with no refusal
 
