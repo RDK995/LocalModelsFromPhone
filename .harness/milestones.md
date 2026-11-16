@@ -4191,7 +4191,7 @@ e168c1f2997c341935cd2f460cddee7f3a25cbeb on m63zzzzzza-screen-kit-lay-on
 
 ## M63zzzzzzba — For a screen feature the framework question is dropped by a fixed rule and recorded as "React (screen kit)", and job plans and task context say the screen kit is set up
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4205,10 +4205,12 @@ C16, C4
 
 ### As-Built
 
+.harness/as-built/M63zzzzzzba.md — RECORDED (claim mismatches: 1 — C4 claimed but the diff has no C4 production file, only two new test files under server/src/http/; components C4, C16)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzba-AC1**: Question round: a route test whose stub model reply for a screen feature holds a framework question and one other question shows the owner only the other question and the feature recording "React (screen kit)" as the framework answer; a non-screen feature's framework question is still shown; git diff from Baseline changes no prompt or schema text (AC241, FR242 (3)).
-- [ ] **M63zzzzzzba-AC2**: Plans know: captured model requests show the fixed screen-kit line (files and libraries) in the job plan and task context of a screen feature's job, and not in a non-screen feature's (AC241, FR242 (3)).
+- [x] **M63zzzzzzba-AC1**: Question round: a route test whose stub model reply for a screen feature holds a framework question and one other question shows the owner only the other question and the feature recording "React (screen kit)" as the framework answer; a non-screen feature's framework question is still shown; git diff from Baseline changes no prompt or schema text (AC241, FR242 (3)).
+- [x] **M63zzzzzzba-AC2**: Plans know: captured model requests show the fixed screen-kit line (files and libraries) in the job plan and task context of a screen feature's job, and not in a non-screen feature's (AC241, FR242 (3)).
 
 ### Baseline
 
@@ -4234,6 +4236,8 @@ C16, C4
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1: PASS — tier Mid, model sonnet (reason MID_ROUTED_TASK: T1, T2 Mid; T1b Cheap), diff 73f4776e..223ad2fc, scope SUBSTANTIVE; AC1 PASS, AC2 PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; no report file.
 
 ### Review Cycles
 
