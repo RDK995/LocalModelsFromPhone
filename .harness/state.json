@@ -71955,6 +71955,32 @@
             }
           ],
           "commit": "0442289a"
+        },
+        {
+          "id": "T2",
+          "title": "replay command e2e-replay.ts: own test server on a free port (not 7789/7799) in a temp home on the scripted model, in-process runFeature with no real server, refusal listing (gate, step, reason) from run-folder job/feature records, verdict, replay.json/replay.md + unit tests (AC3, AC4 listing)",
+          "status": "ACCEPTED",
+          "packet": ".harness/tasks/M63zzzzzze-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new script wiring scripted model, test server and runner with a unit-test oracle"
+          },
+          "attempts": [
+            {
+              "tier": "Mid",
+              "model": "sonnet",
+              "n": 3,
+              "result": "PASS",
+              "verifier": "PASS: e2e-replay.test.ts + e2e-scripted-model.test.ts + e2e-dry-run.test.ts 18 pass 0 fail; typecheck 0; files in allowed list (untracked server/src/jobs/orkerTurn.ts and scripts/e2e-runner-package.test.ts pre-date the task, not attributed); tests weakened NO; criteria (a)-(e) each tested",
+              "evidence": [
+                ".harness/evidence/M63zzzzzze-T2-worker.log",
+                ".harness/evidence/M63zzzzzze-T2-verifier.log"
+              ]
+            }
+          ],
+          "commit": null
         }
       ],
       "reviews": [],
