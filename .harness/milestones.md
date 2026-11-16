@@ -4237,7 +4237,7 @@ ed7d075178589a49baa61640315288f4b4b9fe65 on m63zzzzzzd-off-limits-review-decisio
 
 ## M63zzzzzze — A replay command starts the test server with a scripted model that hands back saved known-good replies by step and drives a feature through the e2e runner, listing every refusal with its gate, step and reason; known-good replies for e2e-word-count
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -4267,6 +4267,8 @@ d7dcd0687ad98ceb3b46775e375ed0d2dd51295c on m63zzzzzze-replay-known-good
 
 - T1 — scripted model (AC2)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit 0442289a; verifier: `cd server && bun test scripts/e2e-scripted-model.test.ts scripts/e2e-dry-run.test.ts` exit 0, 8 pass 0 fail; `bun run typecheck` exit 0; files in allowed list; tests weakened NO (`.harness/evidence/M63zzzzzze-T1-verifier.log`). Interface: server/scripts/e2e-scripted-model.ts exports loadKnownGood(dir), classifyStep(manifest, req), startScriptedModel(dir, {requestLog?}) -> {url, requests(), failures(), remaining(), stop()}; manifest `{feature, steps:[{step, match:{keys, text?}, replies:[file...], not_asked?}]}`, keys = comma-joined format.properties keys ("" for no format); failures reply HTTP 500.
 - T2 — replay command (AC3, AC4 listing)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — verifier: `cd server && bun test scripts/e2e-replay.test.ts scripts/e2e-scripted-model.test.ts scripts/e2e-dry-run.test.ts` exit 0, 18 pass 0 fail; `bun run typecheck` exit 0; files in allowed list; tests weakened NO (`.harness/evidence/M63zzzzzze-T2-verifier.log`). Interface: `bun scripts/e2e-replay.ts --feature <name> [--known-good <dir>] [--out-dir <folder>] [--max-ms <n>]`; in-process runFeature, no realServer option; exports refusalsFrom(records, requests), replayVerdict(input), writeReplayResult(outDir, result), replayPort(probe?); writes replay.json/replay.md/model-requests.jsonl in the run folder; refusal kinds read from job events (plan_rejected, proposal_rejected, red_test_send_back, checks_sent_back, check_failed, off_limits_block, ...; red_gate/scenario_review/step_definition_review only when not "passed").
+- T2 commit 349adc5d.
+- T3 — known-good replies (AC1, AC3)   Top (NO_TEST_ORACLE), attempt 4 INTERRUPTED (turn limit, mid-README) → continuation 1 (fresh opus, handoff `.harness/tasks/M63zzzzzze-T3-handoff.md`) BLOCKED on a wrong refusal; worker log `.harness/evidence/M63zzzzzze-T3-worker.log`; worker reports `bun test scripts/e2e-scripted-model.test.ts scripts/e2e-replay.test.ts scripts/e2e-dry-run.test.ts` 21 pass 0 fail, typecheck 0 (not verified — task not accepted, nothing committed). Default replay `cd server && bun scripts/e2e-replay.ts --feature e2e-word-count` exit 1 (run folder .harness/evidence/e2e/replay-2026-11-16T18-24-54-321Z-iyl7wq); with TMPDIR=/private/tmp exit 0 PASS 7.4 s (replay-2026-11-16T18-25-37-882Z-5fam8q).
 - Handoff (turn budget) after T1. Remaining: T2 replay command server/scripts/e2e-replay.ts --feature <name> (own test server on a free port != 7789/7799 in a temp home, --ollama-url to the scripted model, drive via e2e-runner runFeature, result file + refusal listing (gate, step, reason from job/feature events) in the run folder, + tests; Mid); T3 write .harness/e2e/known-good/e2e-word-count/ replies + manifest + README naming the commit, iterate replay to done (Top: every step format); T4 planted refusal via a test-only hook inert unless a test env var is set, timing, AC checks, focused groups (Mid). Session rules: .harness/tasks/_M63zzzzzze-rules.txt.
 
 ### Validation
@@ -4283,6 +4285,23 @@ d7dcd0687ad98ceb3b46775e375ed0d2dd51295c on m63zzzzzze-replay-known-good
 0
 
 ### Follow-ups
+
+Problem:
+The saved e2e-word-count replies replay to done, but the off-limits gate (off_limits_block, server/src/jobs/jobs.ts:5402) refuses the correct red test whenever the job worktree path goes through a symlink (macOS /tmp -> /private/tmp): normalisePath (server/src/jobs/offLimits.ts:24-32) strips only the literal project root, bun prints the resolved path, so the task's own src/wordCount.test.ts counts as off limits.
+
+Requirement/milestone affected:
+M63zzzzzze-AC3 (replay ends done with no refusal); FR244 (2), FR244 (4) (no server/src behaviour change); FR243 off-limits gate.
+
+Attempts made:
+1. T3 Top attempt 4: replies, manifest, README draft, additive script changes; cut off at turn limit.
+2. T3 Top continuation 1: default replay exit 1 with only this refusal (run replay-2026-11-16T18-24-54-321Z-iyl7wq); identical replies pass with TMPDIR=/private/tmp (run replay-2026-11-16T18-25-37-882Z-5fam8q); no reply file changed between failing run gyz1jl and passing run e2m31w. Orchestrator read offLimits.ts:24-32 and confirmed the literal-prefix comparison.
+
+Remaining issue:
+AC3 cannot pass on the default command without either a server/src gate fix (forbidden in this milestone) or a replay-side path workaround that hides the bug. T3 output is uncommitted in the tree; T4 not started.
+
+Recommended decision:
+(a) Fix the gate as its own small milestone first (also strip the realpath of the project root; test with a symlinked worktree), then resume M63zzzzzze unchanged. Alternative (b): let the replay resolve its temp home with realpathSync(tmpdir()) — passes today, hides the bug.
+
 
 - Planned 2026-11-16 from FR244 (requirements commit b28620aa). FR244 split into M63zzzzzze (scripted model, replay command, e2e-word-count replies), M63zzzzzzf (replies for the two screen features) and M63zzzzzzg (driver step and round log; owns FR244) on signals SUBSYSTEMS_GT_3 and MULTIPLE_OUTCOMES. 5 criteria. Entry point: the replay command.
 - The replay takes minutes, over the shell's ~180 s foreground limit; it is a script run, not a bun test group, so the build runs it as one command whose exit it is told of (writing its result file in the run folder) and reads the result when it ends; the never-backgrounded rule for bun test groups is unchanged.

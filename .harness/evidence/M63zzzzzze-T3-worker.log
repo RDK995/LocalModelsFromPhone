@@ -1,0 +1,18 @@
+commit 349adc5d8dcf3facaa47fb86f102e6017dd48b6d (+ uncommitted T3 changes)
+$ bun test scripts/e2e-scripted-model.test.ts scripts/e2e-replay.test.ts scripts/e2e-dry-run.test.ts
+bun test v1.4.0 (1381054db)
+
+ 21 pass
+ 0 fail
+ 690 expect() calls
+Ran 21 tests across 3 files. [9.91s]
+exit 0
+$ bun run typecheck
+$ tsc --noEmit
+exit 0
+$ bun scripts/e2e-replay.ts --feature e2e-word-count  (TMPDIR unset -> /tmp)
+FAIL e2e-word-count: a gate refused a saved reply: gate off_limits_block, step worker turns, reason task 1: the red check is blocked: every failure is in /private/tmp/e2e-replay-qT7cCM/test-home/worktrees/7f1039cc-282b-4c19-8907-45e32e1b5e91/src/wordCount.test.ts, which the task may not change
+exit 1
+$ TMPDIR=/private/tmp bun scripts/e2e-replay.ts --feature e2e-word-count  (diagnostic only)
+PASS e2e-word-count: the feature reached done with no refusal and no scripted-model failure
+exit 0
