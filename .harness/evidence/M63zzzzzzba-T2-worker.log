@@ -1,0 +1,15 @@
+bun test v1.4.0 (1381054db)
+
+ 25 pass
+ 0 fail
+ 234 expect() calls
+Ran 25 tests across 6 files. [20.35s]
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 184 pass
+ 0 fail
+ 450 expect() calls
+Ran 184 tests across 4 files. [1.74s]
+$ tsc --noEmit

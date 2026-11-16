@@ -57,6 +57,15 @@ function readMarker(dir: string): unknown {
   }
 }
 
+/** FR242 (3): true when the tree's package.json carries the screen kit marker, i.e. the kit really is set up there. Never throws. */
+export function hasScreenKit(dir: string): boolean {
+  return readMarker(dir) === SCREEN_KIT_MARKER;
+}
+
+/** FR242 (3): the one fixed line job plans and task context carry when the screen kit is set up. */
+export const SCREEN_KIT_CONTEXT_LINE =
+  'The screen kit is set up in this project: src/App.tsx (with src/App.test.tsx), test/happydom.ts loaded by bunfig.toml as the test preload, and tsconfig.json with "DOM" in lib and jsx "react-jsx"; the libraries react, react-dom, @testing-library/react and happy-dom are installed.';
+
 /** Merges the kit's package.json into the project's. Returns false when the project's file is not a plain JSON object (then it is kept). */
 function mergePackageJson(dir: string, kitPkg: Obj): boolean {
   const path = join(dir, "package.json");

@@ -41,6 +41,7 @@ import { redEditRepairs } from "./redEditCheck";
 import { decideDispute, disputeDecidedDetail, disputeOpenedFor, disputeReviewDecidedDetail, parseDisputeVerdict, type DisputeReviewOutcome, lockRedTest, unlockRedTest, type DisputeInput } from "./redRules";
 import { failureSignature, sameDisputedFailure } from "./redDispute";
 import { discardTidyUp, refactorMessage } from "./taskRefactor";
+import { hasScreenKit, SCREEN_KIT_CONTEXT_LINE } from "./screenKitLay";
 import { pathKey } from "./projectPath";
 import { unitFailingFiles } from "./unitFailingFiles";
 import { laterJobFileOwners } from "./redTestShape";
@@ -3054,6 +3055,8 @@ export class JobService {
         `Every approved scenario, with its label:\n${scenarioList}\nEach one, the "keeps working" scenarios included, must be listed under at least one task, using its exact name.`,
         `The files in the project:\n${listing}`,
       ];
+      // FR242 (3): a project with the screen kit set up says so, once, in the plan request.
+      if (hasScreenKit(worktree)) parts.push(SCREEN_KIT_CONTEXT_LINE);
       const notes = job.decisions.filter((d) => d.kind === "send_back").map((d) => d.note);
       if (notes.length > 0) {
         parts.push(`The owner sent the work back. Their notes, oldest first (plan the further changes they ask for):\n- ${notes.join("\n- ")}`);
@@ -3632,6 +3635,8 @@ export class JobService {
         `The task that keeps failing:\n${JSON.stringify(task, null, 2)}`,
         `Its last failure: ${failure.reason}\n${failureOutputForModel(failure.output, task.files)}`,
       ];
+      // FR242 (3): the split request carries the screen kit line too.
+      if (hasScreenKit(worktree)) parts.push(SCREEN_KIT_CONTEXT_LINE);
       if (reasons.length > 0) parts.push(`Your previous split was rejected for these reasons; split again and fix every one:\n- ${reasons.join("\n- ")}`);
       const request: OllamaChatRequest = {
         model: this.jobModelName,
@@ -3832,6 +3837,8 @@ export class JobService {
     const editable = () => (stage === "red" ? [testFile] : allowed);
     const greenNote = (): string =>
       `This is the green stage. The test file ${testFile} was written in the red stage and is protected: you may not change it. Make the test pass by changing only this job's files.\nFiles you may change (this job's files): ${allowed.join(", ")}\nEdit form per file:\n${allowed.map((f) => editFormNote(worktree, f, 0)).join("\n")}\n\nThe protected test file (read-only):\n${contentsOf([testFile]).join("\n\n")}\n\nThe task's files:\n${contents.join("\n\n")}`;
+    // FR242 (3): the task context says the screen kit is set up, once, when the worktree holds it.
+    const screenKitNote = hasScreenKit(worktree) ? `\n\n${SCREEN_KIT_CONTEXT_LINE}` : "";
     const messages: OllamaChatRequest["messages"] = [
       {
         role: "system",
@@ -3854,10 +3861,10 @@ export class JobService {
         role: "user",
         content:
           stage === "red"
-            ? `This is the red stage. Goal: ${task.goal}\nUnit tests: ${task.unit_test_command}\nScenarios: ${task.scenarios.join("; ")}\nWrite or extend only the task's test file ${testFile}. You may not change any other file in this stage. The test must fail because the code is not written yet; a test that passes now is rejected. When your test fails because the code is missing, send finish.\nEdit form: ${editFormNote(worktree, testFile, 0)}\n\nThe test file:\n${contentsOf([testFile]).join("\n\n")}\n\nThe task's files (read-only now, you change them in the green stage):\n${contents.join("\n\n")}${ladderNotes}`
+            ? `This is the red stage. Goal: ${task.goal}\nUnit tests: ${task.unit_test_command}\nScenarios: ${task.scenarios.join("; ")}\nWrite or extend only the task's test file ${testFile}. You may not change any other file in this stage. The test must fail because the code is not written yet; a test that passes now is rejected. When your test fails because the code is missing, send finish.\nEdit form: ${editFormNote(worktree, testFile, 0)}\n\nThe test file:\n${contentsOf([testFile]).join("\n\n")}\n\nThe task's files (read-only now, you change them in the green stage):\n${contents.join("\n\n")}${ladderNotes}${screenKitNote}`
             : stage === "green"
-              ? `Goal: ${task.goal}\nUnit tests: ${task.unit_test_command}\nScenarios: ${task.scenarios.join("; ")}\n${greenNote()}${ladderNotes}`
-              : `Goal: ${task.goal}\nUnit tests: ${task.unit_test_command}\nScenarios: ${task.scenarios.join("; ")}\nFiles you may change (this job's files): ${allowed.join(", ")}\nEdit form per file:\n${allowed.map((f) => editFormNote(worktree, f, 0)).join("\n")}\n\n${contents.join("\n\n")}${ladderNotes}`,
+              ? `Goal: ${task.goal}\nUnit tests: ${task.unit_test_command}\nScenarios: ${task.scenarios.join("; ")}\n${greenNote()}${ladderNotes}${screenKitNote}`
+              : `Goal: ${task.goal}\nUnit tests: ${task.unit_test_command}\nScenarios: ${task.scenarios.join("; ")}\nFiles you may change (this job's files): ${allowed.join(", ")}\nEdit form per file:\n${allowed.map((f) => editFormNote(worktree, f, 0)).join("\n")}\n\n${contents.join("\n\n")}${ladderNotes}${screenKitNote}`,
       },
     ];
     const turnCap = this.limits.taskTurnCap ?? MAX_TASK_TURNS;
@@ -4478,7 +4485,7 @@ export class JobService {
             '(npm for TypeScript, pypi for Python); the job waits for their answer, and you are told whether it was installed or refused; ' +
             '{"action":"finish","summary"} says the task is done; the checks decide whether it is. Paths are relative to the project folder.',
         },
-        { role: "user", content: refactorMessage({ goal: task.goal, files: allFiles, testFile, forms: allFiles.map((f) => editFormNote(worktree, f, 0)), contents }) },
+        { role: "user", content: refactorMessage({ goal: task.goal, files: allFiles, testFile, forms: allFiles.map((f) => editFormNote(worktree, f, 0)), contents }) + (hasScreenKit(worktree) ? `\n\n${SCREEN_KIT_CONTEXT_LINE}` : "") }, // FR242 (3)
       ];
       const turnCap = this.limits.refactorTurnCap ?? MAX_REFACTOR_TURNS;
       const failedApplies = new Map<string, number>();
