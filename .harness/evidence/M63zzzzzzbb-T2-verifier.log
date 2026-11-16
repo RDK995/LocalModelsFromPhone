@@ -1,0 +1,15 @@
+# VERIFY M63zzzzzzbb-T2
+# commit: 781bdc82166864f53104ae60d982097dfbe7c863
+# date: 2026-11-16T12:53:54Z
+# command 1: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsScreenKitFallback.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsTsconfigDom.test.ts src/http/jobsTsconfigDomSafetyNet.test.ts src/http/jobsDomTestPreload.test.ts src/jobs/reactTsconfig.test.ts src/jobs/domTestPreload.test.ts
+bun test v1.4.0 (1381054db)
+
+ 73 pass
+ 0 fail
+ 313 expect() calls
+Ran 73 tests across 7 files. [100.18s]
+# exit status: 0
+
+# command 2: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck
+$ tsc --noEmit
+# exit status: 0

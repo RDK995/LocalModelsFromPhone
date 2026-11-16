@@ -2588,7 +2588,7 @@ export class JobService {
       try {
         packageText = readFileSync(join(worktree, "package.json"), "utf8");
       } catch {}
-      if (!listsInteractionDeps(packageText)) {
+      if (!listsInteractionDeps(packageText) && !hasScreenKit(worktree)) { // FR242 (4): the kit has its simulated page already
         const label = interactionDepsLabel();
         let result: { exit_status: number; output: string; timed_out: boolean };
         try {
@@ -2608,7 +2608,7 @@ export class JobService {
     }
     // FR240 (1) (a): checks that open, type or click run in a simulated page, so tsconfig.json lib gets "DOM" (listed deps or not).
     let addedTsconfigDom = false;
-    if (language === "typescript" && usesInteractionSteps(featureText)) {
+    if (language === "typescript" && usesInteractionSteps(featureText) && !hasScreenKit(worktree)) { // FR242 (4): a kit project's tsconfig.json has DOM already
       const dom = setTsconfigDom(worktree);
       if (dom.kind === "set") {
         addedTsconfigDom = true;
@@ -3169,7 +3169,7 @@ export class JobService {
       }
       // FR240 (1) (b): a TypeScript task that writes an .html page (and no .tsx) gets "DOM" in tsconfig.json before its first worker turn,
       // committed on its own so the task's commit holds only its files.
-      const htmlFile = ladder.attempts === 0 && this.testSetupLanguage(job) === "typescript" ? htmlOnlyTaskFile(task.files) : null;
+      const htmlFile = ladder.attempts === 0 && this.testSetupLanguage(job) === "typescript" && !hasScreenKit(worktree) ? htmlOnlyTaskFile(task.files) : null; // FR242 (4): nothing to set on a kit project
       if (htmlFile) {
         const dom = setTsconfigDom(worktree);
         if (dom.kind === "set") {
@@ -4698,7 +4698,7 @@ export class JobService {
   private async setUpAfterInstall(job: Job, index: number, worktree: string, entry: PackageRequest, language: "python" | "typescript"): Promise<{ files: string[]; feedback: string }> {
     const files: string[] = [];
     let feedback = "";
-    if (entry.registry === "npm" && entry.package === "react-dom" && language === "typescript") {
+    if (entry.registry === "npm" && entry.package === "react-dom" && language === "typescript" && !hasScreenKit(worktree)) { // FR242 (4): a kit project is set up for React already
       // FR162 (2): react-dom means React code, so the server sets tsconfig.json up for it and lets the task commit it.
       const tsconfig = setTsconfigForReact(worktree);
       if (tsconfig.kind === "set") {
@@ -5046,6 +5046,7 @@ export class JobService {
    */
   private async setUpDomTestPreload(job: Job, index: number, worktree: string, why: string): Promise<{ files: string[]; feedback: string }> {
     if (this.resolveProject(job.project)?.language === "python") return { files: [], feedback: "" };
+    if (hasScreenKit(worktree)) return { files: [], feedback: "" }; // FR242 (4): the kit's simulated page is set up already; no install, no preload write
     const n = index + 1;
     let packageText = "";
     try {
@@ -5223,6 +5224,7 @@ export class JobService {
     const check = await this.checkTask(job, index);
     const task = job.plan!.tasks[index];
     if (check.ok || check.check !== "typecheck" || ctx.domSafetyNets.has(task) || !typecheckAsksForDom(check.output)) return check;
+    if (hasScreenKit(worktree)) return check; // FR242 (4): a kit project's tsconfig.json has DOM already; nothing to add, no rerun
     ctx.domSafetyNets.add(task);
     const dom = setTsconfigDom(worktree);
     if (dom.kind !== "set") return check;
