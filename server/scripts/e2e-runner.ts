@@ -232,6 +232,20 @@ export function disputeLines(jobRecords: Iterable<[string, unknown]>): string[] 
   });
 }
 
+/** The off-limits event kinds the run report lists (FR243 (5)). */
+const OFF_LIMITS_KINDS = new Set(["off_limits_block", "off_limits_repair", "off_limits_decision", "off_limits_file_changed"]);
+
+/** FR243 (5): one report line per off-limits block, repair, decision or file-changed event of the jobs, in job order then event order; a detail that is not a string is listed as empty. */
+export function offLimitsLines(jobRecords: Iterable<[string, unknown]>): string[] {
+  return [...jobRecords].flatMap(([id, record]) => {
+    const events: unknown = (record as any)?.events;
+    if (!Array.isArray(events)) return [];
+    return events
+      .filter((e) => OFF_LIMITS_KINDS.has(e?.kind))
+      .map((e) => `- ${id}: ${e.kind}: ${typeof e.detail === "string" ? e.detail : ""}`);
+  });
+}
+
 /** FR228 (3): the same states as holdsQueue in server/src/jobs/jobQueue.ts (the script does not import server internals). FR229: shared with the driver, which imports it from here; there is no second copy. */
 export const holdsQueue = (j: { state?: string; waiting_for?: string | null }): boolean =>
   j.state === "running" ||
@@ -650,6 +664,8 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
       return Array.isArray(events) ? events.filter((e) => e?.kind === "red_out_of_task_warning").map((e) => `- ${id}: ${e.detail}`) : [];
     });
     const disputes = disputeLines(jobRecords);
+    /** FR243 (5): the off-limits blocks, repairs, decisions and file changes of the run's jobs, from their job events. */
+    const offLimits = offLimitsLines(jobRecords);
     const report = [
       `# End-to-end run: ${name}`,
       "",
@@ -681,6 +697,7 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
       "",
       ...(warnings.length > 0 ? ["## Out-of-task warnings", "", ...warnings, ""] : []),
       ...(disputes.length > 0 ? ["## Red-test disputes", "", ...disputes, ""] : []),
+      ...(offLimits.length > 0 ? ["## Off-limits blocks and decisions", "", ...offLimits, ""] : []),
       "## Jobs",
       "",
       ...(jobRecords.size > 0 ? [...jobRecords.keys()].map((id) => `- ${id}`) : ["- none"]),

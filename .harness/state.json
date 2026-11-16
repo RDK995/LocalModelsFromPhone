@@ -71669,7 +71669,7 @@
         {
           "id": "T2",
           "title": "allow actions: locked test back through the red gate; one other off-limits file changeable by the task's next attempts, shown in commit + off_limits_file_changed event; route tests (AC1 second half, AC2)",
-          "status": "IN_PROGRESS",
+          "status": "ACCEPTED",
           "packet": ".harness/tasks/M63zzzzzzd-T2.md",
           "routing": {
             "tier": "Top",
@@ -71677,7 +71677,46 @@
             "reason_code": "CROSS_CUTTING",
             "detail": "file guard allowed set per task + attempt lifecycle (back to red mid-ladder)"
           },
-          "attempts": []
+          "attempts": [
+            {
+              "tier": "Top",
+              "model": "opus",
+              "n": 4,
+              "result": "PASS",
+              "verifier": "PASS (re-verified on committed diff 4b5f9d04..a9860328 after orchestrator cutoff): group1 5 files 35 pass 0 fail; group2 5 files 39 pass 0 fail; typecheck 0; files in allowed list; tests weakened NO",
+              "evidence": [
+                ".harness/evidence/M63zzzzzzd-T2-worker.log",
+                ".harness/evidence/M63zzzzzzd-T2-verifier.log",
+                ".harness/evidence/M63zzzzzzd-T2-verifier2.log"
+              ]
+            }
+          ],
+          "commit": "a9860328"
+        },
+        {
+          "id": "T3",
+          "title": "e2e run report lists off-limits blocks, repairs, decisions and allowed-file changes (AC4 report half)",
+          "status": "ACCEPTED",
+          "packet": ".harness/tasks/M63zzzzzzd-T3.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "report section mirroring disputeLines; pure function with unit oracle"
+          },
+          "attempts": [
+            {
+              "tier": "Cheap",
+              "model": "haiku",
+              "n": 1,
+              "result": "PASS",
+              "verifier": "PASS: 5 files 31 pass 0 fail; typecheck 0; e2e-runner.ts additions only; tests weakened NO",
+              "evidence": [
+                ".harness/evidence/M63zzzzzzd-T3-worker.log",
+                ".harness/evidence/M63zzzzzzd-T3-verifier.log"
+              ]
+            }
+          ]
         }
       ],
       "reviews": [],
@@ -71696,7 +71735,8 @@
         "Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear).",
         "Size/shape check at pickup 2026-11-16: 5 criteria; real entry point GET /v1/jobs/{id} + e2e runner report; one signal CONCURRENCY_LIFECYCLE (attempt lifecycle / file guard in T2), seam check: the seam was already cut at M63zzzzzzc (parts 1-3 there, part 4-5 here); no split.",
         "Scope decision 2026-11-16 (orchestrator): the FR243 (4) decision is opened for green-stage blocks of a task only; red-stage blocks (task's own unlocked test) and the job's final checks (no task) open no decision in this milestone.",
-        "T1 decision 2026-11-16: the attempt-end observation (jobs.ts ~:3921) does not open an FR243 decision; remembering it made an ordinary locked-test assertion mismatch consume the shared budget and broke 3 jobsRedDisputeReview expects (AC1 :191, AC2 :227, :246). Blocks are remembered at the green check sites only, so plain assertion mismatches in the locked red test stay FR223's dispute. FR243 (4) reverse direction (dispute then block) covered by a unit test of offLimitsDecisionOpenedFor, not a route test."
+        "T1 decision 2026-11-16: the attempt-end observation (jobs.ts ~:3921) does not open an FR243 decision; remembering it made an ordinary locked-test assertion mismatch consume the shared budget and broke 3 jobsRedDisputeReview expects (AC1 :191, AC2 :227, :246). Blocks are remembered at the green check sites only, so plain assertion mismatches in the locked red test stay FR223's dispute. FR243 (4) reverse direction (dispute then block) covered by a unit test of offLimitsDecisionOpenedFor, not a route test.",
+        "T2 verifier observation 2026-11-16: an allow on a server-written file (e.g. bunfig.toml) would be added to taskFiles with no check against serverFiles, so applyEdit/guardAndCommit would let the worker edit it (locked checks are still caught by the frozen-check guard); untested. disputeRedTest (~jobs.ts:3400) still passes jobFiles(job) without the task's allowed file. For the reviewer to judge."
       ],
       "depends_on": [
         "M63zzzzzzc"

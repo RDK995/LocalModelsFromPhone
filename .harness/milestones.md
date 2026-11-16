@@ -4295,6 +4295,11 @@ ed7d075178589a49baa61640315288f4b4b9fe65 on m63zzzzzzd-off-limits-review-decisio
 
 ### Evidence
 
+- T1 (review-model decision call, reply parsing, one-per-task budget shared with FR223) — Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier: 7 files 49 pass 0 fail, typecheck 0 (.harness/evidence/M63zzzzzzd-T1-verifier.log); commit 4b5f9d04.
+- T2 (allow actions: locked test back through the red gate; one other file changeable for that task only; off_limits_file_changed event) — Top (CROSS_CUTTING: file guard + attempt lifecycle), attempt 4, PASS; red run 1 pass 5 fail (worker log); verifier re-run on committed diff 4b5f9d04..a9860328: group 1 35 pass 0 fail, group 2 39 pass 0 fail, typecheck 0, files allowed, tests weakened NO (.harness/evidence/M63zzzzzzd-T2-verifier.log, M63zzzzzzd-T2-verifier2.log); commit a9860328.
+- T3 (e2e run report section "## Off-limits blocks and decisions" via offLimitsLines) — Cheap (BOUNDED_LOW_RISK), attempt 1, PASS; red: missing export; verifier: 5 files 31 pass 0 fail, typecheck 0, e2e-runner.ts additions only (.harness/evidence/M63zzzzzzd-T3-verifier.log).
+- Remaining: T4 (AC checks: no existing expect changed, FR221 gate corpus / red replay / plan replay, focused groups with counts).
+
 ### Validation
 
 - `cd server && bun test src/http/jobsOffLimitsDecision.test.ts src/http/jobsOffLimitsBlock.test.ts src/jobs/offLimits.test.ts src/jobs/redDispute.test.ts src/jobs/redDisputeVerdict.test.ts src/http/jobsRedDispute.test.ts src/http/jobsRedDisputeReview.test.ts`
@@ -4317,6 +4322,7 @@ ed7d075178589a49baa61640315288f4b4b9fe65 on m63zzzzzzd-off-limits-review-decisio
 - Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear).
 - Size/shape check at pickup 2026-11-16: 5 criteria; real entry point GET /v1/jobs/{id} + e2e runner report; one signal CONCURRENCY_LIFECYCLE (attempt lifecycle / file guard in T2), seam check: the seam was already cut at M63zzzzzzc (parts 1-3 there, 4-5 here); no split.
 - Scope decision 2026-11-16 (orchestrator): the FR243 (4) decision is opened for green-stage blocks of a task only; red-stage blocks (task's own unlocked test) and the job's final checks (no task) open no decision in this milestone.
+- T2 verifier observation 2026-11-16: an allow on a server-written file (e.g. bunfig.toml) would be added to taskFiles with no check against serverFiles, so applyEdit/guardAndCommit would let the worker edit it (locked checks are still caught by the frozen-check guard); untested. disputeRedTest (~jobs.ts:3400) still passes jobFiles(job) without the task's allowed file. For the reviewer to judge.
 
 ## M63zzzzzze — A replay command starts the test server with a scripted model that hands back saved known-good replies by step and drives a feature through the e2e runner, listing every refusal with its gate, step and reason; known-good replies for e2e-word-count
 

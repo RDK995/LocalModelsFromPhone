@@ -1,0 +1,14 @@
+=== VERIFIER RUN M63zzzzzzd-T3 ===
+commit: a986032827408efde969a812c79ff30c7963c3a8
+date: 2026-11-16T16:12:00Z
+=== TEST 1 command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-runner-offlimits.test.ts scripts/e2e-runner-disputes.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts scripts/e2e-runner-warnings.test.ts
+bun test v1.4.0 (1381054db)
+
+ 31 pass
+ 0 fail
+ 2194 expect() calls
+Ran 31 tests across 5 files. [17.15s]
+=== TEST 1 exit status: 0 ===
+=== TEST 2 command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck
+$ tsc --noEmit
+=== TEST 2 exit status: 0 ===
