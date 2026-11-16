@@ -4267,7 +4267,7 @@ b005d5fd0b46a6af259b6c25499279d3fc4ee90f on m63zzzzzzc-off-limits-block-known-fi
 
 ## M63zzzzzzd — When no known fix clears an off-limits block, the job's review model decides once to allow or keep; allow rewrites a locked test through the red gate or lets the next attempt change only that one file, sharing FR223's one dispute per task, all in job events and the run report
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4298,13 +4298,16 @@ ed7d075178589a49baa61640315288f4b4b9fe65 on m63zzzzzzd-off-limits-review-decisio
 - T1 (review-model decision call, reply parsing, one-per-task budget shared with FR223) — Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier: 7 files 49 pass 0 fail, typecheck 0 (.harness/evidence/M63zzzzzzd-T1-verifier.log); commit 4b5f9d04.
 - T2 (allow actions: locked test back through the red gate; one other file changeable for that task only; off_limits_file_changed event) — Top (CROSS_CUTTING: file guard + attempt lifecycle), attempt 4, PASS; red run 1 pass 5 fail (worker log); verifier re-run on committed diff 4b5f9d04..a9860328: group 1 35 pass 0 fail, group 2 39 pass 0 fail, typecheck 0, files allowed, tests weakened NO (.harness/evidence/M63zzzzzzd-T2-verifier.log, M63zzzzzzd-T2-verifier2.log); commit a9860328.
 - T3 (e2e run report section "## Off-limits blocks and decisions" via offLimitsLines) — Cheap (BOUNDED_LOW_RISK), attempt 1, PASS; red: missing export; verifier: 5 files 31 pass 0 fail, typecheck 0, e2e-runner.ts additions only (.harness/evidence/M63zzzzzzd-T3-verifier.log).
-- Remaining: T4 (AC checks: no existing expect changed, FR221 gate corpus / red replay / plan replay, focused groups with counts).
+- T4 (AC checks) — Cheap (BOUNDED_LOW_RISK), attempt 1, PASS; verifier re-run: a 74/0, b 28/0, c 32/0, d 28/0, e (gateCorpus+redReplay+planReplay) 177/0, typecheck 0; no existing *.test.ts changed since ed7d0751 so no FR223 expect line was widened (none to list); kits/ unchanged; only existing-line change in production model code is the JobCallLog step union gaining "off_limits_decision" (.harness/evidence/M63zzzzzzd-T4-checks.log, M63zzzzzzd-T4-verifier.log).
+- T5 (AC3 gaps) — Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS; new server/src/http/jobsOffLimitsDecisionOnce.test.ts: (g) dispute first then tsconfig block in the same task opens no decision, (h) worker's allow-shaped replies cannot win (decision stays keep, edit refused); verifier: 3 files 21 pass 0 fail, typecheck 0 (.harness/evidence/M63zzzzzzd-T5-verifier.log).
+- Criterion map: AC1 jobsOffLimitsDecision.test.ts (a), jobsOffLimitsAllow.test.ts (1)/(1b), gate-fail rewrite via returnTestToRed in jobsRedDispute.test.ts AC2; AC2 jobsOffLimitsAllow.test.ts (2)-(4)/(5), jobsOffLimitsDecision.test.ts (b)/(c); AC3 jobsOffLimitsDecision.test.ts (d)/(e)/(f), jobsOffLimitsDecisionOnce.test.ts (g)/(h); AC4 jobsOffLimitsBlock/Repair/RepairRed + Decision route tests on GET /v1/jobs/{id}, scripts/e2e-runner-offlimits.test.ts; AC5 as T4.
 
 ### Validation
 
 - `cd server && bun test src/http/jobsOffLimitsDecision.test.ts src/http/jobsOffLimitsBlock.test.ts src/jobs/offLimits.test.ts src/jobs/redDispute.test.ts src/jobs/redDisputeVerdict.test.ts src/http/jobsRedDispute.test.ts src/http/jobsRedDisputeReview.test.ts`
+- `cd server && bun test src/http/jobsOffLimitsAllow.test.ts src/http/jobsOffLimitsDecisionOnce.test.ts src/jobs/offLimitsDecision.test.ts src/http/jobsOffLimitsRepair.test.ts src/http/jobsOffLimitsRepairRed.test.ts`
 - `cd server && bun test src/http/jobsGuards.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedGreenLockedTypecheck.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsTsconfigDom.test.ts`
-- `cd server && bun test scripts/e2e-runner-disputes.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts`
+- `cd server && bun test scripts/e2e-runner-offlimits.test.ts scripts/e2e-runner-disputes.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts`
 - `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/gateCorpus.test.ts`
 - `cd server && bun run typecheck`
 

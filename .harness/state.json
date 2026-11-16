@@ -71602,7 +71602,7 @@
         "FR243"
       ],
       "traces": "FR243, AC242, FR223, FR82, FR221, FR137",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "ed7d075178589a49baa61640315288f4b4b9fe65 on m63zzzzzzd-off-limits-review-decision",
@@ -71612,31 +71612,41 @@
           "id": "M63zzzzzzd-AC1",
           "text": "Decision call: with no known fix clearing a block, captured model requests show one call to the job's review model with the task, scenario, off-limits file, failure and task diff, not to the worker or the green attempt; a stub \"allow\" on a locked test unlocks it and a new red test for the same scenario is written through the red gate (fails first; one that passes at once or fails the gate is not locked) (AC242, FR243 (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "jobsOffLimitsDecision.test.ts (a); jobsOffLimitsAllow.test.ts (1), (1b); rewrite failing the gate via returnTestToRed covered by jobsRedDispute.test.ts AC2 (dispute-crash-before-assertion)"
+          ]
         },
         {
           "id": "M63zzzzzzd-AC2",
           "text": "Allow on another file: a stub \"allow\" for tsconfig.json lets the next attempt change only that file, the change shown in the task's commit and job events, while a change to any other off-limits file is still refused; \"keep\" and an unreadable answer leave the task going on as today (AC242, FR243 (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "jobsOffLimitsAllow.test.ts (2)-(4), (5); jobsOffLimitsDecision.test.ts (b), (c)"
+          ]
         },
         {
           "id": "M63zzzzzzd-AC3",
           "text": "Once per task: a second block in the same task, and an FR223 dispute after an FR243 decision (and the reverse), open no second decision and the task goes on as today; the worker cannot open or win a decision (AC242, FR243 (4), (5)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "jobsOffLimitsDecision.test.ts (d), (e), (f); jobsOffLimitsDecisionOnce.test.ts (g) reverse, (h) worker cannot win; offLimitsDecision.test.ts unit"
+          ]
         },
         {
           "id": "M63zzzzzzd-AC4",
           "text": "Report: each block, repair and decision (decider, file, outcome, reason) is a job event from GET /v1/jobs/{id}, and runner tests show them listed in the e2e run report (AC242, FR243 (5)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "jobsOffLimitsBlock/Repair/RepairRed.test.ts events on GET /v1/jobs/{id}; jobsOffLimitsDecision.test.ts (a); scripts/e2e-runner-offlimits.test.ts report section"
+          ]
         },
         {
           "id": "M63zzzzzzd-AC5",
           "text": "Existing test assertions unchanged except FR223 tests changed only where FR243 widens them, each listed file:line old/new in Follow-ups and Evidence; FR221 gate corpus, red replay and plan replay pass; server typecheck and the focused groups pass with counts recorded (AC242).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "no existing test file changed since ed7d0751 (no FR223 expect widened); gateCorpus+redReplay+planReplay 177/0; groups a 74/0 b 28/0 c 32/0 d 28/0; typecheck 0 (.harness/evidence/M63zzzzzzd-T4-verifier.log)"
+          ]
         }
       ],
       "tasks": [
@@ -71717,14 +71727,65 @@
               ]
             }
           ]
+        },
+        {
+          "id": "T4",
+          "title": "AC checks: no existing expect/prompt/schema/kit change; FR221 replays + focused groups with counts; criterion map",
+          "status": "ACCEPTED",
+          "packet": ".harness/tasks/M63zzzzzzd-T4.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "evidence-only: run stated commands and diffs"
+          },
+          "attempts": [
+            {
+              "tier": "Cheap",
+              "model": "haiku",
+              "n": 1,
+              "result": "PASS",
+              "verifier": "PASS: a 74/0, b 28/0, c 32/0, d 28/0, e 177/0, typecheck 0; no existing test file changed since ed7d0751; kits/ 0 lines",
+              "evidence": [
+                ".harness/evidence/M63zzzzzzd-T4-checks.log",
+                ".harness/evidence/M63zzzzzzd-T4-verifier.log"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "T5",
+          "title": "AC3 gap route tests: (g) dispute first then block opens no decision; (h) worker's allow-shaped reply cannot win a decision",
+          "status": "ACCEPTED",
+          "packet": ".harness/tasks/M63zzzzzzd-T5.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "test-only route scenario building across red/green attempts"
+          },
+          "attempts": [
+            {
+              "tier": "Mid",
+              "model": "sonnet",
+              "n": 3,
+              "result": "PASS",
+              "verifier": "PASS: 3 files 21 pass 0 fail; typecheck 0; new file only; assertions judged non-vacuous",
+              "evidence": [
+                ".harness/evidence/M63zzzzzzd-T5-worker.log",
+                ".harness/evidence/M63zzzzzzd-T5-verifier.log"
+              ]
+            }
+          ]
         }
       ],
       "reviews": [],
       "findings": [],
       "validation": [
         "cd server && bun test src/http/jobsOffLimitsDecision.test.ts src/http/jobsOffLimitsBlock.test.ts src/jobs/offLimits.test.ts src/jobs/redDispute.test.ts src/jobs/redDisputeVerdict.test.ts src/http/jobsRedDispute.test.ts src/http/jobsRedDisputeReview.test.ts",
+        "cd server && bun test src/http/jobsOffLimitsAllow.test.ts src/http/jobsOffLimitsDecisionOnce.test.ts src/jobs/offLimitsDecision.test.ts src/http/jobsOffLimitsRepair.test.ts src/http/jobsOffLimitsRepairRed.test.ts",
         "cd server && bun test src/http/jobsGuards.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedGreenLockedTypecheck.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsTsconfigDom.test.ts",
-        "cd server && bun test scripts/e2e-runner-disputes.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts",
+        "cd server && bun test scripts/e2e-runner-offlimits.test.ts scripts/e2e-runner-disputes.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts",
         "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/gateCorpus.test.ts",
         "cd server && bun run typecheck"
       ],
