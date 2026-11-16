@@ -6,7 +6,7 @@
  * everything goes through the injected deps.
  */
 
-export type StepName = "run" | "diagnose" | "plan-fix" | "build" | "review" | "restart";
+export type StepName = "replay" | "run" | "diagnose" | "plan-fix" | "build" | "review" | "restart";
 export interface StepResult {
   finished: boolean;
   reason?: string;
@@ -23,6 +23,21 @@ export interface RunResult extends StepResult {
   realServerBusy?: boolean;
   /** Number of stand-in (helped) answers in the run (FR225); a run with any is never a pass. */
   helped?: number;
+}
+export interface ReplayRefusal {
+  gate: string;
+  step: string;
+  reason: string;
+}
+export interface ReplayStepResult extends StepResult {
+  result?: "pass" | "refused";
+  /** The replay's own evidence folder id, e.g. "replay-<id>". */
+  runId?: string;
+  refusals?: ReplayRefusal[];
+  /** The replay's one-line verdict. */
+  reason?: string;
+  durationMs?: number;
+  codeCommit?: string;
 }
 export interface DiagnoseResult extends StepResult {
   /** Kind of fix the diagnosis proposes (FR150); "none" exactly when fixProposed is false. */
@@ -51,8 +66,10 @@ export interface RestartResult extends StepResult {
 export interface DriverSteps {
   /** `opts.resumeFrom` (a run id) asks the step to resume that run from its checkpoint instead of a fresh run. */
   run(feature: string, opts?: { resumeFrom: string }): Promise<RunResult>;
+  /** Optional (FR244): replays the feature's saved good answers before every run step; a refusal means no run. Absent: no replay. */
+  replay?(feature: string): Promise<ReplayStepResult>;
   /** `opts.helped` (FR225): the run had that many helped answers; the diagnosis covers every trap in it. */
-  diagnose(runId: string, opts?: { helped?: number }): Promise<DiagnoseResult>;
+  diagnose(runId: string, opts?: { helped?: number; replay?: { refusals: ReplayRefusal[]; reason: string } }): Promise<DiagnoseResult>;
   /** `opts.helped` (FR225): the diagnosis covers several traps; all its proposed fixes are planned as this one round. */
   planFix(runId: string, round: number, opts?: { helped?: number }): Promise<PlanFixResult>;
   build(milestone: string): Promise<MilestoneResult>;
@@ -79,6 +96,18 @@ export interface RoundLogSink {
     /** A pass that came from a resumed run: recorded as "passed from checkpoint" (FR198 (6)). */
     fromCheckpoint?: boolean;
     /** A re-check run (FR226): a feature that had passed, run fresh after the 5th built fix since the last re-check. */
+    recheck?: boolean;
+  }): Promise<void>;
+  /** One replay result (FR244), pass or refused. */
+  addReplay?(entry: {
+    round: number;
+    feature: string;
+    runId?: string;
+    codeCommit?: string;
+    result: "pass" | "refused";
+    refusals: ReplayRefusal[];
+    reason?: string;
+    durationMs?: number;
     recheck?: boolean;
   }): Promise<void>;
   set(runId: string, fields: { diagnosis?: string; milestone?: string }): Promise<void>;
@@ -157,6 +186,7 @@ interface AlertDetail {
 }
 
 const STEP_WORDS: Record<StepName, string> = {
+  replay: "replaying the saved good answers",
   run: "running the test",
   diagnose: "working out what went wrong",
   "plan-fix": "planning the fix",
@@ -334,6 +364,43 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
     }
   }
 
+  /** The loop's failure path (a failed run or a refused replay): diagnose, plan the fix, build, review, restart, count the fix. */
+  async function failedTail(feature: string, runId: string, o: { helped: number; replay?: { refusals: ReplayRefusal[]; reason: string } }): Promise<void> {
+    const { helped, replay } = o;
+    const diag = await attempt("diagnose", () => (helped > 0 ? steps.diagnose(runId, { helped }) : replay ? steps.diagnose(runId, { replay }) : steps.diagnose(runId)));
+    if (diag.diagnosisPath) await roundLog.set(runId, { diagnosis: diag.diagnosisPath });
+    await sendUpdate(
+      "problem",
+      runId,
+      diag.update?.trim()
+        ? clip(diag.update.trim(), MAX_UPDATE_CHARS)
+        : `A test failed: ${clip(feature, MAX_FEATURE_CHARS)} (round ${round + 1}). The cause is written up in the round log.`,
+    );
+    if (diag.fixProposed === false) throw new StopSignal("no-fix", "no fix proposed", { feature, round });
+    if (diag.realServerBusy) throw new StopSignal("real-server-busy", "the real server is busy", { feature, round });
+    if (round >= maxRounds) throw new StopSignal("round-limit", `round limit ${maxRounds} reached`, { feature, round });
+    const plan = await attempt("plan-fix", async () => {
+      const r = helped > 0 ? await steps.planFix(runId, round + 1, { helped }) : await steps.planFix(runId, round + 1);
+      // finished without a milestone or a stop counts as not finished
+      return r.finished && r.stop === undefined && !r.milestone ? { ...r, finished: false, reason: r.reason ?? "no plan: neither a milestone nor a stop" } : r;
+    });
+    if (plan.stop !== undefined) throw new StopSignal("fix-needs-test-change", plan.stop, { feature, round, reason: plan.stop });
+    const milestone = plan.milestone ?? "";
+    await roundLog.set(runId, { milestone });
+    await sendUpdate(
+      "fix",
+      runId,
+      plan.update?.trim()
+        ? clip(plan.update.trim(), MAX_UPDATE_CHARS)
+        : `A fix for ${clip(feature, MAX_FEATURE_CHARS)} has been planned and is being built now. The same test runs again once it is done.`,
+    );
+    await buildAndReview(milestone);
+    round += 1;
+    if (replay) await attempt("restart", () => steps.restart(feature, true));
+    else await resumeOrRestart(runId, milestone, feature, diag.faultStage ?? null);
+    await fixBuilt(feature, runId);
+  }
+
   async function body(): Promise<DriverOutcome> {
     const start = deps.start;
     let idx = 0;
@@ -363,6 +430,40 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
         // FR230 (1): do not run on old in-memory code; the driver starts a fresh copy. No round-log end, no alert.
         const reason = "the driver's code changed since it started";
         return { kind: "code-changed", reason, alertText: alertText("code-changed", {}), round, streak, feature, ...(resumeFrom ? { resumeFrom } : {}) };
+      }
+      if (steps.replay) {
+        // FR244 (3): the saved good answers are replayed before every run step; a refusal means no run step
+        const rp = await attempt("replay", async () => {
+          const r = await steps.replay!(feature);
+          currentRunId = r.runId ?? null;
+          return r.finished && !r.result ? { ...r, finished: false, reason: r.reason ?? "no result" } : r;
+        });
+        const refusals = rp.result === "refused" ? (rp.refusals ?? []) : [];
+        await roundLog.addReplay?.({
+          round,
+          feature,
+          runId: rp.runId,
+          codeCommit: rp.codeCommit,
+          result: rp.result === "refused" ? "refused" : "pass",
+          refusals,
+          reason: rp.reason,
+          durationMs: rp.durationMs,
+          ...(isRecheck ? { recheck: true } : {}),
+        });
+        if (rp.result === "refused") {
+          streak = 0;
+          if (isRecheck) {
+            recheckQueue = [];
+            idx = features.indexOf(feature);
+          }
+          if (resumeFrom) {
+            deps.log("the replay was refused: the resume is dropped, the run after the fix is fresh");
+            resumeFrom = undefined;
+          }
+          await failedTail(feature, rp.runId ?? "", { helped: 0, replay: { refusals, reason: rp.reason ?? "" } });
+          continue;
+        }
+        currentRunId = null;
       }
       const resumeId = resumeFrom;
       resumeFrom = undefined;
@@ -411,38 +512,7 @@ export async function runLoop(deps: DriverDeps): Promise<DriverOutcome> {
         continue;
       }
       streak = 0;
-      const runId = run.runId ?? "";
-      const diag = await attempt("diagnose", () => (helped > 0 ? steps.diagnose(runId, { helped }) : steps.diagnose(runId)));
-      if (diag.diagnosisPath) await roundLog.set(runId, { diagnosis: diag.diagnosisPath });
-      await sendUpdate(
-        "problem",
-        runId,
-        diag.update?.trim()
-          ? clip(diag.update.trim(), MAX_UPDATE_CHARS)
-          : `A test failed: ${clip(feature, MAX_FEATURE_CHARS)} (round ${round + 1}). The cause is written up in the round log.`,
-      );
-      if (diag.fixProposed === false) throw new StopSignal("no-fix", "no fix proposed", { feature, round });
-      if (diag.realServerBusy) throw new StopSignal("real-server-busy", "the real server is busy", { feature, round });
-      if (round >= maxRounds) throw new StopSignal("round-limit", `round limit ${maxRounds} reached`, { feature, round });
-      const plan = await attempt("plan-fix", async () => {
-        const r = helped > 0 ? await steps.planFix(runId, round + 1, { helped }) : await steps.planFix(runId, round + 1);
-        // finished without a milestone or a stop counts as not finished
-        return r.finished && r.stop === undefined && !r.milestone ? { ...r, finished: false, reason: r.reason ?? "no plan: neither a milestone nor a stop" } : r;
-      });
-      if (plan.stop !== undefined) throw new StopSignal("fix-needs-test-change", plan.stop, { feature, round, reason: plan.stop });
-      const milestone = plan.milestone ?? "";
-      await roundLog.set(runId, { milestone });
-      await sendUpdate(
-        "fix",
-        runId,
-        plan.update?.trim()
-          ? clip(plan.update.trim(), MAX_UPDATE_CHARS)
-          : `A fix for ${clip(feature, MAX_FEATURE_CHARS)} has been planned and is being built now. The same test runs again once it is done.`,
-      );
-      await buildAndReview(milestone);
-      round += 1;
-      await resumeOrRestart(runId, milestone, feature, diag.faultStage ?? null);
-      await fixBuilt(feature, runId);
+      await failedTail(feature, run.runId ?? "", { helped });
     }
   }
 

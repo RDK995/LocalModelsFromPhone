@@ -1,0 +1,11 @@
+Commit: 048fd919 M63zzzzzzf DONE: known-good e2e-front-end-screen and e2e-list-screen replies (React on the screen kit) replay to done with no refusal; known-good folder test (cycle 1 review PASS, opus)
+Command: cd server && bun test scripts/e2e-driver-replay.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver-recheck.test.ts scripts/e2e-driver-resume-loop.test.ts scripts/e2e-driver-code-changed.test.ts scripts/e2e-driver-helped.test.ts && bun run typecheck
+---
+bun test v1.4.0 (1381054db)
+
+ 97 pass
+ 0 fail
+ 421 expect() calls
+Ran 97 tests across 6 files. [3.00s]
+$ tsc --noEmit
+EXIT STATUS: 0
