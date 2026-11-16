@@ -37,6 +37,7 @@ import { findStepTraps, stepTrapReason } from "./stepTraps";
 import { runFailFirst } from "./taskFailFirst";
 import { blockDecision, type BlockDecision } from "./offLimits";
 import { KNOWN_REPAIRS } from "./knownRepairs";
+import { offLimitsDecisionDetail, offLimitsDecisionOpenedFor, parseOffLimitsVerdict, type OffLimitsVerdict } from "./offLimitsDecision";
 import { alreadyDoneCheckFailedLine, alreadyDoneStageDetail, earlierTaskListsFile, earlierTasksChangedFile, forcedRedSendBack, isolationLeaks, lockedTypecheckSendBack, redActionRunsUnit, refusedEditSendBack, reject, ruleFeedback, ruleReason, typecheckNamesOnly } from "./redRules";
 import { checkRedStage, committedCodeFiles, isKeepsWorkingOnlyTask, packageNameOf, usesRedGreen, type RedResult } from "./taskRedGreen";
 import { redEditRepairs } from "./redEditCheck";
@@ -626,6 +627,8 @@ interface RunContext {
   restorePackages: boolean;
   /** FR243 (5): the off-limits block events already recorded (task, check, files), so each shows once, at its first run. */
   offLimitsSeen: Set<string>;
+  /** FR243 (4): per task, the latest green-stage block the known repairs did not clear; the attempt's failure handling takes it (read and delete) to open the review-model decision. */
+  unclearedBlocks: Map<PlannedTask, { decision: BlockDecision; check: string; output: string }>;
   /** FR243 (3): the known repairs already tried (task, file, repair), so each runs at most once per task per file. */
   repairsTried: Set<string>;
   /** FR239 (3): the tasks whose locked red test already went back to red once for type errors of its own. */
@@ -821,6 +824,12 @@ const SCENARIO_REVIEW_SCHEMA = reviewSchema("scenario");
 const DISPUTE_REVIEW_SCHEMA: Record<string, unknown> = {
   type: "object",
   properties: { verdict: { type: "string", enum: ["wrong", "right"] }, reason: { type: "string" } },
+  required: ["verdict", "reason"],
+};
+/** FR243 (4): the review model's off-limits decision. */
+const OFF_LIMITS_DECISION_SCHEMA: Record<string, unknown> = {
+  type: "object",
+  properties: { verdict: { type: "string", enum: ["allow", "keep"] }, reason: { type: "string" } },
   required: ["verdict", "reason"],
 };
 const STEP_DEFINITION_REVIEW_SCHEMA = reviewSchema("step");
@@ -2944,7 +2953,7 @@ export class JobService {
     };
     // FR71: the job time budget runs from here (planning included), owner-wait time excluded.
     // FR67 (amended 2026-10-23): a start-over after a locked-check send-back carries the budget's start and paused time.
-    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), offLimitsSeen: new Set(), repairsTried: new Set(), splitParents: new Map(), clashMemory: new Map(), tree: 0, scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set(), forcedRedTests: new Set(), typecheckGoBacks: new Set(), domSafetyNets: new Set(), restorePackages: false, restoreOnResume: from !== undefined, allowedInstallFiles: new Map() };
+    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), offLimitsSeen: new Set(), unclearedBlocks: new Map(), repairsTried: new Set(), splitParents: new Map(), clashMemory: new Map(), tree: 0, scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set(), forcedRedTests: new Set(), typecheckGoBacks: new Set(), domSafetyNets: new Set(), restorePackages: false, restoreOnResume: from !== undefined, allowedInstallFiles: new Map() };
     const plan = from !== undefined && job.plan ? job.plan : await this.planTasks(job, worktree, stuck);
     if (!plan) return;
     // A split (FR71) replaces a task in plan.tasks in place, so the length is read on every pass.
@@ -3237,6 +3246,8 @@ export class JobService {
       // the attempt that reaches the cap: a test found wrong goes back to red with no attempt used, like the refused-edit
       // send-back above, which is handled first and so takes precedence. When no dispute qualifies, or no rule decides, nothing
       // below changes (only the two dispute events are added).
+      // FR243 (4): an uncleared green block gets one review-model decision first (shared once-per-task budget with the dispute); allow acts like keep here.
+      await this.decideOffLimits(job, index, worktree, ctx);
       if (await this.disputeRedTest(job, index, worktree, ctx, ladder, n, result)) continue;
       if (n >= cap) {
         this.stuckWithView(job, ctx, task, `${label} reached its attempt cap (${n} attempt${n === 1 ? "" : "s"}). The last failure: ${result.reason}`, stuck);
@@ -3372,6 +3383,8 @@ export class JobService {
     if (!red || !current || !before || before.attempt !== n - 1 || before.sha256 !== current.sha256) return false;
     const signature = failureSignature(current.output);
     if (signature === null || !sameDisputedFailure(before.output, current.output) || disputeOpenedFor(job.events, index + 1, red.path)) return false;
+    // FR243 (4): one decision per task, shared with FR223: a task that already has an off-limits decision opens no dispute
+    if (job.events.some((e) => e.kind === "off_limits_decision" && (e.detail ?? "").startsWith(`task ${index + 1}: `))) return false;
     job.events.push({ at: now(), kind: "red_test_dispute", detail: ruleReason("dispute-same-failure", index + 1, before.attempt, n, red.path, signature) });
     const input: DisputeInput = {
       testFile: red.path,
@@ -3469,6 +3482,106 @@ export class JobService {
         { role: "user", content: user },
       ],
       format: DISPUTE_REVIEW_SCHEMA,
+      options: { num_ctx: this.jobNumCtx, num_predict: REVIEW_NUM_PREDICT, ...REVIEW_SAMPLING },
+      think: false,
+    };
+  }
+
+  /** FR243 (4): remembers a blocked, uncleared green-stage check run of `task` (the latest wins); nothing for an unblocked run. */
+  private rememberUnclearedBlock(ctx: RunContext, task: PlannedTask, decision: BlockDecision | null, check: string, output: string): void {
+    if (decision?.blocked) ctx.unclearedBlocks.set(task, { decision, check, output });
+  }
+
+  /**
+   * FR243 (4): the server (never the worker) asks the job's review model once whether the off-limits file of the task's uncleared green
+   * block should be changed. Takes the remembered block (read and delete). No decision when the task already has one or an FR223 dispute
+   * (once per task), or when disputeReview is off. The decision is recorded as an off_limits_decision event and a model call; allow, keep
+   * and an unreadable answer all leave the task going on as today (the allow actions are a later step). A stop of the job propagates.
+   */
+  private async decideOffLimits(job: Job, index: number, worktree: string, ctx: RunContext): Promise<void> {
+    const task = job.plan!.tasks[index];
+    const block = ctx.unclearedBlocks.get(task);
+    ctx.unclearedBlocks.delete(task);
+    if (!block || this.models.disputeReview === false || offLimitsDecisionOpenedFor(job.events, index + 1)) return;
+    const locked = ctx.redTests.get(task)?.path;
+    const file = locked !== undefined && block.decision.files.includes(locked) ? locked : block.decision.files[0];
+    if (file === undefined) return;
+    let outcome: OffLimitsVerdict | "unreadable" = "unreadable";
+    let why = "the reply is not a readable verdict";
+    const startedAt = Date.now();
+    let callOutcome: "ok" | "invalid" | "error" = "error";
+    let detail: string | undefined;
+    const sink: ReplySink = { content: "", thinkingChars: 0 };
+    try {
+      await this.ensureReviewModel(job.id);
+      const request = await this.offLimitsDecisionRequest(job, task, worktree, file, block.output);
+      const content = await this.chatLogged(request, "off_limits_decision" as unknown as JobCallLog["step"], 1, // jobModel.ts is outside this task: JobCallLog["step"] gains "off_limits_decision" there
+         this.signalFor(job.id), sink, { jobId: job.id });
+      const verdict = parseOffLimitsVerdict(content);
+      if (verdict !== null) outcome = verdict;
+      callOutcome = verdict === null ? "invalid" : "ok";
+      if (verdict === null) detail = why;
+    } catch (error) {
+      if (this.stopped(job.id)) throw error;
+      why = error instanceof Error ? error.message : String(error);
+      detail = why;
+    } finally {
+      await this.restoreJobModel(job.id);
+    }
+    job.model_calls.push({
+      at: now(),
+      step: "off_limits_decision",
+      model: this.reviewModelName,
+      duration_ms: Date.now() - startedAt,
+      outcome: callOutcome,
+      ...requestRecord(sink), ...replyRecord(sink.content, sink.thinkingChars, REVIEW_REPLY_CLIP_CHARS),
+      ...(detail === undefined ? {} : { detail }),
+    });
+    job.events.push({ at: now(), kind: "off_limits_decision", detail: offLimitsDecisionDetail(index + 1, file, block.check, outcome, why) });
+    job.updated_at = now();
+    this.save(job);
+  }
+
+  /** FR243 (4): a new messages array: the decider's system prompt and one user message (task, scenario, file, failure, the task's diff so far). */
+  private async offLimitsDecisionRequest(job: Job, task: PlannedTask, worktree: string, file: string, failureOutput: string): Promise<OllamaChatRequest> {
+    const proposal = job.approved_scenarios?.proposal;
+    const scenarios = task.scenarios.map((name) => {
+      const sc = proposal?.scenarios.find((c) => c.name === name);
+      return sc && proposal ? renderPlainText({ ...proposal, scenarios: [sc] }).text.split("\n").slice(1).join("\n").trim() : `Scenario: ${name}`;
+    });
+    let content = "(the file cannot be read)";
+    try {
+      content = readFileSync(join(worktree, file), "utf-8").split("\n").slice(0, 200).join("\n");
+    } catch {}
+    // the task's changes so far: tracked changes against HEAD (the task's commit comes only when it passes) and the files it added
+    const diff = await git(worktree, ["diff", "HEAD"]);
+    const added = await git(worktree, ["ls-files", "--others", "--exclude-standard"]);
+    const addedFiles = added.code === 0 ? added.out.split("\n").filter((f) => f.trim() !== "") : [];
+    const parts = [diff.code === 0 ? diff.out.trim() : "", ...addedFiles.map((f) => `New file ${f}:\n${(() => { try { return readFileSync(join(worktree, f), "utf-8"); } catch { return ""; } })()}`)].filter((p) => p !== "");
+    const taskDiff = parts.length === 0 ? "(no changes yet)" : parts.join("\n").split("\n").slice(0, 200).join("\n");
+    const failure = failureOutput.split("\n").slice(0, 40).join("\n");
+    const user = [
+      `The task's goal: ${task.goal}`,
+      `The task's files: ${task.files.join(", ")}`,
+      `The scenario${scenarios.length === 1 ? "" : "s"} the task covers:\n${scenarios.join("\n\n")}`,
+      `The off-limits file ${file} (the task may not change it):\n${content}`,
+      `The failure of the task's check (trimmed):\n${failure}`,
+      `The task's changes so far:\n${taskDiff}`,
+    ].join("\n\n");
+    return {
+      model: this.reviewModelName,
+      messages: [
+        {
+          role: "system",
+          content:
+            "You decide for one coding task whether a file the task may not change should be changed. The task's check keeps failing and every failure points at that off-limits file, so the task's own code cannot fix it. You did not write the file or the code. " +
+            "Decide from the task, the scenario, the file, the failure and the task's changes so far whether the FILE is what is wrong. " +
+            "Answer allow if the file is wrong or needs changing for the check to pass. Answer keep if the task's code is at fault or the file is fine as it is. " +
+            "Reply with JSON only: {\"verdict\": \"allow\" or \"keep\", \"reason\": one plain sentence saying why}.",
+        },
+        { role: "user", content: user },
+      ],
+      format: OFF_LIMITS_DECISION_SCHEMA,
       options: { num_ctx: this.jobNumCtx, num_predict: REVIEW_NUM_PREDICT, ...REVIEW_SAMPLING },
       think: false,
     };
@@ -3918,7 +4031,10 @@ export class JobService {
     const failed = (reason: string, loopGuard = false): AttemptFailure => {
       // FR243 (2): a green attempt ends with the task still failing: a mismatch in the locked red test now counts as off limits
       // Observation only: no known repair fixes an assertion mismatch, so there is nothing to run before the attempt ends
-      if (stage === "green" && lastCheck && lastCheck.check !== "red") this.offLimitsBlock(job, ctx, index, "green", lastCheck.output, { lockedRedTest: redTest?.path, serverFiles: manifestFiles, attemptEnd: true });
+      if (stage === "green" && lastCheck && lastCheck.check !== "red") {
+        // Observation only. Not remembered for the FR243 (4) decision: an attempt-end assertion mismatch in the locked red test counts as blocked, so a decision would open on every ordinary locked-test failure and, with the once-per-task budget, keep FR223's dispute (and its existing tests) from ever opening. Needs an owner/orchestrator call.
+        this.offLimitsBlock(job, ctx, index, "green", lastCheck.output, { lockedRedTest: redTest?.path, serverFiles: manifestFiles, attemptEnd: true });
+      }
       return failedBase(reason, loopGuard);
     };
     const failedBase = (reason: string, loopGuard = false): AttemptFailure => ({
@@ -4185,7 +4301,9 @@ export class JobService {
         if (!check.ok) {
           // FR243 (3): a blocked run gets the server's known repairs first; a cleared block takes the re-run's ordinary path, no attempt used
           const blockOpts = { lockedRedTest: redTest?.path, serverFiles: manifestFiles };
-          const repaired = await this.knownRepairsFirst(job, ctx, index, "green", this.offLimitsBlock(job, ctx, index, "green", check.output, blockOpts), check.output, blockOpts, () => this.checkTaskWithDomNet(job, index, worktree, ctx));
+          const block = this.offLimitsBlock(job, ctx, index, "green", check.output, blockOpts);
+          const repaired = await this.knownRepairsFirst(job, ctx, index, "green", block, check.output, blockOpts, () => this.checkTaskWithDomNet(job, index, worktree, ctx));
+          if (!repaired) this.rememberUnclearedBlock(ctx, task, block, "green", check.output); // FR243 (4)
           if (repaired) {
             check = repaired.result;
             if (redTest && repaired.lockedTestContent !== undefined) redTest.content = Buffer.from(repaired.lockedTestContent);
@@ -4268,7 +4386,9 @@ export class JobService {
       if (!check.ok) {
         // FR243 (3): known repairs first, as at a finish
         const blockOpts = { lockedRedTest: redTest.path, serverFiles: manifestFiles };
-        const repaired = await this.knownRepairsFirst(job, ctx, index, "green", this.offLimitsBlock(job, ctx, index, "green", check.output, blockOpts), check.output, blockOpts, () => this.checkTaskWithDomNet(job, index, worktree, ctx));
+        const block = this.offLimitsBlock(job, ctx, index, "green", check.output, blockOpts);
+        const repaired = await this.knownRepairsFirst(job, ctx, index, "green", block, check.output, blockOpts, () => this.checkTaskWithDomNet(job, index, worktree, ctx));
+        if (!repaired) this.rememberUnclearedBlock(ctx, task, block, "green", check.output); // FR243 (4)
         if (repaired) {
           check = repaired.result;
           if (repaired.lockedTestContent !== undefined) redTest.content = Buffer.from(repaired.lockedTestContent);

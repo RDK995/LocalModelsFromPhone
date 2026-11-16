@@ -1,0 +1,18 @@
+SESSION RULES for every M63zzzzzzd task (read first, follow exactly)
+
+Working directory /Users/ryankenny/Projects/CodingHarnessv2, branch m63zzzzzzd-off-limits-review-decision (already checked out). Baseline ed7d075178589a49baa61640315288f4b4b9fe65.
+
+- Unattended run: nobody can be asked anything. If something needs the owner, return BLOCKED and say why.
+- Never commit, push, stash, reset (--hard or otherwise), rebase, restore, clean, `git checkout -- <path>`, or switch branch in THIS repository. Never touch main/master. The orchestrator commits. (Tests may run git inside temp project folders they create.)
+- Leave every pre-existing modified/untracked file alone (modified .harness/evidence/e2e/** files, untracked files anywhere incl. untracked fixtures under server/fixtures/plan-replies/replies/, reports/, research_notes/, .harness/drafts/). Do not edit anything under .harness/ except a file your packet names. Reading .harness/ files is fine.
+- Never restart the owner's real server com.harness.server (no launchctl). 127.0.0.1:7789 is read-only; you should not need it. Do not start/stop the test server on 7799. Never start the e2e fix-loop driver.
+- No shell polling loops (no while/until, no sleep-and-check). Long commands run once in the foreground with a timeout. Never background a test run.
+- Focused tests only, never the whole server suite (`bun test` with no file list in server/ is forbidden). Run from server/, at most about 8 test files per call, each group its own foreground call (the shell backgrounds any call over ~180 s).
+- Existing tests' assertions (`expect` lines existing at the Baseline) must stay unchanged. Do not edit existing test files; add new ones. If something needs an existing expect line changed, STOP and return BLOCKED naming the test file, line and the old/new expect.
+- kits/ and their proof scripts stay byte-for-byte unchanged.
+- Builds may download needed packages from the normal registry.
+
+- No change to any EXISTING prompt text or existing model reply schema. This milestone adds exactly one NEW review-model call (the FR243 (4) off-limits decision) with its own new system prompt and reply shape; nothing else model-facing changes.
+- Exception to the expect rule (AC242): an existing FR223 test expect line may change ONLY where FR243 widens FR223 (the shared one-decision-per-task budget, or FR243 now acting at the first off-limits run). If you believe one must change, do not change it: STOP and return BLOCKED naming file:line and old/new expect, with why it is exactly the widened behaviour. Any other existing expect change is also a STOP.
+
+Requirement text: .harness/requirements.md lines 5097-5116 (FR243; this milestone is part (4), the review-model decision, and the decision events of (5)), 4564-4574 (FR223, the dispute it shares a budget with), 7049-7054 (AC242). Milestone: .harness/milestones.md section "## M63zzzzzzd" (lines 4268-4316). M63zzzzzzc (DONE) built parts (1)-(3): server/src/jobs/offLimits.ts, server/src/jobs/knownRepairs.ts, and in server/src/jobs/jobs.ts the private methods offLimitsBlock (~:5168) and knownRepairsFirst (~:5214) with call sites ~:2984 (final), ~:4188 and ~:4271 (green), ~:5376 (red stage).

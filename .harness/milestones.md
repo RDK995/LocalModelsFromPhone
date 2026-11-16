@@ -4267,7 +4267,7 @@ b005d5fd0b46a6af259b6c25499279d3fc4ee90f on m63zzzzzzc-off-limits-block-known-fi
 
 ## M63zzzzzzd — When no known fix clears an off-limits block, the job's review model decides once to allow or keep; allow rewrites a locked test through the red gate or lets the next attempt change only that one file, sharing FR223's one dispute per task, all in job events and the run report
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4291,6 +4291,8 @@ C16, C4, C9
 
 ### Baseline
 
+ed7d075178589a49baa61640315288f4b4b9fe65 on m63zzzzzzd-off-limits-review-decision
+
 ### Evidence
 
 ### Validation
@@ -4313,6 +4315,8 @@ C16, C4, C9
 - FR223 tests: AC242 allows changes only where FR243 widens FR223 (e.g. a test asserting no dispute before the second same failure, where FR243 now acts at the first off-limits run); each such change listed file:line old/new here. Any other expect-line change is a stop for the owner.
 - Standing rules carried: focused tests only, foreground groups of at most about 8 files from server/, never backgrounded; deterministic code, no prompt tweak; existing expect lines unchanged unless they check exactly the behaviour replaced (record file:line old/new here), any other expect change is a stop for the owner; owner's real server 127.0.0.1:7789 read-only; the e2e fix-loop driver is not started by the build; needed packages may be downloaded from the normal registry.
 - Pre-existing untracked/modified files (e2e driver evidence, .harness/drafts/, other evidence logs) left alone and not committed at planning (ownership unclear).
+- Size/shape check at pickup 2026-11-16: 5 criteria; real entry point GET /v1/jobs/{id} + e2e runner report; one signal CONCURRENCY_LIFECYCLE (attempt lifecycle / file guard in T2), seam check: the seam was already cut at M63zzzzzzc (parts 1-3 there, 4-5 here); no split.
+- Scope decision 2026-11-16 (orchestrator): the FR243 (4) decision is opened for green-stage blocks of a task only; red-stage blocks (task's own unlocked test) and the job's final checks (no task) open no decision in this milestone.
 
 ## M63zzzzzze — A replay command starts the test server with a scripted model that hands back saved known-good replies by step and drives a feature through the e2e runner, listing every refusal with its gate, step and reason; known-good replies for e2e-word-count
 

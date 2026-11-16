@@ -1,0 +1,38 @@
+// FR243 (4): the review model's allow/keep decision for an off-limits block the known repairs did not clear. Pure helpers: reading the
+// reply, the event detail, and the once-per-task budget shared with FR223's dispute.
+
+export type OffLimitsVerdict = { verdict: "allow" | "keep"; reason: string };
+
+/** FR243 (4): reads the reply: JSON {"verdict": "allow" | "keep", "reason": non-empty string}, optionally inside a ``` fence; null when unreadable. */
+export function parseOffLimitsVerdict(content: string): OffLimitsVerdict | null {
+  let text = content.trim();
+  const fenced = /^```[a-zA-Z]*\s*\n([\s\S]*?)\n?```$/.exec(text);
+  if (fenced) text = fenced[1].trim();
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const { verdict, reason } = value as { verdict?: unknown; reason?: unknown };
+  if (typeof verdict !== "string") return null;
+  const v = verdict.trim().toLowerCase();
+  if (v !== "allow" && v !== "keep") return null;
+  if (typeof reason !== "string" || reason.trim() === "") return null;
+  return { verdict: v, reason: reason.trim() };
+}
+
+/** FR243 (4): event detail for off_limits_decision. taskNumber is 1-based; `why` is the cause of an unreadable answer. */
+export function offLimitsDecisionDetail(taskNumber: number, file: string, check: string, outcome: OffLimitsVerdict | "unreadable", why = "the reply is not a readable verdict"): string {
+  const head = `task ${taskNumber}: decided by the review model on ${file} (${check} check): `;
+  return outcome === "unreadable" ? `${head}keep (unreadable answer): ${why}` : `${head}${outcome.verdict}: ${outcome.reason}`;
+}
+
+/**
+ * FR243 (4), FR223: true when the job's events already hold an off-limits decision or an FR223 dispute for task `taskNumber` (1-based):
+ * at most one of the two per task. Both details start `task N: `.
+ */
+export function offLimitsDecisionOpenedFor(events: readonly { kind: string; detail?: string }[], taskNumber: number): boolean {
+  return events.some((e) => (e.kind === "off_limits_decision" || e.kind === "red_test_dispute") && (e.detail ?? "").startsWith(`task ${taskNumber}: `));
+}

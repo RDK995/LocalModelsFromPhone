@@ -1,0 +1,14 @@
+=== VERIFIER M63zzzzzzd-T1 ===
+commit: ed7d075178589a49baa61640315288f4b4b9fe65
+date: 2026-11-16T15:29:50Z
+=== CMD 1: cd server && bun test src/jobs/offLimitsDecision.test.ts src/http/jobsOffLimitsDecision.test.ts src/http/jobsOffLimitsBlock.test.ts src/http/jobsOffLimitsRepair.test.ts src/http/jobsOffLimitsRepairRed.test.ts src/http/jobsRedDispute.test.ts src/http/jobsRedDisputeReview.test.ts
+bun test v1.4.0 (1381054db)
+
+ 49 pass
+ 0 fail
+ 394 expect() calls
+Ran 49 tests across 7 files. [213.31s]
+EXIT_CMD1=0
+=== CMD 2: cd server && bun run typecheck
+$ tsc --noEmit
+EXIT_CMD2=0
