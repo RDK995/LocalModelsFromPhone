@@ -4363,6 +4363,8 @@ Owner decision 2026-11-17 (asked in the top session after the loop stopped; answ
 
 ### Review
 
+- Cycle 1 (2026-11-17): CHANGES REQUIRED, Scope SUBSTANTIVE; tier Top, model opus, reason_code OPUS_TASK_IN_DIFF (T2 Top/opus); diff 879dc72f..74b45486 (whole milestone). Per-criterion: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS. Findings: 0 BLOCKER, 1 IMPORTANT, 0 OPTIONAL. Report .harness/reviews/M63zzzzzzj-cycle1.md; log .harness/evidence/M63zzzzzzj-review.log. Next: one fix cycle (Review Cycles still 0 until it is routed and fixed).
+
 ### Review Cycles
 
 0
