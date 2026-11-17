@@ -72861,7 +72861,7 @@
     "FR246"
    ],
    "traces": "FR246, AC245, FR172, FR232, FR139, FR71, FR163, FR137, FR150",
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "review_cycles": 0,
    "review_override": null,
    "baseline": "1ef199b3bad1be15396b9fe87f7df17ce6f5c7f5 on m63zzzzzzi-browser-part-locked-stop",
@@ -72888,14 +72888,17 @@
      "text": "Same locked failure stops: a menu job's task failing the same locked scenario step with the same assertion message on its last two checked attempts becomes stuck at the question point with a reason naming the scenario, step and message and no task_question event; a different message on the second attempt keeps today's path and asks the question (AC245, FR246 (3), (4)).",
      "status": "PENDING",
      "evidence": [
-      "lockedFailure.test.ts (real run's step and message parsed; different message differs; no failing step null) and jobsLockedSameFailure.test.ts ((a) stuck after split, task_locked_check_same_failure, no task_question; (b) different message asks the question); verifier 46 pass 0 fail (T3 c16662f7, .harness/evidence/M63zzzzzzi-T3-verifier.log)"
+      "lockedFailure.test.ts (real run's step and message parsed; different message differs; no failing step null) and jobsLockedSameFailure.test.ts ((a) stuck after split, task_locked_check_same_failure, no task_question; (b) different message asks the question); verifier 46 pass 0 fail (T3 c16662f7, .harness/evidence/M63zzzzzzi-T3-verifier.log)",
+      "T4 e78ac1c8: jobsLockedSameFailure.test.ts (a) now asserts the exact step 'Then the file \"src/shout.ts\" contains \"loud\"' and message 'AssertionError [ERR_ASSERTION]: the file \"src/shout.ts\" contains \"loud\": found no such file' in the stuck reason; verifier 7 pass 0 fail (.harness/evidence/M63zzzzzzi-T4-verifier.log)"
      ]
     },
     {
      "id": "M63zzzzzzi-AC4",
      "text": "Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema or menu phrase changed and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC245).",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "T4 verifier (.harness/evidence/M63zzzzzzi-T4-verifier.log): git diff --name-status 1ef199b3 HEAD -- 'server/**/*.test.ts' lists only A entries (6 new test files), no pre-existing test file modified so no expect line changed; full diff touches only server/src/jobs/jobs.ts and interactionDeps.ts outside tests/.harness, and none of jobs.ts's 12 deleted lines is prompt text, reply schema or check-menu phrase (interactionDeps.ts has no deletions); no prompt, schema or known-good file in the diff; all 8 run fixtures tracked (4 plan-replies, 4 red-tests); typecheck exit 0; G1 55/0, G2 23/0, G3 (incl. planReplay, redReplay) 42/0, G4 (6 new test files) 28/0"
+     ]
     }
    ],
    "tasks": [
@@ -72980,6 +72983,31 @@
       }
      ],
      "commit": "c16662f7"
+    },
+    {
+     "id": "T4",
+     "title": "AC3 exact step/message assertions + AC4 checks and focused groups",
+     "status": "ACCEPTED",
+     "packet": ".harness/tasks/M63zzzzzzi-T4.md",
+     "routing": {
+      "tier": "Cheap",
+      "model": "haiku",
+      "reason_code": "BOUNDED_LOW_RISK",
+      "detail": "tightening assertions in a test this milestone added plus read-only git checks"
+     },
+     "attempts": [
+      {
+       "tier": "Cheap",
+       "model": "haiku",
+       "n": 1,
+       "result": "PASS",
+       "verifier": "verifier PASS: packet Tests 7 pass 0 fail, typecheck 0; diff 2 added lines only; tests weakened NO; G1-G4 all pass; worker log not written (verifier log is the artifact)",
+       "evidence": [
+        ".harness/evidence/M63zzzzzzi-T4-verifier.log"
+       ]
+      }
+     ],
+     "commit": "e78ac1c8"
     }
    ],
    "reviews": [],
@@ -72988,6 +73016,7 @@
     "cd server && bun test src/http/scenarioReviewMenuInteraction.test.ts src/http/scenarioReviewRenderStep.test.ts src/http/scenarioReviewFeatureCheckInteraction.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuProposal.test.ts",
     "cd server && bun test src/http/jobsCheckMenuGate.test.ts src/http/jobsLadder.test.ts src/http/jobsStopAnswer.test.ts src/http/jobsCheckMenu.test.ts",
     "cd server && bun test src/http/jobsLockedCheckSendBack.test.ts src/http/jobsRedForcedSendBack.test.ts src/http/jobsRedSendBack.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
+    "cd server && bun test src/jobs/browserPartOf.test.ts src/http/scenarioReviewBrowserPart.test.ts src/jobs/removedStillExpected.test.ts src/http/scenarioReviewRemovedItem.test.ts src/jobs/lockedFailure.test.ts src/http/jobsLockedSameFailure.test.ts",
     "cd server && bun run typecheck"
    ],
    "follow_ups": [
@@ -72999,7 +73028,8 @@
     "Interpretation (T1): an untestable reason with no browser sentence on a qualifying scenario is now a live objection (agreed design); no existing test broke. In the FR232 (B1) path a leftover contradiction on a put-in feature check is still dropped by the existing FR217 unanswerable-objection set-aside (unchanged behaviour).",
     "T2: removedStillExpected counts typing over given+when steps and expectations over then steps; edge noted by verifier: a typed item text containing a browser word could make the refusal reason look like a browser sentence (untested).",
     "Handoff 2026-11-17: T1-T3 accepted (9f6a7492, 79292337, c16662f7). Remaining: T4 (Cheap) strengthen jobsLockedSameFailure.test.ts (a) to assert the exact step and message in the stuck reason, then AC4 checks (git diff 1ef199b3..HEAD of existing test files: no expect line changed; no prompt/schema/menu phrase/known-good change; the run's 8 fixtures tracked) and the four Validation groups with counts.",
-    "Archived M63zzzzzzf and M63zzzzzzg detail at this phase (4857 -> 4745 lines; 132 section lines moved, 20 stub lines left). milestones.md stays over 400 lines because of settled-milestone stubs, which may not be summarised."
+    "Archived M63zzzzzzf and M63zzzzzzg detail at this phase (4857 -> 4745 lines; 132 section lines moved, 20 stub lines left). milestones.md stays over 400 lines because of settled-milestone stubs, which may not be summarised.",
+    "Continuation 1 (2026-11-17): T4 accepted (e78ac1c8); status REVIEW. State check: tasks list in state.json lacks a T2 entry and T1's commit reads 79292337 (T2's); milestones.md Evidence has the correct commits (T1 9f6a7492, T2 79292337)."
    ],
    "depends_on": [
     "M63zzzzzzh"

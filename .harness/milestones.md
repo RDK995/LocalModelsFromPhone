@@ -4281,7 +4281,7 @@ e1bc41b809052e76240725b7ffec9806551906e6 on m63zzzzzzh-stop-and-refresh
 
 ## M63zzzzzzi — A reviewer objection is set aside only in its browser part, a check expecting a removed item to stay is refused by code, and a locked check failing the same way twice stops the job instead of asking
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4311,15 +4311,18 @@ C16
 - T1 Mid/sonnet attempt 3 PASS (9f6a7492): browserPartOf + FR172 (5) and FR232 (B1) set-asides keep non-browser sentences live; verifier 33 pass 0 fail, typecheck 0, replay 16/0 (.harness/evidence/M63zzzzzzi-T1-verifier.log)
 - T2 Mid/sonnet attempt 3 PASS (79292337): removedStillExpected + refusal before the review model; verifier 58 pass 0 fail, typecheck 0, replay 16/0 (.harness/evidence/M63zzzzzzi-T2-verifier.log)
 - T3 Mid/sonnet attempt 3 PASS (c16662f7): lockedFailureOf + same-locked-failure stop rung before the question; verifier 46 pass 0 fail, typecheck 0, replay 16/0 (.harness/evidence/M63zzzzzzi-T3-verifier.log)
+- T4 Cheap/haiku attempt 1 PASS (e78ac1c8): jobsLockedSameFailure.test.ts (a) asserts the exact step and message in the stuck reason; verifier 7 pass 0 fail, typecheck 0, G1 55/0, G2 23/0, G3 42/0 (incl. planReplay, redReplay), G4 28/0 (.harness/evidence/M63zzzzzzi-T4-verifier.log)
 - M63zzzzzzi-AC1: browserPartOf.test.ts and scenarioReviewBrowserPart.test.ts (menu path untestable true/false and render path: set-aside event names the browser part, review failed, rewrite carries only the contradiction sentence, second proposal reviewed; browser-only set aside whole) (T1)
 - M63zzzzzzi-AC2: removedStillExpected.test.ts (this run's scenario hit; two-item, empty-list and known-good 07-scenario-proposal.json not hit) and scenarioReviewRemovedItem.test.ts (no review call for the refused proposal, reason and event recorded, fixed proposal reviewed and passes) (T2)
-- M63zzzzzzi-AC3: lockedFailure.test.ts and jobsLockedSameFailure.test.ts ((a) stuck after split with task_locked_check_same_failure, no task_question; (b) different message asks the question) (T3)
+- M63zzzzzzi-AC3: lockedFailure.test.ts and jobsLockedSameFailure.test.ts ((a) stuck after split with task_locked_check_same_failure, no task_question; (b) different message asks the question) (T3); exact step `Then the file "src/shout.ts" contains "loud"` and message `AssertionError [ERR_ASSERTION]: the file "src/shout.ts" contains "loud": found no such file` asserted in the stuck reason (T4)
+- M63zzzzzzi-AC4: `git diff --name-status 1ef199b3 HEAD -- 'server/**/*.test.ts'` lists only added files (6), so no pre-existing test file and no expect line changed; outside tests and .harness the diff touches only server/src/jobs/jobs.ts and interactionDeps.ts, none of jobs.ts's 12 deleted lines is prompt text, reply schema or check-menu phrase, interactionDeps.ts has no deletions, no prompt/schema/known-good file in the diff; all 8 run fixtures tracked; typecheck 0; G1 55/0, G2 23/0, G3 42/0, G4 28/0 (T4, .harness/evidence/M63zzzzzzi-T4-verifier.log)
 
 ### Validation
 
 - `cd server && bun test src/http/scenarioReviewMenuInteraction.test.ts src/http/scenarioReviewRenderStep.test.ts src/http/scenarioReviewFeatureCheckInteraction.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuProposal.test.ts`
 - `cd server && bun test src/http/jobsCheckMenuGate.test.ts src/http/jobsLadder.test.ts src/http/jobsStopAnswer.test.ts src/http/jobsCheckMenu.test.ts`
 - `cd server && bun test src/http/jobsLockedCheckSendBack.test.ts src/http/jobsRedForcedSendBack.test.ts src/http/jobsRedSendBack.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
+- `cd server && bun test src/jobs/browserPartOf.test.ts src/http/scenarioReviewBrowserPart.test.ts src/jobs/removedStillExpected.test.ts src/http/scenarioReviewRemovedItem.test.ts src/jobs/lockedFailure.test.ts src/http/jobsLockedSameFailure.test.ts`
 - `cd server && bun run typecheck`
 
 ### Review
@@ -4339,6 +4342,7 @@ C16
 - T2: removedStillExpected counts typing over given+when steps and expectations over then steps; edge noted by verifier: a typed item text containing a browser word could make the refusal reason look like a browser sentence (untested).
 - Handoff 2026-11-17: T1-T3 accepted (9f6a7492, 79292337, c16662f7). Remaining: T4 (Cheap) strengthen jobsLockedSameFailure.test.ts (a) to assert the exact step and message in the stuck reason, then AC4 checks (git diff 1ef199b3..HEAD of existing test files: no expect line changed; no prompt/schema/menu phrase/known-good change; the run's 8 fixtures tracked) and the four Validation groups with counts.
 - Archived M63zzzzzzf and M63zzzzzzg detail at this phase (4857 -> 4745 lines; 132 section lines moved, 20 stub lines left). milestones.md stays over 400 lines because of settled-milestone stubs, which may not be summarised.
+- Continuation 1 (2026-11-17): T4 accepted (e78ac1c8); status REVIEW.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
