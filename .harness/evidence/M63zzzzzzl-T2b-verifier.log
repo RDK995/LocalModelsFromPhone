@@ -1,0 +1,101 @@
+=== VERIFIER LOG M63zzzzzzl T2b ===
+commit: 13d607640485c14e2b8bd5e00d30e49493bcf56c
+date: 2026-11-17T22:10:11Z
+
+### CMD 1
+cd server && bun test src/http/jobsContainerTextTurnCap.test.ts src/http/jobsOffLimitsContainerText.test.ts src/http/jobsContainerTextQuestion.test.ts src/http/jobsTurnCapFinish.test.ts src/http/jobsOffLimitsAttemptEnd.test.ts src/http/jobsStopAnswer.test.ts src/http/jobsTaskQuestionOptions.test.ts
+bun test v1.4.0 (1381054db)
+
+ 34 pass
+ 0 fail
+ 219 expect() calls
+Ran 34 tests across 7 files. [107.67s]
+EXIT CMD1: 0
+
+### CMD 2
+cd server && bun test src/jobs/knownRepairsContainerText.test.ts src/jobs/knownRepairs.test.ts src/jobs/redContainerTextRole.test.ts src/jobs/redContainerText.test.ts
+bun test v1.4.0 (1381054db)
+
+ 43 pass
+ 0 fail
+ 300 expect() calls
+Ran 43 tests across 4 files. [41.00ms]
+EXIT CMD2: 0
+
+### CMD 3
+cd server && bun run typecheck
+$ tsc --noEmit
+EXIT CMD3: 0
+
+### CMD 4
+cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 251, 206 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 73 of 77, fake turned down 5 of 5, unlabelled accepted 61 of 88, 11 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [221.00ms]
+EXIT CMD4: 0
+
+=== VERIFIER CHECKS (a)-(e), appended after the four commands above ===
+
+(a) tracked test files vs 13d60764:
+    command: git diff --stat 13d60764 -- 'server/**/*.test.ts'
+    output: (empty)
+    => no tracked test file changed; no existing expect line in any tracked test file changed.
+    The new file server/src/http/jobsContainerTextTurnCap.test.ts is untracked, so it has no prior version to compare.
+
+(b) roll-back it (test file line 217-236):
+    - line 223 expects repair "not cleared"; line 227 expects HEAD = JOB2_LEN (earlier committed content before repair)
+    - line 228 expects protected hash = sha(EARLIER_RED + OWN_BLOCK)
+    - line 230 expects disk after the retry = EARLIER_RED + OWN_BLOCK (the stored red test content)
+    - EARLIER_RED + OWN_BLOCK differs from both the widened content and the pre-repair disk content (JOB2_LEN + OWN_BLOCK, set by earlierCommitted at line 151), so line 230 can only pass if the file was written back from the stored red content.
+    - the write-back is in the retry path; I did not trace that code path, I rely on the passing test and the red mutation at 230 (failed, see red log).
+    - the protected hash restore is checked directly at line 228.
+    - the stored red test itself (ctx.redTests) is NOT read by any assertion; only its effect on disk is.
+
+(c) separate-file it (test file line 238-266):
+    - the test asserts repair event "cleared" on EARLIER, unit run exit non-zero with 'Received: "New itemDelete"' (lines 249-252), no task_question, no task_retry.
+    - the test does NOT assert that the attempt ended at the turn limit: no assertion on a turn_cap or 'did not pass its checks within N turns' event.
+    - code path (jobs.ts): the attempt loop runs turns 1..turnCap (line 4306, taskTurnCap 5 in the test config); turn_cap_finish (line 4641) only fires when the last unit check PASSED, so it does not fire here; the failure at turn cap is line 4695.
+    - the turn-limit ending is therefore INFERRED from the scripted replies running out (the worker never sends finish after unit), not asserted by the test.
+
+(d) stored red test over HTTP:
+    - command: grep -rn "redTests|redContent|storedRed|red_test|redTest" server/src --include='*.ts' (excluding *.test.ts)
+    - every hit for the in-memory store is in server/src/jobs/jobs.ts: type at line 645 (RunContext.redTests), init at 2996, reads/writes at 3431, 3452, 3495, 3645, 4004, 4059, 4163, 4535, 5643.
+    - no hit in server/src/http/*.ts, server/src/jobs/jobModel.ts, or any route file.
+    - jobModel.ts has no field carrying red test content; job.protected_tests carries path and sha256 (jobs.ts 4058), not the content.
+    - CONFIRMED: the stored red test content is not in the job JSON. Caveat: the worktree path is exposed, so the file on disk is readable, but that is the file, not the stored copy.
+
+(e) red log (.harness/evidence/M63zzzzzzl-T2b-red.log):
+    - real: 10 mutations failed at their own expect lines with the mutated values in the output: lines 223, 227, 228, 230, 233, 235, 253, 259, 260, 262.
+    - line 231 mutation hit a comment, exit 0, not a failure; the log itself says so and then redoes the real options expect at line 233.
+    - in mutated runs of the roll-back it, the failing it leaves its job waiting for a task-question answer, so the following separate-file it times out at 90 s (waitUntil message: "waiting for a task question answer"). This is test-isolation fragility, not a product failure; the unmutated run passed (CMD1 34/0).
+
+Files Changed (git status --porcelain, excluding .harness/ as instructed):
+    M server/src/jobs/jobs.ts                       (T2 code, allowed for T2)
+    M server/src/jobs/knownRepairs.ts               (T2 code, allowed for T2)
+    ?? server/src/http/jobsContainerTextTurnCap.test.ts   (allowed for T2 and T2b)
+    not this task's (excluded by the brief): server/src/jobs/orkerTurn.ts
+    .harness/evidence/M63zzzzzzl-T2b-red.log, M63zzzzzzl-T2b-worker.log are evidence files (red log allowed; worker log not in the T2b allowed list, evidence only)
+    No M63zzzzzzl-T2-red.log exists in the tree (T2 packet asked for it).
+
+VERDICT SUMMARY (for the return):
+    CMD1 exit 0, 34 pass / 0 fail (7 files). CMD2 exit 0, 43 pass / 0 fail (4 files). CMD3 exit 0 (tsc --noEmit, no errors). CMD4 exit 0, 16 pass / 0 fail (2 files).
+    Stored red test (T2b AC1) in the same-file success case: NOT asserted by any line; the protected hash (line 211) and HEAD (line 212) stand in, as the test's own comment at 207-210 states. Roll-back side does check stored red content via disk (line 230).

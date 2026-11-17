@@ -1,0 +1,163 @@
+M63zzzzzzl T2b red evidence (FR249 (2) roll-back and separate-file checks)
+Method: one expected value changed per new expect line (the line is found by its text), bun test of one file, file restored from a backup and checked with cmp.
+Command: cd server && bun test src/http/jobsContainerTextTurnCap.test.ts
+
+== mutation: line 223: 'not cleared' -> 'cleared'
+   original line:     expect(repairs(job).map((e: any) => e.detail)).toEqual([`task 2: repair container-text-widened on ${APP} (green check): not cleared`]);
+   mutated line:      expect(repairs(job).map((e: any) => e.detail)).toEqual([`task 2: repair container-text-widened on ${APP} (green check): cleared`]);
+   exit=1
+   error: expect(received).toEqual(expected)
+   - Expected  - 1
+   + Received  + 1
+         at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsContainerTextTurnCap.test.ts:223:52)
+   (fail) container-text-widened at the turn limit, on the task's own test file (FR249 (2)) > FR249 (2) roll-back: the widened re-run still fails on a check the repair cannot fix, so the repair goes back: the file, its protected hash and HEAD are as before the repair [3644.31ms]
+   error: job stayed queued/null, wanted ready_for_sign_off; ["created: ","no_questions: ","proposed: proposal 1","approved: proposal 1; queued","waiting_to_start: job b15aeade-1ef6-4dbb-b6e5-2ffe480e91a4 (demo) is waiting for a task question answer"]
+         at waitUntil (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsContainerTextTurnCap.test.ts:65:42)
+   (fail) container-text-widened at the turn limit, on the task's own test file (FR249 (2)) > separate file at the turn limit: the last unit run fails only on the earlier job's own test file (not this task's test_file): that file is widened and committed, this task's own file is unchanged, the re-run passes with no model question [90083.94ms]
+    2 pass
+    2 fail
+
+== mutation: line 227: 'toBe(JOB2_LEN)' -> 'toBe(JOB2)'
+   original line:     expect(gitIn(job.worktree.path, "show", `HEAD:${APP}`).stdout.toString()).toBe(JOB2_LEN);
+   mutated line:      expect(gitIn(job.worktree.path, "show", `HEAD:${APP}`).stdout.toString()).toBe(JOB2);
+   exit=1
+   error: expect(received).toBe(expected)
+   - Expected  - 0
+   + Received  + 1
+         at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsContainerTextTurnCap.test.ts:227:79)
+   (fail) container-text-widened at the turn limit, on the task's own test file (FR249 (2)) > FR249 (2) roll-back: the widened re-run still fails on a check the repair cannot fix, so the repair goes back: the file, its protected hash and HEAD are as before the repair [3665.49ms]
+   error: job stayed queued/null, wanted ready_for_sign_off; ["created: ","no_questions: ","proposed: proposal 1","approved: proposal 1; queued","waiting_to_start: job 0510e7ac-418f-454a-9a44-72fde1ccd68d (demo) is waiting for a task question answer"]
+         at waitUntil (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsContainerTextTurnCap.test.ts:65:42)
+   (fail) container-text-widened at the turn limit, on the task's own test file (FR249 (2)) > separate file at the turn limit: the last unit run fails only on the earlier job's own test file (not this task's test_file): that file is widened and committed, this task's own file is unchanged, the re-run passes with no model question [90063.00ms]
+    2 pass
+    2 fail
+
+== mutation: line 228: 'sha(EARLIER_RED + OWN_BLOCK)' -> 'sha(EARLIER_RED)'
+   original line:     expect(job.protected_tests.find((t: any) => t.path === APP).sha256).toBe(sha(EARLIER_RED + OWN_BLOCK));
+   mutated line:      expect(job.protected_tests.find((t: any) => t.path === APP).sha256).toBe(sha(EARLIER_RED));
+   exit=1
+   error: expect(received).toBe(expected)
+   Expected: "5ec3bc34ea1dd30183a65f7f201147d665167bf9dee42b247f33a2317717e54b"
+   Received: "d1119df1b243d0a64290d249f6ea752e6ae30a39c56e2f5aa2541e0f1552cc13"
+         at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsContainerTextTurnCap.test.ts:228:73)
+   (fail) container-text-widened at the turn limit, on the task's own test file (FR249 (2)) > FR249 (2) roll-back: the widened re-run still fails on a check the repair cannot fix, so the repair goes back: the file, its protected hash and HEAD are as before the repair [3677.18ms]
+   error: job stayed queued/null, wanted ready_for_sign_off; ["created: ","no_questions: ","proposed: proposal 1","approved: proposal 1; queued","waiting_to_start: job b88420fc-8599-421c-9971-c4b7e00d410d (demo) is waiting for a task question answer"]
+         at waitUntil (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsContainerTextTurnCap.test.ts:65:42)
+   (fail) container-text-widened at the turn limit, on the task's own test file (FR249 (2)) > separate file at the turn limit: the last unit run fails only on the earlier job's own test file (not this task's test_file): that file is widened and committed, this task's own file is unchanged, the re-run passes with no model question [90112.44ms]
+    2 pass
+    2 fail
+
+== mutation: line 230: 'toBe(EARLIER_RED + OWN_BLOCK)' -> 'toBe(EARLIER_RED)'
+   original line:     expect(readFileSync(join(job.worktree.path, APP), "utf-8")).toBe(EARLIER_RED + OWN_BLOCK);
+   mutated line:      expect(readFileSync(join(job.worktree.path, APP), "utf-8")).toBe(EARLIER_RED);
+   exit=1
+   error: expect(received).toBe(expected)
+   - Expected  - 0
+   + Received  + 6
+         at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsContainerTextTurnCap.test.ts:230:65)
+   (fail) container-text-widened at the turn limit, on the task's own test file (FR249 (2)) > FR249 (2) roll-back: the widened re-run still fails on a check the repair cannot fix, so the repair goes back: the file, its protected hash and HEAD are as before the repair [3744.28ms]
+   error: job stayed queued/null, wanted ready_for_sign_off; ["created: ","no_questions: ","proposed: proposal 1","approved: proposal 1; queued","waiting_to_start: job b12a369c-c023-4886-8f2a-98843ad79425 (demo) is waiting for a task question answer"]
+         at waitUntil (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsContainerTextTurnCap.test.ts:65:42)
+         at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsContainerTextTurnCap.test.ts:247:23)
+   (fail) container-text-widened at the turn limit, on the task's own test file (FR249 (2)) > separate file at the turn limit: the last unit run fails only on the earlier job's own test file (not this task's test_file): that file is widened and committed, this task's own file is unchanged, the re-run passes with no model question [90077.02ms]
+    2 pass
+    2 fail
+
+== mutation: line 231: '"Try once more"' -> '"Try again"'
+   original line:     // the existing fallback after the failed repair: the server asks the owner ("Try once more" or Stop); Stop ends the job and frees the project's queue
+   mutated line:      // the existing fallback after the failed repair: the server asks the owner ("Try again" or Stop); Stop ends the job and frees the project's queue
+   exit=0
+    4 pass
+    0 fail
+
+== mutation: line 235: 'Stop the job' -> 'Stop it'
+   original line:     expect((await waitUntil(id, (j) => j.state === "stuck", "stuck")).stuck.reason).toContain('The owner chose "Stop the job"');
+   mutated line:      expect((await waitUntil(id, (j) => j.state === "stuck", "stuck")).stuck.reason).toContain('The owner chose "Stop it"');
+   exit=1
+   error: expect(received).toContain(expected)
+   Expected to contain: "The owner chose \"Stop it\""
+   Received: "The owner chose \"Stop the job\" for Task 2 (\"add a delete button to each item\")."
+         at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsContainerTextTurnCap.test.ts:235:85)
+   (fail) container-text-widened at the turn limit, on the task's own test file (FR249 (2)) > FR249 (2) roll-back: the widened re-run still fails on a check the repair cannot fix, so the repair goes back: the file, its protected hash and HEAD are as before the repair [3705.46ms]
+    3 pass
+    1 fail
+
+== mutation: line 253: 'EARLIER}' -> 'APP}'
+   original line:     expect(repairs(job).map((e: any) => e.detail)).toEqual([`task 2: repair container-text-widened on ${EARLIER} (green check): cleared`]);
+   mutated line:      expect(repairs(job).map((e: any) => e.detail)).toEqual([`task 2: repair container-text-widened on ${APP} (green check): cleared`]);
+   exit=1
+   252 |     expect(unitRuns[0].output).toContain('Received: "New itemDelete"');
+   error: expect(received).toEqual(expected)
+   - Expected  - 1
+   + Received  + 1
+         at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsContainerTextTurnCap.test.ts:253:52)
+   (fail) container-text-widened at the turn limit, on the task's own test file (FR249 (2)) > separate file at the turn limit: the last unit run fails only on the earlier job's own test file (not this task's test_file): that file is widened and committed, this task's own file is unchanged, the re-run passes with no model question [4407.92ms]
+    3 pass
+    1 fail
+
+== mutation: line 259: 'toBe(SEP_WIDENED)' -> 'toBe(EARLIER_TEST)'
+   original line:     expect(readFileSync(join(job.worktree.path, EARLIER), "utf-8")).toBe(SEP_WIDENED);
+   mutated line:      expect(readFileSync(join(job.worktree.path, EARLIER), "utf-8")).toBe(EARLIER_TEST);
+   exit=1
+   error: expect(received).toBe(expected)
+   - Expected  - 2
+   + Received  + 6
+         at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsContainerTextTurnCap.test.ts:259:69)
+   (fail) container-text-widened at the turn limit, on the task's own test file (FR249 (2)) > separate file at the turn limit: the last unit run fails only on the earlier job's own test file (not this task's test_file): that file is widened and committed, this task's own file is unchanged, the re-run passes with no model question [4441.14ms]
+    3 pass
+    1 fail
+
+== mutation: line 260: 'toBe(OWN_TEST)' -> 'toBe(OWN_BLOCK)'
+   original line:     expect(readFileSync(join(job.worktree.path, OWN_FILE), "utf-8")).toBe(OWN_TEST);
+   mutated line:      expect(readFileSync(join(job.worktree.path, OWN_FILE), "utf-8")).toBe(OWN_BLOCK);
+   exit=1
+   error: expect(received).toBe(expected)
+   - Expected  - 1
+   + Received  + 1
+         at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsContainerTextTurnCap.test.ts:260:70)
+   (fail) container-text-widened at the turn limit, on the task's own test file (FR249 (2)) > separate file at the turn limit: the last unit run fails only on the earlier job's own test file (not this task's test_file): that file is widened and committed, this task's own file is unchanged, the re-run passes with no model question [5237.93ms]
+    3 pass
+    1 fail
+
+== mutation: line 262: 'sha(SEP_WIDENED)' -> 'sha(EARLIER_TEST)'
+   original line:     expect(job.protected_tests.find((t: any) => t.path === EARLIER).sha256).toBe(sha(SEP_WIDENED));
+   mutated line:      expect(job.protected_tests.find((t: any) => t.path === EARLIER).sha256).toBe(sha(EARLIER_TEST));
+   exit=1
+   error: expect(received).toBe(expected)
+   Expected: "5ec3bc34ea1dd30183a65f7f201147d665167bf9dee42b247f33a2317717e54b"
+   Received: "7e6acc314407b8afb0662b3bdba8dcbced440667a8be0757e4114dbe32d2287b"
+         at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsContainerTextTurnCap.test.ts:262:77)
+   (fail) container-text-widened at the turn limit, on the task's own test file (FR249 (2)) > separate file at the turn limit: the last unit run fails only on the earlier job's own test file (not this task's test_file): that file is widened and committed, this task's own file is unchanged, the re-run passes with no model question [4124.80ms]
+    3 pass
+    1 fail
+RESTORED: test file identical to pre-mutation backup
+
+== note: the line 231 entry above hit a comment, not an expect line (no failure expected); the real options expect is redone here
+== mutation: line 233: 'Try once more' -> 'Try again' (options expect)
+   original line:     expect(job.task_question.options).toEqual(["Try once more", "Stop the job"]);
+   mutated line:      expect(job.task_question.options).toEqual(["Try again", "Stop the job"]);
+   error: expect(received).toEqual(expected)
+   - Expected  - 1
+   + Received  + 1
+         at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsContainerTextTurnCap.test.ts:233:39)
+   (fail) container-text-widened at the turn limit, on the task's own test file (FR249 (2)) > FR249 (2) roll-back: the widened re-run still fails on a check the repair cannot fix, so the repair goes back: the file, its protected hash and HEAD are as before the repair [3634.29ms]
+   error: job stayed queued/null, wanted ready_for_sign_off; ["created: ","no_questions: ","proposed: proposal 1","approved: proposal 1; queued","waiting_to_start: job 3a80dd57-95d0-411a-b91b-f71d0731b348 (demo) is waiting for a task question answer"]
+         at waitUntil (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsContainerTextTurnCap.test.ts:65:42)
+         at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsContainerTextTurnCap.test.ts:247:23)
+   (fail) container-text-widened at the turn limit, on the task's own test file (FR249 (2)) > separate file at the turn limit: the last unit run fails only on the earlier job's own test file (not this task's test_file): that file is widened and committed, this task's own file is unchanged, the re-run passes with no model question [90099.86ms]
+    2 pass
+    2 fail
+   restored: identical to pre-mutation copy
+
+== note: the line 231 entry above hit a comment, not an expect line (no failure expected). The real options expect, redone:
+== mutation: line 233: 'Try once more' -> 'Try again' (options expect)
+   original line: expect(job.task_question.options).toEqual(["Try once more", "Stop the job"]);
+   mutated line:  expect(job.task_question.options).toEqual(["Try again", "Stop the job"]);
+   (the entry above from the second run shows the failure at server/src/http/jobsContainerTextTurnCap.test.ts:233:39 "expect(received).toEqual(expected)", then "- Expected - 1 / + Received + 1")
+   restored: identical to the pre-mutation copy
+   failing excerpt for this mutation (from the same run's output, which was printed to the tool output and not to this log):
+   error: expect(received).toEqual(expected)
+   - Expected  - 1
+   + Received  + 1
+         at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsContainerTextTurnCap.test.ts:233:39)
+   (fail) ... FR249 (2) roll-back ...

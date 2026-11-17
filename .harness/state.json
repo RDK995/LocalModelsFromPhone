@@ -73613,6 +73613,17 @@
               "result": "FAIL",
               "continuation": ".harness/tasks/M63zzzzzzl-T2-handoff-1.md",
               "verifier": ".harness/evidence/M63zzzzzzl-T2-verifier.log"
+            },
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "task": "T2b",
+              "packet": ".harness/tasks/M63zzzzzzl-T2b.md",
+              "result": "FAIL",
+              "continuations": 2,
+              "continuation": ".harness/tasks/M63zzzzzzl-T2b.md.handoff.md",
+              "verifier": ".harness/evidence/M63zzzzzzl-T2b-verifier.log",
+              "detail": "owner-approved assertions task (Cheap/haiku, BOUNDED_LOW_RISK); roll-back and separate-file its added and pass (7-file route group 34/0, jobs group 43/0, typecheck 0, replays 16/0, red log real); verifier FAIL: nothing observes the stored red test in the same-file success case (in-memory ctx.redTests, confirmed not exposed over HTTP); worker claim that no retry after success is reachable unverified"
             }
           ],
           "commit": null
@@ -73660,7 +73671,8 @@
         "BLOCKED 2026-11-17 on T2 ladder exhausted (test coverage gap); see Human Escalation Contract in milestones.md Follow-ups.",
         "T3 verifier note: the limit-wording regex would also drop an option like 'Add a timeout test' (add ... timeout within 40 chars); none of the packet examples affected. The alreadySplit expression in askTaskQuestion is tested only through the pure filter.",
         "State file milestones.md is ~4850 lines, far past the ~400-line archiving threshold; archive settled milestones in a later phase.",
-        "Owner decision 2026-11-17 (asked in the top session after the loop stopped; answer word for word: \"Add the checks, carry on (Recommended)\"): allow one more bounded T2 task (Cheap/haiku, on top of the uncommitted attempt-4 work in the working tree): add assertions only to the new test file server/src/http/jobsContainerTextTurnCap.test.ts - assert the stored red test equals the new (widened) file content, add a failed-repair roll-back case (stored red test and protected hash restored), and name the separate-file case (or point at the existing test that covers it). No production code change unless an added assertion fails (then stop and report). If the verifier passes, accept and commit T2 and carry on with T4 and T5. No existing expect line changes. BLOCKED RESOLVED; Status BLOCKED -> IN_PROGRESS."
+        "Owner decision 2026-11-17 (asked in the top session after the loop stopped; answer word for word: \"Add the checks, carry on (Recommended)\"): allow one more bounded T2 task (Cheap/haiku, on top of the uncommitted attempt-4 work in the working tree): add assertions only to the new test file server/src/http/jobsContainerTextTurnCap.test.ts - assert the stored red test equals the new (widened) file content, add a failed-repair roll-back case (stored red test and protected hash restored), and name the separate-file case (or point at the existing test that covers it). No production code change unless an added assertion fails (then stop and report). If the verifier passes, accept and commit T2 and carry on with T4 and T5. No existing expect line changes. BLOCKED RESOLVED; Status BLOCKED -> IN_PROGRESS.",
+        "T2b (owner-approved assertions task) attempt 1 Cheap/haiku: continuation 1 INTERRUPTED at 40 turns, continuation 2 PASS; verifier FAIL (.harness/evidence/M63zzzzzzl-T2b-verifier.log) only on the stored-red-test check in the same-file success case (not observable over HTTP; protected hash + HEAD used as proxy). Owner's condition 'if the verifier passes, accept' not met, so T2 is not committed. Next phase: T2b attempt 2 (Cheap, last Cheap rung) per Orchestrator note 2 in the packet; if it shows no reachable read of the stored red test after success, set BLOCKED and ask the owner whether to accept the proxy or allow a small test-only hook. Worker note: when the roll-back it fails, the job is left waiting and the next it times out (test isolation; later clean-up)."
       ],
       "depends_on": [
         "M63zzzzzzk"
