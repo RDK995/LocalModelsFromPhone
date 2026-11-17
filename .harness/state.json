@@ -73361,16 +73361,19 @@
         "FR248"
       ],
       "traces": "FR248, AC247, FR41, FR137, FR150",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "cc479017b5d63279a7f6a22ac6a7a1e19e8966b8 on m63zzzzzzk-feature-call-limits",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzzzk.md",
+        "result": "RECORDED: C16 observed (C7, C4 context); 3 edges (C16->C7, C16->C4 test-only, internal C16); 7/7 files attributed; claim mismatches NONE"
+      },
       "criteria": [
         {
           "id": "M63zzzzzzk-AC1",
           "text": "Cap and time limit: every feature-model request (question, plan, checks, rewrite) carries options.num_predict = FEATURE_NUM_PREDICT, and with a fake stream that never sends done and a shrunken featureCallWallMs the call ends, writing a model_calls line with outcome timeout; a reply ending with done_reason \"length\" is reported with outcome length; time spent waiting for the slot is not counted (AC247, FR248 (1), (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/jobs/featureCallLimit.test.ts (a)-(e) 5 pass; T1 verifier .harness/evidence/M63zzzzzzk-T1-verifier.log (32 pass 0 fail, typecheck 0); red .harness/evidence/M63zzzzzzk-T1-red.log"
           ]
@@ -73378,7 +73381,7 @@
         {
           "id": "M63zzzzzzk-AC2",
           "text": "Retry then pause: a feature checks call that times out is recorded as a turned-down attempt with a plain reason and retried; a valid reply on the next attempt is used; when every attempt up to MAX_FEATURE_PLAN_ATTEMPTS times out the feature is paused with that plain reason instead of hanging; question, plan and fix-up calls that time out or hit the length cap are retried the same way; any other error keeps today's path (AC247, FR248 (2), (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/featureCallLimit.test.ts (a)-(g) + (d2) 9 pass; T2 verifier .harness/evidence/M63zzzzzzk-T2-verifier.log (65 pass 0 fail, typecheck 0, replay 16 pass); red .harness/evidence/M63zzzzzzk-T2-red.log (3 pass 6 fail)"
           ]
@@ -73386,7 +73389,7 @@
         {
           "id": "M63zzzzzzk-AC3",
           "text": "Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema or menu phrase changed and no known-good reply changed; server typecheck and the focused test groups pass with counts recorded (AC247).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zzzzzzk-T3-validation.log: no existing test file modified from baseline, no check-menu/known-good/fixtures diff; groups 33/0, 60/0, 9/0, replay 16/0, typecheck 0; T3 verifier .harness/evidence/M63zzzzzzk-T3-verifier.log"
           ]
@@ -73454,7 +73457,26 @@
           "commit": "phase-complete commit"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "cc479017..647ea0c3",
+          "artifact": null,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_TASKS_IN_DIFF",
+          "detail": "T1-T2 Mid (sonnet); T3 Cheap (haiku); no Top task",
+          "findings": "0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL",
+          "per_criterion": {
+            "M63zzzzzzk-AC1": "PASS",
+            "M63zzzzzzk-AC2": "PASS",
+            "M63zzzzzzk-AC3": "PASS"
+          },
+          "note": "reviewer re-ran jobs group 28/0, http group 60/0, planReplay+redReplay 16/0, new featureCallLimit tests 14/0, typecheck clean; judged last-attempt checks limit hit pausing directly (no fix-up) as matching FR248 (2); log .harness/evidence/M63zzzzzzk-review.log"
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/jobs/featureSlot.test.ts src/jobs/featureLiveWords.test.ts src/jobs/featureChecksCall.test.ts src/jobs/featurePlan.test.ts src/jobs/featureQuestions.test.ts src/jobs/featureStore.test.ts",

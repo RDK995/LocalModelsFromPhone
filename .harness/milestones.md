@@ -4328,7 +4328,7 @@ Owner decision 2026-11-17 (asked in the top session after the loop stopped; answ
 
 ## M63zzzzzzk — Every feature-model call has a length cap and a time limit; a call that hits either is a turned-down attempt that is retried, and the feature pauses with a plain reason after the last attempt instead of hanging
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4342,11 +4342,13 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzzzk.md — RECORDED: C16 observed (C7, C4 context); 3 edges (C16->C7, C16->C4 test-only, internal C16); 7/7 files attributed; claim mismatches NONE
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzk-AC1**: Cap and time limit: every feature-model request (question, plan, checks, rewrite) carries options.num_predict = FEATURE_NUM_PREDICT, and with a fake stream that never sends done and a shrunken featureCallWallMs the call ends, writing a model_calls line with outcome timeout; a reply ending with done_reason "length" is reported with outcome length; time spent waiting for the slot is not counted (AC247, FR248 (1), (3)).
-- [ ] **M63zzzzzzk-AC2**: Retry then pause: a feature checks call that times out is recorded as a turned-down attempt with a plain reason and retried; a valid reply on the next attempt is used; when every attempt up to MAX_FEATURE_PLAN_ATTEMPTS times out the feature is paused with that plain reason instead of hanging; question, plan and fix-up calls that time out or hit the length cap are retried the same way; any other error keeps today's path (AC247, FR248 (2), (3)).
-- [ ] **M63zzzzzzk-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema or menu phrase changed and no known-good reply changed; server typecheck and the focused test groups pass with counts recorded (AC247).
+- [x] **M63zzzzzzk-AC1**: Cap and time limit: every feature-model request (question, plan, checks, rewrite) carries options.num_predict = FEATURE_NUM_PREDICT, and with a fake stream that never sends done and a shrunken featureCallWallMs the call ends, writing a model_calls line with outcome timeout; a reply ending with done_reason "length" is reported with outcome length; time spent waiting for the slot is not counted (AC247, FR248 (1), (3)).
+- [x] **M63zzzzzzk-AC2**: Retry then pause: a feature checks call that times out is recorded as a turned-down attempt with a plain reason and retried; a valid reply on the next attempt is used; when every attempt up to MAX_FEATURE_PLAN_ATTEMPTS times out the feature is paused with that plain reason instead of hanging; question, plan and fix-up calls that time out or hit the length cap are retried the same way; any other error keeps today's path (AC247, FR248 (2), (3)).
+- [x] **M63zzzzzzk-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema or menu phrase changed and no known-good reply changed; server typecheck and the focused test groups pass with counts recorded (AC247).
 
 ### Baseline
 
@@ -4368,6 +4370,8 @@ cc479017b5d63279a7f6a22ac6a7a1e19e8966b8 on m63zzzzzzk-feature-call-limits
 - `cd server && bun test src/jobs/featureCallLimit.test.ts src/http/featureCallLimit.test.ts`
 
 ### Review
+
+- Cycle 1 (2026-11-17): PASS; tier Mid, model sonnet, reason_code MID_TASKS_IN_DIFF (T1-T2 Mid/sonnet, T3 Cheap/haiku); diff cc479017..647ea0c3 (whole milestone). Per-criterion: AC1 PASS, AC2 PASS, AC3 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran jobs group 28/0, http group 60/0, planReplay+redReplay 16/0, featureCallLimit tests 14/0, typecheck clean; judged the last-attempt checks limit hit pausing directly as matching FR248 (2). Log .harness/evidence/M63zzzzzzk-review.log.
 
 ### Review Cycles
 
