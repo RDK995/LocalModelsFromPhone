@@ -2289,3 +2289,40 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-17T04:05:57.506Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The run got stuck on the third job, which adds a Delete button to each list item. The second job had written a check that each list item's text is exactly the item name, so adding the button inside the item always broke that check, and the check was locked. The review model misread the failure as a coding mistake, and the stand-in picked an answer that could not help. The fix is for the server to catch this kind of over-strict text check when it is written, and to loosen it automatically when a later planned feature runs into it.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: The list screen test got stuck because an earlier step locked a check saying each list item must read exactly its name, so the planned Delete button inside each item always broke it. The server will now loosen that kind of check to "contains the name" as soon as it is written. If an older locked check runs into a planned button later, the server loosens it by itself instead of asking a model or offering answers that cannot help. The same test runs again once this is built.
+- Step: build attempt 1: finished
+- Loop ended (last entry only): milestone M63zzzzzzj is blocked, 2026-11-17T04:43:35.386Z
+
+## Replay 8
+- Round: 3
+- Feature: e2e-list-screen
+- Run id: replay-2026-11-17T09-09-00-283Z-uqrql0
+- Run folder: .harness/evidence/e2e/replay-2026-11-17T09-09-00-283Z-uqrql0/
+- Code commit: ebbc78dbf4afa077a34101e91fd831a9c92b920c
+- Result: pass
+- Duration: 10.9 s
+- Replay's reason: the feature reached done with no refusal and no scripted-model failure
+- Diagnosis: -
+- Fix milestone: -
+- Date: 2026-11-17T09:09:11.626Z
+
+## Run 96
+- Round: 3
+- Feature: e2e-list-screen
+- Run id: 2026-11-17T09-09-11-670Z-y3qqdt
+- Run folder: .harness/evidence/e2e/2026-11-17T09-09-11-670Z-y3qqdt/
+- Code commit: ebbc78dbf4afa077a34101e91fd831a9c92b920c
+- Result: fail
+- Runner's reason: FAIL e2e-list-screen (feature 85d63293-c52f-4caa-901a-0b2d6feddb9a): nothing in the feature's or current job's record changed for 45 minutes
+- Diagnosis: .harness/evidence/e2e/2026-11-17T09-09-11-670Z-y3qqdt/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzzzk
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The list screen test got through its questions and its job list, then the step that writes the checks asked the model and never got an answer, so the run sat still for 45 minutes and failed. The fix gives every planning call to the model a length cap and a time limit; a reply that runs past either is counted as one failed try and asked again, and after the last try the feature pauses with a plain reason instead of hanging. This is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-17T09:58:56.880Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The list screen test got through its questions and a good job list, then sat still for 45 minutes and was failed. The step that writes the feature's checks asked the model and never got an answer back. Most likely the model kept thinking without ever finishing. Planning calls have no time or length limit, so it waited forever instead of retrying or stopping with a clear reason.

@@ -5267,6 +5267,43 @@ FR134–FR138.)
   not rewritten). Existing tests' assertions unchanged (checked at planning: no existing server test feeds a red test with a container
   textContent toBe; gateCorpus's content adapter counts only imports / paths / root renders as a repair, so its expected outcomes do not
   move; redReplay only compares accept / turn-down verdicts). Any existing expect line changing is a stop for the owner.
+- [FR248] **Every feature-model call has a length cap and a time limit; a call that hits either is one turned-down attempt that is retried, and the feature pauses with a plain reason after the last attempt instead of hanging** (added
+  2026-11-17, fix loop round 4 (FR137 steps 3 and 4): run 2026-11-17T09-09-11-670Z-y3qqdt, diagnosis
+  `.harness/evidence/e2e/2026-11-17T09-09-11-670Z-y3qqdt/diagnosis.md`, the proposed fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.
+  Amends FR41 (feature-call log lines) and the feature planning attempt loops (MAX_FEATURE_PLAN_ATTEMPTS).)
+  In plain words: run 2026-11-17T09-09-11-670Z-y3qqdt of the test feature (e2e-list-screen) never left planning. The questions went
+  normally, the plan call came back at 09:13:53 with a good four-job list and the server saved it (job_list); the very next call, the
+  feature checks call (runFeaturePlan -> runChecksCall in server/src/jobs/featurePlan.ts, deps.chat(..., "feature_checks", ...)), never
+  returned and never threw. No model_calls line, no checks_proposals, no waiting_for_mac, no pause; the runner failed the run under the
+  45-minute no-change rule at 09:58:56. The owner's real server was idle. Cause in code: featureModelChat (server/src/jobs/jobs.ts) sends
+  `options: { num_ctx }` with think on and no num_predict, and passes no abort signal to chatLogged, so replyChunks waits on the stream for
+  as long as it stays open. Job calls have JOB_NUM_PREDICT and an 8-minute task wall limit; review calls have REVIEW_NUM_PREDICT; feature
+  calls (question, plan, checks, rewrite) have neither.
+  (1) **A cap and a time limit on every feature-model call.** featureModelChat sends `options.num_predict` = a new FEATURE_NUM_PREDICT
+  (thinking plus answer; 16384, above the largest feature call on record: about 19 000 thinking characters and 1 819 answer tokens) and
+  passes `AbortSignal.timeout(this.limits.featureCallWallMs ?? FEATURE_CALL_WALL_MS)` to chatLogged / replyChunks (FEATURE_CALL_WALL_MS
+  = 30 minutes: above the slowest successful feature checks call on record, 1 122 680 ms wall, and below the runner's 45-minute
+  no-change rule). The time limit starts when the call holds the model slot (after any wait for a job or another feature call), so
+  waiting for the slot is not counted. Tests may shrink both through the service's limits.
+  (2) **Hitting a limit is one turned-down attempt, not a fatal error.** A call cut off by the time limit, or ended with done_reason
+  "length" (or eval_count equal to the cap), is reported with a distinct outcome (`timeout` or `length`; JobCallLog's outcome gains both)
+  and featureCallLogger writes its model_calls line, so the feature record changes when it happens. The attempt loops of the question
+  call (featureQuestions.ts), the plan call, the checks call and the checks fix-up (featurePlan.ts) record it with recordTurnedDown and a
+  plain reason (for example "The feature model's reply did not finish within 30 minutes." / "The feature model's reply was cut off at
+  the length limit (16384 tokens).") and try again, up to MAX_FEATURE_PLAN_ATTEMPTS (or the question call's existing attempt cap). After
+  the last attempt the feature pauses with that plain reason, the way a reply that did not fit the form pauses it today. The rewrite
+  call keeps its existing error path but gets the same cap and time limit. Any other error keeps today's path (pause at once).
+  (3) **Tests.** A fake chat stream that never sends done: the feature checks call gives up after a shrunken time limit, writes a
+  model_calls line with outcome timeout, records a turned-down attempt, retries, and after the last attempt pauses the feature with the
+  plain reason instead of hanging; a reply that ends with done_reason "length" is turned down and retried the same way; a later valid
+  reply after one timeout is used; a question call and a plan call that time out are retried the same way; the feature request carries
+  num_predict.
+  Unchanged: every prompt and reply schema, every menu phrase, MAX_FEATURE_PLAN_ATTEMPTS, the feature slot and its waits, the job and
+  review calls' limits. Known-good replies: none is out of date (no step's format or order changes). Existing tests' assertions
+  unchanged (checked at planning: feature tests check `options.num_ctx` and `toMatchObject({ model, think })`, never the whole options
+  object; no existing test makes a feature call that ends with done_reason "length" or never ends). Any existing expect line changing
+  is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -7214,6 +7251,12 @@ All proven against the live Mac Studio and Ollama, not mocks.
     apply; this pattern raises no worker task question, and when the repair cannot clear it the fixed two-option question is asked;
     existing tests' assertions and the known-good replies unchanged; this run's fixtures committed; server typecheck and the focused tests
     pass with counts recorded.
+247. **AC247** - Feature-model calls are capped and timed, and a call that hits a limit is retried then paused (FR248): the feature
+    request carries num_predict; with a fake stream that never ends and a shrunken time limit, the feature checks call gives up, writes a
+    model_calls line with outcome timeout, records a turned-down attempt and retries, and after the last attempt the feature is paused
+    with a plain reason; a "length" ending is turned down and retried the same way; a valid reply after one timeout is used; question and
+    plan calls that time out are retried the same way; existing tests' assertions and the known-good replies unchanged; server typecheck
+    and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -9453,6 +9496,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   div, tr, section, form, main, article), so a header's exact text is not touched; the known repair applies only when the extra text is a
   text the current job's approved scenarios require; when it cannot clear the block, the server's own two-option question (widen or
   stop) replaces the worker's free-form one. Planned as M63zzzzzzj, before M64.
+- **2026-11-17 - Every planning call to the feature model now has a length cap and a time limit, and a call that hits one is retried and then paused with a plain reason, so a reply that never ends can no longer stall a run in silence (FR248, AC247).** Fix loop round 4 (FR137 steps 3 and 4):
+  run 2026-11-17T09-09-11-670Z-y3qqdt, diagnosis `.harness/evidence/e2e/2026-11-17T09-09-11-670Z-y3qqdt/diagnosis.md`, the proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the list screen test got through its questions and a good job list, then sat still for 45 minutes and was failed: the call that
+  writes the feature's checks never came back, and because planning calls had no time or length limit, nothing retried it, turned it
+  down or paused the feature.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+  Made by Claude in writing (not shown to the owner): the diagnosis's "for example 10 minutes" is raised to 30 minutes because a
+  successful feature checks call on record took about 19 minutes; the length cap is 16384 tokens; the time limit starts once the call
+  holds the model slot; the rewrite call gets the limits but keeps its own error path. Planned as M63zzzzzzk, before M64.
 ## Open Questions
 
 None
