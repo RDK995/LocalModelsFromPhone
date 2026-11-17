@@ -2326,3 +2326,41 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-17T09:58:56.880Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The list screen test got through its questions and a good job list, then sat still for 45 minutes and was failed. The step that writes the feature's checks asked the model and never got an answer back. Most likely the model kept thinking without ever finishing. Planning calls have no time or length limit, so it waited forever instead of retrying or stopping with a clear reason.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: Every planning call to the model will get a limit on how long it can run and how much it can write. If a reply goes past either limit, it counts as one failed try and the model is asked again. After the last try the feature pauses with a plain reason instead of sitting still. This should stop a single reply that never ends from silently stalling a whole test run.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Replay 9
+- Round: 4
+- Feature: e2e-list-screen
+- Run id: replay-2026-11-17T10-25-37-319Z-5bdpli
+- Run folder: .harness/evidence/e2e/replay-2026-11-17T10-25-37-319Z-5bdpli/
+- Code commit: a91aa0245022b008b4735847ac68a6013c8957a9
+- Result: pass
+- Duration: 11.4 s
+- Replay's reason: the feature reached done with no refusal and no scripted-model failure
+- Diagnosis: -
+- Fix milestone: -
+- Date: 2026-11-17T10:25:49.070Z
+
+## Run 97
+- Round: 4
+- Feature: e2e-list-screen
+- Run id: 2026-11-17T10-25-49-208Z-ywfcq8
+- Run folder: .harness/evidence/e2e/2026-11-17T10-25-49-208Z-ywfcq8/
+- Code commit: a91aa0245022b008b4735847ac68a6013c8957a9
+- Result: fail (helped 1)
+- Runner's reason: FAIL e2e-list-screen (feature 1ddcaa16-e5a5-461a-b0d6-7a7ff626ea63): job cc760fe0-5f6c-4c22-89de-97dd7233e3df became stuck: Task 1 ("Implement delete button UI and identifier format for items in the list") reached its attempt cap (5 attempts). The last failure: Task 1 ("Implement delete button UI and identifier format for items in the list") did not pass its checks within 12 turns.; the feature became paused: Job 3 (Remove Item Logic) is stuck: Task 1 ("Implement delete button UI and identifier format for items in the list") reached its attempt cap (5 attempts). The last failure: Task 1 ("Implement delete button UI and identifier format for items in the list") did not pass its checks within 12 turns.
+- Diagnosis: .harness/evidence/e2e/2026-11-17T10-25-49-208Z-ywfcq8/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzzzl
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The list screen test got stuck adding a delete button to each item. An older locked check from the previous step wanted each item to show only its name, and the server's existing automatic fix for this did not recognise how that check was written, and did not run when a try ended by running out of turns. A stand-in also picked "more turns", which the server cannot actually give. The fix teaches the automatic fix this way of writing the check, runs it at the end of every failed try, stops offering choices the server cannot carry out, and catches a mismatched button name early. It is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-17T11:41:46.108Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The list screen run failed on its third job, adding a delete button to each item. An older test from the previous job expects each item's text to be exactly the item name, so once a button sits next to the name that test can never pass, and the worker ran out of tries. The server already has an automatic fix for this kind of clash, but it did not recognise how this test was written and never ran when a try ended by running out of turns. A stand-in also had to answer a question whose suggested choice, more turns, is something the server cannot actually do.

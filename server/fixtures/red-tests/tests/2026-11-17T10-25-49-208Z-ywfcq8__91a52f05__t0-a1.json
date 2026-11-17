@@ -1,0 +1,41 @@
+{
+  "id": "2026-11-17T10-25-49-208Z-ywfcq8__91a52f05__t0-a1",
+  "run_id": "2026-11-17T10-25-49-208Z-ywfcq8",
+  "job_id": "91a52f05-a5ff-4358-92e5-6412dae41499",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-17T10:59:29.098Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { expect, test } from \"bun:test\";\nimport { render } from \"@testing-library/react\";\nimport { App } from \"./App\";\n\ntest(\"App renders a text input\", () => {\n  const { getByRole } = render(<App />);\n  const input = getByRole(\"textbox\");\n  expect(input).toBeTruthy();\n});\n\ntest(\"App renders an Add button\", () => {\n  const { getByRole } = render(<App />);\n  const button = getByRole(\"button\", { name: /add/i });\n  expect(button).toBeTruthy();\n});\n\ntest(\"App renders an empty list container\", () => {\n  const { getByRole } = render(<App />);\n  const list = getByRole(\"list\");\n  expect(list).toBeTruthy();\n  expect(list.children).toHaveLength(0);\n});\n",
+  "task_files": [
+    "src/App.tsx",
+    "package.json",
+    "App.tsx"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-91a52f05-a5ff-4358-92e5-6412dae41499.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

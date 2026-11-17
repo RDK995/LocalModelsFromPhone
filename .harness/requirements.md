@@ -5304,6 +5304,64 @@ FR134–FR138.)
   unchanged (checked at planning: feature tests check `options.num_ctx` and `toMatchObject({ model, think })`, never the whole options
   object; no existing test makes a feature call that ends with done_reason "length" or never ends). Any existing expect line changing
   is a stop for the owner.
+- [FR249] **A locked earlier-job item text check written through a role lookup and a child chain is widened too, the widen repair and the server's own widen question also run when an attempt ends at the turn limit with the unit check failing and when the earlier check shares the task's red test file, a task question never offers a raised turn or attempt limit, and a red test whose test id differs from the approved scenario's is sent back** (added
+  2026-11-17, fix loop round 5 (FR137 steps 3 and 4): run 2026-11-17T10-25-49-208Z-ywfcq8, diagnosis
+  `.harness/evidence/e2e/2026-11-17T10-25-49-208Z-ywfcq8/diagnosis.md`, the proposed fix for all of its traps (fix_kind "code"; no prompt
+  change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.
+  Amends FR247 (1)-(3) (container text widening, its known repair and its fixed question), FR206 (turn-cap finish) and FR71 (the task
+  question).)
+  In plain words: run 2026-11-17T10-25-49-208Z-ywfcq8 of the test feature (e2e-list-screen) went stuck on job 3 "Remove Item Logic"
+  (cc760fe0), task 1 "Implement delete button UI and identifier format for items in the list", after all 5 attempts. Job 2 (762d27e9) had
+  written and locked `src/App.test.tsx` with `const list = getByRole("list"); ... expect(list.children[0].textContent).toBe("New item");`,
+  so once job 3 put its planned Delete button inside each `<li>` every unit run failed with received "New itemDelete". FR247's widening
+  did not see this check (its TEXT_CHECK matches only `<name>[<n>]?.textContent` and a container only from querySelector /
+  querySelectorAll), so fixableTextFailures returned null and neither the container-text-widened known repair nor the fixed widen question
+  fired. Attempts ended at the turn limit with the unit check failing (lastActionPassedUnit false), so the failure came out of failedBase
+  with `check: null` and containerTextWidenOffer returned null at once; it also skips a file equal to the task's locked red test, and here
+  `src/App.test.tsx` is both the protected earlier-job test and this task's test_file. The ladder fell through to the model-written task
+  question ("How should we proceed?"), whose option "Increase the turn limit to 20 and retry" the stand-in chose; the server cannot carry
+  it out (turnCap is fixed by limits.taskTurnCap ?? MAX_TASK_TURNS), attempt 5 ran with 12 turns and failed on the same line. In attempts
+  1-3 the worker's own red test also asked for `delete-item-<index>` while the approved scenarios want `delete-button-item1`.
+  (1) **Wider container text detection.** widenContainerText (server/src/jobs/redRules.ts) also matches a short property / index chain
+  before `.textContent` (`x.children[n]`, `x.children.item(n)`, `x.firstElementChild`, `x.lastElementChild`, with `?.` / `!`), and counts
+  as a container a name bound in the same test to getByRole / getAllByRole / queryByRole / queryAllByRole / findByRole / findAllByRole
+  (bare or as a method of a render result) with a container role (list, listitem, row, table, rowgroup, form, main, article, region), or
+  to getByTestId / querySelector(All) of a container tag; a `.children[...]` / first / last element child of such a container counts as a
+  container too. The empty / whitespace-only guard (M63zzzzzzj-C1) and the "left alone" cases of FR247 (1) (button, header, getByText,
+  non-literal expected) are unchanged; a getByRole with any other role (button, heading, textbox, ...) is left alone.
+  (2) **The widen path also runs at the turn limit and on the shared file.** When an attempt ends at the turn limit in the green stage
+  with the last unit (or worker-run unit) command failed, the attempt's failure carries that command's output with `check: "unit"`
+  instead of `check: null`, and knownRepairsFirst / containerTextWidenOffer run on it as they do for a failed finish. When the protected
+  earlier-job file is the same path as the task's locked red test, it is no longer skipped: only the test blocks that were already in
+  the protected (earlier-job) content are widened (matched with testStartLines against the protected base content); the task's own new
+  tests stay byte-for-byte unchanged; the protected hash and the stored red test are then kept in step (keepProtectedFileInStep's way,
+  extended to this same-file case).
+  (3) **No task-question option the server cannot carry out.** askTaskQuestion (server/src/jobs/jobs.ts) drops model-written options that
+  ask for a raised turn, attempt or time limit (fixed wording rule: "turn limit", "more turns", "turn cap", "attempt limit", "more
+  attempts", "time limit", "more time" with increase / raise / extend / more), and an option to split the task once task_splits already
+  holds a split of it; when nothing is left, FALLBACK_TASK_OPTIONS is used. Other options (for example "Manually review the current code
+  first") keep today's path.
+  (4) **Red test id clash with the approved scenarios.** At red, when the job's approved scenarios name data-testid values (a step arg of
+  "the page has an element {string} with the attribute {string} set to {string}" with attribute data-testid, or a `[data-testid="..."]`
+  inside a selector arg) and the red test hard-codes a data-testid value or template (in getByTestId / queryByTestId / findByTestId /
+  getAllByTestId or a `[data-testid=...]` selector) that is not one of them but shares its first dash-separated word with one, the red
+  test is sent back to red once (the existing red go-back budget) with plain feedback naming the scenario's value. A red test whose ids
+  match, or a job whose scenarios name no test id, keeps today's path.
+  (5) **Tests.** A red-rule unit test with exactly job 2's block (`getByRole("list")` then `list.children[0].textContent).toBe("New
+  item")`): toBe becomes toContain("New item"); the other new spellings are widened and a getByRole("button") text check is left alone. A
+  route test: an attempt that ends at the turn limit with the unit check failing on this pattern, where the protected file is also the
+  task's test_file, gets the known repair (only the earlier-job test blocks widened, the task's own tests unchanged, hash and stored red
+  test in step) and passes with no model task_question. A task-question test: a model reply with "Increase the turn limit to 20 and
+  retry" stores no such option; a reply of only such options stores FALLBACK_TASK_OPTIONS. A red test-id test: `delete-item-${i}` against
+  a scenario `delete-button-item1` is sent back naming it; matching ids are not. This run's plan-replay and red-test fixtures are
+  committed at planning.
+  Unchanged: every prompt and reply schema, every menu phrase, the attempt cap, the turn cap, the ladder order, the stand-in, the
+  off-limits review model's prompt. Known-good replies: none is out of date (e2e-list-screen's red test checks items with
+  queryAllByRole(...).length and toContain; no saved reply has a children-chain textContent toBe or a test id). Existing tests'
+  assertions unchanged (checked at planning: jobsStopAnswer.test.ts keeps "Manually review the current code first", which (3) does not
+  drop; no existing server test or committed red-test fixture has a children-chain or getByRole-container textContent toBe; gateCorpus's
+  content adapter counts a repair only for imports / paths / root renders, so its expected outcomes do not move; redReplay compares
+  accept / turn-down only). Any existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -7257,6 +7315,13 @@ All proven against the live Mac Studio and Ollama, not mocks.
     with a plain reason; a "length" ending is turned down and retried the same way; a valid reply after one timeout is used; question and
     plan calls that time out are retried the same way; existing tests' assertions and the known-good replies unchanged; server typecheck
     and the focused tests pass with counts recorded.
+248. **AC248** - Role-lookup container text widened, widen path at the turn limit and on the shared file, no undoable task-question
+    option, red test-id clash sent back (FR249): job 2's exact block is widened to toContain("New item") and a button-role text check is
+    left alone; an attempt ending at the turn limit on this pattern, with the protected file also the task's test_file, is repaired
+    (earlier-job blocks only, own tests unchanged, hash and stored red test in step) and passes with no model task question; a model
+    "Increase the turn limit" option is never stored, and only such options give FALLBACK_TASK_OPTIONS; a red test id that differs from
+    the approved scenario's is sent back naming it; existing tests' assertions and the known-good replies unchanged; this run's fixtures
+    committed; server typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -9505,6 +9570,17 @@ All proven against the live Mac Studio and Ollama, not mocks.
   Made by Claude in writing (not shown to the owner): the diagnosis's "for example 10 minutes" is raised to 30 minutes because a
   successful feature checks call on record took about 19 minutes; the length cap is 16384 tokens; the time limit starts once the call
   holds the model slot; the rewrite call gets the limits but keeps its own error path. Planned as M63zzzzzzk, before M64.
+- **2026-11-17 - A locked item text check written through a role lookup is loosened too, the loosening also runs when a try ends at the turn limit and when the earlier check shares the task's test file, a task question never offers more turns, and a red test whose test id differs from the approved scenario's is sent back (FR249, AC248).** Fix loop round 5 (FR137 steps 3 and 4):
+  run 2026-11-17T10-25-49-208Z-ywfcq8, diagnosis `.harness/evidence/e2e/2026-11-17T10-25-49-208Z-ywfcq8/diagnosis.md`, all four proposed fixes (fix_kind "code"; no prompt change). In plain
+  words: the list screen test went stuck adding a Delete button again: the earlier job's locked check said each item's text must be
+  exactly the item name, but it was written in a way the existing fix did not recognise, and the fix never ran when a try ended by
+  running out of turns. A stand-in also picked "more turns", which the server cannot do.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+  Made by Claude in writing (not shown to the owner): all traps as one milestone; of the diagnosis's fix (3) choices, dropping the
+  options is taken (not raising the turn cap); "manually review/adjust" options are NOT dropped, because an existing test
+  (jobsStopAnswer.test.ts (d)) checks that such an option is kept and reaches the next attempt, and changing it would change an existing
+  assertion; the test-id clash (fix 4) uses the existing red go-back budget and fires only when the red id shares its first word with a
+  scenario id. Planned as M63zzzzzzl, before M64.
 ## Open Questions
 
 None
