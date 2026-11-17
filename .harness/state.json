@@ -72861,29 +72861,35 @@
     "FR246"
    ],
    "traces": "FR246, AC245, FR172, FR232, FR139, FR71, FR163, FR137, FR150",
-   "status": "TODO",
+   "status": "IN_PROGRESS",
    "review_cycles": 0,
    "review_override": null,
-   "baseline": null,
+   "baseline": "1ef199b3bad1be15396b9fe87f7df17ce6f5c7f5 on m63zzzzzzi-browser-part-locked-stop",
    "as_built": null,
    "criteria": [
     {
      "id": "M63zzzzzzi-AC1",
      "text": "Browser part only: with this run's exact reviewer reason on a menu interaction scenario (and on a first-render-job render scenario), the set-aside event is recorded naming the browser part, the review stays failed with only \"Additionally, the Then steps contradict the goal of removing the item by asserting that the item still exists.\" as its reason and the scenarios are proposed and reviewed again; a browser-only reason (\"(7) the page needs a real browser to be proven\", \"needs a browser\") is still set aside whole (AC245, FR246 (1), (4)).",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "browserPartOf.test.ts (this run's reason -> aside first sentence, rest the contradiction; browser-only -> rest empty; (3) -> no browser part; (7)+(3) not browser) and scenarioReviewBrowserPart.test.ts (menu path untestable true/false and render path: set-aside event names browser part, review failed, rewrite request carries only the contradiction, second proposal reviewed; browser-only set aside whole); verifier 33 pass 0 fail (T1 9f6a7492, .harness/evidence/M63zzzzzzi-T1-verifier.log)"
+     ]
     },
     {
      "id": "M63zzzzzzi-AC2",
      "text": "Removed but still expected: this run's \"Removing an item from the list\" scenario is refused by code with \"asserts the removed item is still present\" naming the step, before any review model call, and goes back for a rewrite; a two-item scenario that deletes one and expects the other, a delete followed by an empty-list text, and the known-good list screen's remove scenario are not refused (AC245, FR246 (2), (4)).",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "removedStillExpected.test.ts (this run's scenario hit naming the step; two-item, empty-list text and known-good 07-scenario-proposal.json scenarios null) and scenarioReviewRemovedItem.test.ts (refused proposal gets no review call, rewrite request carries 'asserts the removed item is still present', event scenario_removed_item_still_expected, fixed proposal reviewed and passes); verifier 58 pass 0 fail (T2 79292337, .harness/evidence/M63zzzzzzi-T2-verifier.log)"
+     ]
     },
     {
      "id": "M63zzzzzzi-AC3",
      "text": "Same locked failure stops: a menu job's task failing the same locked scenario step with the same assertion message on its last two checked attempts becomes stuck at the question point with a reason naming the scenario, step and message and no task_question event; a different message on the second attempt keeps today's path and asks the question (AC245, FR246 (3), (4)).",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "lockedFailure.test.ts (real run's step and message parsed; different message differs; no failing step null) and jobsLockedSameFailure.test.ts ((a) stuck after split, task_locked_check_same_failure, no task_question; (b) different message asks the question); verifier 46 pass 0 fail (T3 c16662f7, .harness/evidence/M63zzzzzzi-T3-verifier.log)"
+     ]
     },
     {
      "id": "M63zzzzzzi-AC4",
@@ -72892,7 +72898,90 @@
      "evidence": []
     }
    ],
-   "tasks": [],
+   "tasks": [
+    {
+     "id": "T1",
+     "title": "FR246 (1) browserPartOf + both set-asides + unit and route tests",
+     "status": "ACCEPTED",
+     "packet": ".harness/tasks/M63zzzzzzi-T1.md",
+     "routing": {
+      "tier": "Mid",
+      "model": "sonnet",
+      "reason_code": "ORDINARY_IMPLEMENTATION",
+      "detail": "sentence split of a reviewer reason plus two scenario-review set-aside paths"
+     },
+     "attempts": [
+      {
+       "tier": "Mid",
+       "model": "sonnet",
+       "n": 3,
+       "result": "PASS",
+       "verifier": "verifier PASS: packet Tests 33 pass 0 fail, typecheck 0; replay 16/0; files within allowed; tests weakened NO",
+       "evidence": [
+        ".harness/evidence/M63zzzzzzi-T1-verifier.log",
+        ".harness/evidence/M63zzzzzzi-T1-worker.log",
+        ".harness/evidence/M63zzzzzzi-T1-red.log"
+       ]
+      }
+     ],
+     "commit": "9f6a7492"
+    },
+    {
+     "id": "T2",
+     "title": "FR246 (2) removedStillExpected + review-path refusal + unit and route tests",
+     "status": "ACCEPTED",
+     "packet": ".harness/tasks/M63zzzzzzi-T2.md",
+     "routing": {
+      "tier": "Mid",
+      "model": "sonnet",
+      "reason_code": "ORDINARY_IMPLEMENTATION",
+      "detail": "fixed scenario check hooked into the scenario-review loop"
+     },
+     "attempts": [
+      {
+       "tier": "Mid",
+       "model": "sonnet",
+       "n": 3,
+       "result": "PASS",
+       "verifier": "verifier PASS: packet Tests 58 pass 0 fail, typecheck 0; replay 16/0; files within allowed; tests weakened NO; red covers route test only",
+       "evidence": [
+        ".harness/evidence/M63zzzzzzi-T2-verifier.log",
+        ".harness/evidence/M63zzzzzzi-T2-verifier-replay.log",
+        ".harness/evidence/M63zzzzzzi-T2-worker.log",
+        ".harness/evidence/M63zzzzzzi-T2-red.log"
+       ]
+      }
+     ],
+     "commit": "79292337"
+    },
+    {
+     "id": "T3",
+     "title": "FR246 (3) same-failure parse + ladder stop + route test",
+     "status": "ACCEPTED",
+     "packet": ".harness/tasks/M63zzzzzzi-T3.md",
+     "routing": {
+      "tier": "Mid",
+      "model": "sonnet",
+      "reason_code": "ORDINARY_IMPLEMENTATION",
+      "detail": "fixed parse of check output plus one stop rung in the task ladder"
+     },
+     "attempts": [
+      {
+       "tier": "Mid",
+       "model": "sonnet",
+       "n": 3,
+       "result": "PASS",
+       "verifier": "verifier PASS: packet Tests 46 pass 0 fail, typecheck 0; replay 16/0; files within allowed; tests weakened NO; route (a) checks step/message only by substring",
+       "evidence": [
+        ".harness/evidence/M63zzzzzzi-T3-verifier.log",
+        ".harness/evidence/M63zzzzzzi-T3-worker.log",
+        ".harness/evidence/M63zzzzzzi-T3-red.log"
+       ]
+      }
+     ],
+     "commit": "c16662f7"
+    }
+   ],
    "reviews": [],
    "findings": [],
    "validation": [
@@ -72905,7 +72994,12 @@
     "Planned 2026-11-17 from fix loop round 2 (FR137 steps 3 and 4), run 2026-11-16T22-57-15-970Z-7wci94, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); all three proposed fixes (browser-part-only set-aside, removed-but-still-expected backstop, same locked failure stops without a question) with the regression tests and this run's fixtures, as one milestone. 4 criteria; no complexity signals.",
     "Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.",
     "Interpretation (recorded): browser sentences found by a fixed rule (rule (7) only, or browser / rendered environment words); the backstop fires only when exactly one text was typed before the remove click; the diagnosis's reviewed mid-task rewrite of the scenario is not taken (no existing path in a menu job after tasks start), its own fallback (stop with a plain reason, no question) is planned. No known-good reply is out of date (the diagnosis names none; the list screen's remove scenario checks \"No items yet\").",
-    "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear)."
+    "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).",
+    "Interpretation (T1, recorded): a sentence that cites a numbered rule other than (7) is never a browser sentence even if it names a browser word; keeps scenarioReviewMenuInteraction.test.ts:119 '(7) the page needs a real browser to be proven and (3) is also broken' failing, which FR246 requires.",
+    "Interpretation (T1): an untestable reason with no browser sentence on a qualifying scenario is now a live objection (agreed design); no existing test broke. In the FR232 (B1) path a leftover contradiction on a put-in feature check is still dropped by the existing FR217 unanswerable-objection set-aside (unchanged behaviour).",
+    "T2: removedStillExpected counts typing over given+when steps and expectations over then steps; edge noted by verifier: a typed item text containing a browser word could make the refusal reason look like a browser sentence (untested).",
+    "Handoff 2026-11-17: T1-T3 accepted (9f6a7492, 79292337, c16662f7). Remaining: T4 (Cheap) strengthen jobsLockedSameFailure.test.ts (a) to assert the exact step and message in the stuck reason, then AC4 checks (git diff 1ef199b3..HEAD of existing test files: no expect line changed; no prompt/schema/menu phrase/known-good change; the run's 8 fixtures tracked) and the four Validation groups with counts.",
+    "Archived M63zzzzzzf and M63zzzzzzg detail at this phase (4857 -> 4745 lines; 132 section lines moved, 20 stub lines left). milestones.md stays over 400 lines because of settled-milestone stubs, which may not be summarised."
    ],
    "depends_on": [
     "M63zzzzzzh"

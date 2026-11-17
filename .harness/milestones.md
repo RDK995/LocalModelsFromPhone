@@ -4281,7 +4281,7 @@ e1bc41b809052e76240725b7ffec9806551906e6 on m63zzzzzzh-stop-and-refresh
 
 ## M63zzzzzzi — A reviewer objection is set aside only in its browser part, a check expecting a removed item to stay is refused by code, and a locked check failing the same way twice stops the job instead of asking
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4304,7 +4304,16 @@ C16
 
 ### Baseline
 
+1ef199b3bad1be15396b9fe87f7df17ce6f5c7f5 on m63zzzzzzi-browser-part-locked-stop
+
 ### Evidence
+
+- T1 Mid/sonnet attempt 3 PASS (9f6a7492): browserPartOf + FR172 (5) and FR232 (B1) set-asides keep non-browser sentences live; verifier 33 pass 0 fail, typecheck 0, replay 16/0 (.harness/evidence/M63zzzzzzi-T1-verifier.log)
+- T2 Mid/sonnet attempt 3 PASS (79292337): removedStillExpected + refusal before the review model; verifier 58 pass 0 fail, typecheck 0, replay 16/0 (.harness/evidence/M63zzzzzzi-T2-verifier.log)
+- T3 Mid/sonnet attempt 3 PASS (c16662f7): lockedFailureOf + same-locked-failure stop rung before the question; verifier 46 pass 0 fail, typecheck 0, replay 16/0 (.harness/evidence/M63zzzzzzi-T3-verifier.log)
+- M63zzzzzzi-AC1: browserPartOf.test.ts and scenarioReviewBrowserPart.test.ts (menu path untestable true/false and render path: set-aside event names the browser part, review failed, rewrite carries only the contradiction sentence, second proposal reviewed; browser-only set aside whole) (T1)
+- M63zzzzzzi-AC2: removedStillExpected.test.ts (this run's scenario hit; two-item, empty-list and known-good 07-scenario-proposal.json not hit) and scenarioReviewRemovedItem.test.ts (no review call for the refused proposal, reason and event recorded, fixed proposal reviewed and passes) (T2)
+- M63zzzzzzi-AC3: lockedFailure.test.ts and jobsLockedSameFailure.test.ts ((a) stuck after split with task_locked_check_same_failure, no task_question; (b) different message asks the question) (T3)
 
 ### Validation
 
@@ -4325,6 +4334,11 @@ C16
 - Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
 - Interpretation (recorded): browser sentences found by a fixed rule (rule (7) only, or browser / rendered environment words); the backstop fires only when exactly one text was typed before the remove click; the diagnosis's reviewed mid-task rewrite of the scenario is not taken (no existing path in a menu job after tasks start), its own fallback (stop with a plain reason, no question) is planned. No known-good reply is out of date (the diagnosis names none; the list screen's remove scenario checks "No items yet").
 - Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).
+- Interpretation (T1, recorded): a sentence that cites a numbered rule other than (7) is never a browser sentence even if it names a browser word; keeps scenarioReviewMenuInteraction.test.ts:119 "(7) the page needs a real browser to be proven and (3) is also broken" failing, which FR246 requires.
+- Interpretation (T1): an untestable reason with no browser sentence on a qualifying scenario is now a live objection (agreed design); no existing test broke. In the FR232 (B1) path a leftover contradiction on a put-in feature check is still dropped by the existing FR217 unanswerable-objection set-aside (unchanged behaviour).
+- T2: removedStillExpected counts typing over given+when steps and expectations over then steps; edge noted by verifier: a typed item text containing a browser word could make the refusal reason look like a browser sentence (untested).
+- Handoff 2026-11-17: T1-T3 accepted (9f6a7492, 79292337, c16662f7). Remaining: T4 (Cheap) strengthen jobsLockedSameFailure.test.ts (a) to assert the exact step and message in the stuck reason, then AC4 checks (git diff 1ef199b3..HEAD of existing test files: no expect line changed; no prompt/schema/menu phrase/known-good change; the run's 8 fixtures tracked) and the four Validation groups with counts.
+- Archived M63zzzzzzf and M63zzzzzzg detail at this phase (4857 -> 4745 lines; 132 section lines moved, 20 stub lines left). milestones.md stays over 400 lines because of settled-milestone stubs, which may not be summarised.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
