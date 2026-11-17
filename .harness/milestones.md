@@ -4364,11 +4364,11 @@ Owner decision 2026-11-17 (asked in the top session after the loop stopped; answ
 ### Review
 
 - Cycle 1 (2026-11-17): CHANGES REQUIRED, Scope SUBSTANTIVE; tier Top, model opus, reason_code OPUS_TASK_IN_DIFF (T2 Top/opus); diff 879dc72f..74b45486 (whole milestone). Per-criterion: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS. Findings: 0 BLOCKER, 1 IMPORTANT, 0 OPTIONAL. Report .harness/reviews/M63zzzzzzj-cycle1.md; log .harness/evidence/M63zzzzzzj-review.log. Next: one fix cycle (Review Cycles still 0 until it is routed and fixed).
-- Fix cycle 1 (2026-11-17): Pre-correction: 7958e5622b0a4c234e4090976cd926a33c7aafdf (taken before routing). F1 (IMPORTANT, empty expected text) routed as C1.
+- Fix cycle 1 (2026-11-17): Pre-correction: 7958e5622b0a4c234e4090976cd926a33c7aafdf (taken before routing). F1 (IMPORTANT, empty expected text) routed as C1. C1 — F1 guard (widenContainerText leaves an empty or whitespace-only literal exact; repair then does not apply): Cheap/haiku attempt 1 PASS, routed BOUNDED_LOW_RISK. Verifier: `cd server && bun test src/jobs/redContainerText.test.ts src/jobs/knownRepairsContainerText.test.ts src/jobs/redRules.test.ts src/jobs/knownRepairs.test.ts src/http/jobsRedContainerText.test.ts src/http/jobsOffLimitsContainerText.test.ts && bun run typecheck` exit 0, 44 pass 0 fail, typecheck 0; planReplay+redReplay 16/0; diff additions only (41+/0-), no existing expect line changed, tests weakened NO; red 19 pass 3 fail (the 3 new cases). Commit 0fa63ab2. Artifacts .harness/evidence/M63zzzzzzj-C1-{red,verifier,worker,replay}.log. Correction diff: `git diff 7958e562 HEAD`; code/test files changed: server/src/jobs/redRules.ts, server/src/jobs/redContainerText.test.ts, server/src/jobs/knownRepairsContainerText.test.ts (plus .harness records). Unnamed files: NONE — every changed code/test file was named by the cycle-1 finding (server/src/jobs/knownRepairs.ts, also named, unchanged). Next: scoped re-review (cycle 2).
 
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 

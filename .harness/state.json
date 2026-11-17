@@ -73070,7 +73070,7 @@
       ],
       "traces": "FR247, AC246, FR239, FR243, FR71, FR137, FR150",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "879dc72ff252349ba69aca741240eabff6de720a on m63zzzzzzj-container-text-widen",
       "as_built": null,
@@ -73233,6 +73233,34 @@
               ]
             }
           ]
+        },
+        {
+          "id": "C1",
+          "title": "Fix cycle 1 F1: empty/whitespace-only literal left exact in widenContainerText + red and repair cases",
+          "status": "ACCEPTED",
+          "packet": ".harness/tasks/M63zzzzzzj-C1.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one guard in a pure function plus test cases whose assertions the packet states"
+          },
+          "attempts": [
+            {
+              "tier": "Cheap",
+              "model": "haiku",
+              "n": 1,
+              "result": "PASS",
+              "verifier": "verifier PASS: packet Tests 44 pass 0 fail (6 files), typecheck 0, planReplay+redReplay 16/0; diff additions only (41+/0-); tests weakened NO; red log 19 pass 3 fail (the 3 new cases)",
+              "evidence": [
+                ".harness/evidence/M63zzzzzzj-C1-red.log",
+                ".harness/evidence/M63zzzzzzj-C1-verifier.log",
+                ".harness/evidence/M63zzzzzzj-C1-worker.log",
+                ".harness/evidence/M63zzzzzzj-C1-replay.log"
+              ]
+            }
+          ],
+          "commit": "0fa63ab2"
         }
       ],
       "reviews": [
@@ -73251,11 +73279,17 @@
             "M63zzzzzzj-AC3": "PASS",
             "M63zzzzzzj-AC4": "PASS"
           },
-          "progress": "IN PROGRESS: F1 (empty expected text widened to toContain(\"\")) routed as C1",
+          "progress": "COMPLETE 2026-11-17: C1 (F1) Cheap/haiku attempt 1 PASS, commit 0fa63ab2; every changed code/test file is one the finding named (redRules.ts, redContainerText.test.ts, knownRepairsContainerText.test.ts); knownRepairs.ts (named) unchanged",
           "tier": "Top",
           "model": "opus",
           "reason_code": "OPUS_TASK_IN_DIFF",
-          "detail": "T2 Top/opus"
+          "detail": "T2 Top/opus",
+          "correction_files": [
+            "server/src/jobs/redRules.ts",
+            "server/src/jobs/redContainerText.test.ts",
+            "server/src/jobs/knownRepairsContainerText.test.ts"
+          ],
+          "unnamed_files_touched": false
         }
       ],
       "findings": [
@@ -73264,8 +73298,9 @@
           "cycle": 1,
           "severity": "IMPORTANT",
           "summary": "widenContainerText rewrites an empty/whitespace expected text toBe(\"\") to toContain(\"\") which always passes; reachable from the container-text-widened repair",
-          "status": "OPEN",
-          "correction": "C1"
+          "status": "FIXED",
+          "correction": "C1",
+          "commit": "0fa63ab2"
         }
       ],
       "validation": [
