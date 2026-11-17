@@ -38,6 +38,7 @@ Relevant Files:
 Files Allowed To Change:
 - server/src/jobs/redRules.ts
 - server/src/jobs/jobs.ts
+- server/src/jobs/taskRedGreen.ts (added after attempt 3 by the orchestrator: checkRedStage passes red-content fields through and writes the corrected source that is locked; the design's 'rewritten source is what gets locked' requires it; mirror of messagesDropped only)
 - server/src/jobs/redContainerText.test.ts (new)
 - server/src/http/jobsRedContainerText.test.ts (new)
 - .harness/evidence/M63zzzzzzj-T1-red.log (new)

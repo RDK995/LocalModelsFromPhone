@@ -309,6 +309,16 @@ export function matcherMessageDroppedFeedback(testFile: string, changes: readonl
   return `The server changed ${testFile}: ${changes.map((c) => `line ${c.correctedLine}: ${c.before} now reads ${c.after}`).join("; ")}, because bun:test matchers take no message argument and the extra argument does not typecheck. Each message is kept as a comment at the end of its line.`;
 }
 
+/** Event detail for red_test_paths_corrected when exact text checks on container elements were widened to "contains" (FR247 (1)). taskNumber is 1-based. */
+export function containerTextWidenedDetail(taskNumber: number, testFile: string, changes: readonly MatcherMessageChange[]): string {
+  return `task ${taskNumber}: ${testFile}: ${changes.map((c) => `line ${c.correctedLine}: ${c.before} -> ${c.after}`).join("; ")} (an exact whole-text check on a container element was widened to "contains")`;
+}
+
+/** The plain sentence the model is told when the server widened exact text checks on container elements in its test (FR247 (1)). */
+export function containerTextWidenedFeedback(testFile: string, changes: readonly MatcherMessageChange[]): string {
+  return `The server changed ${testFile}: ${changes.map((c) => `line ${c.correctedLine}: ${c.before} now reads ${c.after}`).join("; ")}, because the text of a list, row or other container also holds the text of what is inside it, so the check now asks that the text contains the value instead of equals it.`;
+}
+
 /**
  * FR213 (2): the line that says the red check handles what the typecheck of a test file reports. `onlyHandled` is true when
  * nothing else in that file's typecheck output remains; the lists are what the red check handles (names it adds to the
@@ -655,6 +665,13 @@ const ROWS = {
     decision: "repair",
     reason: matcherMessageDroppedDetail,
     feedback: matcherMessageDroppedFeedback,
+  },
+  "container-text-widened": {
+    module: "redRules",
+    detects: "An exact whole-text check (expect(x.textContent).toBe / toEqual with a string literal) on a name bound by querySelector / querySelectorAll to a container tag (li, ul, ol, div, tr, section, form, main, article) is widened to toContain (FR247 (1)).",
+    decision: "repair",
+    reason: containerTextWidenedDetail,
+    feedback: containerTextWidenedFeedback,
   },
   "root-render-uncertain": {
     module: "redRootRender",
@@ -1234,6 +1251,8 @@ export interface RedContentResult {
   outOfTaskWarnings?: string[];
   /** FR239 (2): matcher calls whose string message argument was dropped (kept as a comment); absent when none. */
   messagesDropped?: MatcherMessageChange[];
+  /** FR247 (1): exact text checks on container elements widened to "contains" (as-written line numbers); absent when none. */
+  textWidened?: MatcherMessageChange[];
 }
 
 // ---- FR239 (2): the message argument of a one-argument matcher ----
@@ -1364,13 +1383,91 @@ export function dropMatcherMessages(source: string): { source: string; changes: 
  * to the whole file (never below line 1).
  */
 export function asWrittenMessageLines(written: string, correctedSource: string, corrected: readonly MatcherMessageChange[]): MatcherMessageChange[] {
-  const original = dropMatcherMessages(written).changes;
+  return asWrittenLines(dropMatcherMessages, written, correctedSource, corrected);
+}
+
+function asWrittenLines(
+  detect: (source: string) => { changes: MatcherMessageChange[] },
+  written: string,
+  correctedSource: string,
+  corrected: readonly MatcherMessageChange[],
+): MatcherMessageChange[] {
+  const original = detect(written).changes;
   const paired = original.length === corrected.length && original.every((o, i) => o.before === corrected[i].before && o.after === corrected[i].after);
   const added = correctedSource.split("\n").length - written.split("\n").length;
   return corrected.map((c, i) => {
     if (paired) return { ...c, line: original[i].line, endLine: original[i].endLine };
     return { ...c, line: Math.max(1, c.line - added), endLine: Math.max(1, c.endLine - added) };
   });
+}
+
+// ---- FR247 (1): an exact whole-text check on a container element ----
+
+const CONTAINER_TAGS = new Set(["li", "ul", "ol", "div", "tr", "section", "form", "main", "article"]);
+const LITERAL_SRC = String.raw`'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`+"`(?:[^`\\\\$]|\\\\.|\\$(?!\\{))*`";
+const TEST_START = /\b(?:it|test)(?:\.\w+)*\s*\(/g;
+const QUERY_BINDING = /\b(?:const|let)\s+(\w+)\s*(?::[^=\n]+)?=\s*[^;\n]*?\.querySelector(All)?\(\s*(["'`])([^"'`\n]*)\3\s*\)\s*!?\s*(?:\[[^\]\n]*\]\s*!?\s*)?;?[ \t]*$/gm;
+const INDEX_BINDING = /\b(?:const|let)\s+(\w+)\s*(?::[^=\n]+)?=\s*(\w+)\s*(?:\?\.|!)?\[[^\]\n]*\]\s*!?\s*;?[ \t]*$/gm;
+const TEXT_CHECK = new RegExp(
+  String.raw`expect\(\s*(\w+)\s*(?:(?:\?\.|!)?\[[^\]\n]*\])?\s*(?:\?\.|!\.|\.)\s*textContent\s*!?\s*\)\s*\.\s*(toBe|toEqual)(\s*\(\s*(?:${LITERAL_SRC})\s*\))`,
+  "g",
+);
+
+/** The container tag of a selector's last compound ("ul li" -> li, "li.item" -> li), or null when it is not one of CONTAINER_TAGS (or lists several selectors). */
+function containerTagOf(selector: string): string | null {
+  if (selector.includes(",")) return null;
+  const last = selector.trim().split(/[\s>+~]+/).pop() ?? "";
+  const tag = /^[a-zA-Z][\w-]*/.exec(last)?.[0].toLowerCase();
+  return tag !== undefined && CONTAINER_TAGS.has(tag) ? tag : null;
+}
+
+/**
+ * FR247 (1): `expect(<x>.textContent).toBe("<literal>")` / `.toEqual(...)` becomes `.toContain("<same literal>")` when `<x>` is a name
+ * bound in the same test (directly, or by indexing such a name) to a querySelector / querySelectorAll of a container tag. Anything
+ * else is left alone. Pure: returns the new source and the changes (line numbers of the source it was given).
+ */
+export function widenContainerText(source: string): { source: string; changes: MatcherMessageChange[] } {
+  const unchanged = { source, changes: [] as MatcherMessageChange[] };
+  const found = [...source.matchAll(TEXT_CHECK)];
+  if (found.length === 0) return unchanged;
+  const mask = codeMaskOf(source);
+  const lineOf = (pos: number): number => source.slice(0, pos).split("\n").length;
+  const starts = [...source.matchAll(TEST_START)].map((m) => m.index!).filter((i) => mask[i]);
+  const edits: { at: number; name: string }[] = [];
+  const changes: MatcherMessageChange[] = [];
+  for (const m of found) {
+    if (!mask[m.index]) continue;
+    const from = starts.filter((i) => i < m.index).pop() ?? 0;
+    const segment = source.slice(from, m.index);
+    // The container names bound before the check in this test: a querySelector binding, then names indexed from them.
+    const bound = new Set<string>();
+    for (const b of segment.matchAll(QUERY_BINDING)) if (containerTagOf(b[4]) !== null) bound.add(b[1]);
+    for (let again = true; again; ) {
+      again = false;
+      for (const b of segment.matchAll(INDEX_BINDING)) {
+        if (bound.has(b[2]) && !bound.has(b[1])) {
+          bound.add(b[1]);
+          again = true;
+        }
+      }
+    }
+    if (!bound.has(m[1])) continue;
+    const matcherAt = m.index + m[0].length - m[3].length - m[2].length;
+    edits.push({ at: matcherAt, name: m[2] });
+    const collapse = (t: string): string => t.replace(/\s+/g, " ").trim();
+    const call = collapse(m[0]);
+    const line = lineOf(m.index);
+    changes.push({ line, endLine: lineOf(m.index + m[0].length), correctedLine: line, before: call, after: call.replace(new RegExp(`\\.\\s*${m[2]}(?=\\s*\\()`), ".toContain") });
+  }
+  if (changes.length === 0) return unchanged;
+  let out = source;
+  for (const e of [...edits].sort((x, y) => y.at - x.at)) out = out.slice(0, e.at) + "toContain" + out.slice(e.at + e.name.length);
+  return { source: out, changes };
+}
+
+/** FR247 (1): the container-text changes found in the corrected source, with lines given as the lines of the test as written. */
+export function asWrittenTextLines(written: string, correctedSource: string, corrected: readonly MatcherMessageChange[]): MatcherMessageChange[] {
+  return asWrittenLines(widenContainerText, written, correctedSource, corrected);
 }
 
 /**
@@ -1433,10 +1530,13 @@ export function redContentCheck(input: {
   if (roots.uncertain !== null) return { ...result, reason: reject("root-render-uncertain", testFile) };
   // FR239 (2): the string message argument of a one-argument matcher is dropped and kept as a comment.
   const messages = dropMatcherMessages(roots.source);
-  const source = messages.source;
+  // FR247 (1): an exact whole-text check on a container element is widened to "contains".
+  const widened = widenContainerText(messages.source);
+  const source = widened.source;
   result.source = source;
   if (roots.wrapped.length > 0) result.rootRendersWrapped = roots.wrapped;
   if (messages.changes.length > 0) result.messagesDropped = asWrittenMessageLines(input.source, roots.source, messages.changes);
+  if (widened.changes.length > 0) result.textWidened = asWrittenTextLines(input.source, messages.source, widened.changes);
 
   if (!testUsesTaskFiles(testFile, source, taskFiles)) {
     // FR212 (2): name the import to write when one unresolved import could stand for the task's one code file.

@@ -64,6 +64,8 @@ export interface RedResult {
   importsCorrected?: { before: string; after: string }[];
   /** FR239 (2): matcher calls whose string message argument the server dropped (kept as a comment); absent when none. */
   messagesDropped?: MatcherMessageChange[];
+  /** FR247 (1): exact text checks on container elements the server widened to "contains"; absent when none. */
+  textWidened?: MatcherMessageChange[];
   /** FR207 (2): React root renders the server wrapped in act in the test; absent when none. */
   rootRendersWrapped?: string[];
   /** FR197 (2): out-of-task paths let through under outOfTask "certain_only"; recorded as an event, never sent to the worker. */
@@ -160,13 +162,13 @@ export async function checkRedStage(input: {
   }
 
   const testPath = join(worktree, testFile);
-  let added: { importsAdded?: string[]; outOfTaskCheckerFault?: string[]; outOfTaskWarnings?: string[]; pathsCorrected?: { before: string; after: string }[]; endingsCorrected?: { before: string; after: string }[]; importsCorrected?: { before: string; after: string }[]; rootRendersWrapped?: string[]; messagesDropped?: MatcherMessageChange[] } = {};
+  let added: { importsAdded?: string[]; outOfTaskCheckerFault?: string[]; outOfTaskWarnings?: string[]; pathsCorrected?: { before: string; after: string }[]; endingsCorrected?: { before: string; after: string }[]; importsCorrected?: { before: string; after: string }[]; rootRendersWrapped?: string[]; messagesDropped?: MatcherMessageChange[]; textWidened?: MatcherMessageChange[] } = {};
   // FR239 (1): the test as the model wrote it, before the content stage's corrections; its repairs stay handled by the typecheck gate.
   const written = existsSync(testPath) ? readFileSync(testPath, "utf8") : "";
   if (existsSync(testPath)) {
     // FR181 (1), (2): the test must use the task's code and check something that can change; no lint or unit run otherwise.
     const content = redContentCheck({ testFile, source: readFileSync(testPath, "utf8"), taskFiles: input.taskFiles, fileOwners: input.fileOwners, outOfTask: input.outOfTask, laterJobFiles: input.laterJobFiles, existingFiles: await committedCodeFiles(worktree, testFile), packageName: packageNameOf(worktree), exists: (p) => existsSync(join(worktree, p)) });
-    if (content.importsAdded.length > 0 || content.pathsCorrected !== undefined || content.endingsCorrected !== undefined || content.importsCorrected !== undefined || content.rootRendersWrapped !== undefined || content.messagesDropped !== undefined) {
+    if (content.importsAdded.length > 0 || content.pathsCorrected !== undefined || content.endingsCorrected !== undefined || content.importsCorrected !== undefined || content.rootRendersWrapped !== undefined || content.messagesDropped !== undefined || content.textWidened !== undefined) {
       writeFileSync(testPath, content.source);
       if (content.importsAdded.length > 0) added = { importsAdded: content.importsAdded };
       if (content.pathsCorrected !== undefined) added = { ...added, pathsCorrected: content.pathsCorrected };
@@ -174,6 +176,7 @@ export async function checkRedStage(input: {
       if (content.importsCorrected !== undefined) added = { ...added, importsCorrected: content.importsCorrected };
       if (content.rootRendersWrapped !== undefined) added = { ...added, rootRendersWrapped: content.rootRendersWrapped };
       if (content.messagesDropped !== undefined) added = { ...added, messagesDropped: content.messagesDropped };
+      if (content.textWidened !== undefined) added = { ...added, textWidened: content.textWidened };
     }
     if (content.outOfTaskCheckerFault !== undefined) added = { ...added, outOfTaskCheckerFault: content.outOfTaskCheckerFault };
     if (content.outOfTaskWarnings !== undefined) added = { ...added, outOfTaskWarnings: content.outOfTaskWarnings };
