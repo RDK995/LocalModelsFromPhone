@@ -13,6 +13,7 @@ import type { OllamaChatClient } from "../generations/manager";
 import type { OllamaChatRequest, OllamaChatResponse } from "../ollama/client";
 import { TRY_AGAIN_NOTE_PREFIX, withTryAgainNote } from "./featureQuestions";
 import { PROVABLE_CHECK_RULE } from "./provableCheckRule";
+import { FEATURE_CALL_WALL_MS, FEATURE_NUM_PREDICT, FeatureCallLimitError } from "./featureCallLimit";
 import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_JOB_MS, MAX_REFACTOR_TURNS, MAX_SETUP_MS, MAX_TASK_ATTEMPTS, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, replyRecord, requestRecord, REVIEW_REPLY_CLIP_CHARS, type JobCallLog, type ReplySink } from "./jobModel";
 import { FeatureLiveWords, LiveWords, type FeatureLiveWordsView, type LiveWordsView } from "./liveWords";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
@@ -108,6 +109,7 @@ export const MAX_REVIEW_CALLS = 3;
 export const REVIEW_SAMPLING = { temperature: 0, seed: 78 } as const;
 /** FR78 (amended 2026-10-21): the output limit, in tokens, of a scenario or step-definition review call; about twice the longest valid review reply recorded (was 8,192). */
 export const REVIEW_NUM_PREDICT = 2048;
+export { FEATURE_NUM_PREDICT, FEATURE_CALL_WALL_MS };
 /** FR78 (amended 2026-10-21): every re-ask of a review adds this fixed reminder as a last user message, so a re-ask is never a byte-identical request. */
 export const REVIEW_REASK_REMINDER =
   "Your earlier reply was not a valid verdict. Reply with only the JSON verdict described above: no other text, and keep each reason short.";
@@ -686,6 +688,8 @@ const START_CHECK_LIMIT_MS = 120000;
 
 /** Per-task limits (FR62(c)); the defaults are the Decisions values, tests may shrink them or supply a clock (ms). */
 export interface TaskLimits {
+  /** FR248: the time limit of one feature-model call once it holds the slot; defaults to FEATURE_CALL_WALL_MS. Tests shrink it. */
+  featureCallWallMs?: number;
   taskTurnCap?: number;
   taskWallMs?: number;
   /** FR228 (2): the time limit of the start check (installed-models listing plus version verdict); defaults to START_CHECK_LIMIT_MS. Tests shorten it. */
@@ -7088,8 +7092,10 @@ export class JobService {
           throw new Error(`The feature model ${model} could not be loaded: ${error instanceof Error ? error.message : String(error)}`);
         }
       }
-      const request: OllamaChatRequest = { model, messages, format, options: { num_ctx: numCtx }, think: true };
-      return await this.chatLogged(request, step as JobCallLog["step"], attempt, undefined, undefined, undefined, onLog, featureId, onThinking);
+      const request: OllamaChatRequest = { model, messages, format, options: { num_ctx: numCtx, num_predict: FEATURE_NUM_PREDICT }, think: true };
+      // FR248: the time limit starts here, once the call holds the slot, so slot waiting is not counted.
+      const wallMs = this.limits.featureCallWallMs ?? FEATURE_CALL_WALL_MS;
+      return await this.chatLogged(request, step as JobCallLog["step"], attempt, undefined, undefined, undefined, onLog, featureId, onThinking, { signal: AbortSignal.timeout(wallMs), wallMs });
     } finally {
       this.featureCallActive = false;
       this.featureCallsPending--;
@@ -7174,13 +7180,14 @@ export class JobService {
   }
 
   /** `chat` that also writes the FR41 log line for the request. */
-  private async chatLogged(request: OllamaChatRequest, step: JobCallLog["step"], attempt: number, signal?: AbortSignal, sink?: ReplySink, live?: LiveCall, onLog?: (line: Record<string, unknown>) => void, featureId?: string, onThinking?: (thinking: string) => void): Promise<string> {
+  private async chatLogged(request: OllamaChatRequest, step: JobCallLog["step"], attempt: number, signal?: AbortSignal, sink?: ReplySink, live?: LiveCall, onLog?: (line: Record<string, unknown>) => void, featureId?: string, onThinking?: (thinking: string) => void, featureLimit?: { signal: AbortSignal; wallMs: number }): Promise<string> {
     const startedAt = Date.now();
     let content = "";
     let thinking = "";
     let thinkingChars = 0;
     let last: Partial<OllamaChatResponse> | undefined;
-    let outcome: JobCallLog["outcome"] = "error";
+    let outcome: JobCallLog["outcome"] | "timeout" | "length" = "error";
+    if (featureLimit) signal = featureLimit.signal;
     request = this.withJobNote(request, live);
     if (sink) sink.request = structuredClone(request);
     // FR94: the words so far are kept in memory for the job (never on the record or disk).
@@ -7208,9 +7215,19 @@ export class JobService {
           }
         }
       }
+      if (featureLimit && (last?.done_reason === "length" || last?.eval_count === FEATURE_NUM_PREDICT)) {
+        outcome = "length";
+        throw new FeatureCallLimitError("length", featureLimit.wallMs);
+      }
       outcome = "ok";
       onThinking?.(thinking);
       return content;
+    } catch (error) {
+      if (featureLimit?.signal.aborted && !(error instanceof FeatureCallLimitError)) {
+        outcome = "timeout";
+        throw new FeatureCallLimitError("timeout", featureLimit.wallMs);
+      }
+      throw error;
     } finally {
       if (live) this.liveWordsOf.finish(live.jobId);
       if (featureId) this.featureLiveWordsOf.finish(featureId);
@@ -7225,7 +7242,7 @@ export class JobService {
           eval_duration: last?.eval_duration ?? null,
         };
       }
-      const line: JobCallLog = {
+      const line: Omit<JobCallLog, "outcome"> & { outcome: JobCallLog["outcome"] | "timeout" | "length" } = {
         step,
         model: request.model,
         think: request.think,
@@ -7239,7 +7256,8 @@ export class JobService {
         thinking_chars: thinkingChars,
         outcome,
       };
-      this.log(line);
+      // FR248: "timeout" and "length" are feature-call outcomes only (JobCallLog lives in jobModel.ts).
+      this.log(line as unknown as JobCallLog);
       onLog?.(line as unknown as Record<string, unknown>);
     }
   }
