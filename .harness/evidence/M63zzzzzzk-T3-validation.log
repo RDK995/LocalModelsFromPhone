@@ -1,0 +1,156 @@
+# M63zzzzzzk T3 validation log
+Commit at start: 9c553db7b4903b98c62d6867a1cdaed0296c8b0b
+Base: cc479017b5d63279a7f6a22ac6a7a1e19e8966b8
+
+=== STEP 1: git diff cc479017 HEAD --name-only ===
+$ git diff cc479017b5d63279a7f6a22ac6a7a1e19e8966b8 HEAD --name-only
+.harness/archive/M63zzzzzzi.md
+.harness/evidence/M63zzzzzzk-T1-red.log
+.harness/evidence/M63zzzzzzk-T1-verifier.log
+.harness/evidence/M63zzzzzzk-T2-red.log
+.harness/evidence/M63zzzzzzk-T2-verifier.log
+.harness/evidence/M63zzzzzzk-T2-worker.log
+.harness/milestones.md
+.harness/state.json
+.harness/tasks/M63zzzzzzk-T1.md
+.harness/tasks/M63zzzzzzk-T2.md
+.harness/tasks/_M63zzzzzzk-rules.txt
+server/src/http/featureCallLimit.test.ts
+server/src/jobs/featureCallLimit.test.ts
+server/src/jobs/featureCallLimit.ts
+server/src/jobs/featurePlan.ts
+server/src/jobs/featureQuestions.ts
+server/src/jobs/jobModel.ts
+server/src/jobs/jobs.ts
+exit=0
+
+=== STEP 2a: test-file diffs (M only) ===
+$ git diff cc479017b5d63279a7f6a22ac6a7a1e19e8966b8 HEAD --diff-filter=M -- 'server/**/*.test.ts' 'server/**/*.test.tsx'
+exit=0
+
+=== STEP 2b: expect lines in those diffs ===
+$ <step 2a output> | grep -E '^[-+].*expect' || true
+exit=0
+
+=== STEP 3a: stat for check-menu, known-good, fixtures (expected empty) ===
+$ git diff cc479017b5d63279a7f6a22ac6a7a1e19e8966b8 HEAD --stat -- server/check-menu .harness/e2e/known-good server/fixtures
+exit=0
+
+=== STEP 3b: prompt/schema lines in server/src/jobs diff ===
+$ git diff cc479017b5d63279a7f6a22ac6a7a1e19e8966b8 HEAD -- server/src/jobs | grep -nE '^[-+].*(content:|system|prompt|schema|Schema)' || true
+30:+        yield { message: { role: "assistant", content: "{\"par" }, done: true, done_reason: "length" };
+33:+      yield { message: { role: "assistant", content: "ok" }, done: true, done_reason: "stop" };
+41:+  return service.featureModelChat([{ role: "system", content: "x" }], {}, 1, "feature_question", undefined, (l) => lines.push(l));
+79:+    const first = roomy.featureModelChat([{ role: "system", content: "a" }], {}, 1, "feature_question");
+80:+    const second = roomy.featureModelChat([{ role: "system", content: "b" }], {}, 1, "feature_question", undefined, (l) => lines.push(l));
+144:-      const content = await deps.chat(messages, schema, attempt, "feature_checks", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id), id, thought.onThinking);
+145:+      let content: string;
+147:+        content = await deps.chat(messages, schema, attempt, "feature_checks", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id), id, thought.onThinking);
+179:-        const content = await deps.chat(messages, schema, attempt, "feature_checks", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id), id, thought.onThinking);
+180:+        let content: string;
+182:+          content = await deps.chat(messages, schema, attempt, "feature_checks", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id), id, thought.onThinking);
+209:-      const content = await deps.chat(messages, schema, attempt, "feature_plan", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id), id, thought.onThinking);
+210:+      let content: string;
+212:+        content = await deps.chat(messages, schema, attempt, "feature_plan", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id), id, thought.onThinking);
+257:+      let content: string;
+exit=0
+
+=== STEP 4.1 ===
+$ cd server && bun test src/jobs/featureSlot.test.ts src/jobs/featureLiveWords.test.ts src/jobs/featureChecksCall.test.ts src/jobs/featurePlan.test.ts src/jobs/featureQuestions.test.ts src/jobs/featureStore.test.ts src/jobs/featureCallLimit.test.ts
+(eval):1: command not found: timeout
+exit=127
+(note: previous attempt at 4.1 used `timeout`, which is not installed on this macOS shell, so it never ran; exit 127. Rerun below uses the tool 10-minute foreground timeout instead.)
+
+=== STEP 4.1 (rerun) ===
+$ cd server && bun test src/jobs/featureSlot.test.ts src/jobs/featureLiveWords.test.ts src/jobs/featureChecksCall.test.ts src/jobs/featurePlan.test.ts src/jobs/featureQuestions.test.ts src/jobs/featureStore.test.ts src/jobs/featureCallLimit.test.ts
+bun test v1.4.0 (1381054db)
+
+ 33 pass
+ 0 fail
+ 162 expect() calls
+Ran 33 tests across 7 files. [571.00ms]
+exit=0
+
+=== STEP 4.2 ===
+$ cd server && bun test src/http/featureQuestions.test.ts src/http/featureStream.test.ts src/http/featurePlan.test.ts src/http/featurePlanChecks.test.ts src/http/featureTurnedDown.test.ts src/http/featurePause.test.ts src/http/featureChecksFixUpPause.test.ts src/http/featureChecksResume.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/featureStream.test.ts:
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":441,"prompt_eval_duration":441000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":1,"wall_ms":23,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":17,"outcome":"ok"}
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":2,"wall_ms":0,"load_duration":0,"prompt_eval_count":108,"prompt_eval_duration":108000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":3,"wall_ms":1,"load_duration":0,"prompt_eval_count":108,"prompt_eval_duration":108000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":1,"wall_ms":23,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":17,"outcome":"ok"}
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":2,"wall_ms":23,"load_duration":0,"prompt_eval_count":108,"prompt_eval_duration":108000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":17,"outcome":"ok"}
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":3,"wall_ms":24,"load_duration":0,"prompt_eval_count":108,"prompt_eval_duration":108000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":17,"outcome":"ok"}
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":1,"wall_ms":3,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+162 |       const stream = new ReadableStream({
+163 |         async start(controller) {
+164 |           controller.enqueue(line({ model: body.model, message: { role: "assistant", content: "", thinking: "Hmm, " }, done: false }));
+165 |           controller.enqueue(line({ model: body.model, message: { role: "assistant", content: REPLY.slice(0, 20), thinking: "let me see." }, done: false }));
+166 |           await broken;
+167 |           controller.error(new Error("connection lost mid-stream"));
+                                     ^
+error: connection lost mid-stream
+      at start (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureStream.test.ts:167:32)
+{"event":"job_model_call","step":"feature_question","model":"fake-review:latest","think":true,"attempt":1,"wall_ms":9,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":16,"outcome":"error"}
+
+ 60 pass
+ 0 fail
+ 582 expect() calls
+Ran 60 tests across 8 files. [52.09s]
+exit=0
+
+=== STEP 4.3 ===
+$ cd server && bun test src/http/featureCallLimit.test.ts
+bun test v1.4.0 (1381054db)
+
+ 9 pass
+ 0 fail
+ 27 expect() calls
+Ran 9 tests across 1 file. [3.29s]
+exit=0
+
+=== STEP 4.4 ===
+$ cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 247, 202 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 71 of 75, fake turned down 5 of 5, unlabelled accepted 61 of 88, 9 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [300.00ms]
+exit=0
+
+=== STEP 4.5 ===
+$ cd server && bun run typecheck
+$ tsc --noEmit
+exit=0
+
+=== STEP 5: summary table ===
+| Command | Exit | Pass | Fail |
+|---|---|---|---|
+| git diff ... --name-only (step 1) | 0 | n/a | n/a |
+| git diff --diff-filter=M test files + expect grep (step 2) | 0 | n/a (empty: no existing test file modified) | n/a |
+| git diff --stat check-menu/known-good/fixtures (step 3a) | 0 | n/a (empty) | n/a |
+| jobs/feature* group, 7 files (step 4.1) | 0 | 33 | 0 |
+| http/feature* group, 8 files (step 4.2) | 0 | 60 | 0 |
+| bun test src/http/featureCallLimit.test.ts (step 4.3) | 0 | 9 | 0 |
+| bun test src/jobs/planReplay + redReplay (step 4.4) | 0 | 16 | 0 |
+| bun run typecheck (step 4.5) | 0 | n/a | n/a |

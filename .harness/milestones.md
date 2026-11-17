@@ -4328,7 +4328,7 @@ Owner decision 2026-11-17 (asked in the top session after the loop stopped; answ
 
 ## M63zzzzzzk — Every feature-model call has a length cap and a time limit; a call that hits either is a turned-down attempt that is retried, and the feature pauses with a plain reason after the last attempt instead of hanging
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4354,12 +4354,18 @@ cc479017b5d63279a7f6a22ac6a7a1e19e8966b8 on m63zzzzzzk-feature-call-limits
 
 ### Evidence
 
+- T1 — FR248 (1) cap + time limit, FeatureCallLimitError, outcome timeout/length   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit 58bdb2d5; verifier .harness/evidence/M63zzzzzzk-T1-verifier.log (32 pass 0 fail, typecheck 0); red .harness/evidence/M63zzzzzzk-T1-red.log
+- T2 — FR248 (2) limit hits retried as turned-down attempts in question/plan/checks/fix-up loops, pause after last; JobCallLog outcome widened; caller signal combined   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit 9c553db7; verifier .harness/evidence/M63zzzzzzk-T2-verifier.log (65 pass 0 fail, typecheck 0, replay 16 pass); red .harness/evidence/M63zzzzzzk-T2-red.log (3 pass 6 fail)
+- T3 — AC3 checks and focused groups   Cheap, attempt 1, PASS — .harness/evidence/M63zzzzzzk-T3-validation.log (no existing test file modified from baseline; no check-menu/known-good/fixtures diff; groups 33/0, 60/0, 9/0, replay 16/0, typecheck 0); verifier .harness/evidence/M63zzzzzzk-T3-verifier.log
+- AC1: server/src/jobs/featureCallLimit.test.ts (a)-(e). AC2: server/src/http/featureCallLimit.test.ts (a)-(g), (d2). AC3: T3 log.
+
 ### Validation
 
 - `cd server && bun test src/jobs/featureSlot.test.ts src/jobs/featureLiveWords.test.ts src/jobs/featureChecksCall.test.ts src/jobs/featurePlan.test.ts src/jobs/featureQuestions.test.ts src/jobs/featureStore.test.ts`
 - `cd server && bun test src/http/featureQuestions.test.ts src/http/featureStream.test.ts src/http/featurePlan.test.ts src/http/featurePlanChecks.test.ts src/http/featureTurnedDown.test.ts src/http/featurePause.test.ts src/http/featureChecksFixUpPause.test.ts src/http/featureChecksResume.test.ts`
 - `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
 - `cd server && bun run typecheck`
+- `cd server && bun test src/jobs/featureCallLimit.test.ts src/http/featureCallLimit.test.ts`
 
 ### Review
 
@@ -4373,6 +4379,8 @@ cc479017b5d63279a7f6a22ac6a7a1e19e8966b8 on m63zzzzzzk-feature-call-limits
 - Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
 - Interpretation (recorded): the diagnosis's "for example 10 minutes" is raised to 30 minutes (a successful feature_checks call on record took 1 122 680 ms); FEATURE_NUM_PREDICT 16384; the limit starts once the call holds the slot; the rewrite call gets the limits but keeps its own error path. No known-good reply is out of date.
 - Fixtures: none for this run (it never reached a job); pre-existing untracked/modified files left alone (ownership unclear).
+- T2 note for review: in the checks loop, a limit hit on the last attempt pauses with the plain limit reason directly, whereas an ill-formed last checks reply still goes on to the checks fix-up today; AC2 says pause, so this was accepted, but the reviewer should judge it against FR248 (2).
+- At the shrunken test limit the timeout message reads "within 1 second(s)"; the default (30 min) wording is exact.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

@@ -73361,7 +73361,7 @@
         "FR248"
       ],
       "traces": "FR248, AC247, FR41, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "cc479017b5d63279a7f6a22ac6a7a1e19e8966b8 on m63zzzzzzk-feature-call-limits",
@@ -73371,35 +73371,105 @@
           "id": "M63zzzzzzk-AC1",
           "text": "Cap and time limit: every feature-model request (question, plan, checks, rewrite) carries options.num_predict = FEATURE_NUM_PREDICT, and with a fake stream that never sends done and a shrunken featureCallWallMs the call ends, writing a model_calls line with outcome timeout; a reply ending with done_reason \"length\" is reported with outcome length; time spent waiting for the slot is not counted (AC247, FR248 (1), (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/featureCallLimit.test.ts (a)-(e) 5 pass; T1 verifier .harness/evidence/M63zzzzzzk-T1-verifier.log (32 pass 0 fail, typecheck 0); red .harness/evidence/M63zzzzzzk-T1-red.log"
+          ]
         },
         {
           "id": "M63zzzzzzk-AC2",
           "text": "Retry then pause: a feature checks call that times out is recorded as a turned-down attempt with a plain reason and retried; a valid reply on the next attempt is used; when every attempt up to MAX_FEATURE_PLAN_ATTEMPTS times out the feature is paused with that plain reason instead of hanging; question, plan and fix-up calls that time out or hit the length cap are retried the same way; any other error keeps today's path (AC247, FR248 (2), (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/featureCallLimit.test.ts (a)-(g) + (d2) 9 pass; T2 verifier .harness/evidence/M63zzzzzzk-T2-verifier.log (65 pass 0 fail, typecheck 0, replay 16 pass); red .harness/evidence/M63zzzzzzk-T2-red.log (3 pass 6 fail)"
+          ]
         },
         {
           "id": "M63zzzzzzk-AC3",
           "text": "Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema or menu phrase changed and no known-good reply changed; server typecheck and the focused test groups pass with counts recorded (AC247).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzzzk-T3-validation.log: no existing test file modified from baseline, no check-menu/known-good/fixtures diff; groups 33/0, 60/0, 9/0, replay 16/0, typecheck 0; T3 verifier .harness/evidence/M63zzzzzzk-T3-verifier.log"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "FR248 (1) cap + time limit in featureModelChat, FeatureCallLimitError, model_calls outcome timeout/length + unit test",
+          "packet": ".harness/tasks/M63zzzzzzk-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new limit error and signal wiring in the shared feature-model call"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzzzzk-T1-verifier.log"
+            }
+          ],
+          "commit": "58bdb2d5"
+        },
+        {
+          "id": "T2",
+          "title": "FR248 (2) limit hits retried as turned-down attempts in question, plan, checks and fix-up loops, pause after last + route tests; JobCallLog outcome widened, caller signal combined",
+          "packet": ".harness/tasks/M63zzzzzzk-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "catch the T1 error in four existing attempt loops"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzzzzk-T2-verifier.log"
+            }
+          ],
+          "commit": "9c553db7"
+        },
+        {
+          "id": "T3",
+          "title": "AC3 checks and focused groups",
+          "packet": ".harness/tasks/M63zzzzzzk-T3.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run stated commands and record output"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzzzzk-T3-verifier.log"
+            }
+          ],
+          "commit": "phase-complete commit"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
         "cd server && bun test src/jobs/featureSlot.test.ts src/jobs/featureLiveWords.test.ts src/jobs/featureChecksCall.test.ts src/jobs/featurePlan.test.ts src/jobs/featureQuestions.test.ts src/jobs/featureStore.test.ts",
         "cd server && bun test src/http/featureQuestions.test.ts src/http/featureStream.test.ts src/http/featurePlan.test.ts src/http/featurePlanChecks.test.ts src/http/featureTurnedDown.test.ts src/http/featurePause.test.ts src/http/featureChecksFixUpPause.test.ts src/http/featureChecksResume.test.ts",
         "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
-        "cd server && bun run typecheck"
+        "cd server && bun run typecheck",
+        "cd server && bun test src/jobs/featureCallLimit.test.ts src/http/featureCallLimit.test.ts"
       ],
       "follow_ups": [
         "Planned 2026-11-17 from fix loop round 4 (FR137 steps 3 and 4), run 2026-11-17T09-09-11-670Z-y3qqdt, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); the proposed fix (cap + time limit on feature-model calls, limit hits retried as turned-down attempts then paused) with its regression tests, as one milestone. 3 criteria; no complexity signals.",
         "Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.",
         "Interpretation (recorded): the diagnosis's \"for example 10 minutes\" is raised to 30 minutes (a successful feature_checks call on record took 1 122 680 ms); FEATURE_NUM_PREDICT 16384; the limit starts once the call holds the slot; the rewrite call gets the limits but keeps its own error path. No known-good reply is out of date.",
-        "Fixtures: none for this run (it never reached a job); pre-existing untracked/modified files left alone (ownership unclear)."
+        "Fixtures: none for this run (it never reached a job); pre-existing untracked/modified files left alone (ownership unclear).",
+        "T2 note for review: in the checks loop, a limit hit on the last attempt pauses with the plain limit reason directly, whereas an ill-formed last checks reply still goes on to the checks fix-up today; AC2 says pause, so this was accepted, but the reviewer should judge it against FR248 (2).",
+        "At the shrunken test limit the timeout message reads 'within 1 second(s)'; the default (30 min) wording is exact."
       ],
       "depends_on": [
         "M63zzzzzzj"
