@@ -4297,7 +4297,7 @@ C16
 
 ## M63zzzzzzj — An exact whole-text check on a list item is widened to "contains" when written, a locked one is widened by a known repair when a later planned button runs into it, and that case never reaches a free-form question
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4325,7 +4325,9 @@ C16
 ### Evidence
 
 - T1 — FR247 (1) red rule (widenContainerText, textWidened, container-text-widened event and feedback): Mid/sonnet attempt 3 PASS (routed ORDINARY_IMPLEMENTATION). Verifier: `cd server && bun test src/jobs/redContainerText.test.ts src/http/jobsRedContainerText.test.ts src/jobs/redRules.test.ts src/jobs/redMatcherMessage.test.ts src/jobs/redContent.test.ts src/http/jobsRedMatcherMessage.test.ts src/jobs/gateCorpus.test.ts && bun run typecheck` exit 0, 210 pass 0 fail, typecheck 0; planReplay 5/0; redReplay 11/0; tests weakened NO. Verifier scope FAIL only for server/src/jobs/taskRedGreen.ts; orchestrator judged it a packet omission (pure mirror of messagesDropped pass-through that locks the corrected source, required by the design) and added it to the packet's allowed list. Red log shows missing-export / missing-helper failures, not behavioural ones. Commit 00084756. Artifacts: .harness/evidence/M63zzzzzzj-T1-red.log, .harness/evidence/M63zzzzzzj-T1-verifier.log.
-- T2 — FR247 (2) known repair: Mid/sonnet attempt 3 BLOCKED (existing expect knownRepairs.test.ts:26 would change; AC2 contradiction with job 2's line 43). Not verified, not committed; changes left in the working tree. See Escalation.
+- T2 — FR247 (2) known repair (container-text-widened, owner decision (A)/(B) applied): Mid/sonnet attempt 3 BLOCKED (owner decision; no rung spent) → resumed Mid/sonnet attempt 3 FAIL (verifier: route test on a synthetic file, not job 2's real src/ListScreen.test.tsx; (B) leave-alone half untested; unit red only missing-export) → Top/opus attempt 4 PASS (escalated). Verifier: packet Tests 45 pass 0 fail, typecheck 0, planReplay+redReplay 16/0, tests weakened NO; existing test change only server/src/jobs/knownRepairs.test.ts:26, old `[..., "matcher-message-dropped"]` -> new `[..., "matcher-message-dropped", "container-text-widened"]` (owner OK 2026-11-17); redRules.ts only the added export testStartLines. Route test uses job 2's real file with verbatim failures through a stand-in runner (temp project has no React); asserts lines 26, 42, 43 widened in `git show HEAD:`, a form check in a non-failing test untouched, protected hash = sha256, no off_limits_decision call. Commit 400b8631. Artifacts: .harness/evidence/M63zzzzzzj-T2-red.log, .harness/evidence/M63zzzzzzj-T2-verifier.log.
+- T3 — FR247 (3) fixed two-option question: Mid/sonnet attempt 3 PASS (routed ORDINARY_IMPLEMENTATION). Verifier: packet Tests 39 pass 0 fail, typecheck 0, replays 16/0, no existing test file changed, knownRepairs.ts changed only by exports (fixableTextFailures, TextFailure). Route test server/src/http/jobsContainerTextQuestion.test.ts: (a) repair applied, re-run fails, rolled back, ladder asks the fixed question with options exactly ["Widen the earlier job's text check so it allows the new text", "Stop the job"], no task_question model call; (b) widen -> lines 26/42/43 widened in the committed file, hash = sha256, check re-run, ready_for_sign_off; (c) stop -> existing stop path; (d) non-matching failure still gets the model question. Commit fa4f1500. Artifacts: .harness/evidence/M63zzzzzzj-T3-red.log, .harness/evidence/M63zzzzzzj-T3-verifier.log.
+- T4 — AC4 checks: Cheap/haiku attempt 1 PASS. .harness/evidence/M63zzzzzzj-T4-checks.log: test files changed from Baseline 879dc72f = 5 added + knownRepairs.test.ts (only the line-26 pair); no removed prompt/schema/menu-phrase lines; .harness/e2e/known-good/ unchanged; all 9 run b7jxqq fixtures tracked; groups (a) 60/0, (b) 37/0, (c) gateCorpus+redReplay+planReplay 177/0, typecheck 0; verifier re-ran all and counts match.
 
 ### Escalation
 
@@ -4354,10 +4356,10 @@ Owner decision 2026-11-17 (asked in the top session after the loop stopped; answ
 
 ### Validation
 
-- `cd server && bun test src/jobs/redRules.test.ts src/jobs/redMatcherMessage.test.ts src/jobs/redContent.test.ts src/jobs/knownRepairs.test.ts src/http/jobsRedMatcherMessage.test.ts`
-- `cd server && bun test src/http/jobsOffLimitsRepair.test.ts src/http/jobsOffLimitsRepairRed.test.ts src/http/jobsOffLimitsDecision.test.ts src/http/jobsLadder.test.ts src/http/jobsLockedSameFailure.test.ts`
-- `cd server && bun test src/jobs/gateCorpus.test.ts src/jobs/redReplay.test.ts src/jobs/planReplay.test.ts`
-- `cd server && bun run typecheck`
+- `cd server && bun test src/jobs/redRules.test.ts src/jobs/redMatcherMessage.test.ts src/jobs/redContent.test.ts src/jobs/knownRepairs.test.ts src/http/jobsRedMatcherMessage.test.ts src/jobs/redContainerText.test.ts src/http/jobsRedContainerText.test.ts src/jobs/knownRepairsContainerText.test.ts` (T4: 60 pass 0 fail)
+- `cd server && bun test src/http/jobsOffLimitsRepair.test.ts src/http/jobsOffLimitsRepairRed.test.ts src/http/jobsOffLimitsDecision.test.ts src/http/jobsLadder.test.ts src/http/jobsLockedSameFailure.test.ts src/http/jobsOffLimitsContainerText.test.ts src/http/jobsContainerTextQuestion.test.ts` (T4: 37 pass 0 fail)
+- `cd server && bun test src/jobs/gateCorpus.test.ts src/jobs/redReplay.test.ts src/jobs/planReplay.test.ts` (T4: 177 pass 0 fail)
+- `cd server && bun run typecheck` (T4: exit 0)
 
 ### Review
 
@@ -4367,6 +4369,7 @@ Owner decision 2026-11-17 (asked in the top session after the loop stopped; answ
 
 ### Follow-ups
 
+- T3 (verifier note, 2026-11-17): the new repairContext builder in jobs.ts duplicates the inline RepairContext construction knownRepairsFirst still does (fields match, behaviour unchanged); a later tidy could have knownRepairsFirst use it. The fixed question is offered whenever the pattern holds at the question point; it relies on knownRepairsFirst having tried the repair first (route case (a) shows that path).
 - Size/shape check at pickup (2026-11-17): 4 criteria; route-test entry points (AC2, AC3); no operational-complexity signals. Archived M63zzzzzzh detail to `.harness/archive/M63zzzzzzh.md` (milestones.md 4813 -> 4760 lines; section 65 lines -> 12-line stub; archive file 63 lines = section less 2 trailing blank lines).
 
 - Planned 2026-11-17 from fix loop round 3 (FR137 steps 3 and 4), run 2026-11-17T02-51-15-527Z-b7jxqq, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"); all three proposed fixes (red-time container text widening, known repair for a locked check, fixed question instead of the worker's) with the regression tests and this run's fixtures, as one milestone. 4 criteria; no complexity signals.

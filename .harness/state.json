@@ -73069,7 +73069,7 @@
         "FR247"
       ],
       "traces": "FR247, AC246, FR239, FR243, FR71, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "879dc72ff252349ba69aca741240eabff6de720a on m63zzzzzzj-container-text-widen",
@@ -73085,21 +73085,27 @@
         },
         {
           "id": "M63zzzzzzj-AC2",
-          "text": "Known repair: with this run's two failure outputs (received \"Buy milkDelete\" / \"FirstDelete\") on job 2's locked src/ListScreen.test.tsx and a job whose approved scenarios require a \"Delete\" button, the repair rewrites only those two lines to toContain, commits them, updates the protected test hash and the re-run passes, with no off_limits_decision model call; extra text not required by the job's scenarios does not apply (AC246, FR247 (2), (4)).",
+          "text": "Known repair: with this run's two failure outputs (received \"Buy milkDelete\" / \"FirstDelete\") on job 2's locked src/ListScreen.test.tsx and a job whose approved scenarios require a \"Delete\" button, the repair rewrites only the failing lines and the other container text checks in the same tests (owner 2026-11-17) to toContain, commits them, updates the protected test hash and the re-run passes, with no off_limits_decision model call; extra text not required by the job's scenarios does not apply (AC246, FR247 (2), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 commit 400b8631: knownRepairsContainerText.test.ts (lines 26/42/43 widened, form check in non-failing test untouched, Remove/not-protected/button cases do not apply), jobsOffLimitsContainerText.test.ts (job 2's real file, verbatim failures, hash = sha256, re-run passes, no off_limits_decision call; Remove case not applied); verifier 45/0, typecheck 0 - .harness/evidence/M63zzzzzzj-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzzj-AC3",
           "text": "No free-form question: this pattern raises no worker task_question; when the repair cannot clear it, the server's fixed two-option question (widen the earlier check, or stop the job) is asked, and choosing widen applies the rewrite and runs the check again (AC246, FR247 (3), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T3 commit fa4f1500: jobsContainerTextQuestion.test.ts (a) fixed two options, no task_question model call; (b) widen -> 26/42/43 widened in committed file, hash = sha256, job reaches ready_for_sign_off; (c) stop; (d) non-matching failure still gets model question; verifier 39/0, typecheck 0 - .harness/evidence/M63zzzzzzj-T3-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzzj-AC4",
           "text": "Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema or menu phrase changed and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC246).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T4: .harness/evidence/M63zzzzzzj-T4-checks.log - only knownRepairs.test.ts:26 expect changed (owner-approved append); no prompt/schema/menu removal; known-good unchanged; 9 run fixtures tracked; groups a 60/0, b 37/0, c 177/0, typecheck 0; replays 16/0 (verifier re-ran, matches)"
+          ]
         }
       ],
       "tasks": [
@@ -73132,7 +73138,7 @@
         {
           "id": "T2",
           "title": "FR247 (2) container-text-widened known repair + protected hash in step + unit and route tests",
-          "status": "BLOCKED",
+          "status": "ACCEPTED",
           "packet": ".harness/tasks/M63zzzzzzj-T2.md",
           "routing": {
             "tier": "Mid",
@@ -73150,6 +73156,80 @@
               "evidence": [
                 ".harness/evidence/M63zzzzzzj-T2-red.log",
                 ".harness/evidence/M63zzzzzzj-T2-worker.log"
+              ]
+            },
+            {
+              "tier": "Mid",
+              "model": "sonnet",
+              "n": 3,
+              "result": "FAIL",
+              "note": "resumed after owner decision (A)/(B); BLOCKED attempt spent no rung",
+              "verifier": "verifier FAIL: 43/0 but route test on synthetic file not job 2's real file, (B) leave-alone half untested, unit red missing-export only",
+              "evidence": [
+                ".harness/evidence/M63zzzzzzj-T2-worker.log"
+              ]
+            },
+            {
+              "tier": "Top",
+              "model": "opus",
+              "n": 4,
+              "result": "PASS",
+              "escalated": "Top",
+              "verifier": "verifier PASS: Tests 45/0, typecheck 0, replays 16/0, tests weakened NO (only knownRepairs.test.ts:26 per owner OK), scope OK, red log 3 behavioural sections",
+              "evidence": [
+                ".harness/evidence/M63zzzzzzj-T2-red.log",
+                ".harness/evidence/M63zzzzzzj-T2-verifier.log"
+              ]
+            }
+          ],
+          "commit": "400b8631"
+        },
+        {
+          "id": "T3",
+          "title": "FR247 (3) fixed two-option question instead of the model's + route test",
+          "status": "ACCEPTED",
+          "packet": ".harness/tasks/M63zzzzzzj-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "one new branch at the ladder's question point reusing T2's repair, route-tested"
+          },
+          "attempts": [
+            {
+              "tier": "Mid",
+              "model": "sonnet",
+              "n": 3,
+              "result": "PASS",
+              "verifier": "verifier PASS: Tests 39/0, typecheck 0, replays 16/0, no existing test file changed, knownRepairs.ts exports only",
+              "evidence": [
+                ".harness/evidence/M63zzzzzzj-T3-red.log",
+                ".harness/evidence/M63zzzzzzj-T3-verifier.log"
+              ]
+            }
+          ],
+          "commit": "fa4f1500"
+        },
+        {
+          "id": "T4",
+          "title": "AC4 checks and focused groups",
+          "status": "ACCEPTED",
+          "packet": ".harness/tasks/M63zzzzzzj-T4.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "read-only checks and focused test groups"
+          },
+          "attempts": [
+            {
+              "tier": "Cheap",
+              "model": "haiku",
+              "n": 1,
+              "result": "PASS",
+              "verifier": "verifier PASS: re-ran checks 1-4 and groups a-d, counts match",
+              "evidence": [
+                ".harness/evidence/M63zzzzzzj-T4-checks.log"
               ]
             }
           ]
