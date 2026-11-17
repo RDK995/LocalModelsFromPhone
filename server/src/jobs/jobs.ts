@@ -38,7 +38,7 @@ import { readFeatureTexts, stepParameterProblems, stepParameterReason } from "./
 import { findStepTraps, stepTrapReason } from "./stepTraps";
 import { runFailFirst } from "./taskFailFirst";
 import { blockDecision, type BlockDecision } from "./offLimits";
-import { KNOWN_REPAIRS } from "./knownRepairs";
+import { KNOWN_REPAIRS, scenarioTextsOf } from "./knownRepairs";
 import { attemptEndDisputeDetail, offLimitsAllowedFile, offLimitsDecisionDetail, offLimitsDecisionOpenedFor, parseOffLimitsVerdict, type OffLimitsVerdict } from "./offLimitsDecision";
 import { alreadyDoneCheckFailedLine, alreadyDoneStageDetail, earlierTaskListsFile, earlierTasksChangedFile, forcedRedSendBack, isolationLeaks, lockedTypecheckSendBack, redActionRunsUnit, refusedEditSendBack, reject, ruleFeedback, ruleReason, typecheckNamesOnly } from "./redRules";
 import { checkRedStage, committedCodeFiles, isKeepsWorkingOnlyTask, packageNameOf, usesRedGreen, type RedResult } from "./taskRedGreen";
@@ -5488,6 +5488,7 @@ export class JobService {
     const stored = task ? ctx.redTests.get(task) : undefined;
     const storedBefore = stored?.content;
     const protectedBefore = job.protected_tests;
+    const redBefore = new Map<{ path: string; content: Buffer }, Buffer>();
     let touched = false;
     const rollBack = async (): Promise<null> => {
       if (!touched) return null;
@@ -5503,6 +5504,7 @@ export class JobService {
       // the index entries of those files go back to the pre-repair commit (one path at a time: an unknown path fails on its own)
       if (preHead) for (const path of snapshots.keys()) await git(worktree, ["reset", "-q", preHead, "--", path]);
       if (stored && storedBefore !== undefined) stored.content = storedBefore;
+      for (const [red, content] of redBefore) red.content = content;
       job.protected_tests = protectedBefore;
       this.save(job);
       return null;
@@ -5513,7 +5515,7 @@ export class JobService {
         if (ctx.repairsTried.has(key)) continue;
         const status = await git(worktree, ["status", "--porcelain", "--untracked-files=all"]);
         const changedFiles = status.code === 0 ? status.out.split("\n").filter((l) => l.length > 3).map((l) => l.slice(3).trim()) : [];
-        const rctx = { worktree, output: currentOutput, lockedRedTest: opts.lockedRedTest, serverFiles, changedFiles, taskFiles: task ? this.taskFiles(job, task) : [], screenKit: hasScreenKit(worktree) };
+        const rctx = { worktree, output: currentOutput, lockedRedTest: opts.lockedRedTest, serverFiles, changedFiles, taskFiles: task ? this.taskFiles(job, task) : [], screenKit: hasScreenKit(worktree), protectedTests: (job.protected_tests ?? []).map((t) => t.path), scenarioTexts: scenarioTextsOf(job.approved_scenarios?.plain_text.steps ?? []) };
         if (!repair.applies(file, current, rctx)) continue;
         ctx.repairsTried.add(key);
         const event = (outcome: string) => {
@@ -5543,6 +5545,15 @@ export class JobService {
           lockedTestContent = ran.lockedTestContent;
           if (stored) stored.content = Buffer.from(ran.lockedTestContent);
           job.protected_tests = lockRedTest(job.protected_tests, opts.lockedRedTest, sha256Of(join(worktree, opts.lockedRedTest)));
+        }
+        // FR247 (2): a repaired protected test of an earlier task keeps its protected hash and stored red test in step with the file
+        if ((job.protected_tests ?? []).some((t) => t.path === file) && file !== opts.lockedRedTest && existsSync(join(worktree, file))) {
+          job.protected_tests = lockRedTest(job.protected_tests, file, sha256Of(join(worktree, file)));
+          for (const red of ctx.redTests.values()) {
+            if (red.path !== file) continue;
+            if (!redBefore.has(red)) redBefore.set(red, red.content);
+            red.content = readFileSync(join(worktree, file));
+          }
         }
         const result = await rerun();
         const after = result.ok ? null : this.offLimitsBlock(job, ctx, taskIndex, check, result.output ?? "", opts);

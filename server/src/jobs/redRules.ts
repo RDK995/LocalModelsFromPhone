@@ -1465,6 +1465,12 @@ export function widenContainerText(source: string): { source: string; changes: M
   return { source: out, changes };
 }
 
+/** FR247 (2): the 1-based lines on which an it / test block starts (calls in code, not in strings or comments). */
+export function testStartLines(source: string): number[] {
+  const mask = codeMaskOf(source);
+  return [...source.matchAll(TEST_START)].filter((m) => mask[m.index!]).map((m) => source.slice(0, m.index!).split("\n").length);
+}
+
 /** FR247 (1): the container-text changes found in the corrected source, with lines given as the lines of the test as written. */
 export function asWrittenTextLines(written: string, correctedSource: string, corrected: readonly MatcherMessageChange[]): MatcherMessageChange[] {
   return asWrittenLines(widenContainerText, written, correctedSource, corrected);

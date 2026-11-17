@@ -7,7 +7,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { BlockDecision } from "./offLimits";
 import { setTsconfigDom, setTsconfigForReact, typecheckAsksForDom } from "./reactTsconfig";
-import { dropMatcherMessages } from "./redRules";
+import { dropMatcherMessages, testStartLines, widenContainerText } from "./redRules";
 
 export interface RepairContext {
   worktree: string;
@@ -23,6 +23,10 @@ export interface RepairContext {
   taskFiles: readonly string[];
   /** FR242 (4): a screen kit project has its tsconfig set up already. */
   screenKit: boolean;
+  /** FR247 (2): the job's protected (locked) tests, project-relative. Optional: a repair that needs it does not apply without it. */
+  protectedTests?: readonly string[];
+  /** FR247 (2): the texts the job's approved scenarios require on the page (scenarioTextsOf). */
+  scenarioTexts?: readonly string[];
 }
 
 export type RepairRun =
@@ -43,6 +47,73 @@ export interface KnownRepair {
 
 const textsFor = (file: string, decision: BlockDecision): string => decision.pointers.filter((p) => p.file === file).map((p) => p.text).join("\n");
 const typeErrorIn = (file: string, decision: BlockDecision): boolean => decision.pointers.some((p) => p.file === file && p.kind === "type");
+
+const SCENARIO_TEXT_STEPS = [/^the page has an element "[^"]*" with the text "([^"]*)"$/, /^I click the button with the text "([^"]*)"$/];
+
+/** FR247 (2): the X in the approved steps `the page has an element "..." with the text "X"` and `I click the button with the text "X"`. */
+export function scenarioTextsOf(steps: readonly { text: string }[]): string[] {
+  const texts = steps.map((step) => SCENARIO_TEXT_STEPS.map((re) => re.exec(step.text.trim())?.[1]).find((t) => t !== undefined)).filter((t): t is string => t !== undefined && t !== "");
+  return [...new Set(texts)];
+}
+
+interface TextFailure {
+  line: number;
+  expected: string;
+  received: string;
+}
+
+const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * The toBe / toEqual failures of `file` in a bun test run's output, each with the line of the check and the two strings; null when any
+ * failure of the run is not such a failure of that file (a failure that is not shaped like this one is not this repair's).
+ */
+function textFailuresIn(output: string, file: string): TextFailure[] | null {
+  const lines = output.replace(/\u001b\[[0-9;]*m/g, "").split("\n").map((l) => l.replace(/\r$/, ""));
+  const failed = lines.filter((l) => l.startsWith("(fail)")).length;
+  const at = new RegExp(`^\\s*at\\s+.*?${escapeRegExp(file)}:(\\d+):\\d+\\)?\\s*$`);
+  const found: TextFailure[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (!/^error:\s*expect\(received\)\.(?:toBe|toEqual)\(expected\)\s*$/.test(lines[i].trim())) continue;
+    let expected: unknown;
+    let received: unknown;
+    let line = 0;
+    for (let j = i + 1; j < lines.length && !/^error:/.test(lines[j].trim()) && !lines[j].startsWith("(fail)"); j++) {
+      const given = /^(Expected|Received):\s*(.*)$/.exec(lines[j].trim());
+      if (given) {
+        try {
+          if (given[1] === "Expected") expected = JSON.parse(given[2]);
+          else received = JSON.parse(given[2]);
+        } catch {
+          return null;
+        }
+      }
+      const where = at.exec(lines[j]);
+      if (where) line = Number(where[1]);
+    }
+    if (line === 0) continue; // another file's failure
+    if (typeof expected !== "string" || typeof received !== "string") return null;
+    found.push({ line, expected, received });
+  }
+  return found.length > 0 && found.length === failed ? found : null;
+}
+
+/** The container-text failures of `file` this repair may fix, or null. */
+function fixableTextFailures(file: string, decision: BlockDecision, ctx: RepairContext, source: string): TextFailure[] | null {
+  if (!ctx.protectedTests?.includes(file) || !ctx.scenarioTexts?.length) return null;
+  const mine = decision.pointers.filter((p) => p.file === file);
+  if (mine.length === 0 || mine.some((p) => p.kind !== "assertion")) return null;
+  const failures = textFailuresIn(ctx.output, file);
+  if (failures === null) return null;
+  const changes = widenContainerText(source).changes;
+  for (const f of failures) {
+    if (!changes.some((c) => c.line <= f.line && f.line <= c.endLine)) return null;
+    if (!f.received.includes(f.expected)) return null;
+    const extra = f.received.replace(f.expected, "").trim();
+    if (extra === "" || !ctx.scenarioTexts.includes(extra)) return null;
+  }
+  return failures;
+}
 
 export const KNOWN_REPAIRS: readonly KnownRepair[] = [
   {
@@ -85,6 +156,34 @@ export const KNOWN_REPAIRS: readonly KnownRepair[] = [
       if (dropped.changes.length === 0) return { outcome: "unchanged" };
       writeFileSync(path, dropped.source);
       return { outcome: "changed", lockedTestContent: dropped.source };
+    },
+  },
+  {
+    // FR247 (2) / M63zzzzzzj: an earlier job's locked test checks a container's whole text exactly; a later planned button now sits in
+    // it and its text is the only extra text. Every widenable check in a test that holds a failing line goes to "contains" (widenContainerText's own rewrite of them).
+    name: "container-text-widened",
+    applies: (file, decision, ctx) => {
+      const path = join(ctx.worktree, file);
+      return existsSync(path) && fixableTextFailures(file, decision, ctx, readFileSync(path, "utf-8")) !== null;
+    },
+    run: async (file, decision, ctx) => {
+      const path = join(ctx.worktree, file);
+      const source = readFileSync(path, "utf-8");
+      const failures = fixableTextFailures(file, decision, ctx, source);
+      if (failures === null) return { outcome: "unchanged" };
+      const widened = widenContainerText(source);
+      const was = source.split("\n");
+      const now = widened.source.split("\n");
+      // every widenable check in a test (it / test block) that holds a failing line: bun stops a test at its first failing check
+      const starts = testStartLines(source);
+      const blockOf = (line: number): number => starts.filter((s) => s <= line).pop() ?? 0;
+      const failing = new Set(failures.map((f) => blockOf(f.line)));
+      const wanted = widened.changes.filter((c) => failing.has(blockOf(c.line)));
+      const out = was.map((text, i) => (wanted.some((c) => c.line <= i + 1 && i + 1 <= c.endLine) ? now[i] : text));
+      const rewritten = out.join("\n");
+      if (rewritten === source) return { outcome: "unchanged" };
+      writeFileSync(path, rewritten);
+      return { outcome: "changed", commit: [file] };
     },
   },
 ];

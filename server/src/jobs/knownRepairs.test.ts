@@ -23,7 +23,7 @@ const TS_SRV = "test/happydom.ts(1,1): error TS2304: Cannot find name 'GlobalReg
 
 describe("the known repairs list (FR243 (3))", () => {
   it("names the repairs in order", () => {
-    expect(KNOWN_REPAIRS.map((r) => r.name)).toEqual(["react-tsconfig-settings", "tsconfig-dom-lib", "server-files-commit", "fr223-fixed-rules", "matcher-message-dropped"]);
+    expect(KNOWN_REPAIRS.map((r) => r.name)).toEqual(["react-tsconfig-settings", "tsconfig-dom-lib", "server-files-commit", "fr223-fixed-rules", "matcher-message-dropped", "container-text-widened"]);
   });
 
   it("applies() table", () => {

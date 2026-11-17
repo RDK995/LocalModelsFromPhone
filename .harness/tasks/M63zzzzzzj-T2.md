@@ -47,3 +47,24 @@ cd server && bun test src/jobs/knownRepairsContainerText.test.ts src/http/jobsOf
 
 Return:
 - Result (PASS/FAIL/BLOCKED), Summary, Files changed, Tests run, Test result (pass/fail counts), Red evidence, Unresolved issues
+
+----
+AMENDMENT (owner decision 2026-11-17; this overrides anything above it that conflicts)
+
+(A) One-off OK: server/src/jobs/knownRepairs.test.ts line 26 changes ONLY by appending "container-text-widened" to the expected KNOWN_REPAIRS name list:
+  old: expect(KNOWN_REPAIRS.map((r) => r.name)).toEqual(["react-tsconfig-settings", "tsconfig-dom-lib", "server-files-commit", "fr223-fixed-rules", "matcher-message-dropped"]);
+  new: expect(KNOWN_REPAIRS.map((r) => r.name)).toEqual(["react-tsconfig-settings", "tsconfig-dom-lib", "server-files-commit", "fr223-fixed-rules", "matcher-message-dropped", "container-text-widened"]);
+  Nothing else in that file changes. Any OTHER existing expect line change is still a stop (return BLOCKED).
+(B) Scope of the rewrite: the container-text-widened repair widens EVERY exact container textContent check that widenContainerText would change in each test (it/test block) that holds a failing line - for job 2's src/ListScreen.test.tsx that is lines 26, 42 and 43 - still only when EVERY reported failure meets conditions (i)-(iv). Checks in tests (it/test blocks) with no failing line are left alone. The unit tests and route test must assert this scope (line 43 widened too; the re-run passes).
+
+Files Allowed To Change (added): server/src/jobs/knownRepairs.test.ts (line 26 only, as in (A)).
+
+Previous Attempt (attempt 3, Mid/sonnet, 2026-11-17): implementation and both new test files were written and are still in the working tree (uncommitted): server/src/jobs/knownRepairs.ts, server/src/jobs/jobs.ts (modified), server/src/jobs/knownRepairsContainerText.test.ts, server/src/http/jobsOffLimitsContainerText.test.ts (new), .harness/evidence/M63zzzzzzj-T2-red.log. Its tests: 42 pass 1 fail (the failure was knownRepairs.test.ts:26, now allowed by (A)); typecheck 0; planReplay 5/0; redReplay 11/0. It stopped BLOCKED for (A) and because widening only the failing lines leaves line 43 failing (bun stops a test at its first failing expect), which (B) now resolves. Continue from that working tree: READ and check it critically (it was never verified), apply (A) and (B), make sure the red evidence is behavioural, and bring the Tests line to all-pass. Do not delete the existing work; edit it.
+
+Previous Attempt (attempt 3 resumed after the amendment, Mid/sonnet, 2026-11-17): worker PASS; verifier FAIL. Packet Tests 43 pass 0 fail, typecheck 0, replays 16/0, scope OK, tests weakened NO (only knownRepairs.test.ts:26 per (A); redRules.ts only the added export testStartLines). Falsified on:
+  1. The route test server/src/http/jobsOffLimitsContainerText.test.ts runs on a synthetic src/list.test.ts (checks at lines 10, 12), not on job 2's real locked src/ListScreen.test.tsx (content from server/fixtures/red-tests/tests/2026-11-17T02-51-15-527Z-b7jxqq__bdd8d3df__t0-a1.json) with this run's failure outputs (received "Buy milkDelete" / "FirstDelete"). It must use job 2's real file and assert lines 26, 42 AND 43 are widened in the committed file (keep the synthetic case too if useful).
+  2. Amendment (B)'s other half is untested: a widenable exact container textContent check in an it/test block with NO failing line must be left unchanged. Add a unit case (and assert it in the route test) using a test source that has such a block.
+  3. Remove the debug console.error("DEBUG", ...) at jobsOffLimitsContainerText.test.ts:~180.
+  4. Red evidence: re-capture red for the new/strengthened assertions (e.g. for (B)'s scope) without discarding work - e.g. write the new assertions, temporarily narrow the behaviour in code to see them fail, save that output appended to .harness/evidence/M63zzzzzzj-T2-red.log, then restore. A missing export is not behavioural red.
+The production code was otherwise judged in scope; keep it, change it only if the new tests show a defect.
+Escalated: Top tier (attempt 4, the last rung).
