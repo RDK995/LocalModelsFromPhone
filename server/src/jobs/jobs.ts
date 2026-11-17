@@ -4,6 +4,7 @@
  * task M38-T3 and plugs into `proposeScenarios`.
  */
 
+import { lockedFailureOf } from "./lockedFailure";
 import { planNoTestFileStopReason } from "./planNoTestFileStop";
 import { meansStop } from "./meansStop";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
@@ -3355,6 +3356,21 @@ export class JobService {
           continue;
         }
         step("task_split_skipped", `the planner gave no usable split in ${MAX_SPLIT_ATTEMPTS} tries, so the split was skipped`);
+      }
+      // FR246 (3): in a menu job the last two attempts that reached a check failed the same approved scenario at the same step with the same
+      // message: no change to the code can pass that check, so no task question is asked and the job becomes stuck.
+      if (!ladder.asked && this.isMenuJob(job)) {
+        const same = sameLockedScenario(prior, result, task.scenarios);
+        const before = same !== null && prior ? lockedFailureOf(prior.output) : null;
+        const fresh = same !== null ? lockedFailureOf(result.output) : null;
+        if (same !== null && before && fresh && before.step === fresh.step && before.message === fresh.message) {
+          const reason = `The approved check "${same}" failed twice at the same step "${fresh.step}" with the same message "${fresh.message}"; it cannot be passed by changing the code.`;
+          job.events.push({ at: now(), kind: "task_locked_check_same_failure", detail: `task ${index + 1}: ${reason}` });
+          job.updated_at = now();
+          this.save(job);
+          this.stuckWithView(job, ctx, task, reason, stuck);
+          return false;
+        }
       }
       if (!ladder.asked) {
         ladder.asked = true;
