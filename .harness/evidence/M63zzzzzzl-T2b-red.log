@@ -161,3 +161,60 @@ RESTORED: test file identical to pre-mutation backup
    + Received  + 1
          at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsContainerTextTurnCap.test.ts:233:39)
    (fail) ... FR249 (2) roll-back ...
+
+== attempt 2 (Cheap, orchestrator note 2): new it()s checked by one mutation each
+
+Method: temporary expected-value change in each new it, bun test of the file, file restored from a backup (cmp identical). One mutation per it, not one per expect line.
+
+Run 1: cd server && bun test src/http/jobsContainerTextTurnCap.test.ts (mutated) -> exit 1; 1 pass, 3 fail
+  same-file it, line 214 (was .toBe(2)) -> .toBe(3):
+    214 |     expect(kinds(job).filter((k) => k === "task_checked").length).toBe(3);
+    error: expect(received).toBe(expected)  Expected: 3  Received: 2
+  roll-back it, line 230 (was .toBe(EARLIER_RED + OWN_BLOCK)) -> .toBe(JOB2_LEN):
+    230 |     expect(readFileSync(join(job.worktree.path, APP), "utf-8")).toBe(JOB2_LEN);
+    error: expect(received).toBe(expected)
+  separate-file it: in this run it stalled behind the roll-back it's unanswered task question (90 s deadline, "waiting for a task question answer"); its own mutation is Run 2.
+
+Run 2: cd server && bun test src/http/jobsContainerTextTurnCap.test.ts -t "(setup|separate file)" (mutated) -> exit 1; 1 pass, 1 fail
+  separate-file it, line 263 (was .toBe(SEP_WIDENED)) -> .toBe(EARLIER_TEST):
+    263 |     expect(gitIn(job.worktree.path, "show", `HEAD:${EARLIER}`).stdout.toString()).toBe(EARLIER_TEST);
+    - Expected  - 2   + Received  + 6
+
+Restored: server/src/http/jobsContainerTextTurnCap.test.ts identical to the pre-mutation backup (cmp).
+
+# Attempt 3 (Mid): stored-red-test check via commit rejection (stray file trips the file guard) then retry; mutation: expected value changed to the pre-repair content
+bun test v1.4.0 (1381054db)
+
+src/http/jobsContainerTextTurnCap.test.ts:
+250 |     const id = await approved([planOf(task1, task2), edit(APP, EARLIER_RED), finish, itemTs, finish, edit(APP, EARLIER_RED + OWN_BLOCK), finish, withStray, read("src/row.ts"), unit, capture]);
+251 |     currentJob = id;
+252 |     const job = await waitUntil(id, (j) => j.state !== "running" || atRetryStart !== null, "the retry to start");
+253 |     expect(repairs(job).map((e: any) => e.detail)[0]).toBe(`task 2: repair container-text-widened on ${APP} (green check): cleared`);
+254 |     expect(atRetryStart).not.toBeNull();
+255 |     expect(atRetryStart!).toBe(EARLIER_RED + OWN_BLOCK);
+                                ^
+error: expect(received).toBe(expected)
+
+@@ -2,5 +2,9 @@
+  import { itemText } from "./item.ts";
++ import { rowText } from "./row.ts";
+  
+- test("the item shows its text", () => {
+-   expect(itemText()).toBe("New item");
++ const getByRole = (_role: string) => ({ children: [{ textContent: rowText(itemText()) }] });
++ 
++ test("adding an item shows it in the list", () => {
++   const list = getByRole("list");
++   expect(list.children[0].textContent).toContain("New item");
+  });
+
+- Expected  - 2
++ Received  + 6
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsContainerTextTurnCap.test.ts:255:27)
+(fail) container-text-widened at the turn limit, on the task's own test file (FR249 (2)) > FR249 (2) stored red test kept in step: after the widen cleared, the commit is rejected by the file guard (a stray file), the retry attempt writes the stored red test back, and it is the WIDENED content [3844.96ms]
+
+ 4 pass
+ 1 fail
+ 48 expect() calls
+Ran 5 tests across 1 file. [17.02s]

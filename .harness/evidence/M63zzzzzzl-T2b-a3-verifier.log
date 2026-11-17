@@ -1,0 +1,68 @@
+VERIFIER (attempt 3) M63zzzzzzl T2b / T2
+commit: c3982e10f68d9b5db9a649ac3d0a9c1d4457e704
+branch: m63zzzzzzl-role-lookup-widen
+Tue Nov 17 22:26:55 UTC 2026
+$ cd server && bun test src/http/jobsContainerTextTurnCap.test.ts src/http/jobsOffLimitsContainerText.test.ts src/http/jobsContainerTextQuestion.test.ts src/http/jobsTurnCapFinish.test.ts
+bun test v1.4.0 (1381054db)
+
+ 18 pass
+ 0 fail
+ 140 expect() calls
+Ran 18 tests across 4 files. [60.38s]
+EXIT_STATUS=0
+
+$ cd server && bun run typecheck
+$ tsc --noEmit
+EXIT_STATUS=0
+
+$ cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 251, 206 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 73 of 77, fake turned down 5 of 5, unlabelled accepted 61 of 88, 11 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [230.00ms]
+EXIT_STATUS=0
+
+$ cd server && bun test src/http/jobsOffLimitsAttemptEnd.test.ts src/http/jobsStopAnswer.test.ts src/http/jobsTaskQuestionOptions.test.ts  (T2 Tests group 1, second half)
+bun test v1.4.0 (1381054db)
+
+ 17 pass
+ 0 fail
+ 85 expect() calls
+Ran 17 tests across 3 files. [52.03s]
+EXIT_STATUS=0
+
+$ cd server && bun test src/jobs/knownRepairsContainerText.test.ts src/jobs/knownRepairs.test.ts src/jobs/redContainerTextRole.test.ts src/jobs/redContainerText.test.ts  (T2 Tests group 2)
+bun test v1.4.0 (1381054db)
+
+ 43 pass
+ 0 fail
+ 300 expect() calls
+Ran 43 tests across 4 files. [42.00ms]
+EXIT_STATUS=0
+
+== Verifier findings (attempt 3) ==
+Exit statuses captured for every command above (EXIT_STATUS lines). All 0.
+Files changed outside .harness/ (vs HEAD c3982e10): server/src/jobs/jobs.ts (T2 allowed), server/src/jobs/knownRepairs.ts (T2 allowed), server/src/http/jobsContainerTextTurnCap.test.ts (T2 + T2b allowed), .harness/evidence/M63zzzzzzl-T2b-red.log (T2b allowed). Not this task, not touched: server/src/jobs/orkerTurn.ts, server/scripts/e2e-runner-package.test.ts, server/fixtures/*, reports/*, research_notes/*.
+Tracked test files vs HEAD: no diff. Tracked test files vs 369edc7a: no removed line containing expect/assert/it/test/describe/skip/todo/only.
+Stored red test check (test at line 238, expect at line 255): the value read is the disk content written by workTask at the start of the retry (jobs.ts 4163-4167) from ctx.redTests. Same-file success path writes that stored value via jobs.ts 5700-5702 (ran.lockedTestContent from knownRepairs.ts 225). keepProtectedFileInStep same-file branch (jobs.ts 4054-4062) sets the same value again. Reverting only the keepProtectedFileInStep same-file branch would NOT fail any test in this file; reverting the stored write at 5702 would fail line 255 (stale content).
+CORRECTION to the line above: the two writes set the same value, so reverting either one alone fails no test here (keepProtectedFileInStep's loop at 4061-4062 also sets red.content to the widened disk file). Line 255 fails only if the stored red test is stale after the repair by both routes. Not isolated by any test: the same-file branch of keepProtectedFileInStep.
+Test comment staleness: jobsContainerTextTurnCap.test.ts lines 206-209 say the stored red test is not reachable through a retry; line 238 now reaches it.
+Result: PASS (all listed commands exit 0; criteria covered; see caveats above).

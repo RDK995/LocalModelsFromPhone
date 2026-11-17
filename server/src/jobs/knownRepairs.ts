@@ -27,6 +27,11 @@ export interface RepairContext {
   protectedTests?: readonly string[];
   /** FR247 (2): the texts the job's approved scenarios require on the page (scenarioTextsOf). */
   scenarioTexts?: readonly string[];
+  /**
+   * FR249 (2): when the locked red test was locked over an earlier task's protected test at the same path, that earlier (committed)
+   * content. Only its test blocks may be widened in the locked red test; without it the locked red test is never widened.
+   */
+  lockedRedBase?: string;
 }
 
 export type RepairRun =
@@ -98,15 +103,44 @@ function textFailuresIn(output: string, file: string): TextFailure[] | null {
   return found.length > 0 && found.length === failed ? found : null;
 }
 
+/**
+ * FR249 (2): the line ranges (1-based, inclusive) of the test blocks of `source` that are byte-for-byte a test block of the earlier
+ * content `base` (blocks found with testStartLines: a block runs from its start line to the next start, trailing blank lines left out).
+ */
+export function earlierBlockRanges(source: string, base: string): Array<[number, number]> {
+  const blocksOf = (text: string): string[][] => {
+    const lines = text.split("\n");
+    const starts = testStartLines(text);
+    return starts.map((s, i) => {
+      const block = lines.slice(s - 1, i + 1 < starts.length ? starts[i + 1] - 1 : lines.length);
+      let end = block.length;
+      for (; end > 1 && block[end - 1].trim() === ""; end--);
+      return block.slice(0, end);
+    });
+  };
+  const earlier = blocksOf(base);
+  const lines = source.split("\n");
+  const ranges: Array<[number, number]> = [];
+  for (const s of testStartLines(source)) {
+    const match = earlier.find((block) => block.every((text, i) => lines[s - 1 + i] === text));
+    if (match) ranges.push([s, s + match.length - 1]);
+  }
+  return ranges;
+}
+
 /** The container-text failures of `file` this repair may fix, or null. */
 export function fixableTextFailures(file: string, decision: BlockDecision, ctx: RepairContext, source: string): TextFailure[] | null {
   if (!ctx.protectedTests?.includes(file) || !ctx.scenarioTexts?.length) return null;
+  // FR249 (2): in the task's own locked red test only an earlier task's test block may be widened, so every failure must be in one
+  const earlier = file === ctx.lockedRedTest ? (ctx.lockedRedBase === undefined ? null : earlierBlockRanges(source, ctx.lockedRedBase)) : undefined;
+  if (earlier === null) return null;
   const mine = decision.pointers.filter((p) => p.file === file);
   if (mine.length === 0 || mine.some((p) => p.kind !== "assertion")) return null;
   const failures = textFailuresIn(ctx.output, file);
   if (failures === null) return null;
   const changes = widenContainerText(source).changes;
   for (const f of failures) {
+    if (earlier && !earlier.some(([from, to]) => from <= f.line && f.line <= to)) return null;
     if (!changes.some((c) => c.line <= f.line && f.line <= c.endLine)) return null;
     if (!f.received.includes(f.expected)) return null;
     const extra = f.received.replace(f.expected, "").trim();
@@ -178,12 +212,17 @@ export const KNOWN_REPAIRS: readonly KnownRepair[] = [
       const starts = testStartLines(source);
       const blockOf = (line: number): number => starts.filter((s) => s <= line).pop() ?? 0;
       const failing = new Set(failures.map((f) => blockOf(f.line)));
-      const wanted = widened.changes.filter((c) => failing.has(blockOf(c.line)));
+      // FR249 (2): in the task's own locked red test, only checks inside an earlier task's test block; its own tests stay byte-for-byte
+      const shared = file === ctx.lockedRedTest;
+      const earlier = shared && ctx.lockedRedBase !== undefined ? earlierBlockRanges(source, ctx.lockedRedBase) : [];
+      const inEarlier = (c: { line: number; endLine: number }): boolean => earlier.some(([from, to]) => from <= c.line && c.endLine <= to);
+      const wanted = widened.changes.filter((c) => failing.has(blockOf(c.line)) && (!shared || inEarlier(c)));
       const out = was.map((text, i) => (wanted.some((c) => c.line <= i + 1 && i + 1 <= c.endLine) ? now[i] : text));
       const rewritten = out.join("\n");
       if (rewritten === source) return { outcome: "unchanged" };
       writeFileSync(path, rewritten);
-      return { outcome: "changed", commit: [file] };
+      // the locked red test is not committed here (its own new tests are committed with the task); its stored content follows it
+      return shared ? { outcome: "changed", lockedTestContent: rewritten } : { outcome: "changed", commit: [file] };
     },
   },
 ];
