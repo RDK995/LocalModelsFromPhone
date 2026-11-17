@@ -4281,7 +4281,7 @@ e1bc41b809052e76240725b7ffec9806551906e6 on m63zzzzzzh-stop-and-refresh
 
 ## M63zzzzzzi — A reviewer objection is set aside only in its browser part, a check expecting a removed item to stay is refused by code, and a locked check failing the same way twice stops the job instead of asking
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4295,12 +4295,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzzzi.md — RECORDED: C16, C4 (test files only) observed; 4 edges; 9/101 files attributed; claim mismatches 3 (C4 touched by test files but not claimed; C16 has no Components entry in architecture.md, only D-M36-1; 92 uncommitted entries outside .harness/)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzi-AC1**: Browser part only: with this run's exact reviewer reason on a menu interaction scenario (and on a first-render-job render scenario), the set-aside event is recorded naming the browser part, the review stays failed with only "Additionally, the Then steps contradict the goal of removing the item by asserting that the item still exists." as its reason and the scenarios are proposed and reviewed again; a browser-only reason ("(7) the page needs a real browser to be proven", "needs a browser") is still set aside whole (AC245, FR246 (1), (4)).
-- [ ] **M63zzzzzzi-AC2**: Removed but still expected: this run's "Removing an item from the list" scenario is refused by code with "asserts the removed item is still present" naming the step, before any review model call, and goes back for a rewrite; a two-item scenario that deletes one and expects the other, a delete followed by an empty-list text, and the known-good list screen's remove scenario are not refused (AC245, FR246 (2), (4)).
-- [ ] **M63zzzzzzi-AC3**: Same locked failure stops: a menu job's task failing the same locked scenario step with the same assertion message on its last two checked attempts becomes stuck at the question point with a reason naming the scenario, step and message and no task_question event; a different message on the second attempt keeps today's path and asks the question (AC245, FR246 (3), (4)).
-- [ ] **M63zzzzzzi-AC4**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema or menu phrase changed and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC245).
+- [x] **M63zzzzzzi-AC1**: Browser part only: with this run's exact reviewer reason on a menu interaction scenario (and on a first-render-job render scenario), the set-aside event is recorded naming the browser part, the review stays failed with only "Additionally, the Then steps contradict the goal of removing the item by asserting that the item still exists." as its reason and the scenarios are proposed and reviewed again; a browser-only reason ("(7) the page needs a real browser to be proven", "needs a browser") is still set aside whole (AC245, FR246 (1), (4)).
+- [x] **M63zzzzzzi-AC2**: Removed but still expected: this run's "Removing an item from the list" scenario is refused by code with "asserts the removed item is still present" naming the step, before any review model call, and goes back for a rewrite; a two-item scenario that deletes one and expects the other, a delete followed by an empty-list text, and the known-good list screen's remove scenario are not refused (AC245, FR246 (2), (4)).
+- [x] **M63zzzzzzi-AC3**: Same locked failure stops: a menu job's task failing the same locked scenario step with the same assertion message on its last two checked attempts becomes stuck at the question point with a reason naming the scenario, step and message and no task_question event; a different message on the second attempt keeps today's path and asks the question (AC245, FR246 (3), (4)).
+- [x] **M63zzzzzzi-AC4**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema or menu phrase changed and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC245).
 
 ### Baseline
 
@@ -4326,6 +4328,8 @@ C16
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1: PASS, tier Mid (sonnet), reason: T1-T3 Mid, T4 Cheap, no Top task; diff 1ef199b3..47425973; AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran typecheck (clean) and 8 focused files incl. planReplay and redReplay (44 pass 0 fail); 8 run fixtures confirmed tracked at finalisation.
 
 ### Review Cycles
 
