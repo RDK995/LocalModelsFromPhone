@@ -143,6 +143,8 @@ describe("M63zzzzzzi-T3: the same locked failure twice stops the job instead of 
     expect(job.stuck.reason).toContain('"The shout file is loud"');
     expect(job.stuck.reason).toContain("the file");
     expect(job.stuck.reason).toContain("cannot be passed by changing the code");
+    expect(job.stuck.reason).toContain('"Then the file "src/shout.ts" contains "loud""');
+    expect(job.stuck.reason).toContain('"AssertionError [ERR_ASSERTION]: the file "src/shout.ts" contains "loud": found no such file"');
     expect(events[0].detail).toContain('"The shout file is loud"');
     expect(job.task_question ?? null).toBeNull();
   }, 400000);
