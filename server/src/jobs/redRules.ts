@@ -1408,8 +1408,18 @@ const LITERAL_SRC = String.raw`'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`+"`(?:[^
 const TEST_START = /\b(?:it|test)(?:\.\w+)*\s*\(/g;
 const QUERY_BINDING = /\b(?:const|let)\s+(\w+)\s*(?::[^=\n]+)?=\s*[^;\n]*?\.querySelector(All)?\(\s*(["'`])([^"'`\n]*)\3\s*\)\s*!?\s*(?:\[[^\]\n]*\]\s*!?\s*)?;?[ \t]*$/gm;
 const INDEX_BINDING = /\b(?:const|let)\s+(\w+)\s*(?::[^=\n]+)?=\s*(\w+)\s*(?:\?\.|!)?\[[^\]\n]*\]\s*!?\s*;?[ \t]*$/gm;
+const CONTAINER_ROLES = "list|listitem|row|table|rowgroup|form|main|article|region";
+// FR249 (1): a name bound to a role lookup of a container role, or to a test-id lookup (optionally indexed).
+const ROLE_BINDING = new RegExp(
+  String.raw`\b(?:const|let)\s+(\w+)\s*(?::[^=\n]+)?=\s*(?:await\s+)?[^;\n]*?\b(?:get|getAll|query|queryAll|find|findAll)ByRole\(\s*(["'\x60])(?:${CONTAINER_ROLES})\2[^)\n]*\)\s*!?\s*(?:\[[^\]\n]*\]\s*!?\s*)?;?[ \t]*$`,
+  "gm",
+);
+const TESTID_BINDING = /\b(?:const|let)\s+(\w+)\s*(?::[^=\n]+)?=\s*(?:await\s+)?[^;\n]*?\b(?:get|getAll|query|queryAll|find|findAll)ByTestId\(\s*(["'`])[^"'`\n]*\2\s*\)\s*!?\s*(?:\[[^\]\n]*\]\s*!?\s*)?;?[ \t]*$/gm;
+// A short chain from a name: x.children[n], x.children.item(n), x.firstElementChild, x.lastElementChild (each allowing ?. and !).
+const CHILD_CHAIN = String.raw`(?:(?:\?\.|!\.|\.)\s*children\s*(?:(?:\?\.|!)?\[[^\]\n]*\]|(?:\?\.|\.)\s*item\s*\([^)\n]*\))|(?:\?\.|!\.|\.)\s*(?:first|last)ElementChild)`;
+const CHILD_BINDING = new RegExp(String.raw`\b(?:const|let)\s+(\w+)\s*(?::[^=\n]+)?=\s*(\w+)\s*${CHILD_CHAIN}\s*!?\s*;?[ \t]*$`, "gm");
 const TEXT_CHECK = new RegExp(
-  String.raw`expect\(\s*(\w+)\s*(?:(?:\?\.|!)?\[[^\]\n]*\])?\s*(?:\?\.|!\.|\.)\s*textContent\s*!?\s*\)\s*\.\s*(toBe|toEqual)(\s*\(\s*(?:${LITERAL_SRC})\s*\))`,
+  String.raw`expect\(\s*(\w+)\s*(?:(?:(?:\?\.|!)?\[[^\]\n]*\])|${CHILD_CHAIN})?\s*(?:\?\.|!\.|\.)\s*textContent\s*!?\s*\)\s*\.\s*(toBe|toEqual)(\s*\(\s*(?:${LITERAL_SRC})\s*\))`,
   "g",
 );
 
@@ -1442,9 +1452,17 @@ export function widenContainerText(source: string): { source: string; changes: M
     // The container names bound before the check in this test: a querySelector binding, then names indexed from them.
     const bound = new Set<string>();
     for (const b of segment.matchAll(QUERY_BINDING)) if (containerTagOf(b[4]) !== null) bound.add(b[1]);
+    for (const b of segment.matchAll(ROLE_BINDING)) bound.add(b[1]);
+    for (const b of segment.matchAll(TESTID_BINDING)) bound.add(b[1]);
     for (let again = true; again; ) {
       again = false;
       for (const b of segment.matchAll(INDEX_BINDING)) {
+        if (bound.has(b[2]) && !bound.has(b[1])) {
+          bound.add(b[1]);
+          again = true;
+        }
+      }
+      for (const b of segment.matchAll(CHILD_BINDING)) {
         if (bound.has(b[2]) && !bound.has(b[1])) {
           bound.add(b[1]);
           again = true;

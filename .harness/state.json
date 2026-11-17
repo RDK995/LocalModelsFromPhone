@@ -73508,10 +73508,10 @@
         "FR249"
       ],
       "traces": "FR249, AC248, FR247, FR206, FR71, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "369edc7ab19c861813b976a72b00e26baf7221c2 on m63zzzzzzl-role-lookup-widen",
       "as_built": null,
       "criteria": [
         {

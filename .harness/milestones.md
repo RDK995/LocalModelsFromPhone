@@ -4388,7 +4388,7 @@ cc479017b5d63279a7f6a22ac6a7a1e19e8966b8 on m63zzzzzzk-feature-call-limits
 
 ## M63zzzzzzl — A locked item text check written through a role lookup is widened too, the widen path also runs at the turn limit and on a file shared with the task's red test, a task question never offers a raised turn or attempt limit, and a red test id that differs from the approved scenario's is sent back
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4411,6 +4411,8 @@ C16
 - [ ] **M63zzzzzzl-AC5**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema or menu phrase changed and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC248).
 
 ### Baseline
+
+369edc7ab19c861813b976a72b00e26baf7221c2 on m63zzzzzzl-role-lookup-widen
 
 ### Evidence
 

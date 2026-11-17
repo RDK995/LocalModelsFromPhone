@@ -1,0 +1,242 @@
+bun test v1.4.0 (1381054db)
+
+src/jobs/redContainerTextRole.test.ts:
+ 5 | const body = (lines: string): string => `import { expect, test } from "bun:test";\n\ntest("t", () => {\n${lines}\n});\n`;
+ 6 | 
+ 7 | describe("widenContainerText through a role or test-id lookup (FR249 (1))", () => {
+ 8 |   it("(a) job 2's block: the list child text check is widened, the toHaveLength line is unchanged", () => {
+ 9 |     const source = body(
+10 |       '  const list = getByRole("list");\n  expect(list.children).toHaveLength(1);\n  expect(list.children[0].textContent).toBe("New item");',
+           ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "expect(list.children[0].textContent).toContain(\"New item\")"
+Received: "import { expect, test } from \"bun:test\";\n\ntest(\"t\", () => {\n  const list = getByRole(\"list\");\n  expect(list.children).toHaveLength(1);\n  expect(list.children[0].textContent).toBe(\"New item\");\n});\n"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redContainerTextRole.test.ts:10:7)
+(fail) widenContainerText through a role or test-id lookup (FR249 (1)) > (a) job 2's block: the list child text check is widened, the toHaveLength line is unchanged [0.46ms]
+32 |   ];
+33 |   for (const [name, bind, check] of widened) {
+34 |     it(`(b) ${name} is widened`, () => {
+35 |       const source = body(`  ${bind}\n  ${check}`);
+36 |       const r = widenContainerText(source);
+37 |       expect(r.source).toBe(source.replace(".toBe(", ".toContain("));
+                            ^
+error: expect(received).toBe(expected)
+
+@@ -4,3 +4,3 @@
+    const list = getByRole("list");
+-   expect(list.children.item(0).textContent).toContain("A");
++   expect(list.children.item(0).textContent).toBe("A");
+  });
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redContainerTextRole.test.ts:37:24)
+(fail) widenContainerText through a role or test-id lookup (FR249 (1)) > (b) children.item(n) is widened [0.10ms]
+32 |   ];
+33 |   for (const [name, bind, check] of widened) {
+34 |     it(`(b) ${name} is widened`, () => {
+35 |       const source = body(`  ${bind}\n  ${check}`);
+36 |       const r = widenContainerText(source);
+37 |       expect(r.source).toBe(source.replace(".toBe(", ".toContain("));
+                            ^
+error: expect(received).toBe(expected)
+
+@@ -4,3 +4,3 @@
+    const list = getByRole("list");
+-   expect(list.firstElementChild!.textContent).toContain("A");
++   expect(list.firstElementChild!.textContent).toBe("A");
+  });
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redContainerTextRole.test.ts:37:24)
+(fail) widenContainerText through a role or test-id lookup (FR249 (1)) > (b) firstElementChild! is widened [0.05ms]
+32 |   ];
+33 |   for (const [name, bind, check] of widened) {
+34 |     it(`(b) ${name} is widened`, () => {
+35 |       const source = body(`  ${bind}\n  ${check}`);
+36 |       const r = widenContainerText(source);
+37 |       expect(r.source).toBe(source.replace(".toBe(", ".toContain("));
+                            ^
+error: expect(received).toBe(expected)
+
+@@ -4,3 +4,3 @@
+    const list = getByRole("list");
+-   expect(list.lastElementChild?.textContent).toContain("A");
++   expect(list.lastElementChild?.textContent).toBe("A");
+  });
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redContainerTextRole.test.ts:37:24)
+(fail) widenContainerText through a role or test-id lookup (FR249 (1)) > (b) lastElementChild?. is widened [0.04ms]
+32 |   ];
+33 |   for (const [name, bind, check] of widened) {
+34 |     it(`(b) ${name} is widened`, () => {
+35 |       const source = body(`  ${bind}\n  ${check}`);
+36 |       const r = widenContainerText(source);
+37 |       expect(r.source).toBe(source.replace(".toBe(", ".toContain("));
+                            ^
+error: expect(received).toBe(expected)
+
+@@ -4,3 +4,3 @@
+    const list = getByRole("list");
+-   expect(list.children?.[0]?.textContent).toContain("A");
++   expect(list.children?.[0]?.textContent).toBe("A");
+  });
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redContainerTextRole.test.ts:37:24)
+(fail) widenContainerText through a role or test-id lookup (FR249 (1)) > (b) children?.[0]?. is widened [0.05ms]
+32 |   ];
+33 |   for (const [name, bind, check] of widened) {
+34 |     it(`(b) ${name} is widened`, () => {
+35 |       const source = body(`  ${bind}\n  ${check}`);
+36 |       const r = widenContainerText(source);
+37 |       expect(r.source).toBe(source.replace(".toBe(", ".toContain("));
+                            ^
+error: expect(received).toBe(expected)
+
+@@ -4,3 +4,3 @@
+    const list = getByRole("list");
+-   expect(list.children[0]!.textContent).toContain("A");
++   expect(list.children[0]!.textContent).toBe("A");
+  });
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redContainerTextRole.test.ts:37:24)
+(fail) widenContainerText through a role or test-id lookup (FR249 (1)) > (b) children[0]! is widened [0.03ms]
+32 |   ];
+33 |   for (const [name, bind, check] of widened) {
+34 |     it(`(b) ${name} is widened`, () => {
+35 |       const source = body(`  ${bind}\n  ${check}`);
+36 |       const r = widenContainerText(source);
+37 |       expect(r.source).toBe(source.replace(".toBe(", ".toContain("));
+                            ^
+error: expect(received).toBe(expected)
+
+@@ -5,3 +5,3 @@
+    const item = getByRole("listitem");
+-   expect(item.textContent).toContain("A");
++   expect(item.textContent).toBe("A");
+  });
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redContainerTextRole.test.ts:37:24)
+(fail) widenContainerText through a role or test-id lookup (FR249 (1)) > (b) render-result getByRole listitem is widened [0.29ms]
+32 |   ];
+33 |   for (const [name, bind, check] of widened) {
+34 |     it(`(b) ${name} is widened`, () => {
+35 |       const source = body(`  ${bind}\n  ${check}`);
+36 |       const r = widenContainerText(source);
+37 |       expect(r.source).toBe(source.replace(".toBe(", ".toContain("));
+                            ^
+error: expect(received).toBe(expected)
+
+@@ -4,3 +4,3 @@
+    const row = await findByRole("row");
+-   expect(row.textContent).toContain("A");
++   expect(row.textContent).toBe("A");
+  });
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redContainerTextRole.test.ts:37:24)
+(fail) widenContainerText through a role or test-id lookup (FR249 (1)) > (b) await findByRole row is widened [0.06ms]
+32 |   ];
+33 |   for (const [name, bind, check] of widened) {
+34 |     it(`(b) ${name} is widened`, () => {
+35 |       const source = body(`  ${bind}\n  ${check}`);
+36 |       const r = widenContainerText(source);
+37 |       expect(r.source).toBe(source.replace(".toBe(", ".toContain("));
+                            ^
+error: expect(received).toBe(expected)
+
+@@ -4,3 +4,3 @@
+    const t = screen.getAllByRole("table")[0];
+-   expect(t.textContent).toContain("A");
++   expect(t.textContent).toBe("A");
+  });
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redContainerTextRole.test.ts:37:24)
+(fail) widenContainerText through a role or test-id lookup (FR249 (1)) > (b) screen.getAllByRole table is widened [0.05ms]
+32 |   ];
+33 |   for (const [name, bind, check] of widened) {
+34 |     it(`(b) ${name} is widened`, () => {
+35 |       const source = body(`  ${bind}\n  ${check}`);
+36 |       const r = widenContainerText(source);
+37 |       expect(r.source).toBe(source.replace(".toBe(", ".toContain("));
+                            ^
+error: expect(received).toBe(expected)
+
+@@ -4,3 +4,3 @@
+    const f = view.getByRole("form");
+-   expect(f.textContent).toContain("A");
++   expect(f.textContent).toBe("A");
+  });
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redContainerTextRole.test.ts:37:24)
+(fail) widenContainerText through a role or test-id lookup (FR249 (1)) > (b) view.getByRole form is widened [0.07ms]
+32 |   ];
+33 |   for (const [name, bind, check] of widened) {
+34 |     it(`(b) ${name} is widened`, () => {
+35 |       const source = body(`  ${bind}\n  ${check}`);
+36 |       const r = widenContainerText(source);
+37 |       expect(r.source).toBe(source.replace(".toBe(", ".toContain("));
+                            ^
+error: expect(received).toBe(expected)
+
+@@ -4,3 +4,3 @@
+    const box = getByTestId("todo-list");
+-   expect(box.children[0].textContent).toContain("A");
++   expect(box.children[0].textContent).toBe("A");
+  });
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redContainerTextRole.test.ts:37:24)
+(fail) widenContainerText through a role or test-id lookup (FR249 (1)) > (b) getByTestId children[0] is widened [0.03ms]
+32 |   ];
+33 |   for (const [name, bind, check] of widened) {
+34 |     it(`(b) ${name} is widened`, () => {
+35 |       const source = body(`  ${bind}\n  ${check}`);
+36 |       const r = widenContainerText(source);
+37 |       expect(r.source).toBe(source.replace(".toBe(", ".toContain("));
+                            ^
+error: expect(received).toBe(expected)
+
+@@ -4,3 +4,3 @@
+    const box = container.querySelector("ul");
+-   expect(box.children[0].textContent).toContain("A");
++   expect(box.children[0].textContent).toBe("A");
+  });
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redContainerTextRole.test.ts:37:24)
+(fail) widenContainerText through a role or test-id lookup (FR249 (1)) > (b) querySelector ul children[0] is widened [0.03ms]
+
+ 6 pass
+ 12 fail
+ 24 expect() calls
+Ran 18 tests across 1 file. [18.00ms]
