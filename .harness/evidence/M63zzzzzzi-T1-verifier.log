@@ -1,0 +1,8 @@
+M63zzzzzzi T1 verifier (harness:verifier, read-only; output recorded by orchestrator from its report)
+Command: cd server && bun test src/jobs/browserPartOf.test.ts src/http/scenarioReviewBrowserPart.test.ts src/http/scenarioReviewMenuInteraction.test.ts src/http/scenarioReviewRenderStep.test.ts src/http/scenarioReviewFeatureCheckInteraction.test.ts && bun run typecheck
+Exit: 0 / 0. 33 pass, 0 fail, 161 expect() calls, 5 files. typecheck (tsc --noEmit) exit 0.
+Replay: cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts -> 16 pass 0 fail, exit 0.
+Files changed: server/src/jobs/interactionDeps.ts, server/src/jobs/jobs.ts, server/src/jobs/browserPartOf.test.ts (new), server/src/http/scenarioReviewBrowserPart.test.ts (new). All allowed.
+Tests weakened: NO (git diff HEAD -- '*.test.ts' empty).
+Discrepancies: a sentence citing a numbered rule other than (7) is never a browser sentence (worker-disclosed; keeps scenarioReviewMenuInteraction.test.ts:119 "(7) ... and (3) is also broken" failing, which FR246 requires); red log captured against an earlier body of test (b); unanswerableObjections param type narrowed to untestable?: true (typecheck 0).
+Result: PASS

@@ -46,6 +46,34 @@ export function citesOnlyRuleSeven(reason: string): boolean {
   return numbers.size === 1 && numbers.has("7");
 }
 
+const BROWSER_WORDS = /\b(?:browser|rendered environment|rendering environment|real page|running app)\b/i;
+
+/** The numbers of the rules a text cites ("(7)", "rule 7", "rule (7)"). */
+function citedRuleNumbers(text: string): Set<string> {
+  const numbers = new Set<string>();
+  for (const m of text.matchAll(/\((\d+)\)|\brules?\s+(\d+)\b/gi)) numbers.add((m[1] ?? m[2])!);
+  return numbers;
+}
+
+/**
+ * FR246 (1): splits a reviewer reason into sentences (on ".", "!" or "?" followed by white space or the end). A browser sentence cites rule (7) and no
+ * other numbered rule, or (when it cites no other rule) names a browser, a rendered or rendering environment, a real page or a running app.
+ * `aside` holds the browser sentences; `rest` the other sentences joined by one space ("" when none).
+ */
+export function browserPartOf(reason: string): { aside: string[]; rest: string } {
+  const aside: string[] = [];
+  const rest: string[] = [];
+  for (const raw of reason.split(/(?<=[.!?])\s+/)) {
+    const sentence = raw.trim();
+    if (sentence === "") continue;
+    const numbers = citedRuleNumbers(sentence);
+    const otherRule = [...numbers].some((n) => n !== "7");
+    const browser = !otherRule && (numbers.has("7") || BROWSER_WORDS.test(sentence));
+    (browser ? aside : rest).push(sentence);
+  }
+  return { aside, rest: rest.join(" ").trim() };
+}
+
 type PhraseStep = { phrase: string; args: string[] } | { new_step: string };
 
 /** FR172 (5): true when every step of the scenario is a menu step and at least one of them opens, types or clicks. */

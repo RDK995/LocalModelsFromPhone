@@ -18,7 +18,7 @@ import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestio
 import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
 import { DEFAULT_WORKTREES_DIR, JobStore, type FeatureJobRequestRecord, type Job, type JobAnswer, type JobProposal, type LibraryStepRequest, type MislabelSendBack, type MislabelSign, type PackageRequest, type TaskQuestion } from "./jobStore";
 import { htmlOnlyTaskFile, setTsconfigDom, setTsconfigForReact, typecheckAsksForDom } from "./reactTsconfig";
-import { interactionDepsArgv, interactionDepsLabel, citesOnlyRuleSeven, handoffAnswersNameUiFramework, holdsRenderStep, isMenuInteractionScenario, isRenderStepScenario, listsInteractionDeps, usesInteractionSteps } from "./interactionDeps";
+import { interactionDepsArgv, interactionDepsLabel, browserPartOf, handoffAnswersNameUiFramework, holdsRenderStep, isMenuInteractionScenario, isRenderStepScenario, listsInteractionDeps, usesInteractionSteps } from "./interactionDeps";
 import { DOM_TEST_PRELOAD_FILE, JEST_DOM_PRELOAD_FILE, JEST_DOM_TYPES_FILE, jestDomInstallArgv, jestDomLabel, listsJestDom, setDomTestPreload, setJestDomPreload, setJestDomTypes, setPlaywrightSpecsIgnored, testSetupAfterReset, testSetupPlan, type TestSetupPlan } from "./domTestPreload";
 import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, reactPairPartner, runInstall, validatePackageRequest, type InstallRunner, type PackageRequestInput } from "./packageInstall";
 import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
@@ -408,6 +408,35 @@ function removedNote(job: Job): NonNullable<JobProposal["removed_checks_note"]> 
   return { note: `${REMOVED_CHECKS_NOTE}\n${removed.map((r) => `- ${r.scenario}: ${r.reason}`).join("\n")}`, removed };
 }
 
+/**
+ * FR246 (1): the scenario review's "needs a browser" set-aside, sentence by sentence. A reason to one of `names` that is marked untestable or has a
+ * browser sentence is set aside whole when nothing else is left in it; otherwise it stays as a live objection with only the other sentences
+ * (and no untestable mark, so FR139 does not remove the scenario). `pieces` is the event text of what was set aside.
+ */
+function splitBrowserObjections(
+  reasons: { scenario: string; reason: string; untestable?: true }[],
+  names: ReadonlySet<string>,
+): { reasons: { scenario: string; reason: string; untestable?: true }[]; pieces: string[]; changed: boolean } {
+  const kept: { scenario: string; reason: string; untestable?: true }[] = [];
+  const pieces: string[] = [];
+  let changed = false;
+  for (const r of reasons) {
+    const part = names.has(r.scenario) ? browserPartOf(r.reason) : null;
+    if (part === null || !(r.untestable === true || part.aside.length > 0)) {
+      kept.push(r);
+      continue;
+    }
+    changed = true;
+    if (part.rest === "") {
+      pieces.push(`"${r.scenario}": ${r.reason}`);
+      continue;
+    }
+    if (part.aside.length > 0) pieces.push(`"${r.scenario}": ${part.aside.join(" ")}`);
+    kept.push({ scenario: r.scenario, reason: part.rest });
+  }
+  return { reasons: kept, pieces, changed };
+}
+
 /** FR139: `proposal` without the scenarios named in `names`. */
 function withoutScenarios(proposal: Proposal, names: ReadonlySet<string>): Proposal {
   return { ...proposal, scenarios: proposal.scenarios.filter((s) => !names.has(s.name)) };
@@ -454,11 +483,11 @@ export function matchReviewScenarioNames<R extends { scenario: string }>(reasons
  * text. A step's text is tried filled in (each blank given its value, as it reads in the proposal) and as its phrase with the blanks removed.
  */
 export function unanswerableObjections(
-  reasons: ReadonlyArray<{ scenario: string; reason: string; untestable?: boolean }>,
+  reasons: ReadonlyArray<{ scenario: string; reason: string; untestable?: true }>,
   proposal: Proposal,
   menu: readonly MenuEntry[],
   featureCheckNames: ReadonlySet<string>
-): Array<{ scenario: string; reason: string; untestable?: boolean }> {
+): Array<{ scenario: string; reason: string; untestable?: true }> {
   const norm = (t: string) => t.toLowerCase().replace(/['"`]/g, "").replace(/\s+/g, " ").trim();
   const quotes = (reason: string, text: string) => text !== "" && reason.includes(text);
   const stepTexts = (st: ProposedScenario["given"][number]): string[] => {
@@ -6165,16 +6194,16 @@ export class JobService {
               // FR236 (1) extends it to a put-in feature check of the same kind.
               const menuPhrases = new Set(menu.map((e) => e.phrase));
               const asideNames = new Set(proposal.scenarios.filter((s) => isMenuInteractionScenario(s, menuPhrases)).map((s) => s.name));
-              const setAside = verdict.reasons.filter((r) => asideNames.has(r.scenario) && (r.untestable === true || citesOnlyRuleSeven(r.reason)));
-              if (setAside.length > 0) {
+              const split = splitBrowserObjections(verdict.reasons, asideNames);
+              if (split.changed) {
                 const fresh = this.store.load(id);
                 if (!fresh || fresh.state === "thrown_away") return;
                 Object.assign(job, fresh);
                 const asideAt = now();
-                job.events.push({ at: asideAt, kind: "scenario_review_browser_objection_set_aside", detail: `The reviewer's objection that a browser is needed was set aside, because the check only uses menu steps that open, type or click: ${setAside.map((r) => `"${r.scenario}": ${r.reason}`).join("; ")}` });
+                if (split.pieces.length > 0) job.events.push({ at: asideAt, kind: "scenario_review_browser_objection_set_aside", detail: `The reviewer's objection that a browser is needed was set aside, because the check only uses menu steps that open, type or click: ${split.pieces.join("; ")}` });
                 job.updated_at = asideAt;
                 this.save(job);
-                verdict.reasons = verdict.reasons.filter((r) => !setAside.includes(r));
+                verdict.reasons = split.reasons;
                 failedReasons = verdict.reasons;
                 failed = failedReasons.length > 0;
               }
@@ -6184,16 +6213,16 @@ export class JobService {
               // menu scenario (own or put-in feature check) needs a browser is set aside: the render step runs in a simulated page.
               const menuPhrases = new Set(menu.map((e) => e.phrase));
               const renderNames = new Set(proposal.scenarios.filter((s) => isRenderStepScenario(s, menuPhrases)).map((s) => s.name));
-              const renderAside = renderNames.size === 0 ? [] : verdict.reasons.filter((r) => renderNames.has(r.scenario) && (r.untestable === true || citesOnlyRuleSeven(r.reason)));
-              if (renderAside.length > 0 && this.isFirstRenderJob(job, proposal.scenarios)) {
+              const renderSplit = renderNames.size === 0 ? null : splitBrowserObjections(verdict.reasons, renderNames);
+              if (renderSplit !== null && renderSplit.changed && this.isFirstRenderJob(job, proposal.scenarios)) {
                 const fresh = this.store.load(id);
                 if (!fresh || fresh.state === "thrown_away") return;
                 Object.assign(job, fresh);
                 const asideAt = now();
-                job.events.push({ at: asideAt, kind: "scenario_review_render_objection_set_aside", detail: `The reviewer's objection that a browser is needed was set aside, because the check renders the component in a simulated page and needs no browser: ${renderAside.map((r) => `"${r.scenario}": ${r.reason}`).join("; ")}` });
+                if (renderSplit.pieces.length > 0) job.events.push({ at: asideAt, kind: "scenario_review_render_objection_set_aside", detail: `The reviewer's objection that a browser is needed was set aside, because the check renders the component in a simulated page and needs no browser: ${renderSplit.pieces.join("; ")}` });
                 job.updated_at = asideAt;
                 this.save(job);
-                verdict.reasons = verdict.reasons.filter((r) => !renderAside.includes(r));
+                verdict.reasons = renderSplit.reasons;
                 failedReasons = verdict.reasons;
                 failed = failedReasons.length > 0;
               }

@@ -1,0 +1,60 @@
+bun test v1.4.0 (1381054db)
+
+src/http/scenarioReviewBrowserPart.test.ts:
+171 |       const shown = await waitProposals(id, 1);
+172 |       const aside = kinds(shown, "scenario_review_browser_objection_set_aside");
+173 |       expect(aside).toHaveLength(1);
+174 |       expect(aside[0].detail).toContain(MENU_NAME);
+175 |       expect(aside[0].detail).toContain("violating rule (7)");
+176 |       expect(aside[0].detail).not.toContain("Additionally");
+                                        ^
+error: expect(received).not.toContain(expected)
+
+Expected to not contain: "Additionally"
+Received: "The reviewer's objection that a browser is needed was set aside, because the check only uses menu steps that open, type or click: \"Removing an item from the list\": The scenario tests the UI by opening a component and interacting with it, which requires a browser or a rendered environment, violating rule (7). Additionally, the Then steps contradict the goal of removing the item by asserting that the item still exists."
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/scenarioReviewBrowserPart.test.ts:176:35)
+(fail) FR246 (1): only the browser sentences of a reviewer reason are set aside > (a) menu interaction scenario, this run's reason (untestable true): the browser part is set aside, the contradiction fails the review and goes back [25.55ms]
+171 |       const shown = await waitProposals(id, 1);
+172 |       const aside = kinds(shown, "scenario_review_browser_objection_set_aside");
+173 |       expect(aside).toHaveLength(1);
+174 |       expect(aside[0].detail).toContain(MENU_NAME);
+175 |       expect(aside[0].detail).toContain("violating rule (7)");
+176 |       expect(aside[0].detail).not.toContain("Additionally");
+                                        ^
+error: expect(received).not.toContain(expected)
+
+Expected to not contain: "Additionally"
+Received: "The reviewer's objection that a browser is needed was set aside, because the check only uses menu steps that open, type or click: \"Removing an item from the list\": The scenario tests the UI by opening a component and interacting with it, which requires a browser or a rendered environment, violating rule (7). Additionally, the Then steps contradict the goal of removing the item by asserting that the item still exists."
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/scenarioReviewBrowserPart.test.ts:176:35)
+(fail) FR246 (1): only the browser sentences of a reviewer reason are set aside > (a) menu interaction scenario, this run's reason (untestable false): the browser part is set aside, the contradiction fails the review and goes back [23.41ms]
+191 |     const { featureId, jobId } = await featureJob([fail(RENDER_NAME, REASON, true), proposalOf(RENDER, OWN), pass]);
+192 |     const offered = await waitProposals(jobId, 1);
+193 |     const aside = kinds(offered, "scenario_review_render_objection_set_aside");
+194 |     expect(aside).toHaveLength(1);
+195 |     expect(aside[0].detail).toContain(RENDER_NAME);
+196 |     expect(aside[0].detail).not.toContain("Additionally");
+                                      ^
+error: expect(received).not.toContain(expected)
+
+Expected to not contain: "Additionally"
+Received: "The reviewer's objection that a browser is needed was set aside, because the check renders the component in a simulated page and needs no browser: \"Basic layout header\": The scenario tests the UI by opening a component and interacting with it, which requires a browser or a rendered environment, violating rule (7). Additionally, the Then steps contradict the goal of removing the item by asserting that the item still exists."
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/scenarioReviewBrowserPart.test.ts:196:33)
+(fail) FR246 (1): only the browser sentences of a reviewer reason are set aside > (b) the first render job, render-step scenario: the browser part is set aside, the contradiction goes back [1257.65ms]
+
+src/jobs/browserPartOf.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+SyntaxError: Export named 'browserPartOf' not found in module '/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/interactionDeps.ts'.
+-------------------------------
+
+
+ 2 pass
+ 4 fail
+ 1 error
+ 16 expect() calls
+Ran 6 tests across 2 files. [2.29s]
+exit 1
