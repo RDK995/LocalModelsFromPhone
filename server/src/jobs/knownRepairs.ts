@@ -56,7 +56,7 @@ export function scenarioTextsOf(steps: readonly { text: string }[]): string[] {
   return [...new Set(texts)];
 }
 
-interface TextFailure {
+export interface TextFailure {
   line: number;
   expected: string;
   received: string;
@@ -99,7 +99,7 @@ function textFailuresIn(output: string, file: string): TextFailure[] | null {
 }
 
 /** The container-text failures of `file` this repair may fix, or null. */
-function fixableTextFailures(file: string, decision: BlockDecision, ctx: RepairContext, source: string): TextFailure[] | null {
+export function fixableTextFailures(file: string, decision: BlockDecision, ctx: RepairContext, source: string): TextFailure[] | null {
   if (!ctx.protectedTests?.includes(file) || !ctx.scenarioTexts?.length) return null;
   const mine = decision.pointers.filter((p) => p.file === file);
   if (mine.length === 0 || mine.some((p) => p.kind !== "assertion")) return null;

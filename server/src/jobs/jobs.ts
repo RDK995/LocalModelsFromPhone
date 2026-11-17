@@ -38,7 +38,7 @@ import { readFeatureTexts, stepParameterProblems, stepParameterReason } from "./
 import { findStepTraps, stepTrapReason } from "./stepTraps";
 import { runFailFirst } from "./taskFailFirst";
 import { blockDecision, type BlockDecision } from "./offLimits";
-import { KNOWN_REPAIRS, scenarioTextsOf } from "./knownRepairs";
+import { KNOWN_REPAIRS, fixableTextFailures, scenarioTextsOf, type RepairContext } from "./knownRepairs";
 import { attemptEndDisputeDetail, offLimitsAllowedFile, offLimitsDecisionDetail, offLimitsDecisionOpenedFor, parseOffLimitsVerdict, type OffLimitsVerdict } from "./offLimitsDecision";
 import { alreadyDoneCheckFailedLine, alreadyDoneStageDetail, earlierTaskListsFile, earlierTasksChangedFile, forcedRedSendBack, isolationLeaks, lockedTypecheckSendBack, redActionRunsUnit, refusedEditSendBack, reject, ruleFeedback, ruleReason, typecheckNamesOnly } from "./redRules";
 import { checkRedStage, committedCodeFiles, isKeepsWorkingOnlyTask, packageNameOf, usesRedGreen, type RedResult } from "./taskRedGreen";
@@ -174,6 +174,8 @@ const SAME_SCENARIO_TASKS = 3;
 /** FR71: the options used when the model gives no usable task question. */
 export const FALLBACK_TASK_OPTIONS = ["Try once more", "Stop the job"];
 const STOP_OPTION = "Stop the job";
+/** FR247 (3): the fixed question's one option besides STOP_OPTION. */
+const WIDEN_EARLIER_CHECK_OPTION = "Widen the earlier job's text check so it allows the new text";
 const TASK_QUESTION_SCHEMA: Record<string, unknown> = {
   type: "object",
   properties: {
@@ -3374,11 +3376,22 @@ export class JobService {
       }
       if (!ladder.asked) {
         ladder.asked = true;
-        const asked = await this.askTaskQuestion(job, index, result, ctx);
+        // FR247 (3): an earlier job's locked exact container text check is the only failure and the known repair did not clear it:
+        // the server's own question, no model call
+        const widen = await this.containerTextWidenOffer(job, index, ctx, result);
+        const asked = widen ? await this.waitForTaskAnswer(job, index, ctx, widen.question, [WIDEN_EARLIER_CHECK_OPTION, STOP_OPTION]) : await this.askTaskQuestion(job, index, result, ctx);
         ctx.steps.push(`${label}: asked the owner "${asked.question}"; they chose "${asked.option}"`);
         if (asked.option === STOP_OPTION || meansStop(asked.option)) {
           this.stuckWithView(job, ctx, task, `The owner chose "${asked.option}" for ${label}.`, stuck);
           return false;
+        }
+        if (widen && asked.option === WIDEN_EARLIER_CHECK_OPTION) {
+          const widened = await this.widenEarlierCheck(job, index, ctx, widen, result);
+          if (widened !== null) {
+            this.stuckWithView(job, ctx, task, widened, stuck);
+            return false;
+          }
+          continue;
         }
         ladder.chosen = asked.option;
         continue;
@@ -3948,6 +3961,86 @@ export class JobService {
   }
 
   /**
+   * FR247 (3): the repair context knownRepairsFirst builds for `file` and `output`, kept in one place so the question path decides
+   * "the container-text-widened pattern holds" with the same conditions.
+   */
+  private async repairContext(job: Job, ctx: RunContext, taskIndex: number | null, output: string, opts: { lockedRedTest?: string; serverFiles?: readonly string[] }): Promise<RepairContext> {
+    const worktree = job.worktree!.path;
+    const task = taskIndex === null ? undefined : job.plan!.tasks[taskIndex];
+    const serverFiles = [...new Set(["bunfig.toml", DOM_TEST_PRELOAD_FILE, JEST_DOM_PRELOAD_FILE, JEST_DOM_TYPES_FILE, ...(opts.serverFiles ?? [])])];
+    const status = await git(worktree, ["status", "--porcelain", "--untracked-files=all"]);
+    const changedFiles = status.code === 0 ? status.out.split("\n").filter((l) => l.length > 3).map((l) => l.slice(3).trim()) : [];
+    return { worktree, output, lockedRedTest: opts.lockedRedTest, serverFiles, changedFiles, taskFiles: task ? this.taskFiles(job, task) : [], screenKit: hasScreenKit(worktree), protectedTests: (job.protected_tests ?? []).map((t) => t.path), scenarioTexts: scenarioTextsOf(job.approved_scenarios?.plain_text.steps ?? []) };
+  }
+
+  /**
+   * FR247 (3): at the ladder's question point, the file of an earlier job's protected test whose failure in `failure` is the
+   * container-text-widened pattern (the known repair's own applies(), the same context), with the fixed question for it; else null.
+   */
+  private async containerTextWidenOffer(job: Job, index: number, ctx: RunContext, failure: AttemptFailure): Promise<{ file: string; question: string; rctx: RepairContext; decision: BlockDecision } | null> {
+    if (!job.plan || !job.worktree || failure.check === null) return null;
+    const repair = KNOWN_REPAIRS.find((r) => r.name === "container-text-widened");
+    if (!repair) return null;
+    try {
+      const task = job.plan.tasks[index];
+      const opts = { lockedRedTest: ctx.redTests.get(task)?.path };
+      const decision = this.offLimitsBlock(job, ctx, index, failure.check, failure.output, opts);
+      if (!decision?.blocked) return null;
+      const rctx = await this.repairContext(job, ctx, index, failure.output, opts);
+      for (const file of decision.files) {
+        if (file === opts.lockedRedTest || !repair.applies(file, decision, rctx)) continue;
+        const source = readFileSync(join(job.worktree.path, file), "utf-8");
+        const first = fixableTextFailures(file, decision, rctx, source)?.[0];
+        if (!first) continue;
+        const extra = first.received.replace(first.expected, "").trim();
+        return { file, rctx, decision, question: `Task ${index + 1} ("${task.goal}") fails only because an earlier job's locked check expects the exact text "${first.expected}", and the item now also shows "${extra}". How should I go on?` };
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  }
+
+  /**
+   * FR247 (4): the owner chose to widen the earlier job's text check: the container-text-widened rewrite (the same scope as the known
+   * repair), committed, with the protected hash and stored red test kept in step. Null when done (the ladder checks again); otherwise why not.
+   */
+  private async widenEarlierCheck(job: Job, index: number, ctx: RunContext, offer: { file: string; rctx: RepairContext; decision: BlockDecision }, failure: AttemptFailure): Promise<string | null> {
+    const repair = KNOWN_REPAIRS.find((r) => r.name === "container-text-widened")!;
+    const worktree = job.worktree!.path;
+    const ran = await repair.run(offer.file, offer.decision, await this.repairContext(job, ctx, index, failure.output, { lockedRedTest: offer.rctx.lockedRedTest }));
+    if (ran.outcome === "unchanged") return `The owner chose to widen the earlier check in ${offer.file}, but it had nothing to widen.`;
+    if (ran.commit?.length) {
+      try {
+        await this.commitUnlessStopped(job.id, worktree, ran.commit, `ken-code: known repair container-text-widened (owner)`);
+      } catch (error) {
+        if (this.stopped(job.id)) throw error;
+        return `The owner chose to widen the earlier check in ${offer.file}, but the commit failed: ${error instanceof Error ? error.message : String(error)}`;
+      }
+    }
+    this.keepProtectedFileInStep(job, ctx, offer.file, offer.rctx.lockedRedTest);
+    job.events.push({ at: now(), kind: "container_text_widened_by_owner", detail: `task ${index + 1}: widened the exact container text checks of ${offer.file} (the owner chose it)` });
+    job.updated_at = now();
+    this.save(job);
+    return null;
+  }
+
+  /**
+   * FR247 (2): a repaired protected test of an earlier task keeps its protected hash and stored red test in step with the file.
+   * `redBefore` collects each stored red test's earlier content so a failed repair can put it back.
+   */
+  private keepProtectedFileInStep(job: Job, ctx: RunContext, file: string, lockedRedTest?: string, redBefore?: Map<{ path: string; content: Buffer }, Buffer>): void {
+    const worktree = job.worktree!.path;
+    if (!(job.protected_tests ?? []).some((t) => t.path === file) || file === lockedRedTest || !existsSync(join(worktree, file))) return;
+    job.protected_tests = lockRedTest(job.protected_tests, file, sha256Of(join(worktree, file)));
+    for (const red of ctx.redTests.values()) {
+      if (red.path !== file) continue;
+      if (redBefore && !redBefore.has(red)) redBefore.set(red, red.content);
+      red.content = readFileSync(join(worktree, file));
+    }
+  }
+
+  /**
    * FR71: one model call (one retry) for a multiple-choice question about the failing task, else the fixed
    * options; the job then waits for you until `answerTaskQuestion`. Waiting time does not count toward the
    * job time budget. Resolves with the question and the chosen option.
@@ -4004,6 +4097,11 @@ export class JobService {
       job.model_calls.push({ at: now(), step: "task_question", model: this.jobModelName, duration_ms: Date.now() - startedAt, outcome, ...requestRecord(sink), ...replyRecord(sink.content, sink.thinkingChars), ...(detail === undefined ? {} : { detail }) });
     }
     const { question, options } = asked ?? { question: `Task ${index + 1} ("${task.goal}") keeps failing. How should I go on?`, options: [...FALLBACK_TASK_OPTIONS] };
+    return this.waitForTaskAnswer(job, index, ctx, question, options);
+  }
+
+  /** The tail of every task question: the job waits for the owner's answer (`answerTaskQuestion`) and the waiting time is not counted. */
+  private async waitForTaskAnswer(job: Job, index: number, ctx: RunContext, question: string, options: string[]): Promise<{ question: string; option: string }> {
     const at = now();
     const pending: TaskQuestion = { at, task: index, question, options, decision: null };
     job.task_question = pending;
@@ -5547,14 +5645,7 @@ export class JobService {
           job.protected_tests = lockRedTest(job.protected_tests, opts.lockedRedTest, sha256Of(join(worktree, opts.lockedRedTest)));
         }
         // FR247 (2): a repaired protected test of an earlier task keeps its protected hash and stored red test in step with the file
-        if ((job.protected_tests ?? []).some((t) => t.path === file) && file !== opts.lockedRedTest && existsSync(join(worktree, file))) {
-          job.protected_tests = lockRedTest(job.protected_tests, file, sha256Of(join(worktree, file)));
-          for (const red of ctx.redTests.values()) {
-            if (red.path !== file) continue;
-            if (!redBefore.has(red)) redBefore.set(red, red.content);
-            red.content = readFileSync(join(worktree, file));
-          }
-        }
+        this.keepProtectedFileInStep(job, ctx, file, opts.lockedRedTest, redBefore);
         const result = await rerun();
         const after = result.ok ? null : this.offLimitsBlock(job, ctx, taskIndex, check, result.output ?? "", opts);
         if (result.ok || (after !== null && !after.blocked)) {
