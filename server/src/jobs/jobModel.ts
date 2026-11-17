@@ -80,7 +80,7 @@ export interface JobCallLog {
   eval_count: number | null;
   eval_duration: number | null;
   thinking_chars: number;
-  outcome: "ok" | "error";
+  outcome: "ok" | "error" | "timeout" | "length";
 }
 
 /** M51g: the longest reply text kept on a `model_calls[]` entry; longer replies are cut and marked. */

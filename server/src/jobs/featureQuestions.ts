@@ -9,6 +9,7 @@ import type { FeatureCheckRun } from "@shared/api";
 import { readServerStepLibrary } from "./stepLibrary";
 import { readStepLibrary } from "./scenarios";
 import type { MenuCommands } from "./checkMenu";
+import { FeatureCallLimitError } from "./featureCallLimit";
 import { isFrameworkQuestion, needsScreen, SCREEN_KIT_FRAMEWORK_ANSWER, SCREEN_KIT_FRAMEWORK_QUESTION } from "./screenKit";
 
 /** FR115: at most this many rounds of questions are asked; after the last round's answers the feature goes to planning. */
@@ -247,6 +248,7 @@ export async function runFeatureQuestion(deps: FeatureQuestionDeps, id: string, 
       { role: "user", content: withTryAgainNote(prompt, note) },
     ];
     let detail = "";
+    let limitHit: string | null = null; // FR248: the plain reason when the last attempt hit the time limit or the length cap
     const logger = featureCallLogger(store, id);
     for (let attempt = 1; attempt <= MAX_FEATURE_QUESTION_ATTEMPTS; attempt++) {
       let call: Record<string, unknown> | null = null;
@@ -255,7 +257,17 @@ export async function runFeatureQuestion(deps: FeatureQuestionDeps, id: string, 
         logger(line);
       };
       const thought = thinkingCatcher();
-      const content = await deps.chat(messages, FEATURE_QUESTION_SCHEMA as unknown as Record<string, unknown>, attempt, undefined, featureWaitSignal(deps, id, stillAsking), onLog, id, thought.onThinking);
+      let content: string;
+      try {
+        content = await deps.chat(messages, FEATURE_QUESTION_SCHEMA as unknown as Record<string, unknown>, attempt, undefined, featureWaitSignal(deps, id, stillAsking), onLog, id, thought.onThinking);
+      } catch (error) {
+        if (!(error instanceof FeatureCallLimitError)) throw error;
+        // FR248: a call that hit the time limit or the length cap is one turned-down attempt; the next attempt asks again.
+        detail = limitHit = error.message;
+        recordTurnedDown(store, id, { step: "questions", attempt, answer: "", thinking: thought.text(), reason: detail });
+        continue;
+      }
+      limitHit = null;
       let parsed: unknown;
       try {
         parsed = JSON.parse(content);
@@ -302,6 +314,7 @@ export async function runFeatureQuestion(deps: FeatureQuestionDeps, id: string, 
         { role: "user", content: `That reply did not fit the form: ${detail}. Reply again with JSON only, exactly as described.` },
       );
     }
+    if (limitHit !== null) return pause(limitHit);
     pause(`The feature model's question did not fit the expected form ${MAX_FEATURE_QUESTION_ATTEMPTS} times: ${detail}.`);
   } catch (error) {
     pause(`The feature questions could not be asked: ${error instanceof Error ? error.message : String(error)}`);

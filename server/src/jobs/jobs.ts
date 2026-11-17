@@ -7186,8 +7186,9 @@ export class JobService {
     let thinking = "";
     let thinkingChars = 0;
     let last: Partial<OllamaChatResponse> | undefined;
-    let outcome: JobCallLog["outcome"] | "timeout" | "length" = "error";
-    if (featureLimit) signal = featureLimit.signal;
+    let outcome: JobCallLog["outcome"] = "error";
+    const callerSignal = signal;
+    if (featureLimit) signal = signal ? AbortSignal.any([signal, featureLimit.signal]) : featureLimit.signal;
     request = this.withJobNote(request, live);
     if (sink) sink.request = structuredClone(request);
     // FR94: the words so far are kept in memory for the job (never on the record or disk).
@@ -7223,7 +7224,7 @@ export class JobService {
       onThinking?.(thinking);
       return content;
     } catch (error) {
-      if (featureLimit?.signal.aborted && !(error instanceof FeatureCallLimitError)) {
+      if (featureLimit?.signal.aborted && !callerSignal?.aborted && !(error instanceof FeatureCallLimitError)) {
         outcome = "timeout";
         throw new FeatureCallLimitError("timeout", featureLimit.wallMs);
       }
@@ -7242,7 +7243,7 @@ export class JobService {
           eval_duration: last?.eval_duration ?? null,
         };
       }
-      const line: Omit<JobCallLog, "outcome"> & { outcome: JobCallLog["outcome"] | "timeout" | "length" } = {
+      const line: JobCallLog = {
         step,
         model: request.model,
         think: request.think,
@@ -7256,8 +7257,7 @@ export class JobService {
         thinking_chars: thinkingChars,
         outcome,
       };
-      // FR248: "timeout" and "length" are feature-call outcomes only (JobCallLog lives in jobModel.ts).
-      this.log(line as unknown as JobCallLog);
+      this.log(line);
       onLog?.(line as unknown as Record<string, unknown>);
     }
   }

@@ -11,6 +11,7 @@ import { readServerStepLibrary } from "./stepLibrary";
 import { PROVABLE_CHECK_RULE } from "./provableCheckRule";
 import { checkBlank, checkMenuBlock, checkMenuProposal, harnessFolderPaths, PY_HARNESS_FOLDERS, TS_HARNESS_FOLDERS, menuFor, menuProposalSchema, movedStepsDetail, offeredPhrases, type MenuCommands, type MenuEntry, type MenuStepMove } from "./checkMenu";
 import type { FeatureCheckRun } from "@shared/api";
+import { FeatureCallLimitError } from "./featureCallLimit";
 import { PYTHON_COMMANDS, TYPESCRIPT_COMMANDS } from "./createProject";
 
 /** FR103: a plan holds at most this many jobs; a bigger feature is answered "too big". */
@@ -712,6 +713,7 @@ export async function runFeatureChecksFixUp(deps: FeatureQuestionDeps, id: strin
     const { library, keyedLibrary } = await loadChecksLibrary(deps, feature, folder);
     const menu = featureMenuOf(deps, feature);
     let detail = "";
+    let limitHit: string | null = null; // FR248: the plain reason when the last attempt hit the time limit or the length cap
     for (let attempt = 1; attempt <= MAX_FEATURE_PLAN_ATTEMPTS; attempt++) {
       // FR119: each attempt asks only for the jobs still missing; a retry is a new conversation with one line on the last answer.
       const current = stillPlanning()?.checks_fixup;
@@ -725,7 +727,17 @@ export async function runFeatureChecksFixUp(deps: FeatureQuestionDeps, id: strin
       ];
       const schema = checksSchemaFor(library, asked.length, menu);
       const thought = thinkingCatcher();
-      const content = await deps.chat(messages, schema, attempt, "feature_checks", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id), id, thought.onThinking);
+      let content: string;
+      try {
+        content = await deps.chat(messages, schema, attempt, "feature_checks", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id), id, thought.onThinking);
+      } catch (error) {
+        if (!(error instanceof FeatureCallLimitError)) throw error;
+        // FR248: a call that hit the time limit or the length cap is one turned-down attempt; the next attempt asks again.
+        detail = limitHit = error.message;
+        recordTurnedDown(store, id, { step: "fixup", attempt, answer: "", thinking: thought.text(), reason: detail });
+        continue;
+      }
+      limitHit = null;
       let parsed: unknown;
       try {
         parsed = JSON.parse(content);
@@ -822,6 +834,7 @@ export async function runFeatureChecksFixUp(deps: FeatureQuestionDeps, id: strin
       }
     }
     const left = store.get(id)?.checks_fixup?.missing ?? fix.missing;
+    if (limitHit !== null) return pause(limitHit, FIXUP_PAUSE);
     pause(`The checks fix-up (feature checks for ${jobsPhrase(left)}) did not fit the expected form ${MAX_FEATURE_PLAN_ATTEMPTS} times: ${detail}.`, FIXUP_PAUSE);
   } catch (error) {
     const missing = store.get(id)?.checks_fixup?.missing;
@@ -866,6 +879,7 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string, note
       const allAsked = Array.from({ length: list.jobs.length - firstJob + 1 }, (_, i) => firstJob + i);
       const keptNames = rp ? rp.kept.map((k) => k.scenario.name) : [];
       let checksDetail = "";
+      let limitHit: string | null = null; // FR248: the plain reason when the last attempt hit the time limit or the length cap
       // FR119: a resumed call (restart, try again) with every job already holding saved checks has nothing left to ask for.
       const savedAtStart: SavedCheck[] = current.job_list?.checks ?? [];
       if (resumed && allAsked.every((j) => savedAtStart.some((c) => c.job === j))) {
@@ -905,7 +919,17 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string, note
           validate = (value) => validateFeatureChecks(value, list.jobs, library, keyedLibrary, undefined, { onlyJobs: asked, keptNames: known }, menu);
         }
         const thought = thinkingCatcher();
-        const content = await deps.chat(messages, schema, attempt, "feature_checks", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id), id, thought.onThinking);
+        let content: string;
+        try {
+          content = await deps.chat(messages, schema, attempt, "feature_checks", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id), id, thought.onThinking);
+        } catch (error) {
+          if (!(error instanceof FeatureCallLimitError)) throw error;
+          // FR248: a call that hit the time limit or the length cap is one turned-down attempt; the next attempt asks again.
+          checksDetail = limitHit = error.message;
+          recordTurnedDown(store, id, { step: rp ? "re_plan_checks" : "checks", attempt, answer: "", thinking: thought.text(), reason: checksDetail });
+          continue;
+        }
+        limitHit = null;
         let parsed: unknown;
         try {
           parsed = JSON.parse(content);
@@ -1004,6 +1028,7 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string, note
           if (stillHolds()) break;
         }
       }
+      if (limitHit !== null) return pause(limitHit);
       if (rp) return pause(`The feature model's checks did not fit the expected form ${MAX_FEATURE_PLAN_ATTEMPTS} times: ${checksDetail}.`);
       // FR116: ask once more (the fix-up) for the jobs still without saved checks.
       const latest = store.get(id)?.job_list;
@@ -1064,9 +1089,20 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string, note
           { role: "user", content: withTryAgainNote(await buildFeaturePlanPrompt(feature, folder, deps.jobsDir), note) },
         ];
     let detail = "";
+    let limitHit: string | null = null; // FR248: the plain reason when the last attempt hit the time limit or the length cap
     for (let attempt = 1; attempt <= MAX_FEATURE_PLAN_ATTEMPTS; attempt++) {
       const thought = thinkingCatcher();
-      const content = await deps.chat(messages, schema, attempt, "feature_plan", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id), id, thought.onThinking);
+      let content: string;
+      try {
+        content = await deps.chat(messages, schema, attempt, "feature_plan", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id), id, thought.onThinking);
+      } catch (error) {
+        if (!(error instanceof FeatureCallLimitError)) throw error;
+        // FR248: a call that hit the time limit or the length cap is one turned-down attempt; the next attempt asks again.
+        detail = limitHit = error.message;
+        recordTurnedDown(store, id, { step: replan ? "re_plan" : "plan", attempt, answer: "", thinking: thought.text(), reason: detail });
+        continue;
+      }
+      limitHit = null;
       let parsed: unknown;
       try {
         parsed = JSON.parse(content);
@@ -1119,6 +1155,7 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string, note
         { role: "user", content: `That answer did not fit the form: ${detail}. Reply again with JSON only, exactly as described.` },
       );
     }
+    if (limitHit !== null) return pause(limitHit);
     pause(`The feature model's plan did not fit the expected form ${MAX_FEATURE_PLAN_ATTEMPTS} times: ${detail}.`);
   } catch (error) {
     pause(`The feature plan could not be asked for: ${error instanceof Error ? error.message : String(error)}`);
