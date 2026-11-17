@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "scenarios",
+  "phone_update": "The list screen test got through its questions and a good job list, then sat still for 45 minutes and was failed. The step that writes the feature's checks asked the model and never got an answer back. Most likely the model kept thinking without ever finishing. Planning calls have no time or length limit, so it waited forever instead of retrying or stopping with a clear reason."
+}
