@@ -4297,7 +4297,7 @@ C16
 
 ## M63zzzzzzj — An exact whole-text check on a list item is widened to "contains" when written, a locked one is widened by a known repair when a later planned button runs into it, and that case never reaches a free-form question
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -4323,6 +4323,31 @@ C16
 879dc72ff252349ba69aca741240eabff6de720a on m63zzzzzzj-container-text-widen
 
 ### Evidence
+
+- T1 — FR247 (1) red rule (widenContainerText, textWidened, container-text-widened event and feedback): Mid/sonnet attempt 3 PASS (routed ORDINARY_IMPLEMENTATION). Verifier: `cd server && bun test src/jobs/redContainerText.test.ts src/http/jobsRedContainerText.test.ts src/jobs/redRules.test.ts src/jobs/redMatcherMessage.test.ts src/jobs/redContent.test.ts src/http/jobsRedMatcherMessage.test.ts src/jobs/gateCorpus.test.ts && bun run typecheck` exit 0, 210 pass 0 fail, typecheck 0; planReplay 5/0; redReplay 11/0; tests weakened NO. Verifier scope FAIL only for server/src/jobs/taskRedGreen.ts; orchestrator judged it a packet omission (pure mirror of messagesDropped pass-through that locks the corrected source, required by the design) and added it to the packet's allowed list. Red log shows missing-export / missing-helper failures, not behavioural ones. Commit 00084756. Artifacts: .harness/evidence/M63zzzzzzj-T1-red.log, .harness/evidence/M63zzzzzzj-T1-verifier.log.
+- T2 — FR247 (2) known repair: Mid/sonnet attempt 3 BLOCKED (existing expect knownRepairs.test.ts:26 would change; AC2 contradiction with job 2's line 43). Not verified, not committed; changes left in the working tree. See Escalation.
+
+### Escalation
+
+Problem:
+Two things stop T2 (FR247 (2), the known repair) and neither is a coding difficulty.
+(A) Adding the repair breaks an existing assertion. server/src/jobs/knownRepairs.test.ts:26 pins the exact list of repair names: `expect(KNOWN_REPAIRS.map((r) => r.name)).toEqual(["react-tsconfig-settings", "tsconfig-dom-lib", "server-files-commit", "fr223-fixed-rules", "matcher-message-dropped"]);`. FR247 (2) requires a new KNOWN_REPAIRS entry appended after matcher-message-dropped, so this expect must become the same array with "container-text-widened" appended. The milestone (checked at planning) says no existing expect line changes and any change is a stop for the owner; the run's hard rule makes it BLOCKED. Planning missed this line.
+(B) AC2 cannot hold as written against job 2's real locked test. AC2 says the repair rewrites "only those two lines" (the two failures, lines 26 and 42) and "the re-run passes". In server/fixtures/red-tests/tests/2026-11-17T02-51-15-527Z-b7jxqq__bdd8d3df__t0-a1.json, line 42 `expect(items?.[0].textContent).toBe("First");` and line 43 `expect(items?.[1].textContent).toBe("Second");` are in the same test (lines 30-44). bun stops a test at its first failing expect, so line 43 never shows in the failure output. Widening only 26 and 42 makes the re-run fail on line 43 ("SecondDelete"), the repair counts as not cleared and is rolled back (repairsTried allows one pass). Only-the-failing-lines and re-run-passes cannot both be true here.
+
+Requirement/milestone affected:
+FR247 (2) and (4), AC246; M63zzzzzzj-AC2 (and AC3, whose widen option applies the same rewrite). T1 (FR247 (1), AC1) is built and accepted (commit 00084756).
+
+Attempts made:
+1. T1 (red rule widenContainerText + red-check wiring), Mid/sonnet attempt 3: PASS, verifier 210 pass 0 fail, typecheck 0, planReplay 5/0, redReplay 11/0; committed 00084756. Its unit test confirms job 2's test has three li text checks (lines 26, 42, 43; the planning note said 26 and 41).
+2. T2 (known repair + protected hash in step), Mid/sonnet attempt 3: implementation and both new test files written; the packet's tests 42 pass 1 fail, the one failure being knownRepairs.test.ts:26 above; typecheck 0; planReplay 5/0; redReplay 11/0. The worker stopped as instructed rather than edit the expect line, and reported (B). Orchestrator confirmed both by reading knownRepairs.test.ts:20-30 and the fixture's lines 30-45. Not verified, not committed: the attempt's changes to server/src/jobs/knownRepairs.ts and server/src/jobs/jobs.ts and its new files server/src/jobs/knownRepairsContainerText.test.ts, server/src/http/jobsOffLimitsContainerText.test.ts, .harness/evidence/M63zzzzzzj-T2-red.log, .harness/evidence/M63zzzzzzj-T2-worker.log are left uncommitted in the working tree (nothing discarded).
+Not climbed to Top: more capability does not resolve either point; both need an owner decision.
+
+Remaining issue:
+T2 (known repair) and T3 (fixed question instead of the worker's, FR247 (3)) and T4 (AC checks) are not built.
+
+Recommended decision:
+(A) Allow the one-line change at knownRepairs.test.ts:26: append "container-text-widened" to the expected list, nothing else in it changes (it checks exactly the list this requirement extends).
+(B) Let the repair widen every widenable exact text check in the same test as a failing line (here 26, 42 and 43), still only when every reported failure meets FR247 (2)'s conditions, and reword AC2's "only those two lines" to "only the failing lines and the other container text checks in the same tests". Alternative: keep only-the-failing-lines and let the repair run again on each new failure of the same kind (more runs, same result).
 
 ### Validation
 
