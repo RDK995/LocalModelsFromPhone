@@ -4297,7 +4297,7 @@ C16
 
 ## M63zzzzzzj — An exact whole-text check on a list item is widened to "contains" when written, a locked one is widened by a known repair when a later planned button runs into it, and that case never reaches a free-form question
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4314,7 +4314,7 @@ C16
 ### Acceptance Criteria
 
 - [ ] **M63zzzzzzj-AC1**: Red rule: a red test with `expect(items?.[0].textContent).toBe("Buy milk")` on querySelectorAll("li") is rewritten to toContain("Buy milk") with a recorded correction event and worker feedback naming the line; exact checks on a button, a header and a getByText lookup are left alone (AC246, FR247 (1), (4)).
-- [ ] **M63zzzzzzj-AC2**: Known repair: with this run's two failure outputs (received "Buy milkDelete" / "FirstDelete") on job 2's locked src/ListScreen.test.tsx and a job whose approved scenarios require a "Delete" button, the repair rewrites only those two lines to toContain, commits them, updates the protected test hash and the re-run passes, with no off_limits_decision model call; extra text not required by the job's scenarios does not apply (AC246, FR247 (2), (4)).
+- [ ] **M63zzzzzzj-AC2**: Known repair: with this run's two failure outputs (received "Buy milkDelete" / "FirstDelete") on job 2's locked src/ListScreen.test.tsx and a job whose approved scenarios require a "Delete" button, the repair rewrites only the failing lines and the other container text checks in the same tests (owner 2026-11-17) to toContain, commits them, updates the protected test hash and the re-run passes, with no off_limits_decision model call; extra text not required by the job's scenarios does not apply (AC246, FR247 (2), (4)).
 - [ ] **M63zzzzzzj-AC3**: No free-form question: this pattern raises no worker task_question; when the repair cannot clear it, the server's fixed two-option question (widen the earlier check, or stop the job) is asked, and choosing widen applies the rewrite and runs the check again (AC246, FR247 (3), (4)).
 - [ ] **M63zzzzzzj-AC4**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema or menu phrase changed and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC246).
 
@@ -4348,6 +4348,9 @@ T2 (known repair) and T3 (fixed question instead of the worker's, FR247 (3)) and
 Recommended decision:
 (A) Allow the one-line change at knownRepairs.test.ts:26: append "container-text-widened" to the expected list, nothing else in it changes (it checks exactly the list this requirement extends).
 (B) Let the repair widen every widenable exact text check in the same test as a failing line (here 26, 42 and 43), still only when every reported failure meets FR247 (2)'s conditions, and reword AC2's "only those two lines" to "only the failing lines and the other container text checks in the same tests". Alternative: keep only-the-failing-lines and let the repair run again on each new failure of the same kind (more runs, same result).
+
+Owner decision:
+Owner decision 2026-11-17 (asked in the top session after the loop stopped; answers word for word: (A) "Yes, add the name (Recommended)"; (B) "Loosen all in that test (Recommended)"). (A) one-off OK to change server/src/jobs/knownRepairs.test.ts:26 only by appending "container-text-widened" to the expected KNOWN_REPAIRS name list; nothing else in that expect or file changes; the changed line must be recorded file:line, old -> new. (B) the container-text-widened repair widens every exact container textContent check that widenContainerText would change in each test (it/test block) that holds a failing line (here lines 26, 42 and 43 of job 2's src/ListScreen.test.tsx), still only when every reported failure meets FR247 (2)'s conditions; M63zzzzzzj-AC2 "rewrites only those two lines" reads "rewrites only the failing lines and the other container text checks in the same tests"; the same scope applies to AC3's widen option. Any OTHER existing assertion change is still a stop. BLOCKED RESOLVED; Status BLOCKED -> IN_PROGRESS. On resume: T2 continues from the uncommitted attempt-3 working tree changes with (A) and (B) applied, then T3 and T4.
 
 ### Validation
 
