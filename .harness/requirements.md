@@ -5222,6 +5222,51 @@ FR134–FR138.)
   browser", "The scenario requires a browser to be opened and driven ...") and stay set aside whole; "(7) ... and (3) is also broken" still
   fails; jobsCheckMenuGate.test.ts's menu ladder test (skip then split at attempt 3, attempt cap 4) never reaches the question; no existing test
   clicks a Delete / Remove / Clear button). Any existing expect line changing is a stop for the owner.
+- [FR247] **An exact whole-text check on a list item or other container is widened to "contains" when it is written, a check locked before that rule is widened by a known repair when a later planned button runs into it, and that case never reaches a free-form question** (added
+  2026-11-17, fix loop round 3 (FR137 steps 3 and 4): run 2026-11-17T02-51-15-527Z-b7jxqq, diagnosis
+  `.harness/evidence/e2e/2026-11-17T02-51-15-527Z-b7jxqq/diagnosis.md`, the proposed fix for all of its traps (fix_kind "code"; no prompt
+  change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.
+  Amends FR239 (2) (red-time matcher rewrites), FR243 (3) (KNOWN_REPAIRS) and FR71 (the task question).)
+  In plain words: run 2026-11-17T02-51-15-527Z-b7jxqq of the test feature (e2e-list-screen) went stuck on job 3 "Implement item removal"
+  (7fb9b6f9), task 1 "Add a Delete button to each list item ...", on the attempt cap of 5 (split once on the way). Job 2 (bdd8d3df) had
+  written and locked `src/ListScreen.test.tsx` with `expect(items?.[0].textContent).toBe("Buy milk")` and `.toBe("First")` on `<li>`
+  elements, so once job 3 put its planned "Delete" button inside each item every green run failed with received "Buy milkDelete" and
+  "FirstDelete". The off-limits review model misread the output ("keep": "the implementation replaced the item text with a button"), and
+  the worker's task question offered a span wrapper that cannot change an `<li>`'s textContent; the stand-in chose it and the next two
+  attempts failed the same way.
+  (1) **Red rule: whole-text equality on a container is widened.** When a task's red test is checked and locked (redContentCheck in
+  server/src/jobs/redRules.ts, beside FR239 (2)'s dropMatcherMessages), a fixed rewrite finds `expect(<x>.textContent).toBe(<string
+  literal>)` and `.toEqual(<string literal>)` (also with `?.` / `!` and indexed `<x>[n]`) where `<x>` is a name bound in the same test
+  from `querySelector` / `querySelectorAll` (directly or by indexing / `[n]`) whose selector's tag is one of li, ul, ol, div, tr,
+  section, form, main, article, and rewrites the matcher to `toContain(<same string>)`. The change is recorded with the other red
+  corrections (a red_test_paths_corrected event with detail, and worker feedback naming each line, as matcher-message-dropped does).
+  Exact text checks on any other tag (button, h1-h6, header, label, span, p, ...), on getByText / getByRole lookups and on non-literal
+  expected values are left alone.
+  (2) **Known repair for a check locked before the rule.** A new KNOWN_REPAIRS entry (server/src/jobs/knownRepairs.ts), for example
+  `container-text-widened`, applies when all of these hold: the blocked file is in the job's protected tests; every failure in the
+  blocked run for that file is a toBe / toEqual on `.textContent` of a line the rule in (1) would rewrite; each received text contains the
+  expected text; and the extra text (received with the expected text taken out once) is, trimmed, a text the current job's approved
+  scenarios require (a step "the page has an element {string} with the text {X}" or "I click the button with the text {X}"; here
+  "Delete"). It rewrites only those lines to toContain, the server commits it the way it commits its own repairs, keeps the protected
+  test hash (and a stored red test of the same file) in step, and runs the same check again (FR243 (3)'s existing path; the repair
+  context gains the job's approved scenario texts). Because code decides this case, the off-limits review model is not asked.
+  (3) **No free-form question for this case.** At the point the ladder would ask the task question (FR71), when the task's last failure
+  is this pattern (received = expected + text from the current job's approved scenarios, on a protected test from an earlier job) and
+  the repair in (2) did not clear it, the worker's free-form question is not raised. The server asks one fixed question of its own with
+  two options: widen the earlier job's text check so it allows the new text (the (2) rewrite is applied, committed and the check run
+  again) or stop the job. When (2) clears the block, no question is asked at all.
+  (4) **Tests.** A red-rule unit test: a red test with `items?.[0].textContent).toBe("Buy milk")` on `querySelectorAll("li")` is
+  rewritten to toContain and recorded; `button.textContent).toBe("Delete")`, a header's exact text and a getByText lookup are left
+  alone. A known-repair test with this run's two failure outputs (received "Buy milkDelete" / "FirstDelete") and job 2's locked test:
+  the lines become toContain, the protected hash is updated and the re-run passes, with no off_limits_decision model call; extra text not
+  in the job's scenarios does not apply. A route test: this pattern raises no worker task question; when the repair cannot clear it, the
+  fixed two-option question is asked instead. This run's plan-replay and red-test fixtures are committed at planning.
+  Unchanged: every prompt and reply schema, every menu phrase, the attempt cap, the ladder order before the question, the stand-in, the
+  off-limits review model's prompt. Known-good replies: none is out of date (e2e-list-screen's red test already uses toContain on its
+  items; e2e-front-end-screen's `container.querySelector("header")?.textContent).toBe(...)` is a header, not in the tag list, so it is
+  not rewritten). Existing tests' assertions unchanged (checked at planning: no existing server test feeds a red test with a container
+  textContent toBe; gateCorpus's content adapter counts only imports / paths / root renders as a repair, so its expected outcomes do not
+  move; redReplay only compares accept / turn-down verdicts). Any existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -7162,6 +7207,13 @@ All proven against the live Mac Studio and Ollama, not mocks.
     with the same assertion message on two attempts becomes stuck naming the step with no task question, while a different message keeps
     today's path; existing tests' assertions unchanged; this run's fixtures committed; server typecheck and the focused tests pass with counts
     recorded.
+246. **AC246** - Container whole-text check widened, known repair for a locked one, no free-form question (FR247): a red test with an
+    exact textContent check on an `<li>` from querySelectorAll is rewritten to toContain and recorded, while button, header and getByText
+    exact checks are left alone; with this run's two failure outputs on job 2's locked test, the known repair rewrites the two lines,
+    updates the protected hash and the re-run passes with no off-limits model call, and extra text not from the job's scenarios does not
+    apply; this pattern raises no worker task question, and when the repair cannot clear it the fixed two-option question is asked;
+    existing tests' assertions and the known-good replies unchanged; this run's fixtures committed; server typecheck and the focused tests
+    pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -9391,6 +9443,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
   Made by Claude in writing (not shown to the owner): all traps as one milestone; browser sentences found by a fixed rule; the backstop only
   fires when exactly one text was typed; the reviewed mid-task rewrite of the scenario is not taken (no existing path in a menu job), so the
   diagnosis's own fallback (stop with a plain reason, no question) is planned. Planned as M63zzzzzzi, before M64.
+- **2026-11-17 - An exact text check on a whole list item is loosened to "contains" when it is written, a check already locked that way is loosened by a known fix when a later planned button runs into it, and that case never becomes a free-form question (FR247, AC246).** Fix loop round 3 (FR137 steps 3 and 4):
+  run 2026-11-17T02-51-15-527Z-b7jxqq, diagnosis `.harness/evidence/e2e/2026-11-17T02-51-15-527Z-b7jxqq/diagnosis.md`, all three proposed fixes (fix_kind "code"; no prompt change). In plain
+  words: the list screen test went stuck adding a Delete button to each item: an earlier job's locked check said each item's text must be
+  exactly the item name, so the planned button inside the item always broke it. The review model misread the failure and the stand-in
+  picked an answer that could not help.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+  Made by Claude in writing (not shown to the owner): all traps as one milestone; the container tag list is the diagnosis's (li, ul, ol,
+  div, tr, section, form, main, article), so a header's exact text is not touched; the known repair applies only when the extra text is a
+  text the current job's approved scenarios require; when it cannot clear the block, the server's own two-option question (widen or
+  stop) replaces the worker's free-form one. Planned as M63zzzzzzj, before M64.
 ## Open Questions
 
 None

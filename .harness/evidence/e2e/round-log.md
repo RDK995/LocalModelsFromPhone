@@ -2189,3 +2189,103 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-17T00:09:28.272Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The list screen run failed on the delete step. The agreed check for deleting an item added one item, deleted it, and then still expected that item and its delete button to be on the screen, so working delete code could never pass it. The reviewer spotted this contradiction, but the server threw that warning away along with an unrelated objection in the same note. The stand-in's answer to the worker's later question could not help, because no option could fix a check that cannot be passed.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: When the reviewer warns about a check, the server will now keep the real warning instead of throwing it away along with a remark about needing a browser. A new fixed rule will also refuse any check that deletes an item and then still expects it on the screen. And when an agreed check fails in exactly the same way twice, the job will stop with a plain reason instead of asking for help that cannot fix it. This should stop the list screen test getting stuck on a delete check that can never pass.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Replay 5
+- Round: 2
+- Feature: e2e-front-end-screen
+- Run id: replay-2026-11-17T01-00-00-264Z-fj4thk
+- Run folder: .harness/evidence/e2e/replay-2026-11-17T01-00-00-264Z-fj4thk/
+- Code commit: 3c490421c170012ae64cc8eb244fb8c89385427b
+- Result: pass
+- Duration: 10.8 s
+- Replay's reason: the feature reached done with no refusal and no scripted-model failure
+- Diagnosis: -
+- Fix milestone: -
+- Date: 2026-11-17T01:00:11.476Z
+- Re-check: yes (FR226: fresh run of a feature that passed before, after 5 loop fixes)
+
+## Run 93
+- Round: 2
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-17T01-00-12-078Z-wjy6n9
+- Run folder: .harness/evidence/e2e/2026-11-17T01-00-12-078Z-wjy6n9/
+- Code commit: 3c490421c170012ae64cc8eb244fb8c89385427b
+- Result: pass
+- Runner's reason: PASS e2e-front-end-screen (feature 3f3752e5-d74f-4658-ba42-64d247365d6e): the feature is done with all 3 planned jobs approved
+- Diagnosis: -
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: -
+- Date: 2026-11-17T01:56:45.093Z
+- Re-check: yes (FR226: fresh run of a feature that passed before, after 5 loop fixes)
+
+## Replay 6
+- Round: 2
+- Feature: e2e-word-count
+- Run id: replay-2026-11-17T01-56-45-114Z-jbpeds
+- Run folder: .harness/evidence/e2e/replay-2026-11-17T01-56-45-114Z-jbpeds/
+- Code commit: 3c490421c170012ae64cc8eb244fb8c89385427b
+- Result: pass
+- Duration: 8.2 s
+- Replay's reason: the feature reached done with no refusal and no scripted-model failure
+- Diagnosis: -
+- Fix milestone: -
+- Date: 2026-11-17T01:56:53.681Z
+- Re-check: yes (FR226: fresh run of a feature that passed before, after 5 loop fixes)
+
+## Run 94
+- Round: 2
+- Feature: e2e-word-count
+- Run id: 2026-11-17T01-56-54-302Z-r8vdg2
+- Run folder: .harness/evidence/e2e/2026-11-17T01-56-54-302Z-r8vdg2/
+- Code commit: 3c490421c170012ae64cc8eb244fb8c89385427b
+- Result: pass
+- Runner's reason: PASS e2e-word-count (feature 4f18a170-aa9d-4365-b102-714b9c1ab679): the feature is done with all 3 planned jobs approved
+- Diagnosis: -
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: -
+- Date: 2026-11-17T02:51:03.868Z
+- Re-check: yes (FR226: fresh run of a feature that passed before, after 5 loop fixes)
+
+## Replay 7
+- Round: 2
+- Feature: e2e-list-screen
+- Run id: replay-2026-11-17T02-51-03-888Z-gmn921
+- Run folder: .harness/evidence/e2e/replay-2026-11-17T02-51-03-888Z-gmn921/
+- Code commit: 3c490421c170012ae64cc8eb244fb8c89385427b
+- Result: pass
+- Duration: 11.1 s
+- Replay's reason: the feature reached done with no refusal and no scripted-model failure
+- Diagnosis: -
+- Fix milestone: -
+- Date: 2026-11-17T02:51:15.392Z
+
+## Run 95
+- Round: 2
+- Feature: e2e-list-screen
+- Run id: 2026-11-17T02-51-15-527Z-b7jxqq
+- Run folder: .harness/evidence/e2e/2026-11-17T02-51-15-527Z-b7jxqq/
+- Code commit: 3c490421c170012ae64cc8eb244fb8c89385427b
+- Result: fail (helped 1)
+- Runner's reason: FAIL e2e-list-screen (feature 0949ba2d-b757-4d0c-9ca6-6664f8d32940): job 7fb9b6f9-8c59-43a1-bb90-cf84d0714b81 became stuck: Task 1 ("Add a Delete button to each list item in src/ListScreen.tsx and write a test to verify the button is present.") reached its attempt cap (5 attempts). The last failure: Task 1 ("Add a Delete button to each list item in src/ListScreen.tsx and write a test to verify the button is present.") did not pass its checks within 12 turns.; the feature became paused: Job 3 (Implement item removal) is stuck: Task 1 ("Add a Delete button to each list item in src/ListScreen.tsx and write a test to verify the button is present.") reached its attempt cap (5 attempts). The last failure: Task 1 ("Add a Delete button to each list item in src/ListScreen.tsx and write a test to verify the button is present.") did not pass its checks within 12 turns.
+- Diagnosis: .harness/evidence/e2e/2026-11-17T02-51-15-527Z-b7jxqq/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzzzj
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The list screen test got stuck adding a Delete button to each item. An earlier step had locked a check saying each item must read exactly its name, so the new button inside the item always broke it, and the answers given along the way could not help. The fix makes the server loosen that kind of check to "contains the name" when it is first written, loosen an already locked one by itself when a later planned button runs into it, and never turn this case into an open-ended question. This is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-17T04:05:57.506Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The run got stuck on the third job, which adds a Delete button to each list item. The second job had written a check that each list item's text is exactly the item name, so adding the button inside the item always broke that check, and the check was locked. The review model misread the failure as a coding mistake, and the stand-in picked an answer that could not help. The fix is for the server to catch this kind of over-strict text check when it is written, and to loosen it automatically when a later planned feature runs into it.
