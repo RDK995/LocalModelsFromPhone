@@ -73508,7 +73508,7 @@
         "FR249"
       ],
       "traces": "FR249, AC248, FR247, FR206, FR71, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "369edc7ab19c861813b976a72b00e26baf7221c2 on m63zzzzzzl-role-lookup-widen",
@@ -73518,7 +73518,9 @@
           "id": "M63zzzzzzl-AC1",
           "text": "Wider detection: a red test with job 2's exact block (`const list = getByRole(\"list\")` then `expect(list.children[0].textContent).toBe(\"New item\")`) is rewritten to toContain(\"New item\") with a recorded correction; x.children.item(n), firstElementChild / lastElementChild, render-result getByRole(\"listitem\") and getByTestId-of-container spellings are widened; a getByRole(\"button\") text check, a header and the empty-text case are left alone (AC248, FR249 (1), (5)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzzzl-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzzl-AC2",
@@ -73530,7 +73532,9 @@
           "id": "M63zzzzzzl-AC3",
           "text": "No undoable option: a model task-question reply with \"Increase the turn limit to 20 and retry\" never has that option stored; a split option is dropped once the task has been split; a reply of only such options stores FALLBACK_TASK_OPTIONS; other model options keep today's path (AC248, FR249 (3), (5)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzzzl-T3-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzzl-AC4",
@@ -73545,7 +73549,101 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "FR249 (1) wider widenContainerText (children chain, role / test-id container) + unit test",
+          "packet": ".harness/tasks/M63zzzzzzl-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "regex rewrite widened, unit oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzzzzl-T1-verifier.log"
+            }
+          ],
+          "commit": "4633bca6"
+        },
+        {
+          "id": "T3",
+          "title": "FR249 (3) task-question option filter + route test",
+          "packet": ".harness/tasks/M63zzzzzzl-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "deterministic option filter in askTaskQuestion"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzzzzl-T3-verifier.log"
+            }
+          ],
+          "commit": "55219808"
+        },
+        {
+          "id": "T2",
+          "title": "FR249 (2) turn-limit unit failure + same-file earlier-job widen, hash and stored red test in step + route test",
+          "packet": ".harness/tasks/M63zzzzzzl-T2.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "CROSS_CUTTING",
+            "detail": "turn-limit finish path and protected-file lock/hash state shared with the task's locked red test"
+          },
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "result": "INTERRUPTED",
+              "verifier": null
+            },
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "result": "FAIL",
+              "continuation": ".harness/tasks/M63zzzzzzl-T2-handoff-1.md",
+              "verifier": ".harness/evidence/M63zzzzzzl-T2-verifier.log"
+            }
+          ],
+          "commit": null
+        },
+        {
+          "id": "T4",
+          "title": "FR249 (4) red test-id clash send-back + test",
+          "packet": null,
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "planned, not started"
+          },
+          "attempts": [],
+          "commit": null
+        },
+        {
+          "id": "T5",
+          "title": "AC5 checks and focused groups",
+          "packet": null,
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "planned, not started"
+          },
+          "attempts": [],
+          "commit": null
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
@@ -73558,12 +73656,16 @@
         "Planned 2026-11-17 from fix loop round 5 (FR137 steps 3 and 4), run 2026-11-17T10-25-49-208Z-ywfcq8, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); all four proposed fixes (wider container text detection, widen path at the turn limit and on the shared file, no undoable task-question option, red test-id clash send-back) with their regression tests, as one milestone. 5 criteria; no complexity signals.",
         "Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.",
         "Interpretation (recorded): of the diagnosis's fix (3) choices, dropping options is taken (the turn cap is not made changeable); \"manually review/adjust\" options are not dropped because jobsStopAnswer.test.ts (d) asserts such an option is kept and reaches the next attempt; the test-id rule fires only on a shared first dash-separated word and uses the existing red go-back budget. No known-good reply is out of date.",
-        "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear)."
+        "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).",
+        "BLOCKED 2026-11-17 on T2 ladder exhausted (test coverage gap); see Human Escalation Contract in milestones.md Follow-ups.",
+        "T3 verifier note: the limit-wording regex would also drop an option like 'Add a timeout test' (add ... timeout within 40 chars); none of the packet examples affected. The alreadySplit expression in askTaskQuestion is tested only through the pure filter.",
+        "State file milestones.md is ~4850 lines, far past the ~400-line archiving threshold; archive settled milestones in a later phase."
       ],
       "depends_on": [
         "M63zzzzzzk"
       ],
-      "complexity_signals": []
+      "complexity_signals": [],
+      "escalation": "Problem:\nTask T2 (FR249 (2): container-text widen at the turn limit and on a protected file that is also the task's test_file) used its last rung. Routed Top/opus (attempt 4, CROSS_CUTTING); the first opus worker stopped at its turn limit (INTERRUPTED), one continuation returned PASS, but the verifier failed it: every command exits 0 (route group 32/0, jobs group 43/0, typecheck 0, replays 16/0, red log real), yet the new test server/src/http/jobsContainerTextTurnCap.test.ts never asserts that the stored red test equals the new file content (packet AC; :176 checks the committed file only), the rollback that restores the stored red test after a failed repair has no test, and the separate-file case is not shown by a named test. The ladder (Cheap 1-2, Mid 3, Top 4) has no rung left, so the attempt was not committed.\n\nRequirement/milestone affected:\nM63zzzzzzl-AC2 (FR249 (2), AC248). T1 (AC1) and T3 (AC3) are accepted and committed (4633bca6, 55219808). T4 (AC4, red test-id clash send-back) and T5 (AC5 checks) not started.\n\nAttempts made:\n1. Attempt 4 Top/opus (.harness/tasks/M63zzzzzzl-T2.md): INTERRUPTED at 40 turns; partial diff saved .harness/evidence/M63zzzzzzl-T2-attempt4-partial.patch.\n2. Continuation 1 Top/opus (.harness/tasks/M63zzzzzzl-T2-handoff-1.md): worker PASS (.harness/evidence/M63zzzzzzl-T2-worker.log); verifier FAIL on test coverage only (.harness/evidence/M63zzzzzzl-T2-verifier.log). Final code diff saved .harness/evidence/M63zzzzzzl-T2-attempt4-final.patch and the new test as .harness/evidence/M63zzzzzzl-T2-attempt4-jobsContainerTextTurnCap.test.ts.txt; the same work is still uncommitted in the working tree (server/src/jobs/jobs.ts, server/src/jobs/knownRepairs.ts, server/src/http/jobsContainerTextTurnCap.test.ts), left as is.\n\nRemaining issue:\nThe code is believed to work (all checks green) but two of the promised checks are missing from the new test: the stored red test kept in step, and the roll-back after a failed repair. Without them the verifier cannot confirm that part of AC2.\n\nRecommended decision:\nAllow one more small task (Cheap/haiku, bounded: add assertions only to the new test file jobsContainerTextTurnCap.test.ts, no code change unless an added assertion fails) on top of the uncommitted attempt-4 work: assert the stored red test equals the new file content, add a failed-repair roll-back case, and name the separate-file case (or point at the existing test that covers it). If those pass, accept T2 and carry on with T4 and T5. Alternative: throw the attempt away and re-plan AC2."
     },
     "M64": {
       "id": "M64",

@@ -4388,7 +4388,7 @@ cc479017b5d63279a7f6a22ac6a7a1e19e8966b8 on m63zzzzzzk-feature-call-limits
 
 ## M63zzzzzzl — A locked item text check written through a role lookup is widened too, the widen path also runs at the turn limit and on a file shared with the task's red test, a task question never offers a raised turn or attempt limit, and a red test id that differs from the approved scenario's is sent back
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -4416,6 +4416,11 @@ C16
 
 ### Evidence
 
+- M63zzzzzzl-AC1: T1 verifier .harness/evidence/M63zzzzzzl-T1-verifier.log (PASS; 77/0 across 7 jobs files, typecheck 0, replays 16/0; red .harness/evidence/M63zzzzzzl-T1-red.log 6 pass / 12 fail); new server/src/jobs/redContainerTextRole.test.ts; commit 4633bca6.
+- M63zzzzzzl-AC3: T3 verifier .harness/evidence/M63zzzzzzl-T3-verifier.log (PASS; 18/0 across jobsTaskQuestionOptions, jobsStopAnswer, jobsTurnCapFinish, typecheck 0, replays 16/0; red .harness/evidence/M63zzzzzzl-T3-red.log, route (a)(b) red); new server/src/jobs/taskQuestionOptions.ts and server/src/http/jobsTaskQuestionOptions.test.ts; commit 55219808.
+- M63zzzzzzl-AC2: NOT accepted - T2 verifier FAIL .harness/evidence/M63zzzzzzl-T2-verifier.log (all commands exit 0; missing stored-red-test assertion and roll-back test).
+- Tasks: T1 FR249 (1) widen detection - Mid/sonnet (ORDINARY_IMPLEMENTATION), attempt 3 PASS (worker FAIL was only a transient typecheck error in T3's in-progress file; verifier typecheck 0), 4633bca6. T3 FR249 (3) option filter - Mid/sonnet (ORDINARY_IMPLEMENTATION), attempt 3 PASS, 55219808. T2 FR249 (2) - Top/opus (CROSS_CUTTING: turn-limit finish path + lock/hash state shared with the locked red test), attempt 4 INTERRUPTED (40 turns) -> continuation 1 (.harness/tasks/M63zzzzzzl-T2-handoff-1.md) worker PASS, verifier FAIL -> ladder exhausted, not committed. T4, T5 not started.
+
 ### Validation
 
 - `cd server && bun test src/jobs/redContainerText.test.ts src/jobs/knownRepairsContainerText.test.ts src/jobs/knownRepairs.test.ts src/jobs/redRules.test.ts src/jobs/redMatcherMessage.test.ts src/jobs/redContent.test.ts`
@@ -4435,6 +4440,24 @@ C16
 - Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
 - Interpretation (recorded): of the diagnosis's fix (3) choices, dropping options is taken (the turn cap is not made changeable); "manually review/adjust" options are not dropped because jobsStopAnswer.test.ts (d) asserts such an option is kept and reaches the next attempt; the test-id rule fires only on a shared first dash-separated word and uses the existing red go-back budget. No known-good reply is out of date.
 - Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).
+- T3 verifier note: the limit-wording regex would also drop an option like 'Add a timeout test'; packet examples unaffected. alreadySplit in askTaskQuestion tested via the pure filter only.
+- milestones.md is ~4850 lines, past the ~400-line archiving threshold; archive settled milestones in a later phase (deferred this phase to keep it bounded).
+- BLOCKED 2026-11-17 (Human Escalation Contract):
+  Problem:
+  Task T2 (FR249 (2): container-text widen at the turn limit and on a protected file that is also the task's test_file) used its last rung. Routed Top/opus (attempt 4, CROSS_CUTTING); the first opus worker stopped at its turn limit (INTERRUPTED), one continuation returned PASS, but the verifier failed it: every command exits 0 (route group 32/0, jobs group 43/0, typecheck 0, replays 16/0, red log real), yet the new test server/src/http/jobsContainerTextTurnCap.test.ts never asserts that the stored red test equals the new file content (packet AC; :176 checks the committed file only), the rollback that restores the stored red test after a failed repair has no test, and the separate-file case is not shown by a named test. The ladder (Cheap 1-2, Mid 3, Top 4) has no rung left, so the attempt was not committed.
+
+  Requirement/milestone affected:
+  M63zzzzzzl-AC2 (FR249 (2), AC248). T1 (AC1) and T3 (AC3) are accepted and committed (4633bca6, 55219808). T4 (AC4, red test-id clash send-back) and T5 (AC5 checks) not started.
+
+  Attempts made:
+  1. Attempt 4 Top/opus (.harness/tasks/M63zzzzzzl-T2.md): INTERRUPTED at 40 turns; partial diff saved .harness/evidence/M63zzzzzzl-T2-attempt4-partial.patch.
+  2. Continuation 1 Top/opus (.harness/tasks/M63zzzzzzl-T2-handoff-1.md): worker PASS (.harness/evidence/M63zzzzzzl-T2-worker.log); verifier FAIL on test coverage only (.harness/evidence/M63zzzzzzl-T2-verifier.log). Final code diff saved .harness/evidence/M63zzzzzzl-T2-attempt4-final.patch and the new test as .harness/evidence/M63zzzzzzl-T2-attempt4-jobsContainerTextTurnCap.test.ts.txt; the same work is still uncommitted in the working tree (server/src/jobs/jobs.ts, server/src/jobs/knownRepairs.ts, server/src/http/jobsContainerTextTurnCap.test.ts), left as is.
+
+  Remaining issue:
+  The code is believed to work (all checks green) but two of the promised checks are missing from the new test: the stored red test kept in step, and the roll-back after a failed repair. Without them the verifier cannot confirm that part of AC2.
+
+  Recommended decision:
+  Allow one more small task (Cheap/haiku, bounded: add assertions only to the new test file jobsContainerTextTurnCap.test.ts, no code change unless an added assertion fails) on top of the uncommitted attempt-4 work: assert the stored red test equals the new file content, add a failed-repair roll-back case, and name the separate-file case (or point at the existing test that covers it). If those pass, accept T2 and carry on with T4 and T5. Alternative: throw the attempt away and re-plan AC2.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
