@@ -73069,42 +73069,49 @@
         "FR247"
       ],
       "traces": "FR247, AC246, FR239, FR243, FR71, FR137, FR150",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 1,
       "review_override": null,
       "baseline": "879dc72ff252349ba69aca741240eabff6de720a on m63zzzzzzj-container-text-widen",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M63zzzzzzj.md",
+        "result": "RECORDED: C16, C9 observed (C4 context); 1 edge; 106/121 files attributed; claim mismatches 3 (fixtures-committed claim flagged, but git ls-files shows run b7jxqq's 11 files tracked - the 95 untracked are other runs'; C9 observed not claimed; C16 not in architecture.md Components, only D-M36-1)"
+      },
       "criteria": [
         {
           "id": "M63zzzzzzj-AC1",
           "text": "Red rule: a red test with `expect(items?.[0].textContent).toBe(\"Buy milk\")` on querySelectorAll(\"li\") is rewritten to toContain(\"Buy milk\") with a recorded correction event and worker feedback naming the line; exact checks on a button, a header and a getByText lookup are left alone (AC246, FR247 (1), (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T1 commit 00084756: redContainerText.test.ts (a)-(f), jobsRedContainerText.test.ts route case; verifier 210/0 \u2014 .harness/evidence/M63zzzzzzj-T1-verifier.log"
+            "T1 commit 00084756: redContainerText.test.ts (a)-(f), jobsRedContainerText.test.ts route case; verifier 210/0 \u2014 .harness/evidence/M63zzzzzzj-T1-verifier.log",
+            "Cycle 2 review (sonnet) PASS 2026-11-17: groups 63/0, 37/0, 177/0, typecheck 0 - .harness/evidence/M63zzzzzzj-cycle2-review.log"
           ]
         },
         {
           "id": "M63zzzzzzj-AC2",
           "text": "Known repair: with this run's two failure outputs (received \"Buy milkDelete\" / \"FirstDelete\") on job 2's locked src/ListScreen.test.tsx and a job whose approved scenarios require a \"Delete\" button, the repair rewrites only the failing lines and the other container text checks in the same tests (owner 2026-11-17) to toContain, commits them, updates the protected test hash and the re-run passes, with no off_limits_decision model call; extra text not required by the job's scenarios does not apply (AC246, FR247 (2), (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T2 commit 400b8631: knownRepairsContainerText.test.ts (lines 26/42/43 widened, form check in non-failing test untouched, Remove/not-protected/button cases do not apply), jobsOffLimitsContainerText.test.ts (job 2's real file, verbatim failures, hash = sha256, re-run passes, no off_limits_decision call; Remove case not applied); verifier 45/0, typecheck 0 - .harness/evidence/M63zzzzzzj-T2-verifier.log"
+            "T2 commit 400b8631: knownRepairsContainerText.test.ts (lines 26/42/43 widened, form check in non-failing test untouched, Remove/not-protected/button cases do not apply), jobsOffLimitsContainerText.test.ts (job 2's real file, verbatim failures, hash = sha256, re-run passes, no off_limits_decision call; Remove case not applied); verifier 45/0, typecheck 0 - .harness/evidence/M63zzzzzzj-T2-verifier.log",
+            "Cycle 2 review (sonnet) PASS 2026-11-17: groups 63/0, 37/0, 177/0, typecheck 0 - .harness/evidence/M63zzzzzzj-cycle2-review.log"
           ]
         },
         {
           "id": "M63zzzzzzj-AC3",
           "text": "No free-form question: this pattern raises no worker task_question; when the repair cannot clear it, the server's fixed two-option question (widen the earlier check, or stop the job) is asked, and choosing widen applies the rewrite and runs the check again (AC246, FR247 (3), (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T3 commit fa4f1500: jobsContainerTextQuestion.test.ts (a) fixed two options, no task_question model call; (b) widen -> 26/42/43 widened in committed file, hash = sha256, job reaches ready_for_sign_off; (c) stop; (d) non-matching failure still gets model question; verifier 39/0, typecheck 0 - .harness/evidence/M63zzzzzzj-T3-verifier.log"
+            "T3 commit fa4f1500: jobsContainerTextQuestion.test.ts (a) fixed two options, no task_question model call; (b) widen -> 26/42/43 widened in committed file, hash = sha256, job reaches ready_for_sign_off; (c) stop; (d) non-matching failure still gets model question; verifier 39/0, typecheck 0 - .harness/evidence/M63zzzzzzj-T3-verifier.log",
+            "Cycle 2 review (sonnet) PASS 2026-11-17: groups 63/0, 37/0, 177/0, typecheck 0 - .harness/evidence/M63zzzzzzj-cycle2-review.log"
           ]
         },
         {
           "id": "M63zzzzzzj-AC4",
           "text": "Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema or menu phrase changed and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC246).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T4: .harness/evidence/M63zzzzzzj-T4-checks.log - only knownRepairs.test.ts:26 expect changed (owner-approved append); no prompt/schema/menu removal; known-good unchanged; 9 run fixtures tracked; groups a 60/0, b 37/0, c 177/0, typecheck 0; replays 16/0 (verifier re-ran, matches)"
+            "T4: .harness/evidence/M63zzzzzzj-T4-checks.log - only knownRepairs.test.ts:26 expect changed (owner-approved append); no prompt/schema/menu removal; known-good unchanged; 9 run fixtures tracked; groups a 60/0, b 37/0, c 177/0, typecheck 0; replays 16/0 (verifier re-ran, matches)",
+            "Cycle 2 review (sonnet) PASS 2026-11-17: groups 63/0, 37/0, 177/0, typecheck 0 - .harness/evidence/M63zzzzzzj-cycle2-review.log"
           ]
         }
       ],
@@ -73290,6 +73297,25 @@
             "server/src/jobs/knownRepairsContainerText.test.ts"
           ],
           "unnamed_files_touched": false
+        },
+        {
+          "cycle": 2,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "7958e562..43b678eb",
+          "artifact": null,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "REVIEW_FLOOR",
+          "detail": "review floor: correction task C1 Cheap (haiku) only -> sonnet",
+          "findings": "0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL",
+          "per_criterion": {
+            "M63zzzzzzj-AC1": "PASS",
+            "M63zzzzzzj-AC2": "PASS",
+            "M63zzzzzzj-AC3": "PASS",
+            "M63zzzzzzj-AC4": "PASS"
+          },
+          "note": "cycle 1 F1 resolved (empty/whitespace literal stays exact; repair does not apply); reviewer re-ran groups 63/0, 37/0, 177/0 (incl. planReplay, redReplay), typecheck 0; log .harness/evidence/M63zzzzzzj-cycle2-review.log"
         }
       ],
       "findings": [
@@ -73298,9 +73324,10 @@
           "cycle": 1,
           "severity": "IMPORTANT",
           "summary": "widenContainerText rewrites an empty/whitespace expected text toBe(\"\") to toContain(\"\") which always passes; reachable from the container-text-widened repair",
-          "status": "FIXED",
+          "status": "RESOLVED",
           "correction": "C1",
-          "commit": "0fa63ab2"
+          "commit": "0fa63ab2",
+          "resolved_by": "cycle 2 review PASS 2026-11-17"
         }
       ],
       "validation": [

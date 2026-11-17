@@ -4297,7 +4297,7 @@ C16
 
 ## M63zzzzzzj — An exact whole-text check on a list item is widened to "contains" when written, a locked one is widened by a known repair when a later planned button runs into it, and that case never reaches a free-form question
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4311,12 +4311,14 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzzzj.md — RECORDED: C16, C9 observed (C4 context); 1 edge; 106/121 files attributed; claim mismatches 3 (fixtures-committed claim flagged, but git ls-files shows run b7jxqq's 11 files tracked - the 95 untracked are other runs'; C9 observed not claimed; C16 not in architecture.md Components, only D-M36-1)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzj-AC1**: Red rule: a red test with `expect(items?.[0].textContent).toBe("Buy milk")` on querySelectorAll("li") is rewritten to toContain("Buy milk") with a recorded correction event and worker feedback naming the line; exact checks on a button, a header and a getByText lookup are left alone (AC246, FR247 (1), (4)).
-- [ ] **M63zzzzzzj-AC2**: Known repair: with this run's two failure outputs (received "Buy milkDelete" / "FirstDelete") on job 2's locked src/ListScreen.test.tsx and a job whose approved scenarios require a "Delete" button, the repair rewrites only the failing lines and the other container text checks in the same tests (owner 2026-11-17) to toContain, commits them, updates the protected test hash and the re-run passes, with no off_limits_decision model call; extra text not required by the job's scenarios does not apply (AC246, FR247 (2), (4)).
-- [ ] **M63zzzzzzj-AC3**: No free-form question: this pattern raises no worker task_question; when the repair cannot clear it, the server's fixed two-option question (widen the earlier check, or stop the job) is asked, and choosing widen applies the rewrite and runs the check again (AC246, FR247 (3), (4)).
-- [ ] **M63zzzzzzj-AC4**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema or menu phrase changed and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC246).
+- [x] **M63zzzzzzj-AC1**: Red rule: a red test with `expect(items?.[0].textContent).toBe("Buy milk")` on querySelectorAll("li") is rewritten to toContain("Buy milk") with a recorded correction event and worker feedback naming the line; exact checks on a button, a header and a getByText lookup are left alone (AC246, FR247 (1), (4)).
+- [x] **M63zzzzzzj-AC2**: Known repair: with this run's two failure outputs (received "Buy milkDelete" / "FirstDelete") on job 2's locked src/ListScreen.test.tsx and a job whose approved scenarios require a "Delete" button, the repair rewrites only the failing lines and the other container text checks in the same tests (owner 2026-11-17) to toContain, commits them, updates the protected test hash and the re-run passes, with no off_limits_decision model call; extra text not required by the job's scenarios does not apply (AC246, FR247 (2), (4)).
+- [x] **M63zzzzzzj-AC3**: No free-form question: this pattern raises no worker task_question; when the repair cannot clear it, the server's fixed two-option question (widen the earlier check, or stop the job) is asked, and choosing widen applies the rewrite and runs the check again (AC246, FR247 (3), (4)).
+- [x] **M63zzzzzzj-AC4**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema or menu phrase changed and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC246).
 
 ### Baseline
 
@@ -4365,6 +4367,7 @@ Owner decision 2026-11-17 (asked in the top session after the loop stopped; answ
 
 - Cycle 1 (2026-11-17): CHANGES REQUIRED, Scope SUBSTANTIVE; tier Top, model opus, reason_code OPUS_TASK_IN_DIFF (T2 Top/opus); diff 879dc72f..74b45486 (whole milestone). Per-criterion: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS. Findings: 0 BLOCKER, 1 IMPORTANT, 0 OPTIONAL. Report .harness/reviews/M63zzzzzzj-cycle1.md; log .harness/evidence/M63zzzzzzj-review.log. Next: one fix cycle (Review Cycles still 0 until it is routed and fixed).
 - Fix cycle 1 (2026-11-17): Pre-correction: 7958e5622b0a4c234e4090976cd926a33c7aafdf (taken before routing). F1 (IMPORTANT, empty expected text) routed as C1. C1 — F1 guard (widenContainerText leaves an empty or whitespace-only literal exact; repair then does not apply): Cheap/haiku attempt 1 PASS, routed BOUNDED_LOW_RISK. Verifier: `cd server && bun test src/jobs/redContainerText.test.ts src/jobs/knownRepairsContainerText.test.ts src/jobs/redRules.test.ts src/jobs/knownRepairs.test.ts src/http/jobsRedContainerText.test.ts src/http/jobsOffLimitsContainerText.test.ts && bun run typecheck` exit 0, 44 pass 0 fail, typecheck 0; planReplay+redReplay 16/0; diff additions only (41+/0-), no existing expect line changed, tests weakened NO; red 19 pass 3 fail (the 3 new cases). Commit 0fa63ab2. Artifacts .harness/evidence/M63zzzzzzj-C1-{red,verifier,worker,replay}.log. Correction diff: `git diff 7958e562 HEAD`; code/test files changed: server/src/jobs/redRules.ts, server/src/jobs/redContainerText.test.ts, server/src/jobs/knownRepairsContainerText.test.ts (plus .harness records). Unnamed files: NONE — every changed code/test file was named by the cycle-1 finding (server/src/jobs/knownRepairs.ts, also named, unchanged). Next: scoped re-review (cycle 2).
+- Cycle 2 (2026-11-17): PASS; tier Mid, model sonnet (review floor; correction C1 Cheap/haiku only); diff 7958e562..43b678eb (correction diff). Per-criterion: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; cycle 1 F1 resolved. Reviewer re-ran groups 63/0, 37/0, 177/0 (incl. planReplay, redReplay), typecheck 0. Log .harness/evidence/M63zzzzzzj-cycle2-review.log.
 
 ### Review Cycles
 
