@@ -73508,7 +73508,7 @@
         "FR249"
       ],
       "traces": "FR249, AC248, FR247, FR206, FR71, FR137, FR150",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "369edc7ab19c861813b976a72b00e26baf7221c2 on m63zzzzzzl-role-lookup-widen",
@@ -73659,7 +73659,8 @@
         "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).",
         "BLOCKED 2026-11-17 on T2 ladder exhausted (test coverage gap); see Human Escalation Contract in milestones.md Follow-ups.",
         "T3 verifier note: the limit-wording regex would also drop an option like 'Add a timeout test' (add ... timeout within 40 chars); none of the packet examples affected. The alreadySplit expression in askTaskQuestion is tested only through the pure filter.",
-        "State file milestones.md is ~4850 lines, far past the ~400-line archiving threshold; archive settled milestones in a later phase."
+        "State file milestones.md is ~4850 lines, far past the ~400-line archiving threshold; archive settled milestones in a later phase.",
+        "Owner decision 2026-11-17 (asked in the top session after the loop stopped; answer word for word: \"Add the checks, carry on (Recommended)\"): allow one more bounded T2 task (Cheap/haiku, on top of the uncommitted attempt-4 work in the working tree): add assertions only to the new test file server/src/http/jobsContainerTextTurnCap.test.ts - assert the stored red test equals the new (widened) file content, add a failed-repair roll-back case (stored red test and protected hash restored), and name the separate-file case (or point at the existing test that covers it). No production code change unless an added assertion fails (then stop and report). If the verifier passes, accept and commit T2 and carry on with T4 and T5. No existing expect line changes. BLOCKED RESOLVED; Status BLOCKED -> IN_PROGRESS."
       ],
       "depends_on": [
         "M63zzzzzzk"

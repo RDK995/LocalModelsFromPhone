@@ -4388,7 +4388,7 @@ cc479017b5d63279a7f6a22ac6a7a1e19e8966b8 on m63zzzzzzk-feature-call-limits
 
 ## M63zzzzzzl — A locked item text check written through a role lookup is widened too, the widen path also runs at the turn limit and on a file shared with the task's red test, a task question never offers a raised turn or attempt limit, and a red test id that differs from the approved scenario's is sent back
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4458,6 +4458,7 @@ C16
 
   Recommended decision:
   Allow one more small task (Cheap/haiku, bounded: add assertions only to the new test file jobsContainerTextTurnCap.test.ts, no code change unless an added assertion fails) on top of the uncommitted attempt-4 work: assert the stored red test equals the new file content, add a failed-repair roll-back case, and name the separate-file case (or point at the existing test that covers it). If those pass, accept T2 and carry on with T4 and T5. Alternative: throw the attempt away and re-plan AC2.
+- Owner decision 2026-11-17 (asked in the top session after the loop stopped; answer word for word: "Add the checks, carry on (Recommended)"): allow one more bounded T2 task (Cheap/haiku, on top of the uncommitted attempt-4 work in the working tree): add assertions only to the new test file server/src/http/jobsContainerTextTurnCap.test.ts - assert the stored red test equals the new (widened) file content, add a failed-repair roll-back case (stored red test and protected hash restored), and name the separate-file case (or point at the existing test that covers it). No production code change unless an added assertion fails (then stop and report). If the verifier passes, accept and commit T2 and carry on with T4 and T5. No existing expect line changes. BLOCKED RESOLVED; Status BLOCKED -> IN_PROGRESS.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
