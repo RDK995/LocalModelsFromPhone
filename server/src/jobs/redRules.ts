@@ -1452,6 +1452,9 @@ export function widenContainerText(source: string): { source: string; changes: M
       }
     }
     if (!bound.has(m[1])) continue;
+    // review F1: an empty or whitespace-only expected text requires nothing, so `toBe("")` stays exact (widening it would always pass).
+    const expectedText = m[3].trim().replace(/^\(\s*/, "").replace(/\s*\)$/, "").slice(1, -1);
+    if (/^\s*$/.test(expectedText)) continue;
     const matcherAt = m.index + m[0].length - m[3].length - m[2].length;
     edits.push({ at: matcherAt, name: m[2] });
     const collapse = (t: string): string => t.replace(/\s+/g, " ").trim();

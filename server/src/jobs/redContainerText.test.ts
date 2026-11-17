@@ -85,6 +85,22 @@ describe("container-text-widened (FR247 (1))", () => {
     expect(widenContainerText(source).changes).toEqual([]);
   });
 
+  it("(g) an empty or whitespace-only exact check on a container is left alone (review F1)", () => {
+    const empty = body('  const list = container.querySelector("ul");\n  expect(list?.textContent).toBe("");');
+    expect(widenContainerText(empty)).toEqual({ source: empty, changes: [] });
+    const space = body('  const list = container.querySelector("ul");\n  expect(list?.textContent).toBe(" ");');
+    expect(widenContainerText(space)).toEqual({ source: space, changes: [] });
+  });
+
+  it("(g) the guard is per check: an empty check stays and a non-empty li check in the same test is widened", () => {
+    const before = body('  const list = container.querySelector("ul");\n  expect(list?.textContent).toBe("");\n  const items = container.querySelectorAll("li");\n  expect(items?.[0].textContent).toBe("Buy milk");');
+    const after = body('  const list = container.querySelector("ul");\n  expect(list?.textContent).toBe("");\n  const items = container.querySelectorAll("li");\n  expect(items?.[0].textContent).toContain("Buy milk");');
+    const r = widenContainerText(before);
+    expect(r.source).toBe(after);
+    expect(r.changes.length).toBe(1);
+    expect(r.changes[0].line).toBe(8);
+  });
+
   it("(f) redContentCheck returns textWidened naming the line and the widened source", () => {
     const source = body('  const items = container.querySelectorAll("li");\n  expect(a(items).length).toBe(1);\n  expect(items?.[0].textContent).toBe("Buy milk");');
     const r = check(source);

@@ -154,6 +154,28 @@ describe("container-text-widened known repair (FR247 (2))", () => {
     expect(repair.applies(FILE, decisionOf(form), ctxOf(worktree, form))).toBe(true);
   });
 
+  it("does not apply when the failing check is an exact empty-text check (review F1): the extra text is not a widenable check", async () => {
+    // a list that should be empty: `toBe("")` on the ul; the received "Delete" would be "extra text" to a `"".includes` test
+    const EMPTY_SRC = [
+      'import { expect, test } from "bun:test";',
+      'test("the list starts empty", () => {',
+      "  const { container } = render(<ListScreen />);",
+      '  const list = container.querySelector("ul");',
+      '  expect(list?.textContent).toBe("");',
+      "});",
+      "",
+    ].join("\n");
+    const failing = `5 | ${EMPTY_SRC.split("\n")[4]}\n                                      ^\nerror: expect(received).toBe(expected)\n\nExpected: ""\nReceived: "Delete"\n\n      at <anonymous> (${WT}/src/ListScreen.test.tsx:5:31)\n(fail) the list starts empty [1.00ms]\n`;
+    const output = run(failing);
+    const worktree = setup(EMPTY_SRC);
+    const decision = decisionOf(output);
+    const ctx = ctxOf(worktree, output);
+    expect(repair.applies(FILE, decision, ctx)).toBe(false);
+    const ran = await repair.run(FILE, decision, ctx);
+    expect(ran.outcome).toBe("unchanged");
+    expect(readFileSync(join(worktree, FILE), "utf-8")).toBe(EMPTY_SRC);
+  });
+
   it("does not apply when the received text does not contain the expected text", () => {
     const worktree = setup();
     const output = run(FAIL_26.replace('Received: "Buy milkDelete"', 'Received: "Delete"'));
