@@ -73508,7 +73508,7 @@
         "FR249"
       ],
       "traces": "FR249, AC248, FR247, FR206, FR71, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "369edc7ab19c861813b976a72b00e26baf7221c2 on m63zzzzzzl-role-lookup-widen",
@@ -73553,7 +73553,10 @@
           "id": "M63zzzzzzl-AC5",
           "text": "Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema or menu phrase changed and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC248).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzzzl-T5-checks.log",
+            ".harness/evidence/M63zzzzzzl-T5-verifier.log"
+          ]
         }
       ],
       "tasks": [
@@ -73689,13 +73692,35 @@
           },
           "attempts": [],
           "commit": null
+        },
+        {
+          "id": "T5",
+          "title": "AC5 checks (expect lines, prompts/schema/menu, known-good, fixtures) and focused groups",
+          "packet": ".harness/tasks/M63zzzzzzl-T5.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "read-only git checks and focused test runs; evidence log only"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzzzzl-T5-verifier.log",
+              "note": "worker and verifier returned FAIL on the packet's strict known-failure list only; orchestrator judged the G3 unhandled error pre-existing (same timed-out FR232 A3 test, file unchanged since baseline, baseline run also 4 fail / 1 error) and accepted"
+            }
+          ],
+          "commit": null
         }
       ],
       "reviews": [],
       "findings": [],
       "validation": [
-        "cd server && bun test src/jobs/redContainerText.test.ts src/jobs/knownRepairsContainerText.test.ts src/jobs/knownRepairs.test.ts src/jobs/redRules.test.ts src/jobs/redMatcherMessage.test.ts src/jobs/redContent.test.ts",
-        "cd server && bun test src/http/jobsOffLimitsContainerText.test.ts src/http/jobsContainerTextQuestion.test.ts src/http/jobsTurnCapFinish.test.ts src/http/jobsStopAnswer.test.ts src/http/jobsRedSendBack.test.ts src/http/jobsRedScenariosClashWorkerRuns.test.ts src/http/jobsOffLimitsAttemptEnd.test.ts",
+        "cd server && bun test src/jobs/redContainerTextRole.test.ts src/jobs/redContainerText.test.ts src/jobs/knownRepairsContainerText.test.ts src/jobs/knownRepairs.test.ts src/jobs/redRules.test.ts src/jobs/redMatcherMessage.test.ts src/jobs/redContent.test.ts src/jobs/redTestIds.test.ts",
+        "cd server && bun test src/http/jobsContainerTextTurnCap.test.ts src/http/jobsOffLimitsContainerText.test.ts src/http/jobsContainerTextQuestion.test.ts src/http/jobsTurnCapFinish.test.ts src/http/jobsStopAnswer.test.ts src/http/jobsTaskQuestionOptions.test.ts src/http/jobsOffLimitsAttemptEnd.test.ts",
+        "cd server && bun test src/http/jobsRedTestIdClash.test.ts src/http/jobsRedSendBack.test.ts src/http/jobsRedScenariosClash.test.ts src/http/jobsRedScenariosClashWorkerRuns.test.ts",
         "cd server && bun test src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
         "cd server && bun run typecheck"
       ],
@@ -73711,7 +73736,8 @@
         "T2b (owner-approved assertions task) attempt 1 Cheap/haiku: continuation 1 INTERRUPTED at 40 turns, continuation 2 PASS; verifier FAIL (.harness/evidence/M63zzzzzzl-T2b-verifier.log) only on the stored-red-test check in the same-file success case (not observable over HTTP; protected hash + HEAD used as proxy). Owner's condition 'if the verifier passes, accept' not met, so T2 is not committed. Next phase: T2b attempt 2 (Cheap, last Cheap rung) per Orchestrator note 2 in the packet; if it shows no reachable read of the stored red test after success, set BLOCKED and ask the owner whether to accept the proxy or allow a small test-only hook. Worker note: when the roll-back it fails, the job is left waiting and the next it times out (test isolation; later clean-up).",
         "2026-11-17 T2 accepted (owner condition 'if the verifier passes, accept' met): T2b attempt 2 Cheap FAIL (no change), attempt 3 Mid/sonnet PASS, verifier .harness/evidence/M63zzzzzzl-T2b-a3-verifier.log; committed 8de62b09. Verifier notes for review: the sharedFile branch of keepProtectedFileInStep (jobs.ts ~4054-4062) is not isolated by a test (the repair's lockedTestContent route also writes the stored red test, so reverting only that branch fails no test); stale comment in jobsContainerTextTurnCap.test.ts ~206-209 says the retry is unreachable; roll-back it ends in the generic task question ['Try once more','Stop the job'], not the FR247 (3) widen question; turn limit with no unit failure keeping today's path is not checked by a new test (existing jobsTurnCapFinish.test.ts passes).",
         "2026-11-17 T4 accepted (Mid/sonnet attempt 3, cc6d6b58): check in the red stage at jobs.ts ~4518, reject code red-test-id-send-back, new server/src/jobs/redTestIds.ts. Pre-existing failures (not this milestone; fail identically at baseline 369edc7a): jobsRedScenariosClash.test.ts 3 tests (extra 'red:ok' check record, FR200 (2) AC199 (c) x2 and 'a second clash ... no second clash event') and jobsRedScenariosClashWorkerRuns.test.ts 'FR232 A3 > different call of the task file's name' (240 s timeout); the milestone Validation group 2 includes the WorkerRuns file. Verifier notes: the once-per-task budget (redGoBacks) has no test sending a second wrong id; scenario ids are also read from new_step text.",
-        "2026-11-17 CONTINUE (continuation 1 hit the 20-turn handoff): T1, T2, T3, T4 accepted and committed (4633bca6, 8de62b09, 55219808, cc6d6b58). Remaining: T5 (Cheap) AC5 checks and focused groups - must note the pre-existing jobsRedScenariosClash / WorkerRuns failures rather than treat them as new; then set REVIEW."
+        "2026-11-17 CONTINUE (continuation 1 hit the 20-turn handoff): T1, T2, T3, T4 accepted and committed (4633bca6, 8de62b09, 55219808, cc6d6b58). Remaining: T5 (Cheap) AC5 checks and focused groups - must note the pre-existing jobsRedScenariosClash / WorkerRuns failures rather than treat them as new; then set REVIEW.",
+        "2026-11-17 T5 accepted (Cheap/haiku attempt 1): AC5 checks - 0 existing test files modified since 369edc7a (5 new test files, all A), no prompt/schema/menu line in the production diff, known-good and server/fixtures diff empty, 8 ywfcq8 fixtures tracked; G1 89/0, G2 35/0, G3 exit 1 20 pass / 4 fail / 1 error (the 4 known pre-existing failures plus an unhandled TypeError at jobsRedScenariosClashWorkerRuns.test.ts:449 from the same timed-out FR232 A3 test; that file is unchanged since baseline and the baseline run also had 4 fail / 1 error from it, message timing-dependent), G4 177/0, typecheck 0. Worker and verifier returned FAIL only because the packet's known list omitted that error; judged pre-existing and accepted. Validation groups regrouped to include the five new test files; G3 is expected to exit 1 with only those pre-existing failures."
       ],
       "depends_on": [
         "M63zzzzzzk"
