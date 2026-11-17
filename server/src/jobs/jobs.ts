@@ -7,6 +7,7 @@
 import { lockedFailureOf } from "./lockedFailure";
 import { planNoTestFileStopReason } from "./planNoTestFileStop";
 import { meansStop } from "./meansStop";
+import { carriableTaskOptions } from "./taskQuestionOptions";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import type { OllamaChatClient } from "../generations/manager";
@@ -4088,7 +4089,9 @@ export class JobService {
           Array.isArray(o) && o.length >= 2 && o.length <= 4 && o.every((x) => typeof x === "string" && x.trim() !== "")
         ) {
           // FR245 (3): no model-written stop option is stored; at most three model options, then "Stop the job" last. When none is left, the fixed options are used.
-          const kept = (o as string[]).map((x) => x.trim()).filter((x) => !meansStop(x)).slice(0, 3);
+          // FR249 (3): nor an option the server cannot carry out (a raised turn, attempt or time limit; a split of a task that was already split).
+          const alreadySplit = ctx.splitParents.has(task) || job.task_splits.some((s) => s.into.some((sub) => sub === task || sub.goal === task.goal));
+          const kept = carriableTaskOptions((o as string[]).map((x) => x.trim()).filter((x) => !meansStop(x)), alreadySplit).slice(0, 3);
           asked = { question: q.trim(), options: kept.length > 0 ? [...kept, STOP_OPTION] : [...FALLBACK_TASK_OPTIONS] };
           outcome = "ok";
         } else {
