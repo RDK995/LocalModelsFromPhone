@@ -4236,64 +4236,7 @@ FR246 (AC245). Fix loop round 2's fix (FR137 steps 3 and 4). Run 2026-11-16T22-5
 
 Owns: FR246. Traces to: FR246, AC245, FR172, FR232, FR139, FR71, FR163, FR137, FR150. Depends on: M63zzzzzzh.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzzzzzi.md — RECORDED: C16, C4 (test files only) observed; 4 edges; 9/101 files attributed; claim mismatches 3 (C4 touched by test files but not claimed; C16 has no Components entry in architecture.md, only D-M36-1; 92 uncommitted entries outside .harness/)
-
-### Acceptance Criteria
-
-- [x] **M63zzzzzzi-AC1**: Browser part only: with this run's exact reviewer reason on a menu interaction scenario (and on a first-render-job render scenario), the set-aside event is recorded naming the browser part, the review stays failed with only "Additionally, the Then steps contradict the goal of removing the item by asserting that the item still exists." as its reason and the scenarios are proposed and reviewed again; a browser-only reason ("(7) the page needs a real browser to be proven", "needs a browser") is still set aside whole (AC245, FR246 (1), (4)).
-- [x] **M63zzzzzzi-AC2**: Removed but still expected: this run's "Removing an item from the list" scenario is refused by code with "asserts the removed item is still present" naming the step, before any review model call, and goes back for a rewrite; a two-item scenario that deletes one and expects the other, a delete followed by an empty-list text, and the known-good list screen's remove scenario are not refused (AC245, FR246 (2), (4)).
-- [x] **M63zzzzzzi-AC3**: Same locked failure stops: a menu job's task failing the same locked scenario step with the same assertion message on its last two checked attempts becomes stuck at the question point with a reason naming the scenario, step and message and no task_question event; a different message on the second attempt keeps today's path and asks the question (AC245, FR246 (3), (4)).
-- [x] **M63zzzzzzi-AC4**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema or menu phrase changed and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC245).
-
-### Baseline
-
-1ef199b3bad1be15396b9fe87f7df17ce6f5c7f5 on m63zzzzzzi-browser-part-locked-stop
-
-### Evidence
-
-- T1 Mid/sonnet attempt 3 PASS (9f6a7492): browserPartOf + FR172 (5) and FR232 (B1) set-asides keep non-browser sentences live; verifier 33 pass 0 fail, typecheck 0, replay 16/0 (.harness/evidence/M63zzzzzzi-T1-verifier.log)
-- T2 Mid/sonnet attempt 3 PASS (79292337): removedStillExpected + refusal before the review model; verifier 58 pass 0 fail, typecheck 0, replay 16/0 (.harness/evidence/M63zzzzzzi-T2-verifier.log)
-- T3 Mid/sonnet attempt 3 PASS (c16662f7): lockedFailureOf + same-locked-failure stop rung before the question; verifier 46 pass 0 fail, typecheck 0, replay 16/0 (.harness/evidence/M63zzzzzzi-T3-verifier.log)
-- T4 Cheap/haiku attempt 1 PASS (e78ac1c8): jobsLockedSameFailure.test.ts (a) asserts the exact step and message in the stuck reason; verifier 7 pass 0 fail, typecheck 0, G1 55/0, G2 23/0, G3 42/0 (incl. planReplay, redReplay), G4 28/0 (.harness/evidence/M63zzzzzzi-T4-verifier.log)
-- M63zzzzzzi-AC1: browserPartOf.test.ts and scenarioReviewBrowserPart.test.ts (menu path untestable true/false and render path: set-aside event names the browser part, review failed, rewrite carries only the contradiction sentence, second proposal reviewed; browser-only set aside whole) (T1)
-- M63zzzzzzi-AC2: removedStillExpected.test.ts (this run's scenario hit; two-item, empty-list and known-good 07-scenario-proposal.json not hit) and scenarioReviewRemovedItem.test.ts (no review call for the refused proposal, reason and event recorded, fixed proposal reviewed and passes) (T2)
-- M63zzzzzzi-AC3: lockedFailure.test.ts and jobsLockedSameFailure.test.ts ((a) stuck after split with task_locked_check_same_failure, no task_question; (b) different message asks the question) (T3); exact step `Then the file "src/shout.ts" contains "loud"` and message `AssertionError [ERR_ASSERTION]: the file "src/shout.ts" contains "loud": found no such file` asserted in the stuck reason (T4)
-- M63zzzzzzi-AC4: `git diff --name-status 1ef199b3 HEAD -- 'server/**/*.test.ts'` lists only added files (6), so no pre-existing test file and no expect line changed; outside tests and .harness the diff touches only server/src/jobs/jobs.ts and interactionDeps.ts, none of jobs.ts's 12 deleted lines is prompt text, reply schema or check-menu phrase, interactionDeps.ts has no deletions, no prompt/schema/known-good file in the diff; all 8 run fixtures tracked; typecheck 0; G1 55/0, G2 23/0, G3 42/0, G4 28/0 (T4, .harness/evidence/M63zzzzzzi-T4-verifier.log)
-
-### Validation
-
-- `cd server && bun test src/http/scenarioReviewMenuInteraction.test.ts src/http/scenarioReviewRenderStep.test.ts src/http/scenarioReviewFeatureCheckInteraction.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuProposal.test.ts`
-- `cd server && bun test src/http/jobsCheckMenuGate.test.ts src/http/jobsLadder.test.ts src/http/jobsStopAnswer.test.ts src/http/jobsCheckMenu.test.ts`
-- `cd server && bun test src/http/jobsLockedCheckSendBack.test.ts src/http/jobsRedForcedSendBack.test.ts src/http/jobsRedSendBack.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
-- `cd server && bun test src/jobs/browserPartOf.test.ts src/http/scenarioReviewBrowserPart.test.ts src/jobs/removedStillExpected.test.ts src/http/scenarioReviewRemovedItem.test.ts src/jobs/lockedFailure.test.ts src/http/jobsLockedSameFailure.test.ts`
-- `cd server && bun run typecheck`
-
-### Review
-
-- Cycle 1: PASS, tier Mid (sonnet), reason: T1-T3 Mid, T4 Cheap, no Top task; diff 1ef199b3..47425973; AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran typecheck (clean) and 8 focused files incl. planReplay and redReplay (44 pass 0 fail); 8 run fixtures confirmed tracked at finalisation.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-17 from fix loop round 2 (FR137 steps 3 and 4), run 2026-11-16T22-57-15-970Z-7wci94, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"); all three proposed fixes (browser-part-only set-aside, removed-but-still-expected backstop, same locked failure stops without a question) with the regression tests and this run's fixtures, as one milestone. 4 criteria; no complexity signals.
-- Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
-- Interpretation (recorded): browser sentences found by a fixed rule (rule (7) only, or browser / rendered environment words); the backstop fires only when exactly one text was typed before the remove click; the diagnosis's reviewed mid-task rewrite of the scenario is not taken (no existing path in a menu job after tasks start), its own fallback (stop with a plain reason, no question) is planned. No known-good reply is out of date (the diagnosis names none; the list screen's remove scenario checks "No items yet").
-- Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).
-- Interpretation (T1, recorded): a sentence that cites a numbered rule other than (7) is never a browser sentence even if it names a browser word; keeps scenarioReviewMenuInteraction.test.ts:119 "(7) the page needs a real browser to be proven and (3) is also broken" failing, which FR246 requires.
-- Interpretation (T1): an untestable reason with no browser sentence on a qualifying scenario is now a live objection (agreed design); no existing test broke. In the FR232 (B1) path a leftover contradiction on a put-in feature check is still dropped by the existing FR217 unanswerable-objection set-aside (unchanged behaviour).
-- T2: removedStillExpected counts typing over given+when steps and expectations over then steps; edge noted by verifier: a typed item text containing a browser word could make the refusal reason look like a browser sentence (untested).
-- Handoff 2026-11-17: T1-T3 accepted (9f6a7492, 79292337, c16662f7). Remaining: T4 (Cheap) strengthen jobsLockedSameFailure.test.ts (a) to assert the exact step and message in the stuck reason, then AC4 checks (git diff 1ef199b3..HEAD of existing test files: no expect line changed; no prompt/schema/menu phrase/known-good change; the run's 8 fixtures tracked) and the four Validation groups with counts.
-- Archived M63zzzzzzf and M63zzzzzzg detail at this phase (4857 -> 4745 lines; 132 section lines moved, 20 stub lines left). milestones.md stays over 400 lines because of settled-milestone stubs, which may not be summarised.
-- Continuation 1 (2026-11-17): T4 accepted (e78ac1c8); status REVIEW.
+Detail: `.harness/archive/M63zzzzzzi.md`
 
 ## M63zzzzzzj — An exact whole-text check on a list item is widened to "contains" when written, a locked one is widened by a known repair when a later planned button runs into it, and that case never reaches a free-form question
 
@@ -4385,7 +4328,7 @@ Owner decision 2026-11-17 (asked in the top session after the loop stopped; answ
 
 ## M63zzzzzzk — Every feature-model call has a length cap and a time limit; a call that hits either is a turned-down attempt that is retried, and the feature pauses with a plain reason after the last attempt instead of hanging
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4406,6 +4349,8 @@ C16
 - [ ] **M63zzzzzzk-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema or menu phrase changed and no known-good reply changed; server typecheck and the focused test groups pass with counts recorded (AC247).
 
 ### Baseline
+
+cc479017b5d63279a7f6a22ac6a7a1e19e8966b8 on m63zzzzzzk-feature-call-limits
 
 ### Evidence
 
