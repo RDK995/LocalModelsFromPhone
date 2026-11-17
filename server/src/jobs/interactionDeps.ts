@@ -107,3 +107,45 @@ export function handoffAnswersNameUiFramework(handoffNote: string): boolean {
   const head = handoffNote.split("\nApproved job list:")[0] ?? "";
   return head.split(/\r?\n/).some((line) => line.startsWith("A: ") && namesUiFramework(line));
 }
+
+const TYPE_PHRASE = "I type {string} into {string}";
+const CLICK_BUTTON_PHRASE = "I click the button with the text {string}";
+const ELEMENT_TEXT_PHRASE = "the page has an element {string} with the text {string}";
+const CONTAINS_TEXT_PHRASE = "the page contains the text {string}";
+const REMOVE_WORDS = ["delete", "remove", "×", "clear"];
+
+/** A menu step as the sentence a reader sees: the phrase with its {string} slots filled by the quoted args. */
+function renderedStep(phrase: string, args: string[]): string {
+  let i = 0;
+  return phrase.replace(/\{string\}/g, () => `"${args[i++] ?? ""}"`);
+}
+
+/**
+ * FR246 (2): a menu scenario that types one item, clicks a remove button (the button text is or starts with Delete, Remove, ×, Clear) and then
+ * expects the typed text or the remove button's text on the page contradicts itself. Walks the given, when and then steps in order (the given
+ * steps count for the typing). Returns the offending then step as text, e.g. `the page has an element "li" with the text "First Item"`, else null.
+ */
+export function removedStillExpected(sc: { given: PhraseStep[]; when: PhraseStep[]; then: PhraseStep[] }): string | null {
+  const typed = new Set<string>();
+  let clickText: string | null = null;
+  let typedAfterClick = false;
+  for (const st of [...sc.given, ...sc.when]) {
+    if (!("phrase" in st)) continue;
+    if (st.phrase === TYPE_PHRASE) {
+      if (clickText !== null) typedAfterClick = true;
+      else typed.add(st.args[0] ?? "");
+    } else if (st.phrase === CLICK_BUTTON_PHRASE && clickText === null && typed.size > 0) {
+      const text = (st.args[0] ?? "").trim().toLowerCase();
+      if (REMOVE_WORDS.some((w) => text === w || text.startsWith(w))) clickText = (st.args[0] ?? "").trim();
+    }
+  }
+  if (clickText === null || typedAfterClick || typed.size !== 1) return null;
+  const [item] = [...typed];
+  const matches = (text: string) => text === item || text.toLowerCase() === clickText!.toLowerCase();
+  for (const st of sc.then) {
+    if (!("phrase" in st)) continue;
+    const text = st.phrase === ELEMENT_TEXT_PHRASE ? st.args[1] : st.phrase === CONTAINS_TEXT_PHRASE ? st.args[0] : undefined;
+    if (text !== undefined && matches(text)) return renderedStep(st.phrase, st.args);
+  }
+  return null;
+}

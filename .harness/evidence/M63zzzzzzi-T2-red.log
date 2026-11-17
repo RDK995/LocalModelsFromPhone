@@ -1,0 +1,27 @@
+bun test v1.4.0 (1381054db)
+
+src/http/scenarioReviewRemovedItem.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+ 98 |     const id = await start([noQuestions, proposal(contradictory), proposal(fixed), pass]);
+ 99 |     const shown = await waiting(id);
+100 |     expect(shown.state).toBe("waiting_for_you");
+101 |     // the only review request is for the second (fixed) proposal
+102 |     const reviews = requests.filter(isReview);
+103 |     expect(reviews).toHaveLength(1);
+                          ^
+error: expect(received).toHaveLength(expected)
+
+Expected length: 1
+Received length: 2
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/scenarioReviewRemovedItem.test.ts:103:21)
+(fail) M63zzzzzzi FR246 (2): a scenario that removes an item and still expects it is sent back by code > the first proposal is sent back with the reason and no review call; the fixed second proposal is reviewed and passes [11.77ms]
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+ 9 pass
+ 1 fail
+ 16 expect() calls
+Ran 10 tests across 2 files. [663.00ms]

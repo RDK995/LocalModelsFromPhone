@@ -18,7 +18,7 @@ import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestio
 import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
 import { DEFAULT_WORKTREES_DIR, JobStore, type FeatureJobRequestRecord, type Job, type JobAnswer, type JobProposal, type LibraryStepRequest, type MislabelSendBack, type MislabelSign, type PackageRequest, type TaskQuestion } from "./jobStore";
 import { htmlOnlyTaskFile, setTsconfigDom, setTsconfigForReact, typecheckAsksForDom } from "./reactTsconfig";
-import { interactionDepsArgv, interactionDepsLabel, browserPartOf, handoffAnswersNameUiFramework, holdsRenderStep, isMenuInteractionScenario, isRenderStepScenario, listsInteractionDeps, usesInteractionSteps } from "./interactionDeps";
+import { interactionDepsArgv, interactionDepsLabel, browserPartOf, handoffAnswersNameUiFramework, holdsRenderStep, isMenuInteractionScenario, removedStillExpected, isRenderStepScenario, listsInteractionDeps, usesInteractionSteps } from "./interactionDeps";
 import { DOM_TEST_PRELOAD_FILE, JEST_DOM_PRELOAD_FILE, JEST_DOM_TYPES_FILE, jestDomInstallArgv, jestDomLabel, listsJestDom, setDomTestPreload, setJestDomPreload, setJestDomTypes, setPlaywrightSpecsIgnored, testSetupAfterReset, testSetupPlan, type TestSetupPlan } from "./domTestPreload";
 import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, reactPairPartner, runInstall, validatePackageRequest, type InstallRunner, type PackageRequestInput } from "./packageInstall";
 import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
@@ -6183,7 +6183,26 @@ export class JobService {
           if (this.models.scenarioReview !== false) {
             this.save(job);
             reviews++;
-            const verdict = await this.reviewScenarios(id, language, library, plainText.text, reviews);
+            // FR246 (2): a menu scenario of the job's own that removes the one item it typed and still expects it fails the review by code, without asking the review model.
+            const hits = menu
+              ? proposal.scenarios.filter((s) => !featureCheckNames.has(s.name)).flatMap((s) => {
+                  const step = removedStillExpected(s);
+                  return step === null ? [] : [{ scenario: s.name, step }];
+                })
+              : [];
+            let verdict: { passed: boolean; reasons: Array<{ scenario: string; reason: string; untestable?: true }> } | null;
+            if (hits.length > 0) {
+              const fresh = this.store.load(id);
+              if (!fresh || fresh.state === "thrown_away") return;
+              Object.assign(job, fresh);
+              const hitAt = now();
+              job.events.push({ at: hitAt, kind: "scenario_removed_item_still_expected", detail: hits.map((h) => `"${h.scenario}" removes the item it typed and still expects it: ${h.step}`).join("; ") });
+              job.updated_at = hitAt;
+              this.save(job);
+              verdict = { passed: false, reasons: hits.map((h) => ({ scenario: h.scenario, reason: `asserts the removed item is still present: ${h.step}` })) };
+            } else {
+              verdict = await this.reviewScenarios(id, language, library, plainText.text, reviews);
+            }
             if (verdict === null) return;
             // FR219 (1): a reason's scenario name that carries the shown label, quotes, other case etc. is rewritten to the real name first.
             verdict.reasons = matchReviewScenarioNames(verdict.reasons, [...proposal.scenarios.map((s) => s.name), ...featureCheckNames]);
