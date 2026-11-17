@@ -4224,60 +4224,7 @@ FR245 (AC244). Fix loop round 1's fix (FR137 steps 3 and 4). Run 2026-11-16T21-1
 
 Owns: FR245. Traces to: FR245, AC244, FR163, FR166, FR71, FR137, FR150. Depends on: M63zzzzzzg.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzzzzzh.md — RECORDED: C16, C4 (test file only) observed; 1 edge; 7/99 files attributed; claim mismatches 2 (C4 touched by a test file but not claimed; check-menu step file outside C16's listed location, attributed via checkMenu.ts)
-
-### Acceptance Criteria
-
-- [x] **M63zzzzzzh-AC1**: Storage kept per scenario: with the real TypeScript menu step file, a tiny React component that saves its list to local storage and restores it on start passes open, type, click "Add", open again, then the page contains the added text; a second scenario in the same run starts with empty storage; the same holds through "I open the page"; the three open entries' meanings in checkMenu.ts say saved data is kept within a scenario, phrases unchanged (AC244, FR245 (1), (3)).
-- [x] **M63zzzzzzh-AC2**: Stop answer always stops: the stop rule matches "Cancel the task for now", "Give up", "Abort the job", "Stop the job" and not "Stop using the test file"; through the route, a task-question reply offering this run's four options is stored as the first three plus "Stop the job" last; choosing "Stop the job" makes the job stuck at once with no further worker request; a chosen "Cancel the task for now" from a saved question also stops; another chosen option still reaches the next attempt as "The owner chose: ..." (AC244, FR245 (2), (3)).
-- [x] **M63zzzzzzh-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt or reply schema changed and no menu phrase changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC244).
-
-### Baseline
-
-e1bc41b809052e76240725b7ffec9806551906e6 on m63zzzzzzh-stop-and-refresh
-
-### Evidence
-
-- T1 Mid/sonnet attempt 3 FAIL (verifier: empty-start checks vacuous) -> Top/opus attempt 4 PASS (bb2075c8): scenario-kept saved browser data in ken-menu.steps.ts + three meanings + checkMenuStorage.test.ts; verifier 67 pass 0 fail, typecheck 0, replay 16/0 (.harness/evidence/M63zzzzzzh-T1-verifier-a4.log)
-- T2 Mid/sonnet attempt 3 PASS (84515598): meansStop + askTaskQuestion options + ladder stop; verifier 35 pass 0 fail, typecheck 0, replay 16/0 (.harness/evidence/M63zzzzzzh-T2-verifier.log)
-- T3 Cheap/haiku attempt 1 PASS: AC3 checks and focused groups; verifier 11 pass 0 fail, typecheck 0, checks re-run (.harness/evidence/M63zzzzzzh-T3-checks.log, .harness/evidence/M63zzzzzzh-T3-verifier.log)
-- M63zzzzzzh-AC1: checkMenuStorage.test.ts (real TypeScript step file via cucumber in a temp project): component reopen keeps "Persistent item"/"Saved items: 1", next scenario "No saved items"; page reopen "First visit" -> "Seen before", next scenario "First visit"; three meanings contain the new sentence, phrases toEqual unchanged; red .harness/evidence/M63zzzzzzh-T1-red.log, leak check (Before clear removed -> 3 fail) .harness/evidence/M63zzzzzzh-T1-leak-check.log; verifier 67 pass 0 fail (T1 bb2075c8, .harness/evidence/M63zzzzzzh-T1-verifier-a4.log)
-- M63zzzzzzh-AC2: meansStop.test.ts (both ways) and jobsStopAnswer.test.ts route tests (four options stored as first three + "Stop the job"; Stop stops at once with no further worker request; saved "Cancel the task for now" stops; other option reaches worker as "The owner chose: ..."); verifier 35 pass 0 fail (T2 84515598, .harness/evidence/M63zzzzzzh-T2-verifier.log)
-- M63zzzzzzh-AC3: e1bc41b8..HEAD: only new test files (A), no existing expect line changed; no prompt/schema hit in server/src diff; no phrase: line changed; 10 fixtures for run 6mfefd tracked; groups 67/0, 40/0, 45/0, typecheck 0, planReplay+redReplay 16/0 (T3, .harness/evidence/M63zzzzzzh-T3-checks.log, .harness/evidence/M63zzzzzzh-T3-verifier.log)
-
-### Validation
-
-- `cd server && bun test src/jobs/checkMenuStorage.test.ts src/jobs/meansStop.test.ts src/http/jobsStopAnswer.test.ts`
-- `cd server && bun test src/jobs/checkMenuInteraction.test.ts src/jobs/checkMenuPage.test.ts src/jobs/checkMenuPlainPage.test.ts src/jobs/checkMenuPlainPageMenu.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuProposal.test.ts`
-- `cd server && bun test src/http/jobsLadder.test.ts src/http/jobsThinkingOff.test.ts src/http/jobsModelReplies.test.ts src/http/featureStop.test.ts src/http/featurePause.test.ts src/http/jobsCheckMenu.test.ts`
-- `cd server && bun test src/http/jobsLockedCheckSendBack.test.ts src/http/jobsRedForcedSendBack.test.ts src/http/jobsRedGreenLockedTypecheck.test.ts src/http/jobsOffLimitsBlock.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
-- `cd server && bun run typecheck`
-
-### Review
-
-- Cycle 1: PASS, scope SUBSTANTIVE whole milestone (e1bc41b8..6c0b7a03), tier Top (opus: T1 accepted on attempt 4 routed Top; T2 Mid; T3 Cheap); AC1-AC3 PASS; findings 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (sessionStorage restore unproven by test, already in Follow-ups). Reviewer re-ran validation: group 1 11 pass 0 fail, group 2 63 pass 0 fail, group 3 33 pass 0 fail, group 4 (incl. planReplay, redReplay) 45 pass 0 fail, typecheck 0; all test files in diff new; no prompt, reply schema or menu phrase change; this run's 10 fixtures committed at e1bc41b8. Log .harness/evidence/M63zzzzzzh-review.log.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-16 from fix loop round 1 (FR137 steps 3 and 4), run 2026-11-16T21-14-38-295Z-6mfefd, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"); both traps' fixes (scenario check storage, task-question stop) with the regression tests and this run's fixtures, as one milestone. 3 criteria; no complexity signals.
-- Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
-- Interpretation (recorded): saved data is also kept for "I open the page" (same simulated page); stop-meaning options found by a fixed starting-word rule; the diagnosis's "whole option list built in code", "any other choice is a plain retry" and optional menu red-gate self-check are not taken (an existing assertion needs the chosen option passed as advice; the new menu test covers the self-check). No known-good reply is out of date (the diagnosis names none).
-- Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).
-- sessionStorage restore in ken-menu.steps.ts is not proven by a test: the page script sets sessionStorage before reading it (verifier T1 note); AC1 names local storage only. OPTIONAL.
-- The three open entries' meaning text (model-facing menu) gained the FR245 sentence, as AC1 requires; phrases unchanged.
-- .harness/milestones.md is 4790+ lines; archiving settled milestones is due (not done this phase).
-- Untracked server/src/jobs/orkerTurn.ts (0 bytes, 2026-11-10) and server/scripts/e2e-runner-package.test.ts are not this milestone's; left alone.
-
+Detail: `.harness/archive/M63zzzzzzh.md`
 
 ## M63zzzzzzi — A reviewer objection is set aside only in its browser part, a check expecting a removed item to stay is refused by code, and a locked check failing the same way twice stops the job instead of asking
 
@@ -4350,7 +4297,7 @@ C16
 
 ## M63zzzzzzj — An exact whole-text check on a list item is widened to "contains" when written, a locked one is widened by a known repair when a later planned button runs into it, and that case never reaches a free-form question
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4373,6 +4320,8 @@ C16
 
 ### Baseline
 
+879dc72ff252349ba69aca741240eabff6de720a on m63zzzzzzj-container-text-widen
+
 ### Evidence
 
 ### Validation
@@ -4389,6 +4338,8 @@ C16
 0
 
 ### Follow-ups
+
+- Size/shape check at pickup (2026-11-17): 4 criteria; route-test entry points (AC2, AC3); no operational-complexity signals. Archived M63zzzzzzh detail to `.harness/archive/M63zzzzzzh.md` (milestones.md 4813 -> 4760 lines; section 65 lines -> 12-line stub; archive file 63 lines = section less 2 trailing blank lines).
 
 - Planned 2026-11-17 from fix loop round 3 (FR137 steps 3 and 4), run 2026-11-17T02-51-15-527Z-b7jxqq, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"); all three proposed fixes (red-time container text widening, known repair for a locked check, fixed question instead of the worker's) with the regression tests and this run's fixtures, as one milestone. 4 criteria; no complexity signals.
 - Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
