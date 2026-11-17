@@ -45,6 +45,7 @@ import { attemptEndDisputeDetail, offLimitsAllowedFile, offLimitsDecisionDetail,
 import { alreadyDoneCheckFailedLine, alreadyDoneStageDetail, earlierTaskListsFile, earlierTasksChangedFile, forcedRedSendBack, isolationLeaks, lockedTypecheckSendBack, redActionRunsUnit, refusedEditSendBack, reject, ruleFeedback, ruleReason, typecheckNamesOnly } from "./redRules";
 import { checkRedStage, committedCodeFiles, isKeepsWorkingOnlyTask, packageNameOf, usesRedGreen, type RedResult } from "./taskRedGreen";
 import { redEditRepairs } from "./redEditCheck";
+import { findRedTestIdClash, scenarioTestIds } from "./redTestIds";
 import { decideDispute, disputeDecidedDetail, disputeOpenedFor, disputeReviewDecidedDetail, parseDisputeVerdict, type DisputeReviewOutcome, lockRedTest, unlockRedTest, type DisputeInput } from "./redRules";
 import { failureSignature, sameDisputedFailure } from "./redDispute";
 import { discardTidyUp, refactorMessage } from "./taskRefactor";
@@ -4513,6 +4514,8 @@ export class JobService {
           // the end of this red attempt (the same once-per-task decision as at green); a red that held or a run not blocked forgets it
           this.rememberUnclearedBlock(ctx, task, red.ok ? null : block, redCheck, failing?.output ?? "");
         }
+        // FR249 (4): a held red test with a test id the approved scenarios do not name, though it starts like one, goes back once (the red go-back budget)
+        const idClash = red.ok && !red.alreadyDone && !ctx.redGoBacks.has(task) ? findRedTestIdClash(readFileSync(join(worktree, testFile), "utf-8"), scenarioTestIds(job.approved_scenarios?.proposal.scenarios ?? [])) : null;
         if (red.alreadyDone) {
           this.recordStage(job, index, ctx, "red", "passed", alreadyDoneStageDetail(testFile));
           return true;
@@ -4522,6 +4525,15 @@ export class JobService {
           noTestChangeBounced = true;
           job.events.push({ at: now(), kind: "red_no_test_change", detail: reject("no-test-change-bounce", index + 1, testFile) });
           feedback = ruleFeedback("no-test-change-bounce", red.reason, testFile, editFormNote(worktree, testFile, 0));
+          isError = true;
+        } else if (idClash) {
+          job.events.push({ at: now(), kind: "red_test_send_back", detail: reject("red-test-id-send-back", index + 1, testFile, idClash.scenarioId) });
+          ctx.redGoBacks.add(task);
+          await resetJobWorktree(worktree);
+          ctx.tree++;
+          rmSync(join(worktree, testFile), { force: true });
+          ctx.clashMemory.delete(task);
+          feedback = ruleFeedback("red-test-id-send-back", testFile, idClash.scenarioId, idClash.used);
           isError = true;
         } else if (!red.ok) {
           this.recordStage(job, index, ctx, "red", "failed", red.reason);

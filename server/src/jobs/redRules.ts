@@ -576,6 +576,16 @@ export function lockedTypecheckFeedback(testFile: string, typecheck: string): st
   return `${testFile} has type errors of its own that no code change can fix, so ${testFile} was removed and this is the red stage again.\nThe typecheck output:\n${typecheck}\nWrite a new failing test in ${testFile} with no type errors. When your test fails because the code is missing, send finish.`;
 }
 
+/** FR249 (4): event detail for red_test_send_back when the red test's test id is not the one the approved scenarios name. taskNumber is 1-based. */
+export function redTestIdDetail(taskNumber: number, testFile: string, scenarioId: string): string {
+  return `task ${taskNumber}: ${testFile} uses a test id that is not the approved scenarios' test id ${scenarioId}; the test goes back to red`;
+}
+
+/** FR249 (4): what the worker is told when its red test uses a test id that is not the scenarios' one. */
+export function redTestIdFeedback(testFile: string, scenarioId: string, used: string): string {
+  return `The approved checks name the test id ${scenarioId}; your test uses ${used}. Use ${scenarioId}. ${testFile} was removed and this is the red stage again; write a new failing test in ${testFile} with that test id.`;
+}
+
 // ---- the table ----
 
 const ROWS = {
@@ -869,6 +879,13 @@ const ROWS = {
     decision: "reject",
     reason: lockedTypecheckDetail,
     feedback: lockedTypecheckFeedback,
+  },
+  "red-test-id-send-back": {
+    module: "jobs",
+    detects: "The red test hard-codes a data-testid value or template that is not one the approved scenarios name but shares its first dash-separated word with one, once per task (FR249 (4)).",
+    decision: "reject",
+    reason: redTestIdDetail,
+    feedback: redTestIdFeedback,
   },
   // Red gate (redGate, redGateTypescript, redGatePython): the verdict on a scenario run; the kind of each GateFailure stays with the detector.
   "gate-timeout": {

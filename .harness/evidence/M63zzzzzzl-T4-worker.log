@@ -1,0 +1,1 @@
+T4 worker run: command 1 46 pass 4 fail 1 error (3 jobsRedScenariosClash + 1 WorkerRuns failures also occur with the new check disabled); typecheck exit 0; replay 177 pass 0 fail exit 0
