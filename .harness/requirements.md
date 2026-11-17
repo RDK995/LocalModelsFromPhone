@@ -5175,6 +5175,53 @@ FR134–FR138.)
   job"] and fallback options stay exactly as asserted; tests that answer the question find the option starting with "Stop"; no test reads
   local or session storage or opens a page twice in one scenario; menu tests check other entries' meanings or read meanings from the menu).
   Any existing expect line changing is a stop for the owner.
+- [FR246] **A reviewer's objection is set aside only in its browser part, a check that expects a removed item to still be there is refused by code, and a locked check that fails the same way twice stops the job instead of asking** (added
+  2026-11-17, fix loop round 2 (FR137 steps 3 and 4): run 2026-11-16T22-57-15-970Z-7wci94, diagnosis
+  `.harness/evidence/e2e/2026-11-16T22-57-15-970Z-7wci94/diagnosis.md`, the proposed fix for all of its traps (fix_kind "code"; no prompt-only
+  change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.
+  Amends FR172 (5) and FR232 (B1) (the browser / render objection set-asides), FR139 (untestable scenarios) and FR71 / FR163 (5) (the task ladder).)
+  In plain words: run 2026-11-16T22-57-15-970Z-7wci94 of the test feature (e2e-list-screen) went stuck on job 3 "Implement removing items"
+  (56651339), task 2, on the attempt cap of 5. Its approved scenario "Removing an item from the list" types "First Item", clicks "Add", clicks
+  "Delete" and then requires a "Delete" button and "First Item" to still be on the page, so working delete code can never pass it (every green
+  attempt: `no "button" element has this text (found: ["Add"])`). The scenario reviewer said so ("... violating rule (7). Additionally, the Then
+  steps contradict the goal of removing the item by asserting that the item still exists."), but the FR172 (5) set-aside dropped the whole reason
+  because `citesOnlyRuleSeven` (server/src/jobs/interactionDeps.ts) sees only rule numbers, so the review passed and the scenario was locked.
+  Second trap: after attempt 3 the worker's task question ("The delete logic failed 12 times. How should I proceed?") reached the stand-in; no
+  option could fix a check that cannot be passed, and attempts 4 and 5 failed the same way.
+  (1) **Only the browser part is set aside.** In the FR172 (5) set-aside and the FR232 (B1) render set-aside (server/src/jobs/jobs.ts, scenario
+  review), each matching reason is split into sentences by a fixed rule. A sentence is a browser sentence when it cites rule (7) and no other
+  numbered rule, or names a browser, a rendered / rendering environment, a real page or a running app (fixed word list). Only the browser
+  sentences are set aside. When any other sentence is left, the reason stays as a live objection holding just those sentences (its untestable
+  flag dropped, so FR139 does not remove the scenario), the review stays failed and the scenarios go back for a rewrite as for any other
+  objection. The reason is set aside whole only when nothing but browser sentences is left. The set-aside event is still recorded, naming the
+  part set aside.
+  (2) **"Removed but still expected" is refused by code.** Before a menu job's scenarios are reviewed, a fixed check looks at each of the job's
+  own menu scenarios: when a step "I click the button with the text {X}" has a remove-like X (Delete, Remove, ×, Clear, in any case, alone or
+  starting the text), exactly one distinct text was typed ("I type {T} into ...") before that click and none after it, and a later Then step
+  "the page has an element ... with the text {T or X}" or "the page contains the text {T or X}" follows the click with no new type and add in
+  between, the scenario contradicts itself. It is treated as an objection with the reason "asserts the removed item is still present" (naming the
+  step) and goes back for a rewrite like a failed review, before the review model is asked. Scenarios that type two or more texts, or check other
+  text (such as an empty-list message), are not touched.
+  (3) **The same locked failure twice stops the job, with no question.** In a menu job, at the point the ladder would ask the task question
+  (FR71), when the task's last two attempts that reached a check both failed the scenarios check on the same scenario, at the same failing step,
+  with the same assertion message (a fixed parse of the check output: the failing step line and its first assertion line), no question is asked.
+  The job becomes stuck with a plain reason naming the scenario, the step and the message and saying the approved check cannot be passed by
+  changing the code. A reviewed rewrite of an approved scenario after tasks have started has no existing path in a menu job (FR163 (5): no step
+  code to rewrite; the checks send-back runs only before the first task), so the diagnosis's own fallback (stop with a plain reason) is taken,
+  and (1) and (2) stop such a scenario being approved in the first place. Other failures keep today's ladder (retry, fresh retry, skip, split,
+  question).
+  (4) **Tests.** A route test with this run's exact reviewer reason: the set-aside event is recorded, the review stays failed with only the
+  contradiction sentence as its reason, and the rewritten scenarios are reviewed again; a reason that is only a browser objection is still set
+  aside whole (today's tests unchanged). A unit test of the removed-but-still-expected check (this run's scenario refused; a two-item scenario,
+  an empty-list check and the known-good list screen's remove scenario not refused). A route test: a menu job whose task fails the same locked
+  step with the same message on two attempts becomes stuck with that step named and no task question; a different message keeps today's path.
+  This run's plan-replay and red-test fixtures are committed at planning.
+  Unchanged: every prompt and reply schema, every menu phrase, the attempt cap, the ladder order before the question, the stand-in, the
+  known-good replies (none is out of date: the list screen's remove scenario checks the empty-list text). Existing tests' assertions unchanged
+  (checked at planning: the set-aside tests' reasons are single browser sentences ("(7) the page needs a real browser to be proven", "needs a
+  browser", "The scenario requires a browser to be opened and driven ...") and stay set aside whole; "(7) ... and (3) is also broken" still
+  fails; jobsCheckMenuGate.test.ts's menu ladder test (skip then split at attempt 3, attempt cap 4) never reaches the question; no existing test
+  clicks a Delete / Remove / Clear button). Any existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -7108,6 +7155,13 @@ All proven against the live Mac Studio and Ollama, not mocks.
     offers "Cancel the task for now" is stored without it and with "Stop the job" last, and choosing "Stop the job" makes the job stuck with no
     further worker request; a saved chosen "Cancel the task for now" also stops; existing tests' assertions unchanged; server typecheck and the
     focused tests pass with counts recorded.
+245. **AC245** - Browser-only set-aside, removed-but-still-expected refused, same locked failure stops (FR246): this run's reviewer reason leaves
+    the review failed with only the contradiction sentence while the set-aside event is still recorded, and a browser-only reason is still set
+    aside whole; this run's delete scenario is refused by code as "asserts the removed item is still present" before the review model is asked,
+    and a two-item scenario, an empty-list check and the known-good remove scenario are not; a menu job whose task fails the same locked step
+    with the same assertion message on two attempts becomes stuck naming the step with no task question, while a different message keeps
+    today's path; existing tests' assertions unchanged; this run's fixtures committed; server typecheck and the focused tests pass with counts
+    recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -9328,6 +9382,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   simulated page; stop-meaning options found by a fixed starting-word rule, removed and replaced by the fixed "Stop the job"; the diagnosis's
   "whole option list built in code", "any other choice is a plain retry" and optional menu self-check are not taken (see FR245). Planned as
   M63zzzzzzh, before M64.
+- **2026-11-17 - A reviewer's warning is no longer thrown away with the browser part of the same note, a check that expects a deleted item to still be there is refused by code, and a check that fails the same way twice stops the job instead of asking (FR246, AC245).** Fix loop round 2 (FR137 steps 3 and 4):
+  run 2026-11-16T22-57-15-970Z-7wci94, diagnosis `.harness/evidence/e2e/2026-11-16T22-57-15-970Z-7wci94/diagnosis.md`, all three proposed fixes (fix_kind "code"; no prompt-only change). In plain
+  words: the list screen test went stuck on deleting an item: the agreed check added one item, deleted it, and still expected it and its delete
+  button on the screen. The reviewer had said so, but the server dropped that warning along with a browser remark in the same note. Later the
+  worker asked for help, and no answer on offer could fix a check that cannot be passed.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+  Made by Claude in writing (not shown to the owner): all traps as one milestone; browser sentences found by a fixed rule; the backstop only
+  fires when exactly one text was typed; the reviewed mid-task rewrite of the scenario is not taken (no existing path in a menu job), so the
+  diagnosis's own fallback (stop with a plain reason, no question) is planned. Planned as M63zzzzzzi, before M64.
 ## Open Questions
 
 None

@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "current_milestone": "M63zzzzzzh",
+ "current_milestone": "M63zzzzzzi",
  "requirements": {
   "FR9": "M1",
   "FR12": "M1",
@@ -246,7 +246,8 @@
   "FR242": "M63zzzzzzbb",
   "FR243": "M63zzzzzzd",
   "FR244": "M63zzzzzzg",
-  "FR245": "M63zzzzzzh"
+  "FR245": "M63zzzzzzh",
+  "FR246": "M63zzzzzzi"
  },
  "milestones": {
   "M1": {
@@ -72848,6 +72849,66 @@
    ],
    "depends_on": [
     "M63zzzzzzg"
+   ],
+   "complexity_signals": []
+  },
+  "M63zzzzzzi": {
+   "id": "M63zzzzzzi",
+   "title": "A reviewer objection is set aside only in its browser part, a check expecting a removed item to stay is refused by code, and a locked check failing the same way twice stops the job instead of asking",
+   "outcome": "FR246 (AC245). Fix loop round 2's fix (FR137 steps 3 and 4). Run 2026-11-16T22-57-15-970Z-7wci94, diagnosis `.harness/evidence/e2e/2026-11-16T22-57-15-970Z-7wci94/diagnosis.md`, the proposed fix for all of its traps as this one milestone (fix_kind \"code\"; no prompt-only change). Agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). FR150's standing rule applies. What failed: feature e2e-list-screen, job 3 \"Implement removing items\" (56651339), task 2, attempt cap 5. Its approved scenario \"Removing an item from the list\" (open src/App.tsx, type \"First Item\" into input, click \"Add\", click \"Delete\", then the page has a \"button\" with the text \"Delete\", an \"li\" and a \"div\" with the text \"First Item\") can never pass with working delete code; every green attempt failed `no \"button\" element has this text (found: [\"Add\"])`. Cause (trap 1): scenario review 1 (23:37:03) failed it with the reason \"... requires a browser or a rendered environment, violating rule (7). Additionally, the Then steps contradict the goal of removing the item by asserting that the item still exists.\"; the FR172 (5) set-aside (server/src/jobs/jobs.ts ~6160, `verdict.reasons.filter(... untestable === true || citesOnlyRuleSeven(r.reason))`) dropped the whole reason because citesOnlyRuleSeven (server/src/jobs/interactionDeps.ts:43) sees only rule numbers; event scenario_review_browser_objection_set_aside; the review passed and the scenario was locked. Trap 2: after attempt 3 the ladder's askTaskQuestion (jobs.ts ~3329) asked \"The delete logic failed 12 times. How should I proceed?\"; the stand-in chose \"Reset state and start over\"; attempts 4 and 5 failed the same step with the same message. Fix (FR246 (1)) browser part only: a pure helper (e.g. browserPartOf(reason) in interactionDeps.ts) splits a reason into sentences (on . ! ? followed by space or end, keeping rule numbers like \"(7)\" inside their sentence) and marks a sentence browser when it cites only rule (7) among numbered rules, or names browser / rendered or rendering environment / real page / running app (fixed word list, any case); returns { aside: string[], rest: string }. In the FR172 (5) and FR232 (B1) set-asides, a reason whose scenario qualifies and that is untestable or has at least one browser sentence: when rest is empty the reason is set aside whole (today's path); otherwise the reason is replaced by { scenario, reason: rest } (untestable flag dropped) and stays in verdict.reasons, so the review stays failed and the scenarios go back for a rewrite with that reason. The set-aside event is recorded whenever any part was set aside and names the part set aside. citesOnlyRuleSeven stays exported and unchanged. Fix (FR246 (2)) removed-but-still-expected: a pure helper (e.g. removedStillExpected(scenario) in interactionDeps.ts) over a menu scenario's when/then steps in order: a click step \"I click the button with the text {string}\" whose arg, trimmed and in any case, is or starts with Delete, Remove, \u00d7 or Clear; exactly one distinct arg typed with \"I type {string} into {string}\" before it and none after it; a later then step \"the page has an element {string} with the text {string}\" or \"the page contains the text {string}\" whose text arg equals the typed text or the click text -> returns the offending step text, else null. Run in the scenario review path for a menu job's own scenarios (not put-in feature checks) before reviewScenarios is called: any hit is a failed review with reason \"asserts the removed item is still present: <step>\" (an event records it, e.g. scenario_removed_item_still_expected), the review model is not asked for that proposal and the scenarios go back for a rewrite on the same path a failed review takes (counted as a review). Fix (FR246 (3)) same locked failure stops: a pure helper parses a scenarios-check output into { step, message } (the failing step line, e.g. the line after the scenario's last passing step marked failed in cucumber output, and the first line starting AssertionError or containing an assertion message); in the ladder, right before `if (!ladder.asked)`, in a menu job (this.isMenuJob(job)), when the current failure and ladder.checked (the latest earlier attempt that reached a check) both have check \"scenarios\", share a failing scenario (sameLockedScenario-like) and parse to the same step and message, the job is made stuck via stuckWithView with a plain reason naming the scenario, the step and the message and saying the approved check cannot be passed by changing the code; no task question is asked (event e.g. task_locked_check_same_failure). Not taken from the diagnosis (recorded): a reviewed rewrite of the scenario in the feature file mid-task, because a menu job has no existing path to re-propose its locked scenarios after tasks start (FR163 (5); the checks send-back runs before the first task); the diagnosis's own fallback (stop with a plain reason) is planned. Fix (FR246 (4)) tests: route test (scenario review with a menu job, as scenarioReviewMenuInteraction.test.ts) with this run's exact reason on a menu interaction scenario: set-aside event recorded, review failed with reason \"Additionally, the Then steps contradict the goal of removing the item by asserting that the item still exists.\", the next proposal reviewed again; same for the FR232 (B1) render path (as scenarioReviewRenderStep.test.ts); unit tests of browserPartOf (this reason; \"(7) the page needs a real browser to be proven\" -> rest empty; \"needs a browser\" -> rest empty; \"(3) the steps are in the wrong order\" -> no browser part). Unit test of removedStillExpected (this run's scenario hit; two typed items then delete one and expect the other not hit; delete then \"No items yet\" not hit; the known-good e2e-list-screen 07-scenario-proposal remove scenario not hit) and a route test that a proposal with this run's scenario is sent back with the reason before any review model call. Route test (as jobsCheckMenuGate.test.ts's ladder test, attempt cap high enough to reach the question): a menu job's task failing the same locked step with the same message on two attempts after the split becomes stuck naming the step, no task_question event; a different message on the second attempt asks the question as today. This run's plan-replay fixtures (server/fixtures/plan-replies/replies/2026-11-16T22-57-15-970Z-7wci94__{1edaf5cd,56651339,ef22b508}__plan-1, 56651339__split-1) and red-test fixtures (server/fixtures/red-tests/tests/2026-11-16T22-57-15-970Z-7wci94__{1edaf5cd,ef22b508}__t0-a1, 56651339__t0-a1, 56651339__t0-a4) committed at planning. Existing test assertions: none to change. Checked at planning: scenarioReviewMenuInteraction.test.ts (RULE7 \"(7) the page needs a real browser to be proven\" and \"needs a browser\" set aside whole; \"(3) the steps are in the wrong order\" and \"(7) ... and (3) is also broken\" still fail), scenarioReviewRenderStep.test.ts (RULE7, \"needs a browser\" set aside whole; \"needs a running server\" untestable not a render scenario), scenarioReviewFeatureCheckInteraction.test.ts (BROWSER \"The scenario requires a browser to be opened and driven to click a button and verify text on a page, which is forbidden.\" one browser sentence, set aside whole); jobsCheckMenuGate.test.ts:220-246 menu ladder test (attempt cap 4: skip then split at attempt 3, stuck at cap, never reaches the question); jobsScreenKitFallback / jobsTsconfigDom only wait on task_question; no existing test or known-good reply clicks a Delete / Remove / Clear button and expects typed text after. Any existing expect line changing is a stop for the owner. Planned tasks: T1 FR246 (1) browserPartOf + both set-asides + unit and route tests (Mid); T2 FR246 (2) removedStillExpected + review-path refusal + unit and route tests (Mid); T3 FR246 (3) same-failure parse + ladder stop + route test (Mid); T4 AC checks and focused groups (Cheap). Signals: none. Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group in the foreground, never backgrounded (at most about 8 files per run). The owner's real server (127.0.0.1:7789) is read-only and the fix-loop driver is not started by the build. No live step; the fix loop runs the same test again once this is DONE.",
+   "architecture": "C16",
+   "requirements": [
+    "FR246"
+   ],
+   "traces": "FR246, AC245, FR172, FR232, FR139, FR71, FR163, FR137, FR150",
+   "status": "TODO",
+   "review_cycles": 0,
+   "review_override": null,
+   "baseline": null,
+   "as_built": null,
+   "criteria": [
+    {
+     "id": "M63zzzzzzi-AC1",
+     "text": "Browser part only: with this run's exact reviewer reason on a menu interaction scenario (and on a first-render-job render scenario), the set-aside event is recorded naming the browser part, the review stays failed with only \"Additionally, the Then steps contradict the goal of removing the item by asserting that the item still exists.\" as its reason and the scenarios are proposed and reviewed again; a browser-only reason (\"(7) the page needs a real browser to be proven\", \"needs a browser\") is still set aside whole (AC245, FR246 (1), (4)).",
+     "status": "PENDING",
+     "evidence": []
+    },
+    {
+     "id": "M63zzzzzzi-AC2",
+     "text": "Removed but still expected: this run's \"Removing an item from the list\" scenario is refused by code with \"asserts the removed item is still present\" naming the step, before any review model call, and goes back for a rewrite; a two-item scenario that deletes one and expects the other, a delete followed by an empty-list text, and the known-good list screen's remove scenario are not refused (AC245, FR246 (2), (4)).",
+     "status": "PENDING",
+     "evidence": []
+    },
+    {
+     "id": "M63zzzzzzi-AC3",
+     "text": "Same locked failure stops: a menu job's task failing the same locked scenario step with the same assertion message on its last two checked attempts becomes stuck at the question point with a reason naming the scenario, step and message and no task_question event; a different message on the second attempt keeps today's path and asks the question (AC245, FR246 (3), (4)).",
+     "status": "PENDING",
+     "evidence": []
+    },
+    {
+     "id": "M63zzzzzzi-AC4",
+     "text": "Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema or menu phrase changed and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC245).",
+     "status": "PENDING",
+     "evidence": []
+    }
+   ],
+   "tasks": [],
+   "reviews": [],
+   "findings": [],
+   "validation": [
+    "cd server && bun test src/http/scenarioReviewMenuInteraction.test.ts src/http/scenarioReviewRenderStep.test.ts src/http/scenarioReviewFeatureCheckInteraction.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuProposal.test.ts",
+    "cd server && bun test src/http/jobsCheckMenuGate.test.ts src/http/jobsLadder.test.ts src/http/jobsStopAnswer.test.ts src/http/jobsCheckMenu.test.ts",
+    "cd server && bun test src/http/jobsLockedCheckSendBack.test.ts src/http/jobsRedForcedSendBack.test.ts src/http/jobsRedSendBack.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
+    "cd server && bun run typecheck"
+   ],
+   "follow_ups": [
+    "Planned 2026-11-17 from fix loop round 2 (FR137 steps 3 and 4), run 2026-11-16T22-57-15-970Z-7wci94, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); all three proposed fixes (browser-part-only set-aside, removed-but-still-expected backstop, same locked failure stops without a question) with the regression tests and this run's fixtures, as one milestone. 4 criteria; no complexity signals.",
+    "Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.",
+    "Interpretation (recorded): browser sentences found by a fixed rule (rule (7) only, or browser / rendered environment words); the backstop fires only when exactly one text was typed before the remove click; the diagnosis's reviewed mid-task rewrite of the scenario is not taken (no existing path in a menu job after tasks start), its own fallback (stop with a plain reason, no question) is planned. No known-good reply is out of date (the diagnosis names none; the list screen's remove scenario checks \"No items yet\").",
+    "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear)."
+   ],
+   "depends_on": [
+    "M63zzzzzzh"
    ],
    "complexity_signals": []
   },
