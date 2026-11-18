@@ -4248,83 +4248,7 @@ FR247 (AC246). Fix loop round 3's fix (FR137 steps 3 and 4). Run 2026-11-17T02-5
 
 Owns: FR247. Traces to: FR247, AC246, FR239, FR243, FR71, FR137, FR150. Depends on: M63zzzzzzi.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzzzzzj.md — RECORDED: C16, C9 observed (C4 context); 1 edge; 106/121 files attributed; claim mismatches 3 (fixtures-committed claim flagged, but git ls-files shows run b7jxqq's 11 files tracked - the 95 untracked are other runs'; C9 observed not claimed; C16 not in architecture.md Components, only D-M36-1)
-
-### Acceptance Criteria
-
-- [x] **M63zzzzzzj-AC1**: Red rule: a red test with `expect(items?.[0].textContent).toBe("Buy milk")` on querySelectorAll("li") is rewritten to toContain("Buy milk") with a recorded correction event and worker feedback naming the line; exact checks on a button, a header and a getByText lookup are left alone (AC246, FR247 (1), (4)).
-- [x] **M63zzzzzzj-AC2**: Known repair: with this run's two failure outputs (received "Buy milkDelete" / "FirstDelete") on job 2's locked src/ListScreen.test.tsx and a job whose approved scenarios require a "Delete" button, the repair rewrites only the failing lines and the other container text checks in the same tests (owner 2026-11-17) to toContain, commits them, updates the protected test hash and the re-run passes, with no off_limits_decision model call; extra text not required by the job's scenarios does not apply (AC246, FR247 (2), (4)).
-- [x] **M63zzzzzzj-AC3**: No free-form question: this pattern raises no worker task_question; when the repair cannot clear it, the server's fixed two-option question (widen the earlier check, or stop the job) is asked, and choosing widen applies the rewrite and runs the check again (AC246, FR247 (3), (4)).
-- [x] **M63zzzzzzj-AC4**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema or menu phrase changed and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC246).
-
-### Baseline
-
-879dc72ff252349ba69aca741240eabff6de720a on m63zzzzzzj-container-text-widen
-
-### Evidence
-
-- T1 — FR247 (1) red rule (widenContainerText, textWidened, container-text-widened event and feedback): Mid/sonnet attempt 3 PASS (routed ORDINARY_IMPLEMENTATION). Verifier: `cd server && bun test src/jobs/redContainerText.test.ts src/http/jobsRedContainerText.test.ts src/jobs/redRules.test.ts src/jobs/redMatcherMessage.test.ts src/jobs/redContent.test.ts src/http/jobsRedMatcherMessage.test.ts src/jobs/gateCorpus.test.ts && bun run typecheck` exit 0, 210 pass 0 fail, typecheck 0; planReplay 5/0; redReplay 11/0; tests weakened NO. Verifier scope FAIL only for server/src/jobs/taskRedGreen.ts; orchestrator judged it a packet omission (pure mirror of messagesDropped pass-through that locks the corrected source, required by the design) and added it to the packet's allowed list. Red log shows missing-export / missing-helper failures, not behavioural ones. Commit 00084756. Artifacts: .harness/evidence/M63zzzzzzj-T1-red.log, .harness/evidence/M63zzzzzzj-T1-verifier.log.
-- T2 — FR247 (2) known repair (container-text-widened, owner decision (A)/(B) applied): Mid/sonnet attempt 3 BLOCKED (owner decision; no rung spent) → resumed Mid/sonnet attempt 3 FAIL (verifier: route test on a synthetic file, not job 2's real src/ListScreen.test.tsx; (B) leave-alone half untested; unit red only missing-export) → Top/opus attempt 4 PASS (escalated). Verifier: packet Tests 45 pass 0 fail, typecheck 0, planReplay+redReplay 16/0, tests weakened NO; existing test change only server/src/jobs/knownRepairs.test.ts:26, old `[..., "matcher-message-dropped"]` -> new `[..., "matcher-message-dropped", "container-text-widened"]` (owner OK 2026-11-17); redRules.ts only the added export testStartLines. Route test uses job 2's real file with verbatim failures through a stand-in runner (temp project has no React); asserts lines 26, 42, 43 widened in `git show HEAD:`, a form check in a non-failing test untouched, protected hash = sha256, no off_limits_decision call. Commit 400b8631. Artifacts: .harness/evidence/M63zzzzzzj-T2-red.log, .harness/evidence/M63zzzzzzj-T2-verifier.log.
-- T3 — FR247 (3) fixed two-option question: Mid/sonnet attempt 3 PASS (routed ORDINARY_IMPLEMENTATION). Verifier: packet Tests 39 pass 0 fail, typecheck 0, replays 16/0, no existing test file changed, knownRepairs.ts changed only by exports (fixableTextFailures, TextFailure). Route test server/src/http/jobsContainerTextQuestion.test.ts: (a) repair applied, re-run fails, rolled back, ladder asks the fixed question with options exactly ["Widen the earlier job's text check so it allows the new text", "Stop the job"], no task_question model call; (b) widen -> lines 26/42/43 widened in the committed file, hash = sha256, check re-run, ready_for_sign_off; (c) stop -> existing stop path; (d) non-matching failure still gets the model question. Commit fa4f1500. Artifacts: .harness/evidence/M63zzzzzzj-T3-red.log, .harness/evidence/M63zzzzzzj-T3-verifier.log.
-- T4 — AC4 checks: Cheap/haiku attempt 1 PASS. .harness/evidence/M63zzzzzzj-T4-checks.log: test files changed from Baseline 879dc72f = 5 added + knownRepairs.test.ts (only the line-26 pair); no removed prompt/schema/menu-phrase lines; .harness/e2e/known-good/ unchanged; all 9 run b7jxqq fixtures tracked; groups (a) 60/0, (b) 37/0, (c) gateCorpus+redReplay+planReplay 177/0, typecheck 0; verifier re-ran all and counts match.
-
-### Escalation
-
-Problem:
-Two things stop T2 (FR247 (2), the known repair) and neither is a coding difficulty.
-(A) Adding the repair breaks an existing assertion. server/src/jobs/knownRepairs.test.ts:26 pins the exact list of repair names: `expect(KNOWN_REPAIRS.map((r) => r.name)).toEqual(["react-tsconfig-settings", "tsconfig-dom-lib", "server-files-commit", "fr223-fixed-rules", "matcher-message-dropped"]);`. FR247 (2) requires a new KNOWN_REPAIRS entry appended after matcher-message-dropped, so this expect must become the same array with "container-text-widened" appended. The milestone (checked at planning) says no existing expect line changes and any change is a stop for the owner; the run's hard rule makes it BLOCKED. Planning missed this line.
-(B) AC2 cannot hold as written against job 2's real locked test. AC2 says the repair rewrites "only those two lines" (the two failures, lines 26 and 42) and "the re-run passes". In server/fixtures/red-tests/tests/2026-11-17T02-51-15-527Z-b7jxqq__bdd8d3df__t0-a1.json, line 42 `expect(items?.[0].textContent).toBe("First");` and line 43 `expect(items?.[1].textContent).toBe("Second");` are in the same test (lines 30-44). bun stops a test at its first failing expect, so line 43 never shows in the failure output. Widening only 26 and 42 makes the re-run fail on line 43 ("SecondDelete"), the repair counts as not cleared and is rolled back (repairsTried allows one pass). Only-the-failing-lines and re-run-passes cannot both be true here.
-
-Requirement/milestone affected:
-FR247 (2) and (4), AC246; M63zzzzzzj-AC2 (and AC3, whose widen option applies the same rewrite). T1 (FR247 (1), AC1) is built and accepted (commit 00084756).
-
-Attempts made:
-1. T1 (red rule widenContainerText + red-check wiring), Mid/sonnet attempt 3: PASS, verifier 210 pass 0 fail, typecheck 0, planReplay 5/0, redReplay 11/0; committed 00084756. Its unit test confirms job 2's test has three li text checks (lines 26, 42, 43; the planning note said 26 and 41).
-2. T2 (known repair + protected hash in step), Mid/sonnet attempt 3: implementation and both new test files written; the packet's tests 42 pass 1 fail, the one failure being knownRepairs.test.ts:26 above; typecheck 0; planReplay 5/0; redReplay 11/0. The worker stopped as instructed rather than edit the expect line, and reported (B). Orchestrator confirmed both by reading knownRepairs.test.ts:20-30 and the fixture's lines 30-45. Not verified, not committed: the attempt's changes to server/src/jobs/knownRepairs.ts and server/src/jobs/jobs.ts and its new files server/src/jobs/knownRepairsContainerText.test.ts, server/src/http/jobsOffLimitsContainerText.test.ts, .harness/evidence/M63zzzzzzj-T2-red.log, .harness/evidence/M63zzzzzzj-T2-worker.log are left uncommitted in the working tree (nothing discarded).
-Not climbed to Top: more capability does not resolve either point; both need an owner decision.
-
-Remaining issue:
-T2 (known repair) and T3 (fixed question instead of the worker's, FR247 (3)) and T4 (AC checks) are not built.
-
-Recommended decision:
-(A) Allow the one-line change at knownRepairs.test.ts:26: append "container-text-widened" to the expected list, nothing else in it changes (it checks exactly the list this requirement extends).
-(B) Let the repair widen every widenable exact text check in the same test as a failing line (here 26, 42 and 43), still only when every reported failure meets FR247 (2)'s conditions, and reword AC2's "only those two lines" to "only the failing lines and the other container text checks in the same tests". Alternative: keep only-the-failing-lines and let the repair run again on each new failure of the same kind (more runs, same result).
-
-Owner decision:
-Owner decision 2026-11-17 (asked in the top session after the loop stopped; answers word for word: (A) "Yes, add the name (Recommended)"; (B) "Loosen all in that test (Recommended)"). (A) one-off OK to change server/src/jobs/knownRepairs.test.ts:26 only by appending "container-text-widened" to the expected KNOWN_REPAIRS name list; nothing else in that expect or file changes; the changed line must be recorded file:line, old -> new. (B) the container-text-widened repair widens every exact container textContent check that widenContainerText would change in each test (it/test block) that holds a failing line (here lines 26, 42 and 43 of job 2's src/ListScreen.test.tsx), still only when every reported failure meets FR247 (2)'s conditions; M63zzzzzzj-AC2 "rewrites only those two lines" reads "rewrites only the failing lines and the other container text checks in the same tests"; the same scope applies to AC3's widen option. Any OTHER existing assertion change is still a stop. BLOCKED RESOLVED; Status BLOCKED -> IN_PROGRESS. On resume: T2 continues from the uncommitted attempt-3 working tree changes with (A) and (B) applied, then T3 and T4.
-
-### Validation
-
-- `cd server && bun test src/jobs/redRules.test.ts src/jobs/redMatcherMessage.test.ts src/jobs/redContent.test.ts src/jobs/knownRepairs.test.ts src/http/jobsRedMatcherMessage.test.ts src/jobs/redContainerText.test.ts src/http/jobsRedContainerText.test.ts src/jobs/knownRepairsContainerText.test.ts` (T4: 60 pass 0 fail)
-- `cd server && bun test src/http/jobsOffLimitsRepair.test.ts src/http/jobsOffLimitsRepairRed.test.ts src/http/jobsOffLimitsDecision.test.ts src/http/jobsLadder.test.ts src/http/jobsLockedSameFailure.test.ts src/http/jobsOffLimitsContainerText.test.ts src/http/jobsContainerTextQuestion.test.ts` (T4: 37 pass 0 fail)
-- `cd server && bun test src/jobs/gateCorpus.test.ts src/jobs/redReplay.test.ts src/jobs/planReplay.test.ts` (T4: 177 pass 0 fail)
-- `cd server && bun run typecheck` (T4: exit 0)
-
-### Review
-
-- Cycle 1 (2026-11-17): CHANGES REQUIRED, Scope SUBSTANTIVE; tier Top, model opus, reason_code OPUS_TASK_IN_DIFF (T2 Top/opus); diff 879dc72f..74b45486 (whole milestone). Per-criterion: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS. Findings: 0 BLOCKER, 1 IMPORTANT, 0 OPTIONAL. Report .harness/reviews/M63zzzzzzj-cycle1.md; log .harness/evidence/M63zzzzzzj-review.log. Next: one fix cycle (Review Cycles still 0 until it is routed and fixed).
-- Fix cycle 1 (2026-11-17): Pre-correction: 7958e5622b0a4c234e4090976cd926a33c7aafdf (taken before routing). F1 (IMPORTANT, empty expected text) routed as C1. C1 — F1 guard (widenContainerText leaves an empty or whitespace-only literal exact; repair then does not apply): Cheap/haiku attempt 1 PASS, routed BOUNDED_LOW_RISK. Verifier: `cd server && bun test src/jobs/redContainerText.test.ts src/jobs/knownRepairsContainerText.test.ts src/jobs/redRules.test.ts src/jobs/knownRepairs.test.ts src/http/jobsRedContainerText.test.ts src/http/jobsOffLimitsContainerText.test.ts && bun run typecheck` exit 0, 44 pass 0 fail, typecheck 0; planReplay+redReplay 16/0; diff additions only (41+/0-), no existing expect line changed, tests weakened NO; red 19 pass 3 fail (the 3 new cases). Commit 0fa63ab2. Artifacts .harness/evidence/M63zzzzzzj-C1-{red,verifier,worker,replay}.log. Correction diff: `git diff 7958e562 HEAD`; code/test files changed: server/src/jobs/redRules.ts, server/src/jobs/redContainerText.test.ts, server/src/jobs/knownRepairsContainerText.test.ts (plus .harness records). Unnamed files: NONE — every changed code/test file was named by the cycle-1 finding (server/src/jobs/knownRepairs.ts, also named, unchanged). Next: scoped re-review (cycle 2).
-- Cycle 2 (2026-11-17): PASS; tier Mid, model sonnet (review floor; correction C1 Cheap/haiku only); diff 7958e562..43b678eb (correction diff). Per-criterion: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; cycle 1 F1 resolved. Reviewer re-ran groups 63/0, 37/0, 177/0 (incl. planReplay, redReplay), typecheck 0. Log .harness/evidence/M63zzzzzzj-cycle2-review.log.
-
-### Review Cycles
-
-1
-
-### Follow-ups
-
-- T3 (verifier note, 2026-11-17): the new repairContext builder in jobs.ts duplicates the inline RepairContext construction knownRepairsFirst still does (fields match, behaviour unchanged); a later tidy could have knownRepairsFirst use it. The fixed question is offered whenever the pattern holds at the question point; it relies on knownRepairsFirst having tried the repair first (route case (a) shows that path).
-- Size/shape check at pickup (2026-11-17): 4 criteria; route-test entry points (AC2, AC3); no operational-complexity signals. Archived M63zzzzzzh detail to `.harness/archive/M63zzzzzzh.md` (milestones.md 4813 -> 4760 lines; section 65 lines -> 12-line stub; archive file 63 lines = section less 2 trailing blank lines).
-
-- Planned 2026-11-17 from fix loop round 3 (FR137 steps 3 and 4), run 2026-11-17T02-51-15-527Z-b7jxqq, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"); all three proposed fixes (red-time container text widening, known repair for a locked check, fixed question instead of the worker's) with the regression tests and this run's fixtures, as one milestone. 4 criteria; no complexity signals.
-- Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
-- Interpretation (recorded): the container tag list is the diagnosis's (li, ul, ol, div, tr, section, form, main, article); the known repair applies only when the extra text is a text the current job's approved scenarios require; the fixed question replaces the worker's only for this pattern. No known-good reply is out of date (list screen already uses toContain; front-end screen's header toBe is not in the tag list).
-- Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).
+Detail: `.harness/archive/M63zzzzzzj.md`
 
 ## M63zzzzzzk — Every feature-model call has a length cap and a time limit; a call that hits either is a turned-down attempt that is retried, and the feature pauses with a plain reason after the last attempt instead of hanging
 
@@ -4336,55 +4260,7 @@ FR248 (AC247). Fix loop round 4's fix (FR137 steps 3 and 4). Run 2026-11-17T09-0
 
 Owns: FR248. Traces to: FR248, AC247, FR41, FR137, FR150. Depends on: M63zzzzzzj.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzzzzzk.md — RECORDED: C16 observed (C7, C4 context); 3 edges (C16->C7, C16->C4 test-only, internal C16); 7/7 files attributed; claim mismatches NONE
-
-### Acceptance Criteria
-
-- [x] **M63zzzzzzk-AC1**: Cap and time limit: every feature-model request (question, plan, checks, rewrite) carries options.num_predict = FEATURE_NUM_PREDICT, and with a fake stream that never sends done and a shrunken featureCallWallMs the call ends, writing a model_calls line with outcome timeout; a reply ending with done_reason "length" is reported with outcome length; time spent waiting for the slot is not counted (AC247, FR248 (1), (3)).
-- [x] **M63zzzzzzk-AC2**: Retry then pause: a feature checks call that times out is recorded as a turned-down attempt with a plain reason and retried; a valid reply on the next attempt is used; when every attempt up to MAX_FEATURE_PLAN_ATTEMPTS times out the feature is paused with that plain reason instead of hanging; question, plan and fix-up calls that time out or hit the length cap are retried the same way; any other error keeps today's path (AC247, FR248 (2), (3)).
-- [x] **M63zzzzzzk-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema or menu phrase changed and no known-good reply changed; server typecheck and the focused test groups pass with counts recorded (AC247).
-
-### Baseline
-
-cc479017b5d63279a7f6a22ac6a7a1e19e8966b8 on m63zzzzzzk-feature-call-limits
-
-### Evidence
-
-- T1 — FR248 (1) cap + time limit, FeatureCallLimitError, outcome timeout/length   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit 58bdb2d5; verifier .harness/evidence/M63zzzzzzk-T1-verifier.log (32 pass 0 fail, typecheck 0); red .harness/evidence/M63zzzzzzk-T1-red.log
-- T2 — FR248 (2) limit hits retried as turned-down attempts in question/plan/checks/fix-up loops, pause after last; JobCallLog outcome widened; caller signal combined   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit 9c553db7; verifier .harness/evidence/M63zzzzzzk-T2-verifier.log (65 pass 0 fail, typecheck 0, replay 16 pass); red .harness/evidence/M63zzzzzzk-T2-red.log (3 pass 6 fail)
-- T3 — AC3 checks and focused groups   Cheap, attempt 1, PASS — .harness/evidence/M63zzzzzzk-T3-validation.log (no existing test file modified from baseline; no check-menu/known-good/fixtures diff; groups 33/0, 60/0, 9/0, replay 16/0, typecheck 0); verifier .harness/evidence/M63zzzzzzk-T3-verifier.log
-- AC1: server/src/jobs/featureCallLimit.test.ts (a)-(e). AC2: server/src/http/featureCallLimit.test.ts (a)-(g), (d2). AC3: T3 log.
-
-### Validation
-
-- `cd server && bun test src/jobs/featureSlot.test.ts src/jobs/featureLiveWords.test.ts src/jobs/featureChecksCall.test.ts src/jobs/featurePlan.test.ts src/jobs/featureQuestions.test.ts src/jobs/featureStore.test.ts`
-- `cd server && bun test src/http/featureQuestions.test.ts src/http/featureStream.test.ts src/http/featurePlan.test.ts src/http/featurePlanChecks.test.ts src/http/featureTurnedDown.test.ts src/http/featurePause.test.ts src/http/featureChecksFixUpPause.test.ts src/http/featureChecksResume.test.ts`
-- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
-- `cd server && bun run typecheck`
-- `cd server && bun test src/jobs/featureCallLimit.test.ts src/http/featureCallLimit.test.ts`
-
-### Review
-
-- Cycle 1 (2026-11-17): PASS; tier Mid, model sonnet, reason_code MID_TASKS_IN_DIFF (T1-T2 Mid/sonnet, T3 Cheap/haiku); diff cc479017..647ea0c3 (whole milestone). Per-criterion: AC1 PASS, AC2 PASS, AC3 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran jobs group 28/0, http group 60/0, planReplay+redReplay 16/0, featureCallLimit tests 14/0, typecheck clean; judged the last-attempt checks limit hit pausing directly as matching FR248 (2). Log .harness/evidence/M63zzzzzzk-review.log.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-17 from fix loop round 4 (FR137 steps 3 and 4), run 2026-11-17T09-09-11-670Z-y3qqdt, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"); the proposed fix (cap + time limit on feature-model calls, limit hits retried as turned-down attempts then paused) with its regression tests, as one milestone. 3 criteria; no complexity signals.
-- Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
-- Interpretation (recorded): the diagnosis's "for example 10 minutes" is raised to 30 minutes (a successful feature_checks call on record took 1 122 680 ms); FEATURE_NUM_PREDICT 16384; the limit starts once the call holds the slot; the rewrite call gets the limits but keeps its own error path. No known-good reply is out of date.
-- Fixtures: none for this run (it never reached a job); pre-existing untracked/modified files left alone (ownership unclear).
-- T2 note for review: in the checks loop, a limit hit on the last attempt pauses with the plain limit reason directly, whereas an ill-formed last checks reply still goes on to the checks fix-up today; AC2 says pause, so this was accepted, but the reviewer should judge it against FR248 (2).
-- At the shrunken test limit the timeout message reads "within 1 second(s)"; the default (30 min) wording is exact.
+Detail: `.harness/archive/M63zzzzzzk.md`
 
 ## M63zzzzzzl — A locked item text check written through a role lookup is widened too, the widen path also runs at the turn limit and on a file shared with the task's red test, a task question never offers a raised turn or attempt limit, and a red test id that differs from the approved scenario's is sent back
 
@@ -4477,7 +4353,7 @@ C16
 
 ## M63zzzzzzm — The server's own test setup clears the page after every test, the screen kit carries that cleanup, and a task whose test draws a screen also runs the whole project's tests at its green check
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4501,7 +4377,13 @@ C16
 
 ### Baseline
 
+e4305cc47ce21f6bcc557885ebc7d3e8ea47ddf5 on m63zzzzzzm-rtl-cleanup-preload
+
 ### Evidence
+
+- T1 — FR250 (1) cleanup preload + unit + fixture   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit c76dafe8; verifier 63/0, typecheck 0, replay 16/0 (.harness/evidence/M63zzzzzzm-T1-verifier.log). AC1: rtlCleanupPreload.test.ts. AC2: rtlCleanupFixture.test.ts:59-60, :68-69 (three-file fixture; see Follow-ups).
+- T2 — FR250 (2) screen kit rtl-cleanup + lay test   Cheap (BOUNDED_LOW_RISK), attempt 1, PASS — commit 120b9f12; verifier 18/0, typecheck 0, replay 16/0, kit proof exit 0 (.harness/evidence/M63zzzzzzm-T2-verifier.log, M63zzzzzzm-T2-kit-proof.log). AC3 kit part: screenKitLayRtlCleanup.test.ts.
+- Remaining: T3 (jobs.ts server-files lists + setRtlCleanupPreload wiring + route test), T4 (green whole-suite safety net + route test), T5 (AC5 checks + Validation groups).
 
 ### Validation
 
@@ -4522,6 +4404,8 @@ C16
 - Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
 - Interpretation (recorded): the cleanup preload gets its own setter so setDomTestPreload's exact output (asserted in domTestPreload.test.ts) does not change; the green safety net runs only for screen-drawing task tests in a worktree with more than one test file and reuses the unit check name, so existing check-list assertions stand. No known-good reply is out of date.
 - Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).
+- Interpretation (T1, recorded for the reviewer): AC2's two-file shape (first file renders once, second renders a button in two tests with getByRole) does not fail under plain bun test without the cleanup preload — the verifier reproduced A+B passing in both file orders (.harness/evidence/M63zzzzzzm-T1-verifier.log). The fixture keeps A and B exactly as described and adds a third file C (copy of B), whose second test fails with 'Found multiple elements with the role button' without the cleanup preload and passes with it; this matches the real run (3 test files). No assertion weakened. If the reviewer reads AC2 as strictly two files, that is an owner question, not a code fix.
+- Remaining (handoff 2026-11-18): T3 (Mid) jobs.ts server-files lists (~3978, ~5606, ~5647) gain RTL_CLEANUP_PRELOAD_FILE and the job code calls setRtlCleanupPreload wherever the DOM preload is set or found set (including the hasScreenKit early return in setUpDomTestPreload ~5509 and the allowed @testing-library npm path ~5176) when @testing-library/react is listed or imported, files join the task commit, + route test; T4 (Mid) green safety net (taskChecks.ts runTaskChecks / planChecks ~63-210 unit check, plus whole-project bun test when the task test imports a screen library and >1 unit test file; same 'unit' check name; output says the failure appeared only when all tests ran together) + route test incl. final_unit passing; T5 (Cheap) AC5 checks and the four Validation groups.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

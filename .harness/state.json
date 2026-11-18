@@ -73785,29 +73785,35 @@
         "FR250"
       ],
       "traces": "FR250, AC249, FR184, FR203, FR242, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "e4305cc47ce21f6bcc557885ebc7d3e8ea47ddf5 on m63zzzzzzm-rtl-cleanup-preload",
       "as_built": null,
       "criteria": [
         {
           "id": "M63zzzzzzm-AC1",
           "text": "Cleanup preload: setRtlCleanupPreload on a bunfig.toml holding only the happydom entry gives `preload = [\"./test/happydom.ts\", \"./test/rtl-cleanup.ts\"]` and writes test/rtl-cleanup.ts with the afterEach(cleanup) source; an existing entry (either spelling) is left unchanged; the refused bunfig shapes write nothing; setDomTestPreload and setJestDomPreload output is unchanged (AC249, FR250 (1), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 c76dafe8: server/src/jobs/rtlCleanupPreload.test.ts; verifier 63 pass/0 fail (rtlCleanupPreload, rtlCleanupFixture, domTestPreload, jestDomMatchers), typecheck 0, replay 16/0 (.harness/evidence/M63zzzzzzm-T1-verifier.log)"
+          ]
         },
         {
           "id": "M63zzzzzzm-AC2",
           "text": "Two-file fixture: a project whose first test file renders once and whose second renders a button in two tests and uses getByRole(\"button\") fails under plain `bun test` with only the happydom preload and passes once the job code has set the cleanup preload (AC249, FR250 (1), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 c76dafe8: server/src/jobs/rtlCleanupFixture.test.ts:59-60 (without cleanup: exit != 0, /multiple elements/i) and :68-69 (with cleanup: exit 0, 0 fail); fixture has a third file C (copy of B) because the verifier confirmed A+B alone passes without cleanup in both orders"
+          ]
         },
         {
           "id": "M63zzzzzzm-AC3",
           "text": "Screen kit and server files: the laid screen kit holds test/rtl-cleanup.ts and the two-entry preload, the kit's own App test still passes, and the server-files lists in jobs.ts hold the cleanup file so the file guard and the other-changed-files checks treat it as the server's (AC249, FR250 (2), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 120b9f12 (kit part only): server/src/jobs/screenKitLayRtlCleanup.test.ts; verifier 18/0, typecheck 0; kit proof exit 0 (.harness/evidence/M63zzzzzzm-T2-kit-proof.log). jobs.ts server-files lists: remaining (T3)"
+          ]
         },
         {
           "id": "M63zzzzzzm-AC4",
@@ -73822,7 +73828,48 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "FR250 (1) setRtlCleanupPreload + unit test + multi-file fixture",
+          "packet": ".harness/tasks/M63zzzzzzm-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new preload setter on applyPreload plus real bun test fixture"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzzzzm-T1-verifier.log"
+            }
+          ],
+          "commit": "c76dafe8"
+        },
+        {
+          "id": "T2",
+          "title": "FR250 (2) screen kit rtl-cleanup file + two-entry preload + lay test",
+          "packet": ".harness/tasks/M63zzzzzzm-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "literal kit file and bunfig entry, lay test"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzzzzm-T2-verifier.log"
+            }
+          ],
+          "commit": "120b9f12"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
@@ -73835,7 +73882,9 @@
         "Planned 2026-11-18 from fix loop round 6 (FR137 steps 3 and 4), run 2026-11-18T00-05-00-666Z-hcpi0u, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); all four parts of the proposed fix (server-owned cleanup preload, screen kit and server-files lists, whole-suite safety net at green, regression tests) as one milestone. 5 criteria; no complexity signals.",
         "Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.",
         "Interpretation (recorded): the cleanup preload gets its own setter so setDomTestPreload's exact output (asserted in domTestPreload.test.ts) does not change; the green safety net runs only for screen-drawing task tests in a worktree with more than one test file and reuses the unit check name, so existing check-list assertions stand. No known-good reply is out of date.",
-        "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear)."
+        "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).",
+        "Interpretation (T1, recorded for the reviewer): AC2's two-file shape (first file renders once, second renders a button in two tests with getByRole) does not fail under plain bun test without the cleanup preload — the verifier reproduced A+B passing in both file orders (.harness/evidence/M63zzzzzzm-T1-verifier.log). The fixture keeps A and B exactly as described and adds a third file C (copy of B), whose second test fails with 'Found multiple elements with the role button' without the cleanup preload and passes with it; this matches the real run (3 test files). No assertion weakened. If the reviewer reads AC2 as strictly two files, that is an owner question, not a code fix.",
+        "Remaining (handoff 2026-11-18): T3 (Mid) jobs.ts server-files lists (~3978, ~5606, ~5647) gain RTL_CLEANUP_PRELOAD_FILE and the job code calls setRtlCleanupPreload wherever the DOM preload is set or found set (including the hasScreenKit early return in setUpDomTestPreload ~5509 and the allowed @testing-library npm path ~5176) when @testing-library/react is listed or imported, files join the task commit, + route test; T4 (Mid) green safety net (taskChecks.ts runTaskChecks / planChecks ~63-210 unit check, plus whole-project bun test when the task test imports a screen library and >1 unit test file; same 'unit' check name; output says the failure appeared only when all tests ran together) + route test incl. final_unit passing; T5 (Cheap) AC5 checks and the four Validation groups."
       ],
       "depends_on": [
         "M63zzzzzzl"
