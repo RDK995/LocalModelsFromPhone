@@ -74214,7 +74214,7 @@
         "FR252"
       ],
       "traces": "FR252, AC251, FR163, FR187, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "97abbfbeb7c55cdf3e692b6140072583589a88af on m63zzzzzzo-attribute-absent-step",
@@ -74224,36 +74224,123 @@
           "id": "M63zzzzzzo-AC1",
           "text": "New absence step: TYPESCRIPT_MENU has `Then the page has no element {string} with the attribute {string}` after the first 14 entries, defined once in ken-menu.steps.ts; run through cucumber it passes on a page whose \"input\" has no placeholder, and fails with a plain message on an input that has a placeholder (found values shown) and on a page with no \"input\" (AC251, FR252 (1), (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/checkMenuAbsentAttr.test.ts (cucumber-run: pass on input without placeholder; plain failures with found values / no input)",
+            "server/src/jobs/checkMenu.ts TYPESCRIPT_MENU appended entry + server/check-menu/typescript/ken-menu.steps.ts new Then step (commit 0feba74e)",
+            ".harness/evidence/M63zzzzzzo-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzzo-AC2",
           "text": "Proposal fix before review: checkMenuProposal rewrites this run's step (`input` / `placeholder` / \"false\", also \"FALSE\") to the new absence step with the same tag and attribute; `placeholder` \"true\" is turned down with a reason naming what to write instead; `aria-expanded`, `data-state`, `contenteditable`, `draggable` and `spellcheck` set to \"false\" or \"true\" pass through unchanged; yes-or-no attributes keep today's handling; the reworded menu meaning keeps its exact-value and \"class\" sentences (AC251, FR252 (2), (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/checkMenuAbsentAttrProposal.test.ts (false/FALSE rewritten, true/TRUE turned down naming the absence step, aria-expanded/data-state/contenteditable/draggable/spellcheck pass through, yes-or-no unchanged, meaning sentences kept)",
+            "server/src/jobs/checkMenu.ts FR187 branch (commit 17639a9f)",
+            ".harness/evidence/M63zzzzzzo-T2-verifier.log",
+            ".harness/evidence/M63zzzzzzo-T2-verifier-rerun.log"
+          ]
         },
         {
           "id": "M63zzzzzzo-AC3",
           "text": "Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema, check name or cap changed, the first 14 menu entries and the existing attribute step definition unchanged, the Python menu unchanged and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC251).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzzzo-T3-evidence.log",
+            ".harness/evidence/M63zzzzzzo-T3-verifier.log",
+            "no modified existing test file, no removed expect line; no prompt/schema/python-menu/known-good/fixture path changed; six zwi331 fixtures (3 plan-replay, 3 red-test) tracked since 97abbfbe; groups 33/0, 41/0, 177/0, absent-attr 17/0, replay 16/0, typecheck exit 0"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "FR252 (1) absence menu step + step definition, cucumber-proven",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new menu entry plus step definition semantics and cucumber-run test"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "note": "verifier PASS 21/0, typecheck 0, replay 16/0"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "0feba74e",
+          "evidence": [
+            ".harness/evidence/M63zzzzzzo-T1-verifier.log"
+          ]
+        },
+        {
+          "id": "T2",
+          "title": "FR252 (2) ordinary attribute false rewritten / true turned down, meaning reworded",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "bounded branch in pure checkMenuProposal with several cases"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "note": "committed by previous coordinator before recording; re-verified independently 2026-11-18 (66/0, typecheck 0, replay 16/0, no test weakened)"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "17639a9f",
+          "evidence": [
+            ".harness/evidence/M63zzzzzzo-T2-verifier.log",
+            ".harness/evidence/M63zzzzzzo-T2-verifier-rerun.log"
+          ]
+        },
+        {
+          "id": "T3",
+          "title": "AC3 evidence collection",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run stated commands and git checks, record output; no code change"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "note": "verifier PASS, all counts match"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": null,
+          "evidence": [
+            ".harness/evidence/M63zzzzzzo-T3-evidence.log",
+            ".harness/evidence/M63zzzzzzo-T3-verifier.log"
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
         "cd server && bun test src/jobs/checkMenu.test.ts src/jobs/checkMenuBooleanAttrProposal.test.ts src/jobs/checkMenuBooleanAttr.test.ts src/jobs/checkMenuClassAttr.test.ts",
         "cd server && bun test src/jobs/checkMenuProposal.test.ts src/jobs/checkMenuPage.test.ts src/http/jobsCheckMenu.test.ts src/http/jobsCheckMenuGate.test.ts",
         "cd server && bun test src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
-        "cd server && bun run typecheck"
+        "cd server && bun run typecheck",
+        "cd server && bun test src/jobs/checkMenuAbsentAttr.test.ts src/jobs/checkMenuAbsentAttrProposal.test.ts"
       ],
       "follow_ups": [
         "Planned 2026-11-18 from fix loop round 8 (FR137 steps 3 and 4), run 2026-11-18T03-41-08-382Z-zwi331, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); both proposed parts (new \"attribute not there\" menu step, proposal rewrite/turn-down for ordinary attributes) plus regression tests as one milestone. 3 criteria; no complexity signals.",
         "Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.",
         "Interpretation (recorded): the new step is appended after the first 14 menu entries so the order test stands; the rewrite only fires when the new step is on the offered menu; the word-valued names are the diagnosis's list (aria-*, data-*, contenteditable, draggable, spellcheck); the existing step definition is not changed. No known-good reply is out of date.",
         "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).",
-        "Implementation phase 2026-11-18: milestones.md was 4873 lines; archived M63zzzzzzm (4873 -> 4813 = -72 +12). Still over 400 lines because 356 archived stubs keep their full Outcome text; nothing else is archivable (M63zzzzzzn most recently settled, M63zzzzzzo active, M64 BLOCKED)."
+        "Implementation phase 2026-11-18: milestones.md was 4873 lines; archived M63zzzzzzm (4873 -> 4813 = -72 +12). Still over 400 lines because 356 archived stubs keep their full Outcome text; nothing else is archivable (M63zzzzzzn most recently settled, M63zzzzzzo active, M64 BLOCKED).",
+        "Implementation continuation 2026-11-18: previous coordinator cut off after committing T2 unrecorded; T2 re-verified independently (PASS) before acceptance. milestones.md still ~4800 lines; nothing further archivable."
       ],
       "depends_on": [
         "M63zzzzzzn"

@@ -4351,7 +4351,7 @@ Criteria:
 
 ## M63zzzzzzo — A check that an ordinary attribute is "false" means the attribute is not there: a new menu step for "no element with this tag has this attribute", and such proposals are rewritten (or, for "true", turned down) in code before review
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4377,11 +4377,19 @@ C16
 
 ### Evidence
 
+- T1 — FR252 (1) absence menu step + definition   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit 0feba74e; verifier `.harness/evidence/M63zzzzzzo-T1-verifier.log` (21/0, typecheck 0, replay 16/0)
+- T2 — FR252 (2) proposal rewrite / turn-down    Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit 17639a9f (committed by the cut-off coordinator before recording; re-verified independently 2026-11-18: 66/0, typecheck 0, replay 16/0, no test weakened) `.harness/evidence/M63zzzzzzo-T2-verifier.log`, `.harness/evidence/M63zzzzzzo-T2-verifier-rerun.log`
+- T3 — AC3 evidence                              Cheap (BOUNDED_LOW_RISK), attempt 1, PASS — `.harness/evidence/M63zzzzzzo-T3-evidence.log`, verifier `.harness/evidence/M63zzzzzzo-T3-verifier.log`
+- M63zzzzzzo-AC1: `server/src/jobs/checkMenuAbsentAttr.test.ts` (cucumber-run pass / plain failures); TYPESCRIPT_MENU appended entry and ken-menu.steps.ts new step (0feba74e).
+- M63zzzzzzo-AC2: `server/src/jobs/checkMenuAbsentAttrProposal.test.ts` (false/FALSE rewritten; true/TRUE turned down naming the absence step; aria-expanded, data-state, contenteditable, draggable, spellcheck unchanged; yes-or-no unchanged; meaning sentences kept) (17639a9f).
+- M63zzzzzzo-AC3: T3 log — no existing test file modified, no removed expect line; no prompt/schema/Python menu/known-good/fixture path changed; checkMenu.ts no `phrase:` removed, no cap changed; steps file additions only; six zwi331 fixtures (3 plan-replay, 3 red-test) tracked since 97abbfbe; groups 33/0, 41/0, 177/0, absent-attr 17/0, replay 16/0, typecheck exit 0.
+
 ### Validation
 
 - `cd server && bun test src/jobs/checkMenu.test.ts src/jobs/checkMenuBooleanAttrProposal.test.ts src/jobs/checkMenuBooleanAttr.test.ts src/jobs/checkMenuClassAttr.test.ts`
 - `cd server && bun test src/jobs/checkMenuProposal.test.ts src/jobs/checkMenuPage.test.ts src/http/jobsCheckMenu.test.ts src/http/jobsCheckMenuGate.test.ts`
 - `cd server && bun test src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
+- `cd server && bun test src/jobs/checkMenuAbsentAttr.test.ts src/jobs/checkMenuAbsentAttrProposal.test.ts`
 - `cd server && bun run typecheck`
 
 ### Review
@@ -4397,6 +4405,7 @@ C16
 - Interpretation (recorded): the new step is appended after the first 14 menu entries so the order test stands; the rewrite only fires when the new step is on the offered menu; the word-valued names are the diagnosis's list (aria-*, data-*, contenteditable, draggable, spellcheck); the existing step definition is not changed. No known-good reply is out of date.
 - Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).
 - Implementation phase 2026-11-18: milestones.md was 4873 lines; archived M63zzzzzzm (4873 -> 4813 = -72 +12). Still over 400 lines because 356 archived stubs keep their full Outcome text; nothing else is archivable (M63zzzzzzn most recently settled, M63zzzzzzo active, M64 BLOCKED).
+- Implementation continuation 2026-11-18: previous coordinator cut off after committing T2 unrecorded; T2 re-verified independently (PASS) before acceptance. milestones.md still ~4800 lines; nothing further archivable.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
