@@ -2517,3 +2517,40 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-18T05:24:24.271Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The front-end screen run got stuck on its last job, the submit button and success message. The button code was right, but the locked test clicked the button without waiting for the click to finish, so it could never see the message. After splitting the work, the first half asked for the header and text box again, which earlier jobs had already built, so no failing test was possible and the helper's answer could not save it. The fix is for the server to make those test clicks wait before locking the test, and to skip any piece of work that is already done.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: When a screen test clicks a button, the server will now make the test wait for the click to finish before the test is saved, so correct button code can pass. In a feature's later jobs, a piece of work that earlier jobs already built will be counted as done instead of being turned down. When stuck work is split up, a part that only repeats finished work will be refused and the split asked for again. This should stop the submit-button job from getting stuck, and the same test runs again once the fix is built.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+
+## Replay 14
+- Round: 9
+- Feature: e2e-front-end-screen
+- Run id: replay-2026-11-18T06-10-23-671Z-g1zeok
+- Run folder: .harness/evidence/e2e/replay-2026-11-18T06-10-23-671Z-g1zeok/
+- Code commit: 5d65ed62f6f46b301027aa0bbd9dea1aa197921f
+- Result: pass
+- Duration: 10.7 s
+- Replay's reason: the feature reached done with no refusal and no scripted-model failure
+- Diagnosis: -
+- Fix milestone: -
+- Date: 2026-11-18T06:10:34.781Z
+
+## Run 102
+- Round: 9
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-18T06-10-34-812Z-p4x11z
+- Run folder: .harness/evidence/e2e/2026-11-18T06-10-34-812Z-p4x11z/
+- Code commit: 5d65ed62f6f46b301027aa0bbd9dea1aa197921f
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature 9973b030-4c90-4ee9-a3cf-3cfb0641e634): job c79f4243-7f1f-4452-9dc4-ccd6c7c611b8 became stuck: The final_scenarios check failed (bun run scenarios, exit 1).
+- Diagnosis: .harness/evidence/e2e/2026-11-18T06-10-34-812Z-p4x11z/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzzzq
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The test stopped on the third of four jobs, the one that makes the submit button show a message. Its work was right, but a check written for the second job said the screen must have no button handler yet, and the third job had to add one, so that check could never pass again. The fix makes the planner turn down any check saying a file must not contain something when a later job will change that file, and if such a check still slips through, the job pauses for a re-plan instead of being retried. This is being built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-18T06:48:42.586Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The test run stopped on the third of four jobs, the one that makes the submit button show a message. The work itself was fine, but a check written for the second job said the screen must have no button handler yet, and the third job had to add one, so that old check could never pass again. The planning step allowed a check that a later job was always going to break, and the fix is to have the planner refuse that kind of check when it is written.

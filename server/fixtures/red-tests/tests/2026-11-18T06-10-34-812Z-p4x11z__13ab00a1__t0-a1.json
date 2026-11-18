@@ -1,0 +1,43 @@
+{
+  "id": "2026-11-18T06-10-34-812Z-p4x11z__13ab00a1__t0-a1",
+  "run_id": "2026-11-18T06-10-34-812Z-p4x11z",
+  "job_id": "13ab00a1-9cb4-4850-964b-7416888f722d",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-18T06:31:35.814Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/main.test.tsx",
+  "text": "import { describe, it, expect, beforeEach, vi } from 'bun:test';\nimport { render, cleanup } from '@testing-library/react';\nimport React from 'react';\nimport { createRoot } from 'react-dom/client';\nimport App from './App';\n\ndescribe('main.tsx', () => {\n  beforeEach(() => {\n    cleanup();\n  });\n\n  it('should mount the App component into the DOM', () => {\n    // Create a mock DOM element\n    const rootElement = document.createElement('div');\n    rootElement.id = 'root';\n    document.body.appendChild(rootElement);\n\n    // Mount the App component using React DOM\n    const root = createRoot(rootElement);\n    root.render(<App />);\n\n    // Verify the App component renders a header with the project title\n    const header = rootElement.querySelector('h1');\n    expect(header).toBeTruthy();\n    expect(header?.textContent).toBe('e2e-front-end-screen');\n  });\n});\n",
+  "task_files": [
+    "src/main.tsx",
+    "src/App.tsx",
+    "package.json",
+    "App.tsx"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-13ab00a1-9cb4-4850-964b-7416888f722d.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "test/rtl-cleanup.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

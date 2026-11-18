@@ -5541,6 +5541,43 @@ FR134–FR138.)
   jobsRedPartlyDone.test.ts:176 and jobsRedGreen.test.ts:207 turn down a passed-at-once first task of a job that is not a feature job,
   which (2) leaves as today; no route test splits a task of a feature job; the only other red fixture importing user-event awaits its
   calls). Any existing expect line changing is a stop for the owner.
+- [FR254] **A feature check that says a file does not contain some text (or does not exist) is turned down at planning when a later job that builds on that job, directly or through a chain, names that file in its title or request, and when such a check already saved still fails a later job's final scenarios only on files that job could change, the job pauses as a planning clash that needs a re-plan instead of offering "try again"** (added
+  2026-11-18, fix loop round 10 (FR137 steps 3 and 4): run 2026-11-18T06-10-34-812Z-p4x11z, diagnosis
+  `.harness/evidence/e2e/2026-11-18T06-10-34-812Z-p4x11z/diagnosis.md`, the proposed fix, all three parts (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.
+  Amends FR112 (validateFeatureChecks), FR116 (keepValidChecks) and the feature pause choices.)
+  In plain words: run 2026-11-18T06-10-34-812Z-p4x11z of the test feature (e2e-front-end-screen) went stuck on job 3 of 4 "Wire submit to show a
+  confirmation message" at its final scenarios check (`bun run scenarios`): five of six scenarios passed; the one that failed was
+  job 2's frozen check "Form elements are present without any submit handler logic" (features/job-86801f1d-....feature), `Then the
+  file "src/App.tsx" does not contain "onSubmit"` and `... does not contain "onClick"`. Job 3 (builds_on [2]) had to add exactly that
+  handler to src/App.tsx, which its request names, so the two could never both pass. Real server idle (not a stall). The model's
+  checks answer (feature_checks, accepted on attempt 3, saved in feature.json job_list.checks) is the immediate cause, but
+  validateFeatureChecks (server/src/jobs/featurePlan.ts ~270) checks only job numbers, per-job counts, unique names and the scenario
+  form, never a check against what later jobs in the same plan will change.
+  (1) **Turn down "is absent" checks a later job will break.** In validateFeatureChecks, and the same rule in keepValidChecks (so a
+  re-ask keeps the other good checks and asks again only for the job whose check was turned down), a check of job N with a Then step
+  `the file {string} does not contain {string}` or `the file {string} does not exist` is refused when some later job M builds on
+  job N directly or through a chain of builds_on and M's title or request names that path. The refusal reason, in plain words:
+  `check "<name>" of job N says <path> does not contain "<text>"` (or `does not exist`) `, but job M builds on job N and changes
+  <path>; an earlier job's check cannot forbid what a later job adds`. The existing turn-down-and-ask-again loop does the rest. In a
+  re-plan or fix-up (replan / fixup arguments) the rule applies to the jobs asked for against later jobs of the whole list.
+  (2) **Safety net at a later job's final scenarios.** When a feature job's final_scenarios check fails and every failing step is an
+  "is absent" file step (does not contain / does not exist) from an earlier job's frozen feature file on a file the current job's
+  tasks were allowed to change, the job ends with a plain planning-clash reason naming the earlier job's check, the step and the file,
+  and the feature pauses with "try again" left out of its choices and re-plan suggested (it would fail the same way). Any other
+  failure keeps today's path exactly.
+  (3) **Tests.** A two-job plan where job 1 has `the file "src/App.tsx" does not contain "onClick"` and job 2 (builds_on [1]) asks to
+  add a click handler in src/App.tsx is refused naming both jobs and the path; the same plan without job 2 is accepted; a later job
+  that does not build on job 1 (directly or through a chain) or does not name the path leaves the check accepted; keepValidChecks
+  keeps the other jobs' checks and reports only job 1 missing; this run's accepted checks answer with its four-job list is refused
+  naming job 2, job 3 and src/App.tsx; a feature job whose final scenarios fail only on an earlier job's "is absent" step on a file it
+  was allowed to change pauses as a planning clash without "try again", while a failure on any other step keeps today's stuck path
+  and choices. This run's plan-replay and red-test fixtures are committed at planning.
+  Unchanged: every prompt and reply schema, every menu phrase and its meaning, KNOWN_REPAIRS, the check names, the attempt, turn and
+  split caps, the red and green paths. Known-good replies: none is out of date (no saved checks reply has an "is absent" file step,
+  and no step's format or order changes). Existing tests' assertions unchanged (checked at planning: no existing test or gate-corpus
+  case of the checks or plan steps holds a "does not contain" / "does not exist" file check, so the new refusal touches none; the
+  pause-choices change applies only to the new planning-clash reason). Any existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -7524,6 +7561,12 @@ All proven against the live Mac Studio and Ollama, not mocks.
     unchanged, and an uncertain call is turned down at red; a feature's later job whose passed-at-once task's files are in the base
     commit and whose checks pass is recorded task_already_done with no turn-down, while jobs that are not feature jobs keep today's
     turn-down; a feature job's split with an already-done sub-task is refused and asked again; existing tests' assertions and the
+    known-good replies unchanged; this run's fixtures committed; server typecheck and the focused tests pass with counts recorded.
+253. **AC253** - "Is absent" checks a later job will break (FR254): a checks answer giving job N a "does not contain" or "does not
+    exist" file check on a path a later job building on N (directly or through a chain) names is refused with a reason naming both
+    jobs and the path, and keepValidChecks keeps the other jobs' checks; the same plan without the later job is accepted; this run's
+    accepted checks answer is refused; a later job's final scenarios failing only on such an earlier step on a file it could change
+    pauses the feature as a planning clash without "try again", other failures unchanged; existing tests' assertions and the
     known-good replies unchanged; this run's fixtures committed; server typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
@@ -9821,6 +9864,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   apply only to a feature's jobs after the first (where earlier approved work is in the base commit), so standalone jobs and existing
   turn-down tests keep today's rules; the split check drops a sub-task when its checks already pass rather than by matching words.
   Planned as M63zzzzzzp, before M64.
+- **2026-11-18 - A feature check that says a file must not contain something is now turned down at planning when a later job will change that file, and if one slips through, the later job pauses for a re-plan instead of being retried (FR254, AC253).** Fix loop round 10 (FR137 steps 3 and 4):
+  run 2026-11-18T06-10-34-812Z-p4x11z, diagnosis `.harness/evidence/e2e/2026-11-18T06-10-34-812Z-p4x11z/diagnosis.md`, all three parts of the proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the front-end screen test went stuck on its submit job: the work was right, but an earlier job's check said the screen file
+  must have no click handler yet, and this job had to add one, so that check could never pass again.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+  Made by Claude in writing (not shown to the owner): all three parts as one milestone; "a later job changes the path" means its
+  title or request names the path (the diagnosis's rule), and paths no request names are left to the safety net; the safety net
+  only changes the pause for the new planning-clash reason, so every other stuck path and its choices stay as they are.
+  Planned as M63zzzzzzq, before M64.
 ## Open Questions
 
 None

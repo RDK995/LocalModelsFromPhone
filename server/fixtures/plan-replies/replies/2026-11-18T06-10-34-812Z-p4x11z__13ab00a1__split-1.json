@@ -1,0 +1,134 @@
+{
+  "id": "2026-11-18T06-10-34-812Z-p4x11z__13ab00a1__split-1",
+  "run_id": "2026-11-18T06-10-34-812Z-p4x11z",
+  "job_id": "13ab00a1-9cb4-4850-964b-7416888f722d",
+  "step": "split",
+  "at": "2026-11-18T06:34:19.358Z",
+  "outcome": "ok",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Ensure App.tsx renders a header with 'e2e-front-end-screen' and nothing else\",\n      \"files\": [\"src/App.tsx\"],\n      \"scenarios\": [\"App renders a header with the project title\"]\n    },\n    {\n      \"goal\": \"Create src/main.tsx to mount the App component into the DOM using React DOM\",\n      \"files\": [\"src/main.tsx\"],\n      \"scenarios\": [\"Entry point file mounts the App component into the DOM\"]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "App renders a header with the project title",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I render the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string}",
+            "args": [
+              "header"
+            ]
+          },
+          {
+            "phrase": "the page contains the text {string}",
+            "args": [
+              "e2e-front-end-screen"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Entry point file mounts the App component into the DOM",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "src/main.tsx"
+            ]
+          },
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "src/App.tsx"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/main.tsx",
+              "createRoot"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/main.tsx",
+              "App"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "App renders a header with the project title",
+      "Entry point file mounts the App component into the DOM"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "bunfig.toml",
+      "cucumber.json",
+      "features/job-13ab00a1-9cb4-4850-964b-7416888f722d.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "src/App.test.tsx",
+      "src/App.tsx",
+      "test/happydom.ts",
+      "test/rtl-cleanup.ts",
+      "tsconfig.json"
+    ],
+    "parent_task": {
+      "goal": "Create src/main.tsx to mount the App component using React DOM and ensure the App component renders a header with 'e2e-front-end-screen'",
+      "files": [
+        "src/main.tsx",
+        "src/App.tsx",
+        "package.json",
+        "App.tsx"
+      ],
+      "scenarios": [
+        "App renders a header with the project title",
+        "Entry point file mounts the App component into the DOM"
+      ],
+      "unit_test_command": "bun test src/main.test.tsx",
+      "test_file": "src/main.test.tsx"
+    }
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}

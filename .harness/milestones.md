@@ -4480,6 +4480,53 @@ Per criterion: AC1 — T1, T1b verifier logs; AC2 — T2, T3 verifier logs; AC3 
 - [from T3 verifier] splitTask pushes task_split events for left-out sub-tasks inside the attempt loop; if that attempt is then refused the events stay on the job though the split was not used. Not asked by the packet; no test covers it.
 - [from T2/T3] AC2's "no attempt used" is not asserted at route level: T2 and T3 tests call checkRed/splitTask directly on hand-built feature jobs (a feature-linked job via the route was judged too costly); the reviewer should judge whether that suffices.
 
+## M63zzzzzzq — A feature check that says a file does not contain some text is turned down at planning when a later job building on it changes that file, and a later job whose final scenarios fail only on such an earlier check pauses for a re-plan instead of "try again"
+
+Status: TODO
+
+### Outcome
+
+FR254 (AC253). Fix loop round 10's fix (FR137 steps 3 and 4). Run 2026-11-18T06-10-34-812Z-p4x11z, diagnosis `.harness/evidence/e2e/2026-11-18T06-10-34-812Z-p4x11z/diagnosis.md`, all three parts of the proposed fix as this one milestone (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. What failed: feature e2e-front-end-screen, job 3 of 4 "Wire submit to show a confirmation message" (builds_on [2]) stuck at final_scenarios (`bun run scenarios`): 5 of 6 scenarios passed; the failing one was job 2's (86801f1d) frozen check "Form elements are present without any submit handler logic" in features/job-86801f1d-da41-4ff7-b9aa-72ab9397125c.feature, `Then the file "src/App.tsx" does not contain "onSubmit"` / `"onClick"`; job 3's request ("In src/App.tsx, add a state variable so that when the Submit button is clicked ...") had to add that handler. Real server idle. Cause in code: validateFeatureChecks (server/src/jobs/featurePlan.ts ~270) and keepValidChecks (~337) check job numbers, per-job counts, unique names and FR66 form only, never a check against what later jobs in the plan change; the feature_checks answer was accepted on attempt 3 (feature.json job_list.checks). Fix: (1) in validateFeatureChecks and keepValidChecks, a check of job N with a Then step `the file {string} does not contain {string}` or `the file {string} does not exist` (menu and library forms) is refused when a later job M builds on N directly or through a chain of builds_on and M's title or request names the path; reason `check "<name>" of job N says <path> does not contain "<text>", but job M builds on job N and changes <path>; an earlier job's check cannot forbid what a later job adds` (or `does not exist`); keepValidChecks reports that job missing and keeps the others; replan / fixup modes apply the rule to the asked-for jobs against later jobs of the whole list. (2) safety net: when a feature job's final_scenarios fails and every failing step is an "is absent" file step from an earlier job's frozen feature file on a file the current job's tasks were allowed to change, the job ends with a plain planning-clash reason (earlier job's check, step, file) and the feature pauses with "try_again" left out of pause_choices and "replan" suggested; any other failure keeps today's path and choices (pauseChoices in server/src/jobs/featureJobs.ts unchanged for other reasons). (3) tests: two-job plan refused naming both jobs and src/App.tsx; same plan without job 2 accepted; non-building or non-naming later job leaves the check accepted; keepValidChecks keeps other jobs' checks; this run's accepted checks answer with its four-job list refused naming job 2, job 3 and src/App.tsx; final_scenarios planning-clash pause without try_again, other failures unchanged. Existing test assertions: none to change (no existing test or gate-corpus checks/plan case holds a "does not contain" / "does not exist" file check; the pause change applies only to the new reason). No known-good reply is out of date (none of the three saved checks replies has an "is absent" file step; no step's format or order changes).
+
+Owns: FR254. Traces to: FR254, AC253, FR112, FR116, FR66, FR137, FR150. Depends on: M63zzzzzzp.
+
+### Architecture
+
+C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzzzzq-AC1**: Later-job clash refused at planning: validateFeatureChecks refuses a two-job plan where job 1 has `the file "src/App.tsx" does not contain "onClick"` and job 2 (builds_on [1]) asks to add a click handler in src/App.tsx, with a reason naming job 1, job 2 and src/App.tsx; the same for `the file {string} does not exist` and for a chain (job 3 builds on 2 builds on 1); the same plan without job 2, or with a later job that does not build on job 1 or does not name the path, is accepted; keepValidChecks keeps the other jobs' checks and reports only the clashing job missing; replan/fixup modes apply the rule; this run's accepted checks answer with its four-job list is refused naming job 2, job 3 and src/App.tsx (AC253, FR254 (1), (3)).
+- [ ] **M63zzzzzzq-AC2**: Safety net: a feature job whose final_scenarios fail only on an earlier job's frozen "does not contain" / "does not exist" file step on a file the job's tasks were allowed to change ends with a planning-clash reason naming the earlier check, step and file, and the feature pauses with pause_choices without "try_again" and "replan" suggested; a final_scenarios failure on any other step keeps today's stuck reason and pause choices (AC253, FR254 (2), (3)).
+- [ ] **M63zzzzzzq-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema, menu phrase or meaning, check name or cap changed, KNOWN_REPAIRS unchanged and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC253).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+- `cd server && bun test src/jobs/featureChecksLaterJobClash.test.ts src/jobs/featurePlanMenu.test.ts src/jobs/featurePlanTestsOnly.test.ts src/jobs/featureChecksFixUp.test.ts src/jobs/featureChecksCall.test.ts`
+- `cd server && bun test src/http/featurePlanChecks.test.ts src/http/featureReplanChecks.test.ts src/http/featureChecksFixUp.test.ts src/http/featureRetryKeepsChecks.test.ts`
+- `cd server && bun test src/http/featureFinalScenariosClash.test.ts src/http/featureJobOwnChecks.test.ts src/http/featureJobProvesChecks.test.ts`
+- `cd server && bun test src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
+- `cd server && bun run typecheck`
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-18 from fix loop round 10 (FR137 steps 3 and 4), run 2026-11-18T06-10-34-812Z-p4x11z, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"); all three proposed parts (refuse "is absent" checks a later building job changes, final-scenarios planning-clash safety net, regression tests) as one milestone. 3 criteria; no complexity signals.
+- Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
+- Interpretation (recorded): "a later job changes the path" means its title or request names the path (the diagnosis's rule); paths no request names are left to the safety net; the safety net only changes the pause for the new planning-clash reason. No known-good reply is out of date.
+- Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED
