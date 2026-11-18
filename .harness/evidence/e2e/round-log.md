@@ -2439,3 +2439,43 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-18T03:07:07.053Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The list screen run got stuck on the last job, which makes the delete button remove an item. An earlier step had already built that, so every check passed, but the server's file guard kept refusing to save it because the new tests went into a test file an earlier step had locked. The stand-in told the worker to make the tests fail first, which could not work because the code was already done. The fix is for the server to treat that locked file as the step's own when the work is already finished.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: When a step's work was already built by an earlier step, the server will now save it even if its new tests went into a test file the earlier step had locked. If the server still refuses to save such a step, the refusal will say plainly what blocked it instead of asking for a test that fails first. This should stop the list screen's delete job from getting stuck after it is split in two, and the same test will run again once the fix is built.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Replay 12
+- Round: 7
+- Feature: e2e-front-end-screen
+- Run id: replay-2026-11-18T03-40-56-281Z-pqvk34
+- Run folder: .harness/evidence/e2e/replay-2026-11-18T03-40-56-281Z-pqvk34/
+- Code commit: d758b0db185a6c5133b628c46b9e84928c0f38f0
+- Result: pass
+- Duration: 11.1 s
+- Replay's reason: the feature reached done with no refusal and no scripted-model failure
+- Diagnosis: -
+- Fix milestone: -
+- Date: 2026-11-18T03:41:07.773Z
+- Re-check: yes (FR226: fresh run of a feature that passed before, after 5 loop fixes)
+
+## Run 100
+- Round: 7
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-18T03-41-08-382Z-zwi331
+- Run folder: .harness/evidence/e2e/2026-11-18T03-41-08-382Z-zwi331/
+- Code commit: d758b0db185a6c5133b628c46b9e84928c0f38f0
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature 16b8b8a8-0c6a-4d41-be07-cbc976d3e535): job f3729905-dfef-4dd5-a420-f7f7d730c98a became stuck: The approved check "Verify input does not have a placeholder attribute" failed twice at the same step "Then the page has an element "input" with the attribute "placeholder" set to "false"" with the same message "AssertionError [ERR_ASSERTION]: the page has an element "input" with the attribute "placeholder" set to "false": no "input" element has it (found: [null])"; it cannot be passed by changing the code.; the feature became paused: Job 2 (Add text input field) is stuck: The approved check "Verify input does not have a placeholder attribute" failed twice at the same step "Then the page has an element "input" with the attribute "placeholder" set to "false"" with the same message "AssertionError [ERR_ASSERTION]: the page has an element "input" with the attribute "placeholder" set to "false": no "input" element has it (found: [null])"; it cannot be passed by changing the code.
+- Diagnosis: .harness/evidence/e2e/2026-11-18T03-41-08-382Z-zwi331/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzzzo
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The front-end screen test stopped on its second job, which adds a text box. The box was built correctly with no hint text, but the check written for it looked for hint text equal to the word false, so it could never pass. The fix adds a proper way to check that an item has no such setting, and turns this kind of mistaken check into the right one automatically before it is reviewed. It is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-18T04:16:05.529Z
+- Re-check: yes (FR226: fresh run of a feature that passed before, after 5 loop fixes)
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The run stopped on the second job, which adds a text box to the screen. The app was built correctly with no hint text in the box, but the check written for it looked for hint text set to the word false, so it could never pass. The checker lets that mistake through, and there is no proper way yet to say an item has no such setting, so the fix is to add one and correct this kind of check automatically.

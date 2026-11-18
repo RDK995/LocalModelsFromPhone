@@ -5447,6 +5447,47 @@ FR134–FR138.)
   files per task, so their protected lists never hold the task's own test file; jobsRedPartlyDone.test.ts (c) has no earlier task's file,
   so no already-done run and no extra line; jobsRedGreen.test.ts, jobsFailFirst.test.ts, jobsSplitReset.test.ts and taskGuards.test.ts
   exercise the green path or runGuard, which do not change). Any existing expect line changing is a stop for the owner.
+- [FR252] **A check that an ordinary attribute is "false" no longer means looking for the word false: the menu gains a step for "no element with this tag has this attribute", and a proposal that sets an ordinary attribute to "false" is rewritten to that step in code before review, while "true" on an ordinary attribute is turned down with a reason** (added
+  2026-11-18, fix loop round 8 (FR137 steps 3 and 4): run 2026-11-18T03-41-08-382Z-zwi331, diagnosis
+  `.harness/evidence/e2e/2026-11-18T03-41-08-382Z-zwi331/diagnosis.md`, the proposed fix in both parts as one milestone (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.
+  Amends FR163 (the TypeScript menu) and FR187 (yes-or-no attribute values).)
+  In plain words: run 2026-11-18T03-41-08-382Z-zwi331 of the test feature (e2e-front-end-screen) went stuck on job 2 "Add text input
+  field" (f3729905). Job 1 (f7d5200c) passed. The runner answered "No, keep the input clean without placeholders", and the approved,
+  frozen scenario "Verify input does not have a placeholder attribute" ended with
+  `Then the page has an element "input" with the attribute "placeholder" set to "false"`. The app was right (the step's own message shows
+  `found: [null]`), but the step compares an attribute that is not on BOOLEAN_ATTRIBUTES with the literal text "false"
+  (server/check-menu/typescript/ken-menu.steps.ts, plain comparison `values.some((v) => v === text)`), so it can never pass on an input
+  with no placeholder. It failed twice the same way, the server rightly called the job stuck, and the feature paused. Real server idle
+  (not a busy-server stall). Cause in code: the menu entry's meaning (server/src/jobs/checkMenu.ts) gives "false" the meaning "none has
+  it" for yes-or-no attributes only, the FR187 block of checkMenuProposal skips any attribute not on BOOLEAN_ATTRIBUTES (`if
+  (!BOOLEAN_ATTRIBUTES.includes(attr)) return st;`), and the menu has no step to say "no such attribute", so the model had no right way
+  to write it and nothing caught the wrong one.
+  (1) **A step for "attribute not there".** Add `Then the page has no element {string} with the attribute {string}` (blanks: tag,
+  attribute) to TYPESCRIPT_MENU in server/src/jobs/checkMenu.ts (appended after the first 14 entries, with an example that matches only
+  its own phrase), and its definition in server/check-menu/typescript/ken-menu.steps.ts. It passes when the page has at least one element
+  with the tag and none of them carries the attribute, whatever its value (attribute name compared lower-case); it fails with a plain
+  message when there is no such element or one carries it (found values shown). Works for any attribute name. The Python menu has no
+  attribute step, so it is not changed.
+  (2) **Fix such proposals in code before review.** In the FR187 block of checkMenuProposal, when the attribute is not on
+  BOOLEAN_ATTRIBUTES and is not one whose real values are the words "true"/"false" (names starting `aria-` or `data-`, and
+  `contenteditable`, `draggable`, `spellcheck`): a value "false" (any case) is rewritten to the new step with the same tag and attribute
+  (only when the new step is on the offered menu); a value "true" (any case) is turned down through the existing FR187 turn-down path
+  with a reason that says "true" is not a value of that attribute and names what to write instead (the attribute's real value, or the
+  new step for "not there"). Attributes on BOOLEAN_ATTRIBUTES and the word-valued names keep today's handling unchanged. The menu entry's
+  meaning is reworded so "false" means "none has it" only for yes-or-no attributes and the new step is named for "no such attribute"; its
+  sentences "Some element with this tag has the attribute set to exactly this value." and ' For "class", the same class names in any
+  order count.' stay word for word.
+  (3) **Tests.** This run's proposal (`input` / `placeholder` / "false") becomes the new step and that step passes on a page whose input
+  has no placeholder and fails on one that has it; `aria-expanded` set to "false" stays unchanged; `placeholder` set to "true" is turned
+  down with the reason; the yes-or-no cases in checkMenuBooleanAttrProposal.test.ts are unchanged. This run's plan-replay and red-test
+  fixtures are committed at planning.
+  Unchanged: every prompt and reply schema, the first 14 menu entries and their order, the existing attribute step's handling of
+  yes-or-no attributes and "class", the Python menu, the check names, the attempt and turn caps. Known-good replies: none is out of date
+  (none uses "true" or "false" on an ordinary attribute; no step's format or order changes). Existing tests' assertions unchanged (checked
+  at planning: checkMenu.test.ts checks the first 14 entries, a length of at least 14, one definition per phrase and examples matching only
+  their own phrase, all of which the new entry meets; checkMenuClassAttr.test.ts checks two sentences of the meaning that stay; no
+  existing test sets an ordinary attribute to "true" or "false"). Any existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -7419,6 +7460,12 @@ All proven against the live Mac Studio and Ollama, not mocks.
     hash and every other lock kept, and no protected-test guard refusal; when the guard refuses for another reason the turn-down reason
     names the guard's violation and the old lock is kept; existing tests' assertions and the known-good replies unchanged; this run's
     fixtures committed; server typecheck and the focused tests pass with counts recorded.
+251. **AC251** - Ordinary attribute "false" means absent (FR252): the menu has the step "the page has no element {string} with the
+    attribute {string}", which passes when elements with the tag exist and none carries the attribute and fails otherwise; a proposal
+    setting an ordinary attribute (this run's `input` / `placeholder`) to "false" is rewritten to that step before review, "true" on such
+    an attribute is turned down with a reason, and `aria-`/`data-`/`contenteditable`/`draggable`/`spellcheck` and yes-or-no attributes
+    are unchanged; existing tests' assertions and the known-good replies unchanged; this run's fixtures committed; server typecheck and
+    the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -9696,6 +9743,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
   Made by Claude in writing (not shown to the owner): both fixes as one milestone; the re-lock is done before the guard (the diagnosis's
   first form) with the old lock put back on any refusal, rather than leaving the entry out of the guard's list, so a refused attempt
   leaves the locks exactly as they were. Planned as M63zzzzzzn, before M64.
+- **2026-11-18 - A check that an ordinary setting on a screen item is "false" now means the setting is not there: the menu gains a step for that, and such a check is corrected in code before review (FR252, AC251).** Fix loop round 8 (FR137 steps 3 and 4):
+  run 2026-11-18T03-41-08-382Z-zwi331, diagnosis `.harness/evidence/e2e/2026-11-18T03-41-08-382Z-zwi331/diagnosis.md`, the proposed fix in both parts (fix_kind "code"; no prompt change). In plain
+  words: the front-end screen test went stuck on its text box job: the box was built correctly with no hint text, but the check written
+  for it looked for hint text equal to the word "false", so it could never pass, and nothing caught that or offered a right way to say it.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+  Made by Claude in writing (not shown to the owner): both parts as one milestone; the new step is appended after the first 14 menu
+  entries so the order test stands; the rewrite only fires when the new step is on the offered menu; the word-valued names are the
+  diagnosis's list (aria-*, data-*, contenteditable, draggable, spellcheck). Planned as M63zzzzzzo, before M64.
 ## Open Questions
 
 None

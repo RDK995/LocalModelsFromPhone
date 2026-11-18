@@ -1,0 +1,41 @@
+{
+  "id": "2026-11-18T03-41-08-382Z-zwi331__f7d5200c__t0-a1",
+  "run_id": "2026-11-18T03-41-08-382Z-zwi331",
+  "job_id": "f7d5200c-ad59-4743-9504-cde80623a2bf",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-18T04:00:14.574Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { expect, test } from \"bun:test\";\nimport { render, screen } from \"@testing-library/react\";\nimport { App } from \"./App\";\n\ntest(\"App renders a header element in the screen layout\", () => {\n  render(<App />);\n  const header = screen.getByRole(\"banner\");\n  expect(header).toBeTruthy();\n});\n\ntest(\"App header contains heading text\", () => {\n  render(<App />);\n  expect(screen.getByText(\"Hello from the screen kit\")).toBeTruthy();\n});\n",
+  "task_files": [
+    "src/App.tsx",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-f7d5200c-ad59-4743-9504-cde80623a2bf.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "test/rtl-cleanup.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}
