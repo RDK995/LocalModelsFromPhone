@@ -153,8 +153,8 @@ export interface Feature {
   pause_choices?: Array<"try_again" | "skip" | "replan" | "carry_on" | "stop">;
   /** FR116: the step that failed, set with a pause it applies to (M63o adds more steps). */
   pause_step?: FeaturePauseStep;
-  /** FR116: the choice the pause suggests. */
-  pause_suggested?: "try_again";
+  /** FR116: the choice the pause suggests. FR254: "replan" for a planning clash. */
+  pause_suggested?: "try_again" | "replan";
   /** FR116 / FR108: every choice the owner made about a pause, with the pause reason it answered. Never removed. */
   pause_decisions?: { at: string; step: FeaturePauseStep; choice: "try_again" | "carry_on" | "stop"; reason?: string; note?: string }[];
   /** FR106 / FR108: the 1-based plan job numbers the owner skipped. */

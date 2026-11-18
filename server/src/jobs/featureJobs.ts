@@ -349,7 +349,8 @@ export async function onFeatureJobEnded(deps: { store: FeatureStore }, job: Job)
       });
       // FR254 (3): a planning clash fails the same way on every try, so "try again" is not offered and a re-plan is suggested
       if (outcome === "stuck" && isPlanningClashReason(job.stuck?.reason)) {
-        Object.assign(patch, { pause_choices: pauseChoices(feature.plan, index).filter((c) => c !== "try_again"), pause_suggested: "replan" });
+        patch.pause_choices = pauseChoices(feature.plan, index).filter((c) => c !== "try_again");
+        patch.pause_suggested = "replan";
       }
     }
     deps.store.update(feature.id, patch);
