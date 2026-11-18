@@ -74574,16 +74574,19 @@
         "FR254"
       ],
       "traces": "FR254, AC253, FR112, FR116, FR66, FR137, FR150",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "70c845dfcaff2f2fd5262ff44bf786edc645727d on m63zzzzzzq-absent-check-later-job",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzzzq.md",
+        "result": "RECORDED: C16, C9 observed; 12 of 122 files attributed; 5 edges (test-only); 1 claim mismatch (C9 via labels.json fixture not claimed)"
+      },
       "criteria": [
         {
           "id": "M63zzzzzzq-AC1",
           "text": "Later-job clash refused at planning: validateFeatureChecks refuses a two-job plan where job 1 has `the file \"src/App.tsx\" does not contain \"onClick\"` and job 2 (builds_on [1]) asks to add a click handler in src/App.tsx, with a reason naming job 1, job 2 and src/App.tsx; the same for `the file {string} does not exist` and for a chain (job 3 builds on 2 builds on 1); the same plan without job 2, or with a later job that does not build on job 1 or does not name the path, is accepted; keepValidChecks keeps the other jobs' checks and reports only the clashing job missing; replan/fixup modes apply the rule; this run's accepted checks answer with its four-job list is refused naming job 2, job 3 and src/App.tsx (AC253, FR254 (1), (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zzzzzzq-T1-verifier.log",
             ".harness/evidence/M63zzzzzzq-T4-verifier.log"
@@ -74592,7 +74595,7 @@
         {
           "id": "M63zzzzzzq-AC2",
           "text": "Safety net: a feature job whose final_scenarios fail only on an earlier job's frozen \"does not contain\" / \"does not exist\" file step on a file the job's tasks were allowed to change ends with a planning-clash reason naming the earlier check, step and file, and the feature pauses with pause_choices without \"try_again\" and \"replan\" suggested; a final_scenarios failure on any other step keeps today's stuck reason and pause choices (AC253, FR254 (2), (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zzzzzzq-T2-verifier.log",
             ".harness/evidence/M63zzzzzzq-T4-verifier.log"
@@ -74601,7 +74604,7 @@
         {
           "id": "M63zzzzzzq-AC3",
           "text": "Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema, menu phrase or meaning, check name or cap changed, KNOWN_REPAIRS unchanged and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC253).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zzzzzzq-T4-verifier.log"
           ]
@@ -74705,7 +74708,26 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "70c845df..428e6948",
+          "artifact": null,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_TASK_IN_DIFF",
+          "detail": "T1, T2 Mid/sonnet; T3, T4 Cheap/haiku",
+          "findings": "0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL",
+          "per_criterion": {
+            "M63zzzzzzq-AC1": "PASS",
+            "M63zzzzzzq-AC2": "PASS",
+            "M63zzzzzzq-AC3": "PASS"
+          },
+          "note": "reviewer re-ran server+mobile typecheck (exit 0) and featureChecksLaterJobClash, finalScenariosClash, featureFinalScenariosClash, planReplay, redReplay: 33/0 (red replay good accepted 85 of 89, fake turned down 6 of 6); full suite not run (owner focused-tests rule)"
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/jobs/featureChecksLaterJobClash.test.ts src/jobs/featurePlanMenu.test.ts src/jobs/featurePlanTestsOnly.test.ts src/jobs/featureChecksFixUp.test.ts src/jobs/featureChecksCall.test.ts src/jobs/finalScenariosClash.test.ts",

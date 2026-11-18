@@ -4381,7 +4381,7 @@ Per criterion: AC1 — T1, T1b verifier logs; AC2 — T2, T3 verifier logs; AC3 
 
 ## M63zzzzzzq — A feature check that says a file does not contain some text is turned down at planning when a later job building on it changes that file, and a later job whose final scenarios fail only on such an earlier check pauses for a re-plan instead of "try again"
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4395,11 +4395,13 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzzzq.md — RECORDED: C16, C9 observed; 12 of 122 files attributed; 5 edges (test-only); 1 claim mismatch (C9 via labels.json fixture not claimed)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzq-AC1**: Later-job clash refused at planning: validateFeatureChecks refuses a two-job plan where job 1 has `the file "src/App.tsx" does not contain "onClick"` and job 2 (builds_on [1]) asks to add a click handler in src/App.tsx, with a reason naming job 1, job 2 and src/App.tsx; the same for `the file {string} does not exist` and for a chain (job 3 builds on 2 builds on 1); the same plan without job 2, or with a later job that does not build on job 1 or does not name the path, is accepted; keepValidChecks keeps the other jobs' checks and reports only the clashing job missing; replan/fixup modes apply the rule; this run's accepted checks answer with its four-job list is refused naming job 2, job 3 and src/App.tsx (AC253, FR254 (1), (3)).
-- [ ] **M63zzzzzzq-AC2**: Safety net: a feature job whose final_scenarios fail only on an earlier job's frozen "does not contain" / "does not exist" file step on a file the job's tasks were allowed to change ends with a planning-clash reason naming the earlier check, step and file, and the feature pauses with pause_choices without "try_again" and "replan" suggested; a final_scenarios failure on any other step keeps today's stuck reason and pause choices (AC253, FR254 (2), (3)).
-- [ ] **M63zzzzzzq-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema, menu phrase or meaning, check name or cap changed, KNOWN_REPAIRS unchanged and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC253).
+- [x] **M63zzzzzzq-AC1**: Later-job clash refused at planning: validateFeatureChecks refuses a two-job plan where job 1 has `the file "src/App.tsx" does not contain "onClick"` and job 2 (builds_on [1]) asks to add a click handler in src/App.tsx, with a reason naming job 1, job 2 and src/App.tsx; the same for `the file {string} does not exist` and for a chain (job 3 builds on 2 builds on 1); the same plan without job 2, or with a later job that does not build on job 1 or does not name the path, is accepted; keepValidChecks keeps the other jobs' checks and reports only the clashing job missing; replan/fixup modes apply the rule; this run's accepted checks answer with its four-job list is refused naming job 2, job 3 and src/App.tsx (AC253, FR254 (1), (3)).
+- [x] **M63zzzzzzq-AC2**: Safety net: a feature job whose final_scenarios fail only on an earlier job's frozen "does not contain" / "does not exist" file step on a file the job's tasks were allowed to change ends with a planning-clash reason naming the earlier check, step and file, and the feature pauses with pause_choices without "try_again" and "replan" suggested; a final_scenarios failure on any other step keeps today's stuck reason and pause choices (AC253, FR254 (2), (3)).
+- [x] **M63zzzzzzq-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema, menu phrase or meaning, check name or cap changed, KNOWN_REPAIRS unchanged and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC253).
 
 ### Baseline
 
@@ -4427,6 +4429,8 @@ Per criterion: AC1 — T1 verifier log, group 1-2 counts in T4 verifier log; AC2
 - `cd mobile && bun run typecheck`
 
 ### Review
+
+- Cycle 1: PASS — tier Mid, model sonnet (MID_TASK_IN_DIFF: T1, T2 Mid; T3, T4 Cheap), diff 70c845df..428e6948, scope whole milestone. Per criterion AC1 PASS, AC2 PASS, AC3 PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran server+mobile typecheck (exit 0) and featureChecksLaterJobClash, finalScenariosClash, featureFinalScenariosClash, planReplay, redReplay: 33/0 (red replay good accepted 85 of 89, fake turned down 6 of 6); full suite not run (owner focused-tests rule).
 
 ### Review Cycles
 
