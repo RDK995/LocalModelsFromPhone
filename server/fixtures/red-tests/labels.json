@@ -29,6 +29,11 @@
       "id": "2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__t1-a1",
       "diagnosis": ".harness/evidence/e2e/2026-11-11T23-41-14-309Z-7ucvha/diagnosis.md",
       "why": "Imports ./word_count (features/word_count), a module that does not exist and that no task may create; it was matched to the task file features/word_count.feature, so it can never pass as written."
+    },
+    {
+      "id": "2026-11-18T06-10-34-812Z-p4x11z__13ab00a1__t1-a1",
+      "diagnosis": ".harness/evidence/e2e/2026-11-18T06-10-34-812Z-p4x11z/diagnosis.md",
+      "why": "src/main.test.tsx for task file src/main.tsx never imports it: it renders ./App and ends in the placeholder expect(false).toBe(true), so it can never pass; accepted live and auto-labelled good, labelled fake by hand at M63zzzzzzq."
     }
   ],
   "good": [
