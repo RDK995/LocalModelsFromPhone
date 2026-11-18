@@ -2479,3 +2479,41 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Re-check: yes (FR226: fresh run of a feature that passed before, after 5 loop fixes)
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The run stopped on the second job, which adds a text box to the screen. The app was built correctly with no hint text in the box, but the check written for it looked for hint text set to the word false, so it could never pass. The checker lets that mistake through, and there is no proper way yet to say an item has no such setting, so the fix is to add one and correct this kind of check automatically.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: The checks will get a proper way to say that an item on the screen has no such setting, such as no hint text in a text box. When a check wrongly says a setting equals the word false to mean it is missing, the server will now turn it into the right check by itself before it is reviewed. This should stop the text box job from getting stuck on a check that could never pass, and the same test will run again once the fix is built.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Replay 13
+- Round: 8
+- Feature: e2e-front-end-screen
+- Run id: replay-2026-11-18T04-37-14-791Z-1zrn7s
+- Run folder: .harness/evidence/e2e/replay-2026-11-18T04-37-14-791Z-1zrn7s/
+- Code commit: e98a98a427e0638db1c8195c3e93eec67b584065
+- Result: pass
+- Duration: 11.1 s
+- Replay's reason: the feature reached done with no refusal and no scripted-model failure
+- Diagnosis: -
+- Fix milestone: -
+- Date: 2026-11-18T04:37:26.257Z
+
+## Run 101
+- Round: 8
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-18T04-37-26-380Z-1j656t
+- Run folder: .harness/evidence/e2e/2026-11-18T04-37-26-380Z-1j656t/
+- Code commit: e98a98a427e0638db1c8195c3e93eec67b584065
+- Result: fail (helped 1)
+- Runner's reason: FAIL e2e-front-end-screen (feature 0d2c6a25-61d0-4efc-bb42-19e73501723a): job fa18533d-ab3c-46f0-9327-9eb23b7d3994 became stuck: Task 1 ("Add a header and a text input field to the App component.") reached its attempt cap (5 attempts). The last failure: Red stage: there was no test change; src/App.test.tsx is the same as before. Write or extend the test in src/App.test.tsx so it fails until the task's code exists.; the feature became paused: Job 3 (Add submit button and success message) is stuck: Task 1 ("Add a header and a text input field to the App component.") reached its attempt cap (5 attempts). The last failure: Red stage: there was no test change; src/App.test.tsx is the same as before. Write or extend the test in src/App.test.tsx so it fails until the task's code exists.
+- Diagnosis: .harness/evidence/e2e/2026-11-18T04-37-26-380Z-1j656t/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzzzp
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The front-end screen test got stuck on its last job, the submit button and success message. The button was built right, but the saved test clicked the button without waiting for the click to finish, so it could never see the message; after the work was split, the first half asked again for the header and text box that earlier jobs had already built, so it could not make progress. The fix makes the server add the missing wait to such clicks before the test is saved, count work that earlier jobs already built as done, and refuse a split that repeats finished work. This is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-18T05:24:24.271Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The front-end screen run got stuck on its last job, the submit button and success message. The button code was right, but the locked test clicked the button without waiting for the click to finish, so it could never see the message. After splitting the work, the first half asked for the header and text box again, which earlier jobs had already built, so no failing test was possible and the helper's answer could not save it. The fix is for the server to make those test clicks wait before locking the test, and to skip any piece of work that is already done.

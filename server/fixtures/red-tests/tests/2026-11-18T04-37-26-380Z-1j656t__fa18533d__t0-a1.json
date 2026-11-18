@@ -1,0 +1,43 @@
+{
+  "id": "2026-11-18T04-37-26-380Z-1j656t__fa18533d__t0-a1",
+  "run_id": "2026-11-18T04-37-26-380Z-1j656t",
+  "job_id": "fa18533d-ab3c-46f0-9327-9eb23b7d3994",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-18T05:13:50.101Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { expect, test } from \"bun:test\";\nimport { render, screen } from \"@testing-library/react\";\nimport userEvent from \"@testing-library/user-event\";\nimport { App } from \"./App\";\n\ntest(\"App displays a static header element\", () => {\n  const { getByRole } = render(<App />);\n  const header = getByRole(\"heading\", { level: 1 });\n  expect(header).toBeTruthy();\n  expect(header.tagName).toBe(\"H1\");\n});\n\ntest(\"App header contains the title text 'My App'\", () => {\n  const { getByText } = render(<App />);\n  const title = getByText(\"My App\");\n  expect(title).toBeTruthy();\n  expect(title.tagName).toBe(\"H1\");\n});\n\ntest(\"App has a text input field\", () => {\n  render(<App />);\n  const input = screen.getByRole(\"textbox\");\n  expect(input).toBeTruthy();\n  expect(input.tagName).toBe(\"INPUT\");\n  expect(input.getAttribute(\"type\")).toBe(\"text\");\n});\n\ntest(\"App text input field is usable (can type into it)\", () => {\n  render(<App />);\n  const input = screen.getByRole(\"textbox\");\n  expect(input).toBeTruthy();\n  (input as HTMLInputElement).value = \"hello\";\n  expect((input as HTMLInputElement).value).toBe(\"hello\");\n});\n\ntest(\"App has a submit button\", () => {\n  render(<App />);\n  const button = screen.getByRole(\"button\");\n  expect(button).toBeTruthy();\n});\n\ntest(\"Submit button appears before success message (no message initially)\", () => {\n  render(<App />);\n  expect(screen.queryByText(/success/i)).toBeNull();\n});\n\ntest(\"Clicking submit button displays a success message\", () => {\n  const user = userEvent.setup();\n  render(<App />);\n  const button = screen.getByRole(\"button\");\n  user.click(button);\n  const message = screen.getByText(/success/i);\n  expect(message).toBeTruthy();\n});\n\ntest(\"Success message appears after the submit button in DOM order\", () => {\n  const user = userEvent.setup();\n  const { container } = render(<App />);\n  const button = screen.getByRole(\"button\");\n  user.click(button);\n  const message = screen.getByText(/success/i);\n  // Verify DOM order: button comes before message\n  const buttonIndex = Array.from(container.children).indexOf(\n    button.parentElement ?? button\n  );\n  const messageIndex = Array.from(container.children).indexOf(\n    message.parentElement ?? message\n  );\n  // At minimum, the message should come after the button in document order\n  expect(\n    button.compareDocumentPosition(message) &\n      Node.DOCUMENT_POSITION_FOLLOWING\n  ).toBeTruthy();\n});\n",
+  "task_files": [
+    "src/App.tsx",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-58478b50-8e68-45f7-b128-ed05b33ab40d.feature",
+    "features/job-b6e3e6d7-792c-4dc6-86e9-4681db7a8b7a.feature",
+    "features/job-fa18533d-ab3c-46f0-9327-9eb23b7d3994.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "test/rtl-cleanup.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

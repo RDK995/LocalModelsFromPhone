@@ -5488,6 +5488,59 @@ FR134–FR138.)
   at planning: checkMenu.test.ts checks the first 14 entries, a length of at least 14, one definition per phrase and examples matching only
   their own phrase, all of which the new entry meets; checkMenuClassAttr.test.ts checks two sentences of the meaning that stay; no
   existing test sets an ordinary attribute to "true" or "false"). Any existing expect line changing is a stop for the owner.
+- [FR253] **A red test's un-awaited user-event calls are awaited by the server before the test is locked (or the test is turned down when that cannot be done for sure), and in a feature job after the first, a task or split sub-task whose work earlier finished jobs already built is counted done instead of turned down, and a split that keeps such a sub-task is refused and asked again** (added
+  2026-11-18, fix loop round 9 (FR137 steps 3 and 4): run 2026-11-18T04-37-26-380Z-1j656t, diagnosis
+  `.harness/evidence/e2e/2026-11-18T04-37-26-380Z-1j656t/diagnosis.md`, all three proposed fixes (both traps) as one milestone (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.
+  Amends FR207 (2) (red-stage repairs of React test mistakes), FR205 (1) / FR224 (the already-done path) and FR71 (the split).)
+  In plain words: run 2026-11-18T04-37-26-380Z-1j656t of the test feature (e2e-front-end-screen) went stuck on job 3 "Add submit
+  button and success message" (fa18533d); jobs 1 (header) and 2 (text input) were approved. Real server idle (not a busy-server
+  stall). Trap 1: at attempt 1 the red test src/App.test.tsx had two click tests calling `user.click(button)` from
+  @testing-library/user-event v14 without `await`, in non-async test callbacks; red passed it (no button yet) and locked it. Green's
+  src/App.tsx was right three times (model calls 9, 11, 30, 38), but the click had not happened when `getByText(/success/i)` ran, so
+  the locked tests failed every time ("Unable to find an element with the text: /success/i"). The task was then split; sub-task 1
+  "Add a header and a text input field to the App component" held only jobs 1 and 2's approved work (plus the button scenario "Check
+  submit button appears before success message"); attempt 4's tests passed at once and were turned down, attempt 5 sent the same file
+  ("there was no test change") and the cap of 5 made the job stuck. Trap 2: the helped question for that sub-task could have no good
+  answer (every header/input test passes at once). Cause in code: the red stage repairs a bare `root.render` (FR207 (2),
+  server/src/jobs/redRootRender.ts, row root-render-wrapped in server/src/jobs/redRules.ts) but nothing catches a floating user-event
+  call; the FR205 (1) / FR224 already-done check in checkRed (server/src/jobs/jobs.ts, earlierTaskListsFile / earlierTasksChangedFile)
+  only counts earlier tasks of the same job, never earlier approved jobs of the feature whose work is in the job's base commit; and
+  splitTask (server/src/jobs/jobs.ts) accepts any sub-task that passes acceptPlanReply, even one whose work is already done.
+  (1) **Await user-event calls at red.** A new red-stage repair module (server/src/jobs/redUserEvent.ts), applied in redContent next to
+  the root-render wrap: in the red test, a call statement on a user-event instance (a name bound from `userEvent.setup(...)`) or on the
+  default/namespace import of `@testing-library/user-event` to a v14 method (click, dblClick, tripleClick, type, keyboard, clear,
+  selectOptions, deselectOptions, upload, hover, unhover, tab, paste, pointer) that is not already preceded by `await` or `return` gets
+  `await`, and its enclosing `test(...)` / `it(...)` callback is made `async` when it is not. Recorded as a `red_test_paths_corrected`
+  event from a new RED_RULES row "user-event-awaited" (decision "repair"), and the worker is told in one plain sentence ("user-event
+  calls return promises; they were awaited"). When it cannot be done for sure (the call is inside a nested non-async function other
+  than the test callback, or the callback cannot be found), a new row "user-event-uncertain" (decision "reject") turns the test down
+  at red with a fixed reason instead of locking it. Tests not importing `@testing-library/user-event` are unchanged; already-awaited
+  calls are unchanged. It is a red rule like root-render-wrapped, not a new KNOWN_REPAIRS entry (so the known repairs list stays as
+  it is).
+  (2) **Earlier jobs' work counts as already done.** In checkRed's passed-at-once branch, the already-done check also runs when the job
+  is a feature job after the first (job.feature.index > 0) and one of the task's own files is present in the job's base commit
+  (job.worktree.base_commit, which holds the earlier approved jobs' work). If the task's checks (runOnlyTaskChecks, including its
+  scenarios) pass, it is task_already_done as today (no turn-down, no task question, no attempt used); FR233's partly-done hold and
+  FR233 (2)'s extra failing line apply unchanged when they fail. Jobs that are not feature jobs, and a feature's first job, keep
+  today's rules exactly.
+  (3) **A split keeps sub-tasks off earlier work.** In splitTask, for a feature job after the first, after acceptPlanReply accepts a
+  split, each sub-task's checks run once on the worktree at its last commit (no worker turn, as FR199 (2)'s checkOnlyTaskPasses). A
+  sub-task whose checks all pass is dropped (an event names it); if fewer than 2 sub-tasks remain, the split is refused with a plain
+  reason naming the dropped sub-task and the model is asked again within today's split attempts. Splits of other jobs are unchanged.
+  (4) **Tests.** This run's attempt-1 red test (fixture 2026-11-18T04-37-26-380Z-1j656t__fa18533d__t0-a1) is rewritten to the awaited,
+  async form and its two click tests pass with the App.tsx from model call 9; an already-awaited test (fixture
+  2026-11-09T20-40-12-856Z-44zbdm__eaf552a4__t0-a3) is unchanged; a call inside a nested non-async helper is turned down; a route
+  test where a feature's second job's passed-at-once task whose file is in the base commit and whose checks pass ends
+  task_already_done with no check_failed turn-down; a feature job's split whose first sub-task is already done is refused and the
+  model asked again. This run's plan-replay and red-test fixtures are committed at planning.
+  Unchanged: every prompt and reply schema, every menu phrase, KNOWN_REPAIRS and its order, the check names, the attempt, turn and
+  split caps, the red-held and green paths, acceptPlanReply. Known-good replies: none is out of date (no step's format or order
+  changes). Existing tests' assertions unchanged (checked at planning: knownRepairs.test.ts:26 lists KNOWN_REPAIRS by name, which does
+  not change; redRules.test.ts checks row shape and named rows, which new rows meet; jobsRedAlreadyDone.test.ts:155,
+  jobsRedPartlyDone.test.ts:176 and jobsRedGreen.test.ts:207 turn down a passed-at-once first task of a job that is not a feature job,
+  which (2) leaves as today; no route test splits a task of a feature job; the only other red fixture importing user-event awaits its
+  calls). Any existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -7466,6 +7519,12 @@ All proven against the live Mac Studio and Ollama, not mocks.
     an attribute is turned down with a reason, and `aria-`/`data-`/`contenteditable`/`draggable`/`spellcheck` and yes-or-no attributes
     are unchanged; existing tests' assertions and the known-good replies unchanged; this run's fixtures committed; server typecheck and
     the focused tests pass with counts recorded.
+252. **AC252** - Awaited user-event calls and earlier jobs' work counted done (FR253): this run's red test with `user.click(button)`
+    not awaited is rewritten at red to the awaited form inside an async test and passes with a right App, an awaited test is
+    unchanged, and an uncertain call is turned down at red; a feature's later job whose passed-at-once task's files are in the base
+    commit and whose checks pass is recorded task_already_done with no turn-down, while jobs that are not feature jobs keep today's
+    turn-down; a feature job's split with an already-done sub-task is refused and asked again; existing tests' assertions and the
+    known-good replies unchanged; this run's fixtures committed; server typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -9751,6 +9810,17 @@ All proven against the live Mac Studio and Ollama, not mocks.
   Made by Claude in writing (not shown to the owner): both parts as one milestone; the new step is appended after the first 14 menu
   entries so the order test stands; the rewrite only fires when the new step is on the offered menu; the word-valued names are the
   diagnosis's list (aria-*, data-*, contenteditable, draggable, spellcheck). Planned as M63zzzzzzo, before M64.
+- **2026-11-18 - The server now makes a screen test's clicks wait before it locks the test, and in a feature's later jobs a piece of work that earlier jobs already built is counted done instead of turned down, and a split that keeps such a piece is asked again (FR253, AC252).** Fix loop round 9 (FR137 steps 3 and 4):
+  run 2026-11-18T04-37-26-380Z-1j656t, diagnosis `.harness/evidence/e2e/2026-11-18T04-37-26-380Z-1j656t/diagnosis.md`, all three proposed fixes (fix_kind "code"; no prompt change). In plain
+  words: the front-end screen test went stuck on its submit-button job: the button code was right, but the locked test clicked without
+  waiting, so it could never see the message; after the split, the first half asked again for the header and text box that earlier
+  jobs had built, so no failing test was possible and the stand-in's answer could not save it.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+  Made by Claude in writing (not shown to the owner): all three fixes as one milestone; the click repair is a red rule next to the
+  root-render wrap, not a new known repair, so the known repairs list test stands; the wider already-done check and the split check
+  apply only to a feature's jobs after the first (where earlier approved work is in the base commit), so standalone jobs and existing
+  turn-down tests keep today's rules; the split check drops a sub-task when its checks already pass rather than by matching words.
+  Planned as M63zzzzzzp, before M64.
 ## Open Questions
 
 None
