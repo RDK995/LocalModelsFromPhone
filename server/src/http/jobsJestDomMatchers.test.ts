@@ -55,7 +55,7 @@ const stub = (cwd: string, name: string, js: string, dts: string) => {
 };
 /** Testing Library on disk is also in the package list, as a real install or the starting project leaves it (FR234 (2) refuses an installed, unlisted import). */
 const stubTestingLibrary = (cwd: string) => {
-  stub(cwd, "@testing-library/react", "export function render(ui) { return ui; }\n", "export declare function render(ui: unknown): unknown;\n");
+  stub(cwd, "@testing-library/react", "export function render(ui) { return ui; }\nexport function cleanup() {}\n", "export declare function render(ui: unknown): unknown;\nexport declare function cleanup(): void;\n");
   const file = join(cwd, "package.json");
   const pkg = JSON.parse(readFileSync(file, "utf8"));
   pkg.devDependencies = { ...pkg.devDependencies, "@testing-library/react": "16.3.0" };

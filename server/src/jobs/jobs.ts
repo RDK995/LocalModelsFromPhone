@@ -22,7 +22,7 @@ import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
 import { DEFAULT_WORKTREES_DIR, JobStore, type FeatureJobRequestRecord, type Job, type JobAnswer, type JobProposal, type LibraryStepRequest, type MislabelSendBack, type MislabelSign, type PackageRequest, type TaskQuestion } from "./jobStore";
 import { htmlOnlyTaskFile, setTsconfigDom, setTsconfigForReact, typecheckAsksForDom } from "./reactTsconfig";
 import { interactionDepsArgv, interactionDepsLabel, browserPartOf, handoffAnswersNameUiFramework, holdsRenderStep, isMenuInteractionScenario, removedStillExpected, isRenderStepScenario, listsInteractionDeps, usesInteractionSteps } from "./interactionDeps";
-import { DOM_TEST_PRELOAD_FILE, JEST_DOM_PRELOAD_FILE, JEST_DOM_TYPES_FILE, jestDomInstallArgv, jestDomLabel, listsJestDom, setDomTestPreload, setJestDomPreload, setJestDomTypes, setPlaywrightSpecsIgnored, testSetupAfterReset, testSetupPlan, type TestSetupPlan } from "./domTestPreload";
+import { DOM_TEST_PRELOAD_FILE, JEST_DOM_PRELOAD_FILE, JEST_DOM_TYPES_FILE, RTL_CLEANUP_PRELOAD_FILE, jestDomInstallArgv, jestDomLabel, listsJestDom, setDomTestPreload, setJestDomPreload, setJestDomTypes, setPlaywrightSpecsIgnored, setRtlCleanupPreload, testSetupAfterReset, testSetupPlan, type TestSetupPlan } from "./domTestPreload";
 import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, reactPairPartner, runInstall, validatePackageRequest, type InstallRunner, type PackageRequestInput } from "./packageInstall";
 import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
 import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS, TYPESCRIPT_FILE_COMMANDS, PYTHON_FILE_COMMANDS } from "./createProject";
@@ -3975,7 +3975,7 @@ export class JobService {
   private async repairContext(job: Job, ctx: RunContext, taskIndex: number | null, output: string, opts: { lockedRedTest?: string; serverFiles?: readonly string[] }): Promise<RepairContext> {
     const worktree = job.worktree!.path;
     const task = taskIndex === null ? undefined : job.plan!.tasks[taskIndex];
-    const serverFiles = [...new Set(["bunfig.toml", DOM_TEST_PRELOAD_FILE, JEST_DOM_PRELOAD_FILE, JEST_DOM_TYPES_FILE, ...(opts.serverFiles ?? [])])];
+    const serverFiles = [...new Set(["bunfig.toml", DOM_TEST_PRELOAD_FILE, JEST_DOM_PRELOAD_FILE, RTL_CLEANUP_PRELOAD_FILE, JEST_DOM_TYPES_FILE, ...(opts.serverFiles ?? [])])];
     const status = await git(worktree, ["status", "--porcelain", "--untracked-files=all"]);
     const changedFiles = status.code === 0 ? status.out.split("\n").filter((l) => l.length > 3).map((l) => l.slice(3).trim()) : [];
     const lockedRedBase = await this.lockedRedBase(job, ctx, opts.lockedRedTest);
@@ -5382,7 +5382,7 @@ export class JobService {
     });
     if (!plan.domPreload && !plan.jestDomTypes && !plan.jestDomMatchers) return withPlaywright({ files: [], feedback: "" });
     const page = plan.domPreload
-      ? await this.setUpDomTestPreload(job, index, worktree, `${testFile} imports a library that draws a screen`)
+      ? await this.setUpDomTestPreload(job, index, worktree, `${testFile} imports a library that draws a screen`, testFile)
       : { files: [] as string[], feedback: "" };
     const first = plan.jestDomTypes ? await this.setUpJestDomTypesForImport(job, index, worktree, testFile, page) : page;
     if (!plan.jestDomMatchers) return withPlaywright(first);
@@ -5500,13 +5500,50 @@ export class JobService {
   }
 
   /**
+   * FR250 (1): Testing Library's cleanup preload, when @testing-library/react is listed in package.json or the task's test imports it.
+   * Pushes the files it owns into `files` and the paths it set into `changed`. Never blocks the job: a refusal is recorded as an event.
+   */
+  private setUpRtlCleanup(job: Job, index: number, worktree: string, testFile: string | undefined, files: string[], changed: string[], emitEvent: boolean): void {
+    let listed = false;
+    try {
+      const pkg = JSON.parse(readFileSync(join(worktree, "package.json"), "utf-8"));
+      listed = Boolean(pkg?.dependencies?.["@testing-library/react"] ?? pkg?.devDependencies?.["@testing-library/react"]);
+    } catch {}
+    let imported = false;
+    if (!listed && testFile) {
+      try {
+        imported = /["']@testing-library\/react["']/.test(readFileSync(join(worktree, testFile), "utf-8"));
+      } catch {}
+    }
+    if (!listed && !imported) return;
+    const cleanup = setRtlCleanupPreload(worktree);
+    if (cleanup.kind === "not_set") {
+      job.events.push({ at: now(), kind: "dom_test_preload_not_set", detail: `task ${index + 1}: cleanup preload: ${cleanup.reason}` });
+      this.save(job);
+      return;
+    }
+    files.push("bunfig.toml", RTL_CLEANUP_PRELOAD_FILE);
+    if (cleanup.kind !== "set") return;
+    changed.push(...cleanup.set);
+    if (emitEvent) {
+      job.events.push({ at: now(), kind: "dom_test_preload_set", detail: `task ${index + 1}: set ${cleanup.set.join(", ")} for the Testing Library cleanup` });
+      this.save(job);
+    }
+  }
+
+  /**
    * FR184 (3), (4), (5): installs happy-dom (pinned, through the install runner) when package.json does not list it, then
    * sets the bun test preload. Never blocks the job: a failure is recorded as an event and the checks run as before.
    * Returns the files the server changed or owns, so the task's commit and the red stage's file check accept them.
    */
-  private async setUpDomTestPreload(job: Job, index: number, worktree: string, why: string): Promise<{ files: string[]; feedback: string }> {
+  private async setUpDomTestPreload(job: Job, index: number, worktree: string, why: string, testFile?: string): Promise<{ files: string[]; feedback: string }> {
     if (this.resolveProject(job.project)?.language === "python") return { files: [], feedback: "" };
-    if (hasScreenKit(worktree)) return { files: [], feedback: "" }; // FR242 (4): the kit's simulated page is set up already; no install, no preload write
+    if (hasScreenKit(worktree)) { // FR242 (4): the kit's simulated page is set up already; no install, no preload write
+      // FR250 (1): a kit laid before the cleanup existed gets it too (only a kit that really laid its simulated page: marker-only trees are left alone)
+      const kitFiles: string[] = [];
+      if (existsSync(join(worktree, DOM_TEST_PRELOAD_FILE))) this.setUpRtlCleanup(job, index, worktree, testFile, kitFiles, [], true);
+      return { files: kitFiles, feedback: "" };
+    }
     const n = index + 1;
     let packageText = "";
     try {
@@ -5539,6 +5576,7 @@ export class JobService {
       files.push("bunfig.toml", DOM_TEST_PRELOAD_FILE);
       if (preload.kind === "set") changed.push(...preload.set);
     }
+    if (preload.kind !== "not_set") this.setUpRtlCleanup(job, index, worktree, testFile, files, changed, false);
     this.save(job);
     if (changed.length === 0) return { files, feedback: "" };
     job.events.push({ at: now(), kind: "dom_test_preload_set", detail: `task ${n}: ${why}; set ${changed.join(", ")}` });
@@ -5603,7 +5641,7 @@ export class JobService {
           lockedRedTest: locked,
           lockedChecks,
           jobFiles: [...(task ? this.taskFiles(job, task) : jobFiles(job)), ...own], // FR243 (4): a file the review model allowed is the task's own
-          serverFiles: [...new Set(["bunfig.toml", DOM_TEST_PRELOAD_FILE, JEST_DOM_PRELOAD_FILE, JEST_DOM_TYPES_FILE, ...(opts.serverFiles ?? [])])],
+          serverFiles: [...new Set(["bunfig.toml", DOM_TEST_PRELOAD_FILE, JEST_DOM_PRELOAD_FILE, RTL_CLEANUP_PRELOAD_FILE, JEST_DOM_TYPES_FILE, ...(opts.serverFiles ?? [])])],
         },
         attemptEnd: opts.attemptEnd === true,
         projectRoot: job.worktree.path,
@@ -5644,7 +5682,7 @@ export class JobService {
     const worktree = job.worktree.path;
     const task = taskIndex === null ? undefined : job.plan.tasks[taskIndex];
     const who = taskIndex === null ? "the job" : `task ${taskIndex + 1}`;
-    const serverFiles = [...new Set(["bunfig.toml", DOM_TEST_PRELOAD_FILE, JEST_DOM_PRELOAD_FILE, JEST_DOM_TYPES_FILE, ...(opts.serverFiles ?? [])])];
+    const serverFiles = [...new Set(["bunfig.toml", DOM_TEST_PRELOAD_FILE, JEST_DOM_PRELOAD_FILE, RTL_CLEANUP_PRELOAD_FILE, JEST_DOM_TYPES_FILE, ...(opts.serverFiles ?? [])])];
     let current = decision;
     let currentOutput = output;
     let lockedTestContent: string | undefined;
