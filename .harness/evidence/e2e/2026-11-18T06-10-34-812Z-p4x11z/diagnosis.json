@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "feature_plan",
+  "phone_update": "The test run stopped on the third of four jobs, the one that makes the submit button show a message. The work itself was fine, but a check written for the second job said the screen must have no button handler yet, and the third job had to add one, so that old check could never pass again. The planning step allowed a check that a later job was always going to break, and the fix is to have the planner refuse that kind of check when it is written."
+}
