@@ -6,7 +6,7 @@
 
 import { buildFeatureQuestionPrompt, featureWaitSignal, withTryAgainNote, type FeatureQuestionDeps } from "./featureQuestions";
 import { featureCallLogger, recordTurnedDown, thinkingCatcher, type Feature, type FeaturePlan, type FeaturePlanJob, type FeatureTooBigPlan } from "./featureStore";
-import { checkProposal, proposalSchema, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, type Proposal } from "./scenarios";
+import { checkProposal, proposalSchema, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, type Proposal, type Step } from "./scenarios";
 import { readServerStepLibrary } from "./stepLibrary";
 import { PROVABLE_CHECK_RULE } from "./provableCheckRule";
 import { checkBlank, checkMenuBlock, checkMenuProposal, harnessFolderPaths, PY_HARNESS_FOLDERS, TS_HARNESS_FOLDERS, menuFor, menuProposalSchema, movedStepsDetail, offeredPhrases, type MenuCommands, type MenuEntry, type MenuStepMove } from "./checkMenu";
@@ -259,6 +259,39 @@ export function validateFeaturePlan(value: unknown, _library?: string[], languag
   }
 }
 
+/** True when job `later` builds on job `n` directly or through a chain of builds_on (cycle-safe). */
+function buildsOnThrough(jobs: FeaturePlanJob[], later: number, n: number): boolean {
+  const seen = new Set<number>();
+  const walk = (m: number): boolean => {
+    if (seen.has(m)) return false;
+    seen.add(m);
+    return (jobs[m - 1]?.builds_on ?? []).some((k) => k === n || walk(k));
+  };
+  return walk(later);
+}
+
+/**
+ * FR254 (1): a Then step `the file {string} does not contain {string}` or `the file {string} does not exist` of job `jobNo` is
+ * refused when a later job that builds on it (directly or through a chain) names the same path in its title or request: an
+ * earlier job's check cannot forbid what a later job adds. Returns the reason, naming the lowest such later job, or undefined.
+ */
+export function laterJobClash(jobNo: number, scenario: { name: string; then: Step[] }, jobs: FeaturePlanJob[]): string | undefined {
+  for (const step of scenario.then) {
+    if (!("phrase" in step)) continue;
+    const contain = step.phrase === "the file {string} does not contain {string}";
+    if (!contain && step.phrase !== "the file {string} does not exist") continue;
+    const path = step.args[0];
+    if (typeof path !== "string" || path === "") continue;
+    for (let m = jobNo + 1; m <= jobs.length; m++) {
+      const j = jobs[m - 1];
+      if (!`${j.title}\n${j.request}`.includes(path) || !buildsOnThrough(jobs, m, jobNo)) continue;
+      const says = contain ? `${path} does not contain "${step.args[1]}"` : `${path} does not exist`;
+      return `check "${scenario.name}" of job ${jobNo} says ${says}, but job ${m} builds on job ${jobNo} and changes ${path}; an earlier job's check cannot forbid what a later job adds`;
+    }
+  }
+  return undefined;
+}
+
 export type FeatureChecksReply =
   | { ok: true; proposal: Proposal; check_jobs: number[]; checks_feature: string; checks_text: string; /** FR172 (4): menu steps moved to their own group, only when some moved. */ moved?: MenuStepMove[] }
   | { ok: false; detail: string };
@@ -321,6 +354,10 @@ export function validateFeatureChecks(
       scenarios.push(...checked.value.scenarios);
       moved.push(...((checked as { moved?: MenuStepMove[] }).moved ?? []));
     }
+    for (const [i, sc] of scenarios.entries()) {
+      const clash = laterJobClash(check_jobs[i], sc, jobs);
+      if (clash !== undefined) return bad(clash);
+    }
     const proposal: Proposal = { feature: title, scenarios };
     return { ok: true, proposal, check_jobs, checks_feature: renderFeature(proposal), checks_text: renderPlainText(proposal).text, ...(moved.length > 0 ? { moved } : {}) };
   } catch {
@@ -366,7 +403,7 @@ export function keepValidChecks(
         ? () => checkMenuProposal(chunk, { menu: menu.menu, library, commands: menu.commands, maxScenarios: CHECK_CHUNK, minScenarios: 1, keyedLibrary })
         : () => checkProposal(chunk, library, keyedLibrary);
       const checked = own.length >= 1 && own.length <= MAX_CHECKS_PER_JOB && unique ? form() : undefined;
-      if (checked?.ok) kept.push(...checked.value.scenarios.map((scenario) => ({ scenario, job: j })));
+      if (checked?.ok && !checked.value.scenarios.some((sc) => laterJobClash(j, sc, jobs) !== undefined)) kept.push(...checked.value.scenarios.map((scenario) => ({ scenario, job: j })));
       else missing.push(j);
     }
     return { inForm: true, kept, missing };
