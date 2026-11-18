@@ -5406,6 +5406,47 @@ FR134–FR138.)
   jestDomMatchers.test.ts call setDomTestPreload / setJestDomPreload directly, which do not change; screenKitLay.test.ts and
   jobsDomTestPreload.test.ts check bunfig.toml and laid files with toContain; screenKitContext.test.ts checks words in the unchanged
   context line). Any existing expect line changing is a stop for the owner.
+- [FR251] **A task whose work an earlier task already did is counted done even when its new tests go into a test file an earlier task of the job already locked, and a passed-at-once turn-down whose only blocker was the file guard names that blocker instead of asking for a failing test** (added
+  2026-11-18, fix loop round 7 (FR137 steps 3 and 4): run 2026-11-18T02-00-42-465Z-0kjla4, diagnosis
+  `.harness/evidence/e2e/2026-11-18T02-00-42-465Z-0kjla4/diagnosis.md`, both proposed fixes as one milestone (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.
+  Amends FR205 (1), FR224 and FR233 (2) (the already-done path).)
+  In plain words: run 2026-11-18T02-00-42-465Z-0kjla4 of the test feature (e2e-list-screen) went stuck on job 3 "Remove item logic"
+  (827a5a4c). After three failed attempts its one task was split in two, both halves using src/ListScreen.test.tsx. Task 1 held red,
+  passed green and was committed (2746a0f, 02:54) with the click-to-remove code the earlier unsplit attempts had written. Task 2's five
+  attempts (02:58-03:07) each added removal tests to the same file; they passed at once (correctly: the code was there), the FR205 (1)
+  already-done run of the task's own checks passed every check (lint, typecheck, `bun test src/ListScreen.test.tsx`, the whole
+  `bun test`, the scenario "Verify clicking delete removes the item"), and then the file guard refused: "Protected test file
+  src/ListScreen.test.tsx was changed; it was restored.", so the task fell back to the plain "passed before any code was written"
+  turn-down, the worktree was reset and the attempt used up until the cap. Helped answer (trap 2): at 03:02 the worker's question "How
+  should we handle the test failure where the test passed before the code was written?" was answered "Rewrite the test to strictly
+  assert ... ensuring it fails on the original code", which cannot work with the code already committed. Cause in code: checkRed's
+  already-done branch (server/src/jobs/jobs.ts, `if (run?.ok)`) calls guardAndCommit(job, taskIndex, serverFiles, testFile);
+  guardAndCommit adds testFile to the task's files but passes the whole job.protected_tests to runGuard
+  (server/src/jobs/taskGuards.ts), which still holds task 1's red lock on that same path with task 1's hash, and runGuard checks
+  every protected file's hash. The red-held path does not hit this because lockRedTest replaces the earlier lock before green's guard.
+  (1) **Re-lock the task's own shared test file on the already-done path.** In checkRed's already-done branch, before guardAndCommit:
+  when task.test_file is already in job.protected_tests, replace only that entry with the file's current hash (lockRedTest(
+  job.protected_tests, testFile, sha256Of(...))), as the red-held path does. Every other protected and frozen file is still checked. If
+  the guard then refuses for any other reason, the old lock is put back, so a turned-down attempt leaves job.protected_tests unchanged.
+  This opens no unseen way to weaken an earlier task's tests: the branch is reached only after red's "test file changed alone" rule,
+  and every task check, including the whole unit suite and the frozen scenarios, has passed.
+  (2) **Name the guard's blocker on the turn-down.** When the already-done run passed and only the file guard said no, the passed-at-once
+  turn-down reason gets one more line with the guard's violation text (as FR233 (2) adds alreadyDoneCheckFailedLine for a failed
+  check), so the worker and any task question see the real blocker, not "write a test that fails". With (1) in place this is only a
+  safety net.
+  (3) **Tests.** A route test next to server/src/http/jobsRedAlreadyDone.test.ts: a split-like two-task job whose task 2 shares task 1's
+  protected test file, adds a passing test, and every check passes, ends with task_already_done, a task 2 commit holding the test file,
+  the lock on that path moved to the new hash (one lock for the path, every other lock kept), and no "Protected test file ... was
+  changed" check or event. A second case: the same job where task 2 also changes another protected file is turned down, the reason
+  carries the guard's violation line, and task 1's lock on the shared file keeps its old hash. This run's plan-replay and red-test
+  fixtures are committed at planning.
+  Unchanged: every prompt and reply schema, every menu phrase, the check names, the attempt and turn caps, the red-held and green paths,
+  runGuard itself. Known-good replies: none is out of date (no step's format or order changes). Existing tests' assertions unchanged
+  (checked at planning: jobsRedAlreadyDone.test.ts, jobsRedAlreadyDoneServerFiles.test.ts and jobsRedPartlyDone.test.ts use separate test
+  files per task, so their protected lists never hold the task's own test file; jobsRedPartlyDone.test.ts (c) has no earlier task's file,
+  so no already-done run and no extra line; jobsRedGreen.test.ts, jobsFailFirst.test.ts, jobsSplitReset.test.ts and taskGuards.test.ts
+  exercise the green path or runGuard, which do not change). Any existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -7373,6 +7414,11 @@ All proven against the live Mac Studio and Ollama, not mocks.
     task whose own file passes alone but fails in the whole suite is sent back at green with that output, and the job's final_unit then
     passes; existing tests' assertions and the known-good replies unchanged; this run's fixtures committed; server typecheck and the
     focused tests pass with counts recorded.
+250. **AC250** - Already-done task with a shared locked test file (FR251): a two-task job whose task 2 adds a passing test to task 1's
+    protected test file and passes every check is recorded task_already_done and committed, with the lock on that path moved to the new
+    hash and every other lock kept, and no protected-test guard refusal; when the guard refuses for another reason the turn-down reason
+    names the guard's violation and the old lock is kept; existing tests' assertions and the known-good replies unchanged; this run's
+    fixtures committed; server typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -9641,6 +9687,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   (setDomTestPreload's output is not changed, so its exact-content tests stand); the green safety net runs only when the task's test
   draws a screen and the project has more than one test file, and adds no new check name, so existing check-list assertions stand.
   Planned as M63zzzzzzm, before M64.
+- **2026-11-18 - A task whose work an earlier task already did is now counted done even when its new tests go into a test file an earlier task locked, and when the file guard is the only thing in the way the turn-down says so (FR251, AC250).** Fix loop round 7 (FR137 steps 3 and 4):
+  run 2026-11-18T02-00-42-465Z-0kjla4, diagnosis `.harness/evidence/e2e/2026-11-18T02-00-42-465Z-0kjla4/diagnosis.md`, both proposed fixes (fix_kind "code"; no prompt change). In plain
+  words: the list screen test went stuck on its delete job: after the job was split, the second half's work was already built and every
+  check passed, but the server kept refusing to save it because its new tests went into the test file the first half had locked; the
+  stand-in then told the worker to make the test fail first, which could not work.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+  Made by Claude in writing (not shown to the owner): both fixes as one milestone; the re-lock is done before the guard (the diagnosis's
+  first form) with the old lock put back on any refusal, rather than leaving the entry out of the guard's list, so a refused attempt
+  leaves the locks exactly as they were. Planned as M63zzzzzzn, before M64.
 ## Open Questions
 
 None
