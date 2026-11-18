@@ -52,7 +52,7 @@ const stub = (cwd: string, name: string, js: string, dts: string) => {
   writeFileSync(join(dir, "index.d.ts"), dts);
 };
 const stubTestingLibrary = (cwd: string) =>
-  stub(cwd, "@testing-library/react", "export function render(ui) { return ui; }\n", "export declare function render(ui: unknown): unknown;\n");
+  stub(cwd, "@testing-library/react", "export function render(ui) { return ui; }\nexport function cleanup() {}\n", "export declare function render(ui: unknown): unknown;\nexport declare function cleanup(): void;\n");
 /** What a real `bun add happy-dom @happy-dom/global-registrator` leaves: both in devDependencies, a lock file, and the packages. */
 const addsHappyDom = (cwd: string): InstallResult => {
   const file = join(cwd, "package.json");

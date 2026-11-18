@@ -56,7 +56,7 @@ const installRunner = async (cwd: string, argv: string[]) => {
   if (argv.join(" ") === interactionDepsArgv().join(" ")) {
     pkg.devDependencies = { ...pkg.devDependencies, "happy-dom": "20.12.0", "@happy-dom/global-registrator": "20.12.0", "@testing-library/react": "16.3.0" };
     stub(cwd, "@happy-dom/global-registrator", "export const GlobalRegistrator = { register() {} };\n", "export declare const GlobalRegistrator: { register(): void };\n");
-    stub(cwd, "@testing-library/react", "export function render(ui) { return ui; }\n", "export declare function render(ui: unknown): unknown;\n");
+    stub(cwd, "@testing-library/react", "export function render(ui) { return ui; }\nexport function cleanup() {}\n", "export declare function render(ui: unknown): unknown;\nexport declare function cleanup(): void;\n");
   } else {
     pkg.devDependencies = { ...pkg.devDependencies, "@testing-library/jest-dom": JEST_DOM_VERSION };
     stub(cwd, "@testing-library/jest-dom", "export {};\n", "export {};\n", { exports: { ".": "./index.js", "./matchers": { default: "./matchers.js", types: "./matchers.d.ts" } } });

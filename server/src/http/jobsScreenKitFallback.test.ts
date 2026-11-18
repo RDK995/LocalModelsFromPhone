@@ -257,8 +257,8 @@ describe("M63zzzzzzbb-AC2: on a screen kit project the old mid-job set-up paths 
     const stubDir = join(folder, "node_modules", "@testing-library", "react");
     mkdirSync(stubDir, { recursive: true });
     writeFileSync(join(stubDir, "package.json"), JSON.stringify({ name: "@testing-library/react", version: "1.0.0", main: "index.js", types: "index.d.ts" }));
-    writeFileSync(join(stubDir, "index.js"), "export function render(ui) { return ui; }\n");
-    writeFileSync(join(stubDir, "index.d.ts"), "export declare function render(ui: unknown): unknown;\n");
+    writeFileSync(join(stubDir, "index.js"), "export function render(ui) { return ui; }\nexport function cleanup() {}\n");
+    writeFileSync(join(stubDir, "index.d.ts"), "export declare function render(ui: unknown): unknown;\nexport declare function cleanup(): void;\n");
     git(folder, "add", "-f", "node_modules/@testing-library/react");
     git(folder, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "test: a stand-in Testing Library");
     const before = readFileSync(join(folder, "tsconfig.json"), "utf8");
