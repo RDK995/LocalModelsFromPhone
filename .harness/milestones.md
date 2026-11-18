@@ -4413,7 +4413,7 @@ C16
 
 ## M63zzzzzzp — A red test's un-awaited user-event clicks are awaited before it is locked, and in a feature's later jobs a task or split sub-task that earlier jobs already built is counted done (or the split is asked again) instead of turned down
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4427,11 +4427,13 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzzzp.md — RECORDED: C16 observed; 9 of 120 files attributed; 1 edge; no claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzp-AC1**: Await user-event calls at red: this run's attempt-1 red test (fixture 2026-11-18T04-37-26-380Z-1j656t__fa18533d__t0-a1) is rewritten by redContent so both `user.click(button)` calls are awaited inside async test callbacks, a red_test_paths_corrected event from row user-event-awaited is recorded and the worker told in one sentence, and its click tests pass with model call 9's App.tsx; the already-awaited fixture 2026-11-09T20-40-12-856Z-44zbdm__eaf552a4__t0-a3 and tests not importing user-event are unchanged; a call inside a nested non-async helper is turned down at red by row user-event-uncertain (AC252, FR253 (1), (4)).
-- [ ] **M63zzzzzzp-AC2**: Earlier jobs' work counts as done: a feature's second job whose passed-at-once task has a file present in the base commit and whose checks pass ends task_already_done with no passed-at-once check_failed and no attempt used; a feature job's split whose first sub-task's checks already pass is refused with a reason naming it and the next split reply is accepted; jobs that are not feature jobs and a feature's first job keep today's turn-down and split (AC252, FR253 (2), (3), (4)).
-- [ ] **M63zzzzzzp-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema, menu phrase, check name or cap changed, KNOWN_REPAIRS unchanged, acceptPlanReply unchanged and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC252).
+- [x] **M63zzzzzzp-AC1**: Await user-event calls at red: this run's attempt-1 red test (fixture 2026-11-18T04-37-26-380Z-1j656t__fa18533d__t0-a1) is rewritten by redContent so both `user.click(button)` calls are awaited inside async test callbacks, a red_test_paths_corrected event from row user-event-awaited is recorded and the worker told in one sentence, and its click tests pass with model call 9's App.tsx; the already-awaited fixture 2026-11-09T20-40-12-856Z-44zbdm__eaf552a4__t0-a3 and tests not importing user-event are unchanged; a call inside a nested non-async helper is turned down at red by row user-event-uncertain (AC252, FR253 (1), (4)).
+- [x] **M63zzzzzzp-AC2**: Earlier jobs' work counts as done: a feature's second job whose passed-at-once task has a file present in the base commit and whose checks pass ends task_already_done with no passed-at-once check_failed and no attempt used; a feature job's split whose first sub-task's checks already pass is refused with a reason naming it and the next split reply is accepted; jobs that are not feature jobs and a feature's first job keep today's turn-down and split (AC252, FR253 (2), (3), (4)).
+- [x] **M63zzzzzzp-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema, menu phrase, check name or cap changed, KNOWN_REPAIRS unchanged, acceptPlanReply unchanged and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC252).
 
 ### Baseline
 
@@ -4459,6 +4461,8 @@ Per criterion: AC1 — T1, T1b verifier logs; AC2 — T2, T3 verifier logs; AC3 
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1 (2026-11-18): PASS. Tier Mid (sonnet), reason MID_TASK_IN_DIFF (T1, T2, T3 Mid/sonnet; T1b Cheap/haiku), diff 7347753e..a36e3778, whole milestone. Per-criterion AC1-AC3 all PASS. Findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran groups 50/0, 13/0, 16/0, 177/0 (gateCorpus+planReplay+redReplay), 10/0, typecheck 0. Log .harness/evidence/M63zzzzzzp-review.log.
 
 ### Review Cycles
 
