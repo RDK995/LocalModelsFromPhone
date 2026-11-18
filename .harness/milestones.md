@@ -4413,7 +4413,7 @@ C16
 
 ## M63zzzzzzp — A red test's un-awaited user-event clicks are awaited before it is locked, and in a feature's later jobs a task or split sub-task that earlier jobs already built is counted done (or the split is asked again) instead of turned down
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4443,9 +4443,11 @@ Tasks (packets .harness/tasks/M63zzzzzzp-*.md, rules _M63zzzzzzp-rules.txt):
 - T1 — FR253 (1) redUserEvent.ts + rows user-event-awaited/user-event-uncertain   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit f6c3e957; verifier 50/0 focused, typecheck 0, gate+replay 177/0, jobsRedGreen 12/0; behavioural App = model_calls[9] (0-based) of job fa18533d; verifier flagged no route-level test of event+feedback -> T1b. .harness/evidence/M63zzzzzzp-T1-verifier.log
 - T1b — route test jobsRedUserEvent.test.ts (event, feedback sentence, locked file awaited)   Cheap (BOUNDED_LOW_RISK), attempt 1, PASS — commit dc9238e4; verifier 4/0, typecheck 0, replay 16/0. .harness/evidence/M63zzzzzzp-T1b-verifier.log
 - T2 — FR253 (2) checkRed passed-at-once widened for feature later jobs (git ls-tree base commit)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit d565b619; verifier 17/0, typecheck 0, replay 16/0, jobsRedGreen 12/0; index > 1 confirmed (1-based); "no attempt used" not asserted directly (checkRed called directly) — asked of T3's route test. .harness/evidence/M63zzzzzzp-T2-verifier.log
-- T3 — FR253 (3) splitTask already-done sub-task refused   Mid (ORDINARY_IMPLEMENTATION) — TODO, packet .harness/tasks/M63zzzzzzp-T3.md written, not yet dispatched.
+- T3 — FR253 (3) splitTask already-done sub-task refused   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit 34be20d0; verifier 12/0 packet tests, typecheck 0, replay 16/0, jobsRedGreen+jobsRedAlreadyDone 16/0; cases (a) index 2 refused naming "greet Ann" then second reply accepted, model_calls ["invalid","ok"], (b) standalone and (c) index 1 accepted at once; splitTask called directly on a hand-built feature job (packet-allowed). .harness/evidence/M63zzzzzzp-T3-verifier.log
 
-Remaining: T3; then AC3 evidence (git diff of existing test files from Baseline: no expect line changed; KNOWN_REPAIRS / acceptPlanReply / prompts / caps / known-good replies unchanged; focused groups + typecheck counts), then REVIEW.
+- AC3 evidence (navigator, read-only, .harness/evidence/M63zzzzzzp-AC3.log): git diff 7347753e..HEAD modifies no existing test file (all test files in the diff are added), so no expect line changed; no KNOWN_REPAIRS / acceptPlanReply / MAX_SPLIT_ATTEMPTS / PLAN_FORM_SCHEMA / cap line in the server/src diff; no prompt/schema/knownGood/knownRepairs file changed; run 1j656t's 5 plan-replay and 5 red-test fixtures tracked. Focused groups: (a) 50/0, (b) 13/0, (c) 16/0, (d) gateCorpus+planReplay+redReplay 177/0, (e) 10/0; typecheck exit 0.
+
+Per criterion: AC1 — T1, T1b verifier logs; AC2 — T2, T3 verifier logs; AC3 — M63zzzzzzp-AC3.log.
 
 ### Validation
 
@@ -4471,6 +4473,8 @@ Remaining: T3; then AC3 evidence (git diff of existing test files from Baseline:
 - Implementation note (T2, 2026-11-18): job.feature.index is 1-based (featureJobs.ts: first job index 1), so the Outcome's "job.feature.index > 0" is implemented as index > 1, which keeps AC2's wording (a feature's first job unchanged). Not a criterion change.
 - .harness/milestones.md is ~4880 lines, far past the 400-line archiving threshold; archiving settled milestones was not done in this phase (handoff budget) and should be done as its own step.
 - T1's behavioural test runs bun install for @testing-library/user-event@14.6.1 (registry or warm cache needed); server/package.json unchanged.
+- [from T3 verifier] splitTask pushes task_split events for left-out sub-tasks inside the attempt loop; if that attempt is then refused the events stay on the job though the split was not used. Not asked by the packet; no test covers it.
+- [from T2/T3] AC2's "no attempt used" is not asserted at route level: T2 and T3 tests call checkRed/splitTask directly on hand-built feature jobs (a feature-linked job via the route was judged too costly); the reviewer should judge whether that suffices.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

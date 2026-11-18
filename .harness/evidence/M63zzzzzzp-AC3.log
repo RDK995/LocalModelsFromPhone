@@ -1,0 +1,116 @@
+== 1. git diff --name-status 7347753e HEAD
+A	.harness/evidence/M63zzzzzzp-T1-verifier.log
+A	.harness/evidence/M63zzzzzzp-T1-worker.log
+A	.harness/evidence/M63zzzzzzp-T1b-verifier.log
+A	.harness/evidence/M63zzzzzzp-T1b-worker.log
+A	.harness/evidence/M63zzzzzzp-T2-verifier.log
+A	.harness/evidence/M63zzzzzzp-T2-worker.log
+A	.harness/evidence/M63zzzzzzp-T3-verifier.log
+A	.harness/evidence/M63zzzzzzp-T3-worker.log
+M	.harness/milestones.md
+M	.harness/state.json
+A	.harness/tasks/M63zzzzzzp-T1.md
+A	.harness/tasks/M63zzzzzzp-T1b.md
+A	.harness/tasks/M63zzzzzzp-T2.md
+A	.harness/tasks/M63zzzzzzp-T3.md
+A	.harness/tasks/_M63zzzzzzp-rules.txt
+A	server/src/http/jobsFeatureEarlierJobDone.test.ts
+A	server/src/http/jobsFeatureSplitDone.test.ts
+A	server/src/http/jobsRedUserEvent.test.ts
+M	server/src/jobs/jobs.ts
+M	server/src/jobs/redRootRender.ts
+M	server/src/jobs/redRules.ts
+A	server/src/jobs/redUserEvent.test.ts
+A	server/src/jobs/redUserEvent.ts
+M	server/src/jobs/taskRedGreen.ts
+== 2. expect lines in M-status test files
+== 3. server/src grep
+none
+-- server/src files named prompt/schema/knownGood/knownRepairs:
+none
+-- changed files under known-good dirs:
+none
+== 4. ls-files 1j656t
+server/fixtures/plan-replies/replies/2026-11-18T04-37-26-380Z-1j656t__58478b50__plan-1.json
+server/fixtures/plan-replies/replies/2026-11-18T04-37-26-380Z-1j656t__b6e3e6d7__plan-1.json
+server/fixtures/plan-replies/replies/2026-11-18T04-37-26-380Z-1j656t__fa18533d__plan-1.json
+server/fixtures/plan-replies/replies/2026-11-18T04-37-26-380Z-1j656t__fa18533d__split-1.json
+server/fixtures/plan-replies/replies/2026-11-18T04-37-26-380Z-1j656t__fa18533d__split-2.json
+server/fixtures/red-tests/tests/2026-11-18T04-37-26-380Z-1j656t__58478b50__t0-a1.json
+server/fixtures/red-tests/tests/2026-11-18T04-37-26-380Z-1j656t__b6e3e6d7__t0-a1.json
+server/fixtures/red-tests/tests/2026-11-18T04-37-26-380Z-1j656t__fa18533d__t0-a1.json
+server/fixtures/red-tests/tests/2026-11-18T04-37-26-380Z-1j656t__fa18533d__t0-a4.json
+server/fixtures/red-tests/tests/2026-11-18T04-37-26-380Z-1j656t__fa18533d__t0-a5.json
+== 2 note: no M-status *.test.ts files in the list above (all test files are A), so no expect lines to check
+== 5a
+cd server && bun test src/jobs/redUserEvent.test.ts src/jobs/redRootRender.test.ts src/jobs/redRules.test.ts src/jobs/knownRepairs.test.ts src/jobs/redContent.test.ts
+bun test v1.4.0 (1381054db)
+
+ 50 pass
+ 0 fail
+ 632 expect() calls
+Ran 50 tests across 5 files. [789.00ms]
+exit 
+== src/jobs/redUserEvent.test.ts src/jobs/redRootRender.test.ts src/jobs/redRules.test.ts src/jobs/knownRepairs.test.ts src/jobs/redContent.test.ts
+MISSING: src/jobs/redUserEvent.test.ts src/jobs/redRootRender.test.ts src/jobs/redRules.test.ts src/jobs/knownRepairs.test.ts src/jobs/redContent.test.ts
+ src/jobs/redUserEvent.test.ts src/jobs/redRootRender.test.ts src/jobs/redRules.test.ts src/jobs/knownRepairs.test.ts src/jobs/redContent.test.ts
+1588 files were searched [5.00ms]
+
+note: Tests need ".test", "_test_", ".spec" or "_spec_" in the filename (ex: "MyApp.test.ts")
+note: To treat the "src/jobs/redUserEvent.test.ts src/jobs/redRootRender.test.ts src/jobs/redRules.test.ts src/jobs/knownRepairs.test.ts src/jobs/redContent.test.ts" filter as a path, run "bun test ./src/jobs/redUserEvent.test.ts src/jobs/redRootRender.test.ts src/jobs/redRules.test.ts src/jobs/knownRepairs.test.ts src/jobs/redContent.test.ts"
+
+exit 1 (pipefail status shown below)
+== src/http/jobsRedAlreadyDone.test.ts src/http/jobsRedPartlyDone.test.ts src/jobs/earlierTasksChanged.test.ts
+MISSING: src/http/jobsRedAlreadyDone.test.ts src/http/jobsRedPartlyDone.test.ts src/jobs/earlierTasksChanged.test.ts
+ src/http/jobsRedAlreadyDone.test.ts src/http/jobsRedPartlyDone.test.ts src/jobs/earlierTasksChanged.test.ts
+1588 files were searched [4.00ms]
+
+note: Tests need ".test", "_test_", ".spec" or "_spec_" in the filename (ex: "MyApp.test.ts")
+note: To treat the "src/http/jobsRedAlreadyDone.test.ts src/http/jobsRedPartlyDone.test.ts src/jobs/earlierTasksChanged.test.ts" filter as a path, run "bun test ./src/http/jobsRedAlreadyDone.test.ts src/http/jobsRedPartlyDone.test.ts src/jobs/earlierTasksChanged.test.ts"
+
+exit 1 (pipefail status shown below)
+== 5a (rerun, explicit args)
+ 50 pass
+ 0 fail
+ 632 expect() calls
+Ran 50 tests across 5 files. [656.00ms]
+exit 0
+== file existence 5b
+exists: src/http/jobsRedAlreadyDone.test.ts
+exists: src/http/jobsRedPartlyDone.test.ts
+exists: src/jobs/earlierTasksChanged.test.ts
+== 5b
+ 13 pass
+ 0 fail
+ 54 expect() calls
+Ran 13 tests across 3 files. [46.35s]
+exit 0
+exists: src/http/jobsRedGreen.test.ts
+exists: src/http/jobsSplitReset.test.ts
+exists: src/jobs/gateCorpus.test.ts
+exists: src/jobs/planReplay.test.ts
+exists: src/jobs/redReplay.test.ts
+exists: src/http/jobsRedUserEvent.test.ts
+exists: src/http/jobsFeatureEarlierJobDone.test.ts
+exists: src/http/jobsFeatureSplitDone.test.ts
+== 5c
+ 16 pass
+ 0 fail
+ 100 expect() calls
+Ran 16 tests across 2 files. [87.00s]
+exit 0
+== 5d
+ 177 pass
+ 0 fail
+ 391 expect() calls
+Ran 177 tests across 3 files. [375.00ms]
+exit 0
+== 5e
+ 10 pass
+ 0 fail
+ 26 expect() calls
+Ran 10 tests across 3 files. [19.02s]
+exit 0
+== 5f
+$ tsc --noEmit
+exit 0

@@ -74382,7 +74382,7 @@
         "FR253"
       ],
       "traces": "FR253, AC252, FR207, FR205, FR224, FR233, FR71, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "7347753ecc35c7572b2b32a20dc2515221540b80 on m63zzzzzzp-user-event-earlier-jobs",
@@ -74392,19 +74392,27 @@
           "id": "M63zzzzzzp-AC1",
           "text": "Await user-event calls at red: this run's attempt-1 red test (fixture 2026-11-18T04-37-26-380Z-1j656t__fa18533d__t0-a1) is rewritten by redContent so both `user.click(button)` calls are awaited inside async test callbacks, a red_test_paths_corrected event from row user-event-awaited is recorded and the worker told in one sentence, and its click tests pass with model call 9's App.tsx; the already-awaited fixture 2026-11-09T20-40-12-856Z-44zbdm__eaf552a4__t0-a3 and tests not importing user-event are unchanged; a call inside a nested non-async helper is turned down at red by row user-event-uncertain (AC252, FR253 (1), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzzzp-T1-verifier.log",
+            ".harness/evidence/M63zzzzzzp-T1b-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzzp-AC2",
           "text": "Earlier jobs' work counts as done: a feature's second job whose passed-at-once task has a file present in the base commit and whose checks pass ends task_already_done with no passed-at-once check_failed and no attempt used; a feature job's split whose first sub-task's checks already pass is refused with a reason naming it and the next split reply is accepted; jobs that are not feature jobs and a feature's first job keep today's turn-down and split (AC252, FR253 (2), (3), (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzzzp-T2-verifier.log",
+            ".harness/evidence/M63zzzzzzp-T3-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzzp-AC3",
           "text": "Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema, menu phrase, check name or cap changed, KNOWN_REPAIRS unchanged, acceptPlanReply unchanged and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC252).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzzzp-AC3.log"
+          ]
         }
       ],
       "tasks": [
@@ -74489,10 +74497,20 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "one added step in splitTask plus tests"
           },
-          "attempts": [],
-          "status": "TODO",
-          "commit": null,
-          "evidence": []
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "note": "verifier PASS: packet Tests 12/0, typecheck 0, planReplay+redReplay 16/0, jobsRedGreen+jobsRedAlreadyDone 16/0; splitTask called directly on hand-built feature job (not route-level, packet allowed)"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "34be20d0",
+          "evidence": [
+            ".harness/evidence/M63zzzzzzp-T3-worker.log",
+            ".harness/evidence/M63zzzzzzp-T3-verifier.log"
+          ]
         }
       ],
       "reviews": [],
@@ -74512,7 +74530,9 @@
         "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).",
         "Implementation note (T2, 2026-11-18): job.feature.index is 1-based (featureJobs.ts: first job index 1), so the Outcome's \"job.feature.index > 0\" is implemented as index > 1, which keeps the AC2 wording (feature's first job unchanged). Not a criterion change.",
         "State file .harness/milestones.md is ~4880 lines, far past the 400-line archiving threshold; archiving of settled milestones not done in this phase (handoff budget). Should be done by a later phase or as its own housekeeping step.",
-        "T1's behavioural test runs bun install for @testing-library/user-event@14.6.1 (registry or warm cache needed); server/package.json unchanged."
+        "T1's behavioural test runs bun install for @testing-library/user-event@14.6.1 (registry or warm cache needed); server/package.json unchanged.",
+        "[from T3 verifier] splitTask pushes task_split events for left-out sub-tasks inside the attempt loop; if that attempt is then refused the events stay on the job though the split was not used. Not asked by the packet; no test covers it.",
+        "[from T2/T3] AC2's \"no attempt used\" is not asserted at route level: T2 and T3 tests call checkRed/splitTask directly on hand-built feature jobs (a feature-linked job via the route was judged too costly); the reviewer should judge whether that suffices."
       ],
       "depends_on": [
         "M63zzzzzzo"
