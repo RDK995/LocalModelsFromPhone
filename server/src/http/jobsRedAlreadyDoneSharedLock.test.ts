@@ -135,7 +135,13 @@ describe("an already-done task whose test file an earlier task locked (FR251, AC
 
   it("M63zzzzzzn-AC1: task 2 adds a passing test to task 1's locked file; the lock moves to the new hash and no guard check fails", async () => {
     const id = await approved("HELLO, BOB!", [edit(LOUD, ANN_TEST), finish, edit("src/greet.ts", GREET_LOUD), finish, edit(LOUD, BOTH_TESTS), finish], planOf(sharedTask1, sharedTask2));
-    const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off" || j.state === "stuck", "ready_for_sign_off");
+    let others: any;
+    const job = await waitUntil(id, (j) => {
+      if (!others && only(j, "task_committed").length === 1) others = JSON.parse(JSON.stringify((j.protected_tests ?? []).filter((t: any) => t.path !== LOUD)));
+      return j.state === "ready_for_sign_off" || j.state === "stuck";
+    }, "ready_for_sign_off");
+    expect(others).toBeDefined();
+    expect((job.protected_tests ?? []).filter((t: any) => t.path !== LOUD)).toEqual(others);
     expect(only(job, "task_already_done").length).toBe(1);
     expect(gitOut(job.worktree.path, "show", "--name-only", "--format=", "HEAD")).toBe(LOUD);
     const locks = (job.protected_tests ?? []).filter((t: any) => t.path === LOUD);
@@ -146,7 +152,7 @@ describe("an already-done task whose test file an earlier task locked (FR251, AC
     expect(job.state).toBe("ready_for_sign_off");
   }, 240000);
 
-  it("M63zzzzzzn-AC2: the guard refuses (another file changed); the lock keeps task 1's hash and the reason names the guard's line", async () => {
+  it("M63zzzzzzn-AC2: the guard refuses (a newly skipped test); the lock keeps task 1's hash and the reason names the guard's line", async () => {
     // the red-stage edit action refuses any other file, so the guard is tripped from inside the test file: a newly skipped test
     const SKIPPED = `${BOTH_TESTS}\ntest.skip("later", () => {});\n`;
     const id = await approved("HELLO, BOB!", [edit(LOUD, ANN_TEST), finish, edit("src/greet.ts", GREET_LOUD), finish, edit(LOUD, SKIPPED), finish], planOf(sharedTask1, sharedTask2));
@@ -171,6 +177,36 @@ describe("an already-done task whose test file an earlier task locked (FR251, AC
     expect(at).toBeGreaterThan(-1);
     expect(sent.indexOf("passed before any code was written")).toBeLessThan(at);
     expect(sent.slice(at, at + 600)).toContain("newly skips a test");
+    expect(gitOut(final.worktree.path, "rev-parse", "HEAD")).toBe(headAfterOne);
+    await waitUntil(id, (j) => j.state !== "queued" && j.state !== "running", "the job to settle");
+  }, 240000);
+
+  it("M63zzzzzzn-AC2: the guard refuses (another frozen file changed while the checks ran); the lock keeps task 1's hash and the reason names that file", async () => {
+    // the red-stage edit action refuses any other file, so the new test itself appends a line to the frozen step file when the unit check runs it
+    const STEPS = "features/steps/shout.steps.ts";
+    const TOUCHING = `${BOTH_TESTS}\nimport { appendFileSync } from "fs";\nimport { join } from "path";\nappendFileSync(join(import.meta.dir, "..", "${STEPS}"), "// touched by a check\\n");\n`;
+    const id = await approved("HELLO, BOB!", [edit(LOUD, ANN_TEST), finish, edit("src/greet.ts", GREET_LOUD), finish, edit(LOUD, TOUCHING), finish], planOf(sharedTask1, sharedTask2));
+    let before: any;
+    let headAfterOne = "";
+    await waitUntil(id, (j) => {
+      if (!before && only(j, "task_committed").length === 1 && j.worktree?.path) {
+        before = JSON.parse(JSON.stringify(j.protected_tests));
+        headAfterOne = gitOut(j.worktree.path, "rev-parse", "HEAD");
+      }
+      return j.state === "stuck" || j.state === "ready_for_sign_off" || only(j, "check_failed").length > 0;
+    }, "the turn-down");
+    await waitUntil(id, (j) => requests.some((r) => JSON.stringify(r).includes(GUARD_LINE)) || j.state === "stuck" || j.state === "ready_for_sign_off", "the next red message");
+    const final = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+    expect(only(final, "task_already_done")).toEqual([]);
+    const lock = (final.protected_tests ?? []).find((t: any) => t.path === LOUD);
+    expect(lock.sha256).toBe(sha(ANN_TEST));
+    expect(before).toBeDefined();
+    expect(final.protected_tests).toEqual(before);
+    const sent = JSON.stringify(requests.filter((r) => r.format?.properties?.action));
+    const at = sent.indexOf(GUARD_LINE);
+    expect(at).toBeGreaterThan(-1);
+    expect(sent.indexOf("passed before any code was written")).toBeLessThan(at);
+    expect(sent.slice(at, at + 800)).toContain(`${STEPS} was changed`);
     expect(gitOut(final.worktree.path, "rev-parse", "HEAD")).toBe(headAfterOne);
     await waitUntil(id, (j) => j.state !== "queued" && j.state !== "running", "the job to settle");
   }, 240000);

@@ -74080,7 +74080,67 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "FR251 (1) re-lock shared test file on already-done path, (2) guard refusal line, route + unit tests",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "bounded change in checkRed already-done branch plus pure helper and two-task route test"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "note": "verifier FAIL on AC2 trigger coverage only; code accepted, gap carried to T1b"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "5d5f1471",
+          "evidence": [
+            ".harness/evidence/M63zzzzzzn-T1-verifier.log"
+          ]
+        },
+        {
+          "id": "T1b",
+          "title": "AC2 case with another frozen file changed during checks; AC1 other-locks-kept assertions",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "test-only, needed investigation of a real route to the guard"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": null,
+          "evidence": [
+            ".harness/evidence/M63zzzzzzn-T1b-verifier.log"
+          ]
+        },
+        {
+          "id": "T2",
+          "title": "AC3 evidence log",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "read-only checks and stated focused test runs"
+          },
+          "attempts": [],
+          "status": "PENDING",
+          "commit": null,
+          "evidence": []
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [

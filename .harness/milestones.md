@@ -4374,6 +4374,16 @@ C16
 
 ### Evidence
 
+Tasks (routing: tier, model, reason_code):
+- T1 FR251 (1) re-lock + (2) guard line + route/unit tests: Mid/sonnet ORDINARY_IMPLEMENTATION, attempt 3 (entry rung), worker PASS; verifier FAIL on coverage only (AC2 trigger was a skipped test, not another protected/frozen file; red-stage edit cannot touch another file: jobs.ts ~4210, workerTurn.ts ~131-134); code accepted, AC2 trigger gap carried to T1b. Commit 5d5f1471. Red: case (a) failed before the fix (task_already_done Expected 1, Received 0, per worker). Verifier: 30 pass 0 fail (5 files), typecheck 0, planReplay+redReplay 16 pass - `.harness/evidence/M63zzzzzzn-T1-verifier.log`.
+- T1b AC2 case (c) (frozen step file changed while the checks ran -> guard refusal "Frozen check file features/steps/shout.steps.ts was changed; it was restored.") + case (a) other-locks-kept assertions, test-only: Mid/sonnet ORDINARY_IMPLEMENTATION, attempt 3, PASS; verifier PASS 8 pass 0 fail, typecheck 0, replay 16 pass - `.harness/evidence/M63zzzzzzn-T1b-verifier.log`.
+- T2 AC3 evidence (Cheap/haiku BOUNDED_LOW_RISK): packet `.harness/tasks/M63zzzzzzn-T2.md` written, NOT yet run (handoff).
+
+Criteria:
+- M63zzzzzzn-AC1: server/src/http/jobsRedAlreadyDoneSharedLock.test.ts case "M63zzzzzzn-AC1" (T1/T1b verifier logs).
+- M63zzzzzzn-AC2: same file, case (c) "another frozen file changed while the checks ran" and case (b) "a newly skipped test" (T1b verifier log).
+- M63zzzzzzn-AC3: pending T2.
+
 ### Validation
 
 - `cd server && bun test src/http/jobsRedAlreadyDone.test.ts src/http/jobsRedAlreadyDoneServerFiles.test.ts src/http/jobsRedPartlyDone.test.ts src/http/jobsJobWideFiles.test.ts`
