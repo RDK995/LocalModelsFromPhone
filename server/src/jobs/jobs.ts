@@ -5862,6 +5862,11 @@ export class JobService {
         const diff = await git(worktree, ["diff", "--name-only", fixRoundBase(job) ?? job.worktree.base_commit, "HEAD"]);
         if (diff.code === 0) earlier = earlierTasksChangedFile(diff.out.split("\n").map((n) => n.trim()).filter(Boolean), task.files);
       }
+      // FR253 (2): in a feature's later job (feature.index is 1-based) a task file already in the base commit was built by an earlier job
+      if (!earlier && job.feature && job.feature.index > 1 && job.worktree && task.files.length > 0) {
+        const listed = await git(worktree, ["ls-tree", "--name-only", "-r", job.worktree.base_commit, "--", ...task.files]);
+        if (listed.code === 0 && listed.out.split("\n").some((n) => task.files.includes(n.trim()))) earlier = true;
+      }
       const testFile = task.test_file ?? "";
       const run = earlier && testFile !== "" ? await this.runOnlyTaskChecks(job, taskIndex) : null;
       if (run?.ok) {
