@@ -4348,7 +4348,7 @@ e4305cc47ce21f6bcc557885ebc7d3e8ea47ddf5 on m63zzzzzzm-rtl-cleanup-preload
 
 ## M63zzzzzzn — A task whose work an earlier task already did is counted done even when its new tests go into a test file an earlier task locked, and a turn-down blocked only by the file guard names that blocker
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4362,11 +4362,13 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzzzn.md - RECORDED: C16 observed; 3 claim mismatches, all from pre-existing uncommitted files outside the commit range (C9 server/scripts/e2e-runner-package.test.ts, untracked server/fixtures/).
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzn-AC1**: Shared locked test file: a two-task job whose task 2's test_file is task 1's protected test file, where task 2 adds a passing test and every check passes (lint, typecheck, unit, whole suite, scenarios), records task_already_done, commits task 2 with the test file, leaves exactly one lock on that path holding the new file's hash with every other lock kept, and records no "Protected test file ... was changed" check or event (AC250, FR251 (1), (3)).
-- [ ] **M63zzzzzzn-AC2**: Refusal keeps the lock and names the blocker: the same job where task 2 also changes another protected or frozen file is turned down; the shared file's lock keeps task 1's hash; the turn-down reason (and the next red message) carries the guard's violation line after the passed-at-once reason; no commit is made (AC250, FR251 (1), (2), (3)).
-- [ ] **M63zzzzzzn-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema, menu phrase, check name or cap changed, runGuard unchanged and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC250).
+- [x] **M63zzzzzzn-AC1**: Shared locked test file: a two-task job whose task 2's test_file is task 1's protected test file, where task 2 adds a passing test and every check passes (lint, typecheck, unit, whole suite, scenarios), records task_already_done, commits task 2 with the test file, leaves exactly one lock on that path holding the new file's hash with every other lock kept, and records no "Protected test file ... was changed" check or event (AC250, FR251 (1), (3)).
+- [x] **M63zzzzzzn-AC2**: Refusal keeps the lock and names the blocker: the same job where task 2 also changes another protected or frozen file is turned down; the shared file's lock keeps task 1's hash; the turn-down reason (and the next red message) carries the guard's violation line after the passed-at-once reason; no commit is made (AC250, FR251 (1), (2), (3)).
+- [x] **M63zzzzzzn-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema, menu phrase, check name or cap changed, runGuard unchanged and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC250).
 
 ### Baseline
 
@@ -4393,6 +4395,8 @@ Criteria:
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1 (2026-11-18): PASS. Tier Mid (sonnet), reason MID_TASK_IN_DIFF (T1, T1b Mid/sonnet; T2 Cheap/haiku), diff 8d328769..dc5600c9, whole milestone. Per-criterion AC1-AC3 all PASS. Findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran groups 20/0, 29/0, 177/0 (gateCorpus+planReplay+redReplay), shared-lock+redRules 19/0, typecheck 0. Log .harness/evidence/M63zzzzzzn-review.log.
 
 ### Review Cycles
 
