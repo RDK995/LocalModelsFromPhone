@@ -74574,10 +74574,10 @@
         "FR254"
       ],
       "traces": "FR254, AC253, FR112, FR116, FR66, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "70c845dfcaff2f2fd5262ff44bf786edc645727d on m63zzzzzzq-absent-check-later-job",
       "as_built": null,
       "criteria": [
         {
@@ -74599,7 +74599,40 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "FR254 (1),(3) featurePlan.ts: is-absent check a later building job names refused in validateFeatureChecks/keepValidChecks",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "one added refusal rule in two validator functions plus tests"
+          },
+          "attempts": [],
+          "status": "PENDING",
+          "commit": null,
+          "evidence": [
+            ".harness/tasks/M63zzzzzzq-T1.md"
+          ]
+        },
+        {
+          "id": "T2",
+          "title": "FR254 (2),(3) final_scenarios planning-clash reason and pause without try_again",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "pure output classifier at the final-checks stuck path plus a pause-choice branch"
+          },
+          "attempts": [],
+          "status": "PENDING",
+          "commit": null,
+          "evidence": [
+            ".harness/tasks/M63zzzzzzq-T2.md"
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
@@ -74613,7 +74646,9 @@
         "Planned 2026-11-18 from fix loop round 10 (FR137 steps 3 and 4), run 2026-11-18T06-10-34-812Z-p4x11z, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); all three proposed parts (refuse \"is absent\" checks a later building job changes, final-scenarios planning-clash safety net, regression tests) as one milestone. 3 criteria; no complexity signals.",
         "Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.",
         "Interpretation (recorded): \"a later job changes the path\" means its title or request names the path (the diagnosis's rule); paths no request names are left to the safety net; the safety net only changes the pause for the new planning-clash reason. No known-good reply is out of date.",
-        "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear)."
+        "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).",
+        "Size/shape check at pickup: 3 criteria; real entry point via src/http/featureFinalScenariosClash.test.ts; one signal at most (MULTIPLE_OUTCOMES: planning refusal and safety net) -> seam check: both answer the same failed run and share the tests criterion, kept as one milestone.",
+        "Archiving at pickup: milestones.md 4945 lines; M63zzzzzzn and M63zzzzzzo detail moved verbatim to .harness/archive/ (4945 -> 4844, 101 lines = 50+51 stub difference). Stays above 400: the remaining 360 entries are already stubs; M63zzzzzzp is most recently settled, M64 BLOCKED."
       ],
       "depends_on": [
         "M63zzzzzzp"

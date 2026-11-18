@@ -4296,58 +4296,7 @@ FR251 (AC250). Fix loop round 7's fix (FR137 steps 3 and 4). Run 2026-11-18T02-0
 
 Owns: FR251. Traces to: FR251, AC250, FR205, FR224, FR233, FR137, FR150. Depends on: M63zzzzzzm.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzzzzzn.md - RECORDED: C16 observed; 3 claim mismatches, all from pre-existing uncommitted files outside the commit range (C9 server/scripts/e2e-runner-package.test.ts, untracked server/fixtures/).
-
-### Acceptance Criteria
-
-- [x] **M63zzzzzzn-AC1**: Shared locked test file: a two-task job whose task 2's test_file is task 1's protected test file, where task 2 adds a passing test and every check passes (lint, typecheck, unit, whole suite, scenarios), records task_already_done, commits task 2 with the test file, leaves exactly one lock on that path holding the new file's hash with every other lock kept, and records no "Protected test file ... was changed" check or event (AC250, FR251 (1), (3)).
-- [x] **M63zzzzzzn-AC2**: Refusal keeps the lock and names the blocker: the same job where task 2 also changes another protected or frozen file is turned down; the shared file's lock keeps task 1's hash; the turn-down reason (and the next red message) carries the guard's violation line after the passed-at-once reason; no commit is made (AC250, FR251 (1), (2), (3)).
-- [x] **M63zzzzzzn-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema, menu phrase, check name or cap changed, runGuard unchanged and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC250).
-
-### Baseline
-
-8d3287698d4ad586b91f5e0c2ec80f287a6728b2 on m63zzzzzzn-already-done-shared-lock
-
-### Evidence
-
-Tasks (routing: tier, model, reason_code):
-- T1 FR251 (1) re-lock + (2) guard line + route/unit tests: Mid/sonnet ORDINARY_IMPLEMENTATION, attempt 3 (entry rung), worker PASS; verifier FAIL on coverage only (AC2 trigger was a skipped test, not another protected/frozen file; red-stage edit cannot touch another file: jobs.ts ~4210, workerTurn.ts ~131-134); code accepted, AC2 trigger gap carried to T1b. Commit 5d5f1471. Red: case (a) failed before the fix (task_already_done Expected 1, Received 0, per worker). Verifier: 30 pass 0 fail (5 files), typecheck 0, planReplay+redReplay 16 pass - `.harness/evidence/M63zzzzzzn-T1-verifier.log`.
-- T1b AC2 case (c) (frozen step file changed while the checks ran -> guard refusal "Frozen check file features/steps/shout.steps.ts was changed; it was restored.") + case (a) other-locks-kept assertions, test-only: Mid/sonnet ORDINARY_IMPLEMENTATION, attempt 3, PASS; verifier PASS 8 pass 0 fail, typecheck 0, replay 16 pass - `.harness/evidence/M63zzzzzzn-T1b-verifier.log`. Commit 3d3d60ce.
-- Handoff (turn budget): remaining work is T2 only (run packet `.harness/tasks/M63zzzzzzn-T2.md` Cheap/haiku, verify, record AC3), then set REVIEW.
-- T2 AC3 evidence (read-only, no commit of source): Cheap/haiku BOUNDED_LOW_RISK, attempt 1, PASS. Worker log `.harness/evidence/M63zzzzzzn-T2-ac3.log`: existing test files' diff has no '-' expect line (only one '+' in redRules.test.ts; the one '-' line there is the extended import); server diff = jobs.ts, redRules.ts, redRules.test.ts, jobsRedAlreadyDoneSharedLock.test.ts; taskGuards.ts / known-good / prompts / schema stat empty; no cap/check/menu hit; six 0kjla4 fixtures tracked and clean; typecheck 0; groups 20/29/177/19/5/11 pass, 0 fail. Verifier PASS (re-ran git checks, typecheck 0, packet Tests 19 pass 0 fail, planReplay+redReplay 16 pass 0 fail) - `.harness/evidence/M63zzzzzzn-T2-verifier.log`.
-
-Criteria:
-- M63zzzzzzn-AC1: server/src/http/jobsRedAlreadyDoneSharedLock.test.ts case "M63zzzzzzn-AC1" (T1/T1b verifier logs).
-- M63zzzzzzn-AC2: same file, case (c) "another frozen file changed while the checks ran" and case (b) "a newly skipped test" (T1b verifier log).
-- M63zzzzzzn-AC3: `.harness/evidence/M63zzzzzzn-T2-ac3.log` and `.harness/evidence/M63zzzzzzn-T2-verifier.log`.
-
-### Validation
-
-- `cd server && bun test src/http/jobsRedAlreadyDone.test.ts src/http/jobsRedAlreadyDoneServerFiles.test.ts src/http/jobsRedPartlyDone.test.ts src/http/jobsJobWideFiles.test.ts`
-- `cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsFailFirst.test.ts src/http/jobsSplitReset.test.ts src/jobs/taskGuards.test.ts`
-- `cd server && bun test src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
-- `cd server && bun run typecheck`
-
-### Review
-
-- Cycle 1 (2026-11-18): PASS. Tier Mid (sonnet), reason MID_TASK_IN_DIFF (T1, T1b Mid/sonnet; T2 Cheap/haiku), diff 8d328769..dc5600c9, whole milestone. Per-criterion AC1-AC3 all PASS. Findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran groups 20/0, 29/0, 177/0 (gateCorpus+planReplay+redReplay), shared-lock+redRules 19/0, typecheck 0. Log .harness/evidence/M63zzzzzzn-review.log.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-18 from fix loop round 7 (FR137 steps 3 and 4), run 2026-11-18T02-00-42-465Z-0kjla4, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"); both proposed fixes (re-lock the shared test file on the already-done path, name the guard blocker on the turn-down) plus regression tests as one milestone. 3 criteria; no complexity signals.
-- Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
-- Interpretation (recorded): the diagnosis's first form is taken (re-lock before the guard, old lock restored on refusal) rather than dropping the entry from the guard list, so a refused attempt leaves job.protected_tests exactly as before. No known-good reply is out of date.
-- Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).
+Detail: `.harness/archive/M63zzzzzzn.md`
 
 ## M63zzzzzzo — A check that an ordinary attribute is "false" means the attribute is not there: a new menu step for "no element with this tag has this attribute", and such proposals are rewritten (or, for "true", turned down) in code before review
 
@@ -4359,57 +4308,7 @@ FR252 (AC251). Fix loop round 8's fix (FR137 steps 3 and 4). Run 2026-11-18T03-4
 
 Owns: FR252. Traces to: FR252, AC251, FR163, FR187, FR137, FR150. Depends on: M63zzzzzzn.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzzzzzo.md - RECORDED: C16 observed; 4 of 115 files attributed; 2 claim mismatches: untracked server/fixtures/ files from other runs (this run's six zwi331 fixtures are tracked), and ken-menu.steps.ts under server/check-menu/ not named by an architecture Location line.
-
-### Acceptance Criteria
-
-- [x] **M63zzzzzzo-AC1**: New absence step: TYPESCRIPT_MENU has `Then the page has no element {string} with the attribute {string}` after the first 14 entries, defined once in ken-menu.steps.ts; run through cucumber it passes on a page whose "input" has no placeholder, and fails with a plain message on an input that has a placeholder (found values shown) and on a page with no "input" (AC251, FR252 (1), (3)).
-- [x] **M63zzzzzzo-AC2**: Proposal fix before review: checkMenuProposal rewrites this run's step (`input` / `placeholder` / "false", also "FALSE") to the new absence step with the same tag and attribute; `placeholder` "true" is turned down with a reason naming what to write instead; `aria-expanded`, `data-state`, `contenteditable`, `draggable` and `spellcheck` set to "false" or "true" pass through unchanged; yes-or-no attributes keep today's handling; the reworded menu meaning keeps its exact-value and "class" sentences (AC251, FR252 (2), (3)).
-- [x] **M63zzzzzzo-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema, check name or cap changed, the first 14 menu entries and the existing attribute step definition unchanged, the Python menu unchanged and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC251).
-
-### Baseline
-
-97abbfbeb7c55cdf3e692b6140072583589a88af on m63zzzzzzo-attribute-absent-step
-
-### Evidence
-
-- T1 — FR252 (1) absence menu step + definition   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit 0feba74e; verifier `.harness/evidence/M63zzzzzzo-T1-verifier.log` (21/0, typecheck 0, replay 16/0)
-- T2 — FR252 (2) proposal rewrite / turn-down    Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit 17639a9f (committed by the cut-off coordinator before recording; re-verified independently 2026-11-18: 66/0, typecheck 0, replay 16/0, no test weakened) `.harness/evidence/M63zzzzzzo-T2-verifier.log`, `.harness/evidence/M63zzzzzzo-T2-verifier-rerun.log`
-- T3 — AC3 evidence                              Cheap (BOUNDED_LOW_RISK), attempt 1, PASS — `.harness/evidence/M63zzzzzzo-T3-evidence.log`, verifier `.harness/evidence/M63zzzzzzo-T3-verifier.log`
-- M63zzzzzzo-AC1: `server/src/jobs/checkMenuAbsentAttr.test.ts` (cucumber-run pass / plain failures); TYPESCRIPT_MENU appended entry and ken-menu.steps.ts new step (0feba74e).
-- M63zzzzzzo-AC2: `server/src/jobs/checkMenuAbsentAttrProposal.test.ts` (false/FALSE rewritten; true/TRUE turned down naming the absence step; aria-expanded, data-state, contenteditable, draggable, spellcheck unchanged; yes-or-no unchanged; meaning sentences kept) (17639a9f).
-- M63zzzzzzo-AC3: T3 log — no existing test file modified, no removed expect line; no prompt/schema/Python menu/known-good/fixture path changed; checkMenu.ts no `phrase:` removed, no cap changed; steps file additions only; six zwi331 fixtures (3 plan-replay, 3 red-test) tracked since 97abbfbe; groups 33/0, 41/0, 177/0, absent-attr 17/0, replay 16/0, typecheck exit 0.
-
-### Validation
-
-- `cd server && bun test src/jobs/checkMenu.test.ts src/jobs/checkMenuBooleanAttrProposal.test.ts src/jobs/checkMenuBooleanAttr.test.ts src/jobs/checkMenuClassAttr.test.ts`
-- `cd server && bun test src/jobs/checkMenuProposal.test.ts src/jobs/checkMenuPage.test.ts src/http/jobsCheckMenu.test.ts src/http/jobsCheckMenuGate.test.ts`
-- `cd server && bun test src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
-- `cd server && bun test src/jobs/checkMenuAbsentAttr.test.ts src/jobs/checkMenuAbsentAttrProposal.test.ts`
-- `cd server && bun run typecheck`
-
-### Review
-
-- Cycle 1 (2026-11-18): PASS. Tier Mid (sonnet), reason MID_TASK_IN_DIFF (T1, T2 Mid/sonnet; T3 Cheap/haiku), diff 97abbfbe..3b43eb60, whole milestone. Per-criterion AC1-AC3 all PASS. Findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran groups 33/0, 41/0, 177/0 (gateCorpus+planReplay+redReplay), absent-attr 17/0, typecheck 0. Log .harness/evidence/M63zzzzzzo-review.log.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-18 from fix loop round 8 (FR137 steps 3 and 4), run 2026-11-18T03-41-08-382Z-zwi331, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"); both proposed parts (new "attribute not there" menu step, proposal rewrite/turn-down for ordinary attributes) plus regression tests as one milestone. 3 criteria; no complexity signals.
-- Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
-- Interpretation (recorded): the new step is appended after the first 14 menu entries so the order test stands; the rewrite only fires when the new step is on the offered menu; the word-valued names are the diagnosis's list (aria-*, data-*, contenteditable, draggable, spellcheck); the existing step definition is not changed. No known-good reply is out of date.
-- Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).
-- Implementation phase 2026-11-18: milestones.md was 4873 lines; archived M63zzzzzzm (4873 -> 4813 = -72 +12). Still over 400 lines because 356 archived stubs keep their full Outcome text; nothing else is archivable (M63zzzzzzn most recently settled, M63zzzzzzo active, M64 BLOCKED).
-- Implementation continuation 2026-11-18: previous coordinator cut off after committing T2 unrecorded; T2 re-verified independently (PASS) before acceptance. milestones.md still ~4800 lines; nothing further archivable.
+Detail: `.harness/archive/M63zzzzzzo.md`
 
 ## M63zzzzzzp — A red test's un-awaited user-event clicks are awaited before it is locked, and in a feature's later jobs a task or split sub-task that earlier jobs already built is counted done (or the split is asked again) instead of turned down
 
@@ -4482,7 +4381,7 @@ Per criterion: AC1 — T1, T1b verifier logs; AC2 — T2, T3 verifier logs; AC3 
 
 ## M63zzzzzzq — A feature check that says a file does not contain some text is turned down at planning when a later job building on it changes that file, and a later job whose final scenarios fail only on such an earlier check pauses for a re-plan instead of "try again"
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4503,6 +4402,8 @@ C16
 - [ ] **M63zzzzzzq-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema, menu phrase or meaning, check name or cap changed, KNOWN_REPAIRS unchanged and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC253).
 
 ### Baseline
+
+70c845dfcaff2f2fd5262ff44bf786edc645727d on m63zzzzzzq-absent-check-later-job
 
 ### Evidence
 
@@ -4526,6 +4427,8 @@ C16
 - Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
 - Interpretation (recorded): "a later job changes the path" means its title or request names the path (the diagnosis's rule); paths no request names are left to the safety net; the safety net only changes the pause for the new planning-clash reason. No known-good reply is out of date.
 - Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).
+- Size/shape check at pickup: 3 criteria; real entry point via src/http/featureFinalScenariosClash.test.ts; one signal at most (MULTIPLE_OUTCOMES: planning refusal and safety net) -> seam check: both answer the same failed run and share the tests criterion, kept as one milestone.
+- Archiving at pickup: milestones.md 4945 lines; M63zzzzzzn and M63zzzzzzo detail moved verbatim to .harness/archive/ (4945 -> 4844, 101 lines = 50+51 stub difference). Stays above 400: the remaining 360 entries are already stubs; M63zzzzzzp is most recently settled, M64 BLOCKED.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
