@@ -1,0 +1,15 @@
+Standing constraints for every M63zzzzzzn task (owner rules; breaking one is a failed attempt):
+- Work from /Users/ryankenny/Projects/CodingHarnessv2 on branch m63zzzzzzn-already-done-shared-lock. Do not commit and do not switch branches; the orchestrator commits. Never push. Never touch main/master.
+- Red, Green, Refactor: write the new test first, see it fail, then make it pass.
+- Focused tests only, run from server/ (`cd server && bun test <files>`), each run in the FOREGROUND with a timeout, never backgrounded, at most about 8 files per run. Never run the whole suite. No shell polling loops (no while/until, no sleep-and-check).
+- Existing test assertions (expect lines) are unchanged. If you believe an existing expect line must change, STOP and return BLOCKED naming file:line, old and new expect.
+- No prompt text, model reply schema or check-menu phrase changes. Deterministic code only.
+- The owner's real server 127.0.0.1:7789 is read-only (GET only, never restart com.harness.server, never launchctl). Never start the e2e fix-loop driver. No live e2e run.
+- Never git stash, reset --hard, checkout -- <path>, restore, clean. Leave other untracked/modified files in the tree alone (e.g. server/src/jobs/orkerTurn.ts and untracked fixtures are not yours).
+- Never copy tokens into any file, log or message.
+- `cd server && bun run typecheck` must exit 0 when you finish. Always also run `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts` once at the end and report its counts.
+- Do not change any known-good reply under .harness/e2e/known-good/ or any fixture under server/fixtures/.
+- Another worker may be editing a different file in this tree at the same time. Touch only your Files Allowed To Change. If a test or typecheck failure is clearly in a file outside your list, re-run once; if it persists, report it under Unresolved issues rather than editing that file.
+- Do not change any prompt text, model reply schema, check-menu phrase, check name, attempt or turn cap.
+- Downloads from the normal package registry are allowed if a step needs them (owner 2026-11-08), but do not add dependencies to server/package.json.
+- Do not change runGuard (server/src/jobs/taskGuards.ts) or the red-held / green paths of jobs.ts.

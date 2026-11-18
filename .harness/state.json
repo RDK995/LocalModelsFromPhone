@@ -74055,10 +74055,10 @@
         "FR251"
       ],
       "traces": "FR251, AC250, FR205, FR224, FR233, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "8d3287698d4ad586b91f5e0c2ec80f287a6728b2 on m63zzzzzzn-already-done-shared-lock",
       "as_built": null,
       "criteria": [
         {
