@@ -57,6 +57,7 @@ import { changedPaths, commitPaths, git, restoreAfterRejection, runGuard, sha256
 import { importedPackages } from "./importedPackages";
 import { dependencySectionsChanged, frozenCheckArgv, lockFiles, lockfileToCommit, manifestFile, syncArgvs } from "./lockfileSync";
 import { failingScenarios } from "./failingScenarios";
+import { planningClashOf, planningClashReason } from "./finalScenariosClash";
 import { isBunTestRunner, isolationCheckRecord, leakCandidates, MAX_ISOLATION_NAMES, runIsolated } from "./redIsolation";
 import { CHECK_TIMEOUT_MS, planChecks, run as runCommandOnce, runFinalChecks, runTaskChecks, scenariosExecuted, type CheckName } from "./taskChecks";
 import { commandSettledCandidates, givenFilePaths, type SettledCommandName } from "./settledCommandScenarios";
@@ -3036,7 +3037,13 @@ export class JobService {
       if (repaired) final = repaired.result;
     }
     if (!final.ok) {
-      stuck(final.output);
+      // FR254 (2): a feature job whose final scenarios fail only on an earlier job's frozen "is absent" file step on a file its own tasks changed is a planning clash
+      const failed = job.checks[job.checks.length - 1];
+      const clashes =
+        job.feature && failed?.check === "final_scenarios"
+          ? planningClashOf(final.output, job.id, plan.tasks.flatMap((t) => [...t.files, ...(t.test_file ? [t.test_file] : [])]))
+          : undefined;
+      stuck(clashes ? planningClashReason(clashes, final.output) : final.output);
       return;
     }
     // FR176 (2): a branch that changed the package list without its lockfile, and whose frozen check fails, is stuck, not ready.

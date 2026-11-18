@@ -8,6 +8,7 @@ import type { FeatureCheckRun } from "@shared/api";
 import type { FeatureJobRequestRecord, Job } from "./jobStore";
 import { branchTip, fastForwardBranch } from "./worktree";
 import { FeatureStore, isFeatureEnded, type Feature, type FeaturePlan } from "./featureStore";
+import { isPlanningClashReason } from "./finalScenariosClash";
 import { renderFeature, renderPlainText, type Proposal, type ProposedScenario, type Step } from "./scenarios";
 
 /** FR107: the distinct step texts of the feature checks: a new step's text, or a library step's phrase. */
@@ -346,6 +347,10 @@ export async function onFeatureJobEnded(deps: { store: FeatureStore }, job: Job)
         pause_choices: pauseChoices(feature.plan, index),
         pause_suggested: "try_again",
       });
+      // FR254 (3): a planning clash fails the same way on every try, so "try again" is not offered and a re-plan is suggested
+      if (outcome === "stuck" && isPlanningClashReason(job.stuck?.reason)) {
+        Object.assign(patch, { pause_choices: pauseChoices(feature.plan, index).filter((c) => c !== "try_again"), pause_suggested: "replan" });
+      }
     }
     deps.store.update(feature.id, patch);
   } catch {}

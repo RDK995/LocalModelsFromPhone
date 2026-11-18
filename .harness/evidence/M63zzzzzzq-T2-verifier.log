@@ -1,0 +1,19 @@
+VERIFIER LOG: M63zzzzzzq-T2
+Commit (HEAD): 66cb969bae28258744c9fb78c463a61329bd36a1
+Task packet: .harness/tasks/M63zzzzzzq-T2.md
+
+=== Command 1 ===
+cd server && bun test src/jobs/finalScenariosClash.test.ts src/http/featureFinalScenariosClash.test.ts src/http/featureJobOwnChecks.test.ts src/http/featureJobProvesChecks.test.ts src/http/featureJobsFullRun.test.ts src/http/featureJobs.test.ts
+(Note: an earlier attempt of this command failed to start with '(eval):1: command not found: timeout', exit 127; no tests ran in that attempt. The run below used the Bash tool's own timeout.)
+bun test v1.4.0 (1381054db)
+
+ 23 pass
+ 0 fail
+ 139 expect() calls
+Ran 23 tests across 6 files. [50.25s]
+Exit Status: 0
+
+=== Command 2 ===
+cd server && bun run typecheck
+$ tsc --noEmit
+Exit Status: 0
