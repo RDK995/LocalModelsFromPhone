@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "task",
+  "phone_update": "The front-end screen run got stuck on its last job, the submit button and success message. The button code was right, but the locked test clicked the button without waiting for the click to finish, so it could never see the message. After splitting the work, the first half asked for the header and text box again, which earlier jobs had already built, so no failing test was possible and the helper's answer could not save it. The fix is for the server to make those test clicks wait before locking the test, and to skip any piece of work that is already done."
+}
