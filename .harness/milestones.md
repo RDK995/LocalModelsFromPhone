@@ -4353,7 +4353,7 @@ C16
 
 ## M63zzzzzzm — The server's own test setup clears the page after every test, the screen kit carries that cleanup, and a task whose test draws a screen also runs the whole project's tests at its green check
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4367,13 +4367,15 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzzzm.md — RECORDED: C16 observed; 1 edge (test-only, C16 to C4 context); 19/130 files attributed (111 untracked unmapped); no claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzm-AC1**: Cleanup preload: setRtlCleanupPreload on a bunfig.toml holding only the happydom entry gives `preload = ["./test/happydom.ts", "./test/rtl-cleanup.ts"]` and writes test/rtl-cleanup.ts with the afterEach(cleanup) source; an existing entry (either spelling) is left unchanged; the refused bunfig shapes write nothing; setDomTestPreload and setJestDomPreload output is unchanged (AC249, FR250 (1), (4)).
-- [ ] **M63zzzzzzm-AC2**: Two-file fixture: a project whose first test file renders once and whose second renders a button in two tests and uses getByRole("button") fails under plain `bun test` with only the happydom preload and passes once the job code has set the cleanup preload (AC249, FR250 (1), (4)).
-- [ ] **M63zzzzzzm-AC3**: Screen kit and server files: the laid screen kit holds test/rtl-cleanup.ts and the two-entry preload, the kit's own App test still passes, and the server-files lists in jobs.ts hold the cleanup file so the file guard and the other-changed-files checks treat it as the server's (AC249, FR250 (2), (4)).
-- [ ] **M63zzzzzzm-AC4**: Green safety net: a task whose screen-drawing test file passes alone but fails only in the whole-project run is sent back at green within the same unit check with the whole-suite output (no new check name); after its fix the job's final_unit passes; a task whose test draws no screen, or a worktree with one test file, keeps the single run (AC249, FR250 (3), (4)).
-- [ ] **M63zzzzzzm-AC5**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema, menu phrase or SCREEN_KIT_CONTEXT_LINE changed and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC249).
+- [x] **M63zzzzzzm-AC1**: Cleanup preload: setRtlCleanupPreload on a bunfig.toml holding only the happydom entry gives `preload = ["./test/happydom.ts", "./test/rtl-cleanup.ts"]` and writes test/rtl-cleanup.ts with the afterEach(cleanup) source; an existing entry (either spelling) is left unchanged; the refused bunfig shapes write nothing; setDomTestPreload and setJestDomPreload output is unchanged (AC249, FR250 (1), (4)).
+- [x] **M63zzzzzzm-AC2**: Two-file fixture: a project whose first test file renders once and whose second renders a button in two tests and uses getByRole("button") fails under plain `bun test` with only the happydom preload and passes once the job code has set the cleanup preload (AC249, FR250 (1), (4)).
+- [x] **M63zzzzzzm-AC3**: Screen kit and server files: the laid screen kit holds test/rtl-cleanup.ts and the two-entry preload, the kit's own App test still passes, and the server-files lists in jobs.ts hold the cleanup file so the file guard and the other-changed-files checks treat it as the server's (AC249, FR250 (2), (4)).
+- [x] **M63zzzzzzm-AC4**: Green safety net: a task whose screen-drawing test file passes alone but fails only in the whole-project run is sent back at green within the same unit check with the whole-suite output (no new check name); after its fix the job's final_unit passes; a task whose test draws no screen, or a worktree with one test file, keeps the single run (AC249, FR250 (3), (4)).
+- [x] **M63zzzzzzm-AC5**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema, menu phrase or SCREEN_KIT_CONTEXT_LINE changed and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC249).
 
 ### Baseline
 
@@ -4402,6 +4404,8 @@ e4305cc47ce21f6bcc557885ebc7d3e8ea47ddf5 on m63zzzzzzm-rtl-cleanup-preload
 
 ### Review
 
+- Cycle 1 (2026-11-18): PASS. Tier Top (opus), reason TOP_TASK_IN_DIFF (T3 Top/opus attempt 4), diff e4305cc4..8d19502a, whole milestone. Per-criterion AC1-AC5 all PASS. Findings 0 BLOCKER, 0 IMPORTANT, 2 OPTIONAL (recorded in Follow-ups). Reviewer re-ran groups 70/0, 26/0, 177/0, 32/0, 24/0, planReplay 5/0, redReplay 11/0, typecheck 0. Log .harness/evidence/M63zzzzzzm-review.log.
+
 ### Review Cycles
 
 0
@@ -4416,6 +4420,8 @@ e4305cc47ce21f6bcc557885ebc7d3e8ea47ddf5 on m63zzzzzzm-rtl-cleanup-preload
 - Pre-existing failure (not this milestone): server/src/http/jobsRedIsolationClash.test.ts:232 'AC2: a second leak in the same task' fails at Baseline e4305cc4 too (event list now has off_limits_block/off_limits_decision before task_retry, from the off-limits milestones). Fixing it needs an existing expect line changed, which needs the owner's OK; left alone (.harness/evidence/M63zzzzzzm-T4b-verifier.log).
 - Interpretation (T4b, recorded for the reviewer): any failure marked whole_suite (own file or another file) skips the FR201 isolation clash and is sent back at green; ordinary unit failures keep the isolation clash. Before T4b no clash event fired in the own-file case either, but the isolation -t re-runs ran; the new test's discriminating assertion is 'no -t re-run'.
 - Note (T4 verifier): the whole-suite run is not stage-gated to green only: runTaskChecks is also reached from the refactor check (jobs.ts ~5058), checkOnlyTaskPasses (~3228) and runOnlyTaskChecks (~5862). Judged harmless (the same safety net, same check name); not changed.
+- Review cycle 1 OPTIONAL: AC2 text says a two-file fixture; two files alone pass without cleanup, the committed fixture uses three files (matches the real failed run). Reword when archived.
+- Review cycle 1 OPTIONAL: the whole-suite run (taskChecks.ts:249-252) is also reachable from the refactor check and check-only paths in jobs.ts (~3228, ~5058, ~5862); same check name, costs extra run time. Record as intended or add a green-only stage flag.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
