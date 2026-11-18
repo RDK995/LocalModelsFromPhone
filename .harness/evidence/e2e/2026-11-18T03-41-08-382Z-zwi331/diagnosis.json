@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "scenarios",
+  "phone_update": "The run stopped on the second job, which adds a text box to the screen. The app was built correctly with no hint text in the box, but the check written for it looked for hint text set to the word false, so it could never pass. The checker lets that mistake through, and there is no proper way yet to say an item has no such setting, so the fix is to add one and correct this kind of check automatically."
+}
