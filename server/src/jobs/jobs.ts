@@ -42,7 +42,7 @@ import { runFailFirst } from "./taskFailFirst";
 import { blockDecision, type BlockDecision } from "./offLimits";
 import { KNOWN_REPAIRS, fixableTextFailures, scenarioTextsOf, type RepairContext } from "./knownRepairs";
 import { attemptEndDisputeDetail, offLimitsAllowedFile, offLimitsDecisionDetail, offLimitsDecisionOpenedFor, parseOffLimitsVerdict, type OffLimitsVerdict } from "./offLimitsDecision";
-import { alreadyDoneCheckFailedLine, alreadyDoneStageDetail, earlierTaskListsFile, earlierTasksChangedFile, forcedRedSendBack, isolationLeaks, lockedTypecheckSendBack, redActionRunsUnit, refusedEditSendBack, reject, ruleFeedback, ruleReason, typecheckNamesOnly } from "./redRules";
+import { alreadyDoneCheckFailedLine, alreadyDoneGuardRefusedLine, alreadyDoneStageDetail, earlierTaskListsFile, earlierTasksChangedFile, forcedRedSendBack, isolationLeaks, lockedTypecheckSendBack, redActionRunsUnit, refusedEditSendBack, reject, ruleFeedback, ruleReason, typecheckNamesOnly } from "./redRules";
 import { checkRedStage, committedCodeFiles, isKeepsWorkingOnlyTask, packageNameOf, usesRedGreen, type RedResult } from "./taskRedGreen";
 import { redEditRepairs } from "./redEditCheck";
 import { findRedTestIdClash, scenarioTestIds } from "./redTestIds";
@@ -5862,12 +5862,22 @@ export class JobService {
       const testFile = task.test_file ?? "";
       const run = earlier && testFile !== "" ? await this.runOnlyTaskChecks(job, taskIndex) : null;
       if (run?.ok) {
+        // FR251 (1): when an earlier task already locked this same test file, the lock moves to the new file's hash before the guard runs,
+        // so the guard does not call the task's own addition a change; a refusal puts the exact previous locks back.
+        const previousLocks = job.protected_tests;
+        if ((job.protected_tests ?? []).some((t) => t.path === testFile)) {
+          job.protected_tests = lockRedTest(job.protected_tests, testFile, sha256Of(join(worktree, testFile)));
+        }
         const guarded = await this.guardAndCommit(job, taskIndex, [...(serverFiles ?? [])], testFile);
         if (guarded.ok) {
           job.events.push({ at: now(), kind: "task_already_done", detail: ruleReason("already-done", taskIndex + 1) });
           this.save(job);
           return { ...result, alreadyDone: true };
         }
+        job.protected_tests = previousLocks;
+        this.save(job);
+        // FR251 (2): the turn-down reason names the guard's refusal after the passed-at-once reason
+        result = { ...result, reason: `${result.reason}\n${alreadyDoneGuardRefusedLine(guarded.output)}` };
       } else if (run) {
         // FR233 (1): the earlier task wrote this task's file part-way and only this task's frozen scenarios still fail: red is held
         // as is (no reset, no check_failed event) and the task goes to green on those scenarios; it is not a passed-at-once turn-down.

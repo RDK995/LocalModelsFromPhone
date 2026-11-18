@@ -519,6 +519,11 @@ export function alreadyDoneCheckFailedLine(output: string, check?: string): stri
   return `The task's checks were run because an earlier task already wrote one of its files; the first failing line: ${firstFailingLine(output, check)}`;
 }
 
+/** FR251 (2): the one line added to a passed-at-once turn-down when the already-done checks passed but the file guard refused the change. */
+export function alreadyDoneGuardRefusedLine(output: string): string {
+  return `The task's checks were run because an earlier task already wrote one of its files and they all passed, but the file guard refused the change: ${output.trim().split("\n").map((l) => l.trim()).filter(Boolean).join(" ")}`;
+}
+
 /** FR205 (1): the red stage's stage detail when the task turned out already done. */
 export function alreadyDoneStageDetail(testFile: string): string {
   return `${testFile} passes already; nothing to build`;

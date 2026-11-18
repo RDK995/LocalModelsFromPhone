@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { RED_RULES, redRule, disputeOpenedFor, disputeFeedback, sameFailureReason, type RedDecision } from "./redRules";
+import { RED_RULES, redRule, disputeOpenedFor, disputeFeedback, alreadyDoneGuardRefusedLine, sameFailureReason, type RedDecision } from "./redRules";
 
 /** M63zzzzza T1 (FR222, AC221, M63zzzzza-AC1): the one red-stage rules table is well formed and every row can be looked up. */
 
@@ -107,5 +107,13 @@ describe("disputeFeedback: one full stop (FR223)", () => {
     expect(disputeFeedback("a.test.ts", "r", "it can never pass.")).toContain("can never pass. Write a new red test");
     expect(disputeFeedback("a.test.ts", "r", "it can never pass.")).not.toContain("..");
     expect(disputeFeedback("a.test.ts", "r", "it can never pass")).toContain("can never pass. Write a new red test");
+  });
+});
+
+describe("alreadyDoneGuardRefusedLine (M63zzzzzzn, FR251 (2))", () => {
+  it("names the guard's refusal on one line", () => {
+    expect(alreadyDoneGuardRefusedLine("Protected test file a.test.ts was changed; it was restored.\n  Out of task: b.ts\n")).toBe(
+      "The task's checks were run because an earlier task already wrote one of its files and they all passed, but the file guard refused the change: Protected test file a.test.ts was changed; it was restored. Out of task: b.ts"
+    );
   });
 });
