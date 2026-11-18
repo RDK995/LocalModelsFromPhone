@@ -162,7 +162,7 @@ export const TYPESCRIPT_MENU: readonly MenuEntry[] = [
   {
     keyword: "Then",
     phrase: "the page has an element {string} with the attribute {string} set to {string}",
-    meaning: 'Some element with this tag has the attribute set to exactly this value. For a yes-or-no (boolean) attribute such as "disabled" or "checked", use "true" to mean some element with this tag has it and "false" to mean none has it. For "class", the same class names in any order count.',
+    meaning: 'Some element with this tag has the attribute set to exactly this value. For a yes-or-no (boolean) attribute such as "disabled" or "checked", use "true" to mean some element with this tag has it and "false" to mean none has it; for any other attribute "true" and "false" are only those words, and to check that no element with this tag has the attribute use "the page has no element {string} with the attribute {string}". For "class", the same class names in any order count.',
     example: 'the page has an element "input" with the attribute "type" set to "text"',
     blanks: ["tag", "attribute", "text"],
   },
@@ -694,6 +694,7 @@ const fillBlanks = (phrase: string, args: string[]): string => {
 export const BOOLEAN_ATTRIBUTES: readonly string[] = ["allowfullscreen", "async", "autofocus", "autoplay", "checked", "controls", "default", "defer", "disabled", "formnovalidate", "hidden", "inert", "ismap", "itemscope", "loop", "multiple", "muted", "nomodule", "novalidate", "open", "playsinline", "readonly", "required", "reversed", "selected"];
 const BOOLEAN_ATTR_PHRASE = "the page has an element {string} with the attribute {string} set to {string}";
 export const ABSENT_ATTR_PHRASE = "the page has no element {string} with the attribute {string}";
+const wordValued = (attr: string): boolean => attr.startsWith("aria-") || attr.startsWith("data-") || ["contenteditable", "draggable", "spellcheck"].includes(attr);
 const RUN_PHRASE = "I run the project command {string}";
 const OUTPUT_PHRASE = "the command output contains {string}";
 
@@ -801,7 +802,17 @@ export function checkMenuProposal(
           out[group] = (sc[group] as Step[]).map((st) => {
             if (!("phrase" in st) || st.phrase !== BOOLEAN_ATTR_PHRASE || !offered.menu.includes(st.phrase) || st.args.length !== 3) return st;
             const attr = st.args[1]!.toLowerCase();
-            if (!BOOLEAN_ATTRIBUTES.includes(attr)) return st;
+            if (!BOOLEAN_ATTRIBUTES.includes(attr)) {
+              // FR252 (2): an ordinary attribute has no "true"/"false" meaning; "false" means it is not there, "true" is turned down.
+              if (wordValued(attr)) return st;
+              const word = st.args[2]!.toLowerCase();
+              const absentOffered = offered.menu.includes(ABSENT_ATTR_PHRASE);
+              if (word === "false" && absentOffered) return { ...st, phrase: ABSENT_ATTR_PHRASE, args: [st.args[0]!, st.args[1]!] };
+              if (word === "true") {
+                boolRefusal ??= `Scenario "${sc.name}", step "${kw} ${st.phrase}": "${st.args[2]}" is not a value of "${st.args[1]}", which is not a yes-or-no attribute; set it to the value the attribute should have${absentOffered ? `, or use "Then ${ABSENT_ATTR_PHRASE}" to check that no "${st.args[0]}" element has it` : ""}.`;
+              }
+              return st;
+            }
             const v = st.args[2]!.toLowerCase();
             if (v === "true" || v === "" || v === attr) return { ...st, args: [st.args[0]!, st.args[1]!, "true"] };
             if (v === "false") return { ...st, args: [st.args[0]!, st.args[1]!, "false"] };
