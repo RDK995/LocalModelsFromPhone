@@ -8,6 +8,7 @@
  * FR188 (1), (2), (4): setJestDomTypes puts jest-dom matcher types where the type checker sees them (src/jest-dom.d.ts,
  * plus a tsconfig.json include entry when needed); needsJestDomTypes tells whether a test source imports jest-dom.
  * FR209 (1), (2): findPlaywrightSpecs finds the Playwright spec files; setPlaywrightSpecsIgnored lists them in bunfig.toml's [test] pathIgnorePatterns so bun test leaves them to Playwright.
+ * FR250 (1): setRtlCleanupPreload lists "./test/rtl-cleanup.ts" in the [test] preload and writes it (an afterEach that calls Testing Library's cleanup), so renders do not pile up across test files.
  * FR203 (1): usesJestDomMatchers also sees jest-dom matcher calls without an import; setJestDomPreload registers the matchers at run time under bun test (test/jest-dom.ts, listed in the [test] preload).
  */
 
@@ -127,6 +128,19 @@ const JEST_DOM_SPEC: PreloadSpec = { entry: "./test/jest-dom.ts", accepted: ["./
  */
 export function setJestDomPreload(worktree: string): DomTestPreloadResult {
   return applyPreload(worktree, JEST_DOM_SPEC, JEST_DOM_PRELOAD_FILE, JEST_DOM_PRELOAD_SOURCE);
+}
+
+export const RTL_CLEANUP_PRELOAD_FILE = "test/rtl-cleanup.ts";
+export const RTL_CLEANUP_PRELOAD_SOURCE = 'import { afterEach } from "bun:test";\nimport { cleanup } from "@testing-library/react";\n\nafterEach(() => {\n  cleanup();\n});\n';
+const RTL_CLEANUP_SPEC: PreloadSpec = { entry: "./test/rtl-cleanup.ts", accepted: ["./test/rtl-cleanup.ts", "test/rtl-cleanup.ts"], after: ACCEPTED_ENTRIES };
+
+/**
+ * Removes rendered screens after every test under bun test (FR250 (1)): lists "./test/rtl-cleanup.ts" in the [test]
+ * preload (right after the happydom entry when there is one, else at the end) and writes test/rtl-cleanup.ts when it is
+ * missing. Refuses the same bunfig.toml shapes setDomTestPreload refuses, writing nothing.
+ */
+export function setRtlCleanupPreload(worktree: string): DomTestPreloadResult {
+  return applyPreload(worktree, RTL_CLEANUP_SPEC, RTL_CLEANUP_PRELOAD_FILE, RTL_CLEANUP_PRELOAD_SOURCE);
 }
 
 export const JEST_DOM_TYPES_FILE = "src/jest-dom.d.ts";
