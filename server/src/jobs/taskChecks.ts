@@ -9,6 +9,9 @@
  * small spawner with the same shape.
  */
 
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { needsDomTestPreload } from "./domTestPreload";
 import { failingScenarios } from "./failingScenarios";
 import { LANGUAGE_TOOLS, type AllowListLanguage } from "./allowList";
 import type { ProjectCommands } from "./projects";
@@ -174,6 +177,43 @@ export async function run(argv: string[], cwd: string, timeoutMs: number): Promi
   return { code, output: decode(outChunks) + decode(errChunks), timedOut: true };
 }
 
+const UNIT_TEST_FILE = /[._](?:test|spec)\.(?:ts|tsx|js|jsx|mts|cts|mjs|cjs)$/;
+
+/** How many unit test files (bun's *.test.* / *_test.* / *.spec.* / *_spec.* names) the worktree holds, outside node_modules and .git; counting stops at `limit`. */
+function countUnitTestFiles(worktree: string, limit: number): number {
+  let count = 0;
+  const walk = (relDir: string): void => {
+    let entries;
+    try {
+      entries = readdirSync(join(worktree, relDir), { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (count >= limit) return;
+      const rel = relDir === "" ? entry.name : `${relDir}/${entry.name}`;
+      if (entry.isDirectory()) {
+        if (entry.name !== "node_modules" && entry.name !== ".git") walk(rel);
+      } else if (entry.isFile() && UNIT_TEST_FILE.test(entry.name)) count++;
+    }
+  };
+  walk("");
+  return count;
+}
+
+/** FR250 (3): true when the task's own test file draws a screen (imports react-dom or Testing Library) and the worktree holds more than one test file. */
+function needsWholeSuiteRun(worktree: string, task: PlannedTask): boolean {
+  const testFile = task.test_file;
+  if (typeof testFile !== "string" || testFile === "") return false;
+  try {
+    const path = join(worktree, testFile);
+    if (!existsSync(path) || !needsDomTestPreload(readFileSync(path, "utf-8"))) return false;
+  } catch {
+    return false;
+  }
+  return countUnitTestFiles(worktree, 2) > 1;
+}
+
 /** Runs the checks in order; every check that ran is passed to `record`; stops at the first failure. */
 export async function runTaskChecks(
   input: { worktree: string; commands: ProjectCommands; language: AllowListLanguage; task: PlannedTask; taskIndex: number; timeoutMs?: number; only?: CheckName },
@@ -205,8 +245,34 @@ export async function runTaskChecks(
       const failing = check === "scenarios" ? failingScenarios(r.output, input.task.scenarios) : [];
       return { ok: false, output: `The ${check} check failed (${command}, exit ${code}).\n${output}`, check, failing_scenarios: failing };
     }
+    // FR250 (3): the task's own tests passed; a screen-drawing test is also tried with all the project's tests, as the final run will.
+    if (check === "unit" && input.language === "typescript" && command !== words(input.commands.unit).join(" ") && needsWholeSuiteRun(input.worktree, input.task)) {
+      const whole = await runWholeSuite(input, timeoutMs, record);
+      if (whole) return { ok: false, output: whole, check: "unit", failing_scenarios: [] };
+    }
   }
   return { ok: true };
+}
+
+/** The plain whole-project unit run after a task's own unit run passed; the failure text for the worker, or null when it passed (or the command is not allowed to run). */
+async function runWholeSuite(
+  input: { worktree: string; commands: ProjectCommands; language: AllowListLanguage; task: PlannedTask; taskIndex: number },
+  timeoutMs: number,
+  record: (r: CheckRecord) => void
+): Promise<string | null> {
+  const argv = words(input.commands.unit);
+  if (argv.length === 0) return null;
+  const allowed = checkCommandInWorktree(input.worktree, argv, input.commands, input.language);
+  if (!allowed.ok) return null;
+  const at = new Date().toISOString();
+  const command = argv.join(" ");
+  const r = await run(argv, input.worktree, timeoutMs);
+  const ok = r.code === 0 && !r.timedOut;
+  const raw = r.timedOut ? `The unit check did not finish within ${timeoutMs} ms and was stopped.\n${r.output}` : r.output;
+  const output = ok ? "" : failureOutputForModel(raw, input.task.files);
+  record({ at, task: input.taskIndex, check: "unit", command, exit_status: r.code, output });
+  if (ok) return null;
+  return `The unit check failed (${command}, exit ${r.code}).\nThe task's own tests passed on their own; the failure appeared only when all the project's tests ran together.\n${output}`;
 }
 
 /**
