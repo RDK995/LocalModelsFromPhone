@@ -4615,8 +4615,9 @@ export class JobService {
             stage = "red";
             feedback = ruleFeedback("locked-typecheck-send-back", testFile, typecheck);
           } else {
-            // FR201 (1), (2): a test that passes alone but fails after the others leaks state; it goes back to red once
-            const leak = redTest ? await this.isolationClash(job, index, ctx, redTest.path, check) : null;
+            // FR201 (1), (2): a test that passes alone but fails after the others leaks state; it goes back to red once.
+            // FR250 (3): a failure that came only from the whole-project run stays at green with the whole-suite output.
+            const leak = redTest && !check.whole_suite ? await this.isolationClash(job, index, ctx, redTest.path, check) : null;
             if (leak) {
               job.events.push({ at: now(), kind: "red_test_isolation_clash", detail: reject("isolation-clash", index + 1, testFile, leak.names) });
               job.protected_tests = unlockRedTest(job.protected_tests, testFile);
@@ -5898,7 +5899,7 @@ export class JobService {
    * tsconfig.json lib), the server adds it once per task, commits tsconfig.json on its own and runs the checks again; the finish
    * is judged on that rerun. No attempt is used. Any other failure, or a second one in the same task, is returned as it is.
    */
-  private async checkTaskWithDomNet(job: Job, index: number, worktree: string, ctx: RunContext): Promise<{ ok: true } | { ok: false; output: string; check?: CheckName; failing_scenarios?: string[] }> {
+  private async checkTaskWithDomNet(job: Job, index: number, worktree: string, ctx: RunContext): Promise<{ ok: true } | { ok: false; output: string; check?: CheckName; failing_scenarios?: string[]; whole_suite?: true }> {
     const check = await this.checkTask(job, index);
     const task = job.plan!.tasks[index];
     if (check.ok || check.check !== "typecheck" || ctx.domSafetyNets.has(task) || !typecheckAsksForDom(check.output)) return check;
@@ -5921,7 +5922,7 @@ export class JobService {
    * The ordered checks for a finished task (FR69): lint, typecheck, unit, scenarios in the worktree,
    * stopping at the first failure. The worker's own summary is never success.
    */
-  private async checkTask(job: Job, taskIndex: number): Promise<{ ok: true } | { ok: false; output: string; check?: CheckName; failing_scenarios?: string[] }> {
+  private async checkTask(job: Job, taskIndex: number): Promise<{ ok: true } | { ok: false; output: string; check?: CheckName; failing_scenarios?: string[]; whole_suite?: true }> {
     const project = this.resolveProject(job.project);
     const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : project ? TYPESCRIPT_COMMANDS : null);
     const message = (output: string) => {
@@ -5937,7 +5938,7 @@ export class JobService {
         this.save(job);
       }
     );
-    return result.ok ? result : { ...message(result.output), check: result.check, failing_scenarios: result.failing_scenarios };
+    return result.ok ? result : { ...message(result.output), check: result.check, failing_scenarios: result.failing_scenarios, whole_suite: result.whole_suite };
   }
 
   /**

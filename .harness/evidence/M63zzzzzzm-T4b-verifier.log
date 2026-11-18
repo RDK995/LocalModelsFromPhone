@@ -1,0 +1,197 @@
+=== VERIFIER M63zzzzzzm T4b ===
+date: 2026-11-18T01:34:24Z
+HEAD: ac723b6bfeddfe12ea2d217285e44b3ed9b5be66
+NOTE: first attempt exited 127 (no 'timeout' binary on this macOS shell); rerun below without it. bun=/opt/homebrew/bin/bun
+
+### CMD 1: cd server && bun test src/http/jobsGreenWholeSuiteOwnFile.test.ts src/http/jobsGreenWholeSuite.test.ts src/jobs/taskChecksWholeSuite.test.ts src/http/jobsRedIsolationClash.test.ts src/http/jobsRedSendBack.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedIsolationClash.test.ts:
+227 |     const job = await waitUntil(id, (j) => j.events.some((e: any) => e.kind === "task_retry"), "task_retry");
+228 |     expect(clashes(job).length).toBe(1);
+229 |     expect(isolationRuns(job).length).toBe(1); // only the first leak was isolated
+230 |     // today's path: the second red test is protected, green fails again, the replies run out, the loop guard stops the attempt and the ladder retries
+231 |     const k: string[] = kinds(job);
+232 |     expect(k.slice(k.indexOf("red_test_isolation_clash"), k.indexOf("task_retry") + 1)).toEqual(["red_test_isolation_clash", "red_passed", "check_failed", "loop_guard", "task_retry"]);
+                                                                                              ^
+error: expect(received).toEqual(expected)
+
+@@ -5,2 +5,4 @@
+    "loop_guard",
++   "off_limits_block",
++   "off_limits_decision",
+    "task_retry",
+
+- Expected  - 0
++ Received  + 2
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedIsolationClash.test.ts:232:89)
+(fail) a protected red test that leaks state between its tests (FR201) > AC2: a second leak in the same task: no second clash event, today's path follows [7375.88ms]
+
+ 18 pass
+ 1 fail
+ 129 expect() calls
+Ran 19 tests across 5 files. [74.98s]
+EXIT CMD1: 1
+
+### CMD 2: cd server && bun run typecheck
+$ tsc --noEmit
+EXIT CMD2: 0
+
+### CMD 3: cd server && bun test src/jobs/planReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 252, 207 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+ 5 pass
+ 0 fail
+ 12 expect() calls
+Ran 5 tests across 1 file. [169.00ms]
+EXIT CMD3: 0
+
+### CMD 4: cd server && bun test src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 74 of 78, fake turned down 5 of 5, unlabelled accepted 61 of 88, 11 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 11 pass
+ 0 fail
+ 25 expect() calls
+Ran 11 tests across 1 file. [122.00ms]
+EXIT CMD4: 0
+
+### CMD 5: cd server && bun test src/jobs/taskChecks.test.ts src/http/jobsRedGreen.test.ts src/http/jobsDomTestPreload.test.ts src/http/jobsRtlCleanupPreload.test.ts
+bun test v1.4.0 (1381054db)
+
+ 41 pass
+ 0 fail
+ 219 expect() calls
+Ran 41 tests across 4 files. [134.65s]
+EXIT CMD5: 0
+
+### CMD 6 (baseline control): git worktree add /tmp/m63m-base e4305cc47ce21f6bcc557885ebc7d3e8ea47ddf5; cd server && bun test src/http/jobsRedIsolationClash.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedIsolationClash.test.ts:
+227 |     const job = await waitUntil(id, (j) => j.events.some((e: any) => e.kind === "task_retry"), "task_retry");
+228 |     expect(clashes(job).length).toBe(1);
+229 |     expect(isolationRuns(job).length).toBe(1); // only the first leak was isolated
+230 |     // today's path: the second red test is protected, green fails again, the replies run out, the loop guard stops the attempt and the ladder retries
+231 |     const k: string[] = kinds(job);
+232 |     expect(k.slice(k.indexOf("red_test_isolation_clash"), k.indexOf("task_retry") + 1)).toEqual(["red_test_isolation_clash", "red_passed", "check_failed", "loop_guard", "task_retry"]);
+                                                                                              ^
+error: expect(received).toEqual(expected)
+
+@@ -5,2 +5,4 @@
+    "loop_guard",
++   "off_limits_block",
++   "off_limits_decision",
+    "task_retry",
+
+- Expected  - 0
++ Received  + 2
+
+      at <anonymous> (/private/tmp/m63m-base/server/src/http/jobsRedIsolationClash.test.ts:232:89)
+(fail) a protected red test that leaks state between its tests (FR201) > AC2: a second leak in the same task: no second clash event, today's path follows [7442.90ms]
+
+ 4 pass
+ 1 fail
+ 36 expect() calls
+Ran 5 tests across 1 file. [21.44s]
+NOTE: exit status not captured through pipe; output shows 4 pass / 1 fail. Worktree removed afterwards.
+
+### CMD 7: git diff HEAD | grep '^[-+]' | grep -i expect (existing test files)
++2026-11-07T20:09:55.678Z loop ended: fix-needs-test-change: The fix changes what an existing check already tests. Today, when the model writes a step with a slash in it, the code treats that step as matching anything, and one existing test checks exactly that (a step written as 'a/b' must count as matching an unrelated line). The agreed fix is to stop treating those steps as matching anything, so that test's expected result would have to change, which needs the owner's OK first. Nothing else was changed.
++2026-11-09T03:29:48.816Z loop ended: fix-needs-test-change: The fix would change what an existing test checks. Part one of the fix lets the model read a whole file without saying which lines, but a current test (server/src/http/jobsWorkerActions.test.ts line 168, 'a read without line numbers') checks that exactly such a read is turned down with a 'missing a field' reason. Making the fix means rewriting that test's expectation, which needs the owner's say-so, so no milestone was planned.
++2026-11-09T11:56:47.762Z loop ended: fix-needs-test-change: The proposed fix has the server fill in a missing test name and test command itself instead of sending the plan back. An existing test checks the opposite: it sends a plan whose step has no test name and checks that the server turns it down and asks again (server/src/http/jobsPlanRedGreen.test.ts, 'a source task without test_file is re-planned with the reason', which expects the first plan call to be 'invalid' and a second plan request). With the fix, that plan would be accepted on the first try, so what that test checks would have to change. That needs the owner's OK, so the fix is not planned.
++{"duration_api_ms":1991613,"stop_reason":"end_turn","session_id":"4c324182-e953-4c13-adf2-2c0f3fcf4390","total_cost_usd":8.453801844999992,"usage":{"input_tokens":16,"cache_creation_input_tokens":87678,"cache_read_input_tokens":310905,"output_tokens":5446,"output_tokens_details":{"thinking_tokens":406},"server_tool_use":{"web_search_requests":0,"web_fetch_requests":0},"service_tier":"standard","cache_creation":{"ephemeral_1h_input_tokens":87678,"ephemeral_5m_input_tokens":0},"inference_geo":"global","iterations":[{"input_tokens":2,"output_tokens":1192,"cache_read_input_tokens":57135,"cache_creation_input_tokens":1259,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":1259},"type":"message"}],"speed":"standard","fallback_credit":null},"modelUsage":{"claude-opus-5-5":{"inputTokens":150,"outputTokens":59048,"cacheReadInputTokens":4275356,"cacheCreationInputTokens":896399,"webSearchRequests":0,"costUSD":6.7816601999999975,"contextWindow":1000000,"maxOutputTokens":128000,"thinkingTokens":12975,"cacheCreationEphemeral5mInputTokens":808721,"cacheCreationEphemeral1hInputTokens":87678,"canonicalModel":"claude-opus-5-5","provider":"firstParty","costBasis":"list"},"claude-haiku-5-5":{"inputTokens":364,"outputTokens":233807,"cacheReadInputTokens":8695162,"cacheCreationInputTokens":798129,"webSearchRequests":0,"costUSD":0.30365764499999987,"contextWindow":1000000,"maxOutputTokens":128000,"thinkingTokens":143709,"cacheCreationEphemeral5mInputTokens":798129,"cacheCreationEphemeral1hInputTokens":0,"canonicalModel":"claude-haiku-5-5","provider":"firstParty","costBasis":"list"},"claude-sonnet-5-5":{"inputTokens":96,"outputTokens":27832,"cacheReadInputTokens":2150695,"cacheCreationInputTokens":349961,"webSearchRequests":0,"costUSD":1.368484,"contextWindow":1000000,"maxOutputTokens":128000,"thinkingTokens":5826,"cacheCreationEphemeral5mInputTokens":349961,"cacheCreationEphemeral1hInputTokens":0,"canonicalModel":"claude-sonnet-5-5","provider":"firstParty","costBasis":"list"}},"permission_denials":[{"tool_name":"Bash","tool_use_id":"toolu_0174hyc9S2QFJVqrY4VC976y","tool_input":{"command":"cd /Users/ryankenny/Projects/CodingHarnessv2/server && git stash list >/dev/null; bun test src/jobs/redRules.test.ts src/http/jobsRedSendBack.test.ts 2>&1 | grep -v job_model_call | grep -E \"^\\(fail\\)|error:|pass|fail\" | head -20","timeout":590000}}],"terminal_reason":"completed","fast_mode_state":"off","fast_mode_disabled_reason":"sdk_opt_in_required","subagent_stats":{"spawned":15,"requested":{"background":0,"foreground":15,"unset":0},"started_in_background":0,"max_depth":2,"spawned_by_subagents":12,"completed":15,"failed":0,"killed":{"parent":0,"user":0,"system":0},"refused":{"depth_limit":0,"concurrency_limit":0,"budget":0},"by_type":{"harness:orchestrator":3,"harness:navigator":1,"harness:worker":7,"harness:verifier":4}},"safety_stops":0,"is_error":false,"num_turns":8,"subtype":"success","api_error_status":null,"result":"The build step for M63zzzzzzl is finished. Its status in `.harness/state.json` is now **REVIEW**, which is what the driver reads next. No review has run yet; that is the next session's job.\n\nAll five tasks are built and committed on `m63zzzzzzl-role-lookup-widen`, ending at `2e8d814a`. Nothing was pushed, and nothing touched main.\n\n**What was built:**\n- **T1** `4633bca6`: text checks on list items are now relaxed when the test finds the list by its role (as with job 2's list), not only by a page search.\n- **T2** `8de62b09`: that same repair now also runs when a try runs out of turns, and when the file holding the earlier job's locked test is also the current task's test file. Two notes:\n  - The owner approved one Cheap (haiku) task to add the missing checks, but both Cheap tries left the check that the saved copy of the test stays current unproven.\n  - So the orchestrator ran a third try at the Mid tier (sonnet), and that one passed the independent check. It treated the owner's \"if the verifier passes, accept\" as covering this. That stretches the approval a little, and the record shows it.\n- **T3** `55219808`: when the model writes the question for a stuck task, it can no longer offer \"raise the turn limit\", since that limit can't actually change.\n- **T4** `cc6d6b58`: a test that uses a slightly wrong element id (such as `delete-item-0` when the plan says `delete-button-item1`) is now sent back once, naming the right id.\n- **T5** (record only, in `2e8d814a`): checked that no existing test's expected result, no prompt, and no saved reply changed, and that all 8 of this run's sample files are committed.\n\n**Test results:**\n\n| Group | Result |\n| --- | --- |\n| G1 | 89 pass, 0 fail |\n| G2 | 35 pass, 0 fail |\n| G3 | 20 pass, 4 fail, 1 error |\n| G4 (includes both replay tests) | 177 pass, 0 fail |\n| Typecheck | clean |\n\nThe G3 failures are in `jobsRedScenariosClash.test.ts` and `jobsRedScenariosClashWorkerRuns.test.ts`. Those files are unchanged since the milestone started.\n- **The 4 failures:** they also fail at the milestone's starting commit `369edc7a`, checked in separate checkouts.\n- **The 1 error:** a crash after a test that times out. The orchestrator judged it the same old failure because an earlier run at the starting commit showed a crash from the same test. This crash had a different message, so that link is a judgement, not a check.\n\nThe reviewer will see G3 fail. That is recorded in the milestone's notes.\n\n**Gaps the reviewer may raise:**\n- One part of the T2 change (keeping the saved test copy current when the test file is shared) has no test of its own. Removing just that part would fail no test.\n- A comment in `jobsContainerTextTurnCap.test.ts` (around lines 206–209) is now wrong.\n- In T4, no test tries a second wrong id in the same task, so the \"only once per task\" rule is enforced only in code.\n- `.harness/milestones.md` is about 4,900 lines and overdue for moving finished milestones out. That was put off again.\n\nThe running e2e driver's files and the stray empty file `server/src/jobs/orkerTurn.ts` were left alone.","ttft_ms":3811,"type":"result","duration_ms":7868577,"uuid":"d12ecc76-15ac-4571-a9a5-8640fc05e7d4","ttft_stream_ms":2356,"time_to_request_ms":130,"first_content_frame_ms":2356,"queued_turn_count":0,"result_index":0,"credential_expires_at":"2026-12-14T10:43:54.943Z"}
++{"duration_api_ms":457147,"stop_reason":"end_turn","session_id":"08eb0325-dd82-4b64-aee3-6766bf2eaaf7","total_cost_usd":2.0369287450000004,"usage":{"input_tokens":12,"cache_creation_input_tokens":35903,"cache_read_input_tokens":226579,"output_tokens":2695,"output_tokens_details":{"thinking_tokens":386},"server_tool_use":{"web_search_requests":0,"web_fetch_requests":0},"service_tier":"standard","cache_creation":{"ephemeral_1h_input_tokens":35903,"ephemeral_5m_input_tokens":0},"inference_geo":"global","iterations":[{"input_tokens":2,"output_tokens":631,"cache_read_input_tokens":47013,"cache_creation_input_tokens":156,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":156},"type":"message"}],"speed":"standard","fallback_credit":null},"modelUsage":{"claude-opus-5-5":{"inputTokens":54,"outputTokens":18692,"cacheReadInputTokens":1522173,"cacheCreationInputTokens":194821,"webSearchRequests":0,"costUSD":1.7603046000000002,"contextWindow":1000000,"maxOutputTokens":128000,"thinkingTokens":2942,"cacheCreationEphemeral5mInputTokens":158918,"cacheCreationEphemeral1hInputTokens":35903,"canonicalModel":"claude-opus-5-5","provider":"firstParty","costBasis":"list"},"claude-haiku-5-5":{"inputTokens":32,"outputTokens":42205,"cacheReadInputTokens":373682,"cacheCreationInputTokens":89797,"webSearchRequests":0,"costUSD":0.03606714500000001,"contextWindow":1000000,"maxOutputTokens":128000,"thinkingTokens":12668,"cacheCreationEphemeral5mInputTokens":89797,"cacheCreationEphemeral1hInputTokens":0,"canonicalModel":"claude-haiku-5-5","provider":"firstParty","costBasis":"list"},"claude-sonnet-5-5":{"inputTokens":38,"outputTokens":9544,"cacheReadInputTokens":567735,"cacheCreationInputTokens":35307,"webSearchRequests":0,"costUSD":0.24055700000000002,"contextWindow":1000000,"maxOutputTokens":128000,"thinkingTokens":2250,"cacheCreationEphemeral5mInputTokens":35307,"cacheCreationEphemeral1hInputTokens":0,"canonicalModel":"claude-sonnet-5-5","provider":"firstParty","costBasis":"list"}},"permission_denials":[],"terminal_reason":"completed","fast_mode_state":"off","fast_mode_disabled_reason":"sdk_opt_in_required","subagent_stats":{"spawned":4,"requested":{"background":0,"foreground":4,"unset":0},"started_in_background":0,"max_depth":2,"spawned_by_subagents":3,"completed":4,"failed":0,"killed":{"parent":0,"user":0,"system":0},"refused":{"depth_limit":0,"concurrency_limit":0,"budget":0},"by_type":{"harness:orchestrator":1,"harness:navigator":1,"harness:worker":1,"harness:verifier":1}},"safety_stops":0,"is_error":false,"num_turns":6,"subtype":"success","api_error_status":null,"result":"M63zzzzq's build is finished and the milestone is now waiting for review; `.harness/state.json` shows `REVIEW`. I ran only this one step and have not started the review. The next session does that.\n\n- **What was built:** The milestone has two tasks, both committed on `m63zzzzq-red-edit-check-handled`. The first was already done (`5f28a846`). The second (`57076f5f`) wires the new check in and adds your Option A ruling: test names like `it` and `expect` don't count as errors when the test file has no `bun:test` import. A separate check re-ran the tests and they all pass, as does the server typecheck, including both replay tests. The replay scores are the same before and after.\n- **Leftover work:** The tree had uncommitted changes to three files from an earlier attempt at the second task that was cut off. Nothing was thrown away. A fresh worker finished that work, fixed two bugs in its new test, and showed the new tests fail when the fix is switched off. That last result wasn't re-checked independently.\n- **Possible gaps (written into the milestone's Follow-ups):**\n  - One new test uses a small stand-in script instead of the real typecheck, so it may not quite meet the wording of acceptance criterion AC4.\n  - Two other checks are indirect: one infers that the worker wasn't sent an error message rather than reading what it was actually sent, and one looks at a file the test writes itself.\n- **Record tidy-up:** One older milestone's (M63zzzzo) detail was moved to `.harness/archive/M63zzzzo.md` because the milestones file had grown far too long. That change is committed in `ef082ce9`.\n- **For the review step:** both tasks ran on the mid-level model, so the review should run on the mid-level model too (`sonnet`).\n\nNothing was pushed and nothing touched main. Uncommitted files from other work were left unstaged.","ttft_ms":4420,"type":"result","duration_ms":2021372,"uuid":"db2372ca-92c0-4f15-bace-12344b986f7f","ttft_stream_ms":2940,"time_to_request_ms":109,"first_content_frame_ms":2940,"queued_turn_count":0,"result_index":0,"credential_expires_at":"2026-11-13T16:49:32.995Z"}
+(end of CMD 7 output; any lines above are expect-related diff lines)
+### CMD 7b: git diff --stat HEAD and expect-lines in any changed test file
+ .harness/evidence/e2e/driver/commands.log         | 1656 +++++++++++++++++++++
+ .harness/evidence/e2e/driver/current-step.json    |    2 +-
+ .harness/evidence/e2e/driver/driver.log           |  276 ++++
+ .harness/evidence/e2e/driver/outcome.json         |    8 +-
+ .harness/evidence/e2e/driver/steps/0001-git.log   |    2 +-
+ .harness/evidence/e2e/driver/steps/0002-build.log |    2 +-
+ .harness/evidence/e2e/driver/steps/0003-git.log   |    2 +-
+ .harness/evidence/e2e/driver/steps/0004-build.log |    2 +-
+ .harness/evidence/e2e/dry-run/round-log.md        |   96 ++
+ .harness/evidence/e2e/round-log.md                |    2 +
+ server/src/jobs/jobs.ts                           |   11 +-
+ server/src/jobs/taskChecks.ts                     |    4 +-
+ 12 files changed, 2047 insertions(+), 16 deletions(-)
+
+### CMD 9 (pre-change control): worktree at ac723b6b with new test file copied in (jobs.ts/taskChecks.ts unchanged)
+### bun test src/http/jobsGreenWholeSuiteOwnFile.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsGreenWholeSuiteOwnFile.test.ts:
+155 |     expect(job.events.some((e: any) => e.kind === "red_test_isolation_clash")).toBe(false);
+156 |     expect(job.events.some((e: any) => e.kind === "red_test_send_back")).toBe(false);
+157 |     const locked = (job.protected_tests ?? []).filter((t: any) => t.path === LOUD);
+158 |     expect(locked.length).toBe(1);
+159 |     expect(locked[0].sha256).toBe(new Bun.CryptoHasher("sha256").update(DRAWING_TEST).digest("hex"));
+160 |     expect(job.checks.some((c: any) => String(c.command).includes("-t"))).toBe(false); // no isolation re-run
+                                                                                ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/private/tmp/m63t4b-pre/server/src/http/jobsGreenWholeSuiteOwnFile.test.ts:160:75)
+(fail) a whole-suite failure in the own locked test stays at green, not red (FR250 (3)) > M63zzzzzzm-AC4: the test passes alone but fails in the whole run, goes back at green with the whole-suite output, and after the fix final_unit passes [6562.90ms]
+
+ 1 pass
+ 1 fail
+ 9 expect() calls
+Ran 2 tests across 1 file. [7.08s]
+### bun test src/http/jobsRedIsolationClash.test.ts (at ac723b6b)
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedIsolationClash.test.ts:
+227 |     const job = await waitUntil(id, (j) => j.events.some((e: any) => e.kind === "task_retry"), "task_retry");
+228 |     expect(clashes(job).length).toBe(1);
+229 |     expect(isolationRuns(job).length).toBe(1); // only the first leak was isolated
+230 |     // today's path: the second red test is protected, green fails again, the replies run out, the loop guard stops the attempt and the ladder retries
+231 |     const k: string[] = kinds(job);
+232 |     expect(k.slice(k.indexOf("red_test_isolation_clash"), k.indexOf("task_retry") + 1)).toEqual(["red_test_isolation_clash", "red_passed", "check_failed", "loop_guard", "task_retry"]);
+                                                                                              ^
+error: expect(received).toEqual(expected)
+
+@@ -5,2 +5,4 @@
+    "loop_guard",
++   "off_limits_block",
++   "off_limits_decision",
+    "task_retry",
+
+- Expected  - 0
++ Received  + 2
+
+      at <anonymous> (/private/tmp/m63t4b-pre/server/src/http/jobsRedIsolationClash.test.ts:232:89)
+(fail) a protected red test that leaks state between its tests (FR201) > AC2: a second leak in the same task: no second clash event, today's path follows [7399.07ms]
+
+ 4 pass
+ 1 fail
+ 36 expect() calls
+Ran 5 tests across 1 file. [21.35s]
+
+### CMD 11: isolation-related route test files (grep -ril isolation server/src/http | *.test.ts)
+server/src/http/jobsRedSendBack.test.ts
+server/src/http/jobsGreenWholeSuiteOwnFile.test.ts
+server/src/http/jobsRedIsolationClash.test.ts
+### VERDICT NOTES
+CMD1 exit 1: only failure is jobsRedIsolationClash.test.ts AC2 (pre-existing; identical failure at e4305cc4 baseline and at ac723b6b pre-change).
+New test fails at ac723b6b (pre-change) at its -t assertion (line 160); its no-clash-event assertion passes there too.

@@ -218,7 +218,7 @@ function needsWholeSuiteRun(worktree: string, task: PlannedTask): boolean {
 export async function runTaskChecks(
   input: { worktree: string; commands: ProjectCommands; language: AllowListLanguage; task: PlannedTask; taskIndex: number; timeoutMs?: number; only?: CheckName },
   record: (r: CheckRecord) => void
-): Promise<{ ok: true } | { ok: false; output: string; check: CheckName; failing_scenarios: string[] }> {
+): Promise<{ ok: true } | { ok: false; output: string; check: CheckName; failing_scenarios: string[]; whole_suite?: true }> {
   const timeoutMs = input.timeoutMs ?? CHECK_TIMEOUT_MS;
   for (const { check, argv } of planChecks(input.commands, input.task)) {
     if (input.only && check !== input.only) continue;
@@ -248,7 +248,7 @@ export async function runTaskChecks(
     // FR250 (3): the task's own tests passed; a screen-drawing test is also tried with all the project's tests, as the final run will.
     if (check === "unit" && input.language === "typescript" && command !== words(input.commands.unit).join(" ") && needsWholeSuiteRun(input.worktree, input.task)) {
       const whole = await runWholeSuite(input, timeoutMs, record);
-      if (whole) return { ok: false, output: whole, check: "unit", failing_scenarios: [] };
+      if (whole) return { ok: false, output: whole, check: "unit", failing_scenarios: [], whole_suite: true };
     }
   }
   return { ok: true };

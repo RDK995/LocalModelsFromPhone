@@ -1,0 +1,22 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsGreenWholeSuiteOwnFile.test.ts:
+155 |     expect(job.events.some((e: any) => e.kind === "red_test_isolation_clash")).toBe(false);
+156 |     expect(job.events.some((e: any) => e.kind === "red_test_send_back")).toBe(false);
+157 |     const locked = (job.protected_tests ?? []).filter((t: any) => t.path === LOUD);
+158 |     expect(locked.length).toBe(1);
+159 |     expect(locked[0].sha256).toBe(new Bun.CryptoHasher("sha256").update(DRAWING_TEST).digest("hex"));
+160 |     expect(job.checks.some((c: any) => String(c.command).includes("-t"))).toBe(false); // no isolation re-run
+                                                                                ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsGreenWholeSuiteOwnFile.test.ts:160:75)
+(fail) a whole-suite failure in the own locked test stays at green, not red (FR250 (3)) > M63zzzzzzm-AC4: the test passes alone but fails in the whole run, goes back at green with the whole-suite output, and after the fix final_unit passes [6670.60ms]
+
+ 1 pass
+ 1 fail
+ 9 expect() calls
+Ran 2 tests across 1 file. [7.20s]
