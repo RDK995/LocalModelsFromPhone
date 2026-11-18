@@ -4351,7 +4351,7 @@ Criteria:
 
 ## M63zzzzzzo — A check that an ordinary attribute is "false" means the attribute is not there: a new menu step for "no element with this tag has this attribute", and such proposals are rewritten (or, for "true", turned down) in code before review
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4365,11 +4365,13 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzzzo.md - RECORDED: C16 observed; 4 of 115 files attributed; 2 claim mismatches: untracked server/fixtures/ files from other runs (this run's six zwi331 fixtures are tracked), and ken-menu.steps.ts under server/check-menu/ not named by an architecture Location line.
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzo-AC1**: New absence step: TYPESCRIPT_MENU has `Then the page has no element {string} with the attribute {string}` after the first 14 entries, defined once in ken-menu.steps.ts; run through cucumber it passes on a page whose "input" has no placeholder, and fails with a plain message on an input that has a placeholder (found values shown) and on a page with no "input" (AC251, FR252 (1), (3)).
-- [ ] **M63zzzzzzo-AC2**: Proposal fix before review: checkMenuProposal rewrites this run's step (`input` / `placeholder` / "false", also "FALSE") to the new absence step with the same tag and attribute; `placeholder` "true" is turned down with a reason naming what to write instead; `aria-expanded`, `data-state`, `contenteditable`, `draggable` and `spellcheck` set to "false" or "true" pass through unchanged; yes-or-no attributes keep today's handling; the reworded menu meaning keeps its exact-value and "class" sentences (AC251, FR252 (2), (3)).
-- [ ] **M63zzzzzzo-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema, check name or cap changed, the first 14 menu entries and the existing attribute step definition unchanged, the Python menu unchanged and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC251).
+- [x] **M63zzzzzzo-AC1**: New absence step: TYPESCRIPT_MENU has `Then the page has no element {string} with the attribute {string}` after the first 14 entries, defined once in ken-menu.steps.ts; run through cucumber it passes on a page whose "input" has no placeholder, and fails with a plain message on an input that has a placeholder (found values shown) and on a page with no "input" (AC251, FR252 (1), (3)).
+- [x] **M63zzzzzzo-AC2**: Proposal fix before review: checkMenuProposal rewrites this run's step (`input` / `placeholder` / "false", also "FALSE") to the new absence step with the same tag and attribute; `placeholder` "true" is turned down with a reason naming what to write instead; `aria-expanded`, `data-state`, `contenteditable`, `draggable` and `spellcheck` set to "false" or "true" pass through unchanged; yes-or-no attributes keep today's handling; the reworded menu meaning keeps its exact-value and "class" sentences (AC251, FR252 (2), (3)).
+- [x] **M63zzzzzzo-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema, check name or cap changed, the first 14 menu entries and the existing attribute step definition unchanged, the Python menu unchanged and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC251).
 
 ### Baseline
 
@@ -4393,6 +4395,8 @@ C16
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1 (2026-11-18): PASS. Tier Mid (sonnet), reason MID_TASK_IN_DIFF (T1, T2 Mid/sonnet; T3 Cheap/haiku), diff 97abbfbe..3b43eb60, whole milestone. Per-criterion AC1-AC3 all PASS. Findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran groups 33/0, 41/0, 177/0 (gateCorpus+planReplay+redReplay), absent-attr 17/0, typecheck 0. Log .harness/evidence/M63zzzzzzo-review.log.
 
 ### Review Cycles
 

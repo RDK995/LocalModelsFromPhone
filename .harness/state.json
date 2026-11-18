@@ -74214,41 +74214,47 @@
         "FR252"
       ],
       "traces": "FR252, AC251, FR163, FR187, FR137, FR150",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "97abbfbeb7c55cdf3e692b6140072583589a88af on m63zzzzzzo-attribute-absent-step",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzzzo.md",
+        "result": "RECORDED: C16 observed; 4 of 115 files attributed; 2 claim mismatches: untracked server/fixtures/ files from other runs (this run's six zwi331 fixtures are tracked), and ken-menu.steps.ts under server/check-menu/ not named by an architecture Location line"
+      },
       "criteria": [
         {
           "id": "M63zzzzzzo-AC1",
           "text": "New absence step: TYPESCRIPT_MENU has `Then the page has no element {string} with the attribute {string}` after the first 14 entries, defined once in ken-menu.steps.ts; run through cucumber it passes on a page whose \"input\" has no placeholder, and fails with a plain message on an input that has a placeholder (found values shown) and on a page with no \"input\" (AC251, FR252 (1), (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/jobs/checkMenuAbsentAttr.test.ts (cucumber-run: pass on input without placeholder; plain failures with found values / no input)",
             "server/src/jobs/checkMenu.ts TYPESCRIPT_MENU appended entry + server/check-menu/typescript/ken-menu.steps.ts new Then step (commit 0feba74e)",
-            ".harness/evidence/M63zzzzzzo-T1-verifier.log"
+            ".harness/evidence/M63zzzzzzo-T1-verifier.log",
+            ".harness/evidence/M63zzzzzzo-review.log"
           ]
         },
         {
           "id": "M63zzzzzzo-AC2",
           "text": "Proposal fix before review: checkMenuProposal rewrites this run's step (`input` / `placeholder` / \"false\", also \"FALSE\") to the new absence step with the same tag and attribute; `placeholder` \"true\" is turned down with a reason naming what to write instead; `aria-expanded`, `data-state`, `contenteditable`, `draggable` and `spellcheck` set to \"false\" or \"true\" pass through unchanged; yes-or-no attributes keep today's handling; the reworded menu meaning keeps its exact-value and \"class\" sentences (AC251, FR252 (2), (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/jobs/checkMenuAbsentAttrProposal.test.ts (false/FALSE rewritten, true/TRUE turned down naming the absence step, aria-expanded/data-state/contenteditable/draggable/spellcheck pass through, yes-or-no unchanged, meaning sentences kept)",
             "server/src/jobs/checkMenu.ts FR187 branch (commit 17639a9f)",
             ".harness/evidence/M63zzzzzzo-T2-verifier.log",
-            ".harness/evidence/M63zzzzzzo-T2-verifier-rerun.log"
+            ".harness/evidence/M63zzzzzzo-T2-verifier-rerun.log",
+            ".harness/evidence/M63zzzzzzo-review.log"
           ]
         },
         {
           "id": "M63zzzzzzo-AC3",
           "text": "Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema, check name or cap changed, the first 14 menu entries and the existing attribute step definition unchanged, the Python menu unchanged and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC251).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zzzzzzo-T3-evidence.log",
             ".harness/evidence/M63zzzzzzo-T3-verifier.log",
-            "no modified existing test file, no removed expect line; no prompt/schema/python-menu/known-good/fixture path changed; six zwi331 fixtures (3 plan-replay, 3 red-test) tracked since 97abbfbe; groups 33/0, 41/0, 177/0, absent-attr 17/0, replay 16/0, typecheck exit 0"
+            "no modified existing test file, no removed expect line; no prompt/schema/python-menu/known-good/fixture path changed; six zwi331 fixtures (3 plan-replay, 3 red-test) tracked since 97abbfbe; groups 33/0, 41/0, 177/0, absent-attr 17/0, replay 16/0, typecheck exit 0",
+            ".harness/evidence/M63zzzzzzo-review.log"
           ]
         }
       ],
@@ -74325,7 +74331,26 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "97abbfbe..3b43eb60",
+          "artifact": null,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_TASK_IN_DIFF",
+          "detail": "T1, T2 Mid/sonnet; T3 Cheap/haiku",
+          "findings": "0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL",
+          "per_criterion": {
+            "M63zzzzzzo-AC1": "PASS",
+            "M63zzzzzzo-AC2": "PASS",
+            "M63zzzzzzo-AC3": "PASS"
+          },
+          "note": "reviewer re-ran groups 33/0, 41/0, 177/0 (gateCorpus+planReplay+redReplay), absent-attr 17/0, typecheck 0; full suite not run (owner focused-tests rule); log .harness/evidence/M63zzzzzzo-review.log"
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/jobs/checkMenu.test.ts src/jobs/checkMenuBooleanAttrProposal.test.ts src/jobs/checkMenuBooleanAttr.test.ts src/jobs/checkMenuClassAttr.test.ts",
