@@ -36,5 +36,7 @@ What the layer adds:
 - `tsconfig.json`: `lib` is `["ES2022", "DOM"]`, `"jsx": "react-jsx"` is added, and `include` also lists `test/**/*`.
 - `bunfig.toml` lists `./test/happydom.ts` as a `[test]` preload, and `test/happydom.ts` registers happy-dom, so `bun test`
   has a simulated page.
+- `test/rtl-cleanup.ts`: a second `[test]` preload that runs Testing Library's `cleanup()` after each test, so screens
+  rendered in one test file do not leak into the next.
 - `src/App.tsx` and `src/App.test.tsx`: the placeholder component and its test, rendered with `@testing-library/react`.
 - The marker `"kenCodeKit": "typescript-screen"` in `package.json`.
