@@ -1,0 +1,67 @@
+# M63zzzzzzm-T3b RED (before edit) 530a5bcd3db5cef0883c055fdc7a835eb389501e
+## group 1
+bun test v1.4.0 (1381054db)
+
+src/http/jobsFreshRetryTestSetup.test.ts:
+(fail) the test set-up is back at the start of an attempt after a reset (FR207 (1)) > (c) an attempt with no reset records the set-up events once, as before [240000.55ms]
+  ^ this test timed out after 240000ms.
+
+src/http/jobsJestDomTypes.test.ts:
+189 | 
+190 |   it("M63zzzr-AC3: a red test importing jest-dom gets src/jest-dom.d.ts, an event, feedback to the model and the task commit holds it", async () => {
+191 |     onInstall = (cwd, argv) => (isHappyDomInstall(argv) ? addsHappyDom(cwd) : listsJestDomInstall(cwd, argv));
+192 |     sentMessages.length = 0;
+193 |     const job = await runJob("demo", [planOf(task), writeTest(JEST_DOM_TEST), finish, fix, finish]);
+194 |     expect(job.state).toBe("ready_for_sign_off");
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: "ready_for_sign_off"
+Received: "stuck"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsJestDomTypes.test.ts:194:23)
+(fail) M63zzzr-AC3: the server sets up the jest-dom matcher types for a test that imports jest-dom (FR188 (3), (4)) > M63zzzr-AC3: a red test importing jest-dom gets src/jest-dom.d.ts, an event, feedback to the model and the task commit holds it [5586.36ms]
+204 |   }, 240000);
+205 | 
+206 |   it("M63zzzr-AC3: a red test importing only @testing-library/react writes no jest-dom types and mentions none", async () => {
+207 |     onInstall = (cwd, argv) => (isHappyDomInstall(argv) ? addsHappyDom(cwd) : { exit_status: 0, output: "", timed_out: false });
+208 |     const job = await runJob("demo", [planOf(task), writeTest(REACT_ONLY_TEST), finish, fix, finish]);
+209 |     expect(job.state).toBe("ready_for_sign_off");
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: "ready_for_sign_off"
+Received: "stuck"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsJestDomTypes.test.ts:209:23)
+(fail) M63zzzr-AC3: the server sets up the jest-dom matcher types for a test that imports jest-dom (FR188 (3), (4)) > M63zzzr-AC3: a red test importing only @testing-library/react writes no jest-dom types and mentions none [5263.61ms]
+
+src/http/jobsRedAlreadyDoneServerFiles.test.ts:
+147 |     const created = (await (await post("/v1/jobs", { project: "demo", request: "shout at people" })).json()) as any;
+148 |     await waitUntil(created.id, (j) => j.state === "waiting_for_you" && j.waiting_for === "approval", "waiting for approval");
+149 |     replies.push(steps, JSON.stringify({ tasks: [task1, task2] }), edit(T1, test1), finish, edit("src/App.tsx", APP), finish, edit(T2, test2), finish);
+150 |     expect((await post(`/v1/jobs/${created.id}/approve`)).status).toBe(200);
+151 |     const job = await waitUntil(created.id, (j) => j.state === "ready_for_sign_off" || j.state === "stuck", "an end state");
+152 |     expect(job.state).toBe("ready_for_sign_off");
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: "ready_for_sign_off"
+Received: "stuck"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedAlreadyDoneServerFiles.test.ts:152:23)
+(fail) an already-done task is committed with the server's own set-up files (FR241 (1)) > M63zzzzzy-AC1: a react-dom red test that passes at once is committed with bunfig.toml, test/happydom.ts and bun.lock, and recorded as already done [6582.60ms]
+
+ 9 pass
+ 4 fail
+ 61 expect() calls
+Ran 13 tests across 4 files. [283.70s]
+EXIT=1
+## group 2
+bun test v1.4.0 (1381054db)
+
+ 16 pass
+ 0 fail
+ 142 expect() calls
+Ran 16 tests across 3 files. [53.87s]
+EXIT=0
