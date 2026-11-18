@@ -3948,6 +3948,26 @@ export class JobService {
           into = checked.tasks;
           intoEvents = checked.events;
           outcome = "ok";
+          // FR253 (3): in a feature's later job (feature.index is 1-based) a sub-task whose checks already pass at HEAD was built by
+          // an earlier job: it is left out, and a split with fewer than 2 sub-tasks left is refused so the planner is asked again.
+          if (job.feature && job.feature.index > 1) {
+            const left: PlannedTask[] = [];
+            const done: string[] = [];
+            for (const sub of checked.tasks) {
+              const run = await this.runOnlyTaskChecks(job, index, sub);
+              if (run?.ok === true) {
+                done.push(sub.goal);
+                job.events.push({ at: now(), kind: "task_split", detail: `split sub-task "${sub.goal}" left out: its checks already pass, earlier jobs built it` });
+              } else left.push(sub);
+            }
+            if (done.length > 0 && left.length < 2) {
+              reasons = done.map((goal) => `Sub-task "${goal}" is already done: its checks already pass, because earlier jobs built it. Leave it out and split only the work that is left.`);
+              into = null;
+              intoEvents = [];
+              outcome = "invalid";
+              detail = reasons.join("\n");
+            } else if (done.length > 0) into = left;
+          }
         } else {
           reasons = checked.reasons;
           outcome = "invalid";
@@ -5971,13 +5991,15 @@ export class JobService {
    * FR233 (1): the same single run of the task's checks as checkOnlyTaskPasses, keeping its result (null when the project
    * cannot be found). A failure is not recorded as a failed check.
    */
-  private async runOnlyTaskChecks(job: Job, taskIndex: number): Promise<Awaited<ReturnType<typeof runTaskChecks>> | null> {
+  private async runOnlyTaskChecks(job: Job, taskIndex: number, subTask?: PlannedTask): Promise<Awaited<ReturnType<typeof runTaskChecks>> | null> {
     const project = this.resolveProject(job.project);
     const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : project ? TYPESCRIPT_COMMANDS : null);
     if (!commands) return null;
     return runTaskChecks(
-      { worktree: job.worktree!.path, commands, language: project?.language === "python" ? "python" : "typescript", task: job.plan!.tasks[taskIndex], taskIndex },
+      { worktree: job.worktree!.path, commands, language: project?.language === "python" ? "python" : "typescript", task: subTask ?? job.plan!.tasks[taskIndex], taskIndex },
       (record) => {
+        // FR253 (3): a split sub-task's look-ahead run is not a recorded check of any task of the plan
+        if (subTask) return;
         job.checks.push(record);
         this.save(job);
       }
