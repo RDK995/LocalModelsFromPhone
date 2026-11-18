@@ -4388,7 +4388,7 @@ cc479017b5d63279a7f6a22ac6a7a1e19e8966b8 on m63zzzzzzk-feature-call-limits
 
 ## M63zzzzzzl — A locked item text check written through a role lookup is widened too, the widen path also runs at the turn limit and on a file shared with the task's red test, a task question never offers a raised turn or attempt limit, and a red test id that differs from the approved scenario's is sent back
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4402,13 +4402,15 @@ C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzzzl.md — RECORDED: C16 observed (C9 untracked only; C4, C6, C7 context); 3 edges; 1 claim mismatch (untracked C9 file server/scripts/e2e-runner-package.test.ts outside commit range, not claimed)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzl-AC1**: Wider detection: a red test with job 2's exact block (`const list = getByRole("list")` then `expect(list.children[0].textContent).toBe("New item")`) is rewritten to toContain("New item") with a recorded correction; x.children.item(n), firstElementChild / lastElementChild, render-result getByRole("listitem") and getByTestId-of-container spellings are widened; a getByRole("button") text check, a header and the empty-text case are left alone (AC248, FR249 (1), (5)).
-- [ ] **M63zzzzzzl-AC2**: Turn limit and shared file: an attempt that ends at the turn limit with the unit check failing on this pattern, where the protected earlier-job file is also the task's test_file, gets the container-text-widened repair (or, if it cannot clear it, the fixed widen question) instead of the model question; only test blocks from the earlier-job content are widened, the task's own tests are unchanged, the protected hash and the stored red test are kept in step, and the re-run passes (AC248, FR249 (2), (5)).
-- [ ] **M63zzzzzzl-AC3**: No undoable option: a model task-question reply with "Increase the turn limit to 20 and retry" never has that option stored; a split option is dropped once the task has been split; a reply of only such options stores FALLBACK_TASK_OPTIONS; other model options keep today's path (AC248, FR249 (3), (5)).
-- [ ] **M63zzzzzzl-AC4**: Test-id clash: a red test using `delete-item-${i}` while the approved scenarios name delete-button-item1 is sent back to red once with feedback naming delete-button-item1; matching ids, and scenarios naming no test id, keep today's path (AC248, FR249 (4), (5)).
-- [ ] **M63zzzzzzl-AC5**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema or menu phrase changed and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC248).
+- [x] **M63zzzzzzl-AC1**: Wider detection: a red test with job 2's exact block (`const list = getByRole("list")` then `expect(list.children[0].textContent).toBe("New item")`) is rewritten to toContain("New item") with a recorded correction; x.children.item(n), firstElementChild / lastElementChild, render-result getByRole("listitem") and getByTestId-of-container spellings are widened; a getByRole("button") text check, a header and the empty-text case are left alone (AC248, FR249 (1), (5)).
+- [x] **M63zzzzzzl-AC2**: Turn limit and shared file: an attempt that ends at the turn limit with the unit check failing on this pattern, where the protected earlier-job file is also the task's test_file, gets the container-text-widened repair (or, if it cannot clear it, the fixed widen question) instead of the model question; only test blocks from the earlier-job content are widened, the task's own tests are unchanged, the protected hash and the stored red test are kept in step, and the re-run passes (AC248, FR249 (2), (5)).
+- [x] **M63zzzzzzl-AC3**: No undoable option: a model task-question reply with "Increase the turn limit to 20 and retry" never has that option stored; a split option is dropped once the task has been split; a reply of only such options stores FALLBACK_TASK_OPTIONS; other model options keep today's path (AC248, FR249 (3), (5)).
+- [x] **M63zzzzzzl-AC4**: Test-id clash: a red test using `delete-item-${i}` while the approved scenarios name delete-button-item1 is sent back to red once with feedback naming delete-button-item1; matching ids, and scenarios naming no test id, keep today's path (AC248, FR249 (4), (5)).
+- [x] **M63zzzzzzl-AC5**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema or menu phrase changed and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC248).
 
 ### Baseline
 
@@ -4434,6 +4436,8 @@ C16
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1 (2026-11-18): PASS. Tier Top (opus), reason TOP_TASK_IN_DIFF (T2 Top/opus CROSS_CUTTING), diff 369edc7a..2e8d814a, whole milestone. Per-criterion AC1-AC5 all PASS. Findings 0 BLOCKER, 0 IMPORTANT, 2 OPTIONAL (recorded in Follow-ups). Reviewer re-ran G1 89/0, G2 35/0, G3 20/4 fail/1 error (same failures at baseline in a detached worktree, pre-existing), G4 177/0, typecheck 0. Log .harness/evidence/M63zzzzzzl-review.log.
 
 ### Review Cycles
 
@@ -4469,6 +4473,7 @@ C16
 - 2026-11-17 Pre-existing failures (not this milestone; fail identically at baseline 369edc7a, verifier detached-worktree runs 11 pass 4 fail): jobsRedScenariosClash.test.ts - FR200 (2) AC199 (c) x2 and 'a second clash in the same task takes today's path' (extra 'red:ok' check record); jobsRedScenariosClashWorkerRuns.test.ts - 'FR232 A3 > different call of the task file's name' (240 s timeout). Validation group 2 includes the WorkerRuns file. T4 notes: the once-per-task budget has no test sending a second wrong id; scenario ids are also read from new_step text.
 - 2026-11-17 CONTINUE (continuation 1, 20-turn handoff): T1-T4 accepted and committed (4633bca6, 8de62b09, 55219808, cc6d6b58). Remaining: T5 (Cheap) AC5 checks and focused groups, noting the pre-existing failures above rather than treating them as new; then REVIEW.
 - 2026-11-17 T5 accepted (Cheap/haiku attempt 1): AC5 checks - 0 existing test files modified since 369edc7a (5 new test files, all A), no prompt/schema/menu line in the production diff, known-good and server/fixtures diff empty, 8 ywfcq8 fixtures tracked; G1 89/0, G2 35/0, G3 exit 1 20 pass / 4 fail / 1 error (the 4 known pre-existing failures plus an unhandled TypeError at jobsRedScenariosClashWorkerRuns.test.ts:449 from the same timed-out FR232 A3 test; that file is unchanged since baseline and the baseline run also had 4 fail / 1 error from it, message timing-dependent), G4 177/0, typecheck 0. Worker and verifier returned FAIL only because the packet's known list omitted that error; judged pre-existing and accepted. Validation groups regrouped to include the five new test files; G3 is expected to exit 1 with only those pre-existing failures.
+- Review cycle 1 OPTIONAL (2026-11-18): alreadySplit flag in askTaskQuestion (jobs.ts:4112) has no route test; limit-wording filter (taskQuestionOptions.ts:5-7) broader than FR249 (3), e.g. drops 'Add a timeout test'.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

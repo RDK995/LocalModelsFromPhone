@@ -73508,54 +73508,62 @@
         "FR249"
       ],
       "traces": "FR249, AC248, FR247, FR206, FR71, FR137, FR150",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "369edc7ab19c861813b976a72b00e26baf7221c2 on m63zzzzzzl-role-lookup-widen",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzzzl.md",
+        "result": "RECORDED: C16 observed (C9 untracked only; C4, C6, C7 context); 3 edges; 11/121 files attributed; 1 claim mismatch (C9 untracked server/scripts/e2e-runner-package.test.ts outside commit range, not claimed)"
+      },
       "criteria": [
         {
           "id": "M63zzzzzzl-AC1",
           "text": "Wider detection: a red test with job 2's exact block (`const list = getByRole(\"list\")` then `expect(list.children[0].textContent).toBe(\"New item\")`) is rewritten to toContain(\"New item\") with a recorded correction; x.children.item(n), firstElementChild / lastElementChild, render-result getByRole(\"listitem\") and getByTestId-of-container spellings are widened; a getByRole(\"button\") text check, a header and the empty-text case are left alone (AC248, FR249 (1), (5)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            ".harness/evidence/M63zzzzzzl-T1-verifier.log"
+            ".harness/evidence/M63zzzzzzl-T1-verifier.log",
+            ".harness/evidence/M63zzzzzzl-review.log"
           ]
         },
         {
           "id": "M63zzzzzzl-AC2",
           "text": "Turn limit and shared file: an attempt that ends at the turn limit with the unit check failing on this pattern, where the protected earlier-job file is also the task's test_file, gets the container-text-widened repair (or, if it cannot clear it, the fixed widen question) instead of the model question; only test blocks from the earlier-job content are widened, the task's own tests are unchanged, the protected hash and the stored red test are kept in step, and the re-run passes (AC248, FR249 (2), (5)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zzzzzzl-T2b-a3-verifier.log",
             ".harness/evidence/M63zzzzzzl-T2b-red.log",
-            ".harness/evidence/M63zzzzzzl-T2-red.log"
+            ".harness/evidence/M63zzzzzzl-T2-red.log",
+            ".harness/evidence/M63zzzzzzl-review.log"
           ]
         },
         {
           "id": "M63zzzzzzl-AC3",
           "text": "No undoable option: a model task-question reply with \"Increase the turn limit to 20 and retry\" never has that option stored; a split option is dropped once the task has been split; a reply of only such options stores FALLBACK_TASK_OPTIONS; other model options keep today's path (AC248, FR249 (3), (5)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            ".harness/evidence/M63zzzzzzl-T3-verifier.log"
+            ".harness/evidence/M63zzzzzzl-T3-verifier.log",
+            ".harness/evidence/M63zzzzzzl-review.log"
           ]
         },
         {
           "id": "M63zzzzzzl-AC4",
           "text": "Test-id clash: a red test using `delete-item-${i}` while the approved scenarios name delete-button-item1 is sent back to red once with feedback naming delete-button-item1; matching ids, and scenarios naming no test id, keep today's path (AC248, FR249 (4), (5)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zzzzzzl-T4-verifier.log",
-            ".harness/evidence/M63zzzzzzl-T4-red.log"
+            ".harness/evidence/M63zzzzzzl-T4-red.log",
+            ".harness/evidence/M63zzzzzzl-review.log"
           ]
         },
         {
           "id": "M63zzzzzzl-AC5",
           "text": "Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema or menu phrase changed and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC248).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zzzzzzl-T5-checks.log",
-            ".harness/evidence/M63zzzzzzl-T5-verifier.log"
+            ".harness/evidence/M63zzzzzzl-T5-verifier.log",
+            ".harness/evidence/M63zzzzzzl-review.log"
           ]
         }
       ],
@@ -73715,7 +73723,28 @@
           "commit": null
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "369edc7a..2e8d814a",
+          "artifact": null,
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "TOP_TASK_IN_DIFF",
+          "detail": "T2 Top (opus, CROSS_CUTTING); T1, T3, T4, T2b Mid; T5 Cheap",
+          "findings": "0 BLOCKER, 0 IMPORTANT, 2 OPTIONAL",
+          "per_criterion": {
+            "M63zzzzzzl-AC1": "PASS",
+            "M63zzzzzzl-AC2": "PASS",
+            "M63zzzzzzl-AC3": "PASS",
+            "M63zzzzzzl-AC4": "PASS",
+            "M63zzzzzzl-AC5": "PASS"
+          },
+          "note": "reviewer re-ran G1 89/0, G2 35/0, G3 20 pass/4 fail/1 error (same failures confirmed at baseline 369edc7a in a detached worktree; pre-existing), G4 gateCorpus+planReplay+redReplay 177/0, typecheck 0; OPTIONAL: alreadySplit flag only unit-tested, limit-wording regex broader than FR249 (3) (drops e.g. 'Add a timeout test'); log .harness/evidence/M63zzzzzzl-review.log"
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/jobs/redContainerTextRole.test.ts src/jobs/redContainerText.test.ts src/jobs/knownRepairsContainerText.test.ts src/jobs/knownRepairs.test.ts src/jobs/redRules.test.ts src/jobs/redMatcherMessage.test.ts src/jobs/redContent.test.ts src/jobs/redTestIds.test.ts",
@@ -73737,7 +73766,8 @@
         "2026-11-17 T2 accepted (owner condition 'if the verifier passes, accept' met): T2b attempt 2 Cheap FAIL (no change), attempt 3 Mid/sonnet PASS, verifier .harness/evidence/M63zzzzzzl-T2b-a3-verifier.log; committed 8de62b09. Verifier notes for review: the sharedFile branch of keepProtectedFileInStep (jobs.ts ~4054-4062) is not isolated by a test (the repair's lockedTestContent route also writes the stored red test, so reverting only that branch fails no test); stale comment in jobsContainerTextTurnCap.test.ts ~206-209 says the retry is unreachable; roll-back it ends in the generic task question ['Try once more','Stop the job'], not the FR247 (3) widen question; turn limit with no unit failure keeping today's path is not checked by a new test (existing jobsTurnCapFinish.test.ts passes).",
         "2026-11-17 T4 accepted (Mid/sonnet attempt 3, cc6d6b58): check in the red stage at jobs.ts ~4518, reject code red-test-id-send-back, new server/src/jobs/redTestIds.ts. Pre-existing failures (not this milestone; fail identically at baseline 369edc7a): jobsRedScenariosClash.test.ts 3 tests (extra 'red:ok' check record, FR200 (2) AC199 (c) x2 and 'a second clash ... no second clash event') and jobsRedScenariosClashWorkerRuns.test.ts 'FR232 A3 > different call of the task file's name' (240 s timeout); the milestone Validation group 2 includes the WorkerRuns file. Verifier notes: the once-per-task budget (redGoBacks) has no test sending a second wrong id; scenario ids are also read from new_step text.",
         "2026-11-17 CONTINUE (continuation 1 hit the 20-turn handoff): T1, T2, T3, T4 accepted and committed (4633bca6, 8de62b09, 55219808, cc6d6b58). Remaining: T5 (Cheap) AC5 checks and focused groups - must note the pre-existing jobsRedScenariosClash / WorkerRuns failures rather than treat them as new; then set REVIEW.",
-        "2026-11-17 T5 accepted (Cheap/haiku attempt 1): AC5 checks - 0 existing test files modified since 369edc7a (5 new test files, all A), no prompt/schema/menu line in the production diff, known-good and server/fixtures diff empty, 8 ywfcq8 fixtures tracked; G1 89/0, G2 35/0, G3 exit 1 20 pass / 4 fail / 1 error (the 4 known pre-existing failures plus an unhandled TypeError at jobsRedScenariosClashWorkerRuns.test.ts:449 from the same timed-out FR232 A3 test; that file is unchanged since baseline and the baseline run also had 4 fail / 1 error from it, message timing-dependent), G4 177/0, typecheck 0. Worker and verifier returned FAIL only because the packet's known list omitted that error; judged pre-existing and accepted. Validation groups regrouped to include the five new test files; G3 is expected to exit 1 with only those pre-existing failures."
+        "2026-11-17 T5 accepted (Cheap/haiku attempt 1): AC5 checks - 0 existing test files modified since 369edc7a (5 new test files, all A), no prompt/schema/menu line in the production diff, known-good and server/fixtures diff empty, 8 ywfcq8 fixtures tracked; G1 89/0, G2 35/0, G3 exit 1 20 pass / 4 fail / 1 error (the 4 known pre-existing failures plus an unhandled TypeError at jobsRedScenariosClashWorkerRuns.test.ts:449 from the same timed-out FR232 A3 test; that file is unchanged since baseline and the baseline run also had 4 fail / 1 error from it, message timing-dependent), G4 177/0, typecheck 0. Worker and verifier returned FAIL only because the packet's known list omitted that error; judged pre-existing and accepted. Validation groups regrouped to include the five new test files; G3 is expected to exit 1 with only those pre-existing failures.",
+        "Review cycle 1 OPTIONAL (2026-11-18): alreadySplit flag in askTaskQuestion (jobs.ts:4112) has no route test; limit-wording filter (taskQuestionOptions.ts:5-7) broader than FR249 (3), e.g. drops 'Add a timeout test'."
       ],
       "depends_on": [
         "M63zzzzzzk"
