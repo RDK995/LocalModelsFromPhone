@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "task",
+  "phone_update": "The list screen run got stuck on the last job, which makes the delete button remove an item. An earlier step had already built that, so every check passed, but the server's file guard kept refusing to save it because the new tests went into a test file an earlier step had locked. The stand-in told the worker to make the tests fail first, which could not work because the code was already done. The fix is for the server to treat that locked file as the step's own when the work is already finished."
+}
