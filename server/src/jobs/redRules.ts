@@ -20,6 +20,7 @@ import { correctFileEndings, type EndingCorrection } from "./redEndings";
 import { correctTaskFileImports, findTaskFileImportMismatch } from "./redTaskFileImport";
 import { correctMissingImports, exportingFiles, importedNames, type ImportCorrection } from "./redMissingImport";
 import { wrapRootRenders } from "./redRootRender";
+import { awaitUserEvents } from "./redUserEvent";
 import { unrenderedPropsComponent } from "./redUnrenderedProps";
 import { addMissingBunTestImports } from "./redCrash";
 import { findClimbingPaths, type PathCorrection, type UncorrectableClimb } from "./redPaths";
@@ -279,6 +280,21 @@ export function rootRendersWrappedDetail(taskNumber: number, testFile: string, w
 /** The plain sentence the model is told when the server wrapped root renders in its test. */
 export function rootRendersWrappedFeedback(): string {
   return "`root.render` in React 18 is asynchronous; it was wrapped in `act(() => ...)` imported from `react`";
+}
+
+/** The fixed reason a test is turned down at red when a user-event call cannot be awaited with certainty (FR253 (4)). */
+export function userEventReason(testFile: string): string {
+  return `Red stage: ${testFile}: a \`@testing-library/user-event\` call cannot be awaited with certainty; call it directly inside the \`test(...)\` or \`it(...)\` callback and \`await\` it.`;
+}
+
+/** Event detail for red_test_paths_corrected when user-event calls were awaited. taskNumber is 1-based. */
+export function userEventsAwaitedDetail(taskNumber: number, testFile: string, awaited: readonly string[]): string {
+  return `task ${taskNumber}: ${testFile}: awaited ${awaited.length} user-event call(s)`;
+}
+
+/** The plain sentence the model is told when the server awaited user-event calls in its test. */
+export function userEventsAwaitedFeedback(): string {
+  return "user-event calls return promises; they were awaited";
 }
 
 /** FR205 (2): the red-stage rejection when the test reads .props from `name`, which is never rendered. */
@@ -674,6 +690,13 @@ const ROWS = {
     reason: rootRendersWrappedDetail,
     feedback: rootRendersWrappedFeedback,
   },
+  "user-event-awaited": {
+    module: "redContent",
+    detects: "A floating @testing-library/user-event call (user.click(...), userEvent.type(...), ...) is not awaited; it is awaited and its test() / it() callback made async (FR253 (1)).",
+    decision: "repair",
+    reason: userEventsAwaitedDetail,
+    feedback: userEventsAwaitedFeedback,
+  },
   "matcher-message-dropped": {
     module: "redRules",
     detects: "A one-argument bun:test matcher (toBe, toEqual, toStrictEqual, toContain, toMatch, toHaveLength, toBeGreaterThan, toBeLessThan, toBeGreaterThanOrEqual, toBeLessThanOrEqual, toBeInstanceOf) has a plain string literal as a second argument; the argument is dropped and kept as a trailing comment (FR239 (2)).",
@@ -693,6 +716,12 @@ const ROWS = {
     detects: "A bare React 18 root render cannot be wrapped in act with certainty (FR207 (2)).",
     decision: "reject",
     reason: rootRenderReason,
+  },
+  "user-event-uncertain": {
+    module: "redContent",
+    detects: "A floating @testing-library/user-event call cannot be awaited with certainty (inside a nested non-async function, or no enclosing test() / it() callback) (FR253 (4)).",
+    decision: "reject",
+    reason: userEventReason,
   },
   "task-file-import-named": {
     module: "redTaskFileImport",
@@ -1267,6 +1296,8 @@ export interface RedContentResult {
   endingsCorrected?: { before: string; after: string }[];
   /** FR207 (2): React root renders wrapped in act at red ("line N" per statement); absent when none. */
   rootRendersWrapped?: string[];
+  /** FR253 (1): user-event calls awaited at red ("line N" per call); absent when none. */
+  userEventsAwaited?: string[];
   /** FR211 (2): relative import specifiers of missing modules rewritten to the one existing file that exports the imported names; absent when none. */
   importsCorrected?: { before: string; after: string }[];
   /** FR197 (2): out-of-task paths that are only warnings under outOfTask "certain_only"; absent when none. */
@@ -1577,13 +1608,17 @@ export function redContentCheck(input: {
   // FR207 (2): a bare React root render is wrapped in act, or the test is turned down when that cannot be done with certainty.
   const roots = wrapRootRenders(missing.source);
   if (roots.uncertain !== null) return { ...result, reason: reject("root-render-uncertain", testFile) };
+  // FR253 (1): a floating user-event call is awaited (and its test callback made async), or the test is turned down.
+  const events = awaitUserEvents(roots.source);
+  if (events.uncertain !== null) return { ...result, reason: reject("user-event-uncertain", testFile) };
   // FR239 (2): the string message argument of a one-argument matcher is dropped and kept as a comment.
-  const messages = dropMatcherMessages(roots.source);
+  const messages = dropMatcherMessages(events.source);
   // FR247 (1): an exact whole-text check on a container element is widened to "contains".
   const widened = widenContainerText(messages.source);
   const source = widened.source;
   result.source = source;
   if (roots.wrapped.length > 0) result.rootRendersWrapped = roots.wrapped;
+  if (events.awaited.length > 0) result.userEventsAwaited = events.awaited;
   if (messages.changes.length > 0) result.messagesDropped = asWrittenMessageLines(input.source, roots.source, messages.changes);
   if (widened.changes.length > 0) result.textWidened = asWrittenTextLines(input.source, messages.source, widened.changes);
 

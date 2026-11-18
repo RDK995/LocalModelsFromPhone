@@ -14,7 +14,7 @@ export interface RootRenderResult {
 }
 
 /** For each character: true when it is code (not inside a comment, string or template literal). */
-function codeMask(source: string): boolean[] {
+export function codeMask(source: string): boolean[] {
   const mask: boolean[] = new Array<boolean>(source.length).fill(true);
   let i = 0;
   for (; i < source.length; ) {

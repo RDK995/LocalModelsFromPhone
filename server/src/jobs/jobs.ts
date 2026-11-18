@@ -4562,7 +4562,7 @@ export class JobService {
             job.events.push({ at: now(), kind: "red_passed", detail: `task ${index + 1}: ${ruleReason("red-held", testFile)}` });
             held = ruleFeedback("red-held", testFile);
           }
-          feedback = `${held}\n${greenNote()}${redSetup.feedback ? `\n${redSetup.feedback}` : ""}${red.pathsCorrected?.length ? `\n${ruleFeedback("climbing-path-corrected", testFile, red.pathsCorrected)}` : ""}${red.endingsCorrected?.length ? `\n${ruleFeedback("file-endings-corrected", testFile, red.endingsCorrected)}` : ""}${red.importsCorrected?.length ? `\n${ruleFeedback("missing-import-corrected", testFile, red.importsCorrected)}` : ""}${red.rootRendersWrapped?.length ? `\n${ruleFeedback("root-render-wrapped")}` : ""}${red.messagesDropped?.length ? `\n${ruleFeedback("matcher-message-dropped", testFile, red.messagesDropped)}` : ""}${red.textWidened?.length ? `\n${ruleFeedback("container-text-widened", testFile, red.textWidened)}` : ""}`;
+          feedback = `${held}\n${greenNote()}${redSetup.feedback ? `\n${redSetup.feedback}` : ""}${red.pathsCorrected?.length ? `\n${ruleFeedback("climbing-path-corrected", testFile, red.pathsCorrected)}` : ""}${red.endingsCorrected?.length ? `\n${ruleFeedback("file-endings-corrected", testFile, red.endingsCorrected)}` : ""}${red.importsCorrected?.length ? `\n${ruleFeedback("missing-import-corrected", testFile, red.importsCorrected)}` : ""}${red.rootRendersWrapped?.length ? `\n${ruleFeedback("root-render-wrapped")}` : ""}${red.userEventsAwaited?.length ? `\n${ruleFeedback("user-event-awaited")}` : ""}${red.messagesDropped?.length ? `\n${ruleFeedback("matcher-message-dropped", testFile, red.messagesDropped)}` : ""}${red.textWidened?.length ? `\n${ruleFeedback("container-text-widened", testFile, red.textWidened)}` : ""}`;
         }
       } else if (finished) {
         // FR184 (3): the same set-up before the green checks (a reset or an earlier turn-down may have removed it).
@@ -5819,6 +5819,9 @@ export class JobService {
       }
       if (result.rootRendersWrapped?.length) {
         job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: ruleReason("root-render-wrapped", taskIndex + 1, task.test_file ?? "", result.rootRendersWrapped) });
+      }
+      if (result.userEventsAwaited?.length) {
+        job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: ruleReason("user-event-awaited", taskIndex + 1, task.test_file ?? "", result.userEventsAwaited) });
       }
       if (result.messagesDropped?.length) {
         job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: ruleReason("matcher-message-dropped", taskIndex + 1, task.test_file ?? "", result.messagesDropped) });
