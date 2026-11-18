@@ -4413,7 +4413,7 @@ C16
 
 ## M63zzzzzzp — A red test's un-awaited user-event clicks are awaited before it is locked, and in a feature's later jobs a task or split sub-task that earlier jobs already built is counted done (or the split is asked again) instead of turned down
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4435,7 +4435,17 @@ C16
 
 ### Baseline
 
+7347753ecc35c7572b2b32a20dc2515221540b80 on m63zzzzzzp-user-event-earlier-jobs
+
 ### Evidence
+
+Tasks (packets .harness/tasks/M63zzzzzzp-*.md, rules _M63zzzzzzp-rules.txt):
+- T1 — FR253 (1) redUserEvent.ts + rows user-event-awaited/user-event-uncertain   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit f6c3e957; verifier 50/0 focused, typecheck 0, gate+replay 177/0, jobsRedGreen 12/0; behavioural App = model_calls[9] (0-based) of job fa18533d; verifier flagged no route-level test of event+feedback -> T1b. .harness/evidence/M63zzzzzzp-T1-verifier.log
+- T1b — route test jobsRedUserEvent.test.ts (event, feedback sentence, locked file awaited)   Cheap (BOUNDED_LOW_RISK), attempt 1, PASS — commit dc9238e4; verifier 4/0, typecheck 0, replay 16/0. .harness/evidence/M63zzzzzzp-T1b-verifier.log
+- T2 — FR253 (2) checkRed passed-at-once widened for feature later jobs (git ls-tree base commit)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit d565b619; verifier 17/0, typecheck 0, replay 16/0, jobsRedGreen 12/0; index > 1 confirmed (1-based); "no attempt used" not asserted directly (checkRed called directly) — asked of T3's route test. .harness/evidence/M63zzzzzzp-T2-verifier.log
+- T3 — FR253 (3) splitTask already-done sub-task refused   Mid (ORDINARY_IMPLEMENTATION) — TODO, packet .harness/tasks/M63zzzzzzp-T3.md written, not yet dispatched.
+
+Remaining: T3; then AC3 evidence (git diff of existing test files from Baseline: no expect line changed; KNOWN_REPAIRS / acceptPlanReply / prompts / caps / known-good replies unchanged; focused groups + typecheck counts), then REVIEW.
 
 ### Validation
 
@@ -4443,6 +4453,7 @@ C16
 - `cd server && bun test src/http/jobsRedAlreadyDone.test.ts src/http/jobsRedPartlyDone.test.ts src/jobs/earlierTasksChanged.test.ts`
 - `cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsSplitReset.test.ts`
 - `cd server && bun test src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
+- `cd server && bun test src/http/jobsRedUserEvent.test.ts src/http/jobsFeatureEarlierJobDone.test.ts src/http/jobsFeatureSplitDone.test.ts`
 - `cd server && bun run typecheck`
 
 ### Review
@@ -4457,6 +4468,9 @@ C16
 - Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
 - Interpretation (recorded): the user-event repair is a RED_RULES repair next to root-render-wrapped, not a KNOWN_REPAIRS entry (knownRepairs.test.ts:26 stands); (2) and (3) apply only to feature jobs with feature.index > 0 so standalone-job tests keep today's behaviour; (3) drops a sub-task by running its checks, not by matching goal words; the diagnosis's optional Biome floating-promise lint is not part of this milestone. No known-good reply is out of date.
 - Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).
+- Implementation note (T2, 2026-11-18): job.feature.index is 1-based (featureJobs.ts: first job index 1), so the Outcome's "job.feature.index > 0" is implemented as index > 1, which keeps AC2's wording (a feature's first job unchanged). Not a criterion change.
+- .harness/milestones.md is ~4880 lines, far past the 400-line archiving threshold; archiving settled milestones was not done in this phase (handoff budget) and should be done as its own step.
+- T1's behavioural test runs bun install for @testing-library/user-event@14.6.1 (registry or warm cache needed); server/package.json unchanged.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

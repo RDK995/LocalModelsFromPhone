@@ -74382,10 +74382,10 @@
         "FR253"
       ],
       "traces": "FR253, AC252, FR207, FR205, FR224, FR233, FR71, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "7347753ecc35c7572b2b32a20dc2515221540b80 on m63zzzzzzp-user-event-earlier-jobs",
       "as_built": null,
       "criteria": [
         {
@@ -74407,7 +74407,94 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "FR253 (1) redUserEvent.ts: floating user-event calls awaited at red, user-event-awaited/uncertain rows",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new pure source-rewrite module plus two RED_RULES rows and wiring"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "note": "verifier: 50/0 focused, typecheck 0, gate+replay 177/0, jobsRedGreen 12/0; App is model_calls[9] (0-based) of job fa18533d; verifier FAIL only on missing route-level coverage of event+feedback wiring -> code accepted, gap routed as T1b"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "f6c3e957",
+          "evidence": [
+            ".harness/evidence/M63zzzzzzp-T1-worker.log",
+            ".harness/evidence/M63zzzzzzp-T1-verifier.log"
+          ]
+        },
+        {
+          "id": "T1b",
+          "title": "FR253 (1) route test: user-event-awaited event, feedback sentence, locked file awaited",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "new route test from stated assertions, existing pattern"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "note": "verifier PASS 4/0, typecheck 0, replay 16/0"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "dc9238e4",
+          "evidence": [
+            ".harness/evidence/M63zzzzzzp-T1b-worker.log",
+            ".harness/evidence/M63zzzzzzp-T1b-verifier.log"
+          ]
+        },
+        {
+          "id": "T2",
+          "title": "FR253 (2) checkRed passed-at-once: feature later job with task file in base commit runs already-done check",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "narrow condition widening plus new test"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "note": "verifier: 17/0, typecheck 0, replay 16/0, jobsRedGreen 12/0; index>1 (feature.index 1-based) confirmed correct; verifier FAIL only on \"no attempt used\" not asserted (test calls checkRed directly; alreadyDone path unchanged) -> accepted, route-level attempt assertion asked of T3"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "d565b619",
+          "evidence": [
+            ".harness/evidence/M63zzzzzzp-T2-worker.log",
+            ".harness/evidence/M63zzzzzzp-T2-verifier.log"
+          ]
+        },
+        {
+          "id": "T3",
+          "title": "FR253 (3) splitTask: feature later job split keeping an already-done sub-task refused and asked again",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "one added step in splitTask plus tests"
+          },
+          "attempts": [],
+          "status": "TODO",
+          "commit": null,
+          "evidence": []
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
@@ -74415,13 +74502,17 @@
         "cd server && bun test src/http/jobsRedAlreadyDone.test.ts src/http/jobsRedPartlyDone.test.ts src/jobs/earlierTasksChanged.test.ts",
         "cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsSplitReset.test.ts",
         "cd server && bun test src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
-        "cd server && bun run typecheck"
+        "cd server && bun run typecheck",
+        "cd server && bun test src/http/jobsRedUserEvent.test.ts src/http/jobsFeatureEarlierJobDone.test.ts src/http/jobsFeatureSplitDone.test.ts"
       ],
       "follow_ups": [
         "Planned 2026-11-18 from fix loop round 9 (FR137 steps 3 and 4), run 2026-11-18T04-37-26-380Z-1j656t, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); all three proposed fixes (await user-event calls at red, earlier jobs' work counted done, split check) plus regression tests as one milestone. 3 criteria; no complexity signals.",
         "Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.",
         "Interpretation (recorded): the user-event repair is a RED_RULES repair next to root-render-wrapped, not a KNOWN_REPAIRS entry (knownRepairs.test.ts:26 stands); (2) and (3) apply only to feature jobs with feature.index > 0 so standalone-job tests keep today's behaviour; (3) drops a sub-task by running its checks, not by matching goal words; the diagnosis's optional Biome floating-promise lint is not part of this milestone. No known-good reply is out of date.",
-        "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear)."
+        "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).",
+        "Implementation note (T2, 2026-11-18): job.feature.index is 1-based (featureJobs.ts: first job index 1), so the Outcome's \"job.feature.index > 0\" is implemented as index > 1, which keeps the AC2 wording (feature's first job unchanged). Not a criterion change.",
+        "State file .harness/milestones.md is ~4880 lines, far past the 400-line archiving threshold; archiving of settled milestones not done in this phase (handoff budget). Should be done by a later phase or as its own housekeeping step.",
+        "T1's behavioural test runs bun install for @testing-library/user-event@14.6.1 (registry or warm cache needed); server/package.json unchanged."
       ],
       "depends_on": [
         "M63zzzzzzo"
