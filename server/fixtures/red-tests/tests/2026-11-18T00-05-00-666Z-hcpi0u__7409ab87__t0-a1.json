@@ -1,0 +1,40 @@
+{
+  "id": "2026-11-18T00-05-00-666Z-hcpi0u__7409ab87__t0-a1",
+  "run_id": "2026-11-18T00-05-00-666Z-hcpi0u",
+  "job_id": "7409ab87-1022-4224-924d-ef171acc591b",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-18T00:47:47.301Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/ListItem.test.tsx",
+  "text": "import { render, screen, fireEvent } from '@testing-library/react';\nimport ListItem from './ListItem';\n\ndescribe('ListItem', () => {\n  it('renders the label', () => {\n    render(<ListItem label=\"Test Item\" onRemove={() => {}} />);\n    expect(screen.getByText('Test Item')).toBeInTheDocument();\n  });\n\n  it('renders a remove button with × symbol', () => {\n    render(<ListItem label=\"Test Item\" onRemove={() => {}} />);\n    const button = screen.getByRole('button');\n    expect(button).toHaveTextContent('×');\n  });\n\n  it('calls onRemove when the remove button is clicked', () => {\n    const onRemove = jest.fn();\n    render(<ListItem label=\"Test Item\" onRemove={onRemove} />);\n    const button = screen.getByRole('button');\n    fireEvent.click(button);\n    expect(onRemove).toHaveBeenCalledTimes(1);\n  });\n});\n",
+  "task_files": [
+    "src/ListItem.tsx",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-7409ab87-1022-4224-924d-ef171acc591b.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

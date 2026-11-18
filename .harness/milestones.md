@@ -4475,6 +4475,54 @@ C16
 - 2026-11-17 T5 accepted (Cheap/haiku attempt 1): AC5 checks - 0 existing test files modified since 369edc7a (5 new test files, all A), no prompt/schema/menu line in the production diff, known-good and server/fixtures diff empty, 8 ywfcq8 fixtures tracked; G1 89/0, G2 35/0, G3 exit 1 20 pass / 4 fail / 1 error (the 4 known pre-existing failures plus an unhandled TypeError at jobsRedScenariosClashWorkerRuns.test.ts:449 from the same timed-out FR232 A3 test; that file is unchanged since baseline and the baseline run also had 4 fail / 1 error from it, message timing-dependent), G4 177/0, typecheck 0. Worker and verifier returned FAIL only because the packet's known list omitted that error; judged pre-existing and accepted. Validation groups regrouped to include the five new test files; G3 is expected to exit 1 with only those pre-existing failures.
 - Review cycle 1 OPTIONAL (2026-11-18): alreadySplit flag in askTaskQuestion (jobs.ts:4112) has no route test; limit-wording filter (taskQuestionOptions.ts:5-7) broader than FR249 (3), e.g. drops 'Add a timeout test'.
 
+## M63zzzzzzm — The server's own test setup clears the page after every test, the screen kit carries that cleanup, and a task whose test draws a screen also runs the whole project's tests at its green check
+
+Status: TODO
+
+### Outcome
+
+FR250 (AC249). Fix loop round 6's fix (FR137 steps 3 and 4). Run 2026-11-18T00-05-00-666Z-hcpi0u, diagnosis `.harness/evidence/e2e/2026-11-18T00-05-00-666Z-hcpi0u/diagnosis.md`, the proposed fix as this one milestone (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. What failed: feature e2e-list-screen, job 1 "ListItem row component" (7409ab87) built and checked its one task cleanly (red, green and every per-task check passed, `bun test src/ListItem.test.tsx` 3/0), then the job's final `bun test` (final_unit, 00:48:10.914Z) ran 4 tests across 3 files, 2 fail, both in src/ListItem.test.tsx with `TestingLibraryElementError: Found multiple elements with the role "button"`; the job went stuck and the feature paused. Real server idle (not a busy-server stall). Cause in code: the server's DOM preload (test/happydom.ts, DOM_TEST_PRELOAD_SOURCE in server/src/jobs/domTestPreload.ts) only registers happy-dom; @testing-library/react's own afterEach(cleanup) is bound to the first test file that loads the cached module under a multi-file `bun test` (the screen kit's src/App.test.tsx), so later files get no cleanup and renders pile up. Fix: (1) setRtlCleanupPreload + RTL_CLEANUP_PRELOAD_FILE "test/rtl-cleanup.ts" (afterEach(cleanup) from bun:test), via applyPreload/PreloadSpec, entry right after the happydom entry, called by the job code wherever the DOM preload is set or found set and @testing-library/react is listed or imported; setDomTestPreload/setJestDomPreload output unchanged. (2) kits/typescript-screen gains test/rtl-cleanup.ts and the two-entry preload; screenKitLay.ts lays it; the server-files lists in server/src/jobs/jobs.ts (~3978, ~5606, ~5647) hold it; SCREEN_KIT_CONTEXT_LINE unchanged. (3) green-stage unit check also runs plain whole-project `bun test` when the task's test file imports a screen library and the worktree has more than one unit test file; a failure fails the same unit check (no new check name) and goes back to the worker. (4) tests: preload unit test, two-file fixture (fails today, passes with cleanup), route test for the green safety net, screen kit lay test. Existing test assertions: none to change (domTestPreload.test.ts / jestDomMatchers.test.ts call the unchanged setters; screenKitLay.test.ts and jobsDomTestPreload.test.ts use toContain; screenKitContext.test.ts checks words of the unchanged context line). No known-good reply is out of date.
+
+Owns: FR250. Traces to: FR250, AC249, FR184, FR203, FR242, FR137, FR150. Depends on: M63zzzzzzl.
+
+### Architecture
+
+C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzzzzm-AC1**: Cleanup preload: setRtlCleanupPreload on a bunfig.toml holding only the happydom entry gives `preload = ["./test/happydom.ts", "./test/rtl-cleanup.ts"]` and writes test/rtl-cleanup.ts with the afterEach(cleanup) source; an existing entry (either spelling) is left unchanged; the refused bunfig shapes write nothing; setDomTestPreload and setJestDomPreload output is unchanged (AC249, FR250 (1), (4)).
+- [ ] **M63zzzzzzm-AC2**: Two-file fixture: a project whose first test file renders once and whose second renders a button in two tests and uses getByRole("button") fails under plain `bun test` with only the happydom preload and passes once the job code has set the cleanup preload (AC249, FR250 (1), (4)).
+- [ ] **M63zzzzzzm-AC3**: Screen kit and server files: the laid screen kit holds test/rtl-cleanup.ts and the two-entry preload, the kit's own App test still passes, and the server-files lists in jobs.ts hold the cleanup file so the file guard and the other-changed-files checks treat it as the server's (AC249, FR250 (2), (4)).
+- [ ] **M63zzzzzzm-AC4**: Green safety net: a task whose screen-drawing test file passes alone but fails only in the whole-project run is sent back at green within the same unit check with the whole-suite output (no new check name); after its fix the job's final_unit passes; a task whose test draws no screen, or a worktree with one test file, keeps the single run (AC249, FR250 (3), (4)).
+- [ ] **M63zzzzzzm-AC5**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema, menu phrase or SCREEN_KIT_CONTEXT_LINE changed and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC249).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+- `cd server && bun test src/jobs/domTestPreload.test.ts src/jobs/jestDomMatchers.test.ts src/jobs/screenKitLay.test.ts src/jobs/screenKitLayTsconfig.test.ts src/jobs/screenKitContext.test.ts src/jobs/screenKitPackages.test.ts`
+- `cd server && bun test src/http/jobsDomTestPreload.test.ts src/http/featureScreenKit.test.ts src/http/featureScreenKitTsconfig.test.ts src/http/jobsScreenKitPackages.test.ts src/http/jobsScreenKitFallback.test.ts`
+- `cd server && bun test src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
+- `cd server && bun run typecheck`
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-18 from fix loop round 6 (FR137 steps 3 and 4), run 2026-11-18T00-05-00-666Z-hcpi0u, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"); all four parts of the proposed fix (server-owned cleanup preload, screen kit and server-files lists, whole-suite safety net at green, regression tests) as one milestone. 5 criteria; no complexity signals.
+- Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
+- Interpretation (recorded): the cleanup preload gets its own setter so setDomTestPreload's exact output (asserted in domTestPreload.test.ts) does not change; the green safety net runs only for screen-drawing task tests in a worktree with more than one test file and reuses the unit check name, so existing check-list assertions stand. No known-good reply is out of date.
+- Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED

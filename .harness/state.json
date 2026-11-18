@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzzzl",
+  "current_milestone": "M63zzzzzzm",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -250,7 +250,8 @@
     "FR246": "M63zzzzzzi",
     "FR247": "M63zzzzzzj",
     "FR248": "M63zzzzzzk",
-    "FR249": "M63zzzzzzl"
+    "FR249": "M63zzzzzzl",
+    "FR250": "M63zzzzzzm"
   },
   "milestones": {
     "M1": {
@@ -73774,6 +73775,72 @@
       ],
       "complexity_signals": [],
       "escalation": "Problem:\nTask T2 (FR249 (2): container-text widen at the turn limit and on a protected file that is also the task's test_file) used its last rung. Routed Top/opus (attempt 4, CROSS_CUTTING); the first opus worker stopped at its turn limit (INTERRUPTED), one continuation returned PASS, but the verifier failed it: every command exits 0 (route group 32/0, jobs group 43/0, typecheck 0, replays 16/0, red log real), yet the new test server/src/http/jobsContainerTextTurnCap.test.ts never asserts that the stored red test equals the new file content (packet AC; :176 checks the committed file only), the rollback that restores the stored red test after a failed repair has no test, and the separate-file case is not shown by a named test. The ladder (Cheap 1-2, Mid 3, Top 4) has no rung left, so the attempt was not committed.\n\nRequirement/milestone affected:\nM63zzzzzzl-AC2 (FR249 (2), AC248). T1 (AC1) and T3 (AC3) are accepted and committed (4633bca6, 55219808). T4 (AC4, red test-id clash send-back) and T5 (AC5 checks) not started.\n\nAttempts made:\n1. Attempt 4 Top/opus (.harness/tasks/M63zzzzzzl-T2.md): INTERRUPTED at 40 turns; partial diff saved .harness/evidence/M63zzzzzzl-T2-attempt4-partial.patch.\n2. Continuation 1 Top/opus (.harness/tasks/M63zzzzzzl-T2-handoff-1.md): worker PASS (.harness/evidence/M63zzzzzzl-T2-worker.log); verifier FAIL on test coverage only (.harness/evidence/M63zzzzzzl-T2-verifier.log). Final code diff saved .harness/evidence/M63zzzzzzl-T2-attempt4-final.patch and the new test as .harness/evidence/M63zzzzzzl-T2-attempt4-jobsContainerTextTurnCap.test.ts.txt; the same work is still uncommitted in the working tree (server/src/jobs/jobs.ts, server/src/jobs/knownRepairs.ts, server/src/http/jobsContainerTextTurnCap.test.ts), left as is.\n\nRemaining issue:\nThe code is believed to work (all checks green) but two of the promised checks are missing from the new test: the stored red test kept in step, and the roll-back after a failed repair. Without them the verifier cannot confirm that part of AC2.\n\nRecommended decision:\nAllow one more small task (Cheap/haiku, bounded: add assertions only to the new test file jobsContainerTextTurnCap.test.ts, no code change unless an added assertion fails) on top of the uncommitted attempt-4 work: assert the stored red test equals the new file content, add a failed-repair roll-back case, and name the separate-file case (or point at the existing test that covers it). If those pass, accept T2 and carry on with T4 and T5. Alternative: throw the attempt away and re-plan AC2."
+    },
+    "M63zzzzzzm": {
+      "id": "M63zzzzzzm",
+      "title": "The server's own test setup clears the page after every test, the screen kit carries that cleanup, and a task whose test draws a screen also runs the whole project's tests at its green check",
+      "outcome": "FR250 (AC249). Fix loop round 6's fix (FR137 steps 3 and 4). Run 2026-11-18T00-05-00-666Z-hcpi0u, diagnosis `.harness/evidence/e2e/2026-11-18T00-05-00-666Z-hcpi0u/diagnosis.md`, the proposed fix as this one milestone (fix_kind \"code\"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). FR150's standing rule applies. What failed: feature e2e-list-screen, job 1 \"ListItem row component\" (7409ab87) built and checked its one task cleanly (red, green and every per-task check passed, `bun test src/ListItem.test.tsx` 3/0), then the job's final `bun test` (final_unit, 00:48:10.914Z) ran 4 tests across 3 files, 2 fail, both in src/ListItem.test.tsx with `TestingLibraryElementError: Found multiple elements with the role \"button\"`; the job went stuck and the feature paused. Real server idle (not a busy-server stall). Cause in code: the server's DOM preload (test/happydom.ts, DOM_TEST_PRELOAD_SOURCE in server/src/jobs/domTestPreload.ts) only registers happy-dom; @testing-library/react's own afterEach(cleanup) is bound to the first test file that loads the cached module under a multi-file `bun test` (the screen kit's src/App.test.tsx), so later files get no cleanup and renders pile up. Fix: (1) setRtlCleanupPreload + RTL_CLEANUP_PRELOAD_FILE \"test/rtl-cleanup.ts\" (afterEach(cleanup) from bun:test), via applyPreload/PreloadSpec, entry right after the happydom entry, called by the job code wherever the DOM preload is set or found set and @testing-library/react is listed or imported; setDomTestPreload/setJestDomPreload output unchanged. (2) kits/typescript-screen gains test/rtl-cleanup.ts and the two-entry preload; screenKitLay.ts lays it; the server-files lists in server/src/jobs/jobs.ts (~3978, ~5606, ~5647) hold it; SCREEN_KIT_CONTEXT_LINE unchanged. (3) green-stage unit check also runs plain whole-project `bun test` when the task's test file imports a screen library and the worktree has more than one unit test file; a failure fails the same unit check (no new check name) and goes back to the worker. (4) tests: preload unit test, two-file fixture (fails today, passes with cleanup), route test for the green safety net, screen kit lay test. Existing test assertions: none to change (domTestPreload.test.ts / jestDomMatchers.test.ts call the unchanged setters; screenKitLay.test.ts and jobsDomTestPreload.test.ts use toContain; screenKitContext.test.ts checks words of the unchanged context line). No known-good reply is out of date.",
+      "architecture": "C16",
+      "requirements": [
+        "FR250"
+      ],
+      "traces": "FR250, AC249, FR184, FR203, FR242, FR137, FR150",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzzm-AC1",
+          "text": "Cleanup preload: setRtlCleanupPreload on a bunfig.toml holding only the happydom entry gives `preload = [\"./test/happydom.ts\", \"./test/rtl-cleanup.ts\"]` and writes test/rtl-cleanup.ts with the afterEach(cleanup) source; an existing entry (either spelling) is left unchanged; the refused bunfig shapes write nothing; setDomTestPreload and setJestDomPreload output is unchanged (AC249, FR250 (1), (4)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzm-AC2",
+          "text": "Two-file fixture: a project whose first test file renders once and whose second renders a button in two tests and uses getByRole(\"button\") fails under plain `bun test` with only the happydom preload and passes once the job code has set the cleanup preload (AC249, FR250 (1), (4)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzm-AC3",
+          "text": "Screen kit and server files: the laid screen kit holds test/rtl-cleanup.ts and the two-entry preload, the kit's own App test still passes, and the server-files lists in jobs.ts hold the cleanup file so the file guard and the other-changed-files checks treat it as the server's (AC249, FR250 (2), (4)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzm-AC4",
+          "text": "Green safety net: a task whose screen-drawing test file passes alone but fails only in the whole-project run is sent back at green within the same unit check with the whole-suite output (no new check name); after its fix the job's final_unit passes; a task whose test draws no screen, or a worktree with one test file, keeps the single run (AC249, FR250 (3), (4)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzm-AC5",
+          "text": "Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema, menu phrase or SCREEN_KIT_CONTEXT_LINE changed and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC249).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [
+        "cd server && bun test src/jobs/domTestPreload.test.ts src/jobs/jestDomMatchers.test.ts src/jobs/screenKitLay.test.ts src/jobs/screenKitLayTsconfig.test.ts src/jobs/screenKitContext.test.ts src/jobs/screenKitPackages.test.ts",
+        "cd server && bun test src/http/jobsDomTestPreload.test.ts src/http/featureScreenKit.test.ts src/http/featureScreenKitTsconfig.test.ts src/http/jobsScreenKitPackages.test.ts src/http/jobsScreenKitFallback.test.ts",
+        "cd server && bun test src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
+        "cd server && bun run typecheck"
+      ],
+      "follow_ups": [
+        "Planned 2026-11-18 from fix loop round 6 (FR137 steps 3 and 4), run 2026-11-18T00-05-00-666Z-hcpi0u, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); all four parts of the proposed fix (server-owned cleanup preload, screen kit and server-files lists, whole-suite safety net at green, regression tests) as one milestone. 5 criteria; no complexity signals.",
+        "Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.",
+        "Interpretation (recorded): the cleanup preload gets its own setter so setDomTestPreload's exact output (asserted in domTestPreload.test.ts) does not change; the green safety net runs only for screen-drawing task tests in a worktree with more than one test file and reuses the unit check name, so existing check-list assertions stand. No known-good reply is out of date.",
+        "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear)."
+      ],
+      "depends_on": [
+        "M63zzzzzzl"
+      ],
+      "complexity_signals": []
     },
     "M64": {
       "id": "M64",

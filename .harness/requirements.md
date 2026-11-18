@@ -5362,6 +5362,50 @@ FR134–FR138.)
   drop; no existing server test or committed red-test fixture has a children-chain or getByRole-container textContent toBe; gateCorpus's
   content adapter counts a repair only for imports / paths / root renders, so its expected outcomes do not move; redReplay compares
   accept / turn-down only). Any existing expect line changing is a stop for the owner.
+- [FR250] **The server-owned test setup clears the page after every test, so a screen job's tests no longer pile rendered copies onto one page when the whole project's tests run together, and a task whose test draws a screen also runs the whole project's tests at its green check** (added
+  2026-11-18, fix loop round 6 (FR137 steps 3 and 4): run 2026-11-18T00-05-00-666Z-hcpi0u, diagnosis
+  `.harness/evidence/e2e/2026-11-18T00-05-00-666Z-hcpi0u/diagnosis.md`, the proposed fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.
+  Amends FR184 (DOM test preload), FR203 (jest-dom preload), FR242 (2) (screen kit lay-on) and the green-stage unit check.)
+  In plain words: run 2026-11-18T00-05-00-666Z-hcpi0u of the test feature (e2e-list-screen) went stuck on job 1 "ListItem row
+  component" (7409ab87). Its one task passed red, green and every per-task check (`bun test src/ListItem.test.tsx` 3 pass / 0 fail),
+  but the job's final `bun test` (final_unit, 00:48:10.914Z) ran 4 tests across 3 files with 2 fail, both in src/ListItem.test.tsx
+  with `TestingLibraryElementError: Found multiple elements with the role "button"`: two, then three, rendered ListItems were on the page
+  at once. Cause in code: the server's DOM preload (test/happydom.ts, DOM_TEST_PRELOAD_SOURCE in server/src/jobs/domTestPreload.ts) only
+  registers happy-dom and never unmounts between tests; @testing-library/react registers its own afterEach(cleanup) only when the module
+  is first loaded, and under one multi-file `bun test` the cached module ties it to the first file that imported it (the screen kit's
+  src/App.test.tsx), so later files get no cleanup. Run alone, the task's file is the first importer, which is why only final_unit failed.
+  (1) **Server-owned cleanup preload.** A new export in server/src/jobs/domTestPreload.ts: RTL_CLEANUP_PRELOAD_FILE = "test/rtl-cleanup.ts"
+  with source `import { afterEach } from "bun:test";\nimport { cleanup } from "@testing-library/react";\n\nafterEach(() => {\n  cleanup();\n});\n`
+  and setRtlCleanupPreload(worktree), built on the existing applyPreload / PreloadSpec mechanism: entry "./test/rtl-cleanup.ts"
+  (accepted spellings "./test/rtl-cleanup.ts" and "test/rtl-cleanup.ts"), inserted right after the happydom entry when there is one
+  (as setJestDomPreload does), else at the end; writes the file only when missing; refuses the same bunfig.toml shapes, writing nothing.
+  The job code calls it wherever the DOM preload is set or found set and `@testing-library/react` is listed in the worktree's
+  package.json (or a test imports it), before red's check; the files it sets join the task commit the way the DOM preload's do.
+  setDomTestPreload and setJestDomPreload themselves are unchanged (their existing exact-content tests keep passing).
+  (2) **Screen kit and server-files lists.** kits/typescript-screen gains test/rtl-cleanup.ts (same source) and its bunfig.toml becomes
+  `preload = ["./test/happydom.ts", "./test/rtl-cleanup.ts"]`; screenKitLay.ts lays it like the other kit files. The server-files lists
+  in server/src/jobs/jobs.ts that already hold "bunfig.toml", DOM_TEST_PRELOAD_FILE, JEST_DOM_PRELOAD_FILE and JEST_DOM_TYPES_FILE also
+  hold RTL_CLEANUP_PRELOAD_FILE, so the file guard and the "other changed files" checks treat it as the server's own file.
+  SCREEN_KIT_CONTEXT_LINE is unchanged.
+  (3) **Whole-suite safety net at green.** When a task's test file imports @testing-library/react (or another screen library
+  needsDomTestPreload recognises) and the worktree holds more than one unit test file, the green-stage unit check also runs the plain
+  whole-project `bun test` after the task's own file; a failure there fails the same unit check (its output says the failure appeared
+  only when all the project's tests ran together) and goes back to the worker in the task, instead of first showing at final checks.
+  No new check name is added; a task whose test draws no screen, or a worktree with only one test file, keeps today's single run.
+  (4) **Tests.** A preload unit test: setRtlCleanupPreload on a bunfig with only the happydom entry gives
+  `preload = ["./test/happydom.ts", "./test/rtl-cleanup.ts"]` and writes the file; an existing entry is left unchanged; the refused
+  shapes write nothing. A two-file fixture project (real @testing-library/react from the kit's packages): file 1 renders once, file 2
+  renders a button twice in two tests and uses getByRole("button"); plain `bun test` fails with only the happydom preload and passes
+  with the cleanup preload. A route test: a task whose own red/green file passes alone but fails only in the whole suite is sent back at
+  green with the whole-suite output, and after the fix the job reaches final checks with final_unit passing. A screen kit lay test: the
+  laid tree holds test/rtl-cleanup.ts and the two-entry preload. This run's plan-replay and red-test fixtures are committed at planning.
+  Unchanged: every prompt and reply schema, every menu phrase, setDomTestPreload's and setJestDomPreload's output, SCREEN_KIT_CONTEXT_LINE,
+  the check names, the attempt and turn caps. Known-good replies: none is out of date (no step's format or order changes; the saved
+  replies hold no bunfig.toml or preload content). Existing tests' assertions unchanged (checked at planning: domTestPreload.test.ts and
+  jestDomMatchers.test.ts call setDomTestPreload / setJestDomPreload directly, which do not change; screenKitLay.test.ts and
+  jobsDomTestPreload.test.ts check bunfig.toml and laid files with toContain; screenKitContext.test.ts checks words in the unchanged
+  context line). Any existing expect line changing is a stop for the owner.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -7322,6 +7366,13 @@ All proven against the live Mac Studio and Ollama, not mocks.
     "Increase the turn limit" option is never stored, and only such options give FALLBACK_TASK_OPTIONS; a red test id that differs from
     the approved scenario's is sent back naming it; existing tests' assertions and the known-good replies unchanged; this run's fixtures
     committed; server typecheck and the focused tests pass with counts recorded.
+249. **AC249** - Server-owned page cleanup between tests and a whole-suite check at green (FR250): setRtlCleanupPreload adds
+    "./test/rtl-cleanup.ts" right after the happydom entry and writes its file, leaves an existing entry alone and refuses the same
+    shapes; a two-file fixture where the second file renders twice and uses getByRole fails under plain bun test without the cleanup
+    preload and passes with it; the screen kit lays test/rtl-cleanup.ts with the two-entry preload and the server-files lists hold it; a
+    task whose own file passes alone but fails in the whole suite is sent back at green with that output, and the job's final_unit then
+    passes; existing tests' assertions and the known-good replies unchanged; this run's fixtures committed; server typecheck and the
+    focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -9581,6 +9632,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   (jobsStopAnswer.test.ts (d)) checks that such an option is kept and reaches the next attempt, and changing it would change an existing
   assertion; the test-id clash (fix 4) uses the existing red go-back budget and fires only when the red id shares its first word with a
   scenario id. Planned as M63zzzzzzl, before M64.
+- **2026-11-18 - The server's own test setup now clears the page after every test, and a task whose test draws a screen also runs all the project's tests at its green check, so a screen test that passes alone can no longer fail only at the job's end (FR250, AC249).** Fix loop round 6 (FR137 steps 3 and 4):
+  run 2026-11-18T00-05-00-666Z-hcpi0u, diagnosis `.harness/evidence/e2e/2026-11-18T00-05-00-666Z-hcpi0u/diagnosis.md`, the proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the list screen test went stuck on its first job: the list row's tests passed alone but failed when all the project's tests
+  ran together, because nothing cleared the page between tests, so the test found several remove buttons instead of one.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+  Made by Claude in writing (not shown to the owner): all four parts as one milestone; the cleanup preload gets its own setter
+  (setDomTestPreload's output is not changed, so its exact-content tests stand); the green safety net runs only when the task's test
+  draws a screen and the project has more than one test file, and adds no new check name, so existing check-list assertions stand.
+  Planned as M63zzzzzzm, before M64.
 ## Open Questions
 
 None

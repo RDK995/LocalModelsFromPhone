@@ -2364,3 +2364,40 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-17T11:41:46.108Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The list screen run failed on its third job, adding a delete button to each item. An older test from the previous job expects each item's text to be exactly the item name, so once a button sits next to the name that test can never pass, and the worker ran out of tries. The server already has an automatic fix for this kind of clash, but it did not recognise how this test was written and never ran when a try ended by running out of turns. A stand-in also had to answer a question whose suggested choice, more turns, is something the server cannot actually do.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: The server's automatic fix for an older check that wants each list item to show only its name will now recognise the way this test wrote that check, and it will also run when a try ends by running out of turns. Questions shown to a stand-in will no longer offer choices the server cannot carry out, such as more turns. A test that names a button differently from the agreed steps will be sent back early. Together this should let the delete button step pass instead of getting stuck.
+- Step: build attempt 1: finished
+- Loop ended (last entry only): milestone M63zzzzzzl is blocked, 2026-11-17T12:14:10.670Z
+
+## Replay 10
+- Round: 5
+- Feature: e2e-list-screen
+- Run id: replay-2026-11-18T00-04-48-501Z-t6gpek
+- Run folder: .harness/evidence/e2e/replay-2026-11-18T00-04-48-501Z-t6gpek/
+- Code commit: 9ebfff2a20c58425fb7ff4136f2715205d310455
+- Result: pass
+- Duration: 11.8 s
+- Replay's reason: the feature reached done with no refusal and no scripted-model failure
+- Diagnosis: -
+- Fix milestone: -
+- Date: 2026-11-18T00:05:00.635Z
+
+## Run 98
+- Round: 5
+- Feature: e2e-list-screen
+- Run id: 2026-11-18T00-05-00-666Z-hcpi0u
+- Run folder: .harness/evidence/e2e/2026-11-18T00-05-00-666Z-hcpi0u/
+- Code commit: 9ebfff2a20c58425fb7ff4136f2715205d310455
+- Result: fail
+- Runner's reason: FAIL e2e-list-screen (feature 45b04efe-7bb2-4ea5-8ec2-9f676d027d5e): job 7409ab87-1022-4224-924d-ef171acc591b became stuck: The final_unit check failed (bun test, exit 1).
+- Diagnosis: .harness/evidence/e2e/2026-11-18T00-05-00-666Z-hcpi0u/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzzzm
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The list screen test stopped on its first job, the single list row. The row tests passed on their own but failed when all the project tests ran together, because nothing cleared the page between tests, so a test found several remove buttons instead of one. The fix makes the build system clear the page after every test, adds the same clean-up to the starter screen setup, and has a task whose test draws a screen run all the project tests before it finishes, so this kind of failure is caught early. It is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-18T00:48:11.711Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The list screen run stopped on its first job, the single list row. The row's own tests passed when run alone, but failed when the whole project's tests ran together at the end. The test setup does not clear the page between tests, so earlier rows were still on screen and the test found several remove buttons instead of one. This is a gap in the build system's test setup, not a mistake by the model, and a setup change that clears the page after every test should fix it.
