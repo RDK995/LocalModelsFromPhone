@@ -4348,7 +4348,7 @@ e4305cc47ce21f6bcc557885ebc7d3e8ea47ddf5 on m63zzzzzzm-rtl-cleanup-preload
 
 ## M63zzzzzzn — A task whose work an earlier task already did is counted done even when its new tests go into a test file an earlier task locked, and a turn-down blocked only by the file guard names that blocker
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4378,12 +4378,12 @@ Tasks (routing: tier, model, reason_code):
 - T1 FR251 (1) re-lock + (2) guard line + route/unit tests: Mid/sonnet ORDINARY_IMPLEMENTATION, attempt 3 (entry rung), worker PASS; verifier FAIL on coverage only (AC2 trigger was a skipped test, not another protected/frozen file; red-stage edit cannot touch another file: jobs.ts ~4210, workerTurn.ts ~131-134); code accepted, AC2 trigger gap carried to T1b. Commit 5d5f1471. Red: case (a) failed before the fix (task_already_done Expected 1, Received 0, per worker). Verifier: 30 pass 0 fail (5 files), typecheck 0, planReplay+redReplay 16 pass - `.harness/evidence/M63zzzzzzn-T1-verifier.log`.
 - T1b AC2 case (c) (frozen step file changed while the checks ran -> guard refusal "Frozen check file features/steps/shout.steps.ts was changed; it was restored.") + case (a) other-locks-kept assertions, test-only: Mid/sonnet ORDINARY_IMPLEMENTATION, attempt 3, PASS; verifier PASS 8 pass 0 fail, typecheck 0, replay 16 pass - `.harness/evidence/M63zzzzzzn-T1b-verifier.log`. Commit 3d3d60ce.
 - Handoff (turn budget): remaining work is T2 only (run packet `.harness/tasks/M63zzzzzzn-T2.md` Cheap/haiku, verify, record AC3), then set REVIEW.
-- T2 AC3 evidence (Cheap/haiku BOUNDED_LOW_RISK): packet `.harness/tasks/M63zzzzzzn-T2.md` written, NOT yet run (handoff).
+- T2 AC3 evidence (read-only, no commit of source): Cheap/haiku BOUNDED_LOW_RISK, attempt 1, PASS. Worker log `.harness/evidence/M63zzzzzzn-T2-ac3.log`: existing test files' diff has no '-' expect line (only one '+' in redRules.test.ts; the one '-' line there is the extended import); server diff = jobs.ts, redRules.ts, redRules.test.ts, jobsRedAlreadyDoneSharedLock.test.ts; taskGuards.ts / known-good / prompts / schema stat empty; no cap/check/menu hit; six 0kjla4 fixtures tracked and clean; typecheck 0; groups 20/29/177/19/5/11 pass, 0 fail. Verifier PASS (re-ran git checks, typecheck 0, packet Tests 19 pass 0 fail, planReplay+redReplay 16 pass 0 fail) - `.harness/evidence/M63zzzzzzn-T2-verifier.log`.
 
 Criteria:
 - M63zzzzzzn-AC1: server/src/http/jobsRedAlreadyDoneSharedLock.test.ts case "M63zzzzzzn-AC1" (T1/T1b verifier logs).
 - M63zzzzzzn-AC2: same file, case (c) "another frozen file changed while the checks ran" and case (b) "a newly skipped test" (T1b verifier log).
-- M63zzzzzzn-AC3: pending T2.
+- M63zzzzzzn-AC3: `.harness/evidence/M63zzzzzzn-T2-ac3.log` and `.harness/evidence/M63zzzzzzn-T2-verifier.log`.
 
 ### Validation
 
