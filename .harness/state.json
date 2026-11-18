@@ -74574,7 +74574,7 @@
         "FR254"
       ],
       "traces": "FR254, AC253, FR112, FR116, FR66, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "70c845dfcaff2f2fd5262ff44bf786edc645727d on m63zzzzzzq-absent-check-later-job",
@@ -74584,19 +74584,27 @@
           "id": "M63zzzzzzq-AC1",
           "text": "Later-job clash refused at planning: validateFeatureChecks refuses a two-job plan where job 1 has `the file \"src/App.tsx\" does not contain \"onClick\"` and job 2 (builds_on [1]) asks to add a click handler in src/App.tsx, with a reason naming job 1, job 2 and src/App.tsx; the same for `the file {string} does not exist` and for a chain (job 3 builds on 2 builds on 1); the same plan without job 2, or with a later job that does not build on job 1 or does not name the path, is accepted; keepValidChecks keeps the other jobs' checks and reports only the clashing job missing; replan/fixup modes apply the rule; this run's accepted checks answer with its four-job list is refused naming job 2, job 3 and src/App.tsx (AC253, FR254 (1), (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzzzq-T1-verifier.log",
+            ".harness/evidence/M63zzzzzzq-T4-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzzq-AC2",
           "text": "Safety net: a feature job whose final_scenarios fail only on an earlier job's frozen \"does not contain\" / \"does not exist\" file step on a file the job's tasks were allowed to change ends with a planning-clash reason naming the earlier check, step and file, and the feature pauses with pause_choices without \"try_again\" and \"replan\" suggested; a final_scenarios failure on any other step keeps today's stuck reason and pause choices (AC253, FR254 (2), (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzzzq-T2-verifier.log",
+            ".harness/evidence/M63zzzzzzq-T4-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzzq-AC3",
           "text": "Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema, menu phrase or meaning, check name or cap changed, KNOWN_REPAIRS unchanged and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC253).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzzzq-T4-verifier.log"
+          ]
         }
       ],
       "tasks": [
@@ -74609,11 +74617,19 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "one added refusal rule in two validator functions plus tests"
           },
-          "attempts": [],
-          "status": "PENDING",
-          "commit": null,
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "note": "verifier 230 pass 0 fail across 7 files; attempt record reconstructed by the continuation orchestrator from the committed verifier log (previous orchestrator cut off before recording)"
+            }
+          ],
+          "status": "PASS",
+          "commit": "f73f4614",
           "evidence": [
-            ".harness/tasks/M63zzzzzzq-T1.md"
+            ".harness/tasks/M63zzzzzzq-T1.md",
+            ".harness/evidence/M63zzzzzzq-T1-verifier.log"
           ]
         },
         {
@@ -74625,22 +74641,79 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "pure output classifier at the final-checks stuck path plus a pause-choice branch"
           },
-          "attempts": [],
-          "status": "PENDING",
-          "commit": null,
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "note": "verifier 23 pass 0 fail across 6 files; attempt record reconstructed by the continuation orchestrator from the committed verifier log (previous orchestrator cut off before recording)"
+            }
+          ],
+          "status": "PASS",
+          "commit": "1465b590",
           "evidence": [
-            ".harness/tasks/M63zzzzzzq-T2.md"
+            ".harness/tasks/M63zzzzzzq-T2.md",
+            ".harness/evidence/M63zzzzzzq-T2-verifier.log"
+          ]
+        },
+        {
+          "id": "T3",
+          "title": "FR254 (2) pause_suggested typed \"try_again\" | \"replan\" in featureStore.ts and shared/api.ts; planning-clash pause set by typed assignment",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "widen one optional field type in two files and drop an untyped Object.assign; typecheck settles it"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "note": "worker return lost (previous orchestrator cut off); change found uncommitted, matched the packet exactly; fresh verifier: server typecheck 0, mobile typecheck 0, featureFinalScenariosClash+featureJobs 6/0, files within allowed list, behaviour identical; replay 15/1 failure attributed to the committed p4x11z red fixture, not T3 -> T4"
+            }
+          ],
+          "status": "PASS",
+          "commit": "20b711b1",
+          "evidence": [
+            ".harness/tasks/M63zzzzzzq-T3.md",
+            ".harness/evidence/M63zzzzzzq-T3-worker.log"
+          ]
+        },
+        {
+          "id": "T4",
+          "title": "AC3: this run's committed red fixture p4x11z 13ab00a1 t1-a1 (placeholder expect(false).toBe(true), never imports src/main.tsx) labelled fake in labels.json so the red replay passes",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one hand label appended to a JSON label file; redReplay.test.ts settles it"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "note": "verifier: task tests 26/0; milestone groups 70/0, 26/0, 14/0, 177/0; server and mobile typecheck 0; no expect line changed in baseline test files; knownRepairs/known-good/known-wrong unchanged"
+            }
+          ],
+          "status": "PASS",
+          "commit": "d21996c8",
+          "evidence": [
+            ".harness/tasks/M63zzzzzzq-T4.md",
+            ".harness/evidence/M63zzzzzzq-T4-verifier.log"
           ]
         }
       ],
       "reviews": [],
       "findings": [],
       "validation": [
-        "cd server && bun test src/jobs/featureChecksLaterJobClash.test.ts src/jobs/featurePlanMenu.test.ts src/jobs/featurePlanTestsOnly.test.ts src/jobs/featureChecksFixUp.test.ts src/jobs/featureChecksCall.test.ts",
+        "cd server && bun test src/jobs/featureChecksLaterJobClash.test.ts src/jobs/featurePlanMenu.test.ts src/jobs/featurePlanTestsOnly.test.ts src/jobs/featureChecksFixUp.test.ts src/jobs/featureChecksCall.test.ts src/jobs/finalScenariosClash.test.ts",
         "cd server && bun test src/http/featurePlanChecks.test.ts src/http/featureReplanChecks.test.ts src/http/featureChecksFixUp.test.ts src/http/featureRetryKeepsChecks.test.ts",
-        "cd server && bun test src/http/featureFinalScenariosClash.test.ts src/http/featureJobOwnChecks.test.ts src/http/featureJobProvesChecks.test.ts",
+        "cd server && bun test src/http/featureFinalScenariosClash.test.ts src/http/featureJobOwnChecks.test.ts src/http/featureJobProvesChecks.test.ts src/http/featureJobs.test.ts",
         "cd server && bun test src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
-        "cd server && bun run typecheck"
+        "cd server && bun run typecheck",
+        "cd mobile && bun run typecheck"
       ],
       "follow_ups": [
         "Planned 2026-11-18 from fix loop round 10 (FR137 steps 3 and 4), run 2026-11-18T06-10-34-812Z-p4x11z, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); all three proposed parts (refuse \"is absent\" checks a later building job changes, final-scenarios planning-clash safety net, regression tests) as one milestone. 3 criteria; no complexity signals.",
@@ -74648,7 +74721,11 @@
         "Interpretation (recorded): \"a later job changes the path\" means its title or request names the path (the diagnosis's rule); paths no request names are left to the safety net; the safety net only changes the pause for the new planning-clash reason. No known-good reply is out of date.",
         "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).",
         "Size/shape check at pickup: 3 criteria; real entry point via src/http/featureFinalScenariosClash.test.ts; one signal at most (MULTIPLE_OUTCOMES: planning refusal and safety net) -> seam check: both answer the same failed run and share the tests criterion, kept as one milestone.",
-        "Archiving at pickup: milestones.md 4945 lines; M63zzzzzzn and M63zzzzzzo detail moved verbatim to .harness/archive/ (4945 -> 4844, 101 lines = 50+51 stub difference). Stays above 400: the remaining 360 entries are already stubs; M63zzzzzzp is most recently settled, M64 BLOCKED."
+        "Archiving at pickup: milestones.md 4945 lines; M63zzzzzzn and M63zzzzzzo detail moved verbatim to .harness/archive/ (4945 -> 4844, 101 lines = 50+51 stub difference). Stays above 400: the remaining 360 entries are already stubs; M63zzzzzzp is most recently settled, M64 BLOCKED.",
+        "Red replay: this run's red fixture p4x11z 13ab00a1 t1-a1 (committed at planning 70c845df) was auto-labelled good but is a fake test; the red replay failed on it at baseline (redReplay.test.ts 'replays every committed red test', confirmed by the T3 verifier on two runs). T4 labelled it fake in labels.json (known-wrong.json unchanged). Out of scope, for a later fix loop: the live red gate accepted this test (accepted at 06:35:06Z) though the replayed content check turns it down ('src/main.test.tsx does not use src/main.tsx'); why the live and replayed verdicts differ was not investigated.",
+        "Continuation 2026-11-18: the previous orchestrator was cut off after T3's worker ran; T3's change was found uncommitted, matched the T3 packet, was verified by a fresh verifier and committed as 20b711b1. T1/T2 attempt records were reconstructed from their committed verifier logs.",
+        "Untracked files not ours, left alone: server/src/jobs/orkerTurn.ts (name looks like a stray copy of workerTurn.ts) and server/scripts/e2e-runner-package.test.ts; ownership unknown.",
+        "Archiving at return: milestones.md still ~4850 lines; nothing further archivable (remaining older entries are stubs; M63zzzzzzp is most recently settled, M64 BLOCKED)."
       ],
       "depends_on": [
         "M63zzzzzzp"
