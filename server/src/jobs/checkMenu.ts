@@ -285,6 +285,13 @@ export const TYPESCRIPT_MENU: readonly MenuEntry[] = [
     example: 'the element "p#result" has the text "Ada"',
     blanks: ["selector", "text"],
   },
+  {
+    keyword: "Then",
+    phrase: "the page has no element {string} with the attribute {string}",
+    meaning: "The rendered or read page has at least one element with this tag, and none of them has this attribute (whatever its value).",
+    example: 'the page has no element "input" with the attribute "placeholder"',
+    blanks: ["tag", "attribute"],
+  },
 ];
 
 /** FR167: the Python check menu (behave parse patterns with quoted named fields); its step definitions are server/check-menu/python/ken_menu_steps.py. */
@@ -686,6 +693,7 @@ const fillBlanks = (phrase: string, args: string[]): string => {
 /** HTML yes-or-no attributes (FR187). Must stay identical to the BOOLEAN_ATTRIBUTES list in server/check-menu/typescript/ken-menu.steps.ts. */
 export const BOOLEAN_ATTRIBUTES: readonly string[] = ["allowfullscreen", "async", "autofocus", "autoplay", "checked", "controls", "default", "defer", "disabled", "formnovalidate", "hidden", "inert", "ismap", "itemscope", "loop", "multiple", "muted", "nomodule", "novalidate", "open", "playsinline", "readonly", "required", "reversed", "selected"];
 const BOOLEAN_ATTR_PHRASE = "the page has an element {string} with the attribute {string} set to {string}";
+export const ABSENT_ATTR_PHRASE = "the page has no element {string} with the attribute {string}";
 const RUN_PHRASE = "I run the project command {string}";
 const OUTPUT_PHRASE = "the command output contains {string}";
 

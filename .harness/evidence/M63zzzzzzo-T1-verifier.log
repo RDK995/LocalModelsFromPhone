@@ -1,0 +1,95 @@
+VERIFIER LOG M63zzzzzzo-T1
+base commit: 97abbfbeb7c55cdf3e692b6140072583589a88af
+HEAD: 97abbfbeb7c55cdf3e692b6140072583589a88af
+
+## 1. cd server && bun test src/jobs/checkMenuAbsentAttr.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuBooleanAttr.test.ts src/jobs/checkMenuClassAttr.test.ts
+commit: 97abbfbeb7c55cdf3e692b6140072583589a88af
+command: cd server && bun test src/jobs/checkMenuAbsentAttr.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuBooleanAttr.test.ts src/jobs/checkMenuClassAttr.test.ts
+bun test v1.4.0 (1381054db)
+
+ 21 pass
+ 0 fail
+ 1599 expect() calls
+Ran 21 tests across 4 files. [10.90s]
+exit: 0
+
+## 2. cd server && bun run typecheck
+$ tsc --noEmit
+exit: 0
+
+## 3. cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 258, 213 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 78 of 82, fake turned down 5 of 5, unlabelled accepted 63 of 90, 11 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [251.00ms]
+exit: 0
+
+## 4. git diff 97abbfbe -- server/src/jobs/checkMenu.ts server/check-menu/typescript/ken-menu.steps.ts
+diff --git a/server/check-menu/typescript/ken-menu.steps.ts b/server/check-menu/typescript/ken-menu.steps.ts
+index 47c068ee..70aa868a 100644
+--- a/server/check-menu/typescript/ken-menu.steps.ts
++++ b/server/check-menu/typescript/ken-menu.steps.ts
+@@ -329,6 +329,17 @@ Then("the page has an element {string} with the attribute {string} set to {strin
+   assert.ok(values.some((v) => v === text), `${stepText}: no "${tag}" element has it (found: ${JSON.stringify(values)})`);
+ });
+ 
++// FR252 (1): no element with this tag carries the attribute, whatever its value; works for any attribute name.
++Then("the page has no element {string} with the attribute {string}", step, (tag: string, attribute: string) => {
++  const stepText = `the page has no element "${tag}" with the attribute "${attribute}"`;
++  const html = pageNow(stepText);
++  const elements = elementsOf(html, tag);
++  assert.ok(elements.length > 0, `${stepText}: the page has no "${tag}" element`);
++  const name = attribute.toLowerCase();
++  const values = elements.map((e) => attributesOf(e.attributes).get(name));
++  assert.ok(values.every((v) => v === undefined), `${stepText}: a "${tag}" element has it (found: ${JSON.stringify(values)})`);
++});
++
+ Then("the page contains the text {string}", step, (text: string) => {
+   const stepText = `the page contains the text "${text}"`;
+   const pageText = textOf(pageNow(stepText));
+diff --git a/server/src/jobs/checkMenu.ts b/server/src/jobs/checkMenu.ts
+index f623daeb..87ed77cb 100644
+--- a/server/src/jobs/checkMenu.ts
++++ b/server/src/jobs/checkMenu.ts
+@@ -285,6 +285,13 @@ export const TYPESCRIPT_MENU: readonly MenuEntry[] = [
+     example: 'the element "p#result" has the text "Ada"',
+     blanks: ["selector", "text"],
+   },
++  {
++    keyword: "Then",
++    phrase: "the page has no element {string} with the attribute {string}",
++    meaning: "The rendered or read page has at least one element with this tag, and none of them has this attribute (whatever its value).",
++    example: 'the page has no element "input" with the attribute "placeholder"',
++    blanks: ["tag", "attribute"],
++  },
+ ];
+ 
+ /** FR167: the Python check menu (behave parse patterns with quoted named fields); its step definitions are server/check-menu/python/ken_menu_steps.py. */
+@@ -686,6 +693,7 @@ const fillBlanks = (phrase: string, args: string[]): string => {
+ /** HTML yes-or-no attributes (FR187). Must stay identical to the BOOLEAN_ATTRIBUTES list in server/check-menu/typescript/ken-menu.steps.ts. */
+ export const BOOLEAN_ATTRIBUTES: readonly string[] = ["allowfullscreen", "async", "autofocus", "autoplay", "checked", "controls", "default", "defer", "disabled", "formnovalidate", "hidden", "inert", "ismap", "itemscope", "loop", "multiple", "muted", "nomodule", "novalidate", "open", "playsinline", "readonly", "required", "reversed", "selected"];
+ const BOOLEAN_ATTR_PHRASE = "the page has an element {string} with the attribute {string} set to {string}";
++export const ABSENT_ATTR_PHRASE = "the page has no element {string} with the attribute {string}";
+ const RUN_PHRASE = "I run the project command {string}";
+ const OUTPUT_PHRASE = "the command output contains {string}";
+ 
+
+## 5. tracked test-file changes: none

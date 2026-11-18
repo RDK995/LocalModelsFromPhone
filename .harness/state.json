@@ -74214,10 +74214,10 @@
         "FR252"
       ],
       "traces": "FR252, AC251, FR163, FR187, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "97abbfbeb7c55cdf3e692b6140072583589a88af on m63zzzzzzo-attribute-absent-step",
       "as_built": null,
       "criteria": [
         {
@@ -74252,7 +74252,8 @@
         "Planned 2026-11-18 from fix loop round 8 (FR137 steps 3 and 4), run 2026-11-18T03-41-08-382Z-zwi331, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); both proposed parts (new \"attribute not there\" menu step, proposal rewrite/turn-down for ordinary attributes) plus regression tests as one milestone. 3 criteria; no complexity signals.",
         "Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.",
         "Interpretation (recorded): the new step is appended after the first 14 menu entries so the order test stands; the rewrite only fires when the new step is on the offered menu; the word-valued names are the diagnosis's list (aria-*, data-*, contenteditable, draggable, spellcheck); the existing step definition is not changed. No known-good reply is out of date.",
-        "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear)."
+        "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).",
+        "Implementation phase 2026-11-18: milestones.md was 4873 lines; archived M63zzzzzzm (4873 -> 4813 = -72 +12). Still over 400 lines because 356 archived stubs keep their full Outcome text; nothing else is archivable (M63zzzzzzn most recently settled, M63zzzzzzo active, M64 BLOCKED)."
       ],
       "depends_on": [
         "M63zzzzzzn"

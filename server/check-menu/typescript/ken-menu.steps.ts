@@ -329,6 +329,17 @@ Then("the page has an element {string} with the attribute {string} set to {strin
   assert.ok(values.some((v) => v === text), `${stepText}: no "${tag}" element has it (found: ${JSON.stringify(values)})`);
 });
 
+// FR252 (1): no element with this tag carries the attribute, whatever its value; works for any attribute name.
+Then("the page has no element {string} with the attribute {string}", step, (tag: string, attribute: string) => {
+  const stepText = `the page has no element "${tag}" with the attribute "${attribute}"`;
+  const html = pageNow(stepText);
+  const elements = elementsOf(html, tag);
+  assert.ok(elements.length > 0, `${stepText}: the page has no "${tag}" element`);
+  const name = attribute.toLowerCase();
+  const values = elements.map((e) => attributesOf(e.attributes).get(name));
+  assert.ok(values.every((v) => v === undefined), `${stepText}: a "${tag}" element has it (found: ${JSON.stringify(values)})`);
+});
+
 Then("the page contains the text {string}", step, (text: string) => {
   const stepText = `the page contains the text "${text}"`;
   const pageText = textOf(pageNow(stepText));
