@@ -221,11 +221,8 @@ describe("a job on qwen3-coder-next:latest at num_ctx 32768 (M51r-AC3, FR81, FR3
     const id = await awaitingApproval();
     replies.push(goodSteps, goodPlan, addPackage);
     const mark = calls.length;
-    expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
-    await waitUntil(id, (j) => j.state === "waiting_for_you" && j.waiting_for === "package", "waiting for a package answer");
-
     const hold = holdInstalls();
-    expect((await post(`/v1/jobs/${id}/package/allow`)).status).toBe(200);
+    expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
     const deadline = Date.now() + 10000;
     while (!hold.arrived) {
       if (Date.now() > deadline) throw new Error("the install never started");

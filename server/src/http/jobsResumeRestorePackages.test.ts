@@ -83,7 +83,6 @@ async function waitUntil(api: Api, id: string, ok: (job: any) => boolean, what: 
     await Bun.sleep(50);
   }
 }
-const waitingForPackage = (api: Api, id: string) => waitUntil(api, id, (j) => (j.state === "waiting_for_you" && j.waiting_for === "package") || j.state === "stuck", "waiting for a package answer");
 const ended = (j: any) => j.state === "stuck" || j.state === "ready_for_sign_off" || (j.state === "waiting_for_you" && j.waiting_for !== "package");
 
 const shout = JSON.stringify({
@@ -145,10 +144,6 @@ async function start(api: Api, plan: string, afterPlan: Reply[]): Promise<string
   expect((await api.post(`/v1/jobs/${job.id}/approve`)).status).toBe(200);
   return job.id;
 }
-const answer = async (api: Api, id: string, what: "allow" | "refuse") => {
-  await waitingForPackage(api, id);
-  expect((await api.post(`/v1/jobs/${id}/package/${what}`)).status).toBe(200);
-};
 const pkgJsonOf = (text: string) => JSON.parse(text) as { dependencies?: Record<string, string> };
 const WAVE_TEST = "src/wave.test.ts";
 const waveTest = `import { expect, test } from "bun:test";\nimport { wave } from "./greet.ts";\n\ntest("wave", () => {\n  expect(wave("Ann")).toBe("Wave, Ann!");\n});\n`;
@@ -184,7 +179,6 @@ describe("allowed packages come back after a resume (FR234 (1))", () => {
         return edit(WAVE_TEST, waveTest);
       },
     ]);
-    await answer(api, id, "allow");
     await waitUntil(api, id, (j) => marked || ended(j), "the request after the install");
     await api.post(`/v1/jobs/${id}/stop`);
     await waitUntil(api, id, (j) => j.state === "stopped", "the job to stop");
@@ -294,7 +288,6 @@ describe("the package-list guard before a task commit (FR234 (2))", () => {
     const api = serverWith("putback", 6, guardRunner);
     manifestSkips = 1;
     const id = await start(api, oneTask, [addPackage(PAD, "1.3.0"), edit(NEW_TEST, padTest), finish, edit("src/greet.ts", GREET_LOUD), finish]);
-    await answer(api, id, "allow");
     const job = await waitUntil(api, id, (j) => kinds(j).includes("task_committed") || ended(j), "task 1's commit");
     expect(job.events.filter((e: any) => e.kind === "packages_restored")).toEqual([
       expect.objectContaining({ detail: `task 1: put back in the package list before the commit: ${PAD}@1.3.0` }),
@@ -404,7 +397,6 @@ describe("the package-list guard: a listed package and a Python project (M63zzzz
     const api = serverWith("listed", 6, guardRunner);
     manifestSkips = 0;
     const id = await start(api, oneTask, [addPackage(PAD, "1.3.0"), edit(NEW_TEST, padTest), finish, edit("src/greet.ts", GREET_LOUD), finish]);
-    await answer(api, id, "allow");
     const job = await waitUntil(api, id, committedOrEnded, "task 1's commit");
     const wt = worktreeOf(api);
     expect(pkgJsonOf(readFileSync(join(wt, "package.json"), "utf-8")).dependencies?.[PAD]).toBe("1.3.0");

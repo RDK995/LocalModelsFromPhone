@@ -258,8 +258,6 @@ describe("commit-time lockfile sync (FR176 (1), M63zzzf-AC2)", () => {
       return { exit_status: 0, output: "installed left-pad@1.3.0", timed_out: false };
     };
     const allowedId = await approved("demo", shout, goodSteps, [tsPlan, addPackage("npm", "left-pad", "1.3.0"), fix, finish]);
-    await waitUntil(allowedId, (j) => j.state === "waiting_for_you" && j.waiting_for === "package", "waiting for a package answer");
-    expect((await post(`/v1/jobs/${allowedId}/package/allow`)).status).toBe(200);
     const allowedJob = await endState(allowedId);
     expect(allowedJob.state).toBe("ready_for_sign_off");
     expect(installs.map((i) => i.argv)).toEqual([["bun", "add", "--exact", "left-pad@1.3.0"]]);
