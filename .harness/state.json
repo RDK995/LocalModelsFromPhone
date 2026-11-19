@@ -74766,10 +74766,10 @@
         "FR255"
       ],
       "traces": "FR255, AC254, FR70, FR162, FR206",
-      "status": "TODO",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "494b0c4f5e5423cd45e580068410e1707ed9bc48 on m63zzzzzzr-packages-install-without-asking",
       "as_built": null,
       "criteria": [
         {
@@ -74803,15 +74803,131 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "FR255 (1),(2),(4),(5) server: valid add_package auto_allowed + installed at once; FR206 sites; types; test-only pausePackageRequestsForTests seam",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "behaviour change on the job package path plus a test-only seam; several consumers of decision kind"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "note": "14 pass 0 fail (jobsPackages + jobsPackagesAutoAllow), server+mobile typecheck exit 0; zero existing expect lines changed. Verifier Result FAIL only because AC1's react-pair/tsconfig clause had no test in T1's files; orchestrator accepted: single install call site, clause carried to T3 which converted jobsReactPairInstall/jobsReactTsconfig to the auto path (verified there). Attempt record reconstructed from committed verifier log after the previous orchestrator was interrupted."
+            }
+          ],
+          "status": "PASS",
+          "commit": "e7dfbba0",
+          "evidence": [
+            ".harness/tasks/M63zzzzzzr-T1.md",
+            ".harness/evidence/M63zzzzzzr-T1-verifier.log"
+          ]
+        },
+        {
+          "id": "T2",
+          "title": "FR255 (3),(5) phone: autoAddedPackages 'Added automatically' line on job page; jobProgress package_auto_allowed event + fallback; pendingPackage null for auto_allowed",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "small pure helper with stated input/output plus one display line"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "note": "93 pass 0 fail (jobsScreen, jobsScreens.structure, jobProgress), mobile typecheck exit 0; test diffs add-only. Packet amended before dispatch to cover jobProgress.ts:165 (found by T1 verifier)."
+            }
+          ],
+          "status": "PASS",
+          "commit": "80928d84",
+          "evidence": [
+            ".harness/tasks/M63zzzzzzr-T2.md",
+            ".harness/evidence/M63zzzzzzr-T2-verifier.log"
+          ]
+        },
+        {
+          "id": "T3",
+          "title": "AC5 existing server package tests group 1 (8 files) under owner class-level OK",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "per-assertion judgement on which existing expect lines the class-level OK covers"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "FAIL (partial)",
+              "note": "41 pass 0 fail; 7 files accepted and committed 4d01a25f; jobsJobModel stoppedInInstall tests (i),(j),(k) left on the seam though their subject is the install (rule requires conversion)"
+            },
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "result": "PASS",
+              "note": "Escalated: tier. jobsJobModel only: second paused server for route test (c) only; stoppedInInstall converted to auto path; 14 pass 0 fail; only removed expect is the package/allow 200 inside stoppedInInstall (OK (b))"
+            }
+          ],
+          "status": "PASS",
+          "commit": "4d01a25f, d8e434b9",
+          "evidence": [
+            ".harness/tasks/M63zzzzzzr-T3.md",
+            ".harness/evidence/M63zzzzzzr-T3-verifier.log",
+            ".harness/evidence/M63zzzzzzr-T3-attempt4-verifier.log"
+          ]
+        },
+        {
+          "id": "T4",
+          "title": "AC5 existing server package tests group 2 (9 files + 2 e2e-runner script tests) under owner class-level OK",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "per-assertion judgement on which existing expect lines the class-level OK covers"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "note": "6 files changed, only (b) removals of package waits/allow calls; 31+30+19 pass; 1 fail jobsDelete M51zzzi-AC4 (file untouched): known pre-existing order-dependent flake (archive M63zzzzzza Follow-ups); orchestrator ran it at Baseline 494b0c4f in a temp worktree (removed): 15 pass 0 fail once; at HEAD 3/3 fail. Recorded as Follow-up for the reviewer to judge."
+            }
+          ],
+          "status": "PASS",
+          "commit": "5ef6072c",
+          "evidence": [
+            ".harness/tasks/M63zzzzzzr-T4.md",
+            ".harness/evidence/M63zzzzzzr-T4-verifier.log"
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        "cd server && bun test src/http/jobsPackages.test.ts src/http/jobsPackagesAutoAllow.test.ts src/http/jobsPackagesRestore.test.ts src/http/jobsJobModel.test.ts",
+        "cd server && bun test src/http/jobsScreenKitPackages.test.ts src/http/featureSlotAnswers.test.ts src/http/jobsRedInstall.test.ts src/http/jobsRedInstallCarryOver.test.ts",
+        "cd server && bun test src/http/jobsReactTsconfig.test.ts src/http/jobsReactPairInstall.test.ts src/http/jobsResumeRestorePackages.test.ts src/http/jobsSplitReplay04.test.ts",
+        "cd server && bun test src/http/jobsModelConfig.test.ts src/http/jobsLockfileSync.test.ts src/http/jobsJestDomTypes.test.ts src/http/jobsJestDomMatchers.test.ts",
+        "cd server && bun test src/http/jobsDomTestPreload.test.ts src/http/jobsDelete.test.ts src/http/jobsCoderModel.test.ts scripts/e2e-runner-package-answers.test.ts scripts/e2e-runner-queue-check.test.ts",
+        "cd server && bun run typecheck",
+        "cd mobile && bun test src/ui/jobsScreen.test.ts src/app-routing/jobsScreens.structure.test.ts src/ui/jobProgress.test.ts src/api/client.test.ts && bun run typecheck"
+      ],
       "follow_ups": [
         "Planned 2026-11-19 from the owner's manual test (FR255-FR257 agreed 2026-11-19, requirements Decisions entry of that date). 5 criteria; one signal MULTIPLE_OUTCOMES, seam checked and kept whole (see Outcome).",
         "Owner OK (2026-11-19, in chat, on the full write-up \"Yes, write it (Recommended)\"): one class-level OK to change existing tests that assert a job pauses (`waiting_for_you` / `waiting_for` \"package\") for a valid package request, or that drive it on with `package/allow`, so they assert the install runs without a pause and the decision is `auto_allowed`. Only those package-pause assertions change, with no per-test stop; any other existing expect line changing is a stop for the owner.",
         "Interpretation (recorded at planning): no new request can make a job wait for a package any more, so the kept allow/refuse route tests reach a package wait through a test-only seam (for example a JobsOptions switch that restores today's pause, or an internal call) chosen at implementation; production code never pauses for a package. Changing those route tests to reach the wait that way falls under the owner's class-level OK; their assertions on what the routes do stay.",
-        "The e2e runner's package answering stays unchanged and is simply not reached (FR255 (4)); its own tests change only under the class-level OK."
+        "The e2e runner's package answering stays unchanged and is simply not reached (FR255 (4)); its own tests change only under the class-level OK.",
+        "jobsDelete M51zzzi-AC4 (server/src/http/jobsDelete.test.ts:280) failed 3/3 at HEAD during T4 and passed 1/1 at Baseline 494b0c4f; file untouched by this milestone; matches the pre-existing order-dependent flake diagnosed in archive M63zzzzzza (same extra waiting_to_start 'is interrupted' event). Reviewer to judge regression vs flake.",
+        "server/scripts/e2e-runner-package.test.ts is untracked since 2026-11-07 (not in git) and still holds package-pause assertions; left untouched. server/src/jobs/orkerTurn.ts is an empty untracked stray from 2026-11-10.",
+        "Dead `allowPackage` parameter left in runJob of jobsRedInstall, jobsJestDomTypes, jobsJestDomMatchers, jobsDomTestPreload tests (callers still pass true); harmless, tidy later.",
+        "Phone 'Added automatically' line is checked by a source-text structure test (jobsScreens.structure.test.ts), matching that file's pattern; no rendered-screen test."
       ],
       "depends_on": [
         "M63zzzzzzq"
