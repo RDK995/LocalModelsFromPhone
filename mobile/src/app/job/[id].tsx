@@ -32,6 +32,7 @@ import { createAPIClient } from "@/api/expoFetchClient";
 import {
   allowLibraryStep,
   allowPackage,
+  autoAddedPackages,
   answerFromTap,
   answerFromText,
   approve,
@@ -298,6 +299,7 @@ export default function JobScreen() {
 
   const actions = jobActions(job);
   const pkg = pendingPackage(job);
+  const autoAdded = autoAddedPackages(job);
   const libStep = pendingLibraryStep(job);
   const libCode = libStep !== null ? libraryStepCode(libStep, libCodeOpen) : null;
   const stuck = stuckView(job);
@@ -685,6 +687,14 @@ export default function JobScreen() {
             >
               <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Reject</Text>
             </TouchableOpacity>
+          </View>
+        )}
+
+        {autoAdded !== null && (
+          <View style={[styles.section, { borderTopColor: look.divider }]}>
+            <Text style={[styles.line, font, { color: look.textSecondary }]} testID="job-auto-packages">
+              {autoAdded}
+            </Text>
           </View>
         )}
 

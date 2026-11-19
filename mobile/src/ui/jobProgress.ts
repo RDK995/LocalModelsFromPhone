@@ -115,6 +115,7 @@ function eventText(kind: string, detail: string | undefined): string {
     case "loop_guard": return "The AI was going round in circles, so it was stopped for this task";
     case "package_requested": return withDetail("The AI asked to add a package", detail);
     case "package_allowed": return withDetail("You allowed the package", detail);
+    case "package_auto_allowed": return withDetail("The package was added automatically", detail);
     case "package_refused": return withDetail("You refused the package", detail);
     case "library_step_requested": return withDetail("The AI asked to replace a shared step", detail);
     case "library_step_allowed": return withDetail("You allowed the shared step to be replaced", detail);
@@ -159,10 +160,10 @@ export function jobCommentary(job: JobView): CommentaryLine[] {
     if (p.decision?.kind === "approved") add(p.decision.at, `You approved proposal ${p.n}`);
     else if (p.decision?.kind === "rejected" && !has("rejected")) add(p.decision.at, withDetail(`You rejected proposal ${p.n}`, p.decision.note));
   }
-  if (!has("package_requested", "package_allowed", "package_refused")) {
+  if (!has("package_requested", "package_allowed", "package_refused", "package_auto_allowed")) {
     for (const r of job.package_requests ?? []) {
       add(r.at, `The AI asked to add the ${r.registry} package ${r.package} ${r.version}: ${r.reason}`);
-      if (r.decision) add(r.decision.at, `The package ${r.package} was ${r.decision.kind === "allow" ? "allowed" : r.decision.kind === "refuse" ? "refused" : "left unanswered"}`);
+      if (r.decision) add(r.decision.at, `The package ${r.package} was ${r.decision.kind === "allow" ? "allowed" : r.decision.kind === "auto_allowed" ? "added automatically" : r.decision.kind === "refuse" ? "refused" : "left unanswered"}`);
     }
   }
   if (!has("library_step_requested", "library_step_allowed", "library_step_refused")) {

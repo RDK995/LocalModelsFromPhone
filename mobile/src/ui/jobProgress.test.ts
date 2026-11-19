@@ -106,3 +106,24 @@ describe("running commentary (FR93)", () => {
     ]);
   });
 });
+
+describe("automatically added packages (FR255)", () => {
+  const autoRequest = {
+    n: 1, at: "2026-10-25T10:05:00.000Z", task: 0, registry: "npm" as const, package: "left-pad", version: "1.3.0",
+    reason: "pads strings", decision: { kind: "auto_allowed" as const, at: "2026-10-25T10:06:00.000Z" }, install: null,
+  };
+
+  it("the event line says the package was added automatically, with its detail", () => {
+    const lines = jobCommentary(
+      job({ events: [{ at: "2026-10-25T10:06:00.000Z", kind: "package_auto_allowed", detail: "left-pad 1.3.0" }] })
+    );
+    expect(lines.map((l) => l.text)).toEqual(["The package was added automatically: left-pad 1.3.0."]);
+  });
+
+  it("the fallback line for an auto-allowed request says it was added automatically, not left unanswered", () => {
+    const lines = jobCommentary(job({ package_requests: [autoRequest] }));
+    const texts = lines.map((l) => l.text);
+    expect(texts).toContain("The package left-pad was added automatically.");
+    expect(texts.some((t) => t.includes("left unanswered"))).toBe(false);
+  });
+});

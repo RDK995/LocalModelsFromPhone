@@ -21,6 +21,7 @@ import {
   loadSignOff,
   libraryStepCode,
   pendingLibraryStep,
+  autoAddedPackages,
   pendingPackage,
   refuseLibraryStep,
   refusePackage,
@@ -620,6 +621,34 @@ describe("package requests", () => {
   it("is null when not waiting for a package", () => {
     expect(pendingPackage(job({ package_requests: [pkgReq()] }))).toBeNull();
     expect(pendingPackage(job({ waiting_for: "package" }))).toBeNull();
+  });
+  it("is null for a request that was added automatically, even when waiting for a package", () => {
+    const j = job({ waiting_for: "package", package_requests: [pkgReq({ decision: { kind: "auto_allowed", at: "x" } })] });
+    expect(pendingPackage(j)).toBeNull();
+  });
+  it("autoAddedPackages is null when there are no requests", () => {
+    expect(autoAddedPackages(job())).toBeNull();
+    expect(autoAddedPackages(job({ package_requests: [] }))).toBeNull();
+  });
+  it("autoAddedPackages is null when every request was answered by the owner", () => {
+    const j = job({
+      package_requests: [
+        pkgReq({ n: 1, decision: { kind: "allow", at: "x" } }),
+        pkgReq({ n: 2, package: "requests", decision: { kind: "refuse", at: "x" } }),
+        pkgReq({ n: 3, package: "chalk", decision: { kind: "unanswered", at: "x" } }),
+      ],
+    });
+    expect(autoAddedPackages(j)).toBeNull();
+  });
+  it("autoAddedPackages lists the auto-added requests in order and skips the others", () => {
+    const j = job({
+      package_requests: [
+        pkgReq({ n: 1, package: "left-pad", version: "1.3.0", decision: { kind: "auto_allowed", at: "x" } }),
+        pkgReq({ n: 2, package: "requests", version: "2.0", decision: { kind: "allow", at: "x" } }),
+        pkgReq({ n: 3, registry: "pypi", package: "react", version: "18.2.0", decision: { kind: "auto_allowed", at: "x" } }),
+      ],
+    });
+    expect(autoAddedPackages(j)).toBe("Added automatically: left-pad 1.3.0, react 18.2.0");
   });
   it("allow and refuse call the client and return the job", async () => {
     const calls: string[] = [];

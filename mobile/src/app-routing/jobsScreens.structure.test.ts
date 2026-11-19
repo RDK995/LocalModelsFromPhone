@@ -204,3 +204,17 @@ describe("wiring", () => {
     expect(s.includes('name="job/[id]"')).toBe(true);
   });
 });
+
+describe("job/[id].tsx automatically added packages (FR255)", () => {
+  const s = src("app/job/[id].tsx");
+  it("renders the autoAddedPackages line as a text line, not behind pendingPackage", () => {
+    expect(s).toMatch(/const autoAdded = autoAddedPackages\(job\);/);
+    const at = s.indexOf("{autoAdded !== null && (");
+    expect(at).toBeGreaterThan(-1);
+    const block = s.slice(at, s.indexOf("testID=\"job-package\"") > at ? s.indexOf("testID=\"job-package\"") : at + 400);
+    expect(block.includes("{autoAdded}")).toBe(true);
+    expect(block.includes("styles.line")).toBe(true);
+    expect(block.includes("look.textSecondary")).toBe(true);
+    expect(s.slice(at - 200, at).includes("pkg !== null")).toBe(false);
+  });
+});

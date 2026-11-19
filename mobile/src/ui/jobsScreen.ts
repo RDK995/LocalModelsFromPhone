@@ -401,6 +401,12 @@ export function pendingPackage(job: JobView): PendingPackage | null {
   return { package: p.package, version: p.version, registry: p.registry === "pypi" ? "PyPI" : "npm", reason: p.reason };
 }
 
+/** FR255: the packages added at once without asking, as one line in request order, or null when there are none. */
+export function autoAddedPackages(job: JobView): string | null {
+  const added = (job.package_requests ?? []).filter((p) => p.decision?.kind === "auto_allowed").map((p) => `${p.package} ${p.version}`);
+  return added.length > 0 ? `Added automatically: ${added.join(", ")}` : null;
+}
+
 export function allowPackage(
   client: Pick<APIClient, "allowPackage">,
   jobId: string,
