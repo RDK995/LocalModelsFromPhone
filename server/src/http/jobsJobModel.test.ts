@@ -109,16 +109,22 @@ const jobsDir = join(base, "jobs");
 setValidToken("t");
 const auth = { Authorization: "Bearer t", "Content-Type": "application/json" };
 const generations = new GenerationManager(fakeOllama);
-const server = createServer({
+const models = new ModelManager(fakeOllama, generations, { pollIntervalMs: 10, maxWaitMs: 5000 });
+/**
+ * The test server. `pausePackageRequestsForTests` (FR255 test-only seam) is set only on the second server,
+ * which test (c) uses: its subject is answering a package request, reachable only through the old pause.
+ * Both share the scripted Ollama and the model manager, so the owner's loads and replies are seen by both.
+ */
+const makeServer = (dir: string, pausePackageRequestsForTests: boolean) => createServer({
   ollama: fakeOllama,
   manager: generations,
-  models: new ModelManager(fakeOllama, generations, { pollIntervalMs: 10, maxWaitMs: 5000 }),
+  models,
   port: 0,
   projects: { configFile },
   jobs: {
-    scenarioReview: false, stepDefinitionReview: false,
-    jobsDir,
-    worktreesDir: join(base, "wt"),
+    scenarioReview: false, stepDefinitionReview: false, pausePackageRequestsForTests,
+    jobsDir: dir,
+    worktreesDir: join(base, pausePackageRequestsForTests ? "wt-paused" : "wt"),
     loadJobModel: true,
     taskLimits: {
       taskAttemptCap: 1,
@@ -142,10 +148,16 @@ const server = createServer({
     },
   },
 });
+const server = makeServer(jobsDir, false);
+const pausedJobsDir = join(base, "jobs-paused");
+const pausedServer = makeServer(pausedJobsDir, true);
 afterAll(() => server.stop(true));
+afterAll(() => pausedServer.stop(true));
+/** The server (and its jobs folder) the helpers below talk to: the default one, except inside test (c). */
+let active = { server, jobsDir };
 const post = (path: string, body?: unknown) =>
-  fetch(`http://127.0.0.1:${server.port}${path}`, { method: "POST", headers: auth, body: body === undefined ? undefined : JSON.stringify(body) });
-const get = (path: string) => fetch(`http://127.0.0.1:${server.port}${path}`, { headers: auth });
+  fetch(`http://127.0.0.1:${active.server.port}${path}`, { method: "POST", headers: auth, body: body === undefined ? undefined : JSON.stringify(body) });
+const get = (path: string) => fetch(`http://127.0.0.1:${active.server.port}${path}`, { headers: auth });
 
 async function waitUntil(id: string, ok: (job: any) => boolean, what: string): Promise<any> {
   const deadline = Date.now() + 120000;
@@ -292,6 +304,8 @@ describe("a job loads its model through the model manager (FR73, FR3, FR6, M46-A
   }, 120000);
 
   it("(c) the owner loads another model while a job waits for a package answer; answering loads the job model again first", async () => {
+    active = { server: pausedServer, jobsDir: pausedJobsDir };
+    try {
     const id = await awaitingApproval();
     replies.push(goodSteps, goodPlan, addPackage);
     expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
@@ -311,6 +325,9 @@ describe("a job loads its model through the model manager (FR73, FR3, FR6, M46-A
     await notRunning(id);
     const after = since(mark);
     expect(after.slice(0, 3)).toEqual([{ op: "unload", name: OTHER }, loadOfJobModel, { op: "job_chat", model: JOB_MODEL }]);
+    } finally {
+      active = { server, jobsDir };
+    }
   }, 240000);
 
   let failedId = "";
@@ -369,7 +386,7 @@ async function stuckJob(): Promise<string> {
 }
 /** Rewrites a saved job record, as the other tests here do to make a job look interrupted by a restart. */
 function editRecord(id: string, change: (record: any) => void): void {
-  const file = join(jobsDir, `${id}.json`);
+  const file = join(active.jobsDir, `${id}.json`);
   const record = JSON.parse(readFileSync(file, "utf-8"));
   change(record);
   writeFileSync(file, JSON.stringify(record));
@@ -475,10 +492,9 @@ describe("a stopped job never loads the job model (M46 cycle 1)", () => {
 async function stoppedInInstall(): Promise<{ id: string; hold: InstallHold }> {
   const id = await awaitingApproval();
   replies.push(goodSteps, goodPlan, addPackage);
-  expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
-  await waitUntil(id, (j) => j.state === "waiting_for_you" && j.waiting_for === "package", "waiting for a package answer");
+  // FR255: the package request is allowed at once, so the hold is in place before the job runs.
   const hold = holdInstalls();
-  expect((await post(`/v1/jobs/${id}/package/allow`)).status).toBe(200);
+  expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
   const deadline = Date.now() + 10000;
   while (!hold.arrived) {
     if (Date.now() > deadline) throw new Error("the install never started");

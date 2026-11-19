@@ -57,3 +57,13 @@ Return:
 - Test result
 - For every changed existing `expect` line: file:line, old -> new, and which part of the OK ((a), (b), or seam) covers it; also list every test switched to the seam
 - Unresolved issues
+
+---
+Previous Attempt (attempt 3, Mid/sonnet, verifier FAIL on one file only; the other seven files were accepted and committed in 4d01a25f):
+- What was tried: server/src/http/jobsJobModel.test.ts got `pausePackageRequestsForTests: true` on its one shared server (line ~119), because route test (c) (~line 294) needs the pause. That also left the `stoppedInInstall()` helper (~lines 475-490, which waits for the package pause and calls package/allow at ~479-481) and its tests (i) ~515, (j) ~548, (k) ~588 on the old pause.
+- Why it failed: (i), (j), (k) are about stopping / resuming / throwing away a job DURING AN INSTALL — their subject is the install, not the allow route — so the rule requires converting them (b) to the auto-allowed path, not the seam.
+Escalated: tier (attempt 4, Top/opus).
+
+RETRY SCOPE (attempt 4): only server/src/http/jobsJobModel.test.ts. Keep the seam for test (c) only (e.g. a second server / jobs service built with the seam just for (c), or whatever the file's patterns allow), and convert stoppedInInstall() so (i), (j), (k) run on the default auto-allowed path: no package wait, no package/allow call (e.g. start the install hold before the job reaches add_package, as server/src/http/jobsCoderModel.test.ts now does with `const hold = holdInstalls()` before approve). Every existing expect in (c), (i), (j), (k) and the rest of the file stays unchanged, except the package/allow status expect inside stoppedInInstall, which goes with the removed allow call under (b).
+Files Allowed To Change (attempt 4): server/src/http/jobsJobModel.test.ts only.
+Tests (attempt 4): cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsJobModel.test.ts
