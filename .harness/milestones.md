@@ -4320,64 +4320,7 @@ FR253 (AC252). Fix loop round 9's fix (FR137 steps 3 and 4). Run 2026-11-18T04-3
 
 Owns: FR253. Traces to: FR253, AC252, FR207, FR205, FR224, FR233, FR71, FR137, FR150. Depends on: M63zzzzzzo.
 
-### Architecture
-
-C16
-
-### As-Built
-
-.harness/as-built/M63zzzzzzp.md — RECORDED: C16 observed; 9 of 120 files attributed; 1 edge; no claim mismatches
-
-### Acceptance Criteria
-
-- [x] **M63zzzzzzp-AC1**: Await user-event calls at red: this run's attempt-1 red test (fixture 2026-11-18T04-37-26-380Z-1j656t__fa18533d__t0-a1) is rewritten by redContent so both `user.click(button)` calls are awaited inside async test callbacks, a red_test_paths_corrected event from row user-event-awaited is recorded and the worker told in one sentence, and its click tests pass with model call 9's App.tsx; the already-awaited fixture 2026-11-09T20-40-12-856Z-44zbdm__eaf552a4__t0-a3 and tests not importing user-event are unchanged; a call inside a nested non-async helper is turned down at red by row user-event-uncertain (AC252, FR253 (1), (4)).
-- [x] **M63zzzzzzp-AC2**: Earlier jobs' work counts as done: a feature's second job whose passed-at-once task has a file present in the base commit and whose checks pass ends task_already_done with no passed-at-once check_failed and no attempt used; a feature job's split whose first sub-task's checks already pass is refused with a reason naming it and the next split reply is accepted; jobs that are not feature jobs and a feature's first job keep today's turn-down and split (AC252, FR253 (2), (3), (4)).
-- [x] **M63zzzzzzp-AC3**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema, menu phrase, check name or cap changed, KNOWN_REPAIRS unchanged, acceptPlanReply unchanged and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC252).
-
-### Baseline
-
-7347753ecc35c7572b2b32a20dc2515221540b80 on m63zzzzzzp-user-event-earlier-jobs
-
-### Evidence
-
-Tasks (packets .harness/tasks/M63zzzzzzp-*.md, rules _M63zzzzzzp-rules.txt):
-- T1 — FR253 (1) redUserEvent.ts + rows user-event-awaited/user-event-uncertain   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit f6c3e957; verifier 50/0 focused, typecheck 0, gate+replay 177/0, jobsRedGreen 12/0; behavioural App = model_calls[9] (0-based) of job fa18533d; verifier flagged no route-level test of event+feedback -> T1b. .harness/evidence/M63zzzzzzp-T1-verifier.log
-- T1b — route test jobsRedUserEvent.test.ts (event, feedback sentence, locked file awaited)   Cheap (BOUNDED_LOW_RISK), attempt 1, PASS — commit dc9238e4; verifier 4/0, typecheck 0, replay 16/0. .harness/evidence/M63zzzzzzp-T1b-verifier.log
-- T2 — FR253 (2) checkRed passed-at-once widened for feature later jobs (git ls-tree base commit)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit d565b619; verifier 17/0, typecheck 0, replay 16/0, jobsRedGreen 12/0; index > 1 confirmed (1-based); "no attempt used" not asserted directly (checkRed called directly) — asked of T3's route test. .harness/evidence/M63zzzzzzp-T2-verifier.log
-- T3 — FR253 (3) splitTask already-done sub-task refused   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit 34be20d0; verifier 12/0 packet tests, typecheck 0, replay 16/0, jobsRedGreen+jobsRedAlreadyDone 16/0; cases (a) index 2 refused naming "greet Ann" then second reply accepted, model_calls ["invalid","ok"], (b) standalone and (c) index 1 accepted at once; splitTask called directly on a hand-built feature job (packet-allowed). .harness/evidence/M63zzzzzzp-T3-verifier.log
-
-- AC3 evidence (navigator, read-only, .harness/evidence/M63zzzzzzp-AC3.log): git diff 7347753e..HEAD modifies no existing test file (all test files in the diff are added), so no expect line changed; no KNOWN_REPAIRS / acceptPlanReply / MAX_SPLIT_ATTEMPTS / PLAN_FORM_SCHEMA / cap line in the server/src diff; no prompt/schema/knownGood/knownRepairs file changed; run 1j656t's 5 plan-replay and 5 red-test fixtures tracked. Focused groups: (a) 50/0, (b) 13/0, (c) 16/0, (d) gateCorpus+planReplay+redReplay 177/0, (e) 10/0; typecheck exit 0.
-
-Per criterion: AC1 — T1, T1b verifier logs; AC2 — T2, T3 verifier logs; AC3 — M63zzzzzzp-AC3.log.
-
-### Validation
-
-- `cd server && bun test src/jobs/redUserEvent.test.ts src/jobs/redRootRender.test.ts src/jobs/redRules.test.ts src/jobs/knownRepairs.test.ts src/jobs/redContent.test.ts`
-- `cd server && bun test src/http/jobsRedAlreadyDone.test.ts src/http/jobsRedPartlyDone.test.ts src/jobs/earlierTasksChanged.test.ts`
-- `cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsSplitReset.test.ts`
-- `cd server && bun test src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
-- `cd server && bun test src/http/jobsRedUserEvent.test.ts src/http/jobsFeatureEarlierJobDone.test.ts src/http/jobsFeatureSplitDone.test.ts`
-- `cd server && bun run typecheck`
-
-### Review
-
-- Cycle 1 (2026-11-18): PASS. Tier Mid (sonnet), reason MID_TASK_IN_DIFF (T1, T2, T3 Mid/sonnet; T1b Cheap/haiku), diff 7347753e..a36e3778, whole milestone. Per-criterion AC1-AC3 all PASS. Findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran groups 50/0, 13/0, 16/0, 177/0 (gateCorpus+planReplay+redReplay), 10/0, typecheck 0. Log .harness/evidence/M63zzzzzzp-review.log.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-18 from fix loop round 9 (FR137 steps 3 and 4), run 2026-11-18T04-37-26-380Z-1j656t, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"); all three proposed fixes (await user-event calls at red, earlier jobs' work counted done, split check) plus regression tests as one milestone. 3 criteria; no complexity signals.
-- Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
-- Interpretation (recorded): the user-event repair is a RED_RULES repair next to root-render-wrapped, not a KNOWN_REPAIRS entry (knownRepairs.test.ts:26 stands); (2) and (3) apply only to feature jobs with feature.index > 0 so standalone-job tests keep today's behaviour; (3) drops a sub-task by running its checks, not by matching goal words; the diagnosis's optional Biome floating-promise lint is not part of this milestone. No known-good reply is out of date.
-- Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).
-- Implementation note (T2, 2026-11-18): job.feature.index is 1-based (featureJobs.ts: first job index 1), so the Outcome's "job.feature.index > 0" is implemented as index > 1, which keeps AC2's wording (a feature's first job unchanged). Not a criterion change.
-- .harness/milestones.md is ~4880 lines, far past the 400-line archiving threshold; archiving settled milestones was not done in this phase (handoff budget) and should be done as its own step.
-- T1's behavioural test runs bun install for @testing-library/user-event@14.6.1 (registry or warm cache needed); server/package.json unchanged.
-- [from T3 verifier] splitTask pushes task_split events for left-out sub-tasks inside the attempt loop; if that attempt is then refused the events stay on the job though the split was not used. Not asked by the packet; no test covers it.
-- [from T2/T3] AC2's "no attempt used" is not asserted at route level: T2 and T3 tests call checkRed/splitTask directly on hand-built feature jobs (a feature-linked job via the route was judged too costly); the reviewer should judge whether that suffices.
+Detail: `.harness/archive/M63zzzzzzp.md`
 
 ## M63zzzzzzq — A feature check that says a file does not contain some text is turned down at planning when a later job building on it changes that file, and a later job whose final scenarios fail only on such an earlier check pauses for a re-plan instead of "try again"
 
@@ -4448,6 +4391,170 @@ Per criterion: AC1 — T1 verifier log, group 1-2 counts in T4 verifier log; AC2
 - Continuation 2026-11-18: the previous orchestrator was cut off after T3's worker ran; T3's change was found uncommitted, matched the T3 packet, was verified by a fresh verifier and committed as 20b711b1. T1/T2 attempt records were reconstructed from their committed verifier logs.
 - Untracked files not ours, left alone: server/src/jobs/orkerTurn.ts (name looks like a stray copy of workerTurn.ts) and server/scripts/e2e-runner-package.test.ts; ownership unknown.
 - Archiving at return: milestones.md still ~4850 lines; nothing further archivable (remaining older entries are stubs; M63zzzzzzp is most recently settled, M64 BLOCKED).
+
+## M63zzzzzzr — A package the job asks for from the normal public registry is installed at once without asking the owner, and the phone job page lists the packages added this way
+
+Status: TODO
+
+### Outcome
+
+FR255 (AC254). From the owner's manual test of job f8b81ce1 "test-frontend-react" (notes `.harness/drafts/test-feedback-2026-11-19.md` note 1; the owner left that job waiting, nothing to do about it here). Amends FR70's package pause only. Every request that passes `validatePackageRequest` (server/src/jobs/packageInstall.ts) is recorded in `package_requests` with decision `{ kind: "auto_allowed", at }`, event `package_auto_allowed` (registry, package, version), and installed at once on the same path as today's owner "allow" (today `waitForPackageAnswer` in server/src/jobs/jobs.ts ~5115 pauses the job with `waiting_for` "package" and waits on `packageWaiters`; `answerPackage` ~1610 resumes it). Invalid requests stay refused to the model as today; a failed install is reported as today. The phone job page (mobile/src/app/job/[id].tsx) gains an "Added automatically" line. The old `package/allow` / `package/refuse` routes stay. Types: `auto_allowed` added to the package decision kind in server/src/jobs/jobStore.ts (~149) and shared/api.ts. Owner OK (2026-11-19, in chat, on the full write-up "Yes, write it (Recommended)"): one class-level OK to change existing tests that assert a job pauses (`waiting_for_you` / `waiting_for` "package") for a valid package request, or that drive it on with `package/allow`, so they assert the install runs without a pause and the decision is `auto_allowed`. Only those package-pause assertions change, with no per-test stop; any other existing expect line changing is a stop for the owner. Size/shape at planning: 5 criteria; real entry point through HTTP (a job run on the test server with a scripted model asking for a package); one complexity signal, MULTIPLE_OUTCOMES (server auto-allow, phone list), seam checked: kept as one milestone because the phone line only shows the server's new decision and cannot be shown without it; about 4-5 production files (jobs.ts, jobStore.ts, shared/api.ts, mobile job page and its helper); about 20 existing test files hold package-pause assertions (grep of `package/allow` / `waiting_for: "package"` at planning: server/src/http/jobsPackages, jobsJobModel, jobsScreenKitPackages, featureSlotAnswers, jobsRedInstall, jobsRedInstallCarryOver, jobsReactTsconfig, jobsReactPairInstall, jobsModelConfig, jobsLockfileSync, jobsJestDomTypes, jobsJestDomMatchers, jobsDomTestPreload, jobsDelete, jobsCoderModel; server/scripts/e2e-runner-package, e2e-runner-package-answers, e2e-runner-queue-check; mobile/src/ui/jobsScreen.test.ts, mobile/src/api/client.test.ts); each must be read at implementation to tell a package-pause assertion (covered by the OK) from anything else (not covered).
+
+Owns: FR255. Traces to: FR255, AC254, FR70, FR162, FR206. Depends on: M63zzzzzzq.
+
+### Architecture
+
+C1, C2, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzzzzr-AC1**: Through HTTP, a job on the test server whose scripted model sends a valid `add_package` request records it with decision `{ kind: "auto_allowed", at }` and event `package_auto_allowed` naming registry, package and version, runs the install at once exactly as after today's owner "allow" (same install command, react-pair partner, tsconfig set-up, FR206 restore after reset, FR162 rules), and the job's state never becomes `waiting_for_you` with `waiting_for` "package" (FR255 (1), (5)).
+- [ ] **M63zzzzzzr-AC2**: An invalid request (another registry, a URL, a path, a git spec, a range, a bad name) is refused by `validatePackageRequest` with today's reason to the model and never reaches the owner; an auto-allowed install that fails is reported to the model exactly as an allowed install that fails is today (FR255 (1), (2)).
+- [ ] **M63zzzzzzr-AC3**: `POST /v1/jobs/{id}/package/allow` and `/package/refuse` stay registered, still answer a job that is waiting for a package, and still return 409 `wrong_state` otherwise; the phone's `pendingPackage` returns null for an `auto_allowed` (decided) request (FR255 (4), (5)).
+- [ ] **M63zzzzzzr-AC4**: The phone job page shows an "Added automatically" line listing every `auto_allowed` request's package and version in request order; owner-answered requests on older jobs show as today (FR255 (3)).
+- [ ] **M63zzzzzzr-AC5**: Git diff of existing test files from Baseline changes only the agreed package-pause assertions (a valid request pausing the job, or a job driven on with `package/allow`) to the install running without a pause with decision `auto_allowed`; no other existing expect line changes; server and mobile typecheck pass and the focused tests pass with counts recorded (AC254).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-19 from the owner's manual test (FR255-FR257 agreed 2026-11-19, requirements Decisions entry of that date). 5 criteria; one signal MULTIPLE_OUTCOMES, seam checked and kept whole (see Outcome).
+- Owner OK (2026-11-19, in chat, on the full write-up "Yes, write it (Recommended)"): one class-level OK to change existing tests that assert a job pauses (`waiting_for_you` / `waiting_for` "package") for a valid package request, or that drive it on with `package/allow`, so they assert the install runs without a pause and the decision is `auto_allowed`. Only those package-pause assertions change, with no per-test stop; any other existing expect line changing is a stop for the owner.
+- Interpretation (recorded at planning): no new request can make a job wait for a package any more, so the kept allow/refuse route tests reach a package wait through a test-only seam (for example a JobsOptions switch that restores today's pause, or an internal call) chosen at implementation; production code never pauses for a package. Changing those route tests to reach the wait that way falls under the owner's class-level OK; their assertions on what the routes do stay.
+- The e2e runner's package answering stays unchanged and is simply not reached (FR255 (4)); its own tests change only under the class-level OK.
+
+## M63zzzzzzs — The phone shows a job's multiple-choice question with one button per option and sends the owner's answer
+
+Status: TODO
+
+### Outcome
+
+FR256 (AC255). From the owner's manual test, note 2: job f8b81ce1 asked "Which Tailwind CSS version should be used for this scaffold?" with four options; the server stored `task_question` and has `POST /v1/jobs/{id}/task-question` {"choice": <index>} (server/src/http/jobRoutes.ts ~399, `answerTaskQuestion` in server/src/jobs/jobs.ts ~1672, built in M45), but the phone job page (mobile/src/app/job/[id].tsx, which renders only the package and library-step cards ~300) and the app server client (mobile/src/api/client.ts, no task-question call at planning) have nothing for it. Adds the question card (layout of the first tab of the agreed prototype https://claude.ai/artifact/S63sYjYEKRkqNpAhTaVvKA), a client call, the "Waiting for you: a question" label and error handling. Server behaviour unchanged. Size/shape at planning: 5 criteria; real entry point is the app server client call (method, path, body) and the job page render; no complexity signal (phone only, about 3-4 files: job page, client, jobs-list label helper, progress-log helper).
+
+Owns: FR256. Traces to: FR256, AC255, FR71. Depends on: M63zzzzzzr.
+
+### Architecture
+
+C1, C2
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzzzzs-AC1**: A job that is `waiting_for_you` with `waiting_for` "task_question" and an undecided `task_question` shows a card with the task number, the question text, when it was asked, one button per option and a Send button disabled until an option is picked (FR256 (1)).
+- [ ] **M63zzzzzzs-AC2**: Send posts `{ "choice": <picked index> }` to `POST /v1/jobs/{id}/task-question` through the app server client with the same past-reply confirmation handling as the package card; the page then shows the job's new state and the progress log's `task_question_answered` line shows the picked option's text (FR256 (1), (2)).
+- [ ] **M63zzzzzzs-AC3**: A job waiting for a task question reads "Waiting for you: a question" in the jobs list and on its page (FR256 (3)).
+- [ ] **M63zzzzzzs-AC4**: A 409 (the job is no longer waiting) or 400 reply to Send shows the server's message and refreshes the job (FR256 (4)).
+- [ ] **M63zzzzzzs-AC5**: No server file changes from Baseline; existing test assertions unchanged; mobile typecheck passes and the focused tests pass with counts recorded (AC255).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-19 from the owner's manual test (FR256). 5 criteria; no complexity signals.
+- An option that means stopping the job behaves as the server already handles it (FR256 (2), M63zzzzzzh); nothing new on the phone for it.
+
+## M63zzzzzzt — A job waiting for a package, a library step or a task question can be carried on without an answer through POST /v1/jobs/{id}/carry-on, and every waiting value is covered by it
+
+Status: TODO
+
+### Outcome
+
+FR257 (server half of AC256). Split at planning from FR257 on the outcome: this part is the new route, demonstrable through HTTP on its own; M63zzzzzzu is the phone card that uses it. Split signals: MULTIPLE_OUTCOMES (server route, phone card) with three subsystems touched (server, shared, phone) and the route resolving the in-memory waiters (`packageWaiters`, `libraryStepWaiters`, `questionWaiters` in server/src/jobs/jobs.ts ~938-944) by the same resolve-and-resume pattern as `answerPackage` / `answerLibraryStep` / `answerTaskQuestion` (~1610-1695), so no new lifecycle owner. New route `POST /v1/jobs/{id}/carry-on` (server/src/http/jobRoutes.ts beside the answer routes ~364-399): for a job `waiting_for_you` with `waiting_for` other than "answers" / "approval" and a live waiter, records the pending item's decision `{ kind: "no_answer", at }`, adds event `carried_on_without_answer` (detail: the waiting_for value) and resumes: a package as refused with the model told the owner gave no answer; a library step likewise; a task question with the model told the owner gave no answer and to choose the way it judges best. Otherwise 409 `wrong_state` with a plain reason. `no_answer` added to the package, library-step and task-question decision types (server/src/jobs/jobStore.ts ~149, ~168, ~193; shared/api.ts). A test lists every `waiting_for` value (jobStore.ts ~249: answers, approval, package, library_step, task_question) and checks the route handles each. Size/shape: 4 criteria; real entry point through HTTP.
+
+Owns: FR257. Traces to: FR257, AC256, FR70, FR71, FR84, FR73. Depends on: M63zzzzzzs.
+
+### Architecture
+
+C4, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzzzzt-AC1**: Through HTTP, `POST /v1/jobs/{id}/carry-on` on a job waiting for a package records the pending request's decision `{ kind: "no_answer", at }`, adds event `carried_on_without_answer` with detail "package", resumes the job (state no longer `waiting_for_you`) and the model's next message says the owner gave no answer and the package was not added; the same for a library step (treated as refused, model told no answer was given) and a task question (model told the owner gave no answer and to choose the way it judges best) (FR257 (2)).
+- [ ] **M63zzzzzzt-AC2**: The route answers 409 `wrong_state` with a plain reason for a job not `waiting_for_you`, a job waiting for "answers" or "approval", a job whose pending item is already decided, and a job with no live in-memory waiter (for example after a restart); an unknown job id gets the same not-found reply as the other answer routes (FR257 (2)).
+- [ ] **M63zzzzzzt-AC3**: A test takes the full list of `waiting_for` values from one source the type is built from and checks the route for each: "answers" and "approval" are 409, every other value resumes, so a value added later without handling fails the test (FR257 (2)).
+- [ ] **M63zzzzzzt-AC4**: `no_answer` is a decision kind of package requests, library-step requests and task questions in server/src/jobs/jobStore.ts and shared/api.ts; existing test assertions unchanged; server and mobile typecheck pass and the focused tests pass with counts recorded (AC256, server half).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-19 (FR257). Split at planning into M63zzzzzzt (route) and M63zzzzzzu (phone card) on the outcome; this part owns FR257 in state, M63zzzzzzu traces it. AC256 is dealt between them: route, 409 and every-value test here; card, Carry on / Stop buttons and the phone checks in M63zzzzzzu.
+- Interpretation (recorded at planning): the route uses the same guards as the existing answer routes (refused during a feature call; past-reply confirmation as they do). The "no answer" messages to the model are fixed server text, not a change to any existing prompt step.
+
+## M63zzzzzzu — When a job is waiting for something the phone has no card for, the job page says so and offers Carry on and Stop
+
+Status: TODO
+
+### Outcome
+
+FR257 (phone half of AC256). Second part of the planning split of FR257 (see M63zzzzzzt). The safety net agreed from the second tab of the prototype https://claude.ai/artifact/S63sYjYEKRkqNpAhTaVvKA: on the job page (mobile/src/app/job/[id].tsx), when the job is `waiting_for_you` and no other waiting card would render (`waiting_for` is a value the phone does not know, or a known value whose pending item is missing or already decided: `pendingPackage`, `pendingLibraryStep` or the M63zzzzzzs question card returning nothing), a card says "This job is waiting for an answer, but this version of the app doesn't know how to show it." with the time it started waiting and the server's `waiting_for` value, and offers Carry on (the M63zzzzzzt route; not for "answers" or "approval") and Stop (the existing stop route, FR73). FR257 is owned in state by M63zzzzzzt; this part traces it. Size/shape: 4 criteria; real entry point is the app server client calls and the job page render; no complexity signal (phone only).
+
+Owns: none (traces only). Traces to: FR257, AC256, FR73. Depends on: M63zzzzzzt.
+
+### Architecture
+
+C1, C2
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzzzzu-AC1**: A job that is `waiting_for_you` with a `waiting_for` value the phone does not know, or with "package", "library_step" or "task_question" whose pending item is missing or already decided, shows the can't-show card with the text "This job is waiting for an answer, but this version of the app doesn't know how to show it.", the time it started waiting and the raw `waiting_for` value; it does not show when the package, library-step or question card renders (FR257 (1)).
+- [ ] **M63zzzzzzu-AC2**: Carry on is shown for every `waiting_for` value except "answers" and "approval" and posts to `POST /v1/jobs/{id}/carry-on` through the app server client; afterwards the page shows the job's new state and the job log shows the `carried_on_without_answer` line (FR257 (2), (4)).
+- [ ] **M63zzzzzzu-AC3**: Stop uses the existing stop route (the client's `stopJob`), is shown when the server allows stop for that state, and afterwards the page shows the new state and the log records the stop (FR257 (3), (4)).
+- [ ] **M63zzzzzzu-AC4**: No server file changes from Baseline; existing test assertions unchanged; mobile typecheck passes and the focused tests pass with counts recorded (AC256, phone half).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-19 (FR257 phone half). 4 criteria; no complexity signals.
+- Interpretation (recorded at planning): "shown when the server allows stop for that state" uses the phone's existing rule for when Stop is offered on a waiting job; no new server field.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

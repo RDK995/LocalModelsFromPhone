@@ -763,7 +763,7 @@ FR134–FR138.)
   unselected lines nearest each failure, in their original order; the cap is 4 000 characters,
   raised from 2 000). Every command run, its exit status and its trimmed output are kept in the
   job's record (FR76). The model's own claim of success is never used.
-- [FR70] **Approved commands only; packages need the owner.** Only a fixed allow-list of commands
+- [FR70] **Approved commands only; packages need the owner** (package pause amended 2026-11-19 by FR255: valid requests install without asking). Only a fixed allow-list of commands
   runs: the project's FR63 commands, its language's test, typecheck, lint and format tools, and git
   commands the server itself issues inside the job worktree. Each runs in the worktree with a time
   limit. The job never pushes, merges, rebases onto another branch or writes outside its worktree.
@@ -5578,6 +5578,64 @@ FR134–FR138.)
   and no step's format or order changes). Existing tests' assertions unchanged (checked at planning: no existing test or gate-corpus
   case of the checks or plan steps holds a "does not contain" / "does not exist" file check, so the new refusal touches none; the
   pause-choices change applies only to the new planning-clash reason). Any existing expect line changing is a stop for the owner.
+- [FR255] **A package the job asks for is installed at once without asking the owner, and the job page lists the packages added this way** (added
+  2026-11-19 from the owner's manual test of job f8b81ce1 "test-frontend-react", notes `.harness/drafts/test-feedback-2026-11-19.md` note 1.
+  Amends FR70 ("Adding a dependency pauses the job (*waiting for you*)"); the rest of FR70 is unchanged.)
+  In plain words: the owner found answering one package question after another at the start of a job too manual and wants no
+  human in the loop. Every package request that passes `validatePackageRequest` (server/src/jobs/packageInstall.ts) is already
+  from the project's normal public registry (npm for TypeScript, PyPI for Python, one exact version; URLs, paths, git specs and
+  other registries are refused there), so auto-allowing every valid request is the owner's "public store only" rule.
+  (1) **No pause.** A valid `add_package` request is recorded in `package_requests` with decision `{ kind: "auto_allowed", at }`, an
+  event `package_auto_allowed` (package, version, registry) is added, and the install runs at once exactly as after today's owner
+  "allow" (same install command, react-pair partner, tsconfig set-up, FR206 restore after reset, FR162 rules). The job never enters
+  `waiting_for_you` with `waiting_for` "package". An install that fails is reported to the model as today after an allowed install
+  fails. Applies to every project; no setting.
+  (2) **Outside the public registry stays refused automatically.** An invalid request (wrong registry, a URL, path, git spec, range
+  or bad name) is refused by `validatePackageRequest` with today's reason to the model and never reaches the owner. Unchanged.
+  (3) **The job page lists them.** The phone job page shows an "Added automatically" line listing every `auto_allowed` request's
+  package and version in order. Owner-answered requests on older jobs show as today.
+  (4) **Old routes kept.** `POST /v1/jobs/{id}/package/allow` and `/package/refuse` stay and still answer a job that is waiting for a
+  package (none can arise from new requests); their tests stay. The e2e runner's package answering stays and is simply not reached.
+  (5) **Types.** The `auto_allowed` decision kind is added to the package request type in server/src/jobs/jobStore.ts and
+  shared/api.ts; the phone's `pendingPackage` keeps returning null for any decided request.
+  Test change agreed: existing tests that assert a job pauses (`waiting_for_you` / `waiting_for` "package") for a valid package
+  request, or that drive it on with `package/allow`, change to assert the install runs without a pause and the decision is
+  `auto_allowed` (owner, 2026-11-19: one class-level OK, "Yes, write it (Recommended)"). Only those package-pause assertions change;
+  any other existing expect line changing is a stop for the owner.
+- [FR256] **The phone shows the job's multiple-choice question (FR71) and sends the owner's answer** (added 2026-11-19 from the owner's
+  manual test, note 2. Completes FR71's "ask the owner a multiple-choice question on the phone", built on the server in M45 (01bdb9e0)
+  but never on the phone.)
+  In plain words: job f8b81ce1 asked at 2026-11-19 21:50:15Z "Which Tailwind CSS version should be used for this scaffold?" with four
+  options. The server stored it (`task_question`) and has the answer route `POST /v1/jobs/{id}/task-question` {"choice": <index>},
+  but the phone job screen (mobile/src/app/job/[id].tsx) only renders the package and library-step cards, so the job showed "Waiting
+  for you" with nothing to press. The server on :7789 was started after the latest commit; no branch had a phone card for it.
+  (1) **Question card.** When a job is `waiting_for_you` with `waiting_for` "task_question" and its `task_question.decision` is null,
+  the job page shows a card headed with the task number, the question text, when it was asked, one button per option, and a Send
+  button that is disabled until an option is picked (the layout of the first tab of the prototype
+  https://claude.ai/artifact/S63sYjYEKRkqNpAhTaVvKA). Send posts the picked index to the existing route, with the same
+  past-reply confirmation handling as the package card.
+  (2) **After the answer.** The job page shows the job's new state; the progress log's existing `task_question_answered` line shows
+  the picked option's text. An option that means stopping the job behaves as the server already handles it.
+  (3) **Jobs list.** A job waiting for a task question reads "Waiting for you: a question" in the jobs list and on its page.
+  (4) **Errors.** A 409 (the job is no longer waiting) or 400 reply shows the server's message and refreshes the job.
+  Server behaviour of the question and answer is unchanged.
+- [FR257] **When a job is waiting for the owner but the phone has no card for what it is waiting for, the phone says so and offers Carry on
+  and Stop** (added 2026-11-19 from the owner's manual test, note 2; owner asked for a prototype first and agreed it:
+  https://claude.ai/artifact/S63sYjYEKRkqNpAhTaVvKA, second tab.)
+  In plain words: a safety net so that a gap like FR256's can never again leave a job silently waiting.
+  (1) **When it shows.** On the job page, when the job is `waiting_for_you` and no other waiting card would render: `waiting_for` is
+  a value the phone does not know, or it is a known value whose pending item is missing or already decided (for example
+  `pendingPackage`, `pendingLibraryStep` or the FR256 card returning nothing). It shows: "This job is waiting for an answer, but
+  this version of the app doesn't know how to show it.", the time it started waiting and the server's `waiting_for` value.
+  (2) **Carry on.** Shown for every `waiting_for` value except "answers" and "approval" (the before-building questions, which have
+  their own screens). It posts to a new route `POST /v1/jobs/{id}/carry-on`. The server, for a job `waiting_for_you` with such a
+  `waiting_for` and a live in-memory waiter, records the pending item's decision as `{ kind: "no_answer", at }` and resumes the
+  job: a package is treated as refused and the model is told the owner gave no answer; a library step likewise; a task question
+  continues with the model told the owner gave no answer and to choose the way it judges best. Event `carried_on_without_answer`
+  (waiting_for value). Any other state, or no live waiter, is 409 `wrong_state` with a plain reason. New `waiting_for` values added
+  later must also be handled by this route (a test lists every `waiting_for` value and checks the route handles each).
+  (3) **Stop.** Uses the existing stop route (FR73); work so far is kept. Shown when the server allows stop for that state.
+  (4) After either button the page shows the new state and the job log records the choice, as in the prototype.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -7568,6 +7626,21 @@ All proven against the live Mac Studio and Ollama, not mocks.
     accepted checks answer is refused; a later job's final scenarios failing only on such an earlier step on a file it could change
     pauses the feature as a planning clash without "try again", other failures unchanged; existing tests' assertions and the
     known-good replies unchanged; this run's fixtures committed; server typecheck and the focused tests pass with counts recorded.
+254. **AC254** - Packages install without asking (FR255): a valid package request installs at once with decision `auto_allowed`,
+    event `package_auto_allowed`, and the job never becomes `waiting_for_you` for a package; an invalid request (other registry, URL,
+    git spec, range) is refused to the model as today; a failing install is reported to the model as today; the phone job page lists
+    auto-allowed packages under "Added automatically"; the old allow/refuse routes still answer a job waiting for a package; only
+    the agreed package-pause test assertions change; server and mobile typecheck and the focused tests pass with counts recorded.
+255. **AC255** - The phone shows the job's question (FR256): a job waiting for an undecided task question shows the question, its
+    options and a Send button disabled until one is picked; Send posts the picked index to `/v1/jobs/{id}/task-question` and the
+    page shows the new state and the picked option in the log; the jobs list reads "Waiting for you: a question"; a 409 or 400 reply
+    shows the server's message; server behaviour unchanged; mobile typecheck and the focused tests pass with counts recorded.
+256. **AC256** - Catch-all for waits the phone cannot show (FR257): a job waiting with an unknown `waiting_for` value, or a known one
+    with no pending item, shows the can't-show card with Carry on (not for "answers" or "approval") and Stop; `POST
+    /v1/jobs/{id}/carry-on` resumes a job waiting for a package, a library step or a task question with decision `no_answer`, the
+    model told no answer was given, and event `carried_on_without_answer`, and is 409 `wrong_state` for any other state or a
+    missing waiter; a test covering every `waiting_for` value passes; Stop uses the existing stop route; server and mobile typecheck
+    and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -9873,6 +9946,20 @@ All proven against the live Mac Studio and Ollama, not mocks.
   title or request names the path (the diagnosis's rule), and paths no request names are left to the safety net; the safety net
   only changes the pause for the new planning-clash reason, so every other stuck path and its choices stay as they are.
   Planned as M63zzzzzzq, before M64.
+- **2026-11-19 - Packages now install without asking the owner, the phone shows the job's multiple-choice question, and a job waiting for something the phone cannot show offers Carry on and Stop (FR255-FR257, AC254-AC256).** From the owner's manual test
+  of job f8b81ce1 "test-frontend-react" (notes `.harness/drafts/test-feedback-2026-11-19.md`). The owner said: "The package accept or
+  refuses at the start is too manual I'd like all of these auto approved without human in the loop", and of the stuck job "This is
+  blocked with no action for me to do anything even thought it says waiting for me".
+  Asked and agreed (owner, 2026-11-19, in chat): packages, "Yes to public store ask about anything from outside of this with a note
+  to say it's from outside public store"; told that outside-registry requests are already refused by validatePackageRequest before
+  reaching the owner, chose "Keep refusing them (Recommended)". Asked "was this not from a run on a old version of the code": checked,
+  no (server :7789 started 21:17 after a1713c55; no branch had a phone task-question card). Asked for a prototype before approving the
+  catch-all; after https://claude.ai/artifact/S63sYjYEKRkqNpAhTaVvKA chose "Yes, as in the mock-up (Recommended)". On the full
+  write-up "Yes, write it (Recommended)", which includes one class-level OK to change existing package-pause test assertions to
+  auto-allowed (FR255). The stuck job: "Leave it" (no answer sent; a server restart marks it interrupted and the owner resumes it).
+  Made by Claude in writing (shown to the owner in plain words in the write-up): auto-allow applies to every project with no
+  setting; failed installs keep today's path; old allow/refuse routes stay; Carry on treats a package or library step as refused and
+  a task question as unanswered (the model chooses); Carry on is not offered for the before-building "answers" and "approval" waits.
 ## Open Questions
 
 None
