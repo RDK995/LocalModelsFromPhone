@@ -74766,41 +74766,54 @@
         "FR255"
       ],
       "traces": "FR255, AC254, FR70, FR162, FR206",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "494b0c4f5e5423cd45e580068410e1707ed9bc48 on m63zzzzzzr-packages-install-without-asking",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzzzr.md",
+        "result": "RECORDED: C1, C4, C16, NEW-shared-api, NEW-e2e-runner observed; 27 of 146 files attributed; 6 edges; 6 claim mismatches (C2 claimed not observed; C4, shared/api.ts, untracked e2e test not claimed; C1 location mobile/app/ vs mobile/src/app/; C16 only in decision records)"
+      },
       "criteria": [
         {
           "id": "M63zzzzzzr-AC1",
           "text": "Through HTTP, a job on the test server whose scripted model sends a valid `add_package` request records it with decision `{ kind: \"auto_allowed\", at }` and event `package_auto_allowed` naming registry, package and version, runs the install at once exactly as after today's owner \"allow\" (same install command, react-pair partner, tsconfig set-up, FR206 restore after reset, FR162 rules), and the job's state never becomes `waiting_for_you` with `waiting_for` \"package\" (FR255 (1), (5)).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            ".harness/evidence/M63zzzzzzr-review.log"
+          ]
         },
         {
           "id": "M63zzzzzzr-AC2",
           "text": "An invalid request (another registry, a URL, a path, a git spec, a range, a bad name) is refused by `validatePackageRequest` with today's reason to the model and never reaches the owner; an auto-allowed install that fails is reported to the model exactly as an allowed install that fails is today (FR255 (1), (2)).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            ".harness/evidence/M63zzzzzzr-review.log"
+          ]
         },
         {
           "id": "M63zzzzzzr-AC3",
           "text": "`POST /v1/jobs/{id}/package/allow` and `/package/refuse` stay registered, still answer a job that is waiting for a package, and still return 409 `wrong_state` otherwise; the phone's `pendingPackage` returns null for an `auto_allowed` (decided) request (FR255 (4), (5)).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            ".harness/evidence/M63zzzzzzr-review.log"
+          ]
         },
         {
           "id": "M63zzzzzzr-AC4",
           "text": "The phone job page shows an \"Added automatically\" line listing every `auto_allowed` request's package and version in request order; owner-answered requests on older jobs show as today (FR255 (3)).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            ".harness/evidence/M63zzzzzzr-review.log"
+          ]
         },
         {
           "id": "M63zzzzzzr-AC5",
           "text": "Git diff of existing test files from Baseline changes only the agreed package-pause assertions (a valid request pausing the job, or a job driven on with `package/allow`) to the install running without a pause with decision `auto_allowed`; no other existing expect line changes; server and mobile typecheck pass and the focused tests pass with counts recorded (AC254).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            ".harness/evidence/M63zzzzzzr-review.log"
+          ]
         }
       ],
       "tasks": [
@@ -74908,7 +74921,28 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "494b0c4f..5af8762b",
+          "artifact": null,
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "TOP_TASK_IN_DIFF",
+          "detail": "T3 attempt 4 Top/opus; T1, T3 earlier, T4 Mid/sonnet; T2 Cheap/haiku",
+          "findings": "0 BLOCKER, 0 IMPORTANT, 2 OPTIONAL",
+          "per_criterion": {
+            "M63zzzzzzr-AC1": "PASS",
+            "M63zzzzzzr-AC2": "PASS",
+            "M63zzzzzzr-AC3": "PASS",
+            "M63zzzzzzr-AC4": "PASS",
+            "M63zzzzzzr-AC5": "PASS"
+          },
+          "note": "reviewer re-ran server groups 1-5 (34/0, 14/0, 17/0, 30/0, 40/1 \u2014 the 1 is jobsDelete.test.ts:280 M51zzzi-AC4, also failing 2/2 at Baseline 494b0c4f in a temp worktree, pre-existing), server typecheck exit 0, mobile 182/0 + typecheck exit 0; full suite not run (owner focused-tests rule). OPTIONAL: unused leftovers in jobsPackagesAutoAllow.test.ts (py fixtures, waitingForPackage, taskCommitFiles, existsSync/mkdirSync imports, no-op before() check); waitForPackageAnswer name/comment still describe the test-only pause path (~jobs.ts:5113)"
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/http/jobsPackages.test.ts src/http/jobsPackagesAutoAllow.test.ts src/http/jobsPackagesRestore.test.ts src/http/jobsJobModel.test.ts",
@@ -74927,7 +74961,9 @@
         "jobsDelete M51zzzi-AC4 (server/src/http/jobsDelete.test.ts:280) failed 3/3 at HEAD during T4 and passed 1/1 at Baseline 494b0c4f; file untouched by this milestone; matches the pre-existing order-dependent flake diagnosed in archive M63zzzzzza (same extra waiting_to_start 'is interrupted' event). Reviewer to judge regression vs flake.",
         "server/scripts/e2e-runner-package.test.ts is untracked since 2026-11-07 (not in git) and still holds package-pause assertions; left untouched. server/src/jobs/orkerTurn.ts is an empty untracked stray from 2026-11-10.",
         "Dead `allowPackage` parameter left in runJob of jobsRedInstall, jobsJestDomTypes, jobsJestDomMatchers, jobsDomTestPreload tests (callers still pass true); harmless, tidy later.",
-        "Phone 'Added automatically' line is checked by a source-text structure test (jobsScreens.structure.test.ts), matching that file's pattern; no rendered-screen test."
+        "Phone 'Added automatically' line is checked by a source-text structure test (jobsScreens.structure.test.ts), matching that file's pattern; no rendered-screen test.",
+        "Review cycle 1 OPTIONAL (not implemented): tidy unused leftovers in server/src/http/jobsPackagesAutoAllow.test.ts; rename/re-comment waitForPackageAnswer in server/src/jobs/jobs.ts (~5113).",
+        "jobsDelete.test.ts:280 (M51zzzi-AC4) fails at Baseline 494b0c4f too (reviewer 2/2 in temp worktree) \u2014 pre-existing, not this milestone."
       ],
       "depends_on": [
         "M63zzzzzzq"

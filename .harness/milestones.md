@@ -4394,7 +4394,7 @@ Per criterion: AC1 — T1 verifier log, group 1-2 counts in T4 verifier log; AC2
 
 ## M63zzzzzzr — A package the job asks for from the normal public registry is installed at once without asking the owner, and the phone job page lists the packages added this way
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4408,13 +4408,15 @@ C1, C2, C16
 
 ### As-Built
 
+.harness/as-built/M63zzzzzzr.md — RECORDED: C1, C4, C16, NEW-shared-api, NEW-e2e-runner observed; 27 of 146 files attributed; 6 edges; 6 claim mismatches (C2 claimed not observed; C4, shared/api.ts, untracked e2e test not claimed; C1 location mobile/app/ vs mobile/src/app/; C16 only in decision records)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzr-AC1**: Through HTTP, a job on the test server whose scripted model sends a valid `add_package` request records it with decision `{ kind: "auto_allowed", at }` and event `package_auto_allowed` naming registry, package and version, runs the install at once exactly as after today's owner "allow" (same install command, react-pair partner, tsconfig set-up, FR206 restore after reset, FR162 rules), and the job's state never becomes `waiting_for_you` with `waiting_for` "package" (FR255 (1), (5)).
-- [ ] **M63zzzzzzr-AC2**: An invalid request (another registry, a URL, a path, a git spec, a range, a bad name) is refused by `validatePackageRequest` with today's reason to the model and never reaches the owner; an auto-allowed install that fails is reported to the model exactly as an allowed install that fails is today (FR255 (1), (2)).
-- [ ] **M63zzzzzzr-AC3**: `POST /v1/jobs/{id}/package/allow` and `/package/refuse` stay registered, still answer a job that is waiting for a package, and still return 409 `wrong_state` otherwise; the phone's `pendingPackage` returns null for an `auto_allowed` (decided) request (FR255 (4), (5)).
-- [ ] **M63zzzzzzr-AC4**: The phone job page shows an "Added automatically" line listing every `auto_allowed` request's package and version in request order; owner-answered requests on older jobs show as today (FR255 (3)).
-- [ ] **M63zzzzzzr-AC5**: Git diff of existing test files from Baseline changes only the agreed package-pause assertions (a valid request pausing the job, or a job driven on with `package/allow`) to the install running without a pause with decision `auto_allowed`; no other existing expect line changes; server and mobile typecheck pass and the focused tests pass with counts recorded (AC254).
+- [x] **M63zzzzzzr-AC1**: Through HTTP, a job on the test server whose scripted model sends a valid `add_package` request records it with decision `{ kind: "auto_allowed", at }` and event `package_auto_allowed` naming registry, package and version, runs the install at once exactly as after today's owner "allow" (same install command, react-pair partner, tsconfig set-up, FR206 restore after reset, FR162 rules), and the job's state never becomes `waiting_for_you` with `waiting_for` "package" (FR255 (1), (5)).
+- [x] **M63zzzzzzr-AC2**: An invalid request (another registry, a URL, a path, a git spec, a range, a bad name) is refused by `validatePackageRequest` with today's reason to the model and never reaches the owner; an auto-allowed install that fails is reported to the model exactly as an allowed install that fails is today (FR255 (1), (2)).
+- [x] **M63zzzzzzr-AC3**: `POST /v1/jobs/{id}/package/allow` and `/package/refuse` stay registered, still answer a job that is waiting for a package, and still return 409 `wrong_state` otherwise; the phone's `pendingPackage` returns null for an `auto_allowed` (decided) request (FR255 (4), (5)).
+- [x] **M63zzzzzzr-AC4**: The phone job page shows an "Added automatically" line listing every `auto_allowed` request's package and version in request order; owner-answered requests on older jobs show as today (FR255 (3)).
+- [x] **M63zzzzzzr-AC5**: Git diff of existing test files from Baseline changes only the agreed package-pause assertions (a valid request pausing the job, or a job driven on with `package/allow`) to the install running without a pause with decision `auto_allowed`; no other existing expect line changes; server and mobile typecheck pass and the focused tests pass with counts recorded (AC254).
 
 ### Baseline
 
@@ -4441,6 +4443,8 @@ Reviewer runs, foreground, at most ~5 files per call:
 
 ### Review
 
+- Cycle 1: PASS — tier Top, model opus (TOP_TASK_IN_DIFF: T3 attempt 4 Top; T1, T4 Mid; T2 Cheap), diff 494b0c4f..5af8762b, scope whole milestone. Per criterion AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS, AC5 PASS; findings 0 BLOCKER, 0 IMPORTANT, 2 OPTIONAL. Reviewer reviewer re-ran server groups 1-5 (34/0, 14/0, 17/0, 30/0, 40/1 — the 1 is jobsDelete.test.ts:280 M51zzzi-AC4, also failing 2/2 at Baseline 494b0c4f in a temp worktree, pre-existing), server typecheck exit 0, mobile 182/0 + typecheck exit 0; full suite not run (owner focused-tests rule). OPTIONAL: unused leftovers in jobsPackagesAutoAllow.test.ts (py fixtures, waitingForPackage, taskCommitFiles, existsSync/mkdirSync imports, no-op before() check); waitForPackageAnswer name/comment still describe the test-only pause path (~jobs.ts:5113). Log .harness/evidence/M63zzzzzzr-review.log.
+
 ### Review Cycles
 
 0
@@ -4455,6 +4459,8 @@ Reviewer runs, foreground, at most ~5 files per call:
 - server/scripts/e2e-runner-package.test.ts is untracked since 2026-11-07 (not in git) and still holds package-pause assertions; left untouched. server/src/jobs/orkerTurn.ts is an empty untracked stray from 2026-11-10.
 - Dead `allowPackage` parameter left in `runJob` of jobsRedInstall, jobsJestDomTypes, jobsJestDomMatchers, jobsDomTestPreload tests (callers still pass true); harmless, tidy later.
 - The phone "Added automatically" line is checked by a source-text structure test (jobsScreens.structure.test.ts), matching that file's pattern; no rendered-screen test.
+- Review cycle 1 OPTIONAL (not implemented): tidy unused leftovers in server/src/http/jobsPackagesAutoAllow.test.ts; rename/re-comment waitForPackageAnswer in server/src/jobs/jobs.ts (~5113).
+- jobsDelete.test.ts:280 (M51zzzi-AC4) fails at Baseline 494b0c4f too (reviewer 2/2 in temp worktree) — pre-existing, not this milestone.
 
 ## M63zzzzzzs — The phone shows a job's multiple-choice question with one button per option and sends the owner's answer
 
