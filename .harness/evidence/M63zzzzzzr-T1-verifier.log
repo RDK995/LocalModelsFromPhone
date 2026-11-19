@@ -1,0 +1,12 @@
+COMMIT: 494b0c4f5e5423cd45e580068410e1707ed9bc48
+COMMAND: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsPackages.test.ts src/http/jobsPackagesAutoAllow.test.ts && bun run typecheck && cd ../mobile && bun run typecheck
+DATE: Thu Nov 19 22:55:55 UTC 2026
+bun test v1.4.0 (1381054db)
+
+ 14 pass
+ 0 fail
+ 108 expect() calls
+Ran 14 tests across 2 files. [55.85s]
+$ tsc --noEmit
+$ tsc --noEmit
+EXIT_STATUS: 0

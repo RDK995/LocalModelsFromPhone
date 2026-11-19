@@ -814,6 +814,8 @@ export interface JobModelOptions {
   stepDefinitionReview?: boolean;
   /** FR163 (3): menu mode; a job whose project language has a check menu is a menu job (see `isMenuJob`). Default off. */
   checkMenu?: boolean;
+  /** FR255 (4), TEST-ONLY: a valid package request pauses the job for the owner as before, so the package/allow and package/refuse routes stay reachable. Production never sets it. */
+  pausePackageRequestsForTests?: boolean;
   replyInProgress?: () => boolean;
   /**
    * FR77: reads the installed Ollama version before a job starts; a version other than the pinned one first re-runs
@@ -4486,7 +4488,7 @@ export class JobService {
             ctx.paused += clock() - pausedAt;
             outcome = "ok";
             const spec = `${answered.package}@${answered.version}`;
-            if (answered.decision?.kind === "allow") {
+            if (answered.decision?.kind === "allow" || answered.decision?.kind === "auto_allowed") {
               const installed = await this.installPackage(job, index, worktree, answered);
               ctx.tree++; // FR232 A1: an install changes the tree
               feedback = installed.text;
@@ -5109,12 +5111,21 @@ export class JobService {
   }
 
   /**
-   * FR70: a valid package request pauses the task. The request is recorded, the job waits for you (which
+   * FR255: a valid package request is recorded as auto_allowed and returned at once (the test-only pause below keeps FR70's wait). The request is recorded, the job waits for you (which
    * holds the queue), and this resolves with the request once the owner answered through
    * `allowPackage`/`refusePackage`, which mutate this same Job object and move it back to "running".
    */
   private waitForPackageAnswer(job: Job, task: number, request: PackageRequestInput): Promise<PackageRequest> {
     const at = now();
+    if (this.models.pausePackageRequestsForTests !== true) {
+      // FR255 (1): a valid request is allowed at once; no pause, no waiter.
+      const allowed: PackageRequest = { n: job.package_requests.length + 1, at, task, ...request, decision: { kind: "auto_allowed", at }, install: null };
+      job.package_requests.push(allowed);
+      job.updated_at = at;
+      job.events.push({ at, kind: "package_auto_allowed", detail: `${allowed.registry} ${allowed.package}@${allowed.version}` });
+      this.save(job);
+      return Promise.resolve(allowed);
+    }
     const entry: PackageRequest = { n: job.package_requests.length + 1, at, task, ...request, decision: null, install: null };
     job.package_requests.push(entry);
     job.state = "waiting_for_you";
@@ -5243,7 +5254,7 @@ export class JobService {
   private alreadyInstalled(job: Job, worktree: string, request: PackageRequestInput): boolean {
     return (
       job.package_requests.some(
-        (r) => r.registry === request.registry && r.package === request.package && r.version === request.version && r.decision?.kind === "allow" && r.install?.exit_status === 0 && !r.install.timed_out
+        (r) => r.registry === request.registry && r.package === request.package && r.version === request.version && (r.decision?.kind === "allow" || r.decision?.kind === "auto_allowed") && r.install?.exit_status === 0 && !r.install.timed_out
       ) && this.packageInManifest(worktree, request.registry, request.package)
     );
   }
@@ -5260,7 +5271,7 @@ export class JobService {
     const files: string[] = [];
     const failed: string[] = [];
     for (const r of latest.values()) {
-      if (r.decision?.kind !== "allow" || r.install?.exit_status !== 0 || r.install.timed_out) continue;
+      if ((r.decision?.kind !== "allow" && r.decision?.kind !== "auto_allowed") || r.install?.exit_status !== 0 || r.install.timed_out) continue;
       if (this.packageInManifest(worktree, r.registry, r.package)) continue;
       const copy: PackageRequest = { ...r, install: null };
       const installed = await this.installPackage(job, index, worktree, copy);
@@ -5313,7 +5324,7 @@ export class JobService {
     for (const [name, file] of gaps) {
       const r = latest.get(name);
       const line = `The package list does not name ${name}, which ${file} imports. Ask for it with add_package.`;
-      if (!r || r.decision?.kind !== "allow" || r.install?.exit_status !== 0 || r.install.timed_out) {
+      if (!r || (r.decision?.kind !== "allow" && r.decision?.kind !== "auto_allowed") || r.install?.exit_status !== 0 || r.install.timed_out) {
         refused.push(line);
         continue;
       }

@@ -59,6 +59,8 @@ export interface JobsOptions {
    * menu and gets the fixed menu step file; no step code is asked of the model. Off unless true (FR164 turns it on in main()).
    */
   checkMenu?: boolean;
+  /** FR255 (4), TEST-ONLY: keeps the package/allow and package/refuse routes reachable by pausing a job on a valid package request. Production never sets it. */
+  pausePackageRequestsForTests?: boolean;
 }
 
 function json(data: unknown, status = 200): Response {
@@ -103,6 +105,7 @@ export function buildJobRoutes(
     disputeReview: options.disputeReview,
     stepDefinitionReview: options.stepDefinitionReview,
     checkMenu: options.checkMenu,
+    pausePackageRequestsForTests: options.pausePackageRequestsForTests,
     ollamaVersion: models.ollamaVersion,
     installedModels: models.installedModels,
     laterJobRequests: (id, index) => {

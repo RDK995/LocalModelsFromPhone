@@ -135,7 +135,7 @@ export interface JobPlan {
   tasks: PlannedTask[];
 }
 
-/** A dependency the worker asked for (FR70) and the owner's answer; the pending one is the last with decision null. */
+/** A dependency the worker asked for (FR70) and the answer ("auto_allowed", FR255: a valid request the server allowed at once); the pending one (test-only pause) is the last with decision null. */
 export interface PackageRequest {
   n: number;
   at: string;
@@ -146,7 +146,7 @@ export interface PackageRequest {
   version: string;
   reason: string;
   /** "unanswered": the server restarted while the job waited for the answer (FR75). */
-  decision: { kind: "allow" | "refuse" | "unanswered"; at: string } | null;
+  decision: { kind: "allow" | "refuse" | "unanswered" | "auto_allowed"; at: string } | null;
   /** The approved install, once it ran in the worktree. */
   install: { command: string; exit_status: number; output: string; timed_out: boolean } | null;
 }

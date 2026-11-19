@@ -291,7 +291,7 @@ export interface JobCheckView {
   output: string;
 }
 
-/** FR70: a dependency the worker asked for, as it appears in JobView.package_requests (oldest first; the pending one is last with decision null). */
+/** FR70: a dependency the worker asked for, as it appears in JobView.package_requests (oldest first; "auto_allowed" is FR255's valid request allowed at once; the pending one (test-only pause) is last with decision null). */
 export interface JobPackageRequest {
   n: number;
   at: string;
@@ -301,7 +301,7 @@ export interface JobPackageRequest {
   package: string;
   version: string;
   reason: string;
-  decision: { kind: "allow" | "refuse" | "unanswered"; at: string } | null;
+  decision: { kind: "allow" | "refuse" | "unanswered" | "auto_allowed"; at: string } | null;
   install: { command: string; exit_status: number; output: string; timed_out: boolean } | null;
 }
 
