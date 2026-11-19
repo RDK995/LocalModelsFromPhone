@@ -1,0 +1,23 @@
+=== VERIFIER M63zzzzzzr-T3 2026-11-19T23:33:05Z ===
+HEAD: 5ef6072cdc34adbaf33ee0ac163f9ebb605a432d
+Working tree: git diff HEAD -- server (uncommitted)
+=== GROUP 1 ===
+cwd: /Users/ryankenny/Projects/CodingHarnessv2/server
+command: bun test src/http/jobsPackagesRestore.test.ts src/http/jobsJobModel.test.ts src/http/jobsScreenKitPackages.test.ts src/http/featureSlotAnswers.test.ts
+bun test v1.4.0 (1381054db)
+
+ 28 pass
+ 0 fail
+ 284 expect() calls
+Ran 28 tests across 4 files. [67.60s]
+exit: 0
+=== GROUP 2 ===
+cwd: /Users/ryankenny/Projects/CodingHarnessv2/server
+command: bun test src/http/jobsRedInstall.test.ts src/http/jobsRedInstallCarryOver.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsReactPairInstall.test.ts
+bun test v1.4.0 (1381054db)
+
+ 13 pass
+ 0 fail
+ 57 expect() calls
+Ran 13 tests across 4 files. [48.88s]
+exit: 0

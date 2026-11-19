@@ -98,17 +98,20 @@ async function allowedJob(afterApprove: Array<string | (() => string)>, packageJ
   replies.push(JSON.stringify({ questions: [] }), shout);
   const job = (await (await post("/v1/jobs", { project: "demo", request: "shout at people" })).json()) as any;
   await waitUntil(job.id, (j) => j.state === "waiting_for_you" && j.waiting_for === "approval", "waiting for approval");
-  replies.push(goodSteps, ...afterApprove);
+  // A valid package request is installed at once (FR255), so the project's package.json is set before the add_package reply is handed out.
+  const seeded = (reply: string | (() => string)): string | (() => string) =>
+    packageJson === undefined || typeof reply !== "string" || !reply.includes('"add_package"')
+      ? reply
+      : () => {
+          const path = join(worktreesDir, job.id);
+          const file = join(path, "package.json");
+          writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, "utf-8")), ...packageJson }));
+          Bun.spawnSync(["git", "add", "package.json"], { cwd: path });
+          Bun.spawnSync(["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-m", "package.json for the test"], { cwd: path });
+          return reply;
+        };
+  replies.push(goodSteps, ...afterApprove.map(seeded));
   expect((await post(`/v1/jobs/${job.id}/approve`)).status).toBe(200);
-  await waitUntil(job.id, (j) => j.state === "waiting_for_you" && j.waiting_for === "package", "waiting for a package answer");
-  if (packageJson) {
-    const waiting = (await (await get(`/v1/jobs/${job.id}`)).json()) as any;
-    const file = join(waiting.worktree.path, "package.json");
-    writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, "utf-8")), ...packageJson }));
-    Bun.spawnSync(["git", "add", "package.json"], { cwd: waiting.worktree.path });
-    Bun.spawnSync(["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-m", "package.json for the test"], { cwd: waiting.worktree.path });
-  }
-  expect((await post(`/v1/jobs/${job.id}/package/allow`)).status).toBe(200);
   return waitUntil(job.id, (j) => j.state === "ready_for_sign_off" || j.state === "stuck", "an end state");
 }
 const kinds = (job: any) => job.events.map((e: any) => e.kind);

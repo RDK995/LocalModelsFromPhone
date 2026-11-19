@@ -69,6 +69,7 @@ const server = createServer({
   projects: { configFile },
   jobs: {
     scenarioReview: false,
+    pausePackageRequestsForTests: true,
     jobsDir: join(base, "jobs"),
     worktreesDir: join(base, "wt"),
     featuresDir: join(base, "features"),

@@ -101,8 +101,6 @@ async function allowedJob(afterApprove: Array<string | (() => string)>): Promise
   await waitUntil(job.id, (j) => j.state === "waiting_for_you" && j.waiting_for === "approval", "waiting for approval");
   replies.push(goodSteps, ...afterApprove);
   expect((await post(`/v1/jobs/${job.id}/approve`)).status).toBe(200);
-  await waitUntil(job.id, (j) => j.state === "waiting_for_you" && j.waiting_for === "package", "waiting for a package answer");
-  expect((await post(`/v1/jobs/${job.id}/package/allow`)).status).toBe(200);
   return waitUntil(job.id, (j) => j.state === "ready_for_sign_off" || j.state === "stuck", "an end state");
 }
 const kinds = (job: any) => job.events.map((e: any) => e.kind);

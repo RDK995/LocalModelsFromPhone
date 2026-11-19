@@ -132,8 +132,6 @@ describe("an allowed install's files carry over to the next attempt of the task 
   it("AC240 (1): attempt 1 allows an install then runs out of turns; attempt 2 (task_retry, no reset) finishes red with only the test file changed and red passes", async () => {
     onInstall = addsPackage;
     const id = await startJob("demo", [planOf(task), addPackage("zod", "3.23.8"), ...[2, 3, 4, 5, 6, 7, 8].map(read), writeTest(PLAIN_TEST), finish, fix, finish]);
-    await waitUntil(id, (j) => j.state === "waiting_for_you" && j.waiting_for === "package", "waiting for a package answer");
-    expect((await post(`/v1/jobs/${id}/package/allow`)).status).toBe(200);
     const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off" || j.state === "stuck", "an end state");
     expect(installs.length).toBe(1);
     // attempt 1 failed on its turns and the retry kept the tree: a plain task_retry, no fresh retry, no split

@@ -58,12 +58,12 @@ const auth = { Authorization: "Bearer t", "Content-Type": "application/json" };
 const servers: Array<ReturnType<typeof createServer>> = [];
 afterAll(() => servers.forEach((s) => s.stop(true)));
 
-function serverWith(name: string, turnCap: number) {
+function serverWith(name: string, turnCap: number, pausePackageRequestsForTests = false) {
   const server = createServer({
     ollama: fakeOllama,
     port: 0,
     projects: { configFile },
-    jobs: { scenarioReview: false, stepDefinitionReview: false, jobsDir: join(base, `jobs-${name}`), worktreesDir: join(base, `wt-${name}`), taskLimits: { clock: () => 0, taskTurnCap: turnCap, taskWallMs: 600_000, redGreen: true, installRunner } },
+    jobs: { scenarioReview: false, stepDefinitionReview: false, pausePackageRequestsForTests, jobsDir: join(base, `jobs-${name}`), worktreesDir: join(base, `wt-${name}`), taskLimits: { clock: () => 0, taskTurnCap: turnCap, taskWallMs: 600_000, redGreen: true, installRunner } },
   });
   servers.push(server);
   return {
@@ -199,7 +199,6 @@ describe("allowed packages come back after a reset (FR206 (2))", () => {
       goodSplit,
       marking(api, edit(SUB_TEST, failingTest)),
     ]);
-    await answer(api, id, "allow");
     const job = await stopAfterMark(api, id);
     expect(kinds(job)).toContain("task_split");
     expect(mark).not.toBeNull();
@@ -225,7 +224,6 @@ describe("allowed packages come back after a reset (FR206 (2))", () => {
       finish,
       marking(api, edit(NEW_TEST, failingTest)),
     ]);
-    await answer(api, id, "allow");
     const job = await stopAfterMark(api, id);
     expect(kinds(job)).toContain("task_retry_fresh");
     expect(mark).not.toBeNull();
@@ -254,7 +252,6 @@ describe("allowed packages come back after a reset (FR206 (2))", () => {
       edit("src/greet.ts", GREET_LOUD),
       finish,
     ]);
-    await answer(api, id, "allow");
     const job = await waitUntil(api, id, ended, "an end state");
     expect(job.package_requests.length).toBe(1);
     expect(afterRepeat).not.toBeNull();
@@ -268,7 +265,7 @@ describe("allowed packages come back after a reset (FR206 (2))", () => {
   }, 240000);
 
   it("(d) a refused package is not restored", async () => {
-    const api = serverWith("refused", 4);
+    const api = serverWith("refused", 4, true);
     const id = await start(api, planOf(task("shout the greeting", NEW_TEST)), [
       addPackage("left-pad", "1.3.0"),
       finish,
@@ -298,7 +295,6 @@ describe("allowed packages come back after a reset (FR206 (2))", () => {
       edit("src/greet.ts", GREET_LOUD),
       finish,
     ]);
-    await answer(api, id, "allow");
     const job = await waitUntil(api, id, ended, "an end state");
     expect(kinds(job)).toContain("task_committed");
     expect(kinds(job)).not.toContain("packages_restored");

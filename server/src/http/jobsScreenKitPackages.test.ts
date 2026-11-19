@@ -94,7 +94,7 @@ const finish = JSON.stringify({ action: "finish", summary: "done" });
 const addPackage = (pkg: string, version: string) =>
   JSON.stringify({ action: "add_package", registry: "npm", package: pkg, version, reason: "the UI needs it" });
 
-/** Starts a job on `project`, approves it and returns the job once it needs the owner's package answer or has ended. */
+/** Starts a job on `project`, approves it and returns the job once it has ended (a valid package request no longer pauses it, FR255). */
 async function runJob(project: string, afterApprove: Array<string | (() => string)>, files = ["src/greet.ts"]): Promise<any> {
   replies.length = 0;
   requests = [];
@@ -104,12 +104,7 @@ async function runJob(project: string, afterApprove: Array<string | (() => strin
   await waitUntil(job.id, (j) => j.state === "waiting_for_you" && j.waiting_for === "approval", "waiting for approval");
   replies.push(goodSteps, planFor(files), ...afterApprove);
   expect((await post(`/v1/jobs/${job.id}/approve`)).status).toBe(200);
-  return waitUntil(job.id, (j) => (j.state === "waiting_for_you" && j.waiting_for === "package") || j.state === "ready_for_sign_off" || j.state === "stuck", "a package question or an end state");
-}
-/** Refuses the open package question and waits until the job has ended, so the project is free for the next job. */
-async function settle(id: string): Promise<void> {
-  expect((await post(`/v1/jobs/${id}/package/refuse`)).status).toBe(200);
-  await waitUntil(id, (j) => j.state === "ready_for_sign_off" || j.state === "stuck", "an end state");
+  return waitUntil(job.id, (j) => j.state === "ready_for_sign_off" || j.state === "stuck", "an end state");
 }
 const kinds = (job: any) => job.events.map((e: any) => e.kind);
 
@@ -141,22 +136,24 @@ describe("a screen kit project's packages count as allowed (FR242 (3), AC241)", 
     for (const [p] of KIT_PACKAGES) expect(sent).toContain(`${p} is part of the screen kit and already installed`);
   }, 240000);
 
-  it("(b) a package outside the kit (zod) still asks as today", async () => {
-    const job = await runJob("kitdemo", [addPackage("zod", "3.23.8")]);
-    expect(job.state).toBe("waiting_for_you");
-    expect(job.waiting_for).toBe("package");
-    expect(kinds(job)).toContain("package_requested");
+  it("(b) a package outside the kit (zod) is auto-allowed and installed, no pause", async () => {
+    const job = await runJob("kitdemo", [addPackage("zod", "3.23.8"), fix, finish]);
+    expect(job.state).toBe("ready_for_sign_off");
+    expect(job.waiting_for).not.toBe("package");
+    expect(kinds(job)).toContain("package_auto_allowed");
+    expect(kinds(job)).not.toContain("package_requested");
     expect(job.package_requests.map((r: any) => r.package)).toEqual(["zod"]);
-    await settle(job.id);
+    expect(job.package_requests[0].decision.kind).toBe("auto_allowed");
   }, 240000);
 
-  it("(c) a project without the kit asks for react-dom as today", async () => {
-    const job = await runJob("plain", [addPackage("react-dom", "19.2.3")]);
-    expect(job.state).toBe("waiting_for_you");
-    expect(job.waiting_for).toBe("package");
-    expect(kinds(job)).toContain("package_requested");
+  it("(c) a project without the kit gets react-dom auto-allowed and installed, no pause", async () => {
+    const job = await runJob("plain", [addPackage("react-dom", "19.2.3"), fix, finish]);
+    expect(job.state).toBe("ready_for_sign_off");
+    expect(job.waiting_for).not.toBe("package");
+    expect(kinds(job)).toContain("package_auto_allowed");
+    expect(kinds(job)).not.toContain("package_requested");
     expect(job.package_requests.map((r: any) => r.package)).toEqual(["react-dom"]);
-    await settle(job.id);
+    expect(job.package_requests[0].decision.kind).toBe("auto_allowed");
   }, 240000);
 
   it("(d) package-list guard: on a kit project an imported happy-dom in node_modules but not in package.json is not a gap", async () => {

@@ -118,10 +118,6 @@ async function runJob(project: string, afterApprove: Array<string | (() => strin
   await waitUntil(job.id, (j) => j.state === "waiting_for_you" && j.waiting_for === "approval", "waiting for approval");
   replies.push(goodSteps, ...afterApprove);
   expect((await post(`/v1/jobs/${job.id}/approve`)).status).toBe(200);
-  if (allowPackage) {
-    await waitUntil(job.id, (j) => j.state === "waiting_for_you" && j.waiting_for === "package", "waiting for a package answer");
-    expect((await post(`/v1/jobs/${job.id}/package/allow`)).status).toBe(200);
-  }
   const end = await waitUntil(job.id, (j) => j.state === "ready_for_sign_off" || j.state === "stuck", "an end state");
   return end;
 }
