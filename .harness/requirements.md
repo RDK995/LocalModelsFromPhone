@@ -5667,6 +5667,52 @@ FR134–FR138.)
   up` fails; a component that shows nothing passes `no alert popped up`; the record does not carry over between scenarios. Plan
   acceptance on this run's job 3 scenarios (`the file "src/Screen.tsx" contains "window.alert"`) adds no `window.alert` to any task's
   files; a path blank still adds its file.
+- [FR259] **A check that can never pass is turned down when it is written: an output or command-result step with no command run before it in the same scenario, or a screen step (type, click, field, element, pop-up, console) with no page opened before it; a later open step is moved to the front instead; the TypeScript menu gains a step `the console logged {string}`; and a locked check that fails with a message saying the check itself is impossible stops the task at once** (added
+  2026-11-20, fix loop round 1 (FR137 steps 3 and 4): run 2026-11-20T08-09-54-946Z-h2jqf4, diagnosis
+  `.harness/evidence/e2e/2026-11-20T08-09-54-946Z-h2jqf4/diagnosis.md`, all three parts of the proposed fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.
+  Owner choices on the two planning stops (top session, 2026-11-20): "Full fix, tidy 3 tests (Recommended)" and "Allow the one swap (Recommended)".
+  Amends FR163 (the check menu, append-only), FR172 (4) (moved menu steps), FR236 (output check rules) and FR246 (3) (a locked check that cannot pass stops the job).)
+  In plain words: run 2026-11-20T08-09-54-946Z-h2jqf4 of the test feature (e2e-front-end-screen) went stuck on job 2 "Implement submit logic". Its
+  approved check typed "Test Value 123", clicked Submit, then opened the component, then checked `the command output contains "Test Value 123"`.
+  No command is ever run in that scenario, so the last step fails every time ("no project command was run before this step"), and the typing
+  came before the page was open. The writer wanted "the typed value is logged to the console", which the menu has no step for. The worker's
+  code and own test were fine; the task used all 5 attempts on the frozen check and asked a question no answer could help. Real server idle.
+  (1) **Impossible orders are refused at the scenarios stage (main fix).** In checkMenuProposal (server/src/jobs/checkMenu.ts), for the
+  TypeScript and the Python menu alike, after the existing rules (FR172 (4) group moves, FR187 / FR252 attribute values, FR236, and the
+  per-blank value checks, so a proposal those already refuse keeps today's reason), each scenario's menu steps are walked in order
+  (Given, When, Then):
+  (a) `the command output contains ...`, `the command succeeded` or `the command failed` with no earlier `I run the project command ...` in the
+  same scenario is refused: "Scenario "<name>": "Then <step>" checks a command's result, but this scenario runs no command before it; add
+  'When I run the project command ...' first, or check the page instead."
+  (b) a screen step - `I type {string} into {string}`, `I click {string}`, `I click the button with the text {string}`, `the field {string}
+  has the value {string}`, `the element {string} has the text {string}`, `an alert popped up with the text {string}`, `no alert popped up`,
+  and the new console step of (2) - with no earlier open step (`I open the component in {string}`, `I open the component {string} in
+  {string}`, `I open the page {string}`): when the scenario's When group has an open step later on, the first such open step is moved to the
+  front of the When group (order of the rest kept) and the move is reported like an FR172 (4) move (in `moved`, shown in the
+  `checks_menu_steps_moved` event with a plain line saying the open step was moved first so the page is open before it is used; the line for
+  today's group moves is unchanged); when the scenario has no open step at all, it is refused: "Scenario "<name>": "<kw> <step>" uses the
+  page, but this scenario opens no page before it; add 'When I open the component in ...' or 'When I open the page ...' first."
+  A refusal goes back to the writer through the normal retry path, as every checkMenuProposal refusal does. Library phrases are not walked.
+  (2) **A console check step.** Append one Then entry to TYPESCRIPT_MENU: `the console logged {string}` (blank "text"), whose meaning says it
+  checks what the opened page's code wrote with console.log / info / warn / error, not the output of a command. In
+  server/check-menu/typescript/ken-menu.steps.ts, from the moment a page is opened (registerSimulatedPage, used by openComponent /
+  openPage) until the scenario ends, calls to console.log, console.info, console.warn and console.error (the global console and the simulated
+  window's console) are recorded in order, each as its arguments joined by spaces (strings as they are, other values as text), and still
+  passed on to the real console; the record is cleared at the start of each scenario and the console put back at its end. The step passes when
+  one recorded message contains the text (spaces collapsed, ends trimmed), and otherwise fails with a message listing the recorded messages
+  (or saying nothing was logged). The menu stays append-only; no existing phrase, meaning or step changes. A check of open / type / click plus
+  the console step is set aside as browser-free at scenario review, like the pop-up steps (FR258).
+  (3) **A check that says it is impossible stops at once (task stage safety net).** In a menu job, when a task's attempt ends with an approved
+  (locked) scenario failing at a step whose message says the check itself cannot run - "no project command was run before this step",
+  "nothing was opened before this step", "no component was rendered and no page was read before this step" or "no function was called before
+  this step" (TypeScript and Python step files) - the job becomes stuck straight away with a plain reason naming the scenario, the step and
+  the message and saying the check cannot be passed by changing the code: a job event records it, and no further attempt, split or task
+  question follows for that task. Any other failure keeps today's path (FR246 (3) included).
+  (4) **Tests.** Unit cases next to the FR236 cases: (a) refused on both menus and passes with a run step first; (b) refused with no open
+  step; moved and reported when the open step comes later; this run's job 2 scenario refused; the console step passes, fails listing the
+  messages, and is cleared per scenario; this run's impossible failure output stops the task after its first attempt with no question asked.
+  Existing tests: only the edits in the owner's OK below; no other existing test changes. OWNER OK, recorded for this milestone only: the two tests in server/src/jobs/checkMenuMoveGroup.test.ts that use 'the command succeeded' with no command run, may have their SAMPLE scenario text tidied by adding the missing 'When I run the project command ...' step so the sample is a possible check; and (owner's second answer word for word "Allow the one swap (Recommended)", after the previous plan-fix stop saved as fix-plan.stop2.json) test (4) in server/src/http/scenarioReviewMenuInteraction.test.ts, whose second-half sample check 'The files are listed' reads the screen with no open step, may have that one screen-reading step swapped for a step that does not use the screen (for example 'the file ... exists'); test (3) in that file needs no change. Server/src/jobs/checkMenuSelectorBlank.test.ts must keep passing unchanged by running the new rule after the existing value checks; what each test asserts (pass/fail expectation, review-call counts, other assertions) must stay unchanged.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -7679,6 +7725,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
     browser-free at scenario review; plan acceptance adds no file for a menu step's text argument (this run's `window.alert` case)
     and a path blank still adds its file; existing tests' assertions and the known-good replies unchanged; this run's fixtures
     committed; server typecheck and the focused tests pass with counts recorded.
+258. **AC258** - Impossible checks refused, console step, impossible check stops (FR259): on both menus an output or command-result step
+    with no earlier run step is refused, and passes with one; a screen step with no open step at all is refused; a later open step in When
+    is moved to the front and reported in the moved-steps event; these rules run after the existing value checks; this run's job 2 scenario
+    is refused; the TypeScript menu ends with `the console logged {string}`, which passes on a logged message containing the text, fails
+    listing the logged messages, is cleared per scenario and is set aside as browser-free at review; a locked check failing with an
+    "impossible check" message makes the job stuck after that attempt with no task question or split; existing tests' assertions unchanged
+    (only the owner-allowed sample edits) and the known-good replies unchanged; this run's fixtures committed; server typecheck and the
+    focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -10007,6 +10061,18 @@ All proven against the live Mac Studio and Ollama, not mocks.
   (confirm answers yes, prompt its default) with only alert-text and no-alert steps on the menu; the file-list fix uses the menu's
   own blank types (only "path" / "pypath" arguments are files) rather than a new name filter, and leaves library steps unchanged.
   Planned as M63zzzzzzv, before M64.
+- **2026-11-20 - A check that can never pass is now turned down when it is written, the menu can check what the page logs, and a check that says it is impossible stops at once (FR259, AC258).** Fix loop round 1 (FR137 steps 3 and 4):
+  run 2026-11-20T08-09-54-946Z-h2jqf4, diagnosis `.harness/evidence/e2e/2026-11-20T08-09-54-946Z-h2jqf4/diagnosis.md`, all three parts of the proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the front-end screen test went stuck on its submit job: the check looked for a command's printed output in a scenario that ran no
+  command, and typed before it opened the screen, so it could never pass; the task then spent every attempt on it.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+  Owner choices on the planning stops: "Full fix, tidy 3 tests (Recommended)", then "Allow the one swap (Recommended)" (the sample-text
+  edits allowed are quoted word for word in FR259 and the milestone's criteria).
+  Made by Claude in writing (not shown to the owner): all three parts as one milestone (three tasks); the new rules run after every existing
+  rule; only the first open step is moved, to the front of When; the console step passes when a logged message contains the text (the
+  logged line often carries more words than the typed value); the stop-at-once list is the four "before this step" messages the menu step
+  files print. Checked at planning: no known-good reply and no saved fixture scenario is refused by the new rules.
+  Planned as M63zzzzzzw, before M64.
 ## Open Questions
 
 None

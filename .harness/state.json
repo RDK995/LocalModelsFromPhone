@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzzzv",
+  "current_milestone": "M63zzzzzzw",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -259,7 +259,8 @@
     "FR255": "M63zzzzzzr",
     "FR256": "M63zzzzzzs",
     "FR257": "M63zzzzzzt",
-    "FR258": "M63zzzzzzv"
+    "FR258": "M63zzzzzzv",
+    "FR259": "M63zzzzzzw"
   },
   "milestones": {
     "M1": {
@@ -75584,6 +75585,80 @@
       ],
       "depends_on": [
         "M63zzzzzzu"
+      ],
+      "complexity_signals": []
+    },
+    "M63zzzzzzw": {
+      "id": "M63zzzzzzw",
+      "title": "A check that can never pass is turned down when it is written (a command-result step with no command run, a screen step with no page opened; a later open step is moved first), the TypeScript menu gains `the console logged {string}`, and a locked check that says it is impossible stops the task at once",
+      "outcome": "FR259 (AC258). Fix loop round 1's fix (FR137 steps 3 and 4). Run 2026-11-20T08-09-54-946Z-h2jqf4, diagnosis `.harness/evidence/e2e/2026-11-20T08-09-54-946Z-h2jqf4/diagnosis.md`, all three parts of the proposed fix as this one milestone (fix_kind \"code\"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). FR150's standing rule applies. Owner choices (top session, 2026-11-20) on the two planning stops (fix-plan.stop1.json, fix-plan.stop2.json in the run folder): \"Full fix, tidy 3 tests (Recommended)\", then \"Allow the one swap (Recommended)\". What failed: feature e2e-front-end-screen, job 2 (00d3735b) \"Implement submit logic\" stuck at task 1's 5-attempt cap. Its approved scenario \"Submitting the form logs the typed value to the console\" (Given package.json; When type \"Test Value 123\" into \"input[type=text]\", click the button with the text \"Submit\", open the component in \"src/App.tsx\"; Then `the command output contains \"Test Value 123\"`) failed every scenarios check at features/steps/ken-menu.steps.ts:165 with \"no project command was run before this step\"; it also typed and clicked before opening the component; the menu has no console step. Worker code and unit test fine (lint, typecheck, unit pass). After attempt 3 (split skipped) the task question \"The task failed after 12 turns. How should we proceed?\" got a stand-in answer that could not help a frozen check. Real server idle. Cause in code: checkMenuProposal (server/src/jobs/checkMenu.ts) has the FR236 output-after-test-runner rule only; no rule for an output / command-result step with no earlier run step, nor for a screen step before any open step; FR246 (3) only stops after two identical locked failures. Fix: (1) in checkMenuProposal, both menus, AFTER all existing rules including the per-blank value loop (so checkMenuSelectorBlank.test.ts and every existing refusal keep their reasons), walk each scenario's menu steps in order: (a) refuse `the command output contains`, `the command succeeded`, `the command failed` (TypeScript {string} and Python \"{text}\" forms) with no earlier `I run the project command` step; (b) for a screen step (type, click, click the button with the text, field has the value, element has the text, an alert popped up with the text, no alert popped up, and the new console step) with no earlier open step (I open the component in / I open the component ... in / I open the page): if the When group has a later open step, move the first one to the front of When and report it in `moved` (checks_menu_steps_moved event, own plain line; movedStepsDetail of today's group moves unchanged), else refuse. Reasons as FR259 (1). (2) append Then `the console logged {string}` (blanks [\"text\"]) to TYPESCRIPT_MENU; ken-menu.steps.ts records console.log/info/warn/error (global and simulated window) from page open to scenario end, passes through, cleared per scenario, restored after; passes when a recorded message contains the text (spaces collapsed, trimmed), else fails listing messages or saying nothing was logged; interaction set-aside (interactionDeps INTERACTION_STEP) covers it like the pop-up steps. (3) in the task ladder (jobs.ts, next to FR246 (3)), in a menu job, an attempt ending with a locked scenario failing (lockedFailureOf) with a message containing \"no project command was run before this step\", \"nothing was opened before this step\", \"no component was rendered and no page was read before this step\" or \"no function was called before this step\" makes the job stuck at once (new event, plain reason naming scenario, step and message), before any red send-back, split, task question or further attempt. (4) tests per FR259 (4). Existing tests checked at planning (two probe runs of 68 related test files on a throwaway copy, recorded in fix-plan.stop1.json / stop2.json): only checkMenuMoveGroup.test.ts (two tests, lines ~19 and ~33) and scenarioReviewMenuInteraction.test.ts test (4) are hit, covered by the owner OK; checkMenuSelectorBlank.test.ts passes unchanged when the new rules run after the value checks; the M51s check-proof test could not be probed (needs saved evidence) and is in validation. No known-good reply or saved fixture scenario is refused by the new rules (checked at planning), so no known-good reply is rewritten.",
+      "architecture": "C16",
+      "requirements": [
+        "FR259"
+      ],
+      "traces": "FR259, AC258, FR163, FR172, FR236, FR246, FR258, FR137, FR150",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzzw-AC1",
+          "text": "Command-result step needs a command: on the TypeScript and the Python menu, a scenario with `the command output contains ...`, `the command succeeded` or `the command failed` and no earlier `I run the project command ...` is refused by checkMenuProposal with a reason naming the scenario and step and saying to add 'When I run the project command ...' first or check the page; the same scenario with a run step first passes; the FR236 test-runner rule and its reason are unchanged (AC258, FR259 (1)(a)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzw-AC2",
+          "text": "Screen step needs an open page: a scenario whose screen step (type, click, click the button with the text, field has the value, element has the text, an alert popped up with the text, no alert popped up, the console logged) comes with no open step at all is refused with a reason naming the step and saying to open the component or page first; when the When group has a later open step, the first open step is moved to the front of When (other steps keep their order), the proposal passes, and the move is in `moved` and shown in the checks_menu_steps_moved event with its own plain line, while today's group-move line is unchanged; this run's job 2 scenario (type, click, open, then `the command output contains \"Test Value 123\"`) is refused (AC258, FR259 (1)(b)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzw-AC3",
+          "text": "The new rules run after every existing rule, including the per-blank value checks, so a proposal those already refuse keeps today's reason. OWNER OK, recorded for this milestone only: the two tests in server/src/jobs/checkMenuMoveGroup.test.ts that use 'the command succeeded' with no command run, may have their SAMPLE scenario text tidied by adding the missing 'When I run the project command ...' step so the sample is a possible check; and (owner's second answer word for word \"Allow the one swap (Recommended)\", after the previous plan-fix stop saved as fix-plan.stop2.json) test (4) in server/src/http/scenarioReviewMenuInteraction.test.ts, whose second-half sample check 'The files are listed' reads the screen with no open step, may have that one screen-reading step swapped for a step that does not use the screen (for example 'the file ... exists'); test (3) in that file needs no change. Server/src/jobs/checkMenuSelectorBlank.test.ts must keep passing unchanged by running the new rule after the existing value checks; what each test asserts (pass/fail expectation, review-call counts, other assertions) must stay unchanged.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzw-AC4",
+          "text": "Console step: TYPESCRIPT_MENU ends with `the console logged {string}` (blanks [\"text\"]), whose meaning says it checks what the opened page's code wrote with console.log / info / warn / error and not a command's output; every earlier entry unchanged and in order; the step file defines it once; through the check runner a component that logs the typed value on submit passes it, another text fails with a message listing the logged messages, a silent component fails saying nothing was logged, the record does not carry over to the next scenario and the real console still gets the calls; a check of open / type / click plus this step is set aside as browser-free at scenario review (AC258, FR259 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzw-AC5",
+          "text": "Impossible check stops at once: in a menu job, a task attempt that ends with an approved scenario failing at a step whose message contains \"no project command was run before this step\", \"nothing was opened before this step\", \"no component was rendered and no page was read before this step\" or \"no function was called before this step\" makes the job stuck after that one attempt with an event and a plain reason naming the scenario, step and message; no task question is asked, no split is asked for, no further attempt runs; a test drives this with this run's failure output; other failures, FR246 (3) included, keep today's path (AC258, FR259 (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzw-AC6",
+          "text": "Git diff of existing test files from Baseline changes no expect line and touches only the sample-text edits allowed in the owner OK (M63zzzzzzw-AC3); no prompt, reply schema, existing menu phrase or meaning, check name or cap changed; KNOWN_REPAIRS unchanged and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC258).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [
+        "cd server && bun test src/jobs/checkMenu.test.ts src/jobs/checkMenuMoveGroup.test.ts src/jobs/checkMenuSelectorBlank.test.ts src/jobs/checkMenuTestRunnerOutput.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/checkMenuPythonProposal.test.ts src/jobs/checkMenuInteraction.test.ts src/jobs/checkMenuAlert.test.ts",
+        "cd server && bun test src/jobs/checkMenuBlanks.test.ts src/jobs/checkMenuPage.test.ts src/jobs/checkMenuPlainPage.test.ts src/jobs/checkMenuPlainPageMenu.test.ts src/jobs/checkMenuStorage.test.ts src/jobs/checkMenuBooleanAttrProposal.test.ts src/jobs/checkMenuAbsentAttrProposal.test.ts src/jobs/checkMenuPython.test.ts",
+        "cd server && bun test src/http/scenarioReviewMenuInteraction.test.ts src/http/jobsCheckMenu.test.ts src/http/jobsCheckMenuGate.test.ts src/http/jobsPythonCheckMenu.test.ts src/http/scenarioReviewUnanswerableObjection.test.ts src/jobs/interactionDeps.test.ts src/jobs/interactionDepsPlainPage.test.ts",
+        "cd server && bun test src/http/jobsLockedSameFailure.test.ts src/jobs/lockedFailure.test.ts",
+        "cd server && bun test src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
+        "cd server && bun run typecheck"
+      ],
+      "follow_ups": [
+        "Planned 2026-11-20 from fix loop round 1 (FR137 steps 3 and 4), run 2026-11-20T08-09-54-946Z-h2jqf4, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); owner chose the full fix (\"Full fix, tidy 3 tests (Recommended)\", then \"Allow the one swap (Recommended)\"); all three proposed parts as one milestone (sizing allows: three tasks, (1) and (2) share checkMenu.ts so run in order, (3) is jobs.ts). 6 criteria; no complexity signals.",
+        "Existing test assertions: none to change; only the sample-text edits in the owner OK (AC3). Any other existing test changing, or any expect line changing, is a stop for the owner.",
+        "Interpretation (recorded): only the first open step is moved, to the front of When; the console step passes on \"contains\" (a logged line often carries more words than the typed value); the stop-at-once list is the four \"before this step\" messages the TypeScript and Python menu step files print; the new rules skip library phrases; the M51s check-proof test was not probed at planning (needs saved evidence) and must pass in validation. New test file names are the orchestrator's choice.",
+        "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear)."
+      ],
+      "depends_on": [
+        "M63zzzzzzv"
       ],
       "complexity_signals": []
     },
