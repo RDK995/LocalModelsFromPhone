@@ -4404,104 +4404,7 @@ FR259 (AC258). Fix loop round 1's fix (FR137 steps 3 and 4). Run 2026-11-20T08-0
 
 Owns: FR259. Traces to: FR259, AC258, FR163, FR172, FR236, FR246, FR258, FR137, FR150. Depends on: M63zzzzzzv.
 
-### Architecture
-
-C16
-
-### As-Built
-
-`.harness/as-built/M63zzzzzzw.md` — RECORDED: C16 observed (C4 context, C9 via uncommitted e2e-runner-package.test.ts outside commit range); 10 of 11 files attributed; 1 edge; 1 claim mismatch (C9 not claimed)
-
-### Acceptance Criteria
-
-- [x] **M63zzzzzzw-AC1**: Command-result step needs a command: on the TypeScript and the Python menu, a scenario with `the command output contains ...`, `the command succeeded` or `the command failed` and no earlier `I run the project command ...` is refused by checkMenuProposal with a reason naming the scenario and step and saying to add 'When I run the project command ...' first or check the page; the same scenario with a run step first passes; the FR236 test-runner rule and its reason are unchanged (AC258, FR259 (1)(a)).
-- [x] **M63zzzzzzw-AC2**: Screen step needs an open page: a scenario whose screen step (type, click, click the button with the text, field has the value, element has the text, an alert popped up with the text, no alert popped up, the console logged) comes with no open step at all is refused with a reason naming the step and saying to open the component or page first; when the When group has a later open step, the first open step is moved to the front of When (other steps keep their order), the proposal passes, and the move is in `moved` and shown in the checks_menu_steps_moved event with its own plain line, while today's group-move line is unchanged; this run's job 2 scenario (type, click, open, then `the command output contains "Test Value 123"`) is refused (AC258, FR259 (1)(b)).
-- [x] **M63zzzzzzw-AC3**: The new rules run after every existing rule, including the per-blank value checks, so a proposal those already refuse keeps today's reason. OWNER OK, recorded for this milestone only: the two tests in server/src/jobs/checkMenuMoveGroup.test.ts that use 'the command succeeded' with no command run, may have their SAMPLE scenario text tidied by adding the missing 'When I run the project command ...' step so the sample is a possible check; and (owner's second answer word for word "Allow the one swap (Recommended)", after the previous plan-fix stop saved as fix-plan.stop2.json) test (4) in server/src/http/scenarioReviewMenuInteraction.test.ts, whose second-half sample check 'The files are listed' reads the screen with no open step, may have that one screen-reading step swapped for a step that does not use the screen (for example 'the file ... exists'); test (3) in that file needs no change. Server/src/jobs/checkMenuSelectorBlank.test.ts must keep passing unchanged by running the new rule after the existing value checks; what each test asserts (pass/fail expectation, review-call counts, other assertions) must stay unchanged. Also (owner, 2026-11-20 17:50Z stop, "Allow the one-line change (Recommended)"): checkMenuMoveGroup.test.ts test 1 line 27 may expect the added run step as well; nothing else in that test changes.
-- [x] **M63zzzzzzw-AC4**: Console step: TYPESCRIPT_MENU has `the console logged {string}` (blanks ["text"]) immediately before the two pop-up entries, which stay last (owner decision 2026-11-20, see Blocked), whose meaning says it checks what the opened page's code wrote with console.log / info / warn / error and not a command's output; every other entry unchanged and in order; the step file defines it once; through the check runner a component that logs the typed value on submit passes it, another text fails with a message listing the logged messages, a silent component fails saying nothing was logged, the record does not carry over to the next scenario and the real console still gets the calls; a check of open / type / click plus this step is set aside as browser-free at scenario review (AC258, FR259 (2)).
-- [x] **M63zzzzzzw-AC5**: Impossible check stops at once: in a menu job, a task attempt that ends with an approved scenario failing at a step whose message contains "no project command was run before this step", "nothing was opened before this step", "no component was rendered and no page was read before this step" or "no function was called before this step" makes the job stuck after that one attempt with an event and a plain reason naming the scenario, step and message; no task question is asked, no split is asked for, no further attempt runs; a test drives this with this run's failure output; other failures, FR246 (3) included, keep today's path (AC258, FR259 (3)).
-- [x] **M63zzzzzzw-AC6**: Git diff of existing test files from Baseline changes no expect line and touches only the sample-text edits allowed in the owner OK (M63zzzzzzw-AC3); no prompt, reply schema, existing menu phrase or meaning, check name or cap changed; KNOWN_REPAIRS unchanged and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC258).
-
-### Baseline
-
-d8ee9f2f1d4235346108220d8abbce66a1ab8c98 on m63zzzzzzw-impossible-checks
-
-### Evidence
-
-- T3 — impossible check stops at once (AC5)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit e68bbf84. server/src/jobs/lockedFailure.ts (IMPOSSIBLE_CHECK_FRAGMENTS + impossibleCheckOf, lockedFailureOf unchanged), server/src/jobs/jobs.ts (menu-job stop after the attempt is recorded, before FR223 dispute / fixed rules / off-limits / cap / retries / split / question; event task_locked_check_impossible; stuckWithView), new server/src/http/jobsImpossibleCheck.test.ts. Verifier: `bun test src/http/jobsImpossibleCheck.test.ts src/http/jobsLockedSameFailure.test.ts src/jobs/lockedFailure.test.ts` 15 pass 0 fail; planReplay 5 pass; redReplay 11 pass; typecheck exit 0; `git diff d8ee9f2f -- '*.test.ts'` empty. Log .harness/evidence/M63zzzzzzw-T3-verifier.log.
-- T2 — console step (AC4)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, BLOCKED (existing test conflict, see below) → owner decision → T2b Cheap (BOUNDED_LOW_RISK), attempt 1, PASS — commit 33c20519. Entry `the console logged {string}` sits just before the two pop-up entries; checkMenuAlert.test.ts untouched. Verifier: group `checkMenuConsole checkMenuAlert checkMenu checkMenuPlainPageMenu checkMenuStorage checkMenuInteraction` 49 pass 0 fail; `interactionDeps interactionDepsPlainPage scenarioReviewUnanswerableObjection jobsCheckMenu` 22 pass 0 fail; planReplay 5 pass; redReplay 11 pass; typecheck exit 0; tracked-test diff from HEAD empty. Log .harness/evidence/M63zzzzzzw-T2-verifier.log.
-- T1 — write-time refusal rules (AC1-AC3)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, BLOCKED (existing test conflict, see second Blocked below) → owner decision → T1b Mid (ORDINARY_IMPLEMENTATION, fresh invocation; the earlier stop was an owner matter, not a coding failure), attempt 3, PASS — commit 566bdbe3. server/src/jobs/checkMenu.ts (last rule pass in checkMenuProposal after the per-blank value loop; MenuStepMove optional kind "open-first"; movedStepsDetail group-only string byte-identical), new server/src/jobs/checkMenuImpossibleOrder.test.ts (13 cases), owner-OK test edits only: checkMenuMoveGroup.test.ts test 1 sample + line 27 expected list, test 2 sample; scenarioReviewMenuInteraction.test.ts test (4) one sample line; jobsImpossibleCheck.test.ts (this milestone's file) set-up only, its 19 expect lines identical to 39391151. Red: new file at 39391151 4 pass 9 fail (.harness/evidence/M63zzzzzzw-T1b-red.log). Verifier: 8-file jobs group 120 pass 0 fail; 7-file http group 35 pass 0 fail; gateCorpus/planReplay/redReplay 177 pass 0 fail; typecheck exit 0; checkMenuSelectorBlank.test.ts unchanged; jobs.ts/featurePlan.ts unchanged (open-first move alone already emits checks_menu_steps_moved). Log .harness/evidence/M63zzzzzzw-T1b-verifier.log.
-
-Blocked (2026-11-20, unattended run):
-
-Problem:
-The new console step (part 2) cannot be added without changing one existing test's assertion, and the owner's OK for this milestone does not cover that test. server/src/jobs/checkMenuAlert.test.ts:148-152 (M63zzzzzzv, "ends with the two pop-up entries, each defined once in the step file") asserts `TYPESCRIPT_MENU.slice(-2)` equals [`an alert popped up with the text {string}`, `no alert popped up`]. M63zzzzzzw-AC4 / FR259 (2) require TYPESCRIPT_MENU to END with `the console logged {string}`, appended after them (the menu is append-only, so it cannot go anywhere else). Both cannot hold: after the append, `slice(-2)` is [`no alert popped up`, `the console logged {string}`]. Nothing in the repository resolves it (TYPESCRIPT_MENU is a plain array; no other ordering exists).
-
-Requirement/milestone affected:
-M63zzzzzzw-AC4 and M63zzzzzzw-AC6 (FR259 (2), AC258); the owner OK recorded in M63zzzzzzw-AC3 names only checkMenuMoveGroup.test.ts and scenarioReviewMenuInteraction.test.ts test (4).
-
-Attempts made:
-1. T2 (console step), Mid/sonnet attempt 3: implementation done (menu entry appended, recorder in ken-menu.steps.ts, new checkMenuConsole.test.ts cases a-g pass, typecheck exit 0); run of the packet's first test group: 48 pass, 1 fail, the one fail being checkMenuAlert.test.ts:149 as above. Worker returned BLOCKED rather than edit the existing test (log .harness/evidence/M63zzzzzzw-T2-worker.log).
-2. Orchestrator check: read checkMenuAlert.test.ts:146-156 and grepped every test that indexes TYPESCRIPT_MENU from the end; only this assertion pins the menu's tail (checkMenu.test.ts checks the first 14 entries and length >= 14, both still pass).
-
-Remaining issue:
-One expect line in checkMenuAlert.test.ts needs to say "the two pop-up entries come just before the end" instead of "at the end", e.g. `TYPESCRIPT_MENU.slice(-2)` -> `TYPESCRIPT_MENU.slice(-3, -1)` on line 148, with the expected list unchanged. T2's implementation is left UNCOMMITTED in the working tree (server/src/jobs/checkMenu.ts, server/check-menu/typescript/ken-menu.steps.ts, new server/src/jobs/checkMenuConsole.test.ts) so it need not be redone; it is not verified or committed. T1 (the write-time refusal rules, AC1-AC3) has not run.
-
-Recommended decision:
-Allow that one-line change in checkMenuAlert.test.ts (slice(-2) -> slice(-3, -1), expected entries unchanged), recorded for this milestone only. Then the next implementation phase verifies and commits T2, runs T1, and returns at REVIEW.
-
-- Owner decision 2026-11-20 (asked in the top session after the loop stopped at 15:23Z on this BLOCKED; answer word for word: "Put it before the pop-ups (Recommended)"): the console step `the console logged {string}` is placed in TYPESCRIPT_MENU immediately BEFORE the two pop-up entries (`an alert popped up with the text {string}`, `no alert popped up`), which stay the last two entries, instead of being appended at the end. Every other entry unchanged and in order. No existing test file changes for this (checkMenuAlert.test.ts:148 slice(-2) keeps passing unchanged); only the new checkMenuConsole.test.ts case (a) expects the console step third from the end. T2 uncommitted work in the tree is kept: move the entry, adjust the new test, verify, commit; then run T1. BLOCKED RESOLVED; Status BLOCKED -> IN_PROGRESS.
-
-
-Blocked again (2026-11-20, unattended run, T1):
-
-Problem:
-The new rule "a command-result check needs a command run before it" (FR259 (1)(a)) cannot be added while keeping one existing test's assertions, even with the owner-OK sample edit. server/src/jobs/checkMenuMoveGroup.test.ts test 1 ("a Then step under When goes to the end of Then, order kept, and the move is reported", lines 19-31) uses `the command succeeded` with no run step, so it is now refused. The owner OK lets its SAMPLE gain a 'When I run the project command ...' step, but every place that step can go breaks an expect line: in When it breaks line 27 (`sc.when` must equal ["I read the project's package.json"]); in Given or Then it is itself a misplaced When step, gets moved, and breaks line 29 (`r.moved` must equal exactly the one move) and line 28 (`then` order). Test 2 of that file (lines 33-46) is fixable inside the OK (put the run step in its When group, which it does not assert).
-
-Requirement/milestone affected:
-M63zzzzzzw-AC1, -AC3, -AC6 (FR259 (1)(a), (4), AC258).
-
-Attempts made:
-1. T1 (write-time rules), Mid/sonnet attempt 3: rules built in checkMenuProposal as the last pass (command-result rule both menus, screen-step rule with open-first move, MenuStepMove kind "open-first", movedStepsDetail byte-identical for group moves), new checkMenuImpossibleOrder.test.ts 13 pass, scenarioReviewMenuInteraction.test.ts test (4) swap done (6/6 pass), checkMenuSelectorBlank.test.ts unchanged and passing, gateCorpus/planReplay/redReplay 177 pass, typecheck exit 0. Fails: checkMenuMoveGroup.test.ts tests 1 and 2 (not yet tidied), jobsImpossibleCheck.test.ts (a). Worker returned BLOCKED. Log .harness/evidence/M63zzzzzzw-T1-worker.log.
-2. Orchestrator check: read checkMenuMoveGroup.test.ts lines 1-50; walked every position for the run step in test 1 against lines 27-29 (above); none keeps all three. Nothing in the repository resolves it: the rule as FR259 words it must refuse this sample, and the only other route (exempting `the command succeeded`) contradicts FR259 (1)(a).
-
-Remaining issue:
-Owner decision on test 1 only. Also open, not an owner matter: jobsImpossibleCheck.test.ts (a) (this milestone's own new file) builds its impossible failure from a scenario that is now refused at write time; its set-up must reach the same locked failure another way (assertions kept). T1's work is left UNCOMMITTED in the tree (server/src/jobs/checkMenu.ts, new server/src/jobs/checkMenuImpossibleOrder.test.ts, server/src/http/scenarioReviewMenuInteraction.test.ts one sample line); not verified, not committed. The worker did not write the new test first (Red step skipped); the next attempt must show the new tests failing against the pre-T1 code.
-
-Recommended decision:
-Allow one expect-line change in checkMenuMoveGroup.test.ts test 1, for this milestone only: the sample's When becomes [I read the project's package.json, I run the project command "bun run typecheck", the command succeeded] and line 27 expects ["I read the project's package.json", "I run the project command {string}"]; lines 28-30 unchanged. Then the next implementation phase tidies test 2 inside the existing OK, fixes jobsImpossibleCheck.test.ts set-up, verifies and commits T1, and returns at REVIEW.
-
-- Owner decision 2026-11-20 (asked in the top session after the loop stopped at 17:50Z on this BLOCKED; answer word for word: "Allow the one-line change (Recommended)"): for this milestone only, server/src/jobs/checkMenuMoveGroup.test.ts test 1 may have its sample When become [I read the project's package.json, I run the project command "bun run typecheck", the command succeeded] and line 27's expected list become ["I read the project's package.json", "I run the project command {string}"]; lines 28-30 and every other expect line unchanged. Test 2 of that file is tidied inside the existing AC3 OK (run step added to its When group, no expect line change). jobsImpossibleCheck.test.ts (a) (this milestone's own new file) gets a set-up that reaches the same locked failure without a write-time-refused scenario, assertions kept. No other existing test change is allowed. BLOCKED RESOLVED; Status BLOCKED -> IN_PROGRESS.
-
-### Validation
-
-- `cd server && bun test src/jobs/checkMenu.test.ts src/jobs/checkMenuMoveGroup.test.ts src/jobs/checkMenuSelectorBlank.test.ts src/jobs/checkMenuTestRunnerOutput.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/checkMenuPythonProposal.test.ts src/jobs/checkMenuInteraction.test.ts src/jobs/checkMenuAlert.test.ts`
-- `cd server && bun test src/jobs/checkMenuBlanks.test.ts src/jobs/checkMenuPage.test.ts src/jobs/checkMenuPlainPage.test.ts src/jobs/checkMenuPlainPageMenu.test.ts src/jobs/checkMenuStorage.test.ts src/jobs/checkMenuBooleanAttrProposal.test.ts src/jobs/checkMenuAbsentAttrProposal.test.ts src/jobs/checkMenuPython.test.ts`
-- `cd server && bun test src/http/scenarioReviewMenuInteraction.test.ts src/http/jobsCheckMenu.test.ts src/http/jobsCheckMenuGate.test.ts src/http/jobsPythonCheckMenu.test.ts src/http/scenarioReviewUnanswerableObjection.test.ts src/jobs/interactionDeps.test.ts src/jobs/interactionDepsPlainPage.test.ts`
-- `cd server && bun test src/http/jobsLockedSameFailure.test.ts src/jobs/lockedFailure.test.ts`
-- `cd server && bun test src/jobs/checkMenuImpossibleOrder.test.ts src/jobs/checkMenuConsole.test.ts src/http/jobsImpossibleCheck.test.ts src/http/featurePlanEmptyCheck.test.ts`
-- `cd server && bun test src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
-- `cd server && bun run typecheck`
-
-### Review
-
-- Cycle 1 (whole milestone, diff d8ee9f2f..5727235a): PASS — tier Mid, model sonnet (MID_TASK_IN_DIFF: T1, T2, T3 Mid/sonnet; T2b Cheap). AC1-AC6 all PASS. Findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran the 6 validation groups: 93, 101, 38, 7, 32, 177 pass; typecheck exit 0; full suite not run (owner focused-tests rule).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-20 from fix loop round 1 (FR137 steps 3 and 4), run 2026-11-20T08-09-54-946Z-h2jqf4, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"); owner chose the full fix ("Full fix, tidy 3 tests (Recommended)", then "Allow the one swap (Recommended)"); all three proposed parts as one milestone (sizing allows: three tasks, (1) and (2) share checkMenu.ts so run in order, (3) is jobs.ts). 6 criteria; no complexity signals.
-- Existing test assertions: none to change; only the sample-text edits in the owner OK (AC3). Any other existing test changing, or any expect line changing, is a stop for the owner.
-- Interpretation (recorded): only the first open step is moved, to the front of When; the console step passes on "contains" (a logged line often carries more words than the typed value); the stop-at-once list is the four "before this step" messages the TypeScript and Python menu step files print; the new rules skip library phrases; the M51s check-proof test was not probed at planning (needs saved evidence) and must pass in validation. New test file names are the orchestrator's choice.
-- Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).
-- Archived M63zzzzzzu to `.harness/archive/M63zzzzzzu.md` at the open of this phase (milestones.md 4964 -> 4913 lines: 63-line section incl. trailing blank replaced by a 12-line stub; archive 62 lines). Still over 400 lines: archived stubs plus M63zzzzzzv (most recently settled), this milestone and M64 (BLOCKED).
-- For T1 (next phase): T3's new test server/src/http/jobsImpossibleCheck.test.ts gets its impossible failure from a real scenario ("I look at the project files" then `the command output contains "Test Value 123"`, no run step), which T1's rule (a) will refuse at write time; T1 must change that new test's set-up (a new file of this milestone, not an existing test) so it still reaches the same failure output, e.g. a scenarios-check output stub, keeping its assertions.
-- T2 interpretation (recorded, from the worker): the real console functions are put back at the start of the next scenario and at the end of the run, not in an After hook, because an extra After hook adds two steps to cucumber's summary and breaks checkMenu.test.ts:219 (`steps (4 passed, 2 failed)`); the record is still cleared per scenario. To be verified with T2.
-- impossibleCheckOf uses lockedFailureOf, which parses cucumber output; whether Python (behave) failure output is parsed was not checked (same scope as FR246 (3)).
-- T2 note: checkMenuConsole.test.ts case (a) checks only the last three menu entries; that every other entry is unchanged rests on `git diff d8ee9f2f -- server/src/jobs/checkMenu.ts` (one added entry). The real console is restored at the start of the next scenario and in AfterAll (recorded interpretation); no test asserts the restore.
-- T1b note: jobsImpossibleCheck.test.ts case (a) now reaches the impossible failure by giving the scenario a run step and having the scripted first worker attempt rewrite the job worktree's ken-menu.steps.ts so the run step records nothing (forgetRunsIn); set-up only, expect lines identical to 39391151. Case (c) of checkMenuImpossibleOrder.test.ts and the group-move-alone case are guards that pass at 39391151 by design.
+Detail: `.harness/archive/M63zzzzzzw.md`
 
 ## M63zzzzzzx — The end-to-end runner counts a job that ended as already done by earlier work as a good ending, checked against the server's record and the feature's last check run
 
@@ -4566,7 +4469,7 @@ C16
 
 ## M63zzzzzzy — A click step's address must be a real CSS selector: refused when the checks are written, and an already-locked one stops the job at once as an impossible check
 
-Status: TODO
+Status: REVIEW
 
 ### Outcome
 
@@ -4589,13 +4492,20 @@ C16
 
 ### Baseline
 
+62cfc53ee4be1b606f7dffc8c4edbd0866d2f7b8 on m63zzzzzzy-css-selector-only
+
 ### Evidence
+
+- T1 — shared CSS selector rule + checkBlank (AC1 a/b, AC3 selector half)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit 0acf71d2. New server/src/jobs/cssSelector.ts (exports nonCssSelectorReason, isCssSelector; imports only happy-dom), server/src/jobs/checkMenu.ts case "selector" (old checks and text first, then the rule), new server/src/jobs/checkMenuCssSelector.test.ts (refused / accepted lists through the rule and checkBlank; fixture 2026-11-20T22-50-04-409Z-1ba3r7__95e1145b__plan-1 refused by checkMenuProposal naming "Verify clicking delete removes the item from the list", step `When I click {string}` and `button:contains('Delete')`). Verifier: 7 check-menu files 44 pass 0 fail; typecheck exit 0; planReplay+redReplay 16 pass; red seen in a temp copy (2 of 4 fail at HEAD). Verifier flagged AC1(c) untested, closed by T1b. Log `.harness/evidence/M63zzzzzzy-T1-verifier.log`.
+- T1b — happy-dom syntax branch test (AC1 c)   Cheap (BOUNDED_LOW_RISK), attempt 1, PASS — commit 2154ce7b. New server/src/jobs/checkMenuCssSelectorSyntax.test.ts: asserts happy-dom throws on "div >", "a[", ">>", "div,", "#", "a((" (no ':' in any), then nonCssSelectorReason and checkBlank refuse each with the same "is not a CSS selector ..." text naming the button-text step. Verifier: 6 pass 0 fail (2 files); typecheck exit 0; planReplay+redReplay 16 pass. Log `.harness/evidence/M63zzzzzzy-T1b-verifier.log`.
+- T2 — impossibleCheckOf counts a no-element failure on a non-CSS selector (AC2, AC3 impossible half)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit fdf9dbb1. server/src/jobs/lockedFailure.ts (uses isCssSelector; IMPOSSIBLE_CHECK_FRAGMENTS and jobs.ts unchanged), new server/src/http/jobsImpossibleSelector.test.ts (real run 1ba3r7 job 3 output non-null naming the selector; "#x" and "li:nth-child(2) button" null; job route: stuck after one worker attempt, one task_locked_check_impossible event, no retry, split or task question). Verifier: 13 pass 0 fail (with jobsImpossibleCheck.test.ts); typecheck exit 0; planReplay+redReplay 16 pass; red seen in a temp copy (3 fail at HEAD, route test 2 worker attempts instead of 1). Log `.harness/evidence/M63zzzzzzy-T2-verifier.log`.
+- AC4: `git diff 62cfc53e -- '*.test.ts'` on tracked files empty (all three verifiers); no prompt, reply schema, server route, fixture or known-good reply changed; this run's 8 plan-replay and red-test fixtures were committed at planning (62cfc53e).
 
 ### Validation
 
 - `cd server && bun test src/jobs/checkMenuSelectorBlank.test.ts src/jobs/checkMenuImpossibleOrder.test.ts src/jobs/checkMenuPlainPage.test.ts src/jobs/checkMenuAbsentAttr.test.ts src/jobs/checkMenuMoveGroup.test.ts src/jobs/checkMenuConsole.test.ts`
-- `cd server && bun test <the new selector test file>`
-- `cd server && bun test src/http/jobsImpossibleCheck.test.ts`
+- `cd server && bun test src/jobs/checkMenuCssSelector.test.ts src/jobs/checkMenuCssSelectorSyntax.test.ts`
+- `cd server && bun test src/http/jobsImpossibleCheck.test.ts src/http/jobsImpossibleSelector.test.ts`
 - `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
 - `cd server && bun run typecheck`
 
@@ -4613,6 +4523,12 @@ C16
 - Checked at planning: across .harness/e2e/known-good and server/fixtures, the only selector-like values containing ':' are this run's two :contains values; no known-good reply is affected.
 - Interpretation (recorded): the diagnosis's optional point 3 needs no work (point 1 plus the hint covers it); no prompt change.
 - Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).
+- Size check at pickup: 4 criteria; shape: AC3 runs checkMenuProposal on a real proposal and T2's test drives the job HTTP route; complexity signals: none.
+- Archived M63zzzzzzw to `.harness/archive/M63zzzzzzw.md` at the open of this phase (milestones.md 5032 -> 4935 lines: 109-line section replaced by a 12-line stub; archive 108 lines = section minus its trailing blank). The file stays over 400 lines: the rest are archived stubs plus M63zzzzzzx (protected, most recently settled), this milestone (active) and M64 (BLOCKED).
+- T1b and T2 ran concurrently on disjoint files; each verifier was told the other's file set.
+- T2's test holds the real failure output as a constant (the run's job log is untracked); its comment says verbatim, but the stack line's path is shortened from the owner's home folder (not asserted on). Cosmetic.
+- impossibleCheckOf takes X up to the last double quote in the message; fine for today's messages, would over-capture if a message ever carried more quoted text after the selector.
+- Pre-existing untracked files outside .harness (e.g. server/src/jobs/orkerTurn.ts, server/scripts/e2e-runner-package.test.ts, untracked server/fixtures captures) left alone; not this milestone's.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
