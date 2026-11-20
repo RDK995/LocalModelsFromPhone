@@ -4564,6 +4564,56 @@ C16
 - scripts/e2e-runner-busy.test.ts: 2 of 4 tests (M63zk-AC4 pair) fail at Baseline 54105996 and after, the fake feature pausing at the checks fix-up ("Pick steps only from the check menu list in the request"); likely from the M63zzzzzzw check-menu rules; not in this milestone's scope — needs its own look. The e2e-busy-dead case also failed at baseline in the verifier's worktree run.
 - Not tested by the new file (code paths present): already_done entry with an approve decision, with state not approved, no check run at all, total 0, two or more already-done ids in the reason.
 
+## M63zzzzzzy — A click step's address must be a real CSS selector: refused when the checks are written, and an already-locked one stops the job at once as an impossible check
+
+Status: TODO
+
+### Outcome
+
+FR261 (AC260). Fix loop round 4's fix (FR137 steps 3 and 4). Run 2026-11-20T22-50-04-409Z-1ba3r7, diagnosis `.harness/evidence/e2e/2026-11-20T22-50-04-409Z-1ba3r7/diagnosis.md`, both code parts of the proposed fix as this one milestone (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Job 3 of e2e-list-screen went stuck: its locked checks clicked `button:contains('Delete')` and `button:contains('Second Item')`, jQuery-only selectors the click step can never match; the selector blank check (server/src/jobs/checkMenu.ts case "selector") accepted them and impossibleCheckOf (server/src/jobs/lockedFailure.ts) did not count "the page has no element matching" as impossible, so the task burned every turn, two retries and a split before a dead-end task question. After this milestone a non-CSS selector is refused at proposal time with a hint to use `I click the button with the text {string}`, and a locked one makes the job stuck after its first attempt through FR259 (3)'s route.
+
+Owns: FR261. Traces to: FR261, AC260, FR166, FR259, FR137, FR150. Depends on: M63zzzzzzx.
+
+### Architecture
+
+C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzzzzy-AC1**: Selector refused at proposal: checkBlank("selector", ...) keeps its existing checks and refusal text first, then refuses (a) a known non-CSS pseudo-class (:contains(, :has-text(, :text(, :visible, :hidden, :eq(, jQuery :first / :last), (b) any other :name / ::name pseudo outside a standard CSS pseudo-class / pseudo-element list, ignoring text in quotes and in [...] attribute brackets, and (c) a value happy-dom throws on as a selector; the refusal starts "is not a CSS selector", names the pseudo-class found and says to click a button by its text use `I click the button with the text {string}`; the rule lives in one exported function shared with AC2 (AC260, FR261 (1)).
+- [ ] **M63zzzzzzy-AC2**: Impossible check: impossibleCheckOf also returns the failure when the message reads `the page has no element matching "X"` (or the same message from any menu step naming a selector) and X fails AC1's rule, so the job becomes stuck after its first attempt through FR259 (3)'s existing route (task_locked_check_impossible event, plain reason, no retry, split or task question); a valid X such as "#x" still returns null (AC260, FR261 (2)).
+- [ ] **M63zzzzzzy-AC3**: Tests (new files only): button:contains('Delete') and button:contains('Second Item') refused naming the button-text step; :has-text(, :visible, :eq( refused; input[type=text], li:nth-child(2) button, #x, form button.primary, ul > li:first-child, a[href='http://x'] and input:not([disabled]) accepted; this run's job 3 proposal (fixture 2026-11-20T22-50-04-409Z-1ba3r7__95e1145b) refused by checkMenuProposal naming its scenario and step; impossibleCheckOf non-null for this run's real failure output (from the run folder's job log) and null for "#x" (AC260, FR261 (3)).
+- [ ] **M63zzzzzzy-AC4**: Git diff of existing test files from Baseline is empty (no existing test or assertion changes, including checkMenuSelectorBlank.test.ts and jobsImpossibleCheck.test.ts's "#x" null case); no prompt, reply schema or server route changed; no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups (check-menu tests, jobsImpossibleCheck, planReplay + redReplay) pass with counts recorded (AC260).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+- `cd server && bun test src/jobs/checkMenuSelectorBlank.test.ts src/jobs/checkMenuImpossibleOrder.test.ts src/jobs/checkMenuPlainPage.test.ts src/jobs/checkMenuAbsentAttr.test.ts src/jobs/checkMenuMoveGroup.test.ts src/jobs/checkMenuConsole.test.ts`
+- `cd server && bun test <the new selector test file>`
+- `cd server && bun test src/http/jobsImpossibleCheck.test.ts`
+- `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
+- `cd server && bun run typecheck`
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-20 from fix loop round 4 (FR137 steps 3 and 4), run 2026-11-20T22-50-04-409Z-1ba3r7, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"); both traps' fixes as one milestone (one or two tasks: shared selector rule + checkBlank, then impossibleCheckOf).
+- Existing test assertions: none to change. Any existing test changing, or any expect line changing, is a stop for the owner.
+- Checked at planning: happy-dom 20.12.0 querySelector does not throw on button:contains('Delete'), :has-text(...), :visible, :eq(1) or :text(...), so the named list and the standard pseudo list are the main rule; the library parse only catches syntax errors.
+- Checked at planning: across .harness/e2e/known-good and server/fixtures, the only selector-like values containing ':' are this run's two :contains values; no known-good reply is affected.
+- Interpretation (recorded): the diagnosis's optional point 3 needs no work (point 1 plus the hint covers it); no prompt change.
+- Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED

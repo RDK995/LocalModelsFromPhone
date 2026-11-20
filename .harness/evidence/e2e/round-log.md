@@ -2790,3 +2790,99 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-20T20:10:54.484Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The app actually finished the whole screen, and all three final checks passed. The test run still marked it as failed. One of the three jobs turned out to be already covered by the first job's work, so the app skipped it without making changes, which is a normal ending. The test runner only counts fully signed-off jobs as good, so it treated that skipped job as a failure, and the runner's pass rule needs to accept it.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: The test runner will now count a job that the app skipped because earlier work had already done it as a good ending. Before accepting it, the runner checks that the app really made no changes for that job and that every final check on the finished screen passed. This should stop finished, fully working test runs like this one from being marked as failed.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Replay 22
+- Round: 3
+- Feature: e2e-front-end-screen
+- Run id: replay-2026-11-20T20-31-08-808Z-6zsy7q
+- Run folder: .harness/evidence/e2e/replay-2026-11-20T20-31-08-808Z-6zsy7q/
+- Code commit: 3e0eb3cdad39a8f3f8b13da8fc80976680763065
+- Result: pass
+- Duration: 10.8 s
+- Replay's reason: the feature reached done with no refusal and no scripted-model failure
+- Diagnosis: -
+- Fix milestone: -
+- Date: 2026-11-20T20:31:19.956Z
+
+## Run 110
+- Round: 3
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-20T20-31-20-082Z-bie9it
+- Run folder: .harness/evidence/e2e/2026-11-20T20-31-20-082Z-bie9it/
+- Code commit: 3e0eb3cdad39a8f3f8b13da8fc80976680763065
+- Result: pass
+- Runner's reason: PASS e2e-front-end-screen (feature 7b822b4c-c470-4d17-b784-57a3e53c658f): the feature is done with all 3 planned jobs approved
+- Diagnosis: -
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: -
+- Date: 2026-11-20T21:23:20.426Z
+
+## Replay 23
+- Round: 3
+- Feature: e2e-word-count
+- Run id: replay-2026-11-20T21-23-20-449Z-cecplc
+- Run folder: .harness/evidence/e2e/replay-2026-11-20T21-23-20-449Z-cecplc/
+- Code commit: 3e0eb3cdad39a8f3f8b13da8fc80976680763065
+- Result: pass
+- Duration: 8.1 s
+- Replay's reason: the feature reached done with no refusal and no scripted-model failure
+- Diagnosis: -
+- Fix milestone: -
+- Date: 2026-11-20T21:23:28.979Z
+
+## Run 111
+- Round: 3
+- Feature: e2e-word-count
+- Run id: 2026-11-20T21-23-29-586Z-tzi90o
+- Run folder: .harness/evidence/e2e/2026-11-20T21-23-29-586Z-tzi90o/
+- Code commit: 3e0eb3cdad39a8f3f8b13da8fc80976680763065
+- Result: pass
+- Runner's reason: PASS e2e-word-count (feature 50cac564-0e70-4b15-9708-5c654c919b2a): the feature is done with all 2 planned jobs approved
+- Diagnosis: -
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: -
+- Date: 2026-11-20T22:49:52.298Z
+
+## Replay 24
+- Round: 3
+- Feature: e2e-list-screen
+- Run id: replay-2026-11-20T22-49-52-318Z-q29jlb
+- Run folder: .harness/evidence/e2e/replay-2026-11-20T22-49-52-318Z-q29jlb/
+- Code commit: 3e0eb3cdad39a8f3f8b13da8fc80976680763065
+- Result: pass
+- Duration: 11.6 s
+- Replay's reason: the feature reached done with no refusal and no scripted-model failure
+- Diagnosis: -
+- Fix milestone: -
+- Date: 2026-11-20T22:50:04.279Z
+
+## Run 112
+- Round: 3
+- Feature: e2e-list-screen
+- Run id: 2026-11-20T22-50-04-409Z-1ba3r7
+- Run folder: .harness/evidence/e2e/2026-11-20T22-50-04-409Z-1ba3r7/
+- Code commit: 3e0eb3cdad39a8f3f8b13da8fc80976680763065
+- Result: fail (helped 1)
+- Runner's reason: FAIL e2e-list-screen (feature b634cc53-d5fe-4f5e-9cf1-8a74fee6705f): job 95e1145b-47c2-4710-83e6-ca1cb43e9679 became stuck: The owner chose "Stop the job" for Task 1 ("Implement the delete button logic in src/App.tsx and update src/App.test.tsx to verify that the delete button is present, removes the correct item, and leaves other items intact, covering the approved scenarios.").; the feature became paused: Job 3 (Implement remove functionality) is stuck: The owner chose "Stop the job" for Task 1 ("Implement the delete button logic in src/App.tsx and update src/App.test.tsx to verify that the delete button is present, removes the correct item, and leaves other items intact, covering the approved scenarios.").
+- Diagnosis: .harness/evidence/e2e/2026-11-20T22-50-04-409Z-1ba3r7/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzzzy
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The list screen test got stuck on its last job, the one that removes items. Two of that job's checks told the test to click buttons using a made-up kind of address that a web page can never match, so no code could pass them, and the helper rightly stopped the job. The fix makes the server turn down that kind of address when the checks are first written, pointing to the proper "click the button with this text" step, and stop at once if one is already locked in. This is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-20T23:38:13.644Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The list screen run stopped on its last job, the one that removes items from the list. The app code was fine, but two of that job's checks told the test to click buttons using a made-up kind of address that the page can never match, so no code could ever pass them. After many tries the helper stopped the job, which was the honest choice. The fix is for the server to refuse that kind of address when the checks are written, and to spot the problem at once if one slips through.

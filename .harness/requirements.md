@@ -5740,6 +5740,40 @@ FR134–FR138.)
   reason names the already-done job; the same feature with a failing last check run fails; an already_done entry whose job has no
   already_done event fails; a feature whose only entries are already_done fails. Existing tests: none changes; their assertions (including
   the exact pass reason "the feature is done with all 1 planned jobs approved") must keep passing unchanged.
+- [FR261] **A click step's address must be a real CSS selector: a non-CSS address such as `button:contains('Delete')` is refused when the checks are written, and if one is already locked its "no element matching" failure counts as an impossible check at once** (added
+  2026-11-20, fix loop round 4 (FR137 steps 3 and 4): run 2026-11-20T22-50-04-409Z-1ba3r7, diagnosis
+  `.harness/evidence/e2e/2026-11-20T22-50-04-409Z-1ba3r7/diagnosis.md`, the proposed fix, both code parts (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.
+  Amends FR166 (3)'s selector blank check and FR259 (3)'s impossible-check stop.)
+  In plain words: run 2026-11-20T22-50-04-409Z-1ba3r7 of the test feature (e2e-list-screen) approved jobs 1 and 2, then went stuck on job 3
+  (95e1145b, "Implement remove functionality"). Its locked checks used `I click "button:contains('Delete')"` and
+  `I click "button:contains('Second Item')"`. `:contains(...)` is a jQuery-only pseudo-class, not CSS, so the click step could never match it
+  whatever code was written. The worker's own tests, lint and typecheck passed; the scenarios check failed every attempt with "the page has
+  no element matching ...". The task used every turn, two retries and a split, then asked a task question whose only honest answer was to
+  stop (helped answer: the stand-in chose "Stop the job"). The selector blank check (server/src/jobs/checkMenu.ts, case "selector") only
+  checks non-empty, one line and at most 200 characters, so the value was approved; and "no element matching X" is not an impossible-check
+  message, so the server never spotted it. Real server idle; not a stall.
+  (1) **Selector checked when a proposal comes in.** checkBlank's "selector" case, after its existing checks (same refusal text for those),
+  also refuses a value that is not CSS: (a) a value holding a known non-CSS pseudo-class (`:contains(`, `:has-text(`, `:text(`, `:visible`,
+  `:hidden`, `:eq(`, `:first` / `:last` used as jQuery pseudo-classes, i.e. not `:first-child` / `:last-child` / `:first-of-type` /
+  `:last-of-type`), and (b) any other `:name` / `::name` pseudo outside a list of standard CSS pseudo-classes and pseudo-elements, ignoring
+  text inside quotes and inside `[...]` attribute brackets; and (c) a value the page library (happy-dom, already a server dependency) throws
+  on when used as a selector (inside try/catch). Checked at planning: happy-dom 20.12.0 does NOT throw on `button:contains('Delete')`,
+  `:has-text(...)`, `:visible`, `:eq(1)` or `:text(...)`, so (a) and (b) are the main rule and (c) only catches syntax errors. The refusal
+  text starts "is not a CSS selector" (as FR166 (3)), names the pseudo-class found and says: to click a button by its text use
+  `I click the button with the text {string}`. The proposal goes back to the writer through the existing blank-refusal retry, before any
+  check is frozen. One shared exported function (for example `notCssSelector(value): string | undefined`) holds the rule so (2) uses the same.
+  (2) **An invalid selector is an impossible check.** impossibleCheckOf (server/src/jobs/lockedFailure.ts) also returns the failure when its
+  message reads `the page has no element matching "X"` (or the same message from any menu step that names a selector) and X fails the rule
+  in (1). So a check frozen before this fix, or one (1) misses, makes the job stuck after its first attempt through FR259 (3)'s existing
+  route (task_locked_check_impossible event, plain reason, no retry, split or task question). A valid X (such as `#x`) still returns null.
+  (3) **Tests.** New focused unit cases (new test files): `button:contains('Delete')` and `button:contains('Second Item')` refused with the
+  message naming the button-text step; `:has-text(`, `:visible`, `:eq(` refused; `input[type=text]`, `li:nth-child(2) button`, `#x`,
+  `form button.primary`, `ul > li:first-child`, `a[href='http://x']` and `input:not([disabled])` accepted; this run's job 3 proposal refused
+  by checkMenuProposal naming its scenario and step; impossibleCheckOf returns non-null for this run's real failure output and null for
+  `"#x"`. Existing tests: none changes; their assertions (including server/src/jobs/checkMenuSelectorBlank.test.ts and
+  jobsImpossibleCheck.test.ts's `"#x"` null case) must keep passing unchanged. No known-good reply changes (checked at planning: no saved
+  known-good reply or fixture other than this run's own uses a non-CSS selector).
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -7766,6 +7800,12 @@ All proven against the live Mac Studio and Ollama, not mocks.
     when the last check run has a failing check, when the event is missing, or when no job is approved; stuck, not agreed, thrown away and
     skipped jobs still fail; with no already-done job the behaviour and pass reason are unchanged; existing tests' assertions unchanged;
     this run's fixtures committed; server typecheck and the focused runner tests pass with counts recorded.
+260. **AC260** - Click addresses must be CSS (FR261): the selector blank refuses `button:contains('Delete')` and the other non-CSS
+    pseudo-classes with a message that starts "is not a CSS selector" and names `I click the button with the text {string}`, and still
+    accepts ordinary CSS (`input[type=text]`, `li:nth-child(2) button`, `#x`, attribute values holding a colon); this run's job 3 proposal is
+    refused; a locked check failing with "the page has no element matching" a non-CSS selector makes the job stuck after that attempt with
+    no task question or split, and a valid selector keeps today's path; existing tests' assertions unchanged and the known-good replies
+    unchanged; this run's fixtures committed; server typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -10115,6 +10155,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
   only when an already-done job is present, so runs without one behave and read exactly as before; the already-done job is checked against
   the server's own record (event, no commit, state approved). The optional planner hardening in the diagnosis is not planned.
   Planned as M63zzzzzzx, before M64.
+- **2026-11-20 - A check that clicks something by a made-up address that is not real page-address syntax is now turned down when it is written, and if one is already locked the server stops the job at once instead of retrying (FR261, AC260).** Fix loop round 4 (FR137 steps 3 and 4):
+  run 2026-11-20T22-50-04-409Z-1ba3r7, diagnosis `.harness/evidence/e2e/2026-11-20T22-50-04-409Z-1ba3r7/diagnosis.md`, both code parts of the proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the list screen test went stuck on its remove job: two locked checks clicked buttons by a jQuery-style address the page can never
+  match, so no code could pass them; the task spent every attempt and the only honest answer to its question was to stop.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+  Made by Claude in writing (not shown to the owner): happy-dom accepts `:contains(...)` without error, so the rule is a named non-CSS list
+  plus a standard CSS pseudo list (quotes and attribute brackets ignored), with the library parse only as an extra syntax check; the same
+  rule drives the impossible-check stop; the diagnosis's optional third point needs no work. Checked at planning: only this run's own saved
+  replies use a non-CSS selector; no known-good reply changes.
+  Planned as M63zzzzzzy, before M64.
 ## Open Questions
 
 None
