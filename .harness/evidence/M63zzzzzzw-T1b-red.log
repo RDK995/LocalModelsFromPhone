@@ -1,0 +1,407 @@
+bun test v1.4.0 (1381054db)
+
+src/jobs/checkMenuImpossibleOrder.test.ts:
+27 |     ["succeeded", step("the command succeeded"), "the command succeeded"],
+28 |     ["failed", step("the command failed"), "the command failed"],
+29 |   ];
+30 |   for (const [name, check, text] of cases) {
+31 |     test(`${name}: refused without a run step, passes with one`, () => {
+32 |       expect(checkMenuProposal(proposal(scenario({ then: [check] })), opts)).toEqual({ ok: false, reason: noCommand("Then", text) });
+                                                                                  ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "ok": false,
+-   "reason": "Scenario "Order": "Then the command output contains "ok"" checks a command's result, but this scenario runs no command before it; add 'When I run the project command ...' first, or check the page instead.",
++   "notChecked": [],
++   "ok": true,
++   "value": {
++     "feature": "Order",
++     "scenarios": [
++       {
++         "given": [
++           {
++             "args": [],
++             "phrase": "the project folder has a package.json",
++           },
++         ],
++         "label": "new",
++         "name": "Order",
++         "then": [
++           {
++             "args": [
++               "ok",
++             ],
++             "phrase": "the command output contains {string}",
++           },
++         ],
++         "when": [
++           {
++             "args": [],
++             "phrase": "I read the project's package.json",
++           },
++         ],
++       },
++     ],
++   },
+  }
+
+- Expected  - 2
++ Received  + 31
+
+      at <anonymous> (/private/tmp/m63w-red/server/src/jobs/checkMenuImpossibleOrder.test.ts:32:78)
+(fail) a command result with no command run is turned down (TypeScript) > output: refused without a run step, passes with one [1.76ms]
+27 |     ["succeeded", step("the command succeeded"), "the command succeeded"],
+28 |     ["failed", step("the command failed"), "the command failed"],
+29 |   ];
+30 |   for (const [name, check, text] of cases) {
+31 |     test(`${name}: refused without a run step, passes with one`, () => {
+32 |       expect(checkMenuProposal(proposal(scenario({ then: [check] })), opts)).toEqual({ ok: false, reason: noCommand("Then", text) });
+                                                                                  ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "ok": false,
+-   "reason": "Scenario "Order": "Then the command succeeded" checks a command's result, but this scenario runs no command before it; add 'When I run the project command ...' first, or check the page instead.",
++   "notChecked": [],
++   "ok": true,
++   "value": {
++     "feature": "Order",
++     "scenarios": [
++       {
++         "given": [
++           {
++             "args": [],
++             "phrase": "the project folder has a package.json",
++           },
++         ],
++         "label": "new",
++         "name": "Order",
++         "then": [
++           {
++             "args": [],
++             "phrase": "the command succeeded",
++           },
++         ],
++         "when": [
++           {
++             "args": [],
++             "phrase": "I read the project's package.json",
++           },
++         ],
++       },
++     ],
++   },
+  }
+
+- Expected  - 2
++ Received  + 29
+
+      at <anonymous> (/private/tmp/m63w-red/server/src/jobs/checkMenuImpossibleOrder.test.ts:32:78)
+(fail) a command result with no command run is turned down (TypeScript) > succeeded: refused without a run step, passes with one [0.22ms]
+27 |     ["succeeded", step("the command succeeded"), "the command succeeded"],
+28 |     ["failed", step("the command failed"), "the command failed"],
+29 |   ];
+30 |   for (const [name, check, text] of cases) {
+31 |     test(`${name}: refused without a run step, passes with one`, () => {
+32 |       expect(checkMenuProposal(proposal(scenario({ then: [check] })), opts)).toEqual({ ok: false, reason: noCommand("Then", text) });
+                                                                                  ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "ok": false,
+-   "reason": "Scenario "Order": "Then the command failed" checks a command's result, but this scenario runs no command before it; add 'When I run the project command ...' first, or check the page instead.",
++   "notChecked": [],
++   "ok": true,
++   "value": {
++     "feature": "Order",
++     "scenarios": [
++       {
++         "given": [
++           {
++             "args": [],
++             "phrase": "the project folder has a package.json",
++           },
++         ],
++         "label": "new",
++         "name": "Order",
++         "then": [
++           {
++             "args": [],
++             "phrase": "the command failed",
++           },
++         ],
++         "when": [
++           {
++             "args": [],
++             "phrase": "I read the project's package.json",
++           },
++         ],
++       },
++     ],
++   },
+  }
+
+- Expected  - 2
++ Received  + 29
+
+      at <anonymous> (/private/tmp/m63w-red/server/src/jobs/checkMenuImpossibleOrder.test.ts:32:78)
+(fail) a command result with no command run is turned down (TypeScript) > failed: refused without a run step, passes with one [0.30ms]
+47 | describe("a command result with no command run is turned down (Python)", () => {
+48 |   const out = step('the command output contains "{text}"', "passed");
+49 |   const py = (over: Record<string, unknown>) => scenario({ given: [step("the project folder has a pyproject.toml")], when: [step("I look at the project files")], ...over });
+50 |   test("refused without a run step, passes with one", () => {
+51 |     const bare = checkMenuProposal(proposal(py({ then: [out] })), pyOpts);
+52 |     expect(bare).toEqual({ ok: false, reason: noCommand("Then", 'the command output contains "passed"') });
+                      ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "ok": false,
+-   "reason": "Scenario "Order": "Then the command output contains "passed"" checks a command's result, but this scenario runs no command before it; add 'When I run the project command ...' first, or check the page instead.",
++   "notChecked": [],
++   "ok": true,
++   "value": {
++     "feature": "Order",
++     "scenarios": [
++       {
++         "given": [
++           {
++             "args": [],
++             "phrase": "the project folder has a pyproject.toml",
++           },
++         ],
++         "label": "new",
++         "name": "Order",
++         "then": [
++           {
++             "args": [
++               "passed",
++             ],
++             "phrase": "the command output contains "{text}"",
++           },
++         ],
++         "when": [
++           {
++             "args": [],
++             "phrase": "I look at the project files",
++           },
++         ],
++       },
++     ],
++   },
+  }
+
+- Expected  - 2
++ Received  + 31
+
+      at <anonymous> (/private/tmp/m63w-red/server/src/jobs/checkMenuImpossibleOrder.test.ts:52:18)
+(fail) a command result with no command run is turned down (Python) > refused without a run step, passes with one [0.19ms]
+55 | });
+56 | 
+57 | describe("a screen step with no open page", () => {
+58 |   test("type step with no open step at all is refused", () => {
+59 |     const r = checkMenuProposal(proposal(scenario({ when: [step("I type {string} into {string}", "Ada", "input")] })), opts);
+60 |     expect(r).toEqual({ ok: false, reason: noPage("When", 'I type "Ada" into "input"') });
+                   ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "ok": false,
+-   "reason": "Scenario "Order": "When I type "Ada" into "input"" uses the page, but this scenario opens no page before it; add 'When I open the component in ...' or 'When I open the page ...' first.",
++   "notChecked": [],
++   "ok": true,
++   "value": {
++     "feature": "Order",
++     "scenarios": [
++       {
++         "given": [
++           {
++             "args": [],
++             "phrase": "the project folder has a package.json",
++           },
++         ],
++         "label": "new",
++         "name": "Order",
++         "then": [
++           {
++             "args": [
++               "react",
++             ],
++             "phrase": "the package {string} is installed",
++           },
++         ],
++         "when": [
++           {
++             "args": [
++               "Ada",
++               "input",
++             ],
++             "phrase": "I type {string} into {string}",
++           },
++         ],
++       },
++     ],
++   },
+  }
+
+- Expected  - 2
++ Received  + 34
+
+      at <anonymous> (/private/tmp/m63w-red/server/src/jobs/checkMenuImpossibleOrder.test.ts:60:15)
+(fail) a screen step with no open page > type step with no open step at all is refused [0.14ms]
+59 |     const r = checkMenuProposal(proposal(scenario({ when: [step("I type {string} into {string}", "Ada", "input")] })), opts);
+60 |     expect(r).toEqual({ ok: false, reason: noPage("When", 'I type "Ada" into "input"') });
+61 |   });
+62 |   test("console step with no open step at all is refused", () => {
+63 |     const r = checkMenuProposal(proposal(scenario({ then: [step("the console logged {string}", "hi")] })), opts);
+64 |     expect(r).toEqual({ ok: false, reason: noPage("Then", 'the console logged "hi"') });
+                   ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "ok": false,
+-   "reason": "Scenario "Order": "Then the console logged "hi"" uses the page, but this scenario opens no page before it; add 'When I open the component in ...' or 'When I open the page ...' first.",
++   "notChecked": [],
++   "ok": true,
++   "value": {
++     "feature": "Order",
++     "scenarios": [
++       {
++         "given": [
++           {
++             "args": [],
++             "phrase": "the project folder has a package.json",
++           },
++         ],
++         "label": "new",
++         "name": "Order",
++         "then": [
++           {
++             "args": [
++               "hi",
++             ],
++             "phrase": "the console logged {string}",
++           },
++         ],
++         "when": [
++           {
++             "args": [],
++             "phrase": "I read the project's package.json",
++           },
++         ],
++       },
++     ],
++   },
+  }
+
+- Expected  - 2
++ Received  + 31
+
+      at <anonymous> (/private/tmp/m63w-red/server/src/jobs/checkMenuImpossibleOrder.test.ts:64:15)
+(fail) a screen step with no open page > console step with no open step at all is refused [0.11ms]
+68 |     const type = step("I type {string} into {string}", "Ada", "input");
+69 |     const click = step("I click the button with the text {string}", "Submit");
+70 |     const r = checkMenuProposal(proposal(scenario({ when: [type, click, open] })), opts);
+71 |     expect(r.ok).toBe(true);
+72 |     if (!r.ok) return;
+73 |     expect(r.value.scenarios[0]!.when.map((s: any) => s.phrase)).toEqual([open.phrase, type.phrase, click.phrase]);
+                                                                      ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "I open the component in {string}",
+    "I type {string} into {string}",
+    "I click the button with the text {string}",
++   "I open the component in {string}",
+  ]
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/private/tmp/m63w-red/server/src/jobs/checkMenuImpossibleOrder.test.ts:73:66)
+(fail) a screen step with no open page > a later open step in When is moved to the front, the rest keep order, and it is reported [0.14ms]
+83 |   test("both kinds give the group sentence then the open sentence", () => {
+84 |     const text = movedStepsDetail([
+85 |       { scenario: "S", step: "Then the command succeeded", from: "When", to: "Then" },
+86 |       { scenario: "S", step: 'When I open the page "a.html"', from: "When", to: "When", kind: "open-first" },
+87 |     ]);
+88 |     expect(text).toBe('Menu steps listed under the wrong group were moved to their own group: Then the command succeeded (scenario "S", from When to Then). The open step "When I open the page "a.html"" was moved to the front of When in scenario "S" so the page is open before it is used.');
+                      ^
+error: expect(received).toBe(expected)
+
+Expected: "Menu steps listed under the wrong group were moved to their own group: Then the command succeeded (scenario "S", from When to Then). The open step "When I open the page "a.html"" was moved to the front of When in scenario "S" so the page is open before it is used."
+Received: "Menu steps listed under the wrong group were moved to their own group: Then the command succeeded (scenario "S", from When to Then); When I open the page "a.html" (scenario "S", from When to When)."
+
+      at <anonymous> (/private/tmp/m63w-red/server/src/jobs/checkMenuImpossibleOrder.test.ts:88:18)
+(fail) a screen step with no open page > both kinds give the group sentence then the open sentence [0.05ms]
+ 96 |           then: [step("the command output contains {string}", "Test Value 123")],
+ 97 |         })
+ 98 |       ),
+ 99 |       opts
+100 |     );
+101 |     expect(r).toEqual({ ok: false, reason: noCommand("Then", 'the command output contains "Test Value 123"') });
+                    ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "ok": false,
+-   "reason": "Scenario "Order": "Then the command output contains "Test Value 123"" checks a command's result, but this scenario runs no command before it; add 'When I run the project command ...' first, or check the page instead.",
++   "notChecked": [],
++   "ok": true,
++   "value": {
++     "feature": "Order",
++     "scenarios": [
++       {
++         "given": [
++           {
++             "args": [],
++             "phrase": "the project folder has a package.json",
++           },
++         ],
++         "label": "new",
++         "name": "Order",
++         "then": [
++           {
++             "args": [
++               "Test Value 123",
++             ],
++             "phrase": "the command output contains {string}",
++           },
++         ],
++         "when": [
++           {
++             "args": [
++               "Test Value 123",
++               "input[type=text]",
++             ],
++             "phrase": "I type {string} into {string}",
++           },
++           {
++             "args": [
++               "Submit",
++             ],
++             "phrase": "I click the button with the text {string}",
++           },
++           {
++             "args": [
++               "src/App.tsx",
++             ],
++             "phrase": "I open the component in {string}",
++           },
++         ],
++       },
++     ],
++   },
+  }
+
+- Expected  - 2
++ Received  + 46
+
+      at <anonymous> (/private/tmp/m63w-red/server/src/jobs/checkMenuImpossibleOrder.test.ts:101:15)
+(fail) a screen step with no open page > this run's job 2 scenario: the open step is moved first, then the command-output check is refused [0.15ms]
+
+ 4 pass
+ 9 fail
+ 18 expect() calls
+Ran 13 tests across 1 file. [110.00ms]

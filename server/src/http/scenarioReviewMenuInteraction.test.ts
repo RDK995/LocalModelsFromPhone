@@ -64,7 +64,7 @@ const menuScenario = {
   then: [pick("the element {string} has the text {string}", "#result", "Ada")],
 };
 const libraryScenario = { ...menuScenario, name: "The page greets", when: [pick("I open the page {string}", "src/index.html"), pick("I greet them")] };
-const lookScenario = { ...menuScenario, name: "The files are listed", when: [pick("I look at the project files")] };
+const lookScenario = { ...menuScenario, name: "The files are listed", when: [pick("I look at the project files")], then: [pick("the file {string} exists", "package.json")] };
 const proposal = (...scenarios: unknown[]) => JSON.stringify({ feature: "Page", scenarios });
 const pass = JSON.stringify({ verdict: "pass", reasons: [] });
 const fail = (scenario: string, reason: string, untestable?: boolean) =>

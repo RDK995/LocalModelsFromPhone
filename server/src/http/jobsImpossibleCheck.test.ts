@@ -5,7 +5,7 @@
  * with a scripted model, real kit projects and the real checks (helpers copied from jobsLockedSameFailure.test.ts).
  */
 import { describe, it, expect, afterAll } from "bun:test";
-import { mkdtempSync, rmSync, writeFileSync } from "fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
@@ -107,16 +107,26 @@ async function newJob(api: Api, project: string, proposal: string, request = "ad
 }
 
 const OUTPUT = pick("the command output contains {string}", "Test Value 123");
-const CONSOLE = scenario("Submitting the form logs the typed value to the console", "new", OUTPUT);
+// The write-time rules (FR259 (1)) refuse a command-output check with no command run before it, so this scenario runs one; the attempt then makes
+// the run step record nothing (as if the step ran no command), so the real scenarios check still prints the "no project command was run before this step" failure.
+const RUN = pick("I run the project command {string}", "bun run typecheck");
+const CONSOLE = scenario("Submitting the form logs the typed value to the console", "new", OUTPUT, RUN);
+const forgetRunsIn = (name: string) => () => {
+  const worktrees = join(base, `wt-${name}`);
+  const [only] = [...new Bun.Glob("*").scanSync({ cwd: worktrees, onlyFiles: false })];
+  const steps = join(worktrees, only!, "features/steps/ken-menu.steps.ts");
+  writeFileSync(steps, readFileSync(steps, "utf8").replace("  ran = {\n    command,", "  void {\n    command,"));
+  return finish;
+};
 const CONTAINS_LOUD = scenario("The shout file is loud", "new", pick("the file {string} contains {string}", "src/shout.ts", "loud"));
 const finish = JSON.stringify({ action: "finish", summary: "done" });
 const task = (goal: string, scenarios: string[]) => ({ goal, files: ["src/shout.ts"], unit_test_command: "bun test", scenarios });
 const workerCalls = () => requests.filter((r) => r.format?.properties?.action !== undefined || JSON.stringify(r.format ?? "").includes('"action"')).length;
 
-async function runOne(name: string, first: unknown, goal: string, scenarios: string[]) {
+async function runOne(name: string, first: unknown, goal: string, scenarios: string[], attempt1: string | (() => string) = finish) {
   const api = serverWith(name, true, { taskTurnCap: 1, taskAttemptCap: 2 });
   const id = await newJob(api, "demo", reply(first, TYPECHECK_STAYS));
-  replies.push(JSON.stringify({ tasks: [task(goal, [...scenarios, "The typecheck script stays"])] }), finish, finish, finish);
+  replies.push(JSON.stringify({ tasks: [task(goal, [...scenarios, "The typecheck script stays"])] }), attempt1, finish, finish);
   expect((await api.post(`/v1/jobs/${id}/approve`)).status).toBe(200);
   const j = await waitUntil(api, id, (j) => j.state === "stuck", "stuck");
   return j;
@@ -144,7 +154,7 @@ describe("M63zzzzzzw-T3: an impossible locked check stops the task after one att
   }, 480000);
 
   it("(a) the command output check with no command run: stuck after one attempt, no question, no split", async () => {
-    const job = await runOne("imp", CONSOLE, "add the shout module", ["Submitting the form logs the typed value to the console"]);
+    const job = await runOne("imp", CONSOLE, "add the shout module", ["Submitting the form logs the typed value to the console"], forgetRunsIn("imp"));
     expect(workerCalls()).toBe(1);
     const k = kinds(job);
     for (const kind of ["task_retry", "task_retry_fresh", "task_split", "task_question"]) expect(k).not.toContain(kind);

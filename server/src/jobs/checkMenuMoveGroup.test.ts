@@ -18,13 +18,13 @@ const proposal = (...scenarios: unknown[]) => ({ feature: "Moves", scenarios });
 describe("checkMenuProposal moves a misplaced menu step", () => {
   test("a Then step under When goes to the end of Then, order kept, and the move is reported", () => {
     const r = checkMenuProposal(
-      proposal(scenario({ when: [step("I read the project's package.json"), step("the command succeeded")], then: [step("the package {string} is installed", "react")] })),
+      proposal(scenario({ when: [step("I read the project's package.json"), step("I run the project command {string}", "bun run typecheck"), step("the command succeeded")], then: [step("the package {string} is installed", "react")] })),
       opts
     );
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     const sc = r.value.scenarios[0]!;
-    expect(sc.when.map((s: any) => s.phrase)).toEqual(["I read the project's package.json"]);
+    expect(sc.when.map((s: any) => s.phrase)).toEqual(["I read the project's package.json", "I run the project command {string}"]);
     expect(sc.then.map((s: any) => s.phrase)).toEqual(["the package {string} is installed", "the command succeeded"]);
     expect(r.moved).toEqual([{ scenario: "Moves", step: "Then the command succeeded", from: "When", to: "Then" }]);
     expect(movedStepsDetail(r.moved!)).toContain("the command succeeded");
@@ -35,6 +35,7 @@ describe("checkMenuProposal moves a misplaced menu step", () => {
       proposal(
         scenario({
           given: [step("the project folder has a package.json"), step("the command succeeded"), step("the package {string} is installed", "vite")],
+          when: [step("I read the project's package.json"), step("I run the project command {string}", "bun run typecheck")],
           then: [step("the file {string} exists", "a.ts")],
         })
       ),

@@ -699,12 +699,15 @@ const isRec = (v: unknown): v is Record<string, unknown> => typeof v === "object
 const GROUPS = [["given", "Given"], ["when", "When"], ["then", "Then"]] as const;
 
 /** FR172 (4): a menu step that was listed under another group and was moved to the end of its own group. */
-export type MenuStepMove = { scenario: string; step: string; from: "Given" | "When" | "Then"; to: "Given" | "When" | "Then" };
+export type MenuStepMove = { scenario: string; step: string; from: "Given" | "When" | "Then"; to: "Given" | "When" | "Then"; kind?: "open-first" };
 export type MenuProposalResult = { ok: true; value: Proposal; notChecked: string[]; moved?: MenuStepMove[] } | { ok: false; reason: string };
 
 /** One plain-words line naming each moved step, for a job event. */
 export function movedStepsDetail(moved: readonly MenuStepMove[]): string {
-  return `Menu steps listed under the wrong group were moved to their own group: ${moved.map((m) => `${m.step} (scenario "${m.scenario}", from ${m.from} to ${m.to})`).join("; ")}.`;
+  const groupMoves = moved.filter((m) => m.kind === undefined);
+  const group = groupMoves.length === 0 ? "" : `Menu steps listed under the wrong group were moved to their own group: ${groupMoves.map((m) => `${m.step} (scenario "${m.scenario}", from ${m.from} to ${m.to})`).join("; ")}.`;
+  const open = moved.filter((m) => m.kind === "open-first").map((m) => `The open step "${m.step}" was moved to the front of ${m.to} in scenario "${m.scenario}" so the page is open before it is used.`);
+  return [group, ...open].filter((x) => x !== "").join(" ");
 }
 
 const fillBlanks = (phrase: string, args: string[]): string => {
@@ -719,6 +722,11 @@ export const ABSENT_ATTR_PHRASE = "the page has no element {string} with the att
 const wordValued = (attr: string): boolean => attr.startsWith("aria-") || attr.startsWith("data-") || ["contenteditable", "draggable", "spellcheck"].includes(attr);
 const RUN_PHRASE = "I run the project command {string}";
 const OUTPUT_PHRASE = "the command output contains {string}";
+/** FR259 (1), (4): steps that read a command's result, steps that need an open page, and the steps that open one. */
+const RUN_PHRASES: readonly string[] = [RUN_PHRASE, 'I run the project command "{command}"'];
+const COMMAND_RESULT_PHRASES: readonly string[] = [OUTPUT_PHRASE, "the command succeeded", "the command failed", 'the command output contains "{text}"'];
+const SCREEN_PHRASES: readonly string[] = ["I type {string} into {string}", "I click {string}", "I click the button with the text {string}", "the field {string} has the value {string}", "the element {string} has the text {string}", "an alert popped up with the text {string}", "no alert popped up", "the console logged {string}"];
+const OPEN_PHRASES: readonly string[] = ["I open the component in {string}", "I open the component {string} in {string}", "I open the page {string}"];
 
 /** FR236 (2): a command that runs the project's test runner (bun test), by the unit command, "bun run test", or a "bun run <name>" script that runs it. */
 function isTestRunnerCommand(command: string, commands: MenuCommands): boolean {
@@ -890,6 +898,46 @@ export function checkMenuProposal(
         }
       }
     }
+    // FR259 (1), (4): a command result needs a command run before it, and a screen step needs an open page before it (a later open step in When is moved to the front of When).
+    const openMoves: MenuStepMove[] = [];
+    const walked: typeof proposal.scenarios = [];
+    for (const original of proposal.scenarios) {
+      let sc = original;
+      let movedOpen = false;
+      for (;;) {
+        let hasRun = false;
+        let hasOpen = false;
+        let bad: { kind: "command" | "page"; kw: string; text: string } | undefined;
+        for (const [group, kw] of GROUPS) {
+          for (const st of sc[group] as Step[]) {
+            if (bad !== undefined || !("phrase" in st) || !offered.menu.includes(st.phrase)) continue;
+            let next = 0;
+            const text = st.phrase.replace(/\{(string|\w+)\}/g, (_m, name: string) => (name === "string" ? `"${st.args[next++] ?? ""}"` : (st.args[next++] ?? ""))); // Python blanks sit inside quotes already
+            if (RUN_PHRASES.includes(st.phrase)) hasRun = true;
+            else if (OPEN_PHRASES.includes(st.phrase)) hasOpen = true;
+            else if (COMMAND_RESULT_PHRASES.includes(st.phrase) && !hasRun) bad = { kind: "command", kw, text };
+            else if (SCREEN_PHRASES.includes(st.phrase) && !hasOpen) bad = { kind: "page", kw, text };
+          }
+        }
+        if (bad === undefined) break;
+        if (bad.kind === "command") {
+          return fail(`Scenario "${sc.name}": "${bad.kw} ${bad.text}" checks a command's result, but this scenario runs no command before it; add 'When I run the project command ...' first, or check the page instead.`);
+        }
+        const whenSteps = sc.when as Step[];
+        const at = whenSteps.findIndex((st) => "phrase" in st && OPEN_PHRASES.includes(st.phrase) && offered.menu.includes(st.phrase));
+        // Moving only helps when the open step is not already first in When (a screen step under Given stays before it) and only once per scenario.
+        if (at <= 0 || movedOpen) {
+          return fail(`Scenario "${sc.name}": "${bad.kw} ${bad.text}" uses the page, but this scenario opens no page before it; add 'When I open the component in ...' or 'When I open the page ...' first.`);
+        }
+        const open = whenSteps[at] as { phrase: string; args: string[] };
+        sc = { ...sc, when: [open as Step, ...whenSteps.filter((_, i) => i !== at)] } as typeof sc;
+        openMoves.push({ scenario: sc.name, step: `When ${fillBlanks(open.phrase, open.args)}`, from: "When", to: "When", kind: "open-first" });
+        movedOpen = true;
+      }
+      walked.push(sc);
+    }
+    proposal = { ...proposal, scenarios: walked };
+    moved.push(...openMoves);
     let notChecked: string[] = [];
     if (value.not_checked !== undefined) {
       const n = value.not_checked;
