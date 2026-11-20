@@ -4416,7 +4416,7 @@ T3 — structure tests for confirm flow, failure refresh, reset Cheap (haiku, BO
 
 ## M63zzzzzzt — A job waiting for a package, a library step or a task question can be carried on without an answer through POST /v1/jobs/{id}/carry-on, and every waiting value is covered by it
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4429,6 +4429,8 @@ Owns: FR257. Traces to: FR257, AC256, FR70, FR71, FR84, FR73. Depends on: M63zzz
 C4, C16
 
 ### As-Built
+
+.harness/as-built/M63zzzzzzt.md — RECORDED: C4, C16 observed, plus shared/api.ts wire types (unclaimed) and C9 untracked e2e-runner-package.test.ts (pre-existing, not in milestone commits); 6 of 125 files attributed; 3 edges; 2 claim mismatches
 
 ### Acceptance Criteria
 
@@ -4460,6 +4462,8 @@ Packets: .harness/tasks/M63zzzzzzt-T1.md, .harness/tasks/M63zzzzzzt-T2.md. Logs:
 `cd server && bun test src/http/jobsCarryOn.test.ts src/http/jobsPackages.test.ts src/http/jobsLibraryStepRequest.test.ts src/http/jobsLadder.test.ts src/http/jobsContainerTextQuestion.test.ts && bun run typecheck && cd mobile && bun run typecheck` — exit 0; 34 pass, 0 fail, 369 expect() across 5 files; server and mobile tsc exit 0 (at 31b7abeb; .harness/evidence/M63zzzzzzt-T2-verifier.log, re-verified .harness/evidence/M63zzzzzzt-reverify.log). Focused subset only, per owner instruction.
 
 ### Review
+
+- Cycle 1: PASS — tier Mid, model sonnet (MID_TASK_IN_DIFF: T2 Mid; T1 Cheap), diff 47e713e1..d27813f3, scope whole milestone. Per criterion AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran 5 focused test files 34/0 (369 expect() calls), server and mobile tsc exit 0 — .harness/evidence/M63zzzzzzt-review.log; full suite not run.
 
 ### Review Cycles
 

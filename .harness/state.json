@@ -75156,16 +75156,19 @@
         "FR257"
       ],
       "traces": "FR257, AC256, FR70, FR71, FR84, FR73",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "47e713e132dc7d302e87b6e8eaf6e54bf82fb9c2 on m63zzzzzzt-carry-on-route",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzzzt.md",
+        "result": "RECORDED: C4, C16 observed, plus shared/api.ts wire types (unclaimed) and C9 untracked e2e-runner-package.test.ts (pre-existing, not in milestone commits); 6 of 125 files attributed; 3 edges; 2 claim mismatches"
+      },
       "criteria": [
         {
           "id": "M63zzzzzzt-AC1",
           "text": "Through HTTP, `POST /v1/jobs/{id}/carry-on` on a job waiting for a package records the pending request's decision `{ kind: \"no_answer\", at }`, adds event `carried_on_without_answer` with detail \"package\", resumes the job (state no longer `waiting_for_you`) and the model's next message says the owner gave no answer and the package was not added; the same for a library step (treated as refused, model told no answer was given) and a task question (model told the owner gave no answer and to choose the way it judges best) (FR257 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T2 31b7abeb jobsCarryOn.test.ts AC1 package / library-step / task-question tests through HTTP: 200, running, waiting_for null, decision no_answer with at, event carried_on_without_answer detail package|library_step|task_question, model request contains the no-answer text ('not added' / 'not replaced' / 'Choose the way you judge best.', not 'The owner chose:') \u2014 .harness/evidence/M63zzzzzzt-T2-verifier.log",
             "Resume re-verification 31b7abeb \u2014 .harness/evidence/M63zzzzzzt-reverify.log"
@@ -75174,7 +75177,7 @@
         {
           "id": "M63zzzzzzt-AC2",
           "text": "The route answers 409 `wrong_state` with a plain reason for a job not `waiting_for_you`, a job waiting for \"answers\" or \"approval\", a job whose pending item is already decided, and a job with no live in-memory waiter (for example after a restart); an unknown job id gets the same not-found reply as the other answer routes (FR257 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T2 jobsCarryOn.test.ts AC2: 409 wrong_state with non-empty reason for not waiting_for_you (carry-on twice), answered then carry-on, answers, approval, no live waiter (copied waiting record, no waiter); unknown id same 404 and error code as task-question route \u2014 .harness/evidence/M63zzzzzzt-T2-verifier.log",
             "Resume re-verification 31b7abeb \u2014 .harness/evidence/M63zzzzzzt-reverify.log"
@@ -75183,7 +75186,7 @@
         {
           "id": "M63zzzzzzt-AC3",
           "text": "A test takes the full list of `waiting_for` values from one source the type is built from and checks the route for each: \"answers\" and \"approval\" are 409, every other value resumes, so a value added later without handling fails the test (FR257 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1 4982ccf8 WAITING_FOR_VALUES const + WaitingFor type in server/src/jobs/jobStore.ts, Job.waiting_for built from it; T2 jobsCarryOn.test.ts AC3 table satisfies Record<WaitingFor,...>, keys equal WAITING_FOR_VALUES, loops every value: answers/approval 409, others resume; carryOn exhaustive switch with never default \u2014 .harness/evidence/M63zzzzzzt-T1-verifier.log, -T2-verifier.log",
             "Resume re-verification 31b7abeb \u2014 .harness/evidence/M63zzzzzzt-reverify.log"
@@ -75192,7 +75195,7 @@
         {
           "id": "M63zzzzzzt-AC4",
           "text": "`no_answer` is a decision kind of package requests, library-step requests and task questions in server/src/jobs/jobStore.ts and shared/api.ts; existing test assertions unchanged; server and mobile typecheck pass and the focused tests pass with counts recorded (AC256, server half).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1 no_answer in PackageRequest, LibraryStepRequest, TaskQuestion decisions in jobStore.ts and shared/api.ts; no tracked test file changed (verifier git diff); focused 34 pass 0 fail 369 expect() across 5 files, server and mobile tsc exit 0 \u2014 .harness/evidence/M63zzzzzzt-T2-verifier.log",
             "Resume re-verification 31b7abeb \u2014 .harness/evidence/M63zzzzzzt-reverify.log"
@@ -75253,7 +75256,27 @@
           "commit": "31b7abeb"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "47e713e1..d27813f3",
+          "artifact": null,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_TASK_IN_DIFF",
+          "detail": "T2 Mid/sonnet; T1 Cheap/haiku",
+          "findings": "0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL",
+          "per_criterion": {
+            "M63zzzzzzt-AC1": "PASS",
+            "M63zzzzzzt-AC2": "PASS",
+            "M63zzzzzzt-AC3": "PASS",
+            "M63zzzzzzt-AC4": "PASS"
+          },
+          "note": "reviewer re-ran 5 focused test files 34 pass/0 fail, 369 expect() calls; server and mobile tsc exit 0 \u2014 .harness/evidence/M63zzzzzzt-review.log; full suite not run (owner focused-tests rule)."
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/http/jobsCarryOn.test.ts src/http/jobsPackages.test.ts src/http/jobsLibraryStepRequest.test.ts src/http/jobsLadder.test.ts src/http/jobsContainerTextQuestion.test.ts && bun run typecheck && cd ../mobile && bun run typecheck \u2014 34 pass 0 fail 369 expect() across 5 files, both tsc exit 0 at 4982ccf8 + T2 tree (= 31b7abeb) (.harness/evidence/M63zzzzzzt-T2-verifier.log)",
